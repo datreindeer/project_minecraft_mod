@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.model.object.equipment.ElytraModel;
 import net.minecraft.client.model.player.PlayerCapeModel;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -26,7 +25,7 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
  * <ul>
  * <li>a cloak ({@link CloakItem}): its humanoid equipment layer over body and shoulders (a size above chest armour),
  * then a cape like a skin cape (textures/entity/cloak/&lt;id&gt;.png, pushed out over chest armour) or, for the Glider
- * Cloak, its wings layer (folded, spread while gliding);</li>
+ * Cloak, its wings ({@link GliderWingsModel});</li>
  * <li>the Leather Satchel ({@link WornSatchelModel}), the Quiver ({@link WornQuiverModel}) and the Leather Pouches ({@link WornPouchModel}) of the two Hip slots;</li>
  * <li>the Miner's ore sack ({@link MinerSackModel}, people.TribespersonRenderer adds this layer too);</li>
  * <li>a tribesperson's gear: hood, mantle, cloak, necklace, braids, beard, feathers ({@link TribeGearModel}).</li>
@@ -35,7 +34,7 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
 public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private final HumanoidModel<AvatarRenderState> cloakBody;
     private final HumanoidModel<AvatarRenderState> cape;
-    private final ElytraModel wings;
+    private final GliderWingsModel wings;
     private final WornSatchelModel satchel;
     private final WornPackModel pack;
     private final WornQuiverModel quiver;
@@ -48,7 +47,7 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         super(renderer);
         this.cloakBody = new HumanoidModel<>(models.bakeLayer(EquipmentClient.CLOAK_BODY));
         this.cape = new PlayerCapeModel(models.bakeLayer(ModelLayers.PLAYER_CAPE));
-        this.wings = new ElytraModel(models.bakeLayer(ModelLayers.ELYTRA));
+        this.wings = new GliderWingsModel(models.bakeLayer(GliderWingsModel.LAYER));
         this.satchel = new WornSatchelModel(models.bakeLayer(WornSatchelModel.LAYER));
         this.pack = new WornPackModel(models.bakeLayer(WornPackModel.LAYER));
         this.quiver = new WornQuiverModel(models.bakeLayer(WornQuiverModel.LAYER));
@@ -72,10 +71,9 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
                 collector.submitModel(cape, state, poseStack, RenderTypes.entityCutout(capeTexture(cloak)), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
                 poseStack.popPose();
             } else {
-                poseStack.pushPose();
-                poseStack.translate(0.0F, 0.0F, 0.125F); // as vanilla's WingsLayer
-                equipmentRenderer.renderLayers(EquipmentClientInfo.LayerType.WINGS, item.asset(), wings, state, cloak, poseStack, collector, light, state.outlineColor);
-                poseStack.popPose();
+                var type = cloak.hasFoil() ? RenderTypes.armorCutoutNoCullGlint(GliderWingsModel.TEXTURE) : RenderTypes.entityCutout(GliderWingsModel.TEXTURE);
+                collector.submitModel(wings, state, poseStack, type, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+                collector.order(1).submitModel(wings, state, poseStack, RenderTypes.eyes(GliderWingsModel.GLOW), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
             }
         }
         if (EquipmentClient.satchel(state)) {

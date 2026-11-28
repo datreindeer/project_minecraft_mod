@@ -363,8 +363,10 @@ till vänster om off hand. Bärbara saker har tooltipraden "Worn in the X slot".
 En sen stenåldersbedrift: Phantoms finns bara när en spelare inte har sovit på 3+ nätter, varje Phantom ger Raw Phantom
 Hide bara i 60 % av fallen, och huden måste torka i solen utan att ruttna. Totalt: 6 Phantom Leather (~10 Phantoms) +
 **Glider Frame** (4 Tool Rod, 2 Bone, Sinew, Cordage) sys med Bone Needle vid Leatherworking Bench.
-- Bärs i **Cloak-platsen** över rustningen (se Utrustning), **skydd 1**, 96 i hållbarhet, lagas med Phantom Leather. Ser
-  ut som en mantel av hinna (krage med benspänne, axelslag) med hopvikta fladdermusvingar på ryggen, utfällda när man glider.
+- Bärs i **Cloak-platsen** över rustningen (se Utrustning), **skydd 1**, 1000 i hållbarhet, lagas med Phantom Leather. Ser
+  ut som en mantel av hinna (krage med benspänne, axelslag) med stora fladdermusvingar: benarmar med klor, fingerben,
+  flikig hinna och ådror som lyser grönt i mörkret. Hopvikta reser de sig över axlarna; i glidflykt fälls de ut och slår
+  långsamt. Med **Steel-Frame Pack** flyttas vingfästena ut till sidorna om packen, så båda syns utan att gå igenom varandra.
 - **Glidflygning:** faller du (mer än 2 block) och **håller inne hopp** fångar manteln luften. Fallet bromsas till
   ~2,4 m/s och du driver framåt i blickriktningen, högst ~6 m/s (elytra ~30). Det går aldrig uppåt. Släpp hopp eller
   smyg för att släppa. Ingen fallskada när du landar från en glidning. Kostar 1 hållbarhet per sekund i luften. Manteln måste sitta i Cloak-platsen.

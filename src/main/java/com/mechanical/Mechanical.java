@@ -286,10 +286,10 @@ public class Mechanical {
             10, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_ELYTRA, 0.0F, 0.0F,
             TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "repairs_glider_cloak")),
             net.minecraft.resources.ResourceKey.create(net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MODID, "glider_cloak")));
-    /** Cloak slot, armour 1, 96 durability (one per second of gliding); drawn as folded wings, spread while gliding. */
+    /** Cloak slot, armour 1, 1000 durability (one per second of gliding); drawn as folded wings, spread while gliding. */
     public static final DeferredItem<com.mechanical.equipment.CloakItem> GLIDER_CLOAK = ITEMS.registerItem("glider_cloak",
             p -> new com.mechanical.equipment.CloakItem(p, PHANTOM_LEATHER_MATERIAL, false),
-            p -> com.mechanical.equipment.CloakItem.properties(p, PHANTOM_LEATHER_MATERIAL));
+            p -> com.mechanical.equipment.CloakItem.properties(p, PHANTOM_LEATHER_MATERIAL).durability(1000));
     public static final DeferredBlock<BearRugBlock> BEAR_RUG = BLOCKS.registerBlock("bear_rug", BearRugBlock::new, p -> p
             .mapColor(MapColor.COLOR_BROWN).strength(0.2F).sound(SoundType.WOOL).noOcclusion());
     public static final DeferredItem<BlockItem> BEAR_RUG_ITEM = ITEMS.registerSimpleBlockItem("bear_rug", BEAR_RUG);

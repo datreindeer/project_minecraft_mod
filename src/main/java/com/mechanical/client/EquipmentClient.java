@@ -57,6 +57,7 @@ public final class EquipmentClient {
     static final ModelLayerLocation CLOAK_BODY = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Mechanical.MODID, "cloak"), "main");
 
     private static final ContextKey<ItemStack> CLOAK = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_cloak"));
+    private static final ContextKey<Boolean> GLIDING = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "gliding"));
     private static final ContextKey<Boolean> SATCHEL = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_satchel"));
     private static final ContextKey<Boolean> PACK = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_pack"));
     private static final ContextKey<Boolean> POUCH = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_pouch"));
@@ -79,6 +80,7 @@ public final class EquipmentClient {
         @SubscribeEvent
         static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(CLOAK_BODY, () -> LayerDefinition.create(HumanoidModel.createMesh(new CubeDeformation(1.15F), 0.0F), 64, 32));
+            event.registerLayerDefinition(GliderWingsModel.LAYER, GliderWingsModel::createLayer);
             event.registerLayerDefinition(WornSatchelModel.LAYER, WornSatchelModel::createLayer);
             event.registerLayerDefinition(WornPackModel.LAYER, WornPackModel::createLayer);
             event.registerLayerDefinition(WornQuiverModel.LAYER, WornQuiverModel::createLayer);
@@ -131,12 +133,7 @@ public final class EquipmentClient {
         if (cloak.getItem() instanceof CloakItem) {
             state.setRenderData(CLOAK, cloak);
             state.showCape = false; // the skin's own cape would hang through it
-            if (!cloak.isEmpty() && Boolean.TRUE.equals(player.getData(Glider.GLIDING))) {
-                // the glider cloak spread wide
-                state.elytraRotX = 0.35F;
-                state.elytraRotY = 0.0F;
-                state.elytraRotZ = -1.45F;
-            }
+            if (Boolean.TRUE.equals(player.getData(Glider.GLIDING))) state.setRenderData(GLIDING, true); // the wings spread
         }
         if (worn.get(Accessory.BACK).getItem() instanceof LeatherSatchelItem bag) state.setRenderData(bag.builtInLoops ? PACK : SATCHEL, true);
         // the first Hip slot hangs at the right hip, the second at the left (a quiver behind either; a pouch in front on the
@@ -161,6 +158,10 @@ public final class EquipmentClient {
 
     static @Nullable ItemStack cloak(AvatarRenderState state) {
         return state.getRenderData(CLOAK);
+    }
+
+    static boolean gliding(AvatarRenderState state) {
+        return state.getRenderData(GLIDING) != null;
     }
 
     static boolean satchel(AvatarRenderState state) {

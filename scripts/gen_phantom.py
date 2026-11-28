@@ -48,10 +48,9 @@ for name, item, recipes in (("raw_phantom_hide", "mechanical:raw_phantom_hide", 
         "criteria": {"has_item": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": item}]}}},
         "requirements": [["has_item"]], "rewards": {"recipes": [f"mechanical:{r}" for r in recipes]}})
 
-# Glider Cloak: chest armour (1), repaired with Phantom Leather; drawn as a membrane mantle plus folded wings on the back
+# Glider Cloak: chest armour (1), repaired with Phantom Leather; drawn as a membrane mantle; the wings are client.GliderWingsModel
 w(D / "mechanical/tags/item/repairs_glider_cloak.json", {"values": ["mechanical:phantom_leather"]})
 tag_add(D / "minecraft/tags/item/chest_armor.json", "mechanical:glider_cloak")
 tag_add(D / "minecraft/tags/item/enchantable/durability.json", "mechanical:glider_cloak")
-w(A / "equipment/glider_cloak.json", {"layers": {"humanoid": [{"texture": "mechanical:glider_cloak"}],
-                                                  "wings": [{"texture": "mechanical:glider_cloak"}]}})
+w(A / "equipment/glider_cloak.json", {"layers": {"humanoid": [{"texture": "mechanical:glider_cloak"}]}})
 print("phantom ok")

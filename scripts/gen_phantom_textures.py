@@ -1,9 +1,9 @@
 """Generate the phantom hide chain and Glider Cloak textures (data: gen_phantom.py).
 
 - items: raw / scraped phantom hide (recoloured from the mod's raw_hide / scraped_hide shapes), phantom leather (vanilla
-  leather shape), glider frame (drawn: lashed rods and bones), glider cloak (vanilla elytra icon shape as a ribbed membrane)
+  leather shape), glider frame (drawn: lashed rods and bones), glider cloak (drawn: spread bat wings)
 - drying rack hide planes: phantom hide wet / dried / rotted (from the mod's drying_rack_hide_wet/dry layouts)
-- equipment: wings layer (the elytra layout as a folded bat-wing membrane with bone struts and a scalloped hem) and the
+- equipment: the wing model's textures (bat-wing membranes with finger bones, scalloped hem, glowing veins) and the
   humanoid layer (membrane mantle: collar with a bone clasp, shoulder capes, back panel)
 - the flayed phantom for the skinned carcass: grey undead flesh, the wing membranes torn to tatters
 
@@ -71,6 +71,7 @@ ROTTEN = ["#2c2a17", "#45421f", "#5d5a2c", "#74703c", "#857b4e"]
 CORD = ["#765636", "#a68870", "#b5977d"]
 WOOD = ["#4a3826", "#6b5034", "#8a6a45"]
 OUTLINE = hexc("#161a2c")
+GLOW = ["#3fbf8a", "#8dffb0"]  # the phantom's eye green
 
 
 def recolour(img, colors, lo=None, hi=None, salt=0, noise=0.08):
@@ -182,29 +183,25 @@ def glider_frame():
 
 
 def glider_cloak_icon():
-    src = vanilla("item/elytra")
+    """Spread bat wings drawn from the left half and mirrored: bone arm over a scalloped membrane, a glowing clasp."""
+    rows = ["........", "..W.....", "..BB....", ".BmBBB..", ".BmbmmBB", "BmmbmmmB", "BmmbmmmB", "Bmbmbmmm",
+            "Bmbmmbmm", "Bbmmmbmm", "Bbmmmmbm", "Wb.mm.bm", "W...m..b", ".......b"]
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    spx, px = src.load(), img.load()
-    for y in range(16):
-        for x in range(16):
-            if not spx[x, y][3]:
+    px = img.load()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == ".":
                 continue
-            side = x if x < 8 else 15 - x  # 0 at the outer edge, 7 at the spine
-            if y >= 12 and side in (2, 3) or y == 13 and side == 4:
-                continue  # scalloped hem between the ribs
-            t = 0.75 - (y - 2) / 14 * 0.55 + 0.1 * (h(x, y, 11) / 1000 - 0.5)
-            c = ramp(MEMBRANE, t)
-            if side in (1, 5) and y >= 4:  # bone ribs
-                c = ramp(BONE, 0.45 + 0.35 * (y % 2))
-            px[x, y] = c
-    for y in range(16):
-        for x in range(16):
-            if px[x, y][3] and edge(px, x, y, 16, 16) and not (y == 2):
-                px[x, y] = OUTLINE
-    for x in range(4, 12):  # a cord across the top, bone clasp in the middle
-        if px[x, 2][3]:
-            px[x, 2] = ramp(CORD, 0.3 + 0.5 * (x % 2))
-    px[7, 2] = px[8, 2] = hexc(BONE[4])
+            c = {"B": ramp(BONE, 0.7 + 0.2 * (x % 2)), "b": ramp(BONE, 0.2), "W": hexc(BONE[4]),
+                 "m": ramp(MEMBRANE, 0.95 - y / 16 + 0.12 * (h(x, y, 11) / 1000 - 0.5))}[ch]
+            px[x, y] = px[15 - x, y] = c
+    px[7, 5] = px[8, 5] = hexc(GLOW[1])
+    px[7, 6] = px[8, 6] = hexc(GLOW[0])
+    drawn = {(x, y) for y in range(16) for x in range(16) if px[x, y][3]}
+    for x, y in drawn:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if 0 <= x + dx < 16 and 0 <= y + dy < 16 and (x + dx, y + dy) not in drawn:
+                px[x + dx, y + dy] = OUTLINE
     return img
 
 
@@ -242,51 +239,60 @@ def rot_spots(px, x, y):
 
 # ---------- equipment ----------
 
+# GliderWingsModel: membrane planes of ARM and SPAR pixels outwards x DROP down, each stored as two faces side by side
+ARM, SPAR, DROP = 9, 18, 18
+
+
+def membrane(d, y, first, hems, fingers):
+    """-> (colour or None, glows) of the membrane pixel d out from the part's root and y below its bone."""
+    depth = 0
+    for (a, ha), (b, hb) in zip(hems, hems[1:]):
+        if a <= d <= b:
+            f = (d - a) / (b - a)
+            depth = ha + (hb - ha) * f - 4.2 * math.sin(math.pi * f)  # scalloped between the finger tips
+    if y > depth:
+        return None, False
+    for (x0, y0), (x1, y1) in fingers:  # finger bones fanning from the wrist to the hem points
+        dx, dy = x1 - x0, y1 - y0
+        k = max(0.0, min(1.0, ((d - x0) * dx + (y - y0) * dy) / (dx * dx + dy * dy)))
+        if math.hypot(d - x0 - k * dx, y - y0 - k * dy) < 0.55:
+            return ramp(BONE, 0.85 - 0.55 * k + 0.15 * (h(d, y, 15) / 1000)), False
+    out = (d + (0 if first else ARM)) / (ARM + SPAR)
+    t = 0.12 + 0.75 * (y / DROP) ** 1.3 + 0.12 * (h((d + y) // 3, y // 2, 16) / 1000 - 0.5) - 0.1 * out
+    c = ramp(MEMBRANE, t)
+    if y > depth - 1.2:
+        return lerp(c, OUTLINE, 0.65), False
+    if y > 2 and (2 * y + d + h(y // 3, d // 4, 17) % 3) % 7 == 0:
+        if h(d, y, 30) < 230:  # phantom light still running in some veins
+            return hexc(GLOW[h(d, y, 31) % 2]), True
+        c = lerp(c, hexc(MEMBRANE[0]), 0.55)
+    return c, False
+
+
 def wings():
-    """Elytra layout (64x32), wing box at texOffs 22,0 (10x20x2): south face x 36..46 is the outer, visible side."""
-    src = vanilla("entity/equipment/wings/elytra")
-    spx = src.load()
+    """-> (texture, glow texture), 64x32: the two membranes on top, the bone boxes below."""
     img = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-    px = img.load()
-    rows = {}
-    for y in range(2, 22):
-        xs = [x for x in range(34, 48) if spx[x, y][3]]
-        if xs:
-            rows[y] = (xs[0], xs[-1])
-    targets = (0.12, 0.5, 0.86)  # where the three bone ribs end at the hem
-    for y, (x0, x1) in rows.items():
-        k = (y - 2) / 19
-        ribs = [0.08 + (t - 0.08) * k for t in targets]
-        for x in range(x0, x1 + 1):
-            f = (x - x0) / max(1, x1 - x0)
-            d = min(abs(f - r) for r in ribs) * (x1 - x0 + 1)
-            # scalloped hem: the membrane is cut back in an arc between the ribs over the last rows
-            gaps = sorted(ribs + [0.0, 1.0])
-            for a, b in zip(gaps, gaps[1:]):
-                if a <= f <= b and b > a:
-                    depth = 3.2 * math.sin(math.pi * (f - a) / (b - a))
-                    if 21 - y < depth and d > 0.6:
-                        break
-            else:
-                if d < 0.6:
-                    c = ramp(BONE, 0.35 + 0.45 * (h(x, y, 15) / 1000))
-                else:
-                    t = 0.15 + 0.6 * k + 0.12 * (h(x // 2, y, 16) / 1000 - 0.5)
-                    c = ramp(MEMBRANE, t)
-                    if (x + y) % 5 == 0 and h(x, y, 17) < 450:
-                        c = lerp(c, hexc(MEMBRANE[0]), 0.5)  # faint veins
-                px[x, y] = c
-    # dark rim along the hem and the outer edge
-    for y in range(2, 22):
-        for x in range(34, 48):
-            if px[x, y][3] and edge(px, x, y, 64, 32) and lum(px[x, y]) < 0.35:
-                px[x, y] = lerp(px[x, y], OUTLINE, 0.6)
-    # top / bottom faces and the thin outer edge strip: dark membrane fold
-    for y in range(32):
-        for x in range(64):
-            if spx[x, y][3] and not (34 <= x < 48 and 2 <= y < 22):
-                px[x, y] = ramp(MEMBRANE, 0.1 + 0.15 * (h(x, y, 18) / 1000))
-    return img
+    glow = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    parts = ((0, ARM, True, [(0, 15), (ARM - 1, 17.9)], [((8, 0), (2, 11))]),
+             (18, SPAR, False, [(0, 17.9), (6, 17), (12, 13), (SPAR - 1, 3)],
+              [((0, 0), (6, 16)), ((0, 0), (12, 12)), ((0, 0), (17, 2))]))
+    for u, w, first, hems, fingers in parts:
+        for d in range(w):
+            for y in range(DROP):
+                c, lit = membrane(d, y, first, hems, fingers)
+                if c:
+                    for x in (u + d, u + w + (w - 1 - d)):  # the inner face, and the outer one mirrored
+                        img.putpixel((x, y), c)
+                        if lit:
+                            glow.putpixel((x, y), c)
+    for x0, y0, x1, y1 in ((0, 20, 22, 24), (0, 25, 38, 27), (24, 20, 36, 26), (38, 20, 42, 24)):
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                t = 0.55 + 0.3 * (h(x, y, 18) / 1000) - (0.3 if x % 6 == 0 else 0)  # ridged like joints
+                if x0 == 38:
+                    t = 1.0 - (y - 20) * 0.18  # the claw: pale tip
+                img.putpixel((x, y), ramp(BONE, t))
+    return img, glow
 
 
 def humanoid():
@@ -330,6 +336,13 @@ def humanoid():
             mem(x, y, 0.3 + 0.1 * (y - 20))
     for x in (45, 46):  # a bone stud on each shoulder
         px[x, 21] = hexc(BONE[3])
+    # a glowing phantom stone in the clasp, bone spines over the shoulders
+    px[23, 22] = px[24, 22] = hexc(GLOW[1])
+    px[23, 23] = px[24, 23] = hexc(GLOW[0])
+    for x in range(44, 48):
+        px[x, 17 + x % 2] = hexc(BONE[2 + x % 2])
+    for x in range(40, 56, 3):
+        px[x, 20] = hexc(BONE[3])
     # dark seam along every lower edge
     for y in range(17, 32):
         for x in range(16, 56):
@@ -383,6 +396,8 @@ if __name__ == "__main__":
     save(rack("drying_rack_hide_wet", MEMBRANE, 27, wet_shine), "block/drying_rack_phantom_wet")
     save(rack("drying_rack_hide_dry", PLEATHER, 28, dry_sheen), "block/drying_rack_phantom_dry")
     save(rack("drying_rack_hide_wet", ROTTEN, 29, rot_spots), "block/drying_rack_phantom_rotten")
-    save(wings(), "entity/equipment/wings/glider_cloak")
+    membranes, glow = wings()
+    save(membranes, "entity/worn/glider_wings")
+    save(glow, "entity/worn/glider_wings_glow")
     save(humanoid(), "entity/equipment/humanoid/glider_cloak")
     save(skinned_phantom(), "entity/skinned/phantom/phantom")
