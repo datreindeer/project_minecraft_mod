@@ -168,7 +168,7 @@ public class RecipeViewScreen extends Screen {
             out.get(out.size() - 1).recipes().add(r);
         }
         noteLines = List.of();
-        if (!usage && ClientNotes.visible(item, seen)) {
+        if (ClientNotes.visible(item, seen)) {
             String text = ClientNotes.get(item).orElse(null);
             if (text != null) {
                 out.add(new Tab(null, List.of()));
