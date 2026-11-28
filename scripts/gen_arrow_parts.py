@@ -28,7 +28,10 @@ def hexes(*cs):
 
 # name -> ramp dark to light (None: the part the base sprite already shows, so it needs no layer)
 SHAFTS = {"stick": None, "dried_reed": hexes("5a4a22", "8d7a3c", "bca65c", "ddcc86"),
-          "bamboo": hexes("33470f", "587420", "83a334", "aecb58"), "tool_rod": PLANED}
+          "bamboo": hexes("33470f", "587420", "83a334", "aecb58"), "tool_rod": PLANED,
+          "bone_tool_rod": hexes("6e6650", "a8a086", "d2cbb0", "efe9d4"), "copper_tool_rod": hexes("5a2a18", "9a4a2c", "d0734a", "f0a078"),
+          "bronze_tool_rod": hexes("4e3212", "8a5e22", "c69440", "eccb7a"), "iron_tool_rod": hexes("2e2e33", "65666d", "94949a", "d4d4d8"),
+          "steel_tool_rod": hexes("171c24", "475466", "8393aa", "d2dcea")}
 VANES = {"feather": None, "eagle_feather": hexes("1c1008", "43281a", "6e4a30", "b89a72"),
          "owl_feather": hexes("5a3a14", "9a6c34", "d0a45e", "f2d8a0")}
 # the vanes drawn into the old Eagle-Fletched and Silent Arrow sprites are replaced by these once they get other parts

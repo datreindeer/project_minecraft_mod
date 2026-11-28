@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mechanical:item/arrow_parts/iron_bolt/shaft_copper_tool_rod"
+  }
+}

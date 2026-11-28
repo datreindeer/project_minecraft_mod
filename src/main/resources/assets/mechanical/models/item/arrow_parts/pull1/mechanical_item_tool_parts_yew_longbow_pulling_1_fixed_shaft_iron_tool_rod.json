@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "mechanical:item/arrow_parts/pull1/shaft_iron_tool_rod"
+  }
+}

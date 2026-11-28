@@ -41,6 +41,21 @@ public class FletchingMenu extends RecipeStationMenu {
     }
 
     @Override
+    protected int inputY(int slot, int count) {
+        return slot == 0 ? 24 : slot == 1 ? 52 : 89; // level with FletchingScreen's lines
+    }
+
+    @Override
+    protected int inventoryY() {
+        return 158;
+    }
+
+    @Override
+    protected boolean accepts(int slot, ItemStack stack) {
+        return slot == 1 && ArrowParts.isShaft(stack.getItem()) || slot == 2 && ArrowParts.isFletching(stack.getItem()) || super.accepts(slot, stack);
+    }
+
+    @Override
     protected int resultX() {
         return 298;
     }

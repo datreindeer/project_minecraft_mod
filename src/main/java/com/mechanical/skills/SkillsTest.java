@@ -155,8 +155,7 @@ public final class SkillsTest {
 
     private static void stationXp(GameTestHelper h, ServerPlayer p) {
         var menu = new com.mechanical.FletchingMenu(1, p.getInventory(), net.minecraft.world.inventory.ContainerLevelAccess.create(h.getLevel(), h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1))));
-        var stick = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK);
-        var result = menu.slots.stream().filter(s -> !(s.container instanceof net.minecraft.world.entity.player.Inventory) && !s.mayPlace(stick)).findFirst().orElseThrow();
+        var result = menu.getSlot(3);
         int before = Skills.xp(p, Skill.FLETCHING);
         result.onTake(p, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW));
         h.assertTrue(Skills.xp(p, Skill.FLETCHING) == before + 8, "fletching result gives 8, got " + (Skills.xp(p, Skill.FLETCHING) - before));

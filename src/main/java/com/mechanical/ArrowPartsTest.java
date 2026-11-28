@@ -7,6 +7,7 @@ import java.util.function.Consumer;
 
 import com.mechanical.wildlife.desert.DesertFauna;
 import com.mechanical.wildlife.forestbirds.ForestBirdsFauna;
+import com.mechanical.wildlife.savanna.SavannaFauna;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
@@ -67,6 +68,14 @@ public final class ArrowPartsTest {
         ItemStack made = menu.getSlot(3).getItem();
         h.assertTrue(made.is(ForestBirdsFauna.SILENT_ARROW.get()) && made.getCount() == 4 && ArrowParts.build(made).shaft() == Items.BAMBOO,
                 "bamboo + owl feather on flint: 4 Silent Arrows on bamboo, got " + made);
+
+        var picky = new FletchingMenu(3, inventory, ContainerLevelAccess.NULL);
+        h.assertTrue(picky.getSlot(0).mayPlace(new ItemStack(Items.FLINT)) && !picky.getSlot(0).mayPlace(new ItemStack(Items.DIRT)),
+                "the tip pocket takes tips only");
+        h.assertTrue(picky.getSlot(1).mayPlace(new ItemStack(Smithing.IRON_TOOL_ROD.get())) && !picky.getSlot(1).mayPlace(new ItemStack(Items.FLINT)),
+                "the shaft pocket takes shafts only");
+        h.assertTrue(picky.getSlot(2).mayPlace(new ItemStack(SavannaFauna.OSTRICH_FEATHER.get())) && !picky.getSlot(2).mayPlace(new ItemStack(Items.STICK)),
+                "the vane pocket takes vanes only");
 
         var again = new FletchingMenu(2, inventory, ContainerLevelAccess.NULL);
         inventory.clearContent();

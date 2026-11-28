@@ -98,6 +98,41 @@
                         "type": "minecraft:model",
                         "model": "mechanical:item/arrow_parts/crossbow/mechanical_item_tool_parts_crossbow_arrow_fixed_shaft_tool_rod"
                       }
+                    },
+                    {
+                      "when": "bone_tool_rod",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "mechanical:item/arrow_parts/crossbow/mechanical_item_tool_parts_crossbow_arrow_fixed_shaft_bone_tool_rod"
+                      }
+                    },
+                    {
+                      "when": "copper_tool_rod",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "mechanical:item/arrow_parts/crossbow/mechanical_item_tool_parts_crossbow_arrow_fixed_shaft_copper_tool_rod"
+                      }
+                    },
+                    {
+                      "when": "bronze_tool_rod",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "mechanical:item/arrow_parts/crossbow/mechanical_item_tool_parts_crossbow_arrow_fixed_shaft_bronze_tool_rod"
+                      }
+                    },
+                    {
+                      "when": "iron_tool_rod",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "mechanical:item/arrow_parts/crossbow/mechanical_item_tool_parts_crossbow_arrow_fixed_shaft_iron_tool_rod"
+                      }
+                    },
+                    {
+                      "when": "steel_tool_rod",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "mechanical:item/arrow_parts/crossbow/mechanical_item_tool_parts_crossbow_arrow_fixed_shaft_steel_tool_rod"
+                      }
                     }
                   ],
                   "fallback": {

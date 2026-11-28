@@ -67,7 +67,15 @@ public class RecipeStationMenu extends AbstractContainerMenu {
             }
         };
         // positions match the pockets RecipeStationScreen draws (the Tool Station's)
-        for (int i = 0; i < inputCount; i++) addSlot(new Slot(inputs, i, inputX(), 49 + (2 * i - inputCount + 1) * 11));
+        for (int i = 0; i < inputCount; i++) {
+            int slot = i;
+            addSlot(new Slot(inputs, i, inputX(), inputY(i, inputCount)) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return accepts(slot, stack);
+                }
+            });
+        }
         addSlot(new Slot(result, 0, resultX(), resultY()) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -90,7 +98,7 @@ public class RecipeStationMenu extends AbstractContainerMenu {
                 super.onTake(player, carried);
             }
         });
-        addStandardInventorySlots(inventory, 8, 144);
+        addStandardInventorySlots(inventory, 8, inventoryY());
     }
 
     public List<StationRecipe> recipes() {
@@ -102,12 +110,25 @@ public class RecipeStationMenu extends AbstractContainerMenu {
         return 179;
     }
 
+    protected int inputY(int slot, int count) {
+        return 49 + (2 * slot - count + 1) * 11;
+    }
+
+    protected int inventoryY() {
+        return 144;
+    }
+
     protected int resultX() {
         return 363;
     }
 
     protected int resultY() {
         return 49;
+    }
+
+    /** True if some recipe has a use for this item in this input slot, however few of it there are. */
+    protected boolean accepts(int slot, ItemStack stack) {
+        return recipes.stream().anyMatch(r -> slot < r.parts().size() && r.parts().get(slot).matches(stack.copyWithCount(64)));
     }
 
     /** The recipes as the inputs would make them, in list order (the fletching table fits any shaft and feather). */

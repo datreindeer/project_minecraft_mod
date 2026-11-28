@@ -14,8 +14,10 @@ import java.util.List;
 import java.util.Locale;
 
 import com.mechanical.ArrowParts;
+import com.mechanical.Bronze;
 import com.mechanical.FletchingMenu;
 import com.mechanical.FletchingRecipes;
+import com.mechanical.Ironworking;
 import com.mechanical.Mechanical;
 import com.mechanical.RecipeStationMenu;
 import com.mechanical.Smithing;
@@ -46,12 +48,14 @@ import net.minecraft.world.item.Items;
  * curve compare against the same tip on a Stick and a Feather (the white mark). Slot positions are FletchingMenu's.
  */
 public class FletchingScreen extends StationScreen<FletchingMenu> {
-    private static final int W = 392, H = 226;
-    private static final int LINE_Y = 26, LINE_STEP = 22, LABEL_X = 31, OPTION_X = 66, ICON = 18, STEP = 19;
-    private static final int CHART_X = 7, CHART_Y = 94, CHART_W = 211, CHART_H = 34, RANGE = 50;
+    private static final int W = 392, H = 240;
+    private static final int LABEL_X = 31, OPTION_X = 66, ICON = 18, STEP = 19, PER_ROW = 8, ROW_STEP = 18;
+    /** Tip, shaft, vanes: where each line's buttons start (shafts and vanes wrap onto a second row) and where its pocket lies. */
+    private static final int[] LINE_Y = {23, 42, 79}, SLOT_Y = {23, 51, 88};
+    private static final int CHART_X = 7, CHART_Y = 119, CHART_W = 211, CHART_H = 24, RANGE = 50;
     /** Blocks of drop the chart's height shows. */
     private static final double CHART_DROP = 14; // the heaviest bolt stays inside
-    private static final int CARD_X = 227, CARD_Y = 25, CARD_W = 158, CARD_H = 194, OUT_X = 293, OUT_Y = 26;
+    private static final int CARD_X = 227, CARD_Y = 25, CARD_W = 158, CARD_H = 208, OUT_X = 293, OUT_Y = 26;
     private static final int GHOST = (0xA8 << 24) | (SLOT_FILL & 0xFFFFFF);
     /** The faint curve of the plain arrow. */
     private static final int PLAIN = 0x80FFF4DC;
@@ -65,6 +69,7 @@ public class FletchingScreen extends StationScreen<FletchingMenu> {
         super.init(); // grows with the window like the other stations, and moves the inventory down
         removeWidget(search); // everything is on show: nothing to search
         search = null;
+        inventoryLabelY += H - 226; // taller than the other stations
     }
 
     // ------------------------------------------------------------------ what is being built
@@ -129,7 +134,7 @@ public class FletchingScreen extends StationScreen<FletchingMenu> {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         HideUi.panel(g, leftPos, topPos, W, H + grow);
         HideUi.seam(g, leftPos + 7, topPos + 20, W - 14);
-        HideUi.seam(g, leftPos + 7, topPos + 129 + grow, CHART_W);
+        HideUi.seam(g, leftPos + 7, topPos + 144 + grow, CHART_W);
         for (int k = 0; k < H + grow - 30; k += 6) { // a stitched line down between the bench and the card
             g.fill(leftPos + 222, topPos + 25 + k, leftPos + 223, topPos + 25 + Math.min(H + grow - 30, k + 3), HideUi.STITCH);
             g.fill(leftPos + 223, topPos + 25 + k, leftPos + 224, topPos + 25 + Math.min(H + grow - 30, k + 3), HideUi.DARK);
@@ -144,8 +149,23 @@ public class FletchingScreen extends StationScreen<FletchingMenu> {
         card(g, r, arrow, stats, plain);
     }
 
-    private static int lineY(int line) {
-        return LINE_Y + line * LINE_STEP;
+    private int optionX(int i) {
+        return leftPos + OPTION_X + i % PER_ROW * STEP;
+    }
+
+    private int optionY(int line, int i) {
+        return topPos + LINE_Y[line] + i / PER_ROW * ROW_STEP;
+    }
+
+    /** A tip button shows what the head is made of, not the whole arrow: flint, claw, the metal's ingot. */
+    private ItemStack material(int row) {
+        StationRecipe r = menu.recipes().get(row);
+        Item result = r.result().get();
+        if (result == Items.ARROW) return new ItemStack(Items.FLINT);
+        if (result == Bronze.BRONZE_ARROW.get() || result == Smithing.BRONZE_BOLT.get()) return new ItemStack(Bronze.BRONZE_INGOT.get());
+        if (result == Smithing.IRON_BOLT.get()) return new ItemStack(Ironworking.WROUGHT_IRON_INGOT.get());
+        if (result == Smithing.STEEL_BOLT.get()) return new ItemStack(Smithing.STEEL_INGOT.get());
+        return new ItemStack(r.parts().get(0).item().get());
     }
 
     /** The shafts or fletchings line 1 and 2 offer; null when the recipe's own part is the only one. */
@@ -154,7 +174,7 @@ public class FletchingScreen extends StationScreen<FletchingMenu> {
     }
 
     private void line(GuiGraphicsExtractor g, StationRecipe r, int row, int line, int mouseX, int mouseY) {
-        int y = topPos + lineY(line);
+        int y = topPos + SLOT_Y[line];
         HideUi.slot(g, leftPos + 8, y);
         StationRecipe.Part part = r.parts().get(line);
         if (menu.getSlot(line).getItem().isEmpty()) {
@@ -171,12 +191,11 @@ public class FletchingScreen extends StationScreen<FletchingMenu> {
                 leftPos + LABEL_X, y + 5, LABEL, false);
         int count = line == 0 ? menu.recipes().size() : options.size();
         for (int i = 0; i < count; i++) {
-            int x = leftPos + OPTION_X + i * STEP;
+            int x = optionX(i), oy = optionY(line, i);
             boolean chosen = line == 0 ? i == row : options.get(i) == (line == 1 ? shaft() : fletching());
-            boolean hover = mouseX >= x && mouseX < x + ICON && mouseY >= y && mouseY < y + ICON;
-            HideUi.row(g, x, y, ICON, ICON, chosen || hover, true);
-            ItemStack icon = line == 0 ? made(recipe(i, shaft(), fletching()), shaft(), fletching()) : new ItemStack(options.get(i));
-            g.item(icon, x + 1, y + 1);
+            boolean hover = mouseX >= x && mouseX < x + ICON && mouseY >= oy && mouseY < oy + ICON;
+            HideUi.row(g, x, oy, ICON, ICON, chosen || hover, true);
+            g.item(line == 0 ? material(i) : new ItemStack(options.get(i)), x + 1, oy + 1);
             boolean have;
             if (line == 0) {
                 StationRecipe.Part tip = menu.recipes().get(i).parts().get(0);
@@ -184,8 +203,8 @@ public class FletchingScreen extends StationScreen<FletchingMenu> {
             } else {
                 have = minecraft.player.getInventory().countItem(options.get(i)) > 0 || menu.getSlot(line).getItem().is(options.get(i));
             }
-            if (!have) g.fill(x + 1, y + 1, x + 17, y + 17, 0xA0160F09);
-            if (chosen) g.outline(x, y, ICON, ICON, GOLD);
+            if (!have) g.fill(x + 1, oy + 1, x + 17, oy + 17, 0xA0160F09);
+            if (chosen) g.outline(x, oy, ICON, ICON, GOLD);
         }
     }
 
@@ -307,9 +326,8 @@ public class FletchingScreen extends StationScreen<FletchingMenu> {
         for (int line = 0; line < 3; line++) {
             if (line > 0 && items(r, line) == null) continue;
             int count = line == 0 ? menu.recipes().size() : items(r, line).size();
-            int y = topPos + lineY(line);
             for (int i = 0; i < count; i++) {
-                int x = leftPos + OPTION_X + i * STEP;
+                int x = optionX(i), y = optionY(line, i);
                 if (mx >= x && mx < x + ICON && my >= y && my < y + ICON) return new int[] {line, i};
             }
         }

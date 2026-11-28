@@ -212,6 +212,11 @@ kurvan). Håll musen över en ikon för att se skillnaden. Fire Arrow har inga v
 | Dried Reed | 3 | 105 % | −0,25 | ×1,5 |
 | Bamboo | 4 | 103 % | ±0 | ×1,2 |
 | Tool Rod | 7 | 97 % | +0,5 | ×0,6 |
+| Bone Tool Rod | 4,5 | 102 % | ±0 | ×0,9 |
+| Copper Tool Rod | 9 | 95 % | +0,5 | ×0,5 |
+| Bronze Tool Rod | 9 | 96 % | +0,75 | ×0,4 |
+| Iron Tool Rod | 10 | 95 % | +1 | ×0,3 |
+| Steel Tool Rod | 9 | 97 % | +1,25 | ×0,2 |
 
 | Styrfjäder | Egenskap | Antal (flint, ben, klo) |
 |---|---|---|
@@ -220,6 +225,11 @@ kurvan). Håll musen över en ikon för att se skillnaden. Fire Arrow har inga v
 | Eagle / Lammergeier Feather | +0,75 skada, fart ×1,04 | 4 |
 | Condor Feather | som Eagle Feather | 6 |
 | Owl / Snowy Owl Feather | ljudlös | 4 |
+| Ostrich / Peacock Feather | som Feather | 6 |
+| Raven / Woodpecker Feather, Heron Plume | som Feather | 4 |
+
+Varje plats tar bara det som går att använda där. Knapparna för spetsen visar materialet (Flint, ben, klo, Bronze
+Ingot, Wrought Iron Ingot, Steel Ingot, Tallow); håll musen över för pilens namn.
 
 Metallspetsar (4 spetsar åt gången) ger alltid 4 pilar. Flint med örn- eller ugglefjäder heter fortfarande
 Eagle-Fletched Arrow och Silent Arrow.

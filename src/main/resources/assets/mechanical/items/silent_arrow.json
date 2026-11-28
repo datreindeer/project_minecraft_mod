@@ -38,6 +38,41 @@
                     "type": "minecraft:model",
                     "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
                   }
+                },
+                {
+                  "when": "bone_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bone_tool_rod"
+                  }
+                },
+                {
+                  "when": "copper_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_copper_tool_rod"
+                  }
+                },
+                {
+                  "when": "bronze_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bronze_tool_rod"
+                  }
+                },
+                {
+                  "when": "iron_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_iron_tool_rod"
+                  }
+                },
+                {
+                  "when": "steel_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_steel_tool_rod"
+                  }
                 }
               ],
               "fallback": {
@@ -106,6 +141,41 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                },
+                {
+                  "when": "bone_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bone_tool_rod"
+                  }
+                },
+                {
+                  "when": "copper_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_copper_tool_rod"
+                  }
+                },
+                {
+                  "when": "bronze_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bronze_tool_rod"
+                  }
+                },
+                {
+                  "when": "iron_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_iron_tool_rod"
+                  }
+                },
+                {
+                  "when": "steel_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_steel_tool_rod"
                   }
                 }
               ],
@@ -176,6 +246,41 @@
                     "type": "minecraft:model",
                     "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
                   }
+                },
+                {
+                  "when": "bone_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bone_tool_rod"
+                  }
+                },
+                {
+                  "when": "copper_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_copper_tool_rod"
+                  }
+                },
+                {
+                  "when": "bronze_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bronze_tool_rod"
+                  }
+                },
+                {
+                  "when": "iron_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_iron_tool_rod"
+                  }
+                },
+                {
+                  "when": "steel_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_steel_tool_rod"
+                  }
                 }
               ],
               "fallback": {
@@ -244,6 +349,561 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                },
+                {
+                  "when": "bone_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bone_tool_rod"
+                  }
+                },
+                {
+                  "when": "copper_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_copper_tool_rod"
+                  }
+                },
+                {
+                  "when": "bronze_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bronze_tool_rod"
+                  }
+                },
+                {
+                  "when": "iron_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_iron_tool_rod"
+                  }
+                },
+                {
+                  "when": "steel_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_steel_tool_rod"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/shaft_stick"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "cases": [
+                {
+                  "when": "eagle_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_eagle_feather"
+                  }
+                },
+                {
+                  "when": "owl_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_owl_feather"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/vane_feather"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "bone_tool_rod",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/arrow/head"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "dried_reed",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_dried_reed"
+                  }
+                },
+                {
+                  "when": "bamboo",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bamboo"
+                  }
+                },
+                {
+                  "when": "tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                },
+                {
+                  "when": "bone_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bone_tool_rod"
+                  }
+                },
+                {
+                  "when": "copper_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_copper_tool_rod"
+                  }
+                },
+                {
+                  "when": "bronze_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bronze_tool_rod"
+                  }
+                },
+                {
+                  "when": "iron_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_iron_tool_rod"
+                  }
+                },
+                {
+                  "when": "steel_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_steel_tool_rod"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/shaft_stick"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "cases": [
+                {
+                  "when": "eagle_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_eagle_feather"
+                  }
+                },
+                {
+                  "when": "owl_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_owl_feather"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/vane_feather"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "copper_tool_rod",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/arrow/head"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "dried_reed",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_dried_reed"
+                  }
+                },
+                {
+                  "when": "bamboo",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bamboo"
+                  }
+                },
+                {
+                  "when": "tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                },
+                {
+                  "when": "bone_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bone_tool_rod"
+                  }
+                },
+                {
+                  "when": "copper_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_copper_tool_rod"
+                  }
+                },
+                {
+                  "when": "bronze_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bronze_tool_rod"
+                  }
+                },
+                {
+                  "when": "iron_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_iron_tool_rod"
+                  }
+                },
+                {
+                  "when": "steel_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_steel_tool_rod"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/shaft_stick"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "cases": [
+                {
+                  "when": "eagle_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_eagle_feather"
+                  }
+                },
+                {
+                  "when": "owl_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_owl_feather"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/vane_feather"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "bronze_tool_rod",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/arrow/head"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "dried_reed",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_dried_reed"
+                  }
+                },
+                {
+                  "when": "bamboo",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bamboo"
+                  }
+                },
+                {
+                  "when": "tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                },
+                {
+                  "when": "bone_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bone_tool_rod"
+                  }
+                },
+                {
+                  "when": "copper_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_copper_tool_rod"
+                  }
+                },
+                {
+                  "when": "bronze_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bronze_tool_rod"
+                  }
+                },
+                {
+                  "when": "iron_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_iron_tool_rod"
+                  }
+                },
+                {
+                  "when": "steel_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_steel_tool_rod"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/shaft_stick"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "cases": [
+                {
+                  "when": "eagle_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_eagle_feather"
+                  }
+                },
+                {
+                  "when": "owl_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_owl_feather"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/vane_feather"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "iron_tool_rod",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/arrow/head"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "dried_reed",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_dried_reed"
+                  }
+                },
+                {
+                  "when": "bamboo",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bamboo"
+                  }
+                },
+                {
+                  "when": "tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                },
+                {
+                  "when": "bone_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bone_tool_rod"
+                  }
+                },
+                {
+                  "when": "copper_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_copper_tool_rod"
+                  }
+                },
+                {
+                  "when": "bronze_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bronze_tool_rod"
+                  }
+                },
+                {
+                  "when": "iron_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_iron_tool_rod"
+                  }
+                },
+                {
+                  "when": "steel_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_steel_tool_rod"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/shaft_stick"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "cases": [
+                {
+                  "when": "eagle_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_eagle_feather"
+                  }
+                },
+                {
+                  "when": "owl_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_owl_feather"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/vane_feather"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "steel_tool_rod",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/arrow/head"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "dried_reed",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_dried_reed"
+                  }
+                },
+                {
+                  "when": "bamboo",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bamboo"
+                  }
+                },
+                {
+                  "when": "tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                },
+                {
+                  "when": "bone_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bone_tool_rod"
+                  }
+                },
+                {
+                  "when": "copper_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_copper_tool_rod"
+                  }
+                },
+                {
+                  "when": "bronze_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bronze_tool_rod"
+                  }
+                },
+                {
+                  "when": "iron_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_iron_tool_rod"
+                  }
+                },
+                {
+                  "when": "steel_tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_steel_tool_rod"
                   }
                 }
               ],

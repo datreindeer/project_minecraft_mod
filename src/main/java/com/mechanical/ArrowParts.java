@@ -8,6 +8,10 @@ import org.jspecify.annotations.Nullable;
 import com.mechanical.wildlife.cold.ColdFauna;
 import com.mechanical.wildlife.desert.DesertFauna;
 import com.mechanical.wildlife.forestbirds.ForestBirdsFauna;
+import com.mechanical.wildlife.savanna.SavannaFauna;
+import com.mechanical.wildlife.temperate.TemperateFauna;
+import com.mechanical.wildlife.warm.WarmFauna;
+import com.mechanical.wildlife.waterfowl.WaterfowlFauna;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -97,14 +101,17 @@ public final class ArrowParts {
 
     /** The shafts, the default first. */
     public static List<Item> shafts() {
-        return List.of(Items.STICK, EarthBlocks.DRIED_REED.get(), Items.BAMBOO, Mechanical.TOOL_ROD.get());
+        return List.of(Items.STICK, EarthBlocks.DRIED_REED.get(), Items.BAMBOO, Mechanical.TOOL_ROD.get(), Smithing.BONE_TOOL_ROD.get(),
+                Smithing.COPPER_TOOL_ROD.get(), Smithing.BRONZE_TOOL_ROD.get(), Smithing.IRON_TOOL_ROD.get(), Smithing.STEEL_TOOL_ROD.get());
     }
 
     /** The fletchings, the default first. */
     public static List<Item> fletchings() {
         return List.of(Items.FEATHER, ForestBirdsFauna.CAPERCAILLIE_TAIL_FEATHER.get(), ColdFauna.BLACK_GROUSE_TAIL_FEATHER.get(),
                 ForestBirdsFauna.EAGLE_FEATHER.get(), ColdFauna.LAMMERGEIER_FEATHER.get(), DesertFauna.CONDOR_FEATHER.get(),
-                ForestBirdsFauna.OWL_FEATHER.get(), ColdFauna.SNOWY_OWL_FEATHER.get());
+                ForestBirdsFauna.OWL_FEATHER.get(), ColdFauna.SNOWY_OWL_FEATHER.get(), SavannaFauna.OSTRICH_FEATHER.get(),
+                WarmFauna.PEACOCK_FEATHER.get(), ForestBirdsFauna.RAVEN_FEATHER.get(), TemperateFauna.WOODPECKER_FEATHER.get(),
+                WaterfowlFauna.HERON_PLUME.get());
     }
 
     private static @Nullable Shaft shaft(Item item) {
@@ -112,6 +119,12 @@ public final class ArrowParts {
         if (item == EarthBlocks.DRIED_REED.get()) return new Shaft(3, 1.05F, -0.25, 1.5F);
         if (item == Items.BAMBOO) return new Shaft(4, 1.03F, 0, 1.2F);
         if (item == Mechanical.TOOL_ROD.get()) return new Shaft(7, 0.97F, 0.5, 0.6F);
+        if (item == Smithing.BONE_TOOL_ROD.get()) return new Shaft(4.5F, 1.02F, 0, 0.9F);
+        // metal rods: heavier than wood, hit harder and rarely break
+        if (item == Smithing.COPPER_TOOL_ROD.get()) return new Shaft(9, 0.95F, 0.5, 0.5F);
+        if (item == Smithing.BRONZE_TOOL_ROD.get()) return new Shaft(9, 0.96F, 0.75, 0.4F);
+        if (item == Smithing.IRON_TOOL_ROD.get()) return new Shaft(10, 0.95F, 1.0, 0.3F);
+        if (item == Smithing.STEEL_TOOL_ROD.get()) return new Shaft(9, 0.97F, 1.25, 0.2F);
         return null;
     }
 
@@ -122,6 +135,9 @@ public final class ArrowParts {
         if (item == ForestBirdsFauna.EAGLE_FEATHER.get() || item == ColdFauna.LAMMERGEIER_FEATHER.get()) return new Vane(ForestBirdsFauna.EAGLE_FEATHER::get, 4);
         if (item == DesertFauna.CONDOR_FEATHER.get()) return new Vane(ForestBirdsFauna.EAGLE_FEATHER::get, 6);
         if (item == ForestBirdsFauna.OWL_FEATHER.get() || item == ColdFauna.SNOWY_OWL_FEATHER.get()) return new Vane(ForestBirdsFauna.OWL_FEATHER::get, 4);
+        if (item == SavannaFauna.OSTRICH_FEATHER.get() || item == WarmFauna.PEACOCK_FEATHER.get()) return new Vane(() -> Items.FEATHER, 6);
+        if (item == ForestBirdsFauna.RAVEN_FEATHER.get() || item == TemperateFauna.WOODPECKER_FEATHER.get()
+                || item == WaterfowlFauna.HERON_PLUME.get()) return new Vane(() -> Items.FEATHER, 4);
         return null;
     }
 
