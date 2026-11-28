@@ -416,9 +416,9 @@ public final class TribeVisits {
             buttons = 0;
         } else if (v != null) {
             key = "greet." + tribe.temperament.id();
-        } else if (t.errand == null && t.isLeader() && t.role() != TribeRole.TRADER) { // a settled camp's leader at home: roads (RoadBuilding), no barter (a caravan's leader is one too: he trades)
+        } else if (t.errand == null && t.isLeader() && t.role() != TribeRole.TRADER) { // a settled camp's leader at home: roads (RoadBuilding), barter too if an elder (a caravan's leader is one too: he trades)
             key = "leader";
-            buttons = 0;
+            if (!t.barters()) buttons = 0;
         } else if (t.role() == TribeRole.TRADER) {
             key = "caravan";
             award(player, "caravan");

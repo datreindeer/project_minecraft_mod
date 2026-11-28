@@ -1060,7 +1060,7 @@ Udda ben och fiskben blir över och går förlorade. **Hide Glue** binder som Co
 - **Tool Station:** alla verktyg med Cordage som bindning (Stone Pickaxe/Axe, Flint Spear, Tusk Dagger, koppar- och
   bronsverktyg utom kniv och såg, Bronze Spear, Bronze Sword) kan skaftas med Hide Glue. Klick i listan tar Cordage om
   man har, annars lim.
-- **Sinew Bow:** Hide Glue i stället för Cordage i Fletching Table.
+- **Sinew Bow:** Hide Glue i stället för Cordage i Tool Station.
 - **Bellows:** `[Planks][Scraped Hide][Planks]` ×2 / `[Hide Glue][Clay Tuyere][Hide Glue]` (i stället för Twine).
 
 ### Garvning
@@ -1551,7 +1551,7 @@ som "bindning"; låses upp när man bär huvudet. Poor Bronze: 70 % hållbarhet.
 - **Bara sten:** taggen `#mechanical:quarry_hammer_mineable` = `#minecraft:base_stone_overworld` (Stone, Granite, Diorite,
   Andesite, Tuff, Deepslate), `#minecraft:base_stone_nether` (Netherrack, Basalt, Blackstone), Cobblestone, Mossy
   Cobblestone, Cobbled Deepslate, Calcite, Dripstone Block, Smooth Basalt, Sandstone, Red Sandstone, End Stone och malmerna.
-  Modden har ingen egen naturlig sten. På allt annat (jord, trä ...) är hammaren som en bar hand.
+  Dessutom all terrakotta, Mudstone, Rock Salt, Cobbled Slate och moddens bergarter (via `base_stone_overworld`). Galena räknas som malm (v0.238.1). Gem-, galena- och bog iron-malm, Rock Salt, kristaller, Amethyst Cluster och lösa ädelstenar ger Mining XP som malm (`#mechanical:mining_xp_ores`). På allt annat (jord, trä ...) är hammaren som en bar hand.
 - Bronsnivå (som Bronze Pickaxe), **halva hackans fart** (3 mot 6), 460 hållbarhet, 1 per block (9 per fullt slag),
   6 skada, långsam (-3.4).
 - **Malm den klarar** (`#mechanical:quarry_ores` = `#c:ores` + ädelstensmalmerna) smulas till sin bergart: den ger det

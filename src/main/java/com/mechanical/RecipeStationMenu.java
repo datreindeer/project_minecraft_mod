@@ -66,8 +66,9 @@ public class RecipeStationMenu extends AbstractContainerMenu {
                 RecipeStationMenu.this.slotsChanged(this);
             }
         };
-        for (int i = 0; i < inputCount; i++) addSlot(new Slot(inputs, i, 80, 35 + (2 * i - inputCount + 1) * 9));
-        addSlot(new Slot(result, 0, 134, 35) {
+        // positions match the pockets RecipeStationScreen draws (the Tool Station's)
+        for (int i = 0; i < inputCount; i++) addSlot(new Slot(inputs, i, inputX(), 49 + (2 * i - inputCount + 1) * 11));
+        addSlot(new Slot(result, 0, resultX(), resultY()) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
@@ -79,6 +80,7 @@ public class RecipeStationMenu extends AbstractContainerMenu {
                 if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
                     if (RecipeStationMenu.this instanceof FletchingMenu) {
                         Skills.addXp(sp, Skill.FLETCHING, 8);
+                        if (carried.has(ArrowParts.BUILD.get())) Skills.award(sp, "wilderness/custom_arrow");
                         if (SkillPerks.FLETCH_EXTRA.roll(sp)) SkillPerks.give(sp, SkillPerks.extra(List.of(carried)));
                     }
                     else if (RecipeStationMenu.this instanceof LeatherworkingMenu || RecipeStationMenu.this instanceof ArmorStationMenu)
@@ -88,18 +90,47 @@ public class RecipeStationMenu extends AbstractContainerMenu {
                 super.onTake(player, carried);
             }
         });
-        addStandardInventorySlots(inventory, 8, 84);
+        addStandardInventorySlots(inventory, 8, 144);
     }
 
     public List<StationRecipe> recipes() {
         return recipes;
     }
 
+    /** Where the input column and the result lie; called from the constructor, so overrides return constants. */
+    protected int inputX() {
+        return 179;
+    }
+
+    protected int resultX() {
+        return 363;
+    }
+
+    protected int resultY() {
+        return 49;
+    }
+
+    /** The recipes as the inputs would make them, in list order (the fletching table fits any shaft and feather). */
+    protected List<StationRecipe> candidates(Container inputs) {
+        return recipes;
+    }
+
+    /** The recipe as a click in the list fills it. */
+    protected StationRecipe toFill(int index) {
+        return recipes.get(index);
+    }
+
+    /** What a matching recipe makes from these inputs. */
+    protected ItemStack assemble(StationRecipe recipe, Container inputs) {
+        return recipe.assemble();
+    }
+
     /** The picked recipe if the inputs fit it, else the fitting recipe that uses the most (5 leather makes a helmet, not boots). */
-    private Optional<StationRecipe> current() {
+    protected Optional<StationRecipe> current() {
         java.util.function.Predicate<StationRecipe> fits = r -> r.isUnlocked(player) && r.matches(inputs.getItems().toArray(ItemStack[]::new));
-        if (selected >= 0 && selected < recipes.size() && fits.test(recipes.get(selected))) return Optional.of(recipes.get(selected));
-        return recipes.stream().filter(fits).max(java.util.Comparator.comparingInt(r -> r.parts().stream().mapToInt(StationRecipe.Part::count).sum()));
+        List<StationRecipe> made = candidates(inputs);
+        if (selected >= 0 && selected < made.size() && fits.test(made.get(selected))) return Optional.of(made.get(selected));
+        return made.stream().filter(fits).max(java.util.Comparator.comparingInt(r -> r.parts().stream().mapToInt(StationRecipe.Part::count).sum()));
     }
 
     private void consume(StationRecipe recipe) {
@@ -120,7 +151,7 @@ public class RecipeStationMenu extends AbstractContainerMenu {
 
     @Override
     public void slotsChanged(Container container) {
-        result.setItem(0, current().map(r -> Bronze.inheritPoor(r.assemble(), inputs)).orElse(ItemStack.EMPTY));
+        result.setItem(0, current().map(r -> Bronze.inheritPoor(assemble(r, inputs), inputs)).orElse(ItemStack.EMPTY));
         broadcastChanges();
     }
 
@@ -140,6 +171,7 @@ public class RecipeStationMenu extends AbstractContainerMenu {
             ItemStack old = inputs.removeItemNoUpdate(i);
             if (!old.isEmpty()) player.getInventory().placeItemBackInInventory(old, Prediction.SERVER_ONLY);
         }
+        recipe = toFill(index); // after the old inputs are back: what is carried decides the parts
         if (recipe.hasParts(player)) {
             int sets = all ? sets(player.getInventory(), recipe) : 1;
             for (int i = 0; i < recipe.parts().size(); i++) {

@@ -62,7 +62,9 @@ public class ToolStationMenu extends AbstractContainerMenu {
                     Skills.addXp(sp, Skill.SMITHING, 10);
                     if (METAL_RODS.contains(inputs.getItem(ROD).getItem())) Skills.award(sp, "bronze_age/better_haft");
                 }
-                for (int i = 0; i < 3; i++) inputs.removeItem(i, 1);
+                current().ifPresent(r -> {
+                    for (int i = 0; i < 3; i++) inputs.removeItem(i, r.need(i, inputs.getItem(i).getItem()));
+                });
                 super.onTake(player, carried);
             }
         });
@@ -71,15 +73,19 @@ public class ToolStationMenu extends AbstractContainerMenu {
         addDataSlot(selected);
     }
 
-    @Override
-    public void slotsChanged(Container container) {
+    /** The recipe the inputs make: the clicked one when its parts fit, else the best fit (own binding and rod; ties: first in ALL). */
+    private java.util.Optional<ToolStationRecipes.Recipe> current() {
         ItemStack head = inputs.getItem(HEAD), binding = inputs.getItem(BINDING), rod = inputs.getItem(ROD);
         ToolStationRecipes.Recipe chosen = selected.get() >= 0 ? ToolStationRecipes.ALL.get(selected.get()) : null;
-        // the clicked recipe wins when its parts fit; otherwise the recipe whose own binding and rod fit best (ties: first in ALL)
-        ItemStack out = ToolStationRecipes.ALL.stream()
+        return ToolStationRecipes.ALL.stream()
                 .filter(r -> r.matches(head, binding, rod) && ToolStationRecipes.isUnlocked(player, r))
-                .max(java.util.Comparator.<ToolStationRecipes.Recipe>comparingInt(r -> r == chosen ? 1 : 0).thenComparingInt(r -> r.score(binding, rod)))
-                .map(r -> Bronze.inheritPoor(build(r, head, binding, rod), inputs))
+                .max(java.util.Comparator.<ToolStationRecipes.Recipe>comparingInt(r -> r == chosen ? 1 : 0).thenComparingInt(r -> r.score(binding, rod)));
+    }
+
+    @Override
+    public void slotsChanged(Container container) {
+        ItemStack out = current()
+                .map(r -> Bronze.inheritPoor(build(r, inputs.getItem(HEAD), inputs.getItem(BINDING), inputs.getItem(ROD)), inputs))
                 .orElse(ItemStack.EMPTY);
         result.setItem(0, out);
         broadcastChanges();
@@ -118,10 +124,11 @@ public class ToolStationMenu extends AbstractContainerMenu {
         int sets = 1;
         if (all) {
             sets = Integer.MAX_VALUE;
-            for (Item part : parts) sets = Math.min(sets, Math.min(player.getInventory().countItem(part), part.getDefaultMaxStackSize()));
+            for (int i = 0; i < 3; i++)
+                sets = Math.min(sets, Math.min(player.getInventory().countItem(parts.get(i)), parts.get(i).getDefaultMaxStackSize()) / recipe.need(i, parts.get(i)));
             sets = Math.max(1, sets);
         }
-        for (int i = 0; i < 3; i++) inputs.setItem(i, take(player.getInventory(), parts.get(i), sets));
+        for (int i = 0; i < 3; i++) inputs.setItem(i, take(player.getInventory(), parts.get(i), sets * recipe.need(i, parts.get(i))));
         return true;
     }
 

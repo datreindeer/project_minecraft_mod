@@ -1,6 +1,289 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mechanical:item/silent_arrow"
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "stick",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/arrow/head"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "dried_reed",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_dried_reed"
+                  }
+                },
+                {
+                  "when": "bamboo",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bamboo"
+                  }
+                },
+                {
+                  "when": "tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/shaft_stick"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "cases": [
+                {
+                  "when": "eagle_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_eagle_feather"
+                  }
+                },
+                {
+                  "when": "owl_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_owl_feather"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/vane_feather"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "dried_reed",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/arrow/head"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "dried_reed",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_dried_reed"
+                  }
+                },
+                {
+                  "when": "bamboo",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bamboo"
+                  }
+                },
+                {
+                  "when": "tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/shaft_stick"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "cases": [
+                {
+                  "when": "eagle_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_eagle_feather"
+                  }
+                },
+                {
+                  "when": "owl_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_owl_feather"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/vane_feather"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "bamboo",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/arrow/head"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "dried_reed",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_dried_reed"
+                  }
+                },
+                {
+                  "when": "bamboo",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bamboo"
+                  }
+                },
+                {
+                  "when": "tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/shaft_stick"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "cases": [
+                {
+                  "when": "eagle_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_eagle_feather"
+                  }
+                },
+                {
+                  "when": "owl_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_owl_feather"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/vane_feather"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "when": "tool_rod",
+        "model": {
+          "type": "minecraft:composite",
+          "models": [
+            {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/arrow/head"
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "cases": [
+                {
+                  "when": "dried_reed",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_dried_reed"
+                  }
+                },
+                {
+                  "when": "bamboo",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_bamboo"
+                  }
+                },
+                {
+                  "when": "tool_rod",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/shaft_tool_rod"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/shaft_stick"
+              }
+            },
+            {
+              "type": "minecraft:select",
+              "property": "minecraft:custom_model_data",
+              "index": 1,
+              "cases": [
+                {
+                  "when": "eagle_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_eagle_feather"
+                  }
+                },
+                {
+                  "when": "owl_feather",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/arrow/vane_owl_feather"
+                  }
+                }
+              ],
+              "fallback": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/arrow/vane_feather"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "mechanical:item/silent_arrow"
+    }
   }
 }

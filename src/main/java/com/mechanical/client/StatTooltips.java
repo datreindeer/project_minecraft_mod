@@ -17,7 +17,6 @@ import com.mechanical.Spinning;
 import com.mechanical.Tinder;
 import com.mechanical.KnifeItem;
 import com.mechanical.Mechanical;
-import com.mechanical.SpecialArrowItem;
 import com.mechanical.Temperature;
 import com.mechanical.TreeChopping;
 
@@ -104,16 +103,7 @@ public final class StatTooltips {
             if (stack.getItem() instanceof net.minecraft.world.item.CrossbowItem) use(lines, Component.translatable(stack.is(com.mechanical.Smithing.STEEL_CROSSBOW.get())
                     ? "tooltip.mechanical.crossbow.all_bolts" : "tooltip.mechanical.crossbow.bolts_only").getString());
         }
-        if (stack.getItem() instanceof SpecialArrowItem arrow) {
-            lines.add(stat("Damage", value(String.format("%.1f", arrow.damage()) + " (arrow: 2.0)")));
-            if (arrow.fire()) lines.add(Component.literal(" Sets the target on fire").withStyle(ChatFormatting.GOLD));
-            if (stack.is(com.mechanical.Smithing.BOLTS)) {
-                lines.add(stat("Armor ignored", value(Math.round(com.mechanical.Smithing.boltPierce(stack) * 100) + "%")));
-                use(lines, stack.is(com.mechanical.Smithing.STEEL_BOLT.get()) ? "Steel Crossbow only" : "Crossbow only");
-            }
-        } else if (stack.is(Items.ARROW)) {
-            lines.add(stat("Damage", value("2.0")));
-        }
+        if (com.mechanical.ArrowParts.isArrow(stack)) arrow(lines, stack);
         if (stack.getItem() instanceof BoneHookRodItem rod) {
             int lure = rod.lureTicks(stack);
             lines.add(stat("Bites", lure > 0 ? Component.literal(String.format(java.util.Locale.ROOT, "%.1f", lure / 20.0F).replace(".0", "") + " s sooner").withStyle(GOOD) : value("normal")));
@@ -137,6 +127,25 @@ public final class StatTooltips {
         if (lines.isEmpty()) return;
         List<Component> tooltip = event.getToolTip();
         tooltip.addAll(Math.min(1, tooltip.size()), lines);
+    }
+
+    /** An arrow's or bolt's numbers, from its tip, shaft and vanes ({@link com.mechanical.ArrowParts}). */
+    private static void arrow(List<Component> lines, ItemStack stack) {
+        var stats = com.mechanical.ArrowParts.stats(stack);
+        var build = com.mechanical.ArrowParts.build(stack);
+        lines.add(Component.translatable("tooltip.mechanical.arrow_parts", new ItemStack(build.shaft()).getHoverName(),
+                new ItemStack(build.fletching()).getHoverName()).withStyle(LABEL));
+        lines.add(stat("Damage", value(String.format(java.util.Locale.ROOT, "%.2f", stats.damage()).replaceAll("0$", "") + " (flint: 2.0)")));
+        lines.add(stat("Speed", value(Math.round(stats.speed() * 100) + "%")));
+        lines.add(stat("Drop at 30 m", value(String.format(java.util.Locale.ROOT, "%.1f m", stats.drop(30)))));
+        lines.add(stat("Breaks", value(Math.round(stats.breaks() * 100) + "%")));
+        if (stats.silent()) lines.add(Component.literal(" Lands without a sound").withStyle(ChatFormatting.GOLD));
+        if (stack.is(Mechanical.FIRE_ARROW.get())) lines.add(Component.literal(" Sets the target on fire").withStyle(ChatFormatting.GOLD));
+        if (stack.is(Mechanical.BARBED_ARROW.get())) lines.add(Component.literal(" Bleeds twice as hard").withStyle(ChatFormatting.GOLD));
+        if (stack.is(com.mechanical.Smithing.BOLTS)) {
+            lines.add(stat("Armor ignored", value(Math.round(com.mechanical.Smithing.boltPierce(stack) * 100) + "%")));
+            use(lines, stack.is(com.mechanical.Smithing.STEEL_BOLT.get()) ? "Steel Crossbow only" : "Crossbow only");
+        }
     }
 
     /** Numbers and what the tool is for, for the mod's own tools. */

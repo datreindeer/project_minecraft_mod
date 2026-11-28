@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /** XP from the vanilla-style events; the mod's own crafts call {@link Skills#addXp} where they happen. */
 @EventBusSubscriber(modid = MODID)
 public final class SkillHooks {
-    private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "ores"));
+    private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(com.mechanical.Mechanical.MODID, "mining_xp_ores"));
 
     private SkillHooks() {}
 

@@ -1,6 +1,8 @@
 {
   "values": [
     "#c:ores",
+    "mechanical:galena_ore",
+    "mechanical:deepslate_galena_ore",
     "mechanical:garnet_ore",
     "mechanical:deepslate_garnet_ore",
     "mechanical:deepslate_ruby_ore",

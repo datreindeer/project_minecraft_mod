@@ -76,7 +76,7 @@ public final class AnimalFear {
     static void onArrowMiss(net.neoforged.neoforge.event.entity.ProjectileImpactEvent event) {
         if (!(event.getProjectile() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow) || arrow.level().isClientSide()
                 || event.getRayTraceResult().getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return;
-        if (arrow.getPickupItemStackOrigin().is(SILENT_ARROWS)) return; // owl-fletched: lands without a sound
+        if (arrow.getPickupItemStackOrigin().is(SILENT_ARROWS) || ArrowParts.stats(arrow.getPickupItemStackOrigin()).silent()) return; // owl-fletched: lands without a sound
         Vec3 hit = event.getRayTraceResult().getLocation();
         var owner = arrow.getOwner();
         // they run from the shooter when he's close enough to be noticed, otherwise just away from the thud

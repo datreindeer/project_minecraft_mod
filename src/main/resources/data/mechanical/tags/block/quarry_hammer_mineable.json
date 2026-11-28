@@ -11,6 +11,10 @@
     "minecraft:sandstone",
     "minecraft:red_sandstone",
     "minecraft:end_stone",
+    "#minecraft:terracotta",
+    "mechanical:mudstone",
+    "mechanical:rock_salt",
+    "mechanical:cobbled_slate",
     "#mechanical:quarry_ores"
   ]
 }

@@ -92,6 +92,28 @@ public final class GuiShots {
         SHOTS.add(new Shot(name, true, server, client, hover));
     }
 
+    private static void fletching(ServerPlayer p, Item shaft, Item vane, int row) {
+        reset(p);
+        var feathers = com.mechanical.ArrowParts.fletchings();
+        int slot = 20;
+        for (Item item : List.of(Items.BAMBOO, Mechanical.TOOL_ROD.get(), feathers.get(3), feathers.get(6), Items.STICK, Items.FEATHER, com.mechanical.Bronze.BRONZE_ARROWHEAD.get()))
+            p.getInventory().setItem(slot++, new ItemStack(item, 12));
+        p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, who) -> new com.mechanical.FletchingMenu(id, inv), Blocks.FLETCHING_TABLE.getName()));
+        p.containerMenu.clickMenuButton(p, com.mechanical.FletchingMenu.PICK_SHAFT + com.mechanical.ArrowParts.shafts().indexOf(shaft));
+        p.containerMenu.clickMenuButton(p, com.mechanical.FletchingMenu.PICK_FLETCHING + feathers.indexOf(vane));
+        p.containerMenu.clickMenuButton(p, row);
+    }
+
+    private static ItemStack[] arrowBuilds() {
+        var feathers = com.mechanical.ArrowParts.fletchings();
+        Item reed = com.mechanical.ArrowParts.shafts().get(1), rod = Mechanical.TOOL_ROD.get(), eagle = feathers.get(3), owl = feathers.get(6);
+        return new ItemStack[] {new ItemStack(Items.ARROW),
+                com.mechanical.ArrowParts.apply(new ItemStack(Items.ARROW), reed, Items.FEATHER),
+                com.mechanical.ArrowParts.apply(new ItemStack(com.mechanical.Bronze.BRONZE_ARROW.get()), Items.BAMBOO, eagle),
+                com.mechanical.ArrowParts.apply(new ItemStack(Mechanical.BONE_ARROW.get()), Items.BAMBOO, owl),
+                com.mechanical.ArrowParts.apply(new ItemStack(com.mechanical.Smithing.STEEL_BOLT.get()), rod, owl)};
+    }
+
     private static void show(Screen screen) {
         Minecraft.getInstance().gui.setScreen(screen);
     }
@@ -319,8 +341,48 @@ public final class GuiShots {
             horse.openCustomInventoryScreen(p);
         }, () -> {}, null);
 
-        for (String station : List.of("tool_station", "fletching_table", "leatherworking_bench", "armor_station", "mold_bench", "kiln", "bloomery_hearth", "furnace_tap", "high_furnace_front"))
+        for (String station : List.of("tool_station", "leatherworking_bench", "armor_station", "mold_bench", "kiln", "bloomery_hearth", "furnace_tap", "high_furnace_front"))
             container("mod_" + station, () -> mod(station));
+        inWorld("box_fletching", p -> fletching(p, Items.STICK, Items.FEATHER, 0), () -> {}, null);
+        inWorld("box_fletching_bronze", p -> fletching(p, Mechanical.TOOL_ROD.get(), com.mechanical.wildlife.forestbirds.ForestBirdsFauna.EAGLE_FEATHER.get(), 3), () -> {}, null);
+        inWorld("box_fletching_fire", p -> fletching(p, Items.STICK, Items.FEATHER, 7), () -> {}, null);
+        // a big window: the table grows like the other stations
+        inWorld("box_fletching_big", p -> fletching(p, Mechanical.TOOL_ROD.get(), Items.FEATHER, 3), () -> {
+            mc.getWindow().setWindowed(1920, 1080);
+            mc.options.guiScale().set(3);
+            mc.resizeGui();
+        }, null);
+        // arrows of several builds stuck in the ground, a loaded crossbow in hand
+        inWorld("box_arrows_ground", p -> {
+            reset(p);
+            ItemStack[] builds = arrowBuilds();
+            for (int i = 0; i < builds.length; i++) {
+                var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(p.level(), stand.x - 1.2 + i * 0.6, stand.y + 0.9, stand.z + 1.4, builds[i], null);
+                arrow.setDeltaMovement(0.25, -0.5, 0.05);
+                p.level().addFreshEntity(arrow);
+            }
+            ItemStack crossbow = new ItemStack(Items.CROSSBOW);
+            crossbow.set(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES,
+                    net.minecraft.world.item.component.ChargedProjectiles.ofNonEmpty(List.of(builds[2].copy())));
+            p.getInventory().setItem(0, crossbow);
+            for (int i = 0; i < builds.length && i < 8; i++) p.getInventory().setItem(i + 1, builds[i]);
+            p.getInventory().setSelectedSlot(0);
+            p.teleportTo(stand.x, stand.y, stand.z);
+            p.setXRot(35);
+        }, () -> {
+            var player = Minecraft.getInstance().player;
+            player.setXRot(35);
+            player.setYRot(0);
+        }, null);
+        inWorld("box_arrows_drawn", p -> {
+            reset(p);
+            p.getInventory().setItem(0, new ItemStack(Items.BOW));
+            p.getInventory().setItem(1, arrowBuilds()[3]);
+            p.getInventory().setSelectedSlot(0);
+        }, () -> {
+            Minecraft.getInstance().player.setXRot(0);
+            Minecraft.getInstance().options.keyUse.setDown(true);
+        }, null);
         toolStation();
         toolVariants();
         crossbows();

@@ -80,7 +80,7 @@ public final class ClientCatalog {
         for (List<ViewerRecipe> src : List.of(js, stations)) {
             for (ViewerRecipe r : src) if (r.unlocked(seen, tools)) unlocked.add(r);
         }
-        unlocked.sort(Comparator.comparing((ViewerRecipe r) -> r.station()).thenComparing(r -> r.output().getHoverName().getString()));
+        unlocked.sort(Comparator.comparing((ViewerRecipe r) -> r.station()).<String>thenComparing(r -> r.output().getHoverName().getString()));
 
         MAKES.clear();
         USES.clear();

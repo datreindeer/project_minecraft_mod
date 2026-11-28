@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "mechanical:item/arrow_parts/pull2/tip_bronze"
+  }
+}

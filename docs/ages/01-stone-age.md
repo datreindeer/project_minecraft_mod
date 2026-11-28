@@ -185,19 +185,52 @@ fjädrar): högre chans och fler, t.ex. Raw Bear Pelt 1–2 i stället för 1.
 **Bone Fish Hook** = Fish Bones + kniv (crafting). Spöet: huvud **Bone Fish Hook**, bindning **Twine**, skaft **Tool Rod**.
 Napp kommer 5 s snabbare (som Lure I, utöver förtrollningar). Hållbarhet 48.
 
+**Sinew Bow** och **Horn Bow** görs i **Tool Station** (v0.239.0): Sinew + Cordage (eller Hide Glue) + Crude Bow; 2 Sinew + 2 Ibex Horn (eller 1 Bighorn Horn) + Sinew Bow. Fletching Table, Armor Station, Leatherworking Bench, Mold Bench och Pattern Bench har samma stora skärm som Tool Station. Alla sex har en sökruta i titelraden (v0.239.2) och blir högre när fönstret har plats, så listan visar fler recept (v0.240.0).
+
 ### Fletching Table (ändrad)
-Högerklicka för att öppna (smyg + högerklick för att placera block mot den). Ser ut som Tool Station: **listan till vänster
-visar allt man kan göra** (alla recept upplåsta från början), tänd när man har delarna, håll musen över för att se delarna,
-klicka för att lägga i dem. Tre platser + resultat:
+Högerklicka för att öppna (smyg + högerklick för att placera block mot den). En pilbyggare med tre rader: **Tip**,
+**Shaft** och **Vanes**, var och en med sin plats och ikoner att klicka på (nedtonade = du har inte delen). Alla recept
+är upplåsta från början. Tre platser + resultat:
 
 | Plats 1 | Plats 2 | Plats 3 | Ger |
 |---|---|---|---|
 | Flint | Stick | Feather | 4 Arrow (vanilla-receptet borttaget) |
 | Fish Bones eller Bone | Stick | Feather | 4 **Bone Arrow** (1,5 skada, vanlig pil 2) |
-| Bear Claw | Stick | Feather | 4 **Barbed Arrow** (3 skada) |
+| Bear Claw, Eagle Talon, Hyena Fang, Centipede Fang eller Viper Fang | Stick | Feather | 4 **Barbed Arrow** (3 skada) |
 | 4 Bronze Arrowhead | Stick | Feather | 4 **Bronze Arrow** (3 skada, går sönder 10 %; bronsåldern) |
-| Tallow | Arrow | Twine | 1 **Fire Arrow** (sätter målet i brand) |
-| Sinew | Crude Bow | Cordage | **Sinew Bow** (full pilskada, 200 i hållbarhet) |
+| Tallow | Arrow | Twine | 1 **Fire Arrow** (sätter målet i brand, behåller pilens skaft och fjäder) |
+
+#### Dynamiska pilar (v0.240.0)
+Tabellen ovan visar spetsen (plats 1). Skaft och styrfjäder väljs fritt (shift-klick lägger i så många som går).
+Till höger visas resultatet, Damage, Speed, Drop 30m (så mycket pilen sjunker på 30 block), Breaks och vad som behövs.
+Under raderna visas flygbanan över 50 block. Allt jämförs med samma spets på Stick + Feather (vita strecket, den svaga
+kurvan). Håll musen över en ikon för att se skillnaden. Fire Arrow har inga val: den behåller pilens delar.
+
+| Skaft | Vikt | Fart | Skada | Går sönder |
+|---|---|---|---|---|
+| Stick | 5 | 100 % | ±0 | ×1 |
+| Dried Reed | 3 | 105 % | −0,25 | ×1,5 |
+| Bamboo | 4 | 103 % | ±0 | ×1,2 |
+| Tool Rod | 7 | 97 % | +0,5 | ×0,6 |
+
+| Styrfjäder | Egenskap | Antal (flint, ben, klo) |
+|---|---|---|
+| Feather | ingen | 4 |
+| Capercaillie Tail / Black Grouse Lyre Feather | som Feather | 6 |
+| Eagle / Lammergeier Feather | +0,75 skada, fart ×1,04 | 4 |
+| Condor Feather | som Eagle Feather | 6 |
+| Owl / Snowy Owl Feather | ljudlös | 4 |
+
+Metallspetsar (4 spetsar åt gången) ger alltid 4 pilar. Flint med örn- eller ugglefjäder heter fortfarande
+Eagle-Fletched Arrow och Silent Arrow.
+
+**Vikt:** spetsens vikt (Bone 3, Flint och klo 4, Fire 4,5, Bronze 6, Bronze Bolt 6, Iron Bolt 6,5, Steel Bolt 7) +
+skaftets + 1. Vikt 10 flyger som vanilla. Tyngre pil sjunker mer (gravitation × vikt/10) och går långsammare
+(fart × (10/vikt)^0,15). Skadan följer farten.
+
+Pilen ritas efter sina delar i luften, i marken, i vilda djur, på spänd båge och på laddat armborst. Advancement
+**Made to Measure** (efter Fletcher). Kod: `ArrowParts`, `FletchingMenu`, `client/FletchingScreen`,
+`client/ArrowClient`; grafik: `scripts/gen_arrow_parts.py`.
 
 ### Leatherworking Bench
 All läder- och pälssömnad (smidd metallrustning görs vid Armor Station i bronsåldern).
@@ -3348,7 +3381,7 @@ riktiga och går att döda; ett skogstroll sover som Mossy Troll Stone i taigan;
 | Stone, Granite, Diorite, Andesite | Släpper **2–4 rocks** i stället för cobblestone (Silk Touch ger blocket). 4 Rock → 1 Cobblestone, 4 Granite/Diorite/Andesite Rock → 1 Granite/Diorite/Andesite |
 | Arrow-recept | Flyttat till **Fletching Table** |
 | Candle-recept | Honeycomb + String → **Tallow + Twine** |
-| Fletching Table | Har ett GUI för pilar och pilbågsuppgraderingar |
+| Fletching Table | Har ett GUI för pilar |
 | Planks | 1 Log → **2** Planks (vanilla 4). Sågen kommer senare |
 | Campfire-recept | Logs + Coal → **Firewood + Sticks** |
 | Campfire placering | Placeras **släckt** |

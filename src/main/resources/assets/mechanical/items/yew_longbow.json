@@ -87,8 +87,130 @@
         "type": "minecraft:composite",
         "models": [
           {
-            "type": "minecraft:model",
-            "model": "mechanical:item/tool_parts/yew_longbow_pulling_0/fixed"
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/bare/mechanical/item/tool_parts/yew_longbow_pulling_0/fixed"
+              },
+              {
+                "type": "minecraft:select",
+                "property": "mechanical:arrow_part",
+                "part": 0,
+                "cases": [
+                  {
+                    "when": "bone",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_tip_bone"
+                    }
+                  },
+                  {
+                    "when": "barbed",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_tip_barbed"
+                    }
+                  },
+                  {
+                    "when": "fire",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_tip_fire"
+                    }
+                  },
+                  {
+                    "when": "bronze",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_tip_bronze"
+                    }
+                  },
+                  {
+                    "when": "bronze_bolt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_tip_bronze_bolt"
+                    }
+                  },
+                  {
+                    "when": "iron_bolt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_tip_iron_bolt"
+                    }
+                  },
+                  {
+                    "when": "steel_bolt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_tip_steel_bolt"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_tip_own"
+                }
+              },
+              {
+                "type": "minecraft:select",
+                "property": "mechanical:arrow_part",
+                "part": 1,
+                "cases": [
+                  {
+                    "when": "dried_reed",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_shaft_dried_reed"
+                    }
+                  },
+                  {
+                    "when": "bamboo",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_shaft_bamboo"
+                    }
+                  },
+                  {
+                    "when": "tool_rod",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_shaft_tool_rod"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_shaft_stick"
+                }
+              },
+              {
+                "type": "minecraft:select",
+                "property": "mechanical:arrow_part",
+                "part": 2,
+                "cases": [
+                  {
+                    "when": "eagle_feather",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_vane_eagle_feather"
+                    }
+                  },
+                  {
+                    "when": "owl_feather",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_vane_owl_feather"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_tool_parts_yew_longbow_pulling_0_fixed_vane_feather"
+                }
+              }
+            ]
           },
           {
             "type": "minecraft:model",
@@ -167,8 +289,130 @@
             "type": "minecraft:composite",
             "models": [
               {
-                "type": "minecraft:model",
-                "model": "mechanical:item/tool_parts/yew_longbow_pulling_1/fixed"
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/bare/mechanical/item/tool_parts/yew_longbow_pulling_1/fixed"
+                  },
+                  {
+                    "type": "minecraft:select",
+                    "property": "mechanical:arrow_part",
+                    "part": 0,
+                    "cases": [
+                      {
+                        "when": "bone",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_tip_bone"
+                        }
+                      },
+                      {
+                        "when": "barbed",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_tip_barbed"
+                        }
+                      },
+                      {
+                        "when": "fire",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_tip_fire"
+                        }
+                      },
+                      {
+                        "when": "bronze",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_tip_bronze"
+                        }
+                      },
+                      {
+                        "when": "bronze_bolt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_tip_bronze_bolt"
+                        }
+                      },
+                      {
+                        "when": "iron_bolt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_tip_iron_bolt"
+                        }
+                      },
+                      {
+                        "when": "steel_bolt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_tip_steel_bolt"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_tip_own"
+                    }
+                  },
+                  {
+                    "type": "minecraft:select",
+                    "property": "mechanical:arrow_part",
+                    "part": 1,
+                    "cases": [
+                      {
+                        "when": "dried_reed",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_shaft_dried_reed"
+                        }
+                      },
+                      {
+                        "when": "bamboo",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_shaft_bamboo"
+                        }
+                      },
+                      {
+                        "when": "tool_rod",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_shaft_tool_rod"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_shaft_stick"
+                    }
+                  },
+                  {
+                    "type": "minecraft:select",
+                    "property": "mechanical:arrow_part",
+                    "part": 2,
+                    "cases": [
+                      {
+                        "when": "eagle_feather",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_vane_eagle_feather"
+                        }
+                      },
+                      {
+                        "when": "owl_feather",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_vane_owl_feather"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_tool_parts_yew_longbow_pulling_1_fixed_vane_feather"
+                    }
+                  }
+                ]
               },
               {
                 "type": "minecraft:model",
@@ -247,8 +491,130 @@
             "type": "minecraft:composite",
             "models": [
               {
-                "type": "minecraft:model",
-                "model": "mechanical:item/tool_parts/yew_longbow_pulling_2/fixed"
+                "type": "minecraft:composite",
+                "models": [
+                  {
+                    "type": "minecraft:model",
+                    "model": "mechanical:item/arrow_parts/bare/mechanical/item/tool_parts/yew_longbow_pulling_2/fixed"
+                  },
+                  {
+                    "type": "minecraft:select",
+                    "property": "mechanical:arrow_part",
+                    "part": 0,
+                    "cases": [
+                      {
+                        "when": "bone",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_tip_bone"
+                        }
+                      },
+                      {
+                        "when": "barbed",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_tip_barbed"
+                        }
+                      },
+                      {
+                        "when": "fire",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_tip_fire"
+                        }
+                      },
+                      {
+                        "when": "bronze",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_tip_bronze"
+                        }
+                      },
+                      {
+                        "when": "bronze_bolt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_tip_bronze_bolt"
+                        }
+                      },
+                      {
+                        "when": "iron_bolt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_tip_iron_bolt"
+                        }
+                      },
+                      {
+                        "when": "steel_bolt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_tip_steel_bolt"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_tip_own"
+                    }
+                  },
+                  {
+                    "type": "minecraft:select",
+                    "property": "mechanical:arrow_part",
+                    "part": 1,
+                    "cases": [
+                      {
+                        "when": "dried_reed",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_shaft_dried_reed"
+                        }
+                      },
+                      {
+                        "when": "bamboo",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_shaft_bamboo"
+                        }
+                      },
+                      {
+                        "when": "tool_rod",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_shaft_tool_rod"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_shaft_stick"
+                    }
+                  },
+                  {
+                    "type": "minecraft:select",
+                    "property": "mechanical:arrow_part",
+                    "part": 2,
+                    "cases": [
+                      {
+                        "when": "eagle_feather",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_vane_eagle_feather"
+                        }
+                      },
+                      {
+                        "when": "owl_feather",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_vane_owl_feather"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_tool_parts_yew_longbow_pulling_2_fixed_vane_feather"
+                    }
+                  }
+                ]
               },
               {
                 "type": "minecraft:model",

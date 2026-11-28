@@ -11,22 +11,388 @@
       "property": "minecraft:use_duration",
       "scale": 0.05,
       "fallback": {
-        "type": "minecraft:model",
-        "model": "mechanical:item/horn_bow_pulling_0"
+        "type": "minecraft:composite",
+        "models": [
+          {
+            "type": "minecraft:model",
+            "model": "mechanical:item/arrow_parts/bare/mechanical/item/horn_bow_pulling_0"
+          },
+          {
+            "type": "minecraft:select",
+            "property": "mechanical:arrow_part",
+            "part": 0,
+            "cases": [
+              {
+                "when": "bone",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_tip_bone"
+                }
+              },
+              {
+                "when": "barbed",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_tip_barbed"
+                }
+              },
+              {
+                "when": "fire",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_tip_fire"
+                }
+              },
+              {
+                "when": "bronze",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_tip_bronze"
+                }
+              },
+              {
+                "when": "bronze_bolt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_tip_bronze_bolt"
+                }
+              },
+              {
+                "when": "iron_bolt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_tip_iron_bolt"
+                }
+              },
+              {
+                "when": "steel_bolt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_tip_steel_bolt"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_tip_own"
+            }
+          },
+          {
+            "type": "minecraft:select",
+            "property": "mechanical:arrow_part",
+            "part": 1,
+            "cases": [
+              {
+                "when": "dried_reed",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_shaft_dried_reed"
+                }
+              },
+              {
+                "when": "bamboo",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_shaft_bamboo"
+                }
+              },
+              {
+                "when": "tool_rod",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_shaft_tool_rod"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_shaft_stick"
+            }
+          },
+          {
+            "type": "minecraft:select",
+            "property": "mechanical:arrow_part",
+            "part": 2,
+            "cases": [
+              {
+                "when": "eagle_feather",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_vane_eagle_feather"
+                }
+              },
+              {
+                "when": "owl_feather",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_vane_owl_feather"
+                }
+              }
+            ],
+            "fallback": {
+              "type": "minecraft:model",
+              "model": "mechanical:item/arrow_parts/pull0/mechanical_item_horn_bow_pulling_0_vane_feather"
+            }
+          }
+        ]
       },
       "entries": [
         {
           "threshold": 0.65,
           "model": {
-            "type": "minecraft:model",
-            "model": "mechanical:item/horn_bow_pulling_1"
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/bare/mechanical/item/horn_bow_pulling_1"
+              },
+              {
+                "type": "minecraft:select",
+                "property": "mechanical:arrow_part",
+                "part": 0,
+                "cases": [
+                  {
+                    "when": "bone",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_tip_bone"
+                    }
+                  },
+                  {
+                    "when": "barbed",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_tip_barbed"
+                    }
+                  },
+                  {
+                    "when": "fire",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_tip_fire"
+                    }
+                  },
+                  {
+                    "when": "bronze",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_tip_bronze"
+                    }
+                  },
+                  {
+                    "when": "bronze_bolt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_tip_bronze_bolt"
+                    }
+                  },
+                  {
+                    "when": "iron_bolt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_tip_iron_bolt"
+                    }
+                  },
+                  {
+                    "when": "steel_bolt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_tip_steel_bolt"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_tip_own"
+                }
+              },
+              {
+                "type": "minecraft:select",
+                "property": "mechanical:arrow_part",
+                "part": 1,
+                "cases": [
+                  {
+                    "when": "dried_reed",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_shaft_dried_reed"
+                    }
+                  },
+                  {
+                    "when": "bamboo",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_shaft_bamboo"
+                    }
+                  },
+                  {
+                    "when": "tool_rod",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_shaft_tool_rod"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_shaft_stick"
+                }
+              },
+              {
+                "type": "minecraft:select",
+                "property": "mechanical:arrow_part",
+                "part": 2,
+                "cases": [
+                  {
+                    "when": "eagle_feather",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_vane_eagle_feather"
+                    }
+                  },
+                  {
+                    "when": "owl_feather",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_vane_owl_feather"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull1/mechanical_item_horn_bow_pulling_1_vane_feather"
+                }
+              }
+            ]
           }
         },
         {
           "threshold": 0.9,
           "model": {
-            "type": "minecraft:model",
-            "model": "mechanical:item/horn_bow_pulling_2"
+            "type": "minecraft:composite",
+            "models": [
+              {
+                "type": "minecraft:model",
+                "model": "mechanical:item/arrow_parts/bare/mechanical/item/horn_bow_pulling_2"
+              },
+              {
+                "type": "minecraft:select",
+                "property": "mechanical:arrow_part",
+                "part": 0,
+                "cases": [
+                  {
+                    "when": "bone",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_tip_bone"
+                    }
+                  },
+                  {
+                    "when": "barbed",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_tip_barbed"
+                    }
+                  },
+                  {
+                    "when": "fire",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_tip_fire"
+                    }
+                  },
+                  {
+                    "when": "bronze",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_tip_bronze"
+                    }
+                  },
+                  {
+                    "when": "bronze_bolt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_tip_bronze_bolt"
+                    }
+                  },
+                  {
+                    "when": "iron_bolt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_tip_iron_bolt"
+                    }
+                  },
+                  {
+                    "when": "steel_bolt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_tip_steel_bolt"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_tip_own"
+                }
+              },
+              {
+                "type": "minecraft:select",
+                "property": "mechanical:arrow_part",
+                "part": 1,
+                "cases": [
+                  {
+                    "when": "dried_reed",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_shaft_dried_reed"
+                    }
+                  },
+                  {
+                    "when": "bamboo",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_shaft_bamboo"
+                    }
+                  },
+                  {
+                    "when": "tool_rod",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_shaft_tool_rod"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_shaft_stick"
+                }
+              },
+              {
+                "type": "minecraft:select",
+                "property": "mechanical:arrow_part",
+                "part": 2,
+                "cases": [
+                  {
+                    "when": "eagle_feather",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_vane_eagle_feather"
+                    }
+                  },
+                  {
+                    "when": "owl_feather",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_vane_owl_feather"
+                    }
+                  }
+                ],
+                "fallback": {
+                  "type": "minecraft:model",
+                  "model": "mechanical:item/arrow_parts/pull2/mechanical_item_horn_bow_pulling_2_vane_feather"
+                }
+              }
+            ]
           }
         }
       ]

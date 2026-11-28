@@ -31,7 +31,6 @@ import com.mechanical.viewer.SeenItems;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,7 +48,7 @@ import net.minecraft.world.item.ItemStack;
  * Right: head, binding and rod pockets with a faded ghost of what goes there and which parts would do, the result, and
  * a ledger of what each part does to durability, speed and damage. Slot positions are ToolStationMenu's.
  */
-public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> {
+public class ToolStationScreen extends StationScreen<ToolStationMenu> {
     private static final String[] PARTS = {"head", "binding", "rod"}, BOW_PARTS = {"string", "grip", "stave"}, ROD_PARTS = {"hook", "line", "rod"},
             CROSSBOW_PARTS = {"prod", "string", "stock"};
     private static final int W = 392, H = 226;
@@ -67,7 +66,11 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
 
     public ToolStationScreen(ToolStationMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, W, H);
-        inventoryLabelY = 133;
+    }
+
+    /** Recipes the well holds: two columns, three rows and those the screen has grown by. */
+    private int shownRecipes() {
+        return 2 * (3 + grow / ROW_PITCH);
     }
 
     @Override
@@ -87,7 +90,7 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
         byType.clear();
         for (int i = 0; i < ToolStationRecipes.ALL.size(); i++) {
             Recipe r = ToolStationRecipes.ALL.get(i);
-            if (ToolStationRecipes.isUnlocked(minecraft.player, r)) byType.computeIfAbsent(type(r), k -> new ArrayList<>()).add(i);
+            if (ToolStationRecipes.isUnlocked(minecraft.player, r) && found(new ItemStack(r.result().get()))) byType.computeIfAbsent(type(r), k -> new ArrayList<>()).add(i);
         }
         known = ToolStationRecipes.TYPES.stream().filter(byType::containsKey).toList();
     }
@@ -138,6 +141,7 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
     /** The slot's name for this kind of recipe: head, binding, rod; string, grip, stave; hook, line, rod. */
     public static String partKey(@Nullable Recipe r, int part) {
         ToolParts.Kind kind = r == null ? ToolParts.Kind.TOOL : r.kind();
+        if (kind == ToolParts.Kind.FIXED && type(r).equals("bow")) kind = ToolParts.Kind.BOW; // the Sinew and Horn Bow upgrades
         return (kind == ToolParts.Kind.BOW ? BOW_PARTS : kind == ToolParts.Kind.CROSSBOW ? CROSSBOW_PARTS : kind == ToolParts.Kind.FISHING_ROD ? ROD_PARTS : PARTS)[part];
     }
 
@@ -173,7 +177,7 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
             }
             String picked = type();
             List<Integer> list = picked == null ? List.of() : recipes(picked);
-            int row = rowAt(event.x(), event.y(), Math.min(6, list.size()));
+            int row = rowAt(event.x(), event.y(), Math.min(shownRecipes(), list.size()));
             if (row >= 0) {
                 // shift-click: fill as many sets as the inventory has
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, list.get(row) + (event.hasShiftDown() ? RecipeStationMenu.FILL_ALL : 0));
@@ -196,13 +200,13 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
         seen = SeenItems.seen(minecraft.player);
         refresh();
         int x0 = leftPos, y0 = topPos;
-        HideUi.panel(g, x0, y0, W, H);
+        HideUi.panel(g, x0, y0, W, H + grow);
         HideUi.seam(g, x0 + 7, y0 + 20, W - 14);
-        HideUi.seam(g, x0 + 7, y0 + 129, LIST_W);
+        HideUi.seam(g, x0 + 7, y0 + 129 + grow, LIST_W);
         // a stitched line down between the lists and the bench
-        for (int k = 0; k < H - 30; k += 6) {
-            g.fill(x0 + 172, y0 + 25 + k, x0 + 173, y0 + 25 + Math.min(H - 30, k + 3), HideUi.STITCH);
-            g.fill(x0 + 173, y0 + 25 + k, x0 + 174, y0 + 25 + Math.min(H - 30, k + 3), HideUi.DARK);
+        for (int k = 0; k < H + grow - 30; k += 6) {
+            g.fill(x0 + 172, y0 + 25 + k, x0 + 173, y0 + 25 + Math.min(H + grow - 30, k + 3), HideUi.STITCH);
+            g.fill(x0 + 173, y0 + 25 + k, x0 + 174, y0 + 25 + Math.min(H + grow - 30, k + 3), HideUi.DARK);
         }
         for (Slot s : menu.slots) if (s.index > ToolStationMenu.RESULT) HideUi.slot(g, x0 + s.x - 1, y0 + s.y - 1);
         typeGrid(g, mouseX, mouseY);
@@ -233,16 +237,17 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
     }
 
     private void recipeWell(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        HideUi.inset(g, leftPos + LIST_X, topPos + LIST_Y, LIST_W, LIST_H);
+        HideUi.inset(g, leftPos + LIST_X, topPos + LIST_Y, LIST_W, LIST_H + grow);
         String picked = type();
         if (picked == null) {
-            wrapped(g, Component.translatable("gui.mechanical.tool_station.none_known"), leftPos + LIST_X + 6, topPos + LIST_Y + 18, LIST_W - 12, DIM);
+            wrapped(g, searching() ? Component.translatableWithFallback("gui.mechanical.station.no_match", "Nothing matches the search.")
+                    : Component.translatable("gui.mechanical.tool_station.none_known"), leftPos + LIST_X + 6, topPos + LIST_Y + 18, LIST_W - 12, DIM);
             return;
         }
-        // shortcut: six recipes fit (no type has more today); add scrolling when one gets a seventh
+        // shortcut: no scrolling; six fit at the smallest height (no type has more today), the search narrows them
         List<Integer> list = recipes(picked);
-        int hover = rowAt(mouseX, mouseY, Math.min(6, list.size()));
-        for (int i = 0; i < Math.min(6, list.size()); i++) {
+        int hover = rowAt(mouseX, mouseY, Math.min(shownRecipes(), list.size()));
+        for (int i = 0; i < Math.min(shownRecipes(), list.size()); i++) {
             Recipe r = ToolStationRecipes.ALL.get(list.get(i));
             int[] p = rowPos(i);
             boolean selected = list.get(i) == menu.selected(), has = ToolStationRecipes.hasParts(minecraft.player, r);
@@ -270,6 +275,8 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
             if (placed.isEmpty() && r != null) ghost(g, new ItemStack(r.parts().get(i)), x + 1, y + 1);
             g.text(font, Component.translatable("gui.mechanical.tool_station." + partKey(r, i)), x + 22, y + 1, LABEL, false);
             Hint hint = hint(r, i, placed);
+            int need = r == null ? 1 : r.need(i, r.parts().get(i));
+            if (hint != null && need > 1 && placed.getCount() < need) hint = new Hint(Component.literal(need + "× ").append(hint.text), hint.colour, hint.tip);
             if (hint != null) g.text(font, cut(hint.text, leftPos + OUT_X - 34 - (x + 22)), x + 22, y + 10, hint.colour, false);
         }
         // the lashing: a cord from each pocket gathered into the arrow, gold once the parts make a tool
@@ -321,12 +328,12 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
     /** The stats box: the tool's base stats, a row per part with what it does to each, and the result. */
     private void ledger(GuiGraphicsExtractor g, @Nullable Recipe r) {
         int bx = leftPos + BOX_X, by = topPos + BOX_Y;
-        HideUi.inset(g, bx, by, BOX_W, BOX_H);
+        HideUi.inset(g, bx, by, BOX_W, BOX_H + grow);
         int x = bx + 6, w = BOX_W - 12, y = by + 6;
         if (r == null) {
             List<FormattedCharSequence> pick = font.split(Component.translatable("gui.mechanical.tool_station.pick"), w),
                     how = font.split(Component.translatable("gui.mechanical.tool_station.how", 0.5), w);
-            int ty = by + (BOX_H - (pick.size() + how.size()) * 10 - 9) / 2;
+            int ty = by + (BOX_H + grow - (pick.size() + how.size()) * 10 - 9) / 2;
             for (FormattedCharSequence line : pick) {
                 g.text(font, line, x, ty, TEXT, false);
                 ty += 10;
@@ -387,7 +394,7 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
             numbers(g, col, y + 4, new String[] {"×" + factor(Bronze.POOR_DURABILITY), "", ""}, new int[] {BAD, 0, 0});
             y += 16;
         }
-        y = Math.max(y, by + BOX_H - 18);
+        y = Math.max(y, by + BOX_H + grow - 18);
         HideUi.seam(g, bx + 3, y, BOX_W - 6);
         y += 5;
         ToolStats.Stats now = ToolStats.of(out);
@@ -503,15 +510,16 @@ public class ToolStationScreen extends AbstractContainerScreen<ToolStationMenu> 
         }
         String picked = type();
         List<Integer> list = picked == null ? List.of() : recipes(picked);
-        int row = rowAt(mouseX, mouseY, Math.min(6, list.size()));
+        int row = rowAt(mouseX, mouseY, Math.min(shownRecipes(), list.size()));
         if (row >= 0) {
             Recipe r = ToolStationRecipes.ALL.get(list.get(row));
             List<Component> lines = new ArrayList<>();
             lines.add(new ItemStack(r.result().get()).getHoverName());
             List<Item> parts = r.parts(minecraft.player.getInventory());
             for (int i = 0; i < 3; i++) {
-                boolean has = minecraft.player.getInventory().countItem(parts.get(i)) > 0;
-                lines.add(Component.translatable("gui.mechanical.tool_station." + partKey(r, i)).append(": ").append(new ItemStack(parts.get(i)).getHoverName())
+                int need = r.need(i, parts.get(i));
+                boolean has = minecraft.player.getInventory().countItem(parts.get(i)) >= need;
+                lines.add(Component.translatable("gui.mechanical.tool_station." + partKey(r, i)).append(need > 1 ? ": " + need + "× " : ": ").append(new ItemStack(parts.get(i)).getHoverName())
                         .withStyle(has ? ChatFormatting.GREEN : ChatFormatting.RED));
             }
             g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);

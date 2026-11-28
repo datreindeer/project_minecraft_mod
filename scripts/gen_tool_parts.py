@@ -568,10 +568,26 @@ def build_ranged(name, frames, zone_of, slots, sheets):
             return {k: swap(v) for k, v in node.items()}
         return [swap(v) for v in node] if isinstance(node, list) else node
 
-    data = swap(json.loads(path.read_text(encoding="utf-8") if path.exists() else jar.read(f"assets/{ns}/items/{name}.json")))
+    data = swap(unwrap(json.loads(path.read_text(encoding="utf-8") if path.exists() else jar.read(f"assets/{ns}/items/{name}.json"))))
     assert json.dumps(data).count("minecraft:composite") == len(frames), name
     write_json(path, data)
     return count
+
+
+BARE = "mechanical:item/arrow_parts/bare/"
+
+
+def unwrap(node):
+    """Undo an earlier run: a composite starting with a bare layer is the model it was cut from."""
+    if isinstance(node, list):
+        return [unwrap(v) for v in node]
+    if not isinstance(node, dict):
+        return node
+    first = (node.get("models") or [{}])[0] if node.get("type") == "minecraft:composite" else {}
+    if str(first.get("model", "")).startswith(BARE):
+        ns, path = first["model"][len(BARE):].split("/", 1)
+        return {"type": "minecraft:model", "model": f"{ns}:{path}"}
+    return {k: unwrap(v) for k, v in node.items()}
 
 
 def main():

@@ -52,6 +52,7 @@ public final class ToolStationRecipes {
         public List<Item> options(int slot) {
             Item own = parts().get(slot);
             if (dynamic()) return ToolParts.options(kind, slot, head.get(), own);
+            if (slot == 1 && isHornBow()) return List.of(own, com.mechanical.wildlife.desert.DesertFauna.BIGHORN_HORN.get());
             return slot == 1 && gluable() ? List.of(own, Kettle.HIDE_GLUE.get()) : List.of(own);
         }
 
@@ -62,12 +63,22 @@ public final class ToolStationRecipes {
 
         /** The parts this inventory would use: its own where it has them, else the first allowed one it has (Hide Glue for Cordage). */
         public List<Item> parts(Inventory inventory) {
-            return List.of(pick(inventory, head.get(), options(0)), pick(inventory, binding.get(), options(1)), pick(inventory, rod.get(), options(2)));
+            return List.of(pick(inventory, 0), pick(inventory, 1), pick(inventory, 2));
         }
 
-        private static Item pick(Inventory inventory, Item preferred, List<Item> allowed) {
-            if (inventory.countItem(preferred) > 0) return preferred;
-            return allowed.stream().filter(i -> inventory.countItem(i) > 0).findFirst().orElse(preferred);
+        private Item pick(Inventory inventory, int slot) {
+            Item preferred = parts().get(slot);
+            if (inventory.countItem(preferred) >= need(slot, preferred)) return preferred;
+            return options(slot).stream().filter(i -> inventory.countItem(i) >= need(slot, i)).findFirst().orElse(preferred);
+        }
+
+        /** How many of {@code item} slot 0-2 uses: one, except the Horn Bow's 2 Sinew and 2 Ibex Horns (or 1 Bighorn Horn). */
+        public int need(int slot, Item item) {
+            return isHornBow() && (slot == 0 || slot == 1 && item == parts().get(1)) ? 2 : 1;
+        }
+
+        private boolean isHornBow() {
+            return result.get() == com.mechanical.wildlife.mountain.MountainFauna.HORN_BOW.get();
         }
 
         /** Hafting with Hide Glue (Kettle) instead of a Cordage lashing. */
@@ -76,7 +87,8 @@ public final class ToolStationRecipes {
         }
 
         public boolean matches(ItemStack head, ItemStack binding, ItemStack rod) {
-            return takesHead(head) && options(1).contains(binding.getItem()) && options(2).contains(rod.getItem());
+            return takesHead(head) && options(1).contains(binding.getItem()) && options(2).contains(rod.getItem())
+                    && head.getCount() >= need(0, head.getItem()) && binding.getCount() >= need(1, binding.getItem());
         }
 
         /** Whether this head goes in: the recipe's own, or any allowed bowstring. */
@@ -202,7 +214,14 @@ public final class ToolStationRecipes {
             new Recipe(() -> Items.CROSSBOW, Smithing.IRON_CROSSBOW_PROD, () -> com.mechanical.wildlife.Wildlife.SINEW.get(), Mechanical.TOOL_ROD,
                     s -> s.is(Smithing.IRON_CROSSBOW_PROD.get()), ToolParts.Kind.CROSSBOW),
             new Recipe(() -> Smithing.STEEL_CROSSBOW.get(), Smithing.STEEL_CROSSBOW_PROD, () -> com.mechanical.wildlife.Wildlife.SINEW.get(), Mechanical.TOOL_ROD,
-                    s -> s.is(Smithing.STEEL_CROSSBOW_PROD.get()), ToolParts.Kind.CROSSBOW));
+                    s -> s.is(Smithing.STEEL_CROSSBOW_PROD.get()), ToolParts.Kind.CROSSBOW),
+            // the bow upgrades: sinew glued along a Crude Bow; horn glued over a Sinew Bow ("binding" = the horn)
+            new Recipe(() -> Mechanical.SINEW_BOW.get(), () -> com.mechanical.wildlife.Wildlife.SINEW.get(), Mechanical.CORDAGE, () -> Mechanical.CRUDE_BOW.get(),
+                    s -> s.is(Mechanical.CRUDE_BOW.get()), ToolParts.Kind.FIXED),
+            new Recipe(() -> com.mechanical.wildlife.mountain.MountainFauna.HORN_BOW.get(), () -> com.mechanical.wildlife.Wildlife.SINEW.get(),
+                    () -> com.mechanical.wildlife.mountain.MountainFauna.IBEX_HORN.get(), () -> Mechanical.SINEW_BOW.get(),
+                    s -> s.is(com.mechanical.wildlife.mountain.MountainFauna.IBEX_HORN.get()) || s.is(com.mechanical.wildlife.desert.DesertFauna.BIGHORN_HORN.get()),
+                    ToolParts.Kind.FIXED));
 
     public static boolean isUnlocked(Player player, Recipe recipe) {
         return player.getData(Mechanical.UNLOCKED_TOOLS).contains(recipe.id());
@@ -210,7 +229,8 @@ public final class ToolStationRecipes {
 
     /** True if the player's inventory holds every part of the recipe. */
     public static boolean hasParts(Player player, Recipe recipe) {
-        return recipe.parts(player.getInventory()).stream().allMatch(part -> player.getInventory().countItem(part) > 0); // by item: Poor Bronze parts count too
+        List<Item> parts = recipe.parts(player.getInventory()); // by item: Poor Bronze parts count too
+        return java.util.stream.IntStream.range(0, 3).allMatch(i -> player.getInventory().countItem(parts.get(i)) >= recipe.need(i, parts.get(i)));
     }
 
     @SubscribeEvent

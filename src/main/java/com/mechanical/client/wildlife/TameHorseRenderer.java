@@ -64,6 +64,7 @@ public class TameHorseRenderer extends MobRenderer<TameHorse, WildAnimalRenderSt
         // shortcut: every horse armour is drawn with the leather texture (only leather is reachable yet); give the metal ones their own when they come back
         state.armorColor = armor.isEmpty() ? 0 : armor.is(Items.LEATHER_HORSE_ARMOR) ? ARGB.opaque(DyedItemColor.getOrDefault(armor, DyedItemColor.LEATHER_COLOR)) : -1;
         state.arrowCount = horse.getArrowCount();
+        state.arrows = horse.getData(com.mechanical.ArrowWounds.STUCK);
         state.entityId = horse.getId();
         state.swimming = horse.isInWater() && !horse.onGround() && horse.isAlive();
         state.swimSink = 0.0F;

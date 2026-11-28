@@ -39,6 +39,7 @@ public class StuckArrowLayer extends RenderLayer<WildAnimalRenderState, EntityMo
         for (int i = 0; i < state.arrowCount; i++) {
             int pick = random.nextInt(cubes[0]);
             float mx = random.nextFloat(), my = random.nextFloat(), mz = random.nextFloat();
+            String[] look = state.arrows.isEmpty() ? null : com.mechanical.ArrowParts.look(state.arrows.get(i % state.arrows.size()));
             int[] n = {0};
             getParentModel().root().visit(poseStack, (pose, path, index, cube) -> {
                 if (n[0]++ != pick) return;
@@ -50,7 +51,8 @@ public class StuckArrowLayer extends RenderLayer<WildAnimalRenderState, EntityMo
                 float dx = -(mx * 2 - 1), dy = -(my * 2 - 1), dz = -(mz * 2 - 1);
                 at.rotateDegrees(Axis.YP, (float) Math.toDegrees(Math.atan2(dx, dz)) - 90.0F);
                 at.rotateDegrees(Axis.ZP, (float) Math.toDegrees(Math.atan2(dy, Mth.sqrt(dx * dx + dz * dz))));
-                collector.submitModel(arrow, arrowState, at, TippableArrowRenderer.NORMAL_ARROW_LOCATION, lightCoords,
+                if (look != null) com.mechanical.client.ArrowClient.submitParts(arrow, arrowState, look, at, collector, lightCoords, state.outlineColor);
+                else collector.submitModel(arrow, arrowState, at, TippableArrowRenderer.NORMAL_ARROW_LOCATION, lightCoords,
                         OverlayTexture.NO_OVERLAY, state.outlineColor);
             });
         }

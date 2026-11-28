@@ -24,6 +24,8 @@ public class WildAnimalRenderState extends LivingEntityRenderState {
     public boolean dozing;
     /** Arrows stuck in the body (ArrowWounds; synced through vanilla's arrow count). */
     public int arrowCount;
+    /** The stuck arrows, for their parts. */
+    public java.util.List<net.minecraft.world.item.ItemStack> arrows = java.util.List.of();
     /** Entity id: seeds where the stuck arrows sit, so they stay put. */
     public int entityId;
     /** Predators: crouched stalking, 0..1 head thrown back howling/roaring, in the air pouncing. */

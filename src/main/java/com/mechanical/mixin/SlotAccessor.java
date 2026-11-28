@@ -12,4 +12,9 @@ public interface SlotAccessor {
     @Mutable
     @Accessor("x")
     void mechanical$setX(int x);
+
+    /** Station screens that grow with the window move the inventory down (client.StationScreen). */
+    @Mutable
+    @Accessor("y")
+    void mechanical$setY(int y);
 }

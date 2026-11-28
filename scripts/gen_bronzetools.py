@@ -112,11 +112,16 @@ patch_tag(D / "minecraft/tags/item/enchantable/mining.json", [M + "bronze_quarry
 
 # quarry hammer: what it breaks (the mod has no stone of its own; its ores sit in vanilla stone, deepslate, sandstone)
 GEM_ORES = [M + (f"{g['name']}_ore" if h == "stone" else f"{h}_{g['name']}_ore") for g in GEMS if g["kind"] == "ore" for h in g["hosts"]]
-w(D / "mechanical/tags/block/quarry_ores.json", {"values": ["#c:ores"] + GEM_ORES})
+w(D / "mechanical/tags/block/quarry_ores.json", {"values": ["#c:ores", M + "galena_ore", M + "deepslate_galena_ore"] + GEM_ORES})
+# Mining XP as an ore (SkillHooks): the ores, bog iron, rock salt, crystals and loose gem pebbles
+w(D / "mechanical/tags/block/mining_xp_ores.json", {"values": ["#mechanical:quarry_ores", M + "bog_iron_ore", M + "rock_salt", "minecraft:amethyst_cluster"]
+    + [M + f"{size}_{g['name']}_crystal" for g in GEMS if g["kind"] == "crystal" for size in ("small", "medium", "large")]
+    + [M + f"loose_{g['name']}" for g in GEMS if g["kind"] == "pebble"]})
 w(D / "mechanical/tags/block/quarry_hammer_mineable.json", {"values": [
     "#minecraft:base_stone_overworld", "#minecraft:base_stone_nether", "minecraft:cobblestone", "minecraft:mossy_cobblestone",
     "minecraft:cobbled_deepslate", "minecraft:calcite", "minecraft:dripstone_block", "minecraft:smooth_basalt",
-    "minecraft:sandstone", "minecraft:red_sandstone", "minecraft:end_stone", "#mechanical:quarry_ores"]})
+    "minecraft:sandstone", "minecraft:red_sandstone", "minecraft:end_stone", "#minecraft:terracotta", M + "mudstone", M + "rock_salt",
+    M + "cobbled_slate", "#mechanical:quarry_ores"]})
 
 w(D / "mechanical/damage_type/hot_metal.json", {"exhaustion": 0.1, "message_id": "mechanical.hot_metal", "scaling": "never"})
 patch_tag(D / "minecraft/tags/damage_type/is_fire.json", [M + "hot_metal"])

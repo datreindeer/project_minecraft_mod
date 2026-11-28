@@ -153,7 +153,7 @@ final class QuestBook {
         advancements.tree().roots().forEach(root -> {
             if (root.advancement().display().isPresent()) roots.add(root);
         });
-        roots.sort(Comparator.<AdvancementNode>comparingInt(n -> QuestData.chapterOrder(n.holder().id())).thenComparing(n -> n.holder().id().toString()));
+        roots.sort(Comparator.<AdvancementNode>comparingInt(n -> QuestData.chapterOrder(n.holder().id())).<String>thenComparing(n -> n.holder().id().toString()));
         for (AdvancementNode root : roots) {
             Chapter chapter = new Chapter(quest(advancements, root, null));
             for (Quest q : chapter.quests) {
@@ -181,7 +181,7 @@ final class QuestBook {
             if (c.advancement().display().isPresent()) children.add(c);
         });
         // the client keeps children in no order: back to the generator's
-        children.sort(Comparator.<AdvancementNode>comparingInt(n -> QuestData.order(n.holder().id())).thenComparing(n -> n.holder().id().toString()));
+        children.sort(Comparator.<AdvancementNode>comparingInt(n -> QuestData.order(n.holder().id())).<String>thenComparing(n -> n.holder().id().toString()));
         for (AdvancementNode child : children) q.next.add(quest(advancements, child, q));
         return q;
     }

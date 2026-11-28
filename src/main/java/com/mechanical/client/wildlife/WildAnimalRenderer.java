@@ -51,6 +51,7 @@ public class WildAnimalRenderer<T extends WildAnimal> extends MobRenderer<T, Wil
         state.charging = entity.isCharging();
         state.dozing = entity.isDozing();
         state.arrowCount = entity.getArrowCount();
+        state.arrows = entity.getData(com.mechanical.ArrowWounds.STUCK);
         state.entityId = entity.getId();
         if (entity instanceof com.mechanical.wildlife.Predator predator) {
             state.crouching = predator.isCrouching();

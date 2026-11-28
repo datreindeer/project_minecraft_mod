@@ -23,20 +23,19 @@ public class MechanicalClient {
         event.register(com.mechanical.Smelting.FURNACE_MENU.get(), FurnaceScreen::new);
         event.register(com.mechanical.HighFurnace.HIGH_FURNACE_MENU.get(), HighFurnaceScreen::new);
         event.<com.mechanical.PatternBenchBlock.Menu, RecipeStationScreen<com.mechanical.PatternBenchBlock.Menu>>register(com.mechanical.HighFurnace.PATTERN_BENCH_MENU.get(), (menu, inventory, title) ->
-                new RecipeStationScreen<>(menu, inventory, title, net.minecraft.resources.Identifier.fromNamespaceAndPath(com.mechanical.Mechanical.MODID, "textures/gui/container/mold_bench.png")));
+                new RecipeStationScreen<>(menu, inventory, title));
         event.register(Mechanical.BARK_BASKET_MENU.get(), BarkBasketScreen::new);
         event.register(com.mechanical.MoldBench.MOLD_CHEST_MENU.get(), net.minecraft.client.gui.screens.inventory.ContainerScreen::new);
         event.register(com.mechanical.FarmTools.SEED_BAG_MENU.get(), BarkBasketScreen::new);
         event.register(com.mechanical.equipment.PackMenu.TYPE.get(), PackScreen::new);
         event.register(com.mechanical.wildlife.SaddlebagMenu.TYPE.get(), SaddlebagScreen::new);
-        event.<com.mechanical.FletchingMenu, RecipeStationScreen<com.mechanical.FletchingMenu>>register(Mechanical.FLETCHING_MENU.get(), (menu, inventory, title) ->
-                new RecipeStationScreen<>(menu, inventory, title, net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/gui/container/fletching_table.png")));
+        event.<com.mechanical.FletchingMenu, FletchingScreen>register(Mechanical.FLETCHING_MENU.get(), FletchingScreen::new);
         event.<com.mechanical.ArmorStationMenu, RecipeStationScreen<com.mechanical.ArmorStationMenu>>register(Mechanical.ARMOR_STATION_MENU.get(), (menu, inventory, title) ->
-                new RecipeStationScreen<>(menu, inventory, title, net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/gui/container/armor_station.png")));
+                new RecipeStationScreen<>(menu, inventory, title));
         event.<com.mechanical.LeatherworkingMenu, RecipeStationScreen<com.mechanical.LeatherworkingMenu>>register(Mechanical.LEATHERWORKING_MENU.get(), (menu, inventory, title) ->
-                new RecipeStationScreen<>(menu, inventory, title, net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/gui/container/leatherworking_bench.png")));
+                new RecipeStationScreen<>(menu, inventory, title));
         event.<com.mechanical.MoldBench.Menu, RecipeStationScreen<com.mechanical.MoldBench.Menu>>register(com.mechanical.MoldBench.MENU.get(), (menu, inventory, title) ->
-                new RecipeStationScreen<>(menu, inventory, title, net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/gui/container/mold_bench.png")));
+                new RecipeStationScreen<>(menu, inventory, title));
     }
 
     // Worn Grass and Trodden Path take the (seasonal) grass colour like a Grass Block: SeasonalFoliage.registerTints

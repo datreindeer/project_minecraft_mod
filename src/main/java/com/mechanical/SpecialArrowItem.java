@@ -28,10 +28,9 @@ public class SpecialArrowItem extends ArrowItem {
         return fire;
     }
 
-    /** The base damage an arrow item gives its arrow: vanilla's 2.0, or a special arrow's own (less for Poor Bronze). */
+    /** The base damage an arrow stack gives its arrow: its tip's and parts' ({@link ArrowParts}), less for Poor Bronze. */
     public static double baseDamage(ItemStack stack) {
-        if (!(stack.getItem() instanceof SpecialArrowItem arrow)) return 2.0;
-        return Bronze.isPoor(stack) ? arrow.damage - Bronze.POOR_ARROW_DAMAGE : arrow.damage;
+        return ArrowParts.stats(stack).damage();
     }
 
     @Override

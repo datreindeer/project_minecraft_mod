@@ -54,6 +54,7 @@
     "PlayerMixin",
     "TorchBlockMixin",
     "AbstractArrowMixin",
+    "ArrowItemMixin",
     "ServerPlayerGameModeMixin",
     "EnchantmentHelperMixin",
     "InventoryMenuMixin",

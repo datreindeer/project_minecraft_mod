@@ -2,50 +2,69 @@ package com.mechanical;
 
 import static com.mechanical.StationRecipe.Part.of;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import com.mechanical.wildlife.Wildlife;
 import com.mechanical.wildlife.forestbirds.ForestBirdsFauna;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 /**
- * Fletching table recipes: tip + shaft + fletching (or, for bows: string + bow + grip) -> result. All unlocked from the start.
+ * Fletching table recipes: tip + shaft + fletching -> result (bows are made at the Tool Station). All unlocked from the start.
  * shortcut: hardcoded like the Tool Station recipes; move to datapack recipes if modpacks need to edit them.
  */
 public final class FletchingRecipes {
+    private static final TagKey<Item> ARROW_BARBS = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Mechanical.MODID, "arrow_barbs"));
+
+    /** One row per tip; any shaft and any fletching of {@link ArrowParts} fits (FletchingMenu, {@link #variant}). */
     public static final List<StationRecipe> ALL = List.of(
-            StationRecipe.of(() -> Items.ARROW, 4, of(() -> Items.FLINT, 1), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
-            StationRecipe.of(() -> Mechanical.BONE_ARROW.get(), 4, of(() -> Mechanical.FISH_BONES.get(), 1), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
-            StationRecipe.of(() -> Mechanical.BONE_ARROW.get(), 4, of(() -> Items.BONE, 1), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
-            StationRecipe.of(() -> Mechanical.BARBED_ARROW.get(), 4, of(() -> Wildlife.BEAR_CLAW.get(), 1, () -> ForestBirdsFauna.EAGLE_TALON.get()), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
-            // fauna: mountain - hyena fangs barb arrows like bear claws; ibex horn glued over a sinew bow makes the composite Horn Bow
-            StationRecipe.of(() -> Mechanical.BARBED_ARROW.get(), 4, of(() -> com.mechanical.wildlife.mountain.MountainFauna.HYENA_FANG.get(), 1), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
-            // fauna: underground - the giant centipede's hooked venom claws barb arrows too
-            StationRecipe.of(() -> Mechanical.BARBED_ARROW.get(), 4, of(() -> com.mechanical.wildlife.underground.UndergroundFauna.CENTIPEDE_FANG.get(), 1), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
-            StationRecipe.of(() -> com.mechanical.wildlife.mountain.MountainFauna.HORN_BOW.get(), 1, of(() -> Wildlife.SINEW.get(), 2), of(() -> Mechanical.SINEW_BOW.get(), 1),
-                    of(() -> com.mechanical.wildlife.mountain.MountainFauna.IBEX_HORN.get(), 2), null),
-            // fauna: desert - sand viper fangs barb arrows; one great Bighorn Horn does for the two ibex horns; a condor feather fletches more eagle arrows
-            StationRecipe.of(() -> Mechanical.BARBED_ARROW.get(), 4, of(() -> com.mechanical.wildlife.desert.DesertFauna.VIPER_FANG.get(), 1), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
-            StationRecipe.of(() -> com.mechanical.wildlife.mountain.MountainFauna.HORN_BOW.get(), 1, of(() -> Wildlife.SINEW.get(), 2), of(() -> Mechanical.SINEW_BOW.get(), 1),
-                    of(() -> com.mechanical.wildlife.desert.DesertFauna.BIGHORN_HORN.get(), 1), null),
-            StationRecipe.of(() -> ForestBirdsFauna.EAGLE_FLETCHED_ARROW.get(), 6, of(() -> Items.FLINT, 1), of(() -> Items.STICK, 1), of(() -> com.mechanical.wildlife.desert.DesertFauna.CONDOR_FEATHER.get(), 1), null),
-            // fauna: forestbirds (broad capercaillie tail feathers fletch more arrows; eagle feathers fly hardest; owl feathers fly silent)
-            StationRecipe.of(() -> Items.ARROW, 6, of(() -> Items.FLINT, 1), of(() -> Items.STICK, 1), of(() -> ForestBirdsFauna.CAPERCAILLIE_TAIL_FEATHER.get(), 1,
-                    () -> com.mechanical.wildlife.cold.ColdFauna.BLACK_GROUSE_TAIL_FEATHER.get()), null),
-            StationRecipe.of(() -> ForestBirdsFauna.EAGLE_FLETCHED_ARROW.get(), 4, of(() -> Items.FLINT, 1), of(() -> Items.STICK, 1), of(() -> ForestBirdsFauna.EAGLE_FEATHER.get(), 1,
-                    () -> com.mechanical.wildlife.cold.ColdFauna.LAMMERGEIER_FEATHER.get()), null),
-            StationRecipe.of(() -> ForestBirdsFauna.SILENT_ARROW.get(), 4, of(() -> Items.FLINT, 1), of(() -> Items.STICK, 1), of(() -> ForestBirdsFauna.OWL_FEATHER.get(), 1,
-                    () -> com.mechanical.wildlife.cold.ColdFauna.SNOWY_OWL_FEATHER.get()), null),
+            arrow(() -> Items.ARROW, of(() -> Items.FLINT, 1)),
+            arrow(() -> Mechanical.BONE_ARROW.get(), of(() -> Mechanical.FISH_BONES.get(), 1, () -> Items.BONE)),
+            // any claw or fang barbs an arrow: bear claw, eagle talon, hyena, centipede and sand viper fangs
+            arrow(() -> Mechanical.BARBED_ARROW.get(), of(ARROW_BARBS, () -> Wildlife.BEAR_CLAW.get(), 1)),
             // bronze: four ground Bronze Arrowheads (one cast) on four shafts; a Poor Bronze head makes poor arrows (Bronze.inheritPoor)
-            StationRecipe.of(() -> Bronze.BRONZE_ARROW.get(), 4, of(() -> Bronze.BRONZE_ARROWHEAD.get(), 4), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
+            arrow(() -> Bronze.BRONZE_ARROW.get(), of(() -> Bronze.BRONZE_ARROWHEAD.get(), 4)),
             // iron: four forged Iron Bolt Heads (one ingot) on four short shafts, crossbow bolts
-            StationRecipe.of(() -> Smithing.IRON_BOLT.get(), 4, of(() -> Smithing.IRON_BOLT_HEAD.get(), 4), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
+            arrow(() -> Smithing.IRON_BOLT.get(), of(() -> Smithing.IRON_BOLT_HEAD.get(), 4)),
             // the crossbows' other bolts: cast bronze heads (a Poor Bronze head makes poor bolts) and forged steel ones
-            StationRecipe.of(() -> Smithing.BRONZE_BOLT.get(), 4, of(() -> Bronze.BRONZE_BOLT_HEAD.get(), 4), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
-            StationRecipe.of(() -> Smithing.STEEL_BOLT.get(), 4, of(() -> Smithing.STEEL_BOLT_HEAD.get(), 4), of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null),
-            StationRecipe.of(() -> Mechanical.FIRE_ARROW.get(), 1, of(() -> Mechanical.TALLOW.get(), 1), of(() -> Items.ARROW, 1), of(() -> Mechanical.TWINE.get(), 1), null),
-            StationRecipe.of(() -> Mechanical.SINEW_BOW.get(), 1, of(() -> Wildlife.SINEW.get(), 1), of(() -> Mechanical.CRUDE_BOW.get(), 1), of(() -> Mechanical.CORDAGE.get(), 1, () -> Kettle.HIDE_GLUE.get()), null));
+            arrow(() -> Smithing.BRONZE_BOLT.get(), of(() -> Bronze.BRONZE_BOLT_HEAD.get(), 4)),
+            arrow(() -> Smithing.STEEL_BOLT.get(), of(() -> Smithing.STEEL_BOLT_HEAD.get(), 4)),
+            StationRecipe.of(() -> Mechanical.FIRE_ARROW.get(), 1, of(() -> Mechanical.TALLOW.get(), 1), of(() -> Items.ARROW, 1), of(() -> Mechanical.TWINE.get(), 1), null));
+
+    private static StationRecipe arrow(Supplier<Item> result, StationRecipe.Part tip) {
+        return StationRecipe.of(result, 4, tip, of(() -> Items.STICK, 1), of(() -> Items.FEATHER, 1), null);
+    }
+
+    /** True for the rows whose shaft and fletching are a choice (not the Fire Arrow, which coats a finished flint arrow). */
+    public static boolean dynamic(StationRecipe row) {
+        return row.result().get() != Mechanical.FIRE_ARROW.get();
+    }
+
+    /**
+     * A row made with this shaft and fletching. A flint tip with eagle or owl vanes is the Eagle-Fletched or Silent Arrow;
+     * feathers that go further make 6, but never more arrows than there are tips (the metal ones stay at 4).
+     */
+    public static StationRecipe variant(StationRecipe row, Item shaft, Item fletching) {
+        Item result = row.result().get(), kind = ArrowParts.kind(fletching);
+        if (result == Items.ARROW && kind == ForestBirdsFauna.EAGLE_FEATHER.get()) result = ForestBirdsFauna.EAGLE_FLETCHED_ARROW.get();
+        else if (result == Items.ARROW && kind == ForestBirdsFauna.OWL_FEATHER.get()) result = ForestBirdsFauna.SILENT_ARROW.get();
+        Item made = result;
+        int count = row.parts().get(0).count() == 1 ? ArrowParts.yield(fletching) : row.count();
+        return StationRecipe.of(() -> made, count, row.parts().get(0), of(() -> shaft, 1), of(() -> fletching, 1), null);
+    }
+
+    /** The rows plus the flint arrows other feathers make, for the recipe viewer. */
+    public static List<StationRecipe> shown() {
+        List<StationRecipe> out = new ArrayList<>(ALL);
+        for (Item fletching : ArrowParts.fletchings()) if (fletching != Items.FEATHER) out.add(variant(ALL.get(0), Items.STICK, fletching));
+        return out;
+    }
 
     private FletchingRecipes() {}
 }

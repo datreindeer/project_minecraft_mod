@@ -584,6 +584,8 @@ w(D / "minecraft/tags/item/enchantable/bow.json", {"values": ["mechanical:crude_
 w(D / "minecraft/tags/item/enchantable/fishing.json", {"values": ["mechanical:crude_fishing_rod", "mechanical:bone_hook_fishing_rod"]})
 w(D / "minecraft/tags/item/enchantable/durability.json", {"values": ["mechanical:crude_bow", "mechanical:crude_fishing_rod", "mechanical:sinew_bow",
     "mechanical:bone_hook_fishing_rod", "mechanical:fur_hood", "mechanical:fur_coat", "mechanical:fur_leggings", "mechanical:fur_boots"]})
+w(D / "mechanical/tags/item/arrow_barbs.json", {"values": ["mechanical:" + x for x in ("bear_claw", "eagle_talon", "hyena_fang", "centipede_fang", "viper_fang")]})
+lang["tag.item.mechanical.arrow_barbs"] = "Claw or Fang (any kind)"
 w(D / "minecraft/tags/item/arrows.json", {"values": ["mechanical:bone_arrow", "mechanical:barbed_arrow", "mechanical:fire_arrow"]})
 w(D / "mechanical/tags/item/knives.json", {"values": ["mechanical:flint_knife", "mechanical:iron_knife", "mechanical:tusk_dagger"]})
 for tag, piece in [("head_armor", "fur_hood"), ("chest_armor", "fur_coat"), ("leg_armor", "fur_leggings"), ("foot_armor", "fur_boots")]:

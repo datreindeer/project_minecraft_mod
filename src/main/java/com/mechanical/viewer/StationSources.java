@@ -50,10 +50,10 @@ public final class StationSources {
         List<ViewerRecipe> out = new ArrayList<>();
         for (ToolStationRecipes.Recipe r : ToolStationRecipes.ALL) {
             out.add(new ViewerRecipe(Station.TOOL_STATION, java.util.stream.IntStream.range(0, 3)
-                    .mapToObj(i -> new Slot(first(r.parts().get(i), r.options(i)), 1, false)).toList(),
+                    .mapToObj(i -> new Slot(first(r.parts().get(i), r.options(i)), r.need(i, r.parts().get(i)), false)).toList(),
                     new ItemStack(r.result().get()), 0, UnlockKind.RECIPE_ID, r.id()));
         }
-        station(out, Station.FLETCHING, FletchingRecipes.ALL);
+        station(out, Station.FLETCHING, FletchingRecipes.shown());
         station(out, Station.ARMOR_STATION, ArmorStationRecipes.ALL);
         station(out, Station.LEATHERWORKING, LeatherworkingRecipes.ALL);
         station(out, Station.MOLD_BENCH, MoldBench.ALL);

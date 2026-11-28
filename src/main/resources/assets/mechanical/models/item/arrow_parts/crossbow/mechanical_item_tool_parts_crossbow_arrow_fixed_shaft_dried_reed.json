@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/crossbow",
+  "textures": {
+    "layer0": "mechanical:item/arrow_parts/crossbow/shaft_dried_reed"
+  }
+}

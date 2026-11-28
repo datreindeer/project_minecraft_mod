@@ -199,7 +199,7 @@ public final class ToolParts {
     private static java.util.List<Item> ordered(Map<Item, Part> table, Item head) {
         return table.entrySet().stream().filter(e -> e.getValue().tier() <= tier(head))
                 .sorted(java.util.Comparator.<Map.Entry<Item, Part>>comparingInt(e -> e.getValue().tier())
-                        .thenComparing(e -> BuiltInRegistries.ITEM.getKey(e.getKey()).toString()))
+                        .<String>thenComparing(e -> BuiltInRegistries.ITEM.getKey(e.getKey()).toString()))
                 .map(Map.Entry::getKey).toList();
     }
 

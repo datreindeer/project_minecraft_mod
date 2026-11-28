@@ -34,6 +34,7 @@ public final class ArrowWounds {
     public static final Supplier<AttachmentType<List<ItemStack>>> STUCK = Mechanical.ATTACHMENTS.register("stuck_arrows", () -> AttachmentType
             .<List<ItemStack>>builder(() -> List.of())
             .serialize(ItemStack.CODEC.listOf().fieldOf("arrows"))
+            .sync(ItemStack.OPTIONAL_LIST_STREAM_CODEC) // the client draws each by its parts (StuckArrowLayer)
             .build());
     /** Set by a real wound (Blood#wounds), cleared when stanched or healed: low health from anything else doesn't bleed (Blood#isBleeding). */
     public static final Supplier<AttachmentType<Boolean>> WOUNDED = Mechanical.ATTACHMENTS.register("wounded", () -> AttachmentType
@@ -109,7 +110,7 @@ public final class ArrowWounds {
         entity.setArrowCount(0);
         Player shooter = entity.getLastHurtByPlayer();
         for (ItemStack arrow : stuck) {
-            boolean breaks = level.getRandom().nextFloat() < breakChance(arrow.getItem()) && !(shooter != null && SkillPerks.HUNT_ARROW.roll(shooter));
+            boolean breaks = level.getRandom().nextFloat() < ArrowParts.stats(arrow).breaks() && !(shooter != null && SkillPerks.HUNT_ARROW.roll(shooter));
             ItemStack drop = breaks ? new ItemStack(Items.FEATHER) : arrow.copy();
             ItemEntity item = new ItemEntity(level, entity.getX(), entity.getY() + 0.3, entity.getZ(), drop);
             item.setDefaultPickUpDelay();
@@ -117,15 +118,6 @@ public final class ArrowWounds {
         }
         entity.setData(STUCK, List.of());
         WOUNDED_AT.remove(entity);
-    }
-
-    /** Poor arrows break more often. */
-    static float breakChance(Item arrow) {
-        if (arrow == Mechanical.BONE_ARROW.get()) return 0.5F;
-        if (arrow == Mechanical.FIRE_ARROW.get()) return 0.7F;
-        if (arrow == Mechanical.BARBED_ARROW.get()) return 0.15F;
-        if (arrow == Bronze.BRONZE_ARROW.get() || arrow == Smithing.IRON_BOLT.get() || arrow == Smithing.BRONZE_BOLT.get() || arrow == Smithing.STEEL_BOLT.get()) return 0.1F; // a metal head: the shaft goes before it does
-        return 0.3F;
     }
 
     private ArrowWounds() {}

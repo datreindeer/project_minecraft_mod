@@ -337,7 +337,7 @@ public final class Snapshot {
             if (land != null && land.isEmpty()) continue;
             Tribe t = Tribe.of(v.tribe);
             JsonObject j = new JsonObject();
-            j.addProperty("id", "npc:" + v.centre.asLong());
+            j.addProperty("id", "npc:" + (seen == null ? v.centre.asLong() : npc.size())); // the centre may be unexplored: never in a player's id
             j.addProperty("name", tribeName(t));
             j.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
             j.add("rings", json(land == null ? NPC_OUTLINES.computeIfAbsent(v.centre, c -> Outline.of(circle(c, TribeVillageStructure.WALL_R + 2))) : Outline.of(land)));
@@ -350,7 +350,7 @@ public final class Snapshot {
             if (land != null && land.isEmpty()) continue;
             Tribe t = Tribe.of(s.tribe);
             JsonObject j = new JsonObject();
-            j.addProperty("id", "camp:" + s.centre.asLong());
+            j.addProperty("id", "camp:" + (seen == null ? s.centre.asLong() : npc.size())); // the centre may be unexplored: never in a player's id
             j.addProperty("name", tribeName(t));
             j.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
             j.add("rings", json(land == null ? CAMP_OUTLINES.computeIfAbsent(s.centre, c -> Outline.of(circle(c, Settlements.PALISADE_R + 2))) : Outline.of(land)));
