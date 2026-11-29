@@ -164,6 +164,7 @@ for name in ("wither_immune", "dragon_immune", "features_cannot_replace"):
     tag(TAGS / f"{name}.json", S + "waystone")
 
 lang = read(A / "lang/en_us.json", {})
-lang.update({"block.mechanical.waystone": "Waystone", "block.mechanical.waystone.silent": "The runes are dark: this stone's twin is lost"})
+lang.update({"block.mechanical.waystone": "Waystone", "block.mechanical.waystone.silent": "The runes are dark: this stone's twin is lost",
+             "block.mechanical.waystone.no_room": "There is no room for your wagon by the other stone"})
 w(A / "lang/en_us.json", lang, ascii=True)
 print("waystone ok")

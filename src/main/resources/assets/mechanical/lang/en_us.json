@@ -3960,6 +3960,7 @@
   "message.mechanical.clan.dir.nw": "northwest",
   "block.mechanical.waystone": "Waystone",
   "block.mechanical.waystone.silent": "The runes are dark: this stone's twin is lost",
+  "block.mechanical.waystone.no_room": "There is no room for your wagon by the other stone",
   "block.mechanical.white_currant": "White Currant",
   "item.mechanical.white_currants": "White Currants",
   "block.mechanical.gooseberry": "Gooseberry",

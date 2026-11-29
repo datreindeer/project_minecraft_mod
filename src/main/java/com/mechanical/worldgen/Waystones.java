@@ -1,10 +1,6 @@
 package com.mechanical.worldgen;
 
-import java.util.ArrayList;
-import com.mechanical.CarcassEntity;
-import com.mechanical.CarcassHauling;
-import com.mechanical.HorseWork;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import com.mechanical.RigTravel;
 import net.minecraft.world.phys.Vec3;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -366,8 +362,8 @@ public final class Waystones {
     /**
      * Sends the entity to the waystone in column x, z: loads (or generates) its chunk, builds the stone if the chunk was made
      * before it existed, and puts the entity on its feet beside it, facing the runes. A ridden animal comes along with its
-     * rider, and so does a carcass on the shoulders or on the horse's sides (a parrot on the shoulder is saved on the
-     * player). Returns where it lands.
+     * rider, a vehicle with its whole rig (RigTravel), and a carcass on the shoulders or on a horse's sides too (a parrot
+     * on the shoulder is saved on the player). Returns where it lands; null, and nothing moves, if a rig has no room there.
      */
     public static BlockPos teleport(Entity entity, ServerLevel level, int x, int z, Direction faceIfBuilt) {
         level.getChunk(x >> 4, z >> 4);
@@ -377,21 +373,22 @@ public final class Waystones {
             if (level.dimension() == Level.OVERWORLD) com.mechanical.dashboard.Landmarks.add(level, "waystone", x, z);
         }
         Direction face = level.getBlockState(base).getValue(HorizontalDirectionalBlock.FACING);
-        Entity mount = entity.getVehicle() instanceof net.minecraft.world.entity.Mob mob ? mob : null;
-        Entity traveller = mount != null ? mount : entity;
-        BlockPos stand = standingSpot(level, base, face, mount);
-        // gathered before the move: a carcass left 12 blocks behind drops
-        List<CarcassEntity> bodies = new ArrayList<>();
-        if (entity instanceof Player p && CarcassHauling.hauled(p) instanceof CarcassEntity c && !c.isDragged()) bodies.add(c);
-        if (mount instanceof AbstractHorse horse) bodies.addAll(HorseWork.sideCarcasses(horse));
         Look look = level.getBlockState(base).getValue(LOOK);
-        if (entity.level() instanceof ServerLevel from) burst(from, entity.blockPosition(), look);
-        if (mount == null && entity.isPassenger()) entity.stopRiding();
-        traveller.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, Set.of(), face.getOpposite().toYRot(), mount == null ? 10 : 0, true);
-        traveller.resetFallDistance();
-        entity.resetFallDistance();
-        // their next tick puts them back in place on the shoulders or the horse's side
-        for (CarcassEntity body : bodies) body.teleportTo(stand.getX() + 0.5, stand.getY() + 1, stand.getZ() + 0.5);
+        List<Entity> rig = RigTravel.rig(entity);
+        BlockPos stand;
+        if (!rig.isEmpty()) {
+            Map<Entity, Vec3> spots = RigTravel.room(level, base, face, rig);
+            if (spots == null) return null;
+            stand = BlockPos.containing(spots.get(rig.get(0)));
+            if (entity.level() instanceof ServerLevel from) burst(from, entity.blockPosition(), look);
+            RigTravel.move(level, spots, null);
+        } else {
+            Entity mount = entity.getVehicle() instanceof net.minecraft.world.entity.Mob mob ? mob : null;
+            stand = standingSpot(level, base, face, mount);
+            if (entity.level() instanceof ServerLevel from) burst(from, entity.blockPosition(), look);
+            if (mount == null && entity.isPassenger()) entity.stopRiding();
+            RigTravel.move(level, Map.of(mount != null ? mount : entity, Vec3.atBottomCenterOf(stand)), face.getOpposite().toYRot());
+        }
         burst(level, stand, look);
         return stand;
     }
@@ -513,7 +510,10 @@ public final class Waystones {
             }
             USED.put(sp.getUUID(), now);
             int tx = to.getX(), tz = to.getZ();
-            teleport(sp, server, tx, tz, toward(tx, tz, base.getX(), base.getZ()));
+            if (teleport(sp, server, tx, tz, toward(tx, tz, base.getX(), base.getZ())) == null) {
+                sp.sendOverlayMessage(Component.translatable("block.mechanical.waystone.no_room"));
+                return InteractionResult.CONSUME;
+            }
             FirePit.award(sp, "wilderness/waystone");
             return InteractionResult.SUCCESS;
         }

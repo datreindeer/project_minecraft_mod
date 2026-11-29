@@ -43,11 +43,14 @@ public final class WagonTest {
     private static final ResourceKey<Consumer<GameTestHelper>> TRAILER = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "wagon_trailer"));
     private static final ResourceKey<Consumer<GameTestHelper>> CELLS = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "wagon_cells"));
 
+    private static final ResourceKey<Consumer<GameTestHelper>> WAYSTONE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "waystone_rig"));
+
     static {
         TEST_FUNCTIONS.register("wagon", () -> WagonTest::test);
         TEST_FUNCTIONS.register("livestock_cart", () -> WagonTest::livestock);
         TEST_FUNCTIONS.register("wagon_trailer", () -> WagonTest::trailer);
         TEST_FUNCTIONS.register("wagon_cells", () -> WagonTest::cells);
+        TEST_FUNCTIONS.register("waystone_rig", () -> WagonTest::waystone);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -65,6 +68,8 @@ public final class WagonTest {
                 new FunctionGameTestInstance(TRAILER, TestArea.of(env, 100, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "wagon_cells"),
                 new FunctionGameTestInstance(CELLS, TestArea.of(env, 60, true)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "waystone_rig"),
+                new FunctionGameTestInstance(WAYSTONE, TestArea.of(env, 100, true)));
     }
 
     /**
@@ -372,6 +377,42 @@ public final class WagonTest {
         h.assertTrue(dropped(h, level, at, Carting.WAGON_ITEM.get()) && dropped(h, level, at, Items.HAY_BLOCK),
                 "the wagon and its untouched hay bale drop");
         h.succeed();
+    }
+
+    /**
+     * Through a waystone with a rider on the lead horse: the wagon, the pair and the trailer arrive as they stood and stay
+     * hitched; with nowhere to put them there is no room.
+     */
+    private static void waystone(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        for (int x = 0; x < 30; x++) for (int z = 0; z < 40; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        Vec3 at = h.absoluteVec(new Vec3(4.5, 1, 8.5));
+        WagonEntity wagon = Carting.WAGON.get().create(level, EntitySpawnReason.EVENT);
+        wagon.setPos(at);
+        wagon.setYRot(0);
+        level.addFreshEntity(wagon);
+        AbstractHorse lead = horse(level, at.add(-WagonEntity.PAIR / 2, 0, WagonEntity.LEAD)), second = horse(level, at.add(WagonEntity.PAIR / 2, 0, WagonEntity.LEAD));
+        lead.setNoAi(true);
+        second.setNoAi(true);
+        wagon.setHarness(lead);
+        wagon.setPartner(second);
+        CartEntity cart = cart(level, wagon.towPoint().add(0, 0, -CartEntity.LEAD_TOWED));
+        cart.setHarness(wagon);
+        var rider = h.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 20));
+        h.assertTrue(rider.startRiding(lead, true, true), "the rider is up");
+        h.assertTrue(RigTravel.rig(rider).containsAll(List.of(lead, second, wagon, cart)), "the rig: " + RigTravel.rig(rider));
+        Vec3 before = lead.position(), team = wagon.position().subtract(before), trail = cart.position().subtract(before);
+        BlockPos column = h.absolutePos(new BlockPos(20, 1, 20));
+        h.assertTrue(com.mechanical.worldgen.Waystones.teleport(rider, level, column.getX(), column.getZ(), net.minecraft.core.Direction.SOUTH) != null, "there is room");
+        h.assertTrue(lead.position().distanceTo(before) > 3 && rider.getVehicle() == lead, "the rider and the horse went: " + lead.position());
+        h.assertTrue(wagon.position().subtract(lead.position()).subtract(team).horizontalDistance() < 0.1
+                && cart.position().subtract(lead.position()).subtract(trail).horizontalDistance() < 0.1, "the rig arrived as it stood");
+        h.runAfterDelay(20, () -> {
+            h.assertTrue(wagon.harness() == lead && wagon.partner() == second && cart.puller() == wagon, "still hitched");
+            var base = com.mechanical.worldgen.Waystones.findStone(level, column.getX(), column.getZ());
+            h.assertTrue(RigTravel.room(level, base.above(40), net.minecraft.core.Direction.SOUTH, RigTravel.rig(rider)) == null, "no ground, no room");
+            h.succeed();
+        });
     }
 
     private static void use(WagonEntity wagon, Player player, Item item, Vec3 local) {
