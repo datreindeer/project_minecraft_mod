@@ -79,6 +79,13 @@ public final class TerritoryTest {
         var level = h.getLevel();
         check(h, Territory.square(new ChunkPos(0, 0), 2).size() == 25, "5x5 square");
 
+        // raiders appear outside the land: past the 5x5 (x -32..47) going east, at the usual 40 blocks in the wild
+        Set<Long> held = Territory.square(new ChunkPos(0, 0), 2);
+        BlockPos hearth = new BlockPos(8, 64, 8);
+        int east = com.mechanical.people.Raids.spawnDistance(hearth, 0, c -> held.contains(c.pack()));
+        check(h, hearth.getX() + east - 3 >= 48 && hearth.getX() + east - 3 < 52, "raiders just outside the land: " + east);
+        check(h, com.mechanical.people.Raids.spawnDistance(hearth, 0, c -> false) == 40, "raiders at 40 blocks in the wild");
+
         // fill over a made-up 40x40 grid: a 3-wide strip (x 18..20) of the same biome, from (19, 2)
         ChunkPos start = new ChunkPos(19, 2);
         java.util.function.Predicate<ChunkPos> strip = c -> c.x() >= 18 && c.x() <= 20 && c.z() >= 0 && c.z() < 40;

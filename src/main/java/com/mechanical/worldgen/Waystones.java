@@ -1,5 +1,11 @@
 package com.mechanical.worldgen;
 
+import java.util.ArrayList;
+import com.mechanical.CarcassEntity;
+import com.mechanical.CarcassHauling;
+import com.mechanical.HorseWork;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.phys.Vec3;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -339,8 +345,11 @@ public final class Waystones {
         return s.getCollisionShape(level, p).isEmpty() && s.getFluidState().isEmpty() && !s.is(BlockTags.FIRE);
     }
 
-    /** Somewhere to stand by the stone: in front of its runes first, then round it; on the stone as the last resort. */
-    static BlockPos standingSpot(Level level, BlockPos base, Direction face) {
+    /**
+     * Somewhere to stand by the stone: in front of its runes first, then round it; on the stone as the last resort.
+     * With a {@code mount}, a spot with room for it and its rider if there is one.
+     */
+    static BlockPos standingSpot(Level level, BlockPos base, Direction face, Entity mount) {
         BlockPos[] tries = {base.relative(face), base.relative(face.getClockWise()), base.relative(face.getCounterClockWise()),
                 base.relative(face.getOpposite()), base.relative(face).relative(face.getClockWise()), base.relative(face).relative(face.getCounterClockWise()),
                 base.relative(face, 2), base.relative(face, 2).above()};
@@ -348,14 +357,17 @@ public final class Waystones {
             BlockPos below = p.below();
             BlockState under = level.getBlockState(below);
             if (free(level, p) && free(level, p.above()) && !under.getCollisionShape(level, below).isEmpty() && under.getFluidState().isEmpty()
-                    && !under.is(Blocks.MAGMA_BLOCK) && !under.is(BlockTags.CAMPFIRES)) return p;
+                    && !under.is(Blocks.MAGMA_BLOCK) && !under.is(BlockTags.CAMPFIRES)
+                    && (mount == null || level.noCollision(mount, mount.getDimensions(mount.getPose()).makeBoundingBox(Vec3.atBottomCenterOf(p)).expandTowards(0, 1.5, 0)))) return p;
         }
-        return base.above(3);
+        return mount != null ? standingSpot(level, base, face, null) : base.above(3);
     }
 
     /**
      * Sends the entity to the waystone in column x, z: loads (or generates) its chunk, builds the stone if the chunk was made
-     * before it existed, and puts the entity on its feet beside it, facing the runes. Returns where it lands.
+     * before it existed, and puts the entity on its feet beside it, facing the runes. A ridden animal comes along with its
+     * rider, and so does a carcass on the shoulders or on the horse's sides (a parrot on the shoulder is saved on the
+     * player). Returns where it lands.
      */
     public static BlockPos teleport(Entity entity, ServerLevel level, int x, int z, Direction faceIfBuilt) {
         level.getChunk(x >> 4, z >> 4);
@@ -365,12 +377,21 @@ public final class Waystones {
             if (level.dimension() == Level.OVERWORLD) com.mechanical.dashboard.Landmarks.add(level, "waystone", x, z);
         }
         Direction face = level.getBlockState(base).getValue(HorizontalDirectionalBlock.FACING);
-        BlockPos stand = standingSpot(level, base, face);
+        Entity mount = entity.getVehicle() instanceof net.minecraft.world.entity.Mob mob ? mob : null;
+        Entity traveller = mount != null ? mount : entity;
+        BlockPos stand = standingSpot(level, base, face, mount);
+        // gathered before the move: a carcass left 12 blocks behind drops
+        List<CarcassEntity> bodies = new ArrayList<>();
+        if (entity instanceof Player p && CarcassHauling.hauled(p) instanceof CarcassEntity c && !c.isDragged()) bodies.add(c);
+        if (mount instanceof AbstractHorse horse) bodies.addAll(HorseWork.sideCarcasses(horse));
         Look look = level.getBlockState(base).getValue(LOOK);
         if (entity.level() instanceof ServerLevel from) burst(from, entity.blockPosition(), look);
-        if (entity.isPassenger()) entity.stopRiding();
-        entity.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, Set.of(), face.getOpposite().toYRot(), 10, true);
+        if (mount == null && entity.isPassenger()) entity.stopRiding();
+        traveller.teleportTo(level, stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, Set.of(), face.getOpposite().toYRot(), mount == null ? 10 : 0, true);
+        traveller.resetFallDistance();
         entity.resetFallDistance();
+        // their next tick puts them back in place on the shoulders or the horse's side
+        for (CarcassEntity body : bodies) body.teleportTo(stand.getX() + 0.5, stand.getY() + 1, stand.getZ() + 0.5);
         burst(level, stand, look);
         return stand;
     }

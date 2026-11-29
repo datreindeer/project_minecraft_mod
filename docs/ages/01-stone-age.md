@@ -2210,7 +2210,9 @@ Ju längre du håller eld vid liv på samma plats, desto mer syns lägret, och t
     läger och en fientlig Raiders-stam ger 22 %, 15 dagar 70 %. Bara band: 1,5 % → 7,5 %.
   - **Varning:** "You hear drums in the dark, from the north..." och **krigstrummor** från det hållet i 1–3 minuter. Sedan en
     stridslur och "War cries! Raiders of the Raven Tribe come out of the dark from the north, with torches!".
-  - **Rädarna:** 3–7 (fler mot fientliga stammar och äldre läger, +1 per 10 dagar; band 3–4), 40 block bort. Brinner en
+  - **Rädarna:** 3–7 (fler mot fientliga stammar och äldre läger, +1 per 10 dagar; band 3–4), minst 40 block bort och
+    **alltid utanför spelarstammars mark** (har stammen stor mark dyker de upp strax utanför gränsen; ligger gränsen
+    mer än 160 block bort väljs en kortare väg från ett annat håll). Brinner en
     **Fire Pit** i lägret: +2 (högst 9) och 1,5× chans. En ledare (Hunter
     med stammens banderoll på huvudet), resten Hunters och Woodcutters. **Facklor** i andra handen (lyser), Flint Spear (var
     fjärde Crude Bow) eller Flint Axe, 24 hälsa. Hunters och ledaren anfaller spelare och lägrets tama djur och bondgårdsdjur
@@ -3105,6 +3107,8 @@ Recept (crafting): `_A_ / TRT / P_P`. A = Sandstone, T = Twine, R = Tool Rod, P 
 | 5 | Diamond Dust | Rough/Flawed Diamond krossad → 2 | Diamond |
 
 Drops: malm → 1 Rough (Fortune), blocket självt med Silk Touch. Small Crystal → 1, Medium → 1–2, Large → 2–4 (Fortune). Kristallerna lyser svagt (Moonstone ljus 3/5/7). Lösa stenar ger 1–3 efter storlek. Gamla chunkar får stenarna via retrogen. Retrogen hoppar dock över land som spelare vistats på; där lägger en op till dem med **`/regengems <radie 0–16> [ores]`** (chunkar runt dig; `ores` = bara malmådrorna, inte kristaller och stenar i grottor). Varje chunk får dem bara en gång.
+
+**Resa med Waystone:** rider du på ett djur (t.ex. en häst) följer det med, och du sitter kvar. En kropp du bär på axlarna, kroppar som hänger på hästens sidor och en papegoja på axeln följer också med. Det du släpar, och Travois, Cart eller Wagon, stannar kvar.
 
 **`/regen <radie 0–16>`** (op): lägger in det som kommit senare i chunkar runt dig som skapades innan det fanns: White Currant, Gooseberry, Cranberry, Grape Vine, Wild Maize och fruktträdgårdens 13 träd, plus en Waystone om en ska stå där. Fungerar även på land där spelare har varit, men hoppar över chunkar med byggen intill (de kan få det vid en senare körning). Varje chunk får det bara en gång. **`/regen waystones <block 0–20000>`** bygger alla Waystones inom så många block.
 

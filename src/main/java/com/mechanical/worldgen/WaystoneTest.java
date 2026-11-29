@@ -100,6 +100,15 @@ public final class WaystoneTest {
         Waystones.teleport(pig, level, column.getX(), column.getZ(), Direction.WEST);
         if (!base.equals(Waystones.findStone(level, column.getX(), column.getZ()))) throw h.assertionException("the second trip built another stone");
         checkSafe(h, pig, column, "second trip");
+        // a mount comes along, its rider still on it
+        BlockPos home = h.absolutePos(new BlockPos(3, 1, 3));
+        Pig mount = h.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(3, 1, 3));
+        Pig rider = h.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(3, 1, 3));
+        mount.setNoAi(true);
+        if (!rider.startRiding(mount, true, true)) throw h.assertionException("the rider couldn't get up");
+        Waystones.teleport(rider, level, column.getX(), column.getZ(), Direction.WEST);
+        if (rider.getVehicle() != mount) throw h.assertionException("the rider came off the mount");
+        if (mount.blockPosition().closerThan(home, 3)) throw h.assertionException("the mount stayed behind");
         h.succeed();
     }
 
