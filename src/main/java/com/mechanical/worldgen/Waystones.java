@@ -383,7 +383,7 @@ public final class Waystones {
             if (entity.level() instanceof ServerLevel from) burst(from, entity.blockPosition(), look);
             RigTravel.move(level, spots, null);
         } else {
-            Entity mount = entity.getVehicle() instanceof net.minecraft.world.entity.Mob mob ? mob : null;
+            Entity mount = entity.getVehicle() instanceof net.minecraft.world.entity.Mob mob && com.mechanical.TravoisEntity.pulling(mob) == null ? mob : null;
             stand = standingSpot(level, base, face, mount);
             if (entity.level() instanceof ServerLevel from) burst(from, entity.blockPosition(), look);
             if (mount == null && entity.isPassenger()) entity.stopRiding();

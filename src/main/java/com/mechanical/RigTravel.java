@@ -27,8 +27,8 @@ public final class RigTravel {
 
     /**
      * The parts of {@code traveller}'s rig that move by themselves (passengers follow), the one the traveller is on or is
-     * first. Empty without a rig: no vehicle, a parked one, one another player pulls on foot, or a trader's caravan.
-     * A rig is the traveller's if they pull it, ride or sit on any of it, or lead a horse in it.
+     * first. Empty without a rig: no vehicle, a parked one, one the traveller doesn't steer ({@link #steers}), or a
+     * trader's caravan.
      */
     public static List<Entity> rig(Entity traveller) {
         Entity root = traveller.getRootVehicle();
@@ -40,7 +40,7 @@ public final class RigTravel {
         if (head == null) return List.of();
         while (head.puller() instanceof TravoisEntity ahead) head = ahead;
         Entity puller = head.puller();
-        if (puller == null || puller instanceof Player && puller != traveller) return List.of();
+        if (puller == null || !steers(traveller, head, puller)) return List.of();
         Set<Entity> parts = new LinkedHashSet<>();
         parts.add(root);
         parts.add(puller);
@@ -50,6 +50,19 @@ public final class RigTravel {
             if (t instanceof WagonEntity w && w.partner() != null) parts.add(w.partner());
         }
         return parts.stream().filter(e -> e == root || !e.isPassenger()).toList();
+    }
+
+    /**
+     * May {@code traveller} take the rig along? Only pulling it, or riding or leading a horse of its team while no other
+     * player rides the lead horse: a passenger can't carry off the driver and the load.
+     */
+    private static boolean steers(Entity traveller, TravoisEntity head, Entity puller) {
+        if (puller == traveller) return true;
+        if (!(puller instanceof AbstractHorse lead) || lead.getControllingPassenger() instanceof Player driver && driver != traveller) return false;
+        AbstractHorse partner = head instanceof WagonEntity w ? w.partner() : null;
+        for (AbstractHorse horse : partner == null ? List.of(lead) : List.of(lead, partner))
+            if (traveller.getVehicle() == horse || horse.getLeashHolder() == traveller) return true;
+        return false;
     }
 
     /**

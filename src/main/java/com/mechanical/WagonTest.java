@@ -401,6 +401,9 @@ public final class WagonTest {
         var rider = h.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(4, 1, 20));
         h.assertTrue(rider.startRiding(lead, true, true), "the rider is up");
         h.assertTrue(RigTravel.rig(rider).containsAll(List.of(lead, second, wagon, cart)), "the rig: " + RigTravel.rig(rider));
+        var sitter = h.spawn(net.minecraft.world.entity.EntityTypes.PIG, new BlockPos(6, 1, 20));
+        h.assertTrue(sitter.startRiding(wagon, true, true), "the passenger is up");
+        h.assertTrue(RigTravel.rig(sitter).isEmpty(), "a passenger can't take the team along");
         Vec3 before = lead.position(), team = wagon.position().subtract(before), trail = cart.position().subtract(before);
         BlockPos column = h.absolutePos(new BlockPos(20, 1, 20));
         h.assertTrue(com.mechanical.worldgen.Waystones.teleport(rider, level, column.getX(), column.getZ(), net.minecraft.core.Direction.SOUTH) != null, "there is room");
