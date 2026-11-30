@@ -42,13 +42,48 @@ Gametest `mechanical:bad_air`. Inte gjort: ljus (candles) slocknar inte, ingen h
 - Campfires och eldar slocknar på samma sätt i dålig luft, det kopplar ihop med kylan.
 - Advancements: *Thin Air* (en fackla slocknar på dig), *Steady Flame* (en lampa under −30).
 
-## Fas 2: Malmådror och Raw Ore-block
+## Fas 2: Malmådror och Raw Ore-block (klart)
 - Vanillas stora ådror (`ore_veins_enabled`) gäller bara koppar och järn. Bygg egna **ådror** för modens metaller (tin,
   galena/bly, guld osv.): långa slingrande band genom berget med **Raw X Block** i klumpar och fyllnadssten runt.
 - Nya block: Raw Tin Block, Raw Lead Block (och vilka metaller som saknar ett). Krossas till raw ore och kan även craftas
   tillbaka från 9 raw.
 - Ådrorna ligger på olika djup per metall, så att djupet betyder något (tin grunt, guld djupt, det sällsynta i deep rock).
 - Ore Vein Map och `OreIndicators` pekar på de nya ådrorna.
+
+**Byggt (feat/caves-veins):** allt i världen är data (`scripts/gen_ore_veins.py`). I 26.3 är vanillas stora ådror
+material rules (`minecraft:ore_vein` + density functions), så modens ådror är det också: material rule
+`mechanical:ore_veins` ligger där vanillas två låg i `minecraft:overworld`. Vanillas koppar- och järnådror är borttagna;
+det var rent (två rader i sekvensen, och 26.3:s noise settings har ingen `ore_veins_enabled` längre).
+- En åder är där två slingrande brusytor korsar varandra (en mest liggande, en mest stående): ett långt, tjockt band som
+  vandrar genom berget. Ett regionbrus släpper bara fram ådror i sällsynta fläckar, och bandet tunnas ut mot fläckens
+  och djupbandets kanter. Inne i ådern ger ett finkornigt brus **klumpar av Raw X Block**, resten är malm
+  (deepslate-varianten exakt där berget blir deepslate) och fyllnadssten. Inget läggs ovanför ytan.
+  | Metall | y | Fyllnadssten | Raw-block |
+  |---|---|---|---|
+  | Tin | 8 till 56 | Diorite | **Raw Tin Block** (ny, 9 Cassiterite) |
+  | Copper | −8 till 48 | Granite | Raw Copper Block |
+  | Galena | −32 till 16 | Limestone | **Raw Galena Block** (ny, 9 Raw Galena) |
+  | Iron | −48 till −8 | Tuff | Raw Iron Block |
+  | Gold | −62 till −36 | Quartzite | Raw Gold Block |
+- **Kol:** platta flötser i Shale, 2–4 block tjocka, mitt kring y 34 (±14, böljar sakta), i breda fläckar. Enstaka Coal Block.
+- De vanliga små malmfeaturerna (vanilla + Tin Ore/Galena) är kvar, så åldersstegen och verktygskraven är desamma.
+- Nya block craftas 9 ↔ 1 och ger sig själva. Advancement *Mother Lode* (Bronze Age, efter *Copper Ore*) när man
+  bryter ett råblock.
+- `worldgen/OreVeins.java` läser samma density functions ur världsfröet: Minerns **Ore Vein Map** pekar nu på en
+  riktig åder 32–400 block bort, av en metall i hans ålder eller nästa ("Tin Vein Map, Y 30" osv.). `OreIndicators`
+  lägger ytfynd även över koppar- och tennådror (fyllnadssten räknas, inte bara malmblock).
+- Test: gametest `mechanical:ore_veins` (data laddar, en åder per metall hittas i sitt band). Räkning på en riktig
+  server (seed 20261130, 1024×1024 block runt 0,0, 4096 chunks), råblock per metall (de finns bara i ådrorna):
+  | Metall | Råblock | Rutor (256×256) med åder, av 16 | Djup med flest |
+  |---|---|---|---|
+  | Tin | 1 143 | 5 | y 16–48 |
+  | Copper | 3 997 | 9 | y 0–40 |
+  | Galena | 3 299 | 6 | y −24–8 |
+  | Iron | 1 626 | 3 | y −40–−24 |
+  | Gold | 1 592 | 5 | y −56–−48 |
+  | Kol | ~350 000 extra Coal Ore i y 24–40 (bakgrund ~50 000 per 8 block), 2 710 Coal Block | 13 | y 24–40 |
+  Alltså ungefär en ådersfläck per metall på 300–500 block. Chunkgenerering: 256 chunks på 4,4 s mot 3,75 s utan
+  (vanillas ådror på), cirka +17 %.
 
 ## Fas 3: Grottor som är roliga att utforska
 Varje sak får en egen kvalitetsgranskning med bild ([[quality-bar]]). Hellre få och snygga än många och fula.

@@ -1,0 +1,94 @@
+{
+  "type": "minecraft:range_choice",
+  "input": "minecraft:y",
+  "min_inclusive": 10.0,
+  "max_exclusive": 60.0,
+  "when_in_range": {
+    "type": "minecraft:range_choice",
+    "input": {
+      "type": "minecraft:sub",
+      "left": {
+        "type": "minecraft:mul",
+        "left": {
+          "type": "minecraft:add",
+          "left": 1.0,
+          "right": {
+            "type": "minecraft:clamp",
+            "input": {
+              "type": "minecraft:add",
+              "left": {
+                "type": "minecraft:interpolated",
+                "cell_size_xz": 4,
+                "cell_size_y": 8,
+                "input": {
+                  "type": "minecraft:noise",
+                  "noise": "mechanical:ore_vein/coal_thickness",
+                  "xz_scale": 1.0,
+                  "y_scale": 0.0
+                }
+              },
+              "right": 0.5
+            },
+            "min": 0.0,
+            "max": 1.0
+          }
+        },
+        "right": {
+          "type": "minecraft:clamp",
+          "input": {
+            "type": "minecraft:mul",
+            "left": {
+              "type": "minecraft:sub",
+              "left": {
+                "type": "minecraft:interpolated",
+                "cell_size_xz": 4,
+                "cell_size_y": 8,
+                "input": {
+                  "type": "minecraft:noise",
+                  "noise": "mechanical:ore_vein/coal_region",
+                  "xz_scale": 1.0,
+                  "y_scale": 0.0
+                }
+              },
+              "right": 0.35
+            },
+            "right": 8.0
+          },
+          "min": 0.0,
+          "max": 1.0
+        }
+      },
+      "right": {
+        "type": "minecraft:abs",
+        "input": {
+          "type": "minecraft:sub",
+          "left": "minecraft:y",
+          "right": {
+            "type": "minecraft:add",
+            "left": 34.0,
+            "right": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:interpolated",
+                "cell_size_xz": 4,
+                "cell_size_y": 8,
+                "input": {
+                  "type": "minecraft:noise",
+                  "noise": "mechanical:ore_vein/coal_centre",
+                  "xz_scale": 1.0,
+                  "y_scale": 0.0
+                }
+              },
+              "right": 14.0
+            }
+          }
+        }
+      }
+    },
+    "min_inclusive": 0.0,
+    "max_exclusive": 1000000.0,
+    "when_in_range": 1.0,
+    "when_out_of_range": -1.0
+  },
+  "when_out_of_range": -1.0
+}

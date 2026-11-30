@@ -81,6 +81,10 @@ public final class IronOres {
     public static final DeferredBlock<Block> ROCK_SALT = BLOCKS.registerSimpleBlock("rock_salt", p -> p
             .mapColor(MapColor.TERRACOTTA_WHITE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2.0F, 3.0F)
             .sound(SoundType.CALCITE));
+    /** 9 Raw Galena packed, and the lumps in galena veins (worldgen/OreVeins); drops itself like vanilla raw blocks. */
+    public static final DeferredBlock<Block> RAW_GALENA_BLOCK = BLOCKS.registerSimpleBlock("raw_galena_block", p -> p
+            .mapColor(MapColor.COLOR_GRAY).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(5.0F, 6.0F));
+    public static final DeferredItem<BlockItem> RAW_GALENA_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("raw_galena_block", RAW_GALENA_BLOCK);
     public static final DeferredItem<BlockItem> GALENA_ORE_ITEM = ITEMS.registerSimpleBlockItem("galena_ore", GALENA_ORE);
     public static final DeferredItem<BlockItem> DEEPSLATE_GALENA_ORE_ITEM = ITEMS.registerSimpleBlockItem("deepslate_galena_ore", DEEPSLATE_GALENA_ORE);
     public static final DeferredItem<BlockItem> LIMESTONE_ITEM = ITEMS.registerSimpleBlockItem("limestone", LIMESTONE);
