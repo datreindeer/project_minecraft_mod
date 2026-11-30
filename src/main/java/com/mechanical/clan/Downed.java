@@ -343,12 +343,21 @@ public final class Downed {
 
     static void pickUp(ServerPlayer carrier, ServerPlayer downed) {
         if (!downed.startRiding(carrier, true, false)) return;
+        tellCarrier(carrier);
         AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) speed.addOrUpdateTransientModifier(new AttributeModifier(CARRY, -SLOW_CARRY, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         carrier.sendSystemMessage(Component.translatable("message.mechanical.downed.carrying", downed.getDisplayName(),
                 Component.keybind("key.mechanical.downed")));
         downed.sendOverlayMessage(Component.translatable("message.mechanical.downed.carried", carrier.getDisplayName()));
         sync(downed);
+    }
+
+    /**
+     * Vanilla sends a vehicle's passengers to the rider and to those tracking the vehicle, never to a player who is the
+     * vehicle: without this his client doesn't know he carries anyone (the body stays behind, no put-down, no revive).
+     */
+    private static void tellCarrier(ServerPlayer carrier) {
+        carrier.connection.send(new net.minecraft.network.protocol.game.ClientboundSetPassengersPacket(carrier));
     }
 
     /** {@code carrier} puts {@code downed} down at {@code at} (null: in front of him). */
@@ -359,6 +368,7 @@ public final class Downed {
         } finally {
             releasing = false;
         }
+        tellCarrier(carrier);
         AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null) speed.removeModifier(CARRY);
         HOLDING.remove(carrier.getUUID());
