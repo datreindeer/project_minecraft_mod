@@ -64,6 +64,7 @@ public final class RetrogenTest {
         TEST_FUNCTIONS.register(modEventBus);
         NatureDecorTest.init(modEventBus);
         NatureClockTest.init(modEventBus);
+        StoneBridgeTest.init(modEventBus);
     }
 
     @SubscribeEvent
