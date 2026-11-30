@@ -67,6 +67,19 @@ public final class CorruptWaystoneTest {
         for (int seat = CorruptWatcher.LEADER; seat < CorruptWatcher.ringSize(anchor); seat++)
             h.assertTrue(level.getBlockState(BlockPos.containing(CorruptWatcher.home(anchor, seat)).below()).is(CorruptWaystones.RUNE.get()),
                     "a pedestal under seat " + seat);
+        // the obelisks wear the biome's colours, and one painted wrong (an old stone) is repainted down to its foot
+        var biomeLook = com.mechanical.worldgen.Waystones.look(level.getBiome(anchor));
+        var colour = com.mechanical.worldgen.Waystones.LOOK;
+        var wrong = biomeLook == com.mechanical.worldgen.Waystones.Look.GREY ? com.mechanical.worldgen.Waystones.Look.SAND
+                : com.mechanical.worldgen.Waystones.Look.GREY;
+        BlockPos top = CorruptWaystones.crystal(anchor, 0);
+        h.assertTrue(level.getBlockState(top).getValue(colour) == biomeLook && level.getBlockState(top.below()).getValue(colour) == biomeLook,
+                "built in the biome's colours");
+        for (BlockPos p : new BlockPos[] {top, top.below(), top.below(2)})
+            level.setBlock(p, level.getBlockState(p).setValue(colour, wrong), 2);
+        CorruptWaystones.dressPylons(level, anchor);
+        for (BlockPos p : new BlockPos[] {top, top.below(), top.below(2)})
+            h.assertTrue(level.getBlockState(p).getValue(colour) == biomeLook, "repainted: " + p);
         int ring = CorruptWatcher.ringSize(anchor);
         for (int i = 0; i < 500; i++) {
             int n = CorruptWatcher.ringSize(anchor.offset(i * 16, 0, i * 48));
@@ -79,6 +92,12 @@ public final class CorruptWaystoneTest {
             h.assertTrue(all.size() == ring + 1 && all.stream().filter(CorruptWatcher::leader).count() == 1,
                     "a full ring and one Warden, once: " + all.size() + " of " + (ring + 1));
             CorruptWatcher warden = all.stream().filter(CorruptWatcher::leader).findFirst().orElseThrow();
+            var look = com.mechanical.worldgen.Waystones.look(level.getBiome(anchor));
+            h.assertTrue(all.stream().allMatch(w -> w.look() == look), "ring and Warden wear the biome's colours: " + look);
+            for (int time = 0; time < 2000; time++) {
+                float meet = CorruptWatcher.tug(time % 8, time);
+                h.assertTrue(meet > 0.6F && meet < 0.9F, "the tug of war stays round three quarters: " + meet);
+            }
             float health = warden.getHealth();
             for (CorruptWatcher w : all) w.hurtServer(level, level.damageSources().magic(), 1000);
             h.assertTrue(warden.getHealth() == health && all.stream().allMatch(CorruptWatcher::isAlive), "no Watcher can be killed");

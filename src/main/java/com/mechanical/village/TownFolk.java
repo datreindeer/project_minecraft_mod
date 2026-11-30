@@ -39,6 +39,7 @@ public final class TownFolk {
 
     public static void init() {
         MayorQuests.QUESTS.size(); // registers the reward items with the rest
+        Households.init();
     }
 
     @SubscribeEvent

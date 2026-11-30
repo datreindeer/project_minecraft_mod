@@ -4,7 +4,8 @@ skinned version for its carcass), the Cave Web block and every 16x16 item.
 Usage: python scripts/gen_fauna_deep_textures.py [--java]
 - Models, part trees mirroring the Java (client/wildlife/deep/DeepModels): the Cave Salamander (olm: pale pink, red
   feathery gills, no eyes), the Blind Cave Fish (pale, eyeless), one bat of the Bat Swarm (the model repeats it), the
-  Cavern Spider (grey, a pale band pattern on the abdomen, small dull eyes: nothing glows, the caves stay pitch black).
+  Cavern Spider (grey, a pale band pattern on the abdomen, small dull eyes: nothing glows, the caves stay pitch black),
+  the Cave Cricket (a tan, banded, humpbacked camel cricket with long feelers and great jumping legs).
   --java prints each model's createBodyLayer() parts so the Java stays in step with the paint.
 - Items: hand-drawn (olm, spider leg, silk gland), recoloured from house shapes (cave fish from the pike, the
   fang from the centipede fang), the broth from vanilla's mushroom stew bowl, spawn eggs (gen_wildlife_item_textures.egg).
@@ -296,11 +297,118 @@ def spider():
     return M
 
 
+# ---- cave cricket: a humpbacked, wingless camel cricket. A high arched pronotum, the abdomen curving down behind it in
+# banded segments to two little cerci; a small head bent under the hump, tiny dark eyes; feelers longer than the body; two
+# short front pairs of legs and great jumping hind legs whose banded thighs rise above the back, the long thin shins
+# down to the rock. Tan and amber, the rear edge of every plate darker (the banding of camel crickets), a pale belly.
+CR = dict(tan=(172, 128, 80), dark=(92, 62, 38), light=(212, 172, 118), belly=(220, 196, 152), eye=(26, 18, 14),
+          leg=(184, 142, 92), leg_dk=(110, 76, 46), feeler=(122, 88, 56), feeler_lt=(176, 140, 96))
+# (right side) leg pivot z, lean (xRot: - forward, + back), femur zRot, femur length, tibia relative zRot, tibia length
+CRICKET_LEGS = [(-2.5, -0.55, 1.25, 2, -0.95, 2), (-1.0, 0.25, 1.25, 2, -0.95, 2)]
+
+
+def cricket_colour(m, q):
+    P = CR
+    n = h(q.tx, q.ty, 2050)
+    f = q.face
+    if m in ("pronotum", "abdomen", "tip"):
+        c = P["belly"] if f == "bottom" else lerp(P["tan"], P["light"], 0.2 + 0.35 * n)
+        if f in ("top", "left", "right"):
+            # the rear rim of each plate dark, a lighter front edge: rings round the arched back
+            lz = q.z - q.box[2]
+            seg = 3.0 if m == "pronotum" else 1.5 if m == "abdomen" else 1.0
+            ph = (lz % seg) / seg
+            if ph > 0.66:
+                c = lerp(c, P["dark"], 0.65)
+            elif ph < 0.2:
+                c = lerp(c, P["light"], 0.3)
+            if f != "top" and q.Y > 21.2 and m != "tip":
+                c = lerp(c, P["belly"], 0.5)  # the paler flank low down
+        if m == "pronotum" and f == "top" and abs(q.X) < 0.5:
+            c = lerp(c, P["dark"], 0.35)  # a faint dark line down the middle
+        if m == "tip" and f == "back":
+            c = P["dark"]
+    elif m == "head":
+        c = lerp(P["tan"], P["light"], 0.3 + 0.3 * n)
+        if f in ("left", "right") and q.j == 0 and q.i == 0:
+            c = P["eye"]  # tiny dark eyes high on the sides
+        if f == "front" and q.j == q.fh - 1:
+            c = P["dark"]  # the mouthparts
+        if f == "top":
+            c = lerp(c, P["dark"], 0.25)
+    elif m == "feeler":
+        c = P["feeler"] if (q.i + q.j) // 2 % 2 else P["feeler_lt"]  # banded, like beads on a thread
+        if q.face in ("front", "back"):
+            c = P["feeler"]
+    elif m == "cercus":
+        c = P["dark"]
+    elif m == "thigh":
+        # the hind femur: broad, with dark herringbone chevrons along it
+        c = lerp(P["leg"], P["light"], 0.25 * n)
+        if f in ("left", "right"):
+            if (q.i + abs(q.j - (q.fh - 1) / 2) * 1.5) % 3 < 1:
+                c = lerp(c, P["leg_dk"], 0.7)
+        if f == "bottom":
+            c = lerp(c, P["belly"], 0.4)
+    elif m in ("femur", "shin"):
+        c = lerp(P["leg"], P["leg_dk"], 0.25 + 0.3 * n)
+        if q.face in ("front", "back", "top", "bottom", "left", "right") and m == "shin":
+            # the long shin: spined, with a dark band at the knee and the foot
+            ln = q.y if q.box[4] > q.box[3] and q.box[4] > q.box[5] else q.z
+            lo, hi = (q.box[1], q.box[1] + q.box[4]) if q.box[4] > q.box[5] else (q.box[2], q.box[2] + q.box[5])
+            t = (ln - lo) / max(1e-6, hi - lo)
+            if t < 0.15 or t > 0.85:
+                c = lerp(c, P["dark"], 0.6)
+            elif h(q.tx, q.ty, 2051) > 0.8:
+                c = lerp(c, P["light"], 0.5)  # spines catching the light
+    else:
+        c = (255, 0, 255)
+    return lit(c, q, top=17, bottom=24, amt=0.2)
+
+
+def cricket():
+    M = Model("cave_cricket", (64, 32), 1, cricket_colour)
+    M.part("body", None, (0, 21, 0))
+    M.box("body", "pronotum", -1.5, -2.5, -3, 3, 3, 3)
+    M.part("abdomen", "body", (0, -2.5, 0), (-0.35, 0, 0))
+    M.box("abdomen", "abdomen", -1.5, 0, 0, 3, 3, 3)
+    M.part("tip", "abdomen", (0, 0.5, 3), (-0.45, 0, 0))
+    M.box("tip", "tip", -1, 0, 0, 2, 2, 2)
+    for side, name in ((-1, "right_cercus"), (1, "left_cercus")):
+        M.part(name, "tip", (side * 0.5, 0.5, 2), (0.35, side * 0.4, 0))
+        M.limb(name, side, (-0.5, -0.5, 0, 1, 1, 2), mat="cercus")
+    M.part("head", "body", (0, -1, -3), (0.35, 0, 0))
+    M.box("head", "head", -1, -1, -2, 2, 3, 2)
+    for side, name in ((-1, "right_feeler"), (1, "left_feeler")):
+        M.part(name, "head", (side * 0.5, -1, -1.5), (-0.3, side * -0.45, 0))
+        M.limb(name, side, (-0.5, -0.5, -4, 1, 1, 4), mat="feeler")
+        tipn = name.replace("feeler", "feeler_tip")
+        M.part(tipn, name, (0, 0, -4), (0.45, side * -0.3, 0))
+        M.limb(tipn, side, (-0.5, -0.5, -6, 1, 1, 6), mat="feeler")
+    for i, (z, yaw, fz, fl, tz, tl) in enumerate(CRICKET_LEGS):
+        for side in (-1, 1):
+            s = "right" if side < 0 else "left"
+            leg, shin = f"{s}_leg{i}", f"{s}_shin{i}"
+            M.part(leg, None, (side * 1.5, 21.5, z), (yaw, 0, side * -fz))
+            M.limb(leg, side, (-0.5, 0, -0.5, 1, fl, 1), mat="femur")
+            M.part(shin, leg, (0, fl, 0), (0, 0, side * -tz))
+            M.limb(shin, side, (-0.5, 0, -0.5, 1, tl, 1), mat="shin")
+    # the jumping legs: the banded thigh up and back past the hump, the long shin down and back to the rock
+    for side in (-1, 1):
+        s = "right" if side < 0 else "left"
+        M.part(f"{s}_thigh", None, (side * 1.5, 21, 0), (0.85, side * 0.12, 0))
+        M.limb(f"{s}_thigh", side, (-1, -1, 0, 1, 2, 5), mat="thigh")
+        M.part(f"{s}_hind_shin", f"{s}_thigh", (side * 0.5, 0, 5), (-2.2, 0, 0))
+        M.limb(f"{s}_hind_shin", side, (-0.5, -0.5, 0, 1, 1, 7), mat="shin")
+    return M
+
+
 MODELS = {  # make, renderer scale (for the doc), skinned version for a carcass
     "caveSalamander": (olm, False),
     "blindCaveFish": (cave_fish, False),
     "bat": (bat, False),
     "cavernSpider": (spider, True),
+    "caveCricket": (cricket, False),
 }
 JAVA = HERE.parent / "src/main/java/com/mechanical/client/wildlife/deep/DeepGeometry.java"
 
@@ -414,6 +522,49 @@ GLAND = [
 ]
 GLAND_C = {"O": "#6a4a4a", "P": "#d8c8bc", "L": "#f2ece4", "M": "#b0a094", "S": "#ecece6"}
 
+CRICKET = [  # side view, facing left: feelers swept up, the hump, the banded jumping thigh with its knee over the back
+    "................",
+    "f...............",
+    ".f..............",
+    "..f..........O..",
+    "..f.........OLO.",
+    "...f..OOOO.OLCO.",
+    "...fOOHLLHOOCLO.",
+    "..OOHLLLTTDOLCO.",
+    ".OeHLTTTDTTDOOsO",
+    ".OHHTDTTDTTDTOsO",
+    "..OtTDtTDtTDtOs.",
+    "...OOgOOgOOOO.s.",
+    "....g..g..g....s",
+    "...g..g..g......",
+    "................",
+    "................",
+]
+CRICKET_C = {"f": "#6e4e30", "O": "#3c2616", "H": "#e2bc86", "L": "#cea06a", "T": "#ac7c4a", "t": "#86603a", "D": "#5e3e24",
+             "e": "#140c08", "g": "#7a5638", "C": "#8a6038", "s": "#6a4a2e"}
+CRICKET_ROAST = {"f": "#3e2414", "O": "#24140a", "H": "#c48a4c", "L": "#a86c34", "T": "#8a5024", "t": "#6a3a18", "D": "#42240e",
+                 "e": "#0c0604", "g": "#4a2c16", "C": "#5a3418", "s": "#40240e"}
+
+SLIME = [
+    "................",
+    "................",
+    "................",
+    "........w.......",
+    ".......OwO......",
+    "......OLwLO.....",
+    ".....OLLWLLO....",
+    "....OLMLLLLLO...",
+    "....OMMLLWLLO...",
+    "...OMMMLLLLLLO..",
+    "...OMMMMLLLLLO..",
+    "...OMMMMMLLLMO..",
+    "....OMMMMMMMO...",
+    ".....OOMMMOO....",
+    ".......OOO......",
+    "................",
+]
+SLIME_C = {"O": "#9c7c78", "L": "#f6e6e2", "M": "#e2c2be", "W": "#ffffff", "w": "#fbf2f0"}
+
 
 def broth():
     im = Image.open(io.BytesIO(zipfile.ZipFile(JAR).read("assets/minecraft/textures/item/mushroom_stew.png"))).convert("RGBA")
@@ -433,6 +584,21 @@ FISH_COOKED = ["#4a3020", "#6a4a30", "#866240", "#9c7852", "#b08e66", "#c2a47c",
 FANG = ["#2a2422", "#3c3430", "#524842", "#6a5e56", "#867a70", "#a09488", "#bcb2a6", "#d8d0c4"]
 
 
+
+def slime():
+    """A glistening drop of clear, faintly pink olm slime, the light caught in it; half see-through at the edge."""
+    im = grid(SLIME, SLIME_C)
+    px = im.load()
+    for y in range(16):
+        for x in range(16):
+            r, g, b, a = px[x, y]
+            if a and SLIME[y][x] == "M":
+                px[x, y] = (r, g, b, 200)
+            elif a and SLIME[y][x] == "O":
+                px[x, y] = (r, g, b, 230)
+    return im
+
+
 def items():
     out = {
         "cave_salamander": grid(OLM, OLM_C),
@@ -443,6 +609,9 @@ def items():
         "roasted_spider_leg": grid(LEG, LEG_ROAST),
         "silk_gland": grid(GLAND, GLAND_C),
         "cavern_spider_fang": recolour(ITEM / "centipede_fang.png", FANG),
+        "cave_cricket": grid(CRICKET, CRICKET_C),
+        "roasted_cricket": grid(CRICKET, CRICKET_ROAST),
+        "olm_slime": slime(),
         # spawn eggs: hi, light, mid, dark, outline light, outline dark; spots
         "cave_salamander_spawn_egg": egg(("#fbeeea", "#f0d4ce", "#e2bab4", "#c89c96", "#a87c78", "#7a5654"),
                                          [(5, 6, "#c84650"), (10, 9, "#c84650"), (7, 11, "#9a2a36")]),
@@ -450,6 +619,8 @@ def items():
                                          [(6, 7, "#e2a0a0"), (9, 10, "#e2a0a0")]),
         "bat_swarm_spawn_egg": egg(("#7a6250", "#5a4636", "#4a382e", "#34261e", "#22180f", "#140e08"),
                                    [(5, 6, "#1a120c"), (9, 5, "#1a120c"), (8, 9, "#1a120c"), (6, 11, "#1a120c"), (10, 12, "#1a120c")]),
+        "cave_cricket_spawn_egg": egg(("#e4c08c", "#c49660", "#a87a48", "#86592e", "#664224", "#422a16"),
+                                      [(5, 6, "#5c3e26"), (8, 5, "#5c3e26"), (10, 8, "#5c3e26"), (6, 10, "#5c3e26"), (9, 12, "#5c3e26")]),
         "cavern_spider_spawn_egg": egg(("#a8a296", "#7c7670", "#605a56", "#46423e", "#34302e", "#1e1c1a"),
                                        [(6, 6, "#c8c0ac"), (9, 8, "#c8c0ac"), (7, 10, "#c8c0ac"), (10, 11, "#2a2624")]),
     }

@@ -26,6 +26,9 @@ public class StoneWatcherModel extends EntityModel<StoneWatcherModel.State> {
         /** Corrupt Watchers only: where the dark beams from the hands go, from the feet; and whether this is the Warden. */
         public final java.util.List<net.minecraft.world.phys.Vec3> beams = new java.util.ArrayList<>();
         public boolean warden;
+        /** Corrupt Watchers only: the biome colour of their magic, its pale thread, and where the stone pushes back. */
+        public int magic, pale;
+        public float meet = 1;
     }
 
     private final ModelPart hover, body, head, skirt, hem, rightArm, leftArm, halo, ring;

@@ -3,7 +3,7 @@
   "textures": {
     "particle": "mechanical:block/corrupt_obelisk_side",
     "side": "mechanical:block/corrupt_obelisk_side",
-    "glow": "mechanical:block/corrupt_obelisk_glow",
+    "glow": "mechanical:block/corrupt_obelisk_glow_frost",
     "cap": "mechanical:block/corrupt_tile"
   },
   "elements": [

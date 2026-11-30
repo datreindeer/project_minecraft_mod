@@ -22,6 +22,8 @@ public class RiftWretchModel extends EntityModel<RiftWretchModel.State> {
         public float drained;
         /** The beam to the Warden's hands from the wretch's chest, or null while it is still free. */
         public net.minecraft.world.phys.Vec3 beam;
+        /** Its captor's colours. */
+        public int magic, pale;
     }
 
     private final ModelPart torso, head, jaw, rightWing, leftWing, rightTip, leftTip, rightArm, leftArm, rightLeg, leftLeg, tail, tailEnd;

@@ -115,3 +115,8 @@ Små bevingade väsen som bor runt **Ancient Oak**. Undantag från regeln ovan: 
 ## Fler väsen (fauna-expansion-plan.md) — byggt
 Myrmannen (Bog Body), Bergatroll i skogen (Mossy Troll Stone), Frostjätte (Frost Heart), Bergtagen, Dune Wraith och Jungle
 Spirit Mask. Allt i [fauna/folklore.md](fauna/folklore.md).
+
+## Bergsrået (caves-upgrade-plan.md fas 4) — byggt
+Skogsråets motsvarighet i berget (`folklore/Bergsra`, en `Spirit` med syn 30): hörs sjunga längre in i grottan (alla hör
+det), syns vid ljusets kant med en liten lykta, lockar en djupare in och nedåt och är sedan borta: Lost. Y 0 till −60, med
+grottornas mörkerregel. Se [fauna/folklore.md](fauna/folklore.md#bergsrået).

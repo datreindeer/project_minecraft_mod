@@ -88,7 +88,10 @@ public final class MedievalTown {
     private MedievalTown(BlockPos origin, long seed, int size, IntBinaryOperator terrain, Medieval.Style style) {
         m = new Medieval(style);
         this.origin = origin;
-        this.terrain = terrain;
+        // each spot of land is asked for once: the smoothing reads every cell's neighbours, and in worldgen every answer is a
+        // noise sample (the plan would otherwise take half a million of them)
+        java.util.Map<Long, Integer> known = new java.util.HashMap<>();
+        this.terrain = (x, z) -> known.computeIfAbsent(((long) x << 32) ^ (z & 0xFFFFFFFFL), k -> terrain.applyAsInt(x, z));
         this.seed = seed;
         random = new Random(seed);
         int[] dims = dims(random, size);
@@ -724,6 +727,43 @@ public final class MedievalTown {
      * The storehouse's spot (local x, floor, z) on the floor just inside its doors: all its chests and barrels lie within 3
      * blocks of it across and -1..+2 up. Null if no plot was found.
      */
+    /** The stretches of wall walk a crossbowman paces: {from, to}, local. */
+    private final List<BlockPos[]> wallRoutes = new ArrayList<>();
+
+    public List<BlockPos[]> wallRoutes() {
+        return wallRoutes;
+    }
+
+    /** A sentry's spot (local) and the way he faces (yaw): out through his gate. */
+    public record Sentry(BlockPos pos, float yaw) {}
+
+    /** Two sentries at every gate, one each side of the way through the arch, at its outer end, facing out. */
+    public List<Sentry> sentries() {
+        List<Sentry> out = new ArrayList<>();
+        for (int[] g : gates) {
+            BlockPos base = switch (g[0]) {
+                case NORTH -> new BlockPos(g[1], 0, 0);
+                case SOUTH -> new BlockPos(g[1], 0, depth);
+                case WEST -> new BlockPos(xw, 0, g[1]);
+                default -> new BlockPos(xe, 0, g[1]);
+            };
+            Rotation r = switch (g[0]) {
+                case NORTH -> Rotation.NONE;
+                case SOUTH -> Rotation.CLOCKWISE_180;
+                case WEST -> Rotation.COUNTERCLOCKWISE_90;
+                default -> Rotation.CLOCKWISE_90;
+            };
+            float yaw = switch (g[0]) {
+                case NORTH -> 180;
+                case SOUTH -> 0;
+                case WEST -> 90;
+                default -> -90;
+            };
+            for (int x : new int[] {-2, 2}) out.add(new Sentry(new BlockPos(x, 0, -2).rotate(r).offset(base), yaw));
+        }
+        return out;
+    }
+
     /** Inside the mayor's hall, by its door (local x, floor, z), or null where the town has none. */
     public BlockPos mayorHall() {
         if (mayorPlot == null) return null;
@@ -956,6 +996,21 @@ public final class MedievalTown {
     private void segment(int side, int a, int b) {
         if (b < a) return;
         int n = b - a + 1;
+        if (n >= 8) { // a crossbowman paces this stretch of the wall walk (on top of the wall, y 7, by the parapet so he sees out)
+            BlockPos from = switch (side) {
+                case NORTH -> new BlockPos(a + 1, 7, -1);
+                case SOUTH -> new BlockPos(a + 1, 7, depth + 1);
+                case WEST -> new BlockPos(xw - 1, 7, a + 1);
+                default -> new BlockPos(xe + 1, 7, a + 1);
+            };
+            BlockPos to = switch (side) {
+                case NORTH -> new BlockPos(b - 1, 7, -1);
+                case SOUTH -> new BlockPos(b - 1, 7, depth + 1);
+                case WEST -> new BlockPos(xw - 1, 7, b - 1);
+                default -> new BlockPos(xe + 1, 7, b - 1);
+            };
+            wallRoutes.add(new BlockPos[] {from, to});
+        }
         switch (side) {
             case NORTH -> at(a, 0, 0, Rotation.NONE).wall(n);
             case SOUTH -> at(b, 0, depth, Rotation.CLOCKWISE_180).wall(n);

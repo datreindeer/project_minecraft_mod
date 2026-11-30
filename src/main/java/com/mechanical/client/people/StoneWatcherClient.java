@@ -51,10 +51,10 @@ public final class StoneWatcherClient {
     }
 
     private static final class Renderer extends MobRenderer<StoneWatcher, StoneWatcherModel.State, StoneWatcherModel> {
-        /** A skin per waystone look, then the corrupt ring's and the Warden's. */
+        /** A skin per waystone look, then the Warden's per look. The corrupt ring wears the plain ones. */
         private static final String[] SKIN_NAMES = java.util.stream.Stream.concat(
                 java.util.Arrays.stream(Waystones.Look.values()).map(Waystones.Look::getSerializedName),
-                java.util.stream.Stream.of("corrupt", "warden")).toArray(String[]::new);
+                java.util.Arrays.stream(Waystones.Look.values()).map(l -> "warden_" + l.getSerializedName())).toArray(String[]::new);
         private static final Identifier[] SKINS = new Identifier[SKIN_NAMES.length];
 
         private final StoneWatcherModel plain, wardenModel;
@@ -98,7 +98,10 @@ public final class StoneWatcherClient {
             state.warden = false;
             if (watcher instanceof CorruptWatcher corrupt) {
                 state.warden = corrupt.leader();
-                state.look = Waystones.Look.values().length + (state.warden ? 1 : 0);
+                if (state.warden) state.look += Waystones.Look.values().length;
+                state.magic = corrupt.magic();
+                state.pale = corrupt.pale();
+                state.meet = state.warden ? 1 : CorruptWatcher.tug(corrupt.seat(), corrupt.level().getGameTime() + (double) partialTicks);
                 Vec3 at = corrupt.getPosition(partialTicks);
                 if (!state.warden) // its magic, into its own side of the stone
                     state.beams.add(CorruptWatcher.beamEnd(corrupt.stone(), at).subtract(at));
@@ -116,7 +119,7 @@ public final class StoneWatcherClient {
                 for (int s = -1; s <= 1; s += 2) {
                     Vec3 hand = side.scale(state.warden ? s * 1.2 : s).add(0, state.warden ? 2.5 : 2.05, 0);
                     CorruptClient.bolt(pose, collector, hand, to, state.warden ? 0.34F : 0.16F, to.hashCode() * 31L + s,
-                            state.warden ? 0.1F : 0.065F, state.ageInTicks);
+                            state.warden ? 0.1F : 0.065F, state.ageInTicks, state.meet, state.pale, state.magic);
                 }
             }
         }

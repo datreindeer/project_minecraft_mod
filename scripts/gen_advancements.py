@@ -1141,6 +1141,10 @@ TABS["wilderness"][1].extend([
     ("cave_salamander", "deep_cold", "cave_salamander", T, "Pale Dweller",
      "Catch a Cave Salamander in a dark cave lake: pale, blind and wholly aquatic. Move slowly - it feels the water stir",
      has("cave_salamander")),
+    ("olm_slime", "cave_salamander", "olm_slime", T, "Slippery Cure",
+     "Butcher a Cave Salamander for its Olm Slime and rub it on a wound: it heals fast (Regeneration II)", has("olm_slime")),
+    ("cave_cricket", "deep_cold", "cave_cricket", T, "Chirping in the Dark",
+     "Catch a Cave Cricket in the shallow caves. Where the crickets sing, the Vittra come to hunt them", has("cave_cricket")),
     ("dark_sight_broth", "cave_salamander", "dark_sight_broth", T, "Eyes for the Dark",
      "Put a Cave Salamander and Glow Lichen in a Bowl: Dark-Sight Broth, Night Vision for 3 minutes", has("dark_sight_broth")),
     ("blind_cave_fish", "deep_cold", "blind_cave_fish", T, "Fishing in the Dark",
@@ -1156,7 +1160,7 @@ TABS["wilderness"][1].extend([
 ])
 TABS["food"][1].extend([
     ("deep_fare", "cooked", "cooked_cave_fish", T, "Food from the Deep",
-     "Cook a Blind Cave Fish or roast a Spider Leg on a Campfire", has("cooked_cave_fish", "roasted_spider_leg")),
+     "Cook a Blind Cave Fish or roast a Spider Leg or a Cave Cricket on a Campfire", has("cooked_cave_fish", "roasted_spider_leg", "roasted_cricket")),
 ])
 # end fauna: deep
 # fauna: savanna
@@ -1295,6 +1299,11 @@ TABS["wilderness"][1].extend([
      "Watch a neighbouring camp clear its ground before it builds: a tree felled, a stone or a bush taken off the spot", by_code()),
     ("tribe_fed", "tribe_warehouse", "cooked_venison_scraps", T, "Well Fed",
      "A neighbouring camp grows once it has stored five days of food for everyone: meat, fish, berries and mushrooms", by_code()),
+    ("tribe_child", "tribe_fed", "hide_canvas", T, "A New Generation",
+     "A child is born in a neighbouring camp: a family with a home of its own, and food to spare", by_code()),
+    ("tribe_crafts", "tribe_visit", "flint_axe", C, "Every Craft",
+     "Trade with an elder for the goods their tribe is known for, from tribes of all six crafts: woodworkers, stoneworkers, hunters, fishers, gatherers and toolmakers",
+     AllOf({k: {"trigger": "minecraft:impossible"} for k in ["woodworkers", "stoneworkers", "hunters", "fishers", "gatherers", "toolmakers"]})),
     ("tribe_friends", "tribe_visit", "hide_canvas", C, "Best of Friends",
      "Reach a standing of 80 with a tribe: trade with them, bring them food, let them stay by your fire", by_code()),
     ("tribe_carcass_gift", "tribe_land", "minecraft:rabbit", T, "Meat for the Pot",
@@ -1304,6 +1313,8 @@ TABS["wilderness"][1].extend([
     ("tribe_road", "tribe_neighbours", "road_marker", G, "Paths Between Us",
      "At Friendly or better, ask a neighbouring camp's leader or trader for a road and set the Road Marker down where it should end. "
      "Their folk walk out and build it, with steps where the ground climbs", by_code()),
+    ("tribe_road_crew", "tribe_road", "flint_axe", T, "Road Crew",
+     "Watch a tribe's road crew at work: one goes ahead and clears the way, grass, stones and trees, and the other lays the road behind", by_code()),
     ("tribe_trade_road", "tribe_road", "minecraft:coarse_dirt", C, "The Trade Road",
      "At a standing of 60, have a tribe widen a finished road into a broad, well-trodden trade road. Their camp then stays loaded, so their traders walk it even when nobody is near",
      by_code()),
@@ -2326,7 +2337,7 @@ HUNT_GROUPS = {  # entity id -> group; animals not listed land in "more_game" (b
     "ice_age": ["woolly_mammoth", "woolly_rhino"],
     "predators": ["elkwight", "grey_wolf", "cave_lion", "brown_bear", "minecraft:phantom", "wolverine", "lynx", "gloson", "cave_bear", "cave_hyena", "leopard", "tiger", "saltwater_crocodile", "cheetah", "spotted_hyena", "pine_marten", "marmot", "wild_cat", "mole", "field_vole", "adder", "grass_snake", "desert_lizard", "tortoise", "desert_scorpion", "fennec_fox", "sand_viper", "rattlesnake", "minecraft:bat", "minecraft:fox", "minecraft:ocelot", "minecraft:armadillo", "minecraft:frog", "puma", "minecraft:polar_bear", "minecraft:panda", "minecraft:wolf", "polar_bear", "snow_leopard", "siberian_tiger"],
     "waters": ["seal", "walrus", "pike", "sturgeon", "beaver", "otter", "minecraft:turtle"],
-    "underground": ["giant_centipede", "vittra", "troll", "lindworm", "cavern_spider"],
+    "underground": ["giant_centipede", "vittra", "troll", "lindworm", "cavern_spider", "cave_salamander"],
 }
 GROUP_INFO = {  # id -> (icon, title, description)
     "small_game": ("rabbit_scraps", "Small Game", "Butcher hares, squirrels and other small animals"),
@@ -2555,6 +2566,10 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "Take the Frost Heart from a Frost Giant. Placed, the ice around it never thaws", has("frost_heart")),
     ("bergtagen", "root", "vittra_silver", C, "Taken by the Mountain",
      "Sleep alone high in the mountains and wake inside the mountain among the Vittra", by_code()),
+    ("bergsra", "root", "bergsra_spawn_egg", T, "Song in the Deep",
+     "See a Bergsrå deep in the caves, below height 0. You hear her sing long before; only believers see her", by_code()),
+    ("bergsra_astray", "bergsra", "minecraft:lantern", G, "Led Into the Mountain",
+     "Follow the Bergsrå deeper and deeper until she is gone. Then find your own way back", by_code()),
     ("dune_wraith", "root", "dune_wraith_spawn_egg", T, "Shape in the Sand",
      "See a Dune Wraith in a desert sandstorm. It is after your water", by_code()),
     ("dune_glass", "dune_wraith", "dune_glass", G, "Glass from the Storm",
@@ -2654,6 +2669,9 @@ QUESTS = RES / "assets/mechanical/quests.json"
 # criteria granted from Java, by name: their checklist text
 CODE_CRITERIA = {
     "butchered": "Butcher the animal itself",
+    "woodworkers": "Trade with Woodworkers for their goods", "stoneworkers": "Trade with Stoneworkers for their goods",
+    "hunters": "Trade with Hunters for their goods", "fishers": "Trade with Fishers for their goods",
+    "gatherers": "Trade with Gatherers for their goods", "toolmakers": "Trade with Toolmakers for their goods",
     "cold": "Meet a tribe of the cold lands", "temperate": "Meet a tribe of the temperate lands",
     "warm": "Meet a tribe of the warm lands", "eastern": "Meet a tribe of the eastern lands",
     "jungle": "Meet a tribe of the jungle",

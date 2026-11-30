@@ -174,7 +174,8 @@ public final class CorruptWaystones {
             var at = com.mechanical.people.CorruptWatcher.home(anchor, seat);
             pedestal(level, BlockPos.containing(at.x, y, at.z), seat < 0 ? 3.4 : 1.5);
         }
-        for (int k = 0; k < PYLONS; k++) obelisk(level, crystal(anchor, k), y);
+        Waystones.Look look = Waystones.look(level.getBiome(anchor));
+        for (int k = 0; k < PYLONS; k++) obelisk(level, crystal(anchor, k), y, look);
         spikes(level, x, y, z, face, random);
         place(level, anchor);
         return anchor;
@@ -217,11 +218,28 @@ public final class CorruptWaystones {
             }
     }
 
-    private static void obelisk(WorldGenLevel level, BlockPos top, int y) {
+    /** The obelisks are the Watchers' work, in the biome's colours like them. */
+    private static void obelisk(WorldGenLevel level, BlockPos top, int y, Waystones.Look look) {
         BlockPos foot = new BlockPos(top.getX(), y, top.getZ());
         pedestal(level, foot, 1.5);
-        for (BlockPos p = foot.above(); p.getY() < top.getY(); p = p.above()) StoneAgeFeature.set(level, p, OBELISK.get().defaultBlockState());
-        StoneAgeFeature.set(level, top, CRYSTAL.get().defaultBlockState());
+        for (BlockPos p = foot.above(); p.getY() < top.getY(); p = p.above()) StoneAgeFeature.set(level, p, OBELISK.get().defaultBlockState().setValue(Waystones.LOOK, look));
+        StoneAgeFeature.set(level, top, CRYSTAL.get().defaultBlockState().setValue(Waystones.LOOK, look));
+    }
+
+    /** Repaints standing obelisks that do not wear the biome's colours (stones raised before they did). */
+    public static void dressPylons(ServerLevel level, BlockPos anchor) {
+        Waystones.Look look = Waystones.look(level.getBiome(anchor));
+        for (int k = 0; k < PYLONS; k++) {
+            BlockPos p = crystal(anchor, k);
+            if (!level.isLoaded(p)) continue;
+            BlockState s = level.getBlockState(p);
+            if (!s.is(CRYSTAL.get()) || s.getValue(Waystones.LOOK) == look) continue;
+            do {
+                level.setBlock(p, s.setValue(Waystones.LOOK, look), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                p = p.below();
+                s = level.getBlockState(p);
+            } while (s.is(OBELISK.get()));
+        }
     }
 
     /** All the cells of the stone, the anchor at {@code anchor}. */
@@ -423,7 +441,9 @@ public final class CorruptWaystones {
         public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
             if (level.isClientSide()) return (l, pos, s, be) -> clientTick.accept(l, pos);
             return (l, pos, s, be) -> {
-                if (l.getGameTime() % 40 == 0) com.mechanical.people.CorruptWatcher.muster((ServerLevel) l, pos);
+                if (l.getGameTime() % 40 != 0) return;
+                com.mechanical.people.CorruptWatcher.muster((ServerLevel) l, pos);
+                dressPylons((ServerLevel) l, pos);
             };
         }
     }
@@ -465,6 +485,12 @@ public final class CorruptWaystones {
         public PostBlock(BlockBehaviour.Properties p, VoxelShape shape) {
             super(p);
             this.shape = shape;
+            registerDefaultState(defaultBlockState().setValue(Waystones.LOOK, Waystones.Look.GREY));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(Waystones.LOOK);
         }
 
         @Override

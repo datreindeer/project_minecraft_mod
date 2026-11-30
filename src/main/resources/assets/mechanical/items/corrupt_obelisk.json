@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mechanical:block/corrupt_obelisk"
+    "model": "mechanical:block/corrupt_obelisk_grey"
   }
 }

@@ -248,7 +248,7 @@ public final class Waystones {
     // ------------------------------------------------------------------ the site
 
     /** Which stone suits the biome. */
-    static Look look(Holder<Biome> h) {
+    public static Look look(Holder<Biome> h) {
         String p = h.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
         if (h.value().getBaseTemperature() < 0.15F || p.contains("frozen") || p.contains("snow") || p.contains("ice")) return Look.FROST;
         if (h.is(BiomeTags.IS_BADLANDS) || h.is(BiomeTags.IS_SAVANNA) || p.contains("badlands") || p.contains("savanna")) return Look.RED;

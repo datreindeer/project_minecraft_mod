@@ -1569,6 +1569,17 @@ värde **Sanity 0–100** (sparas, synkas till klienten, nollställs till 100 vi
   Kniv eller sax tar nätet helt (en fälla), annars String; Silk Gland + kniv → 3 String, Cavern Spider Fang + 8 Arrow → 8 Arrow
   of Slowness, Spider Leg → Roasted Spider Leg. I skymningen väller en **Bat Swarm** ut ur grottmynningar: där finns en grotta
   (Bat Wing, Guano). Se [fauna/deep.md](../fauna/deep.md).
+  - Olmen lämnar ett **kadaver**: styckad ger den sig själv och en **Olm Slime**. Smörj in slemmet (håll höger): Regeneration
+    II i 12 s, den snabbaste läkningen i stenåldern.
+  - **Cave Cricket** svärmar på golv och väggar i de grunda grottorna (y 40 till 0) och hoppar undan när man kommer. Deras spel
+    **lockar Vittra** som vill äta dem: där syrsorna spelar är vittrorna nära. Tappar **Cave Cricket** (bete i snaran, som Grub)
+    som rostas till **Roasted Cricket**:
+
+    | Recept | Var | Tid |
+    |---|---|---|
+    | Cave Cricket → Roasted Cricket | Campfire / Smoker | 10 s / 2,5 s |
+  - Djupare (y 0 till −60) hörs ibland någon **sjunga** längre in i grottan. Den som tror ser **Bergsrået** vid ljusets kant;
+    följer man henne leder hon en vilse ([fauna/folklore.md](../fauna/folklore.md#bergsrået)).
 - **Leather Armor** isolerar mot kyla: 15 % per del (60 % med full rustning). **Fur-rustning** 25 % per del (100 % = ingen kyla). **Wolf Fur** och Wolf Hood 20 % per del. En vila i en Furred Straw Bed ger +30 % i 5 minuter (högst 100 % totalt).
 - **Under 8:** maten går åt fortare. **Under 3:** man fryser (frost på skärmen, långsam, tar frysskada).
 
@@ -2379,11 +2390,26 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
     hela steget **och 5 dagars mat för alla**. Räcker maten inte går de hungriga, och efter 3 hungriga dagar i rad
     **flyttar en av dem därifrån** (aldrig Elder), sedan en till för varje ny hungrig dag. Jägarna jagar också när maten
     är under 10 dagars förråd. Webbsidans flik NPC Tribes visar maten (röd när den inte räcker för att växa).
+  - **Familjer, hem och barn (sedan v0.258.0):** vuxna i ett nytt läger bildar par, och varje familj får **ett eget hem**
+    (ett av lägrets fyra tält; har alla tält en familj sätter lägret upp ett femte, vid västra palissaden). Familjerna
+    **sover vid sitt eget tält** i stället för vid elden. En familj med hem får **ett barn i månaden** (var 30:e dag, högst
+    två) när lägret har mat över (5 dagars mat för alla och en till, ingen hunger). Barn är halvstora, bär inga verktyg,
+    arbetar inte, springer och leker kring en förälder och blir **vuxna efter 60 dagar**: då tar de den syssla lägret har
+    minst av (stammens inriktning först). Barn kan dö som vuxna; **att slå ett barn kostar -30 rykte**, att döda ett gör
+    stammen fientlig för alltid. Den som dör eller flyttar går ur sin familj. Webbsidan räknar barnen.
 - **Handelsbud och stigar:** ungefär var 8000–16000:e tick (dagtid 2000–7000) går någon från lägret iväg: en **handlare**
   (helst Elder, aldrig en Hunter) till ditt lägers eld, där hen väntar ca 2 minuter ("Greetings from the camp of the Raven
   Tribe!"; högerklicka för samma ruta med Trade), eller ett besök hos ett av de andra lägren inom 300 block. Handlare
   kommer bara om spelaren vid lägret inte är fientlig och stammen handlar med hen. På vägen **nöter de marken tre gånger
   så hårt** som en spelare, så det växer fram **Worn Grass och Trodden Paths** mellan lägren.
+- **Stammarnas inriktning (sedan v0.258.0):** varje stam är bäst på något, fast för stammen: **Woodworkers** (Rough Logs,
+  Firewood, bark, Sticks, Bark Basket), **Stoneworkers** (flint, Stone/Granite/Diorite/Andesite Chunks, stenverktyg),
+  **Hunters** (kött, hudar, sena, Flint Spear, Crude Bow, Fur Hood, jerky, Bone Arrows), **Fishers** (Whole Cod/Salmon,
+  krokar, spön, torkad, rökt fisk och Stockfish), **Gatherers** (bär, svamp, Plant Fibre, Twine, torkad mat, ärtor) eller
+  **Toolmakers** (flintkniv, -yxa, -hacka, -spade, -hacka och -skära, Barbed Arrows, Bone Needle). En Elder erbjuder **5 av
+  sin stams byten och 2 vanliga** (en handelsstam 7 och 3), säger vad stammen är känd för när du öppnar handeln, och fler i
+  stammen gör den sysslan (nya stamfränder och barn som växer upp). Webbsidan visar inriktningen. Framsteget *Every Craft*:
+  handla stammens egna varor av stammar med alla sex inriktningar.
 - **Rykte per stam** (samma som förut, -100 till 100): handel +2, matgåva +2, låta dem sova vid elden +4, säga nej -3,
   slå en -8, döda en → fientlig för alltid, bryta deras eld -15, stöld -10: öppna deras tunna **eller bryta ett block de
   byggt** (tält, rack, palissad) medan någon av dem ser det. Ryktet styr priser, gåvornas kvalitet och om de slår sig ner.
@@ -2406,7 +2432,7 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   stänga åsens bakre ände. Ett tält: sluttningar längs båda sidorna, åsar ovanpå i mitten, en Hide Canvas längst in.
 - **Avancemang** (Wilderness & Hunting): *Guests at the Fire* (första besöket), *A Night by the Fire* (låta dem sova
   över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Stores of Their Own* (ett nytt grannläger ställer
-  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *Best of Friends*
+  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *A New Generation* (ett barn föds i ett grannläger), *Every Craft* (stammarnas egna varor från alla sex inriktningar), *Best of Friends*
   (rykte 80 hos en stam), *Meat for the Pot* (en carcass som gåva till ett läger), *Peoples of the World* (gå in i en Tribe Village i vart och ett av de fyra klimaten: kallt,
   tempererat, varmt och djungel; efter *Palisade*).
 - Op: `/tribes visit` skickar ett band mot lägret där du står, `/tribes info` visar besök, lägrens nästa besök och
@@ -2428,6 +2454,11 @@ En stam som slagit sig ner nära dig kan bygga en **väg** åt dig (koden: `peop
   förbjudet**. Byggarna gräver och fyller bara naturlig mark (jord, gräs, sand, grus, sten, snö), växter och vatten, så
   inget du byggt rivs; går en körfil in i något byggt lämnas just den rutan. Vatten korsas på en **plankbana** (Oak eller
   Spruce Planks i vattenytan) bara när det inte går runt. Kommer de inte vidare slutar vägen där de är, och du får ett meddelande.
+- **Två roller (sedan v0.259.0):** när båda byggarna är ute delar de på jobbet. Den första går **före och röjer**, som en
+  spelare skulle: gräs, blommor, buskar och lösa stenar på och bredvid nästa rutor bryts (sprickorna syns), och ett träd
+  som står på vägen fälls framåt längs den och huggs upp bit för bit. Det som faller hamnar i röjarens packning och bärs
+  hem till lagret (läger utan lager låter det försvinna, som förut). Den andra **går efter och lägger vägen**, men bara på
+  röjda rutor, och röjaren går aldrig mer än 8 rutor före. Är bara en byggare kvar gör den båda delarna, som förut.
 - **Inga stup:** vägen ändras högst 1 block mellan två rutor, och aldrig två rutor i rad. Den skär in i backar och fylls upp (Dirt) över gropar, och
   varje steg på 1 block får en slab av vägens egen mark (Coarse Dirt Slab, Sand Slab, Grass Slab ...), så det blir
   ett halvsteg på var sida. En skärning i en backe trappas av med en slab och ett lägre block bredvid vägen, så ingen vägg står kvar.
@@ -2443,7 +2474,7 @@ En stam som slagit sig ner nära dig kan bygga en **väg** åt dig (koden: `peop
   runt fronten), som följer med när de går. En stam med en **färdig handelsväg** håller dessutom sitt läger (3x3 chunks)
   laddat, och dess handlare följs av ett eget fönster när de går mellan lägren, så handel och liv rullar på även när ingen
   är där.
-- **Avancemang** (Wilderness): *Paths Between Us* (sätt ner en Road Marker) och *The Trade Road* (låt dem bygga en handelsväg).
+- **Avancemang** (Wilderness): *Paths Between Us* (sätt ner en Road Marker), *Road Crew* (se en röjare och en vägläggare arbeta) och *The Trade Road* (låt dem bygga en handelsväg).
 
 ### Gränssnittets stil (hud och bark)
 
@@ -3233,6 +3264,8 @@ En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Wa
 **Var:** högst en per 4096×4096-område, minst 1500 block från mitten, bara på land och i chunkar som skapas från nu. `/locate corrupt_waystone` (op) hittar den närmaste, `/structure corrupt_waystone <x> <z>` (op) bygger en.
 
 **Väktarna:** **4–8 Stone Watchers** (olika per sten) står i en ring och håller ihop stenen med sin magi. Framför den står ledaren, **Warden of the Rift**, med ett svart gevir med glödande spetsar, en kristall över huvudet, benmask, spetsiga axelskydd, en lång runmantel, ett pulserande hjärta framför bröstet och en dubbel ring av klingor bakom ryggen. Ingen av dem kan dödas.
+
+**Färger (v0.260.1):** ringen och Warden bär **biomets färger**, samma som Stone Watchers vid vanliga waystones, och all deras magi har den färgen. Ringens strålar mot stenen går i biomfärgen ungefär **3/4** av vägen. Sista biten är röd (stenen trycker tillbaka), med gnistor där färgerna möts, och gränsen vandrar fram och tillbaka, olika för varje stråle. Stenen och Rift Wretches är fortfarande röda och svarta.
 
 **Warden:**
 - Inom 25 block säger han åt dig att backa. Går du inom ca 8 block från stenens mitt, eller högerklickar på stenen, kastar han magi på dig: du kan inte röra dig, svävar upp, ditt HP dras ner till **1** och du kastas iväg (**ingen fallskada** vid den landningen).

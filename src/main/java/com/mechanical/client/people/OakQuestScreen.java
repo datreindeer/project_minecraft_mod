@@ -49,7 +49,7 @@ public class OakQuestScreen extends Screen {
     /** The Oak Folk's colours, in the order a Style lists its own. */
     private static final int[] BASE = {0xEC1C2A16, 0xFF6FA64A, 0xFFC9B46A, 0x30E8FFC0, 0xFF131D0E, 0xFF3C5A2A, 0xFF1A2814, 0xFFD8F0A8,
             0xFFE4ECD8, 0xFFC6D2B6, 0xFF8A9A7C, 0xFF8CD06A, 0xFFF2D46A, 0xFF56634C, 0xFFE07A5A, 0xFF0C130A, 0xFF0E160A, 0xFF22341A, 0xFF2A3F20};
-    private static final java.util.Set<String> WORDS = java.util.Set.of("line", "done_title", "all_done", "closed_title", "closed");
+    private static final java.util.Set<String> WORDS = java.util.Set.of("line", "done_title", "all_done", "closed_title", "closed", "standing");
     private final Style style;
     private final Runnable handIn;
 

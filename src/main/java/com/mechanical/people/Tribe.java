@@ -55,6 +55,8 @@ public final class Tribe {
     }
 
     public static final int HOSTILE = -40, FRIENDLY = 30, MIN = -100, MAX = 100;
+    /** Hitting a child of theirs (growing tribes phase 6) counts far worse than hitting a grown-up. */
+    public static final int HIT_CHILD = -30;
     public static final int HIT = -8, KILL = -60, FIRE = -15, THEFT = -10, TRADE = 2, GIFT = 2;
     /** Letting a visiting band stay the night, or sending it away (TribeVisits); standing of a best friend (advancement). */
     public static final int STAY = 4, REFUSE = -3, BEST_FRIENDS = 80;
@@ -87,8 +89,29 @@ public final class Tribe {
     /** The Stone Watchers (StoneWatchers): the faction that guards the waystones; one standing for all of them. */
     public static final UUID WATCHERS = UUID.fromString("57a7c4e5-0000-4000-8000-00000057a7c4");
 
+    /**
+     * What a tribe is best at (fixed by its id): its elders' barter leans on it (TribeSpecialties) and more of its people
+     * take up that work (Settlements, Families). Toolmakers have no work role of their own: their gatherers knap.
+     */
+    public enum Specialty {
+        WOODWORKERS(TribeRole.WOODCUTTER), STONEWORKERS(TribeRole.GATHERER), HUNTERS(TribeRole.HUNTER), FISHERS(TribeRole.FISHER),
+        GATHERERS(TribeRole.GATHERER), TOOLMAKERS(null);
+
+        /** The work more of them do, or null. */
+        public final TribeRole role;
+
+        Specialty(TribeRole role) {
+            this.role = role;
+        }
+
+        public String id() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
     public final UUID id;
     public final Temperament temperament;
+    public final Specialty specialty;
     public final String totem;
     private final DyeColor base;
     private final ResourceKey<?>[] layers;
@@ -96,6 +119,8 @@ public final class Tribe {
 
     private Tribe(UUID id) {
         this.id = id;
+        specialty = OAK.equals(id) ? Specialty.GATHERERS : WATCHERS.equals(id) ? Specialty.STONEWORKERS
+                : Specialty.values()[(int) Math.floorMod(id.getLeastSignificantBits() * 31 + (id.getMostSignificantBits() >>> 17), (long) Specialty.values().length)];
         java.util.SplittableRandom r = new java.util.SplittableRandom(id.getMostSignificantBits() ^ Long.rotateLeft(id.getLeastSignificantBits(), 32));
         int t = r.nextInt(10);
         temperament = com.mechanical.village.Towns.isTown(id) ? Temperament.TOWN : OAK.equals(id) || WATCHERS.equals(id) ? Temperament.PEACEFUL
@@ -128,6 +153,11 @@ public final class Tribe {
 
     public static Tribe of(UUID id) {
         return new Tribe(id);
+    }
+
+    /** "Woodworkers", "Hunters" ... */
+    public Component specialtyName() {
+        return Component.translatable("tribe.mechanical.specialty." + specialty.id());
     }
 
     public boolean oak() {

@@ -173,7 +173,10 @@ public class TownWorker extends PathfinderMob implements Npc {
     }
 
     boolean walkTo(BlockPos p, double speed) {
-        return getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, speed);
+        // to near the spot (a lamp hangs over its post, a tree or the stone stands in the way): a path that ends beside it
+        boolean lamp = lamps.contains(p);
+        var path = getNavigation().createPath(lamp ? p.below(3) : p, lamp ? 2 : 1);
+        return path != null ? getNavigation().moveTo(path, speed) : getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, speed);
     }
 
     boolean near(BlockPos p, double reach) {
@@ -284,7 +287,10 @@ public class TownWorker extends PathfinderMob implements Npc {
             ServerLevel level = (ServerLevel) level();
             getLookControl().setLookAt(Vec3.atCenterOf(target));
             double reach = role() == Role.MESSENGER || role() == Role.SWEEPER ? 2.0 : 2.4;
-            if (!near(target, reach) || Math.abs(getY() - target.getY()) > 2.5) {
+            // a lamp hangs three or four blocks up its post: the lamplighter reaches it with his pole from the ground
+            double rise = role() == Role.LAMPLIGHTER ? 5.0 : 2.5;
+            double dx = getX() - (target.getX() + 0.5), dz = getZ() - (target.getZ() + 0.5);
+            if (dx * dx + dz * dz > reach * reach || Math.abs(getY() - target.getY()) > rise) {
                 if (getNavigation().isDone()) walkTo(target, 0.55);
                 return;
             }

@@ -38,7 +38,7 @@ class BuildCampGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if ((mob.tickCount + mob.getId()) % 20 != 0 || mob.getTarget() != null || mob.getTradingPlayer() != null || mob.errand != null || mob.visit != null) return false;
+        if ((mob.tickCount + mob.getId()) % 20 != 0 || mob.isBaby() || mob.getTarget() != null || mob.getTradingPlayer() != null || mob.errand != null || mob.visit != null) return false;
         ServerLevel level = (ServerLevel) mob.level();
         camp = Settlements.of(mob);
         if (mob.home() != null && !level.isDarkOutside() && mob.role() != TribeRole.HUNTER) {

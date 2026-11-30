@@ -658,8 +658,13 @@ public final class Medieval {
             java.util.List<net.minecraft.network.chat.Component> m = new java.util.ArrayList<>(java.util.Collections.nCopies(4, net.minecraft.network.chat.CommonComponents.EMPTY));
             for (int i = 0; i < lines.length && i < 3; i++) m.set(1 + i, net.minecraft.network.chat.Component.literal(lines[i])); // from the second line
             var text = new net.minecraft.world.level.block.entity.SignText(m, m, net.minecraft.world.item.DyeColor.BLACK, false);
-            sign.setText(text, net.minecraft.world.level.block.entity.SignTextSlot.FRONT);
-            sign.setText(text, net.minecraft.world.level.block.entity.SignTextSlot.BACK);
+            // loaded as if saved, not set: setText sends a block update, and a sign placed by worldgen has no level yet
+            var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+            var encoded = net.minecraft.world.level.block.entity.SignText.CODEC.encodeStart(ops, text).getOrThrow();
+            var tag = new net.minecraft.nbt.CompoundTag();
+            tag.put("front_text", encoded);
+            tag.put("back_text", encoded.copy());
+            sign.loadCustomOnly(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag));
             sign.setChanged();
         });
     }
@@ -672,6 +677,17 @@ public final class Medieval {
         put(x, y, z, colour + "_bed[part=head,facing=south]");
         put(x, y, z - 1, colour + "_bed[part=foot,facing=south]");
         beds++;
+        home().beds().add(origin.offset(new BlockPos(x, y, z).rotate(rotation)));
+    }
+
+    /** A house's household: the heads of its beds, and its work block (or null). The town gives each bed its own villager. */
+    public record Home(java.util.List<BlockPos> beds, BlockPos[] work) {}
+
+    /** The households drawn so far, by the building they live in. */
+    public final Map<BlockPos, Home> homes = new LinkedHashMap<>();
+
+    private Home home() {
+        return homes.computeIfAbsent(origin, o -> new Home(new java.util.ArrayList<>(), new BlockPos[1]));
     }
 
     /**
@@ -684,6 +700,7 @@ public final class Medieval {
         String colour = BEDS[noise(seed, 16, 0) % BEDS.length];
         if (job(h, seed) >= 0) {
             put(other, 0, d - 2, JOBS[job(h, seed)]);
+            home().work()[0] = origin.offset(new BlockPos(other, 0, d - 2).rotate(rotation));
             jobs++;
         }
         if (w >= 5 && d >= 6) put(other, 0, d - 3, noise(seed, 19, 0) < 50 ? "chest[facing=" + (other == 1 ? "east" : "west") + "]" : "barrel[facing=up]");

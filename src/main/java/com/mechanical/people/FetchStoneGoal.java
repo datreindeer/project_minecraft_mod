@@ -37,7 +37,7 @@ class FetchStoneGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if ((mob.tickCount + mob.getId()) % 40 != 0 || mob.home() == null || mob.errand != null || mob.getTradingPlayer() != null
+        if ((mob.tickCount + mob.getId()) % 40 != 0 || mob.isBaby() || mob.home() == null || mob.errand != null || mob.getTradingPlayer() != null
                 || mob.getTarget() != null || mob.level().isDarkOutside() || mob.getRandom().nextInt(4) != 0) return false;
         TribeRole role = mob.role();
         if (role != TribeRole.GATHERER && role != TribeRole.ELDER && role != TribeRole.FISHER) return false;

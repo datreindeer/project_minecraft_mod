@@ -165,6 +165,7 @@ lang = {
     "message.mechanical.mayor.friends_only": "\"Come back when %s counts you among its friends.\"",
     "message.mechanical.mayor.done": "Task done for the Mayor: %s",
     "gui.mechanical.mayor_quests.line": "THE MAYOR'S TASKS",
+    "gui.mechanical.mayor_quests.standing": "The town: %s (%s)",
     "gui.mechanical.mayor_quests.done_title": "Freedom of the Town",
     "gui.mechanical.mayor_quests.all_done": "\"There is nothing left I could ask of you. The town is in your debt.\"",
     "gui.mechanical.mayor_quests.closed_title": "Not Welcome",

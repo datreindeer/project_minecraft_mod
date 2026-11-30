@@ -476,6 +476,46 @@ public final class TribeTest {
                 h.assertTrue(s.ware.food == 0 && s.ware.hungry == 1, "no food: a hungry day (hungry " + s.ware.hungry + ")");
                 Neighbours.Settlement saved = Neighbours.Settlement.CODEC.parse(ops, Neighbours.Settlement.CODEC.encodeStart(ops, s).getOrThrow()).getOrThrow();
                 h.assertTrue(saved.ware.hungry == 1 && saved.ware.people == 2 && saved.ware.lastMeal == s.ware.lastMeal, "hunger survives saving");
+
+                // phase 6: two grown-ups pair off into a family with a home; with food to spare a child is born, and grows up
+                s.ware.hungry = 0;
+                s.ware.add(level, s, new net.minecraft.world.item.ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get(), 64));
+                Tribesperson t2 = h.spawn(People.TRIBESPERSON.get(), mid.north(1));
+                t2.setup(TribeRole.GATHERER, s.centre, tribe, false);
+                s.ware.families.clear();
+                Families.tick(level, data, s, List.of(t, t2));
+                h.assertTrue(s.ware.families.size() == 1 && s.ware.families.get(0).home == 0 && Families.homeOf(t2) != null, "a family with a home of its own");
+                h.assertTrue(s.ware.families.get(0).kids.isEmpty(), "no child the first day");
+                s.ware.families.get(0).lastBirth -= Families.BIRTH_GAP;
+                Families.tick(level, data, s, List.of(t, t2));
+                h.assertTrue(s.ware.families.get(0).kids.size() == 1, "a child is born a month on, with food to spare");
+                Tribesperson child = (Tribesperson) level.getEntity(s.ware.families.get(0).kids.get(0));
+                h.assertTrue(child != null && child.isBaby() && child.getMainHandItem().isEmpty() && child.getBbHeight() < t.getBbHeight() * 0.7
+                        && !child.canWork(TribeRole.GATHERER) && !child.isArmed(), "the child is small, empty-handed and does no work");
+                child.bornDay -= Families.GROW_DAYS;
+                child.growUp(level);
+                h.assertTrue(!child.isBaby() && child.role() != TribeRole.ELDER && s.ware.families.get(0).kids.isEmpty() && child.getBbHeight() >= t.getBbHeight() * 0.9,
+                        "grown up after 60 days, with work of its own (" + child.role() + ")");
+                Families.gone(t2);
+                h.assertTrue(s.ware.families.size() == 1 && s.ware.families.get(0).b.isEmpty(), "one gone: the family goes on with the other");
+                Neighbours.Settlement fam = Neighbours.Settlement.CODEC.parse(ops, Neighbours.Settlement.CODEC.encodeStart(ops, s).getOrThrow()).getOrThrow();
+                h.assertTrue(fam.ware.families.size() == 1 && fam.ware.families.get(0).a.equals(s.ware.families.get(0).a), "families survive saving");
+                child.discard();
+                t2.discard();
+
+                // bonus: every tribe is best at something, and its elders barter mostly in that
+                java.util.Set<Tribe.Specialty> seen = java.util.EnumSet.noneOf(Tribe.Specialty.class);
+                for (int i = 0; i < 300; i++) seen.add(Tribe.of(UUID.nameUUIDFromBytes(("craft" + i).getBytes())).specialty);
+                h.assertTrue(seen.size() == Tribe.Specialty.values().length, "all six crafts turn up (" + seen + ")");
+                for (Tribe.Specialty sp : Tribe.Specialty.values())
+                    h.assertTrue(TribeSpecialties.offers(sp).size() >= TribeSpecialties.OWN_TRADERS
+                            && TribeSpecialties.offers(sp).stream().noneMatch(o -> o.getResult().isEmpty()), sp + " has a full list of goods");
+                Tribesperson elder = h.spawn(People.TRIBESPERSON.get(), mid.north(2));
+                elder.setup(TribeRole.ELDER, s.centre, tribe, false);
+                var own = TribeSpecialties.offers(Tribe.of(tribe).specialty);
+                long known = elder.getOffers().stream().filter(o -> own.stream().anyMatch(x -> x.getResult().is(o.getResult().getItem()))).count();
+                h.assertTrue(known >= TribeSpecialties.OWN, "the elder offers mostly their tribe's goods (" + known + " of " + elder.getOffers().size() + ")");
+                elder.discard();
             } finally {
                 data.settlements.remove(s);
                 data.setDirty();

@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mechanical:block/corrupt_crystal"
+    "model": "mechanical:block/corrupt_crystal_grey"
   }
 }

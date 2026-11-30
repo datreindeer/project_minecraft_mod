@@ -72,7 +72,7 @@ public class CorruptWatcher extends StoneWatcher {
     public static final double RING = 10.5, WARDEN_DISTANCE = 15.0, DRAIN_RANGE = 8.5, WARN_RANGE = 25.0;
     public static final int DRAIN_TICKS = 70, GRACE_TICKS = 60;
     public static final double PLATFORM_GUARD = 28.0;
-    /** Dark magic: its red and its black. */
+    /** The stone's dark magic: its red and its black. The Watchers' own is their biome's ({@link #magic}). */
     public static final int RED = 0xE8140C, BLACK = 0x0B0003;
 
     /** Set the first time the Warden drains this player: the next time he does not stop. */
@@ -120,6 +120,36 @@ public class CorruptWatcher extends StoneWatcher {
         return entityData.get(DRAINING);
     }
 
+    // ---- their colours ----
+
+    /** The look of the biome the stone stands in, as at any waystone. */
+    private void wearBiome() {
+        setLook(com.mechanical.worldgen.Waystones.look(level().getBiome(post)));
+    }
+
+    /** The colour of their magic. */
+    public int magic() {
+        return look().glow;
+    }
+
+    /** A bright (nearly white) thread of the same colour. */
+    public int pale() {
+        return pale(magic());
+    }
+
+    public static int pale(int colour) {
+        return (colour >> 1 & 0x7F7F7F) + 0x7F7F7F;
+    }
+
+    /**
+     * The tug of war in a ring Watcher's beam: how far along it (0 at the hands, 1 at the stone) its magic reaches before
+     * the stone's red has it. About three quarters, surging and giving way, each seat in its own time.
+     */
+    public static float tug(int seat, double time) {
+        double phase = (seat + 1) * 2.4;
+        return (float) (0.75 + 0.08 * Math.sin(time * 0.045 + phase) + 0.04 * Math.sin(time * 0.13 + phase * 2.3));
+    }
+
     // ---- who stands where ----
 
     /** How many hold the ring at the stone with this anchor: four to eight. */
@@ -146,6 +176,7 @@ public class CorruptWatcher extends StoneWatcher {
         post = anchor.immutable();
         entityData.set(SEAT, seat);
         entityData.set(STONE, post);
+        wearBiome();
         hover();
         Vec3 at = home(anchor, seat), to = centre(anchor).subtract(at);
         float yaw = (float) (Math.atan2(to.z, to.x) * 180 / Math.PI) - 90;
@@ -206,14 +237,15 @@ public class CorruptWatcher extends StoneWatcher {
             discard(); // its stone is gone (only creative can take one)
             return;
         }
+        if (tickCount == 1) wearBiome(); // also those saved before they wore it
         setDeltaMovement(Vec3.ZERO);
         Vec3 home = home(anchor, seat());
         if (position().distanceToSqr(home) > 0.01) setPos(home);
         if (leader() && tickCount % 4 == 0) // his own storm: red and black motes winding up round him
             for (int i = 0; i < 2; i++)
-                level.sendParticles(StoneWatchers.orbit(i == 0 ? RED : BLACK), getX(), getY() + 0.2, getZ(), 0, 1.3, 0.05, tickCount * 0.13 + i * Math.PI, 1.0);
+                level.sendParticles(StoneWatchers.orbit(i == 0 ? magic() : pale()), getX(), getY() + 0.2, getZ(), 0, 1.3, 0.05, tickCount * 0.13 + i * Math.PI, 1.0);
         // every one of them has an eye out, each in its own tick: nothing hostile lives long on the platform
-        if ((tickCount + (seat() + 1) * 3) % 20 == 0) smite(level, centre(anchor), PLATFORM_GUARD, RED, BLACK);
+        if ((tickCount + (seat() + 1) * 3) % 20 == 0) smite(level, centre(anchor), PLATFORM_GUARD, magic(), 0xFFFFFF);
         if (leader()) warden(level, anchor);
         else channel(level, anchor);
     }
@@ -225,16 +257,30 @@ public class CorruptWatcher extends StoneWatcher {
         if (tickCount % 3 == 0) {
             Vec3 to = beamEnd(anchor, position());
             Vec3 from = position().add(0, 2.1, 0);
-            Vec3 p = from.lerp(to, getRandom().nextDouble()), go = to.subtract(from).normalize().scale(0.12);
-            level.sendParticles(StoneWatchers.mote(getRandom().nextBoolean() ? RED : BLACK), p.x, p.y, p.z, 0, go.x, go.y, go.z, 1);
+            float meet = tug(seat(), level.getGameTime());
+            double k = getRandom().nextDouble();
+            // motes drift in toward the meeting point: theirs from the hands, the stone's from the stone
+            Vec3 p = from.lerp(to, k), go = to.subtract(from).normalize().scale(k < meet ? 0.12 : -0.12);
+            int colour = k < meet ? magic() : getRandom().nextBoolean() ? RED : BLACK;
+            level.sendParticles(StoneWatchers.mote(colour), p.x, p.y, p.z, 0, go.x, go.y, go.z, 1);
+            Vec3 clash = from.lerp(to, meet); // sparks where the two grind together
+            level.sendParticles(StoneWatchers.mote(getRandom().nextBoolean() ? pale() : RED), clash.x, clash.y, clash.z, 0,
+                    getRandom().nextGaussian(), getRandom().nextGaussian(), getRandom().nextGaussian(), 0.09);
         }
         if (getRandom().nextInt(160) == 0) level.playSound(null, blockPosition(), SoundEvents.BEACON_AMBIENT, SoundSource.NEUTRAL, 0.7F, 0.5F);
     }
 
     /** Where a ring beam from a Watcher at {@code from} meets the stone: on its own side of it, high up. */
     public static Vec3 beamEnd(BlockPos anchor, Vec3 from) {
-        Vec3 c = centre(anchor), out = new Vec3(from.x - c.x, 0, from.z - c.z).normalize();
-        return c.add(out.x * 1.8, 11.5, out.z * 1.8);
+        Vec3 c = centre(anchor);
+        return c.add(onFace(from.subtract(c), 11.5));
+    }
+
+    /** From the stone's middle: the point on its square face toward {@code way}, {@code up} over its foot. */
+    public static Vec3 onFace(Vec3 way, double up) {
+        Vec3 out = new Vec3(way.x, 0, way.z).normalize();
+        double skin = (CorruptWaystones.WIDTH / 2 + 0.1) / Math.max(Math.abs(out.x), Math.abs(out.z));
+        return new Vec3(out.x * skin, up, out.z * skin);
     }
 
     private void face(Vec3 to) {
@@ -381,18 +427,18 @@ public class CorruptWatcher extends StoneWatcher {
         p.fallDistance = 0;
         SOFT_LANDING.put(p.getUUID(), level.getGameTime() + 200);
         for (int i = 0; i < 60; i++)
-            level.sendParticles(StoneWatchers.mote(i % 2 == 0 ? RED : BLACK), p.getX(), p.getY() + 1, p.getZ(), 0,
+            level.sendParticles(StoneWatchers.mote(i % 2 == 0 ? magic() : pale()), p.getX(), p.getY() + 1, p.getZ(), 0,
                     getRandom().nextGaussian(), getRandom().nextGaussian(), getRandom().nextGaussian(), 0.2);
         level.playSound(null, p.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.HOSTILE, 1.0F, 1.2F);
     }
 
-    /** Red and black light torn out of {@code from} toward the Warden's hands. */
+    /** Light torn out of {@code from} toward the Warden's hands. */
     private void stream(ServerLevel level, Vec3 from) {
         Vec3 to = position().add(0, 2.0, 0);
         for (int i = 0; i < 4; i++) {
             Vec3 p = from.add(getRandom().nextGaussian() * 0.25, getRandom().nextGaussian() * 0.4, getRandom().nextGaussian() * 0.25);
             Vec3 go = to.subtract(p).scale(0.07);
-            level.sendParticles(StoneWatchers.mote(i % 2 == 0 ? RED : BLACK), p.x, p.y, p.z, 0, go.x, go.y, go.z, 1);
+            level.sendParticles(StoneWatchers.mote(i % 2 == 0 ? magic() : pale()), p.x, p.y, p.z, 0, go.x, go.y, go.z, 1);
         }
     }
 

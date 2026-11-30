@@ -66,8 +66,11 @@ public final class CorruptEntityClient {
             state.drained = 1.0F - wretch.getHealth() / wretch.getMaxHealth();
             state.beam = null;
             Entity captor = wretch.level().getEntity(wretch.captor());
-            if (captor instanceof CorruptWatcher w && wretch.tickCount > RiftWretch.FREE_TICKS)
+            if (captor instanceof CorruptWatcher w && wretch.tickCount > RiftWretch.FREE_TICKS) {
                 state.beam = hands(w, partialTicks).subtract(wretch.getPosition(partialTicks));
+                state.magic = w.magic();
+                state.pale = w.pale();
+            }
         }
 
         @Override
@@ -78,7 +81,7 @@ public final class CorruptEntityClient {
             Vec3 chest = new Vec3(0, 0.45, 0), side = new Vec3(-state.beam.z, 0, state.beam.x).normalize().scale(0.45);
             for (int s = -1; s <= 1; s += 2)
                 CorruptClient.bolt(pose, collector, state.beam.add(side.scale(s)), chest, 0.22F, state.beam.hashCode() * 31L + s,
-                        0.05F + 0.05F * state.drained, state.ageInTicks);
+                        0.05F + 0.05F * state.drained, state.ageInTicks, 1, state.pale, state.magic);
         }
 
         @Override

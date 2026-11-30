@@ -1,7 +1,25 @@
 {
   "variants": {
-    "": {
-      "model": "mechanical:block/corrupt_crystal"
+    "look=mossy": {
+      "model": "mechanical:block/corrupt_crystal_mossy"
+    },
+    "look=sand": {
+      "model": "mechanical:block/corrupt_crystal_sand"
+    },
+    "look=frost": {
+      "model": "mechanical:block/corrupt_crystal_frost"
+    },
+    "look=red": {
+      "model": "mechanical:block/corrupt_crystal_red"
+    },
+    "look=dark": {
+      "model": "mechanical:block/corrupt_crystal_dark"
+    },
+    "look=chalk": {
+      "model": "mechanical:block/corrupt_crystal_chalk"
+    },
+    "look=grey": {
+      "model": "mechanical:block/corrupt_crystal_grey"
     }
   }
 }
