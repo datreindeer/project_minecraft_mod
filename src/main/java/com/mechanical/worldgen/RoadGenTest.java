@@ -1,0 +1,191 @@
+package com.mechanical.worldgen;
+
+import static com.mechanical.Mechanical.MODID;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Consumer;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * The road planner on made-up ground, and the real network of a fixed seed: the grade limit, the same roads whatever order
+ * (and thread) asks for them, and main roads that start and end in a gate.
+ */
+@EventBusSubscriber(modid = MODID)
+public final class RoadGenTest {
+    private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
+    private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of("road_planner_ground", RoadGenTest::planner, "road_profile_grade",
+            RoadGenTest::profileGrade, "road_network_seed", RoadGenTest::network);
+
+    static {
+        TESTS.forEach((name, test) -> TEST_FUNCTIONS.register(name, () -> test));
+    }
+
+    static void init(IEventBus bus) {
+        TEST_FUNCTIONS.register(bus);
+    }
+
+    @SubscribeEvent
+    static void registerTests(RegisterGameTestsEvent event) {
+        var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "road_gen"), new TestEnvironmentDefinition.AllOf(List.of()));
+        for (String name : TESTS.keySet()) {
+            Identifier id = Identifier.fromNamespaceAndPath(MODID, name);
+            event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), com.mechanical.TestArea.of(env, 40, true)));
+        }
+    }
+
+    /** The steepest walked leg of a way over the given ground. */
+    private static double steepest(RoadPlanner.Ground g, RoadPlanner.Way w) {
+        double worst = 0;
+        for (int i = 0; i + 1 < w.size(); i++)
+            if (!w.bridge()[i])
+                worst = Math.max(worst, Math.abs(g.at(w.x()[i + 1], w.z()[i + 1]) - g.at(w.x()[i], w.z()[i]))
+                        / Math.hypot(w.x()[i + 1] - w.x()[i], w.z()[i + 1] - w.z()[i]));
+        return worst;
+    }
+
+    private static RoadPlanner.Way search(RoadPlanner.Ground g, boolean main) {
+        return RoadPlanner.search(g, k -> false, new RoadPlanner.Area(-400, -400, 400, 400), -240, 0, 240, 0, null, main, Set.of());
+    }
+
+    private static void planner(GameTestHelper h) {
+        // a ridge across the way, too steep to climb (1 up in 1), with a flat pass far to the south
+        RoadPlanner.Ground ridge = (x, z) -> z >= 192 && z <= 240 ? 70 : 70 + Math.max(0, 64 - Math.abs(x));
+        for (boolean main : new boolean[] {true, false}) {
+            RoadPlanner.Way w = search(ridge, main);
+            h.assertTrue(w.reached(), "the pass is found (main " + main + ")");
+            h.assertTrue(steepest(ridge, w) <= RoadPlanner.GRADE + 1e-6, "no step steeper than 1 in 4, got " + steepest(ridge, w));
+            h.assertTrue(Arrays.stream(w.z()).max().orElse(0) >= 180, "the way goes through the pass");
+        }
+        // the same ridge as a hill too wide to go round, 1 up in 5.5 along the way: climbed straight, within the grade
+        RoadPlanner.Ground hill = (x, z) -> 70 + Math.max(0, 200 - Math.abs(x)) * 0.18F;
+        h.assertTrue(steepest(hill, search(hill, false)) <= RoadPlanner.GRADE + 1e-6, "hill grade");
+        // a river across: one straight bridge move, along an axis, with dry road before and after the water
+        RoadPlanner.Ground river = (x, z) -> x > -20 && x < 20 ? 55 : 66;
+        RoadPlanner.Way over = search(river, true);
+        int bridges = 0;
+        for (int i = 0; i + 1 < over.size(); i++) {
+            if (!over.bridge()[i]) continue;
+            bridges++;
+            h.assertTrue(over.x()[i] == over.x()[i + 1] || over.z()[i] == over.z()[i + 1], "a bridge runs along x or z");
+            h.assertTrue(Math.abs(over.x()[i]) >= 28 && Math.abs(over.x()[i + 1]) >= 28, "8 blocks of straight road at both ends");
+        }
+        h.assertTrue(over.reached() && bridges == 1, "the river is bridged once, got " + bridges);
+        // the sea: no way over, the search stops at the coast
+        RoadPlanner.Way sea = search((x, z) -> x > 0 ? 40 : 66, true);
+        h.assertTrue(!sea.reached() && sea.x()[sea.size() - 1] <= 0 && sea.x()[sea.size() - 1] >= -32, "stops at the coast");
+        h.succeed();
+    }
+
+    private static void profileGrade(GameTestHelper h) {
+        Random random = new Random(7);
+        for (int run = 0; run < 200; run++) {
+            float[] target = new float[300];
+            float y = 70;
+            for (int i = 0; i < target.length; i++) target[i] = y += random.nextInt(40) == 0 ? random.nextInt(21) - 10 : random.nextFloat() - 0.5F;
+            int[] at = {0, 299};
+            float[] pins = {target[0], target[0] + random.nextInt(60) - 30}; // 30 up or down over 300 is within reach
+            int[] p = RoadPlanner.profile(target, at, pins);
+            for (int i = 0; i + 4 < p.length; i++)
+                h.assertTrue(Math.abs(p[i + 4] - p[i]) <= 2, "run " + run + ": " + (p[i + 4] - p[i]) + " half blocks over 4 at " + i);
+            h.assertTrue(Math.abs(p[0] - pins[0] * 2) <= 1 && Math.abs(p[299] - pins[1] * 2) <= 1, "run " + run + ": ends meet their pins");
+        }
+        h.succeed();
+    }
+
+    private static String describe(RoadNetwork.Road r) {
+        return r.id() + " " + r.size() + " " + Arrays.hashCode(r.x()) + " " + Arrays.hashCode(r.z()) + " " + Arrays.hashCode(r.h()) + " "
+                + r.bridges().stream().map(b -> b.x0() + "," + b.z0() + "," + b.length() + "," + b.type()).toList();
+    }
+
+    private static void network(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        RoadNetwork a = RoadNetwork.forSeed(server, 2), b = RoadNetwork.forSeed(server, 2);
+        var hub = a.hub(0, 0).orElseThrow();
+        List<BoundingBox> chunks = new ArrayList<>();
+        for (int[] o : new int[][] {{0, 0}, {320, 0}, {0, 320}, {-640, -160}}) {
+            int cx = (hub.x() + o[0]) >> 4 << 4, cz = (hub.z() + o[1]) >> 4 << 4;
+            chunks.add(new BoundingBox(cx, -64, cz, cx + 15, 320, cz + 15));
+        }
+        Map<Integer, List<String>> first = new TreeMap<>();
+        Map<Long, RoadNetwork.Road> seen = new TreeMap<>();
+        for (int i = 0; i < chunks.size(); i++) {
+            var roads = a.near(chunks.get(i)).roads();
+            roads.forEach(r -> seen.put(r.id(), r));
+            first.put(i, roads.stream().map(RoadGenTest::describe).toList());
+        }
+        // a second network, asked backwards and from several threads at once
+        List<Integer> order = new ArrayList<>(first.keySet());
+        Collections.reverse(order);
+        Map<Integer, List<String>> second = new java.util.concurrent.ConcurrentSkipListMap<>();
+        order.parallelStream().forEach(i -> second.put(i, b.near(chunks.get(i)).roads().stream().map(RoadGenTest::describe).toList()));
+        for (int i : first.keySet()) h.assertTrue(first.get(i).equals(second.get(i)), "chunk " + i + " differs: " + first.get(i) + " / " + second.get(i));
+        h.assertTrue(!seen.isEmpty(), "there are roads round the hub");
+        for (RoadNetwork.Road r : seen.values())
+            for (int k = 0; k + 4 < r.size(); k++) {
+                boolean bridge = false;
+                for (int j = k; j <= k + 4; j++) bridge |= r.onBridge()[j];
+                if (!bridge)
+                    h.assertTrue(Math.abs(r.h()[k + 4] - r.h()[k]) <= 2, "road " + r.id() + " too steep at " + (int) r.x()[k] + " " + (int) r.z()[k] + ": "
+                            + (r.h()[k + 4] - r.h()[k]) + " half blocks over 4");
+            }
+        for (RoadNetwork.Road r : seen.values()) {
+            for (int k = 0; k < r.size(); k++)
+                h.assertTrue(r.h()[k] >= 2 * h.getLevel().getSeaLevel(), "road " + r.id() + " under water at " + (int) r.x()[k] + " " + (int) r.z()[k]
+                        + ": y " + r.h()[k] / 2.0);
+        }
+        // a main link starts in a gate of one hub and ends in a gate of the other, at the gate's height
+        int linked = 0;
+        for (int way = 0; way < 2; way++) {
+            RoadNetwork.Link link = a.edge(0, 0, way);
+            if (!link.connected()) continue;
+            linked++;
+            RoadNetwork.Road r = link.roads().getFirst();
+            var from = link.from();
+            var to = link.to();
+            h.assertTrue(hub.ports().contains(from), "starts at the hub");
+            h.assertTrue(Math.floor(r.x()[0]) == from.x() && Math.floor(r.z()[0]) == from.z() && r.h()[0] == from.y() * 2, "starts in its gate " + from + " but road " + r.x()[0] + " " + r.z()[0] + " h " + r.h()[0] + " pins h1 " + r.h()[4]);
+            h.assertTrue(Math.floor(r.x()[r.size() - 1]) == to.x() && Math.floor(r.z()[r.size() - 1]) == to.z() && r.h()[r.size() - 1] == to.y() * 2,
+                    "ends in the other gate");
+        }
+        h.assertTrue(linked > 0, "hub 0,0 of seed 2 has a main road east or south");
+        // trails reach other structures too, each starting at one of its ways in; the tag decides which
+        var tag = net.minecraft.tags.TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(MODID, "trail_connected"));
+        var structures = server.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        for (String id : new String[] {"mechanical:ancient_oak", "mechanical:tribe_village", "mechanical:medieval_town", "minecraft:pillager_outpost",
+                "minecraft:desert_pyramid", "minecraft:jungle_pyramid", "minecraft:swamp_hut", "minecraft:igloo", "minecraft:mansion",
+                "minecraft:abandoned_camp_forest"})
+            h.assertTrue(structures.getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.parse(id))).is(tag), id + " is road connected");
+        h.assertTrue(!structures.getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.parse("mechanical:elkwight_ruin"))).is(tag),
+                "no road gives away the Elkwight ruin");
+        Set<String> reached = new java.util.TreeSet<>();
+        for (RoadNetwork.Place p : a.places(hub.x() - 1200, hub.z() - 1200, hub.x() + 1200, hub.z() + 1200, false)) {
+            RoadNetwork.Link link = a.spur(p);
+            if (!link.connected()) continue;
+            RoadNetwork.Road r = link.roads().getFirst();
+            h.assertTrue(p.ports().stream().anyMatch(q -> Math.floor(r.x()[0]) == q.x() && Math.floor(r.z()[0]) == q.z()),
+                    "the trail to " + p.name() + " starts at its way in");
+            reached.add(p.name());
+        }
+        h.assertTrue(reached.size() >= 2, "trails reach several kinds of structure round the hub: " + reached);
+        h.succeed();
+    }
+}

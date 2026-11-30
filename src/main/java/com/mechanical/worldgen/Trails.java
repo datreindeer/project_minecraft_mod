@@ -2,400 +2,434 @@ package com.mechanical.worldgen;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.IntPredicate;
 
 import com.mechanical.EarthBlocks;
 import com.mechanical.Mechanical;
 import com.mechanical.TrampledPathBlock;
 import com.mechanical.TrampledPaths;
+import com.mechanical.village.Medieval;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.biome.BiomeResolver;
-import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.FenceBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.LegacyRandomSource;
-import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
-import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureSet;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
-import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
-import net.neoforged.neoforge.registries.DeferredBlock;
 
 /**
- * Trodden Path footpaths (worn at the edges) between nearby structures tagged {@code mechanical:trail_connected}, with plank footbridges over deep
- * water, stepping stones through shallow water and small stone cairns along the way.
+ * Draws the road network ({@link RoadNetwork}, docs/terrain-v2-plan.md) into each overworld chunk: wide main roads
+ * between the hubs and towns, narrow trails to Tribe Villages and Ancient Oaks, straight stone bridges
+ * ({@link StoneBridge}), harbour jetties at the sea and small stone cairns along the way.
  *
- * <p>Runs once per overworld chunk and only touches that chunk. Endpoints come from the seed alone: for random_spread
- * structure sets the start chunks are computed and the structure's own generation point (biome, terrain, jigsaw) is
- * evaluated exactly like vanilla does, so a trail only leads to structures that really generate. Nodes are linked as a
- * relative neighbourhood graph (no shortcut past a closer third node), each link is a deterministic wobbly curve, and
- * every chunk draws just the part of each curve that crosses it, deciding each column from that column alone. That
- * keeps the trail seamless across chunk borders.
- *
- * <p>Where a river runs in a cut, the footbridge spans it at bank height instead of the trail climbing down to the water
- * (deck height from the noise terrain along the curve, so every chunk agrees). Trails go round a Tribe Village's palisade
- * and an Ancient Oak's trunk to the gate or the hollow's opening instead of through them.
+ * <p>Runs once per chunk and only touches that chunk. Every column is decided from the roads (which follow from the seed
+ * alone) and its own ground, so the road is seamless across chunk borders whatever order they are made in. The road lies
+ * at its planned height: dug into higher ground (a tall cut closes over as a short tunnel), filled over lower ground with
+ * a retaining edge of natural stone, the sides sloped back to the land. It is trodden earth in the ground's own colours;
+ * only a main road turns to sparse cobbles near a town or a bridge.
  */
 final class Trails extends StoneAgeFeature {
     static final MapCodec<Trails> CODEC = MapCodec.unit(Trails::new);
     static final TagKey<Structure> CONNECTED = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Mechanical.MODID, "trail_connected"));
-    /** Longest link, largest sideways wobble of a curve, trail-free radius around each endpoint, cairn spacing. */
-    static final int MAX_LEN = 640, MAX_AMP = 24, END_R = 8, CAIRN_EVERY = 96;
-    /** Trail-free stretch at a walled end: its node sits where the way in starts, and the trail runs right up to it. */
-    static final int WALL_END = 2;
-    /** Half width of a footbridge deck across the trail's main axis: 3 blocks. */
-    static final double BRIDGE_HALF = 1.5;
-    /**
-     * High footbridges: the deck stands at most DECK_RISE above the water, banks count within BANK_REACH blocks of the
-     * water's edge, and wider water than RIVER_MAX (a lake) keeps the low deck.
-     */
-    static final int DECK_RISE = 12, BANK_REACH = 24, RIVER_MAX = 32;
-    /** A trail keeps this far outside a wall (palisade, trunk) and starts bending away this much further out. */
-    static final double WALL_GAP = 4, WALL_EASE = 4;
-    private static final int SEARCH = 2 * MAX_LEN + MAX_AMP + 32;
+    static final int CAIRN_EVERY = 96;
+    /** Half width of a main road (5 wide, as a town's gateway), and how far beside a road the ground is shaped. */
+    static final double MAIN_HALF = 2.4, SHOULDER = 4;
+    /** A cut deeper than this keeps its roof: a short tunnel instead of a canyon. */
+    static final int TUNNEL = 7;
 
-    /** A trail end; {@code wall > 0} for a walled structure (a palisade round cx,cz) that trails go round to reach x,z outside its way in. */
-    record Node(long id, int x, int z, int cx, int cz, int wall) {
-        Node(long id, int x, int z) {
-            this(id, x, z, x, z, 0);
-        }
-    }
-
-    private record Spread(StructureSet set, RandomSpreadStructurePlacement placement, Map<Long, Optional<Node>> nodes) {}
-
-    /** Per-world caches: structure starts are expensive (villages run jigsaw assembly), so each is evaluated once; so are a route's sea check and bridges. */
-    private record Cache(ChunkGeneratorStructureState state, List<Spread> spreads, Map<Long, Boolean> routes, Map<Long, List<Span>> spans) {}
-
-    private static volatile Cache cache;
+    private static volatile ChunkGeneratorStructureState cachedState;
+    private static volatile RoadNetwork cached;
 
     @Override
     public MapCodec<Trails> codec() {
         return CODEC;
     }
 
+    /** The overworld's road network, or null where there is none (another dimension, a flat world). */
+    static RoadNetwork network(WorldGenLevel level, ChunkGenerator generator) {
+        var server = level.getLevel();
+        if (server.dimension() != Level.OVERWORLD || !(generator instanceof NoiseBasedChunkGenerator)) return null;
+        ChunkGeneratorStructureState state = server.getChunkSource().getGeneratorState();
+        if (cachedState == state) return cached;
+        synchronized (Trails.class) {
+            if (cachedState != state) {
+                cached = new RoadNetwork(new RoadNetwork.World(generator, state.randomState(), state, level, level.registryAccess(),
+                        server.getServer().getStructureTemplateManager(), server.dimension()));
+                cachedState = state;
+            }
+            return cached;
+        }
+    }
+
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        Cache c = cache(level);
-        if (c.spreads.isEmpty()) return false;
+        RoadNetwork net = network(level, generator);
+        if (net == null) return false;
         ChunkPos chunk = ChunkPos.containing(origin);
-        double mx = chunk.getMiddleBlockX(), mz = chunk.getMiddleBlockZ();
-        List<Node> nodes = nodesNear(c, level, generator, chunk);
-        boolean any = false;
-        for (int i = 0; i < nodes.size(); i++) {
-            for (int j = i + 1; j < nodes.size(); j++) {
-                Node a = nodes.get(i), b = nodes.get(j);
-                double d = dist(a.x, a.z, b.x, b.z);
-                // a trail bending round a palisade strays further from the straight line than its wobble
-                if (d > MAX_LEN || d < 3 * END_R || segmentDist(mx, mz, a, b) > MAX_AMP + 48 || !linked(a, b, d, nodes)) continue;
-                List<Node> walls = new ArrayList<>();
-                for (Node n : nodes) if (n.wall > 0 && segmentDist(n.cx + 0.5, n.cz + 0.5, a, b) < n.wall + MAX_AMP + 12) walls.add(n);
-                walls.sort(Comparator.comparingLong(Node::id)); // the same order in every chunk
-                Route r = a.id < b.id ? new Route(a, b, walls) : new Route(b, a, walls);
-                RandomState rs = c.state.randomState();
-                if (!c.routes.computeIfAbsent(r.seed, k -> r.overLand(generator, rs))) continue;
-                if (c.spans.size() > 50_000) c.spans.clear(); // shortcut: crude bound like the node cache
-                r.bridge(c.spans.computeIfAbsent(r.seed, k -> r.findSpans(generator, rs, level)));
-                any |= draw(level, chunk, r);
+        BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(),
+                chunk.getMaxBlockZ());
+        RoadNetwork.Near near = net.near(box);
+        return draw(level, box, near.roads(), near.unused(), near.unusedStyle());
+    }
+
+    // ---- which columns a chunk's roads cover ----
+
+    /** For each of the chunk's 256 columns, the nearest sample of one road and how far it is. */
+    private static final class Reach {
+        final float[] away = new float[256];
+        final int[] sample = new int[256];
+
+        static Reach of(RoadNetwork.Road r, BoundingBox box, double radius) {
+            Reach out = null;
+            int x0 = box.minX(), z0 = box.minZ(), pad = (int) Math.ceil(radius);
+            for (int i = 0; i < r.size(); i++) {
+                double px = r.x()[i], pz = r.z()[i];
+                if (px < x0 - pad || px > x0 + 16 + pad || pz < z0 - pad || pz > z0 + 16 + pad) continue;
+                for (int x = Math.max(x0, (int) Math.floor(px - radius)); x <= Math.min(x0 + 15, (int) Math.floor(px + radius)); x++)
+                    for (int z = Math.max(z0, (int) Math.floor(pz - radius)); z <= Math.min(z0 + 15, (int) Math.floor(pz + radius)); z++) {
+                        float d = (float) Math.hypot(x + 0.5 - px, z + 0.5 - pz);
+                        if (d > radius) continue;
+                        if (out == null) {
+                            out = new Reach();
+                            Arrays.fill(out.away, Float.MAX_VALUE);
+                        }
+                        int k = (x - x0) * 16 + (z - z0);
+                        if (d < out.away[k]) {
+                            out.away[k] = d;
+                            out.sample[k] = i;
+                        }
+                    }
             }
+            return out;
+        }
+    }
+
+    static double halfWidth(RoadNetwork.Road r, int sample) {
+        return r.main() ? MAIN_HALF : 1.25 + 0.5 * Math.sin(sample / 23.0 + (r.id() & 63));
+    }
+
+    /** Whether x,z belongs to a road or a bridge (with {@code margin} to spare): nothing else is built there. */
+    interface Cover {
+        boolean at(int x, int z);
+    }
+
+    /** What the roads cover in and around a box: for the features that run after them (SmoothGround, decorations). */
+    static Cover cover(RoadNetwork net, BoundingBox box, double margin) {
+        List<BoundingBox> bridges = new ArrayList<>();
+        List<double[]> beds = new ArrayList<>(); // {x, z, radius squared} of every sample near the box
+        double pad = MAIN_HALF + margin + 1;
+        for (RoadNetwork.Road r : net.near(box).roads()) {
+            for (StoneBridge.Plan p : r.bridges()) bridges.add(p.bounds());
+            for (int i = 0; i < r.size(); i++) {
+                double px = r.x()[i], pz = r.z()[i];
+                if (px < box.minX() - pad || px > box.maxX() + 1 + pad || pz < box.minZ() - pad || pz > box.maxZ() + 1 + pad) continue;
+                double w = halfWidth(r, i) + margin;
+                beds.add(new double[] {px, pz, w * w});
+            }
+        }
+        return (x, z) -> {
+            for (BoundingBox b : bridges) if (x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ()) return true;
+            for (double[] s : beds) if (Math.pow(x + 0.5 - s[0], 2) + Math.pow(z + 0.5 - s[1], 2) <= s[2]) return true;
+            return false;
+        };
+    }
+
+    // ---- drawing ----
+
+    static boolean draw(WorldGenLevel level, BoundingBox box, List<RoadNetwork.Road> roads, List<RoadNetwork.Port> unused,
+            List<Medieval.Style> unusedStyle) {
+        List<BlockPos> soil = new ArrayList<>();
+        List<BoundingBox> bridges = new ArrayList<>();
+        for (RoadNetwork.Road r : roads)
+            for (StoneBridge.Plan p : r.bridges()) {
+                BoundingBox b = p.bounds();
+                if (!b.intersects(box.minX(), box.minZ(), box.maxX(), box.maxZ())) continue;
+                // two roads sharing a crossing plan the same bridge twice: only the first builds
+                if (bridges.stream().anyMatch(b::intersects)) continue;
+                bridges.add(b);
+                StoneBridge.build(level, p, box);
+            }
+        Reach[] reach = new Reach[roads.size()];
+        for (int n = 0; n < roads.size(); n++) reach[n] = Reach.of(roads.get(n), box, MAIN_HALF + SHOULDER + 0.5);
+        boolean any = !bridges.isEmpty();
+        for (int k = 0; k < 256; k++) {
+            int x = box.minX() + k / 16, z = box.minZ() + k % 16;
+            if (bridges.stream().anyMatch(b -> x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ())) continue;
+            // the first road (main roads come first) whose bed holds the column has it; else the nearest shoulder
+            int core = -1, side = -1;
+            double beyond = SHOULDER;
+            for (int n = 0; n < reach.length && core < 0; n++) {
+                if (reach[n] == null || reach[n].away[k] == Float.MAX_VALUE) continue;
+                double over = reach[n].away[k] - halfWidth(roads.get(n), reach[n].sample[k]);
+                if (over <= 0) core = n;
+                else if (over <= beyond) {
+                    beyond = over;
+                    side = n;
+                }
+            }
+            if (core >= 0) {
+                bed(level, x, z, roads.get(core), reach[core].sample[k], reach[core].away[k], soil);
+                any = true;
+            } else if (side >= 0) {
+                shoulder(level, x, z, roads.get(side).h()[reach[side].sample[k]], (int) Math.ceil(beyond));
+            }
+        }
+        for (int n = 0; n < unused.size(); n++) gateStub(level, box, unused.get(n), unusedStyle.get(n), soil);
+        for (RoadNetwork.Road r : roads) {
+            if (r.jetty() != null) jetty(level, box, r.jetty());
+            cairns(level, box, r);
+        }
+        // worldgen runs no updateShape: join up the worn edges here, and their neighbours in chunks drawn earlier
+        for (BlockPos p : soil) {
+            connect(level, p);
+            for (Direction d : Direction.Plane.HORIZONTAL) connect(level, p.relative(d));
         }
         return any;
     }
 
-    private static Cache cache(WorldGenLevel level) {
-        ChunkGeneratorStructureState state = level.getLevel().getChunkSource().getGeneratorState();
-        Cache c = cache;
-        if (c != null && c.state == state) return c;
-        List<Spread> spreads = new ArrayList<>();
-        for (Holder<StructureSet> set : state.possibleStructureSets()) {
-            if (set.value().placement() instanceof RandomSpreadStructurePlacement p
-                    && set.value().structures().stream().anyMatch(e -> e.structure().is(CONNECTED)))
-                spreads.add(new Spread(set.value(), p, new ConcurrentHashMap<>()));
+    /** The topmost ground or water at x,z, looking down through trees and plants. */
+    static BlockPos ground(WorldGenLevel level, int x, int z) {
+        BlockPos.MutableBlockPos p = top(level, x, z).mutable();
+        for (int i = 0; i < 40; i++, p.move(Direction.DOWN)) {
+            BlockState s = level.getBlockState(p);
+            if (!(s.isAir() || tree(s) || s.canBeReplaced() && s.getFluidState().isEmpty())) break;
         }
-        c = new Cache(state, spreads, new ConcurrentHashMap<>(), new ConcurrentHashMap<>());
-        cache = c;
-        return c;
+        return p.immutable();
     }
 
-    /** Every connected structure that generates within SEARCH blocks of the chunk. */
-    private static List<Node> nodesNear(Cache c, WorldGenLevel level, ChunkGenerator gen, ChunkPos chunk) {
-        List<Node> out = new ArrayList<>();
-        int r = SEARCH / 16 + 1;
-        long seed = c.state.getLevelSeed();
-        for (int s = 0; s < c.spreads.size(); s++) {
-            Spread sp = c.spreads.get(s);
-            int spacing = sp.placement.spacing();
-            for (int gx = Math.floorDiv(chunk.x() - r, spacing); gx <= Math.floorDiv(chunk.x() + r, spacing); gx++) {
-                for (int gz = Math.floorDiv(chunk.z() - r, spacing); gz <= Math.floorDiv(chunk.z() + r, spacing); gz++) {
-                    ChunkPos p = sp.placement.getPotentialStructureChunk(seed, gx * spacing, gz * spacing);
-                    if (Math.abs(p.x() - chunk.x()) > r || Math.abs(p.z() - chunk.z()) > r) continue;
-                    if (sp.nodes.size() > 50_000) sp.nodes.clear(); // shortcut: crude bound, an LRU would keep hot entries
-                    final int index = s;
-                    sp.nodes.computeIfAbsent(p.pack(), k -> start(c, sp, index, level, gen, p)).ifPresent(out::add);
-                }
-            }
-        }
-        return out;
+    private static boolean tree(BlockState s) {
+        return s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES) || s.is(Blocks.BROWN_MUSHROOM_BLOCK) || s.is(Blocks.RED_MUSHROOM_BLOCK)
+                || s.is(Blocks.MUSHROOM_STEM) || s.is(Blocks.BAMBOO);
     }
 
-    /** Runs the structure set's own selection and generation point check, as ChunkGenerator.createStructures does. */
-    private static Optional<Node> start(Cache c, Spread sp, int index, WorldGenLevel level, ChunkGenerator gen, ChunkPos p) {
-        if (!sp.placement.isStructureChunk(c.state, p.x(), p.z())) return Optional.empty();
-        RandomState rs = c.state.randomState();
-        long seed = c.state.getLevelSeed();
-        List<StructureSet.StructureSelectionEntry> options = new ArrayList<>(sp.set.structures());
-        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
-        random.setLargeFeatureSeed(seed, p.x(), p.z());
-        int total = options.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum();
-        while (!options.isEmpty()) {
-            int index2 = 0;
-            if (sp.set.structures().size() > 1) {
-                int choice = random.nextInt(total);
-                for (StructureSet.StructureSelectionEntry o : options) {
-                    choice -= o.weight();
-                    if (choice < 0) break;
-                    index2++;
-                }
-            }
-            StructureSet.StructureSelectionEntry sel = options.get(index2);
-            Structure structure = sel.structure().value();
-            StructureStart start = structure.generate(sel.structure(), level.getLevel().dimension(), level.registryAccess(), gen,
-                    gen.getBiomeSource(), rs.createClimateSampler(SamplerContext.EMPTY_UNCACHED), rs,
-                    level.getLevel().getStructureTemplateManager(), seed, p, 0, level, structure.biomes()::contains);
-            if (start.isValid()) {
-                if (!sel.structure().is(CONNECTED)) return Optional.empty();
-                // the first piece is the heart of the structure (a village's meeting point, the oak's trunk)
-                var first = start.getPieces().getFirst();
-                if (first instanceof TribeVillageStructure.Piece village) { // a palisade: meet the village path at the gate
-                    BlockPos gate = village.trailEnd(0), c0 = village.centre();
-                    return Optional.of(new Node(mix(p.pack() * 31 + index), gate.getX(), gate.getZ(), c0.getX(), c0.getZ(), TribeVillageStructure.WALL_R));
-                }
-                if (first instanceof AncientOakStructure.Piece oak) { // round the trunk to the hollow's opening
-                    BlockPos door = oak.trailEnd(0), foot = oak.foot();
-                    return Optional.of(new Node(mix(p.pack() * 31 + index), door.getX(), door.getZ(), foot.getX(), foot.getZ(), AncientOakStructure.TRUNK_R));
-                }
-                BoundingBox box = first.getBoundingBox();
-                return Optional.of(new Node(mix(p.pack() * 31 + index), box.getCenter().getX(), box.getCenter().getZ()));
-            }
-            options.remove(index2);
-            total -= sel.weight();
-        }
-        return Optional.empty();
+    private static boolean wet(WorldGenLevel level, BlockPos p) {
+        return level.getFluidState(p).is(FluidTags.WATER) || level.getBlockState(p).is(Blocks.ICE);
     }
 
-    /** Relative neighbourhood graph: a and b link unless some third node is closer to both of them. */
-    private static boolean linked(Node a, Node b, double d, List<Node> nodes) {
-        for (Node n : nodes) {
-            if (n != a && n != b && Math.max(dist(a.x, a.z, n.x, n.z), dist(b.x, b.z, n.x, n.z)) < d) return false;
-        }
-        return true;
+    private static boolean earthen(BlockState s) {
+        return SmoothGround.ground(s) || natural(s) || s.getBlock() instanceof TrampledPathBlock;
     }
 
-    /** Draws the part of the route inside this chunk. Each column is decided from its distance to the curve alone. */
-    private static boolean draw(WorldGenLevel level, ChunkPos chunk, Route r) {
-        int x0 = chunk.getMinBlockX(), z0 = chunk.getMinBlockZ();
-        float[] best = new float[256], at = new float[256];
-        Arrays.fill(best, Float.MAX_VALUE);
-        int n = (int) Math.ceil(r.len * 2);
-        boolean hit = false;
-        for (int i = 0; i <= n; i++) {
-            double t = i / (double) n, px = r.x(t), pz = r.z(t);
-            if (px < x0 - 4 || px > x0 + 20 || pz < z0 - 4 || pz > z0 + 20) continue;
-            // 3.5 out: a high bridge's rails stand up to 3 blocks off the line where a slanting deck steps sideways
-            for (int x = Math.max(x0, (int) Math.floor(px - 3.5)); x <= Math.min(x0 + 15, (int) Math.floor(px + 3.5)); x++) {
-                for (int z = Math.max(z0, (int) Math.floor(pz - 3.5)); z <= Math.min(z0 + 15, (int) Math.floor(pz + 3.5)); z++) {
-                    double dx = x + 0.5 - px, dz = z + 0.5 - pz;
-                    int k = (x - x0) * 16 + (z - z0);
-                    float d2 = (float) (dx * dx + dz * dz);
-                    if (d2 < best[k]) {
-                        best[k] = d2;
-                        at[k] = (float) t;
-                        hit = true;
-                    }
-                }
-            }
-        }
-        if (hit) {
-            List<BlockPos> soil = new ArrayList<>();
-            for (int k = 0; k < 256; k++) {
-                if (best[k] == Float.MAX_VALUE) continue;
-                double t = at[k], s = t * r.len, w = r.width(t), d = Math.sqrt(best[k]);
-                int x = x0 + k / 16, z = z0 + k % 16;
-                if (r.atEnd(s)) continue;
-                Span sp = r.span(x, z);
-                if (sp != null) bridge(level, x, z, sp, r);
-                else if (d <= Math.max(w, BRIDGE_HALF + 0.1)) column(level, x, z, d, w, t, r, soil);
-            }
-            // worldgen runs no updateShape: join up the paths here, and their neighbours in chunks drawn earlier
-            for (BlockPos p : soil) {
-                connect(level, p);
-                for (Direction d : Direction.Plane.HORIZONTAL) connect(level, p.relative(d));
-            }
-        }
-        for (double s = CAIRN_EVERY / 2.0; s < r.len - CAIRN_EVERY / 2.0; s += CAIRN_EVERY) {
-            double t = s / r.len, off = (r.width(t) + 1.8) * ((mix(r.seed + (long) s) & 1) == 0 ? 1 : -1), h = 3 / r.len;
-            double tx = r.x(t + h) - r.x(t - h), tz = r.z(t + h) - r.z(t - h), l = Math.hypot(tx, tz); // beside the trail where it bends too
-            int x = (int) Math.floor(r.x(t) - tz / l * off), z = (int) Math.floor(r.z(t) + tx / l * off);
-            if (x >> 4 == chunk.x() && z >> 4 == chunk.z()) cairn(level, x, z);
-        }
-        return hit;
-    }
-
-    /** One trail column: worn soil on land, stepping stones in shallow water, a plank deck on posts over deep water. */
-    private static void column(WorldGenLevel level, int x, int z, double d, double w, double t, Route r, List<BlockPos> soilPlaced) {
-        BlockPos g = top(level, x, z);
+    /** One column of the road's bed. */
+    private static void bed(WorldGenLevel level, int x, int z, RoadNetwork.Road r, int i, double away, List<BlockPos> soil) {
+        int h = r.h()[i], deck = Math.floorDiv(h, 2) - 1;
+        boolean half = (h & 1) != 0;
+        BlockPos g = ground(level, x, z);
         BlockState gs = level.getBlockState(g);
-        if (gs.is(BlockTags.LOGS)) return; // the trail just squeezes past trees
-        if (level.getFluidState(g).is(FluidTags.WATER) || gs.is(Blocks.ICE) && level.getFluidState(g.below()).is(FluidTags.WATER)) {
-            water(level, g, d, w, t, r);
-            return;
-        }
-        if (d > w) return; // only bridges are wider than the trail
-        if (!gs.is(BlockTags.SUBSTRATE_OVERWORLD) || gs.is(Blocks.MUDDY_MANGROVE_ROOTS)) return; // houses, fields, sand and rock stay
-        double h = hash(x, z, 1);
-        boolean edge = d > 0.8 && d > w - 0.6;
-        if (edge && h < 0.45) return; // ragged, grassy edges (the middle track is never broken)
-        for (int y = 1; y <= 2; y++) {
-            BlockState above = level.getBlockState(g.above(y));
-            if (!above.isAir() && above.canBeReplaced() && above.getFluidState().isEmpty()) set(level, g.above(y), AIR);
-        }
-        double m = hash(x, z, 2);
-        // Worn Grass along the edges, full-height earth down the middle (coarse dirt, rooted dirt, packed mud, a little gravel): no Trodden Path (its fringe takes the season tint and goes dark) and no Dirt Path (lower than its neighbours, it gets dark edge shading)
-        BlockState soil = edge ? path(TrampledPaths.WORN_GRASS) : m < 0.45 ? Blocks.COARSE_DIRT.defaultBlockState()
-                : m < 0.7 ? Blocks.ROOTED_DIRT.defaultBlockState() : m < 0.93 ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
-        set(level, g, soil);
-        soilPlaced.add(g);
-        step(level, g, r.alongX(t));
-    }
+        boolean water = wet(level, g);
+        if (!water && !earthen(gs)) return; // somebody's floor or wall: the road gives way
+        double w = halfWidth(r, i);
+        boolean edge = away > 0.8 && away > w - 0.7;
+        // a trail's ragged, grassy edges, where it lies on the ground (the middle is never broken)
+        if (!r.main() && edge && !water && !half && g.getY() == deck && hash(x, z, 1) < 0.45) return;
+        Paving paving = paving(r, i, x, z, water ? Blocks.DIRT.defaultBlockState() : gs, edge);
 
-    /**
-     * No cliffs on a trail (docs/living-world-plan.md A7, as RoadBuilding does for tribe roads): where the ground ahead or
-     * behind along the trail rises 2 blocks or more, an earth stair (Coarse Dirt or Dirt Stairs) on this column makes it a walk up and one step. Decided from the
-     * neighbours' ground alone, like every trail column.
-     */
-    static void step(WorldGenLevel level, BlockPos g, boolean alongX) {
-        for (Direction d : alongX ? new Direction[] {Direction.EAST, Direction.WEST} : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
-            BlockPos n = top(level, g.getX() + d.getStepX(), g.getZ() + d.getStepZ());
-            if (n.getY() - g.getY() < 2 || !natural(level.getBlockState(n)) || !level.getFluidState(n).isEmpty()) continue;
-            if (!level.getBlockState(g.above()).isAir()) return;
-            BlockState stair = (hash(g.getX(), g.getZ(), 7) < 0.5 ? EarthBlocks.COARSE_DIRT_STAIRS : EarthBlocks.DIRT_STAIRS).get().defaultBlockState();
-            set(level, g.above(), stair.setValue(StairBlock.FACING, d));
-            return;
-        }
-    }
-
-    private static BlockState path(DeferredBlock<TrampledPathBlock> block) {
-        return block.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true); // worldgen trails never grow back
-    }
-
-    private static void connect(WorldGenLevel level, BlockPos p) {
-        BlockState s = level.getBlockState(p);
-        if (!(s.getBlock() instanceof TrampledPathBlock)) return;
-        BlockState c = TrampledPathBlock.connect(s, level, p);
-        if (c != s) set(level, p, c);
-    }
-
-    private static void water(WorldGenLevel level, BlockPos top, double d, double w, double t, Route r) {
-        int depth = 1;
-        while (depth < 14 && level.getFluidState(top.below(depth)).is(FluidTags.WATER)) depth++;
-        BlockPos floor = top.below(depth - 1);
-        if (depth <= 2) {
-            // stepping stones, flush with the water surface
-            if (d > w || d > Math.max(0.7, w - 0.7) || hash(top.getX(), top.getZ(), 3) > 0.65) return;
-            for (BlockPos p = floor; p.getY() <= top.getY(); p = p.above())
-                set(level, p, (p.equals(top) && hash(top.getX(), top.getZ(), 4) < 0.5 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState());
-            return;
-        }
-        // a 3-wide deck measured across the trail's main axis, so a slanting bridge stays one solid deck, not a diagonal
-        // of single slabs; posts stand in pairs on both edges every 4 blocks along that axis
-        BlockPos deck = top.above();
-        BlockState there = level.getBlockState(deck);
-        double across = d * r.stretch(t);
-        if (across > BRIDGE_HALF || !there.isAir() && !there.canBeReplaced()) return;
-        boolean grounded = !level.getFluidState(floor.below()).is(FluidTags.WATER);
-        int along = r.alongX(t) ? top.getX() : top.getZ();
-        if (grounded && across > BRIDGE_HALF - 1 && Math.floorMod(along, 4) == 0) {
-            BlockState log = r.log().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-            for (BlockPos p = floor; p.getY() <= deck.getY(); p = p.above()) set(level, p, log);
-            set(level, deck.above(), r.fence());
+        // headroom: dig out what stands over the road; very high ground keeps its roof
+        boolean tunnel = g.getY() - deck > TUNNEL;
+        int roof = tunnel ? deck + 6 : Math.max(g.getY(), deck) + 4;
+        for (int y = deck + 1; y < roof; y++) clear(level, new BlockPos(x, y, z));
+        if (tunnel) { // nothing that can fall may roof it, and no water may sit on the road
+            BlockPos up = new BlockPos(x, roof, z);
+            if (level.getBlockState(up).getBlock() instanceof FallingBlock || !level.getFluidState(up).isEmpty())
+                set(level, up, Blocks.STONE.defaultBlockState());
+        } else fell(level, new BlockPos(x, roof, z));
+        // footing: earth over a dip, a stone causeway through water
+        if (water) {
+            for (BlockPos p = new BlockPos(x, deck - 1, z); p.getY() > level.getMinY() && (wet(level, p) || level.getBlockState(p).canBeReplaced()
+                    || p.getY() > g.getY()); p = p.below()) set(level, p, stone(x, p.getY(), z));
         } else {
-            set(level, deck, r.slab().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+            for (int y = g.getY() + 1; y < deck; y++) set(level, new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
+        }
+        BlockPos at = new BlockPos(x, deck, z);
+        set(level, at, paving.block);
+        if (paving.block.getBlock() instanceof TrampledPathBlock) soil.add(at);
+        if (half) set(level, at.above(), paving.slab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+    }
+
+    /** The ground beside the road: a stone edge under a fill, else sloped one block up or down per block out. */
+    private static void shoulder(WorldGenLevel level, int x, int z, int h, int out) {
+        int deck = Math.floorDiv(h, 2) - 1;
+        BlockPos g = ground(level, x, z);
+        BlockState gs = level.getBlockState(g);
+        boolean water = wet(level, g);
+        if (!water && !earthen(gs)) return;
+        if (out == 1 && deck - g.getY() >= 2) { // the retaining edge
+            for (int y = g.getY() + (water ? 0 : 1); y <= deck; y++) set(level, new BlockPos(x, y, z), stone(x, y, z));
+            if (water)
+                for (BlockPos p = g.below(); p.getY() > level.getMinY() && wet(level, p); p = p.below()) set(level, p, stone(x, p.getY(), z));
+            return;
+        }
+        if (water) return;
+        BlockState topping = gs.getBlock() instanceof TrampledPathBlock ? Blocks.GRASS_BLOCK.defaultBlockState() : gs;
+        if (g.getY() > deck + out && g.getY() - deck <= TUNNEL) {
+            for (int y = deck + out + 1; y <= g.getY() + 3; y++) clear(level, new BlockPos(x, y, z));
+            fell(level, new BlockPos(x, g.getY() + 4, z));
+            set(level, new BlockPos(x, deck + out, z), topping);
+        } else if (g.getY() < deck - out) {
+            for (int y = g.getY() + 1; y < deck - out; y++) set(level, new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
+            for (int y = deck - out + 1; y <= deck - out + 2; y++) clear(level, new BlockPos(x, y, z));
+            set(level, new BlockPos(x, deck - out, z), topping);
+            if (topping.is(Blocks.GRASS_BLOCK)) set(level, g, Blocks.DIRT.defaultBlockState());
         }
     }
 
-    /**
-     * One column of a high footbridge: a plank deck between beams of bark-clad wood carrying a fence rail, and every 4 blocks a pair
-     * of log posts down to the ground or the riverbed with a beam across under the deck. Where the bank comes up to the
-     * deck it is cut a notch so the deck runs in level.
-     */
-    private static void bridge(WorldGenLevel level, int x, int z, Span sp, Route r) {
-        boolean deck = sp.deck(x, z), ax = sp.alongX();
-        BlockPos at = new BlockPos(x, sp.y(), z), g = top(level, x, z);
-        if (g.getY() >= sp.y()) {
-            if (!deck || g.getY() > sp.y() + 2) return; // the bank is the rail here
-            for (BlockPos p = at; p.getY() <= g.getY(); p = p.above()) if (!natural(level.getBlockState(p)) || !level.getFluidState(p).isEmpty()) return;
-            for (int k = 1; k <= 3; k++) clear(level, at.above(k), true);
-            set(level, at, r.slab().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
-            return;
-        }
-        boolean post = Math.floorMod(ax ? x : z, 4) == 0;
-        if (deck) {
-            if (post && g.getY() < sp.y() - 1) set(level, at.below(), r.log().setValue(RotatedPillarBlock.AXIS, ax ? Direction.Axis.Z : Direction.Axis.X));
-            set(level, at, r.slab().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
-            for (int k = 1; k <= 3; k++) clear(level, at.above(k), false);
-            return;
-        }
-        if (post && Math.abs(sp.across(x, z)) <= BRIDGE_HALF + 1) { // one post per side, not on the corners where the rail steps sideways
-            BlockPos p = g;
-            while (p.getY() > level.getMinY() && (!level.getFluidState(p).isEmpty() || level.getBlockState(p).is(Blocks.ICE))) p = p.below();
-            BlockState log = r.log().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
-            for (p = p.above(); p.getY() <= sp.y(); p = p.above()) set(level, p, log);
-        } else {
-            set(level, at, r.wood()); // bark all round: a stepping rail shows no log ends
-        }
-        // worldgen runs no updateShape: the rail joins its neighbours by the same geometry every chunk uses
-        set(level, at.above(), r.fence().setValue(FenceBlock.NORTH, sp.rail(x, z - 1)).setValue(FenceBlock.SOUTH, sp.rail(x, z + 1))
-                .setValue(FenceBlock.WEST, sp.rail(x - 1, z)).setValue(FenceBlock.EAST, sp.rail(x + 1, z)));
-        clear(level, at.above(2), false);
+    private static BlockState stone(int x, int y, int z) {
+        double m = hash(x, z, y * 31 + 11);
+        return (m < 0.45 ? Blocks.COBBLESTONE : m < 0.7 ? Blocks.MOSSY_COBBLESTONE : m < 0.85 ? Blocks.ANDESITE : Blocks.STONE).defaultBlockState();
     }
 
-    /** Clears leaves, plants and snow (and with {@code ground}, natural ground) off a bridge. */
-    private static void clear(WorldGenLevel level, BlockPos p, boolean ground) {
+    /** Takes away anything natural over the road, never water or somebody's blocks. */
+    private static void clear(WorldGenLevel level, BlockPos p) {
         BlockState s = level.getBlockState(p);
         if (s.isAir() || !s.getFluidState().isEmpty()) return;
-        if (s.is(BlockTags.LEAVES) || s.canBeReplaced() || ground && natural(s)) set(level, p, AIR);
+        if (s.is(BlockTags.LOGS)) fell(level, p);
+        else if (earthen(s) || tree(s) || s.canBeReplaced() || s.getBlock() instanceof SlabBlock || s.is(Blocks.SNOW)) set(level, p, AIR);
     }
 
-    /** A knee-high trail marker beside the path: a stone on a stone. */
+    /** A trunk that stood where the road goes comes down whole, upward. */
+    private static void fell(WorldGenLevel level, BlockPos from) {
+        BlockPos.MutableBlockPos p = from.mutable();
+        for (int i = 0; i < 32 && level.getBlockState(p).is(BlockTags.LOGS); i++, p.move(Direction.UP)) set(level, p, AIR);
+    }
+
+    // ---- paving ----
+
+    private record Paving(BlockState block, BlockState slab) {
+        static Paving of(Block block, Block slab) {
+            return new Paving(block.defaultBlockState(), slab.defaultBlockState());
+        }
+    }
+
+    /** How likely a main road's column is cobbled: all of it at a town's gate, thinning out; some by a bridge. */
+    static double cobbled(RoadNetwork.Road r, int i) {
+        if (!r.main()) return 0;
+        int fromTown = Integer.MAX_VALUE;
+        if (r.startTown() != null) fromTown = i;
+        if (r.endTown() != null) fromTown = Math.min(fromTown, r.size() - 1 - i);
+        double p = Math.clamp((44 - fromTown) / 36.0, 0, 1);
+        for (int k = 1; k <= 14; k++)
+            if (i - k >= 0 && r.onBridge()[i - k] || i + k < r.size() && r.onBridge()[i + k]) return Math.max(p, 0.6 * (1 - (k - 1) / 14.0));
+        return p;
+    }
+
+    private static Paving paving(RoadNetwork.Road r, int i, int x, int z, BlockState under, boolean edge) {
+        if (hash(x, z, 8) < cobbled(r, i)) {
+            Medieval.Style style = r.startTown() != null && (r.endTown() == null || i < r.size() / 2) ? r.startTown() : r.endTown();
+            return cobbles(style, x, z);
+        }
+        double m = hash(x, z, 2);
+        if (under.is(Blocks.RED_SAND) || under.is(BlockTags.TERRACOTTA) || under.is(EarthBlocks.PACKED_RED_SAND))
+            return edge && m < 0.5 ? Paving.of(Blocks.RED_SAND, EarthBlocks.RED_SAND_SLAB.get())
+                    : Paving.of(EarthBlocks.PACKED_RED_SAND.get(), EarthBlocks.PACKED_RED_SAND_SLAB.get());
+        if (under.is(BlockTags.SAND) || under.is(Blocks.SANDSTONE) || under.is(EarthBlocks.PACKED_SAND))
+            return m < (edge ? 0.5 : 0.1) ? Paving.of(Blocks.SAND, EarthBlocks.SAND_SLAB.get())
+                    : m > 0.93 ? Paving.of(Blocks.COARSE_DIRT, EarthBlocks.COARSE_DIRT_SLAB.get())
+                    : Paving.of(EarthBlocks.PACKED_SAND.get(), EarthBlocks.PACKED_SAND_SLAB.get());
+        // trodden snow: enough earth and gravel showing through that the road reads against the white
+        if (under.is(Blocks.SNOW_BLOCK) || under.is(EarthBlocks.PACKED_SNOW))
+            return m > 0.7 ? Paving.of(Blocks.COARSE_DIRT, EarthBlocks.COARSE_DIRT_SLAB.get())
+                    : m > 0.55 ? Paving.of(Blocks.GRAVEL, EarthBlocks.GRAVEL_SLAB.get())
+                    : Paving.of(EarthBlocks.PACKED_SNOW.get(), EarthBlocks.PACKED_SNOW_SLAB.get());
+        if (SmoothGround.rock(under))
+            return m < 0.55 ? Paving.of(Blocks.GRAVEL, EarthBlocks.GRAVEL_SLAB.get())
+                    : m < 0.8 ? Paving.of(Blocks.COARSE_DIRT, EarthBlocks.COARSE_DIRT_SLAB.get()) : Paving.of(Blocks.COBBLESTONE, Blocks.COBBLESTONE_SLAB);
+        // Worn Grass along the edges, full-height earth down the middle (no Trodden Path: its fringe takes the season tint and
+        // goes dark; no Dirt Path: lower than its neighbours, it gets dark edge shading)
+        if (edge) return new Paving(TrampledPaths.WORN_GRASS.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true),
+                EarthBlocks.COARSE_DIRT_SLAB.get().defaultBlockState());
+        return Paving.of(m < 0.45 ? Blocks.COARSE_DIRT : m < 0.7 ? Blocks.ROOTED_DIRT : m < 0.93 ? Blocks.PACKED_MUD : Blocks.GRAVEL,
+                m < 0.93 ? EarthBlocks.COARSE_DIRT_SLAB.get() : EarthBlocks.GRAVEL_SLAB.get());
+    }
+
+    /** A town's own street stones (Medieval.paving), without the dressed squares. */
+    private static Paving cobbles(Medieval.Style style, int x, int z) {
+        double m = hash(x, z, 9);
+        if (style == Medieval.Style.DESERT)
+            return m < 0.5 ? Paving.of(EarthBlocks.PACKED_SAND.get(), EarthBlocks.PACKED_SAND_SLAB.get())
+                    : m < 0.8 ? Paving.of(Blocks.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE_SLAB) : Paving.of(Blocks.SANDSTONE, Blocks.SANDSTONE_SLAB);
+        return m < 0.55 ? Paving.of(Blocks.COBBLESTONE, Blocks.COBBLESTONE_SLAB) : m < 0.75 ? Paving.of(Blocks.ANDESITE, Blocks.ANDESITE_SLAB)
+                : m < 0.86 ? Paving.of(Blocks.MOSSY_COBBLESTONE, Blocks.MOSSY_COBBLESTONE_SLAB) : Paving.of(Blocks.GRAVEL, EarthBlocks.GRAVEL_SLAB.get());
+    }
+
+    // ---- the small things ----
+
+    /** Outside a gate no road uses: a short path that narrows and fades into the ground, bending a little. */
+    private static void gateStub(WorldGenLevel level, BoundingBox box, RoadNetwork.Port port, Medieval.Style style, List<BlockPos> soil) {
+        double bend = hash(port.x(), port.z(), 12) < 0.5 ? 1 : -1;
+        for (int x = Math.max(box.minX(), port.x() - 22); x <= Math.min(box.maxX(), port.x() + 22); x++)
+            for (int z = Math.max(box.minZ(), port.z() - 22); z <= Math.min(box.maxZ(), port.z() + 22); z++) {
+                int dx = x - port.x(), dz = z - port.z();
+                double along = dx * port.dx() + dz * port.dz(), across = dx * -port.dz() + dz * port.dx();
+                if (along < 1 || along > 18) continue;
+                across -= bend * 2.5 * Math.pow(along / 18, 2);
+                double fade = along / 18, w = MAIN_HALF * (1 - 0.7 * fade);
+                if (Math.abs(across) > w || hash(x, z, 13) < fade * fade) continue;
+                BlockPos g = ground(level, x, z);
+                if (!earthen(level.getBlockState(g)) || wet(level, g)) continue;
+                boolean cobble = hash(x, z, 8) < 1 - along / 8;
+                BlockState s = cobble ? cobbles(style, x, z).block
+                        : Math.abs(across) > w - 0.8 || fade > 0.6
+                                ? TrampledPaths.WORN_GRASS.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true)
+                                : Blocks.COARSE_DIRT.defaultBlockState();
+                BlockState above = level.getBlockState(g.above());
+                if (!above.isAir() && above.canBeReplaced() && above.getFluidState().isEmpty()) set(level, g.above(), AIR);
+                set(level, g, s);
+                if (s.getBlock() instanceof TrampledPathBlock) soil.add(g);
+            }
+    }
+
+    /** A harbour: a plank jetty 3 wide out over the water on log posts, mooring posts at its end and a barrel on it. */
+    private static void jetty(WorldGenLevel level, BoundingBox box, RoadNetwork.Jetty j) {
+        int deck = j.water() + 1;
+        Direction side = j.d().getClockWise();
+        for (int k = -2; k <= 15; k++)
+            for (int v = -1; v <= 1; v++) {
+                BlockPos at = new BlockPos(j.x(), deck, j.z()).relative(j.d(), k).relative(side, v);
+                if (at.getX() < box.minX() || at.getX() > box.maxX() || at.getZ() < box.minZ() || at.getZ() > box.maxZ()) continue;
+                for (int y = 1; y <= 3; y++) clear(level, at.above(y));
+                set(level, at, Blocks.SPRUCE_PLANKS.defaultBlockState());
+                boolean post = v != 0 && Math.floorMod(k, 5) == 0;
+                if (!post) continue;
+                for (BlockPos p = at.below(); p.getY() > level.getMinY() && (wet(level, p) || level.getBlockState(p).canBeReplaced()); p = p.below())
+                    set(level, p, Blocks.SPRUCE_LOG.defaultBlockState());
+                set(level, at, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
+                set(level, at.above(), Blocks.SPRUCE_FENCE.defaultBlockState());
+                if (k == 15) set(level, at.above(2), Blocks.SPRUCE_FENCE.defaultBlockState());
+            }
+        BlockPos barrel = new BlockPos(j.x(), deck + 1, j.z()).relative(j.d(), 2).relative(side, 1);
+        if (box.isInside(barrel)) set(level, barrel, Blocks.BARREL.defaultBlockState());
+    }
+
+    private static void cairns(WorldGenLevel level, BoundingBox box, RoadNetwork.Road r) {
+        for (int i = CAIRN_EVERY / 2; i < r.size() - CAIRN_EVERY / 2; i += CAIRN_EVERY) {
+            if (r.onBridge()[i]) continue;
+            double tx = r.x()[i + 3] - r.x()[i - 3], tz = r.z()[i + 3] - r.z()[i - 3], l = Math.hypot(tx, tz);
+            double off = (halfWidth(r, i) + 1.8) * ((mix(r.id() + i) & 1) == 0 ? 1 : -1);
+            int x = (int) Math.floor(r.x()[i] - tz / l * off), z = (int) Math.floor(r.z()[i] + tx / l * off);
+            if (x < box.minX() || x > box.maxX() || z < box.minZ() || z > box.maxZ()) continue;
+            cairn(level, x, z);
+        }
+    }
+
+    /** A knee-high trail marker beside the road: a stone on a stone. */
     private static void cairn(WorldGenLevel level, int x, int z) {
         BlockPos g = top(level, x, z);
         BlockState gs = level.getBlockState(g);
@@ -406,6 +440,13 @@ final class Trails extends StoneAgeFeature {
         if (cap.isAir() || cap.canBeReplaced() && cap.getFluidState().isEmpty())
             set(level, g.above(2), (hash(x, z, 6) < 0.5 ? Blocks.MOSSY_COBBLESTONE_WALL : Blocks.COBBLESTONE_WALL).defaultBlockState());
         if (level.getBlockState(g.above(3)).canBeReplaced() && level.getFluidState(g.above(3)).isEmpty()) set(level, g.above(3), AIR);
+    }
+
+    private static void connect(WorldGenLevel level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        if (!(s.getBlock() instanceof TrampledPathBlock)) return;
+        BlockState c = TrampledPathBlock.connect(s, level, p);
+        if (c != s) set(level, p, c);
     }
 
     /** The topmost ground, water or ice block at x,z: below air, leaves, plants and snow. */
@@ -419,361 +460,13 @@ final class Trails extends StoneAgeFeature {
         return p.immutable();
     }
 
-    /**
-     * A footbridge high over a river in a cut: the deck (a slab at y) runs straight from (x0,z0) to (x1,z1), the curve's
-     * points at t0 and t1 on the two banks. The deck is 3 blocks across the main (x or z) axis, so a slanting bridge steps
-     * sideways in whole slices; the rail runs round its sides.
-     */
-    record Span(double t0, double t1, int y, double x0, double z0, double x1, double z1) {
-        boolean alongX() {
-            return Math.abs(x1 - x0) >= Math.abs(z1 - z0);
-        }
-
-        /** How far the column's centre lies across the main axis from the deck's centre line; NaN past the ends. */
-        double across(int x, int z) {
-            boolean ax = alongX();
-            double m0 = ax ? x0 : z0, m1 = ax ? x1 : z1, v0 = ax ? z0 : x0, v1 = ax ? z1 : x1;
-            int m = ax ? x : z, k = ax ? z : x;
-            if (m < Math.floor(Math.min(m0, m1)) || m > Math.floor(Math.max(m0, m1))) return Double.NaN;
-            return k + 0.5 - (v0 + (v1 - v0) * (m + 0.5 - m0) / (m1 - m0));
-        }
-
-        /** Exactly 3 columns per slice (half open, so a centre line on a block edge doesn't give 4). */
-        boolean deck(int x, int z) {
-            double a = across(x, z);
-            return a >= -BRIDGE_HALF && a < BRIDGE_HALF;
-        }
-
-        /** The ring of columns round the deck (diagonal neighbours too, so the rail closes where the deck steps sideways). */
-        boolean rail(int x, int z) {
-            if (Double.isNaN(across(x, z)) || deck(x, z)) return false;
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (deck(x + dx, z + dz)) return true;
-            return false;
-        }
-    }
-
-    /**
-     * High footbridges along a height profile, one sample per block ({@code floor}: top solid block, {@code surface}: top
-     * block counting water). Over each stretch of water the deck goes as high as both banks reach, at most DECK_RISE above
-     * the water, as long as each bank climbs at least about 1 block in 2 (a gentle valley takes the trail down to a low
-     * bridge instead) within BANK_REACH. A deck less than 3 above the water is no high bridge: the low deck or stepping
-     * stones stay. Returns {bank sample before, bank sample after, deck y} for each bridge; the deck covers the samples
-     * between, whose ground is all below it.
-     */
-    static List<int[]> highBridges(int[] floor, int[] surface) {
-        List<int[]> out = new ArrayList<>();
-        int n = floor.length;
-        for (int i = 0; i < n; i++) {
-            if (surface[i] <= floor[i]) continue;
-            int j = i, water = surface[i];
-            while (j + 1 < n && surface[j + 1] > floor[j + 1]) water = Math.max(water, surface[++j]);
-            if (j - i < RIVER_MAX) {
-                for (int y = water + DECK_RISE; y >= water + 3; y--) {
-                    int reach = Math.min(BANK_REACH, 3 + 2 * (y - 1 - water));
-                    int a = bank(floor, surface, i, -1, y, reach), b = bank(floor, surface, j, 1, y, reach);
-                    if (a < 0 || b < 0) continue;
-                    out.add(new int[] {a, b, y});
-                    j = b;
-                    break;
-                }
-            }
-            i = j;
-        }
-        return out;
-    }
-
-    /** The first dry sample from the water's edge on whose ground a deck at y lands (ground 1 below it or higher). */
-    private static int bank(int[] floor, int[] surface, int edge, int dir, int y, int reach) {
-        for (int k = edge + dir, steps = 1; k >= 0 && k < floor.length && steps <= reach; k += dir, steps++)
-            if (surface[k] <= floor[k] && floor[k] >= y - 1) return k;
-        return -1;
-    }
-
-    /**
-     * A deterministic wobbly curve from a to b; a always has the lower id, so both ends agree on the same curve. Kept as
-     * points at even steps of t; bent round walls (as a smoothed polar push out to WALL_GAP past the wall) and straightened
-     * over high bridges.
-     */
-    static final class Route {
-        final long seed;
-        final double ax, az, dx, dz, chord, nx, nz, a1, k1, p1, a2, k2, p2, p3, p4;
-        final boolean spruce;
-        /** Length along the curve: the chord unless bent round a wall (then the bent curve's own length). */
-        double len;
-        private double[] px, pz;
-        private boolean bent;
-        /** Trail-free stretch at each end (END_R, or WALL_END at a walled structure's way in). */
-        private final double endA, endB;
-        private List<Span> spans = List.of();
-
-        Route(Node a, Node b) {
-            this(a, b, List.of(a, b));
-        }
-
-        Route(Node a, Node b, List<Node> walls) {
-            seed = mix(a.id * 31 + b.id);
-            ax = a.x + 0.5;
-            az = a.z + 0.5;
-            dx = b.x - a.x;
-            dz = b.z - a.z;
-            chord = Math.sqrt(dx * dx + dz * dz);
-            nx = -dz / chord;
-            nz = dx / chord;
-            a1 = Math.min(MAX_AMP - 7, chord * 0.07) * (unit(1) * 2 - 1);
-            k1 = 0.5 + unit(2);
-            p1 = unit(3) * Math.PI * 2;
-            a2 = 5 * unit(4);
-            k2 = chord / 120;
-            p2 = unit(5) * Math.PI * 2;
-            p3 = unit(6) * Math.PI * 2;
-            p4 = unit(7) * Math.PI * 2;
-            spruce = unit(8) < 0.5;
-            endA = a.wall > 0 ? WALL_END : END_R;
-            endB = b.wall > 0 ? WALL_END : END_R;
-            len = chord;
-            int n = (int) Math.ceil(chord * 2);
-            px = new double[n + 1];
-            pz = new double[n + 1];
-            for (int i = 0; i <= n; i++) {
-                double t = i / (double) n, o = offset(t);
-                px[i] = ax + dx * t + nx * o;
-                pz[i] = az + dz * t + nz * o;
-            }
-            for (Node w : walls) if (w.wall > 0) around(w);
-            if (bent) smooth(walls);
-        }
-
-        private double unit(int salt) {
-            return (mix(seed + salt) >>> 11) * 0x1.0p-53;
-        }
-
-        private double offset(double t) {
-            double s = t * chord, taper = Math.min(1, Math.min(s, chord - s) / 12);
-            return Math.sin(Math.PI * t) * (a1 * Math.sin(Math.PI * 2 * k1 * t + p1) + a2 * Math.sin(Math.PI * 2 * k2 * t + p2))
-                    + 1.2 * taper * Math.sin(s / 7 + p3);
-        }
-
-        /**
-         * Pushes the curve out of the circle WALL_GAP outside the wall: every point keeps its angle round the centre (unwrapped
-         * along the curve, so the trail goes round the side it passes the centre on) and its radius r becomes at least
-         * rc, easing in from rc + WALL_EASE (r' = rc + e·exp((r - rc)/e - 1), which meets r' = r smoothly). A straight line
-         * through the circle becomes the arc round it.
-         */
-        private void around(Node w) {
-            double cx = w.cx + 0.5, cz = w.cz + 0.5, rc = w.wall + WALL_GAP, e = WALL_EASE;
-            boolean near = false;
-            for (int i = 0; i < px.length && !near; i++) near = Math.hypot(px[i] - cx, pz[i] - cz) < rc + e;
-            if (!near) return;
-            bent = true;
-            List<double[]> out = new ArrayList<>(px.length * 2);
-            double pa = 0, pr = 0;
-            for (int i = 0; i < px.length; i++) {
-                double r = Math.hypot(px[i] - cx, pz[i] - cz), a = Math.atan2(pz[i] - cz, px[i] - cx);
-                if (i > 0) a += Math.PI * 2 * Math.rint((pa - a) / (Math.PI * 2));
-                double rr = r >= rc + e ? r : rc + e * Math.exp((r - rc) / e - 1);
-                if (i > 0) { // fill a fast sweep round the wall with points along the arc
-                    int k = (int) Math.ceil(Math.abs(a - pa) * Math.max(rr, pr) / 0.5);
-                    for (int j = 1; j < k; j++) {
-                        double f = j / (double) k, r2 = pr + (rr - pr) * f, a2 = pa + (a - pa) * f;
-                        out.add(new double[] {cx + r2 * Math.cos(a2), cz + r2 * Math.sin(a2)});
-                    }
-                }
-                out.add(new double[] {cx + rr * Math.cos(a), cz + rr * Math.sin(a)});
-                pa = a;
-                pr = rr;
-            }
-            resample(out);
-        }
-
-        /** Evens the bent curve out to half-block steps along its length; len becomes that length. */
-        private void resample(List<double[]> pts) {
-            double[] cum = new double[pts.size()];
-            for (int i = 1; i < pts.size(); i++)
-                cum[i] = cum[i - 1] + Math.hypot(pts.get(i)[0] - pts.get(i - 1)[0], pts.get(i)[1] - pts.get(i - 1)[1]);
-            len = cum[cum.length - 1];
-            int n = Math.max(1, (int) Math.ceil(len * 2));
-            px = new double[n + 1];
-            pz = new double[n + 1];
-            for (int i = 0, j = 0; i <= n; i++) {
-                double s = len * i / n;
-                while (j < cum.length - 2 && cum[j + 1] < s) j++;
-                double f = cum[j + 1] > cum[j] ? Math.min(1, (s - cum[j]) / (cum[j + 1] - cum[j])) : 0;
-                px[i] = pts.get(j)[0] + (pts.get(j + 1)[0] - pts.get(j)[0]) * f;
-                pz[i] = pts.get(j)[1] + (pts.get(j + 1)[1] - pts.get(j)[1]) * f;
-            }
-        }
-
-        /** Rounds off the corners where a bent curve meets its arc (3 passes of a 4-block moving average, ends fixed), never back inside a wall. */
-        private void smooth(List<Node> walls) {
-            int n = px.length - 1, rad = 8;
-            for (int pass = 0; pass < 3; pass++) {
-                double[] qx = px.clone(), qz = pz.clone();
-                for (int i = 1; i < n; i++) {
-                    int h = Math.min(rad, Math.min(i, n - i));
-                    double sx = 0, sz = 0;
-                    for (int j = i - h; j <= i + h; j++) {
-                        sx += px[j];
-                        sz += pz[j];
-                    }
-                    qx[i] = sx / (2 * h + 1);
-                    qz[i] = sz / (2 * h + 1);
-                }
-                px = qx;
-                pz = qz;
-            }
-            for (Node w : walls) {
-                if (w.wall <= 0) continue;
-                double cx = w.cx + 0.5, cz = w.cz + 0.5, min = w.wall + WALL_GAP - 0.5;
-                for (int i = 0; i <= n; i++) {
-                    double r = Math.hypot(px[i] - cx, pz[i] - cz);
-                    if (r < min && r > 0) {
-                        px[i] = cx + (px[i] - cx) * min / r;
-                        pz[i] = cz + (pz[i] - cz) * min / r;
-                    }
-                }
-            }
-            double l = 0;
-            for (int i = 1; i <= n; i++) l += Math.hypot(px[i] - px[i - 1], pz[i] - pz[i - 1]);
-            len = l;
-        }
-
-        double x(double t) {
-            return lerp(px, t);
-        }
-
-        double z(double t) {
-            return lerp(pz, t);
-        }
-
-        private static double lerp(double[] a, double t) {
-            double f = Math.max(0, Math.min(1, t)) * (a.length - 1);
-            int i = Math.min((int) f, a.length - 2);
-            return a[i] + (a[i + 1] - a[i]) * (f - i);
-        }
-
-        /** Whether the trail runs mostly along x here: the whole route's axis, or the local one where the curve bends round a wall. */
-        boolean alongX(double t) {
-            if (!bent) return Math.abs(dx) >= Math.abs(dz);
-            double h = 6 / len;
-            return Math.abs(x(t + h) - x(t - h)) >= Math.abs(z(t + h) - z(t - h));
-        }
-
-        /** Distance to the curve times this = distance across the main (x or z) axis, for the low bridge deck. */
-        double stretch(double t) {
-            if (!bent) return chord / Math.max(Math.abs(dx), Math.abs(dz));
-            double h = 6 / len, tx = x(t + h) - x(t - h), tz = z(t + h) - z(t - h);
-            return Math.hypot(tx, tz) / Math.max(Math.abs(tx), Math.abs(tz));
-        }
-
-        /** Whether s blocks along the curve lies in a trail-free end. */
-        boolean atEnd(double s) {
-            return s <= endA || len - s <= endB;
-        }
-
-        /** Half width: the trail narrows to a single track and widens to three blocks (0.75 always covers a column). */
-        double width(double t) {
-            return 1.25 + 0.5 * Math.sin(t * len / 23 + p4);
-        }
-
-        /** The high bridges along this curve, from the noise terrain (never from placed blocks, so every chunk finds the same). */
-        List<Span> findSpans(ChunkGenerator gen, RandomState rs, LevelHeightAccessor heights) {
-            int n = Math.max(1, (int) Math.ceil(len));
-            int[] floor = new int[n + 1], surface = new int[n + 1];
-            Arrays.fill(floor, Integer.MIN_VALUE); // not sampled: dry, and no bank
-            Arrays.fill(surface, Integer.MIN_VALUE);
-            IntPredicate wet = i -> {
-                if (floor[i] == Integer.MIN_VALUE) {
-                    int x = (int) Math.floor(x(i / (double) n)), z = (int) Math.floor(z(i / (double) n));
-                    floor[i] = gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, heights, rs) - 1;
-                    surface[i] = gen.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, heights, rs) - 1;
-                }
-                return surface[i] > floor[i];
-            };
-            // noise columns are slow: look for water every 2 blocks, then measure each stretch of it and its banks block by block
-            // (shortcut: a stream 1 wide can slip between the samples and keep the low deck; sample every block if that shows)
-            for (int i = 0; i <= n; i += 2) {
-                if (!wet.test(i)) continue;
-                int lo = i, hi = i;
-                while (lo > 0 && wet.test(lo - 1)) lo--;
-                while (hi < n && wet.test(hi + 1)) hi++;
-                if (hi - lo >= RIVER_MAX) continue; // a lake gets no high bridge: its shores needn't be measured
-                for (int k = Math.max(0, lo - BANK_REACH - 1); k <= Math.min(n, hi + BANK_REACH + 1); k++) wet.test(k);
-            }
-            List<Span> out = new ArrayList<>();
-            for (int[] b : highBridges(floor, surface)) {
-                double t0 = b[0] / (double) n, t1 = b[1] / (double) n;
-                if (atEnd(t0 * len - 2) || atEnd(t1 * len + 2)) continue; // all of it outside the trail-free ends
-                out.add(new Span(t0, t1, b[2], x(t0), z(t0), x(t1), z(t1)));
-            }
-            return List.copyOf(out);
-        }
-
-        /** Lays the high bridges on this route: the curve runs straight across each, bank to bank. */
-        void bridge(List<Span> found) {
-            spans = found;
-            int n = px.length - 1;
-            for (Span sp : found) {
-                for (int i = (int) Math.ceil(sp.t0 * n); i <= sp.t1 * n; i++) {
-                    double f = (i / (double) n - sp.t0) / (sp.t1 - sp.t0);
-                    px[i] = sp.x0 + (sp.x1 - sp.x0) * f;
-                    pz[i] = sp.z0 + (sp.z1 - sp.z0) * f;
-                }
-            }
-        }
-
-        /** The high bridge this column belongs to (deck or rail), if any. */
-        Span span(int x, int z) {
-            for (Span sp : spans) if (sp.deck(x, z) || sp.rail(x, z)) return sp;
-            return null;
-        }
-
-        BlockState log() {
-            return (spruce ? Blocks.SPRUCE_LOG : Blocks.OAK_LOG).defaultBlockState();
-        }
-
-        BlockState wood() {
-            return (spruce ? Blocks.SPRUCE_WOOD : Blocks.OAK_WOOD).defaultBlockState();
-        }
-
-        BlockState slab() {
-            return (spruce ? Blocks.SPRUCE_SLAB : Blocks.OAK_SLAB).defaultBlockState();
-        }
-
-        BlockState fence() {
-            return (spruce ? Blocks.SPRUCE_FENCE : Blocks.OAK_FENCE).defaultBlockState();
-        }
-
-        /** False if the curve runs over open sea for more than a couple of samples (no trail crosses the ocean). */
-        boolean overLand(ChunkGenerator gen, RandomState rs) {
-            BiomeResolver biomes = gen.getBiomeSource().createUncachedResolver(rs);
-            int y = QuartPos.fromBlock(gen.getSeaLevel()), run = 0;
-            for (double s = 0; s < len; s += 8) {
-                double t = s / len;
-                boolean sea = biomes.getNoiseBiome(QuartPos.fromBlock((int) x(t)), y, QuartPos.fromBlock((int) z(t))).is(BiomeTags.IS_OCEAN);
-                run = sea ? run + 1 : 0;
-                if (run >= 3) return false;
-            }
-            return true;
-        }
-    }
-
-    static double dist(double ax, double az, double bx, double bz) {
-        return Math.sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
-    }
-
-    private static double segmentDist(double px, double pz, Node a, Node b) {
-        double dx = b.x - a.x, dz = b.z - a.z, t = ((px - a.x) * dx + (pz - a.z) * dz) / (dx * dx + dz * dz);
-        t = Math.max(0, Math.min(1, t));
-        return dist(px, pz, a.x + dx * t, a.z + dz * t);
-    }
-
     static long mix(long z) {
         z = (z ^ (z >>> 30)) * 0xbf58476d1ce4e5b9L;
         z = (z ^ (z >>> 27)) * 0x94d049bb133111ebL;
         return z ^ (z >>> 31);
     }
 
-    /** Position noise in [0,1), shared by all routes so overlapping trails agree. */
+    /** Position noise in [0,1), shared by all roads so overlapping ones agree. */
     private static double hash(int x, int z, int salt) {
         return (mix(x * 0x9E3779B97F4A7C15L + z * 0xC2B2AE3D27D4EB4FL + salt) >>> 11) * 0x1.0p-53;
     }

@@ -16,6 +16,7 @@ import com.mechanical.clan.Clans;
 import com.mechanical.people.RoadBuilding;
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -85,7 +86,14 @@ public final class SmoothGround extends StoneAgeFeature {
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
         if (OFF) return false;
         ChunkPos c = ChunkPos.containing(origin);
-        return smooth(level, c.getMinBlockX(), c.getMinBlockZ(), 16) > 0;
+        // roads lay their own half steps. Only in fresh worldgen: old chunks (Retrogen) have no new roads, and planning them
+        // there would stall the server thread
+        Trails.Cover road = null;
+        RoadNetwork net = level instanceof WorldGenRegion ? Trails.network(level, generator) : null;
+        if (net != null)
+            road = Trails.cover(net, new BoundingBox(c.getMinBlockX(), level.getMinY(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxY(),
+                    c.getMaxBlockZ()), 1);
+        return smooth(level, c.getMinBlockX(), c.getMinBlockZ(), 16, road) > 0;
     }
 
     /**
@@ -98,6 +106,10 @@ public final class SmoothGround extends StoneAgeFeature {
      * Smooths the size x size square at x0,z0 (reading {@link #R} beyond it). Returns how many half steps were laid.
      */
     static int smooth(WorldGenLevel level, int x0, int z0, int size) {
+        return smooth(level, x0, z0, size, null);
+    }
+
+    private static int smooth(WorldGenLevel level, int x0, int z0, int size, Trails.Cover road) {
         int w = size + 2 * R;
         Column[] cols = new Column[w * w];
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -112,7 +124,7 @@ public final class SmoothGround extends StoneAgeFeature {
                 BlockState state = found;
                 Column col = cols[dx + R + (dz + R) * w];
                 int x = x0 + dx, z = z0 + dz, y = col.y + 1;
-                if (boxes.stream().anyMatch(b -> b.isInside(x, y, z))) continue;
+                if (boxes.stream().anyMatch(b -> b.isInside(x, y, z)) || road != null && road.at(x, z)) continue;
                 BlockPos at = new BlockPos(x, y, z);
                 if (!free(level, at)) continue;
                 if (state.is(Blocks.SNOW) && !state.canSurvive(level, at)) continue;

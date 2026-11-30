@@ -1,0 +1,296 @@
+package com.mechanical.worldgen;
+
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.IntStream;
+
+import javax.imageio.ImageIO;
+
+import com.mechanical.Mechanical;
+
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+/**
+ * Dev only, BiomeMap's road mode (flag line 5 {@code roads}): plans the whole road network of a side x side square for one
+ * seed without generating a chunk, draws it over a shaded relief ({@code <prefix>_seed<seed>_roads.png}) and writes
+ * connectivity, grade, earthwork and timing numbers to {@code _roads.txt}. Towns count as connected when roads (not
+ * jetties across the sea) join them; they are compared per land mass (flood fill of dry ground at 16 blocks).
+ */
+final class RoadMap {
+    private static final int PX = 8;
+
+    static void render(MinecraftServer server, long seed, int side, File out, String prefix) throws Exception {
+        List<String> lines = new ArrayList<>();
+        int min = -side / 2, hubs = RoadNetwork.HUB;
+        // a fresh network first: what one chunk costs with nothing planned yet
+        long t = System.nanoTime();
+        RoadNetwork cold = RoadNetwork.forSeed(server, seed);
+        cold.near(new BoundingBox(0, -64, 0, 15, 320, 15));
+        lines.add(String.format("first chunk at 0,0, nothing cached: %d ms", (System.nanoTime() - t) / 1_000_000));
+        t = System.nanoTime();
+        int chunks = 0;
+        for (int cx = 0; cx < 24; cx++)
+            for (int cz = 0; cz < 24; cz++, chunks++) cold.near(new BoundingBox(cx * 16, -64, cz * 16, cx * 16 + 15, 320, cz * 16 + 15));
+        lines.add(String.format("the next %d chunks (384 x 384): %.2f ms a chunk on average", chunks, (System.nanoTime() - t) / 1e6 / chunks));
+
+        RoadNetwork net = RoadNetwork.forSeed(server, seed);
+        t = System.nanoTime();
+        int lo = Math.floorDiv(min, hubs) - 1, hi = Math.floorDiv(min + side - 1, hubs) + 1;
+        List<int[]> links = new ArrayList<>();
+        for (int i = lo; i <= hi; i++) for (int j = lo; j <= hi; j++) for (int w = 0; w < RoadNetwork.WAYS.length; w++) links.add(new int[] {i, j, w});
+        links.parallelStream().forEach(l -> net.edge(l[0], l[1], l[2]));
+        long edgeMs = (System.nanoTime() - t) / 1_000_000;
+        t = System.nanoTime();
+        List<RoadNetwork.Place> towns = net.places(min, min, min + side - 1, min + side - 1, true);
+        List<RoadNetwork.Place> camps = net.places(min, min, min + side - 1, min + side - 1, false);
+        towns.parallelStream().forEach(net::spur);
+        camps.parallelStream().forEach(net::spur);
+        long spurMs = (System.nanoTime() - t) / 1_000_000;
+
+        // ---- who hangs together ----
+        Map<Long, Long> parent = new HashMap<>();
+        List<RoadNetwork.Road> mains = new ArrayList<>(), spurs = new ArrayList<>();
+        Map<RoadNetwork.Road, Long> ownerOf = new IdentityHashMap<>(); // a hub each main road is tied to
+        int whole = 0, broken = 0, missing = 0;
+        for (int[] l : links) {
+            RoadNetwork.Link link = net.edge(l[0], l[1], l[2]);
+            var a = net.hub(l[0], l[1]);
+            var b = net.hub(l[0] + RoadNetwork.WAYS[l[2]][0], l[1] + RoadNetwork.WAYS[l[2]][1]);
+            if (a.isEmpty() || b.isEmpty()) continue;
+            mains.addAll(link.roads());
+            if (link.connected()) {
+                whole++;
+                union(parent, a.get().id(), b.get().id());
+                for (var r : link.roads()) ownerOf.put(r, a.get().id());
+            } else {
+                var port = link.from();
+                for (var r : link.roads())
+                    ownerOf.put(r, port != null && r.x()[0] == port.x() + 0.5 && r.z()[0] == port.z() + 0.5 ? a.get().id() : b.get().id());
+                if (!link.roads().isEmpty()) broken++;
+                else if (l[2] < 2) missing++;
+            }
+        }
+        int spurred = 0, lone = 0, trails = 0;
+        for (var town : towns) {
+            RoadNetwork.Link s = net.spur(town);
+            if (!s.connected()) {
+                var hub = net.hub(Math.floorDiv(town.x(), hubs), Math.floorDiv(town.z(), hubs));
+                if (hub.isEmpty() || hub.get().id() != town.id()) lone++;
+                continue;
+            }
+            spurred++;
+            spurs.addAll(s.roads());
+            RoadNetwork.Road road = s.roads().getFirst();
+            double ex = road.x()[road.size() - 1], ez = road.z()[road.size() - 1], best = 1e18;
+            Long onto = null;
+            for (var e : ownerOf.entrySet()) {
+                RoadNetwork.Road m = e.getKey();
+                for (int k = 0; k < m.size(); k++) {
+                    double d = Math.pow(m.x()[k] - ex, 2) + Math.pow(m.z()[k] - ez, 2);
+                    if (d < best) {
+                        best = d;
+                        onto = e.getValue();
+                    }
+                }
+            }
+            if (onto != null) union(parent, town.id(), onto);
+        }
+        Map<String, int[]> byName = new java.util.TreeMap<>(); // {reached, all} per structure
+        for (var camp : camps) {
+            RoadNetwork.Link s = net.spur(camp);
+            String name = camp.name().startsWith("abandoned_camp") ? "abandoned_camp_*" : camp.name();
+            int[] count = byName.computeIfAbsent(name, k -> new int[2]);
+            count[1]++;
+            if (s.connected()) {
+                count[0]++;
+                trails++;
+                spurs.addAll(s.roads());
+            }
+        }
+
+        // ---- land masses at 16 blocks ----
+        int cell = 16, n = side / cell;
+        boolean[] dry = new boolean[n * n];
+        IntStream.range(0, n).parallel().forEach(z -> {
+            for (int x = 0; x < n; x++) dry[x + z * n] = net.coarse(min + x * cell, min + z * cell) >= RoadPlanner.WET;
+        });
+        int[] mass = new int[n * n];
+        int masses = 0;
+        int[] stack = new int[n * n];
+        for (int i = 0; i < n * n; i++) {
+            if (!dry[i] || mass[i] != 0) continue;
+            int top = 0;
+            stack[top++] = i;
+            mass[i] = ++masses;
+            while (top > 0) {
+                int c = stack[--top], x = c % n, z = c / n;
+                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int nx = x + d[0], nz = z + d[1];
+                    if (nx >= 0 && nz >= 0 && nx < n && nz < n && dry[nx + nz * n] && mass[nx + nz * n] == 0) {
+                        mass[nx + nz * n] = masses;
+                        stack[top++] = nx + nz * n;
+                    }
+                }
+            }
+        }
+        Map<Integer, List<RoadNetwork.Place>> byMass = new HashMap<>();
+        for (var town : towns) {
+            var p = town.ports().getFirst();
+            int px = Math.clamp((p.x() + p.dx() * 12 - min) / cell, 0, n - 1), pz = Math.clamp((p.z() + p.dz() * 12 - min) / cell, 0, n - 1);
+            int m = 0;
+            for (int r = 0; r < 6 && m == 0; r++)
+                for (int dx = -r; dx <= r && m == 0; dx++)
+                    for (int dz = -r; dz <= r && m == 0; dz++) m = mass[Math.clamp(px + dx, 0, n - 1) + Math.clamp(pz + dz, 0, n - 1) * n];
+            byMass.computeIfAbsent(m, k -> new ArrayList<>()).add(town);
+        }
+        int pairable = 0, joined = 0;
+        StringBuilder big = new StringBuilder("towns per land mass (largest road group / towns, masses with 2+ towns):");
+        for (var group : byMass.values().stream().filter(g -> g.size() > 1).sorted((a, b) -> b.size() - a.size()).toList()) {
+            Map<Long, Integer> sizes = new HashMap<>();
+            for (var town : group) sizes.merge(find(parent, town.id()), 1, Integer::sum);
+            int largest = sizes.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+            pairable += group.size();
+            joined += largest;
+            big.append(' ').append(largest).append('/').append(group.size()).append(';');
+        }
+        lines.add("seed " + seed + ", " + side + " x " + side + " blocks round 0,0");
+        lines.add(String.format("towns %d, other connected structures %d", towns.size(), camps.size()));
+        lines.add(String.format("main links: %d joined by road, %d end at jetties, %d straight ones with neither", whole, broken, missing));
+        lines.add(String.format("town roads to the network %d (%d towns got none), trails to other structures %d of %d", spurred, lone, trails, camps.size()));
+        StringBuilder kinds = new StringBuilder("  reached / generated per structure:");
+        byName.forEach((name, c) -> kinds.append(' ').append(name).append(' ').append(c[0]).append('/').append(c[1]).append(';'));
+        lines.add(kinds.toString());
+        lines.add(String.format("towns in their land mass's largest road group: %d of %d (%.1f %%)", joined, pairable, 100.0 * joined / Math.max(1, pairable)));
+        lines.add(big.toString());
+
+        // ---- grade and earthworks ----
+        long samples = 0, steep = 0, over3 = 0, over7 = 0, bridgeSamples = 0;
+        int bridges = 0, jetties = 0;
+        double length = 0;
+        List<RoadNetwork.Road> all = new ArrayList<>(mains);
+        all.addAll(spurs);
+        String worst = "";
+        for (var r : all) {
+            bridges += r.bridges().size();
+            if (r.jetty() != null) jetties++;
+            length += r.size();
+            for (int k = 0; k < r.size(); k++) {
+                if (r.onBridge()[k]) {
+                    bridgeSamples++;
+                    continue;
+                }
+                samples++;
+                if (k + 4 < r.size() && !r.onBridge()[k + 4] && Math.abs(r.h()[k + 4] - r.h()[k]) > 2) {
+                    steep++;
+                    if (worst.isEmpty()) worst = String.format(" e.g. at %d %d: %d half blocks over 4", (int) r.x()[k], (int) r.z()[k], r.h()[k + 4] - r.h()[k]);
+                }
+                if (Math.abs(r.h()[k] / 2F - r.ground()[k]) > 3) over3++;
+                if (r.h()[k] / 2F < r.ground()[k] - Trails.TUNNEL) over7++;
+            }
+        }
+        lines.add(String.format("%.1f km of road, %d bridges (%.1f %% of samples), %d jetties", length / 1000, bridges,
+                100.0 * bridgeSamples / Math.max(1, samples), jetties));
+        lines.add(String.format("steeper than 1 in 4 off bridges: %d of %d samples (%.3f %%)%s", steep, samples, 100.0 * steep / Math.max(1, samples), worst));
+        lines.add(String.format("cut or fill over 3 blocks: %.2f %% of samples; cut deeper than %d (tunnel): %.2f %%", 100.0 * over3 / Math.max(1, samples),
+                Trails.TUNNEL, 100.0 * over7 / Math.max(1, samples)));
+        lines.add(String.format("planning time, %d threads: %d main links %d ms, %d spurs %d ms", Runtime.getRuntime().availableProcessors(), links.size(),
+                edgeMs, towns.size() + camps.size(), spurMs));
+
+        // ---- spots to photograph ----
+        RoadNetwork.Road high = null;
+        int highAt = 0;
+        for (var r : mains)
+            for (int k = 0; k < r.size(); k += 2) {
+                if (Math.abs(r.x()[k]) > 3000 || Math.abs(r.z()[k]) > 3000) continue;
+                if (high == null || r.h()[k] > high.h()[highAt]) {
+                    high = r;
+                    highAt = k;
+                }
+            }
+        if (high != null) {
+            StringBuilder s = new StringBuilder("spot mountain road:");
+            for (int k = Math.max(0, highAt - 120); k < Math.min(high.size(), highAt + 121); k += 40)
+                s.append(String.format(" [%d %d y %.1f]", (int) high.x()[k], (int) high.z()[k], high.h()[k] / 2.0));
+            lines.add(s.toString());
+        }
+        all.stream().flatMap(r -> r.bridges().stream()).distinct()
+                .sorted(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x0(), p.z0()))).limit(10)
+                .forEach(p -> lines.add("spot bridge: " + p.type() + " " + p.axis() + " from " + p.x0() + " " + p.surface(0) + " " + p.z0() + " length "
+                        + p.length()));
+        towns.stream().sorted(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x(), p.z()))).limit(6)
+                .forEach(p -> lines.add("spot town: " + p.x() + " " + p.z() + " used gates "
+                        + net.usedPorts(p).stream().map(g -> g.x() + "," + g.y() + "," + g.z() + " out " + g.dx() + "," + g.dz()).toList()));
+
+        // ---- the picture ----
+        int px = side / PX;
+        float[] h = new float[px * px];
+        IntStream.range(0, px).parallel().forEach(z -> {
+            for (int x = 0; x < px; x++) h[x + z * px] = net.coarse(min + x * PX, min + z * PX);
+        });
+        BufferedImage img = new BufferedImage(px, px, BufferedImage.TYPE_INT_RGB);
+        for (int z = 0; z < px; z++)
+            for (int x = 0; x < px; x++) {
+                float y = h[x + z * px];
+                if (y < RoadPlanner.WET) {
+                    img.setRGB(x, z, 0x3a64a0);
+                    continue;
+                }
+                float shade = Math.clamp(1 + (h[Math.max(0, x - 1) + Math.max(0, z - 1) * px] - y) * -0.04F, 0.6F, 1.35F);
+                float up = Math.clamp((y - 63) / 160F, 0, 1);
+                int red = (int) Math.min(255, (110 + 125 * up) * shade), green = (int) Math.min(255, (150 + 70 * up) * shade),
+                        blue = (int) Math.min(255, (85 + 140 * up) * shade);
+                img.setRGB(x, z, red << 16 | green << 8 | blue);
+            }
+        Graphics2D g = img.createGraphics();
+        for (var r : spurs) line(g, r, min, new Color(r.main() ? 0xe07000 : 0x5a3410), r.main() ? 2 : 1);
+        for (var r : mains) line(g, r, min, new Color(0xb00000), 3);
+        g.setColor(Color.WHITE);
+        for (var r : all) for (int k = 0; k < r.size(); k++) if (r.onBridge()[k]) g.fillRect((int) (r.x()[k] - min) / PX - 1, (int) (r.z()[k] - min) / PX - 1, 3, 3);
+        g.setColor(Color.CYAN);
+        for (var r : mains) if (r.jetty() != null) g.fillOval((r.jetty().x() - min) / PX - 4, (r.jetty().z() - min) / PX - 4, 9, 9);
+        g.setColor(Color.BLACK);
+        for (var town : towns) g.fillRect((town.x() - min) / PX - 4, (town.z() - min) / PX - 4, 9, 9);
+        g.setColor(new Color(0xffe060));
+        for (int i = lo; i <= hi; i++)
+            for (int j = lo; j <= hi; j++)
+                net.hub(i, j).ifPresent(p -> g.drawOval((p.x() - min) / PX - 7, (p.z() - min) / PX - 7, 15, 15));
+        g.dispose();
+        ImageIO.write(img, "png", new File(out, prefix + "_seed" + seed + "_roads.png"));
+        Files.write(new File(out, prefix + "_seed" + seed + "_roads.txt").toPath(), lines);
+        for (String l : lines) Mechanical.LOGGER.info("roadmap: {}", l);
+    }
+
+    private static void line(Graphics2D g, RoadNetwork.Road r, int min, Color colour, int width) {
+        g.setColor(colour);
+        g.setStroke(new BasicStroke(width));
+        for (int k = 4; k < r.size(); k += 4)
+            g.drawLine((int) (r.x()[k - 4] - min) / PX, (int) (r.z()[k - 4] - min) / PX, (int) (r.x()[k] - min) / PX, (int) (r.z()[k] - min) / PX);
+    }
+
+    private static long find(Map<Long, Long> parent, long a) {
+        while (true) {
+            Long p = parent.get(a);
+            if (p == null || p == a) return a;
+            Long up = parent.get(p);
+            if (up != null) parent.put(a, up);
+            a = p;
+        }
+    }
+
+    private static void union(Map<Long, Long> parent, long a, long b) {
+        long ra = find(parent, a), rb = find(parent, b);
+        if (ra != rb) parent.put(ra, rb);
+    }
+
+    private RoadMap() {}
+}

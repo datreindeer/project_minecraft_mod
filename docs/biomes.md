@@ -494,29 +494,61 @@ läggs av `SmoothGround` på steg. Advancement **Hard Ground** i Wilderness. Vä
 strödda Coarse Dirt, grus och lite Packed Mud och två brutna hjulspår; i snömark Packed Snow med jord i hjulspåren och
 lös snö tillbaka på kanterna.
 
-## Stigarnas broar och vägen in (worldgen/Trails)
-De förgenererade stigarna mellan byar, Tribe Villages och Ancient Oaks:
-- **Höga gångbroar:** där en å ligger i en skärning med höga stränder går stigen inte längre ner för två stup till en
-  plankbana vid vattnet. Bron spänner i stället över skärningen i strändernas höjd: däcket ligger så högt som den lägre
-  stranden når (högst 12 block över vattnet) och går rakt från strand till strand, också över sluttningarna ner mot
-  vattnet. Däcket är 3 block brett av slabs (Spruce eller Oak, samma som stigens andra broar), med en bjälke av Spruce/Oak
-  Wood (bark runt om) och ett Fence-räcke på var sida, och var fjärde block ett par stockstolpar ner till marken eller
-  åbotten med en tvärbjälke under däcket. Där stranden når upp till däcket skärs en skåra så däcket går in plant, och man
-  går upp på bron med ett halvsteg. Höjden räknas ur brusterrängen längs stigen (inte ur lagda block), så varje chunk
-  bygger samma bro och en bro över en chunkgräns ligger i en nivå. Låga stränder (ett däck högst 2 över vattnet), sjöar
-  bredare än 32 block och flacka dalar (mindre än ungefär 1 blocks stigning på 2) behåller den låga plankbanan eller
-  trampstenarna. Smala bäckar på 1 block kan slinka mellan stickproven och får då den låga bron.
-- **Runt palissaden till porten:** en stig till en Tribe Village går aldrig rakt genom byn. Den böjer av runt utsidan av
-  palissaden, ungefär 4 block utanför stockarna, och slutar vid porten där byns egen stig börjar. Samma sak vid en
-  Ancient Oak: stigen går runt stammen och rotstöttorna till öppningen in i den ihåliga stammen.
+## Vägnätet (worldgen/RoadPlanner, RoadNetwork, Trails)
+Terräng v2 (`docs/terrain-v2-plan.md`). Ersätter de gamla stigarna, som var nästan raka linjer utan hänsyn till höjden,
+och deras träbroar. Allt följer ur seeden, så resultatet blir detsamma oavsett i vilken ordning chunkar skapas.
 
-Bilder: `docs/shots/terrain/trails2_*.png` (ravin före och efter, bron från sidan och från stranden, byn uppifrån och vid
-porten före och efter, en låg övergång som är oförändrad).
+- **Grov höjdkarta:** sökningen läser terrängens `offset` (plus `jaggedness` för de taggiga topparna) i ett 8-blocksrutnät.
+  Det kostar 5–7 µs per punkt (`getBaseHeight` kostar cirka 300 µs) och har ett medianfel på 2 block. Bara den valda
+  sträckningen mäts sedan med riktig terränghöjd, var fjärde block och tätare vid vatten.
+- **Sökning:** 8 riktningar, hela vägen. Lutning över 1 på 4, sidosluttning och höjd över y 100 kostar extra. Vatten och
+  raviner korsas bara med en bro rakt längs X eller Z, med 8 block rak väg före och efter.
+- **Höjdprofil:** den byggda vägen lutar aldrig mer än 1 block på 4 utanför broar (halvblock med slabs). Högre mark
+  skärs ned (mer än 7 block blir en kort tunnel), lägre mark fylls ut med en kant av natursten, och sidorna släntas 1:1.
+- **Nät utan slut:** världen delas i rutor om 1536 block. Varje ruta har en knutpunkt (staden närmast mitten, annars
+  ett vägkors på bra mark). Huvudvägar går österut och söderut mellan knutpunkterna (snett bara där båda omvägarna är
+  hav). De söderut går i de österutgåendes spår till halva priset, så att vägar åt samma håll går ihop.
+- **Övriga platser:** en stad får en väg till närmaste huvudväg. Andra strukturer i taggen
+  `mechanical:trail_connected` får en smal stig (listan finns i `scripts/gen_trails.py`; en ny struktur är en rad).
+  Anslutna: medeltidsstäder, Ancient Oak, Tribe Village, Pillager Outpost, Desert Pyramid, Jungle Temple, Swamp Hut,
+  Igloo, Woodland Mansion och Abandoned Camp (alla 18 varianter). **Inte anslutna:** Elkwight-ruinen, havsstrukturer
+  (monument, ocean ruins, shipwrecks), underjordiska (mineshaft, trial chambers, trail ruins, ancient city, stronghold,
+  buried treasure) och ruined portals. Waystones, Corrupt Waystones, Hermit's Hut och övriga *features* är inte
+  strukturer och får därför ingen väg.
+- **Hav:** går det inte att komma fram slutar vägen vid kusten med en brygga (Spruce, en tunna), från båda sidor.
+- **Stadsportar:** staden lägger inte längre sin raka vägstump. Vägen börjar i den port som ligger bäst till, går rakt
+  ut och svänger sedan. Närmast porten är den stenlagd i stadens stil, sedan glesnar stenen ut i jord. En port utan väg
+  får en kort stig som tonar bort.
+- **Yta:** upptrampad mark efter underlaget (jord, Packed Sand, Packed Red Sand, Packed Snow med jord och grus, grus på
+  berg). Huvudvägen är 5 block bred med gles kullersten nära städer och broar. Stigar är smalare och har ingen sten.
+- **Ordning:** biome-modifiern heter `roads` och körs efter alla `add_*`-dekorationer, så inget läggs på vägen efteråt.
+  `SmoothGround` hoppar över vägen och broarnas rutor. Gamla chunks får inga nya vägar (`Retrogen` rör dem inte).
 
-## Stenvalvsbroar (worldgen/StoneBridge, prototyp)
+**Mätt** (12 288 × 12 288 block runt 0,0, `BiomeMap` med rad 5 `roads`, `worldgen/RoadMap`):
 
-Terräng v2 (`docs/terrain-v2-plan.md`, "Broar"). Fyra typer ur en och samma byggare. **Inget i världen använder dem
-ännu**: stigarna bygger sina träbroar som förut tills vägplaneraren finns.
+| | seed 2 | seed 1 | seed 4242 |
+|---|---|---|---|
+| Städer i landmassans största vägnät | 25/26 | 39/40 | 35/36 |
+| Övriga strukturer med stig | 206/271 | 241/319 | 212/273 |
+| Mätpunkter brantare än 1 på 4 (utanför broar) | 0 | 0 | 0 |
+| Skärning/utfyllnad över 3 block / tunnel | 8,5 % / 2,0 % | 6,5 % / 2,0 % | 5,9 % / 1,3 % |
+| Första chunken utan cache | 10,9 s | 7,5 s | 11,0 s |
+
+Resten av strukturerna ligger på öar, för långt från en huvudväg eller bakom terräng där stigen hade krävt mer än 10
+blocks skärning eller en omväg över 2,5 gånger fågelvägen.
+
+Bilder: `docs/shots/roads2/` (kartor för tre seeds, port, bergsväg, broar). Gametest `road_planner_ground`,
+`road_profile_grade`, `road_network_seed`.
+
+**Kända brister:** vägen är svår att se på snö uppifrån; vid en port kan den svänga tätt längs muren; skärningar i
+branter syns som jordgropar med raka kanter; dekorationer som läggs i `top_layer_modification` med namn efter `roads`
+finns inte i dag, men en ny sådan måste använda `Trails.cover`; bryggorna är inte granskade i spelet.
+
+## Stenvalvsbroar (worldgen/StoneBridge)
+
+Terräng v2 (`docs/terrain-v2-plan.md`, "Broar"). Fyra typer ur en och samma byggare. Vägnätet väljer typ efter
+platsen: `STREAM` för vatten under 12 block, `RIVER` eller `VIADUCT` efter djupet (torr ravin ger `VIADUCT`), och `GATE`
+på ungefär var fjärde lång huvudvägsbro.
 
 | Typ | Bredd | Form |
 |---|---|---|
@@ -541,7 +573,7 @@ Terräng v2 (`docs/terrain-v2-plan.md`, "Broar"). Fyra typer ur en och samma byg
 
 **Kända brister (prototyp):** bäckbrons valv ser fortfarande lågt och oregelbundet ut från sidan; indragningen bredvid
 pelarna ger små mörka fyrkantiga hål; pelarnas fot och strävpelare ser kantiga ut; porttornen saknar tak och är enkla;
-körbanan slutar tvärt mot terrängen eftersom ingen väg ansluter ännu.
+väg ansluter nu i båda ändar.
 
 ## Terrängens form (gen_terrain.py)
 

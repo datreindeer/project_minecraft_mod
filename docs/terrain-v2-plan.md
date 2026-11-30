@@ -1,6 +1,6 @@
 # Plan: realistisk terräng, floder och vägar (TODO #12, 2026-11-30)
 
-> Status: förslag, inget är byggt. Bygger vidare på `docs/terrain-plan.md` (fas 0–7, byggda).
+> Status: broarna och vägnätet (fas 1a och 1b för världsgenererade vägar) är byggda, se `docs/biomes.md`. Resten är förslag. Bygger vidare på `docs/terrain-plan.md` (fas 0–7, byggda).
 
 Önskemålet: mjukare mark men fortfarande höga berg, alla biomer bättre, roligare och mer realistiska, floder som ser
 verkliga ut, och vägar som ser genomtänkta ut.
@@ -71,8 +71,9 @@ nätet faller isär i öar.
 - **Huvudvägar:** världen delas i stora rutor (omkring 1500 block, justeras efter hur tätt städerna ligger). Varje ruta
   får en knutpunkt: en stad om det finns någon, annars en vägkorsning på bra mark. Knutpunkten kopplas till grannrutornas.
   Därför fortsätter nätet hur långt man än går, och vilken del som helst kan räknas ut utan resten av världen.
-- **Övriga städer** i rutan får en egen väg in till huvudnätet. **Stigar** går vidare till Tribe Villages, Ancient Oaks
-  och andra platser.
+- **Övriga städer** i rutan får en egen väg in till huvudnätet. **Stigar** går vidare till alla besöksbara strukturer:
+  Tribe Villages, Ancient Oaks och andra ovan jord (listan styrs av taggen `trail_connected`, så en ny struktur läggs
+  till med en rad). Elkwight-ruinen, Corrupt Waystones och strukturer under vatten eller jord får ingen väg.
 - **Gemensamma sträckor:** vägar åt samma håll slås ihop och delar sig vid en korsning. Två vägar ska inte löpa
   bredvid varandra.
 - **Bredd:** huvudvägarna är bredare och mer upptrampade än stigarna.

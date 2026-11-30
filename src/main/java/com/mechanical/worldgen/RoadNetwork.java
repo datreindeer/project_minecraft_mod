@@ -1,0 +1,795 @@
+package com.mechanical.worldgen;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.function.LongPredicate;
+import java.util.function.Supplier;
+
+import com.mechanical.Mechanical;
+import com.mechanical.village.Medieval;
+import com.mechanical.village.MedievalTown;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+
+/**
+ * The endless road network (docs/terrain-v2-plan.md "Ett vägnät utan slut"). Everything follows from the seed, so any
+ * part of it can be worked out on its own, in any order and from any worldgen thread.
+ *
+ * <ul>
+ * <li>The world is cut into {@link #HUB} block squares. Each has a hub: the medieval town nearest its middle, else a
+ * crossroads on good ground (none in open sea).</li>
+ * <li>Main roads link the hubs: first the ones going east, then the ones going south, which walk the east ones' way where
+ * they can (half price), so roads going the same way merge. A diagonal one only where both other ways round are sea.</li>
+ * <li>Every other town gets a road to the nearest main road of its square; Tribe Villages and Ancient Oaks a trail.</li>
+ * <li>Where no land way exists (sea), the road ends at a jetty on the coast, from both sides.</li>
+ * </ul>
+ * The search runs on a coarse height taken from the terrain's {@code offset} density function (about 6 µs a point,
+ * median error 2 blocks); only the chosen line is then measured with the generator's real base height.
+ */
+final class RoadNetwork {
+    static final int HUB = 1536, EDGE_MARGIN = 448, APPROACH = 26, TOWN_SPUR = 1024, TRAIL_SPUR = 768;
+    static final double TRAIL_DETOUR = 2.5;
+    /** A trail whose profile would need a deeper cut or higher fill than this is not built. */
+    static final int TRAIL_WORKS = 10;
+
+    /** CAMP: round, one way in (Tribe Village, Ancient Oak); SITE: any other structure, reached from the side facing the road. */
+    enum Kind { TOWN, CAMP, SITE, CROSSING }
+
+    /** A way in: the point in the wall line (walk height y) and the way out of it. */
+    record Port(int x, int z, int dx, int dz, int y) {}
+
+    /** A place roads lead to. {@code wall}: a town's walls {minX, minZ, maxX, maxZ}; {@code radius}: a round camp's. */
+    record Place(long id, String name, Kind kind, int x, int z, List<Port> ports, int[] wall, int radius, Medieval.Style style) {
+        boolean blocks(int bx, int bz) {
+            int m = kind == Kind.TOWN ? 12 : 1;
+            if (wall != null) return bx >= wall[0] - m && bx <= wall[2] + m && bz >= wall[1] - m && bz <= wall[3] + m;
+            return radius > 0 && Math.hypot(bx - x, bz - z) < radius + 3;
+        }
+
+        /** The way in that suits a road coming from tx,tz best. */
+        Port portFor(int tx, int tz) {
+            return ports.stream().min(Comparator.comparingDouble(p -> Math.hypot(p.x + p.dx * 60.0 - tx, p.z + p.dz * 60.0 - tz))).orElseThrow();
+        }
+    }
+
+    /**
+     * One road: samples a block apart from its start to its end, {@code h} the walking height in half blocks,
+     * {@code ground} the height the land asked for there (what the cuts and fills are measured against).
+     * {@code startTown}/{@code endTown}: the paving style of a town at that end (else null).
+     */
+    record Road(long id, boolean main, double[] x, double[] z, int[] h, float[] ground, boolean[] onBridge, List<StoneBridge.Plan> bridges,
+            Medieval.Style startTown, Medieval.Style endTown, Jetty jetty, Set<Long> legs, BoundingBox box) {
+        int size() {
+            return x.length;
+        }
+    }
+
+    /** A harbour jetty from the first water column x,z out along d, its deck one above the water at y. */
+    record Jetty(int x, int z, Direction d, int water) {}
+
+    /** A planned connection: its roads (two half roads to jetties where the sea is in the way) and whether it joins its ends. */
+    record Link(List<Road> roads, boolean connected, Port from, Port to) {
+        static final Link NONE = new Link(List.of(), false, null, null);
+    }
+
+    /** What the network needs of a world: no loaded chunks, so the map tool can run it for any seed. */
+    record World(ChunkGenerator gen, RandomState rs, ChunkGeneratorStructureState state, LevelHeightAccessor heights, RegistryAccess access,
+            StructureTemplateManager templates, ResourceKey<Level> dimension) {}
+
+    private record Spread(StructureSet set, RandomSpreadStructurePlacement placement, boolean towns, Map<Long, FutureTask<Optional<Place>>> found) {}
+
+    private static final TagKey<Structure> CONNECTED = Trails.CONNECTED;
+
+    final World world;
+    private final List<Spread> spreads = new ArrayList<>();
+    private final DensitySampler offset, jagged;
+    private final Map<Long, float[]> tiles = new ConcurrentHashMap<>();
+    private final Map<Long, FutureTask<Optional<Place>>> hubs = new ConcurrentHashMap<>();
+    private final Map<Long, FutureTask<Link>> edges = new ConcurrentHashMap<>(), spurs = new ConcurrentHashMap<>();
+
+    RoadNetwork(World world) {
+        this.world = world;
+        this.offset = world.rs.getSampler(world.access.lookupOrThrow(Registries.DENSITY_FUNCTION)
+                .getOrThrow(ResourceKey.create(Registries.DENSITY_FUNCTION, Identifier.withDefaultNamespace("overworld/offset"))).value());
+        this.jagged = world.rs.getSampler(world.access.lookupOrThrow(Registries.DENSITY_FUNCTION)
+                .getOrThrow(ResourceKey.create(Registries.DENSITY_FUNCTION, Identifier.withDefaultNamespace("overworld/jaggedness"))).value());
+        for (Holder<StructureSet> set : world.state.possibleStructureSets()) {
+            if (set.value().placement() instanceof RandomSpreadStructurePlacement p
+                    && set.value().structures().stream().anyMatch(e -> e.structure().is(CONNECTED))) {
+                boolean towns = set.value().structures().stream()
+                        .anyMatch(e -> e.structure().value() instanceof MedievalTownStructure);
+                spreads.add(new Spread(set.value(), p, towns, new ConcurrentHashMap<>()));
+            }
+        }
+    }
+
+    /** Computes a value once, whatever thread asks; others wait. The tasks only depend downward (spur, edge, hub, place). */
+    private static <T> T once(Map<Long, FutureTask<T>> map, long key, Supplier<T> make) {
+        if (map.size() > 20_000) map.clear(); // shortcut: crude bound; everything is recomputed the same if asked again
+        FutureTask<T> task = map.computeIfAbsent(key, k -> new FutureTask<>(make::get));
+        task.run();
+        try {
+            return task.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        } catch (ExecutionException e) {
+            map.remove(key, task);
+            throw new IllegalStateException("road planning failed", e.getCause());
+        }
+    }
+
+    /** A network for any seed with the overworld's own generator, no world needed: the map tool and the tests. */
+    static RoadNetwork forSeed(net.minecraft.server.MinecraftServer server, long seed) {
+        var access = server.registryAccess();
+        var source = net.minecraft.world.level.biome.MultiNoiseBiomeSource.createFromPreset(access
+                .lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                .getOrThrow(net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        var settings = access.lookupOrThrow(Registries.NOISE_SETTINGS)
+                .getOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD);
+        var gen = new net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator(source, settings);
+        RandomState rs = RandomState.create(access.lookupOrThrow(Registries.NOISE), seed, settings.value());
+        var state = ChunkGeneratorStructureState.createForNormal(rs, seed, ChunkPos.ZERO, source,
+                access.lookupOrThrow(Registries.STRUCTURE_SET));
+        return new RoadNetwork(new World(gen, rs, state, LevelHeightAccessor.create(-64, 384), access, server.getStructureTemplateManager(),
+                Level.OVERWORLD));
+    }
+
+    // ---- ground ----
+
+    /** The coarse height (about the top solid block) straight from the terrain's offset; under 62.5 is water. */
+    float coarse(int x, int z) {
+        float base = 128 + 128 * offset.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z);
+        // the spikes of the high ridges come on top: counting about their middle keeps roads off them
+        return base < 90 ? base : base + 40 * Math.max(0, jagged.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z));
+    }
+
+    private final RoadPlanner.Ground grid = (x, z) -> {
+        float[] tile = tiles.computeIfAbsent(ChunkPos.pack(x >> 9, z >> 9), k -> {
+            float[] t = new float[64 * 64];
+            Arrays.fill(t, Float.NaN);
+            return t;
+        });
+        int i = (x >> 3 & 63) + (z >> 3 & 63) * 64;
+        float h = tile[i];
+        if (Float.isNaN(h)) tile[i] = h = coarse(x, z); // a race only computes the same value twice
+        return h;
+    };
+
+    // ---- places ----
+
+    /** The places whose start lies in the box (blocks): towns, or every other connected structure (trails lead to those). */
+    List<Place> places(int x0, int z0, int x1, int z1, boolean towns) {
+        List<Map.Entry<Integer, ChunkPos>> wanted = new ArrayList<>();
+        for (int s = 0; s < spreads.size(); s++) {
+            Spread sp = spreads.get(s);
+            if (sp.towns != towns) continue;
+            int spacing = sp.placement.spacing(), cx0 = x0 >> 4, cz0 = z0 >> 4, cx1 = x1 >> 4, cz1 = z1 >> 4;
+            for (int gx = Math.floorDiv(cx0, spacing); gx <= Math.floorDiv(cx1, spacing); gx++)
+                for (int gz = Math.floorDiv(cz0, spacing); gz <= Math.floorDiv(cz1, spacing); gz++) {
+                    ChunkPos p = sp.placement.getPotentialStructureChunk(world.state.getLevelSeed(), gx * spacing, gz * spacing);
+                    if (p.x() < cx0 || p.x() > cx1 || p.z() < cz0 || p.z() > cz1) continue;
+                    wanted.add(Map.entry(s, p));
+                }
+        }
+        return wanted.parallelStream().map(w -> place(w.getKey(), w.getValue())).flatMap(Optional::stream).toList();
+    }
+
+    private Optional<Place> place(int index, ChunkPos p) {
+        Spread sp = spreads.get(index);
+        return once(sp.found, p.pack(), () -> start(sp, index, p));
+    }
+
+    /** Runs the structure set's own selection and generation point check, as ChunkGenerator.createStructures does. */
+    private Optional<Place> start(Spread sp, int index, ChunkPos p) {
+        if (!sp.placement.isStructureChunk(world.state, p.x(), p.z())) return Optional.empty();
+        long seed = world.state.getLevelSeed();
+        List<StructureSet.StructureSelectionEntry> options = new ArrayList<>(sp.set.structures());
+        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
+        random.setLargeFeatureSeed(seed, p.x(), p.z());
+        int total = options.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum();
+        while (!options.isEmpty()) {
+            int pick = 0;
+            if (sp.set.structures().size() > 1) {
+                int choice = random.nextInt(total);
+                for (StructureSet.StructureSelectionEntry o : options) {
+                    choice -= o.weight();
+                    if (choice < 0) break;
+                    pick++;
+                }
+            }
+            StructureSet.StructureSelectionEntry sel = options.get(pick);
+            StructureStart start = sel.structure().value().generate(sel.structure(), world.dimension, world.access, world.gen,
+                    world.gen.getBiomeSource(), world.rs.createClimateSampler(SamplerContext.EMPTY_UNCACHED), world.rs, world.templates, seed, p, 0,
+                    world.heights, sel.structure().value().biomes()::contains);
+            if (start.isValid()) {
+                if (!sel.structure().is(CONNECTED)) return Optional.empty();
+                long id = Trails.mix(p.pack() * 31 + index);
+                var first = start.getPieces().getFirst();
+                String name = sel.structure().unwrapKey().map(k -> k.identifier().getPath()).orElse("?");
+                if (first instanceof MedievalTownStructure.Piece town) return Optional.of(town(id, town.townSeed(), town.size(), town.gate(), town.style()));
+                if (first instanceof TribeVillageStructure.Piece village) { // a palisade: meet the village path at the gate
+                    BlockPos gate = village.trailEnd(0), c = village.centre();
+                    return Optional.of(camp(id, name, c, gate, TribeVillageStructure.WALL_R));
+                }
+                if (first instanceof AncientOakStructure.Piece oak) // round the trunk to the hollow's opening
+                    return Optional.of(camp(id, name, oak.foot(), oak.trailEnd(0), AncientOakStructure.TRUNK_R));
+                return Optional.of(site(id, name, start));
+            }
+            options.remove(pick);
+            total -= sel.weight();
+        }
+        return Optional.empty();
+    }
+
+    static Place town(long id, long seed, int size, BlockPos gate, Medieval.Style style) {
+        int[] d = MedievalTown.dims(seed, size);
+        List<Port> ports = new ArrayList<>();
+        for (int[] g : MedievalTown.gateWays(seed, size)) ports.add(new Port(gate.getX() + g[0], gate.getZ() + g[1], g[2], g[3], gate.getY()));
+        int[] wall = {gate.getX() + d[0], gate.getZ(), gate.getX() + d[1], gate.getZ() + d[2]};
+        return new Place(id, "medieval_town", Kind.TOWN, (wall[0] + wall[2]) / 2, (wall[1] + wall[3]) / 2, ports, wall, 0, style);
+    }
+
+    /** Any other structure: a way in just outside the middle of each side of its pieces' ground plan. */
+    private Place site(long id, String name, StructureStart start) {
+        int[] b = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+        for (var piece : start.getPieces()) {
+            BoundingBox p = piece.getBoundingBox();
+            b = new int[] {Math.min(b[0], p.minX()), Math.min(b[1], p.minZ()), Math.max(b[2], p.maxX()), Math.max(b[3], p.maxZ())};
+        }
+        int cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2;
+        List<Port> ports = new ArrayList<>();
+        for (int[] s : new int[][] {{cx, b[1] - 3, 0, -1}, {cx, b[3] + 3, 0, 1}, {b[0] - 3, cz, -1, 0}, {b[2] + 3, cz, 1, 0}})
+            ports.add(new Port(s[0], s[1], s[2], s[3], Math.max(walk(s[0], s[1]), world.gen.getSeaLevel())));
+        return new Place(id, name, Kind.SITE, cx, cz, ports, b, 0, null);
+    }
+
+    private Place camp(long id, String name, BlockPos centre, BlockPos gate, int radius) {
+        double dx = gate.getX() - centre.getX(), dz = gate.getZ() - centre.getZ(), l = Math.max(1, Math.hypot(dx, dz));
+        Port port = new Port(gate.getX(), gate.getZ(), (int) Math.round(dx / l), (int) Math.round(dz / l), walk(gate.getX(), gate.getZ()));
+        return new Place(id, name, Kind.CAMP, centre.getX(), centre.getZ(), List.of(port), null, radius, null);
+    }
+
+    /** The walking height of the real terrain at x,z. */
+    private int walk(int x, int z) {
+        return world.gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, world.heights, world.rs);
+    }
+
+    // ---- hubs ----
+
+    /** Square i,j's hub. */
+    Optional<Place> hub(int i, int j) {
+        return once(hubs, ChunkPos.pack(i, j), () -> findHub(i, j));
+    }
+
+    private Optional<Place> findHub(int i, int j) {
+        int mx = i * HUB + HUB / 2, mz = j * HUB + HUB / 2;
+        // the town nearest the middle: starts are tried in that order, so only a few are ever evaluated
+        record Slot(int spread, ChunkPos chunk, double away) {}
+        List<Slot> slots = new ArrayList<>();
+        for (int s = 0; s < spreads.size(); s++) {
+            Spread sp = spreads.get(s);
+            if (!sp.towns) continue;
+            int spacing = sp.placement.spacing();
+            for (int gx = Math.floorDiv(i * HUB >> 4, spacing); gx <= Math.floorDiv(((i + 1) * HUB - 1) >> 4, spacing); gx++)
+                for (int gz = Math.floorDiv(j * HUB >> 4, spacing); gz <= Math.floorDiv(((j + 1) * HUB - 1) >> 4, spacing); gz++) {
+                    ChunkPos p = sp.placement.getPotentialStructureChunk(world.state.getLevelSeed(), gx * spacing, gz * spacing);
+                    if (Math.floorDiv(p.getMiddleBlockX(), HUB) == i && Math.floorDiv(p.getMiddleBlockZ(), HUB) == j)
+                        slots.add(new Slot(s, p, Math.hypot(p.getMiddleBlockX() - mx, p.getMiddleBlockZ() - mz)));
+                }
+        }
+        slots.sort(Comparator.comparingDouble(Slot::away));
+        for (Slot s : slots) {
+            Optional<Place> p = place(s.spread, s.chunk);
+            if (p.isPresent() && p.get().kind == Kind.TOWN) return p;
+        }
+        // no town: a crossroads on dry, fairly level ground, as near the middle as can be
+        for (int r = 0; r <= 640; r += 128)
+            for (int dx = -r; dx <= r; dx += 128)
+                for (int dz = -r; dz <= r; dz += 128) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    int x = Math.floorDiv(mx + dx, 8) * 8, z = Math.floorDiv(mz + dz, 8) * 8;
+                    float h = coarse(x, z);
+                    if (h < 64.5F || h > 105) continue;
+                    boolean level = true;
+                    for (int[] o : new int[][] {{24, 0}, {-24, 0}, {0, 24}, {0, -24}}) {
+                        float n = coarse(x + o[0], z + o[1]);
+                        level &= n >= RoadPlanner.WET && Math.abs(n - h) <= 4;
+                    }
+                    if (level) return Optional.of(new Place(Trails.mix(ChunkPos.pack(i, j) * 31 + 977), "crossroads", Kind.CROSSING, x, z,
+                            List.of(new Port(x, z, 0, 0, walk(x, z))), null, 0, null));
+                }
+        return Optional.empty();
+    }
+
+    // ---- main roads ----
+
+    /** The four ways a square's hub links on: east, south, south-east, south-west. */
+    static final int[][] WAYS = {{1, 0}, {0, 1}, {1, 1}, {-1, 1}};
+
+    /** The main road from square i,j's hub the given way (an index into {@link #WAYS}). */
+    Link edge(int i, int j, int way) {
+        return once(edges, ChunkPos.pack(i, j) * 4 + way, () -> planEdge(i, j, way));
+    }
+
+    private Link planEdge(int i, int j, int way) {
+        int ni = i + WAYS[way][0], nj = j + WAYS[way][1];
+        Optional<Place> a = hub(i, j), b = hub(ni, nj);
+        if (a.isEmpty() || b.isEmpty()) return Link.NONE;
+        // a diagonal only where neither square between has a hub to go round by
+        if (way >= 2 && (hub(ni, j).isPresent() || hub(i, nj).isPresent())) return Link.NONE;
+        List<Road> follow = new ArrayList<>();
+        // a south road walks the east roads' way where it can: they never depend on it, so this ends
+        if (way == 1) for (int[] e : new int[][] {{i, j}, {i - 1, j}, {i, j + 1}, {i - 1, j + 1}}) follow.addAll(edge(e[0], e[1], 0).roads);
+        return connect(a.get(), b.get(), follow, Trails.mix(ChunkPos.pack(i, j) * 4 + way));
+    }
+
+    private Set<Long> legsOf(List<Road> roads) {
+        Set<Long> out = new HashSet<>();
+        for (Road r : roads) out.addAll(r.legs);
+        return out;
+    }
+
+    private LongPredicate blockers(RoadPlanner.Area area) {
+        List<Place> near = new ArrayList<>(places(area.minX() - 128, area.minZ() - 160, area.maxX() + 128, area.maxZ() + 128, true));
+        near.addAll(places(area.minX() - 64, area.minZ() - 64, area.maxX() + 64, area.maxZ() + 64, false));
+        Set<Long> cells = new HashSet<>();
+        for (Place p : near) {
+            int[] b = p.wall != null ? p.wall : new int[] {p.x - p.radius, p.z - p.radius, p.x + p.radius, p.z + p.radius};
+            for (int x = Math.floorDiv(b[0] - 14, 8); x <= Math.floorDiv(b[2] + 14, 8) + 1; x++)
+                for (int z = Math.floorDiv(b[1] - 14, 8); z <= Math.floorDiv(b[3] + 14, 8) + 1; z++)
+                    if (p.blocks(x * 8, z * 8)) cells.add(RoadPlanner.key(x, z));
+        }
+        return cells::contains;
+    }
+
+    private static int[] out(Port p, int by) {
+        return new int[] {p.x + p.dx * by, p.z + p.dz * by};
+    }
+
+    /** The area a main road between two hubs may use. */
+    private static RoadPlanner.Area corridor(int ax, int az, int bx, int bz, int margin) {
+        return new RoadPlanner.Area(Math.min(ax, bx) - margin, Math.min(az, bz) - margin, Math.max(ax, bx) + margin, Math.max(az, bz) + margin);
+    }
+
+    private Link connect(Place a, Place b, List<Road> follow, long id) {
+        Port pa = a.portFor(b.x, b.z), pb = b.portFor(a.x, a.z);
+        int[] s = out(pa, APPROACH), t = out(pb, APPROACH);
+        RoadPlanner.Area area = corridor(s[0], s[1], t[0], t[1], EDGE_MARGIN);
+        LongPredicate blocked = blockers(area);
+        Set<Long> reuse = legsOf(follow);
+        RoadPlanner.Way way = RoadPlanner.search(grid, blocked, area, s[0], s[1], t[0], t[1], null, true, reuse);
+        if (way == null) return Link.NONE;
+        if (way.reached()) {
+            Road road = road(id, true, way, a, pa, b, pb, null, follow, null);
+            return road == null ? Link.NONE : new Link(List.of(road), true, pa, pb);
+        }
+        // the sea (or something as final) is in the way: each side goes as far as it can and ends at a jetty on the coast
+        List<Road> halves = new ArrayList<>();
+        Road half = harbour(Trails.mix(id + 1), a, pa, way, follow);
+        if (half != null) halves.add(half);
+        Road other = null;
+        RoadPlanner.Way back = RoadPlanner.search(grid, blocked, area, t[0], t[1], s[0], s[1], null, true, reuse);
+        if (back != null && !back.reached()) {
+            other = harbour(Trails.mix(id + 2), b, pb, back, follow);
+            if (other != null) halves.add(other);
+        }
+        return new Link(List.copyOf(halves), false, half == null ? null : pa, other == null ? null : pb);
+    }
+
+    /** A road from a port to where {@code way} stopped, if that is on a coast with open water ahead. */
+    private Road harbour(long id, Place from, Port port, RoadPlanner.Way way, List<Road> follow) {
+        if (way.size() < 4) return null;
+        int ex = way.x()[way.size() - 1], ez = way.z()[way.size() - 1];
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            // open water: wet from at most 3 steps out and still wet 4 steps further
+            int shore = -1;
+            for (int k = 1; k <= 3 && shore < 0; k++)
+                if (grid.at(ex + d.getStepX() * k * 8, ez + d.getStepZ() * k * 8) < RoadPlanner.WET) shore = k;
+            if (shore < 0) continue;
+            boolean open = true;
+            for (int k = shore + 1; k <= shore + 4; k++) open &= grid.at(ex + d.getStepX() * k * 8, ez + d.getStepZ() * k * 8) < RoadPlanner.WET;
+            if (!open) continue;
+            // the real shore: the first water column along d
+            for (int k = 0; k <= (shore + 1) * 8; k++) {
+                int x = ex + d.getStepX() * k, z = ez + d.getStepZ() * k;
+                int sea = world.gen.getSeaLevel() - 1;
+                if (walk(x, z) - 1 < sea) return road(id, true, way, from, port, null, null, new Jetty(x, z, d, sea), follow, null);
+            }
+        }
+        return null;
+    }
+
+    // ---- spurs ----
+
+    /** The road from a town or camp to the main roads of its square. */
+    Link spur(Place p) {
+        return once(spurs, p.id, () -> planSpur(p));
+    }
+
+    private Link planSpur(Place p) {
+        int i = Math.floorDiv(p.x, HUB), j = Math.floorDiv(p.z, HUB);
+        Optional<Place> hub = hub(i, j);
+        if (hub.isPresent() && hub.get().id == p.id) return Link.NONE; // a hub has its own main roads
+        List<Road> mains = new ArrayList<>();
+        mains.addAll(edge(i, j, 0).roads);
+        mains.addAll(edge(i - 1, j, 0).roads);
+        mains.addAll(edge(i, j, 1).roads);
+        mains.addAll(edge(i, j - 1, 1).roads);
+        boolean town = p.kind == Kind.TOWN;
+        int reach = town ? TOWN_SPUR : TRAIL_SPUR;
+        Set<Long> goals = new HashSet<>();
+        for (Road r : mains) goalsOf(r, p, reach, goals);
+        Port port = p.portFor(hub.map(Place::x).orElse(p.x), hub.map(Place::z).orElse(p.z));
+        int[] s = out(port, APPROACH);
+        RoadPlanner.Area area = new RoadPlanner.Area(p.x - reach, p.z - reach, p.x + reach, p.z + reach);
+        RoadPlanner.Way way = goals.isEmpty() ? null
+                : RoadPlanner.search(grid, blockers(area), area, s[0], s[1], s[0], s[1], goals, town, Set.of());
+        if (way == null) {
+            for (int[] o : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+                for (int w = 0; w < 2; w++)
+                    for (Road r : edge(i + o[0], j + o[1], w).roads) {
+                        mains.add(r);
+                        goalsOf(r, p, reach, goals);
+                    }
+            way = goals.isEmpty() ? null : RoadPlanner.search(grid, blockers(area), area, s[0], s[1], s[0], s[1], goals, true, Set.of());
+        }
+        if (way == null || way.size() < 2) return Link.NONE;
+        if (!town) { // a trail is not worth a long way round
+            int ex = way.x()[way.size() - 1], ez = way.z()[way.size() - 1];
+            double nearest = goals.stream().mapToDouble(g -> Math.hypot((int) (g >> 32) * 8 - s[0], (int) (long) g * 8 - s[1])).min().orElse(0);
+            if (way.length() > TRAIL_DETOUR * Math.max(64, Math.min(nearest, Math.hypot(ex - s[0], ez - s[1])))) return Link.NONE;
+        }
+        Road road = road(Trails.mix(p.id + 5), town, way, p, port, null, null, null, mains, mains);
+        return road == null ? Link.NONE : new Link(List.of(road), true, port, null);
+    }
+
+    /** The cells of a main road a side road from p may join it in. */
+    private static void goalsOf(Road r, Place p, int reach, Set<Long> goals) {
+        for (int k = 0; k < r.size(); k += 3) {
+            int x = (int) Math.floor(r.x[k]), z = (int) Math.floor(r.z[k]);
+            if (!r.onBridge[k] && Math.abs(x - p.x) < reach && Math.abs(z - p.z) < reach) goals.add(RoadPlanner.cell(x, z));
+        }
+    }
+
+    // ---- from a way to a road ----
+
+    /**
+     * Lays a road along a way: from port pa, straight out of it, round the corners of the way (bridge legs stay
+     * straight), to port pb, to a jetty, or (with {@code junction}) onto the nearest sample of the roads it joins. Then
+     * measures the real ground, plans the bridges and the height profile. Null for a trail needing too big earthworks.
+     */
+    private Road road(long id, boolean main, RoadPlanner.Way way, Place a, Port pa, Place b, Port pb, Jetty jetty, List<Road> follow,
+            List<Road> junction) {
+        // ---- the line ----
+        List<double[]> v = new ArrayList<>(); // {x, z, pinned, the leg from here is a bridge}
+        v.add(new double[] {pa.x, pa.z, 1, 0});
+        if (pa.dx != 0 || pa.dz != 0) v.add(new double[] {pa.x + pa.dx * 12, pa.z + pa.dz * 12, 1, 0});
+        // the way's first and last points are the grid points by the approaches: left out unless a bridge hangs on them
+        int first = way.size() > 2 && !way.bridge()[0] ? 1 : 0;
+        int last = pb != null && way.size() > 2 && !way.bridge()[way.size() - 2] ? way.size() - 2 : way.size() - 1;
+        for (int k = first; k <= last; k++) {
+            boolean bridge = k < last && way.bridge()[k];
+            v.add(new double[] {way.x()[k], way.z()[k], bridge || k > 0 && way.bridge()[k - 1] ? 1 : 0, bridge ? 1 : 0});
+        }
+        if (pb != null) {
+            if (pb.dx != 0 || pb.dz != 0) v.add(new double[] {pb.x + pb.dx * 12, pb.z + pb.dz * 12, 1, 0});
+            v.add(new double[] {pb.x, pb.z, 1, 0});
+        } else if (jetty != null) {
+            v.add(new double[] {jetty.x, jetty.z, 1, 0});
+        }
+        int junctionPin = Integer.MIN_VALUE;
+        if (junction != null) {
+            double[] end = v.getLast();
+            double near = 1e9;
+            double[] onto = null;
+            for (Road r : junction)
+                for (int k = 0; k < r.size(); k++) {
+                    double d = Math.hypot(r.x[k] - 0.5 - end[0], r.z[k] - 0.5 - end[1]);
+                    if (d < near && !r.onBridge[k]) {
+                        near = d;
+                        onto = new double[] {r.x[k] - 0.5, r.z[k] - 0.5, 1, 0};
+                        junctionPin = r.h[k];
+                    }
+                }
+            if (onto != null) v.add(onto);
+        }
+        for (int pass = 0; pass < 3; pass++) v = round(v);
+        List<double[]> line = new ArrayList<>();
+        List<int[]> legs = new ArrayList<>(); // bridge legs as sample index ranges
+        for (int k = 0; k + 1 < v.size(); k++) {
+            double[] p = v.get(k), q = v.get(k + 1);
+            double len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+            if (len < 1e-6) continue;
+            int n = (int) Math.ceil(len - 1e-6), from = line.size();
+            for (int s = 0; s < n; s++) line.add(new double[] {p[0] + (q[0] - p[0]) * s / n + 0.5, p[1] + (q[1] - p[1]) * s / n + 0.5});
+            if (p[3] == 1) legs.add(new int[] {from, from + n});
+        }
+        line.add(new double[] {v.getLast()[0] + 0.5, v.getLast()[1] + 0.5});
+        int n = line.size();
+        double[] x = new double[n], z = new double[n];
+        for (int k = 0; k < n; k++) {
+            x[k] = line.get(k)[0];
+            z[k] = line.get(k)[1];
+        }
+
+        // ---- the real ground under it, every other sample ----
+        int[] floor = new int[n], water = new int[n];
+        boolean[] measured = new boolean[n];
+        // a noise column costs about 0.3 ms: every 4th sample, and every one where water may be
+        for (int k = 0; k < n; k += 4) measure(x, z, k, floor, water, measured);
+        measure(x, z, n - 1, floor, water, measured);
+        for (int k = 0; k + 1 < n; k += 4) {
+            int next = Math.min(n - 1, k + 4);
+            if (Math.min(floor[k], floor[next]) <= world.gen.getSeaLevel() + 1)
+                for (int m = k + 1; m < next; m++) measure(x, z, m, floor, water, measured);
+        }
+        for (int[] leg : legs) for (int k = leg[0]; k <= Math.min(n - 1, leg[1]); k++) measure(x, z, k, floor, water, measured);
+        for (int k = 1, from = 0; k < n; k++) {
+            if (!measured[k]) continue;
+            for (int m = from + 1; m < k; m++) {
+                floor[m] = Math.round(floor[from] + (floor[k] - floor[from]) * (float) (m - from) / (k - from));
+                water[m] = StoneBridge.DRY;
+            }
+            from = k;
+        }
+        float[] target = new float[n];
+        for (int k = 0; k < n; k++) {
+            float g = water[k] != StoneBridge.DRY ? water[k] + 2 : floor[k] + 1;
+            if (a != null && a.kind == Kind.TOWN) g = townGround(a, pa, x[k], z[k], g);
+            if (b != null && b.kind == Kind.TOWN) g = townGround(b, pb, x[k], z[k], g);
+            target[k] = g;
+        }
+        // small bumps are not worth following
+        float[] smooth = new float[n];
+        for (int k = 0; k < n; k++) {
+            float sum = 0;
+            int c = 0;
+            for (int m = Math.max(0, k - 4); m <= Math.min(n - 1, k + 4); m++, c++) sum += target[m];
+            smooth[k] = sum / c;
+        }
+
+        // ---- bridges ----
+        List<StoneBridge.Plan> bridges = new ArrayList<>();
+        List<int[]> spans = new ArrayList<>(); // {from sample, to sample, bridge index, reversed}
+        List<float[]> pins = new ArrayList<>();
+        for (int[] leg : legs) bridge(id, main, x, z, floor, water, leg[0], Math.min(n - 1, leg[1]), bridges, spans);
+        for (int[] s : spans) {
+            StoneBridge.Plan plan = bridges.get(s[2]);
+            int m = plan.length();
+            pins.add(new float[] {s[0], plan.h()[s[3] == 1 ? m - 1 : 0] / 2F});
+            pins.add(new float[] {s[1], plan.h()[s[3] == 1 ? 0 : m - 1] / 2F});
+        }
+        pins.add(new float[] {0, pa.y});
+        if (pb != null) pins.add(new float[] {n - 1, pb.y});
+        if (jetty != null) pins.add(new float[] {n - 1, jetty.water + 2});
+        if (junctionPin != Integer.MIN_VALUE) pins.add(new float[] {n - 1, junctionPin / 2F});
+        // where it runs along a road it follows, it lies at that road's height
+        Map<Long, Integer> shared = new HashMap<>();
+        for (Road r : follow)
+            for (int k = 0; k < r.size(); k++) shared.putIfAbsent(BlockPos.asLong((int) Math.floor(r.x[k]), 0, (int) Math.floor(r.z[k])), r.h[k]);
+        for (int k = 2; k < n - 2; k += 4) {
+            Integer h = shared.get(BlockPos.asLong((int) Math.floor(x[k]), 0, (int) Math.floor(z[k])));
+            if (h != null) pins.add(new float[] {k, h / 2F});
+        }
+        int[] at = new int[pins.size()];
+        float[] y = new float[pins.size()];
+        for (int k = 0; k < at.length; k++) {
+            at[k] = (int) pins.get(k)[0];
+            y[k] = pins.get(k)[1];
+        }
+        int[] h = RoadPlanner.profile(smooth, at, y);
+        boolean[] onBridge = new boolean[n];
+        for (int[] s : spans) {
+            StoneBridge.Plan plan = bridges.get(s[2]);
+            for (int k = s[0]; k <= s[1]; k++) {
+                onBridge[k] = true;
+                h[k] = plan.h()[s[3] == 1 ? s[1] - k : k - s[0]];
+            }
+        }
+        if (!main)
+            for (int k = 0; k < n; k++) if (!onBridge[k] && Math.abs(h[k] / 2F - target[k]) > TRAIL_WORKS) return null;
+
+        int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for (int k = 0; k < n; k++) {
+            minX = Math.min(minX, (int) x[k]);
+            minZ = Math.min(minZ, (int) z[k]);
+            maxX = Math.max(maxX, (int) x[k]);
+            maxZ = Math.max(maxZ, (int) z[k]);
+        }
+        int pad = jetty != null ? 24 : 9;
+        Set<Long> walked = new HashSet<>();
+        for (int k = 0; k + 1 < way.size(); k++)
+            walked.add(RoadPlanner.leg(Math.floorDiv(way.x()[k], 8), Math.floorDiv(way.z()[k], 8), Math.floorDiv(way.x()[k + 1], 8),
+                    Math.floorDiv(way.z()[k + 1], 8)));
+        return new Road(id, main, x, z, h, target, onBridge, List.copyOf(bridges), a != null && a.kind == Kind.TOWN ? a.style : null,
+                b != null && b.kind == Kind.TOWN ? b.style : null, jetty, walked,
+                new BoundingBox(minX - pad, -64, minZ - pad, maxX + pad, 320, maxZ + pad));
+    }
+
+    /** One pass of corner cutting; pinned points stay, so gate approaches and bridge legs stay straight. */
+    private static List<double[]> round(List<double[]> v) {
+        List<double[]> out = new ArrayList<>(v.size() * 2);
+        out.add(v.getFirst());
+        for (int k = 1; k + 1 < v.size(); k++) {
+            double[] p = v.get(k - 1), c = v.get(k), q = v.get(k + 1);
+            if (c[2] == 1) {
+                out.add(c);
+                continue;
+            }
+            out.add(new double[] {c[0] + (p[0] - c[0]) * 0.25, c[1] + (p[1] - c[1]) * 0.25, 0, 0});
+            out.add(new double[] {c[0] + (q[0] - c[0]) * 0.25, c[1] + (q[1] - c[1]) * 0.25, 0, 0});
+        }
+        out.add(v.getLast());
+        return out;
+    }
+
+    private void measure(double[] x, double[] z, int k, int[] floor, int[] water, boolean[] measured) {
+        if (measured[k]) return;
+        int bx = (int) Math.floor(x[k]), bz = (int) Math.floor(z[k]);
+        int ground = walk(bx, bz) - 1, sea = world.gen.getSeaLevel() - 1; // the terrain's only open water is the sea's
+        floor[k] = ground;
+        water[k] = ground < sea ? sea : StoneBridge.DRY;
+        measured[k] = true;
+    }
+
+    /** The ground a town leaves round its walls (MedievalTown.outside, without its ragged edge). */
+    private static float townGround(Place town, Port gate, double x, double z, float natural) {
+        int[] w = town.wall;
+        double dx = Math.max(Math.max(w[0] - x, x - w[2]), 0), dz = Math.max(Math.max(w[1] - z, z - w[3]), 0);
+        double t = Math.clamp((Math.hypot(dx, dz) - MedievalTown.BAND) / MedievalTown.BLEND, 0, 1);
+        return (float) (gate.y + (natural - gate.y) * t * t * (3 - 2 * t));
+    }
+
+    /** Plans the stone bridge for one bridge leg [from, to], if the real ground there has water or a ravine. */
+    private void bridge(long id, boolean main, double[] x, double[] z, int[] floor, int[] water, int from, int to, List<StoneBridge.Plan> bridges,
+            List<int[]> spans) {
+        int g0 = -1, g1 = -1, level = StoneBridge.DRY;
+        for (int k = from; k <= to; k++) {
+            float line = floor[from] + (floor[to] - floor[from]) * (float) (k - from) / Math.max(1, to - from);
+            if (water[k] == StoneBridge.DRY && floor[k] >= line - RoadPlanner.RAVINE) continue;
+            if (g0 < 0) g0 = k;
+            g1 = k;
+            level = Math.max(level, water[k]);
+        }
+        if (g0 < 0) return;
+        boolean axisX = Math.abs(x[to] - x[from]) > Math.abs(z[to] - z[from]);
+        // longer and longer until its ends are close enough in height for a deck
+        for (int extra = 3; extra <= 12; extra += 3) {
+            int u0 = Math.max(from, g0 - extra), u1 = Math.min(to, g1 + extra), m = u1 - u0 + 1;
+            if (m < 7) continue;
+            boolean reversed = axisX ? x[u1] < x[u0] : z[u1] < z[u0];
+            int start = reversed ? u1 : u0;
+            int[] profile = new int[m];
+            for (int k = 0; k < m; k++) profile[k] = floor[reversed ? u1 - k : u0 + k];
+            // an abutment the coarse map took for dry land may stand in the water: its deck still starts above it
+            int dry = world.gen.getSeaLevel();
+            profile[0] = Math.max(profile[0], dry);
+            profile[m - 1] = Math.max(profile[m - 1], dry);
+            if (Math.abs(profile[0] - profile[m - 1]) > (m - 1) / 2) continue;
+            StoneBridge.Type type;
+            if (level == StoneBridge.DRY) type = StoneBridge.Type.VIADUCT;
+            else if (g1 - g0 < 12) type = StoneBridge.Type.STREAM;
+            else {
+                int deep = 0;
+                for (int k : profile) deep = Math.max(deep, Math.max(profile[0], profile[m - 1]) - k);
+                type = deep >= 18 ? StoneBridge.Type.VIADUCT : StoneBridge.Type.RIVER;
+                if (main && m >= 40 && Math.floorMod(id, 4) == 0) type = StoneBridge.Type.GATE;
+            }
+            bridges.add(StoneBridge.plan(type, axisX ? Direction.Axis.X : Direction.Axis.Z, (int) Math.floor(x[start]), (int) Math.floor(z[start]),
+                    profile, level, palette((int) x[start], (int) z[start])));
+            spans.add(new int[] {u0, u1, bridges.size() - 1, reversed ? 1 : 0});
+            return;
+        }
+        Mechanical.LOGGER.debug("roads: no bridge fits at {} {}", x[g0], z[g0]);
+    }
+
+    private StoneBridge.Palette palette(int x, int z) {
+        var biome = world.gen.getBiomeSource().createUncachedResolver(world.rs).getNoiseBiome(x >> 2, world.gen.getSeaLevel() >> 2, z >> 2);
+        String path = biome.unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+        return path.contains("desert") || path.contains("badlands") ? StoneBridge.Palette.SANDSTONE : StoneBridge.Palette.STONE;
+    }
+
+    // ---- what crosses a piece of the world ----
+
+    /**
+     * What a box (blocks) needs drawn: the roads whose boxes cross it, main roads first, in an order every chunk agrees on,
+     * and the unused gates of towns near it.
+     */
+    record Near(List<Road> roads, List<Port> unused, List<Medieval.Style> unusedStyle) {}
+
+    Near near(BoundingBox box) {
+        int x0 = box.minX(), z0 = box.minZ(), x1 = box.maxX(), z1 = box.maxZ();
+        Map<Long, Road> mains = new java.util.TreeMap<>(), sides = new java.util.TreeMap<>();
+        int ci = Math.floorDiv(x0, HUB), cj = Math.floorDiv(z0, HUB);
+        List<int[]> wanted = new ArrayList<>();
+        Set<Long> squares = new HashSet<>();
+        for (int i = ci - 1; i <= ci + 1; i++) for (int j = cj - 1; j <= cj + 1; j++) squares.add(ChunkPos.pack(i, j));
+        squares.parallelStream().forEach(k -> hub((int) (long) k, (int) (k >> 32)));
+        for (int i = ci - 2; i <= ci + 2; i++)
+            for (int j = cj - 2; j <= cj + 1; j++)
+                for (int way = 0; way < WAYS.length; way++) {
+                    int ni = i + WAYS[way][0], nj = j + WAYS[way][1], m = EDGE_MARGIN + APPROACH + 24;
+                    // could any road of this link reach the box? first by the squares, then by the hubs themselves
+                    if (!corridor(Math.min(i, ni) * HUB, Math.min(j, nj) * HUB, (Math.max(i, ni) + 1) * HUB, (Math.max(j, nj) + 1) * HUB, m)
+                            .touches(x0, z0, x1, z1))
+                        continue;
+                    Optional<Place> a = hub(i, j), b = hub(ni, nj);
+                    if (a.isEmpty() || b.isEmpty() || !corridor(a.get().x, a.get().z, b.get().x, b.get().z, m).touches(x0, z0, x1, z1)) continue;
+                    wanted.add(new int[] {i, j, way});
+                }
+        wanted.parallelStream().forEach(e -> edge(e[0], e[1], e[2]));
+        for (int[] e : wanted) for (Road r : edge(e[0], e[1], e[2]).roads) if (r.box.intersects(x0, z0, x1, z1)) mains.put(r.id, r);
+        List<Port> unused = new ArrayList<>();
+        List<Medieval.Style> styles = new ArrayList<>();
+        for (boolean towns : new boolean[] {true, false}) {
+            int reach = (towns ? TOWN_SPUR : TRAIL_SPUR) + 32;
+            List<Place> close = places(x0 - reach, z0 - reach, x1 + reach, z1 + reach, towns);
+            close.parallelStream().forEach(this::spur);
+            for (Place p : close)
+                for (Road r : spur(p).roads) if (r.box.intersects(x0, z0, x1, z1)) sides.put(r.id, r);
+        }
+        for (Place town : places(x0 - 160, z0 - 192, x1 + 160, z1 + 160, true)) {
+            if (town.kind != Kind.TOWN) continue;
+            Set<Port> used = usedPorts(town);
+            for (Port p : town.ports)
+                if (!used.contains(p) && Math.abs(p.x - x0) < 48 && Math.abs(p.z - z0) < 48) {
+                    unused.add(p);
+                    styles.add(town.style);
+                }
+        }
+        List<Road> out = new ArrayList<>(mains.values());
+        out.addAll(sides.values());
+        return new Near(out, unused, styles);
+    }
+
+    /** The gates a road leaves by. */
+    Set<Port> usedPorts(Place town) {
+        int i = Math.floorDiv(town.x, HUB), j = Math.floorDiv(town.z, HUB);
+        Set<Port> out = new HashSet<>();
+        if (hub(i, j).map(h -> h.id == town.id).orElse(false)) {
+            for (int way = 0; way < WAYS.length; way++) {
+                Link from = edge(i, j, way), to = edge(i - WAYS[way][0], j - WAYS[way][1], way);
+                if (from.from != null) out.add(from.from);
+                if (to.to != null) out.add(to.to);
+            }
+        } else if (spur(town).from != null) {
+            out.add(spur(town).from);
+        }
+        return out;
+    }
+}
