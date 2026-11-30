@@ -43,6 +43,10 @@ public final class Storehouse extends SavedData {
         this.stores = new HashMap<>(stores);
     }
 
+    Map<UUID, BlockPos> stores() {
+        return stores;
+    }
+
     static Storehouse get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
     }
@@ -53,7 +57,7 @@ public final class Storehouse extends SavedData {
         if (!store.equals(s.stores.put(town, store.immutable()))) s.setDirty();
     }
 
-    private static List<Container> chests(ServerLevel level, BlockPos store) {
+    static List<Container> chests(ServerLevel level, BlockPos store) {
         List<Container> out = new java.util.ArrayList<>();
         if (!level.isLoaded(store)) return out;
         for (BlockPos p : BlockPos.betweenClosed(store.offset(-REACH, -1, -REACH), store.offset(REACH, 2, REACH)))

@@ -50,7 +50,16 @@ import net.minecraft.world.level.storage.ValueOutput;
 public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     /** How far from his post a guard walks. */
     static final int BEAT = 48;
-    private BlockPos post;
+    /**
+     * What a guard does: WATCH walks the streets round his post; SENTRY stands at a gate with spear and shield, facing out,
+     * and goes back to his spot after a fight; WALL walks the wall walk to and fro between two ends with a crossbow.
+     */
+    public enum Duty { WATCH, SENTRY, WALL }
+
+    private BlockPos post, end;
+    private Duty duty = Duty.WATCH;
+    /** Which way a sentry faces (yaw), outward through his gate. */
+    private float facing;
     private java.util.UUID town;
     private int greeted = -100000;
 
@@ -86,8 +95,51 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         setDropChance(EquipmentSlot.MAINHAND, 0);
     }
 
+    /**
+     * A sentry at a gate: spear in hand, a shield bearing the town's arms, standing on {@code post} facing {@code facing}.
+     */
+    public void setupSentry(BlockPos post, float facing, Heraldry arms) {
+        this.post = post.immutable();
+        this.facing = facing;
+        duty = Duty.SENTRY;
+        entityData.set(ARMS, arms.pack());
+        setHomeTo(this.post, 12);
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SPEAR));
+        setItemSlot(EquipmentSlot.OFFHAND, shield(arms));
+        setDropChance(EquipmentSlot.MAINHAND, 0);
+        setDropChance(EquipmentSlot.OFFHAND, 0);
+        snapTo(getX(), getY(), getZ(), facing, 0);
+    }
+
+    /** A crossbowman on the wall walk, pacing between {@code a} and {@code b}. */
+    public void setupWall(BlockPos a, BlockPos b) {
+        post = a.immutable();
+        end = b.immutable();
+        duty = Duty.WALL;
+        BlockPos mid = new BlockPos((a.getX() + b.getX()) / 2, a.getY(), (a.getZ() + b.getZ()) / 2);
+        setHomeTo(mid, (int) Math.ceil(Math.sqrt(a.distSqr(b)) / 2) + 2);
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+        setDropChance(EquipmentSlot.MAINHAND, 0);
+    }
+
+    /** A shield painted with the town's arms. */
+    private ItemStack shield(Heraldry arms) {
+        ItemStack shield = new ItemStack(Items.SHIELD);
+        shield.set(net.minecraft.core.component.DataComponents.BASE_COLOR, arms.field());
+        shield.set(net.minecraft.core.component.DataComponents.BANNER_PATTERNS, arms.layers(level().registryAccess()));
+        return shield;
+    }
+
+    public Duty duty() {
+        return duty;
+    }
+
     boolean bowman() {
         return isHolding(s -> s.getItem() instanceof BowItem);
+    }
+
+    boolean crossbowman() {
+        return isHolding(s -> s.getItem() instanceof net.minecraft.world.item.CrossbowItem);
     }
 
     /** The people he serves: the town he stands in when first asked. */
@@ -117,20 +169,30 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
                 return bowman() && super.canUse();
             }
         });
+        goalSelector.addGoal(1, new CrossbowGoal());
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.15, true) {
             @Override
             public boolean canUse() {
-                return !bowman() && super.canUse();
+                return !bowman() && !crossbowman() && super.canUse();
             }
         });
+        goalSelector.addGoal(2, new StandGuardGoal());
+        goalSelector.addGoal(2, new PaceWallGoal());
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.8));
-        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.55));
+        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.55) {
+            @Override
+            public boolean canUse() {
+                return duty == Duty.WATCH && super.canUse();
+            }
+        });
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, TownGuard.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (t, l) -> hostileTo((Player) t)));
+        // monsters: sentries meet what comes near their gate, wall crossbowmen what they can see below
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.Mob.class, 5, true, false,
-                (t, l) -> t instanceof Enemy && (!(t instanceof Creeper) || bowman())));
+                (t, l) -> t instanceof Enemy && (!(t instanceof Creeper) || bowman() || crossbowman())
+                        && (duty != Duty.SENTRY || t.distanceToSqr(this) < 14 * 14)));
     }
 
     @Override
@@ -156,8 +218,127 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         }
     }
 
+    /** A sentry goes back to his spot and stands still there, facing out through the gate. */
+    class StandGuardGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        StandGuardGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return duty == Duty.SENTRY && post != null && getTarget() == null;
+        }
+
+        @Override
+        public void tick() {
+            double d = distanceToSqr(post.getX() + 0.5, post.getY(), post.getZ() + 0.5);
+            if (d > 0.6) {
+                if (getNavigation().isDone()) getNavigation().moveTo(post.getX() + 0.5, post.getY(), post.getZ() + 0.5, 0.6);
+                return;
+            }
+            getNavigation().stop();
+            setYRot(facing);
+            setYHeadRot(facing);
+            yBodyRot = facing;
+            float rad = facing * (float) (Math.PI / 180);
+            getLookControl().setLookAt(getX() - Math.sin(rad) * 8, getEyeY(), getZ() + Math.cos(rad) * 8);
+        }
+    }
+
+    /** A wall guard walks the wall walk from one end to the other, pausing at each to look out over the land. */
+    class PaceWallGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private boolean toEnd = true;
+        private int pause;
+
+        PaceWallGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return duty == Duty.WALL && post != null && end != null && getTarget() == null;
+        }
+
+        @Override
+        public void tick() {
+            BlockPos goal = toEnd ? end : post;
+            if (distanceToSqr(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5) > 2.0) {
+                if (getNavigation().isDone()) getNavigation().moveTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, 0.45);
+                return;
+            }
+            getNavigation().stop();
+            if (++pause > 60 + getRandom().nextInt(60)) {
+                pause = 0;
+                toEnd = !toEnd;
+            }
+        }
+    }
+
+    /** The crossbow: wound (with its sound and pose), loosed at a target in sight, wound again. */
+    class CrossbowGoal extends net.minecraft.world.entity.ai.goal.Goal {
+        private int ticks, cooldown;
+        private boolean loaded;
+
+        CrossbowGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity t = getTarget();
+            return crossbowman() && t != null && t.isAlive() && distanceToSqr(t) < 28 * 28;
+        }
+
+        @Override
+        public void stop() {
+            if (isUsingItem()) stopUsingItem();
+            setAggressive(false);
+            ticks = 0;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity t = getTarget();
+            if (t == null) return;
+            getNavigation().stop();
+            getLookControl().setLookAt(t, 30, 30);
+            setAggressive(true);
+            if (cooldown > 0) {
+                cooldown--;
+                return;
+            }
+            if (!loaded) {
+                if (!isUsingItem()) {
+                    startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+                    playSound(SoundEvents.CROSSBOW_LOADING_START.value(), 0.8F, 1.0F);
+                }
+                if (++ticks >= 25) {
+                    stopUsingItem();
+                    playSound(SoundEvents.CROSSBOW_LOADING_END.value(), 0.8F, 1.0F);
+                    loaded = true;
+                    ticks = 0;
+                }
+            } else if (getSensing().hasLineOfSight(t)) {
+                performRangedAttack(t, 1.0F);
+                loaded = false;
+                cooldown = 15;
+            }
+        }
+    }
+
     @Override
     public void performRangedAttack(LivingEntity target, float power) {
+        if (crossbowman()) { // a bolt flies flatter and harder than an arrow
+            ItemStack bow = getMainHandItem();
+            ItemStack bolt = new ItemStack(Items.ARROW);
+            AbstractArrow arrow = ProjectileUtil.getMobArrow(this, bolt, 1.6F, bow);
+            arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+            double dx = target.getX() - getX(), dy = target.getY(0.3333) - arrow.getY(), dz = target.getZ() - getZ();
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            if (level() instanceof ServerLevel level) Projectile.spawnProjectileUsingShoot(arrow, level, bolt, dx, dy + dist * 0.12F, dz, 2.6F, 2.0F);
+            playSound(SoundEvents.CROSSBOW_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
+            return;
+        }
         ItemStack bow = getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof BowItem));
         ItemStack arrowItem = new ItemStack(Items.ARROW);
         AbstractArrow arrow = ProjectileUtil.getMobArrow(this, arrowItem, power, bow);
@@ -185,6 +366,9 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         super.addAdditionalSaveData(out);
         if (entityData.get(ARMS) >= 0) out.putInt("arms", entityData.get(ARMS));
         if (post != null) out.putLong("post", post.asLong());
+        if (end != null) out.putLong("end", end.asLong());
+        out.putString("duty", duty.name());
+        out.putFloat("facing", facing);
         if (town != null) out.putString("town", town.toString());
     }
 
@@ -192,9 +376,21 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
         in.getInt("arms").ifPresent(a -> entityData.set(ARMS, a));
+        duty = in.getString("duty").map(d -> {
+            try {
+                return Duty.valueOf(d);
+            } catch (IllegalArgumentException e) {
+                return Duty.WATCH;
+            }
+        }).orElse(Duty.WATCH);
+        facing = in.getFloatOr("facing", 0);
+        in.getLong("end").ifPresent(p -> end = BlockPos.of(p));
         in.getLong("post").ifPresent(p -> {
             post = BlockPos.of(p);
-            setHomeTo(post, BEAT);
+            if (duty == Duty.SENTRY) setHomeTo(post, 12);
+            else if (duty == Duty.WATCH) setHomeTo(post, BEAT);
+            else if (end != null) setHomeTo(new BlockPos((post.getX() + end.getX()) / 2, post.getY(), (post.getZ() + end.getZ()) / 2),
+                    (int) Math.ceil(Math.sqrt(post.distSqr(end)) / 2) + 2);
         });
         in.getString("town").ifPresent(t -> town = java.util.UUID.fromString(t));
     }

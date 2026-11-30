@@ -45,6 +45,23 @@ public final class MedievalSample {
         });
         m.writeSigns(level, p -> true);
         m.dressBanners(level, p -> true);
+        // the watch at the gates and on the walls, as the real town gets them
+        for (var sentry : town.sentries()) {
+            BlockPos at = o.offset(sentry.pos());
+            TownGuard g = TownFolk.GUARD.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (g == null) continue;
+            g.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, sentry.yaw(), 0);
+            g.setupSentry(at, sentry.yaw(), town.blocks().arms);
+            level.addFreshEntity(g);
+        }
+        for (BlockPos[] route : town.wallRoutes()) {
+            BlockPos a = o.offset(route[0]), b = o.offset(route[1]);
+            TownGuard g = TownFolk.GUARD.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (g == null) continue;
+            g.snapTo(a.getX() + 0.5, a.getY(), a.getZ() + 0.5, 0, 0);
+            g.setupWall(a, b);
+            level.addFreshEntity(g);
+        }
         // self-check: no bare earth showing anywhere inside the wall (a dirt face beside air)
         List<String> bare = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(o.offset(town.xw + 1, -8, 1), o.offset(town.xe - 1, 20, town.depth - 1))) {
@@ -143,6 +160,51 @@ public final class MedievalSample {
                             return town(ctx.getSource(), ring, ring + 1, Medieval.Style.TEMPERATE); // one ring a call, so a test client is not kept waiting
                         })))
                 .then(Commands.literal("townin").then(styleArg().executes(ctx -> town(ctx.getSource(), 0, 40, style(ctx)))))
+                .then(Commands.literal("mayor").executes(ctx -> { // the nearest mayor's quest screen, for screenshots
+                    var player = ctx.getSource().getPlayerOrException();
+                    var mayors = player.level().getEntitiesOfClass(TownMayor.class, player.getBoundingBox().inflate(64));
+                    if (mayors.isEmpty()) return 0;
+                    MayorQuests.open(player, mayors.getFirst());
+                    return 1;
+                }))
+                .then(Commands.literal("families").executes(ctx -> { // the townsfolk round the caller: how many are bound home and to work
+                    var src = ctx.getSource();
+                    var all = src.getLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class,
+                            net.minecraft.world.phys.AABB.ofSize(src.getPosition(), 160, 80, 160));
+                    long home = all.stream().filter(v -> v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.HOME).isPresent()).count();
+                    long work = all.stream().filter(v -> v.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE).isPresent()).count();
+                    long babies = all.stream().filter(net.minecraft.world.entity.npc.villager.Villager::isBaby).count();
+                    long pending = all.stream().filter(v -> v.getData(Households.BED) != Long.MIN_VALUE).count();
+                    var folk = src.getLevel().getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class,
+                            net.minecraft.world.phys.AABB.ofSize(src.getPosition(), 160, 80, 160), m -> m instanceof TownGuard || m instanceof TownMayor || m instanceof TownWorker);
+                    StringBuilder duties = new StringBuilder();
+                    for (var g : src.getLevel().getEntitiesOfClass(TownGuard.class, net.minecraft.world.phys.AABB.ofSize(src.getPosition(), 200, 100, 200)))
+                        duties.append(g.duty()).append('@').append(g.blockPosition().toShortString()).append(g.getTarget() != null ? "!" : "").append(' ');
+                    Mechanical.LOGGER.info("medievalsample guards: {}", duties);
+                    String report = all.size() + " villagers (" + babies + " children): " + home + " with a home, " + work + " with a work block, "
+                            + pending + " not settled yet; " + folk.size() + " guards, mayor and workers";
+                    Mechanical.LOGGER.info("medievalsample families: {}", report);
+                    src.sendSuccess(() -> Component.literal(report), false);
+                    return 1;
+                }))
+                .then(Commands.literal("store").executes(ctx -> { // what the workers have brought to the storehouses so far
+                    var level = ctx.getSource().getLevel();
+                    StringBuilder out = new StringBuilder();
+                    Storehouse.get(level).stores().forEach((town, store) -> {
+                        int n = 0;
+                        java.util.Map<String, Integer> kinds = new java.util.TreeMap<>();
+                        for (var c : Storehouse.chests(level, store))
+                            for (int i = 0; i < c.getContainerSize(); i++) {
+                                var st = c.getItem(i);
+                                if (st.isEmpty()) continue;
+                                n += st.getCount();
+                                kinds.merge(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).getPath(), st.getCount(), Integer::sum);
+                            }
+                        out.append(store.toShortString()).append(": ").append(n).append(' ').append(kinds).append("; ");
+                    });
+                    Mechanical.LOGGER.info("medievalsample store: {}", out);
+                    return 1;
+                }))
                 .then(Commands.literal("houses").executes(ctx -> houses(ctx.getSource(), false, Medieval.Style.TEMPERATE))
                         .then(styleArg().executes(ctx -> houses(ctx.getSource(), false, style(ctx)))))
                 .then(Commands.literal("cut").executes(ctx -> houses(ctx.getSource(), true, Medieval.Style.TEMPERATE))

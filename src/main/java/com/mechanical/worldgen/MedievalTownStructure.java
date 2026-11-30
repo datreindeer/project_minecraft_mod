@@ -194,6 +194,16 @@ public final class MedievalTownStructure extends Structure {
             style = java.util.Arrays.stream(Medieval.Style.values()).filter(v -> v.name().equals(s)).findFirst().orElse(Medieval.Style.TEMPERATE);
         }
 
+        /** A cell of the square in this chunk with room to stand (stalls, the well and lamps fill many): tried a dozen times. */
+        private BlockPos freeSpot(WorldGenLevel level, RandomSource random, List<int[]> here, MedievalTown town) {
+            for (int tries = 0; tries < 12; tries++) {
+                int[] c = here.get(random.nextInt(here.size()));
+                BlockPos spot = gate.offset(c[0], town.squareY(), c[1]);
+                if (level.getBlockState(spot).isAir() && level.getBlockState(spot.above()).isAir()) return spot;
+            }
+            return null;
+        }
+
         private static BoundingBox box(long seed, BlockPos gate, int size) {
             int[] d = MedievalTown.dims(seed, size);
             int m = MedievalTown.MARGIN;
@@ -269,6 +279,33 @@ public final class MedievalTownStructure extends Structure {
                 BlockPos at = gate.offset(hall);
                 StoneAgeFeature.spawn(level, random, com.mechanical.village.TownFolk.MAYOR.get(), at, m -> m.setup(at));
             }
+            // each house its household: one villager to a bed, born at home and bound to that bed, the first to the house's work
+            // block; now and then the youngest of a family of two or more is a child
+            for (var home : town.blocks().homes.values()) {
+                if (home.beds().isEmpty() || !box.isInside(home.beds().getFirst())) continue;
+                int n = home.beds().size();
+                boolean child = n >= 2 && random.nextInt(100) < 35;
+                for (int i = 0; i < n; i++) {
+                    BlockPos bed = home.beds().get(i), work = i == 0 ? home.work()[0] : null;
+                    boolean baby = child && i == n - 1;
+                    StoneAgeFeature.spawn(level, random, net.minecraft.world.entity.EntityTypes.VILLAGER, bed, v -> {
+                        com.mechanical.village.Households.bind(v, bed, work);
+                        if (baby) v.setAge(-24000);
+                    });
+                }
+            }
+            // the gates' sentries, spear and shield, and a crossbowman on each stretch of the wall walk
+            var arms = town.blocks().arms;
+            for (var sentry : town.sentries()) {
+                BlockPos at = gate.offset(sentry.pos());
+                if (!box.isInside(at)) continue;
+                StoneAgeFeature.spawn(level, random, com.mechanical.village.TownFolk.GUARD.get(), at, g -> g.setupSentry(at, sentry.yaw(), arms));
+            }
+            for (BlockPos[] route : town.wallRoutes()) {
+                BlockPos a = gate.offset(route[0]), b = gate.offset(route[1]);
+                if (!box.isInside(a)) continue;
+                StoneAgeFeature.spawn(level, random, com.mechanical.village.TownFolk.GUARD.get(), a, g -> g.setupWall(a, b));
+            }
             List<int[]> square = town.squareCells();
             if (square.isEmpty()) return;
             int[] mid = square.get(square.size() / 2);
@@ -276,7 +313,7 @@ public final class MedievalTownStructure extends Structure {
             // the townsfolk, on the square: one for every three beds, at least six
             List<int[]> here = new ArrayList<>();
             for (int[] c : square) if (box.isInside(gate.offset(c[0], town.squareY(), c[1]))) here.add(c);
-            int folk = Math.max(6, Math.min(30, town.beds() / 3));
+            int folk = town.blocks().homes.isEmpty() ? Math.max(6, Math.min(30, town.beds() / 3)) : 0; // everyone lives in a house now
             for (int i = 0; i < folk; i++) {
                 int[] c = here.get(random.nextInt(here.size()));
                 BlockPos spot = gate.offset(c[0], town.squareY(), c[1]);
@@ -287,9 +324,8 @@ public final class MedievalTownStructure extends Structure {
             List<BlockPos> posts = town.posts();
             int guards = 3 + 2 * size;
             for (int i = 0; i < guards; i++) {
-                int[] c = here.get(random.nextInt(here.size()));
-                BlockPos spot = gate.offset(c[0], town.squareY(), c[1]), post = gate.offset(posts.get(i % posts.size()));
-                if (!level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()) continue;
+                BlockPos spot = freeSpot(level, random, here, town), post = gate.offset(posts.get(i % posts.size()));
+                if (spot == null) continue;
                 boolean bow = i % 2 == 1;
                 StoneAgeFeature.spawn(level, random, com.mechanical.village.TownFolk.GUARD.get(), spot, g -> g.setup(post, bow));
             }
@@ -303,9 +339,8 @@ public final class MedievalTownStructure extends Structure {
             if (size > 0) roles.add(com.mechanical.village.TownWorker.Role.MESSENGER);
             if (size > 1) roles.add(com.mechanical.village.TownWorker.Role.WOODCUTTER);
             for (var role : roles) {
-                int[] c = here.get(random.nextInt(here.size()));
-                BlockPos spot = gate.offset(c[0], town.squareY(), c[1]);
-                if (!level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()) continue;
+                BlockPos spot = freeSpot(level, random, here, town);
+                if (spot == null) continue;
                 StoneAgeFeature.spawn(level, random, com.mechanical.village.TownFolk.WORKER.get(), spot, wk -> wk.setup(role, storeAt, storeAt, out, lamps, beat));
             }
         }

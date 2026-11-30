@@ -57,8 +57,15 @@ public class TownGuardRenderer extends VillagerArmsRenderer<TownGuard, VillagerA
 
     @Override
     protected HumanoidModel.ArmPose armPose(TownGuard guard, VillagerArmsRenderState state, HumanoidArm arm) {
-        return guard.getMainArm() == arm && guard.isAggressive() && guard.getMainHandItem().getItem() instanceof BowItem
-                ? HumanoidModel.ArmPose.BOW_AND_ARROW : super.armPose(guard, state, arm);
+        if (guard.getMainArm() == arm) {
+            var held = guard.getMainHandItem();
+            if (held.getItem() instanceof BowItem && guard.isAggressive()) return HumanoidModel.ArmPose.BOW_AND_ARROW;
+            if (held.getItem() instanceof net.minecraft.world.item.CrossbowItem) // wound while he winds it, levelled while he aims
+                return guard.isUsingItem() ? HumanoidModel.ArmPose.CROSSBOW_CHARGE : guard.isAggressive() ? HumanoidModel.ArmPose.CROSSBOW_HOLD
+                        : HumanoidModel.ArmPose.ITEM;
+            if (held.is(net.minecraft.tags.ItemTags.SPEARS)) return HumanoidModel.ArmPose.SPEAR; // a sentry's spear, upright
+        }
+        return super.armPose(guard, state, arm);
     }
 
     @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
