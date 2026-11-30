@@ -34,7 +34,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The K screen: the twelve skills down the left (icon, name, level, the way to the next level, and the jewelry bonus in
+ * The K screen: the skills in two columns on the left (icon, name, level, the way to the next level, and the jewelry bonus in
  * gold), and on the right the picked skill: its level and XP, and its perks, lit when unlocked with the chance they give
  * now, dim with the level they unlock at while locked.
  */
@@ -42,7 +42,8 @@ public class SkillsScreen extends Screen {
     /** The skill picked when the screen was last open, for the next time. */
     static Skill last = Skill.MINING;
     private static final Skill[] SKILLS = Skill.values();
-    private static final int PAD = 8, HEAD = 28, LIST_W = 150, GAP = 6, LOCKED = 0xFF7E6E58;
+    private static final int PAD = 8, HEAD = 28, COL_W = 130, COL_GAP = 4, LIST_W = 2 * COL_W + COL_GAP,
+            ROWS = (SKILLS.length + 1) / 2, GAP = 6, LOCKED = 0xFF7E6E58;
     private static final Identifier CHECK = Identifier.fromNamespaceAndPath(Mechanical.MODID, "quest/check"),
             LOCK = Identifier.fromNamespaceAndPath(Mechanical.MODID, "quest/lock");
 
@@ -58,10 +59,10 @@ public class SkillsScreen extends Screen {
 
     @Override
     protected void init() {
-        step = Math.clamp((height - 8 - HEAD - PAD) / SKILLS.length, 14, 22);
+        step = Math.clamp((height - 8 - HEAD - PAD) / ROWS, 14, 22);
         paneW = Math.clamp(width - 8 - 2 * PAD - LIST_W - GAP, 120, 176);
         w = 2 * PAD + LIST_W + GAP + paneW;
-        h = HEAD + SKILLS.length * step - 2 + PAD;
+        h = HEAD + ROWS * step - 2 + PAD;
         left = (width - w) / 2;
         top = (height - h) / 2;
     }
@@ -88,6 +89,11 @@ public class SkillsScreen extends Screen {
             pick(SKILLS[Math.floorMod(picked.ordinal() + (key == InputConstants.KEY_UP ? -1 : 1), SKILLS.length)]);
             return true;
         }
+        if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT) {
+            int other = picked.ordinal() + (key == InputConstants.KEY_LEFT ? -ROWS : ROWS);
+            if (other >= 0 && other < SKILLS.length) pick(SKILLS[other]);
+            return true;
+        }
         return super.keyPressed(event);
     }
 
@@ -109,9 +115,9 @@ public class SkillsScreen extends Screen {
 
     private int rowAt(double mx, double my) {
         int x = left + PAD, y0 = top + HEAD;
-        if (mx < x || mx >= x + LIST_W || my < y0) return -1;
-        int i = (int) ((my - y0) / step);
-        return i < SKILLS.length && my - y0 - i * step < step - 2 ? i : -1;
+        if (mx < x || mx >= x + LIST_W || my < y0 || (mx - x) % (COL_W + COL_GAP) >= COL_W) return -1;
+        int r = (int) ((my - y0) / step), i = (int) ((mx - x) / (COL_W + COL_GAP)) * ROWS + r;
+        return r < ROWS && i < SKILLS.length && my - y0 - r * step < step - 2 ? i : -1;
     }
 
     // ------------------------------------------------------------------ drawing
@@ -139,9 +145,7 @@ public class SkillsScreen extends Screen {
 
     private void header(GuiGraphicsExtractor g, Player p) {
         g.text(font, title.copy().withStyle(ChatFormatting.BOLD), left + PAD, top + 8, NAME, true);
-        int total = 0;
-        for (Skill s : SKILLS) total += Skills.level(p, s);
-        String n = String.valueOf(total);
+        String n = String.valueOf(Skills.totalLevel(p));
         int nx = left + w - PAD - font.width(n);
         g.text(font, n, nx, top + 8, NAME, true);
         Component label = Component.translatable("gui.mechanical.skills.total");
@@ -152,19 +156,17 @@ public class SkillsScreen extends Screen {
     /** One skill's row; returns the jewelry tooltip when the mouse is on its "+N". */
     private Component row(GuiGraphicsExtractor g, Player p, int i, int mouseX, int mouseY) {
         Skill s = SKILLS[i];
-        int x = left + PAD, y = top + HEAD + i * step, rh = step - 2;
+        int x = left + PAD + i / ROWS * (COL_W + COL_GAP), y = top + HEAD + i % ROWS * step, rh = step - 2;
         boolean selected = s == picked;
-        HideUi.row(g, x, y, LIST_W, rh, selected || rowAt(mouseX, mouseY) == i, true);
+        HideUi.row(g, x, y, COL_W, rh, selected || rowAt(mouseX, mouseY) == i, true);
         if (selected) {
-            g.outline(x, y, LIST_W, rh, GOLD);
-            g.fill(x + LIST_W, y + rh / 2 - 3, x + LIST_W + 2, y + rh / 2 + 3, GOLD);
-            g.fill(x + LIST_W + 2, y + rh / 2 - 1, x + LIST_W + 4, y + rh / 2 + 1, GOLD);
+            g.outline(x, y, COL_W, rh, GOLD);
         }
         g.item(icons[i], x + 3, y + (rh - 16) / 2);
 
         int xp = Skills.xp(p, s), level = Skills.level(xp), bonus = Skills.bonus(p, s);
         boolean two = rh >= 20;
-        int ty = two ? y + 3 : y + (rh - 9) / 2, right = x + LIST_W - 5;
+        int ty = two ? y + 3 : y + (rh - 9) / 2, right = x + COL_W - 5;
         String plus = bonus > 0 ? "+" + bonus : "", lv = String.valueOf(level);
         int plusW = bonus > 0 ? font.width(plus) + 2 : 0, lvX = right - plusW - font.width(lv);
         if (bonus > 0) g.text(font, plus, right - plusW + 2, ty, GOLD, true);
@@ -172,9 +174,9 @@ public class SkillsScreen extends Screen {
         g.text(font, cut(Component.translatable(s.langKey()), lvX - 5 - (x + 22)), x + 22, ty, selected ? NAME : TEXT, true);
         int colour = level >= Skills.MAX_LEVEL ? GOOD : GOLD;
         if (two) {
-            bar(g, x + 23, y + rh - 6, LIST_W - 29, 2, progress(xp), colour);
+            bar(g, x + 23, y + rh - 6, COL_W - 29, 2, progress(xp), colour);
         } else { // no frame: on a short row a framed bar would underline the name
-            int bw = LIST_W - 27, by = y + rh - 2;
+            int bw = COL_W - 27, by = y + rh - 2;
             g.fill(x + 22, by, x + 22 + bw, by + 1, DARK);
             g.fill(x + 22, by, x + 22 + (int) Math.ceil(bw * progress(xp)), by + 1, colour);
         }
@@ -183,7 +185,7 @@ public class SkillsScreen extends Screen {
     }
 
     private void pane(GuiGraphicsExtractor g, Player p) {
-        int px = left + PAD + LIST_W + GAP, py = top + HEAD, ph = SKILLS.length * step - 2;
+        int px = left + PAD + LIST_W + GAP, py = top + HEAD, ph = ROWS * step - 2;
         HideUi.inset(g, px, py, paneW, ph);
         int x = px + 6, iw = paneW - 12, y = py + 6;
         Skill s = picked;
@@ -217,7 +219,7 @@ public class SkillsScreen extends Screen {
         }
         HideUi.seam(g, px + 3, y + 1, paneW - 6);
         y += 7;
-        g.text(font, Component.translatable("gui.mechanical.skills.perks"), x, y, LABEL, false);
+        if (!Skills.perks(s).isEmpty()) g.text(font, Component.translatable("gui.mechanical.skills.perks"), x, y, LABEL, false);
         y += 13;
 
         for (Skills.Perk perk : Skills.perks(s)) {
@@ -251,7 +253,7 @@ public class SkillsScreen extends Screen {
     }
 
     /** How far through its current level {@code xp} is, 0-1 (1 at the top level). */
-    private static double progress(int xp) {
+    static double progress(int xp) {
         int level = Skills.level(xp);
         if (level >= Skills.MAX_LEVEL) return 1;
         int from = Skills.xpForLevel(level);

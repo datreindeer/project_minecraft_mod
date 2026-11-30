@@ -11,6 +11,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -37,10 +40,22 @@ public final class SkillPerks {
             COOK_EXTRA = perk(Skill.COOKING, 1, 10, 0.003),
             MASON_EXTRA = perk(Skill.MASONRY, 1, 10, 0.004),
             LEATHER_SAVE = perk(Skill.LEATHERWORKING, 1, 10, 0.003),
-            FLETCH_EXTRA = perk(Skill.FLETCHING, 1, 10, 0.004);
+            FLETCH_EXTRA = perk(Skill.FLETCHING, 1, 10, 0.004),
+            MONSTER_DAMAGE = perk(Skill.MONSTER_HUNTING, 1, 10, 0.002), MONSTER_DROP = perk(Skill.MONSTER_HUNTING, 2, 40, 0.003),
+            TRADE_STANDING = perk(Skill.TRADING, 1, 10, 0.004), TRADE_STOCK = perk(Skill.TRADING, 2, 40, 0.002),
+            HUSBAND_FEED = perk(Skill.HUSBANDRY, 1, 10, 0.004), HUSBAND_TWINS = perk(Skill.HUSBANDRY, 2, 40, 0.001),
+            HERB_EXTRA = perk(Skill.HERBLORE, 1, 10, 0.004), HERB_REMEDY = perk(Skill.HERBLORE, 2, 40, 0.002),
+            FAITH_SIGHT = perk(Skill.FAITH, 1, 10, 0.001), FAITH_GIFT = perk(Skill.FAITH, 2, 40, 0.003),
+            ARCHERY_DAMAGE = perk(Skill.ARCHERY, 1, 10, 0.002), ARCHERY_CRIT = perk(Skill.ARCHERY, 2, 50, 0.002),
+            MELEE_DAMAGE = perk(Skill.MELEE, 1, 10, 0.002), MELEE_CRIT = perk(Skill.MELEE, 2, 50, 0.002),
+            DEFENSE_TOUGH = perk(Skill.DEFENSE, 1, 10, 0.001), DEFENSE_SHIELD = perk(Skill.DEFENSE, 2, 40, 0.003);
     static final List<Perk> ALL = List.of(MINING_ORE, MINING_SPEED, MINING_KEEP, WOOD_LOG, WOOD_SPEED, WOOD_KEEP, FARM_HARVEST, FARM_GROW,
             FISH_EXTRA, FISH_TRAP, SLAUGHTER_MEAT, SLAUGHTER_HIDE, HUNT_DAMAGE, HUNT_ARROW, SMITH_HAMMER, SMITH_INGOT, GOLD_FLAWLESS,
-            GOLD_CRACK, COOK_EXTRA, MASON_EXTRA, LEATHER_SAVE, FLETCH_EXTRA);
+            GOLD_CRACK, COOK_EXTRA, MASON_EXTRA, LEATHER_SAVE, FLETCH_EXTRA, MONSTER_DAMAGE, MONSTER_DROP, TRADE_STANDING, TRADE_STOCK,
+            HUSBAND_FEED, HUSBAND_TWINS, HERB_EXTRA, HERB_REMEDY, FAITH_SIGHT, FAITH_GIFT, ARCHERY_DAMAGE, ARCHERY_CRIT, MELEE_DAMAGE,
+            MELEE_CRIT, DEFENSE_TOUGH, DEFENSE_SHIELD);
+
+    private static final double CRIT = 1.5;
 
     private SkillPerks() {}
 
@@ -83,9 +98,27 @@ public final class SkillPerks {
         if (perk != null) event.setNewSpeed(event.getNewSpeed() * (float) (1 + perk.value(event.getEntity())));
     }
 
+    /** What a player deals (game, monsters, arrows, melee) and takes from mobs. */
     @SubscribeEvent
     static void onHurt(LivingIncomingDamageEvent event) {
-        if (event.getSource().getEntity() instanceof ServerPlayer p && Butchery.leavesCarcass(event.getEntity()))
-            event.setAmount(event.getAmount() * (float) (1 + HUNT_DAMAGE.value(p)));
+        if (event.getSource().getEntity() instanceof ServerPlayer p) {
+            double mult = 1;
+            if (Butchery.leavesCarcass(event.getEntity())) mult *= 1 + HUNT_DAMAGE.value(p);
+            if (event.getEntity() instanceof Enemy) mult *= 1 + MONSTER_DAMAGE.value(p);
+            if (SkillHooks.isBowShot(event.getSource())) mult *= (1 + ARCHERY_DAMAGE.value(p)) * (ARCHERY_CRIT.roll(p) ? CRIT : 1);
+            if (SkillHooks.isMelee(event.getSource())) mult *= (1 + MELEE_DAMAGE.value(p)) * (MELEE_CRIT.roll(p) ? CRIT : 1);
+            event.setAmount((float) (event.getAmount() * mult));
+        } else if (event.getEntity() instanceof ServerPlayer p && event.getSource().getEntity() instanceof Mob) {
+            event.setAmount((float) (event.getAmount() * (1 - DEFENSE_TOUGH.value(p))));
+        }
+    }
+
+    /** One more of a monster's drop. Not from bosses, nor from looters: they may carry a player's own things. */
+    @SubscribeEvent
+    static void onMonsterDrops(LivingDropsEvent event) {
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || !(event.getEntity() instanceof Mob mob) || !(mob instanceof Enemy)
+                || mob.canPickUpLoot() || mob.getMaxHealth() >= 100 || !MONSTER_DROP.roll(p)) return;
+        ItemStack extra = extra(event.getDrops().stream().map(ItemEntity::getItem).toList());
+        if (!extra.isEmpty()) event.getDrops().add(new ItemEntity(p.level(), mob.getX(), mob.getY(), mob.getZ(), extra));
     }
 }

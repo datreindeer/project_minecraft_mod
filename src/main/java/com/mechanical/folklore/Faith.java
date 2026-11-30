@@ -7,6 +7,9 @@ import java.util.function.Supplier;
 
 import com.mechanical.Calendar;
 import com.mechanical.Mechanical;
+import com.mechanical.skills.Skill;
+import com.mechanical.skills.SkillPerks;
+import com.mechanical.skills.Skills;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -95,7 +98,7 @@ public final class Faith {
     }
 
     public static float sight(Player player) {
-        return sight(of(player), player.hasEffect(Folklore.SECOND_SIGHT))
+        return sight(of(player), player.hasEffect(Folklore.SECOND_SIGHT)) + (float) (SkillPerks.FAITH_SIGHT.value(player) * MAX)
                 + (player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(Beings.SPIRIT_MASK.get()) ? MASK_SIGHT : 0);
     }
 
@@ -117,6 +120,7 @@ public final class Faith {
         seen.add(kind);
         player.setData(FOLK, new Folk(List.copyOf(seen), f.giftDay(), f.giftAt(), f.featherYear()));
         add(player, NEW_KIND);
+        Skills.addXp(player, Skill.FAITH, 100);
         award(player, advancement);
         return true;
     }
@@ -135,6 +139,7 @@ public final class Faith {
         if (f.giftDay() >= day) return false;
         player.setData(FOLK, new Folk(f.seen(), day, Optional.of(pos.immutable()), f.featherYear()));
         add(player, GIFT);
+        Skills.addXp(player, Skill.FAITH, 40);
         award(player, "folklore/small_folk");
         return true;
     }
@@ -153,7 +158,10 @@ public final class Faith {
         LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(pos))
                 .withParameter(LootContextParams.THIS_ENTITY, player).create(LootContextParamSets.GIFT);
         ItemEntity present = null;
-        for (ItemStack stack : level.getServer().reloadableRegistries().getLootTable(GIFT_LOOT).getRandomItems(params)) {
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(GIFT_LOOT);
+        List<ItemStack> presents = new ArrayList<>(table.getRandomItems(params));
+        if (SkillPerks.FAITH_GIFT.roll(player)) presents.addAll(table.getRandomItems(params));
+        for (ItemStack stack : presents) {
             present = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack, 0, 0, 0);
             present.setUnlimitedLifetime(); // lies there until it is found
             level.addFreshEntity(present);

@@ -64,6 +64,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.BabyEntitySpawnEvent;
+import com.mechanical.skills.Skill;
+import com.mechanical.skills.SkillPerks;
+import com.mechanical.skills.Skills;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -316,7 +319,20 @@ public final class Husbandry {
         long until = a.level().getGameTime() + BREED_COOLDOWN;
         a.setData(RESTING, until);
         b.setData(RESTING, until);
-        for (ServerPlayer player : a.level().getEntitiesOfClass(ServerPlayer.class, a.getBoundingBox().inflate(24))) Kettle.award(player, NATURAL_BIRTH);
+        boolean twins = false;
+        for (ServerPlayer player : a.level().getEntitiesOfClass(ServerPlayer.class, a.getBoundingBox().inflate(24))) {
+            Kettle.award(player, NATURAL_BIRTH);
+            Skills.addXp(player, Skill.HUSBANDRY, 25);
+            twins |= SkillPerks.HUSBAND_TWINS.roll(player);
+        }
+        if (twins && a.level() instanceof ServerLevel level) {
+            var second = a.getBreedOffspring(level, b);
+            if (second != null) {
+                second.setBaby(true);
+                second.snapTo(a.getX(), a.getY(), a.getZ(), 0, 0);
+                level.addFreshEntity(second);
+            }
+        }
     }
 
     /** What would put this horse in love if fed to it (vanilla's rules); everything else it eats only heals. */
@@ -348,8 +364,9 @@ public final class Husbandry {
         if (!hungry && !love) return;
         if (!a.level().isClientSide()) {
             if (hungry) {
-                stack.consume(1, player);
+                if (!SkillPerks.HUSBAND_FEED.roll(player)) stack.consume(1, player);
                 feed(a, true);
+                if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.HUSBANDRY, 5);
             } else if (a.getHealth() < a.getMaxHealth()) {
                 stack.consume(1, player);
                 a.heal(4.0F);

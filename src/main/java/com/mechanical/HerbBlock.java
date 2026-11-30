@@ -54,7 +54,11 @@ public class HerbBlock extends WildPlantBlock {
         com.mechanical.equipment.WornTools.Found bagKnife = stack.isEmpty() ? com.mechanical.equipment.WornTools.forEmptyHand(player, hand, s -> s.is(Watercraft.KNIVES)) : null;
         if (level instanceof ServerLevel server) {
             boolean knife = stack.is(Watercraft.KNIVES) || bagKnife != null;
-            popResource(server, pos, cut(server.getRandom(), knife));
+            ItemStack herbs = cut(server.getRandom(), knife);
+            if (com.mechanical.skills.SkillPerks.HERB_EXTRA.roll(player)) herbs.grow(1);
+            popResource(server, pos, herbs);
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp)
+                com.mechanical.skills.Skills.addXp(sp, com.mechanical.skills.Skill.HERBLORE, 8);
             server.setBlock(pos, state.setValue(CUT, true), Block.UPDATE_ALL);
             server.playSound(null, pos, knife ? SoundEvents.SHEEP_SHEAR : SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 0.7F, 1.3F);
             if (bagKnife != null) bagKnife.hurt(1, player);

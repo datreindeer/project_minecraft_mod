@@ -327,6 +327,8 @@ public abstract class WildAnimal extends Animal {
         com.mechanical.Blood.stanch(this, (ServerLevel) level());
         tameCooldown = Taming.FEED_COOLDOWN;
         tameTrust++;
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp)
+            com.mechanical.skills.Skills.addXp(sp, com.mechanical.skills.Skill.HUSBANDRY, tameTrust >= diet.feeds() ? 40 : 5);
         wake();
         setTarget(null);
         getNavigation().stop();

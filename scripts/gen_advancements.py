@@ -963,6 +963,8 @@ TABS["stone_age"][1].extend([
      "Raise any skill to level 50", by_code()),
     ("skill_100", "skill_50", "minecraft:experience_bottle", C, "Master",
      "Raise any skill to level 100", by_code()),
+    ("total_level_100", "skill_level_up", "minecraft:experience_bottle", G, "Jack of All Trades",
+     "Reach a total level of 100 across all your skills", by_code()),
 ])
 
 # fauna: waterfowl
