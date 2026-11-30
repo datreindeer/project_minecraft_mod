@@ -68,6 +68,8 @@ final class Trails extends StoneAgeFeature {
     static final int TUNNEL = 7;
     /** How far down a road's footing reaches into a hollow under it. */
     static final int FOOTING = 40;
+    /** The road's bed and this many columns beside it stand on solid ground at least SOLID_DEPTH deep (no crust over caves). */
+    static final int SOLID = 5, SOLID_DEPTH = 12;
 
     private static volatile ChunkGeneratorStructureState cachedState;
     private static volatile RoadNetwork cached;
@@ -229,7 +231,8 @@ final class Trails extends StoneAgeFeature {
             } else if (side >= 0) {
                 RoadNetwork.Road r = roads.get(side);
                 int i = reach[side].sample[k];
-                if (fromTown(r, i) >= SHOULDERS_FROM) shoulder(level, x, z, r, i, (int) Math.ceil(beyond));
+                int out = (int) Math.ceil(beyond);
+                if (fromTown(r, i) >= SHOULDERS_FROM || out <= SOLID) shoulder(level, x, z, r, i, out);
             }
         }
         for (int n = 0; n < unused.size(); n++) gateStub(level, box, unused.get(n), unusedStyle.get(n), soil);
@@ -356,6 +359,7 @@ final class Trails extends StoneAgeFeature {
             fell(level, new BlockPos(x, Math.max(g.getY(), deck) + 4, z));
         }
         footing(level, x, z, deck);
+        fillUnder(level, x, z, deck);
         BlockPos at = new BlockPos(x, deck, z);
         set(level, at, paving.block);
         if (paving.block.getBlock() instanceof TrampledPathBlock) soil.add(at);
@@ -438,8 +442,34 @@ final class Trails extends StoneAgeFeature {
         int deck = Math.floorDiv(r.h()[i], 2) - 1;
         BlockPos g = ground(level, x, z);
         BlockState gs = level.getBlockState(g);
+        // an open hollow beside the road (a cave mouth, or a cave floor far under it, whatever it is made of): filled to the edge
+        if (out <= SOLID && !tunnel(r, i) && !wet(level, g) && (gs.isAir() || g.getY() < deck - out - 1 && (!earthen(gs) || out > 4))) {
+            fillUnder(level, x, z, deck - out + 1);
+            set(level, new BlockPos(x, deck - out, z), Blocks.GRASS_BLOCK.defaultBlockState());
+            return;
+        }
+        shape(level, x, z, r, i, out, deck, g, gs);
+        // no thin crust over a cave beside the road: whatever surface the edge got stands on solid ground
+        BlockPos after = ground(level, x, z);
+        if (out <= SOLID && !tunnel(r, i) && !wet(level, after) && earthen(level.getBlockState(after))) fillUnder(level, x, z, after.getY());
+    }
+
+    /**
+     * Fills every hollow (air, water, plants) in the column under {@code surface} down to {@link #SOLID_DEPTH} below it:
+     * a road and its edges never stand on a crust over a cave. Earth near the top, stone deeper.
+     */
+    static void fillUnder(WorldGenLevel level, int x, int z, int surface) {
+        for (int y = surface - 1; y >= surface - SOLID_DEPTH && y > level.getMinY(); y--) {
+            BlockPos p = new BlockPos(x, y, z);
+            BlockState s = level.getBlockState(p);
+            if (s.isAir() || !s.getFluidState().isEmpty() || growth(level, p, s))
+                set(level, p, (surface - y <= 3 ? Blocks.DIRT : Blocks.STONE).defaultBlockState());
+        }
+    }
+
+    private static void shape(WorldGenLevel level, int x, int z, RoadNetwork.Road r, int i, int out, int deck, BlockPos g, BlockState gs) {
         boolean water = wet(level, g);
-        if (!water && !earthen(gs)) return; // beside the road a built block is kept; a hollow is simply left alone
+        if (!water && !earthen(gs)) return; // beside the road a built block is kept
         if (tunnel(r, i) && g.getY() - deck > 6) {
             if (out > 1) return;
             for (int y = deck; y <= deck + 5; y++)

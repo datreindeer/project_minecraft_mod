@@ -130,6 +130,10 @@ public final class RoadGenTest {
                 for (int y = ground + 1; y < ground + 8; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), air, 2);
                 boolean pit = x >= x0 + 10 && x <= x0 + 13;
                 if (pit) for (int y = ground - 15; y <= ground; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), air, 2);
+                // its floor a dripstone cave's, no ground the road may shape: the edges must be filled all the same
+                if (pit) level.setBlock(new net.minecraft.core.BlockPos(x, ground - 16, z), net.minecraft.world.level.block.Blocks.DRIPSTONE_BLOCK.defaultBlockState(), 2);
+                // a cave under a one-block crust of turf, as near-surface noise caves leave
+                if (x >= x0 + 16 && x <= x0 + 20) for (int y = ground - 8; y < ground; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), air, 2);
                 else if ((x + 2 * z) % 3 == 0) level.setBlock(new net.minecraft.core.BlockPos(x, ground + 1, z), net.minecraft.world.level.block.Blocks.POPPY.defaultBlockState(), 2);
                 var loose = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath(MODID, "loose_stone"));
                 if (loose.isPresent() && !pit && (x + z) % 5 == 0) level.setBlock(new net.minecraft.core.BlockPos(x, ground + 1, z), loose.get().defaultBlockState(), 2);
@@ -161,6 +165,19 @@ public final class RoadGenTest {
                     h.assertTrue(level.getBlockState(above).getCollisionShape(level, above).isEmpty() && level.getBlockState(above).getFluidState().isEmpty()
                             && !level.getBlockState(above).is(net.minecraft.world.level.block.Blocks.POPPY), "clear above " + where + " at y " + y + ": " + level.getBlockState(above));
                 }
+            }
+        // the road and three columns either side of it stand on solid ground: no crust over the cave, no slot into it
+        for (int cx = x0 + 16; cx <= x0 + 20; cx++)
+            for (int dz = -5; dz <= 5; dz++)
+                for (int y = ground - 8; y < ground; y++) {
+                    var p = new net.minecraft.core.BlockPos(cx, y, z0 + 8 + dz);
+                    h.assertTrue(!level.getBlockState(p).isAir(), "hollow under the road or its edge at " + p.toShortString());
+                }
+        // beside the road over the open pit: an embankment, no slot down to the cave floor
+        for (int cx = x0 + 10; cx <= x0 + 13; cx++)
+            for (int dz : new int[] {-5, -4, -3, 3, 4, 5}) {
+                var p = new net.minecraft.core.BlockPos(cx, ground - 4, z0 + 8 + dz);
+                h.assertTrue(!level.getBlockState(p).isAir(), "slot beside the road over the pit at " + p.toShortString());
             }
         h.succeed();
     }
