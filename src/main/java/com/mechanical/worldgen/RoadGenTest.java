@@ -33,7 +33,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RoadGenTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of("road_planner_ground", RoadGenTest::planner, "road_profile_grade",
-            RoadGenTest::profileGrade, "road_network_seed", RoadGenTest::network);
+            RoadGenTest::profileGrade, "road_network_seed", RoadGenTest::network, "road_bed_obstacles", RoadGenTest::bedObstacles);
 
     static {
         TESTS.forEach((name, test) -> TEST_FUNCTIONS.register(name, () -> test));
@@ -108,6 +108,60 @@ public final class RoadGenTest {
                 h.assertTrue(Math.abs(p[i + 4] - p[i]) <= 2, "run " + run + ": " + (p[i + 4] - p[i]) + " half blocks over 4 at " + i);
             h.assertTrue(Math.abs(p[0] - pins[0] * 2) <= 1 && Math.abs(p[299] - pins[1] * 2) <= 1, "run " + run + ": ends meet their pins");
         }
+        h.succeed();
+    }
+
+    /**
+     * The placed blocks of a road laid over what used to stop it (the dev server check found each of these leaving whole
+     * columns untouched): flowers and the mod's loose stones and fallen logs standing on the ground, and a hole 15 deep
+     * (a cave mouth). Every column across the road ends up paved at the planned height with nothing in the way above it.
+     */
+    private static void bedObstacles(GameTestHelper h) {
+        var level = h.getLevel();
+        int x0 = 6400, z0 = 6400, ground = 65;
+        for (int cx = 400; cx <= 401; cx++) level.getChunk(cx, 400);
+        var rock = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var grass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int x = x0 - 2; x < x0 + 28; x++)
+            for (int z = z0 - 4; z < z0 + 20; z++) {
+                for (int y = ground - 20; y < ground; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), rock, 2);
+                level.setBlock(new net.minecraft.core.BlockPos(x, ground, z), grass, 2);
+                for (int y = ground + 1; y < ground + 8; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), air, 2);
+                boolean pit = x >= x0 + 10 && x <= x0 + 13;
+                if (pit) for (int y = ground - 15; y <= ground; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), air, 2);
+                else if ((x + 2 * z) % 3 == 0) level.setBlock(new net.minecraft.core.BlockPos(x, ground + 1, z), net.minecraft.world.level.block.Blocks.POPPY.defaultBlockState(), 2);
+                var loose = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath(MODID, "loose_stone"));
+                if (loose.isPresent() && !pit && (x + z) % 5 == 0) level.setBlock(new net.minecraft.core.BlockPos(x, ground + 1, z), loose.get().defaultBlockState(), 2);
+            }
+        int n = 24;
+        double[] x = new double[n], z = new double[n];
+        int[] height = new int[n];
+        float[] want = new float[n];
+        boolean[] bridge = new boolean[n];
+        for (int k = 0; k < n; k++) {
+            x[k] = x0 + k + 0.5;
+            z[k] = z0 + 8.5;
+            height[k] = 2 * (ground + 1);
+            want[k] = ground + 1;
+        }
+        var road = new RoadNetwork.Road(7, true, x, z, height, want, bridge, List.of(), null, null, null, Set.of(),
+                new BoundingBox(x0 - 9, -64, z0 - 1, x0 + n + 9, 320, z0 + 18));
+        for (int cx = 400; cx <= 401; cx++)
+            Trails.draw(level, new BoundingBox(cx * 16, level.getMinY(), 6400, cx * 16 + 15, level.getMaxY(), 6415), List.of(road), List.of(), List.of());
+        for (int k = 1; k < n - 1; k++)
+            for (int dz = -1; dz <= 1; dz++) {
+                var floor = new net.minecraft.core.BlockPos(x0 + k, ground, z0 + 8 + dz);
+                String where = (x0 + k) + " " + (z0 + 8 + dz);
+                h.assertTrue(level.getBlockState(floor).getCollisionShape(level, floor).max(net.minecraft.core.Direction.Axis.Y) >= 1.0, "paved at " + where + ": "
+                        + level.getBlockState(floor));
+                h.assertTrue(level.getBlockState(floor).getBlock() != net.minecraft.world.level.block.Blocks.GRASS_BLOCK, "not left as grass at " + where);
+                for (int y = ground + 1; y <= ground + 2; y++) {
+                    var above = new net.minecraft.core.BlockPos(floor.getX(), y, floor.getZ());
+                    h.assertTrue(level.getBlockState(above).getCollisionShape(level, above).isEmpty() && level.getBlockState(above).getFluidState().isEmpty()
+                            && !level.getBlockState(above).is(net.minecraft.world.level.block.Blocks.POPPY), "clear above " + where + " at y " + y + ": " + level.getBlockState(above));
+                }
+            }
         h.succeed();
     }
 

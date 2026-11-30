@@ -11,8 +11,11 @@ import com.mechanical.TrampledPaths;
 import com.mechanical.village.Medieval;
 import com.mojang.serialization.MapCodec;
 
+import net.neoforged.neoforge.common.Tags;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
@@ -27,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowyBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -58,8 +62,12 @@ final class Trails extends StoneAgeFeature {
      * paved, nothing shaped beside it), and the cobbles thin out into earth until {@link #PAVED_END}.
      */
     static final int SILL = 20, PAVED_END = 56;
+    /** From here out (past the wall's foot) the land beside a town's street is laid back like beside any road. */
+    static final int SHOULDERS_FROM = 8;
     /** A cut deeper than this keeps its roof: a short tunnel instead of a canyon. */
     static final int TUNNEL = 7;
+    /** How far down a road's footing reaches into a hollow under it. */
+    static final int FOOTING = 40;
 
     private static volatile ChunkGeneratorStructureState cachedState;
     private static volatile RoadNetwork cached;
@@ -132,6 +140,30 @@ final class Trails extends StoneAgeFeature {
         return r.main() ? MAIN_HALF : 1.5 + 0.35 * Math.sin(sample / 23.0 + (r.id() & 63));
     }
 
+    /**
+     * Takes the snow off the roads' beds in a chunk. Vanilla's snow step runs after the roads are drawn and lies only on
+     * their whole blocks, not on their half steps, which striped the road white; this runs after it (from SmoothGround).
+     */
+    static void sweep(WorldGenLevel level, BoundingBox chunk, Cover bed) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = chunk.minX(); x <= chunk.maxX(); x++)
+            for (int z = chunk.minZ(); z <= chunk.maxZ(); z++) {
+                if (!bed.at(x, z)) continue;
+                // down from above the highest thing the column can hold to its first block (thin snow does not count in the heightmaps)
+                int y = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z)) + 8;
+                p.set(x, y, z);
+                while (p.getY() > level.getMinY() && level.getBlockState(p).isAir()) p.move(Direction.DOWN);
+                for (int d = 0; d < 3; d++) {
+                    BlockState s = level.getBlockState(p);
+                    if (!s.is(Blocks.SNOW)) break;
+                    set(level, p, AIR);
+                    p.move(Direction.DOWN);
+                    BlockState under = level.getBlockState(p);
+                    if (under.hasProperty(SnowyBlock.SNOWY)) set(level, p, under.setValue(SnowyBlock.SNOWY, false));
+                }
+            }
+    }
+
     /** Whether x,z belongs to a road or a bridge (with {@code margin} to spare): nothing else is built there. */
     interface Cover {
         boolean at(int x, int z);
@@ -197,7 +229,7 @@ final class Trails extends StoneAgeFeature {
             } else if (side >= 0) {
                 RoadNetwork.Road r = roads.get(side);
                 int i = reach[side].sample[k];
-                if (fromTown(r, i) >= SILL) shoulder(level, x, z, r, i, (int) Math.ceil(beyond));
+                if (fromTown(r, i) >= SHOULDERS_FROM) shoulder(level, x, z, r, i, (int) Math.ceil(beyond));
             }
         }
         for (int n = 0; n < unused.size(); n++) gateStub(level, box, unused.get(n), unusedStyle.get(n), soil);
@@ -213,14 +245,33 @@ final class Trails extends StoneAgeFeature {
         return any;
     }
 
-    /** The topmost ground or water at x,z, looking down through trees and plants. */
+    /** The topmost ground or water at x,z, looking down through trees and plants; air if there is nothing for far down. */
     static BlockPos ground(WorldGenLevel level, int x, int z) {
         BlockPos.MutableBlockPos p = top(level, x, z).mutable();
-        for (int i = 0; i < 40; i++, p.move(Direction.DOWN)) {
+        for (int i = 0; i < 64; i++, p.move(Direction.DOWN)) {
             BlockState s = level.getBlockState(p);
-            if (!(s.isAir() || tree(s) || s.canBeReplaced() && s.getFluidState().isEmpty())) break;
+            if (!(s.isAir() || growth(level, p, s))) break;
         }
         return p.immutable();
+    }
+
+    /**
+     * Anything that grows or lies loose on the ground: trees, and every dry block one walks through or may replace (a
+     * flower may not be replaced, but it is no floor), bushes and thickets included.
+     */
+    private static boolean growth(WorldGenLevel level, BlockPos p, BlockState s) {
+        if (!s.getFluidState().isEmpty() || s.isAir()) return false;
+        return tree(s) || s.canBeReplaced() || s.getCollisionShape(level, p).isEmpty() || s.getBlock() instanceof VegetationBlock
+                || s.is(BlockTags.REPLACEABLE_BY_TREES) || s.is(Blocks.SNOW) || decor(s);
+    }
+
+    /** The mod's own things lying or standing loose on the land: stones, fallen logs, snags, twigs, bones, litter. */
+    private static final java.util.regex.Pattern DECOR = java.util.regex.Pattern
+            .compile("loose_.*|.*_log|fallen_.*|.*deadwood.*|.*twig|.*branch|.*stump|.*_bark|.*litter|shelf_fungus|.*thicket|anthill|rib_cage|mammoth_tusk|.*boulder.*");
+
+    private static boolean decor(BlockState s) {
+        Identifier id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+        return id.getNamespace().equals(Mechanical.MODID) && DECOR.matcher(id.getPath()).matches();
     }
 
     private static boolean tree(BlockState s) {
@@ -232,8 +283,14 @@ final class Trails extends StoneAgeFeature {
         return level.getFluidState(p).is(FluidTags.WATER) || level.getBlockState(p).is(Blocks.ICE);
     }
 
+    /**
+     * What a road may dig, fill and pave: the land itself, with its rocks, ores and loose stones. Everything else is
+     * somebody's (a house, a wall) and the road leaves it.
+     */
     private static boolean earthen(BlockState s) {
-        return SmoothGround.ground(s) || natural(s) || s.getBlock() instanceof TrampledPathBlock;
+        return SmoothGround.ground(s) || natural(s) || s.getBlock() instanceof TrampledPathBlock || s.is(BlockTags.MINEABLE_WITH_SHOVEL)
+                || s.is(Tags.Blocks.STONES) || s.is(Tags.Blocks.ORES) || s.is(Tags.Blocks.COBBLESTONES) || s.getBlock() instanceof SlabBlock
+                        && SmoothGround.ground(s);
     }
 
     /** Samples to the nearest end that is a town's gate; MAX_VALUE for a road with none. */
@@ -257,9 +314,12 @@ final class Trails extends StoneAgeFeature {
             BlockState s = level.getBlockState(new BlockPos(x, y, z));
             if (!(s.isAir() || earthen(s) || tree(s) || s.canBeReplaced() || s.getBlock() instanceof SlabBlock)) return;
         }
-        for (int y = deck + 1; y <= deck + 3; y++) clear(level, new BlockPos(x, y, z));
-        for (BlockPos p = new BlockPos(x, deck - 1, z); p.getY() > deck - 10 && (level.getBlockState(p).canBeReplaced() || wet(level, p)); p = p.below())
-            set(level, p, stone(x, p.getY(), z));
+        for (int y = deck + 1; y <= deck + 14; y++) {
+            BlockState s = level.getBlockState(new BlockPos(x, y, z));
+            if (!(s.isAir() || earthen(s) || tree(s) || s.canBeReplaced() || s.getBlock() instanceof SlabBlock)) break;
+            clear(level, new BlockPos(x, y, z));
+        }
+        footing(level, x, z, deck);
         Paving paving = paving(r, i, x, z, Blocks.DIRT.defaultBlockState(), false, 0);
         set(level, new BlockPos(x, deck, z), paving.block);
         if ((h & 1) != 0) set(level, new BlockPos(x, deck + 1, z), paving.slab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
@@ -276,31 +336,51 @@ final class Trails extends StoneAgeFeature {
         BlockPos g = ground(level, x, z);
         BlockState gs = level.getBlockState(g);
         boolean water = wet(level, g);
-        if (!water && !earthen(gs)) return; // somebody's floor or wall: the road gives way
+        // somebody's floor or wall: the road gives way. Nothing at all (a cave mouth, a ravine the coarse map cannot see) is
+        // not that: the road is carried over it
+        if (!water && !gs.isAir() && !earthen(gs) && g.getY() >= deck - 2) return; // a block far below is no floor of anyone's
         double w = halfWidth(r, i);
-        boolean edge = away > 0.8 && away > w - 0.7;
-        // a trail's ragged, grassy edges, where it lies on the ground (the middle is never broken)
-        if (!r.main() && edge && !water && !half && g.getY() == deck && hash(x, z, 1) < 0.35) return;
-        Paving paving = paving(r, i, x, z, water ? Blocks.DIRT.defaultBlockState() : gs, edge && fromTown(r, i) >= PAVED_END, away);
+        // only the outermost columns fray into worn grass: the bed itself is never broken
+        boolean edge = away > 0.9 && away > w - 0.45;
+        Paving paving = paving(r, i, x, z, water || gs.isAir() ? Blocks.DIRT.defaultBlockState() : gs, edge && fromTown(r, i) >= PAVED_END, away);
 
         boolean under = tunnel(r, i) && g.getY() - deck > 6;
         if (under) {
             bore(level, x, z, r, i, deck, away);
         } else {
-            for (int y = deck + 1; y < Math.max(g.getY(), deck) + 4; y++) clear(level, new BlockPos(x, y, z));
+            for (int y = deck + 1; y < Math.max(g.getY(), deck) + 4; y++) {
+                BlockPos over = new BlockPos(x, y, z);
+                if (y <= deck + 3 && !level.getFluidState(over).isEmpty()) set(level, over, AIR); // no water stands on the road
+                else clear(level, over);
+            }
             fell(level, new BlockPos(x, Math.max(g.getY(), deck) + 4, z));
         }
-        // footing: earth over a dip, a stone causeway through water
-        if (water) {
-            for (BlockPos p = new BlockPos(x, deck - 1, z); p.getY() > level.getMinY() && (wet(level, p) || level.getBlockState(p).canBeReplaced()
-                    || p.getY() > g.getY()); p = p.below()) set(level, p, stone(x, p.getY(), z));
-        } else {
-            for (int y = g.getY() + 1; y < deck; y++) set(level, new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
-        }
+        footing(level, x, z, deck);
         BlockPos at = new BlockPos(x, deck, z);
         set(level, at, paving.block);
         if (paving.block.getBlock() instanceof TrampledPathBlock) soil.add(at);
         if (half) set(level, at.above(), paving.slab.setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+    }
+
+    /**
+     * Carries the road's bed: from just under it down to something solid. A shallow dip is filled with earth; through
+     * water, or over anything deeper, it stands on a stone causeway.
+     */
+    private static void footing(WorldGenLevel level, int x, int z, int deck) {
+        int depth = 0;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, deck - 1, z);
+        boolean wet = false;
+        while (depth < FOOTING && p.getY() > level.getMinY()) {
+            BlockState s = level.getBlockState(p);
+            if (!(s.isAir() || wet(level, p) || growth(level, p, s) || !s.getFluidState().isEmpty())) break;
+            wet |= !s.getFluidState().isEmpty();
+            depth++;
+            p.move(Direction.DOWN);
+        }
+        for (int k = 0; k < depth; k++) {
+            int y = deck - 1 - k;
+            set(level, new BlockPos(x, y, z), wet || depth > 3 ? stone(x, y, z) : Blocks.DIRT.defaultBlockState());
+        }
     }
 
     /** One column through a hill: an arched way (higher in the middle) under a stone lining, a timber beam every few steps. */
@@ -359,7 +439,7 @@ final class Trails extends StoneAgeFeature {
         BlockPos g = ground(level, x, z);
         BlockState gs = level.getBlockState(g);
         boolean water = wet(level, g);
-        if (!water && !earthen(gs)) return;
+        if (!water && !earthen(gs)) return; // beside the road a built block is kept; a hollow is simply left alone
         if (tunnel(r, i) && g.getY() - deck > 6) {
             if (out > 1) return;
             for (int y = deck; y <= deck + 5; y++)
@@ -378,7 +458,7 @@ final class Trails extends StoneAgeFeature {
         if (g.getY() > slope) {
             for (int y = slope + 1; y <= g.getY() + 3; y++) clear(level, new BlockPos(x, y, z));
             fell(level, new BlockPos(x, g.getY() + 4, z));
-            if (g.getY() - slope <= 2) {
+            if (g.getY() - deck < 6 || g.getY() - slope <= 2) {
                 set(level, new BlockPos(x, slope, z), topping);
                 return;
             }
@@ -403,7 +483,7 @@ final class Trails extends StoneAgeFeature {
         BlockState s = level.getBlockState(p);
         if (s.isAir() || !s.getFluidState().isEmpty()) return;
         if (s.is(BlockTags.LOGS)) fell(level, p);
-        else if (earthen(s) || tree(s) || s.canBeReplaced() || s.getBlock() instanceof SlabBlock || s.is(Blocks.SNOW)) set(level, p, AIR);
+        else if (earthen(s) || growth(level, p, s) || s.getBlock() instanceof SlabBlock) set(level, p, AIR);
     }
 
     /** A trunk that stood where the road goes comes down whole, upward. */
@@ -425,7 +505,7 @@ final class Trails extends StoneAgeFeature {
         if (!r.main()) return 0;
         double p = Math.clamp((PAVED_END - fromTown(r, i)) / (double) (PAVED_END - SILL), 0, 1);
         for (int k = 1; k <= 14; k++)
-            if (i - k >= 0 && r.onBridge()[i - k] || i + k < r.size() && r.onBridge()[i + k]) return Math.max(p, 0.6 * (1 - (k - 1) / 14.0));
+            if (i - k >= 0 && r.onBridge()[i - k] || i + k < r.size() && r.onBridge()[i + k]) return Math.max(p, Math.min(1, (15 - k) / 10.0));
         return p;
     }
 
@@ -448,11 +528,9 @@ final class Trails extends StoneAgeFeature {
             return away > halfWidth(r, i) - 1.1 && m < 0.7 ? Paving.of(EarthBlocks.PACKED_SNOW.get(), EarthBlocks.PACKED_SNOW_SLAB.get())
                     : patch > 0.6 ? Paving.of(Blocks.PACKED_MUD, EarthBlocks.COARSE_DIRT_SLAB.get())
                     : Paving.of(Blocks.COARSE_DIRT, EarthBlocks.COARSE_DIRT_SLAB.get());
-        if (SmoothGround.rock(under))
-            return patch < 0.6 ? Paving.of(Blocks.GRAVEL, EarthBlocks.GRAVEL_SLAB.get()) : Paving.of(Blocks.COARSE_DIRT, EarthBlocks.COARSE_DIRT_SLAB.get());
         // Worn Grass along the ragged edges, full-height earth down the middle (no Trodden Path: its fringe takes the season
         // tint and goes dark; no Dirt Path: lower than its neighbours, it gets dark edge shading)
-        if (edge && m < 0.45)
+        if (edge && m < 0.4)
             return new Paving(TrampledPaths.WORN_GRASS.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true),
                     EarthBlocks.COARSE_DIRT_SLAB.get().defaultBlockState());
         return Paving.of(m > 0.96 ? Blocks.GRAVEL : patch > 0.64 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT,

@@ -93,7 +93,13 @@ public final class SmoothGround extends StoneAgeFeature {
         if (net != null)
             road = Trails.cover(net, new BoundingBox(c.getMinBlockX(), level.getMinY(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxY(),
                     c.getMaxBlockZ()), 1);
-        return smooth(level, c.getMinBlockX(), c.getMinBlockZ(), 16, road) > 0;
+        int laid = smooth(level, c.getMinBlockX(), c.getMinBlockZ(), 16, road);
+        if (net != null) {
+            BoundingBox chunk = new BoundingBox(c.getMinBlockX(), level.getMinY(), c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxY(),
+                    c.getMaxBlockZ());
+            Trails.sweep(level, chunk, Trails.cover(net, chunk, -0.3));
+        }
+        return laid > 0;
     }
 
     /**

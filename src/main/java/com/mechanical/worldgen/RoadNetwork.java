@@ -396,7 +396,7 @@ final class RoadNetwork {
     }
 
     /** How wide a berth roads give a town's walls, and the tighter one a link takes that can't get through with that. */
-    private static final int BERTH = 20, TIGHT_BERTH = 10, TIGHT_APPROACH = 28;
+    private static final int BERTH = 26, TIGHT_BERTH = 22, TIGHT_APPROACH = 30;
 
     private LongPredicate blockers(RoadPlanner.Area area, int berth) {
         List<Place> near = new ArrayList<>(places(area.minX() - 128, area.minZ() - 160, area.maxX() + 128, area.maxZ() + 128, true));
@@ -641,11 +641,26 @@ final class RoadNetwork {
             smooth[k] = sum / c;
         }
 
+        // where it runs close beside a road it follows (a block or two away, bridges included) it lies at that road's height,
+        // sample for sample: two roads in one lane must not carry two levels
+        Map<Long, Integer> shared = new HashMap<>();
+        for (Road r : follow)
+            for (int k = 0; k < r.size(); k++) shared.putIfAbsent(BlockPos.asLong((int) Math.floor(r.x[k]), 0, (int) Math.floor(r.z[k])), r.h[k]);
         // ---- bridges ----
         List<StoneBridge.Plan> bridges = new ArrayList<>();
         List<int[]> spans = new ArrayList<>(); // {from sample, to sample, bridge index, reversed}
         List<float[]> pins = new ArrayList<>();
-        for (int[] leg : legs) bridge(id, main, x, z, floor, water, leg[0], Math.min(n - 1, leg[1]), bridges, spans);
+        for (int[] leg : legs) {
+            // a leg another road already runs along keeps that road's levels (its bridge, or its ground): no second bridge beside it
+            int along = 0;
+            for (int k = leg[0]; k <= Math.min(n - 1, leg[1]); k++) {
+                int cx = (int) Math.floor(x[k]), cz = (int) Math.floor(z[k]);
+                boolean near = false;
+                for (int dx = -2; dx <= 2 && !near; dx++) for (int dz = -2; dz <= 2 && !near; dz++) near = shared.containsKey(BlockPos.asLong(cx + dx, 0, cz + dz));
+                if (near) along++;
+            }
+            if (along * 2 < leg[1] - leg[0]) bridge(id, main, x, z, floor, water, leg[0], Math.min(n - 1, leg[1]), bridges, spans);
+        }
         for (int[] s : spans) {
             StoneBridge.Plan plan = bridges.get(s[2]);
             int m = plan.length();
@@ -658,14 +673,22 @@ final class RoadNetwork {
         if (pb != null) pins.add(new float[] {n - 1, pb.y});
         if (jetty != null) pins.add(new float[] {n - 1, jetty.water + 2});
         if (junctionPin != Integer.MIN_VALUE) pins.add(new float[] {n - 1, junctionPin / 2F});
-        // where it runs along a road it follows, it lies at that road's height
-        Map<Long, Integer> shared = new HashMap<>();
-        for (Road r : follow)
-            for (int k = 0; k < r.size(); k++) shared.putIfAbsent(BlockPos.asLong((int) Math.floor(r.x[k]), 0, (int) Math.floor(r.z[k])), r.h[k]);
-        for (int k = 2; k < n - 2; k += 4) {
-            Integer h = shared.get(BlockPos.asLong((int) Math.floor(x[k]), 0, (int) Math.floor(z[k])));
-            if (h != null) pins.add(new float[] {k, h / 2F});
-        }
+        if (!shared.isEmpty())
+            for (int k = 2; k < n - 2; k++) {
+                int cx = (int) Math.floor(x[k]), cz = (int) Math.floor(z[k]);
+                double best = 3;
+                Integer h = null;
+                for (int dx = -2; dx <= 2; dx++)
+                    for (int dz = -2; dz <= 2; dz++) {
+                        Integer there = shared.get(BlockPos.asLong(cx + dx, 0, cz + dz));
+                        double d = Math.hypot(dx, dz);
+                        if (there != null && d < best) {
+                            best = d;
+                            h = there;
+                        }
+                    }
+                if (h != null) pins.add(new float[] {k, h / 2F});
+            }
         int[] at = new int[pins.size()];
         float[] y = new float[pins.size()];
         for (int k = 0; k < at.length; k++) {
@@ -908,7 +931,9 @@ final class RoadNetwork {
                 }
         }
         List<Road> out = new ArrayList<>(mains.values());
-        out.addAll(sides.values());
+        // wide roads before narrow trails: where they cross, the road's bed stays whole
+        sides.values().stream().filter(Road::main).forEach(out::add);
+        sides.values().stream().filter(r -> !r.main).forEach(out::add);
         return new Near(out, unused, styles);
     }
 
