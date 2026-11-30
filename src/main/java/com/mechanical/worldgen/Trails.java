@@ -72,6 +72,8 @@ final class Trails extends StoneAgeFeature {
     static final int SOLID = 5, SOLID_DEPTH = 12;
     /** A bank at least this high over the land beside it gets a stone edge; lower ones are turf all the way. */
     static final int HIGH_BANK = 4;
+    /** Beside the edge, earth is banked up at most this high over the land; a higher fill stands behind the stone wall. */
+    static final int LOW_FILL = 3;
 
     /** The top of the bank {@code out} columns beside a road at {@code deck}: a verge level with it, then down one for every two out. */
     static int bank(int deck, int out) {
@@ -110,7 +112,39 @@ final class Trails extends StoneAgeFeature {
         BoundingBox box = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(),
                 chunk.getMaxBlockZ());
         RoadNetwork.Near near = net.near(box);
-        return draw(level, box, near.roads(), near.unused(), near.unusedStyle());
+        boolean drawn = draw(level, box, near.roads(), near.unused(), near.unusedStyle());
+        // trees, bushes and stones of chunks generated after a road's were placed over it: this chunk's own features are done
+        // by now, so clear the road through it and through the neighbours it may have grown into
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) clearOver(level, new ChunkPos(chunk.x() + dx, chunk.z() + dz));
+        return drawn;
+    }
+
+    /** How high over a road's surface everything that grows or lies loose is taken away, leaves of overhanging trees too. */
+    static final int HEADROOM = 6;
+
+    /** Takes trees, leaves, bushes, plants, snow and loose stones off the marked road columns of a chunk, up to HEADROOM. */
+    static void clearOver(WorldGenLevel level, ChunkPos c) {
+        var chunk = level.getChunk(c.x(), c.z(), net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY, false);
+        if (chunk == null || !chunk.hasData(Mechanical.ROAD_BED)) return;
+        long[] bits = chunk.getData(Mechanical.ROAD_BED);
+        for (int bit = 0; bit < 256; bit++) {
+            if ((bits[bit >> 6] >>> (bit & 63) & 1) == 0) continue;
+            int x = c.getMinBlockX() + (bit & 15), z = c.getMinBlockZ() + (bit >> 4);
+            // down through the canopy and whatever stands on the road to its surface
+            int top = Math.max(level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z));
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, top + 1, z);
+            for (int i = 0; i < 48; i++, p.move(Direction.DOWN)) {
+                BlockState s = level.getBlockState(p);
+                if (!(s.isAir() || growth(level, p, s))) break;
+            }
+            for (int y = p.getY() + 1; y <= p.getY() + HEADROOM; y++) {
+                BlockPos at = new BlockPos(x, y, z);
+                BlockState s = level.getBlockState(at);
+                if (s.is(BlockTags.LOGS)) fell(level, at);
+                else if (!s.isAir() && s.getFluidState().isEmpty() && growth(level, at, s)) set(level, at, AIR);
+            }
+        }
     }
 
     // ---- which columns a chunk's roads cover ----
@@ -431,7 +465,7 @@ final class Trails extends StoneAgeFeature {
                 : m < 0.88 ? Blocks.COBBLESTONE : Blocks.ANDESITE).defaultBlockState();
     }
 
-    /** The rock a deep cut lays bare, in level beds that wave a little along the face. */
+    /** Courses of rock in level beds that wave a little along a face (a deep cut's wall in sandy land is built of these). */
     private static BlockState strata(BlockState top, int x, int y, int z) {
         if (top.is(BlockTags.TERRACOTTA) || top.is(Blocks.RED_SAND) || top.is(Blocks.SANDSTONE) || top.is(BlockTags.SAND))
             return (Math.floorMod(y + (int) (3 * wave(x, z, 11)), 5) < 2 ? Blocks.SMOOTH_SANDSTONE : Blocks.SANDSTONE).defaultBlockState();
@@ -462,8 +496,17 @@ final class Trails extends StoneAgeFeature {
         BlockState gs = level.getBlockState(g);
         // an open hollow beside the road (a cave mouth, or a cave floor far under it, whatever it is made of): filled to the edge
         if (out <= SOLID && !tunnel(r, i) && !wet(level, g) && (gs.isAir() || g.getY() < deck - out - 1 && (!earthen(gs) || out > 4))) {
-            fillUnder(level, x, z, bank(deck, out) + 1);
-            set(level, new BlockPos(x, bank(deck, out), z), Blocks.GRASS_BLOCK.defaultBlockState());
+            int floor = gs.isAir() ? level.getMinY() : g.getY();
+            if (out == 1) { // a deep drop at the road's edge: a stone wall holds the road up, down to solid ground
+                for (int y = deck; y > floor && deck - y < FOOTING; y--) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    BlockState s = level.getBlockState(p);
+                    if (s.isAir() || !s.getFluidState().isEmpty() || growth(level, p, s)) set(level, p, stone(x, y, z));
+                }
+            } else if (bank(deck, out) - floor <= LOW_FILL) { // a shallow hollow further out: turfed over
+                fillUnder(level, x, z, bank(deck, out) + 1);
+                set(level, new BlockPos(x, bank(deck, out), z), Blocks.GRASS_BLOCK.defaultBlockState());
+            } // deeper: left as it is below the wall (no pillar of earth)
             return;
         }
         shape(level, x, z, r, i, out, deck, g, gs);
@@ -502,19 +545,22 @@ final class Trails extends StoneAgeFeature {
         }
         if (water) return;
         BlockState topping = gs.getBlock() instanceof TrampledPathBlock ? Blocks.GRASS_BLOCK.defaultBlockState() : gs;
+        // a deep cut: a dry-stone wall at the road's edge holds the bank back under its turf, and the land beyond stays as it is
+        // (a face of bare earth or laid-back terraces many blocks high reads as a wound, a wall as something built)
+        if (g.getY() - deck >= HIGH_BANK) {
+            boolean sandy = topping.is(BlockTags.TERRACOTTA) || topping.is(BlockTags.SAND) || topping.is(Blocks.SANDSTONE);
+            if (out == 1) for (int y = deck + 1; y < g.getY(); y++) set(level, new BlockPos(x, y, z), sandy ? strata(topping, x, y, z) : stone(x, y, z));
+            return;
+        }
         // a cut laid back as a turf slope, one up for each column out from a verge level with the road (no wall beside it)
         int slope = deck + out - 1 + (out > 1 && wave(x, z, 4) > 0.62 ? 1 : 0);
         if (g.getY() > slope) {
             for (int y = slope + 1; y <= g.getY() + 3; y++) clear(level, new BlockPos(x, y, z));
             fell(level, new BlockPos(x, g.getY() + 4, z));
-            if (g.getY() - deck < 6 || g.getY() - slope <= 2) {
-                set(level, new BlockPos(x, slope, z), topping);
-                return;
-            }
-            // laid bare: rock beds down the face, here and there a ledge that kept its turf
-            for (int y = slope; y > Math.max(deck - 1, slope - 4); y--) set(level, new BlockPos(x, y, z), strata(topping, x, y, z));
-            if (wave(x, z, 3) > 0.7) set(level, new BlockPos(x, slope, z), topping);
-        } else if (g.getY() < bank(deck, out)) { // the bank the road runs on, sloping gently down to the land
+            set(level, new BlockPos(x, slope, z), topping);
+        } else if (g.getY() < bank(deck, out) && (out == 1 || bank(deck, out) - g.getY() <= LOW_FILL)) {
+            // the bank the road runs on, sloping gently down to the land; under a high fill the stone wall at the edge holds the
+            // road and the land beyond is left alone (else a sheer face of earth pillars)
             int b = bank(deck, out);
             for (int y = g.getY() + 1; y < b; y++) set(level, new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
             for (int y = b + 1; y <= b + 2; y++) clear(level, new BlockPos(x, y, z));

@@ -175,15 +175,29 @@ public final class RoadGenTest {
                     var p = new net.minecraft.core.BlockPos(cx, y, z0 + 8 + dz);
                     h.assertTrue(!level.getBlockState(p).isAir(), "hollow under the road or its edge at " + p.toShortString());
                 }
+        // a tree grown over the road afterwards (as from a chunk generated later): its trunk, leaves and a bush come off
+        var on = new net.minecraft.core.BlockPos(x0 + 5, ground + 1, z0 + 8);
+        for (int y = 0; y < 3; y++) level.setBlock(on.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), 2);
+        level.setBlock(on.above(4), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 2);
+        level.setBlock(on.south(), net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH.defaultBlockState(), 2);
+        Trails.clearOver(level, new net.minecraft.world.level.ChunkPos(on.getX() >> 4, on.getZ() >> 4));
+        for (int y = 0; y <= 4; y++) h.assertTrue(level.getBlockState(on.above(y)).isAir(), "cleared over the road at y+" + y + ": " + level.getBlockState(on.above(y)));
+        h.assertTrue(level.getBlockState(on.south()).isAir(), "bush cleared off the road");
         // the bed is marked so snow keeps off it (Mechanical.ROAD_BED); the land beside it is not
         h.assertTrue(com.mechanical.Mechanical.roadBed(level, new net.minecraft.core.BlockPos(x0 + 5, ground + 1, z0 + 8)), "road bed marked for no snow");
         h.assertTrue(!com.mechanical.Mechanical.roadBed(level, new net.minecraft.core.BlockPos(x0 + 5, ground + 1, z0 + 15)), "land beside not marked");
-        // beside the road over the open pit: an embankment, no slot down to the cave floor
-        for (int cx = x0 + 10; cx <= x0 + 13; cx++)
-            for (int dz : new int[] {-5, -4, -3, 3, 4, 5}) {
-                var p = new net.minecraft.core.BlockPos(cx, ground - 4, z0 + 8 + dz);
-                h.assertTrue(!level.getBlockState(p).isAir(), "slot beside the road over the pit at " + p.toShortString());
+        // beside the road over the open pit: a stone wall at the edge holds it up (no slot), and no pillar of earth beyond it
+        for (int cx = x0 + 10; cx <= x0 + 13; cx++) {
+            for (int dz : new int[] {-3, 3})
+                for (int y = ground - 12; y <= ground; y++) {
+                    var p = new net.minecraft.core.BlockPos(cx, y, z0 + 8 + dz);
+                    h.assertTrue(!level.getBlockState(p).isAir(), "slot beside the road over the pit at " + p.toShortString());
+                }
+            for (int dz : new int[] {-5, 5}) {
+                var p = new net.minecraft.core.BlockPos(cx, ground - 8, z0 + 8 + dz);
+                h.assertTrue(level.getBlockState(p).isAir(), "earth pillar beside the wall at " + p.toShortString());
             }
+        }
         h.succeed();
     }
 
