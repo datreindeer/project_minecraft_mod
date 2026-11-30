@@ -37,7 +37,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  * centred on 0,0 to {@code <prefix>_seed<seed>.png}, plus a close-up of the first Scorched Barrens found, and logs how
  * often a cold biome lies within 32 blocks of a warm one ({@link #COLD}, {@link #WARM}; marked red on the map).
  * Optional line 5: {@code terrain} also renders TerrainMap's relief and slope maps and terrain stats, {@code terrain-only}
- * only those; line 6 {@code exit} stops the server afterwards (no game tests). Does nothing without the flag file.
+ * only those, {@code caves} only CaveMap's landmark caves; line 6 {@code exit} stops the server afterwards (no game tests). Does nothing without the flag file.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class BiomeMap {
@@ -85,6 +85,10 @@ public final class BiomeMap {
             String prefix = lines.get(3).trim();
             String mode = lines.size() > 4 ? lines.get(4).trim() : "";
             for (String s : lines.get(1).trim().split("\\s+")) {
+                if (mode.equals("caves")) {
+                    CaveMap.render(event.getServer(), Long.parseLong(s), side, out, prefix);
+                    continue;
+                }
                 if (!mode.equals("terrain-only")) render(event.getServer(), Long.parseLong(s), side, out, prefix);
                 if (mode.startsWith("terrain")) TerrainMap.render(event.getServer(), Long.parseLong(s), side, out, prefix);
             }

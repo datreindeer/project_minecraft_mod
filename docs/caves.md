@@ -115,3 +115,58 @@ basaltdeltats ljud.
 ibland en vanlig ametistgeod, och kristaller av Clear Quartz, Rose Quartz, Smoky Quartz, Citrine och Fluorite på golv och tak.
 Klingande ljud.
 **Faror:** djupt, nära Deep Dark.
+
+---
+
+## Grottor att utforska (fas 3 av [grottplanen](caves-upgrade-plan.md))
+
+Det här finns i alla grottor, inte bara i grottbiomerna. Vanliga grottor ser ut som förut; landmärkena är sällsynta.
+
+### Landmärken
+- **Stora salar** (ungefär en på 2–3 km²): runda, upp till 40 block höga hålrum kring y −30 till 10, 40–90 block breda,
+  med **stenpelare** som vidgar sig mot golv och tak. De är alltid torra (grundvattnet fyller dem inte). Ibland ligger en
+  **sjö** i salens lägsta svacka, med grus- och lerbotten, och en **källa i taket** som faller som ett vattenfall ned i den.
+  Advancement *Hall of the Mountain*.
+- **Klyftor** (Chasm): djupa, smala raviner (4–10 block breda) som slingrar sig 100–300 block, från strax under ytan ned
+  till y −44, smalast i botten. Torra som salarna. Här och var spänner en **Rope Bridge** över (se nedan).
+- **Schakt:** runda lodräta schakt, 8–14 block breda, från y −50 och ända upp, ibland öppna mot ytan som ett slukhål.
+  Ungefär ett per km². Se upp.
+
+### Rope Bridge
+Plankor bundna på två rep, med ett ledrep på var sida och stolpar vid fästena; bron hänger ned mot mitten. Världen lägger
+dem över klyftor och djupa sprickor (2–9 block breda, minst 10 block djupa). Finns ingen avsats, är en liten avsats och en
+gång huggen i berget fram till närmaste grotta; ibland har gången rasat igen efter några block. **Recept:**
+`[Cordage][ ][Cordage]` / `[slab][slab][slab]` (vilken trähalvsten som helst) ger 3. Advancement *Over the Chasm*.
+
+### Smått och fynd
+- **Stalaktiter och stalagmiter** av grottans egen sten: Limestone (Limestone Caverns, Bone Caves), Rock Salt (Salt Caves),
+  Chalk (Ochre Caves), Soapstone (Soapstone Grottos), Shale (Galena Seams) och Basalt (Magma Vents). Formade som vanillas
+  droppsten (bas, mitt, spets), men de växer inte och faller inte. Under en del droppar det, ibland ned i en liten **pöl**
+  i golvet. De våta stenarnas spetsar droppar synligt.
+- **Rasmassor:** en hög av grottans egen sten (Cobblestone eller Cobbled X), grus och lösa stenar, där taket gett efter.
+- **Fossil:** Limestone Fossil och Shale Fossil i väggarna (Limestone Caverns, Bone Caves, Galena Seams): en ammonit eller
+  en fisk i stenen. Kräver pickaxe. Ger 1–3 Bone, 0–2 Bone Meal och ibland (8 %) en **Ammonite Fossil**, en trofé.
+  Silk Touch ger blocket. Advancement *Older Than Bones*.
+- **Grottsvamp** (växer på bar sten i mörker och sprider sig långsamt, plockas som skogens svampar):
+  - **Cave Oyster** (grunda grottor): blekgrå solfjädrar, ätbar rå (2 hunger), rostas till Roasted Mushrooms.
+  - **Pale Inkcap** (mellandjup): vita fjälliga klockor med svart bläckkant. Rå ger illamående och hunger; rostad är den bra
+    (Roasted Mushrooms).
+  - **Ghost Cap** (djupt, under y −15): små genomskinliga blågröna hattar som **lyser svagt** (ljus 3). **Giftig**
+    (Poison och Blindness). Går inte att rosta.
+  Advancement *Cave Forager*.
+- **Rötter i taket:** Rooted Dirt och Hanging Roots där en grotta går högst 14 block under ytan.
+
+### Spår av folk
+- **Gamla gruvgångar:** en rak stenåldersgång (3 bred, 3 hög, 12–20 lång) huggen från en grotta in i berget, med ruttna
+  stöttor av **Deadwood** var fjärde block. En del har ruttnat av och bjälken ligger på golvet. Shelf Fungus på stolparna,
+  spindelväv i hörnen, ett ras halvvägs och en igenrasad ände. Flinta på golvet och en slocknad fackla på väggen.
+  Vanillas mineshafts finns kvar; de här är egna och sällsyntare.
+- **Rasat gruvläger:** som Minerns läger (under y 30), men taket har rasat över sängen: kall eld, halvt begravd Straw Bed,
+  kistan med `chests/miner_camp` kvar, och hans ben (Rib Cage och Bone Pile) i kanten av rasmassorna.
+- **Offerplatser** (under y −10): ett bord av stenhalvstenar med en dödskalle och utbrända ljus, en offerkruka
+  (`chests/cave_offering`: ockra, ben, bärnsten, guldklimpar, amethyst, Antler, ibland en Ammonite Fossil), benhögar, en
+  stenring och målningar på väggarna.
+
+### Ljud
+Under jord (samma regel som de kolsvarta grottorna) hörs vatten som droppar med eko från väggarna, småsten som rasslar
+ned och, under y 10, långt borta mullret av ett ras. Ju djupare, desto oftare och mer muller.

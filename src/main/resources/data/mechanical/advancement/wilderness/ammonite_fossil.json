@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:wilderness/cave_limestone_caverns",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:ammonite_fossil"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:ammonite_fossil"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.ammonite_fossil.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.ammonite_fossil.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

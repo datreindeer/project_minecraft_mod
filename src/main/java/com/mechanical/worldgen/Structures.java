@@ -60,6 +60,17 @@ public final class Structures {
         FEATURE_TYPES.register("troll_stone_sleeper", () -> TrollStoneSleeperFeature.CODEC); // scripts/gen_folklore.py
         FEATURE_TYPES.register("cave_paintings", CaveFinds.PAINTINGS::codec); // scripts/gen_caves.py
         FEATURE_TYPES.register("tool_cache", CaveFinds.TOOL_CACHE::codec);
+        // cave content, phase 3 of docs/caves-upgrade-plan.md (scripts/gen_cave_content.py)
+        FEATURE_TYPES.register("cave_speleothems", CaveClutter.SPELEOTHEMS::codec);
+        FEATURE_TYPES.register("cave_rubble", CaveClutter.RUBBLE::codec);
+        FEATURE_TYPES.register("cave_fossils", CaveClutter.FOSSILS::codec);
+        FEATURE_TYPES.register("cave_mushrooms", CaveClutter.MUSHROOMS::codec);
+        FEATURE_TYPES.register("cave_roots", CaveClutter.ROOTS::codec);
+        FEATURE_TYPES.register("hall_lake", CaveLandmarks.HALL_LAKE::codec);
+        FEATURE_TYPES.register("rope_bridge", CaveLandmarks.ROPE_BRIDGE::codec);
+        FEATURE_TYPES.register("old_mine", CaveTraces.OLD_MINE::codec);
+        FEATURE_TYPES.register("collapsed_miner_camp", CaveTraces.COLLAPSED_CAMP::codec);
+        FEATURE_TYPES.register("cave_offering", CaveTraces.OFFERING::codec);
         // forest floor and waterside (scripts/gen_nature_decor.py)
         FEATURE_TYPES.register("fallen_log", ForestDecor.FALLEN_LOG::codec);
         FEATURE_TYPES.register("snag", ForestDecor.SNAG::codec);

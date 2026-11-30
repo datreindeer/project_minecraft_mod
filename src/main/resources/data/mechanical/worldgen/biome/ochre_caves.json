@@ -160,7 +160,8 @@
       "minecraft:patch_pumpkin",
       "mechanical:ochre_caves_loose_red_ochre",
       "mechanical:ochre_caves_loose_yellow_ochre",
-      "mechanical:ochre_caves_paintings"
+      "mechanical:ochre_caves_paintings",
+      "mechanical:ochre_caves_speleothems"
     ],
     [
       "minecraft:freeze_top_layer"

@@ -169,8 +169,7 @@
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
-      "mechanical:salt_caves_salt_stalactites",
-      "mechanical:salt_caves_salt_stalagmites",
+      "mechanical:salt_caves_speleothems",
       "mechanical:salt_caves_gypsum_needles"
     ],
     [

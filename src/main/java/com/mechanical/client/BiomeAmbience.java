@@ -121,7 +121,7 @@ public final class BiomeAmbience {
 
     /** What plays here, or null for silence (indoors, or rain drowning it out). */
     private static List<Sound> pool(Minecraft mc, BlockPos at) {
-        if (!mc.level.canSeeSky(at)) return at.getY() < mc.level.getSeaLevel() - 8 ? CAVE : null;
+        if (!mc.level.canSeeSky(at)) return at.getY() < mc.level.getSeaLevel() - 8 && !CaveDarkness.underground() ? CAVE : null; // CaveAmbience under ground
         if (mc.level.isRaining()) return null;
         Holder<Biome> biome = mc.level.getBiome(at);
         boolean night = mc.level.isDarkOutside();

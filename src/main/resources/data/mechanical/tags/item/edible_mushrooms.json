@@ -5,6 +5,8 @@
     "mechanical:morel",
     "mechanical:oyster_mushroom",
     "mechanical:puffball",
-    "minecraft:brown_mushroom"
+    "minecraft:brown_mushroom",
+    "mechanical:cave_oyster",
+    "mechanical:pale_inkcap"
   ]
 }

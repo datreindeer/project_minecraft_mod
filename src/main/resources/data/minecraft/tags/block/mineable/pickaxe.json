@@ -596,6 +596,14 @@
     "mechanical:soapstone_tuyere_mold",
     "mechanical:corrupt_rock",
     "mechanical:bread_oven",
-    "mechanical:bronze_lantern"
+    "mechanical:bronze_lantern",
+    "mechanical:limestone_speleothem",
+    "mechanical:rock_salt_speleothem",
+    "mechanical:chalk_speleothem",
+    "mechanical:soapstone_speleothem",
+    "mechanical:shale_speleothem",
+    "mechanical:basalt_speleothem",
+    "mechanical:limestone_fossil",
+    "mechanical:shale_fossil"
   ]
 }
