@@ -97,6 +97,13 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     private static final EntityDataAccessor<Integer> IDLE = SynchedEntityData.defineId(Tribesperson.class, EntityDataSerializers.INT);
     /** A Trader Caravan member's kind (TraderKinds id, "" for everyone else), for the skins. */
     private static final EntityDataAccessor<String> KIND = SynchedEntityData.defineId(Tribesperson.class, EntityDataSerializers.STRING);
+    /** A child of a camp's family (growing tribes phase 6): half size, no work, grows up after Families.GROW_DAYS. */
+    private static final EntityDataAccessor<Boolean> CHILD = SynchedEntityData.defineId(Tribesperson.class, EntityDataSerializers.BOOLEAN);
+    /** A child's birth day and the parent it keeps to. */
+    long bornDay = -1;
+    /** The family's home in a camp with families (looked up now and then), or null. */
+    private BlockPos familyHome;
+    java.util.UUID parent;
 
     static final long ANGER_TICKS = Calendar.DAY, FOREVER = Long.MAX_VALUE;
     private static final double GROUP_RANGE = 48, GREET_RANGE = 6;
@@ -315,6 +322,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
 
     /** Hunters, and anyone holding a weapon (axe, sword, spear, bow ...), fight monsters; the rest keep away from them. */
     public boolean isArmed() {
+        if (isBaby()) return false;
         if (role() == TribeRole.HUNTER) return true;
         ItemStack held = getMainHandItem();
         return held.is(ItemTags.AXES) || held.is(ItemTags.SWORDS) || held.is(ItemTags.SPEARS) || held.is(Mechanical.TUSK_DAGGER.get())
@@ -450,6 +458,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         goalSelector.addGoal(4, new ErrandGoal(this));
         goalSelector.addGoal(4, new SetUpCampGoal(this));
         goalSelector.addGoal(4, new StoreGoal(this));
+        goalSelector.addGoal(5, new ChildGoal(this));
         goalSelector.addGoal(4, new ReturnHomeGoal(this));
         goalSelector.addGoal(5, new GatherGoal(this));
         goalSelector.addGoal(5, new FishGoal(this));
@@ -572,7 +581,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         if (source.is(DamageTypes.CAMPFIRE)) return false;
         boolean hurt = super.hurtServer(level, source, damage);
         // fighting off raiders is no crime against their tribe
-        if (hurt && source.getEntity() instanceof Player player && raid == null) angerGroup(player, level.getGameTime() + ANGER_TICKS, Tribe.HIT);
+        if (hurt && source.getEntity() instanceof Player player && raid == null) angerGroup(player, level.getGameTime() + ANGER_TICKS, isBaby() ? Tribe.HIT_CHILD : Tribe.HIT);
         if (hurt && source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Player)) {
             // the group around comes to help
             for (Tribesperson t : groupNearby(16)) if (t.getTarget() == null && t.isArmed()) t.setTarget(attacker);
@@ -595,6 +604,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
             stock.purse = 0;
         }
         if (level() instanceof ServerLevel level) pack.removeAllItems().forEach(st -> spawnAtLocation(level, st)); // what they carried
+        if (level() instanceof ServerLevel) Families.gone(this);
         if (level() instanceof ServerLevel) life.wake(); // the bed they lay in goes with them
         super.die(source);
         if ((leader || role() == TribeRole.ELDER) && raid == null && level() instanceof ServerLevel level) appointSuccessor(level);
@@ -678,10 +688,13 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         super.customServerAiStep(level);
         DigOut.tick(this, level);
         if ((tickCount + getId()) % 600 == 0) checkElder(level);
+        if (isBaby() && bornDay >= 0 && (tickCount + getId()) % 200 == 0 && Families.day(level) - bornDay >= Families.GROW_DAYS) growUp(level);
         long now = level.getGameTime();
         boolean night = level.isDarkOutside();
         // keep near home: wide by day, close to the fire at night, further while fighting
-        if (home != null && errand == null) setHomeTo(home, getTarget() != null ? 32 : night ? 5 : Math.max(role().roam, 4));
+        if ((tickCount + getId()) % 100 == 0) familyHome = home != null ? Families.homeOf(this) : null;
+        if (home != null && errand == null && night && familyHome != null && getTarget() == null) setHomeTo(familyHome, 5); // the night by the family's home
+        else if (home != null && errand == null) setHomeTo(home, getTarget() != null ? 32 : night ? 5 : Math.max(role().roam, 4));
         else if (oakFoot != null) setHomeTo(oakFoot, getTarget() != null ? 32 : role().roam + 4); // the Oak Folk keep to the clearing
         else clearHome();
         if (travelling) com.mechanical.TrampledPaths.step(this, TRAVEL_WEAR);
@@ -726,6 +739,45 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         else life.tick();
     }
 
+    @Override
+    public boolean isBaby() {
+        return entityData.get(CHILD);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (CHILD.equals(accessor)) refreshDimensions();
+    }
+
+    /** Born to a camp's family (Families): a child, empty-handed, keeping to {@code parent}. */
+    void makeChild(long day, java.util.UUID parent) {
+        entityData.set(CHILD, true);
+        bornDay = day;
+        this.parent = parent;
+        setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+        setCustomName(Component.translatable("entity.mechanical.tribesperson.named", tribeName,
+                Component.translatable("entity.mechanical.tribesperson.role.child"), tribe() != null ? tribe().name() : Component.empty()));
+    }
+
+    /** Grown up: takes the work the camp is short of (its tribe's speciality first), with its tools; keeps its name. */
+    void growUp(ServerLevel level) {
+        Neighbours.Settlement s = Settlements.of(this);
+        List<Tribesperson> members = s == null ? List.of() : level.getEntitiesOfClass(Tribesperson.class, new net.minecraft.world.phys.AABB(s.centre).inflate(64, 32, 64),
+                t -> s.tribe.equals(t.group()) && t.isAlive());
+        TribeRole role = Families.roleFor(s, members);
+        String name = tribeName;
+        entityData.set(CHILD, false);
+        Families.grownUp(this);
+        setup(role, home, group, false, climate());
+        tribeName = name;
+        setCustomName(Component.translatable("entity.mechanical.tribesperson.named", tribeName,
+                Component.translatable("entity.mechanical.tribesperson.role." + role.id()), tribe().name()));
+        bornDay = -1;
+        parent = null;
+    }
+
     /** Client: the light-bearers' candle flames. */
     @Override
     public void aiStep() {
@@ -768,7 +820,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
 
     /** Free for daytime work: not fighting, trading or heading home. */
     boolean canWork(TribeRole needed) {
-        return role() == needed && getTarget() == null && tradingPlayer == null && !wantsHome && !level().isDarkOutside();
+        return role() == needed && !isBaby() && getTarget() == null && tradingPlayer == null && !wantsHome && !level().isDarkOutside();
     }
 
     /** Where work is looked for: around the camp, or where a band is. */
@@ -995,6 +1047,8 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
      */
     void openTrade(Player player) {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return;
+        if (role() == TribeRole.ELDER && tribe() != null) // what this tribe is known for
+            say(player, Component.translatable("chat.mechanical.tribesperson.specialty." + tribe().specialty.id()));
         getNavigation().stop();
         CaravanTrade.open(sp, this);
     }
@@ -1042,7 +1096,12 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
             java.util.Random random = new java.util.Random(getUUID().getLeastSignificantBits());
             java.util.Collections.shuffle(all, random);
             boolean traders = tribe() != null && tribe().temperament == Tribe.Temperament.TRADERS;
-            offers.addAll(all.subList(0, traders ? 9 : 6));
+            if (tribe() != null) { // mostly what the tribe is best at (TribeSpecialties), a couple of common ones
+                List<MerchantOffer> own = new java.util.ArrayList<>(TribeSpecialties.offers(tribe().specialty));
+                java.util.Collections.shuffle(own, random);
+                offers.addAll(own.subList(0, Math.min(own.size(), traders ? TribeSpecialties.OWN_TRADERS : TribeSpecialties.OWN)));
+                offers.addAll(all.subList(0, traders ? TribeSpecialties.OTHER_TRADERS : TribeSpecialties.OTHER));
+            } else offers.addAll(all.subList(0, traders ? 9 : 6));
             // potatoes come from far away (the only source, docs/farming.md): a few elders part with a handful of seed potatoes
             if (random.nextInt(traders ? POTATO_ODDS_TRADERS : POTATO_ODDS) == 0) offers.add(new MerchantOffer(new ItemCost(Items.LEATHER, 4),
                     Optional.of(new ItemCost(com.mechanical.wildlife.Wildlife.ANTLER.get(), 1)), new ItemStack(Items.POTATO, 3), 1, 0, 0));
@@ -1082,6 +1141,9 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         if (tribe() != null) tribe().addReputation(player, Tribe.TRADE);
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && Caravans.isGem(offer.getBaseCostA())) TribeVisits.award(sp, "caravan_gem");
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && role() == TribeRole.MINER) TribeVisits.award(sp, "miner_trade");
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp && tribe() != null && role() == TribeRole.ELDER
+                && TribeSpecialties.offers(tribe().specialty).stream().anyMatch(o -> o.getResult().is(offer.getResult().getItem())))
+            TribeVisits.award(sp, "tribe_crafts", tribe().specialty.id()); // the goods this tribe is known for
     }
 
     @Override
@@ -1173,6 +1235,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         builder.define(COLOUR, -1);
         builder.define(IDLE, 0);
         builder.define(KIND, "");
+        builder.define(CHILD, false);
     }
 
     @Override
@@ -1180,6 +1243,11 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         super.addAdditionalSaveData(output);
         output.putInt("role", entityData.get(ROLE));
         if (!pack.isEmpty()) pack.storeAsItemList(output.list("pack", ItemStack.CODEC));
+        if (isBaby()) {
+            output.putBoolean("child", true);
+            output.putLong("born_day", bornDay);
+            if (parent != null) output.putString("parent", parent.toString());
+        }
         output.putInt("skin", skin());
         output.putInt("climate", climate().ordinal());
         output.putString("tribe_name", tribeName);
@@ -1204,6 +1272,9 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         super.readAdditionalSaveData(input);
         entityData.set(ROLE, input.getIntOr("role", 0));
         pack.fromItemList(input.listOrEmpty("pack", ItemStack.CODEC));
+        entityData.set(CHILD, input.getBooleanOr("child", false));
+        bornDay = input.getLongOr("born_day", -1);
+        parent = input.getString("parent").map(java.util.UUID::fromString).orElse(null);
         entityData.set(SKIN, input.getIntOr("skin", 0));
         tribeName = input.getStringOr("tribe_name", "");
         home = input.read("camp", BlockPos.CODEC).orElse(null);

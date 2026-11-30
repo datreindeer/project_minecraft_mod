@@ -1,0 +1,58 @@
+{
+  "parent": "mechanical:wilderness/tribe_visit",
+  "criteria": {
+    "woodworkers": {
+      "trigger": "minecraft:impossible"
+    },
+    "stoneworkers": {
+      "trigger": "minecraft:impossible"
+    },
+    "hunters": {
+      "trigger": "minecraft:impossible"
+    },
+    "fishers": {
+      "trigger": "minecraft:impossible"
+    },
+    "gatherers": {
+      "trigger": "minecraft:impossible"
+    },
+    "toolmakers": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "woodworkers"
+    ],
+    [
+      "stoneworkers"
+    ],
+    [
+      "hunters"
+    ],
+    [
+      "fishers"
+    ],
+    [
+      "gatherers"
+    ],
+    [
+      "toolmakers"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:flint_axe"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.tribe_crafts.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.tribe_crafts.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

@@ -1295,6 +1295,11 @@ TABS["wilderness"][1].extend([
      "Watch a neighbouring camp clear its ground before it builds: a tree felled, a stone or a bush taken off the spot", by_code()),
     ("tribe_fed", "tribe_warehouse", "cooked_venison_scraps", T, "Well Fed",
      "A neighbouring camp grows once it has stored five days of food for everyone: meat, fish, berries and mushrooms", by_code()),
+    ("tribe_child", "tribe_fed", "hide_canvas", T, "A New Generation",
+     "A child is born in a neighbouring camp: a family with a home of its own, and food to spare", by_code()),
+    ("tribe_crafts", "tribe_visit", "flint_axe", C, "Every Craft",
+     "Trade with an elder for the goods their tribe is known for, from tribes of all six crafts: woodworkers, stoneworkers, hunters, fishers, gatherers and toolmakers",
+     AllOf({k: {"trigger": "minecraft:impossible"} for k in ["woodworkers", "stoneworkers", "hunters", "fishers", "gatherers", "toolmakers"]})),
     ("tribe_friends", "tribe_visit", "hide_canvas", C, "Best of Friends",
      "Reach a standing of 80 with a tribe: trade with them, bring them food, let them stay by your fire", by_code()),
     ("tribe_carcass_gift", "tribe_land", "minecraft:rabbit", T, "Meat for the Pot",
@@ -2654,6 +2659,9 @@ QUESTS = RES / "assets/mechanical/quests.json"
 # criteria granted from Java, by name: their checklist text
 CODE_CRITERIA = {
     "butchered": "Butcher the animal itself",
+    "woodworkers": "Trade with Woodworkers for their goods", "stoneworkers": "Trade with Stoneworkers for their goods",
+    "hunters": "Trade with Hunters for their goods", "fishers": "Trade with Fishers for their goods",
+    "gatherers": "Trade with Gatherers for their goods", "toolmakers": "Trade with Toolmakers for their goods",
     "cold": "Meet a tribe of the cold lands", "temperate": "Meet a tribe of the temperate lands",
     "warm": "Meet a tribe of the warm lands", "eastern": "Meet a tribe of the eastern lands",
     "jungle": "Meet a tribe of the jungle",

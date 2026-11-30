@@ -205,6 +205,7 @@ public final class Snapshot {
         o.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
         o.addProperty("kind", kind);
         o.addProperty("temperament", t.temperament.name().toLowerCase(java.util.Locale.ROOT));
+        o.addProperty("specialty", t.specialty.id());
         o.addProperty("age", WorldAge.AGES[Math.clamp(age, 0, WorldAge.AGES.length - 1)]);
         if (stage == null) o.add("stage", JsonNull.INSTANCE);
         else o.addProperty("stage", stage);
@@ -220,7 +221,7 @@ public final class Snapshot {
             for (var p : people) {
                 BlockPos home = p.home();
                 if (!p.group().equals(id) || home == null || home.distSqr(centre) > (double) r * r) continue;
-                String role = p.role().name().toLowerCase(java.util.Locale.ROOT);
+                String role = p.isBaby() ? "child" : p.role().name().toLowerCase(java.util.Locale.ROOT);
                 roles.addProperty(role, (roles.has(role) ? roles.get(role).getAsInt() : 0) + 1);
                 total++;
             }

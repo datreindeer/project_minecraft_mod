@@ -326,6 +326,32 @@ public final class Settlements {
 
     /** Camp-local spots of the shelters (stages 1, 1, 2, 2) and of the Bronze Age kiln and quern (stage 2). */
     private static final int[][] SHELTERS = {{0, 5}, {0, -5}, {-5, 4}, {-5, -4}}, WORKSHOP = {{-1, -3}, {1, -3}};
+    /** Growing tribes phase 6: where a new camp puts up a shelter for a family without a home, once its four are taken. */
+    static final int[][] EXTRA_HOMES = {{-8, 0}};
+
+    /** Homes a new camp has: the shelters of the stages it finished, and the extra ones it put up. */
+    static int homeCount(Settlement s) {
+        return (s.stage >= 2 ? 4 : s.stage >= 1 ? 2 : 0) + (s.ware == null ? 0 : s.ware.extraHomes);
+    }
+
+    /** The middle (floor) of home {@code i}: a stage shelter, then the extra ones. */
+    static BlockPos homePos(ServerLevel level, Settlement s, int i) {
+        int[] spot = i < SHELTERS.length ? SHELTERS[i] : EXTRA_HOMES[Math.min(i - SHELTERS.length, EXTRA_HOMES.length - 1)];
+        return ground(level, s, at(s, spot[0], spot[1]));
+    }
+
+    /** A family has no home: the camp plans another shelter (a side build, no new stage) if it has room for one. */
+    static void planHome(ServerLevel level, Settlement s) {
+        if (s.ware == null || !s.ware.extra.isEmpty() || s.stage < 2 || s.ware.extraHomes >= EXTRA_HOMES.length) return;
+        int[] spot = EXTRA_HOMES[s.ware.extraHomes];
+        List<Placement> out = new ArrayList<>();
+        tent(out, level, s, spot[0], spot[1], s.gate, ClimateZone.of(level.getBiome(s.centre)));
+        if (out.isEmpty()) {
+            s.ware.extraHomes = EXTRA_HOMES.length; // no room there: no more homes
+            return;
+        }
+        s.ware.extra.addAll(out);
+    }
 
     /**
      * Plans the camp's rebuild into {@code age} (AgeRebuild): the shelters (and kiln and quern) of the stages it has finished
@@ -579,6 +605,10 @@ public final class Settlements {
             BlockPos at = ground(level, at(s, Warehouse.SPOT[0], Warehouse.SPOT[1]));
             if (level.isLoaded(at) && free(level, at)) return s.stock[0] >= 3 ? new Placement(at, storeChest(s)) : null;
         }
+        if (s.ware != null && !s.ware.extra.isEmpty() && (!s.started || s.step >= s.plan.size())) { // a side build (a new home)
+            Placement p = s.ware.extra.get(0);
+            return covers(s, cost(p.state())) ? p : null;
+        }
         if (!s.started || s.step >= s.plan.size()) return null;
         Placement p = s.plan.get(s.step);
         return covers(s, cost(p.state())) ? p : null;
@@ -588,6 +618,10 @@ public final class Settlements {
     static void place(ServerLevel level, Settlement s, Placement p, Tribesperson by) {
         Neighbours data = Neighbours.get(level);
         boolean planStep = s.step < s.plan.size() && s.plan.get(s.step) == p;
+        if (!planStep && s.ware != null && !s.ware.extra.isEmpty() && s.ware.extra.get(0) == p) {
+            sideStep(level, data, s, p, by);
+            return;
+        }
         if (!level.isLoaded(p.pos())) return;
         BlockState state = p.state();
         if (state.isAir()) { // ground dug away to level a spot (a new camp): BuildCampGoal breaks it first
@@ -651,6 +685,27 @@ public final class Settlements {
         } else stageDone(level, s);
     }
 
+    /** One block of a side build: put down (or left out when someone's block took the spot); the last one finishes the home. */
+    private static void sideStep(ServerLevel level, Neighbours data, Settlement s, Placement p, Tribesperson by) {
+        BlockState state = p.state();
+        if (!level.isLoaded(p.pos())) return;
+        if (state.isAir()) {
+            if (!free(level, p.pos()) && diggable(level, s, p.pos())) return; // dug first (BuildCampGoal)
+        } else if (!free(level, p.pos())) {
+            if (obstacleAt(level, s, p) != null) return; // cleared first
+        } else {
+            if (!s.ware.take(level, s, cost(state))) return;
+            level.setBlock(p.pos(), state, Block.UPDATE_ALL);
+            s.built.add(p.pos().asLong());
+            var sound = state.getSoundType();
+            level.playSound(null, p.pos(), sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8F);
+            if (by != null) by.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
+        }
+        s.ware.extra.remove(0);
+        if (s.ware.extra.isEmpty()) s.ware.extraHomes++; // the new home stands
+        data.setDirty();
+    }
+
     private static boolean palisadePiece(BlockState st) {
         return st.getBlock() instanceof SharpenedLogBlock || st.is(BlockTags.BAMBOO_BLOCKS)
                 || st.is(BlockTags.LOGS) && st.hasProperty(RotatedPillarBlock.AXIS) && st.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y;
@@ -706,7 +761,9 @@ public final class Settlements {
                 RandomSource r = level.getRandom();
                 for (int i = 0; i < NEWCOMERS; i++) {
                     double a = r.nextDouble() * Math.PI * 2;
-                    TribeRole role = switch (r.nextInt(3)) { case 0 -> TribeRole.GATHERER; case 1 -> TribeRole.WOODCUTTER; default -> TribeRole.HUNTER; };
+                    TribeRole fav = s.tribeInfo().specialty.role;
+                    TribeRole role = fav != null && r.nextBoolean() ? fav // the tribe's speciality draws more hands
+                            : switch (r.nextInt(3)) { case 0 -> TribeRole.GATHERER; case 1 -> TribeRole.WOODCUTTER; default -> TribeRole.HUNTER; };
                     TribeVisits.spawn(level, s.centre.offset((int) (Math.cos(a) * 18), 0, (int) (Math.sin(a) * 18)), role, s.centre, s.tribe, false);
                 }
             }
@@ -775,6 +832,7 @@ public final class Settlements {
             if (s.ware != null) {
                 s.ware.people = members.size();
                 if (s.ware.hungry >= LEAVE_AFTER) leave(level, s, members);
+                Families.tick(level, data, s, members);
             }
             if (s.hasFire() && now >= s.nextErrand && dayTime >= 2000 && dayTime < 7000) errand(level, data, s, members, now);
         }
@@ -792,8 +850,9 @@ public final class Settlements {
 
     /** Too long hungry: one of them (never the Elder, never the last) moves away for good. */
     private static void leave(ServerLevel level, Settlement s, List<Tribesperson> members) {
-        Tribesperson who = members.stream().filter(t -> t.role() != TribeRole.ELDER).findFirst().orElse(null);
+        Tribesperson who = members.stream().filter(t -> t.role() != TribeRole.ELDER && !t.isBaby()).findFirst().orElse(null);
         if (who == null || members.size() <= 1) return;
+        Families.gone(who);
         who.discard();
         s.ware.people = members.size() - 1;
         s.ware.hungry = LEAVE_AFTER - 1; // another goes after one more hungry day
@@ -831,7 +890,7 @@ public final class Settlements {
             trade = false;
         } else return;
         boolean asTrader = trade;
-        List<Tribesperson> free = members.stream().filter(t -> t.home() != null && t.errand == null && t.visit == null && t.getTarget() == null
+        List<Tribesperson> free = members.stream().filter(t -> t.home() != null && !t.isBaby() && t.errand == null && t.visit == null && t.getTarget() == null
                 && (!asTrader || t.role() != TribeRole.HUNTER)).toList();
         if (free.isEmpty()) return;
         Tribesperson who = free.stream().filter(t -> asTrader && t.role() == TribeRole.ELDER).findFirst().orElse(free.get(r.nextInt(free.size())));

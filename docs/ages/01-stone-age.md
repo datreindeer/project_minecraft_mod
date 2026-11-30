@@ -2379,11 +2379,26 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
     hela steget **och 5 dagars mat för alla**. Räcker maten inte går de hungriga, och efter 3 hungriga dagar i rad
     **flyttar en av dem därifrån** (aldrig Elder), sedan en till för varje ny hungrig dag. Jägarna jagar också när maten
     är under 10 dagars förråd. Webbsidans flik NPC Tribes visar maten (röd när den inte räcker för att växa).
+  - **Familjer, hem och barn (sedan v0.258.0):** vuxna i ett nytt läger bildar par, och varje familj får **ett eget hem**
+    (ett av lägrets fyra tält; har alla tält en familj sätter lägret upp ett femte, vid västra palissaden). Familjerna
+    **sover vid sitt eget tält** i stället för vid elden. En familj med hem får **ett barn i månaden** (var 30:e dag, högst
+    två) när lägret har mat över (5 dagars mat för alla och en till, ingen hunger). Barn är halvstora, bär inga verktyg,
+    arbetar inte, springer och leker kring en förälder och blir **vuxna efter 60 dagar**: då tar de den syssla lägret har
+    minst av (stammens inriktning först). Barn kan dö som vuxna; **att slå ett barn kostar -30 rykte**, att döda ett gör
+    stammen fientlig för alltid. Den som dör eller flyttar går ur sin familj. Webbsidan räknar barnen.
 - **Handelsbud och stigar:** ungefär var 8000–16000:e tick (dagtid 2000–7000) går någon från lägret iväg: en **handlare**
   (helst Elder, aldrig en Hunter) till ditt lägers eld, där hen väntar ca 2 minuter ("Greetings from the camp of the Raven
   Tribe!"; högerklicka för samma ruta med Trade), eller ett besök hos ett av de andra lägren inom 300 block. Handlare
   kommer bara om spelaren vid lägret inte är fientlig och stammen handlar med hen. På vägen **nöter de marken tre gånger
   så hårt** som en spelare, så det växer fram **Worn Grass och Trodden Paths** mellan lägren.
+- **Stammarnas inriktning (sedan v0.258.0):** varje stam är bäst på något, fast för stammen: **Woodworkers** (Rough Logs,
+  Firewood, bark, Sticks, Bark Basket), **Stoneworkers** (flint, Stone/Granite/Diorite/Andesite Chunks, stenverktyg),
+  **Hunters** (kött, hudar, sena, Flint Spear, Crude Bow, Fur Hood, jerky, Bone Arrows), **Fishers** (Whole Cod/Salmon,
+  krokar, spön, torkad, rökt fisk och Stockfish), **Gatherers** (bär, svamp, Plant Fibre, Twine, torkad mat, ärtor) eller
+  **Toolmakers** (flintkniv, -yxa, -hacka, -spade, -hacka och -skära, Barbed Arrows, Bone Needle). En Elder erbjuder **5 av
+  sin stams byten och 2 vanliga** (en handelsstam 7 och 3), säger vad stammen är känd för när du öppnar handeln, och fler i
+  stammen gör den sysslan (nya stamfränder och barn som växer upp). Webbsidan visar inriktningen. Framsteget *Every Craft*:
+  handla stammens egna varor av stammar med alla sex inriktningar.
 - **Rykte per stam** (samma som förut, -100 till 100): handel +2, matgåva +2, låta dem sova vid elden +4, säga nej -3,
   slå en -8, döda en → fientlig för alltid, bryta deras eld -15, stöld -10: öppna deras tunna **eller bryta ett block de
   byggt** (tält, rack, palissad) medan någon av dem ser det. Ryktet styr priser, gåvornas kvalitet och om de slår sig ner.
@@ -2406,7 +2421,7 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   stänga åsens bakre ände. Ett tält: sluttningar längs båda sidorna, åsar ovanpå i mitten, en Hide Canvas längst in.
 - **Avancemang** (Wilderness & Hunting): *Guests at the Fire* (första besöket), *A Night by the Fire* (låta dem sova
   över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Stores of Their Own* (ett nytt grannläger ställer
-  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *Best of Friends*
+  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *A New Generation* (ett barn föds i ett grannläger), *Every Craft* (stammarnas egna varor från alla sex inriktningar), *Best of Friends*
   (rykte 80 hos en stam), *Meat for the Pot* (en carcass som gåva till ett läger), *Peoples of the World* (gå in i en Tribe Village i vart och ett av de fyra klimaten: kallt,
   tempererat, varmt och djungel; efter *Palisade*).
 - Op: `/tribes visit` skickar ett band mot lägret där du står, `/tribes info` visar besök, lägrens nästa besök och

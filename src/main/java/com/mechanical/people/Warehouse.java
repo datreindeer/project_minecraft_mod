@@ -47,11 +47,19 @@ public final class Warehouse {
     /** Food in store (portions), the camp's people as last counted, the day they last ate and how many days running they went short. */
     public int food, people, hungry;
     public long lastMeal;
+    /** Phase 6: the camp's families, extra shelters built (beyond the stages' four) and blocks of side builds (a new home) waiting. */
+    public final List<Families.Family> families;
+    public int extraHomes;
+    public final List<Neighbours.Placement> extra;
     /** What the chest held when last read, by kind. Not saved: rebuilt from the saved count. */
     private int[] inChest;
 
-    Warehouse(int version, Optional<BlockPos> chest, List<ItemStack> buffer, Item wood, List<BlockPos> gaps, int food, int people, long lastMeal, int hungry) {
+    Warehouse(int version, Optional<BlockPos> chest, List<ItemStack> buffer, Item wood, List<BlockPos> gaps, int food, int people, long lastMeal, int hungry,
+            List<Families.Family> families, int extraHomes, List<Neighbours.Placement> extra) {
         this.version = version;
+        this.families = new ArrayList<>(families);
+        this.extraHomes = extraHomes;
+        this.extra = new ArrayList<>(extra);
         this.food = food;
         this.people = people;
         this.lastMeal = lastMeal;
@@ -63,7 +71,7 @@ public final class Warehouse {
     }
 
     static Warehouse fresh(Item wood) {
-        return new Warehouse(VERSION, Optional.empty(), List.of(), wood, List.of(), 0, 0, 0, 0);
+        return new Warehouse(VERSION, Optional.empty(), List.of(), wood, List.of(), 0, 0, 0, 0, List.of(), 0, List.of());
     }
 
     static final Codec<Warehouse> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -75,7 +83,10 @@ public final class Warehouse {
             Codec.INT.optionalFieldOf("food", 0).forGetter(w -> w.food),
             Codec.INT.optionalFieldOf("people", 0).forGetter(w -> w.people),
             Codec.LONG.optionalFieldOf("last_meal", 0L).forGetter(w -> w.lastMeal),
-            Codec.INT.optionalFieldOf("hungry", 0).forGetter(w -> w.hungry)).apply(i, Warehouse::new));
+            Codec.INT.optionalFieldOf("hungry", 0).forGetter(w -> w.hungry),
+            Families.Family.CODEC.listOf().optionalFieldOf("families", List.of()).forGetter(w -> w.families),
+            Codec.INT.optionalFieldOf("extra_homes", 0).forGetter(w -> w.extraHomes),
+            Neighbours.Placement.CODEC.listOf().optionalFieldOf("extra", List.of()).forGetter(w -> w.extra)).apply(i, Warehouse::new));
 
     private static final net.minecraft.tags.TagKey<Item> ROUGH_LOGS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "rough_logs"));
