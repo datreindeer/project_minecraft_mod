@@ -204,6 +204,7 @@ public final class AgeRebuild {
     static boolean apply(ServerLevel level, Job j, int floor, Settlement camp, boolean slow) {
         if (!level.isLoaded(j.pos()) || !ready(level, j, floor)) return false;
         BlockPos pos = j.pos();
+        if (j.to().is(BlockTags.LOGS)) com.mechanical.PlacedLogs.add(level, pos);
         if (j.to().isAir()) {
             if (slow) level.destroyBlock(pos, false);
             else level.setBlock(pos, j.to(), Block.UPDATE_CLIENTS);
