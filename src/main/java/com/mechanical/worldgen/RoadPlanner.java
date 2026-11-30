@@ -219,10 +219,13 @@ final class RoadPlanner {
 
     /**
      * Road heights along a line of samples one block apart, never steeper than {@link #GRADE}: between the lowest and the
-     * highest such profile that stays below and above {@code target} (so cuts and fills are shared evenly), then pulled to
+     * highest such profile that stays below and above {@code target} ({@link #FILL} of the way up: more bank than cut), then pulled to
      * the pins (index, height: where the road must meet a gate, a bridge deck or another road). Returned in half blocks;
      * over any 4 samples it changes by at most 2 (one block).
      */
+    /** Where between the all-cut (0) and all-bank (1) profiles a road runs; both keep the grade, so any blend does too. */
+    static final float FILL = 0.75F;
+
     static int[] profile(float[] target, int[] pinAt, float[] pinY) {
         int n = target.length;
         float step = (float) GRADE;
@@ -237,7 +240,7 @@ final class RoadPlanner {
         }
         int[] out = new int[n];
         for (int i = 0; i < n; i++) {
-            float v = (low[i] + high[i]) / 2;
+            float v = low[i] + FILL * (high[i] - low[i]); // rather over the land on a low bank than dug into it
             float floor = -1e9F, ceil = 1e9F;
             for (int k = 0; k < pinAt.length; k++) {
                 float reach = step * Math.abs(i - pinAt[k]);

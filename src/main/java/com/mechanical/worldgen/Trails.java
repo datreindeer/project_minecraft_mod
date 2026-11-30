@@ -70,6 +70,13 @@ final class Trails extends StoneAgeFeature {
     static final int FOOTING = 40;
     /** The road's bed and this many columns beside it stand on solid ground at least SOLID_DEPTH deep (no crust over caves). */
     static final int SOLID = 5, SOLID_DEPTH = 12;
+    /** A bank at least this high over the land beside it gets a stone edge; lower ones are turf all the way. */
+    static final int HIGH_BANK = 4;
+
+    /** The top of the bank {@code out} columns beside a road at {@code deck}: down one block for every two out. */
+    static int bank(int deck, int out) {
+        return deck - (out + 1) / 2;
+    }
 
     private static volatile ChunkGeneratorStructureState cachedState;
     private static volatile RoadNetwork cached;
@@ -444,8 +451,8 @@ final class Trails extends StoneAgeFeature {
         BlockState gs = level.getBlockState(g);
         // an open hollow beside the road (a cave mouth, or a cave floor far under it, whatever it is made of): filled to the edge
         if (out <= SOLID && !tunnel(r, i) && !wet(level, g) && (gs.isAir() || g.getY() < deck - out - 1 && (!earthen(gs) || out > 4))) {
-            fillUnder(level, x, z, deck - out + 1);
-            set(level, new BlockPos(x, deck - out, z), Blocks.GRASS_BLOCK.defaultBlockState());
+            fillUnder(level, x, z, bank(deck, out) + 1);
+            set(level, new BlockPos(x, bank(deck, out), z), Blocks.GRASS_BLOCK.defaultBlockState());
             return;
         }
         shape(level, x, z, r, i, out, deck, g, gs);
@@ -476,7 +483,7 @@ final class Trails extends StoneAgeFeature {
                 set(level, new BlockPos(x, y, z), i % 6 == 0 && y > deck ? Blocks.SPRUCE_LOG.defaultBlockState() : masonry(x, y, z));
             return;
         }
-        if (out == 1 && deck - g.getY() >= 2) { // the retaining edge
+        if (out == 1 && deck - g.getY() >= HIGH_BANK) { // a high bank gets a stone edge; a low one is all turf
             for (int y = g.getY() + (water ? 0 : 1); y <= deck; y++) set(level, new BlockPos(x, y, z), stone(x, y, z));
             if (water)
                 for (BlockPos p = g.below(); p.getY() > level.getMinY() && wet(level, p); p = p.below()) set(level, p, stone(x, p.getY(), z));
@@ -495,10 +502,11 @@ final class Trails extends StoneAgeFeature {
             // laid bare: rock beds down the face, here and there a ledge that kept its turf
             for (int y = slope; y > Math.max(deck - 1, slope - 4); y--) set(level, new BlockPos(x, y, z), strata(topping, x, y, z));
             if (wave(x, z, 3) > 0.7) set(level, new BlockPos(x, slope, z), topping);
-        } else if (out <= 4 && g.getY() < deck - out) {
-            for (int y = g.getY() + 1; y < deck - out; y++) set(level, new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
-            for (int y = deck - out + 1; y <= deck - out + 2; y++) clear(level, new BlockPos(x, y, z));
-            set(level, new BlockPos(x, deck - out, z), topping);
+        } else if (g.getY() < bank(deck, out)) { // the bank the road runs on, sloping gently down to the land
+            int b = bank(deck, out);
+            for (int y = g.getY() + 1; y < b; y++) set(level, new BlockPos(x, y, z), Blocks.DIRT.defaultBlockState());
+            for (int y = b + 1; y <= b + 2; y++) clear(level, new BlockPos(x, y, z));
+            set(level, new BlockPos(x, b, z), topping);
             if (topping.is(Blocks.GRASS_BLOCK)) set(level, g, Blocks.DIRT.defaultBlockState());
         }
     }
