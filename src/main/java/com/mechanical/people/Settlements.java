@@ -71,6 +71,90 @@ public final class Settlements {
     public static final int WOOD_PER_TRIP = 4, HIDES_PER_KILL = 2, NEWCOMERS = 2, HIDE_WANT = 60;
     static final long SETTLE_GAP = 2L * CampAge.DAY, ABANDON = 3L * CampAge.DAY, ERRAND_MIN = 8000, ERRAND_SPREAD = 8000;
     static final int INCOME_TICKS = 1000;
+    /** Phase 8: the stage-4 village goes up over this many game days, as the stores allow; wood and stone to begin with. */
+    static final int BIG_DAYS = 40, BIG_WOOD = 20, BIG_STONE = 10;
+
+    /** How much the stores hold of a kind: twice as much once the storehouse of stage 4 stands. */
+    static int cap(Settlement s, int kind) {
+        return CAP[kind] * (s.ware != null && s.stage >= 4 ? 2 : 1);
+    }
+
+    /** How far the camp's own land reaches: its palisade, from stage 4 its outer wall. */
+    public static int radius(Settlement s) {
+        return s.stage >= 4 ? StageFour.WALL_R : PALISADE_R;
+    }
+
+    /** Whether the stage-4 village is going up. */
+    static boolean building(Settlement s) {
+        return s.ware != null && s.stage == 3 && s.ware.bigStart > 0;
+    }
+
+    /** The stage-4 village has had its share of blocks up to today: the rest waits for tomorrow. */
+    private static boolean paced(ServerLevel level, Settlement s) {
+        if (!building(s)) return false;
+        long days = Families.day(level) - (s.ware.bigStart - 1) + 1;
+        return s.step >= days * Math.ceilDiv(s.plan.size(), BIG_DAYS);
+    }
+
+    /** The palisade stands and the stores allow: the camp plans its bigger village (stage 4). */
+    static void startBig(ServerLevel level, Neighbours data, Settlement s) {
+        s.plan = StageFour.village(level, s.centre, s.gate, s.tribeInfo().baseColour());
+        s.step = 0;
+        s.started = true;
+        s.ware.bigStart = Families.day(level) + 1;
+        for (ServerPlayer p : playersAround(level, s))
+            p.sendSystemMessage(Component.translatable("message.mechanical.settlement.stage4_start", s.tribeInfo().name()).withStyle(ChatFormatting.GOLD));
+        data.setDirty();
+    }
+
+    /** A burnt-out torch of the camp's own, to be lit again, or null. */
+    private static Placement relight(ServerLevel level, Settlement s) {
+        if (s.stage < 4) return null;
+        for (long key : s.built) {
+            BlockPos p = BlockPos.of(key);
+            if (!level.isLoaded(p)) continue;
+            BlockState st = level.getBlockState(p);
+            if (st.is(Mechanical.UNLIT_TORCH.get())) return new Placement(p, Blocks.TORCH.defaultBlockState());
+            if (st.is(Mechanical.UNLIT_WALL_TORCH.get())) return new Placement(p, Blocks.WALL_TORCH.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, st.getValue(net.minecraft.world.level.block.WallTorchBlock.FACING)));
+        }
+        return null;
+    }
+
+    private static boolean unlitTorch(BlockState st) {
+        return st.is(Mechanical.UNLIT_TORCH.get()) || st.is(Mechanical.UNLIT_WALL_TORCH.get());
+    }
+
+    /**
+     * The Fire Pit takes the campfire's place: all four blocks at once, the loose stones round the old fire cleared away.
+     * False if it can't go in: a player's block in the way, or the stores can't pay.
+     */
+    private static boolean placePit(ServerLevel level, Settlement s, Placement p) {
+        List<BlockPos> clear = new ArrayList<>();
+        for (long key : s.built) {
+            BlockPos b = BlockPos.of(key);
+            if (StageFour.ringSpot(s.centre, s.gate, b) && level.getBlockState(b).getBlock() instanceof RockBlock) clear.add(b);
+        }
+        if (!pitRoom(level, s, p.pos(), clear) || !s.ware.take(level, s, cost(p.state()))) return false;
+        for (BlockPos b : clear) {
+            level.removeBlock(b, false);
+            s.built.remove(Long.valueOf(b.asLong()));
+        }
+        for (int part = 0; part < 4; part++) {
+            BlockPos at = StageFour.pitPart(p.pos(), part);
+            level.setBlock(at, p.state().setValue(com.mechanical.FirePitBlock.PART, part), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            if (!s.built.contains(at.asLong())) s.built.add(at.asLong());
+        }
+        return true;
+    }
+
+    private static boolean pitRoom(ServerLevel level, Settlement s, BlockPos corner, List<BlockPos> clear) {
+        for (int part = 0; part < 4; part++) {
+            BlockPos at = StageFour.pitPart(corner, part);
+            if (!clear.contains(at) && !free(level, at) && !(at.equals(s.centre) && level.getBlockState(at).is(Blocks.CAMPFIRE))) return false;
+        }
+        return true;
+    }
     static final int[] CAP = {400, 120, 120}, START_EXTRA = {4, 2, 2};
     /** Growing tribes phase 5: days of food for everyone a camp with a Warehouse must have in store to grow; most it stores;
      * hungry days before someone leaves; how far (blocks up or down) a new camp levels ground for a shelter. */
@@ -331,11 +415,15 @@ public final class Settlements {
 
     /** Homes a new camp has: the shelters of the stages it finished, and the extra ones it put up. */
     static int homeCount(Settlement s) {
-        return (s.stage >= 2 ? 4 : s.stage >= 1 ? 2 : 0) + (s.ware == null ? 0 : s.ware.extraHomes);
+        return (s.stage >= 2 ? 4 : s.stage >= 1 ? 2 : 0) + (s.stage >= 4 ? StageFour.HOUSES.length : 0) + (s.ware == null ? 0 : s.ware.extraHomes);
     }
 
     /** The middle (floor) of home {@code i}: a stage shelter, then the extra ones. */
     static BlockPos homePos(ServerLevel level, Settlement s, int i) {
+        if (s.stage >= 4 && i >= SHELTERS.length) { // the houses come before the extra shelters (under a roof: no heightmap)
+            if (i < SHELTERS.length + StageFour.HOUSES.length) return at(s, StageFour.HOUSES[i - SHELTERS.length][0], StageFour.HOUSES[i - SHELTERS.length][1]);
+            i -= StageFour.HOUSES.length;
+        }
         int[] spot = i < SHELTERS.length ? SHELTERS[i] : EXTRA_HOMES[Math.min(i - SHELTERS.length, EXTRA_HOMES.length - 1)];
         return ground(level, s, at(s, spot[0], spot[1]));
     }
@@ -550,6 +638,9 @@ public final class Settlements {
     static int[] cost(BlockState s) {
         Block b = s.getBlock();
         if (s.is(Blocks.CHEST)) return new int[] {3, 0, 0};
+        if (b instanceof com.mechanical.FirePitBlock) return new int[] {8, 8, 0};
+        if (s.is(Blocks.TORCH) || s.is(Blocks.WALL_TORCH)) return new int[] {1, 0, 0};
+        if (s.is(Blocks.COBBLESTONE) || s.is(Blocks.MOSSY_COBBLESTONE) || s.is(Blocks.ANDESITE) || s.is(Blocks.STONE)) return new int[] {0, 1, 0};
         if (s.is(Blocks.COARSE_DIRT)) return new int[] {0, 1, 0}; // a new camp's fill: earth and stones out of the stores
         if (b instanceof RockBlock || s.is(Blocks.PACKED_MUD) || s.is(Blocks.MUD_BRICKS) || b instanceof KilnBlock || b instanceof com.mechanical.QuernBlock) return new int[] {0, 1, 0};
         if (s.is(Blocks.HAY_BLOCK) || b instanceof com.mechanical.BarkRoofBlock) return new int[] {1, 0, 0};
@@ -605,11 +696,14 @@ public final class Settlements {
             BlockPos at = ground(level, at(s, Warehouse.SPOT[0], Warehouse.SPOT[1]));
             if (level.isLoaded(at) && free(level, at)) return s.stock[0] >= 3 ? new Placement(at, storeChest(s)) : null;
         }
-        if (s.ware != null && !s.ware.extra.isEmpty() && (!s.started || s.step >= s.plan.size())) { // a side build (a new home)
+        Placement torch = relight(level, s);
+        if (torch != null) return torch;
+        boolean waits = paced(level, s);
+        if (s.ware != null && !s.ware.extra.isEmpty() && (!s.started || s.step >= s.plan.size() || waits)) { // a side build (a new home)
             Placement p = s.ware.extra.get(0);
             return covers(s, cost(p.state())) ? p : null;
         }
-        if (!s.started || s.step >= s.plan.size()) return null;
+        if (!s.started || s.step >= s.plan.size() || waits) return null;
         Placement p = s.plan.get(s.step);
         return covers(s, cost(p.state())) ? p : null;
     }
@@ -624,15 +718,30 @@ public final class Settlements {
         }
         if (!level.isLoaded(p.pos())) return;
         BlockState state = p.state();
+        BlockState now = level.getBlockState(p.pos());
+        if (!planStep && unlitTorch(now)) { // lit again, no new torch needed
+            level.setBlock(p.pos(), state, Block.UPDATE_ALL);
+            level.playSound(null, p.pos(), net.minecraft.sounds.SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.5F, 1.2F);
+            if (by != null) by.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
+            return;
+        }
+        boolean big = planStep && building(s);
+        if (big && state.getBlock() instanceof com.mechanical.FirePitBlock) {
+            // not paid for yet: wait. A player's block where it goes: left out
+            if (placePit(level, s, p) || covers(s, cost(state))) advance(level, data, s);
+            return;
+        }
+        // the village's floors, paths and bedded stones take the place of the turf
+        boolean swap = big && now.is(net.minecraft.tags.BlockTags.SUBSTRATE_OVERWORLD) && !s.built.contains(p.pos().asLong());
         if (state.isAir()) { // ground dug away to level a spot (a new camp): BuildCampGoal breaks it first
             if (!free(level, p.pos()) && diggable(level, s, p.pos())) return;
             if (planStep) advance(level, data, s);
             return;
         }
         boolean rack = state.getBlock() instanceof HangingRackBlock;
-        if (!free(level, p.pos()) || rack && (!free(level, p.pos().above()) || !free(level, p.pos().above(2)))) {
+        if (!swap && (!free(level, p.pos()) || rack && (!free(level, p.pos().above()) || !free(level, p.pos().above(2))))) {
             if (obstacleAt(level, s, p) != null) return; // a new camp clears it first (BuildCampGoal)
-            if (s.ware != null && s.stage >= 2 && planStep && palisadePiece(state)) gap(level, s, p.pos());
+            if (s.ware != null && s.stage >= 2 && planStep && !big && palisadePiece(state)) gap(level, s, p.pos());
             if (planStep) advance(level, data, s); // something is in the way now: leave it out
             return;
         }
@@ -644,8 +753,9 @@ public final class Settlements {
             for (int k = 0; k < 3; k++) s.stock[k] -= c[k];
         }
         if (state.is(Blocks.CAMPFIRE) && state.hasProperty(com.mechanical.Campfires.EMBERS)) state = state.setValue(com.mechanical.Campfires.EMBERS, false);
-        level.setBlock(p.pos(), state, Block.UPDATE_ALL);
-        s.built.add(p.pos().asLong());
+        // the village's pieces come in their final shape: no neighbour pops off a half-built bed, rack or torch
+        level.setBlock(p.pos(), state, big ? Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE : Block.UPDATE_ALL);
+        if (!swap) s.built.add(p.pos().asLong()); // earth is nobody's: digging up a path is no theft
         if (state.is(net.minecraft.tags.BlockTags.LOGS)) com.mechanical.PlacedLogs.add(level, p.pos());
         if (rack) {
             level.setBlock(p.pos().above(), state.setValue(HangingRackBlock.PART, HangingRackBlock.Part.MIDDLE), Block.UPDATE_ALL);
@@ -679,7 +789,7 @@ public final class Settlements {
         data.setDirty();
         if (firstFire) settled(level, s);
         if (s.step < s.plan.size()) return;
-        if (s.stage >= 3) { // closing gaps in a finished palisade: no new stage
+        if (s.stage >= 3 && !building(s)) { // closing gaps in a finished palisade: no new stage
             s.plan = new ArrayList<>();
             s.step = 0;
             s.started = false;
@@ -752,6 +862,7 @@ public final class Settlements {
         s.started = false;
         s.plan = s.stage < 3 ? plan(level, s, s.stage + 1) : new ArrayList<>();
         if (s.stage == 3 && s.ware != null) tellGaps(level, s, s.ware.gaps); // done, but open where a player's blocks stand
+        if (s.stage == 4) for (ServerPlayer p : playersAround(level, s)) TribeVisits.award(p, "tribe_big_village");
         if (s.ware != null && s.stage >= 2) for (ServerPlayer p : playersAround(level, s)) TribeVisits.award(p, "tribe_fed");
         if (s.stage >= 2) {
             for (ServerPlayer p : playersAround(level, s)) {
@@ -779,10 +890,10 @@ public final class Settlements {
         Settlement s = of(t);
         if (s == null || t.home() == null) return;
         if (s.ware != null) {
-            if (s.stock[kind] >= CAP[kind]) return; // the stores are full of it: left where it lay
+            if (s.stock[kind] >= cap(s, kind)) return; // the stores are full of it: left where it lay
             ItemStack rest = t.pack.addItem(s.ware.item(kind, amount));
             if (!rest.isEmpty()) s.ware.add((ServerLevel) t.level(), s, rest);
-        } else s.stock[kind] = Math.min(CAP[kind], s.stock[kind] + amount);
+        } else s.stock[kind] = Math.min(cap(s, kind), s.stock[kind] + amount);
         Neighbours.get((ServerLevel) t.level()).setDirty();
     }
 
@@ -825,6 +936,10 @@ public final class Settlements {
                 s.step = 0;
                 data.setDirty();
             }
+            int out = StageFour.WALL_R + 6;
+            if (s.ware != null && s.stage == 3 && s.ware.bigStart == 0 && s.plan.isEmpty() && fed(s) && s.stock[0] >= BIG_WOOD && s.stock[1] >= BIG_STONE
+                    && level.hasChunksAt(s.centre.offset(-out, 0, -out), s.centre.offset(out, 0, out)))
+                startBig(level, data, s);
             List<Tribesperson> members = level.getEntitiesOfClass(Tribesperson.class, new AABB(s.centre).inflate(64, 32, 64), t -> s.tribe.equals(t.group()) && t.isAlive());
             if (members.isEmpty() && s.hasFire()) {
                 if (EMPTY_CHECKS.merge(s.tribe, 1, Integer::sum) >= 3) remove(data, s); // all gone: the camp stands empty
@@ -863,7 +978,7 @@ public final class Settlements {
     }
 
     private static void income(ServerLevel level, Settlement s, int kind, int amount) {
-        int n = Math.min(amount, CAP[kind] - s.stock[kind]);
+        int n = Math.min(amount, cap(s, kind) - s.stock[kind]);
         if (n <= 0) return;
         if (s.ware != null) s.ware.add(level, s, s.ware.item(kind, n));
         else s.stock[kind] += n;
@@ -901,8 +1016,8 @@ public final class Settlements {
 
     static Component describe(Settlement s) {
         int[] need = cost(s.plan, s.step);
-        return s.tribeInfo().name().copy().append(String.format(" camp at %s: stage %d/3, %s %d/%d, stock wood %d stone %d hides %d, needs wood %d stone %d hides %d",
-                s.centre.toShortString(), s.stage, s.stage >= 3 ? "complete" : s.started ? "building" : "saving for", s.step, s.plan.size(),
+        return s.tribeInfo().name().copy().append(String.format(" camp at %s: stage %d/4, %s %d/%d, stock wood %d stone %d hides %d, needs wood %d stone %d hides %d",
+                s.centre.toShortString(), s.stage, s.stage >= 4 || s.stage == 3 && !building(s) ? "complete" : s.started ? "building" : "saving for", s.step, s.plan.size(),
                 s.stock[0], s.stock[1], s.stock[2], need[0], need[1], need[2]))
                 .append(s.ware == null ? "" : String.format(", food %d (needs %d), %d people, hungry %d days", s.ware.food, FOOD_DAYS * Math.max(1, s.ware.people), s.ware.people, s.ware.hungry));
     }

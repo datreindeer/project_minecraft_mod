@@ -34,8 +34,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Growing tribes F, stage 4 ("the bigger village"): the build pieces, as block placements in world coordinates for a camp
- * at {@code c} with its gate toward {@code gate} (camp-local x toward the gate, z to its right, as in Settlements). For now
- * only the sample builds (StageFourShots) use them; the growth code is to reuse them once the look is approved.
+ * at {@code c} with its gate toward {@code gate} (camp-local x toward the gate, z to its right, as in Settlements). The
+ * growth code ({@link #village}) and the sample shots (StageFourShots) use them.
  * Stone Age materials only: logs, bark, mud, field stone, thatch, hides.
  */
 public final class StageFour {
@@ -57,7 +57,21 @@ public final class StageFour {
 
     /** The first free block above the ground of a column. */
     static BlockPos ground(ServerLevel level, BlockPos column) {
-        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+        BlockPos p = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+        // not on top of a tree or a loose stone: the camp clears those first
+        while (p.getY() > level.getMinY()) {
+            BlockState under = level.getBlockState(p.below());
+            if (!(under.getBlock() instanceof RockBlock)
+                    && !(under.is(net.minecraft.tags.BlockTags.LOGS) && ChopWoodGoal.naturalTrunk(level, trunkFoot(level, p.below())))) break;
+            p = p.below();
+            while (level.getBlockState(p.below()).isAir() && p.getY() > level.getMinY()) p = p.below();
+        }
+        return p;
+    }
+
+    private static BlockPos trunkFoot(ServerLevel level, BlockPos log) {
+        for (int i = 0; i < 40 && level.getBlockState(log.below()).is(level.getBlockState(log).getBlock()); i++) log = log.below();
+        return log;
     }
 
     private static int hash(BlockPos p) {
@@ -89,6 +103,42 @@ public final class StageFour {
 
     private static void put(List<Placement> out, BlockPos p, BlockState s) {
         out.add(new Placement(p.immutable(), s));
+    }
+
+    /** Where the two houses stand, camp-local (their families' homes). */
+    static final int[][] HOUSES = {{0, 16}, {0, -16}};
+
+    /**
+     * The whole stage as the camp builds it, in order: the Fire Pit first (its north-west part stands for all four, which
+     * go in together, Settlements.place), the outer wall, the houses, the storehouse, the craft spots and the paths.
+     */
+    static List<Placement> village(ServerLevel level, BlockPos c, Direction gate, DyeColor banner) {
+        List<Placement> out = new ArrayList<>(), pit = firePit(c, gate);
+        pit.removeIf(p -> p.state().isAir() || p.state().getBlock() instanceof FirePitBlock && p.state().getValue(FirePitBlock.PART) != 0);
+        pit.sort((a, b) -> Boolean.compare(!(a.state().getBlock() instanceof FirePitBlock), !(b.state().getBlock() instanceof FirePitBlock)));
+        out.addAll(pit);
+        out.addAll(outerWall(level, c, gate, banner));
+        Direction front = gate.getCounterClockWise();
+        for (int i = 0; i < HOUSES.length; i++) out.addAll(house(level, at(c, gate, HOUSES[i][0], HOUSES[i][1]), front, i == 1));
+        out.addAll(storehouse(level, at(c, gate, -16, 0), gate));
+        out.addAll(hideWorks(level, at(c, gate, -11, 11), Direction.EAST));
+        out.addAll(knapping(level, at(c, gate, -11, -11), Direction.SOUTH));
+        out.addAll(path(level, c, gate));
+        return out;
+    }
+
+    /** Part {@code part} of the Fire Pit whose north-west part is at {@code corner}. */
+    static BlockPos pitPart(BlockPos corner, int part) {
+        return corner.offset(part & 1, 0, part >> 1);
+    }
+
+    /** Whether {@code p} is one of the spots of the loose stones round the stage-1 campfire. */
+    static boolean ringSpot(BlockPos c, Direction gate, BlockPos p) {
+        for (int[] o : RING) {
+            BlockPos r = at(c, gate, o[0], o[1]);
+            if (r.getX() == p.getX() && r.getZ() == p.getZ()) return true;
+        }
+        return false;
     }
 
     // ---- 1. the Fire Pit in place of the campfire ----

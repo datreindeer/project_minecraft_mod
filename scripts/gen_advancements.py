@@ -1293,6 +1293,8 @@ TABS["wilderness"][1].extend([
      "A tribe you hosted settles nearby and builds a camp of hide tents. Its traders walk over to you", by_code()),
     ("tribe_palisade", "tribe_neighbours", "sharpened_spruce_log", G, "Walls of Their Own",
      "A neighbouring camp gathers enough wood, stone and hides to grow, and raises a palisade", by_code()),
+    ("tribe_big_village", "tribe_palisade", "unlit_torch", C, "A Village of Their Own",
+     "A neighbouring camp grows into a village: a Fire Pit, houses and a storehouse behind an outer wall with torches", by_code()),
     ("tribe_warehouse", "tribe_neighbours", "minecraft:chest", T, "Stores of Their Own",
      "A neighbouring camp puts a chest of stores by its fire. Its people carry in the logs, stones and hides they gather, and build with what is in it", by_code()),
     ("tribe_woodcutter", "tribe_warehouse", "flint_axe", T, "Hewn by Hand",

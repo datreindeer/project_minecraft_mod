@@ -141,8 +141,12 @@ public final class RoadBuilding extends SavedData {
 
         /** Where the road leaves the camp: {@link #START_OUT} blocks from its centre toward the end. */
         BlockPos start() {
+            return start(START_OUT);
+        }
+
+        BlockPos start(int from) {
             double dx = end.getX() - base.getX(), dz = end.getZ() - base.getZ(), d = Math.max(1, Math.sqrt(dx * dx + dz * dz));
-            double out = Math.min(START_OUT, d / 2);
+            double out = Math.min(from, d / 2);
             return new BlockPos((int) Math.floor(base.getX() + 0.5 + dx / d * out), base.getY(), (int) Math.floor(base.getZ() + 0.5 + dz / d * out));
         }
 
@@ -518,7 +522,8 @@ public final class RoadBuilding extends SavedData {
     /** Plans the next section from the frontier (once its ground is loaded). False if the way is blocked. */
     boolean planNext(ServerLevel level, Road r) {
         if (r.cells.size() > 3 * MAX_LEN) return false; // wandering to and fro: give up
-        BlockPos from = r.cells.isEmpty() ? r.start() : r.cell(r.cells.size() - 1);
+        int wall = Neighbours.get(level).settlements.stream().filter(s -> s.centre.equals(r.base)).mapToInt(Settlements::radius).findFirst().orElse(0);
+        BlockPos from = r.cells.isEmpty() ? r.start(Math.max(START_OUT, wall + 5)) : r.cell(r.cells.size() - 1); // outside a camp's outer wall
         if (!level.hasChunksAt(from.offset(-PLAN_R, 0, -PLAN_R), from.offset(PLAN_R, 0, PLAN_R))) return true; // wait for the window
         List<BlockPos> path = plan(level, from, r.end, from.getX() - PLAN_R, from.getZ() - PLAN_R, from.getX() + PLAN_R, from.getZ() + PLAN_R);
         if (path == null || path.size() < 2) {

@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/tribe_palisade",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:unlit_torch"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.tribe_big_village.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.tribe_big_village.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

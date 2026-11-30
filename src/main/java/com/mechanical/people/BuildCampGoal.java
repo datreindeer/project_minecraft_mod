@@ -85,8 +85,10 @@ class BuildCampGoal extends Goal {
             return;
         }
         Vec3 c = Vec3.atCenterOf(job.pos());
-        double dx = mob.getX() - c.x, dz = mob.getZ() - c.z, reach = founding ? 3.0 : 3.5;
-        if (dx * dx + dz * dz > reach * reach || Math.abs(mob.getY() - job.pos().getY()) > 3) {
+        // the stage-4 village is tall (towers 9 up) and its houses deep: its builders reach further, as from a ladder
+        boolean tall = Settlements.building(camp) || camp.stage >= 4;
+        double dx = mob.getX() - c.x, dz = mob.getZ() - c.z, reach = founding ? 3.0 : tall ? 6 : 3.5, up = job.pos().getY() - mob.getY();
+        if (dx * dx + dz * dz > reach * reach || up > (tall ? 12 : 3) || up < -3) {
             mob.travelling = founding;
             ErrandGoal.walk(mob, job.pos(), founding ? 0.8 : 0.65);
             return;

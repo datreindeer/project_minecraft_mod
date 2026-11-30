@@ -176,6 +176,8 @@ LANG = {
     "message.mechanical.visit.sent_away": "%s sent the %s away.",
     "message.mechanical.settlement.founded": "The %s have lit a fire and made camp to the %s of your camp.",
     "message.mechanical.settlement.stage2": "The camp of the %s grows: more tents, drying racks and stores.",
+    "message.mechanical.settlement.stage4_start": "The %s have begun a bigger village: a Fire Pit, houses, a storehouse and an outer wall.",
+    "message.mechanical.settlement.stage4": "The %s have raised their village: houses and a storehouse behind a great wall.",
     "message.mechanical.settlement.stage3": "The %s have raised a palisade around their camp.",
     "message.mechanical.settlement.hungry": "There is not food enough in the camp of the %s: one of them leaves for good.",
     "message.mechanical.settlement.child": "A child is born in the camp of the %s.",

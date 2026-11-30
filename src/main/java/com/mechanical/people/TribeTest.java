@@ -81,6 +81,7 @@ public final class TribeTest {
     private static final ResourceKey<Consumer<GameTestHelper>> SETTLE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_settle"));
     private static final ResourceKey<Consumer<GameTestHelper>> MINER = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_miner"));
     private static final ResourceKey<Consumer<GameTestHelper>> WAREHOUSE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_warehouse"));
+    private static final ResourceKey<Consumer<GameTestHelper>> BIG_VILLAGE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_big_village"));
     private static final ResourceKey<Consumer<GameTestHelper>> SWIM = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_swim"));
     private static final int C = 20, WALL = 6; // the ring's centre (relative x, z) and radius in tribe_gate
 
@@ -94,6 +95,7 @@ public final class TribeTest {
         TEST_FUNCTIONS.register("tribe_swim", () -> TribeTest::swim);
         TEST_FUNCTIONS.register("tribe_miner", () -> TribeTest::miner);
         TEST_FUNCTIONS.register("tribe_warehouse", () -> TribeTest::warehouse);
+        TEST_FUNCTIONS.register("tribe_big_village", () -> TribeTest::bigVillage);
     }
 
     static void init(IEventBus modEventBus) {
@@ -120,6 +122,7 @@ public final class TribeTest {
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_miner"), new FunctionGameTestInstance(MINER,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 40, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_warehouse"), new FunctionGameTestInstance(WAREHOUSE, com.mechanical.TestArea.of(env, 40, true)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_big_village"), new FunctionGameTestInstance(BIG_VILLAGE, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_swim"), new FunctionGameTestInstance(SWIM,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 600, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
     }
@@ -542,6 +545,75 @@ public final class TribeTest {
                 for (int y = 1; y <= height; y++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
             }
         }
+    }
+
+    /** Growing tribes phase 8: a camp with its palisade done builds the stage-4 village from its stores, paced over days. */
+    private static void bigVillage(GameTestHelper h) {
+        guarded(h, () -> {
+            ServerLevel level = h.getLevel();
+            BlockPos mid = new BlockPos(8, 1, 8);
+            for (int x = -16; x <= 32; x++)
+                for (int z = -16; z <= 32; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
+            BlockPos c = h.absolutePos(mid);
+            Neighbours data = Neighbours.get(level);
+            Neighbours.Settlement s = new Neighbours.Settlement(keenTribe("village"), c.east(60), c, Direction.EAST,
+                    3, 0, false, List.of(), List.of(), 0, 0, List.of(), java.util.Optional.empty(), 0, List.of(),
+                    java.util.Optional.of(Warehouse.fresh(net.minecraft.world.item.Items.OAK_LOG)));
+            data.settlements.add(s);
+            try {
+                level.setBlock(c, Blocks.CAMPFIRE.defaultBlockState(), 3);
+                BlockPos ring = c.east(2);
+                level.setBlock(ring, com.mechanical.Mechanical.LOOSE_STONE.get().defaultBlockState(), 3);
+                s.built.add(c.asLong());
+                s.built.add(ring.asLong());
+                BlockPos chest = c.west(4).north(2);
+                level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 3);
+                s.ware.chest = java.util.Optional.of(chest);
+                s.built.add(chest.asLong());
+                int homes = Settlements.homeCount(s);
+                Settlements.startBig(level, data, s);
+                h.assertTrue(Settlements.building(s) && s.plan.size() > 800, "the village is planned: " + s.plan.size() + " blocks");
+                List<Neighbours.Placement> plan = List.copyOf(s.plan);
+                for (int k = 0; k < 2; k++) s.ware.add(level, s, s.ware.item(k, 60));
+                h.assertTrue(Settlements.nextJob(level, s) != null, "the first day's work starts with the stores it has");
+                s.step = Math.ceilDiv(plan.size(), Settlements.BIG_DAYS);
+                h.assertTrue(Settlements.nextJob(level, s) == null, "no more than a day's share in a day");
+                s.step = 0;
+                for (int i = 0; s.stage == 3 && i < plan.size() * 3; i++) {
+                    Neighbours.Placement p = s.plan.get(s.step);
+                    int[] cost = Settlements.cost(p.state());
+                    for (int k = 0; k < 3; k++) if (s.stock[k] < cost[k]) s.ware.add(level, s, s.ware.item(k, 64));
+                    BlockPos inWay = Settlements.obstacleAt(level, s, p);
+                    if (inWay != null) level.removeBlock(inWay, false);
+                    Settlements.place(level, s, p, null);
+                }
+                h.assertTrue(s.stage == 4 && s.plan.isEmpty(), "the village stands: stage " + s.stage + ", " + s.step + " of " + s.plan.size());
+                List<String> missing = plan.stream().filter(p -> !level.getBlockState(p.pos()).is(p.state().getBlock()))
+                        .map(p -> p.state().getBlock() + " at " + p.pos().subtract(c).toShortString() + " is " + level.getBlockState(p.pos()).getBlock()).toList();
+                h.assertTrue(missing.size() * 50 < plan.size(), missing.size() + " of " + plan.size() + " blocks missing: " + missing.stream().limit(12).toList());
+                long pit = java.util.stream.IntStream.range(0, 4).filter(i -> level.getBlockState(StageFour.pitPart(
+                        plan.getFirst().pos(), i)).getBlock() instanceof com.mechanical.FirePitBlock).count();
+                h.assertTrue(pit == 4 && level.getBlockState(c).getBlock() instanceof com.mechanical.FirePitBlock, "the Fire Pit took the campfire's place");
+                h.assertTrue(!(level.getBlockState(ring).getBlock() instanceof com.mechanical.RockBlock), "the old ring stones are gone");
+                h.assertTrue(Settlements.radius(s) == StageFour.WALL_R && Settlements.homeCount(s) == homes + 2, "the land and the homes grew");
+                h.assertTrue(Settlements.cap(s, 0) == 2 * Settlements.CAP[0], "twice the stores");
+                BlockPos torch = s.built.stream().map(BlockPos::of).filter(p -> level.getBlockState(p).is(Blocks.WALL_TORCH)).findFirst().orElseThrow();
+                level.setBlock(torch, com.mechanical.Mechanical.UNLIT_WALL_TORCH.get().defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.WallTorchBlock.FACING, level.getBlockState(torch).getValue(net.minecraft.world.level.block.WallTorchBlock.FACING)), 2);
+                // the plan's own burnt-out torch is lit again too
+                for (int i = 0; i < 4; i++) {
+                    Neighbours.Placement job = Settlements.nextJob(level, s);
+                    if (job != null) Settlements.place(level, s, job, null);
+                }
+                h.assertTrue(level.getBlockState(torch).is(Blocks.WALL_TORCH), "a burnt-out torch is lit again");
+                Neighbours.Settlement saved = Neighbours.Settlement.CODEC.parse(level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
+                        Neighbours.Settlement.CODEC.encodeStart(level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), s).getOrThrow()).getOrThrow();
+                h.assertTrue(saved.ware.bigStart == s.ware.bigStart && saved.stage == 4, "the village survives saving");
+                h.succeed();
+            } finally {
+                data.settlements.remove(s);
+            }
+        });
     }
 
     private static void rebuild(GameTestHelper h) {

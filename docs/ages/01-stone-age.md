@@ -2417,6 +2417,14 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   Tribe!"; högerklicka för samma ruta med Trade), eller ett besök hos ett av de andra lägren inom 300 block. Handlare
   kommer bara om spelaren vid lägret inte är fientlig och stammen handlar med hen. På vägen **nöter de marken tre gånger
   så hårt** som en spelare, så det växer fram **Worn Grass och Trodden Paths** mellan lägren.
+- **Steg 4, den större byn (sedan v0.268.0):** när palissaden står, lägret har mat (5 dagar för alla) och minst 20 trä och 10
+  sten i lagret börjar ett **nytt läger** bygga ut till en by. Det tar ungefär **40 speldagar**: en dags andel block per dag, i
+  den takt lagret räcker till (stenblock kostar sten, facklor trä). Byn får en **Fire Pit** i stället för lägerelden (NPC:erna
+  håller den tänd; en spelarstam kan inte göra den till sitt centrum), en **yttre mur** (radie 22) med port och två torn,
+  facklor längs muren och vid porten (en slocknad tänds igen av en stamfrände), **två hus** (hem för familjer före tälten), ett
+  **förråd** (lagret rymmer dubbelt så mycket), en plats för hudarbete, en för flintslagning och upptrampade stigar. Stammens
+  mark (även på webbsidans karta) följer muren, och vägar till byn börjar utanför den. Spelares block lämnas, den platsen byggs
+  inte. Meddelande när bygget börjar och när byn står. Framsteget *A Village of Their Own*.
 - **Stammarnas inriktning (sedan v0.258.0):** varje stam är bäst på något, fast för stammen: **Woodworkers** (Rough Logs,
   Firewood, bark, Sticks, Bark Basket), **Stoneworkers** (flint, Stone/Granite/Diorite/Andesite Chunks, stenverktyg),
   **Hunters** (kött, hudar, sena, Flint Spear, Crude Bow, Fur Hood, jerky, Bone Arrows), **Fishers** (Whole Cod/Salmon,
@@ -2447,7 +2455,7 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   stänga åsens bakre ände. Ett tält: sluttningar längs båda sidorna, åsar ovanpå i mitten, en Hide Canvas längst in.
 - **Avancemang** (Wilderness & Hunting): *Guests at the Fire* (första besöket), *A Night by the Fire* (låta dem sova
   över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Stores of Their Own* (ett nytt grannläger ställer
-  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *A New Generation* (ett barn föds i ett grannläger), *Every Craft* (stammarnas egna varor från alla sex inriktningar), *Best of Friends*
+  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *A New Generation* (ett barn föds i ett grannläger), *A Village of Their Own* (ett grannläger blir en by), *Every Craft* (stammarnas egna varor från alla sex inriktningar), *Best of Friends*
   (rykte 80 hos en stam), *Meat for the Pot* (en carcass som gåva till ett läger), *Peoples of the World* (gå in i en Tribe Village i vart och ett av de fyra klimaten: kallt,
   tempererat, varmt och djungel; efter *Palisade*).
 - Op: `/tribes visit` skickar ett band mot lägret där du står, `/tribes info` visar besök, lägrens nästa besök och
