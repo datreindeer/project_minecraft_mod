@@ -97,22 +97,35 @@ public final class MedievalTownTest {
     private static void mayorQuests(GameTestHelper h, com.mechanical.people.Tribe town) {
         var p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 10));
-        check(h, MayorQuests.handIn(p, town) == 10 && MayorQuests.of(p, town).delivered() == 10, "10 of 24 bread should count");
-        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 20));
+        check(h, MayorQuests.handIn(p, town) == 10 && MayorQuests.of(p, town).delivered() == 10, "10 of 64 bread should count");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 60));
         MayorQuests.handIn(p, town);
         check(h, MayorQuests.of(p, town).stage() == 1 && p.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == 6, "bread done, 6 left over");
         int rep = town.reputation(p);
         check(h, rep == MayorQuests.STANDING_PER_QUEST, "a quest should raise the standing by " + MayorQuests.STANDING_PER_QUEST + ", is " + rep);
-        MayorQuests.set(p, town, new MayorQuests.Progress(2, 0));
-        p.getInventory().add(new net.minecraft.world.item.ItemStack(com.mechanical.Ironworking.WROUGHT_IRON_INGOT.get(), 8));
+        // the roads (the stage the bread leads to): only kills near this town count
+        var middle = net.minecraft.world.level.ChunkPos.unpack(town.id.getLeastSignificantBits()).getMiddleBlockPosition(64);
+        MayorQuests.slain(p, middle.offset(MayorQuests.HUNT_REACH + 20, 0, 0));
+        MayorQuests.slain(p, middle.offset(40, 0, 0));
+        check(h, MayorQuests.of(p, town).delivered() == 1, "one of the two kills was near the town: " + MayorQuests.of(p, town).delivered());
+        // a skill quest: nothing without the level, the Tabard with it
+        int captain = MayorQuests.QUESTS.stream().map(com.mechanical.people.OakQuests.Quest::id).toList().indexOf("captain");
+        MayorQuests.set(p, town, new MayorQuests.Progress(captain, 0));
         MayorQuests.handIn(p, town);
-        check(h, p.getInventory().countItem(MayorQuests.TOWN_TABARD.get()) == 1, "the iron should give the Town Tabard");
+        check(h, MayorQuests.of(p, town).stage() == captain, "the captaincy without the Melee level");
+        p.setData(com.mechanical.skills.Skills.XP.get(), java.util.Map.of(com.mechanical.skills.Skill.MELEE.key(), com.mechanical.skills.Skills.xpForLevel(25)));
+        MayorQuests.handIn(p, town);
+        check(h, p.getInventory().countItem(MayorQuests.TOWN_TABARD.get()) == 1, "Melee 25 should give the Town Tabard");
+        for (var q : MayorQuests.QUESTS) {
+            check(h, q.item().get() != net.minecraft.world.item.Items.AIR && !q.rewards().get(0).get().isEmpty(), "quest " + q.id() + " has no icon or reward");
+            check(h, (q.task() == com.mechanical.people.OakQuests.Task.SKILL) == MayorQuests.SKILLS.containsKey(q.id()), "quest " + q.id() + " and its skill disagree");
+        }
         MayorQuests.set(p, town, new MayorQuests.Progress(MayorQuests.FRIEND_QUEST, 0));
-        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 6));
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(com.mechanical.people.StoneWatchers.item("flawless_ruby")));
         check(h, MayorQuests.handIn(p, town) == 0, "the guild's gift is only for friends of the town");
         town.addReputation(p, com.mechanical.people.Tribe.FRIENDLY);
         MayorQuests.handIn(p, town);
-        check(h, p.getInventory().countItem(MayorQuests.TOWN_SIGNET.get()) == 1, "a friend's gold should give the Town Signet");
+        check(h, p.getInventory().countItem(MayorQuests.TOWN_SIGNET.get()) == 1, "a friend's ruby should give the Town Signet");
         town.addReputation(p, -200);
         check(h, MayorQuests.closed(p, town), "a disliked player gets no tasks");
     }

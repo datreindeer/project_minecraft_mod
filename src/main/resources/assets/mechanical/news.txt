@@ -1,3 +1,3 @@
+The mayor's tasks are harder: deeds, skill levels and goods with a purpose
 New command for admins: /locate villager_town finds the nearest town
 Nine new skills and a Total Level
-Town fixes: stairs, windows, trades, narrow houses and a town map icon

@@ -11,9 +11,12 @@ import com.mechanical.Coins;
 import com.mechanical.Mechanical;
 import com.mechanical.people.OakQuests;
 import com.mechanical.people.Tribe;
+import com.mechanical.skills.Skill;
+import com.mechanical.skills.Skills;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -25,22 +28,26 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * The mayor's quest line (docs/villages-plan.md phase 6): the town's needs, one at a time, from bread for the almshouse to
- * a gift for the guild. Each town keeps its own line for each player tribe (clan.Clans#sharerOf, or the lone player); every
+ * The mayor's quest line (docs/villages-plan.md phase 6): the town's needs, one at a time, from winter bread to a ruby for
+ * your own signet; some ask for goods, one for the monsters round the town to be cut down, some for a skill level. Each town keeps its own line for each player tribe (clan.Clans#sharerOf, or the lone player); every
  * quest raises the standing with that town. The unique rewards: the Town Tabard (guards fight beside you), the Writ of the
  * Mayor's Stable (a fine horse) and the Town Signet (better prices in every town, guards greet you); the last asks to be
  * counted a friend of the town first. Shown in the quest screen the Oak Folk use (client.people.OakQuestScreen).
@@ -60,14 +67,29 @@ public final class MayorQuests extends SavedData {
         return () -> new ItemStack(item.get(), n);
     }
 
-    /** The line, easy to hard. */
+    /** The skill each {@link OakQuests.Task#SKILL} quest asks a level of (the quest's count). */
+    static final Map<String, Skill> SKILLS = Map.of("mason", Skill.MASONRY, "captain", Skill.MELEE, "charger", Skill.HUSBANDRY);
+    /** How far from the middle of a town a slain monster still counts as clearing its roads. */
+    static final int HUNT_REACH = 128;
+
+    private static OakQuests.Quest bring(String id, Supplier<? extends Item> item, int count, Supplier<ItemStack> reward) {
+        return new OakQuests.Quest(id, item, count, List.of(reward));
+    }
+
+    private static OakQuests.Quest skill(String id, Skill skill, int level, Supplier<ItemStack> reward) {
+        return new OakQuests.Quest(id, OakQuests.Task.SKILL, () -> skill.icon().getItem(), level, List.of(reward));
+    }
+
+    /** The line, easy to hard: the town's winter, its roads, its wall, its watch, and at last a place among its own. */
     public static final List<OakQuests.Quest> QUESTS = List.of(
-            new OakQuests.Quest("bread", () -> Items.BREAD, 24, List.of(give(Coins.SILVER_COIN, 2))),
-            new OakQuests.Quest("arrows", () -> Items.ARROW, 32, List.of(give(Coins.SILVER_COIN, 3))),
-            new OakQuests.Quest("iron", com.mechanical.Ironworking.WROUGHT_IRON_INGOT, 8, List.of(give(TOWN_TABARD, 1))),
-            new OakQuests.Quest("stone", () -> Items.STONE_BRICKS, 64, List.of(give(Coins.GOLD_COIN, 1))),
-            new OakQuests.Quest("hay", () -> Items.HAY_BLOCK, 16, List.of(give(STABLE_WRIT, 1))),
-            new OakQuests.Quest("gold", () -> Items.GOLD_INGOT, 6, List.of(give(TOWN_SIGNET, 1))));
+            bring("bread", () -> Items.BREAD, 64, give(Coins.SILVER_COIN, 8)),
+            new OakQuests.Quest("roads", OakQuests.Task.SLAY, () -> Items.IRON_SWORD, 30, List.of(give(Coins.GOLD_COIN, 2))),
+            skill("mason", Skill.MASONRY, 15, give(Coins.GOLD_COIN, 2)),
+            bring("mortar", com.mechanical.IronOres.LIME_MORTAR, 48, give(Coins.GOLD_COIN, 3)),
+            bring("spears", () -> Items.IRON_SPEAR, 6, give(Coins.GOLD_COIN, 4)),
+            skill("captain", Skill.MELEE, 25, give(TOWN_TABARD, 1)),
+            skill("charger", Skill.HUSBANDRY, 15, give(STABLE_WRIT, 1)),
+            bring("signet", () -> com.mechanical.people.StoneWatchers.item("flawless_ruby"), 1, give(TOWN_SIGNET, 1)));
 
     /** The last quest is only for friends of the town. */
     static final int FRIEND_QUEST = QUESTS.size() - 1;
@@ -79,7 +101,7 @@ public final class MayorQuests extends SavedData {
     }
 
     private static final Codec<MayorQuests> CODEC = Codec.unboundedMap(Codec.STRING, Progress.CODEC).xmap(MayorQuests::new, q -> q.progress);
-    private static final SavedDataType<MayorQuests> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "mayor_quests"),
+    private static final SavedDataType<MayorQuests> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "mayor_quests_v2"), // v2: the new line starts over
             () -> new MayorQuests(Map.of()), CODEC);
 
     /** "sharer/town" -> progress. */
@@ -126,13 +148,15 @@ public final class MayorQuests extends SavedData {
             return 0;
         }
         OakQuests.Quest q = QUESTS.get(p.stage());
-        int taken = take(player.getInventory(), q.item().get(), q.count() - p.delivered());
-        if (taken == 0) return 0;
-        int delivered = p.delivered() + taken;
+        boolean bring = q.task() == OakQuests.Task.BRING;
+        int taken = bring ? take(player.getInventory(), q.item().get(), q.count() - p.delivered()) : 0;
+        int delivered = bring ? p.delivered() + taken : done(q, p, player);
+        if (bring && taken == 0) return 0;
         if (delivered < q.count()) {
-            set(player, town, new Progress(p.stage(), delivered));
+            if (bring) set(player, town, new Progress(p.stage(), delivered));
             return taken;
         }
+        if (!bring) taken = q.count();
         set(player, town, new Progress(p.stage() + 1, 0));
         for (Supplier<ItemStack> r : q.rewards()) {
             ItemStack reward = r.get();
@@ -144,6 +168,34 @@ public final class MayorQuests extends SavedData {
         player.level().playSound(null, player.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0F, 1.0F);
         player.sendSystemMessage(Component.translatable("message.mechanical.mayor.done", Component.translatable("quest.mechanical.mayor." + q.id())));
         return taken;
+    }
+
+    /** How far the player has come: their own skill level, else what has been brought or slain. */
+    private static int done(OakQuests.Quest q, Progress p, Player player) {
+        return q.task() == OakQuests.Task.SKILL ? Math.min(q.count(), Skills.level(player, SKILLS.get(q.id()))) : p.delivered();
+    }
+
+    /** A monster the player slew at {@code pos}: counts for every town near it whose mayor has asked for the roads cleared. */
+    static void slain(Player player, BlockPos pos) {
+        if (!(player.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
+        MayorQuests data = get(level.getServer());
+        String mine = com.mechanical.clan.Clans.sharerOf(player) + "/";
+        for (var e : data.progress.entrySet()) {
+            Progress p = e.getValue();
+            if (!e.getKey().startsWith(mine) || p.stage() >= QUESTS.size()) continue;
+            OakQuests.Quest q = QUESTS.get(p.stage());
+            if (q.task() != OakQuests.Task.SLAY || p.delivered() >= q.count()) continue;
+            ChunkPos town = ChunkPos.unpack(java.util.UUID.fromString(e.getKey().substring(mine.length())).getLeastSignificantBits());
+            if (Math.hypot(town.getMiddleBlockX() - pos.getX(), town.getMiddleBlockZ() - pos.getZ()) > HUNT_REACH) continue;
+            e.setValue(new Progress(p.stage(), p.delivered() + 1));
+            data.setDirty();
+            player.sendOverlayMessage(Component.translatable("message.mechanical.mayor.slain", p.delivered() + 1, q.count()));
+        }
+    }
+
+    @SubscribeEvent
+    static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof Enemy && event.getSource().getEntity() instanceof ServerPlayer player) slain(player, event.getEntity().blockPosition());
     }
 
     private static int take(Inventory inv, Item item, int max) {
@@ -212,7 +264,9 @@ public final class MayorQuests extends SavedData {
         }
         Towns.award(player, "town_mayor");
         Progress p = of(player, town);
-        PacketDistributor.sendToPlayer(player, new Open(new OakQuests.Open(mayor.getId(), mayor.getDisplayName(), p.stage(), p.delivered(), false,
+        if (!get(player.level().getServer()).progress.containsKey(key(player, town))) set(player, town, p); // known now, so kills count
+        int delivered = p.stage() < QUESTS.size() ? done(QUESTS.get(p.stage()), p, player) : 0;
+        PacketDistributor.sendToPlayer(player, new Open(new OakQuests.Open(mayor.getId(), mayor.getDisplayName(), p.stage(), delivered, false,
                 town.reputation(player), false)));
     }
 
