@@ -78,6 +78,15 @@ public final class StageFour {
         return Mechanical.BARK_ROOFS.get(spruce ? "spruce" : "oak").get().defaultBlockState().setValue(BarkRoofBlock.FACING, up);
     }
 
+    /**
+     * The top of a gable wall under the roof line: a mud-brick step rising toward {@code up}. A bark roof piece is only a thin
+     * sloped board with open air under it, so a row of them over the gable leaves a see-through triangle in every block
+     * (into the house, and out under the overhang); the step fills that triangle. The overhang in front hides it.
+     */
+    private static BlockState gableTop(Direction up) {
+        return Blocks.MUD_BRICK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, up);
+    }
+
     private static void put(List<Placement> out, BlockPos p, BlockState s) {
         out.add(new Placement(p.immutable(), s));
     }
@@ -245,7 +254,7 @@ public final class StageFour {
      * A family house, 9 long and 7 deep (inside 7 by 5), its long side toward {@code front}, the door in the gable end to
      * the right of that (front.getClockWise()), under the roof's overhang: a course of field stone, two
      * courses of laid logs between upright corner posts, a steep gable roof of bark shingles (spruce or oak) with a thatch
-     * ridge, daub gables round a king post. Inside: a hearth under a smoke hole, two furred straw beds, a rug, jars, a
+     * ridge, mud-brick gables round a king post, closed under the roof by mud-brick steps. Inside: a hearth under a smoke hole, two furred straw beds, a rug, jars, a
      * rack of drying meat and some firewood. Its floor is the highest ground under it; stone and earth make up the rest.
      */
     static List<Placement> house(ServerLevel level, BlockPos m, Direction front, boolean spruce) {
@@ -253,7 +262,7 @@ public final class StageFour {
         Direction side = front.getClockWise();
         int F = Integer.MIN_VALUE;
         for (int a = -3; a <= 3; a++) for (int b = -4; b <= 4; b++) F = Math.max(F, ground(level, m.relative(front, a).relative(side, b)).getY());
-        BlockState mud = Blocks.PACKED_MUD.defaultBlockState(), ridge = spruce ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.HAY_BLOCK.defaultBlockState();
+        BlockState mud = Blocks.MUD_BRICKS.defaultBlockState(), ridge = spruce ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.HAY_BLOCK.defaultBlockState();
         int smoke = -1; // the smoke hole's spot along the ridge, over the hearth
         for (int a = -3; a <= 3; a++) {
             for (int b = -4; b <= 4; b++) {
@@ -282,7 +291,8 @@ public final class StageFour {
                 boolean gable = Math.abs(b) == 4 && Math.abs(a) <= 2;
                 if (a == 0) {
                     if (b != smoke) put(out, col.atY(hr), ridge);
-                } else put(out, col.atY(hr), roof(spruce, a > 0 ? front.getOpposite() : front));
+                } else put(out, col.atY(hr), Math.abs(b) == 4 ? gableTop(a > 0 ? front.getOpposite() : front)
+                        : roof(spruce, a > 0 ? front.getOpposite() : front));
                 if (gable) for (int y = F + 3; y < hr; y++) put(out, col.atY(y), a == 0 ? Blocks.STRIPPED_OAK_LOG.defaultBlockState() : mud);
             }
         }
@@ -345,8 +355,9 @@ public final class StageFour {
             for (int b = -3; b <= 3; b++) {
                 BlockPos col = m.relative(front, a).relative(side, b);
                 int hr = G + 4 + (3 - Math.abs(a));
-                put(out, col.atY(hr), a == 0 ? Blocks.HAY_BLOCK.defaultBlockState() : roof(false, a > 0 ? front.getOpposite() : front));
-                if (Math.abs(b) == 2 && Math.abs(a) <= 1) for (int y = G + 5; y < hr; y++) put(out, col.atY(y), Blocks.PACKED_MUD.defaultBlockState());
+                put(out, col.atY(hr), a == 0 ? Blocks.HAY_BLOCK.defaultBlockState() : Math.abs(b) == 2 && Math.abs(a) <= 2 ? gableTop(a > 0 ? front.getOpposite() : front)
+                        : roof(false, a > 0 ? front.getOpposite() : front));
+                if (Math.abs(b) == 2 && Math.abs(a) <= 1) for (int y = G + 5; y < hr; y++) put(out, col.atY(y), Blocks.MUD_BRICKS.defaultBlockState());
             }
         }
         BlockPos fl = m.atY(G + 3);

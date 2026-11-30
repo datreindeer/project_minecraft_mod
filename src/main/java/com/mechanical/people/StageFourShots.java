@@ -314,6 +314,10 @@ public final class StageFourShots {
         shot("house", day, 11.5, 2.6, 11.5, 4, 2, 16);
         shot("house_inside", day, 3.4, 1.6, 15.0, -2.5, 0.5, 17.6);
         shot("house_b", day, 11.5, 2.6, -10.5, 4, 2, -16);
+        shot("gable_door_end", day, 12, 2.4, 16.5, 4, 4.5, 16.5);
+        shot("gable_back_end", day, -11, 2.4, 17.5, -4, 4.5, 16.5);
+        shot("gable_inside", day, -1.5, 1.6, 16.5, 4, 4.8, 16.5);
+        shot("storehouse_gable", day, -16, 2.4, 8, -16, 6, 2);
         shot("storehouse", day, -11.0, 2.8, 7.5, -16, 3, -0.5);
         shot("hide_works", day, -7.0, 2.0, 14.0, -11.5, 1.0, 10.5);
         shot("knapping", day, -6.5, 2.0, -14.0, -11.5, 1.5, -10.5);
