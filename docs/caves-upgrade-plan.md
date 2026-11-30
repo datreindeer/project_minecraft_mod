@@ -1,0 +1,128 @@
+# Uppgradera grottor: plan
+
+TODO BIG #10. Bygger vidare på [underground-plan.md](underground-plan.md) (kyla, Miner, mörkrets väsen, kolsvarta grottor,
+smådjur) och [caves.md](caves.md) (tolv grottbiomer). Inget här är påbörjat. Faserna byggs i ordning, en i taget.
+
+Det som redan finns och ska återanvändas:
+- `UnlitTorchBlock` + `Wind.torchTick` (facklor som vinden släcker, tänds igen med fackla/Fire Drill/Flint and Steel).
+- `DynamicLights` (ljus i handen), `CaveDark` (regeln för "under jord").
+- `Underground.canSpawn` / `addBand` (spawn per djupband i mörker).
+- `ModBiomes.CAVES` + `gen_world_biomes.py` / `gen_caves.py` (grottbiomer och deras features).
+- `OreIndicators`, Ore Vein Map från Miner.
+
+---
+
+## Fas 1: Dålig luft, facklor slocknar på djupet
+Snabbast att bygga och störst effekt: mörkret blir en riktig resurs att hantera.
+
+- **Luftzoner** (ren funktion `Air.quality(level, pos)`, testbar): bra luft ovanför y 0, **tunn luft** y 0 till −30,
+  **dålig luft** under −30. Grottbiomer kan flytta gränsen (Flooded/Ice Caves friskare, Magma Vents sämre).
+- **Placerade facklor:** samma random tick som vinden (`Wind.torchTick`). I tunn luft slocknar de ibland (minuter),
+  i dålig luft snabbt (en halv minut). De blir `UnlitTorchBlock`, som redan finns.
+- **Fackla i handen:** brinner ner efter en tid under y 0 (snabbare djupare) och blir en **Unlit Torch** (item). Fladdrar
+  och fräser innan den slocknar, så att man hinner reagera. `DynamicLights` slutar lysa direkt.
+- **Ljus som klarar djupet**, en stege genom åldrarna:
+  | Ljus | Ålder | Klarar |
+  |---|---|---|
+  | Torch | Stone | ovanför y 0 |
+  | **Tallow Lamp** (lerskål + talg, ny) | Stone | ned till −30, drar talg |
+  | **Bronze Lantern** (ny, se `02-bronze-age.md` "Lantern / ljus") | Bronze | ned till deep rock-gränsen |
+  | Lantern / Soul Lantern | Iron | överallt |
+- Campfires och eldar slocknar på samma sätt i dålig luft, det kopplar ihop med kylan.
+- Advancements: *Thin Air* (en fackla slocknar på dig), *Steady Flame* (en lampa under −30).
+
+## Fas 2: Malmådror och Raw Ore-block
+- Vanillas stora ådror (`ore_veins_enabled`) gäller bara koppar och järn. Bygg egna **ådror** för modens metaller (tin,
+  galena/bly, guld osv.): långa slingrande band genom berget med **Raw X Block** i klumpar och fyllnadssten runt.
+- Nya block: Raw Tin Block, Raw Lead Block (och vilka metaller som saknar ett). Krossas till raw ore och kan även craftas
+  tillbaka från 9 raw.
+- Ådrorna ligger på olika djup per metall, så att djupet betyder något (tin grunt, guld djupt, det sällsynta i deep rock).
+- Ore Vein Map och `OreIndicators` pekar på de nya ådrorna.
+
+## Fas 3: Grottor som är roliga att utforska
+Varje sak får en egen kvalitetsgranskning med bild ([[quality-bar]]). Hellre få och snygga än många och fula.
+- **Landmärkesgrottor:** sällsynta stora salar (stora hålrum, pelare, underjordisk sjö med vattenfall), raviner med
+  hängbroar av rep och djupa schakt. Görs genom att justera grottornas density functions, inte bara med features.
+- **Smått skräp och fynd:** stalagmiter av modens stenar, rasmassor med lösa stenar, fossiler i väggarna (ger ben och
+  sällsynt en Fossil-trofé), grottsvamp (ätbar, några giftiga), pölar med droppvatten och rötter som hänger genom taket.
+- **Spår av folk:** övergivna gruvgångar med ruttna stöttor (byter ut vanillas mineshafts mot stenålderns stil), ett
+  rasat Miner-läger med kista, offerplatser och benhögar längre ned.
+- **Ljud:** droppande vatten, eko och långt borta muller. Mer ju djupare man är.
+
+## Fas 4: Fler väsen som bara finns under jord
+Fyller luckorna i djuptabellen och ger det nya djupet sina invånare. Alla får eget Carcass och egna produkter, utom
+magiska väsen.
+- **y 40 till 0:** Cave Cricket-svärmar (ofarliga, men ljudet lockar Vittra) och Olm (blind grottödla i sjöar, ger ett
+  läkande slem).
+- **y 0 till −60:** **Bergsrå** (bergets motsvarighet till skogsrået): hörs locka längre in i grottan och leder vilse.
+  Inget kadaver.
+- **Deep rock (−60 till −80):** **Dvärgar**: en sällsynt handelsfolk som håller sina gångar upplysta, köper raw ore och
+  säljer bättre verktyg och lampor. Ett bra motstycke till faran.
+- **Underjorden (under −80):** eldväsen ur nordisk myt, **Muspelsväsen** (eldjättarnas småfolk). Längre fram eventuellt
+  en boss, **Surt**.
+
+## Fas 5: Deep rock-bandet (−60 till −80)
+- Nytt block **Deep Rock** (svart, mycket hårt, inte bedrock): kräver en Iron-pickaxe och är långsamt att hacka. Det
+  finns Cobbled, Polished, Bricks, stairs/slab/wall som för andra stenar.
+- Bedrock-golvet vid −64 tas bort. Deep Rock tar över gradvis från −56 (blandat med deepslate) och är helt fast från
+  −64 till −80, med få och trånga grottor. Det ska kännas som att borra sig igenom.
+- Här finns de sällsyntaste ådrorna och dvärgarnas gångar.
+
+## Fas 6: Underjorden, nether under världen (under −80)
+Det största steget. Kräver att världen blir djupare.
+
+**Världen nedåt:** override av `minecraft:dimension_type/overworld` och `noise_settings/overworld`. Förslag:
+`min_y −256` (i dag −64), alltså 576 block hög.
+| y | Lager |
+|---|---|
+| −56 till −80 | Deep Rock (fas 5) |
+| −80 till −100 | Underjordens tak: netherrack och basalt, droppande lava |
+| −100 till −220 | stora öppna nether-salar |
+| −220 | lavahav |
+| −256 | bedrock-golv |
+
+**Teknik (känd risk, provas först i en spike):**
+- **Terrängen:** under −80 blandas `final_density` över till nether-lik grottdensitet (som vanillas nether
+  `base_3d_noise`) med en y-gradient.
+- **Vätskor:** vanillas aquifer lägger **lava i alla grottor under y −54** (hårdkodat i `NoiseBasedChunkGenerator`). Det
+  måste ändras med en mixin så att lavan ligger vid −220 i stället.
+- **Biomer:** mixin i overworldens biomkälla. Under y −80 väljs nether-biomer (Nether Wastes, Crimson/Warped Forest,
+  Soul Sand Valley, Basalt Deltas) efter egen brus. Då följer dimma, partiklar, musik och spawns med automatiskt.
+- **Ytregler:** netherns surface rules kopieras in med ett y-villkor.
+- **Strukturer:** Nether Fortress och Bastion kan placeras i de djupa biomerna.
+- **Gamla världen (AmandaTest):** chunks som redan finns har bedrock vid −64 och **luft under**. Två vägar: (a) låt dem
+  vara, så att bedrock stänger av och djupet bara finns under nygenererat land (samma regel som terrängplanen), eller
+  (b) retrogen: vanilla har `BelowZeroRetrogen` från 1.18, som fyllde på under gamla chunks. Det kan gå att återanvända,
+  men det måste provas.
+- **Prestanda:** 36 sektioner per chunk i stället för 24. Det mesta är massiv sten, som lagras billigt, men det tar
+  längre tid att generera. Det mäts i spiken.
+
+## Fas 7: Klienten ritar bara den värld man är i
+- När man är i Underjorden (under −96) ritar klienten inga sektioner ovanför −64, och när man är ovanför −40 ritar den
+  inget under −96. Deep Rock-bandet är massivt, så det syns aldrig att något saknas.
+- Det görs med en mixin där klienten samlar ihop vilka sektioner den ska rita (section occlusion graph). Sektionerna som
+  hoppas över kompileras inte heller, vilket sparar både GPU och CPU.
+- Himlen ritas inte i Underjorden (biomdimman tar över).
+- Servern skickar fortfarande hela chunken. Att hoppa över sektioner i nätverket går, men väntar tills det behövs.
+
+---
+
+## Ordning och storlek
+1. Fas 1 facklor/luft: liten, en worktree.
+2. Fas 2 ådror: medel, kan köras parallellt med fas 1.
+3. Fas 3 grottinnehåll: medel–stor, i vågor med granskning.
+4. Fas 4 väsen: medel per väsen.
+5. **Spike för fas 5–6** i en worktree med en ny testvärld: djupare värld, aquifer-lavan, biomväxlingen, retrogen och
+   prestanda. Sedan beslut.
+6. Fas 5 + 6: stor.
+7. Fas 7: liten–medel, men bara meningsfull efter fas 6.
+
+## Beslut (2026-11-30)
+- Underjorden **ersätter** Nether-dimensionen: portaler stängs av, och Fortress/Bastion flyttar ned.
+- Gamla chunks i AmandaTest: **retrogen provas i spiken**. Om det inte går blir det (a), inget djup under gammal mark.
+- Facklor: tunn luft från **y 0**, dålig luft från **−30** (som i fas 1).
+- Deep Rock kräver en **Iron**-pickaxe.
+- En Torch i handen under y 0 **brinner ner till en Unlit Torch** och kan tändas igen.
+- Alla föreslagna väsen ska med: Cave Cricket, Olm, Bergsrå, Dvärgar, Muspelsväsen och Surt.
+- Världen ska ned till **y −256**.
+- Fas 1 och fas 2 byggs först, **parallellt** i varsin worktree.
