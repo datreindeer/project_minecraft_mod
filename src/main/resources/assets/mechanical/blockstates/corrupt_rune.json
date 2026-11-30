@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/corrupt_rune_0"
+      },
+      {
+        "model": "mechanical:block/corrupt_rune_1"
+      },
+      {
+        "model": "mechanical:block/corrupt_rune_2"
+      },
+      {
+        "model": "mechanical:block/corrupt_rune_3"
+      }
+    ]
+  }
+}

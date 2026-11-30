@@ -534,6 +534,7 @@ public class CarcassEntity extends HeavyLoad implements IEntityWithComplexSpawn 
         boolean hung = hungAt() != null;
         if (spoiled()) player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mechanical.carcass.spoiled"));
         Butchery.dropInner(level, this, animal, knife.yieldMultiplier(), trophy, hung, aged(), spoiled());
+        if (!spoiled()) com.mechanical.people.OakQuests.butchered(player, animal); // the Stone Watchers' hunt
         if (!spoiled() && SkillPerks.SLAUGHTER_MEAT.roll(player)) spawnAtLocation(level, new ItemStack(Butchery.yieldFor(animal).meat().get()));
         if (knife.tier() >= KnifeItem.RITUAL && !spoiled()) Butchery.dropRitual(level, this, animal); // the fine parts (F4)
         spill(level, 2, 10); // a pool around the remains

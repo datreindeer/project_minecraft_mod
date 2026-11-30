@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.mechanical.FirePit;
@@ -15,7 +16,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -48,12 +52,17 @@ import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -66,6 +75,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
 /**
@@ -73,7 +83,9 @@ import net.neoforged.neoforge.registries.DeferredBlock;
  * other. Pairs come from the world seed alone (one try per {@link #REGION}-block region, both ends on land), so either end
  * knows where the other is before that chunk exists. Each end stands at a chunk centre and is built by the feature when its
  * chunk generates; a far end in a chunk that was generated before (an old world) is built when someone first travels to it.
- * The stone takes its look from the biome it stands in. Data, models, advancements: scripts/gen_waystone.py;
+ * The stone takes its look from the biome it stands in. Its platform is a 5 x 5 turning rune circle ({@link SigilBlock})
+ * ringed by carved steps ({@link StepBlock}), with a plinth and a crystal pylon ({@link PylonBlock}) at each corner whose
+ * beam holds the stone (client.PylonBeamRenderer); a Stone Watcher (people.StoneWatchers) keeps it. Data, models, advancements: scripts/gen_waystone.py;
  * textures: scripts/gen_waystone_textures.py.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
@@ -124,8 +136,52 @@ public final class Waystones {
     /** Unbreakable like bedrock: no hardness, blast proof, pistons cannot move it, no drop. */
     public static final DeferredBlock<WaystoneBlock> WAYSTONE = Mechanical.BLOCKS.registerBlock("waystone", WaystoneBlock::new,
             p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
-                    .sound(SoundType.DEEPSLATE_BRICKS).lightLevel(s -> s.getValue(PART) == Part.LOWER ? 3 : 6).noOcclusion()
-                    .isValidSpawn((s, l, pos, e) -> false));
+                    .sound(SoundType.DEEPSLATE_BRICKS).lightLevel(s -> s.getValue(PART) == Part.LOWER ? 3 : s.getValue(PART) == Part.MIDDLE ? 6 : 11)
+                    .noOcclusion().randomTicks().isValidSpawn((s, l, pos, e) -> false));
+
+    /** The stone pairs this player has travelled between, each as the lower of its two ends' columns. */
+    public static final Supplier<AttachmentType<List<Long>>> PAIRS_USED = Mechanical.ATTACHMENTS.register("waystone_pairs_used",
+            () -> AttachmentType.<List<Long>>builder(() -> List.of()).serialize(Codec.LONG.listOf().fieldOf("pairs")).copyOnDeath().build());
+
+    public static int pairsUsed(Player player) {
+        return player.getData(PAIRS_USED).size();
+    }
+
+    /** Notes the pair between columns a and b (either way round is the same pair). */
+    public static void travelled(Player player, BlockPos a, BlockPos b) {
+        long pair = Math.min(BlockPos.asLong(a.getX(), 0, a.getZ()), BlockPos.asLong(b.getX(), 0, b.getZ()));
+        List<Long> used = player.getData(PAIRS_USED);
+        if (used.contains(pair)) return;
+        List<Long> more = new java.util.ArrayList<>(used);
+        more.add(pair);
+        player.setData(PAIRS_USED, List.copyOf(more));
+    }
+
+    /** Which piece of the 5 x 5 rune circle: (dz + 2) * 5 + (dx + 2) from the stone, north up. */
+    public static final IntegerProperty TILE = IntegerProperty.create("tile", 0, 24);
+    /** How far the platform reaches from the stone. */
+    public static final int PLATFORM = 3;
+    public static final DeferredBlock<SigilBlock> SIGIL = Mechanical.BLOCKS.registerBlock("waystone_sigil", SigilBlock::new,
+            p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
+                    .sound(SoundType.DEEPSLATE_TILES).lightLevel(s -> 7).isValidSpawn((s, l, pos, e) -> false));
+    public static final DeferredBlock<PylonBlock> PYLON = Mechanical.BLOCKS.registerBlock("waystone_pylon", PylonBlock::new,
+            p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
+                    .sound(SoundType.AMETHYST).lightLevel(s -> 10).noOcclusion().isValidSpawn((s, l, pos, e) -> false));
+    /** The step round the circle; its carved, lit face looks outward. */
+    public static final DeferredBlock<StepBlock> STEP = Mechanical.BLOCKS.registerBlock("waystone_step", StepBlock::new,
+            p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
+                    .sound(SoundType.DEEPSLATE_TILES).lightLevel(s -> 5).noOcclusion().isValidSpawn((s, l, pos, e) -> false));
+    /** The carved block a pylon stands on. */
+    public static final DeferredBlock<PlinthBlock> PLINTH = Mechanical.BLOCKS.registerBlock("waystone_plinth", PlinthBlock::new,
+            p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
+                    .sound(SoundType.DEEPSLATE_BRICKS).lightLevel(s -> 7).isValidSpawn((s, l, pos, e) -> false));
+    public static final Supplier<BlockEntityType<PylonBlockEntity>> PYLON_ENTITY = Mechanical.BLOCK_ENTITIES.register("waystone_pylon",
+            () -> new BlockEntityType<>(PylonBlockEntity::new, PYLON.get()));
+    private static final int[][] CORNERS = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
+
+    /** The column (y 0) of the waystone this player last used, for the Homeward Rune; (0, 0, 0) for none. */
+    public static final Supplier<AttachmentType<BlockPos>> LAST_STONE = Mechanical.ATTACHMENTS.register("last_waystone",
+            () -> AttachmentType.<BlockPos>builder(() -> BlockPos.ZERO).serialize(BlockPos.CODEC.fieldOf("pos")).copyOnDeath().build());
 
     /** Pair of ends per (seed, region), in chunk coordinates {ax, az, bx, bz}; empty when the region has none. */
     private static final Map<Key, int[]> PAIRS = new ConcurrentHashMap<>();
@@ -228,27 +284,100 @@ public final class Waystones {
         while (!level.getFluidState(new BlockPos(x, y, z)).isEmpty() && y < g.getY() + 16) y++;
         BlockPos c = new BlockPos(x, y, z);
         Look look = look(level.getBiome(c));
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                int d2 = dx * dx + dz * dz;
-                if (d2 > 5) continue;
+        for (int dx = -PLATFORM; dx <= PLATFORM; dx++) {
+            for (int dz = -PLATFORM; dz <= PLATFORM; dz++) {
+                BlockState top = piece(look, dx, dz);
+                if (top == null) continue;
                 BlockPos p = c.offset(dx, 0, dz);
                 for (int h = 1; h <= 5; h++) if (!level.getBlockState(p.above(h)).isAir()) StoneAgeFeature.set(level, p.above(h), StoneAgeFeature.AIR);
-                BlockState top = d2 <= 2 ? daisBlock(look, random) : look.edge.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM);
                 StoneAgeFeature.set(level, p, top);
                 BlockPos q = p.below();
                 for (int i = 0; i < 24 && q.getY() > level.getMinY() && (!level.getBlockState(q).isSolid() || !level.getFluidState(q).isEmpty()); i++, q = q.below())
-                    StoneAgeFeature.set(level, q, look.fill.defaultBlockState());
+                    StoneAgeFeature.set(level, q, i == 0 ? daisBlock(look, random) : look.fill.defaultBlockState());
             }
         }
+        for (int[] k : CORNERS) StoneAgeFeature.set(level, c.offset(k[0], 1, k[1]), PYLON.get().defaultBlockState().setValue(LOOK, look));
         BlockState stone = WAYSTONE.get().defaultBlockState().setValue(LOOK, look).setValue(HorizontalDirectionalBlock.FACING, face);
         level.setBlock(c.above(), stone.setValue(PART, Part.LOWER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         level.setBlock(c.above(2), stone.setValue(PART, Part.MIDDLE), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         level.setBlock(c.above(3), stone.setValue(PART, Part.UPPER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        Decor.rocks(level, random, c.above(), 2 + random.nextInt(3), 3, 4.5, Decor.looseFor(look.fill.defaultBlockState()));
+        Decor.rocks(level, random, c.above(), 2 + random.nextInt(3), 5, 6.5, Decor.looseFor(look.fill.defaultBlockState()));
         return c.above();
     }
 
+
+    /** The platform's block at (dx, dz) from the stone, one below its foot; null where the platform has none. */
+    private static BlockState piece(Look look, int dx, int dz) {
+        int ax = Math.abs(dx), az = Math.abs(dz), far = Math.max(ax, az);
+        if (far > PLATFORM || ax == PLATFORM && az == PLATFORM) return null;
+        if (far == PLATFORM) {
+            Direction out = ax == PLATFORM ? (dx > 0 ? Direction.EAST : Direction.WEST) : (dz > 0 ? Direction.SOUTH : Direction.NORTH);
+            return STEP.get().defaultBlockState().setValue(LOOK, look).setValue(HorizontalDirectionalBlock.FACING, out);
+        }
+        if (ax == 2 && az == 2) return PLINTH.get().defaultBlockState().setValue(LOOK, look);
+        return SIGIL.get().defaultBlockState().setValue(LOOK, look).setValue(TILE, (dz + 2) * 5 + dx + 2);
+    }
+
+    /**
+     * Brings a stone built earlier up to today's platform. Only its own older platform blocks are replaced; the outer
+     * steps and the pylons go up only where there is room on solid ground, so nothing a player built there is touched.
+     */
+    public static void dress(ServerLevel level, BlockPos base) {
+        Look look = level.getBlockState(base).getValue(LOOK);
+        for (int dx = -PLATFORM; dx <= PLATFORM; dx++)
+            for (int dz = -PLATFORM; dz <= PLATFORM; dz++) {
+                BlockState want = piece(look, dx, dz);
+                if (want == null) continue;
+                BlockPos p = base.offset(dx, -1, dz);
+                BlockState s = level.getBlockState(p);
+                if (s == want) continue;
+                boolean ours = s.is(SIGIL.get()) || s.is(STEP.get()) || s.is(PLINTH.get());
+                boolean oldDais = Math.max(Math.abs(dx), Math.abs(dz)) < PLATFORM && (s.is(look.dais) || s.is(Blocks.CRACKED_STONE_BRICKS)
+                        || s.is(Blocks.MOSSY_STONE_BRICKS) || s.is(Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS)
+                        || s.is(look.edge) && s.getValue(SlabBlock.TYPE) == SlabType.BOTTOM);
+                if (ours || oldDais || want.is(STEP.get()) && room(level, p)) level.setBlockAndUpdate(p, want);
+            }
+        for (int[] k : CORNERS) {
+            BlockPos p = base.offset(k[0], 0, k[1]);
+            if (level.getBlockState(p).is(PYLON.get())) {
+                if (!level.getChunkAt(p).getBlockEntities().containsKey(p) && level.getBlockEntity(p) != null) // one set before it had a beam
+                    level.sendBlockUpdated(p, level.getBlockState(p), level.getBlockState(p), Block.UPDATE_CLIENTS);
+            } else if (room(level, p)) level.setBlockAndUpdate(p, PYLON.get().defaultBlockState().setValue(LOOK, look));
+        }
+    }
+
+    private static boolean room(Level level, BlockPos p) {
+        BlockState here = level.getBlockState(p);
+        return here.canBeReplaced() && here.getFluidState().isEmpty() && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP);
+    }
+
+    /** Keeps the stone at {@code base} whole: today's platform, and its Watcher. */
+    public static void tend(ServerLevel level, BlockPos base) {
+        dress(level, base);
+        com.mechanical.people.StoneWatchers.ensure(level, base);
+    }
+
+    /**
+     * Tends every stone near {@code at} (the world's pairs and those set by hand). Asked for each player every second, so
+     * a stone has its Watcher as soon as someone can see it, also right after travelling there.
+     */
+    public static void tendAround(ServerLevel level, BlockPos at) {
+        if (level.dimension() != Level.OVERWORLD) return;
+        int cx = at.getX() >> 4, cz = at.getZ() >> 4;
+        for (int x = cx - 3; x <= cx + 3; x++)
+            for (int z = cz - 3; z <= cz + 3; z++)
+                if (level.hasChunk(x, z) && partner(level, x, z) != null) tendColumn(level, x * 16 + 8, z * 16 + 8);
+        for (long key : List.copyOf(Links.get(level).ends.keySet())) {
+            BlockPos p = BlockPos.of(key);
+            if (Math.abs(p.getX() - at.getX()) <= 56 && Math.abs(p.getZ() - at.getZ()) <= 56 && level.hasChunk(p.getX() >> 4, p.getZ() >> 4))
+                tendColumn(level, p.getX(), p.getZ());
+        }
+    }
+
+    private static void tendColumn(ServerLevel level, int x, int z) {
+        BlockPos base = findStone(level, x, z);
+        if (base != null) tend(level, base);
+    }
 
     private static BlockState daisBlock(Look look, RandomSource random) {
         if (look == Look.GREY && random.nextInt(4) == 0) return (random.nextBoolean() ? Blocks.CRACKED_STONE_BRICKS : Blocks.MOSSY_STONE_BRICKS).defaultBlockState();
@@ -275,7 +404,8 @@ public final class Waystones {
             int cx = origin.getX() >> 4, cz = origin.getZ() >> 4;
             int[] other = partner(level.getSeed(), generator, level.getLevel().getChunkSource().randomState(), cx, cz);
             if (other == null) return false;
-            build(level, cx * 16 + 8, cz * 16 + 8, toward(cx, cz, other[0], other[1]), random);
+            BlockPos base = build(level, cx * 16 + 8, cz * 16 + 8, toward(cx, cz, other[0], other[1]), random);
+            com.mechanical.people.StoneWatchers.spawn(level, level.getLevel(), base, net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
             return true;
         }
     }
@@ -317,7 +447,8 @@ public final class Waystones {
         Links links = Links.get(level);
         for (BlockPos[] end : new BlockPos[][] {{a, b}, {b, a}}) {
             BlockPos here = end[0], there = end[1];
-            build(level, here.getX(), here.getZ(), toward(here.getX(), here.getZ(), there.getX(), there.getZ()), level.getRandom());
+            BlockPos base = build(level, here.getX(), here.getZ(), toward(here.getX(), here.getZ(), there.getX(), there.getZ()), level.getRandom());
+            tend(level, base);
             links.ends.put(BlockPos.asLong(here.getX(), 0, here.getZ()), BlockPos.asLong(there.getX(), 0, there.getZ()));
             com.mechanical.dashboard.Landmarks.add(level, "waystone", here.getX(), here.getZ());
         }
@@ -373,6 +504,7 @@ public final class Waystones {
             if (level.dimension() == Level.OVERWORLD) com.mechanical.dashboard.Landmarks.add(level, "waystone", x, z);
         }
         Direction face = level.getBlockState(base).getValue(HorizontalDirectionalBlock.FACING);
+        tend(level, base);
         Look look = level.getBlockState(base).getValue(LOOK);
         List<Entity> rig = RigTravel.rig(entity);
         BlockPos stand;
@@ -402,37 +534,55 @@ public final class Waystones {
         level.playSound(null, at, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 0.6F);
     }
 
-    /** /waystone: the nearest pair to you (both ends and how far apart), for admins and for checking worldgen. */
-    @SubscribeEvent
-    static void registerCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("waystone").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> {
-            ServerLevel level = ctx.getSource().getLevel();
-            var pos = ctx.getSource().getPosition();
-            int rx0 = Math.floorDiv((int) pos.x, REGION), rz0 = Math.floorDiv((int) pos.z, REGION);
-            int[] best = null;
-            double bestD = Double.MAX_VALUE;
-            for (int rx = rx0 - 1; rx <= rx0 + 1; rx++)
-                for (int rz = rz0 - 1; rz <= rz0 + 1; rz++) {
-                    int[] p = pair(level, rx, rz);
-                    if (p.length == 0) continue;
-                    for (int e = 0; e < 4; e += 2) {
-                        double d = Math.hypot(p[e] * 16 + 8 - pos.x, p[e + 1] * 16 + 8 - pos.z);
-                        if (d < bestD) {
-                            bestD = d;
-                            best = e == 0 ? p : new int[] {p[2], p[3], p[0], p[1]};
-                        }
+    /** The nearest end of a world pair to {@code pos} as {that end, its twin} in chunk coordinates, or null. */
+    private static int[] nearestPair(ServerLevel level, Vec3 pos) {
+        int rx0 = Math.floorDiv((int) pos.x, REGION), rz0 = Math.floorDiv((int) pos.z, REGION);
+        int[] best = null;
+        double bestD = Double.MAX_VALUE;
+        for (int rx = rx0 - 1; rx <= rx0 + 1; rx++)
+            for (int rz = rz0 - 1; rz <= rz0 + 1; rz++) {
+                int[] p = pair(level, rx, rz);
+                if (p.length == 0) continue;
+                for (int e = 0; e < 4; e += 2) {
+                    double d = Math.hypot(p[e] * 16 + 8 - pos.x, p[e + 1] * 16 + 8 - pos.z);
+                    if (d < bestD) {
+                        bestD = d;
+                        best = e == 0 ? p : new int[] {p[2], p[3], p[0], p[1]};
                     }
                 }
+            }
+        return best;
+    }
+
+    /** The column (y 0) of the world's nearest waystone, or null. */
+    public static BlockPos nearest(ServerLevel level, Vec3 pos) {
+        int[] p = nearestPair(level, pos);
+        return p == null ? null : new BlockPos(p[0] * 16 + 8, 0, p[1] * 16 + 8);
+    }
+
+    /** A column as clickable [x, ~, z] that puts the teleport command in the chat box, like vanilla /locate. */
+    private static Component place(int x, int z) {
+        return ComponentUtils.wrapInSquareBrackets(Component.literal(x + ", ~, " + z)).withStyle(s -> s.withColor(ChatFormatting.GREEN)
+                .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + x + " ~ " + z)));
+    }
+
+    /** /locate waystone: the nearest pair to you (both ends and how far apart), for admins and for checking worldgen. */
+    @SubscribeEvent
+    static void registerCommands(RegisterCommandsEvent event) {
+        // Brigadier merges this into vanilla's /locate
+        event.getDispatcher().register(Commands.literal("locate").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.literal("waystone").executes(ctx -> {
+            ServerLevel level = ctx.getSource().getLevel();
+            int[] best = nearestPair(level, ctx.getSource().getPosition());
             if (best == null) {
                 ctx.getSource().sendFailure(Component.literal("No waystone pair nearby"));
                 return 0;
             }
             int[] b = best;
             int dist = (int) Math.round(16 * Math.hypot(b[2] - b[0], b[3] - b[1]));
-            ctx.getSource().sendSuccess(() -> Component.literal("Waystone " + (b[0] * 16 + 8) + " " + (b[1] * 16 + 8) + " <-> "
-                    + (b[2] * 16 + 8) + " " + (b[3] * 16 + 8) + " distance " + dist), false);
+            ctx.getSource().sendSuccess(() -> Component.literal("Waystone ").append(place(b[0] * 16 + 8, b[1] * 16 + 8)).append(" <-> ")
+                    .append(place(b[2] * 16 + 8, b[3] * 16 + 8)).append(" distance " + dist), false);
             return dist;
-        }));
+        })));
     }
 
     // ------------------------------------------------------------------ the block
@@ -478,6 +628,7 @@ public final class Waystones {
         public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.LivingEntity by, net.minecraft.world.item.ItemStack stack) {
             level.setBlock(pos.above(), state.setValue(PART, Part.MIDDLE), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             level.setBlock(pos.above(2), state.setValue(PART, Part.UPPER), Block.UPDATE_ALL);
+            if (level instanceof ServerLevel server) com.mechanical.people.StoneWatchers.ensure(server, pos); // no platform: placed by hand
         }
 
         /** A part whose neighbour part is gone goes too (only creative can remove a part). */
@@ -490,6 +641,12 @@ public final class Waystones {
                     || dir == Direction.DOWN && needDown && !(neighbour.is(this) && neighbour.getValue(PART).ordinal() == part.ordinal() - 1))
                 return Blocks.AIR.defaultBlockState();
             return super.updateShape(state, level, ticks, pos, dir, nPos, neighbour, random);
+        }
+
+        /** A stone without its Watcher (built before them, or lost) gets one. */
+        @Override
+        protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            tend(level, pos.below(state.getValue(PART).ordinal()));
         }
 
         @Override
@@ -514,6 +671,8 @@ public final class Waystones {
                 sp.sendOverlayMessage(Component.translatable("block.mechanical.waystone.no_room"));
                 return InteractionResult.CONSUME;
             }
+            sp.setData(LAST_STONE, new BlockPos(base.getX(), 0, base.getZ()));
+            travelled(sp, base, to);
             FirePit.award(sp, "wilderness/waystone");
             return InteractionResult.SUCCESS;
         }
@@ -534,6 +693,14 @@ public final class Waystones {
                     level.addParticle(new DustParticleOptions(look.glow, 0.5F + random.nextFloat() * 0.4F), fx + (random.nextFloat() - 0.5) * 0.5,
                             fy + (random.nextFloat() - 0.5) * 0.6, fz + (random.nextFloat() - 0.5) * 0.5, 0, 0.02, 0);
             }
+            if (upper) // sparks drifting out of the gems
+                for (Direction side : new Direction[] {face, face.getOpposite()}) {
+                    if (random.nextInt(3) != 0) continue;
+                    level.addParticle(com.mechanical.people.StoneWatchers.mote(look.glow), pos.getX() + 0.5 + side.getStepX() * 0.45,
+                            pos.getY() + 0.31 + (random.nextFloat() - 0.5) * 0.3, pos.getZ() + 0.5 + side.getStepZ() * 0.45,
+                            side.getStepX() * 0.04 + (random.nextFloat() - 0.5) * 0.04, 0.005 + random.nextFloat() * 0.03,
+                            side.getStepZ() * 0.04 + (random.nextFloat() - 0.5) * 0.04);
+                }
             if (upper && random.nextInt(14) == 0)
                 level.addParticle(ParticleTypes.END_ROD, pos.getX() + 0.5 + (random.nextFloat() - 0.5) * 0.3, pos.getY() + 1.0, pos.getZ() + 0.5 + (random.nextFloat() - 0.5) * 0.3,
                         0, 0.01 + random.nextFloat() * 0.02, 0);
@@ -542,6 +709,123 @@ public final class Waystones {
             if (upper && random.nextInt(90) == 0)
                 level.playLocalSound(pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.6F, 0.5F + random.nextFloat() * 0.3F, false);
         }
+    }
+
+    /** A ninth of the rune circle under the stone: carved floor with light running through it. Sparks rise off it. */
+    public static final class SigilBlock extends Block {
+        public SigilBlock(Properties p) {
+            super(p);
+            registerDefaultState(defaultBlockState().setValue(LOOK, Look.GREY).setValue(TILE, 4));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(LOOK, TILE);
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (state.getValue(TILE) != 4 && random.nextInt(4) == 0)
+                level.addParticle(com.mechanical.people.StoneWatchers.mote(state.getValue(LOOK).glow), pos.getX() + random.nextDouble(),
+                        pos.getY() + 1.05, pos.getZ() + random.nextDouble(), 0, 0.015 + random.nextFloat() * 0.025, 0);
+        }
+    }
+
+    /** The step round the rune circle: half a block, a gold lip and lit runes on its outer face. */
+    public static final class StepBlock extends HorizontalDirectionalBlock {
+        private static final VoxelShape SHAPE = box(0, 0, 0, 16, 8, 16);
+
+        public StepBlock(Properties p) {
+            super(p);
+            registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(LOOK, Look.GREY));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, LOOK);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+    }
+
+    public static final class PlinthBlock extends Block {
+        public PlinthBlock(Properties p) {
+            super(p);
+            registerDefaultState(defaultBlockState().setValue(LOOK, Look.GREY));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(LOOK);
+        }
+    }
+
+    /** A carved post with a crystal floating over it, which feeds a beam into the stone; sparks wind round the crystal. */
+    public static final class PylonBlock extends Block implements EntityBlock {
+        private static final VoxelShape SHAPE = Shapes.or(box(3, 0, 3, 13, 3, 13), box(5, 3, 5, 11, 12, 11));
+        /** The middle of the floating crystal above the pylon's corner. */
+        public static final double CRYSTAL = 19.0 / 16;
+
+        public PylonBlock(Properties p) {
+            super(p);
+            registerDefaultState(defaultBlockState().setValue(LOOK, Look.GREY));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(LOOK);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new PylonBlockEntity(pos, state);
+        }
+
+        /** Client only: motes riding the beam from the crystal into the stone's gem. */
+        @Override
+        public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+            if (!level.isClientSide()) return null;
+            return (l, pos, s, be) -> {
+                if (l.getRandom().nextInt(4) != 0) return;
+                Vec3 to = beamTarget(l, pos);
+                if (to == null) return;
+                Vec3 from = new Vec3(pos.getX() + 0.5, pos.getY() + CRYSTAL, pos.getZ() + 0.5), way = to.subtract(from);
+                Vec3 at = from.add(way.scale(l.getRandom().nextDouble() * 0.7)), go = way.normalize().scale(0.09);
+                l.addParticle(com.mechanical.people.StoneWatchers.mote(s.getValue(LOOK).glow), at.x, at.y, at.z, go.x, go.y, go.z);
+            };
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (random.nextInt(2) == 0)
+                level.addParticle(com.mechanical.people.StoneWatchers.orbit(state.getValue(LOOK).glow), pos.getX() + 0.5, pos.getY() + 0.9,
+                        pos.getZ() + 0.5, 0.4, 0.012, random.nextDouble() * Math.PI * 2);
+        }
+    }
+
+    /** Holds nothing: it is there for the beam to be drawn from. */
+    public static final class PylonBlockEntity extends BlockEntity {
+        public PylonBlockEntity(BlockPos pos, BlockState state) {
+            super(PYLON_ENTITY.get(), pos, state);
+        }
+    }
+
+    /** The gem of the stone a pylon at {@code pylon} stands at a corner of, or null. */
+    public static Vec3 beamTarget(BlockGetter level, BlockPos pylon) {
+        for (int[] k : CORNERS) {
+            BlockPos p = pylon.offset(k[0], 0, k[1]);
+            BlockState s = level.getBlockState(p);
+            if (s.is(WAYSTONE.get()) && s.getValue(PART) == Part.LOWER) return new Vec3(p.getX() + 0.5, p.getY() + 2.31, p.getZ() + 0.5);
+        }
+        return null;
     }
 
     private Waystones() {}

@@ -327,6 +327,16 @@ public final class Butchery {
             if (random.nextFloat() < e.chance()) drop(level, at, e.item().get(), e.min() + random.nextInt(e.max() - e.min() + 1));
     }
 
+    /** Farm animals (the {@code mechanical:domestic} entity tag) and the beasts people keep to ride or carry. */
+    public static boolean isDomestic(EntityType<?> animal) {
+        var kept = java.util.Set.of(net.minecraft.world.entity.EntityTypes.HORSE, net.minecraft.world.entity.EntityTypes.DONKEY,
+                net.minecraft.world.entity.EntityTypes.MULE, net.minecraft.world.entity.EntityTypes.LLAMA,
+                net.minecraft.world.entity.EntityTypes.TRADER_LLAMA, net.minecraft.world.entity.EntityTypes.CAMEL,
+                net.minecraft.world.entity.EntityTypes.MOOSHROOM);
+        return kept.contains(animal) || animal.builtInRegistryHolder().is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "domestic")));
+    }
+
     /** Cost in meat units (1 unit = 1 scrap = 1 Smoked Meat) of a Haunch, Ribs and Loin, and how many of each one body has. */
     static final int[] CUT_UNITS = {3, 2, 2}, CUT_MAX = {4, 2, 2};
 

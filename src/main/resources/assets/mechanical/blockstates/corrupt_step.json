@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/corrupt_step"
+    },
+    "facing=east": {
+      "model": "mechanical:block/corrupt_step",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/corrupt_step",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/corrupt_step",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,529 @@
+{
+  "variants": {
+    "look=mossy,tile=0": {
+      "model": "mechanical:block/waystone_sigil_mossy_0"
+    },
+    "look=mossy,tile=1": {
+      "model": "mechanical:block/waystone_sigil_mossy_1"
+    },
+    "look=mossy,tile=2": {
+      "model": "mechanical:block/waystone_sigil_mossy_2"
+    },
+    "look=mossy,tile=3": {
+      "model": "mechanical:block/waystone_sigil_mossy_3"
+    },
+    "look=mossy,tile=4": {
+      "model": "mechanical:block/waystone_sigil_mossy_4"
+    },
+    "look=mossy,tile=5": {
+      "model": "mechanical:block/waystone_sigil_mossy_5"
+    },
+    "look=mossy,tile=6": {
+      "model": "mechanical:block/waystone_sigil_mossy_6"
+    },
+    "look=mossy,tile=7": {
+      "model": "mechanical:block/waystone_sigil_mossy_7"
+    },
+    "look=mossy,tile=8": {
+      "model": "mechanical:block/waystone_sigil_mossy_8"
+    },
+    "look=mossy,tile=9": {
+      "model": "mechanical:block/waystone_sigil_mossy_9"
+    },
+    "look=mossy,tile=10": {
+      "model": "mechanical:block/waystone_sigil_mossy_10"
+    },
+    "look=mossy,tile=11": {
+      "model": "mechanical:block/waystone_sigil_mossy_11"
+    },
+    "look=mossy,tile=12": {
+      "model": "mechanical:block/waystone_sigil_mossy_12"
+    },
+    "look=mossy,tile=13": {
+      "model": "mechanical:block/waystone_sigil_mossy_13"
+    },
+    "look=mossy,tile=14": {
+      "model": "mechanical:block/waystone_sigil_mossy_14"
+    },
+    "look=mossy,tile=15": {
+      "model": "mechanical:block/waystone_sigil_mossy_15"
+    },
+    "look=mossy,tile=16": {
+      "model": "mechanical:block/waystone_sigil_mossy_16"
+    },
+    "look=mossy,tile=17": {
+      "model": "mechanical:block/waystone_sigil_mossy_17"
+    },
+    "look=mossy,tile=18": {
+      "model": "mechanical:block/waystone_sigil_mossy_18"
+    },
+    "look=mossy,tile=19": {
+      "model": "mechanical:block/waystone_sigil_mossy_19"
+    },
+    "look=mossy,tile=20": {
+      "model": "mechanical:block/waystone_sigil_mossy_20"
+    },
+    "look=mossy,tile=21": {
+      "model": "mechanical:block/waystone_sigil_mossy_21"
+    },
+    "look=mossy,tile=22": {
+      "model": "mechanical:block/waystone_sigil_mossy_22"
+    },
+    "look=mossy,tile=23": {
+      "model": "mechanical:block/waystone_sigil_mossy_23"
+    },
+    "look=mossy,tile=24": {
+      "model": "mechanical:block/waystone_sigil_mossy_24"
+    },
+    "look=sand,tile=0": {
+      "model": "mechanical:block/waystone_sigil_sand_0"
+    },
+    "look=sand,tile=1": {
+      "model": "mechanical:block/waystone_sigil_sand_1"
+    },
+    "look=sand,tile=2": {
+      "model": "mechanical:block/waystone_sigil_sand_2"
+    },
+    "look=sand,tile=3": {
+      "model": "mechanical:block/waystone_sigil_sand_3"
+    },
+    "look=sand,tile=4": {
+      "model": "mechanical:block/waystone_sigil_sand_4"
+    },
+    "look=sand,tile=5": {
+      "model": "mechanical:block/waystone_sigil_sand_5"
+    },
+    "look=sand,tile=6": {
+      "model": "mechanical:block/waystone_sigil_sand_6"
+    },
+    "look=sand,tile=7": {
+      "model": "mechanical:block/waystone_sigil_sand_7"
+    },
+    "look=sand,tile=8": {
+      "model": "mechanical:block/waystone_sigil_sand_8"
+    },
+    "look=sand,tile=9": {
+      "model": "mechanical:block/waystone_sigil_sand_9"
+    },
+    "look=sand,tile=10": {
+      "model": "mechanical:block/waystone_sigil_sand_10"
+    },
+    "look=sand,tile=11": {
+      "model": "mechanical:block/waystone_sigil_sand_11"
+    },
+    "look=sand,tile=12": {
+      "model": "mechanical:block/waystone_sigil_sand_12"
+    },
+    "look=sand,tile=13": {
+      "model": "mechanical:block/waystone_sigil_sand_13"
+    },
+    "look=sand,tile=14": {
+      "model": "mechanical:block/waystone_sigil_sand_14"
+    },
+    "look=sand,tile=15": {
+      "model": "mechanical:block/waystone_sigil_sand_15"
+    },
+    "look=sand,tile=16": {
+      "model": "mechanical:block/waystone_sigil_sand_16"
+    },
+    "look=sand,tile=17": {
+      "model": "mechanical:block/waystone_sigil_sand_17"
+    },
+    "look=sand,tile=18": {
+      "model": "mechanical:block/waystone_sigil_sand_18"
+    },
+    "look=sand,tile=19": {
+      "model": "mechanical:block/waystone_sigil_sand_19"
+    },
+    "look=sand,tile=20": {
+      "model": "mechanical:block/waystone_sigil_sand_20"
+    },
+    "look=sand,tile=21": {
+      "model": "mechanical:block/waystone_sigil_sand_21"
+    },
+    "look=sand,tile=22": {
+      "model": "mechanical:block/waystone_sigil_sand_22"
+    },
+    "look=sand,tile=23": {
+      "model": "mechanical:block/waystone_sigil_sand_23"
+    },
+    "look=sand,tile=24": {
+      "model": "mechanical:block/waystone_sigil_sand_24"
+    },
+    "look=frost,tile=0": {
+      "model": "mechanical:block/waystone_sigil_frost_0"
+    },
+    "look=frost,tile=1": {
+      "model": "mechanical:block/waystone_sigil_frost_1"
+    },
+    "look=frost,tile=2": {
+      "model": "mechanical:block/waystone_sigil_frost_2"
+    },
+    "look=frost,tile=3": {
+      "model": "mechanical:block/waystone_sigil_frost_3"
+    },
+    "look=frost,tile=4": {
+      "model": "mechanical:block/waystone_sigil_frost_4"
+    },
+    "look=frost,tile=5": {
+      "model": "mechanical:block/waystone_sigil_frost_5"
+    },
+    "look=frost,tile=6": {
+      "model": "mechanical:block/waystone_sigil_frost_6"
+    },
+    "look=frost,tile=7": {
+      "model": "mechanical:block/waystone_sigil_frost_7"
+    },
+    "look=frost,tile=8": {
+      "model": "mechanical:block/waystone_sigil_frost_8"
+    },
+    "look=frost,tile=9": {
+      "model": "mechanical:block/waystone_sigil_frost_9"
+    },
+    "look=frost,tile=10": {
+      "model": "mechanical:block/waystone_sigil_frost_10"
+    },
+    "look=frost,tile=11": {
+      "model": "mechanical:block/waystone_sigil_frost_11"
+    },
+    "look=frost,tile=12": {
+      "model": "mechanical:block/waystone_sigil_frost_12"
+    },
+    "look=frost,tile=13": {
+      "model": "mechanical:block/waystone_sigil_frost_13"
+    },
+    "look=frost,tile=14": {
+      "model": "mechanical:block/waystone_sigil_frost_14"
+    },
+    "look=frost,tile=15": {
+      "model": "mechanical:block/waystone_sigil_frost_15"
+    },
+    "look=frost,tile=16": {
+      "model": "mechanical:block/waystone_sigil_frost_16"
+    },
+    "look=frost,tile=17": {
+      "model": "mechanical:block/waystone_sigil_frost_17"
+    },
+    "look=frost,tile=18": {
+      "model": "mechanical:block/waystone_sigil_frost_18"
+    },
+    "look=frost,tile=19": {
+      "model": "mechanical:block/waystone_sigil_frost_19"
+    },
+    "look=frost,tile=20": {
+      "model": "mechanical:block/waystone_sigil_frost_20"
+    },
+    "look=frost,tile=21": {
+      "model": "mechanical:block/waystone_sigil_frost_21"
+    },
+    "look=frost,tile=22": {
+      "model": "mechanical:block/waystone_sigil_frost_22"
+    },
+    "look=frost,tile=23": {
+      "model": "mechanical:block/waystone_sigil_frost_23"
+    },
+    "look=frost,tile=24": {
+      "model": "mechanical:block/waystone_sigil_frost_24"
+    },
+    "look=red,tile=0": {
+      "model": "mechanical:block/waystone_sigil_red_0"
+    },
+    "look=red,tile=1": {
+      "model": "mechanical:block/waystone_sigil_red_1"
+    },
+    "look=red,tile=2": {
+      "model": "mechanical:block/waystone_sigil_red_2"
+    },
+    "look=red,tile=3": {
+      "model": "mechanical:block/waystone_sigil_red_3"
+    },
+    "look=red,tile=4": {
+      "model": "mechanical:block/waystone_sigil_red_4"
+    },
+    "look=red,tile=5": {
+      "model": "mechanical:block/waystone_sigil_red_5"
+    },
+    "look=red,tile=6": {
+      "model": "mechanical:block/waystone_sigil_red_6"
+    },
+    "look=red,tile=7": {
+      "model": "mechanical:block/waystone_sigil_red_7"
+    },
+    "look=red,tile=8": {
+      "model": "mechanical:block/waystone_sigil_red_8"
+    },
+    "look=red,tile=9": {
+      "model": "mechanical:block/waystone_sigil_red_9"
+    },
+    "look=red,tile=10": {
+      "model": "mechanical:block/waystone_sigil_red_10"
+    },
+    "look=red,tile=11": {
+      "model": "mechanical:block/waystone_sigil_red_11"
+    },
+    "look=red,tile=12": {
+      "model": "mechanical:block/waystone_sigil_red_12"
+    },
+    "look=red,tile=13": {
+      "model": "mechanical:block/waystone_sigil_red_13"
+    },
+    "look=red,tile=14": {
+      "model": "mechanical:block/waystone_sigil_red_14"
+    },
+    "look=red,tile=15": {
+      "model": "mechanical:block/waystone_sigil_red_15"
+    },
+    "look=red,tile=16": {
+      "model": "mechanical:block/waystone_sigil_red_16"
+    },
+    "look=red,tile=17": {
+      "model": "mechanical:block/waystone_sigil_red_17"
+    },
+    "look=red,tile=18": {
+      "model": "mechanical:block/waystone_sigil_red_18"
+    },
+    "look=red,tile=19": {
+      "model": "mechanical:block/waystone_sigil_red_19"
+    },
+    "look=red,tile=20": {
+      "model": "mechanical:block/waystone_sigil_red_20"
+    },
+    "look=red,tile=21": {
+      "model": "mechanical:block/waystone_sigil_red_21"
+    },
+    "look=red,tile=22": {
+      "model": "mechanical:block/waystone_sigil_red_22"
+    },
+    "look=red,tile=23": {
+      "model": "mechanical:block/waystone_sigil_red_23"
+    },
+    "look=red,tile=24": {
+      "model": "mechanical:block/waystone_sigil_red_24"
+    },
+    "look=dark,tile=0": {
+      "model": "mechanical:block/waystone_sigil_dark_0"
+    },
+    "look=dark,tile=1": {
+      "model": "mechanical:block/waystone_sigil_dark_1"
+    },
+    "look=dark,tile=2": {
+      "model": "mechanical:block/waystone_sigil_dark_2"
+    },
+    "look=dark,tile=3": {
+      "model": "mechanical:block/waystone_sigil_dark_3"
+    },
+    "look=dark,tile=4": {
+      "model": "mechanical:block/waystone_sigil_dark_4"
+    },
+    "look=dark,tile=5": {
+      "model": "mechanical:block/waystone_sigil_dark_5"
+    },
+    "look=dark,tile=6": {
+      "model": "mechanical:block/waystone_sigil_dark_6"
+    },
+    "look=dark,tile=7": {
+      "model": "mechanical:block/waystone_sigil_dark_7"
+    },
+    "look=dark,tile=8": {
+      "model": "mechanical:block/waystone_sigil_dark_8"
+    },
+    "look=dark,tile=9": {
+      "model": "mechanical:block/waystone_sigil_dark_9"
+    },
+    "look=dark,tile=10": {
+      "model": "mechanical:block/waystone_sigil_dark_10"
+    },
+    "look=dark,tile=11": {
+      "model": "mechanical:block/waystone_sigil_dark_11"
+    },
+    "look=dark,tile=12": {
+      "model": "mechanical:block/waystone_sigil_dark_12"
+    },
+    "look=dark,tile=13": {
+      "model": "mechanical:block/waystone_sigil_dark_13"
+    },
+    "look=dark,tile=14": {
+      "model": "mechanical:block/waystone_sigil_dark_14"
+    },
+    "look=dark,tile=15": {
+      "model": "mechanical:block/waystone_sigil_dark_15"
+    },
+    "look=dark,tile=16": {
+      "model": "mechanical:block/waystone_sigil_dark_16"
+    },
+    "look=dark,tile=17": {
+      "model": "mechanical:block/waystone_sigil_dark_17"
+    },
+    "look=dark,tile=18": {
+      "model": "mechanical:block/waystone_sigil_dark_18"
+    },
+    "look=dark,tile=19": {
+      "model": "mechanical:block/waystone_sigil_dark_19"
+    },
+    "look=dark,tile=20": {
+      "model": "mechanical:block/waystone_sigil_dark_20"
+    },
+    "look=dark,tile=21": {
+      "model": "mechanical:block/waystone_sigil_dark_21"
+    },
+    "look=dark,tile=22": {
+      "model": "mechanical:block/waystone_sigil_dark_22"
+    },
+    "look=dark,tile=23": {
+      "model": "mechanical:block/waystone_sigil_dark_23"
+    },
+    "look=dark,tile=24": {
+      "model": "mechanical:block/waystone_sigil_dark_24"
+    },
+    "look=chalk,tile=0": {
+      "model": "mechanical:block/waystone_sigil_chalk_0"
+    },
+    "look=chalk,tile=1": {
+      "model": "mechanical:block/waystone_sigil_chalk_1"
+    },
+    "look=chalk,tile=2": {
+      "model": "mechanical:block/waystone_sigil_chalk_2"
+    },
+    "look=chalk,tile=3": {
+      "model": "mechanical:block/waystone_sigil_chalk_3"
+    },
+    "look=chalk,tile=4": {
+      "model": "mechanical:block/waystone_sigil_chalk_4"
+    },
+    "look=chalk,tile=5": {
+      "model": "mechanical:block/waystone_sigil_chalk_5"
+    },
+    "look=chalk,tile=6": {
+      "model": "mechanical:block/waystone_sigil_chalk_6"
+    },
+    "look=chalk,tile=7": {
+      "model": "mechanical:block/waystone_sigil_chalk_7"
+    },
+    "look=chalk,tile=8": {
+      "model": "mechanical:block/waystone_sigil_chalk_8"
+    },
+    "look=chalk,tile=9": {
+      "model": "mechanical:block/waystone_sigil_chalk_9"
+    },
+    "look=chalk,tile=10": {
+      "model": "mechanical:block/waystone_sigil_chalk_10"
+    },
+    "look=chalk,tile=11": {
+      "model": "mechanical:block/waystone_sigil_chalk_11"
+    },
+    "look=chalk,tile=12": {
+      "model": "mechanical:block/waystone_sigil_chalk_12"
+    },
+    "look=chalk,tile=13": {
+      "model": "mechanical:block/waystone_sigil_chalk_13"
+    },
+    "look=chalk,tile=14": {
+      "model": "mechanical:block/waystone_sigil_chalk_14"
+    },
+    "look=chalk,tile=15": {
+      "model": "mechanical:block/waystone_sigil_chalk_15"
+    },
+    "look=chalk,tile=16": {
+      "model": "mechanical:block/waystone_sigil_chalk_16"
+    },
+    "look=chalk,tile=17": {
+      "model": "mechanical:block/waystone_sigil_chalk_17"
+    },
+    "look=chalk,tile=18": {
+      "model": "mechanical:block/waystone_sigil_chalk_18"
+    },
+    "look=chalk,tile=19": {
+      "model": "mechanical:block/waystone_sigil_chalk_19"
+    },
+    "look=chalk,tile=20": {
+      "model": "mechanical:block/waystone_sigil_chalk_20"
+    },
+    "look=chalk,tile=21": {
+      "model": "mechanical:block/waystone_sigil_chalk_21"
+    },
+    "look=chalk,tile=22": {
+      "model": "mechanical:block/waystone_sigil_chalk_22"
+    },
+    "look=chalk,tile=23": {
+      "model": "mechanical:block/waystone_sigil_chalk_23"
+    },
+    "look=chalk,tile=24": {
+      "model": "mechanical:block/waystone_sigil_chalk_24"
+    },
+    "look=grey,tile=0": {
+      "model": "mechanical:block/waystone_sigil_grey_0"
+    },
+    "look=grey,tile=1": {
+      "model": "mechanical:block/waystone_sigil_grey_1"
+    },
+    "look=grey,tile=2": {
+      "model": "mechanical:block/waystone_sigil_grey_2"
+    },
+    "look=grey,tile=3": {
+      "model": "mechanical:block/waystone_sigil_grey_3"
+    },
+    "look=grey,tile=4": {
+      "model": "mechanical:block/waystone_sigil_grey_4"
+    },
+    "look=grey,tile=5": {
+      "model": "mechanical:block/waystone_sigil_grey_5"
+    },
+    "look=grey,tile=6": {
+      "model": "mechanical:block/waystone_sigil_grey_6"
+    },
+    "look=grey,tile=7": {
+      "model": "mechanical:block/waystone_sigil_grey_7"
+    },
+    "look=grey,tile=8": {
+      "model": "mechanical:block/waystone_sigil_grey_8"
+    },
+    "look=grey,tile=9": {
+      "model": "mechanical:block/waystone_sigil_grey_9"
+    },
+    "look=grey,tile=10": {
+      "model": "mechanical:block/waystone_sigil_grey_10"
+    },
+    "look=grey,tile=11": {
+      "model": "mechanical:block/waystone_sigil_grey_11"
+    },
+    "look=grey,tile=12": {
+      "model": "mechanical:block/waystone_sigil_grey_12"
+    },
+    "look=grey,tile=13": {
+      "model": "mechanical:block/waystone_sigil_grey_13"
+    },
+    "look=grey,tile=14": {
+      "model": "mechanical:block/waystone_sigil_grey_14"
+    },
+    "look=grey,tile=15": {
+      "model": "mechanical:block/waystone_sigil_grey_15"
+    },
+    "look=grey,tile=16": {
+      "model": "mechanical:block/waystone_sigil_grey_16"
+    },
+    "look=grey,tile=17": {
+      "model": "mechanical:block/waystone_sigil_grey_17"
+    },
+    "look=grey,tile=18": {
+      "model": "mechanical:block/waystone_sigil_grey_18"
+    },
+    "look=grey,tile=19": {
+      "model": "mechanical:block/waystone_sigil_grey_19"
+    },
+    "look=grey,tile=20": {
+      "model": "mechanical:block/waystone_sigil_grey_20"
+    },
+    "look=grey,tile=21": {
+      "model": "mechanical:block/waystone_sigil_grey_21"
+    },
+    "look=grey,tile=22": {
+      "model": "mechanical:block/waystone_sigil_grey_22"
+    },
+    "look=grey,tile=23": {
+      "model": "mechanical:block/waystone_sigil_grey_23"
+    },
+    "look=grey,tile=24": {
+      "model": "mechanical:block/waystone_sigil_grey_24"
+    }
+  }
+}

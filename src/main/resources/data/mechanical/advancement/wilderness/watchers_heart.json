@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:wilderness/watcher_quest",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:watchers_heart"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:watchers_heart"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.watchers_heart.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.watchers_heart.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

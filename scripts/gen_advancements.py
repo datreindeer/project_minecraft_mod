@@ -226,6 +226,9 @@ TABS = {
         ("cordage", "twine", "cordage", T, "Strong Rope", "Craft 3 Twine into Cordage", has("cordage")),
         ("firewood", "flint_axe", "oak_firewood", T, "Firewood",
          "Chop a tree with an axe: its logs split into Firewood", has("#firewood")),
+        ("timber", "firewood", "flint_axe", T, "Timber!",
+         "Cut through a standing tree's trunk with an axe or a saw until it falls. It goes down away from you and lies where it strikes",
+         by_code()),
         ("bark", "flint_axe", "oak_bark", T, "Bark Peeler",
          "Hold right-click with an axe on a felled tree's log to hew a block off it: its Bark comes first, one kind per wood (tinder, bast, baskets, roofs)", has("#barks")),
         ("haul_log", "firewood", "minecraft:lead", T, "Hauling Timber",
@@ -1948,6 +1951,20 @@ TABS["wilderness"][1].extend([
     ("waystone", "chalk_downs", "waystone", G, "The Old Ways",
      "Find a Waystone, a carved standing stone with glowing runes, rare in every land, and right-click it: you stand at once "
      "beside its twin, 1000 to 10000 blocks away. Right-click that one to go back", by_code()),
+    ("stone_watcher", "waystone", "wayfinder_eye", G, "The Watch",
+     "Speak with a Stone Watcher, the hooded keeper at every Waystone. The Watchers set very hard trials. "
+     "Strike one and the whole Watch thinks less of you", by_code()),
+    ("watcher_quest", "stone_watcher", "homeward_rune", G, "First Trial",
+     "Pass a trial of the Stone Watchers. One line of trials for all Watchers, shared by your tribe", by_code()),
+    ("watchers_heart", "watcher_quest", "watchers_heart", C, "One of the Watch",
+     "Pass the ninth trial for the Watcher's Heart: right-click it to return to the last Waystone you used, again and again",
+     has("watchers_heart")),
+    # Large Corrupt Waystones (worldgen/CorruptWaystones, gen_corrupt_waystone.py)
+    ("corrupt_waystone", "waystone", "corrupt_waystone", G, "Where the Light Goes Out",
+     "Come near a Large Corrupt Waystone: a split black monolith bleeding dark magic, held by a ring of Stone Watchers. "
+     "Their Warden wants you to stay back, and means it", by_code()),
+    ("rift_warden", "corrupt_waystone", "corrupt_rock", C, "Keeper of the Rift",
+     "Pass five trials of the Stone Watchers, then speak with the Warden of the Rift", by_code()),
 ])
 # nature that changes with time (docs/terrain-plan.md phases 5-7, worldgen/NatureClock and friends)
 TABS["wilderness"][1].extend([

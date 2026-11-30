@@ -148,7 +148,10 @@ public final class TreeFelling {
     static void fellBy(ServerLevel level, BlockPos cut, Tree tree, Direction direction, Player player, ItemStack tool, java.util.function.IntConsumer wear) {
         Block log = level.getBlockState(cut).getBlock();
         CACHE.remove(player);
-        if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.WOODCUTTING, 3 * tree.logs().size());
+        if (player instanceof ServerPlayer sp) {
+            Skills.addXp(sp, Skill.WOODCUTTING, 3 * tree.logs().size());
+            FirePit.award(sp, "timber");
+        }
         fell(level, cut, tree, direction, player, tool);
         if (SkillPerks.WOOD_LOG.roll(player)) Block.popResource(level, cut, new ItemStack(log));
         // one durability per log; breaks the tool if it runs out, the tree still falls

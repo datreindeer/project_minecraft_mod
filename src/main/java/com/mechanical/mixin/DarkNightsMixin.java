@@ -36,6 +36,12 @@ public abstract class DarkNightsMixin {
             // shared constant: replace it, never mutate
             state.ambientColor = new Vector3f(state.ambientColor).mul(1 - cut);
         }
+        float rift = com.mechanical.client.CorruptClient.darkness();
+        if (rift > 0) { // a corrupt waystone eats the daylight: only its own red light and yours are left
+            state.skyFactor *= 1 - 0.72F * rift;
+            state.ambientColor = new Vector3f(state.ambientColor).mul(1 - 0.5F * rift, 1 - 0.8F * rift, 1 - 0.8F * rift);
+            state.brightness = Mth.lerp(rift, state.brightness, 0.15F);
+        }
         float cave = com.mechanical.client.CaveDarkness.strength();
         if (cave > 0) {
             // the darkness comes from taking the ambient floor away (a trace stays: the shader's gamma curve divides by
