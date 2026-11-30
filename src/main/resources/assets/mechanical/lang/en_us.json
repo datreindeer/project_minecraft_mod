@@ -6658,5 +6658,6 @@
   "gui.mechanical.quests.frame.task": "Task",
   "gui.mechanical.quests.frame.goal": "Goal",
   "gui.mechanical.quests.frame.challenge": "Challenge",
-  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest"
+  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest",
+  "message.mechanical.rift.shaders_off": "The Rift puts out your shaders. They come back when you leave"
 }

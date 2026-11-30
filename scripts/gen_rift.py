@@ -45,11 +45,10 @@ def dimension():
         "monster_spawn_light_level": 0,
         "skybox": "none",
     })
-    # an empty world: every island is built by code. rift_end is the sky prototype's second candidate (Rift.END_LOOK)
-    for name in ("rift", "rift_end"):
-        write(D / f"mechanical/dimension/{name}.json", {"type": S + "rift", "generator": {"type": "minecraft:flat", "settings": {
-            "biome": S + "rift", "features": False, "lakes": False, "layers": [{"block": "minecraft:air", "height": 1}],
-            "structure_overrides": []}}})
+    # an empty world: every island is built by code
+    write(D / "mechanical/dimension/rift.json", {"type": S + "rift", "generator": {"type": "minecraft:flat", "settings": {
+        "biome": S + "rift", "features": False, "lakes": False, "layers": [{"block": "minecraft:air", "height": 1}],
+        "structure_overrides": []}}})
     write(D / "mechanical/worldgen/biome/rift.json", {
         "attributes": {"minecraft:gameplay/natural_mob_spawns": {
             "argument": {"spawn_costs": {}, "spawns_by_category": {}}, "modifier": "overlay"}},
@@ -83,6 +82,7 @@ LANG = {
     "message.mechanical.rift.pulled": "The island will not let you go",
     "message.mechanical.rift.buried": "What you carried lies in a Rift Grave by the stone you entered, at %s %s %s",
     "message.mechanical.rift.not_yours": "Nothing in this grave is yours",
+    "message.mechanical.rift.shaders_off": "The Rift puts out your shaders. They come back when you leave",
     "message.mechanical.rift.clan_locked": "No tribe bond can be tied or cut while the Rift holds one of you",
 }
 

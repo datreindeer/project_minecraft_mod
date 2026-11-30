@@ -26,7 +26,8 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 /**
  * The sky of the Rift, after the Oblivion realms: a burning horizon, two decks of black smoke sliding past each other, black
  * spires round the world, red lightning, and in the north a vortex round the great Eye, whose pupil goes after you. All of
- * it is glowing geometry in the world round the camera, not the game's skybox, so that a shader pack draws it too.
+ * it is glowing geometry in the world round the camera. A shader pack would draw it as pure light, so shaders are off in here
+ * (RiftShaders).
  * Textures: scripts/gen_rift_sky.py.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
@@ -45,10 +46,9 @@ public final class RiftSky {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/environment/rift/" + name + ".png");
     }
 
-    /** The Rift, or the second copy the sky prototype compares under shaders. */
     private static boolean here() {
         var level = Minecraft.getInstance().level;
-        return level != null && (level.dimension() == Rift.LEVEL || level.dimension() == Rift.END_LOOK);
+        return level != null && level.dimension() == Rift.LEVEL;
     }
 
     @SubscribeEvent

@@ -71,9 +71,6 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Rift {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift"));
-    /** Only for the sky prototype: the same sky under a name that shader packs take for the End (its End shaders). */
-    public static final ResourceKey<Level> END_LOOK =
-            ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift_end"));
     /** The dimension the rules are about: {@link #LEVEL}, but for the game test, whose server has no datapack dimensions. */
     static ResourceKey<Level> dimension = LEVEL;
     public static final int SPACING = 4096, PER_ROW = 64, HEIGHT = 100;
@@ -365,17 +362,15 @@ public final class Rift {
     static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("rift").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("leave").then(Commands.argument("player", EntityArgument.player()).executes(Rift::leaveCommand)))
-                // the sky prototype: look at the two candidates, with and without shaders (creative or spectator only)
-                .then(Commands.literal("sky").then(Commands.literal("rift").executes(ctx -> sky(ctx, LEVEL)))
-                        .then(Commands.literal("rift_end").executes(ctx -> sky(ctx, END_LOOK)))
-                        .then(Commands.literal("back").executes(Rift::skyBack))));
+                // a look at the sky without going through a stone (creative or spectator only)
+                .then(Commands.literal("sky").executes(Rift::sky).then(Commands.literal("back").executes(Rift::skyBack))));
     }
 
-    private static int sky(CommandContext<CommandSourceStack> ctx, ResourceKey<Level> which) throws CommandSyntaxException {
+    private static int sky(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        ServerLevel level = ctx.getSource().getServer().getLevel(which);
+        ServerLevel level = ctx.getSource().getServer().getLevel(LEVEL);
         if (level == null || !free(player)) {
-            ctx.getSource().sendFailure(Component.literal(level == null ? "This world has no " + which.identifier() : "Creative or spectator only"));
+            ctx.getSource().sendFailure(Component.literal(level == null ? "This world has no Rift" : "Creative or spectator only"));
             return 0;
         }
         BlockPos c = centre(0);
@@ -383,7 +378,7 @@ public final class Rift {
         build(level, c);
         Vec3 at = arrival(0);
         player.teleport(new TeleportTransition(level, at, Vec3.ZERO, 180, -20, TeleportTransition.DO_NOTHING));
-        ctx.getSource().sendSuccess(() -> Component.literal("Looking at the sky of " + which.identifier() + ". /rift sky back returns you"), false);
+        ctx.getSource().sendSuccess(() -> Component.literal("Looking at the Rift's sky. /rift sky back returns you"), false);
         return 1;
     }
 
