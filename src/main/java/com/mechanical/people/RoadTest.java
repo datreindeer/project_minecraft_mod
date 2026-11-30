@@ -231,9 +231,9 @@ public final class RoadTest {
         for (int x = 1; x <= 15; x++) h.setBlock(new BlockPos(x, 1, 8), Blocks.SHORT_GRASS.defaultBlockState());
         h.setBlock(new BlockPos(6, 1, 10), Blocks.POPPY.defaultBlockState());
         h.setBlock(new BlockPos(7, 1, 10), com.mechanical.Mechanical.LOOSE_GRANITE.get().defaultBlockState()); // beside the road (the route keeps off stones)
-        for (int x = 0; x <= 16; x++) { // low walls either side all along, so the route has to go through the tree
-            h.setBlock(new BlockPos(x, 1, 7), Blocks.OAK_PLANKS.defaultBlockState());
-            h.setBlock(new BlockPos(x, 1, 9), Blocks.OAK_PLANKS.defaultBlockState());
+        for (int x = 0; x <= 16; x++) { // low walls either side all along, so the route has to go through the tree (not planks: a trunk against them is a build's)
+            h.setBlock(new BlockPos(x, 1, 7), Blocks.OBSIDIAN.defaultBlockState());
+            h.setBlock(new BlockPos(x, 1, 9), Blocks.OBSIDIAN.defaultBlockState());
         }
         for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(12, y, 8), Blocks.OAK_LOG.defaultBlockState()); // a small tree on the road
         for (int dx = -1; dx <= 1; dx++)

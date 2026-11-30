@@ -707,7 +707,7 @@ Ancient Oak-block ...), även de som inte går att få i survival.
 
 ### Stockar och trädfällning
 - **Logs kan inte brytas utan yxa** (minst Flint Axe).
-- Stammen på ett **naturligt träd** (logs med naturliga löv) **hugger eller sågar man igenom**: håll in höger- eller
+- Stammen på ett **naturligt träd** (se *Vad som räknas som ett träd* nedan) **hugger eller sågar man igenom**: håll in höger- eller
   vänsterklick på stammen med en **yxa** (ett vågrätt tvåhandshugg från sidan, ett var 20:e tick) eller en **såg** (drag
   fram och tillbaka; även sågen ur en buren väska med tom högerhand, då med högerklick). Då fälls hela trädet ovanför:
   - Ett **jack går in vågrätt i stammen** från den sida man står på: yxan en bred trappstegsformad V-skåra, sågen en tunn
@@ -729,20 +729,35 @@ Ancient Oak-block ...), även de som inte går att få i survival.
     (eller hugger av den) tippar den vidare runt rotänden. En lutande stock kan inte lyftas eller dras ("cut it free
     first"), man hugger eller sågar den.
   - Den går **rakt igenom löv, bambu, sockerrör, rankor, buskar och alla växter**, som går sönder (och släpper sina
-    vanliga drops) i hela fallbanan. Den kan inte heller bli liggande ovanpå dem.
+    vanliga drops) i hela fallbanan. Den kan inte heller bli liggande ovanpå dem. **Utplacerade löv** (häckar, lövtak)
+    går den inte igenom: de står kvar och stocken kan bli liggande mot dem.
   - **Mindre träd i vägen fälls också:** ett naturligt träd med högst hälften så många logs som det fallande stoppar det
-    inte, utan går omkull åt samma håll. Större träd står kvar och tar emot stammen.
+    inte, utan går omkull åt samma håll. Större träd står kvar och tar emot stammen. Byggen är inga träd och fälls aldrig.
   - En grov stam på **2x2** (Dark Oak, jättegran, jättedjungelträd) fälls och ligger som **en enda stock**, 2 bred och
     2 hög, även om stammen kröker sig uppåt. Alla 4 block i snittet blir stubbar. Grenar blir egna stockar. Löven
     släpper saplings, sticks och äpplen som innan och blir **Leaf Litter** på marken där de landar (flera löv på samma
     ställe ger tjockare lager). Varje lövsort har sin egen **färska leaf litter** i lövens färg (18 sorter, även
     poppelns gula/orange/röda och azalea); den **torkar** med tiden till vanlig brun Leaf Litter. Bryter man den får
     man vanlig Leaf Litter (tändmaterial).
-  - Bara löven som hör till just det trädet tas med (grannträd lämnas).
-  - En Stump blir kvar.
+  - Bara det fällda trädet går omkull. Står en annan stam på marken intill (även när kronorna eller grenarna går ihop)
+    står den kvar, och varje log följer med den stam den sitter närmast längs veden.
+  - En Stump blir kvar. Har snittet inget under sig (strax ovanför en krök i stammen) blir det ingen stubbe.
+  - Ett fall som avbryts av att servern stängs eller området laddas ur sparas, och trädet faller klart när det laddas igen.
 - **Planks och Crafting Table kräver också yxa:** bryts de utan yxa splittras de till 1–2 Sticks (ingen genväg via
   byarnas hus).
-- **Smyg** för att bryta en enda log på vanligt sätt (ger 2 Firewood). Hus av logs fälls aldrig (placerade löv räknas inte som naturliga).
+- **Smyg** för att bryta en enda log på vanligt sätt (ger 2 Firewood).
+- **Vad som räknas som ett träd:** snittet måste gå i en **stående stam** som når ner till marken (rakt eller längs en
+  krök). En **gren** (liggande log, eller en log utan något under sig) fäller inget: den bryts som en enda log. Bara logs
+  och naturliga löv av **samma träslag** räknas (azalealöv hör till ek, ympade äppellöv till Wild Apple). Hänger en stam i luften (någon har huggit bort foten) får den tas ner log för log.
+- **Byggen fälls aldrig**, varken av yxa, såg, NPC:er, djur, stormar eller träd som faller förbi:
+  - logs som **någon placerat** (spelare, NPC-läger, pistonger) sparas som byggda och räknas aldrig till ett träd,
+  - en stam som rör vid **byggblock** (plank, trappor, dörrar, staket, grindar, glas, facklor, stegar, skyltar, kistor och
+    andra block med innehåll, barktak, slipade pålar, tegel, murar ...) går inte att fälla; sitter blocket på en gren
+    står den biten kvar,
+  - **flera stolpar i rad** (stockvägg, palissad) och **väggar av liggande logs**, även en stugas hörnstolpe.
+  - Byggen som fanns innan placerade logs började sparas, och worldgen-strukturer, känns igen enbart på formen. En
+    **ensam stolpe** (eller två i bredd, eller en massiv 2x2) tätt intill löv av samma träslag kan då
+    fortfarande tas för ett träd.
 
 ### Akaciaträd (paraplyakacia)
 Vanillas Acacia har ny form, i nyskapad terräng och från Acacia Sapling (träd som redan står är orörda). Tre sorter:

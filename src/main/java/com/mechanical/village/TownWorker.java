@@ -350,8 +350,7 @@ public class TownWorker extends PathfinderMob implements Npc {
             var tree = s.is(BlockTags.LOGS) ? com.mechanical.TreeFelling.find(level, target) : null;
             if (tree != null && tree.logs().stream().allMatch(p -> Towns.townAt(level, p) == null)) {
                 Direction away = Direction.getApproximateNearest(c.x - getX(), 0, c.z - getZ());
-                com.mechanical.TreeFelling.fell(level, target, tree, away, TownWorker.this, getMainHandItem());
-                com.mechanical.people.PlantGoal.replant(level, target, s);
+                com.mechanical.people.PlantGoal.fellAndReplant(level, target, tree, away, TownWorker.this, getMainHandItem());
                 level.playSound(null, target, SoundEvents.WOOD_BREAK, SoundSource.NEUTRAL, 1.2F, 0.6F);
             }
             target = null; // the tree falls; once it lies he comes back to hew it up

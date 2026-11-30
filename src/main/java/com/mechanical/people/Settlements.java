@@ -646,6 +646,7 @@ public final class Settlements {
         if (state.is(Blocks.CAMPFIRE) && state.hasProperty(com.mechanical.Campfires.EMBERS)) state = state.setValue(com.mechanical.Campfires.EMBERS, false);
         level.setBlock(p.pos(), state, Block.UPDATE_ALL);
         s.built.add(p.pos().asLong());
+        if (state.is(net.minecraft.tags.BlockTags.LOGS)) com.mechanical.PlacedLogs.add(level, p.pos());
         if (rack) {
             level.setBlock(p.pos().above(), state.setValue(HangingRackBlock.PART, HangingRackBlock.Part.MIDDLE), Block.UPDATE_ALL);
             level.setBlock(p.pos().above(2), state.setValue(HangingRackBlock.PART, HangingRackBlock.Part.UPPER), Block.UPDATE_ALL);
@@ -697,6 +698,7 @@ public final class Settlements {
             if (!s.ware.take(level, s, cost(state))) return;
             level.setBlock(p.pos(), state, Block.UPDATE_ALL);
             s.built.add(p.pos().asLong());
+            if (state.is(net.minecraft.tags.BlockTags.LOGS)) com.mechanical.PlacedLogs.add(level, p.pos());
             var sound = state.getSoundType();
             level.playSound(null, p.pos(), sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8F);
             if (by != null) by.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);

@@ -765,10 +765,11 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
             if (swept.test(p) && gives(level.getBlockState(p))) level.destroyBlock(p.immutable(), true);
     }
 
-    /** What a falling or lying log goes through and breaks: leaves, bamboo, cane, vines and every plant. */
+    /** What a falling or lying log goes through and breaks: leaves (not ones placed by hand), bamboo, cane, vines and every plant. */
     static boolean gives(BlockState s) {
         Block b = s.getBlock();
-        return s.is(BlockTags.LEAVES) || b instanceof net.minecraft.world.level.block.VegetationBlock
+        return s.is(BlockTags.LEAVES) && !(s.hasProperty(BlockStateProperties.PERSISTENT) && s.getValue(BlockStateProperties.PERSISTENT))
+                || b instanceof net.minecraft.world.level.block.VegetationBlock
                 || b instanceof net.minecraft.world.level.block.BambooStalkBlock || b instanceof net.minecraft.world.level.block.BambooSaplingBlock
                 || b instanceof net.minecraft.world.level.block.SugarCaneBlock || b instanceof net.minecraft.world.level.block.VineBlock
                 || b instanceof net.minecraft.world.level.block.CocoaBlock || b instanceof net.minecraft.world.level.block.GrowingPlantBlock;

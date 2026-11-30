@@ -53,7 +53,7 @@ public final class ElkwightTerrain {
     public static boolean canBreak(Level level, BlockPos pos, BlockState state) {
         if (state.isAir() || state.getDestroySpeed(level, pos) < 0) return false;
         if (state.getBlock() instanceof LeavesBlock) return !state.getValue(LeavesBlock.PERSISTENT);
-        if (state.is(BlockTags.LOGS)) return state.is(Elkwights.BREAKABLE) || TreeFelling.find(level, pos) != null;
+        if (state.is(BlockTags.LOGS)) return state.is(Elkwights.BREAKABLE) || TreeFelling.partOfTree(level, pos);
         return state.is(Elkwights.BREAKABLE);
     }
 
