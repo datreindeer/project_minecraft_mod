@@ -5345,6 +5345,8 @@
   "advancements.mechanical.wilderness.tribe_carcass_gift.description": "Put a carcass down at the camp of a tribe that likes you (Neutral or better): a generous gift. Bigger game pleases them more. Below Neutral they take it as a threat",
   "advancements.mechanical.wilderness.tribe_road.title": "Paths Between Us",
   "advancements.mechanical.wilderness.tribe_road.description": "At Friendly or better, ask a neighbouring camp's leader or trader for a road and set the Road Marker down where it should end. Their folk walk out and build it, with steps where the ground climbs",
+  "advancements.mechanical.wilderness.tribe_road_crew.title": "Road Crew",
+  "advancements.mechanical.wilderness.tribe_road_crew.description": "Watch a tribe's road crew at work: one goes ahead and clears the way, grass, stones and trees, and the other lays the road behind",
   "advancements.mechanical.wilderness.tribe_trade_road.title": "The Trade Road",
   "advancements.mechanical.wilderness.tribe_trade_road.description": "At a standing of 60, have a tribe widen a finished road into a broad, well-trodden trade road. Their camp then stays loaded, so their traders walk it even when nobody is near",
   "advancements.mechanical.wilderness.tribe_sleeping_camp.title": "Sleeping Camp",

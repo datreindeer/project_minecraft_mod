@@ -452,6 +452,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         goalSelector.addGoal(3, new ButcherCarcassGoal(this));
         goalSelector.addGoal(3, new VisitGoal(this));
         goalSelector.addGoal(3, new RoadBuildGoal(this));
+        goalSelector.addGoal(3, new RoadClearGoal(this));
         goalSelector.addGoal(4, new CaravanGoal(this));
         goalSelector.addGoal(4, new DailyRhythmGoal(this));
         goalSelector.addGoal(4, new OakFolkGoal(this));

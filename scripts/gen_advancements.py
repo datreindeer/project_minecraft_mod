@@ -1309,6 +1309,8 @@ TABS["wilderness"][1].extend([
     ("tribe_road", "tribe_neighbours", "road_marker", G, "Paths Between Us",
      "At Friendly or better, ask a neighbouring camp's leader or trader for a road and set the Road Marker down where it should end. "
      "Their folk walk out and build it, with steps where the ground climbs", by_code()),
+    ("tribe_road_crew", "tribe_road", "flint_axe", T, "Road Crew",
+     "Watch a tribe's road crew at work: one goes ahead and clears the way, grass, stones and trees, and the other lays the road behind", by_code()),
     ("tribe_trade_road", "tribe_road", "minecraft:coarse_dirt", C, "The Trade Road",
      "At a standing of 60, have a tribe widen a finished road into a broad, well-trodden trade road. Their camp then stays loaded, so their traders walk it even when nobody is near",
      by_code()),
