@@ -9,6 +9,7 @@ import java.util.Map;
 import com.google.common.collect.MapMaker;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mechanical.BloodMoon;
 import com.mechanical.Mechanical;
 import com.mechanical.WorldAge;
 import com.mojang.datafixers.util.Pair;
@@ -17,6 +18,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.neoforged.fml.ModList;
 
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.server.MinecraftServer;
@@ -30,7 +32,10 @@ import net.minecraft.server.level.ServerPlayer;
  * reads it while decoding the status (mixin.ClientboundStatusResponsePacketMixin) and keys it by the status's player count
  * object, which ServerData keeps as {@code players} (client.clan.ServerListDetails draws it).
  */
-public record ServerListInfo(long clock, int age, int tribes, int wanderers, List<Tribe> shown, String name) {
+public record ServerListInfo(long clock, int age, int tribes, int wanderers, List<Tribe> shown, String name,
+        String version, int weather, boolean bloodMoon) {
+    /** {@code weather}: an index into these (gui.mechanical.official.weather.*), -1 from a server too old to send it. */
+    public static final String[] WEATHER = {"clear", "rain", "thunder"};
     public static final String KEY = Mechanical.MODID;
     /** At most this many tribes are sent, most players online first; {@code tribes} counts them all. */
     public static final int MAX_SHOWN = 6;
@@ -51,7 +56,10 @@ public record ServerListInfo(long clock, int age, int tribes, int wanderers, Lis
             Codec.LONG.fieldOf("d").forGetter(ServerListInfo::clock), Codec.INT.fieldOf("a").forGetter(ServerListInfo::age),
             Codec.INT.fieldOf("t").forGetter(ServerListInfo::tribes), Codec.INT.fieldOf("w").forGetter(ServerListInfo::wanderers),
             Tribe.CODEC.listOf(0, MAX_SHOWN).fieldOf("l").forGetter(ServerListInfo::shown),
-            Codec.STRING.optionalFieldOf("s", "").forGetter(ServerListInfo::name)).apply(i, ServerListInfo::new));
+            Codec.STRING.optionalFieldOf("s", "").forGetter(ServerListInfo::name),
+            Codec.STRING.optionalFieldOf("v", "").forGetter(ServerListInfo::version),
+            Codec.INT.optionalFieldOf("x", -1).forGetter(ServerListInfo::weather),
+            Codec.BOOL.optionalFieldOf("b", false).forGetter(ServerListInfo::bloodMoon)).apply(i, ServerListInfo::new));
 
     /** Received infos by the status's player count object (weak, identity keys: ServerData holds the object while it lists the server). */
     private static final Map<ServerStatus.Players, ServerListInfo> RECEIVED = new MapMaker().weakKeys().makeMap();
@@ -73,7 +81,12 @@ public record ServerListInfo(long clock, int age, int tribes, int wanderers, Lis
         int wanderers = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) if (data.clanOf(sp.getUUID()) == null) wanderers++;
         return new ServerListInfo(server.overworld().getOverworldClockTime(), WorldAge.of(server), all.size(), wanderers,
-                List.copyOf(all.subList(0, Math.min(MAX_SHOWN, all.size()))), serverName(server));
+                List.copyOf(all.subList(0, Math.min(MAX_SHOWN, all.size()))), serverName(server), modVersion(),
+                server.overworld().isThundering() ? 2 : server.overworld().isRaining() ? 1 : 0, BloodMoon.isActive(server.overworld()));
+    }
+
+    public static String modVersion() {
+        return ModList.get().getModContainerById(Mechanical.MODID).map(c -> c.getModInfo().getVersion().toString()).orElse("");
     }
 
     /** {@link #NAME_KEY} from a dedicated server's server.properties, read once (a change needs a restart); "" if absent. */

@@ -190,6 +190,27 @@ idea {
     }
 }
 
+// JacktLauncher.jar: the auto-updater a player puts in mods (src/launcher). Its own jar, never part of the mod.
+sourceSets {
+    launcher {
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+var launcherJar = tasks.register('launcherJar', Jar) {
+    from sourceSets.launcher.output
+    // not jackt-*.jar: that pattern means the mod itself, to the launcher and update-mechanical.ps1
+    archiveFileName = 'JacktLauncher.jar'
+    manifest { attributes 'Automatic-Module-Name': 'jackt.launcher' }
+}
+tasks.named('assemble') { dependsOn launcherJar }
+var checkLauncher = tasks.register('checkLauncher', JavaExec) {
+    classpath = sourceSets.launcher.output + sourceSets.main.runtimeClasspath
+    mainClass = 'jackt.launcher.JacktLocator'
+    workingDir = file('build/launcherCheck') // Minecraft's logger writes logs/ into the working directory
+    doFirst { workingDir.mkdirs() }
+}
+tasks.named('check') { dependsOn checkLauncher }
+
 // Dev-only model exporter for scripts/gen_registry.py (entity models -> build/model_export/models.json).
 // Its own source set: never part of the mod jar, never loaded by the game.
 sourceSets {
