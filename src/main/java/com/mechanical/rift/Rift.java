@@ -71,9 +71,6 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Rift {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift"));
-    /** Only for the sky prototype: the same sky under a name that shader packs take for the End (its End shaders). */
-    public static final ResourceKey<Level> END_LOOK =
-            ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift_end"));
     /** The dimension the rules are about: {@link #LEVEL}, but for the game test, whose server has no datapack dimensions. */
     static ResourceKey<Level> dimension = LEVEL;
     public static final int SPACING = 4096, PER_ROW = 64, HEIGHT = 100;
@@ -88,6 +85,12 @@ public final class Rift {
     public static final DeferredBlock<GraveBlock> GRAVE = Mechanical.BLOCKS.registerBlock("rift_grave", GraveBlock::new,
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
                     .sound(SoundType.DEEPSLATE_BRICKS).lightLevel(s -> 9).noOcclusion());
+
+    /** The sea round the islands. Its surface lies {@link #SEA} blocks up (the flat generator's layers, gen_rift.py). */
+    public static final DeferredBlock<IchorBlock> ICHOR = Mechanical.BLOCKS.registerBlock("ichor", IchorBlock::new,
+            p -> p.mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
+                    .sound(SoundType.HONEY_BLOCK).lightLevel(s -> 7).noCollision().isValidSpawn((s, l, pos, e) -> false));
+    public static final int SEA = 96;
 
     /** Players the mod itself is taking out right now: everything else is held in. */
     private static final Set<UUID> LEAVING = new HashSet<>();
@@ -108,6 +111,13 @@ public final class Rift {
 
     private static void build(ServerLevel level, BlockPos c) {
         if (!level.getBlockState(c).isAir()) return;
+        // its foot: black rock going down into the sea, narrowing and broken
+        for (int depth = 1; c.getY() - depth >= SEA - 3; depth++)
+            for (int dx = -PLATFORM; dx <= PLATFORM; dx++)
+                for (int dz = -PLATFORM; dz <= PLATFORM; dz++)
+                    if (Math.hypot(dx, dz) <= PLATFORM - depth * 0.7 - Math.floorMod(dx * 7 + dz * 13 + depth * 5, 3) * 0.6)
+                        level.setBlock(c.offset(dx, -depth, dz), (Math.floorMod(dx * 31 + dz * 17 + depth * 11, 9) == 0 ? CorruptWaystones.SCAR.get()
+                                : net.minecraft.world.level.block.Blocks.BLACKSTONE).defaultBlockState(), Block.UPDATE_CLIENTS);
         for (int dx = -PLATFORM; dx <= PLATFORM; dx++)
             for (int dz = -PLATFORM; dz <= PLATFORM; dz++) {
                 double d = Math.hypot(dx, dz);
@@ -220,8 +230,9 @@ public final class Rift {
         }
         int island = RiftData.get(player.level().getServer()).island(visit.sharer());
         BlockPos c = centre(island);
-        if (player.getY() >= c.getY() - DEPTH && Math.hypot(player.getX() - c.getX() - 0.5, player.getZ() - c.getZ() - 0.5) <= LEASH) return;
         ServerLevel level = (ServerLevel) player.level();
+        boolean under = level.getBlockState(BlockPos.containing(player.getEyePosition())).is(ICHOR.get());
+        if (!under && player.getY() >= c.getY() - DEPTH && Math.hypot(player.getX() - c.getX() - 0.5, player.getZ() - c.getZ() - 0.5) <= LEASH) return;
         Vec3 back = arrival(island);
         player.stopRiding();
         player.teleportTo(level, back.x, back.y, back.z, Set.of(), player.getYRot(), player.getXRot(), true);
@@ -365,17 +376,15 @@ public final class Rift {
     static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("rift").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("leave").then(Commands.argument("player", EntityArgument.player()).executes(Rift::leaveCommand)))
-                // the sky prototype: look at the two candidates, with and without shaders (creative or spectator only)
-                .then(Commands.literal("sky").then(Commands.literal("rift").executes(ctx -> sky(ctx, LEVEL)))
-                        .then(Commands.literal("rift_end").executes(ctx -> sky(ctx, END_LOOK)))
-                        .then(Commands.literal("back").executes(Rift::skyBack))));
+                // a look at the sky without going through a stone (creative or spectator only)
+                .then(Commands.literal("sky").executes(Rift::sky).then(Commands.literal("back").executes(Rift::skyBack))));
     }
 
-    private static int sky(CommandContext<CommandSourceStack> ctx, ResourceKey<Level> which) throws CommandSyntaxException {
+    private static int sky(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        ServerLevel level = ctx.getSource().getServer().getLevel(which);
+        ServerLevel level = ctx.getSource().getServer().getLevel(LEVEL);
         if (level == null || !free(player)) {
-            ctx.getSource().sendFailure(Component.literal(level == null ? "This world has no " + which.identifier() : "Creative or spectator only"));
+            ctx.getSource().sendFailure(Component.literal(level == null ? "This world has no Rift" : "Creative or spectator only"));
             return 0;
         }
         BlockPos c = centre(0);
@@ -383,7 +392,7 @@ public final class Rift {
         build(level, c);
         Vec3 at = arrival(0);
         player.teleport(new TeleportTransition(level, at, Vec3.ZERO, 180, -20, TeleportTransition.DO_NOTHING));
-        ctx.getSource().sendSuccess(() -> Component.literal("Looking at the sky of " + which.identifier() + ". /rift sky back returns you"), false);
+        ctx.getSource().sendSuccess(() -> Component.literal("Looking at the Rift's sky. /rift sky back returns you"), false);
         return 1;
     }
 

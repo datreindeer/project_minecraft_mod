@@ -1,3 +1,3 @@
-Town houses: stairs lead all the way up, windows sit in the wall
-Town folk are no longer all fishermen, and the map shows towns with their own icon
 Nine new skills and a Total Level
+Town fixes: stairs, windows, trades, narrow houses and a town map icon
+The Rift's islands now stand in a sea of Ichor

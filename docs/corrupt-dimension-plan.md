@@ -6,13 +6,13 @@ Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är 
 | Fas | Läge |
 |---|---|
 | 0. Watchernas och pylonernas färger | Klar, v0.260.1 |
-| 1. Dimensionen och reglerna | Klar i v0.261.0. Himmelsprototypen i v0.262.0 **väntar på bedömning med shaders** |
-| 2 till 10 | Inte påbörjade |
+| 1. Dimensionen och reglerna | Klar i v0.261.0. Himlen klar i v0.264.0, shaders stängs av därinne |
+| 2. Ichor, himmel, ljus, dimma, ljud | Klar, v0.265.0 (bilder utan shaders: `docs/shots/rift_ichor.png`) |
+| 3 till 10 | Inte påbörjade |
 
 Fas 1: kod i `rift/` (`Rift`, `RiftData`, `RiftTest`), data i `scripts/gen_rift.py`. Dimensionen är provad i en
 värld som skapades innan den fanns. Gametestservern har inga datapack-dimensioner, så `RiftTest` kör reglerna i
-Nether som ersättning. Corrupt-nivån per död räknas först i fas 9. Namnet `mechanical:rift` ska bekräftas av
-himmelsprototypen **innan** någon ö skapas i en riktig värld.
+Nether som ersättning. Corrupt-nivån per död räknas först i fas 9.
 
 ## Finns redan
 - Corrupt Waystone, ringen av Stone Watchers, The Warden och Rift Wretch (`CorruptWaystones`, `CorruptWatcher`).
@@ -46,29 +46,15 @@ Just nu ser ringen ut att höra till det röda "laget". De ska tydligt kämpa **
 - Fast tid, inget väder. Årstider, klimat/frost på block, djupkyla, vanliga mob-spawns, caravans och
   kalender-HUD stängs av här.
 
-## Iris-shaders (krav)
-Dimensionen ska vara snygg både utan och med shaders. Målet är det som Mechanical-instansen kör: Iris 1.11.7
-och Complementary Reimagined r5.9.3 + Euphoria Patches 1.10.5.
+## Iris-shaders
+**Beslut 2026-11-30:** moden **stänger av shaders i Rift** och slår på dem igen utanför (`rift/ShaderHold`,
+`client/RiftShaders`, via Iris API, utan beroende till Iris).
 
-**Problemet:** paketets `dimension.properties` ger alla okända dimensioner overworld-shaders (`dimension.world0=*`).
-Då ritar shadern sin egen himmel med sol, måne och moln, och modens himmel kan försvinna. Namn som innehåller
-`end` får i stället End-shaders.
+Skälet: provat med Complementary Reimagined i Mechanical-instansen. Paketet ritar himlens geometri som rent ljus
+(förstärkt och adderat), så tornen, den svarta röken och pupillen försvann, och paketets egna moln lades ovanpå.
+`rift_end` är borttagen och dimensionen heter `mechanical:rift`.
 
-Vägar att prova, i den här ordningen:
-1. **Ögat och himlens delar ritas som lysande geometri i världen**, så att shadern ritar dem som vanliga objekt.
-2. **End-shaders** genom namnet på dimensionen: ingen sol eller måne, men paketets egna End-färger. Namnet går
-   inte att byta efter att öar har skapats, så det måste väljas i fas 1.
-3. **Reserv:** moden upptäcker att shaders är på (Iris API) och anpassar sin egen ritning.
-
-Moden ändrar och skickar inte med någon version av shaderpaketet. Andra paket testas inte och lovas inte.
-
-**Provat 2026-11-30:** dev-klienten laddar Iris, Sodium och shaderpaketet, men Iris kraschar när världen ritas
-(`Missing uniform InSampler` i `CenterDepthSampler`). Orsaken är inte utredd. Tills den är det tas shaderbilder i
-Mechanical-instansen.
-
-Prototypen görs **i fas 1**, med bilder med shaders av och på, innan något annat byggs på dimensionen. Samma två
-bilder ingår sedan i godkännandet av Ichor, block, borg och boss (även att Ichor och lysande block ser rätt ut).
-Strålarna i fas 0 kontrolleras också med shaders på.
+Konsekvens: bilder till godkännandet av Ichor, block, borg och boss tas utan shaders.
 
 ## Regler på ön
 | Regel | Lösning |
@@ -82,8 +68,6 @@ Strålarna i fas 0 kontrolleras också med shaders på.
 ## Himlen
 **Inspiration: Oblivion-världarna.** Prototyp i v0.262.0 (`client/RiftSky`, `scripts/gen_rift_sky.py`, bild utan
 shaders: `docs/shots/rift_sky.png`). Allt ritas som lysande geometri runt kameran.
-- **Att bedöma med shaders** i Mechanical-instansen: `/rift sky rift` mot `/rift sky rift_end` (paketets
-  overworld- mot End-shaders). Den som väljs bort tas sedan bort (`Rift.END_LOOK` och `dimension/rift_end.json`).
 - **Gräns:** himlen ligger på 0,8 av renderingsavståndet (längre ut döljer spelets dimma den), så den skymmer
   mark längre bort än så. Måste lösas innan den 500 block långa ön byggs (fas 4).
 

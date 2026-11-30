@@ -2023,6 +2023,9 @@ TABS["wilderness"][1].extend([
     ("rift_enter", "rift_warden", "corrupt_rune", C, "No Way Back",
      "Lay your hand on a Corrupt Waystone twice and step through. Inside nothing can be broken or built, and only death lets "
      "you go: what you carried then waits in a Rift Grave by the stone", by_code()),
+    ("rift_ichor", "rift_enter", "minecraft:redstone", T, "Black Blood",
+     "Feel the Ichor that the Rift's islands stand in. It burns, it drags you down, and it never gives back what sinks",
+     by_code()),
 ])
 # nature that changes with time (docs/terrain-plan.md phases 5-7, worldgen/NatureClock and friends)
 TABS["wilderness"][1].extend([
@@ -2770,7 +2773,7 @@ def build():
     lang |= {"gui.mechanical.quests." + k: v for k, v in QUEST_UI.items()}
     old = {k: v for k, v in old.items()
            if not k.startswith(("advancements.mechanical.", "quests.mechanical.", "gui.mechanical.quests."))} | lang
-    LANG.write_text(json.dumps(old, indent=2) + "\n", encoding="utf-8")
+    LANG.write_text(json.dumps(old, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"advancements: {count} ({sum(count.values())}), vanilla hidden: {hidden}")
 
 

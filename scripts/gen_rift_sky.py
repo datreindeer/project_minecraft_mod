@@ -62,16 +62,17 @@ def dome():
     u, v = uv(1024, 512)
     warp = fbm(u, v, 6, 4) - 0.5
     horizon = v + warp * 0.06
-    col = ramp(horizon, [(0.0, (22, 2, 4)), (0.18, (46, 4, 6)), (0.32, (92, 10, 6)), (0.42, (156, 30, 6)), (0.485, (236, 92, 12)),
-                         (0.505, (255, 160, 44)), (0.53, (170, 40, 6)), (0.62, (56, 8, 4)), (0.8, (18, 3, 3)), (1.0, (6, 1, 2))])
+    col = ramp(horizon, [(0.0, (22, 2, 4)), (0.18, (46, 4, 6)), (0.32, (92, 10, 6)), (0.42, (156, 30, 6)), (0.48, (236, 92, 12)),
+                         # under the horizon is only seen past the rim of the Ichor sea: its colour far off, no glow
+                         (0.492, (255, 150, 40)), (0.503, (112, 22, 6)), (0.53, (88, 13, 6)), (0.62, (64, 6, 5)), (1.0, (40, 2, 4))])
     # tongues of fire licking up from the horizon
     lick = fbm(u, v * 1.0, 28, 40)
-    band = smooth(0.34, 0.5, v) * (1 - smooth(0.5, 0.56, v))
+    band = smooth(0.34, 0.49, v) * (1 - smooth(0.49, 0.503, v))
     fire = smooth(0.56, 0.78, lick) * band
     col = col + fire[..., None] * np.array((90, 62, 8))
     # darker banks of ash across the sky
     ash = smooth(0.45, 0.75, fbm(u + warp * 0.08, v, 5, 14))
-    col = col * (1 - 0.45 * ash[..., None] * (1 - smooth(0.47, 0.52, v))[..., None])
+    col = col * (1 - 0.45 * ash[..., None] * (1 - smooth(0.47, 0.5, v))[..., None])
     save(np.dstack([col, np.full(u.shape, 255)]), "dome")
 
 
@@ -136,9 +137,10 @@ def spires():
             x = cx + int(RNG.integers(-int(base) // 2, int(base) // 2 + 1))
             glow[max(0, y):y + int(RNG.integers(3, 9)), [(x) % w, (x + 1) % w]] = 1
     solid = (h - v * h) <= heights[None, :]
-    col = ramp(v, [(0, (10, 2, 3)), (0.7, (16, 4, 4)), (1, (62, 13, 5))])
+    col = ramp(v, [(0, (10, 2, 3)), (0.7, (16, 4, 4)), (0.86, (56, 10, 5)), (1, (92, 16, 6))])
     col = np.where(glow[..., None] > 0, np.array((255, 96, 20))[None, None, :], col)
-    save(np.dstack([col, solid * 255]), "spires")
+    # the foot melts into the far sea instead of ending in an edge
+    save(np.dstack([col, solid * 255 * (1 - smooth(0.82, 1.0, v))]), "spires")
 
 
 def eye():
@@ -182,6 +184,22 @@ def pupil():
     save(np.dstack([col, (core + ember * 0.85) * 255]), "pupil")
 
 
+def mist():
+    """Wisps of red mist, seamless both ways: laid in sheets over the Ichor sea."""
+    n, cells = 256, 5
+    u, v = uv(n, n)
+    total, amp, norm = 0, 1.0, 0
+    for o in range(5):
+        c = cells << o
+        total = total + amp * noise(u * c, v * c, c, RNG.random((c, c)))  # a grid of the period wraps both ways
+        norm += amp
+        amp *= 0.55
+    d = total / norm
+    a = smooth(0.42, 0.78, d)
+    col = ramp(a, [(0, (96, 8, 6)), (0.6, (168, 26, 10)), (1, (236, 84, 28))])
+    save(np.dstack([col, a * 255]), "mist")
+
+
 def halo():
     n = 256
     u, v = uv(n, n)
@@ -200,4 +218,5 @@ if __name__ == "__main__":
     eye()
     pupil()
     halo()
+    mist()
     print("rift sky ok")

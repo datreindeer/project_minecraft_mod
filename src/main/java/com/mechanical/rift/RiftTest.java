@@ -2,6 +2,9 @@ package com.mechanical.rift;
 
 import static com.mechanical.Mechanical.MODID;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -66,6 +69,7 @@ public final class RiftTest {
         ServerConfig.NETHER_AND_END_CLOSED.set(false);
         List<ServerPlayer> players = new java.util.ArrayList<>();
         try {
+            shaders(h);
             rules(h, players);
         } finally {
             players.forEach(RiftTest::remove);
@@ -73,6 +77,42 @@ public final class RiftTest {
             ServerConfig.NETHER_AND_END_CLOSED.set(closed);
         }
         h.succeed();
+    }
+
+    /** ShaderHold: off on the way in, back outside (also after a restart), and never on for who had them off. */
+    private static void shaders(GameTestHelper h) {
+        try {
+            Path debt = Files.createTempDirectory("rift").resolve("config/debt.txt");
+            boolean[] on = {true};
+            ShaderHold.Switch iris = new ShaderHold.Switch() {
+                @Override
+                public boolean enabled() {
+                    return on[0];
+                }
+
+                @Override
+                public void set(boolean value) {
+                    on[0] = value;
+                }
+            };
+            ShaderHold hold = new ShaderHold(debt);
+            hold.tick(false, iris);
+            h.assertTrue(on[0], "untouched outside");
+            h.assertTrue(hold.tick(true, iris) && !on[0] && Files.exists(debt), "taken on the way in");
+            on[0] = true;
+            hold.tick(true, iris);
+            h.assertTrue(on[0], "switched on again by hand inside: left alone");
+            on[0] = false;
+            new ShaderHold(debt).tick(false, iris); // the game closed in there and was started again
+            h.assertTrue(on[0] && !Files.exists(debt), "given back after a restart");
+            on[0] = false;
+            ShaderHold without = new ShaderHold(debt);
+            without.tick(true, iris);
+            without.tick(false, iris);
+            h.assertTrue(!on[0], "never switched on for one who played without them");
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     private static void rules(GameTestHelper h, List<ServerPlayer> players) {
@@ -114,6 +154,17 @@ public final class RiftTest {
         h.assertTrue(player.position().distanceTo(Rift.arrival(island)) < 1, "pulled back from beyond the island: " + player.position());
         h.assertTrue(player.getHealth() < health, "and it hurts");
         h.assertTrue(!player.getAbilities().mayBuild, "his hands cannot build");
+
+        // head under in the Ichor: the island tears him out again
+        BlockPos pit = c.offset(3, 1, 3);
+        rift.setBlockAndUpdate(pit, Rift.ICHOR.get().defaultBlockState());
+        player.snapTo(pit.getX() + 0.5, pit.getY() + 0.5 - player.getEyeHeight(), pit.getZ() + 0.5, 0, 0);
+        player.setHealth(player.getMaxHealth());
+        Rift.onTick(new PlayerTickEvent.Post(player));
+        h.assertTrue(player.position().distanceTo(Rift.arrival(island)) < 1, "pulled out of the Ichor: " + player.position());
+        h.assertTrue(rift.getBlockState(pit).getDestroySpeed(rift, pit) < 0 && rift.getBlockState(pit).getCollisionShape(rift, pit).isEmpty(),
+                "Ichor cannot be dug and holds nobody up");
+        rift.setBlockAndUpdate(pit, Blocks.AIR.defaultBlockState());
 
         player.getInventory().add(new ItemStack(Items.DIAMOND, 3));
         player.hurtServer(rift, rift.damageSources().genericKill(), Float.MAX_VALUE);

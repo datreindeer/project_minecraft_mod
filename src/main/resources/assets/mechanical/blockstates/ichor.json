@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/ichor_0",
+        "weight": 12
+      },
+      {
+        "model": "mechanical:block/ichor_1",
+        "weight": 10
+      },
+      {
+        "model": "mechanical:block/ichor_2",
+        "weight": 1
+      },
+      {
+        "model": "mechanical:block/ichor_3",
+        "weight": 2
+      }
+    ]
+  }
+}
