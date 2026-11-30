@@ -367,7 +367,7 @@ public final class TribeTest {
                 BlockPos chest = s.ware.chest.get();
                 var box = (net.minecraft.world.Container) level.getBlockEntity(chest);
                 int[] in = Warehouse.count(box);
-                h.assertTrue(s.ware.buffer.isEmpty() && java.util.Arrays.equals(in, new int[] {10, 10, 10}) && java.util.Arrays.equals(s.stock, new int[] {10, 10, 10}),
+                h.assertTrue(s.ware.buffer.isEmpty() && java.util.Arrays.equals(java.util.Arrays.copyOf(in, 3), new int[] {10, 10, 10}) && java.util.Arrays.equals(s.stock, new int[] {10, 10, 10}),
                         "building took exactly its cost, the rest is in the chest (chest " + java.util.Arrays.toString(in) + ", stock " + java.util.Arrays.toString(s.stock) + ")");
 
                 Tribesperson t = h.spawn(People.TRIBESPERSON.get(), mid.north(2));
@@ -441,6 +441,41 @@ public final class TribeTest {
                 s.ware.add(level, s, s.ware.item(0, 5));
                 Settlements.place(level, s, post, null);
                 h.assertTrue(s.stage == 3 && s.plan.isEmpty() && level.getBlockState(gapAt).is(post.state().getBlock()), "the gap's post went in, the camp stays at stage 3");
+
+                // levelling: ground sticking up under a shelter is dug away (stage 2's tent at camp-local -5, 4)
+                BlockPos hill = s.centre.west(6).south(5);
+                level.setBlock(hill, Blocks.DIRT.defaultBlockState(), 3);
+                level.setBlock(hill.above(), Blocks.DIRT.defaultBlockState(), 3);
+                List<Neighbours.Placement> two = Settlements.plan(level, s, 2, ClimateZone.TEMPERATE);
+                h.assertTrue(two.stream().anyMatch(p -> p.pos().equals(hill) && p.state().isAir()) && two.stream().anyMatch(p -> p.pos().equals(hill.above()) && p.state().isAir()),
+                        "the hill under the tent is dug away");
+                h.assertTrue(Settlements.levelHeight(new int[] {3, 3, 4, 3, 5, 3, 2, 2, 2}) == 3 && Settlements.levelHeight(new int[] {2, 2, 4, 4, 1, 6, 7, 8, 9}) == 2,
+                        "the floor goes at the height most of the ground has (the lower on a tie)");
+                Neighbours.Placement dig = two.stream().filter(p -> p.pos().equals(hill.above())).findFirst().orElseThrow();
+                h.assertTrue(Settlements.obstacleAt(level, s, dig) != null, "a builder digs it first (BuildCampGoal)");
+                level.setBlock(hill, Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(hill.above(), Blocks.AIR.defaultBlockState(), 3);
+
+                // phase 5: food is stores; everyone eats a portion a day; growing needs five days' food for everyone
+                var scraps = new net.minecraft.world.item.ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get(), 9);
+                h.assertTrue(Warehouse.kind(scraps) == Warehouse.FOOD, "cooked scraps are food");
+                s.ware.people = 2;
+                s.ware.food = 0;
+                s.ware.add(level, s, scraps);
+                h.assertTrue(s.ware.food == 9 && !Settlements.fed(s), "9 portions are not 5 days for 2 (food " + s.ware.food + ")");
+                s.ware.add(level, s, new net.minecraft.world.item.ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get()));
+                h.assertTrue(Settlements.fed(s), "10 portions are");
+                s.ware.lastMeal = level.getOverworldClockTime() / com.mechanical.Calendar.CLOCK_DAY - 1;
+                Settlements.meal(level, data, s);
+                h.assertTrue(s.ware.food == 8 && s.ware.hungry == 0, "a day's meal for 2 (food " + s.ware.food + ")");
+                Settlements.meal(level, data, s);
+                h.assertTrue(s.ware.food == 8, "only once a day");
+                s.ware.eat(level, s, 8);
+                s.ware.lastMeal--;
+                Settlements.meal(level, data, s);
+                h.assertTrue(s.ware.food == 0 && s.ware.hungry == 1, "no food: a hungry day (hungry " + s.ware.hungry + ")");
+                Neighbours.Settlement saved = Neighbours.Settlement.CODEC.parse(ops, Neighbours.Settlement.CODEC.encodeStart(ops, s).getOrThrow()).getOrThrow();
+                h.assertTrue(saved.ware.hungry == 1 && saved.ware.people == 2 && saved.ware.lastMeal == s.ware.lastMeal, "hunger survives saving");
             } finally {
                 data.settlements.remove(s);
                 data.setDirty();

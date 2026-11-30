@@ -80,8 +80,17 @@ class GatherGoal extends Goal {
         if (kneel < PICK_TICKS) return;
         ServerLevel level = (ServerLevel) mob.level();
         BlockState s = level.getBlockState(target);
+        Neighbours.Settlement camp = Settlements.of(mob);
+        boolean real = camp != null && camp.ware != null && mob.home() != null; // growing tribes phase 5: what they pick is food in store
         if (s.getBlock() instanceof WildBerryBushBlock bush) {
-            bush.pick(level, target, s); // the berries go into the gatherer's basket
+            var picked = bush.pick(level, target, s); // the berries go into the gatherer's basket
+            if (real && !picked.isEmpty()) {
+                var rest = mob.pack.addItem(picked);
+                if (!rest.isEmpty()) camp.ware.add(level, camp, rest);
+            }
+        } else if (real) {
+            NpcBreaking.breakBlock(level, mob, target, mob.getMainHandItem());
+            NpcBreaking.collect(mob, target, 2);
         } else {
             level.removeBlock(target, false);
             level.playSound(null, target, SoundEvents.GRASS_BREAK, SoundSource.BLOCKS, 0.7F, 1.3F);

@@ -252,6 +252,6 @@ tr.away td { color: var(--ash); }
 .search::placeholder { color: var(--ash); }
 .search:focus-visible { outline: 2px solid var(--ochre); outline-offset: 1px; }
 table.npc td.standing { white-space: normal; min-width: 160px; }
-.standing .pos { color: var(--moss); }
-.standing .neg { color: var(--blood); }
+.standing .pos, table.npc .pos { color: var(--moss); }
+.standing .neg, table.npc .neg { color: var(--blood); }
 .standing .nw { white-space: nowrap; }

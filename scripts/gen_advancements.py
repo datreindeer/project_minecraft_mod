@@ -1289,6 +1289,8 @@ TABS["wilderness"][1].extend([
      "Watch a woodcutter of a neighbouring camp cut up a felled tree block by block, the way you do, and gather up the chips", by_code()),
     ("tribe_clearing", "tribe_warehouse", "minecraft:oak_sapling", T, "Room to Build",
      "Watch a neighbouring camp clear its ground before it builds: a tree felled, a stone or a bush taken off the spot", by_code()),
+    ("tribe_fed", "tribe_warehouse", "cooked_venison_scraps", T, "Well Fed",
+     "A neighbouring camp grows once it has stored five days of food for everyone: meat, fish, berries and mushrooms", by_code()),
     ("tribe_friends", "tribe_visit", "hide_canvas", C, "Best of Friends",
      "Reach a standing of 80 with a tribe: trade with them, bring them food, let them stay by your fire", by_code()),
     ("tribe_carcass_gift", "tribe_land", "minecraft:rabbit", T, "Meat for the Pot",

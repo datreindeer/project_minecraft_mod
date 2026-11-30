@@ -105,8 +105,27 @@ class ButcherCarcassGoal extends Goal {
         BlockState pile = Mechanical.BONE_PILE.get().defaultBlockState();
         if (!hung && level.getBlockState(pos).canBeReplaced() && pile.canSurvive(level, pos)) level.setBlock(pos, pile, Block.UPDATE_ALL);
         carcass.discard();
-        Settlements.deliver(mob, Settlement.HIDES, Settlements.HIDES_PER_KILL);
+        Settlement camp = Settlements.of(mob);
+        com.mechanical.Butchery.Yield yield = com.mechanical.Butchery.yieldFor(carcass.animal());
+        if (camp != null && camp.ware != null && yield != null && mob.home() != null) butcher(level, camp, yield); // what a player's flint knife gets
+        else Settlements.deliver(mob, Settlement.HIDES, Settlements.HIDES_PER_KILL);
         work++;
+    }
+
+    /** Growing tribes phase 5: the carcass's real yield (a flint knife's counts and chances) into the pack, the rest straight into the stores. */
+    private void butcher(ServerLevel level, Settlement camp, com.mechanical.Butchery.Yield y) {
+        var r = mob.getRandom();
+        java.util.List<net.minecraft.world.item.ItemStack> got = new java.util.ArrayList<>();
+        java.util.function.Consumer<com.mechanical.Butchery.Extra> roll = e -> {
+            if (r.nextFloat() < e.chance()) got.add(new net.minecraft.world.item.ItemStack(e.item().get(), e.min() + r.nextInt(e.max() - e.min() + 1)));
+        };
+        y.outer().forEach(roll);
+        got.add(new net.minecraft.world.item.ItemStack(y.meat().get(), y.minMeat() + r.nextInt(y.maxMeat() - y.minMeat() + 1)));
+        y.inner().forEach(roll);
+        for (var st : got) {
+            var rest = mob.pack.addItem(st);
+            if (!rest.isEmpty()) camp.ware.add(level, camp, rest);
+        }
     }
 
     /** Hauls the body behind them to the rack and hangs it there. */

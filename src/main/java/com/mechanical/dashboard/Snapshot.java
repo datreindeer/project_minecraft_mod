@@ -184,8 +184,14 @@ public final class Snapshot {
         JsonArray out = new JsonArray();
         for (AgeRebuild.Village v : AgeRebuild.Villages.get(overworld).villages)
             out.add(npcTribe(overworld, clans, people, v.tribe, v.centre, TribeVillageStructure.WALL_R + 2, "village", v.age, null, null, "npc:" + v.centre.asLong()));
-        for (Neighbours.Settlement s : Neighbours.get(overworld).settlements)
-            out.add(npcTribe(overworld, clans, people, s.tribe, s.centre, Settlements.PALISADE_R + 2, "camp", s.age, s.stage, s.stock, "camp:" + s.centre.asLong()));
+        for (Neighbours.Settlement s : Neighbours.get(overworld).settlements) {
+            JsonObject o = npcTribe(overworld, clans, people, s.tribe, s.centre, Settlements.PALISADE_R + 2, "camp", s.age, s.stage, s.stock, "camp:" + s.centre.asLong());
+            if (s.ware != null) { // growing tribes: food in store and what growing needs
+                o.addProperty("food", s.ware.food);
+                o.addProperty("foodNeed", Settlements.FOOD_DAYS * Math.max(1, s.ware.people));
+            }
+            out.add(o);
+        }
         return out.toString();
     }
 

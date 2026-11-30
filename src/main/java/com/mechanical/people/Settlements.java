@@ -72,6 +72,9 @@ public final class Settlements {
     static final long SETTLE_GAP = 2L * CampAge.DAY, ABANDON = 3L * CampAge.DAY, ERRAND_MIN = 8000, ERRAND_SPREAD = 8000;
     static final int INCOME_TICKS = 1000;
     static final int[] CAP = {400, 120, 120}, START_EXTRA = {4, 2, 2};
+    /** Growing tribes phase 5: days of food for everyone a camp with a Warehouse must have in store to grow; most it stores;
+     * hungry days before someone leaves; how far (blocks up or down) a new camp levels ground for a shelter. */
+    public static final int FOOD_DAYS = 5, FOOD_CAP = 300, LEAVE_AFTER = 3, LEVEL_MAX = 3;
     /** Loose stones round the fire, as SetUpCampGoal lays them. */
     private static final int[][] RING = {{2, 0}, {-2, 0}, {0, 2}, {0, -2}, {2, 1}, {-1, 2}, {-2, -1}, {1, -2}};
 
@@ -166,6 +169,8 @@ public final class Settlements {
         s.plan = plan(level, s, 1);
         int[] cost = cost(s.plan, 0);
         for (int k = 0; k < 3; k++) s.ware.add(level, s, s.ware.item(k, cost[k] + START_EXTRA[k])); // what the band carries
+        s.ware.people = members.size();
+        s.ware.lastMeal = level.getOverworldClockTime() / Calendar.CLOCK_DAY;
         data.settlements.add(s);
         for (Tribesperson t : members) t.visit = null;
         data.setDirty();
@@ -275,8 +280,29 @@ public final class Settlements {
         return st.is(BlockTags.REPLACEABLE_BY_TREES) || st.is(BlockTags.FLOWERS) || st.is(BlockTags.SAPLINGS);
     }
 
+    /** Ground a new camp may dig away to level a building spot: natural ground or something it clears anyway, never a block of its own or a player's. */
+    static boolean diggable(ServerLevel level, Settlement s, BlockPos pos) {
+        if (s.ware == null || s.built.contains(pos.asLong()) || !level.isLoaded(pos) || !level.getFluidState(pos).isEmpty()) return false;
+        return free(level, pos) || natural(level.getBlockState(pos)) || obstacle(level, s, pos);
+    }
+
+    /** The height most of a shelter's ground has (the lower one on a tie): a new camp digs down or fills up to it. */
+    static int levelHeight(int[] heights) {
+        int best = heights[0], bestN = 0;
+        for (int h : heights) {
+            int n = 0;
+            for (int o : heights) if (o == h) n++;
+            if (n > bestN || n == bestN && h < best) {
+                best = h;
+                bestN = n;
+            }
+        }
+        return best;
+    }
+
     /** The spot of {@code p} (and the two above a Hanging Rack) holding something to clear first, or null. */
     static BlockPos obstacleAt(ServerLevel level, Settlement s, Placement p) {
+        if (p.state().isAir()) return !free(level, p.pos()) && diggable(level, s, p.pos()) ? p.pos() : null; // ground to dig away
         int h = p.state().getBlock() instanceof HangingRackBlock ? 3 : 1;
         for (int i = 0; i < h; i++) if (obstacle(level, s, p.pos().above(i))) return p.pos().above(i);
         return null;
@@ -351,15 +377,28 @@ public final class Settlements {
         BlockPos c = at(s, x, z);
         Direction side = front.getClockWise();
         int y = Integer.MIN_VALUE;
-        for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) y = Math.max(y, ground(level, s, c.relative(front, a).relative(side, b)).getY());
+        int[] gs = new int[9];
+        for (int a = -1, k = 0; a <= 1; a++) for (int b = -1; b <= 1; b++, k++) y = Math.max(y, gs[k] = ground(level, s, c.relative(front, a).relative(side, b)).getY());
+        if (s.ware != null && s.clearing == null) y = levelHeight(gs); // a new camp levels the ground: dug down or filled up to the height most of it has
         List<Placement> fill = new ArrayList<>(), tent = new ArrayList<>();
         boolean hut = s.age >= WorldAge.BRONZE;
         boolean roofed = hut || zone == ClimateZone.WARM || zone == ClimateZone.JUNGLE; // a flat roof 2 up on posts
-        for (int a = -1; a <= 1; a++) {
-            for (int b = -1; b <= 1; b++) {
+        for (int a = -1, k = 0; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++, k++) {
                 BlockPos col = c.relative(front, a).relative(side, b);
-                int g = ground(level, s, col).getY();
+                int g = gs[k];
                 BlockPos p = new BlockPos(col.getX(), y, col.getZ());
+                if (s.ware != null && s.clearing == null) {
+                    if (Math.abs(g - y) > LEVEL_MAX || !level.isLoaded(p)) return;
+                    for (int h = g - 1; h >= y; h--) { // ground above the floor: dug away, top down
+                        BlockPos d = new BlockPos(col.getX(), h, col.getZ());
+                        if (!diggable(level, s, d)) return;
+                        fill.add(new Placement(d, Blocks.AIR.defaultBlockState()));
+                    }
+                    for (int h = Math.max(g, y); h <= y + (roofed ? 2 : 1); h++) if (!free(level, s, new BlockPos(col.getX(), h, col.getZ()))) return;
+                    for (int h = g; h < y; h++) fill.add(new Placement(new BlockPos(col.getX(), h, col.getZ()), Blocks.COARSE_DIRT.defaultBlockState())); // holes filled up
+                    continue;
+                }
                 if (y - g > 1 || !level.isLoaded(p) || !free(level, s, p) || !free(level, s, p.above())
                         || roofed && !free(level, s, p.above(2))) return;
                 if (g < y) fill.add(new Placement(p.below(), Blocks.DIRT.defaultBlockState()));
@@ -485,6 +524,7 @@ public final class Settlements {
     static int[] cost(BlockState s) {
         Block b = s.getBlock();
         if (s.is(Blocks.CHEST)) return new int[] {3, 0, 0};
+        if (s.is(Blocks.COARSE_DIRT)) return new int[] {0, 1, 0}; // a new camp's fill: earth and stones out of the stores
         if (b instanceof RockBlock || s.is(Blocks.PACKED_MUD) || s.is(Blocks.MUD_BRICKS) || b instanceof KilnBlock || b instanceof com.mechanical.QuernBlock) return new int[] {0, 1, 0};
         if (s.is(Blocks.HAY_BLOCK) || b instanceof com.mechanical.BarkRoofBlock) return new int[] {1, 0, 0};
         if (s.is(Blocks.CAMPFIRE)) return new int[] {2, 0, 0};
@@ -505,6 +545,11 @@ public final class Settlements {
             for (int k = 0; k < 3; k++) sum[k] += c[k];
         }
         return sum;
+    }
+
+    /** A camp with a Warehouse grows only with {@link #FOOD_DAYS} days' food for everyone in store; older camps need none. */
+    static boolean fed(Settlement s) {
+        return s.ware == null || s.ware.food >= FOOD_DAYS * Math.max(1, s.ware.people);
     }
 
     private static boolean covers(Settlement s, int[] cost) {
@@ -545,6 +590,11 @@ public final class Settlements {
         boolean planStep = s.step < s.plan.size() && s.plan.get(s.step) == p;
         if (!level.isLoaded(p.pos())) return;
         BlockState state = p.state();
+        if (state.isAir()) { // ground dug away to level a spot (a new camp): BuildCampGoal breaks it first
+            if (!free(level, p.pos()) && diggable(level, s, p.pos())) return;
+            if (planStep) advance(level, data, s);
+            return;
+        }
         boolean rack = state.getBlock() instanceof HangingRackBlock;
         if (!free(level, p.pos()) || rack && (!free(level, p.pos().above()) || !free(level, p.pos().above(2)))) {
             if (obstacleAt(level, s, p) != null) return; // a new camp clears it first (BuildCampGoal)
@@ -645,6 +695,7 @@ public final class Settlements {
         s.started = false;
         s.plan = s.stage < 3 ? plan(level, s, s.stage + 1) : new ArrayList<>();
         if (s.stage == 3 && s.ware != null) tellGaps(level, s, s.ware.gaps); // done, but open where a player's blocks stand
+        if (s.ware != null && s.stage >= 2) for (ServerPlayer p : playersAround(level, s)) TribeVisits.award(p, "tribe_fed");
         if (s.stage >= 2) {
             for (ServerPlayer p : playersAround(level, s)) {
                 p.sendSystemMessage(Component.translatable("message.mechanical.settlement.stage" + s.stage, s.tribeInfo().name()).withStyle(ChatFormatting.GOLD));
@@ -679,7 +730,7 @@ public final class Settlements {
     /** Hunters of a camp hunt only while it wants hides; others (camps from worldgen, bands) as before. */
     static boolean wantsGame(Tribesperson t) {
         Settlement s = of(t);
-        return s == null || s.stock[Settlement.HIDES] < HIDE_WANT;
+        return s == null || s.stock[Settlement.HIDES] < HIDE_WANT || s.ware != null && s.ware.food < 2 * FOOD_DAYS * Math.max(1, s.ware.people);
     }
 
     // ---- every few seconds (from TribeVisits) ----
@@ -693,10 +744,12 @@ public final class Settlements {
                 if (now % (2 * INCOME_TICKS) == 0) {
                     income(level, s, 1, 1);
                     income(level, s, 2, 1);
+                    if (s.ware != null && s.ware.food < FOOD_CAP) // what the hunters, fishers and gatherers bring in, a little at a time
+                        s.ware.add(level, s, new ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get()));
                 }
                 data.setDirty();
             }
-            if (!s.started && (s.stage < 3 || s.ware != null) && !s.plan.isEmpty() && covers(s, cost(s.plan, s.step))) {
+            if (!s.started && (s.stage < 3 || s.ware != null) && !s.plan.isEmpty() && covers(s, cost(s.plan, s.step)) && (s.stage >= 3 || fed(s))) {
                 s.started = true;
                 data.setDirty();
             }
@@ -705,6 +758,7 @@ public final class Settlements {
                 remove(data, s); // the settlers never got there
                 continue;
             }
+            if (s.ware != null && s.hasFire()) meal(level, data, s);
             if (!level.isPositionEntityTicking(s.centre)) continue;
             if (s.ware != null) s.ware.flush(level, s); // also notices a chest that was broken or emptied
             if (s.ware != null && s.stage >= 3 && !s.ware.gaps.isEmpty() && s.plan.isEmpty()) { // a gap whose block is gone gets its post
@@ -718,8 +772,33 @@ public final class Settlements {
                 continue;
             }
             EMPTY_CHECKS.remove(s.tribe);
+            if (s.ware != null) {
+                s.ware.people = members.size();
+                if (s.ware.hungry >= LEAVE_AFTER) leave(level, s, members);
+            }
             if (s.hasFire() && now >= s.nextErrand && dayTime >= 2000 && dayTime < 7000) errand(level, data, s, members, now);
         }
+    }
+
+    /** Once a day everyone eats a portion out of the stores; short of it, they go hungry (and after LEAVE_AFTER days someone leaves). */
+    static void meal(ServerLevel level, Neighbours data, Settlement s) {
+        long day = level.getOverworldClockTime() / Calendar.CLOCK_DAY;
+        if (day <= s.ware.lastMeal) return;
+        s.ware.lastMeal = day;
+        int want = Math.max(1, s.ware.people);
+        s.ware.hungry = s.ware.eat(level, s, want) < want ? s.ware.hungry + 1 : 0;
+        data.setDirty();
+    }
+
+    /** Too long hungry: one of them (never the Elder, never the last) moves away for good. */
+    private static void leave(ServerLevel level, Settlement s, List<Tribesperson> members) {
+        Tribesperson who = members.stream().filter(t -> t.role() != TribeRole.ELDER).findFirst().orElse(null);
+        if (who == null || members.size() <= 1) return;
+        who.discard();
+        s.ware.people = members.size() - 1;
+        s.ware.hungry = LEAVE_AFTER - 1; // another goes after one more hungry day
+        for (ServerPlayer p : playersAround(level, s))
+            p.sendSystemMessage(Component.translatable("message.mechanical.settlement.hungry", s.tribeInfo().name()).withStyle(ChatFormatting.GOLD));
     }
 
     private static void income(ServerLevel level, Settlement s, int kind, int amount) {
@@ -763,7 +842,8 @@ public final class Settlements {
         int[] need = cost(s.plan, s.step);
         return s.tribeInfo().name().copy().append(String.format(" camp at %s: stage %d/3, %s %d/%d, stock wood %d stone %d hides %d, needs wood %d stone %d hides %d",
                 s.centre.toShortString(), s.stage, s.stage >= 3 ? "complete" : s.started ? "building" : "saving for", s.step, s.plan.size(),
-                s.stock[0], s.stock[1], s.stock[2], need[0], need[1], need[2]));
+                s.stock[0], s.stock[1], s.stock[2], need[0], need[1], need[2]))
+                .append(s.ware == null ? "" : String.format(", food %d (needs %d), %d people, hungry %d days", s.ware.food, FOOD_DAYS * Math.max(1, s.ware.people), s.ware.people, s.ware.hungry));
     }
 
     private Settlements() {}

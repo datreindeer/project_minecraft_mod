@@ -27,9 +27,13 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
  * Members carry what they bring in in their own 9 slots ({@link Tribesperson#pack}) and empty them into the chest (StoreGoal).
  * {@link Settlement#stock} stays the count of what is stored, by kind, so planning and every older check read it as before.
  * Camps without a Warehouse (founded before the update) keep the old counters.
+ * <p>Phase 5: food is stores too ({@link #FOOD}: anything edible, one item a portion). Everyone eats a portion a day, and a
+ * camp grows only with five days' food for everyone in store (Settlements).
  */
 public final class Warehouse {
     public static final int VERSION = 1;
+    /** The kind food counts as ({@link #kind}); wood, stone and hides are Settlement.WOOD, STONE, HIDES. */
+    public static final int FOOD = 3;
     /** Camp-local spot of the chest: beside the fire, clear of the tents, the rack and the stage 2 stores. */
     static final int[] SPOT = {-4, -2};
 
@@ -40,11 +44,18 @@ public final class Warehouse {
     public final Item wood;
     /** Palisade columns left open because a player's block stands there (growing tribes phase 4); they close once it is gone. */
     public final List<BlockPos> gaps;
+    /** Food in store (portions), the camp's people as last counted, the day they last ate and how many days running they went short. */
+    public int food, people, hungry;
+    public long lastMeal;
     /** What the chest held when last read, by kind. Not saved: rebuilt from the saved count. */
     private int[] inChest;
 
-    Warehouse(int version, Optional<BlockPos> chest, List<ItemStack> buffer, Item wood, List<BlockPos> gaps) {
+    Warehouse(int version, Optional<BlockPos> chest, List<ItemStack> buffer, Item wood, List<BlockPos> gaps, int food, int people, long lastMeal, int hungry) {
         this.version = version;
+        this.food = food;
+        this.people = people;
+        this.lastMeal = lastMeal;
+        this.hungry = hungry;
         this.gaps = new ArrayList<>(gaps);
         this.chest = chest;
         this.buffer = new ArrayList<>(buffer);
@@ -52,7 +63,7 @@ public final class Warehouse {
     }
 
     static Warehouse fresh(Item wood) {
-        return new Warehouse(VERSION, Optional.empty(), List.of(), wood, List.of());
+        return new Warehouse(VERSION, Optional.empty(), List.of(), wood, List.of(), 0, 0, 0, 0);
     }
 
     static final Codec<Warehouse> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -60,7 +71,11 @@ public final class Warehouse {
             BlockPos.CODEC.optionalFieldOf("chest").forGetter(w -> w.chest),
             ItemStack.CODEC.listOf().fieldOf("buffer").forGetter(w -> w.buffer.stream().filter(s -> !s.isEmpty()).toList()),
             BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("wood", Items.OAK_LOG).forGetter(w -> w.wood),
-            BlockPos.CODEC.listOf().optionalFieldOf("gaps", List.of()).forGetter(w -> w.gaps)).apply(i, Warehouse::new));
+            BlockPos.CODEC.listOf().optionalFieldOf("gaps", List.of()).forGetter(w -> w.gaps),
+            Codec.INT.optionalFieldOf("food", 0).forGetter(w -> w.food),
+            Codec.INT.optionalFieldOf("people", 0).forGetter(w -> w.people),
+            Codec.LONG.optionalFieldOf("last_meal", 0L).forGetter(w -> w.lastMeal),
+            Codec.INT.optionalFieldOf("hungry", 0).forGetter(w -> w.hungry)).apply(i, Warehouse::new));
 
     private static final net.minecraft.tags.TagKey<Item> ROUGH_LOGS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "rough_logs"));
@@ -70,6 +85,7 @@ public final class Warehouse {
         if (st.is(ItemTags.LOGS) || st.is(ItemTags.BAMBOO_BLOCKS) || st.is(ROUGH_LOGS)) return Settlement.WOOD;
         if (st.is(Mechanical.LOOSE_STONE.get().asItem()) || st.is(Items.COBBLESTONE) || st.is(Mechanical.ROCK_CHUNKS)) return Settlement.STONE;
         if (st.is(Mechanical.RAW_HIDE.get()) || st.is(Mechanical.SCRAPED_HIDE.get())) return Settlement.HIDES;
+        if (st.has(net.minecraft.core.component.DataComponents.FOOD)) return FOOD;
         return -1;
     }
 
@@ -132,9 +148,34 @@ public final class Warehouse {
         return true;
     }
 
+    /** Takes up to {@code n} portions of food out of the stores, buffer first; how many there were. */
+    int eat(ServerLevel level, Settlement s, int n) {
+        int[] left = {0, 0, 0, n};
+        for (ItemStack st : buffer) takeFrom(st, left);
+        buffer.removeIf(ItemStack::isEmpty);
+        Container c = chest(level);
+        if (c != null) {
+            for (int i = 0; i < c.getContainerSize() && left[FOOD] > 0; i++) {
+                ItemStack st = c.getItem(i);
+                if (takeFrom(st, left)) c.setItem(i, st.isEmpty() ? ItemStack.EMPTY : st);
+            }
+            c.setChanged();
+        } else if (left[FOOD] > 0 && inChest != null) { // unloaded: the chest's food as last counted
+            int got = Math.min(left[FOOD], inChest[FOOD]);
+            pendingEaten += got;
+            inChest[FOOD] -= got;
+            left[FOOD] -= got;
+        }
+        recount(level, s);
+        return n - left[FOOD];
+    }
+
+    /** Portions eaten from the chest while it was unloaded: taken out of it once it is loaded again. Not saved (a restart forgives them). */
+    private int pendingEaten;
+
     private static boolean takeFrom(ItemStack st, int[] left) {
         int k = kind(st);
-        if (k < 0 || left[k] <= 0) return false;
+        if (k < 0 || k >= left.length || left[k] <= 0) return false;
         int n = Math.min(left[k], st.getCount());
         st.shrink(n);
         left[k] -= n;
@@ -144,11 +185,20 @@ public final class Warehouse {
     /** Sets the camp's count from the chest (if it can be read; a chest that is gone counts as empty) and the buffer. */
     void recount(ServerLevel level, Settlement s) {
         if (inChest == null) {
-            inChest = new int[3];
+            inChest = new int[4];
             int[] buf = count(buffer);
             for (int k = 0; k < 3; k++) inChest[k] = Math.max(0, s.stock[k] - buf[k]);
+            inChest[FOOD] = Math.max(0, food - buf[FOOD]);
         }
         Container c = chest(level);
+        if (c != null && pendingEaten > 0) { // what was eaten while it was unloaded comes out now
+            int[] left = {0, 0, 0, pendingEaten};
+            for (int i = 0; i < c.getContainerSize() && left[FOOD] > 0; i++) {
+                ItemStack st = c.getItem(i);
+                if (takeFrom(st, left)) c.setItem(i, st.isEmpty() ? ItemStack.EMPTY : st);
+            }
+            pendingEaten = 0;
+        }
         if (c != null) {
             java.util.Arrays.fill(inChest, 0);
             for (int i = 0; i < c.getContainerSize(); i++) {
@@ -162,10 +212,12 @@ public final class Warehouse {
         }
         int[] buf = count(buffer);
         for (int k = 0; k < 3; k++) s.stock[k] = inChest[k] + buf[k];
+        food = inChest[FOOD] + buf[FOOD];
     }
 
+    /** Wood, stone, hides and food (portions) in {@code stacks}. */
     static int[] count(Iterable<ItemStack> stacks) {
-        int[] n = new int[3];
+        int[] n = new int[4];
         for (ItemStack st : stacks) {
             int k = kind(st);
             if (k >= 0) n[k] += st.getCount();

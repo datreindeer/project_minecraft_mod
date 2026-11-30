@@ -2369,6 +2369,16 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
     naturligt, t.ex. lagda löv) i ringen lämnas en **lucka** där, och lägrets Elder säger till: "Your blocks stand where
     our palisade goes, at ... We leave it open there, and close it when they are gone." Palissaden räknas som klar ändå,
     och tar du bort blocket sätter de en stolpe i luckan. Läger grundade före v0.252.0 går runt träden som förut.
+  - **De jämnar marken (sedan v0.257.0):** ett tält läggs på den höjd det mesta av marken under det har. Mark som sticker
+    upp grävs bort (som en spelare gräver, de tar upp det som faller) och hål fylls med **Coarse Dirt** (1 sten ur lagret
+    per block), högst 3 block upp eller ner.
+  - **Mat (sedan v0.257.0):** mat är förråd i lagret, en sak en portion: **jägarna styckar bytet som en spelare med
+    flintkniv** (kött, hud, sena osv. efter djuret), **fiskarna får upp det som nappar** (fiskets loot-tabell), **plockarna
+    tar bär och svamp**. När lägret inte är laddat kommer det in lite mat av sig självt (1 Cooked Venison Scraps per 2000
+    ticks, högst 300). **Varje stamfrände äter en portion om dagen.** Ett steg börjar först när det finns material för
+    hela steget **och 5 dagars mat för alla**. Räcker maten inte går de hungriga, och efter 3 hungriga dagar i rad
+    **flyttar en av dem därifrån** (aldrig Elder), sedan en till för varje ny hungrig dag. Jägarna jagar också när maten
+    är under 10 dagars förråd. Webbsidans flik NPC Tribes visar maten (röd när den inte räcker för att växa).
 - **Handelsbud och stigar:** ungefär var 8000–16000:e tick (dagtid 2000–7000) går någon från lägret iväg: en **handlare**
   (helst Elder, aldrig en Hunter) till ditt lägers eld, där hen väntar ca 2 minuter ("Greetings from the camp of the Raven
   Tribe!"; högerklicka för samma ruta med Trade), eller ett besök hos ett av de andra lägren inom 300 block. Handlare
@@ -2396,7 +2406,7 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   stänga åsens bakre ände. Ett tält: sluttningar längs båda sidorna, åsar ovanpå i mitten, en Hide Canvas längst in.
 - **Avancemang** (Wilderness & Hunting): *Guests at the Fire* (första besöket), *A Night by the Fire* (låta dem sova
   över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Stores of Their Own* (ett nytt grannläger ställer
-  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Best of Friends*
+  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *Best of Friends*
   (rykte 80 hos en stam), *Meat for the Pot* (en carcass som gåva till ett läger), *Peoples of the World* (gå in i en Tribe Village i vart och ett av de fyra klimaten: kallt,
   tempererat, varmt och djungel; efter *Palisade*).
 - Op: `/tribes visit` skickar ett band mot lägret där du står, `/tribes info` visar besök, lägrens nästa besök och

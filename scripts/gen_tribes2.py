@@ -177,6 +177,7 @@ LANG = {
     "message.mechanical.settlement.founded": "The %s have lit a fire and made camp to the %s of your camp.",
     "message.mechanical.settlement.stage2": "The camp of the %s grows: more tents, drying racks and stores.",
     "message.mechanical.settlement.stage3": "The %s have raised a palisade around their camp.",
+    "message.mechanical.settlement.hungry": "There is not food enough in the camp of the %s: one of them leaves for good.",
     "chat.mechanical.tribesperson.palisade_gap": "Your blocks stand where our palisade goes, at %s. We leave it open there, and close it when they are gone.",
     # Trader Caravans (people/Caravans.java): they take the Wandering Trader's place
     "entity.mechanical.tribesperson.role.trader": "Trader",
