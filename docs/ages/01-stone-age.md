@@ -2327,6 +2327,14 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
     och +1 hud per 2000 ticks (högst 400/120/120). **Block läggs bara medan lägret är laddat**, så ett läger du inte
     besökt på länge kommer ikapp när du kommer dit.
   - Ett läger utan folk (alla döda eller borta i 3 kontroller i rad medan det är laddat) överges; byggnaderna står kvar.
+  - **Lager av riktiga föremål (läger grundade från v0.252.0):** förrådet är riktiga saker i stället för räknare. I steg 1
+    ställer de en **kista (lagret)** bredvid elden (3 ved). Det bandet bär med sig, och allt som kommer in innan kistan står
+    eller medan lägret inte är laddat, väntar i lägrets sparade data och läggs i kistan så fort det går. Ved är lägrets
+    klimatstock (ek, gran, akacia, djungel), sten är Loose Stones och hudar Raw Hide. **Varje stamfrände har 9 egna
+    platser:** det de hugger, plockar eller styckar hamnar där, och när det är fullt, eller på kvällen, går de till kistan
+    och lägger in allt. Byggarna tar det varje block kostar ur lagret. **Kistan går att öppna**, men att ta ur den medan
+    någon av dem ser det är stöld. Går kistan sönder är det som låg i den borta ur förrådet, och en ny kista byggs först
+    av allt. Läger grundade före v0.252.0 har kvar de gamla räknarna. En stamfrände som dör tappar det den bar.
 - **Handelsbud och stigar:** ungefär var 8000–16000:e tick (dagtid 2000–7000) går någon från lägret iväg: en **handlare**
   (helst Elder, aldrig en Hunter) till ditt lägers eld, där hen väntar ca 2 minuter ("Greetings from the camp of the Raven
   Tribe!"; högerklicka för samma ruta med Trade), eller ett besök hos ett av de andra lägren inom 300 block. Handlare
@@ -2353,7 +2361,8 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   Smyg-högerklicka med tom hand för att sätta en **gavel** (triangelvägg) på sluttningens vänstra eller högra sida, eller
   stänga åsens bakre ände. Ett tält: sluttningar längs båda sidorna, åsar ovanpå i mitten, en Hide Canvas längst in.
 - **Avancemang** (Wilderness & Hunting): *Guests at the Fire* (första besöket), *A Night by the Fire* (låta dem sova
-  över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Best of Friends*
+  över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Stores of Their Own* (ett nytt grannläger ställer
+  upp sin förrådskista), *Best of Friends*
   (rykte 80 hos en stam), *Meat for the Pot* (en carcass som gåva till ett läger), *Peoples of the World* (gå in i en Tribe Village i vart och ett av de fyra klimaten: kallt,
   tempererat, varmt och djungel; efter *Palisade*).
 - Op: `/tribes visit` skickar ett band mot lägret där du står, `/tribes info` visar besök, lägrens nästa besök och

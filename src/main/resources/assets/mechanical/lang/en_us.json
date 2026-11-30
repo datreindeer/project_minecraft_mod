@@ -4593,6 +4593,8 @@
   "gui.mechanical.watcher_quests.reward_later": "Not yet forged",
   "quest.mechanical.watcher.rift": "Beyond the Wound",
   "quest.mechanical.watcher.rift.story": "One trial is left, and none of us can take it. Something rules the far side of the corrupt stones. Until we can open the way, grow strong. When it opens, end it.",
+  "mechanical.configuration.blendEdges": "Blend Block Edges",
+  "mechanical.configuration.blendEdges.tooltip": "Related neighbouring blocks (ground, stone, planks) fray into each other on their top faces instead of meeting in a straight seam",
   "advancements.mechanical.stone_age.root.title": "Stone Age",
   "advancements.mechanical.stone_age.root.description": "Bare hands. Pick up Loose Rocks and Loose Flint lying on the ground",
   "advancements.mechanical.stone_age.plant_fibre.title": "Grass Roots",
@@ -5219,6 +5221,8 @@
   "advancements.mechanical.wilderness.tribe_neighbours.description": "A tribe you hosted settles nearby and builds a camp of hide tents. Its traders walk over to you",
   "advancements.mechanical.wilderness.tribe_palisade.title": "Walls of Their Own",
   "advancements.mechanical.wilderness.tribe_palisade.description": "A neighbouring camp gathers enough wood, stone and hides to grow, and raises a palisade",
+  "advancements.mechanical.wilderness.tribe_warehouse.title": "Stores of Their Own",
+  "advancements.mechanical.wilderness.tribe_warehouse.description": "A neighbouring camp puts a chest of stores by its fire. Its people carry in the logs, stones and hides they gather, and build with what is in it",
   "advancements.mechanical.wilderness.tribe_friends.title": "Best of Friends",
   "advancements.mechanical.wilderness.tribe_friends.description": "Reach a standing of 80 with a tribe: trade with them, bring them food, let them stay by your fire",
   "advancements.mechanical.wilderness.tribe_carcass_gift.title": "Meat for the Pot",
@@ -6463,7 +6467,5 @@
   "gui.mechanical.quests.frame.task": "Task",
   "gui.mechanical.quests.frame.goal": "Goal",
   "gui.mechanical.quests.frame.challenge": "Challenge",
-  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest",
-  "mechanical.configuration.blendEdges": "Blend Block Edges",
-  "mechanical.configuration.blendEdges.tooltip": "Related neighbouring blocks (ground, stone, planks) fray into each other on their top faces instead of meeting in a straight seam"
+  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest"
 }

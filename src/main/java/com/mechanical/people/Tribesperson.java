@@ -130,6 +130,8 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     Vec3 killPos;
     long killTime;
     boolean wantsHome, carryingWood;
+    /** What a member of a camp with a Warehouse carries from work to the stores (StoreGoal). */
+    public final net.minecraft.world.SimpleContainer pack = new net.minecraft.world.SimpleContainer(9);
     private long nextFireTend, corneredAt = -1000, nextGift, tradeUntil;
     /** Set for a raider (people.Raids): what the raid is, saved with the entity. */
     RaidGoal.State raid;
@@ -447,6 +449,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         goalSelector.addGoal(4, new OakFolkGoal(this));
         goalSelector.addGoal(4, new ErrandGoal(this));
         goalSelector.addGoal(4, new SetUpCampGoal(this));
+        goalSelector.addGoal(4, new StoreGoal(this));
         goalSelector.addGoal(4, new ReturnHomeGoal(this));
         goalSelector.addGoal(5, new GatherGoal(this));
         goalSelector.addGoal(5, new FishGoal(this));
@@ -591,6 +594,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
             for (int i = 0; i < 3; i++) if (coins[i] > 0) spawnAtLocation(level, new ItemStack(kinds[i], coins[i]));
             stock.purse = 0;
         }
+        if (level() instanceof ServerLevel level) pack.removeAllItems().forEach(st -> spawnAtLocation(level, st)); // what they carried
         if (level() instanceof ServerLevel) life.wake(); // the bed they lay in goes with them
         super.die(source);
         if ((leader || role() == TribeRole.ELDER) && raid == null && level() instanceof ServerLevel level) appointSuccessor(level);
@@ -1175,6 +1179,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("role", entityData.get(ROLE));
+        if (!pack.isEmpty()) pack.storeAsItemList(output.list("pack", ItemStack.CODEC));
         output.putInt("skin", skin());
         output.putInt("climate", climate().ordinal());
         output.putString("tribe_name", tribeName);
@@ -1198,6 +1203,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         entityData.set(ROLE, input.getIntOr("role", 0));
+        pack.fromItemList(input.listOrEmpty("pack", ItemStack.CODEC));
         entityData.set(SKIN, input.getIntOr("skin", 0));
         tribeName = input.getStringOr("tribe_name", "");
         home = input.read("camp", BlockPos.CODEC).orElse(null);

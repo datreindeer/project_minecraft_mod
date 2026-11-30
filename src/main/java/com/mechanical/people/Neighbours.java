@@ -142,9 +142,11 @@ public final class Neighbours extends SavedData {
         public List<Job> rebuild;
         /** While a rebuild is planned: the built blocks it may take down, which count as free ground. Not saved. */
         java.util.Set<Long> clearing;
+        /** The stores as real items (growing tribes); null for a camp founded before them, which keeps the old counters. */
+        public Warehouse ware;
 
         Settlement(UUID tribe, BlockPos anchor, BlockPos centre, Direction gate, int stage, int step, boolean started, List<Placement> plan,
-                List<Integer> stock, long founded, long nextErrand, List<Long> built, Optional<BlockPos> rack, int age, List<Job> rebuild) {
+                List<Integer> stock, long founded, long nextErrand, List<Long> built, Optional<BlockPos> rack, int age, List<Job> rebuild, Optional<Warehouse> ware) {
             this.tribe = tribe;
             this.anchor = anchor;
             this.centre = centre;
@@ -161,6 +163,7 @@ public final class Neighbours extends SavedData {
             this.rack = rack;
             this.age = age;
             this.rebuild = new ArrayList<>(rebuild);
+            this.ware = ware.orElse(null);
         }
 
         /** The camp's fire stands (the first block of the first stage is the fire). */
@@ -187,7 +190,8 @@ public final class Neighbours extends SavedData {
                 Codec.LONG.listOf().fieldOf("built").forGetter(s -> s.built),
                 BlockPos.CODEC.optionalFieldOf("rack").forGetter(s -> s.rack),
                 Codec.INT.optionalFieldOf("age", 0).forGetter(s -> s.age),
-                Job.CODEC.listOf().optionalFieldOf("rebuild", List.of()).forGetter(s -> s.rebuild)).apply(i, Settlement::new));
+                Job.CODEC.listOf().optionalFieldOf("rebuild", List.of()).forGetter(s -> s.rebuild),
+                Warehouse.CODEC.optionalFieldOf("warehouse").forGetter(s -> Optional.ofNullable(s.ware))).apply(i, Settlement::new));
     }
 
     private static final Codec<Neighbours> CODEC = RecordCodecBuilder.create(i -> i.group(

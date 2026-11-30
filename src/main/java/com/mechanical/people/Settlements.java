@@ -161,10 +161,11 @@ public final class Settlements {
     static Settlement found(ServerLevel level, Neighbours data, Neighbours.Visit v, BlockPos site, List<Tribesperson> members, long now) {
         Direction gate = Direction.getApproximateNearest(v.camp.getX() - site.getX(), 0, v.camp.getZ() - site.getZ());
         Settlement s = new Settlement(v.tribe, v.camp, site, gate, 0, 0, true, List.of(), List.of(), now, now + CampAge.DAY, List.of(), Optional.empty(),
-                WorldAge.npcAge(level.getServer(), v.tribe), List.of()); // built in the tribe's age from the start
+                WorldAge.npcAge(level.getServer(), v.tribe), List.of(), Optional.of(Warehouse.fresh(
+                        ClimateZone.of(level.getBiome(site)).log(level.getBiome(site).is(BiomeTags.IS_TAIGA)).getBlock().asItem()))); // built in the tribe's age from the start
         s.plan = plan(level, s, 1);
         int[] cost = cost(s.plan, 0);
-        for (int k = 0; k < 3; k++) s.stock[k] = cost[k] + START_EXTRA[k]; // what the band carries
+        for (int k = 0; k < 3; k++) s.ware.add(level, s, s.ware.item(k, cost[k] + START_EXTRA[k])); // what the band carries
         data.settlements.add(s);
         for (Tribesperson t : members) t.visit = null;
         data.setDirty();
@@ -199,6 +200,7 @@ public final class Settlements {
                             Mechanical.LOOSE_STONE.get().defaultBlockState().setValue(RockBlock.SIZE, 1 + r.nextInt(3)));
                     add(out, level, s, ground(level, s, at(s, -4, 0)), com.mechanical.CarcassHauling.HANGING_RACK.get().defaultBlockState()
                             .setValue(HangingRackBlock.FACING, s.gate).setValue(HangingRackBlock.PART, HangingRackBlock.Part.LOWER));
+                    if (s.ware != null) add(out, level, s, ground(level, s, at(s, Warehouse.SPOT[0], Warehouse.SPOT[1])), storeChest(s));
                 }
                 tent(out, level, s, SHELTERS[0][0], SHELTERS[0][1], right.getOpposite(), zone);
                 tent(out, level, s, SHELTERS[1][0], SHELTERS[1][1], right, zone);
@@ -430,9 +432,15 @@ public final class Settlements {
         }
     }
 
+    /** The warehouse chest, its front toward the fire. */
+    private static BlockState storeChest(Settlement s) {
+        return Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING, s.gate);
+    }
+
     /** Wood, stone and hides a block costs. */
     static int[] cost(BlockState s) {
         Block b = s.getBlock();
+        if (s.is(Blocks.CHEST)) return new int[] {3, 0, 0};
         if (b instanceof RockBlock || s.is(Blocks.PACKED_MUD) || s.is(Blocks.MUD_BRICKS) || b instanceof KilnBlock || b instanceof com.mechanical.QuernBlock) return new int[] {0, 1, 0};
         if (s.is(Blocks.HAY_BLOCK) || b instanceof com.mechanical.BarkRoofBlock) return new int[] {1, 0, 0};
         if (s.is(Blocks.CAMPFIRE)) return new int[] {2, 0, 0};
@@ -478,6 +486,10 @@ public final class Settlements {
     static Placement nextJob(ServerLevel level, Settlement s) {
         if (s.hasFire() && level.isLoaded(s.centre) && !level.getBlockState(s.centre).is(Blocks.CAMPFIRE) && free(level, s.centre))
             return s.stock[0] >= 2 ? new Placement(s.centre, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true)) : null;
+        if (s.ware != null && s.stage >= 1 && s.ware.chest.isEmpty()) { // the warehouse chest is gone: a new one before anything else
+            BlockPos at = ground(level, at(s, Warehouse.SPOT[0], Warehouse.SPOT[1]));
+            if (level.isLoaded(at) && free(level, at)) return s.stock[0] >= 3 ? new Placement(at, storeChest(s)) : null;
+        }
         if (!s.started || s.step >= s.plan.size()) return null;
         Placement p = s.plan.get(s.step);
         return covers(s, cost(p.state())) ? p : null;
@@ -495,8 +507,12 @@ public final class Settlements {
             return;
         }
         int[] c = cost(state);
-        if (!covers(s, c)) return;
-        for (int k = 0; k < 3; k++) s.stock[k] -= c[k];
+        if (s.ware != null) {
+            if (!s.ware.take(level, s, c)) return;
+        } else {
+            if (!covers(s, c)) return;
+            for (int k = 0; k < 3; k++) s.stock[k] -= c[k];
+        }
         if (state.is(Blocks.CAMPFIRE) && state.hasProperty(com.mechanical.Campfires.EMBERS)) state = state.setValue(com.mechanical.Campfires.EMBERS, false);
         level.setBlock(p.pos(), state, Block.UPDATE_ALL);
         s.built.add(p.pos().asLong());
@@ -506,6 +522,11 @@ public final class Settlements {
             s.built.add(p.pos().above().asLong());
             s.built.add(p.pos().above(2).asLong());
             s.rack = Optional.of(p.pos().immutable());
+        }
+        if (s.ware != null && state.is(Blocks.CHEST)) {
+            s.ware.chest = Optional.of(p.pos().immutable());
+            s.ware.flush(level, s); // what waited in the buffer goes in
+            for (ServerPlayer pl : playersAround(level, s)) TribeVisits.award(pl, "tribe_warehouse");
         }
         if (level.getBlockEntity(p.pos()) instanceof BannerBlockEntity banner) banner.applyComponentsFromItemStack(s.tribeInfo().banner(level.registryAccess()));
         if (level.getBlockEntity(p.pos()) instanceof BarrelBlockEntity barrel) {
@@ -567,11 +588,15 @@ public final class Settlements {
 
     // ---- the stockpile ----
 
-    /** A member brought something home. */
+    /** A member brought something in: to the stockpile, or (a camp with a Warehouse) into their own pack, the rest straight into the stores. */
     static void deliver(Tribesperson t, int kind, int amount) {
         Settlement s = of(t);
         if (s == null || t.home() == null) return;
-        s.stock[kind] = Math.min(CAP[kind], s.stock[kind] + amount);
+        if (s.ware != null) {
+            if (s.stock[kind] >= CAP[kind]) return; // the stores are full of it: left where it lay
+            ItemStack rest = t.pack.addItem(s.ware.item(kind, amount));
+            if (!rest.isEmpty()) s.ware.add((ServerLevel) t.level(), s, rest);
+        } else s.stock[kind] = Math.min(CAP[kind], s.stock[kind] + amount);
         Neighbours.get((ServerLevel) t.level()).setDirty();
     }
 
@@ -588,10 +613,10 @@ public final class Settlements {
         for (Settlement s : List.copyOf(data.settlements)) {
             if (s.hasFire() && now % INCOME_TICKS == 0) {
                 // the work of a day nobody watched: a little of everything (blocks only go down while loaded)
-                s.stock[0] = Math.min(CAP[0], s.stock[0] + 2);
+                income(level, s, 0, 2);
                 if (now % (2 * INCOME_TICKS) == 0) {
-                    s.stock[1] = Math.min(CAP[1], s.stock[1] + 1);
-                    s.stock[2] = Math.min(CAP[2], s.stock[2] + 1);
+                    income(level, s, 1, 1);
+                    income(level, s, 2, 1);
                 }
                 data.setDirty();
             }
@@ -605,6 +630,7 @@ public final class Settlements {
                 continue;
             }
             if (!level.isPositionEntityTicking(s.centre)) continue;
+            if (s.ware != null) s.ware.flush(level, s); // also notices a chest that was broken or emptied
             List<Tribesperson> members = level.getEntitiesOfClass(Tribesperson.class, new AABB(s.centre).inflate(64, 32, 64), t -> s.tribe.equals(t.group()) && t.isAlive());
             if (members.isEmpty() && s.hasFire()) {
                 if (EMPTY_CHECKS.merge(s.tribe, 1, Integer::sum) >= 3) remove(data, s); // all gone: the camp stands empty
@@ -613,6 +639,13 @@ public final class Settlements {
             EMPTY_CHECKS.remove(s.tribe);
             if (s.hasFire() && now >= s.nextErrand && dayTime >= 2000 && dayTime < 7000) errand(level, data, s, members, now);
         }
+    }
+
+    private static void income(ServerLevel level, Settlement s, int kind, int amount) {
+        int n = Math.min(amount, CAP[kind] - s.stock[kind]);
+        if (n <= 0) return;
+        if (s.ware != null) s.ware.add(level, s, s.ware.item(kind, n));
+        else s.stock[kind] += n;
     }
 
     private static void remove(Neighbours data, Settlement s) {
