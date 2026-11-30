@@ -252,14 +252,40 @@ public final class Settlements {
         return level.getBlockState(pos).canBeReplaced() && level.getFluidState(pos).isEmpty();
     }
 
-    /** Free, or one of the camp's own blocks that the rebuild being planned takes down. */
+    /** Free, or one of the camp's own blocks that the rebuild being planned takes down, or (a new camp) something natural it clears first. */
     private static boolean free(ServerLevel level, Settlement s, BlockPos pos) {
-        return s.clearing != null && s.clearing.contains(pos.asLong()) || free(level, pos);
+        return s.clearing != null && s.clearing.contains(pos.asLong()) || free(level, pos) || obstacle(level, s, pos);
+    }
+
+    /**
+     * Growing tribes phase 4: something natural a new camp (one with a Warehouse) clears from a spot before building there:
+     * leaves that grew, the logs of a tree, a loose stone, plants. Anything else is someone's (a player's) and is never touched.
+     */
+    static boolean obstacle(ServerLevel level, Settlement s, BlockPos pos) {
+        if (s.ware == null || s.built.contains(pos.asLong()) || !level.isLoaded(pos) || !level.getFluidState(pos).isEmpty()) return false;
+        BlockState st = level.getBlockState(pos);
+        if (st.isAir()) return false;
+        if (st.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) return !st.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT);
+        if (st.getBlock() instanceof RockBlock) return true;
+        if (st.is(BlockTags.LOGS)) {
+            BlockPos foot = pos;
+            for (int i = 0; i < 40 && level.getBlockState(foot.below()).is(st.getBlock()); i++) foot = foot.below();
+            return ChopWoodGoal.naturalTrunk(level, foot);
+        }
+        return st.is(BlockTags.REPLACEABLE_BY_TREES) || st.is(BlockTags.FLOWERS) || st.is(BlockTags.SAPLINGS);
+    }
+
+    /** The spot of {@code p} (and the two above a Hanging Rack) holding something to clear first, or null. */
+    static BlockPos obstacleAt(ServerLevel level, Settlement s, Placement p) {
+        int h = p.state().getBlock() instanceof HangingRackBlock ? 3 : 1;
+        for (int i = 0; i < h; i++) if (obstacle(level, s, p.pos().above(i))) return p.pos().above(i);
+        return null;
     }
 
     /** The ground of a column, looking through the blocks a rebuild being planned takes down (and the air under them). */
     private static BlockPos ground(ServerLevel level, Settlement s, BlockPos column) {
         BlockPos g = ground(level, column);
+        for (int i = 0; i < 40 && obstacle(level, s, g.below()); i++) g = g.below(); // a new camp builds under the tree it fells
         if (s.clearing == null) return g;
         boolean through = false;
         for (int i = 0; i < 8; i++) {
@@ -422,13 +448,31 @@ public final class Settlements {
         }
         // round from the gate, so the builder walks along the wall
         cols.sort(Comparator.comparingDouble(c -> Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(c[1], c[0])) * 10), 3600)));
+        if (s.ware == null) {
+            for (int[] c : cols) {
+                BlockPos g = ground(level, at(s, c[0], c[1]));
+                if (!level.isLoaded(g) || !natural(level.getBlockState(g.below()))) continue; // a tree or a build in the way
+                int h = c[0] > 0 && Math.abs(c[1]) == 2 ? 3 : 2;
+                boolean ok = true;
+                for (int i = 0; i < h && ok; i++) ok = add(out, level, s, g.above(i), log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
+                if (ok) add(out, level, s, g.above(h), sharp);
+            }
+            return;
+        }
+        // a new camp: trees and plants in the ring are cleared; a column with a player's block in it is left open (a gap)
+        s.ware.gaps.clear();
         for (int[] c : cols) {
-            BlockPos g = ground(level, at(s, c[0], c[1]));
-            if (!level.isLoaded(g) || !natural(level.getBlockState(g.below()))) continue; // a tree or a build in the way
+            BlockPos g = ground(level, s, at(s, c[0], c[1]));
+            if (!level.isLoaded(g)) continue;
             int h = c[0] > 0 && Math.abs(c[1]) == 2 ? 3 : 2;
-            boolean ok = true;
-            for (int i = 0; i < h && ok; i++) ok = add(out, level, s, g.above(i), log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
-            if (ok) add(out, level, s, g.above(h), sharp);
+            boolean ok = natural(level.getBlockState(g.below()));
+            for (int i = 0; i <= h && ok; i++) ok = level.isLoaded(g.above(i)) && free(level, s, g.above(i));
+            if (!ok) {
+                s.ware.gaps.add(g.immutable());
+                continue;
+            }
+            for (int i = 0; i < h; i++) out.add(new Placement(g.above(i).immutable(), log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y)));
+            out.add(new Placement(g.above(h).immutable(), sharp));
         }
     }
 
@@ -503,6 +547,8 @@ public final class Settlements {
         BlockState state = p.state();
         boolean rack = state.getBlock() instanceof HangingRackBlock;
         if (!free(level, p.pos()) || rack && (!free(level, p.pos().above()) || !free(level, p.pos().above(2)))) {
+            if (obstacleAt(level, s, p) != null) return; // a new camp clears it first (BuildCampGoal)
+            if (s.ware != null && s.stage >= 2 && planStep && palisadePiece(state)) gap(level, s, p.pos());
             if (planStep) advance(level, data, s); // something is in the way now: leave it out
             return;
         }
@@ -547,7 +593,36 @@ public final class Settlements {
         s.step++;
         data.setDirty();
         if (firstFire) settled(level, s);
-        if (s.step >= s.plan.size()) stageDone(level, s);
+        if (s.step < s.plan.size()) return;
+        if (s.stage >= 3) { // closing gaps in a finished palisade: no new stage
+            s.plan = new ArrayList<>();
+            s.step = 0;
+            s.started = false;
+        } else stageDone(level, s);
+    }
+
+    private static boolean palisadePiece(BlockState st) {
+        return st.getBlock() instanceof SharpenedLogBlock || st.is(BlockTags.BAMBOO_BLOCKS)
+                || st.is(BlockTags.LOGS) && st.hasProperty(RotatedPillarBlock.AXIS) && st.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y;
+    }
+
+    /** A player's block stands where the palisade goes: the column stays open, and the camp's Elder says so to the players about. */
+    private static void gap(ServerLevel level, Settlement s, BlockPos at) {
+        if (s.ware.gaps.stream().anyMatch(g -> g.getX() == at.getX() && g.getZ() == at.getZ())) return;
+        s.ware.gaps.add(at.immutable());
+        tellGaps(level, s, List.of(at));
+    }
+
+    private static void tellGaps(ServerLevel level, Settlement s, List<BlockPos> gaps) {
+        if (gaps.isEmpty()) return;
+        String where = gaps.stream().limit(3).map(g -> g.getX() + " " + g.getY() + " " + g.getZ()).collect(java.util.stream.Collectors.joining(", "));
+        Component line = Component.translatable("chat.mechanical.tribesperson.palisade_gap", where);
+        Tribesperson elder = level.getEntitiesOfClass(Tribesperson.class, new AABB(s.centre).inflate(64, 32, 64),
+                t -> s.tribe.equals(t.group()) && t.role() == TribeRole.ELDER && t.isAlive()).stream().findFirst().orElse(null);
+        for (ServerPlayer p : playersAround(level, s)) {
+            if (elder != null) elder.say(p, line);
+            else p.sendSystemMessage(s.tribeInfo().name().copy().append(": ").append(line).withStyle(ChatFormatting.GOLD));
+        }
     }
 
     /** The fire burns at the new camp: everyone in the group lives here now. */
@@ -569,6 +644,7 @@ public final class Settlements {
         s.step = 0;
         s.started = false;
         s.plan = s.stage < 3 ? plan(level, s, s.stage + 1) : new ArrayList<>();
+        if (s.stage == 3 && s.ware != null) tellGaps(level, s, s.ware.gaps); // done, but open where a player's blocks stand
         if (s.stage >= 2) {
             for (ServerPlayer p : playersAround(level, s)) {
                 p.sendSystemMessage(Component.translatable("message.mechanical.settlement.stage" + s.stage, s.tribeInfo().name()).withStyle(ChatFormatting.GOLD));
@@ -620,7 +696,7 @@ public final class Settlements {
                 }
                 data.setDirty();
             }
-            if (!s.started && s.stage < 3 && !s.plan.isEmpty() && covers(s, cost(s.plan, s.step))) {
+            if (!s.started && (s.stage < 3 || s.ware != null) && !s.plan.isEmpty() && covers(s, cost(s.plan, s.step))) {
                 s.started = true;
                 data.setDirty();
             }
@@ -631,6 +707,11 @@ public final class Settlements {
             }
             if (!level.isPositionEntityTicking(s.centre)) continue;
             if (s.ware != null) s.ware.flush(level, s); // also notices a chest that was broken or emptied
+            if (s.ware != null && s.stage >= 3 && !s.ware.gaps.isEmpty() && s.plan.isEmpty()) { // a gap whose block is gone gets its post
+                s.plan = plan(level, s, 3);
+                s.step = 0;
+                data.setDirty();
+            }
             List<Tribesperson> members = level.getEntitiesOfClass(Tribesperson.class, new AABB(s.centre).inflate(64, 32, 64), t -> s.tribe.equals(t.group()) && t.isAlive());
             if (members.isEmpty() && s.hasFire()) {
                 if (EMPTY_CHECKS.merge(s.tribe, 1, Integer::sum) >= 3) remove(data, s); // all gone: the camp stands empty

@@ -38,25 +38,29 @@ public final class Warehouse {
     public final List<ItemStack> buffer;
     /** The log this camp's woodcutters bring in (its climate's), fixed at founding so unloaded income never looks at the biome. */
     public final Item wood;
+    /** Palisade columns left open because a player's block stands there (growing tribes phase 4); they close once it is gone. */
+    public final List<BlockPos> gaps;
     /** What the chest held when last read, by kind. Not saved: rebuilt from the saved count. */
     private int[] inChest;
 
-    Warehouse(int version, Optional<BlockPos> chest, List<ItemStack> buffer, Item wood) {
+    Warehouse(int version, Optional<BlockPos> chest, List<ItemStack> buffer, Item wood, List<BlockPos> gaps) {
         this.version = version;
+        this.gaps = new ArrayList<>(gaps);
         this.chest = chest;
         this.buffer = new ArrayList<>(buffer);
         this.wood = wood;
     }
 
     static Warehouse fresh(Item wood) {
-        return new Warehouse(VERSION, Optional.empty(), List.of(), wood);
+        return new Warehouse(VERSION, Optional.empty(), List.of(), wood, List.of());
     }
 
     static final Codec<Warehouse> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("version").forGetter(w -> w.version),
             BlockPos.CODEC.optionalFieldOf("chest").forGetter(w -> w.chest),
             ItemStack.CODEC.listOf().fieldOf("buffer").forGetter(w -> w.buffer.stream().filter(s -> !s.isEmpty()).toList()),
-            BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("wood", Items.OAK_LOG).forGetter(w -> w.wood)).apply(i, Warehouse::new));
+            BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("wood", Items.OAK_LOG).forGetter(w -> w.wood),
+            BlockPos.CODEC.listOf().optionalFieldOf("gaps", List.of()).forGetter(w -> w.gaps)).apply(i, Warehouse::new));
 
     private static final net.minecraft.tags.TagKey<Item> ROUGH_LOGS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
             net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "rough_logs"));

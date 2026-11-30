@@ -1278,6 +1278,8 @@ TABS["wilderness"][1].extend([
      "A neighbouring camp puts a chest of stores by its fire. Its people carry in the logs, stones and hides they gather, and build with what is in it", by_code()),
     ("tribe_woodcutter", "tribe_warehouse", "flint_axe", T, "Hewn by Hand",
      "Watch a woodcutter of a neighbouring camp cut up a felled tree block by block, the way you do, and gather up the chips", by_code()),
+    ("tribe_clearing", "tribe_warehouse", "minecraft:oak_sapling", T, "Room to Build",
+     "Watch a neighbouring camp clear its ground before it builds: a tree felled, a stone or a bush taken off the spot", by_code()),
     ("tribe_friends", "tribe_visit", "hide_canvas", C, "Best of Friends",
      "Reach a standing of 80 with a tribe: trade with them, bring them food, let them stay by your fire", by_code()),
     ("tribe_carcass_gift", "tribe_land", "minecraft:rabbit", T, "Meat for the Pot",

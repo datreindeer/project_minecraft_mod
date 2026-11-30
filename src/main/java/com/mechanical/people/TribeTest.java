@@ -413,6 +413,34 @@ public final class TribeTest {
                 s.ware.add(level, s, s.ware.item(0, 3));
                 Neighbours.Placement next = Settlements.nextJob(level, s);
                 h.assertTrue(next != null && next.state().is(Blocks.CHEST) && next.pos().equals(chest), "a new chest goes down first, on the same spot");
+
+                // phase 4: natural things in the way are cleared, a player's block leaves a gap, the gap closes when it is gone
+                var leaves = Blocks.OAK_LEAVES.defaultBlockState();
+                BlockPos gapAt = s.centre.south(Settlements.PALISADE_R), treeAt = s.centre.north(Settlements.PALISADE_R);
+                level.setBlock(gapAt, Blocks.COBBLESTONE.defaultBlockState(), 3);
+                level.setBlock(treeAt, leaves.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, false), 3);
+                h.assertTrue(Settlements.obstacle(level, s, treeAt) && !Settlements.obstacle(level, s, gapAt)
+                        && !Settlements.obstacle(level, old, treeAt), "grown leaves are cleared, a player's cobblestone never, and an old camp clears nothing");
+                level.setBlock(rock, leaves.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+                h.assertFalse(Settlements.obstacle(level, s, rock), "placed (persistent) leaves are a player's");
+                level.setBlock(rock, Blocks.AIR.defaultBlockState(), 3);
+                List<Neighbours.Placement> ring = Settlements.plan(level, s, 3, ClimateZone.TEMPERATE);
+                java.util.function.Predicate<BlockPos> sameColumn = q -> ring.stream().anyMatch(p -> p.pos().getX() == q.getX() && p.pos().getZ() == q.getZ());
+                h.assertTrue(!sameColumn.test(gapAt) && s.ware.gaps.stream().anyMatch(g -> g.getX() == gapAt.getX() && g.getZ() == gapAt.getZ()),
+                        "the column with the cobblestone is a gap (gaps " + s.ware.gaps + ")");
+                h.assertTrue(ring.stream().anyMatch(p -> p.pos().equals(treeAt)), "the post goes where the leaves were (they are cleared first)");
+                level.setBlock(gapAt, Blocks.AIR.defaultBlockState(), 3);
+                List<Neighbours.Placement> closing = Settlements.plan(level, s, 3, ClimateZone.TEMPERATE);
+                h.assertTrue(closing.stream().anyMatch(p -> p.pos().getX() == gapAt.getX() && p.pos().getZ() == gapAt.getZ()) && s.ware.gaps.isEmpty(),
+                        "once the cobblestone is gone the column gets its post");
+                // closing a gap in a finished palisade is no new stage
+                s.stage = 3;
+                Neighbours.Placement post = closing.stream().filter(p -> p.pos().equals(gapAt)).findFirst().orElseThrow();
+                s.plan = new java.util.ArrayList<>(List.of(post));
+                s.step = 0;
+                s.ware.add(level, s, s.ware.item(0, 5));
+                Settlements.place(level, s, post, null);
+                h.assertTrue(s.stage == 3 && s.plan.isEmpty() && level.getBlockState(gapAt).is(post.state().getBlock()), "the gap's post went in, the camp stays at stage 3");
             } finally {
                 data.settlements.remove(s);
                 data.setDirty();

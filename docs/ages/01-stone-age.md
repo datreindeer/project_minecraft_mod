@@ -2342,6 +2342,13 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
     den fällda stocken block för block** (lika många hugg som spelarens yxa, bark först), och får bark, Rough Logs och
     Sticks. En gammal Fallen Log ger det huggning ger. Stubbar lämnas. Lösa stenar bryts till Stone Chunks. **Rough Logs
     räknas som ved och Stone Chunks som sten** i lagret, bark och sticks läggs i kistan om det finns plats.
+  - **De röjer innan de bygger (läger grundade från v0.252.0; sedan v0.256.0):** står något naturligt där ett block ska
+    (ett träd, löv som vuxit, en lös sten, buskar och blommor) tar byggaren bort det först: trädet fälls utåt, bort från
+    lägret, resten bryts som en spelare bryter det och plockas upp. Tält och palissad byggs då där träden stod.
+    **Palissaden blir en sluten ring.** **Dina block rörs aldrig:** står ett block du lagt (eller något annat som inte är
+    naturligt, t.ex. lagda löv) i ringen lämnas en **lucka** där, och lägrets Elder säger till: "Your blocks stand where
+    our palisade goes, at ... We leave it open there, and close it when they are gone." Palissaden räknas som klar ändå,
+    och tar du bort blocket sätter de en stolpe i luckan. Läger grundade före v0.252.0 går runt träden som förut.
 - **Handelsbud och stigar:** ungefär var 8000–16000:e tick (dagtid 2000–7000) går någon från lägret iväg: en **handlare**
   (helst Elder, aldrig en Hunter) till ditt lägers eld, där hen väntar ca 2 minuter ("Greetings from the camp of the Raven
   Tribe!"; högerklicka för samma ruta med Trade), eller ett besök hos ett av de andra lägren inom 300 block. Handlare
@@ -2369,7 +2376,7 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   stänga åsens bakre ände. Ett tält: sluttningar längs båda sidorna, åsar ovanpå i mitten, en Hide Canvas längst in.
 - **Avancemang** (Wilderness & Hunting): *Guests at the Fire* (första besöket), *A Night by the Fire* (låta dem sova
   över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Stores of Their Own* (ett nytt grannläger ställer
-  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Best of Friends*
+  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Best of Friends*
   (rykte 80 hos en stam), *Meat for the Pot* (en carcass som gåva till ett läger), *Peoples of the World* (gå in i en Tribe Village i vart och ett av de fyra klimaten: kallt,
   tempererat, varmt och djungel; efter *Palisade*).
 - Op: `/tribes visit` skickar ett band mot lägret där du står, `/tribes info` visar besök, lägrens nästa besök och
