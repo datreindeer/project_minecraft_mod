@@ -120,7 +120,7 @@ public final class CoastFauna {
     public static final DeferredBlock<OilLampBlock> OIL_LAMP = BLOCKS.registerBlock("oil_lamp", OilLampBlock::new, p -> p
             .mapColor(MapColor.STONE).strength(0.8F).sound(SoundType.STONE).noOcclusion().randomTicks()
             .lightLevel(s -> s.getValue(OilLampBlock.LIT) ? OilLampBlock.LIGHT : 0));
-    public static final DeferredItem<BlockItem> OIL_LAMP_ITEM = ITEMS.registerSimpleBlockItem("oil_lamp", OIL_LAMP);
+    public static final DeferredItem<com.mechanical.LampItem> OIL_LAMP_ITEM = ITEMS.registerItem("oil_lamp", p -> new com.mechanical.LampItem(OIL_LAMP.get(), p), p -> p.useBlockDescriptionPrefix());
     /** What the Oil Lamp burns: Blubber, Tallow, Lard, Bear Fat (data tag). */
     public static final TagKey<Item> LAMP_FUEL = itemTag("lamp_fuel");
 

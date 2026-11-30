@@ -12,8 +12,19 @@ Det som redan finns och ska återanvändas:
 
 ---
 
-## Fas 1: Dålig luft, facklor slocknar på djupet
+## Fas 1: Dålig luft, facklor slocknar på djupet (klart)
 Snabbast att bygga och störst effekt: mörkret blir en riktig resurs att hantera.
+
+**Byggt (branch feat/caves-air):** `Air.java` (zonerna som ren regel `Air.zone(y)` + `Air.quality(level, pos)`, med
+biomflytt och regeln "minst 8 block mark ovanför"; spelarens sekundtick för fackla/lampa i handen och tröttheten).
+Placerade facklor (Torch, Copper, Soul; vägg och stående) slocknar via `TorchBlockMixin` (random tick + en schemalagd
+"stubin" på 10–50 s när de placeras i dålig luft). Ny item **Unlit Torch** (`UnlitTorchItem`), som de släckta blocken
+nu också släpper. Campfires och Fire Pits släcks i dålig luft (`Wind.campfireTick`/`firePitTick` frågar `Air` först).
+**Oil Lamp fick rollen som Tallow Lamp** (den fanns redan: permanent, fylls med Tallow/Lard/Bear Fat/Blubber, 4 nivåer
+bränsle): klarar tunn luft, slocknar i dålig. Lamporna (Oil, Alabaster, nya **Bronze Lantern**) är nu `LampItem`, som
+behåller bränsle och låga när de plockas upp, visar bränslet som mätare och lyser i handen via `DynamicLights`. Bronze
+Lantern klarar dålig luft. Advancements Thin Air (stone_age) och Horn and Bronze + Steady Flame (bronze_age).
+Gametest `mechanical:bad_air`. Inte gjort: ljus (candles) slocknar inte, ingen hängande Bronze Lantern.
 
 - **Luftzoner** (ren funktion `Air.quality(level, pos)`, testbar): bra luft ovanför y 0, **tunn luft** y 0 till −30,
   **dålig luft** under −30. Grottbiomer kan flytta gränsen (Flooded/Ice Caves friskare, Magma Vents sämre).

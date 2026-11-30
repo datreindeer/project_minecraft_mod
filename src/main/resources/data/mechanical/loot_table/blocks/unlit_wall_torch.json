@@ -9,7 +9,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:torch"
+          "name": "mechanical:unlit_torch"
         }
       ]
     }

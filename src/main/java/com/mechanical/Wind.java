@@ -14,13 +14,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -95,25 +91,24 @@ public final class Wind {
 
     /** Random tick of a lit campfire (CampfireBlockMixin). */
     public static void campfireTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (Air.campfireTick(state, level, pos)) return;
         if (random.nextFloat() >= douse(level, pos, CAMPFIRE_BLOW, CAMPFIRE_RAIN) || !exposed(level, pos)) return;
         if (level.getBlockEntity(pos) instanceof CampfireBlockEntity fire) ((CampfireAccess) fire).mechanical$blowOut();
     }
 
     /** Random tick of a lit Fire Pit's corner (FirePitBlock): a big fire holds out about three times as long as a campfire. */
     public static void firePitTick(ServerLevel level, BlockPos pos, RandomSource random) {
+        if (Air.firePitTick(level, pos)) return;
         if (random.nextFloat() >= douse(level, pos, FIRE_PIT_BLOW, FIRE_PIT_RAIN) || !exposed(level, pos)) return;
         if (level.getBlockEntity(pos) instanceof FirePitBlockEntity pit) pit.blowOut();
     }
 
     /** Random tick of a torch (TorchBlockMixin): torch and wall torch become their unlit versions. */
     public static void torchTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (Air.torchTick(state, level, pos, random)) return;
+        if (!state.is(Blocks.TORCH) && !state.is(Blocks.WALL_TORCH)) return;
         if (random.nextFloat() >= douse(level, pos, TORCH_BLOW, TORCH_RAIN) || !exposed(level, pos)) return;
-        BlockState unlit;
-        if (state.is(Blocks.TORCH)) unlit = Mechanical.UNLIT_TORCH.get().defaultBlockState();
-        else if (state.is(Blocks.WALL_TORCH)) unlit = Mechanical.UNLIT_WALL_TORCH.get().defaultBlockState().setValue(WallTorchBlock.FACING, state.getValue(WallTorchBlock.FACING));
-        else return;
-        level.setBlock(pos, unlit, Block.UPDATE_ALL);
-        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 1.6F);
+        Air.putOut(level, pos, Air.unlit(state));
     }
 
     @SubscribeEvent
