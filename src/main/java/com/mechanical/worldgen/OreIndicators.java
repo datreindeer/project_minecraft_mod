@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
  * Surface finds over ore veins: probes a few columns of the feature's own chunk (never outside it), digging down up to
- * {@link #DEPTH} blocks for copper or tin ore; a hit leaves 1-3 loose finds on the ground nearby (Malachite, sometimes
+ * {@link #DEPTH} blocks for copper or tin ore, or a big copper or tin vein ({@link OreVeins}); a hit leaves 1-3 loose finds on the ground nearby (Malachite, sometimes
  * Native Copper, over copper; Cassiterite over tin). Runs in the vegetal step, after the ores are placed.
  */
 public final class OreIndicators implements Feature {
@@ -39,6 +39,7 @@ public final class OreIndicators implements Feature {
             int x = cx + random.nextInt(16), z = cz + random.nextInt(16);
             int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             Block find = findBelow(level, random, x, top - 1, z);
+            if (find == null) find = overVein(level, random, x, top - 1, z);
             if (find == null) continue;
             for (int n = 1 + random.nextInt(3); n > 0; n--) {
                 int px = Math.clamp(x + random.nextInt(5) - 2, cx, cx + 15), pz = Math.clamp(z + random.nextInt(5) - 2, cz, cz + 15);
@@ -56,6 +57,17 @@ public final class OreIndicators implements Feature {
             if (s.is(BlockTags.COPPER_ORES))
                 return random.nextFloat() < 0.15F ? BronzeOres.LOOSE_NATIVE_COPPER.get() : BronzeOres.LOOSE_MALACHITE.get();
             if (s.is(Mechanical.TIN_ORE.get())) return BronzeOres.LOOSE_CASSITERITE.get();
+        }
+        return null;
+    }
+
+    /** The find over a big copper or tin vein (OreVeins) within {@link #DEPTH} below, ore or filler alike, or null. */
+    private static Block overVein(WorldGenLevel level, RandomSource random, int x, int y, int z) {
+        var server = level.getLevel();
+        for (int dy = 0; dy < DEPTH; dy += 3) { // veins are 3+ blocks thick
+            if (OreVeins.density(server, OreVeins.Metal.COPPER, x, y - dy, z) > 0)
+                return random.nextFloat() < 0.15F ? BronzeOres.LOOSE_NATIVE_COPPER.get() : BronzeOres.LOOSE_MALACHITE.get();
+            if (OreVeins.density(server, OreVeins.Metal.TIN, x, y - dy, z) > 0) return BronzeOres.LOOSE_CASSITERITE.get();
         }
         return null;
     }

@@ -1,5 +1,6 @@
 {
   "values": [
-    "mechanical:tin_ore"
+    "mechanical:tin_ore",
+    "mechanical:raw_tin_block"
   ]
 }

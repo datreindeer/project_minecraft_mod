@@ -1,5 +1,6 @@
 package com.mechanical.people;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -13,6 +14,7 @@ import com.mechanical.IronOres;
 import com.mechanical.Mechanical;
 import com.mechanical.WorldAge;
 import com.mechanical.wildlife.Wildlife;
+import com.mechanical.worldgen.OreVeins;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -37,13 +39,13 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
  * often at a small camp (worldgen MinerCamp). He is a Tribesperson of his own trading tribe (as a caravan's, so he trades
  * with strangers), hunched under a sack of ore, with a pickaxe and a lit torch, and flees from monsters (unarmed). He buys
  * raw ores and stone, and sells the ores that are missing around him (he looks {@link #SCAN_R} blocks round), torches,
- * food and now and then a map to an ore vein further off. Stone Age: barter; from the Bronze Age (his tribe's age,
+ * food and now and then a map to a big ore vein further off (worldgen/OreVeins, a metal of his age or the next). Stone Age: barter; from the Bronze Age (his tribe's age,
  * WorldAge.npcAge, as a caravan's): coins. Offers are made the first time someone trades, from the world as it is then.
  */
 public final class Miners {
     /** Miners live below this y. */
     public static final int TOP = 30;
-    static final int SCAN_R = 16, SCAN_H = 8, MAP_MIN = 24, MAP_MAX = 64, MAP_ODDS = 3;
+    static final int SCAN_R = 16, SCAN_H = 8, MAP_MIN = 32, MAP_MAX = 400, MAP_TRIES = 600, MAP_ODDS = 3;
 
     /** A trading tribe for a lone miner (as a caravan's): friendly to strangers. */
     public static UUID tribe(RandomSource r) {
@@ -61,11 +63,6 @@ public final class Miners {
                 new Ore(s -> s.is(Mechanical.TIN_ORE.get()), () -> new ItemStack(BronzeOres.CASSITERITE.get(), 3), () -> cost(Items.LEATHER, 2), () -> cost(Coins.COPPER_COIN.get(), 8), 1),
                 new Ore(s -> s.is(BlockTags.COPPER_ORES), () -> new ItemStack(Items.RAW_COPPER, 3), () -> cost(Items.LEATHER, 2), () -> cost(Coins.COPPER_COIN.get(), 6), 1),
                 new Ore(s -> s.is(BlockTags.IRON_ORES), () -> new ItemStack(Items.RAW_IRON, 2), () -> cost(Items.LEATHER, 4), () -> cost(Coins.SILVER_COIN.get(), 3), 2));
-    }
-
-    /** Veins a map can lead to (not coal). */
-    private static boolean vein(BlockState s) {
-        return s.is(Mechanical.TIN_ORE.get()) || s.is(BlockTags.COPPER_ORES) || s.is(BlockTags.IRON_ORES);
     }
 
     private static ItemCost cost(ItemLike item, int n) {
@@ -103,8 +100,12 @@ public final class Miners {
         }
         offers.add(sale(new ItemStack(Items.TORCH, 8), cost(Mechanical.RAW_HIDE.get(), 1), cost(Coins.COPPER_COIN.get(), 2), coins, 6));
         offers.add(sale(new ItemStack(Wildlife.COOKED_VENISON_SCRAPS.get(), 4), cost(Mechanical.PLANT_FIBRE.get(), 8), cost(Coins.COPPER_COIN.get(), 4), coins, 6));
-        BlockPos vein = r.nextInt(MAP_ODDS) == 0 ? findVein(level, at, r) : null;
-        if (vein != null) offers.add(sale(veinMap(level, vein), cost(Items.LEATHER, 4), cost(Coins.SILVER_COIN.get(), 1), coins, 1));
+        if (r.nextInt(MAP_ODDS) == 0) {
+            List<OreVeins.Metal> known = Arrays.stream(OreVeins.Metal.values()).filter(m -> m.tier <= age + 1).toList();
+            OreVeins.Metal metal = known.get(r.nextInt(known.size()));
+            BlockPos vein = OreVeins.find(level, metal, at, MAP_MIN, MAP_MAX, MAP_TRIES, r);
+            if (vein != null) offers.add(sale(veinMap(level, vein, metal), cost(Items.LEATHER, 4), cost(Coins.SILVER_COIN.get(), 1), coins, 1));
+        }
         for (Buy b : buys(r)) {
             ItemStack pay = coins ? new ItemStack(Coins.COPPER_COIN.get(), b.copper) : new ItemStack(Items.TORCH, b.torches);
             offers.add(new MerchantOffer(cost(b.item.get(), b.count), pay, 8, 0, 0));
@@ -125,27 +126,12 @@ public final class Miners {
         return all.stream().filter(o -> !found.contains(o)).toList();
     }
 
-    /** A copper, tin or iron vein {@link #MAP_MIN}-{@link #MAP_MAX} blocks off in loaded chunks (sampled columns), the nearest; or null. */
-    static BlockPos findVein(ServerLevel level, BlockPos at, RandomSource r) {
-        BlockPos best = null;
-        for (int i = 0; i < 64; i++) {
-            double a = r.nextDouble() * Math.PI * 2, d = MAP_MIN + r.nextDouble() * (MAP_MAX - MAP_MIN);
-            BlockPos col = at.offset((int) (Math.cos(a) * d), 0, (int) (Math.sin(a) * d));
-            if (!level.isLoaded(col)) continue;
-            for (int dy = -12; dy <= 12; dy++) {
-                BlockPos p = col.above(dy);
-                if (vein(level.getBlockState(p)) && (best == null || p.distSqr(at) < best.distSqr(at))) best = p;
-            }
-        }
-        return best;
-    }
-
     /** An explorer-style map centred on the vein, marked with a red X. */
-    static ItemStack veinMap(ServerLevel level, BlockPos vein) {
+    static ItemStack veinMap(ServerLevel level, BlockPos vein, OreVeins.Metal metal) {
         ItemStack map = MapItem.create(level, vein.getX(), vein.getZ(), (byte) 1, true, true);
         MapItem.renderBiomePreviewMap(level, map);
         MapItemSavedData.addTargetDecoration(map, vein, "+", MapDecorationTypes.RED_X);
-        map.set(DataComponents.ITEM_NAME, Component.translatable("filled_map.mechanical.ore_vein"));
+        map.set(DataComponents.ITEM_NAME, Component.translatable("filled_map.mechanical.ore_vein." + metal.id(), vein.getY()));
         return map;
     }
 

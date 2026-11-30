@@ -266,6 +266,7 @@ Alla fyra hör till järnåldern. Kod: `IronOres` (block, items, gametest `iron_
 |---|---|
 | **Galena Ore**, **Deepslate Galena Ore** | Ådror (storlek 8) i sten och deepslate i hela Overworld: 8 försök per chunk, y −48 till 80 (trapets, flest kring y 16). Lite ovanligare än järn. **Kräver Bronze Pickaxe** (`mechanical:needs_bronze_tool`, som Iron Ore). Hårdhet 3 / 4,5. |
 | **Raw Galena** | 1 per block (Fortune hjälper), blocket med Silk Touch. |
+| **Stora galenaådror** | y −32 till 16, i Limestone, med klumpar av **Raw Galena Block** (9 Raw Galena ↔ 1 block, kräver Bronze Pickaxe, ger sig själv). Järnådror ligger i Tuff (y −48 till −8), guldådror i Quartzite (y −62 till −36). Se `02-bronze-age.md` "Stora malmådror". |
 | **Lead Ingot** | Raw Galena i **Clay Kiln vid 800°**, 20 s. 800° är Charcoals naturliga max, så bly går **utan Bellows**. |
 | **Leaded Cupel** | Lead Ingot + Bone Meal (formlöst): en kupell av benaska med blyet i. |
 | **Silver Nugget** | Leaded Cupel i **Clay Kiln vid 1000°** (Charcoal + Bellows), 30 s → 1 Silver Nugget. **Kupellering**: blyet sugs upp av benaskan och går åt. |

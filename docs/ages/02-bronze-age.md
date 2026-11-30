@@ -125,6 +125,38 @@ försvinner. Storlek 2 ger 2 st (storlek 3 finns bara i creative och ger 3).
   (taggen `mechanical:needs_copper_tool`, som ligger i `incorrect_for_wooden_tool` och `incorrect_for_stone_tool`), så
   kopparsteget går inte att hoppa över. Sten- och flinthackor bryter den utan drop.
 
+### Stora malmådror (caves-upgrade-plan fas 2)
+
+Utöver de små malmklumparna finns sällsynta **stora ådror**: långa, slingrande band genom berget (tiotals block),
+där malmen sitter i en egen fyllnadssten och med **klumpar av Raw X Block**. Varje metall har sitt eget djup, så att
+djupet betyder något. Ungefär en ådersfläck per metall på några hundra blocks avstånd. Vanillas egna koppar- och
+järnådror är borttagna och ersatta av dessa (`scripts/gen_ore_veins.py`, material rule `mechanical:ore_veins`).
+
+| Metall | y | Fyllnadssten | Malm | Raw-block | Verktyg |
+|---|---|---|---|---|---|
+| Tin | 8 till 56 | Diorite | Tin Ore | **Raw Tin Block** | Copper Pickaxe |
+| Copper | −8 till 48 | Granite | Copper Ore / Deepslate Copper Ore | Raw Copper Block | stentier |
+| Galena | −32 till 16 | Limestone | Galena Ore / Deepslate | **Raw Galena Block** | Bronze Pickaxe |
+| Iron | −48 till −8 | Tuff | Iron Ore / Deepslate | Raw Iron Block | Bronze Pickaxe |
+| Gold | −62 till −36 | Quartzite | Gold Ore / Deepslate | Raw Gold Block | som Gold Ore |
+
+**Kol** får i stället platta **flötser** i Shale: 2–4 block tjocka lager, mitt kring y 34 (böljar ±14 över hundratals
+block), i breda fläckar, med enstaka Coal Block.
+
+- Råblocken ger sig själva (som vanillas). **Raw Tin Block** och **Raw Galena Block** är nya:
+
+  | | | |
+  |---|---|---|
+  | Cassiterite | Cassiterite | Cassiterite |
+  | Cassiterite | Cassiterite | Cassiterite |
+  | Cassiterite | Cassiterite | Cassiterite |
+
+  → 1 Raw Tin Block, och Raw Tin Block (formlöst) → 9 Cassiterite. Samma med 9 Raw Galena ↔ Raw Galena Block.
+- **Ytfynd** (`OreIndicators`) ligger nu även över stora koppar- och tennådror nära ytan, inte bara över malmblock.
+- **Ore Vein Map** från Minern pekar på en riktig stor åder 32–400 block bort, av en metall i hans ålder eller nästa
+  (stenåldern: tin eller koppar). Kartan heter t.ex. "Tin Vein Map, Y 30": krysset visar var, namnet hur djupt.
+- Advancement **Mother Lode** (Bronze Age-fliken, efter *Copper Ore*): bryt ett råblock.
+
 ### Items
 
 | Item | Varifrån | Används till |

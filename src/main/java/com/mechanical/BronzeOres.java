@@ -45,6 +45,12 @@ public final class BronzeOres {
     public static final DeferredBlock<RockBlock> LOOSE_NATIVE_COPPER = find("loose_native_copper", MapColor.COLOR_ORANGE);
     public static final DeferredBlock<RockBlock> LOOSE_CASSITERITE = find("loose_cassiterite", MapColor.COLOR_BLACK);
 
+    /** 9 Cassiterite packed, and the lumps in tin veins (worldgen/OreVeins); drops itself like vanilla raw blocks. */
+    public static final DeferredBlock<net.minecraft.world.level.block.Block> RAW_TIN_BLOCK = BLOCKS.registerSimpleBlock("raw_tin_block", p -> p
+            .mapColor(MapColor.COLOR_BROWN).instrument(net.minecraft.world.level.block.state.properties.NoteBlockInstrument.BASEDRUM)
+            .requiresCorrectToolForDrops().strength(5.0F, 6.0F));
+    public static final DeferredItem<BlockItem> RAW_TIN_BLOCK_ITEM = ITEMS.registerSimpleBlockItem("raw_tin_block", RAW_TIN_BLOCK);
+
     public static final DeferredBlock<StoneAnvilBlock> STONE_ANVIL = BLOCKS.registerBlock("stone_anvil", StoneAnvilBlock::new, p -> p
             .mapColor(MapColor.STONE).strength(2.0F, 6.0F).sound(SoundType.STONE).noOcclusion());
     public static final DeferredItem<BlockItem> STONE_ANVIL_ITEM = ITEMS.registerSimpleBlockItem("stone_anvil", STONE_ANVIL);

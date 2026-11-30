@@ -804,6 +804,10 @@ TABS = {
          has("malachite", "native_copper", "cassiterite", "minecraft:raw_copper")),
         ("raw_copper", "root", "minecraft:raw_copper", T, "Copper Ore",
          "Mine Copper Ore with a stone pickaxe for Raw Copper", has("minecraft:raw_copper")),
+        # big ore veins (worldgen/OreVeins.java, gen_ore_veins.py): granted on breaking a Raw Block
+        ("mother_lode", "raw_copper", "minecraft:raw_copper_block", G, "Mother Lode",
+         "Mine a Raw Block out of a big ore vein: long bands of ore in odd stone, deeper for each metal. A Miner's map can lead you to one",
+         by_code()),
         ("pan", "root", "pan", T, "Prospector", "Craft a Pan from Planks and Twine", has("pan")),
         ("panning", "pan", "pan_with_gravel", T, "Panning",
          "Right-click Gravel or Sand with the Pan, then hold right-click in water for Cassiterite and copper",
