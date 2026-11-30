@@ -7,7 +7,8 @@ Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är 
 |---|---|
 | 0. Watchernas och pylonernas färger | Klar, v0.260.1 |
 | 1. Dimensionen och reglerna | Klar i v0.261.0. Himlen klar i v0.264.0, shaders stängs av därinne |
-| 2 till 10 | Inte påbörjade |
+| 2. Ichor, himmel, ljus, dimma, ljud | Klar, v0.265.0 (bilder utan shaders: `docs/shots/rift_ichor.png`) |
+| 3 till 10 | Inte påbörjade |
 
 Fas 1: kod i `rift/` (`Rift`, `RiftData`, `RiftTest`), data i `scripts/gen_rift.py`. Dimensionen är provad i en
 värld som skapades innan den fanns. Gametestservern har inga datapack-dimensioner, så `RiftTest` kör reglerna i

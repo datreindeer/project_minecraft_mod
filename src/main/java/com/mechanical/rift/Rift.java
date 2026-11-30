@@ -86,6 +86,12 @@ public final class Rift {
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
                     .sound(SoundType.DEEPSLATE_BRICKS).lightLevel(s -> 9).noOcclusion());
 
+    /** The sea round the islands. Its surface lies {@link #SEA} blocks up (the flat generator's layers, gen_rift.py). */
+    public static final DeferredBlock<IchorBlock> ICHOR = Mechanical.BLOCKS.registerBlock("ichor", IchorBlock::new,
+            p -> p.mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
+                    .sound(SoundType.HONEY_BLOCK).lightLevel(s -> 7).noCollision().isValidSpawn((s, l, pos, e) -> false));
+    public static final int SEA = 96;
+
     /** Players the mod itself is taking out right now: everything else is held in. */
     private static final Set<UUID> LEAVING = new HashSet<>();
     private static final Map<UUID, Long> TOUCHED = new HashMap<>();
@@ -105,6 +111,13 @@ public final class Rift {
 
     private static void build(ServerLevel level, BlockPos c) {
         if (!level.getBlockState(c).isAir()) return;
+        // its foot: black rock going down into the sea, narrowing and broken
+        for (int depth = 1; c.getY() - depth >= SEA - 3; depth++)
+            for (int dx = -PLATFORM; dx <= PLATFORM; dx++)
+                for (int dz = -PLATFORM; dz <= PLATFORM; dz++)
+                    if (Math.hypot(dx, dz) <= PLATFORM - depth * 0.7 - Math.floorMod(dx * 7 + dz * 13 + depth * 5, 3) * 0.6)
+                        level.setBlock(c.offset(dx, -depth, dz), (Math.floorMod(dx * 31 + dz * 17 + depth * 11, 9) == 0 ? CorruptWaystones.SCAR.get()
+                                : net.minecraft.world.level.block.Blocks.BLACKSTONE).defaultBlockState(), Block.UPDATE_CLIENTS);
         for (int dx = -PLATFORM; dx <= PLATFORM; dx++)
             for (int dz = -PLATFORM; dz <= PLATFORM; dz++) {
                 double d = Math.hypot(dx, dz);
@@ -217,8 +230,9 @@ public final class Rift {
         }
         int island = RiftData.get(player.level().getServer()).island(visit.sharer());
         BlockPos c = centre(island);
-        if (player.getY() >= c.getY() - DEPTH && Math.hypot(player.getX() - c.getX() - 0.5, player.getZ() - c.getZ() - 0.5) <= LEASH) return;
         ServerLevel level = (ServerLevel) player.level();
+        boolean under = level.getBlockState(BlockPos.containing(player.getEyePosition())).is(ICHOR.get());
+        if (!under && player.getY() >= c.getY() - DEPTH && Math.hypot(player.getX() - c.getX() - 0.5, player.getZ() - c.getZ() - 0.5) <= LEASH) return;
         Vec3 back = arrival(island);
         player.stopRiding();
         player.teleportTo(level, back.x, back.y, back.z, Set.of(), player.getYRot(), player.getXRot(), true);

@@ -155,6 +155,17 @@ public final class RiftTest {
         h.assertTrue(player.getHealth() < health, "and it hurts");
         h.assertTrue(!player.getAbilities().mayBuild, "his hands cannot build");
 
+        // head under in the Ichor: the island tears him out again
+        BlockPos pit = c.offset(3, 1, 3);
+        rift.setBlockAndUpdate(pit, Rift.ICHOR.get().defaultBlockState());
+        player.snapTo(pit.getX() + 0.5, pit.getY() + 0.5 - player.getEyeHeight(), pit.getZ() + 0.5, 0, 0);
+        player.setHealth(player.getMaxHealth());
+        Rift.onTick(new PlayerTickEvent.Post(player));
+        h.assertTrue(player.position().distanceTo(Rift.arrival(island)) < 1, "pulled out of the Ichor: " + player.position());
+        h.assertTrue(rift.getBlockState(pit).getDestroySpeed(rift, pit) < 0 && rift.getBlockState(pit).getCollisionShape(rift, pit).isEmpty(),
+                "Ichor cannot be dug and holds nobody up");
+        rift.setBlockAndUpdate(pit, Blocks.AIR.defaultBlockState());
+
         player.getInventory().add(new ItemStack(Items.DIAMOND, 3));
         player.hurtServer(rift, rift.damageSources().genericKill(), Float.MAX_VALUE);
         h.assertTrue(!player.isAlive(), "dead");

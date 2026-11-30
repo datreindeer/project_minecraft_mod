@@ -3288,13 +3288,15 @@ En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Wa
 - **Efter Watchers-quest 5** (The Song Between) är han lugn: du kan gå nära, och högerklick på honom ger hans berättelse, en bit i taget (5 bitar). Högerklick på stenen leder in i **Rift** (se nedan).
 - Warden angriper aldrig creative eller spectator.
 
-**Rift (v0.261.0, fas 1: reglerna; ön är en tillfällig rund plattform):**
+**Rift (v0.261.0 reglerna, v0.265.0 Ichor-havet; ön är en tillfällig rund plattform):**
 - **In:** efter Watchers-quest 5, högerklicka på stenen **två gånger** (inom 10 s). Den första varnar att bara döden tar dig ut.
 - Varje stam (eller ensam spelare) har en egen ö, långt från de andras.
 - Inget går att bryta eller sätta ut, varken med hinkar, explosioner eller pistonger. Går du för långt från ön dras du tillbaka och skadas.
 - Det går inte att teleportera ut, och ingen kan gå med i, lämna eller sparkas ur en stam så länge hen är därinne. Loggar du ut är du kvar.
 - **Död:** Downed gäller. Dör du på riktigt samlas allt du bar i en **Rift Grave** framför stenen. Bara du kan hämta sakerna (högerklick). Graven går inte att bryta, och innehållet sparas även om blocket försvinner.
 - **Nödutgång (op):** `/rift leave <spelare>`.
+- **Ichor (v0.265.0):** hela världen är ett hav av svart blod, åtta block djupt. Det flödar aldrig, går inte att bryta, sikta på eller hämta med hink. I det sjunker du långsamt och bränns (3 skada var halva sekund, rustning hjälper inte). Når det över huvudet dras du tillbaka till ön (4 skada till). Ett fall från full hälsa kostar ungefär 9 HP. Med huvudet i Ichor ser du bara rött mörker. Ytan bubblar, ryker och släpper röda och svarta gnistor, och två lager röd dimma driver över den.
+- **Ljus och ljud (v0.265.0):** svagt rött grundljus (inte kolmörkt), Ichor lyser själv, aska i luften och dova ljud och musik. Kylan och värmen (temperaturen) räknas inte därinne.
 - Creative och spectator kan alltid bygga och lämna.
 - **Himlen (v0.262.0, prototyp):** inspirerad av Oblivion-världarna. Brinnande horisont, två lager svarta rökmoln, svarta torn runt om, röda blixtar med åska och **Ögat** i en virvel i norr. Pupillen följer dig, rycker till och ibland smalnar ögat ihop. Kalendern visas inte därinne. Op i creative: `/rift sky` och `/rift sky back`.
 - **Shaders (v0.264.0):** Iris-shaders stängs av i Rift och slås på igen när du kommer ut, även om spelet stängdes därinne. Ett shaderpaket skulle annars göra allt mörkt i himlen osynligt. Slår du på dem för hand därinne får de vara på.
@@ -3303,7 +3305,7 @@ En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Wa
 
 **Rift Wretches:** ibland (var 15–40 s när någon är inom 64 block) kryper 1–4 flygande monster ur sprickorna. Warden fångar dem direkt, flera samtidigt, och drar ur deras liv tills de sprängs i magi. De kan inte skadas av spelare och ger ingen loot.
 
-**Advancements:** Where the Light Goes Out → Keeper of the Rift → No Way Back.
+**Advancements:** Where the Light Goes Out → Keeper of the Rift → No Way Back → Black Blood.
 
 ## Bergarter och byggsten (byggt, fas 1 av världsmaterialplanen)
 

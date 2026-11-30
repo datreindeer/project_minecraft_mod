@@ -4723,6 +4723,9 @@
   "message.mechanical.rift.held": "A dark will holds you here",
   "message.mechanical.rift.confirm": "Beyond the stone there is no way back, except through death. Touch it again to step through",
   "message.mechanical.rift.buried": "What you carried lies in a Rift Grave by the stone you entered, at %s %s %s",
+  "message.mechanical.rift.shaders_off": "The Rift puts out your shaders. They come back when you leave",
+  "block.mechanical.ichor": "Ichor",
+  "death.attack.mechanical.ichor": "%1$s was swallowed by the Ichor",
   "advancements.mechanical.stone_age.root.title": "Stone Age",
   "advancements.mechanical.stone_age.root.description": "Bare hands. Pick up Loose Rocks and Loose Flint lying on the ground",
   "advancements.mechanical.stone_age.plant_fibre.title": "Grass Roots",
@@ -5513,6 +5516,8 @@
   "advancements.mechanical.wilderness.rift_warden.description": "Pass five trials of the Stone Watchers, then speak with the Warden of the Rift",
   "advancements.mechanical.wilderness.rift_enter.title": "No Way Back",
   "advancements.mechanical.wilderness.rift_enter.description": "Lay your hand on a Corrupt Waystone twice and step through. Inside nothing can be broken or built, and only death lets you go: what you carried then waits in a Rift Grave by the stone",
+  "advancements.mechanical.wilderness.rift_ichor.title": "Black Blood",
+  "advancements.mechanical.wilderness.rift_ichor.description": "Feel the Ichor that the Rift's islands stand in. It burns, it drags you down, and it never gives back what sinks",
   "advancements.mechanical.wilderness.windthrow.title": "Windthrow",
   "advancements.mechanical.wilderness.windthrow.description": "See a thunderstorm bring down a tall tree. Its trunk is left lying as a fallen log, and within a week or so it has rotted into moss and podzol with a sapling beside it",
   "advancements.mechanical.wilderness.from_the_ashes.title": "From the Ashes",
@@ -6658,6 +6663,5 @@
   "gui.mechanical.quests.frame.task": "Task",
   "gui.mechanical.quests.frame.goal": "Goal",
   "gui.mechanical.quests.frame.challenge": "Challenge",
-  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest",
-  "message.mechanical.rift.shaders_off": "The Rift puts out your shaders. They come back when you leave"
+  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest"
 }

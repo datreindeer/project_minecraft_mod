@@ -1,3 +1,3 @@
-The Rift turns shaders off so its sky shows, and back on after
+The Rift's islands now stand in a sea of Ichor
 Jackt now updates itself when the game starts
 A new page for the official server

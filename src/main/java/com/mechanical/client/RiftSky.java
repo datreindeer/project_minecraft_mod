@@ -22,6 +22,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 
 /**
  * The sky of the Rift, after the Oblivion realms: a burning horizon, two decks of black smoke sliding past each other, black
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class RiftSky {
     private static final Identifier DOME = art("dome"), LOW = art("clouds_low"), HIGH = art("clouds_high"), SPIRES = art("spires"),
-            VORTEX = art("vortex"), HALO = art("halo"), EYE = art("eye"), PUPIL = art("pupil");
+            VORTEX = art("vortex"), HALO = art("halo"), EYE = art("eye"), PUPIL = art("pupil"), MIST = art("mist");
 
     /** Where the Eye hangs: yaw (radians, 0 north, east positive) and height over the horizon. */
     private static final float EYE_YAW = 0, EYE_PITCH = 0.62F;
@@ -82,7 +83,53 @@ public final class RiftSky {
         eye(pose, out, mc, far * 0.97F, time);
         if (time - (strikeAt % 240000) < 7) lightning(pose, out, far * 0.96F, time);
         spires(pose, out, 6, far * 0.93F, time * 0.00001F); // nearest of all: solid against the low smoke
-        layer(pose, out, 5, LOW, -time * 0.00045F, far * 0.94F, Mth.HALF_PI - 0.62F, Mth.HALF_PI + 0.12F, 235);
+        layer(pose, out, 5, LOW, -time * 0.00045F, far * 0.94F, Mth.HALF_PI - 0.62F, Mth.HALF_PI + 0.02F, 235);
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+        mist(pose, out, 7, camera, Rift.SEA + 0.35F, time * 0.0009F, 0.031F, 150);
+        mist(pose, out, 8, camera, Rift.SEA + 1.6F, -time * 0.0006F, 0.019F, 90);
+    }
+
+    /** A sheet of red mist lying over the sea round the camera, drifting, thinning to nothing at its rim. */
+    private static void mist(PoseStack pose, SubmitNodeCollector out, int order, Vec3 camera, float height, float drift, float scale, int alpha) {
+        final int cells = 16;
+        final float reach = 72, step = reach * 2 / cells;
+        // the texture is laid on the world, so it stays put while you walk through it
+        final float u0 = (float) Mth.frac(camera.x * scale + drift), v0 = (float) Mth.frac(camera.z * scale + drift * 0.6);
+        final float y = (float) (height - camera.y);
+        out.order(order).submitCustomGeometry(pose, RenderTypes.eyes(MIST), (last, buffer) -> {
+            for (int i = 0; i < cells; i++)
+                for (int j = 0; j < cells; j++) {
+                    int[][] corners = {{i, j}, {i, j + 1}, {i + 1, j + 1}, {i + 1, j}};
+                    for (int side = 0; side < 2; side++)
+                        for (int c = 0; c < 4; c++) {
+                            int[] corner = corners[side == 0 ? c : 3 - c];
+                            float x = corner[0] * step - reach, z = corner[1] * step - reach;
+                            float fade = Mth.clamp(1 - Mth.sqrt(x * x + z * z) / reach, 0, 1);
+                            vertex(buffer, last, x, y, z, u0 + x * scale, v0 + z * scale, ARGB.color((int) (alpha * fade), 255, 255, 255));
+                        }
+                }
+        });
+    }
+
+    /** With your eyes in Ichor there is nothing to see but red dark. */
+    private static boolean drowned(net.minecraft.client.Camera camera) {
+        var level = Minecraft.getInstance().level;
+        return level != null && level.getBlockState(net.minecraft.core.BlockPos.containing(camera.position())).is(Rift.ICHOR.get());
+    }
+
+    @SubscribeEvent
+    static void thickFog(ViewportEvent.RenderFog event) {
+        if (!drowned(event.getCamera())) return;
+        event.setNearPlaneDistance(0);
+        event.setFarPlaneDistance(2.5F);
+    }
+
+    @SubscribeEvent
+    static void redDark(ViewportEvent.ComputeFogColor event) {
+        if (!drowned(event.getCamera())) return;
+        event.setRed(0.16F);
+        event.setGreen(0.004F);
+        event.setBlue(0.008F);
     }
 
     /** A band of the sphere round the camera between two angles from the zenith, its texture stretched over it. */
