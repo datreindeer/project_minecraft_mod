@@ -4517,6 +4517,7 @@
   "gui.mechanical.map.coords": "X %s   Z %s",
   "gui.mechanical.map.place.ancient_oak": "Ancient Oak",
   "gui.mechanical.map.place.waystone": "Waystone",
+  "gui.mechanical.map.place.town": "Town",
   "gui.mechanical.map.places.ancient_oak": "Ancient Oaks",
   "gui.mechanical.map.places.waystone": "Waystones",
   "block.mechanical.soapstone_tuyere_mold": "Soapstone Tuyere Mold",
@@ -6658,5 +6659,6 @@
   "gui.mechanical.quests.frame.task": "Task",
   "gui.mechanical.quests.frame.goal": "Goal",
   "gui.mechanical.quests.frame.challenge": "Challenge",
-  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest"
+  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest",
+  "block.mechanical.storage_barrel": "Storage Barrel"
 }

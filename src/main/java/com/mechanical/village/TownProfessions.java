@@ -131,6 +131,7 @@ public final class TownProfessions {
         POI_TYPES.register(modEventBus);
         PROFESSIONS.register(modEventBus);
         TownProfessionsTest.init(modEventBus);
+        StorageBarrel.init();
     }
 
     private TownProfessions() {}

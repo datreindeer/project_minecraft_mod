@@ -784,3 +784,7 @@ för en Gold, en Gold ger 9 Silver).
 | Moneychanger | växlar Copper ↔ Silver; köper Silver Nugget | köper Amber, Lead Ingot; säljer Coin Purse | växlar Silver ↔ Gold; köper Silver Ingot (3 Silver) | köper Gold Ingot (3 Gold), Gold Nugget, Ruby | säljer Flawless Sapphire, Flawless Ruby (2 Gold); köper Diamond (2 Gold), Emerald (1 Gold) |
 | Goldsmith | köper Silver Nugget, Rough Garnet; säljer Silver Ring | köper Rough Amber; säljer Silver Chain, Silver Ring Blank | köper Silver Ingot; säljer Gold Ring, Silver Necklace | köper Gold Ingot; säljer Gold Chain, Electrum Ring | säljer **Gold Ring med Flawless Ruby** (4 Gold), **Gold Necklace med Flawless Sapphire** (6 Gold), Electrum Necklace |
 | Minstrel | köper Sinew, Horn; säljer Bone Flute | köper Feather; säljer Signal Horn, Note Block | köper Swan Quill; säljer skivorna *cat*, *13* | köper Näckens sträng (Nacken String); säljer *mellohi*, *far* | säljer Jukebox (1 Gold), skivorna *otherside*, *wait* (2 Gold) |
+
+### Storage Barrel (stadens tunna)
+
+Städerna är möblerade med **Storage Barrel** i stället för vanliga Barrel, eftersom vanliga Barrel är fiskarens arbetsblock och gjorde alla till fiskare. Den ser ut och fungerar som en Barrel, men ger inget yrke. Recept (formlöst): 1 Barrel → 1 Storage Barrel, och 1 Storage Barrel → 1 Barrel.
