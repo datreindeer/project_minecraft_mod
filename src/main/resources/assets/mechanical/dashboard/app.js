@@ -261,7 +261,7 @@ $("tribe-cards").addEventListener("keydown", e => { if (e.key === "Enter" || e.k
 
 /* ---------- NPC tribes ---------- */
 const KINDS = { village: "Tribe Village", camp: "Camp" };
-const npcText = t => [t.name, KINDS[t.kind], t.temperament, t.age + " age"].join(" ").toLowerCase();
+const npcText = t => [t.name, KINDS[t.kind], t.temperament, t.specialty, t.age + " age"].join(" ").toLowerCase();
 
 function renderNpc() {
   const q = $("npc-search").value.trim().toLowerCase();
@@ -273,19 +273,21 @@ function renderNpc() {
     const p = t.people;
     const people = p == null ? `<span class="dim" title="Only counted while the village is loaded">Not loaded</span>`
       : `<b>${fmt(p.total)}</b> <span class="dim">${Object.entries(p.roles).sort().map(([r, n]) => `${n} ${esc(r)}`).join(", ")}</span>`;
-    const stock = t.stock ? `${fmt(t.stock.wood)} wood, ${fmt(t.stock.stone)} stone, ${fmt(t.stock.hides)} hides` : `<span class="dim">—</span>`;
+    const food = t.food == null ? "" : `, <span class="${t.food < t.foodNeed ? "neg" : "pos"}" title="Growing needs ${fmt(t.foodNeed)} (5 days for everyone)">${fmt(t.food)} food</span>`;
+    const stock = t.stock ? `${fmt(t.stock.wood)} wood, ${fmt(t.stock.stone)} stone, ${fmt(t.stock.hides)} hides${food}` : `<span class="dim">—</span>`;
     const standing = Object.entries(t.standing || {}).map(([k, v]) => `<span class="nw">${esc(k)} <span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${fmt(v)}</span></span>`).join(", ") || `<span class="dim">No player tribes</span>`;
     return `<tr class="go" tabindex="0" data-map="${esc(t.mapId)}" data-x="${t.x}" data-z="${t.z}" title="Show on the map">
       <td><span class="swatch" style="background:${esc(t.colour)}"></span>${esc(t.name)}</td>
       <td>${esc(KINDS[t.kind] || cap(t.kind))}</td>
       <td>${esc(cap(t.temperament))}</td>
+      <td>${esc(cap(t.specialty))}</td>
       <td>${esc(cap(t.age))}</td>
       <td class="num">${t.stage == null ? `<span class="dim">—</span>` : fmt(t.stage)}</td>
       <td>${people}</td>
       <td>${stock}</td>
       <td>${fmt(t.x)}, ${fmt(t.y)}, ${fmt(t.z)}</td>
       <td class="standing">${standing}</td></tr>`;
-  }).join("") : all.length ? `<tr><td colspan="9" class="dim">No tribe matches the search.</td></tr>` : "");
+  }).join("") : all.length ? `<tr><td colspan="10" class="dim">No tribe matches the search.</td></tr>` : "");
   if (focused) [...$("npc-rows").rows].find(r => r.dataset.map === focused)?.focus({ preventScroll: true });
 }
 

@@ -730,7 +730,7 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
                     if (seen.contains(p) || !level.getBlockState(p).is(BlockTags.LOGS)) continue;
                     BlockPos foot = p;
                     while (level.getBlockState(foot.below()).is(BlockTags.LOGS)) foot = foot.below();
-                    TreeFelling.Tree tree = TreeFelling.scan(level, foot);
+                    TreeFelling.Tree tree = TreeFelling.find(level, foot);
                     seen.add(p);
                     if (tree == null) continue;
                     seen.addAll(tree.logs());
@@ -757,7 +757,7 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
         };
         for (SmallTree t : smallTrees(level, base, direction, length, logStates.size()))
             if (t.tree().logs().stream().anyMatch(swept) && level.getBlockState(t.base()).is(BlockTags.LOGS)) {
-                TreeFelling.Tree tree = TreeFelling.find(level, t.base()); // closes a half-made cut in it before it goes
+                TreeFelling.Tree tree = TreeFelling.find(level, t.base());
                 if (tree != null) TreeFelling.fell(level, t.base(), tree, direction, feller, ItemStack.EMPTY);
             }
         BlockPos from = BlockPos.containing(pivot);
@@ -965,12 +965,17 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
         rebuild(level, c, s, r, !out.contains(0));
     }
 
-    /** Server: takes out the log block at {@code pos} with no drops (woodcutters, beavers). False if no log has a block there.
-     * shortcut: from a thick trunk the whole slice goes, its other blocks lost with it; drop them if that is ever missed. */
+    /** Server: takes out the log block at {@code pos} with no drop for it (woodcutters, beavers keep that one). A thick
+     * trunk loses its whole slice, so the other blocks of it drop as logs. False if no log has a block there. */
     public static boolean removeAt(ServerLevel level, BlockPos pos) {
         for (FelledLogEntity log : level.getEntitiesOfClass(FelledLogEntity.class, new AABB(pos).inflate(1), e -> !e.isPassenger())) {
             int i = log.indexAt(pos);
             if (i >= 0) {
+                for (int j : log.slice(i)) {
+                    if (j == i) continue;
+                    Block block = log.states.get(j).getBlock();
+                    Block.popResource(level, log.cellPos(j), new ItemStack(block instanceof FallenLogBlock f ? Mechanical.ROUGH_LOGS.get(f.wood()).get() : block.asItem()));
+                }
                 log.removeBlock(level, i);
                 return true;
             }
@@ -2173,6 +2178,34 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
         removeBlock(level, i);
     }
 
+    /** Axe chops an NPC (a woodcutter) needs to cut a block through with {@code axe}: bark and all, as a player's chops. */
+    public static int npcChops(ItemStack axe) {
+        return TreeChopping.chopsNeeded(axe) * (FallenLogBlock.LAST_STAGE + 1);
+    }
+
+    /**
+     * Server: an NPC's last chop through block {@code i} (or the slice of a thick trunk): the drops a player's axe gets
+     * there (bark if it still had it, then the hewn-through log: a Rough Log at the axe's success chance, else Sticks),
+     * and the log parts there.
+     */
+    public void hewOff(ServerLevel level, int i, ItemStack axe) {
+        BlockPos at = cellPos(i);
+        for (int j : thick ? slice(i) : List.of(i)) {
+            BlockState st = states.get(j);
+            String wood = wood(j);
+            if (wood == null) {
+                Block.dropResources(st, level, at, null, null, axe);
+                continue;
+            }
+            boolean barked = st.getBlock() instanceof FallenLogBlock && st.getValue(FallenLogBlock.STAGE) > 0;
+            if (!barked) TreeChopping.hewDrops(level, at, wood, 0, axe, null);
+            TreeChopping.hewDrops(level, at, wood, FallenLogBlock.LAST_STAGE, axe, null);
+        }
+        crack(-1, 0);
+        level.playSound(null, at, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 0.9F);
+        removeBlock(level, i);
+    }
+
     /**
      * Server: the cut into block {@code i} deepens by {@code strokes} saw strokes' worth; true once it is through. A fresh
      * cut opens on the side of the block facing {@code player} (from the top if they look down on it). Shown by the
@@ -2305,7 +2338,7 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
     }
 
     /** The crack overlay: block {@code i} at stage {@code stage} (0-9), or none. Server. */
-    void crack(int i, int stage) {
+    public void crack(int i, int stage) {
         entityData.set(CRACK, i < 0 ? -1 : i * 16 + Math.min(9, stage));
         lastCrack = level().getGameTime();
         wake(); // so the crack can fade

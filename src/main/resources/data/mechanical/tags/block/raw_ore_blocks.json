@@ -1,0 +1,9 @@
+{
+  "values": [
+    "mechanical:raw_tin_block",
+    "minecraft:raw_copper_block",
+    "mechanical:raw_galena_block",
+    "minecraft:raw_iron_block",
+    "minecraft:raw_gold_block"
+  ]
+}

@@ -595,6 +595,9 @@
     "mechanical:soapstone_bolt_heads_mold",
     "mechanical:soapstone_tuyere_mold",
     "mechanical:corrupt_rock",
-    "mechanical:bread_oven"
+    "mechanical:bread_oven",
+    "mechanical:bronze_lantern",
+    "mechanical:raw_tin_block",
+    "mechanical:raw_galena_block"
   ]
 }

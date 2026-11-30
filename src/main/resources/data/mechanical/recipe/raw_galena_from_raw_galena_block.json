@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mechanical:raw_galena_block"
+  ],
+  "result": {
+    "id": "mechanical:raw_galena",
+    "count": 9
+  }
+}

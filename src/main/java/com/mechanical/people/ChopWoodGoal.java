@@ -26,6 +26,9 @@ import net.minecraft.world.phys.Vec3;
  * chips). A standing tree is felled for real (it falls and lies as a felled log, FelledLogEntity), a fallen log or a block of
  * a felled one is hewn up and taken; then
  * they carry the wood home to feed the fire ({@link Tribesperson#carryingWood}).
+ * <p>In a camp with a {@link Warehouse} (growing tribes phase 3) they work as a player: a felled tree is cut up block by block,
+ * as many chops as a player's axe takes, the crack showing, and what each block drops (bark, Rough Logs, Sticks) is picked up
+ * into their pack; a fallen log gives what hewing it gives. Stumps are left. The pack goes to the warehouse (StoreGoal).
  */
 public class ChopWoodGoal extends Goal {
     private static final int RANGE = 14, SWINGS = 14;
@@ -33,7 +36,9 @@ public class ChopWoodGoal extends Goal {
     private BlockPos target;
     /** A felled tree being hewn up ({@code target} is its last block), or null. */
     private com.mechanical.FelledLogEntity log;
-    private int ticks, swings;
+    private int ticks, swings, need;
+    /** Working for a camp with a Warehouse: real cuts and real drops. */
+    private boolean real;
 
     ChopWoodGoal(Tribesperson mob) {
         this.mob = mob;
@@ -67,6 +72,9 @@ public class ChopWoodGoal extends Goal {
     public boolean canUse() {
         if (!mob.canWork(TribeRole.WOODCUTTER) || mob.carryingWood || mob.getRandom().nextInt(80) != 0) return false;
         ServerLevel level = (ServerLevel) mob.level();
+        Neighbours.Settlement home = Settlements.of(mob);
+        real = home != null && home.ware != null;
+        if (real && home.stock[Neighbours.Settlement.WOOD] >= Settlements.CAP[Neighbours.Settlement.WOOD]) return false; // the stores are full of wood
         BlockPos c = mob.workCenter();
         int camp = mob.campRadius(), r = camp + RANGE;
         // felled trees lying about are hewn up first, from the crown end; never one someone is dragging or that lies in the camp
@@ -88,7 +96,7 @@ public class ChopWoodGoal extends Goal {
             for (int h = 0; h < 40 && level.getBlockState(p.below()).is(BlockTags.LOGS); h++) p = p.below();
             if (Math.abs(p.getY() - c.getY()) > 12) continue;
             // a settled camp (Neighbours) fells standing trees only with mobGriefing
-            if (choppable(mob, level, p) && (!level.getBlockState(p).is(BlockTags.LOGS) || Settlements.of(mob) == null
+            if (choppable(mob, level, p) && !(real && level.getBlockState(p).getBlock() instanceof StumpBlock) && (!level.getBlockState(p).is(BlockTags.LOGS) || Settlements.of(mob) == null
                     || level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING))) {
                 target = p.immutable();
                 return true;
@@ -100,12 +108,14 @@ public class ChopWoodGoal extends Goal {
     @Override
     public void start() {
         ticks = swings = 0;
+        need = real && (log != null || mob.level().getBlockState(target).getBlock() instanceof FallenLogBlock)
+                ? com.mechanical.FelledLogEntity.npcChops(mob.getMainHandItem()) : SWINGS;
         mob.walkTo(target, 0.7);
     }
 
     @Override
     public boolean canContinueToUse() {
-        return ticks < 900 && swings < SWINGS && mob.getTarget() == null
+        return ticks < 900 + need * 14 && swings < need && mob.getTarget() == null
                 && (log != null ? log.isAlive() && !log.isPulled() && log.indexAt(target) >= 0 : choppable(mob, (ServerLevel) mob.level(), target));
     }
 
@@ -127,18 +137,30 @@ public class ChopWoodGoal extends Goal {
         var sound = s.getSoundType();
         level.playSound(null, target, sound.getHitSound(), SoundSource.NEUTRAL, 1.0F, sound.getPitch() * 0.8F);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, s), c.x, c.y, c.z, 8, 0.3, 0.3, 0.3, 0.05);
-        if (++swings >= SWINGS) {
+        ++swings;
+        if (real && log != null && swings < need) log.crack(log.indexAt(target), swings * 10 / need);
+        if (real && swings >= need) {
+            net.minecraft.world.item.ItemStack axe = mob.getMainHandItem();
+            if (log != null) {
+                int i = log.indexAt(target);
+                if (i >= 0) {
+                    log.hewOff(level, i, axe);
+                    for (var p : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, mob.getBoundingBox().inflate(24))) TribeVisits.award(p, "tribe_woodcutter");
+                }
+            } else if (s.is(BlockTags.LOGS)) fell(level, s, c); // it lies there now, to be cut up next
+            else if (s.getBlock() instanceof FallenLogBlock fallen) {
+                com.mechanical.TreeChopping.hewWhole(level, target, fallen.wood(), axe, null);
+                level.removeBlock(target, false);
+            }
+            NpcBreaking.collect(mob, target, 3);
+            if (StoreGoal.full(mob)) mob.wantsHome = true;
+            return;
+        }
+        if (swings >= SWINGS) {
             if (log != null) {
                 com.mechanical.FelledLogEntity.removeAt(level, target); // hewn up and carried off
             } else if (s.is(BlockTags.LOGS)) {
-                // a real tree: it comes down like when a player fells it, falling away from the woodcutter
-                var tree = com.mechanical.TreeFelling.find(level, target);
-                if (tree != null && tree.logs().stream().allMatch(mob::outsideCamp)) { // never a tree grown into the camp's wall
-                    net.minecraft.core.Direction away = net.minecraft.core.Direction.getApproximateNearest(c.x - mob.getX(), 0, c.z - mob.getZ());
-                    com.mechanical.TreeFelling.fell(level, target, tree, away, mob, mob.getMainHandItem());
-                    PlantGoal.replant(level, target, s); // a new tree for the one taken
-                    level.playSound(null, target, net.minecraft.sounds.SoundEvents.WOOD_BREAK, SoundSource.NEUTRAL, 1.2F, 0.6F);
-                }
+                fell(level, s, c);
             } else if (s.getBlock() instanceof FallenLogBlock) {
                 level.removeBlock(target, false); // hewn up and carried off
             }
@@ -147,8 +169,20 @@ public class ChopWoodGoal extends Goal {
         }
     }
 
+    /** A real tree comes down like when a player fells it, falling away from the woodcutter. */
+    private void fell(ServerLevel level, BlockState s, Vec3 c) {
+        var tree = com.mechanical.TreeFelling.find(level, target);
+        if (tree != null && tree.logs().stream().allMatch(mob::outsideCamp)) { // never a tree grown into the camp's wall
+            net.minecraft.core.Direction away = net.minecraft.core.Direction.getApproximateNearest(c.x - mob.getX(), 0, c.z - mob.getZ());
+            com.mechanical.TreeFelling.fell(level, target, tree, away, mob, mob.getMainHandItem());
+            PlantGoal.replant(level, target, s); // a new tree for the one taken
+            level.playSound(null, target, net.minecraft.sounds.SoundEvents.WOOD_BREAK, SoundSource.NEUTRAL, 1.2F, 0.6F);
+        }
+    }
+
     @Override
     public void stop() {
+        if (log != null && log.isAlive()) log.crack(-1, 0);
         target = null;
         log = null;
     }

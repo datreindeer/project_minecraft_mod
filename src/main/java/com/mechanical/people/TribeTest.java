@@ -367,7 +367,7 @@ public final class TribeTest {
                 BlockPos chest = s.ware.chest.get();
                 var box = (net.minecraft.world.Container) level.getBlockEntity(chest);
                 int[] in = Warehouse.count(box);
-                h.assertTrue(s.ware.buffer.isEmpty() && java.util.Arrays.equals(in, new int[] {10, 10, 10}) && java.util.Arrays.equals(s.stock, new int[] {10, 10, 10}),
+                h.assertTrue(s.ware.buffer.isEmpty() && java.util.Arrays.equals(java.util.Arrays.copyOf(in, 3), new int[] {10, 10, 10}) && java.util.Arrays.equals(s.stock, new int[] {10, 10, 10}),
                         "building took exactly its cost, the rest is in the chest (chest " + java.util.Arrays.toString(in) + ", stock " + java.util.Arrays.toString(s.stock) + ")");
 
                 Tribesperson t = h.spawn(People.TRIBESPERSON.get(), mid.north(2));
@@ -376,6 +376,27 @@ public final class TribeTest {
                 h.assertTrue(t.pack.countItem(net.minecraft.world.item.Items.OAK_LOG) == 4 && s.stock[0] == 10, "the woodcutter carries the logs in their pack");
                 StoreGoal.unload(t, chest);
                 h.assertTrue(t.pack.isEmpty() && s.stock[0] == 14 && Warehouse.count(box)[0] == 14, "emptied into the chest");
+
+                // phase 3: breaking as a player, and picking up what fell
+                var empty = net.minecraft.world.item.ItemStack.EMPTY;
+                h.assertTrue(NpcBreaking.ticks(Blocks.DIRT.defaultBlockState(), level, chest, empty) == 15
+                        && NpcBreaking.ticks(Blocks.STONE.defaultBlockState(), level, chest, empty) == 150
+                        && NpcBreaking.ticks(Blocks.BEDROCK.defaultBlockState(), level, chest, empty) == -1, "break times follow the player's (dirt 15, stone by hand 150 ticks)");
+                BlockPos rock = h.absolutePos(mid.north(3));
+                level.setBlock(rock, com.mechanical.Mechanical.LOOSE_STONE.get().defaultBlockState().setValue(com.mechanical.RockBlock.SIZE, 2), 3);
+                NpcBreaking.breakBlock(level, t, rock, t.getMainHandItem());
+                NpcBreaking.collect(t, rock, 3);
+                h.assertTrue(level.getBlockState(rock).isAir() && Warehouse.count(t.pack)[Neighbours.Settlement.STONE] == 2, "a loose stone breaks into its Stone Chunks, picked up (pack " + t.pack + ")");
+                t.pack.clearContent();
+                var felled = com.mechanical.FelledLogEntity.spawnStraight(level, net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(mid.south(4))), 0, 3, Blocks.OAK_LOG.defaultBlockState());
+                felled.hewOff(level, felled.size() - 1, new net.minecraft.world.item.ItemStack(com.mechanical.Mechanical.FLINT_AXE.get()));
+                NpcBreaking.collect(t, felled.cellPos(0), 6);
+                int left = level.getEntitiesOfClass(com.mechanical.FelledLogEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(mid.south(4))).inflate(6), net.minecraft.world.entity.Entity::isAlive)
+                        .stream().mapToInt(com.mechanical.FelledLogEntity::size).sum(); // the log is rebuilt as a new entity
+                h.assertTrue(left == 2 && !t.pack.isEmpty() && (t.pack.hasAnyMatching(st -> st.is(net.minecraft.world.item.Items.STICK)) || Warehouse.count(t.pack)[0] > 0),
+                        "a felled log's end block is cut off with an axe's drops, picked up (pack " + t.pack + ")");
+                level.getEntitiesOfClass(com.mechanical.FelledLogEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(mid.south(4))).inflate(6)).forEach(net.minecraft.world.entity.Entity::discard);
+                t.pack.clearContent();
 
                 var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
                 s.ware.buffer.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG, 2));
@@ -392,6 +413,109 @@ public final class TribeTest {
                 s.ware.add(level, s, s.ware.item(0, 3));
                 Neighbours.Placement next = Settlements.nextJob(level, s);
                 h.assertTrue(next != null && next.state().is(Blocks.CHEST) && next.pos().equals(chest), "a new chest goes down first, on the same spot");
+
+                // phase 4: natural things in the way are cleared, a player's block leaves a gap, the gap closes when it is gone
+                var leaves = Blocks.OAK_LEAVES.defaultBlockState();
+                BlockPos gapAt = s.centre.south(Settlements.PALISADE_R), treeAt = s.centre.north(Settlements.PALISADE_R);
+                level.setBlock(gapAt, Blocks.COBBLESTONE.defaultBlockState(), 3);
+                level.setBlock(treeAt, leaves.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, false), 3);
+                h.assertTrue(Settlements.obstacle(level, s, treeAt) && !Settlements.obstacle(level, s, gapAt)
+                        && !Settlements.obstacle(level, old, treeAt), "grown leaves are cleared, a player's cobblestone never, and an old camp clears nothing");
+                level.setBlock(rock, leaves.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true), 3);
+                h.assertFalse(Settlements.obstacle(level, s, rock), "placed (persistent) leaves are a player's");
+                level.setBlock(rock, Blocks.AIR.defaultBlockState(), 3);
+                List<Neighbours.Placement> ring = Settlements.plan(level, s, 3, ClimateZone.TEMPERATE);
+                java.util.function.Predicate<BlockPos> sameColumn = q -> ring.stream().anyMatch(p -> p.pos().getX() == q.getX() && p.pos().getZ() == q.getZ());
+                h.assertTrue(!sameColumn.test(gapAt) && s.ware.gaps.stream().anyMatch(g -> g.getX() == gapAt.getX() && g.getZ() == gapAt.getZ()),
+                        "the column with the cobblestone is a gap (gaps " + s.ware.gaps + ")");
+                h.assertTrue(ring.stream().anyMatch(p -> p.pos().equals(treeAt)), "the post goes where the leaves were (they are cleared first)");
+                level.setBlock(gapAt, Blocks.AIR.defaultBlockState(), 3);
+                List<Neighbours.Placement> closing = Settlements.plan(level, s, 3, ClimateZone.TEMPERATE);
+                h.assertTrue(closing.stream().anyMatch(p -> p.pos().getX() == gapAt.getX() && p.pos().getZ() == gapAt.getZ()) && s.ware.gaps.isEmpty(),
+                        "once the cobblestone is gone the column gets its post");
+                // closing a gap in a finished palisade is no new stage
+                s.stage = 3;
+                Neighbours.Placement post = closing.stream().filter(p -> p.pos().equals(gapAt)).findFirst().orElseThrow();
+                s.plan = new java.util.ArrayList<>(List.of(post));
+                s.step = 0;
+                s.ware.add(level, s, s.ware.item(0, 5));
+                Settlements.place(level, s, post, null);
+                h.assertTrue(s.stage == 3 && s.plan.isEmpty() && level.getBlockState(gapAt).is(post.state().getBlock()), "the gap's post went in, the camp stays at stage 3");
+
+                // levelling: ground sticking up under a shelter is dug away (stage 2's tent at camp-local -5, 4)
+                BlockPos hill = s.centre.west(6).south(5);
+                level.setBlock(hill, Blocks.DIRT.defaultBlockState(), 3);
+                level.setBlock(hill.above(), Blocks.DIRT.defaultBlockState(), 3);
+                List<Neighbours.Placement> two = Settlements.plan(level, s, 2, ClimateZone.TEMPERATE);
+                h.assertTrue(two.stream().anyMatch(p -> p.pos().equals(hill) && p.state().isAir()) && two.stream().anyMatch(p -> p.pos().equals(hill.above()) && p.state().isAir()),
+                        "the hill under the tent is dug away");
+                h.assertTrue(Settlements.levelHeight(new int[] {3, 3, 4, 3, 5, 3, 2, 2, 2}) == 3 && Settlements.levelHeight(new int[] {2, 2, 4, 4, 1, 6, 7, 8, 9}) == 2,
+                        "the floor goes at the height most of the ground has (the lower on a tie)");
+                Neighbours.Placement dig = two.stream().filter(p -> p.pos().equals(hill.above())).findFirst().orElseThrow();
+                h.assertTrue(Settlements.obstacleAt(level, s, dig) != null, "a builder digs it first (BuildCampGoal)");
+                level.setBlock(hill, Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(hill.above(), Blocks.AIR.defaultBlockState(), 3);
+
+                // phase 5: food is stores; everyone eats a portion a day; growing needs five days' food for everyone
+                var scraps = new net.minecraft.world.item.ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get(), 9);
+                h.assertTrue(Warehouse.kind(scraps) == Warehouse.FOOD, "cooked scraps are food");
+                s.ware.people = 2;
+                s.ware.food = 0;
+                s.ware.add(level, s, scraps);
+                h.assertTrue(s.ware.food == 9 && !Settlements.fed(s), "9 portions are not 5 days for 2 (food " + s.ware.food + ")");
+                s.ware.add(level, s, new net.minecraft.world.item.ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get()));
+                h.assertTrue(Settlements.fed(s), "10 portions are");
+                s.ware.lastMeal = level.getOverworldClockTime() / com.mechanical.Calendar.CLOCK_DAY - 1;
+                Settlements.meal(level, data, s);
+                h.assertTrue(s.ware.food == 8 && s.ware.hungry == 0, "a day's meal for 2 (food " + s.ware.food + ")");
+                Settlements.meal(level, data, s);
+                h.assertTrue(s.ware.food == 8, "only once a day");
+                s.ware.eat(level, s, 8);
+                s.ware.lastMeal--;
+                Settlements.meal(level, data, s);
+                h.assertTrue(s.ware.food == 0 && s.ware.hungry == 1, "no food: a hungry day (hungry " + s.ware.hungry + ")");
+                Neighbours.Settlement saved = Neighbours.Settlement.CODEC.parse(ops, Neighbours.Settlement.CODEC.encodeStart(ops, s).getOrThrow()).getOrThrow();
+                h.assertTrue(saved.ware.hungry == 1 && saved.ware.people == 2 && saved.ware.lastMeal == s.ware.lastMeal, "hunger survives saving");
+
+                // phase 6: two grown-ups pair off into a family with a home; with food to spare a child is born, and grows up
+                s.ware.hungry = 0;
+                s.ware.add(level, s, new net.minecraft.world.item.ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get(), 64));
+                Tribesperson t2 = h.spawn(People.TRIBESPERSON.get(), mid.north(1));
+                t2.setup(TribeRole.GATHERER, s.centre, tribe, false);
+                s.ware.families.clear();
+                Families.tick(level, data, s, List.of(t, t2));
+                h.assertTrue(s.ware.families.size() == 1 && s.ware.families.get(0).home == 0 && Families.homeOf(t2) != null, "a family with a home of its own");
+                h.assertTrue(s.ware.families.get(0).kids.isEmpty(), "no child the first day");
+                s.ware.families.get(0).lastBirth -= Families.BIRTH_GAP;
+                Families.tick(level, data, s, List.of(t, t2));
+                h.assertTrue(s.ware.families.get(0).kids.size() == 1, "a child is born a month on, with food to spare");
+                Tribesperson child = (Tribesperson) level.getEntity(s.ware.families.get(0).kids.get(0));
+                h.assertTrue(child != null && child.isBaby() && child.getMainHandItem().isEmpty() && child.getBbHeight() < t.getBbHeight() * 0.7
+                        && !child.canWork(TribeRole.GATHERER) && !child.isArmed(), "the child is small, empty-handed and does no work");
+                child.bornDay -= Families.GROW_DAYS;
+                child.growUp(level);
+                h.assertTrue(!child.isBaby() && child.role() != TribeRole.ELDER && s.ware.families.get(0).kids.isEmpty() && child.getBbHeight() >= t.getBbHeight() * 0.9,
+                        "grown up after 60 days, with work of its own (" + child.role() + ")");
+                Families.gone(t2);
+                h.assertTrue(s.ware.families.size() == 1 && s.ware.families.get(0).b.isEmpty(), "one gone: the family goes on with the other");
+                Neighbours.Settlement fam = Neighbours.Settlement.CODEC.parse(ops, Neighbours.Settlement.CODEC.encodeStart(ops, s).getOrThrow()).getOrThrow();
+                h.assertTrue(fam.ware.families.size() == 1 && fam.ware.families.get(0).a.equals(s.ware.families.get(0).a), "families survive saving");
+                child.discard();
+                t2.discard();
+
+                // bonus: every tribe is best at something, and its elders barter mostly in that
+                java.util.Set<Tribe.Specialty> seen = java.util.EnumSet.noneOf(Tribe.Specialty.class);
+                for (int i = 0; i < 300; i++) seen.add(Tribe.of(UUID.nameUUIDFromBytes(("craft" + i).getBytes())).specialty);
+                h.assertTrue(seen.size() == Tribe.Specialty.values().length, "all six crafts turn up (" + seen + ")");
+                for (Tribe.Specialty sp : Tribe.Specialty.values())
+                    h.assertTrue(TribeSpecialties.offers(sp).size() >= TribeSpecialties.OWN_TRADERS
+                            && TribeSpecialties.offers(sp).stream().noneMatch(o -> o.getResult().isEmpty()), sp + " has a full list of goods");
+                Tribesperson elder = h.spawn(People.TRIBESPERSON.get(), mid.north(2));
+                elder.setup(TribeRole.ELDER, s.centre, tribe, false);
+                var own = TribeSpecialties.offers(Tribe.of(tribe).specialty);
+                long known = elder.getOffers().stream().filter(o -> own.stream().anyMatch(x -> x.getResult().is(o.getResult().getItem()))).count();
+                h.assertTrue(known >= TribeSpecialties.OWN, "the elder offers mostly their tribe's goods (" + known + " of " + elder.getOffers().size() + ")");
+                elder.discard();
             } finally {
                 data.settlements.remove(s);
                 data.setDirty();

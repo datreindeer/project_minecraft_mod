@@ -1,6 +1,7 @@
 """Windy nights (Wind.java): the Unlit Torch / Unlit Wall Torch blocks a gust leaves behind, with a charred-tip texture
 made from vanilla's torch (the 2x2 flame becomes burnt black wood, the wood under it scorched), their models,
-blockstates and loot (they drop the torch), and the lang lines. Run after gen_data.py: python scripts/gen_wind.py"""
+blockstates and loot (they drop the Unlit Torch item), the Unlit Torch item a torch burns down to in bad air (Air.java),
+and the lang lines for both. Run after gen_data.py: python scripts/gen_wind.py"""
 import io
 import json
 import sys
@@ -40,8 +41,12 @@ w(A / "blockstates/unlit_wall_torch.json", {"variants": {f"facing={f}": {"model"
                                                          for f, y in (("east", 0), ("south", 90), ("west", 180), ("north", 270))}})
 for block in ("unlit_torch", "unlit_wall_torch"):
     w(D / f"loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{"rolls": 1,
-        "condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "minecraft:torch"}]}],
+        "condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": "mechanical:unlit_torch"}]}],
         "random_sequence": f"mechanical:blocks/{block}"})
+
+# ---- the Unlit Torch item (flat, like vanilla's torch item) ----
+w(A / "models/item/unlit_torch.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "mechanical:block/unlit_torch"}})
+w(A / "items/unlit_torch.json", {"model": {"type": "minecraft:model", "model": "mechanical:item/unlit_torch"}})
 
 # ---- lang ----
 lang_path = A / "lang/en_us.json"
@@ -49,6 +54,11 @@ lang = json.loads(lang_path.read_text(encoding="utf-8"))
 lang.update({
     "block.mechanical.unlit_torch": "Unlit Torch",
     "block.mechanical.unlit_wall_torch": "Unlit Torch",
+    "item.mechanical.unlit_torch": "Unlit Torch",
+    "message.mechanical.air.torch_out": "Your torch gutters out in the stale air",
+    "message.mechanical.air.lamp_out": "The flame chokes: the air is too foul for this lamp",
+    "message.mechanical.air.tired": "The stale air weighs on you. Your arms grow heavy",
+    "message.mechanical.air.breath": "You gasp for breath in the foul air",
     "message.mechanical.wind": "The wind is rising... fires in the open won't last tonight.",
 })
 lang_path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

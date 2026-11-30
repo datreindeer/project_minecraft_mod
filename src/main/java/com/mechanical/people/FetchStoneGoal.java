@@ -21,6 +21,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Gatherers and elders of a settled camp bring in stone while it is short: they pick up loose stones near camp (only
  * with mobGriefing; the stones are gone then) or knock a few pieces off bare rock (the rock stays). Into the stockpile.
+ * In a camp with a {@link Warehouse} a loose stone is broken as a player breaks it (as long, the crack showing) and its
+ * Stone Chunks are picked up into their pack.
  */
 class FetchStoneGoal extends Goal {
     private static final int RANGE = 16, WORK = 60, WANT = 16;
@@ -35,7 +37,7 @@ class FetchStoneGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if ((mob.tickCount + mob.getId()) % 40 != 0 || mob.home() == null || mob.errand != null || mob.getTradingPlayer() != null
+        if ((mob.tickCount + mob.getId()) % 40 != 0 || mob.isBaby() || mob.home() == null || mob.errand != null || mob.getTradingPlayer() != null
                 || mob.getTarget() != null || mob.level().isDarkOutside() || mob.getRandom().nextInt(4) != 0) return false;
         TribeRole role = mob.role();
         if (role != TribeRole.GATHERER && role != TribeRole.ELDER && role != TribeRole.FISHER) return false;
@@ -85,6 +87,16 @@ class FetchStoneGoal extends Goal {
             level.playSound(null, target, st.getSoundType().getHitSound(), SoundSource.NEUTRAL, 0.8F, 0.9F);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, st), c.x, c.y + 0.3, c.z, 5, 0.2, 0.2, 0.2, 0.05);
         }
+        Settlement camp = Settlements.of(mob);
+        if (camp != null && camp.ware != null && st.getBlock() instanceof RockBlock && level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+            int total = Math.max(10, NpcBreaking.ticks(st, level, target, mob.getMainHandItem()));
+            NpcBreaking.crack(level, mob, target, work, total);
+            if (work < total) return;
+            NpcBreaking.breakBlock(level, mob, target, mob.getMainHandItem());
+            NpcBreaking.collect(mob, target, 3);
+            target = null;
+            return;
+        }
         if (work < WORK) return;
         int got = 1;
         if (st.getBlock() instanceof RockBlock && level.getGameRules().get(GameRules.MOB_GRIEFING)) {
@@ -98,6 +110,7 @@ class FetchStoneGoal extends Goal {
     @Override
     public void stop() {
         mob.setWorking(false);
+        if (target != null) ((ServerLevel) mob.level()).destroyBlockProgress(mob.getId(), target, -1);
         target = null;
     }
 }

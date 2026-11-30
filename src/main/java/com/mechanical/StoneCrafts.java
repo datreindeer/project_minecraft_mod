@@ -81,6 +81,7 @@ public final class StoneCrafts {
     public static final DeferredBlock<OilLampBlock> ALABASTER_LAMP = BLOCKS.registerBlock("alabaster_lamp", OilLampBlock::new, p -> p
             .mapColor(MapColor.SAND).strength(1.0F).sound(SoundType.STONE).noOcclusion().randomTicks()
             .lightLevel(s -> s.getValue(OilLampBlock.LIT) ? 15 : 0)); // the flame glows through the thin stone
+    public static final DeferredItem<LampItem> ALABASTER_LAMP_ITEM = ITEMS.registerItem("alabaster_lamp", p -> new LampItem(ALABASTER_LAMP.get(), p), p -> p.useBlockDescriptionPrefix());
 
     public static final int PUMICE_USES = 16;
     public static final DeferredItem<PumiceItem> PUMICE_CHUNK = ITEMS.registerItem("pumice_chunk", PumiceItem::new, p -> p.durability(PUMICE_USES));

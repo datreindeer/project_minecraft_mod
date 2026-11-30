@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:bronze_lantern",
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "mechanical:bronze_lantern",
+              "properties": [
+                "fuel",
+                "lit"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical:blocks/bronze_lantern"
+}

@@ -618,6 +618,22 @@
      "sv": "Djupt nere, **under y 30**, vandrar ibland en ensam [[entity:miner]], framåtlutad under en säck full av malm och med en fackla som lyser. Oftast vid ett litet [[structure:miner_camp]] med eld, Straw Bed och kista. Högerklicka för att handla (byteshandel i stenåldern, mynt senare): han **säljer malm som saknas i trakten**, viktigast [[cassiterite]] (tenn till brons) om ingen tennmalm finns nära, [[minecraft:torch]] och mat, ibland en **Ore Vein Map** med kryss över en ådra längre bort. Han köper raw ores och sten. Han flyr från monster.",
      "en": "Deep down, **below Y 30**, a lone [[entity:miner]] sometimes wanders, hunched under a sack full of ore, with a torch that gives light. Usually at a small [[structure:miner_camp]] with a fire, a Straw Bed and a chest. Right-click to trade (barter in the Stone Age, coins later): he **sells the ores missing nearby**, above all [[cassiterite]] (tin for bronze) when no tin ore is close, [[minecraft:torch]]es and food, and sometimes an **Ore Vein Map** marking a vein further off. He buys raw ores and stone. He flees from monsters."
     }
+   },
+   {
+    "title": {
+     "sv": "Dålig luft på djupet",
+     "en": "Bad air deep down"
+    },
+    "items": [
+     "unlit_torch",
+     "oil_lamp",
+     "bronze_lantern",
+     "minecraft:lantern"
+    ],
+    "text": {
+     "sv": "Under jord blir luften sämre ju djupare man går: **tunn luft** under y 0 och **dålig luft** under −30 (Flooded och Ice Caves är friskare, Magma Vents sämre). En [[minecraft:torch]] i handen brinner ner på 3 minuter i tunn luft och 45 sekunder i dålig luft och blir en [[unlit_torch]]; den fräser och ryker sista 10 sekunderna. Facklor på väggen slocknar ibland i tunn luft och inom en halv minut i dålig luft, och Campfires och Fire Pits slocknar i dålig luft. Tänd igen på en eld eller med Fire Drill / Flint and Steel i andra handen.\n\nDjupare ljus: [[oil_lamp]] (fylls med Tallow eller annat fett) klarar tunn luft och lyser även i handen. Bronsålderns [[bronze_lantern]] klarar ända ned till −80, och järnålderns [[minecraft:lantern]] klarar allt. Stannar du över 2 minuter i dålig luft får du Mining Fatigue och tappar andan om du springer. Under −80 är luften bra igen.",
+     "en": "Underground the air gets worse the deeper you go: **thin air** below y 0 and **bad air** below −30 (Flooded and Ice Caves are fresher, Magma Vents worse). A [[minecraft:torch]] in your hand burns down in 3 minutes in thin air and 45 seconds in bad air and becomes an [[unlit_torch]]; it hisses and smokes for its last 10 seconds. Torches on the wall go out now and then in thin air and within half a minute in bad air, and Campfires and Fire Pits die in bad air. Relight on a fire or with a Fire Drill / Flint and Steel in the other hand.\n\nDeeper light: the [[oil_lamp]] (filled with Tallow or other fat) copes with thin air and shines in the hand too. The Bronze Age [[bronze_lantern]] holds out down to −80, and the Iron Age [[minecraft:lantern]] copes with everything. Stay over 2 minutes in bad air and you get Mining Fatigue and run out of breath when sprinting. Below −80 the air is good again."
+    }
    }
   ]
  },

@@ -43,6 +43,7 @@ public final class DynamicLights {
     }
 
     private static int emission(ItemStack stack) {
+        if (stack.getItem() instanceof com.mechanical.LampItem) return com.mechanical.LampItem.light(stack); // lit by its own flame state, not the block's default
         return stack.getItem() instanceof BlockItem block ? block.getBlock().defaultBlockState().getLightEmission() : com.mechanical.AncientOak.lightOf(stack);
     }
 

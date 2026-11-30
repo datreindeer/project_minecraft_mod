@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " N ",
+    "BWB",
+    " B "
+  ],
+  "key": {
+    "N": "mechanical:bronze_nugget",
+    "B": "mechanical:bronze_ingot",
+    "W": "mechanical:plant_fibre"
+  },
+  "result": {
+    "id": "mechanical:bronze_lantern"
+  }
+}

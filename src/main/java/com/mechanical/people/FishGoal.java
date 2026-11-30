@@ -17,7 +17,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Fishers walk out to a shore round the camp (through the gate of a walled one) and fish for a while: cast (swing), the line lands with a splash a few blocks
- * out, and now and then a fish bites (bubbles, splash). Visual only: no bobber entity, no catch.
+ * out, and now and then a fish bites (bubbles, splash). Visual only: no bobber entity, no catch. A fisher of a camp with a
+ * Warehouse (growing tribes phase 5) lands what bites, from the fishing loot table, into their pack.
  */
 class FishGoal extends Goal {
     private static final int RANGE = 16;
@@ -108,6 +109,22 @@ class FishGoal extends Goal {
             level.sendParticles(ParticleTypes.SPLASH, bob.x, bob.y, bob.z, 12, 0.2, 0.0, 0.2, 0.0);
             level.playSound(null, bob.x, bob.y, bob.z, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.5F, 1.0F);
             mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
+            land(level, bob);
+        }
+    }
+
+    private void land(ServerLevel level, Vec3 bob) {
+        Neighbours.Settlement camp = Settlements.of(mob);
+        if (camp == null || camp.ware == null || mob.home() == null) return;
+        var table = level.getServer().reloadableRegistries().getLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.FISHING_FISH);
+        var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, bob)
+                .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, mob.getMainHandItem())
+                .withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, mob)
+                .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.FISHING);
+        for (var st : table.getRandomItems(params)) {
+            var rest = mob.pack.addItem(st);
+            if (!rest.isEmpty()) camp.ware.add(level, camp, rest);
         }
     }
 

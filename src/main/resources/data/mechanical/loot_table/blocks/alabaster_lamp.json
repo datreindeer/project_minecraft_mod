@@ -9,7 +9,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mechanical:alabaster_lamp"
+          "name": "mechanical:alabaster_lamp",
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "mechanical:alabaster_lamp",
+              "properties": [
+                "fuel",
+                "lit"
+              ]
+            }
+          ]
         }
       ]
     }

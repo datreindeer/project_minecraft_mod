@@ -717,7 +717,7 @@ Ancient Oak-block ...), även de som inte går att få i survival.
     Flint Axe (~5 s), 4 med Stone/Iron Axe (~3 s); **såg** 8 sågtag per block (Bronze Saw ~4 s). Woodcutting-färdighetens
     hastighetsperk gör varje hugg och sågtag djupare. Trädets höjd påverkar inte tiden.
   - Man kan byta verktyg mitt i snittet. Ett snitt som ingen rört på **1 minut** går igen, liksom om man bryter i det
-    (smyg) eller något annat fäller trädet. Under tiden räknas blocken fortfarande som logs (blocket `tree_cut`, finns
+    (smyg). Djur och NPC:er som bara tittar till trädet rör inte snittet; det stängs först om någon annan faktiskt fäller det. Under tiden räknas blocken fortfarande som logs (blocket `tree_cut`, finns
     inte som item; spränger man det droppar den riktiga stocken).
   - I creative fäller man som förr genom att bryta en log med yxa.
   - Verktyget slits 1 per log i trädet. Räcker det inte går det sönder, men trädet faller ändå.
@@ -776,7 +776,8 @@ krockar inte med den.
   djupare för varje sågtag (såg och yxa fördjupar samma snitt, man kan byta mitt i); efter 8 sågtag är blocket avsågat (Bark om det
   hade bark kvar, + 3 Rough Logs) och stocken delas där. Ett block i mitten delar stocken i två, en ände gör den kortare.
   Woodcutters hugger fällda träd från toppänden först (ett block per tur, de bär hem veden), och bävrar gnager dem.
-- **Grov 2x2-stock:** hålls ihop som en kropp. Ett snitt med yxa eller såg går **genom alla blocken i tvärsnittet**
+- **Grov 2x2-stock:** hålls ihop som en kropp. Hugger en NPC eller bäver loss ett block går hela snittet av, och de
+  andra blocken i det faller till marken som stockar. Ett snitt med yxa eller såg går **genom alla blocken i tvärsnittet**
   (de närmaste först, från ovan eller från sidan man står på) och tar så lång tid som blocken tillsammans: yxan 4 vanliga
   huggsteg per block (bark ingår), sågen 8 sågtag per block. Alla ger sina drops och stocken delas i två grova stycken.
   Den kan inte lyftas, lastas på vagn eller bli Dugout Blank, bara dras med Leads (en spelare per 8 block eller en häst).
@@ -1479,12 +1480,32 @@ Nytt item: **Wolf Pelt**: Wolf Hood, Wolf Fur-rustning, Wolf Rug och fäll på S
 - **Blåsiga nätter:** ungefär var femte natt (bestämt av världens seed, oberoende av blodmånen) blåser det från
   skymning till gryning. Ett meddelande vid skymningen, vindbyar hörs och aska driver förbi. **Lägereldar och facklor
   under bar himmel kan blåsa ut:** en Campfire sjunker till glöd (mata med Firewood), en fackla blir en **Unlit Torch**
-  (tänds igen med en fackla, Fire Drill eller Flint and Steel; bryts den får man facklan). I snitt håller en fackla ute
+  (tänds igen med en fackla, Fire Drill eller Flint and Steel; bryts den får man en Unlit Torch). I snitt håller en fackla ute
   2–3 min och en lägereld ~3 min i vinden. **Tak över, eller väggar på tre sidor, skyddar.** Testa med `/windynight` (op).
 - **Regn släcker:** när det regnar på en Campfire eller fackla under bar himmel kan den slockna, när som helst på dygnet
   (samma sätt som vinden: glöd respektive Unlit Torch). Lite långsammare än vinden: en fackla håller i snitt 4–5 min och en
   lägereld ~6 min i regnet, **hälften så länge vid åska**. Tak skyddar (då regnar det inte på den). I snöbiomer regnar det
   inte, där gäller bara vinden. Regnet gör också att en eld bränner sitt bränsle dubbelt så fort.
+- **Dålig luft på djupet** (byggt, fas 1 av [grottplanen](../caves-upgrade-plan.md)): under jord i Overworld är luften
+  bra ovanför y 0, **tunn** från y 0 till −30, **dålig** från −30 till −80 och bra igen under −80 (Underjorden).
+  Flooded och Ice Caves är ett steg friskare, Magma Vents ett steg sämre. Öppen himmel, eller mindre än 8 block mark
+  ovanför, räknas aldrig.
+  - **Facklor på väggen** (även Copper och Soul Torch) slocknar ibland i tunn luft (~6 min i snitt) och inom 10–50 s i
+    dålig luft. De blir en **Unlit Torch** som tänds igen med fackla, Fire Drill eller Flint and Steel.
+  - **En fackla i handen** brinner ner: 3 min i tunn luft, 45 s i dålig luft (räknas per hög i handen, står still i bra
+    luft). De sista 10 sekunderna ryker och fräser den. Sedan blir hela högen **Unlit Torch** (item) och slutar lysa.
+    Unlit Torch tänds igen genom att använda den på en eld (Campfire, Fire Pit, fackla, eld, lava) eller i luften med
+    Fire Drill / Flint and Steel / fackla i andra handen. Den kan också placeras som block.
+  - **Campfires och Fire Pits** slocknar helt i dålig luft (vid nästa random tick, ~1 min).
+  - **Oil Lamp** är stenålderns djupljus (det fanns redan en lampa av sten och fett, så den fick rollen som "Tallow Lamp"
+    i stället för en ny): den klarar tunn luft men slocknar i dålig luft och går inte att tända där. Den är permanent,
+    fylls med Tallow, Lard, Bear Fat eller Blubber (4 fyllningar, ~7 min var), och **plockas upp med bränsle och låga
+    kvar**: i handen lyser den (ljus 14), drar bränsle och visar bränslet som en mätare på itemet. Fyll eller tänd den i
+    handen genom att högerklicka i luften med fett eller tändare i andra handen. Alabaster Lamp fungerar likadant.
+    Bronsålderns **Bronze Lantern** klarar dålig luft, och vanilla Lantern/Soul Lantern (järnåldern) klarar allt.
+  - **Trötthet:** efter 2 min i dålig luft får man **Mining Fatigue I**, och springer man mer än ~4 s tappar man andan
+    (sprinten bryts, kort Slowness). Det går över direkt när man kommer upp i bättre luft.
+  - Advancement **Thin Air** (Stone Age, efter Friction): en fackla slocknar på dig.
 - **Zombiehorder:** bara under blodmåne, i två vågor (en tidigt på natten och en efter midnatt), med 8–12 zombies per våg
   32–48 block från en spelare. De håller ihop och
   går **först på ljuset**: de söker upp närmaste brinnande Campfire eller Clay Kiln (inom 48 block) och släcker den helt
@@ -2335,11 +2356,49 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
     och lägger in allt. Byggarna tar det varje block kostar ur lagret. **Kistan går att öppna**, men att ta ur den medan
     någon av dem ser det är stöld. Går kistan sönder är det som låg i den borta ur förrådet, och en ny kista byggs först
     av allt. Läger grundade före v0.252.0 har kvar de gamla räknarna. En stamfrände som dör tappar det den bar.
+  - **De bryter som en spelare (läger grundade från v0.252.0; sedan v0.255.0):** ett block tar lika lång tid som för en spelare
+    med samma verktyg (flint- eller bronsyxa, flintkniv osv. efter stammens ålder), sprickorna syns, och blocket droppar
+    det det droppar för en spelare. De plockar upp det i sina 9 platser. **Woodcutters fäller trädet och hugger sedan upp
+    den fällda stocken block för block** (lika många hugg som spelarens yxa, bark först), och får bark, Rough Logs och
+    Sticks. En gammal Fallen Log ger det huggning ger. Stubbar lämnas. Lösa stenar bryts till Stone Chunks. **Rough Logs
+    räknas som ved och Stone Chunks som sten** i lagret, bark och sticks läggs i kistan om det finns plats.
+  - **De röjer innan de bygger (läger grundade från v0.252.0; sedan v0.256.0):** står något naturligt där ett block ska
+    (ett träd, löv som vuxit, en lös sten, buskar och blommor) tar byggaren bort det först: trädet fälls utåt, bort från
+    lägret, resten bryts som en spelare bryter det och plockas upp. Tält och palissad byggs då där träden stod.
+    **Palissaden blir en sluten ring.** **Dina block rörs aldrig:** står ett block du lagt (eller något annat som inte är
+    naturligt, t.ex. lagda löv) i ringen lämnas en **lucka** där, och lägrets Elder säger till: "Your blocks stand where
+    our palisade goes, at ... We leave it open there, and close it when they are gone." Palissaden räknas som klar ändå,
+    och tar du bort blocket sätter de en stolpe i luckan. Läger grundade före v0.252.0 går runt träden som förut.
+  - **De jämnar marken (sedan v0.257.0):** ett tält läggs på den höjd det mesta av marken under det har. Mark som sticker
+    upp grävs bort (som en spelare gräver, de tar upp det som faller) och hål fylls med **Coarse Dirt** (1 sten ur lagret
+    per block), högst 3 block upp eller ner.
+  - **Mat (sedan v0.257.0):** mat är förråd i lagret, en sak en portion: **jägarna styckar bytet som en spelare med
+    flintkniv** (kött, hud, sena osv. efter djuret), **fiskarna får upp det som nappar** (fiskets loot-tabell), **plockarna
+    tar bär och svamp**. När lägret inte är laddat kommer det in lite mat av sig självt (1 Cooked Venison Scraps per 2000
+    ticks, högst 300). **Varje stamfrände äter en portion om dagen.** Ett steg börjar först när det finns material för
+    hela steget **och 5 dagars mat för alla**. Räcker maten inte går de hungriga, och efter 3 hungriga dagar i rad
+    **flyttar en av dem därifrån** (aldrig Elder), sedan en till för varje ny hungrig dag. Jägarna jagar också när maten
+    är under 10 dagars förråd. Webbsidans flik NPC Tribes visar maten (röd när den inte räcker för att växa).
+  - **Familjer, hem och barn (sedan v0.258.0):** vuxna i ett nytt läger bildar par, och varje familj får **ett eget hem**
+    (ett av lägrets fyra tält; har alla tält en familj sätter lägret upp ett femte, vid västra palissaden). Familjerna
+    **sover vid sitt eget tält** i stället för vid elden. En familj med hem får **ett barn i månaden** (var 30:e dag, högst
+    två) när lägret har mat över (5 dagars mat för alla och en till, ingen hunger). Barn är halvstora, bär inga verktyg,
+    arbetar inte, springer och leker kring en förälder och blir **vuxna efter 60 dagar**: då tar de den syssla lägret har
+    minst av (stammens inriktning först). Barn kan dö som vuxna; **att slå ett barn kostar -30 rykte**, att döda ett gör
+    stammen fientlig för alltid. Den som dör eller flyttar går ur sin familj. Webbsidan räknar barnen.
 - **Handelsbud och stigar:** ungefär var 8000–16000:e tick (dagtid 2000–7000) går någon från lägret iväg: en **handlare**
   (helst Elder, aldrig en Hunter) till ditt lägers eld, där hen väntar ca 2 minuter ("Greetings from the camp of the Raven
   Tribe!"; högerklicka för samma ruta med Trade), eller ett besök hos ett av de andra lägren inom 300 block. Handlare
   kommer bara om spelaren vid lägret inte är fientlig och stammen handlar med hen. På vägen **nöter de marken tre gånger
   så hårt** som en spelare, så det växer fram **Worn Grass och Trodden Paths** mellan lägren.
+- **Stammarnas inriktning (sedan v0.258.0):** varje stam är bäst på något, fast för stammen: **Woodworkers** (Rough Logs,
+  Firewood, bark, Sticks, Bark Basket), **Stoneworkers** (flint, Stone/Granite/Diorite/Andesite Chunks, stenverktyg),
+  **Hunters** (kött, hudar, sena, Flint Spear, Crude Bow, Fur Hood, jerky, Bone Arrows), **Fishers** (Whole Cod/Salmon,
+  krokar, spön, torkad, rökt fisk och Stockfish), **Gatherers** (bär, svamp, Plant Fibre, Twine, torkad mat, ärtor) eller
+  **Toolmakers** (flintkniv, -yxa, -hacka, -spade, -hacka och -skära, Barbed Arrows, Bone Needle). En Elder erbjuder **5 av
+  sin stams byten och 2 vanliga** (en handelsstam 7 och 3), säger vad stammen är känd för när du öppnar handeln, och fler i
+  stammen gör den sysslan (nya stamfränder och barn som växer upp). Webbsidan visar inriktningen. Framsteget *Every Craft*:
+  handla stammens egna varor av stammar med alla sex inriktningar.
 - **Rykte per stam** (samma som förut, -100 till 100): handel +2, matgåva +2, låta dem sova vid elden +4, säga nej -3,
   slå en -8, döda en → fientlig för alltid, bryta deras eld -15, stöld -10: öppna deras tunna **eller bryta ett block de
   byggt** (tält, rack, palissad) medan någon av dem ser det. Ryktet styr priser, gåvornas kvalitet och om de slår sig ner.
@@ -2362,7 +2421,7 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   stänga åsens bakre ände. Ett tält: sluttningar längs båda sidorna, åsar ovanpå i mitten, en Hide Canvas längst in.
 - **Avancemang** (Wilderness & Hunting): *Guests at the Fire* (första besöket), *A Night by the Fire* (låta dem sova
   över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Stores of Their Own* (ett nytt grannläger ställer
-  upp sin förrådskista), *Best of Friends*
+  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *A New Generation* (ett barn föds i ett grannläger), *Every Craft* (stammarnas egna varor från alla sex inriktningar), *Best of Friends*
   (rykte 80 hos en stam), *Meat for the Pot* (en carcass som gåva till ett läger), *Peoples of the World* (gå in i en Tribe Village i vart och ett av de fyra klimaten: kallt,
   tempererat, varmt och djungel; efter *Palisade*).
 - Op: `/tribes visit` skickar ett band mot lägret där du står, `/tribes info` visar besök, lägrens nästa besök och

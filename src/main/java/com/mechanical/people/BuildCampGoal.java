@@ -5,10 +5,15 @@ import java.util.EnumSet;
 import com.mechanical.people.Neighbours.Placement;
 import com.mechanical.people.Neighbours.Settlement;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -24,7 +29,7 @@ class BuildCampGoal extends Goal {
     private Settlement camp;
     private Placement job;
     private Neighbours.Job rebuild;
-    private int ticks, work;
+    private int ticks, work, clearing;
 
     BuildCampGoal(Tribesperson mob) {
         this.mob = mob;
@@ -33,7 +38,7 @@ class BuildCampGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if ((mob.tickCount + mob.getId()) % 20 != 0 || mob.getTarget() != null || mob.getTradingPlayer() != null || mob.errand != null || mob.visit != null) return false;
+        if ((mob.tickCount + mob.getId()) % 20 != 0 || mob.isBaby() || mob.getTarget() != null || mob.getTradingPlayer() != null || mob.errand != null || mob.visit != null) return false;
         ServerLevel level = (ServerLevel) mob.level();
         camp = Settlements.of(mob);
         if (mob.home() != null && !level.isDarkOutside() && mob.role() != TribeRole.HUNTER) {
@@ -57,7 +62,7 @@ class BuildCampGoal extends Goal {
 
     @Override
     public void start() {
-        ticks = work = 0;
+        ticks = work = clearing = 0;
     }
 
     @Override
@@ -89,11 +94,49 @@ class BuildCampGoal extends Goal {
         mob.travelling = false;
         mob.getNavigation().stop();
         mob.getLookControl().setLookAt(c);
+        BlockPos block = founding ? null : Settlements.obstacleAt(level, camp, job);
+        if (block != null) {
+            clear(level, block);
+            return;
+        }
         if (++work % 10 == 0) mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
         if (work >= WORK) {
             Settlements.place(level, camp, job, mob);
             job = null;
         }
+    }
+
+    /**
+     * Growing tribes phase 4: what grows or lies on the spot comes off first, as a player would take it: a tree is felled
+     * (away from the camp), anything else broken as long as a player takes, its drops picked up into the pack.
+     */
+    private void clear(ServerLevel level, BlockPos block) {
+        ticks = Math.min(ticks, GIVE_UP / 2); // clearing is progress: don't give up on the job meanwhile
+        BlockState st = level.getBlockState(block);
+        ItemStack tool = mob.getMainHandItem();
+        if (st.is(BlockTags.LOGS)) {
+            var tree = com.mechanical.TreeFelling.find(level, block);
+            if (tree != null) {
+                if (++clearing % 14 == 0) mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
+                if (clearing < 14 * 6) return;
+                Direction away = Direction.getApproximateNearest(block.getX() - camp.centre.getX(), 0, block.getZ() - camp.centre.getZ());
+                com.mechanical.TreeFelling.fell(level, block, tree, away, mob, tool);
+                cleared(level);
+                return;
+            }
+        }
+        int total = Math.max(10, NpcBreaking.ticks(st, level, block, tool));
+        if (++clearing % 10 == 0) mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT);
+        NpcBreaking.crack(level, mob, block, clearing, total);
+        if (clearing < total) return;
+        NpcBreaking.breakBlock(level, mob, block, tool);
+        NpcBreaking.collect(mob, block, 3);
+        cleared(level);
+    }
+
+    private void cleared(ServerLevel level) {
+        clearing = 0;
+        for (var p : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, mob.getBoundingBox().inflate(24))) TribeVisits.award(p, "tribe_clearing");
     }
 
     /** Walks to the rebuild's next block, takes it down or puts it up, and goes on to the next. */

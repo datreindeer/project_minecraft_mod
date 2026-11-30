@@ -766,7 +766,10 @@ public final class FelledLogTest {
             h.assertTrue(l.slice(0).size() == 4, "a cut goes through all 4 (" + l.slice(0).size() + ")");
             int middle = 0;
             for (int i = 0; i < l.size(); i++) if (l.cells().get(i).getZ() - l.cells().get(0).getZ() == 2) middle = i;
-            l.removeBlock(h.getLevel(), middle);
+            h.assertTrue(FelledLogEntity.removeAt(h.getLevel(), l.cellPos(middle)), "an NPC hews a block off the thick trunk");
+            int dropped = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, l.getBoundingBox().inflate(3),
+                    e -> e.getItem().is(Mechanical.ROUGH_LOGS.get("dark_oak").get())).stream().mapToInt(e -> e.getItem().getCount()).sum();
+            h.assertTrue(dropped == 3, "the slice's other 3 logs are not lost (" + dropped + ")");
         });
         h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 70, () -> {
             List<FelledLogEntity> logs = logs(h);

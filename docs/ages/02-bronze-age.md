@@ -59,7 +59,7 @@ Sinew, Tool Station och Leatherworking Bench.
 - **Saw:** fler planks per log. Utan såg fortsätter det vara 1–2 sticks.
 - **Bronze Knife:** snabbare styckning, klarar björn.
 - **Byar:** handelsnivå 3 öppnas (bronsålderns varor). Smedjan i byn blir "lite" användbar.
-- **Lantern / ljus:** en bronslykta som skydd mot horder (eld utan lägereld)?
+- **Lantern / ljus:** byggt som **Bronze Lantern** (se nedan), ljuset som klarar den dåliga luften på djupet.
 
 ## Beslut (2026-11-19)
 
@@ -124,6 +124,38 @@ försvinner. Storlek 2 ger 2 st (storlek 3 finns bara i creative och ger 3).
 - **Tin Ore:** ger **1–2 Cassiterite** (Fortune hjälper, Silk Touch ger blocket). **Kräver Copper Pickaxe** eller bättre
   (taggen `mechanical:needs_copper_tool`, som ligger i `incorrect_for_wooden_tool` och `incorrect_for_stone_tool`), så
   kopparsteget går inte att hoppa över. Sten- och flinthackor bryter den utan drop.
+
+### Stora malmådror (caves-upgrade-plan fas 2)
+
+Utöver de små malmklumparna finns sällsynta **stora ådror**: långa, slingrande band genom berget (tiotals block),
+där malmen sitter i en egen fyllnadssten och med **klumpar av Raw X Block**. Varje metall har sitt eget djup, så att
+djupet betyder något. Ungefär en ådersfläck per metall på några hundra blocks avstånd. Vanillas egna koppar- och
+järnådror är borttagna och ersatta av dessa (`scripts/gen_ore_veins.py`, material rule `mechanical:ore_veins`).
+
+| Metall | y | Fyllnadssten | Malm | Raw-block | Verktyg |
+|---|---|---|---|---|---|
+| Tin | 8 till 56 | Diorite | Tin Ore | **Raw Tin Block** | Copper Pickaxe |
+| Copper | −8 till 48 | Granite | Copper Ore / Deepslate Copper Ore | Raw Copper Block | stentier |
+| Galena | −32 till 16 | Limestone | Galena Ore / Deepslate | **Raw Galena Block** | Bronze Pickaxe |
+| Iron | −48 till −8 | Tuff | Iron Ore / Deepslate | Raw Iron Block | Bronze Pickaxe |
+| Gold | −62 till −36 | Quartzite | Gold Ore / Deepslate | Raw Gold Block | som Gold Ore |
+
+**Kol** får i stället platta **flötser** i Shale: 2–4 block tjocka lager, mitt kring y 34 (böljar ±14 över hundratals
+block), i breda fläckar, med enstaka Coal Block.
+
+- Råblocken ger sig själva (som vanillas). **Raw Tin Block** och **Raw Galena Block** är nya:
+
+  | | | |
+  |---|---|---|
+  | Cassiterite | Cassiterite | Cassiterite |
+  | Cassiterite | Cassiterite | Cassiterite |
+  | Cassiterite | Cassiterite | Cassiterite |
+
+  → 1 Raw Tin Block, och Raw Tin Block (formlöst) → 9 Cassiterite. Samma med 9 Raw Galena ↔ Raw Galena Block.
+- **Ytfynd** (`OreIndicators`) ligger nu även över stora koppar- och tennådror nära ytan, inte bara över malmblock.
+- **Ore Vein Map** från Minern pekar på en riktig stor åder 32–400 block bort, av en metall i hans ålder eller nästa
+  (stenåldern: tin eller koppar). Kartan heter t.ex. "Tin Vein Map, Y 30": krysset visar var, namnet hur djupt.
+- Advancement **Mother Lode** (Bronze Age-fliken, efter *Copper Ore*): bryt ett råblock.
 
 ### Items
 
@@ -1839,3 +1871,17 @@ Fås från ruinerade portaler och havsbotten (kontrollerat i en genererad värld
   träkol; inte till koppar, brons, guld eller fire brick (i Smelting Furnace smälter bara tenn, men den är förvärmd).
 - **Crushed Magma:** se 04-steel-age.md, avsnitt 7.
 - Advancements **Captive Heat** och **Cinder Grit** (Bronze Age-fliken).
+
+## Bronze Lantern (byggt, fas 1 av [grottplanen](../caves-upgrade-plan.md))
+
+En bronsbur med hornrutor runt en fettlampa. Samma sak som en Oil Lamp (fylls med Tallow, Lard, Bear Fat eller Blubber,
+upp till 4 fyllningar på ~7 min; tänds med Fire Drill, Flint and Steel eller fackla; tom hand släcker), men **ljus 15**
+och den skyddade lågan **klarar dålig luft ända ned till −80**, där facklor kvävs på en halv minut och Oil Lamp slocknar.
+Plockas upp med bränsle och låga kvar och **lyser i handen**, med en bränslemätare på itemet (fyll eller tänd i handen
+genom att högerklicka i luften med fett eller tändare i andra handen).
+
+| Recept | |
+|---|---|
+| `[ ][N][ ]` / `[B][Plant Fibre][B]` / `[ ][B][ ]` | B = Bronze Ingot, N = Bronze Nugget → 1 Bronze Lantern |
+
+Advancements: **Horn and Bronze** (craftad, efter Bronze!) och **Steady Flame** (håll en tänd lampa under y −30).

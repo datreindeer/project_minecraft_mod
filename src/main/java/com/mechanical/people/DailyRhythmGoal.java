@@ -80,7 +80,10 @@ class DailyRhythmGoal extends Goal {
             case CampLife.EVENING -> life().sit(life().seat(fire, CampLife.SEAT_R), flame);
             default -> {
                 if (life().warrior()) life().guard(fire);
-                else life().sleep(fire);
+                else {
+                    BlockPos family = Families.homeOf(mob); // a family sleeps by its own home
+                    life().sleep(family != null ? family : fire);
+                }
             }
         }
     }

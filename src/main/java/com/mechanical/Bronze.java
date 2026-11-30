@@ -59,6 +59,12 @@ public final class Bronze {
     public static final DeferredItem<Item> BRONZE_INGOT = ITEMS.registerSimpleItem("bronze_ingot");
     /** Poor Bronze nuggets are these, marked {@link #POOR}. */
     public static final DeferredItem<Item> BRONZE_NUGGET = ITEMS.registerSimpleItem("bronze_nugget");
+    /** Bronze Lantern: an Oil Lamp in a bronze cage with horn panes, light 15, whose sheltered flame copes with the bad air down to y -80 (Air). */
+    public static final DeferredBlock<com.mechanical.wildlife.coast.OilLampBlock> BRONZE_LANTERN = Mechanical.BLOCKS.registerBlock("bronze_lantern",
+            p -> new com.mechanical.wildlife.coast.OilLampBlock(p, Air.Quality.BAD, net.minecraft.world.phys.shapes.Shapes.or(Block.box(5, 0, 5, 11, 7, 11), Block.box(6, 7, 6, 10, 9, 10))),
+            p -> p.mapColor(net.minecraft.world.level.material.MapColor.COLOR_ORANGE).strength(2.0F).sound(net.minecraft.world.level.block.SoundType.LANTERN)
+                    .noOcclusion().randomTicks().lightLevel(s -> s.getValue(com.mechanical.wildlife.coast.OilLampBlock.LIT) ? 15 : 0));
+    public static final DeferredItem<LampItem> BRONZE_LANTERN_ITEM = ITEMS.registerItem("bronze_lantern", p -> new LampItem(BRONZE_LANTERN.get(), p), p -> p.useBlockDescriptionPrefix());
 
     // --- molds for the new shapes (see Casting for the others) ---
     public static final DeferredItem<Item> UNFIRED_CLAY_SAW_BLADE_MOLD = ITEMS.registerSimpleItem("unfired_clay_saw_blade_mold");
