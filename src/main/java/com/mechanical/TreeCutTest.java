@@ -39,7 +39,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Game test for {@link TreeCutBlock}: sawing and chopping through a 1x1 and a 2x2 tree takes work in proportion to the
  * cross-section and fells it; the cut goes through the near blocks first; the logs come back when it is mined, broken,
- * left alone or looked at by another feller; builds are left alone.
+ * left alone or when another feller brings the tree down; builds are left alone.
  */
 @EventBusSubscriber(modid = MODID)
 public final class TreeCutTest {
@@ -144,10 +144,15 @@ public final class TreeCutTest {
         BlockEntity loaded = BlockEntity.loadStatic(before.getBlockPos(), before.getBlockState(), before.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         h.assertTrue(loaded instanceof TreeCutBlockEntity c && c.original().is(Blocks.DARK_OAK_LOG) && c.cells().equals(before.cells())
                 && c.progress() == before.progress() && c.side() == before.side() && c.depth(1) == before.depth(1), "the cut is saved and loaded");
-        // another feller finding the tree gets the logs as they were
+        // an animal or NPC only looking at the tree leaves the cut as it is; felling it closes the cut
         TreeFelling.Tree tree = TreeFelling.find(level, h.absolutePos(foot));
         h.assertTrue(tree != null && tree.logs().size() == 20, "the whole tree is found (" + tree + ")");
-        for (BlockPos p : List.of(foot, foot.east(), foot.south(), foot.south().east())) is(h, p, Blocks.DARK_OAK_LOG, "restored by the find");
+        for (BlockPos p : List.of(foot, foot.east(), foot.south(), foot.south().east())) is(h, p, TreeCutBlock.BLOCK.get(), "looking leaves the cut");
+        h.assertTrue(cut(h, foot.south()).depth(1) == 1, "and its progress");
+        FallingTreeEntity felled = TreeFelling.fell(level, h.absolutePos(foot), tree, Direction.NORTH, null, ItemStack.EMPTY);
+        for (BlockPos p : List.of(foot, foot.east(), foot.south(), foot.south().east()))
+            h.assertTrue(!h.getBlockState(p).is(TreeCutBlock.BLOCK.get()), "no cut left behind at " + p);
+        felled.discard();
 
         // the real clicks: right-click with an axe starts a cut; the left button sneaking closes it again, to mine the log
         BlockPos oak = new BlockPos(3, 1, 3);

@@ -61,21 +61,9 @@ public final class TreeFelling {
 
     /**
      * All logs connected to {@code cut} at or above it, plus the leaves that belong to them; null if it isn't a natural tree.
-     * On the server any half-made cut in the tree ({@link TreeCutBlock}) is closed first, so it can be felled as it stood.
+     * Only looks: a half-made cut ({@link TreeCutBlock}) stays until the tree really falls ({@link #fell}).
      */
     public static Tree find(Level level, BlockPos cut) {
-        Tree tree = scan(level, cut);
-        if (tree != null && level instanceof ServerLevel) for (BlockPos pos : tree.logs()) TreeCutBlock.restore(level, pos);
-        return tree;
-    }
-
-    /** Is {@code pos} a log of a natural tree? Cheap to ask every tick, and changes nothing. */
-    static boolean natural(Player player, BlockPos pos) {
-        return findCached(player, pos) != null;
-    }
-
-    /** As {@link #find}, but leaves half-made cuts alone: for only looking. */
-    static Tree scan(Level level, BlockPos cut) {
         Set<BlockPos> logs = new HashSet<>(List.of(cut));
         ArrayDeque<BlockPos> queue = new ArrayDeque<>(logs);
         while (!queue.isEmpty() && logs.size() < MAX_LOGS) {
@@ -110,11 +98,16 @@ public final class TreeFelling {
         return leaves.size() >= MIN_LEAVES ? new Tree(List.copyOf(logs), List.copyOf(leaves)) : null;
     }
 
+    /** Is {@code pos} a log of a natural tree? Cheap to ask every tick. */
+    static boolean natural(Player player, BlockPos pos) {
+        return findCached(player, pos) != null;
+    }
+
     private static Tree findCached(Player player, BlockPos pos) {
         long now = player.level().getGameTime();
         Cached cached = cache(player).get(player);
         if (cached == null || !cached.pos.equals(pos) || now - cached.time > 20) {
-            cached = new Cached(pos.immutable(), now, scan(player.level(), pos));
+            cached = new Cached(pos.immutable(), now, find(player.level(), pos));
             cache(player).put(player, cached);
         }
         return cached.tree;
@@ -146,6 +139,7 @@ public final class TreeFelling {
 
     /** A player's felling: {@link #fell} plus the Woodcutting XP and perks, and the tool's wear (given to {@code wear}). */
     static void fellBy(ServerLevel level, BlockPos cut, Tree tree, Direction direction, Player player, ItemStack tool, java.util.function.IntConsumer wear) {
+        TreeCutBlock.restore(level, cut);
         Block log = level.getBlockState(cut).getBlock();
         CACHE.remove(player);
         if (player instanceof ServerPlayer sp) {
@@ -160,6 +154,7 @@ public final class TreeFelling {
 
     /** Fells {@code tree} cut at {@code cut}: it falls towards {@code direction} as a FallingTreeEntity, a stump is left. Also used by woodcutter NPCs. */
     public static FallingTreeEntity fell(ServerLevel level, BlockPos cut, Tree tree, net.minecraft.core.Direction direction, net.minecraft.world.entity.Entity feller, ItemStack tool) {
+        for (BlockPos pos : tree.logs()) TreeCutBlock.restore(level, pos); // half-made cuts close as it goes over
         BlockState cutState = level.getBlockState(cut);
         List<BlockPos> falling = new ArrayList<>(tree.logs());
         falling.addAll(tree.leaves());

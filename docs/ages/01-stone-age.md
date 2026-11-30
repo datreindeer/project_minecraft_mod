@@ -717,7 +717,7 @@ Ancient Oak-block ...), även de som inte går att få i survival.
     Flint Axe (~5 s), 4 med Stone/Iron Axe (~3 s); **såg** 8 sågtag per block (Bronze Saw ~4 s). Woodcutting-färdighetens
     hastighetsperk gör varje hugg och sågtag djupare. Trädets höjd påverkar inte tiden.
   - Man kan byta verktyg mitt i snittet. Ett snitt som ingen rört på **1 minut** går igen, liksom om man bryter i det
-    (smyg) eller något annat fäller trädet. Under tiden räknas blocken fortfarande som logs (blocket `tree_cut`, finns
+    (smyg). Djur och NPC:er som bara tittar till trädet rör inte snittet; det stängs först om någon annan faktiskt fäller det. Under tiden räknas blocken fortfarande som logs (blocket `tree_cut`, finns
     inte som item; spränger man det droppar den riktiga stocken).
   - I creative fäller man som förr genom att bryta en log med yxa.
   - Verktyget slits 1 per log i trädet. Räcker det inte går det sönder, men trädet faller ändå.
@@ -776,7 +776,8 @@ krockar inte med den.
   djupare för varje sågtag (såg och yxa fördjupar samma snitt, man kan byta mitt i); efter 8 sågtag är blocket avsågat (Bark om det
   hade bark kvar, + 3 Rough Logs) och stocken delas där. Ett block i mitten delar stocken i två, en ände gör den kortare.
   Woodcutters hugger fällda träd från toppänden först (ett block per tur, de bär hem veden), och bävrar gnager dem.
-- **Grov 2x2-stock:** hålls ihop som en kropp. Ett snitt med yxa eller såg går **genom alla blocken i tvärsnittet**
+- **Grov 2x2-stock:** hålls ihop som en kropp. Hugger en NPC eller bäver loss ett block går hela snittet av, och de
+  andra blocken i det faller till marken som stockar. Ett snitt med yxa eller såg går **genom alla blocken i tvärsnittet**
   (de närmaste först, från ovan eller från sidan man står på) och tar så lång tid som blocken tillsammans: yxan 4 vanliga
   huggsteg per block (bark ingår), sågen 8 sågtag per block. Alla ger sina drops och stocken delas i två grova stycken.
   Den kan inte lyftas, lastas på vagn eller bli Dugout Blank, bara dras med Leads (en spelare per 8 block eller en häst).

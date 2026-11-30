@@ -730,7 +730,7 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
                     if (seen.contains(p) || !level.getBlockState(p).is(BlockTags.LOGS)) continue;
                     BlockPos foot = p;
                     while (level.getBlockState(foot.below()).is(BlockTags.LOGS)) foot = foot.below();
-                    TreeFelling.Tree tree = TreeFelling.scan(level, foot);
+                    TreeFelling.Tree tree = TreeFelling.find(level, foot);
                     seen.add(p);
                     if (tree == null) continue;
                     seen.addAll(tree.logs());
@@ -757,7 +757,7 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
         };
         for (SmallTree t : smallTrees(level, base, direction, length, logStates.size()))
             if (t.tree().logs().stream().anyMatch(swept) && level.getBlockState(t.base()).is(BlockTags.LOGS)) {
-                TreeFelling.Tree tree = TreeFelling.find(level, t.base()); // closes a half-made cut in it before it goes
+                TreeFelling.Tree tree = TreeFelling.find(level, t.base());
                 if (tree != null) TreeFelling.fell(level, t.base(), tree, direction, feller, ItemStack.EMPTY);
             }
         BlockPos from = BlockPos.containing(pivot);
@@ -965,12 +965,17 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
         rebuild(level, c, s, r, !out.contains(0));
     }
 
-    /** Server: takes out the log block at {@code pos} with no drops (woodcutters, beavers). False if no log has a block there.
-     * shortcut: from a thick trunk the whole slice goes, its other blocks lost with it; drop them if that is ever missed. */
+    /** Server: takes out the log block at {@code pos} with no drop for it (woodcutters, beavers keep that one). A thick
+     * trunk loses its whole slice, so the other blocks of it drop as logs. False if no log has a block there. */
     public static boolean removeAt(ServerLevel level, BlockPos pos) {
         for (FelledLogEntity log : level.getEntitiesOfClass(FelledLogEntity.class, new AABB(pos).inflate(1), e -> !e.isPassenger())) {
             int i = log.indexAt(pos);
             if (i >= 0) {
+                for (int j : log.slice(i)) {
+                    if (j == i) continue;
+                    Block block = log.states.get(j).getBlock();
+                    Block.popResource(level, log.cellPos(j), new ItemStack(block instanceof FallenLogBlock f ? Mechanical.ROUGH_LOGS.get(f.wood()).get() : block.asItem()));
+                }
                 log.removeBlock(level, i);
                 return true;
             }

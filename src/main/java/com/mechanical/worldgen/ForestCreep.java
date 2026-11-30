@@ -122,6 +122,7 @@ final class ForestCreep {
         ServerLevel level = d.level;
         TreeFelling.Tree tree = TreeFelling.find(level, base);
         if (tree == null || tree.logs().size() > 40 || !tree.logs().stream().allMatch(d::can) || !tree.leaves().stream().allMatch(d::can)) return false;
+        com.mechanical.TreeCutBlock.restore(level, base);
         Block log = level.getBlockState(base).getBlock();
         Identifier id = BuiltInRegistries.BLOCK.getKey(log);
         Block stripped = BuiltInRegistries.BLOCK.getValue(id.withPath("stripped_" + id.getPath()));
