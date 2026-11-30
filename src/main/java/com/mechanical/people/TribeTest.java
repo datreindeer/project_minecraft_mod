@@ -62,6 +62,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * <li>tribe_miner: a Miner from his spawn egg is a lone MINER of a trading tribe at the campfire nearby, holding a pickaxe
  * and a torch, unarmed (so he flees monsters), no banner; with no ore round him he sells tin (Cassiterite), torches and
  * food, and buys raw copper and stone: for barter in the Stone Age, for coins once his tribe is in a later age.</li>
+ * <li>tribe_warehouse: a camp founded after the update keeps real items: what it has waits in the buffer until its stage 1
+ * chest stands, then goes in; building takes the items out; a member's catch goes into their pack and from there into the
+ * chest; a broken chest empties the stores and is put back first; the warehouse survives saving. A camp from before keeps
+ * the old counters and gets no chest.</li>
  * <li>tribe_swim: a tribesperson swims across a pool in the swimming pose, well faster than mobs crawl through water, and
  * keeps its head above water.</li>
  * </ul>
@@ -76,6 +80,7 @@ public final class TribeTest {
     private static final ResourceKey<Consumer<GameTestHelper>> REBUILD = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_rebuild"));
     private static final ResourceKey<Consumer<GameTestHelper>> SETTLE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_settle"));
     private static final ResourceKey<Consumer<GameTestHelper>> MINER = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_miner"));
+    private static final ResourceKey<Consumer<GameTestHelper>> WAREHOUSE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_warehouse"));
     private static final ResourceKey<Consumer<GameTestHelper>> SWIM = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_swim"));
     private static final int C = 20, WALL = 6; // the ring's centre (relative x, z) and radius in tribe_gate
 
@@ -88,6 +93,7 @@ public final class TribeTest {
         TEST_FUNCTIONS.register("tribe_settle", () -> TribeTest::settle);
         TEST_FUNCTIONS.register("tribe_swim", () -> TribeTest::swim);
         TEST_FUNCTIONS.register("tribe_miner", () -> TribeTest::miner);
+        TEST_FUNCTIONS.register("tribe_warehouse", () -> TribeTest::warehouse);
     }
 
     static void init(IEventBus modEventBus) {
@@ -113,6 +119,7 @@ public final class TribeTest {
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 40, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_miner"), new FunctionGameTestInstance(MINER,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 40, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_warehouse"), new FunctionGameTestInstance(WAREHOUSE, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_swim"), new FunctionGameTestInstance(SWIM,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 600, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
     }
@@ -305,7 +312,7 @@ public final class TribeTest {
                     }
                 }
                 Neighbours.Settlement s = new Neighbours.Settlement(UUID.nameUUIDFromBytes(zone.id().getBytes()), h.absolutePos(mid.east(60)),
-                        h.absolutePos(mid), Direction.EAST, 0, 0, true, List.of(), List.of(), 0, 0, List.of(), java.util.Optional.empty(), 0, List.of());
+                        h.absolutePos(mid), Direction.EAST, 0, 0, true, List.of(), List.of(), 0, 0, List.of(), java.util.Optional.empty(), 0, List.of(), java.util.Optional.empty());
                 java.util.Set<Block> seen = new java.util.HashSet<>();
                 java.util.Arrays.fill(s.stock, 999);
                 for (int stage = 1; stage <= 3; stage++) {
@@ -333,6 +340,67 @@ public final class TribeTest {
         });
     }
 
+
+    private static void warehouse(GameTestHelper h) {
+        guarded(h, () -> {
+            ServerLevel level = h.getLevel();
+            int R = Settlements.PALISADE_R + 2;
+            floor(h, 2 * R, 5);
+            BlockPos mid = new BlockPos(R, 1, R);
+            Neighbours data = Neighbours.get(level);
+            UUID tribe = keenTribe("warehouse");
+            Neighbours.Settlement old = new Neighbours.Settlement(keenTribe("old"), h.absolutePos(mid.east(60)), h.absolutePos(mid), Direction.EAST,
+                    0, 0, true, List.of(), List.of(), 0, 0, List.of(), java.util.Optional.empty(), 0, List.of(), java.util.Optional.empty());
+            h.assertTrue(Settlements.plan(level, old, 1).stream().noneMatch(p -> p.state().is(Blocks.CHEST)), "a camp from before gets no warehouse chest");
+            Neighbours.Settlement s = new Neighbours.Settlement(tribe, h.absolutePos(mid.east(60)), h.absolutePos(mid), Direction.EAST,
+                    0, 0, true, List.of(), List.of(), 0, 0, List.of(), java.util.Optional.empty(), 0, List.of(),
+                    java.util.Optional.of(Warehouse.fresh(net.minecraft.world.item.Items.OAK_LOG)));
+            data.settlements.add(s);
+            try {
+                List<Neighbours.Placement> plan = Settlements.plan(level, s, 1, ClimateZone.TEMPERATE);
+                h.assertTrue(plan.stream().anyMatch(p -> p.state().is(Blocks.CHEST)), "stage 1 of a new camp has a warehouse chest");
+                int[] cost = Settlements.cost(plan, 0);
+                for (int k = 0; k < 3; k++) s.ware.add(level, s, s.ware.item(k, cost[k] + 10));
+                h.assertTrue(s.ware.chest.isEmpty() && s.stock[0] == cost[0] + 10 && !s.ware.buffer.isEmpty(), "before the chest stands it all waits in the buffer");
+                for (Neighbours.Placement p : plan) Settlements.place(level, s, p, null);
+                h.assertTrue(s.ware.chest.isPresent(), "the chest went down and is the warehouse");
+                BlockPos chest = s.ware.chest.get();
+                var box = (net.minecraft.world.Container) level.getBlockEntity(chest);
+                int[] in = Warehouse.count(box);
+                h.assertTrue(s.ware.buffer.isEmpty() && java.util.Arrays.equals(in, new int[] {10, 10, 10}) && java.util.Arrays.equals(s.stock, new int[] {10, 10, 10}),
+                        "building took exactly its cost, the rest is in the chest (chest " + java.util.Arrays.toString(in) + ", stock " + java.util.Arrays.toString(s.stock) + ")");
+
+                Tribesperson t = h.spawn(People.TRIBESPERSON.get(), mid.north(2));
+                t.setup(TribeRole.WOODCUTTER, s.centre, tribe, false);
+                Settlements.deliver(t, Neighbours.Settlement.WOOD, 4);
+                h.assertTrue(t.pack.countItem(net.minecraft.world.item.Items.OAK_LOG) == 4 && s.stock[0] == 10, "the woodcutter carries the logs in their pack");
+                StoreGoal.unload(t, chest);
+                h.assertTrue(t.pack.isEmpty() && s.stock[0] == 14 && Warehouse.count(box)[0] == 14, "emptied into the chest");
+
+                var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+                s.ware.buffer.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG, 2));
+                Neighbours.Settlement back = Neighbours.Settlement.CODEC.parse(ops, Neighbours.Settlement.CODEC.encodeStart(ops, s).getOrThrow()).getOrThrow();
+                h.assertTrue(back.ware != null && back.ware.version == Warehouse.VERSION && back.ware.chest.equals(s.ware.chest)
+                        && back.ware.buffer.size() == 1 && back.ware.wood == net.minecraft.world.item.Items.OAK_LOG, "the warehouse survives saving");
+                s.ware.buffer.clear();
+
+                level.removeBlock(chest, false);
+                s.ware.flush(level, s);
+                h.assertTrue(s.ware.chest.isEmpty() && s.stock[0] == 0, "a broken chest empties the stores");
+                s.stage = 1;
+                s.started = false;
+                s.ware.add(level, s, s.ware.item(0, 3));
+                Neighbours.Placement next = Settlements.nextJob(level, s);
+                h.assertTrue(next != null && next.state().is(Blocks.CHEST) && next.pos().equals(chest), "a new chest goes down first, on the same spot");
+            } finally {
+                data.settlements.remove(s);
+                data.setDirty();
+                level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(mid)).inflate(24))
+                        .forEach(net.minecraft.world.entity.Entity::discard);
+            }
+            h.succeed();
+        });
+    }
 
     /** A tribe id that lags 0 ages behind the world (so its age is the world's). */
     private static UUID keenTribe(String name) {
@@ -424,7 +492,7 @@ public final class TribeTest {
                 BlockPos mid = new BlockPos(size / 2, 1, size / 2);
                 com.mechanical.WorldAge.set(server, 0);
                 Neighbours.Settlement s = new Neighbours.Settlement(keenTribe("rebuild"), h.absolutePos(mid.east(60)), h.absolutePos(mid), Direction.EAST,
-                        0, 0, false, List.of(), List.of(), 0, 0, List.of(), java.util.Optional.empty(), 0, List.of());
+                        0, 0, false, List.of(), List.of(), 0, 0, List.of(), java.util.Optional.empty(), 0, List.of(), java.util.Optional.empty());
                 java.util.Arrays.fill(s.stock, 999);
                 ClimateZone zone = ClimateZone.of(level.getBiome(s.centre));
                 java.util.Set<BlockPos> palisade = new java.util.HashSet<>();
