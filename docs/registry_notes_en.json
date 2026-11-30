@@ -2745,6 +2745,7 @@
   "corrupt_rune": {"text": "Corrupt Runestone: carved stone with a glowing rune on the platform. Cannot be broken."},
   "corrupt_step": {"text": "Corrupt Step: the rune-lit half step round the dais and pedestals. Cannot be broken."},
   "corrupt_obelisk": {"text": "Corrupt Obelisk: a shaft with climbing runes; 8 obelisks stand round the stone. The runes glow in the biome's colour, as the Stone Watchers do. Cannot be broken."},
+  "rift_grave": {"text": "Rift Grave: what you carried waits here after a death in the Rift. It stands before the Corrupt Waystone you went in by, cannot be broken, and gives only its owner his things back (right-click)."},
   "corrupt_crystal": {"text": "Corrupt Crystal: a floating crystal in black claws atop an obelisk, in the biome's colour, sending a beam at the stone; its last stretch turns red as the stone pushes back. Cannot be broken."},
   "waystone_sigil": {"text": "Waystone Rune Circle: one ninth of the animated rune circle under a Waystone. Cannot be broken, drops nothing."},
   "waystone_pylon": {"text": "Waystone Pylon: a carved post with a floating crystal at each corner of a Waystone's platform. Cannot be broken."},

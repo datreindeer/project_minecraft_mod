@@ -2743,6 +2743,7 @@
   "corrupt_rune": {"text": "Corrupt Runestone: huggen sten med en glödande runa på plattformen. Kan inte brytas."},
   "corrupt_step": {"text": "Corrupt Step: halvt trappsteg med lysande runor runt daisen och piedestalerna. Kan inte brytas."},
   "corrupt_obelisk": {"text": "Corrupt Obelisk: skaft med runor som klättrar uppåt; 8 obelisker står runt stenen. Runorna lyser i biomets färg, som Stone Watchers. Kan inte brytas."},
+  "rift_grave": {"text": "Rift Grave: här väntar det du bar på om du dör i Rift. Står framför den Corrupt Waystone du gick in genom, går inte att bryta, och bara ägaren får tillbaka sina saker (högerklick)."},
   "corrupt_crystal": {"text": "Corrupt Crystal: svävande kristall i svarta klor överst på en obelisk, i biomets färg skickar en stråle in i stenen. Sista biten vid stenen blir röd när den trycker tillbaka. Kan inte brytas."},
   "waystone_sigil": {"text": "Waystone Rune Circle: en niondel av den animerade runcirkeln under en Waystone. Går inte att bryta."},
   "waystone_pylon": {"text": "Waystone Pylon: en stolpe med svävande kristall i varje hörn av en Waystones plattform. Går inte att bryta."},

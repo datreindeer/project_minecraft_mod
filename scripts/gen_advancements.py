@@ -2016,6 +2016,9 @@ TABS["wilderness"][1].extend([
      "Their Warden wants you to stay back, and means it", by_code()),
     ("rift_warden", "corrupt_waystone", "corrupt_rock", C, "Keeper of the Rift",
      "Pass five trials of the Stone Watchers, then speak with the Warden of the Rift", by_code()),
+    ("rift_enter", "rift_warden", "corrupt_rune", C, "No Way Back",
+     "Lay your hand on a Corrupt Waystone twice and step through. Inside nothing can be broken or built, and only death lets "
+     "you go: what you carried then waits in a Rift Grave by the stone", by_code()),
 ])
 # nature that changes with time (docs/terrain-plan.md phases 5-7, worldgen/NatureClock and friends)
 TABS["wilderness"][1].extend([

@@ -1,6 +1,18 @@
 # TODO #19: Corrupt Waystone-dimensionen (The Rift)
 
-Kravtexten står i `docs/TODO BIG` (#19). Inget är byggt än. Namn på block, items och monster är förslag.
+Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är förslag.
+
+## Status
+| Fas | Läge |
+|---|---|
+| 0. Watchernas och pylonernas färger | Klar, v0.260.1 |
+| 1. Dimensionen och reglerna | Klar i v0.261.0, **utom himmelsprototypen för Iris** |
+| 2 till 10 | Inte påbörjade |
+
+Fas 1: kod i `rift/` (`Rift`, `RiftData`, `RiftTest`), data i `scripts/gen_rift.py`. Dimensionen är provad i en
+värld som skapades innan den fanns. Gametestservern har inga datapack-dimensioner, så `RiftTest` kör reglerna i
+Nether som ersättning. Corrupt-nivån per död räknas först i fas 9. Namnet `mechanical:rift` ska bekräftas av
+himmelsprototypen **innan** någon ö skapas i en riktig värld.
 
 ## Finns redan
 - Corrupt Waystone, ringen av Stone Watchers, The Warden och Rift Wretch (`CorruptWaystones`, `CorruptWatcher`).

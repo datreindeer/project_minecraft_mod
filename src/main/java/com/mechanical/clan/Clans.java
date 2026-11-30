@@ -418,10 +418,16 @@ public final class Clans extends SavedData {
         return true;
     }
 
+    private static boolean riftHolds(ServerPlayer asking, UUID member) {
+        if (!com.mechanical.rift.Rift.locked(asking.level().getServer(), member)) return false;
+        asking.sendSystemMessage(Component.translatable("message.mechanical.rift.clan_locked"));
+        return true;
+    }
+
     boolean accept(ServerPlayer player, UUID clanId) {
         Set<UUID> mine = invites.get(player.getUUID());
         Clan clan = byId(clanId);
-        if (clan == null || mine == null || !mine.contains(clanId) || clanOf(player.getUUID()) != null) return false;
+        if (clan == null || mine == null || !mine.contains(clanId) || clanOf(player.getUUID()) != null || riftHolds(player, player.getUUID())) return false;
         invites.remove(player.getUUID());
         long today = today(player.level().getServer());
         clan.members.add(new Member(player.getUUID(), player.getGameProfile().name(), NEWCOMER, today, today));
@@ -439,7 +445,7 @@ public final class Clans extends SavedData {
 
     boolean leave(ServerPlayer player) {
         Clan clan = clanOf(player.getUUID());
-        if (clan == null || clan.member(player.getUUID()).rank == LEADER) return false;
+        if (clan == null || clan.member(player.getUUID()).rank == LEADER || riftHolds(player, player.getUUID())) return false;
         remove(player.level().getServer(), clan, player.getUUID(), "message.mechanical.clan.left");
         return true;
     }
@@ -447,7 +453,7 @@ public final class Clans extends SavedData {
     boolean kick(ServerPlayer actor, UUID target) {
         Clan clan = clanOf(actor.getUUID());
         Member a = clan == null ? null : clan.member(actor.getUUID()), t = clan == null ? null : clan.member(target);
-        if (t == null || t == a || !(a.rank == LEADER || a.rank == ELDER && t.rank == NEWCOMER)) return false;
+        if (t == null || t == a || !(a.rank == LEADER || a.rank == ELDER && t.rank == NEWCOMER) || riftHolds(actor, target)) return false;
         remove(actor.level().getServer(), clan, target, "message.mechanical.clan.kicked");
         return true;
     }

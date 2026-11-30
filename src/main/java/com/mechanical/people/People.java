@@ -59,6 +59,8 @@ public final class People {
         Tribe.init();
         OakFolk.init();
         StoneWatchers.init(modEventBus);
+        com.mechanical.rift.Rift.init();
+        com.mechanical.rift.RiftTest.init(modEventBus);
         OakFolkTest.init(modEventBus);
         TribeTest.init(modEventBus);
         CaravanTest.init(modEventBus);
