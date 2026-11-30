@@ -444,6 +444,7 @@ public final class CorruptWaystones {
                 if (l.getGameTime() % 40 != 0) return;
                 com.mechanical.people.CorruptWatcher.muster((ServerLevel) l, pos);
                 dressPylons((ServerLevel) l, pos);
+                com.mechanical.rift.Rift.tendGrave((ServerLevel) l, pos);
             };
         }
     }

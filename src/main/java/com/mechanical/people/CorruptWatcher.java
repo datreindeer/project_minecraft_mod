@@ -353,8 +353,9 @@ public class CorruptWatcher extends StoneWatcher {
 
     /** A player laid a hand on the stone with this anchor. */
     public static void touched(ServerPlayer player, BlockPos anchor) {
-        if (calm(player) || player.isCreative() || player.isSpectator()) {
-            player.sendOverlayMessage(Component.translatable("message.mechanical.corrupt_waystone.unstable"));
+        if (player.isSpectator()) return;
+        if (calm(player) || player.isCreative()) { // he lets this one by: the stone is the way into the Rift
+            com.mechanical.rift.Rift.touch(player, anchor);
             return;
         }
         around((ServerLevel) player.level(), anchor).stream().filter(CorruptWatcher::leader).findFirst().ifPresent(w -> w.provoke(player));

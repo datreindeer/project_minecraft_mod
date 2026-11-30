@@ -1,0 +1,172 @@
+package com.mechanical.rift;
+
+import static com.mechanical.Mechanical.MODID;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import com.mechanical.ServerConfig;
+import com.mechanical.TestArea;
+
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
+import net.minecraft.world.level.GameType;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** rift: in through a stone, nothing broken, no way out or off the island, and death leaves it all in a grave outside. */
+@EventBusSubscriber(modid = MODID)
+public final class RiftTest {
+    private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
+    private static final String NAME = "rift";
+
+    static {
+        TEST_FUNCTIONS.register(NAME, () -> RiftTest::run);
+    }
+
+    public static void init(IEventBus modEventBus) {
+        TEST_FUNCTIONS.register(modEventBus);
+    }
+
+    @SubscribeEvent
+    static void registerTests(RegisterGameTestsEvent event) {
+        var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, NAME), new TestEnvironmentDefinition.AllOf(List.of()));
+        ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, NAME));
+        event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 200, true)));
+    }
+
+    /** All in one tick, so the stand-in and the opened Nether touch no other test. */
+    private static void run(GameTestHelper h) {
+        boolean closed = ServerConfig.NETHER_AND_END_CLOSED.get();
+        Rift.dimension = Level.NETHER;
+        ServerConfig.NETHER_AND_END_CLOSED.set(false);
+        List<ServerPlayer> players = new java.util.ArrayList<>();
+        try {
+            rules(h, players);
+        } finally {
+            players.forEach(RiftTest::remove);
+            Rift.dimension = Rift.LEVEL;
+            ServerConfig.NETHER_AND_END_CLOSED.set(closed);
+        }
+        h.succeed();
+    }
+
+    private static void rules(GameTestHelper h, List<ServerPlayer> players) {
+        ServerLevel overworld = h.getLevel();
+        var server = overworld.getServer();
+        ServerLevel rift = server.getLevel(Rift.dimension);
+        h.assertTrue(rift != null, "the stand-in dimension");
+        // a stand-in for a stone's anchor: only where it is matters here
+        for (int x = -2; x <= 30; x++) for (int z = -30; z <= 30; z++) h.setBlock(x, 0, z, Blocks.STONE);
+        BlockPos stone = h.absolutePos(new BlockPos(8, 1, 8));
+        ServerPlayer player = survivor(h);
+        players.add(player);
+        RiftData data = RiftData.get(server);
+
+        h.assertTrue(Rift.enter(player, stone) && player.level() == rift, "in through the stone");
+        player.hasChangedDimension(); // the client's answers to a new dimension: until they come nothing hurts him
+        player.connection.markClientLoaded();
+        int island = data.island(com.mechanical.clan.Clans.sharerOf(player));
+        h.assertTrue(data.island(com.mechanical.clan.Clans.sharerOf(player)) == island && data.island(UUID.randomUUID()) != island,
+                "an island of its own, the same every time");
+        h.assertTrue(Rift.centre(0).distSqr(Rift.centre(1)) >= (double) Rift.SPACING * Rift.SPACING
+                && Rift.centre(0).distSqr(Rift.centre(Rift.PER_ROW)) >= (double) Rift.SPACING * Rift.SPACING, "islands far apart");
+        BlockPos c = Rift.centre(island);
+        h.assertTrue(!rift.getBlockState(c).isAir(), "a floor to stand on");
+        h.assertTrue(Rift.locked(server, player.getUUID()), "the tribe is locked while he is inside");
+
+        BlockPos dirt = c.offset(2, 1, 2);
+        rift.setBlockAndUpdate(dirt, Blocks.DIRT.defaultBlockState());
+        player.snapTo(dirt.getX() + 0.5, dirt.getY(), dirt.getZ() + 2.5, 180, 0);
+        player.gameMode.destroyBlock(dirt);
+        h.assertTrue(rift.getBlockState(dirt).is(Blocks.DIRT), "nothing can be broken");
+
+        h.assertTrue(player.teleport(new TeleportTransition(overworld, Vec3.atCenterOf(stone), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING)) == null
+                && player.level() == rift, "no way out");
+
+        player.snapTo(c.getX() + Rift.LEASH + 20, c.getY() + 1, c.getZ(), 0, 0);
+        float health = player.getHealth();
+        Rift.onTick(new PlayerTickEvent.Post(player));
+        h.assertTrue(player.position().distanceTo(Rift.arrival(island)) < 1, "pulled back from beyond the island: " + player.position());
+        h.assertTrue(player.getHealth() < health, "and it hurts");
+        h.assertTrue(!player.getAbilities().mayBuild, "his hands cannot build");
+
+        player.getInventory().add(new ItemStack(Items.DIAMOND, 3));
+        player.hurtServer(rift, rift.damageSources().genericKill(), Float.MAX_VALUE);
+        h.assertTrue(!player.isAlive(), "dead");
+        h.assertTrue(data.anyGrave(stone), "his things are in a grave");
+        h.assertTrue(rift.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(6)).isEmpty(),
+                "nothing dropped on the island");
+        BlockPos grave = Rift.gravePos(stone);
+        h.assertTrue(overworld.getBlockState(grave).is(Rift.GRAVE.get()), "the grave stands outside: " + grave);
+        overworld.removeBlock(grave, false);
+        Rift.tendGrave(overworld, stone);
+        h.assertTrue(overworld.getBlockState(grave).is(Rift.GRAVE.get()), "a lost grave block stands again");
+
+        ServerPlayer other = survivor(h);
+        players.add(other);
+        Rift.claim(other, grave);
+        h.assertTrue(data.anyGrave(stone), "nobody else can take them");
+
+        // leaving by the mod's own door
+        ServerPlayer third = survivor(h);
+        players.add(third);
+        h.assertTrue(Rift.enter(third, stone), "in");
+        Rift.leave(third);
+        h.assertTrue(third.level().dimension() == Level.OVERWORLD && !Rift.locked(server, third.getUUID()) && third.getAbilities().mayBuild,
+                "out again, free");
+
+        var kept = data.claim(player.getUUID(), stone);
+        h.assertTrue(kept.stream().filter(s -> s.is(Items.DIAMOND)).mapToInt(ItemStack::getCount).sum() == 3, "the diamonds waited: " + kept);
+        data.left(player.getUUID());
+        overworld.removeBlock(grave, false);
+    }
+
+    /**
+     * A survival player whose connection swallows everything: he changes dimension and is seen by the level, so mod
+     * payloads would go to him, and a connection to nowhere cannot take those.
+     */
+    private static ServerPlayer survivor(GameTestHelper h) {
+        var player = (ServerPlayer) h.makeMockServerPlayer(GameType.SURVIVAL);
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        new ServerGamePacketListenerImpl(h.getLevel().getServer(), connection, player,
+                CommonListenerCookie.createInitial(player.getGameProfile(), false)) { // sets player.connection
+            @Override
+            public void send(Packet<?> packet) {}
+        };
+        player.connection.markClientLoaded(); // until then nothing can hurt a player
+        return player;
+    }
+
+    /** A mock player must leave its level's list too, or the next tick sends to its connection to nowhere. */
+    private static void remove(ServerPlayer p) {
+        ((ServerLevel) p.level()).removePlayerImmediately(p, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+    }
+
+    private RiftTest() {}
+}

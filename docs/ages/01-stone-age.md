@@ -3285,14 +3285,23 @@ En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Wa
 **Warden:**
 - Inom 25 block säger han åt dig att backa. Går du inom ca 8 block från stenens mitt, eller högerklickar på stenen, kastar han magi på dig: du kan inte röra dig, svävar upp, ditt HP dras ner till **1** och du kastas iväg (**ingen fallskada** vid den landningen).
 - **Nästa gång drar han tills du dör.** Totem och rustning hjälper inte. Det gäller även om du dött eller loggat ut emellan.
-- **Efter Watchers-quest 5** (The Song Between) är han lugn: du kan gå nära, och högerklick på honom ger hans berättelse, en bit i taget (5 bitar). Högerklick på stenen säger att den inte är stabil än (i framtiden ska den leda till en annan dimension).
-- Creative och spectator påverkas aldrig.
+- **Efter Watchers-quest 5** (The Song Between) är han lugn: du kan gå nära, och högerklick på honom ger hans berättelse, en bit i taget (5 bitar). Högerklick på stenen leder in i **Rift** (se nedan).
+- Warden angriper aldrig creative eller spectator.
+
+**Rift (v0.261.0, fas 1: reglerna; ön är en tillfällig rund plattform):**
+- **In:** efter Watchers-quest 5, högerklicka på stenen **två gånger** (inom 10 s). Den första varnar att bara döden tar dig ut.
+- Varje stam (eller ensam spelare) har en egen ö, långt från de andras.
+- Inget går att bryta eller sätta ut, varken med hinkar, explosioner eller pistonger. Går du för långt från ön dras du tillbaka och skadas.
+- Det går inte att teleportera ut, och ingen kan gå med i, lämna eller sparkas ur en stam så länge hen är därinne. Loggar du ut är du kvar.
+- **Död:** Downed gäller. Dör du på riktigt samlas allt du bar i en **Rift Grave** framför stenen. Bara du kan hämta sakerna (högerklick). Graven går inte att bryta, och innehållet sparas även om blocket försvinner.
+- **Nödutgång (op):** `/rift leave <spelare>`.
+- Creative och spectator kan alltid bygga och lämna.
 
 **Väktarna mot monster:** alla dödar monster som kommer inom 28 block från stenen. De vanliga Stone Watchers gör samma sak inom 16 block från sin sten. De måste kunna se monstret. Bossar (80 HP eller mer) och namngivna mobbar lämnas i fred. Monstren släpper sin vanliga loot.
 
 **Rift Wretches:** ibland (var 15–40 s när någon är inom 64 block) kryper 1–4 flygande monster ur sprickorna. Warden fångar dem direkt, flera samtidigt, och drar ur deras liv tills de sprängs i magi. De kan inte skadas av spelare och ger ingen loot.
 
-**Advancements:** Where the Light Goes Out → Keeper of the Rift.
+**Advancements:** Where the Light Goes Out → Keeper of the Rift → No Way Back.
 
 ## Bergarter och byggsten (byggt, fas 1 av världsmaterialplanen)
 

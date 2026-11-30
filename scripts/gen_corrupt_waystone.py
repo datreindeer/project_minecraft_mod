@@ -808,7 +808,6 @@ LANG = {
     "entity.mechanical.corrupt_watcher": "Stone Watcher",
     "entity.mechanical.corrupt_watcher.warden": "Warden of the Rift",
     "entity.mechanical.rift_wretch": "Rift Wretch",
-    "message.mechanical.corrupt_waystone.unstable": "The stone shudders under your hand. It is not stable enough to take you anywhere",
     "message.mechanical.corrupt_waystone.channeling": "The Watcher does not look away from the stone",
     "message.mechanical.corrupt_waystone.untouchable": "Your blow breaks on the Watcher's magic",
     "chat.mechanical.warden.warn": "Stand back! The stone is dangerous. Come no closer.",
