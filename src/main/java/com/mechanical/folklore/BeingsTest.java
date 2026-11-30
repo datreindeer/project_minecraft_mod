@@ -81,6 +81,7 @@ public final class BeingsTest {
         TESTS.put("folklore_bergtagen", BeingsTest::bergtagen);
         TESTS.put("folklore_dune_wraith", BeingsTest::duneWraith);
         TESTS.put("folklore_wisp", BeingsTest::wisp);
+        TESTS.put("folklore_bergsra", BeingsTest::bergsra);
         TESTS.forEach((name, fn) -> TEST_FUNCTIONS.register(name, () -> fn));
     }
 
@@ -205,6 +206,29 @@ public final class BeingsTest {
         h.assertTrue(q.hasEffect(Beings.LOST) && !has(q, Beings.HULDRA_COMB.get()), "refused: lost, no gift");
         FakePlayer blind = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "folk_blind"));
         h.assertFalse(other.seenBy(blind), "an unbeliever does not see her");
+        h.succeed();
+    }
+
+    // ---------------------------------------------------------------- Bergsrå
+
+    private static void bergsra(GameTestHelper h) {
+        floor(h);
+        ServerLevel level = h.getLevel();
+        FakePlayer p = believer(h, new Vec3(3.5, 1, 2.5));
+        Bergsra her = spawn(h, Beings.BERGSRA.get(), new Vec3(8.5, 1, 2.5));
+        h.assertFalse(her.hurtServer(level, level.damageSources().generic(), 100) || her.isRemoved(), "nothing kills her");
+        h.assertTrue(her.seenBy(p), "a believer sees her");
+        FakePlayer blind = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "folk_blind"));
+        h.assertFalse(her.seenBy(blind), "an unbeliever does not (but hears her song)");
+        h.assertTrue(Bergsra.stays(true, 0) && !Bergsra.stays(false, 0) && !Bergsra.stays(true, 1), "she stays only near a believer, and rarely");
+        h.assertFalse(com.mechanical.Butchery.leavesCarcass(her), "no carcass");
+        her.leadAstray(level, List.of(p));
+        h.assertTrue(p.hasEffect(Beings.LOST) && her.isRemoved(), "followed to the end: she is gone and you are Lost");
+
+        FakePlayer q = believer(h, new Vec3(3.5, 1, 6.5));
+        Bergsra other = spawn(h, Beings.BERGSRA.get(), new Vec3(5.5, 1, 6.5));
+        other.hurtServer(level, level.damageSources().playerAttack(q), 5);
+        h.assertTrue(q.hasEffect(Beings.LOST) && other.isRemoved(), "strike her: Lost, and she is gone");
         h.succeed();
     }
 

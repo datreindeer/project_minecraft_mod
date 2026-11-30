@@ -13,7 +13,9 @@ crystals growing from shoulders and spine, an icicle beard, ice horns, frosted h
 hooded figure of sand whose lower half is a sand devil of three rings turning at different speeds, ragged sleeves and
 tatters (see-through). Jungle Spirit Mask: a carved, painted wooden mask with a long nose, bared teeth, ear discs with
 bead tassels and a fan of red, yellow, green and blue feathers. Will-o'-the-wisp: a small soft orb of pale blue light
-in a halo (drawn emissive and see-through; the particles stay).
+in a halo (drawn emissive and see-through; the particles stay). Bergsrå: the Huldra's mountain sister, pale, copper
+hair with a quartz pin, a grey wadmal dress hemmed in copper thread, her back the hollow rock of the mountain veined with
+ore, a little copper lamp hanging from her hand (bergsra_glow.png: its flame).
 
 Usage: python scripts/gen_folklore_models.py. Deterministic (hashes only). Standalone texture script.
 """
@@ -874,7 +876,161 @@ def will_o_wisp():
     return M
 
 
-MODELS = (huldra, tomte, nacken, bog_body, frost_giant, dune_wraith, jungle_spirit_mask, will_o_wisp)
+# ======================================================================================= Bergsrå
+
+BR = dict(skin=(226, 216, 210), skin_sh=(176, 162, 160), hair=(170, 84, 40), hair_dk=(104, 44, 22), hair_lt=(214, 128, 70),
+          dress=(112, 116, 122), dress_dk=(66, 70, 78), dress_lt=(150, 154, 160), rock=(118, 116, 112), rock_dk=(62, 60, 58),
+          rock_lt=(156, 152, 146), hollow=(34, 32, 32), hollow_lt=(76, 72, 68), ore=(66, 156, 128), ore2=(206, 132, 72),
+          quartz=(232, 232, 236), iris=(150, 160, 170), white=(232, 230, 226), lip=(170, 120, 122), copper=(186, 104, 54),
+          copper_dk=(110, 56, 30), copper_lt=(226, 154, 96), verdigris=(92, 160, 140), flame=(255, 218, 120), flame_hi=(255, 248, 210),
+          girdle=(78, 64, 52))
+
+
+def bergsra_colour(m, q):
+    """Pale as one who never sees the sun, copper hair, a grey wadmal dress hemmed in copper thread, and her back the bare
+    rock of the mountain: a dark hollow veined with ore and a crystal or two."""
+    P = BR
+    n = h(q.tx, q.ty, 71)
+    f, X, Y = q.face, q.X, q.Y
+    if m == "skin":
+        c = lerp(P["skin"], P["skin_sh"], 0.12 + 0.2 * n)
+        if Y > 23 and f == "front":
+            c = lerp(c, P["skin_sh"], 0.3) if q.i % 2 else c  # toes
+    elif m == "head":
+        c = lerp(P["skin"], P["skin_sh"], 0.08 * n)
+        if f == "front":
+            ax = abs(X)
+            if -6 < Y < -5:
+                c = lerp(c, P["hair_dk"], 0.5) if ax > 1 else c                                  # brows
+            elif -5 < Y < -4:
+                c = P["iris"] if 1 < ax < 2 else lerp(P["white"], c, 0.2) if ax > 2 else c         # pale grey eyes
+            elif -4 < Y < -3:
+                c = lerp(c, P["skin_sh"], 0.3) if ax > 2 else c                                    # hollow under the eyes
+            elif -3 < Y < -2:
+                c = lerp(c, P["skin_sh"], 0.3) if ax < 1 else c
+            elif -2 < Y < -1:
+                c = lerp(c, P["lip"], 0.6) if ax < 1 else c
+            elif Y > -1:
+                c = lerp(c, P["skin_sh"], 0.3) if ax > 2 else c
+        elif f in ("left", "right"):
+            if q.Z > -1 or Y < -5:
+                c = strands(P["hair_dk"], P["hair"], P["hair_lt"], q, 72)
+            elif -4 < Y < -2 and -1.5 < q.Z < -0.5:
+                c = lerp(c, P["skin_sh"], 0.4)  # the ear
+        elif f in ("back", "top"):
+            c = strands(P["hair_dk"], P["hair"], P["hair_lt"], q, 72)
+        else:
+            c = lerp(c, P["skin_sh"], 0.4)
+    elif m == "hair":
+        c = strands(P["hair_dk"], P["hair"], P["hair_lt"], q, 73)
+        if f == "top" and abs(X) < 0.5:
+            c = lerp(c, P["hair_dk"], 0.6)  # the parting
+        if f == "front" and abs(X) < 1:
+            c = lerp(c, P["hair_dk"], 0.35)
+    elif m == "pin":
+        c = P["quartz"] if f != "bottom" else P["rock_lt"]
+    elif m in ("dress", "skirt", "sleeve"):
+        c = weave(P["dress"], q, 74, 0.09)
+        if (q.tx + 2 * q.ty) % 4 == 0:
+            c = lerp(c, P["dress_dk"], 0.25)  # twill, like the Tomte's wadmal
+        fold = 0.5 + 0.5 * math.sin(X * 1.5 + q.Z * 1.2 + 0.3)
+        if m == "skirt" and f in ("front", "back", "left", "right"):
+            c = lerp(c, P["dress_dk"], 0.35 * fold)
+            if Y > 21:  # the hem worked in copper thread: a zigzag like an ore vein
+                zig = (q.i % 4 < 2) == (Y > 21.5)
+                c = lerp(P["copper_dk"], P["copper"], 0.8) if zig else lerp(c, P["dress_dk"], 0.3)
+        if m == "sleeve" and Y > 7.5:
+            c = lerp(P["skin"], P["skin_sh"], 0.15 + 0.2 * n)  # bare forearm
+            if Y > 9.5:
+                c = lerp(c, P["skin_sh"], 0.3)  # the hand
+    elif m == "girdle":
+        c = lerp(P["girdle"], P["rock_dk"], 0.3 * n)
+        if f == "front" and abs(X) < 0.6:
+            c = P["copper_lt"]  # a copper buckle
+    elif m == "back":  # the chest/waist: dress in front, but her back is the hollow rock
+        if f == "back" and abs(X) < 2.2:
+            depth = 1 - abs(X) / 2.2
+            c = lerp(P["hollow_lt"], P["hollow"], 0.35 + 0.5 * depth + 0.3 * h(int(X * 3), int(Y / 2), 75))
+            vein = abs((X * 0.8 + Y * 0.45) % 3.2 - 1.6) < 0.35
+            if vein:
+                c = lerp(c, P["ore"] if Y < -5 else P["ore2"], 0.7)  # a green and a copper vein through the dark
+            if h(q.tx, q.ty, 76) > 0.96:
+                c = P["quartz"]  # a crystal glint
+        else:
+            c = weave(P["dress"], q, 74, 0.09)
+    elif m == "rock":
+        crack = h(int(X * 2), int(Y), 77)
+        c = lerp(P["rock_dk"], P["rock"], 0.3 + 0.6 * crack)
+        if (int(Y * 2) + int(X * 3)) % 5 == 0:
+            c = lerp(c, P["rock_lt"], 0.5)
+        if h(q.tx, q.ty, 78) > 0.93:
+            c = lerp(c, P["ore"], 0.6)
+    elif m == "chain":
+        c = P["copper_dk"] if q.j % 2 else P["copper"]
+    elif m == "lamp_metal":
+        c = lerp(P["copper_dk"], P["copper"], 0.4 + 0.4 * n)
+        if f == "top" or (f != "bottom" and q.j == 0):
+            c = lerp(c, P["copper_lt"], 0.4)
+        if h(q.tx, q.ty, 79) > 0.85:
+            c = lerp(c, P["verdigris"], 0.6)  # old copper, green in the damp
+    elif m == "lamp_glass":
+        if f in ("top", "bottom") or q.i == 0 or q.i == q.fw - 1:
+            c = P["copper_dk"]  # the frame's corner posts
+        else:
+            return P["flame_hi"] if q.j == q.fh - 1 and q.i == q.fw // 2 else P["flame"]  # unlit: the flame
+    else:
+        c = (255, 0, 255)
+    return lit(c, q, top=-8)
+
+
+def bergsra_glow(m, q):
+    """The glow layer: only the lamp's flame, drawn full bright."""
+    if m != "lamp_glass" or q.face in ("top", "bottom") or q.i == 0 or q.i == q.fw - 1:
+        return None
+    return BR["flame_hi"] if q.j == q.fh - 1 and q.i == q.fw // 2 else BR["flame"]
+
+
+def bergsra():
+    M = Model("bergsra", (128, 64), 1, bergsra_colour)
+    for side, name in ((-1, "right_leg"), (1, "left_leg")):
+        M.part(name, None, (side * 1.5, 12, 0))
+        M.limb(name, side, (-1.5, 0, -1.5, 3, 11, 3), (-1.5, 11, -2.5, 3, 1, 4), mat="skin")
+    M.part("body", None, (0, 12, 0))
+    M.box("body", "skirt", -3.5, -1, -2.5, 7, 5, 5)
+    M.box("body", "skirt", -4, 4, -3, 8, 4, 6)
+    M.box("body", "skirt", -4.5, 8, -3.5, 9, 2, 7)
+    M.box("body", "girdle", -3, -2, -2, 6, 1, 4)
+    M.box("body", "back", -2.5, -5, -1.5, 5, 4, 3)              # waist (back at z 1.5: the hollow)
+    M.box("body", "back", -3, -9, -2, 6, 4, 3)                  # chest (back at z 1)
+    M.box("body", "dress", -2.5, -8.5, -3, 5, 2, 1)             # bust
+    M.box("body", "dress", -3.5, -11, -1.5, 7, 2, 3)            # shoulders
+    M.box("body", "rock", -3.5, -10, 1, 1, 9, 2)                # the rough rock rim round the hollow
+    M.box("body", "rock", 2.5, -10, 1, 1, 9, 2)
+    M.box("body", "rock", -2.5, -10, 1, 5, 1, 2)
+    M.box("body", "rock", -2.5, -2, 1, 5, 1, 2)
+    M.part("head", "body", (0, -11, 0))
+    M.box("head", "skin", -1, -1, -1, 2, 1, 2)
+    M.box("head", "head", -3, -8, -3, 6, 7, 6)
+    M.box("head", "hair", -3.5, -9, -3.5, 7, 2, 7)              # crown and fringe
+    M.box("head", "hair", -3.5, -7, 2.5, 7, 7, 1)               # down the back to the shoulders: the hollow shows below
+    M.box("head", "hair", -2.5, 0, 2.6, 5, 2, 1)
+    M.box("head", "hair", -3.6, -7, -1, 1, 9, 4)                # over the ears
+    M.box("head", "hair", 2.6, -7, -1, 1, 9, 4)
+    M.box("head", "hair", -3.5, -2, -2.75, 1, 10, 2)            # two long tresses in front of the shoulders
+    M.box("head", "hair", 2.5, -2, -2.75, 1, 9, 2)
+    M.box("head", "pin", 3, -8.5, 0.5, 1, 1, 1)                 # a quartz pin in her hair
+    for side, name in ((-1, "right_arm"), (1, "left_arm")):
+        M.part(name, "body", (side * 4.5, -10, 0))
+        M.limb(name, side, (-1, -1, -1, 2, 11, 2), mat="sleeve")
+    M.part("lamp", "right_arm", (0, 10, 0))                     # hangs from her fingers
+    M.box("lamp", "chain", -0.5, 0, -0.5, 1, 2, 1)
+    M.box("lamp", "lamp_metal", -1.5, 2, -1.5, 3, 1, 3)
+    M.box("lamp", "lamp_glass", -1.5, 3, -1.5, 3, 2, 3)
+    M.box("lamp", "lamp_metal", -1.5, 5, -1.5, 3, 1, 3)
+    return M
+
+
+MODELS = (huldra, tomte, nacken, bog_body, frost_giant, dune_wraith, jungle_spirit_mask, will_o_wisp, bergsra)
 
 
 def camel(s):
@@ -893,6 +1049,9 @@ def main():
         if M.name == "frost_giant":  # the glow layer: the same boxes, only the eyes painted
             glow = [dict(p, cubes=[dict(c, mat=lambda q, mn=c["mname"]: frost_glow(mn, q)) for c in p["cubes"]]) for p in M.parts]
             paint(glow, uv, M.size, M.k).save(TEX / "frost_giant_glow.png")
+        if M.name == "bergsra":  # the glow layer: only her lamp's flame
+            glow = [dict(p, cubes=[dict(c, mat=lambda q, mn=c["mname"]: bergsra_glow(mn, q)) for c in p["cubes"]]) for p in M.parts]
+            paint(glow, uv, M.size, M.k).save(TEX / "bergsra_glow.png")
         methods.append(java_method(camel(M.name), M.parts, uv, M.size))
         print(f"{M.name}: {len(M.parts)} parts, {sum(len(p['cubes']) for p in M.parts)} boxes")
     write_java(JAVA, "com.mechanical.client.folklore", "FolkloreGeometry", "scripts/gen_folklore_models.py", methods)

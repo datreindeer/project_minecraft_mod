@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "mechanical:lindworm_meat"
+            "items": "mechanical:cave_salamander"
           }
         ]
       }
@@ -16,7 +16,7 @@
       "conditions": {
         "items": [
           {
-            "items": "mechanical:raw_centipede"
+            "items": "mechanical:lindworm_meat"
           }
         ]
       }
@@ -26,7 +26,7 @@
       "conditions": {
         "items": [
           {
-            "items": "mechanical:spider_leg"
+            "items": "mechanical:raw_centipede"
           }
         ]
       }
@@ -36,12 +36,22 @@
       "conditions": {
         "items": [
           {
-            "items": "mechanical:troll_meat"
+            "items": "mechanical:spider_leg"
           }
         ]
       }
     },
     "has_4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:troll_meat"
+          }
+        ]
+      }
+    },
+    "has_5": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
@@ -58,7 +68,8 @@
       "has_1",
       "has_2",
       "has_3",
-      "has_4"
+      "has_4",
+      "has_5"
     ]
   ],
   "display": {

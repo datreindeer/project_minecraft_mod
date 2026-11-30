@@ -1569,6 +1569,17 @@ värde **Sanity 0–100** (sparas, synkas till klienten, nollställs till 100 vi
   Kniv eller sax tar nätet helt (en fälla), annars String; Silk Gland + kniv → 3 String, Cavern Spider Fang + 8 Arrow → 8 Arrow
   of Slowness, Spider Leg → Roasted Spider Leg. I skymningen väller en **Bat Swarm** ut ur grottmynningar: där finns en grotta
   (Bat Wing, Guano). Se [fauna/deep.md](../fauna/deep.md).
+  - Olmen lämnar ett **kadaver**: styckad ger den sig själv och en **Olm Slime**. Smörj in slemmet (håll höger): Regeneration
+    II i 12 s, den snabbaste läkningen i stenåldern.
+  - **Cave Cricket** svärmar på golv och väggar i de grunda grottorna (y 40 till 0) och hoppar undan när man kommer. Deras spel
+    **lockar Vittra** som vill äta dem: där syrsorna spelar är vittrorna nära. Tappar **Cave Cricket** (bete i snaran, som Grub)
+    som rostas till **Roasted Cricket**:
+
+    | Recept | Var | Tid |
+    |---|---|---|
+    | Cave Cricket → Roasted Cricket | Campfire / Smoker | 10 s / 2,5 s |
+  - Djupare (y 0 till −60) hörs ibland någon **sjunga** längre in i grottan. Den som tror ser **Bergsrået** vid ljusets kant;
+    följer man henne leder hon en vilse ([fauna/folklore.md](../fauna/folklore.md#bergsrået)).
 - **Leather Armor** isolerar mot kyla: 15 % per del (60 % med full rustning). **Fur-rustning** 25 % per del (100 % = ingen kyla). **Wolf Fur** och Wolf Hood 20 % per del. En vila i en Furred Straw Bed ger +30 % i 5 minuter (högst 100 % totalt).
 - **Under 8:** maten går åt fortare. **Under 3:** man fryser (frost på skärmen, långsam, tar frysskada).
 

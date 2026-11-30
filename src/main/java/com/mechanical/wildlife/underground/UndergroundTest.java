@@ -93,7 +93,9 @@ public final class UndergroundTest {
      */
     private static void bands(GameTestHelper h) {
         RandomSource random = RandomSource.create(7);
-        boolean hyena = false, bear = false, centipede = false, vittra = false, lindworm = false;
+        boolean hyena = false, bear = false, centipede = false, vittra = false, lindworm = false, cricket = false, bergsra = false;
+        var crickets = com.mechanical.wildlife.deep.DeepFauna.CAVE_CRICKET.get();
+        var maiden = com.mechanical.folklore.Beings.BERGSRA.get();
         int trolls = 0;
         for (int i = 0; i < 2000; i++) {
             Underground.Band upper = Underground.pick(20, random), lower = Underground.pick(-10, random);
@@ -102,18 +104,22 @@ public final class UndergroundTest {
             h.assertTrue(upper.type().get() != UndergroundFauna.GIANT_CENTIPEDE.get(), "no centipede at Y 20");
             hyena |= upper.type().get() == MountainFauna.CAVE_HYENA.get();
             bear |= upper.type().get() == MountainFauna.CAVE_BEAR.get();
+            cricket |= upper.type().get() == crickets;
+            h.assertTrue(lower.type().get() != crickets && upper.type().get() != maiden, "crickets above Y 0, the Bergsrå below");
+            bergsra |= deep.type().get() == maiden;
             centipede |= lower.type().get() == UndergroundFauna.GIANT_CENTIPEDE.get();
             vittra |= lower.type().get() == UndergroundFauna.VITTRA.get();
-            h.assertTrue(lower.type().get() == UndergroundFauna.GIANT_CENTIPEDE.get() || lower.type().get() == UndergroundFauna.VITTRA.get(),
-                    "only centipedes and vittra at Y -10");
-            h.assertTrue(deep.type().get() == UndergroundFauna.TROLL.get(), "only trolls at Y -40");
+            h.assertTrue(lower.type().get() == UndergroundFauna.GIANT_CENTIPEDE.get() || lower.type().get() == UndergroundFauna.VITTRA.get()
+                    || lower.type().get() == maiden, "only centipedes, vittra and the Bergsrå at Y -10");
+            h.assertTrue(deep.type().get() == UndergroundFauna.TROLL.get() || deep.type().get() == maiden, "only trolls and the Bergsrå at Y -40");
             if (deepest.type().get() == UndergroundFauna.LINDWORM.get()) lindworm = true;
             else if (deepest.type().get() == UndergroundFauna.TROLL.get()) trolls++;
-            else h.assertTrue(false, "only trolls and the lindworm at Y -55");
+            else h.assertTrue(deepest.type().get() == maiden, "only trolls, the lindworm and the Bergsrå at Y -55");
         }
         h.assertTrue(hyena && bear, "both hyenas and cave bears come at Y 20");
         h.assertTrue(centipede && vittra, "both centipedes and vittra come at Y -10");
-        h.assertTrue(lindworm && trolls > 1800, "the lindworm comes at Y -55, but rarely (" + (2000 - trolls) + " in 2000)");
+        h.assertTrue(lindworm && trolls > 1700, "the lindworm comes at Y -55, but rarely (" + (2000 - trolls) + " in 2000)");
+        h.assertTrue(cricket && bergsra, "cricket swarms at Y 20, the Bergsrå (now and then) at Y -40");
         h.assertTrue(Underground.pick(-65, random) == null && Underground.pick(40, random) == null, "nothing outside the bands");
     }
 

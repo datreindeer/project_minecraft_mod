@@ -1141,6 +1141,10 @@ TABS["wilderness"][1].extend([
     ("cave_salamander", "deep_cold", "cave_salamander", T, "Pale Dweller",
      "Catch a Cave Salamander in a dark cave lake: pale, blind and wholly aquatic. Move slowly - it feels the water stir",
      has("cave_salamander")),
+    ("olm_slime", "cave_salamander", "olm_slime", T, "Slippery Cure",
+     "Butcher a Cave Salamander for its Olm Slime and rub it on a wound: it heals fast (Regeneration II)", has("olm_slime")),
+    ("cave_cricket", "deep_cold", "cave_cricket", T, "Chirping in the Dark",
+     "Catch a Cave Cricket in the shallow caves. Where the crickets sing, the Vittra come to hunt them", has("cave_cricket")),
     ("dark_sight_broth", "cave_salamander", "dark_sight_broth", T, "Eyes for the Dark",
      "Put a Cave Salamander and Glow Lichen in a Bowl: Dark-Sight Broth, Night Vision for 3 minutes", has("dark_sight_broth")),
     ("blind_cave_fish", "deep_cold", "blind_cave_fish", T, "Fishing in the Dark",
@@ -1156,7 +1160,7 @@ TABS["wilderness"][1].extend([
 ])
 TABS["food"][1].extend([
     ("deep_fare", "cooked", "cooked_cave_fish", T, "Food from the Deep",
-     "Cook a Blind Cave Fish or roast a Spider Leg on a Campfire", has("cooked_cave_fish", "roasted_spider_leg")),
+     "Cook a Blind Cave Fish or roast a Spider Leg or a Cave Cricket on a Campfire", has("cooked_cave_fish", "roasted_spider_leg", "roasted_cricket")),
 ])
 # end fauna: deep
 # fauna: savanna
@@ -2333,7 +2337,7 @@ HUNT_GROUPS = {  # entity id -> group; animals not listed land in "more_game" (b
     "ice_age": ["woolly_mammoth", "woolly_rhino"],
     "predators": ["elkwight", "grey_wolf", "cave_lion", "brown_bear", "minecraft:phantom", "wolverine", "lynx", "gloson", "cave_bear", "cave_hyena", "leopard", "tiger", "saltwater_crocodile", "cheetah", "spotted_hyena", "pine_marten", "marmot", "wild_cat", "mole", "field_vole", "adder", "grass_snake", "desert_lizard", "tortoise", "desert_scorpion", "fennec_fox", "sand_viper", "rattlesnake", "minecraft:bat", "minecraft:fox", "minecraft:ocelot", "minecraft:armadillo", "minecraft:frog", "puma", "minecraft:polar_bear", "minecraft:panda", "minecraft:wolf", "polar_bear", "snow_leopard", "siberian_tiger"],
     "waters": ["seal", "walrus", "pike", "sturgeon", "beaver", "otter", "minecraft:turtle"],
-    "underground": ["giant_centipede", "vittra", "troll", "lindworm", "cavern_spider"],
+    "underground": ["giant_centipede", "vittra", "troll", "lindworm", "cavern_spider", "cave_salamander"],
 }
 GROUP_INFO = {  # id -> (icon, title, description)
     "small_game": ("rabbit_scraps", "Small Game", "Butcher hares, squirrels and other small animals"),
@@ -2562,6 +2566,10 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "Take the Frost Heart from a Frost Giant. Placed, the ice around it never thaws", has("frost_heart")),
     ("bergtagen", "root", "vittra_silver", C, "Taken by the Mountain",
      "Sleep alone high in the mountains and wake inside the mountain among the Vittra", by_code()),
+    ("bergsra", "root", "bergsra_spawn_egg", T, "Song in the Deep",
+     "See a Bergsrå deep in the caves, below height 0. You hear her sing long before; only believers see her", by_code()),
+    ("bergsra_astray", "bergsra", "minecraft:lantern", G, "Led Into the Mountain",
+     "Follow the Bergsrå deeper and deeper until she is gone. Then find your own way back", by_code()),
     ("dune_wraith", "root", "dune_wraith_spawn_egg", T, "Shape in the Sand",
      "See a Dune Wraith in a desert sandstorm. It is after your water", by_code()),
     ("dune_glass", "dune_wraith", "dune_glass", G, "Glass from the Storm",
