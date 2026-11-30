@@ -76,7 +76,24 @@ Mörkröd himmel med långsamt virvlande moln och röd dimma vid havet. Skymning
 sprickor, lyktor, kristaller och svampar. Ögat ska fungera med Iris-shaders.
 
 ## Ön
-En enda tydlig väg, ungefär 500 block, med havet och höga väggar som gränser. Svårare för varje zon.
+**Godkänd form (2026-11-30):** karta `docs/concept/rift_map.png` och sidovy `docs/concept/rift_side.png`
+(ritas av `scripts/draw_rift_concept.py`, samma siffror styr båda).
+
+- Ön är ungefär 600 × 225 block och huvudvägen ungefär 1080 block. Ankomsten ligger i söder, så att man går
+  mot Ögat hela vägen. Havet och höga väggar är gränser. Svårare för varje zon.
+- **Enorm borg:** ringmur, Great Hall, skattkammare, kapell, East Tower, High Bridge och The Great Tower. Tronen
+  ligger 180 block över Ichor och spirorna når 250.
+- **Höjden** (användarens idé: sänk Ichor): havet sänks från y 96 till y 32 och världen höjs från 256 till 320.
+  Det ger 288 block över havet i stället för 160. Görs före fas 4. Redan skapade Rift-chunks behåller det gamla
+  havet, så testvärldar som varit i Rift får ta bort dimensionens regionfiler.
+- **På långt håll:** från stranden är det drygt 500 block till tronen, längre än riktiga block syns. Borgen ritas
+  därför som en siluett i himlen som lämnar över till de riktiga blocken när man närmar sig. Löser också att
+  himlen annars döljer mark långt bort.
+- **Landmärken:** Fallen Colossus (stranden), Hanging Stone (broarna), Bell Tower (staden), Great Tower.
+- **Beslut: Ögat hänger över borgen.** Borgen byggs norr om ankomsten, med The Great Tower rakt under Ögat.
+  I spelet siktar Ögat på tornets plats och stiger när man närmar sig, så att borgen aldrig skymmer det
+  (v0.265.2, `RiftSky`: `KEEP_NORTH` och `KEEP_SPIRES` ska stämma med bygget i fas 4–5).
+- **Beslut: kedjehiss** från ankomsten upp till foten av borgen. Låses upp uppifrån och består mellan försöken.
 
 | Zon | Innehåll | Nya monster |
 |---|---|---|
@@ -88,6 +105,18 @@ En enda tydlig väg, ungefär 500 block, med havet och höga väggar som gränse
 
 Nya block (tyngd på brick): Riftbrick i flera varianter (vanlig, sprucken, huggen, rune), trappor, slabs,
 väggar, pelare, galler, kedjor, Blood Lantern, Eye Sconce och svart marksten.
+
+## Loot
+**Krav:** det finns loot på ön, i ett **nytt block** (ingen kista) som öppnas med högerklick.
+
+**Beslut:** egen loot per spelare. Namn och detaljer nedan är förslag:
+- Namn **Rift Reliquary**: ett skrin av svart tegel med ett stängt öga som sigill. Vid högerklick öppnar sig ögat,
+  locket glider undan och det lyser inifrån.
+- Går inte att bryta eller flytta.
+- Varje spelare får sin egen loot ur varje skrin, så att ingen i stammen blir utan.
+- Ett skrin ger vanlig loot en gång per spelare. Att dö och gå in igen fyller inte på det.
+- Seal Fragments (quest 8) och The Warden's Lost Sigil (quest 9) ligger i egna skrin.
+- Vad skrinen innehåller bestäms zon för zon, bättre längre in.
 
 ## Bossen: The Sunless One
 Ett stort monster vars huvud är ett öga som lyser som en sol. Svår, och skalas efter antal spelare inne.

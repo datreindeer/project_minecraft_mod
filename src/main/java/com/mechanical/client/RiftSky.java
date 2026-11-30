@@ -36,8 +36,13 @@ public final class RiftSky {
     private static final Identifier DOME = art("dome"), LOW = art("clouds_low"), HIGH = art("clouds_high"), SPIRES = art("spires"),
             VORTEX = art("vortex"), HALO = art("halo"), EYE = art("eye"), PUPIL = art("pupil"), MIST = art("mist");
 
-    /** Where the Eye hangs: yaw (radians, 0 north, east positive) and height over the horizon. */
-    private static final float EYE_YAW = 0, EYE_PITCH = 0.62F;
+    /**
+     * The Eye hangs over the Black Keep (docs/corrupt-dimension-plan.md): where its Great Tower stands, blocks north of the
+     * island's centre, and how high over the Ichor its spires reach.
+     */
+    private static final int KEEP_NORTH = 518, KEEP_SPIRES = 250;
+    /** How far over the spires the Eye keeps (radians), and the least and most it stands over the horizon. */
+    private static final float EYE_OVER = 0.17F, EYE_LOW = 0.55F, EYE_HIGH = 1.1F;
     private static final int AROUND = 48, DOWN = 24;
     /** A bolt: where on the horizon, since when (game time), and its shape. */
     private static float strikeYaw;
@@ -80,11 +85,11 @@ public final class RiftSky {
 
         layer(pose, out, 0, DOME, time * 0.00004F, far, 0, Mth.PI, 255);
         layer(pose, out, 1, HIGH, time * 0.00022F, far * 0.99F, 0.04F, Mth.HALF_PI + 0.05F, 255);
-        eye(pose, out, mc, far * 0.97F, time);
+        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
+        eye(pose, out, mc, camera, far * 0.97F, time);
         if (time - (strikeAt % 240000) < 7) lightning(pose, out, far * 0.96F, time);
         spires(pose, out, 6, far * 0.93F, time * 0.00001F); // nearest of all: solid against the low smoke
         layer(pose, out, 5, LOW, -time * 0.00045F, far * 0.94F, Mth.HALF_PI - 0.62F, Mth.HALF_PI + 0.02F, 235);
-        Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
         mist(pose, out, 7, camera, Rift.SEA + 0.35F, time * 0.0009F, 0.031F, 150);
         mist(pose, out, 8, camera, Rift.SEA + 1.6F, -time * 0.0006F, 0.019F, 90);
     }
@@ -174,10 +179,16 @@ public final class RiftSky {
     }
 
     /** The vortex, the glow, the Eye and its pupil, flat against the sky and facing the camera. */
-    private static void eye(PoseStack pose, SubmitNodeCollector out, Minecraft mc, float r, float time) {
+    private static void eye(PoseStack pose, SubmitNodeCollector out, Minecraft mc, Vec3 camera, float r, float time) {
+        double islandX = island(camera.x), keepZ = island(camera.z) - KEEP_NORTH;
+        // aimed a little beyond the tower, so that it does not swing round when you stand on top of it
+        float yaw = (float) Mth.atan2(islandX - camera.x, camera.z - (keepZ - 60));
+        double away = Math.hypot(islandX - camera.x, keepZ - camera.z);
+        // it climbs as you come nearer, or the Keep would grow up over it
+        float pitch = Mth.clamp((float) Mth.atan2(Rift.SEA + KEEP_SPIRES - camera.y, away) + EYE_OVER, EYE_LOW, EYE_HIGH);
         pose.pushPose();
-        pose.rotate(new Quaternionf().rotationY(-EYE_YAW));
-        pose.rotate(new Quaternionf().rotationX(EYE_PITCH)); // -Z now points at the Eye
+        pose.rotate(new Quaternionf().rotationY(-yaw));
+        pose.rotate(new Quaternionf().rotationX(pitch)); // -Z now points at the Eye
         pose.translate(0, 0, -r);
         float throb = 1 + 0.025F * Mth.sin(time * 0.07F) + 0.012F * Mth.sin(time * 0.23F);
 
@@ -195,13 +206,18 @@ public final class RiftSky {
 
         // the pupil goes where you go, and darts a little of its own accord
         Vec3 eyes = mc.player.getEyePosition();
-        double offX = eyes.x - Math.floor((eyes.x + Rift.SPACING / 2.0) / Rift.SPACING) * Rift.SPACING;
+        double offX = eyes.x - island(eyes.x);
         float follow = (float) Mth.clamp(offX / 30.0, -1, 1);
         long glance = (long) (time / 47);
         float dart = ((glance * 0x9E3779B9L >>> 11 & 255) / 255.0F - 0.5F) * 0.5F;
         float px = Mth.clamp(follow + dart, -1, 1) * wide * 0.30F;
         card(pose, out, 4, PUPIL, wide * 0.085F * (1 + 0.25F * Mth.sin(time * 0.05F)), high * 0.82F, px, 0, -1);
         pose.popPose();
+    }
+
+    /** The coordinate of the centre of the island whose square of the grid ``at`` lies in (x and z alike). */
+    private static double island(double at) {
+        return Math.floor((at + Rift.SPACING / 2.0) / Rift.SPACING) * Rift.SPACING;
     }
 
     private static void card(PoseStack pose, SubmitNodeCollector out, int order, Identifier texture, float halfWide, float halfHigh, float x,
