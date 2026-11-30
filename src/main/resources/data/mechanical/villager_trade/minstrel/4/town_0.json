@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "mechanical:nacken_string"
+  },
+  "gives": {
+    "id": "mechanical:silver_coin",
+    "count": 3
+  },
+  "max_uses": 4,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

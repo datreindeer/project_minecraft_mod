@@ -1,0 +1,193 @@
+package com.mechanical.village;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mechanical.Mechanical;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+
+/**
+ * /medievalsample (gamemaster): a sample town in the style of the new towns, for approval. FLATTENS 105 x 103 blocks round the
+ * caller, so only for a test world. Goes away when the town structure is built.
+ */
+@EventBusSubscriber(modid = Mechanical.MODID)
+public final class MedievalSample {
+    static String build(ServerLevel level, BlockPos o, int size, long seed, Medieval.Style style) {
+        // made-up land for the town to settle on: a hill in the south-west, a knoll in the north-east, a hollow in the south-east
+        java.util.function.IntBinaryOperator hills = (x, z) -> (int) Math.round(10 * Math.exp(-((x + 16) * (x + 16) + (z - 50) * (z - 50)) / 420.0)
+                + 5 * Math.exp(-((x - 22) * (x - 22) + (z - 18) * (z - 18)) / 220.0)
+                - 4 * Math.exp(-((x - 22) * (x - 22) + (z - 56) * (z - 56)) / 180.0));
+        MedievalTown town = MedievalTown.plan(o, seed, size, hills, style);
+        boolean desert = style == Medieval.Style.DESERT;
+        java.util.function.IntBinaryOperator land = (x, z) -> x <= town.xw || x >= town.xe || z <= 0 || z >= town.depth ? 0 : hills.applyAsInt(x, z);
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(-75, -8, -20), o.offset(75, 44, 120))) {
+            int dy = p.getY() - o.getY(), top = land.applyAsInt(p.getX() - o.getX(), p.getZ() - o.getZ());
+            set(level, p, (dy >= top ? Blocks.AIR : dy == top - 1 ? desert ? Blocks.SAND : Blocks.GRASS_BLOCK : desert ? Blocks.SANDSTONE : Blocks.DIRT).defaultBlockState());
+        }
+        Medieval m = town.blocks();
+        m.blocks.forEach((p, s) -> set(level, p, s));
+        // second pass: stair corners and the joints of panes, bars, fences and walls
+        m.blocks.keySet().forEach(p -> {
+            BlockState old = level.getBlockState(p), shaped = Block.updateFromNeighbourShapes(old, level, p);
+            if (shaped != old && !shaped.isAir()) set(level, p, shaped);
+        });
+        m.writeSigns(level, p -> true);
+        // self-check: no bare earth showing anywhere inside the wall (a dirt face beside air)
+        List<String> bare = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(town.xw + 1, -8, 1), o.offset(town.xe - 1, 20, town.depth - 1))) {
+            var s = level.getBlockState(p);
+            if (!s.is(Blocks.DIRT) && !s.is(Blocks.GRASS_BLOCK)) continue;
+            for (var d : net.minecraft.core.Direction.values())
+                if (d != net.minecraft.core.Direction.DOWN && level.getBlockState(p.relative(d)).isAir()) {
+                    if (bare.size() < 6) bare.add(p.subtract(o).toShortString());
+                    else bare.add("");
+                    break;
+                }
+        }
+        return town.report().getFirst() + ", bare earth " + bare.size() + " " + bare.stream().filter(s -> !s.isEmpty()).toList()
+                + ", storehouse " + town.storehouse() + ", outside " + town.outsideGate() + ", beat " + town.beat() + ", lamps at " + town.lamps();
+    }
+
+    /** "/medievalsample houses": every kind of house in one row along an open street, for close looks. Flattens round the caller. */
+    static String row(ServerLevel level, BlockPos o, boolean cut, Medieval.Style style) {
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(-8, -3, -16), o.offset(90, 30, 14)))
+            set(level, p, (p.getY() >= o.getY() ? Blocks.AIR : p.getY() == o.getY() - 1 ? Blocks.COBBLESTONE : Blocks.DIRT).defaultBlockState());
+        Medieval m = new Medieval(style);
+        int x = 0;
+        Object[][] kinds = { // w, d, storeys, ground, shop, steep, sideRidge, roof, plaster, jetty
+                {5, 9, 2, 2, false, true, false, "dark_oak", "calcite", true},
+                {7, 9, 1, 0, true, false, true, "deepslate_tile", "calcite", false},
+                {5, 7, 2, 1, false, true, false, "brick", "mushroom_stem", false},
+                {7, 9, 2, 2, true, false, true, "spruce", "white_terracotta", true},
+                {3, 7, 1, 2, false, true, false, "spruce", "calcite", true},
+                {7, 7, 2, 1, false, true, false, "deepslate_tile", "smooth_sandstone", true},
+                {5, 9, 1, 0, false, false, false, "dark_oak", "calcite", false}};
+        for (int i = 0; i < kinds.length; i++) {
+            Object[] k = kinds[i];
+            int w = (int) k[0];
+            boolean[] flush = new boolean[w];
+            java.util.Arrays.fill(flush, true);
+            m.at(o.offset(x, 0, 0), Rotation.NONE).house(new Medieval.House(w, (int) k[1], (int) k[2], (int) k[3], (boolean) k[4], (boolean) k[5],
+                    (boolean) k[6], style == Medieval.Style.TEMPERATE ? (String) k[7] : MedievalTown.roof(style, i), // every wall of the style once
+                    style == Medieval.Style.TEMPERATE ? (String) k[8] : MedievalTown.plaster(style, i)), (boolean) k[9], 100 + i * 37, w / 2, flush);
+            x += w;
+        }
+        m.at(o.offset(x + 2, 0, 0), Rotation.NONE).inn();
+        m.at(o.offset(x + 13, 0, 0), Rotation.NONE).mayorHouse(9, 9);
+        m.at(o.offset(x + 24, 0, 0), Rotation.NONE).smithy();
+        m.at(o.offset(x + 35, 0, 0), Rotation.NONE).storehouse();
+        // cut away: the front two rows left off, to look into the rooms
+        m.blocks.forEach((p, s) -> set(level, p, cut && p.getZ() - o.getZ() <= 1 ? Blocks.AIR.defaultBlockState() : s));
+        m.blocks.keySet().forEach(p -> {
+            BlockState old = level.getBlockState(p), shaped = Block.updateFromNeighbourShapes(old, level, p);
+            if (shaped != old && !shaped.isAir()) set(level, p, shaped);
+        });
+        m.writeSigns(level, p -> true);
+        return "beds " + m.beds + ", work blocks " + m.jobs + ", row of " + (kinds.length + 4) + " buildings, " + (x + 44) + " long";
+    }
+
+    private static int sample(net.minecraft.commands.CommandSourceStack source, int size, long seed, Medieval.Style style) {
+        BlockPos at = BlockPos.containing(source.getPosition());
+        String report = style + " " + build(source.getLevel(), at, size, seed, style);
+        Mechanical.LOGGER.info("medievalsample: {}", report);
+        source.sendSuccess(() -> Component.literal("Built a medieval sample town at " + at.toShortString() + ": " + report), true);
+        return 1;
+    }
+
+    private static void set(ServerLevel level, BlockPos p, BlockState s) {
+        level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    /** The style named by the command's "style" argument (temperate, desert or savanna). */
+    private static Medieval.Style style(com.mojang.brigadier.context.CommandContext<net.minecraft.commands.CommandSourceStack> ctx) throws CommandSyntaxException {
+        String name = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "style");
+        for (Medieval.Style s : Medieval.Style.values()) if (s.name().equalsIgnoreCase(name)) return s;
+        throw new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(Component.literal("Unknown style " + name + ": temperate, desert or savanna")).create();
+    }
+
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<net.minecraft.commands.CommandSourceStack, String> styleArg() {
+        return Commands.argument("style", com.mojang.brigadier.arguments.StringArgumentType.word()).suggests((c, b) -> {
+            for (Medieval.Style s : Medieval.Style.values()) b.suggest(s.name().toLowerCase(java.util.Locale.ROOT));
+            return b.buildFuture();
+        });
+    }
+
+    @SubscribeEvent
+    static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("medievalsample").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .executes(ctx -> sample(ctx.getSource(), 1, 7, Medieval.Style.TEMPERATE))
+                .then(Commands.argument("size", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2))
+                        .executes(ctx -> sample(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "size"), 7, Medieval.Style.TEMPERATE))
+                        .then(Commands.argument("seed", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                                .executes(ctx -> sample(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "size"),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seed"), Medieval.Style.TEMPERATE))
+                                .then(styleArg().executes(ctx -> sample(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "size"),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seed"), style(ctx))))))
+                .then(Commands.literal("town").executes(ctx -> town(ctx.getSource(), 0, 40, Medieval.Style.TEMPERATE))
+                        .then(Commands.argument("ring", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 40)).executes(ctx -> {
+                            int ring = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "ring");
+                            return town(ctx.getSource(), ring, ring + 1, Medieval.Style.TEMPERATE); // one ring a call, so a test client is not kept waiting
+                        })))
+                .then(Commands.literal("townin").then(styleArg().executes(ctx -> town(ctx.getSource(), 0, 40, style(ctx)))))
+                .then(Commands.literal("houses").executes(ctx -> houses(ctx.getSource(), false, Medieval.Style.TEMPERATE))
+                        .then(styleArg().executes(ctx -> houses(ctx.getSource(), false, style(ctx)))))
+                .then(Commands.literal("cut").executes(ctx -> houses(ctx.getSource(), true, Medieval.Style.TEMPERATE))
+                        .then(styleArg().executes(ctx -> houses(ctx.getSource(), true, style(ctx))))));
+    }
+
+    /**
+     * "/medievalsample town" ("townin desert|savanna" for those biomes): the real structure, as worldgen builds it, on the nearest plains that will take it (searched
+     * outward); its gate becomes the spot DecorShots' "last" looks at.
+     */
+    private static int town(net.minecraft.commands.CommandSourceStack source, int firstRing, int endRing, Medieval.Style style) {
+        var biome = switch (style) {
+            case DESERT -> net.minecraft.world.level.biome.Biomes.DESERT;
+            case SAVANNA -> net.minecraft.world.level.biome.Biomes.SAVANNA;
+            default -> net.minecraft.world.level.biome.Biomes.PLAINS;
+        };
+        ServerLevel level = source.getLevel();
+        BlockPos from = BlockPos.containing(source.getPosition());
+        String why = "no plains found";
+        com.mechanical.worldgen.MedievalTownStructure.debug = true;
+        for (int ring = firstRing; ring < endRing; ring++) {
+            BlockPos probe = from.offset((int) (Math.cos(ring * 2.4) * ring * 300), 0, (int) (Math.sin(ring * 2.4) * ring * 300));
+            var found = level.findClosestBiome3d(b -> b.is(biome), probe, 3200, 32, 64);
+            if (found == null) continue;
+            BlockPos at = found.getFirst();
+            why = com.mechanical.worldgen.PlaceStructure.place(level, "medieval_town", at.getX(), at.getZ());
+            if (why == null) {
+                BlockPos gate = new BlockPos(at.getX(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ()), at.getZ());
+                com.mechanical.worldgen.Decor.lastPlaced = gate;
+                com.mechanical.worldgen.Decor.placedCount++;
+                Mechanical.LOGGER.info("medievalsample town: placed near {}", gate.toShortString());
+                source.sendSuccess(() -> Component.literal("Medieval town placed near " + gate.toShortString()), true);
+                return 1;
+            }
+            Mechanical.LOGGER.info("medievalsample town: not at {}: {}", at.toShortString(), why);
+        }
+        String reason = why;
+        source.sendFailure(Component.literal("No town placed: " + reason));
+        return 0;
+    }
+
+    private static int houses(net.minecraft.commands.CommandSourceStack source, boolean cut, Medieval.Style style) {
+        String report = style + " " + row(source.getLevel(), BlockPos.containing(source.getPosition()), cut, style);
+        Mechanical.LOGGER.info("medievalsample houses: {}", report);
+        source.sendSuccess(() -> Component.literal(report), true);
+        return 1;
+    }
+
+    private MedievalSample() {}
+}

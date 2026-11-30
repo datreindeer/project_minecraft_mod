@@ -29,7 +29,7 @@ import net.minecraft.world.phys.Vec3;
  * nearest tree's kind, or one that fits the biome), and when there are few berry bushes, gatherers plant young wild
  * bushes that suit the climate. Never right by the fire, and spaced out so the camp doesn't turn into a thicket.
  */
-class PlantGoal extends Goal {
+public class PlantGoal extends Goal {
     private static final int RANGE = 14, MIN_FROM_FIRE = 5, SPACING = 4;
     private static final int ENOUGH_TREES = 4, ENOUGH_BUSHES = 3;
     private final Tribesperson mob;
@@ -102,7 +102,7 @@ class PlantGoal extends Goal {
     }
 
     /** Woodcutters replant: a sapling of the felled tree's kind beside its stump. */
-    static void replant(ServerLevel level, BlockPos stump, BlockState log) {
+    public static void replant(ServerLevel level, BlockPos stump, BlockState log) {
         BlockState sapling = saplingFor(log);
         if (sapling == null) return;
         for (BlockPos p : BlockPos.betweenClosed(stump.offset(-2, -1, -2), stump.offset(2, 1, 2))) {

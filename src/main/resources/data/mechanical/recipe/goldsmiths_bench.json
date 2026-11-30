@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FAG",
+    "WWW",
+    "W W"
+  ],
+  "key": {
+    "F": "mechanical:fire_brick",
+    "A": "mechanical:wrought_iron_ingot",
+    "G": "minecraft:gold_ingot",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "mechanical:goldsmiths_bench"
+  }
+}

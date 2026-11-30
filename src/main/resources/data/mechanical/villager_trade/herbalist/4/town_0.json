@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "mechanical:rosemary_sprigs",
+    "count": 10
+  },
+  "gives": {
+    "id": "mechanical:copper_coin",
+    "count": 6
+  },
+  "max_uses": 16,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

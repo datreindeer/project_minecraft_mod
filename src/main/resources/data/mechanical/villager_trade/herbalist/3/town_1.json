@@ -1,0 +1,11 @@
+{
+  "wants": {
+    "id": "mechanical:silver_coin"
+  },
+  "gives": {
+    "id": "mechanical:marmot_salve"
+  },
+  "max_uses": 6,
+  "xp": 10,
+  "reputation_discount": 0.05
+}

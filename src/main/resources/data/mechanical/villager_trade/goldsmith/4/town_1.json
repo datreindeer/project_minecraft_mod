@@ -1,0 +1,11 @@
+{
+  "wants": {
+    "id": "mechanical:gold_coin"
+  },
+  "gives": {
+    "id": "mechanical:gold_chain"
+  },
+  "max_uses": 4,
+  "xp": 15,
+  "reputation_discount": 0.05
+}

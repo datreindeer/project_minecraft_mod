@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/music_stand"
+    },
+    "facing=east": {
+      "model": "mechanical:block/music_stand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/music_stand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/music_stand",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "mechanical:silver_coin",
+    "count": 4
+  },
+  "gives": {
+    "id": "minecraft:music_disc_cat"
+  },
+  "max_uses": 2,
+  "xp": 10,
+  "reputation_discount": 0.05
+}

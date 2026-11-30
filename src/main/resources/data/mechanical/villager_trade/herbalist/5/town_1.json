@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "mechanical:silver_coin",
+    "count": 4
+  },
+  "gives": {
+    "id": "mechanical:frost_lily_tea"
+  },
+  "max_uses": 4,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

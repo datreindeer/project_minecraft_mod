@@ -1,0 +1,1000 @@
+package com.mechanical.village;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.PriorityQueue;
+import java.util.Random;
+import java.util.function.IntBinaryOperator;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Rotation;
+
+/**
+ * A walled town, medieval London style: crooked lanes round an uneven market square, and every plot along them filled
+ * with houses standing wall to wall. Every town comes out different from its seed: its size, where its gates, square,
+ * church and mayor's house stand, and the lanes, which wind the cheapest way over a noisy cost map from the gates to the
+ * square and out to the wall, with alleys added until no spot is far from a lane.
+ * Local coordinates: the main gate in the north wall (z = 0) at x = 0; the wall lines at x = xw and xe, and z = depth.
+ * The town follows the land: level at the wall, rising and falling inside it no steeper than half a block per block, each
+ * house on its own floor height with a stone foot where the ground falls away.
+ */
+public final class MedievalTown {
+    /** How far outside the wall the land is shaped: a level band at the wall's foot, then a slope back to the land. */
+    public static final int MARGIN = 26, BAND = 4, BLEND = 16;
+    private static final int FREE = 0, STREET = 1, SQUARE = 2, TAKEN = 3;
+    public static final int NONE = Integer.MIN_VALUE;
+    private static final int NORTH = 0, SOUTH = 1, WEST = 2, EAST = 3;
+    private static final String[] ROOFS = {"dark_oak", "dark_oak", "spruce", "spruce", "deepslate_tile", "deepslate_tile", "brick"};
+    private static final String[] PLASTERS = {"calcite", "calcite", "calcite", "mushroom_stem", "mushroom_stem", "white_terracotta", "smooth_sandstone"};
+    /** The desert's parapets and walls, and the savanna's daubs, drawn with the same odds as the temperate roofs and plasters. */
+    private static final String[] DESERT_ROOFS = {"plain", "plain", "crenel", "stepped", "stepped", "plain", "crenel"};
+    private static final String[] DESERT_WALLS = {"smooth_sandstone", "smooth_sandstone", "sandstone", "mechanical:adobe_bricks", "mud_bricks",
+            "white_terracotta", "smooth_red_sandstone"};
+    private static final String[] SAVANNA_WALLS = {"mechanical:wattle_and_daub", "mechanical:wattle_and_daub", "mechanical:wattle_and_daub", "packed_mud",
+            "packed_mud", "white_terracotta", "mechanical:adobe_bricks"};
+
+    /** The roof a house of this style gets for draw i (0..6). */
+    static String roof(Medieval.Style style, int i) {
+        return switch (style) {
+            case DESERT -> DESERT_ROOFS[i];
+            case SAVANNA -> Medieval.THATCH;
+            default -> ROOFS[i];
+        };
+    }
+
+    /** The wall finish a house of this style gets for draw i (0..6). */
+    static String plaster(Medieval.Style style, int i) {
+        return switch (style) {
+            case DESERT -> DESERT_WALLS[i];
+            case SAVANNA -> SAVANNA_WALLS[i];
+            default -> PLASTERS[i];
+        };
+    }
+
+    /** The wall lines, and inside them the cells a lane or house may use. */
+    public final int xw, xe, depth;
+    private final int X0, X1, Z0, Z1;
+    /** Gates as {side, position along that wall}; the first is the main gate at north x = 0. */
+    private final List<int[]> gates = new ArrayList<>();
+    /** The market square: middle and radii. */
+    private int sx, sz;
+    private double rx, rz, wobble;
+    /** Plots kept for the church and the mayor's house while the lanes are laid out: {anchor x, z, rotation, w, d}. */
+    private int[] churchPlot, mayorPlot, innPlot;
+
+    private final int[][] cells;
+    /** Cells no lane may cross (kept plots, towers). */
+    private final boolean[][] blocked;
+    /** Walk height in half blocks over local y 0, wall line to wall line; and a house's floor (half blocks) on its plot. */
+    private final int[][] h2, floor2;
+    private final List<Runnable> buildings = new ArrayList<>();
+    /** The open cell before each door, to check they can all be walked to from the gate. */
+    private final List<int[]> doors = new ArrayList<>();
+    private int[] innAt = {0, 0};
+    /** The main lanes and the streets out to the wall (not the alleys): where the street lamps go. */
+    private final List<List<int[]>> ways = new ArrayList<>();
+    private final List<BlockPos> lamps = new ArrayList<>();
+    private BlockPos store;
+    private final Medieval m;
+    private final BlockPos origin;
+    private final Random random;
+    private final long seed;
+    /** The ground before the town: walk height (blocks over local y 0) at local x,z. */
+    private final IntBinaryOperator terrain;
+    private int square, lanes;
+    int houses, landmarks;
+    private final List<String> built = new ArrayList<>();
+
+    private MedievalTown(BlockPos origin, long seed, int size, IntBinaryOperator terrain, Medieval.Style style) {
+        m = new Medieval(style);
+        this.origin = origin;
+        this.terrain = terrain;
+        this.seed = seed;
+        random = new Random(seed);
+        int[] dims = dims(random, size);
+        xw = dims[0];
+        xe = dims[1];
+        depth = dims[2];
+        X0 = xw + 2;
+        X1 = xe - 2;
+        Z0 = 2;
+        Z1 = depth - 2;
+        cells = new int[X1 - X0 + 1][Z1 - Z0 + 1];
+        blocked = new boolean[X1 - X0 + 1][Z1 - Z0 + 1];
+        h2 = new int[xe - xw + 1][depth + 1];
+        floor2 = new int[xe - xw + 1][depth + 1];
+        for (int[] column : floor2) java.util.Arrays.fill(column, NONE);
+        rx = new double[] {8, 11, 14}[Math.max(0, Math.min(2, size))] + random.nextInt(3) - 1;
+        rz = rx * (0.65 + 0.1 * random.nextDouble());
+        wobble = random.nextDouble() * Math.PI * 2;
+        gates.add(new int[] {NORTH, 0});
+        if (size > 0 && random.nextInt(100) < 65) {
+            int side = new int[] {SOUTH, SOUTH, WEST, EAST}[random.nextInt(4)];
+            gates.add(side == SOUTH ? new int[] {SOUTH, xw + 16 + random.nextInt(Math.max(1, xe - xw - 31))}
+                    : new int[] {side, 18 + random.nextInt(Math.max(1, depth - 35))});
+        }
+    }
+
+    /** The wall lines {xw, xe, depth} a town of this seed and size gets: the first draws of its random. */
+    public static int[] dims(long seed, int size) {
+        return dims(new Random(seed), size);
+    }
+
+    private static int[] dims(Random random, int size) {
+        int[][] ranges = {{22, 27, 48, 56}, {32, 40, 64, 76}, {44, 52, 88, 100}}; // half width range, depth range
+        int[] r = ranges[Math.max(0, Math.min(2, size))];
+        int xw = -(r[0] + random.nextInt(r[1] - r[0] + 1)), xe = r[0] + random.nextInt(r[1] - r[0] + 1);
+        return new int[] {xw, xe, r[2] + random.nextInt(r[3] - r[2] + 1)};
+    }
+
+    /** A town of {@code size} 0 (small), 1 or 2 (large), built for the climate {@code style}. */
+    public static MedievalTown plan(BlockPos origin, long seed, int size, IntBinaryOperator terrain, Medieval.Style style) {
+        MedievalTown t = new MedievalTown(origin, seed, size, terrain, style);
+        t.layout();
+        t.heights();
+        t.church();
+        t.mayor();
+        t.landmark(true);
+        t.placeStorehouse(); // before the smithy: the workers need it more, and a small town has room for one of them
+        t.landmark(false);
+        t.fill(2);
+        t.fill(1); // corners and bends: a front that only half meets a lane will do
+        t.fill(0); // the gaps left: any house whose front meets open ground at all
+        t.shape();
+        t.buildings.forEach(Runnable::run);
+        t.ground();
+        t.market();
+        t.streetLamps();
+        t.walls();
+        return t;
+    }
+
+    public Medieval blocks() {
+        return m;
+    }
+
+    /** Beds in the town: a home for one villager each. */
+    public int beds() {
+        return m.beds;
+    }
+
+    /**
+     * The walk height (blocks over local y 0) the town leaves at local x,z, house floors included, out to the margin; NONE
+     * outside it. Everything above it that the town does not build is cleared (trees, plants).
+     */
+    public int surface(int x, int z) {
+        if (x < xw - MARGIN || x > xe + MARGIN || z < -MARGIN || z > depth + MARGIN) return NONE;
+        if (x > xw && x < xe && z > 0 && z < depth) return base(x, z);
+        return reworked(x, z) ? outside(x, z) : NONE;
+    }
+
+    /** True outside the wall where x,z lies: the town changes nothing there that it does not have to. */
+    public boolean beyondWall(int x, int z) {
+        return x <= xw || x >= xe || z <= 0 || z >= depth;
+    }
+
+    /** The ground before the town at local x,z (walk height over local y 0). */
+    public int land(int x, int z) {
+        return terrain.applyAsInt(x, z);
+    }
+
+    /** How far x,z lies outside the wall line, past a ragged edge: 0 or less on the level ground at the wall's foot. */
+    private double pastFoot(int x, int z) {
+        int dx = Math.max(Math.max(xw - x, x - xe), 0), dz = Math.max(Math.max(-z, z - depth), 0);
+        return Math.hypot(dx, dz) - BAND - 3 * noise(2 * x + 501, 2 * z + 977);
+    }
+
+    /** Outside the wall: level ground at its foot, then an S-curve back into the land over BLEND blocks. */
+    private int outside(int x, int z) {
+        double w = Math.max(0, Math.min(1, pastFoot(x, z) / BLEND));
+        return (int) Math.round(terrain.applyAsInt(x, z) * w * w * (3 - 2 * w));
+    }
+
+    /** Whether the town reshapes the ground outside its wall here (the foot always: the wall stands on it). */
+    private boolean reworked(int x, int z) {
+        return pastFoot(x, z) <= 0 || outside(x, z) != terrain.applyAsInt(x, z);
+    }
+
+    /** Open cells of the square (local x, z) at its height {@link #squareY}: where the townsfolk first stand. */
+    public List<int[]> squareCells() {
+        List<int[]> out = new ArrayList<>();
+        for (int x = X0; x <= X1; x++) for (int z = Z0; z <= Z1; z++) if (cells[x - X0][z - Z0] == SQUARE && inSquare(x, z)) out.add(new int[] {x, z});
+        return out;
+    }
+
+    public int squareY() {
+        return square / 2;
+    }
+
+    /** Where the guards keep watch (local x, walk height, z): just inside each gate, and the square. */
+    public List<BlockPos> posts() {
+        List<BlockPos> out = new ArrayList<>();
+        for (int[] g : gates) {
+            int[] c = inner(g);
+            out.add(new BlockPos(c[0], Math.floorDiv(h(c[0], c[1]), 2), c[1]));
+        }
+        out.add(new BlockPos(sx, square / 2, sz));
+        return out;
+    }
+
+    private int cell(int x, int z) {
+        return x < X0 || x > X1 || z < Z0 || z > Z1 ? TAKEN : cells[x - X0][z - Z0];
+    }
+
+    private boolean open(int x, int z) {
+        int c = cell(x, z);
+        return c == STREET || c == SQUARE;
+    }
+
+    private boolean inside(int x, int z) {
+        return x >= xw && x <= xe && z >= 0 && z <= depth;
+    }
+
+    private int h(int x, int z) {
+        return inside(x, z) ? h2[x - xw][z] : 0;
+    }
+
+    private Medieval at(int x, int y, int z, Rotation r) {
+        return m.at(origin.offset(x, y, z), r);
+    }
+
+    // ---- layout ----
+
+    /** Along-wall and inward distance of x,z from a gate: {u, v}. */
+    private int[] fromGate(int[] g, int x, int z) {
+        return switch (g[0]) {
+            case NORTH -> new int[] {x - g[1], z};
+            case SOUTH -> new int[] {x - g[1], depth - z};
+            case WEST -> new int[] {z - g[1], x - xw};
+            default -> new int[] {z - g[1], xe - x};
+        };
+    }
+
+    private boolean inSquare(int x, int z) {
+        double dx = (x - sx) / rx, dz = (z - sz) / rz;
+        return dx * dx + dz * dz <= 1 + 0.18 * Math.sin(Math.atan2(dz, dx) * 3 + wobble);
+    }
+
+    /** The rotation whose front (local -z) faces the given way. */
+    private static Rotation facing(int side) {
+        return switch (side) {
+            case NORTH -> Rotation.NONE;
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case WEST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.CLOCKWISE_90;
+        };
+    }
+
+    /**
+     * A plot w x d whose front faces the square from the given side of it, the door column's front cell {@code gap} cells
+     * beyond the square's edge; null if it does not fit inside the lane round the wall.
+     */
+    private int[] plotBySquare(int side, int w, int d, int door, int gap) {
+        int ux = side == WEST ? -1 : side == EAST ? 1 : 0, uz = side == NORTH ? -1 : side == SOUTH ? 1 : 0;
+        int reach = (int) Math.ceil(ux != 0 ? rx : rz) + gap;
+        int fx = sx + ux * reach, fz = sz + uz * reach;
+        // the building stands on the far side of its front cell, facing back toward the square
+        Rotation r = facing(side == NORTH ? SOUTH : side == SOUTH ? NORTH : side == WEST ? EAST : WEST);
+        BlockPos off = new BlockPos(door, 0, -1).rotate(r);
+        int ax = fx - off.getX(), az = fz - off.getZ();
+        for (int x = -1; x <= w; x++)
+            for (int z = -1; z <= d; z++) {
+                BlockPos c = turned(ax, az, r, x, z);
+                if (c.getX() < X0 + 2 || c.getX() > X1 - 2 || c.getZ() < Z0 + 2 || c.getZ() > Z1 - 2) return null;
+            }
+        return new int[] {ax, az, r.ordinal(), w, d};
+    }
+
+    private void keep(int[] plot, boolean value) {
+        Rotation r = Rotation.values()[plot[2]];
+        for (int x = 0; x < plot[3]; x++)
+            for (int z = 0; z < plot[4]; z++) {
+                BlockPos c = turned(plot[0], plot[1], r, x, z);
+                blocked[c.getX() - X0][c.getZ() - Z0] = value;
+            }
+    }
+
+    private boolean overlaps(int[] a, int[] b) {
+        Rotation ra = Rotation.values()[a[2]], rb = Rotation.values()[b[2]];
+        BlockPos a0 = turned(a[0], a[1], ra, 0, 0), a1 = turned(a[0], a[1], ra, a[3] - 1, a[4] - 1);
+        BlockPos b0 = turned(b[0], b[1], rb, 0, 0), b1 = turned(b[0], b[1], rb, b[3] - 1, b[4] - 1);
+        return Math.min(a0.getX(), a1.getX()) - 2 <= Math.max(b0.getX(), b1.getX()) && Math.min(b0.getX(), b1.getX()) - 2 <= Math.max(a0.getX(), a1.getX())
+                && Math.min(a0.getZ(), a1.getZ()) - 2 <= Math.max(b0.getZ(), b1.getZ()) && Math.min(b0.getZ(), b1.getZ()) - 2 <= Math.max(a0.getZ(), a1.getZ());
+    }
+
+    /** Smooth noise 0..1 over the cells, so the cheapest ways wander. */
+    private double noise(int x, int z) {
+        int s = 7, gx = Math.floorDiv(x, s), gz = Math.floorDiv(z, s);
+        double fx = (x - gx * s) / (double) s, fz = (z - gz * s) / (double) s;
+        fx = fx * fx * (3 - 2 * fx);
+        fz = fz * fz * (3 - 2 * fz);
+        double a = lattice(gx, gz), b = lattice(gx + 1, gz), c = lattice(gx, gz + 1), d = lattice(gx + 1, gz + 1);
+        return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+    }
+
+    private double lattice(int x, int z) {
+        long h = seed * 6364136223846793005L + x * 341873128712L + z * 132897987541L;
+        h ^= h >>> 29;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 32;
+        return (h & 0xFFFF) / 65535.0;
+    }
+
+    /** The cheapest way over the cells from x,z to the first cell {@code goal} accepts, round the blocked ones; empty if none. */
+    private List<int[]> route(int x, int z, java.util.function.BiPredicate<Integer, Integer> goal) {
+        int nx = X1 - X0 + 1, nz = Z1 - Z0 + 1;
+        double[][] cost = new double[nx][nz];
+        int[][] from = new int[nx][nz];
+        for (double[] c : cost) java.util.Arrays.fill(c, Double.MAX_VALUE);
+        PriorityQueue<double[]> queue = new PriorityQueue<>((a, b) -> Double.compare(a[0], b[0]));
+        cost[x - X0][z - Z0] = 0;
+        from[x - X0][z - Z0] = -1;
+        queue.add(new double[] {0, x, z});
+        int[][] steps = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        while (!queue.isEmpty()) {
+            double[] q = queue.poll();
+            int cx = (int) q[1], cz = (int) q[2];
+            if (q[0] > cost[cx - X0][cz - Z0]) continue;
+            if (goal.test(cx, cz) && (cx != x || cz != z)) {
+                List<int[]> way = new ArrayList<>();
+                for (int at = (cx - X0) * nz + (cz - Z0); at >= 0; at = from[at / nz][at % nz]) way.add(new int[] {at / nz + X0, at % nz + Z0});
+                return way;
+            }
+            for (int[] s : steps) {
+                int ax = cx + s[0], az = cz + s[1];
+                if (ax < X0 || ax > X1 || az < Z0 || az > Z1 || blocked[ax - X0][az - Z0]) continue;
+                double c = q[0] + 1 + 4 * noise(ax, az);
+                if (c < cost[ax - X0][az - Z0]) {
+                    cost[ax - X0][az - Z0] = c;
+                    from[ax - X0][az - Z0] = (cx - X0) * nz + (cz - Z0);
+                    queue.add(new double[] {c, ax, az});
+                }
+            }
+        }
+        return List.of();
+    }
+
+    /** Paves a way as a lane {@code radius} wide each side of its line. */
+    private void pave(List<int[]> way, double radius) {
+        int r = (int) Math.ceil(radius);
+        for (int[] p : way)
+            for (int dx = -r; dx <= r; dx++)
+                for (int dz = -r; dz <= r; dz++) {
+                    int x = p[0] + dx, z = p[1] + dz;
+                    if (Math.hypot(dx, dz) > radius || x < X0 || x > X1 || z < Z0 || z > Z1 || blocked[x - X0][z - Z0]) continue;
+                    if (cells[x - X0][z - Z0] == FREE) cells[x - X0][z - Z0] = STREET;
+                }
+        if (!way.isEmpty()) lanes++;
+    }
+
+    /** The open cell just inside a gate. */
+    private int[] inner(int[] g) {
+        return switch (g[0]) {
+            case NORTH -> new int[] {g[1], Z0};
+            case SOUTH -> new int[] {g[1], Z1};
+            case WEST -> new int[] {X0, g[1]};
+            default -> new int[] {X1, g[1]};
+        };
+    }
+
+    private void layout() {
+        // the square, the church on one side of it and the mayor on another: tried at random spots till all fit
+        for (int attempt = 0; attempt < 400; attempt++) {
+            sx = X0 + 12 + random.nextInt(Math.max(1, X1 - X0 - 23));
+            sz = Z0 + 12 + random.nextInt(Math.max(1, Z1 - Z0 - 23));
+            if (sx - rx < X0 + 4 || sx + rx > X1 - 4 || sz - rz < Z0 + 5 || sz + rz > Z1 - 4) continue;
+            int cs = random.nextInt(4), ms = (cs + 1 + random.nextInt(3)) % 4;
+            int[] church = plotBySquare(cs, 13, 19, 6, 3), mayor = plotBySquare(ms, 9, 9, 4, 1);
+            if (church == null || mayor == null || overlaps(church, mayor)) continue;
+            churchPlot = church;
+            mayorPlot = mayor;
+            for (int is = 0; is < 4 && innPlot == null; is++) { // the inn on a third side if there is room
+                int[] inn = is == cs || is == ms ? null : plotBySquare(is, 9, 9, 4, 1);
+                if (inn != null && !overlaps(inn, church) && !overlaps(inn, mayor)) innPlot = inn;
+            }
+            break;
+        }
+        for (int x = X0; x <= X1; x++)
+            for (int z = Z0; z <= Z1; z++) {
+                int c = FREE;
+                if (x <= X0 + 1 || x >= X1 - 1 || z <= Z0 + 1 || z >= Z1 - 1) c = STREET; // the lane inside the wall
+                if (inSquare(x, z)) c = SQUARE;
+                // room round the corner towers and the gatehouses, and a way round each
+                double corner = Math.min(Math.min(Math.hypot(x - xw, z), Math.hypot(x - xe, z)), Math.min(Math.hypot(x - xw, depth - z), Math.hypot(x - xe, depth - z)));
+                boolean tower = corner <= 6.8, round = corner <= 8.6;
+                for (int[] g : gates) {
+                    int[] uv = fromGate(g, x, z);
+                    int u = Math.abs(uv[0]);
+                    if (u >= 4 && u <= 11 && uv[1] <= 3) tower = true;
+                    if (u >= 3 && u <= 12 && uv[1] <= 5) round = true;
+                }
+                if (round && c != SQUARE) c = STREET;
+                if (tower) {
+                    c = TAKEN;
+                    blocked[x - X0][z - Z0] = true;
+                }
+                cells[x - X0][z - Z0] = c;
+            }
+        // the open ground before the church and the mayor's door belongs to the square
+        if (churchPlot != null) front(churchPlot, 3);
+        if (mayorPlot != null) front(mayorPlot, 1);
+        if (innPlot != null) front(innPlot, 2);
+        for (int[] plot : new int[][] {churchPlot, mayorPlot, innPlot}) if (plot != null) keep(plot, true);
+        // main lanes from each gate to the square, streets from the square out to the wall, then alleys into every deep block
+        for (int[] g : gates) {
+            int[] s = inner(g);
+            List<int[]> way = route(s[0], s[1], (x, z) -> cells[x - X0][z - Z0] == SQUARE);
+            pave(way, rx >= 11 ? 2.0 : 1.6);
+            ways.add(way);
+        }
+        int streets = 2 + (int) (rx / 6);
+        for (int i = 0; i < streets; i++) {
+            int side = random.nextInt(4), along = random.nextInt(100);
+            int x = side == WEST ? X0 : side == EAST ? X1 : X0 + 4 + along * (X1 - X0 - 8) / 100;
+            int z = side == NORTH ? Z0 : side == SOUTH ? Z1 : Z0 + 4 + along * (Z1 - Z0 - 8) / 100;
+            if (blocked[x - X0][z - Z0]) continue;
+            List<int[]> way = route(x, z, (cx, cz) -> cells[cx - X0][cz - Z0] == SQUARE);
+            pave(way, 1.6);
+            ways.add(way);
+        }
+        for (int i = 0; i < 80; i++) {
+            int[] far = farthest();
+            if (far[2] <= 9) break;
+            pave(route(far[0], far[1], (x, z) -> cells[x - X0][z - Z0] == STREET || cells[x - X0][z - Z0] == SQUARE), 1.2);
+        }
+        for (int[] plot : new int[][] {churchPlot, mayorPlot, innPlot}) if (plot != null) keep(plot, false);
+    }
+
+    /** Marks the rows before a kept plot's front as square, each column on until it meets the square itself. */
+    private void front(int[] plot, int rows) {
+        Rotation r = Rotation.values()[plot[2]];
+        for (int x = -1; x <= plot[3]; x++)
+            for (int z = -1; z >= -rows - 8; z--) {
+                BlockPos c = turned(plot[0], plot[1], r, x, z);
+                if (c.getX() < X0 || c.getX() > X1 || c.getZ() < Z0 || c.getZ() > Z1 || blocked[c.getX() - X0][c.getZ() - Z0]) break;
+                if (z < -rows && inSquare(c.getX(), c.getZ())) break;
+                cells[c.getX() - X0][c.getZ() - Z0] = SQUARE;
+            }
+    }
+
+    /** The free cell farthest (by steps) from any open ground, round blocked cells: {x, z, steps}. */
+    private int[] farthest() {
+        int nx = X1 - X0 + 1, nz = Z1 - Z0 + 1;
+        int[][] dist = new int[nx][nz];
+        java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
+        for (int x = 0; x < nx; x++)
+            for (int z = 0; z < nz; z++) {
+                boolean open = cells[x][z] == STREET || cells[x][z] == SQUARE;
+                dist[x][z] = open ? 0 : Integer.MAX_VALUE;
+                if (open) todo.add(new int[] {x, z});
+            }
+        int[] best = {0, 0, 0};
+        while (!todo.isEmpty()) {
+            int[] c = todo.poll();
+            for (int[] s : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + s[0], z = c[1] + s[1];
+                if (x < 0 || z < 0 || x >= nx || z >= nz || blocked[x][z] || dist[x][z] != Integer.MAX_VALUE) continue;
+                dist[x][z] = dist[c[0]][c[1]] + 1;
+                if (dist[x][z] > best[2]) best = new int[] {x + X0, z + Z0, dist[x][z]};
+                todo.add(new int[] {x, z});
+            }
+        }
+        return best;
+    }
+
+    // ---- the ground ----
+
+    /**
+     * The town's ground: the land smoothed, held level near the wall (the wall stands on local y 0), the square flat, and no
+     * step between neighbours over half a block.
+     */
+    private void heights() {
+        int nx = xe - xw + 1, nz = depth + 1, r = 3;
+        double[][] blur = new double[nx][nz];
+        for (int x = 0; x < nx; x++)
+            for (int z = 0; z < nz; z++) {
+                double sum = 0;
+                int n = 0;
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dz = -r; dz <= r; dz++)
+                        if (inside(x + xw + dx, z + dz)) {
+                            sum += terrain.applyAsInt(x + xw + dx, z + dz);
+                            n++;
+                        }
+                blur[x][z] = sum / n;
+            }
+        boolean[][] pinned = new boolean[nx][nz];
+        for (int x = 0; x < nx; x++)
+            for (int z = 0; z < nz; z++) {
+                int edge = Math.min(Math.min(x, nx - 1 - x), Math.min(z, nz - 1 - z));
+                double w = Math.max(0, Math.min(1, (edge - 6) / 8.0));
+                h2[x][z] = (int) Math.round(2 * w * blur[x][z]);
+                pinned[x][z] = edge <= 5;
+            }
+        square = 2 * Math.round(h2[sx - xw][sz] / 2f);
+        for (int x = X0; x <= X1; x++)
+            for (int z = Z0; z <= Z1; z++)
+                if (cell(x, z) == SQUARE) {
+                    h2[x - xw][z] = square;
+                    pinned[x - xw][z] = true;
+                }
+        // no step over half a block: the highest such ground under the wish (each cell lowered to its neighbours + 1), but
+        // never below the slopes falling away from the pinned cells, so they keep their heights. Both are exact two-pass sweeps.
+        int[][] low = new int[nx][nz];
+        for (int x = 0; x < nx; x++)
+            for (int z = 0; z < nz; z++) low[x][z] = pinned[x][z] ? h2[x][z] : Integer.MIN_VALUE / 2;
+        sweep(h2, true);
+        sweep(low, false);
+        for (int x = 0; x < nx; x++) for (int z = 0; z < nz; z++) h2[x][z] = Math.max(h2[x][z], low[x][z]);
+    }
+
+    /** Lowers (or with {@code down} false raises) every cell to within 1 of its neighbours, by grid distance. */
+    private static void sweep(int[][] a, boolean down) {
+        int nx = a.length, nz = a[0].length, s = down ? 1 : -1;
+        for (int x = 0; x < nx; x++)
+            for (int z = 0; z < nz; z++) {
+                if (x > 0) a[x][z] = down ? Math.min(a[x][z], a[x - 1][z] + s) : Math.max(a[x][z], a[x - 1][z] + s);
+                if (z > 0) a[x][z] = down ? Math.min(a[x][z], a[x][z - 1] + s) : Math.max(a[x][z], a[x][z - 1] + s);
+            }
+        for (int x = nx - 1; x >= 0; x--)
+            for (int z = nz - 1; z >= 0; z--) {
+                if (x < nx - 1) a[x][z] = down ? Math.min(a[x][z], a[x + 1][z] + s) : Math.max(a[x][z], a[x + 1][z] + s);
+                if (z < nz - 1) a[x][z] = down ? Math.min(a[x][z], a[x][z + 1] + s) : Math.max(a[x][z], a[x][z + 1] + s);
+            }
+    }
+
+    // ---- plots ----
+
+    /** The town cell under local x,z of a plot anchored at ax,az and turned by r. */
+    private static BlockPos turned(int ax, int az, Rotation r, int x, int z) {
+        return new BlockPos(x, 0, z).rotate(r).offset(ax, 0, az);
+    }
+
+    private boolean free(int ax, int az, Rotation r, int w, int d) {
+        for (int x = 0; x < w; x++)
+            for (int z = 0; z < d; z++) {
+                BlockPos c = turned(ax, az, r, x, z);
+                if (cell(c.getX(), c.getZ()) != FREE) return false;
+            }
+        return true;
+    }
+
+    /** Takes the plot and gives it its floor (blocks over local y 0). */
+    private void take(int ax, int az, Rotation r, int w, int d, int floor) {
+        for (int x = 0; x < w; x++)
+            for (int z = 0; z < d; z++) {
+                BlockPos c = turned(ax, az, r, x, z);
+                cells[c.getX() - X0][c.getZ() - Z0] = TAKEN;
+                floor2[c.getX() - xw][c.getZ()] = 2 * floor;
+            }
+    }
+
+    /** How many of the plot's w columns have open ground right before the door side. */
+    private int frontage(int ax, int az, Rotation r, int w) {
+        int n = 0;
+        for (int x = 0; x < w; x++) {
+            BlockPos c = turned(ax, az, r, x, -1);
+            if (open(c.getX(), c.getZ())) n++;
+        }
+        return n;
+    }
+
+    /** A door column (1..w-2) with open ground before it: the middle of a wide house if it can, else at random; -1 if none. */
+    private int door(int ax, int az, Rotation r, int w) {
+        List<Integer> ok = new ArrayList<>();
+        for (int x = 1; x < w - 1; x++) {
+            BlockPos c = turned(ax, az, r, x, -1);
+            if (open(c.getX(), c.getZ())) ok.add(x);
+        }
+        if (ok.isEmpty()) return -1;
+        return w >= 7 && ok.contains(w / 2) && random.nextInt(5) < 2 ? w / 2 : ok.get(random.nextInt(ok.size()));
+    }
+
+    /** The floor that puts the door at the lane's height before column x: level with it, or half a block up from a slab. */
+    private int floorAt(int ax, int az, Rotation r, int x) {
+        BlockPos c = turned(ax, az, r, x, -1);
+        return Math.floorDiv(h(c.getX(), c.getZ()) + 1, 2);
+    }
+
+    /** The church on its kept plot, its tower looking onto the square. */
+    private void church() {
+        if (churchPlot == null) return;
+        int ax = churchPlot[0], az = churchPlot[1];
+        Rotation r = Rotation.values()[churchPlot[2]];
+        int floor = floorAt(ax, az, r, 6);
+        take(ax, az, r, 13, 19, floor);
+        buildings.add(() -> at(ax, floor, az, r).church());
+        BlockPos before = turned(ax, az, r, 6, -1);
+        doors.add(new int[] {before.getX(), before.getZ()});
+        landmarks++;
+        built.add("church@" + before.getX() + "," + before.getZ());
+    }
+
+    /** The mayor's house on its kept plot, facing the square. */
+    private void mayor() {
+        if (mayorPlot == null) return;
+        int ax = mayorPlot[0], az = mayorPlot[1];
+        Rotation r = Rotation.values()[mayorPlot[2]];
+        int floor = floorAt(ax, az, r, 4);
+        take(ax, az, r, 9, 9, floor);
+        buildings.add(() -> at(ax, floor, az, r).mayorHouse(9, 9));
+        BlockPos before = turned(ax, az, r, 4, -1);
+        doors.add(new int[] {before.getX(), before.getZ()});
+        houses++;
+        landmarks++;
+        built.add("mayor@" + before.getX() + "," + before.getZ());
+    }
+
+    /**
+     * The inn ({@code inn}), whose whole front looks onto the square, or the smithy, out on a lane: 9 x 9 plots, the first
+     * that fits.
+     */
+    private void landmark(boolean inn) {
+        int w = 9, d = 9;
+        if (inn && innPlot != null) {
+            int ax = innPlot[0], az = innPlot[1];
+            Rotation r = Rotation.values()[innPlot[2]];
+            int floor = floorAt(ax, az, r, 4);
+            take(ax, az, r, w, d, floor);
+            BlockPos before = turned(ax, az, r, 4, -1);
+            doors.add(new int[] {before.getX(), before.getZ()});
+            innAt = new int[] {ax, az};
+            buildings.add(() -> at(ax, floor, az, r).inn());
+            houses++;
+            landmarks++;
+            built.add("inn@" + before.getX() + "," + before.getZ());
+            return;
+        }
+        for (int z = Z0; z <= Z1; z++)
+            for (int x = X0; x <= X1; x++)
+                for (Rotation r : Rotation.values()) {
+                    if (!free(x, z, r, w, d)) continue;
+                    int front = 0; // all of it, or all but a corner
+                    for (int c = 0; c < w; c++) {
+                        BlockPos p = turned(x, z, r, c, -1);
+                        if (inn ? cell(p.getX(), p.getZ()) == SQUARE : open(p.getX(), p.getZ())) front++;
+                    }
+                    int door = inn ? 4 : 6; // the smithy's door is at the back of its open forge
+                    BlockPos before = turned(x, z, r, door, -1);
+                    // the inn: most of its front on the square, its door onto it
+                    if (inn ? front < 6 || cell(before.getX(), before.getZ()) != SQUARE : front < w - 1 || !open(before.getX(), before.getZ())) continue;
+                    int floor = floorAt(x, z, r, 4);
+                    take(x, z, r, w, d, floor);
+                    doors.add(new int[] {before.getX(), before.getZ()});
+                    if (inn) innAt = new int[] {x, z};
+                    int ax = x, az = z;
+                    buildings.add(() -> {
+                        Medieval at = at(ax, floor, az, r);
+                        if (inn) at.inn();
+                        else at.smithy();
+                    });
+                    houses++;
+                    landmarks++;
+                    built.add((inn ? "inn@" : "smithy@") + before.getX() + "," + before.getZ());
+                    return;
+                }
+    }
+
+    /**
+     * The storehouse: a 9 x 9 plot whose double doors (columns 4 and 5) open onto a lane, the one nearest a gate. Its spot
+     * inside the doors is kept for {@link #storehouse()}.
+     */
+    private void placeStorehouse() {
+        int w = 9, d = 9, best = Integer.MAX_VALUE;
+        int[] at = null;
+        for (int need = w - 1; at == null && need >= 2; need -= 3) // a whole front on a lane if any; in a crowded small town, just the doors'
+            for (int z = Z0; z <= Z1; z++)
+            for (int x = X0; x <= X1; x++)
+                for (Rotation r : Rotation.values()) {
+                    if (!free(x, z, r, w, d) || frontage(x, z, r, w) < need) continue;
+                    BlockPos a = turned(x, z, r, 4, -1), b = turned(x, z, r, 5, -1);
+                    if (!open(a.getX(), a.getZ()) || !open(b.getX(), b.getZ()) || h(a.getX(), a.getZ()) != h(b.getX(), b.getZ())) continue;
+                    for (int[] g : gates) {
+                        int[] c = inner(g);
+                        int dist = Math.abs(a.getX() - c[0]) + Math.abs(a.getZ() - c[1]);
+                        if (dist < best) {
+                            best = dist;
+                            at = new int[] {x, z, r.ordinal()};
+                        }
+                    }
+                }
+        if (at == null) return;
+        int ax = at[0], az = at[1];
+        Rotation r = Rotation.values()[at[2]];
+        int floor = floorAt(ax, az, r, 4);
+        take(ax, az, r, w, d, floor);
+        for (int c : new int[] {4, 5}) {
+            BlockPos before = turned(ax, az, r, c, -1);
+            doors.add(new int[] {before.getX(), before.getZ()});
+        }
+        BlockPos inside = turned(ax, az, r, 4, 1);
+        store = new BlockPos(inside.getX(), floor, inside.getZ());
+        buildings.add(() -> at(ax, floor, az, r).storehouse());
+        landmarks++;
+        built.add("storehouse@" + store.getX() + "," + store.getZ());
+    }
+
+    /**
+     * The storehouse's spot (local x, floor, z) on the floor just inside its doors: all its chests and barrels lie within 3
+     * blocks of it across and -1..+2 up. Null if no plot was found.
+     */
+    /** Inside the mayor's hall, by its door (local x, floor, z), or null where the town has none. */
+    public BlockPos mayorHall() {
+        if (mayorPlot == null) return null;
+        BlockPos c = turned(mayorPlot[0], mayorPlot[1], Rotation.values()[mayorPlot[2]], 4, 2);
+        return new BlockPos(c.getX(), Math.floorDiv(floor2[c.getX() - xw][c.getZ()], 2), c.getZ());
+    }
+
+    public BlockPos storehouse() {
+        return store;
+    }
+
+    /** The lanterns of the town's street lamps (local positions of the lantern blocks), square and gates included. */
+    public List<BlockPos> lamps() {
+        return lamps;
+    }
+
+    /** About sixteen points spread over the lanes and the square (local x, walk height, z): a sweeper's round. */
+    public List<BlockPos> beat() {
+        List<int[]> open = new ArrayList<>();
+        for (int x = X0; x <= X1; x++) for (int z = Z0; z <= Z1; z++) if (open(x, z)) open.add(new int[] {x, z});
+        List<int[]> picked = new ArrayList<>();
+        picked.add(inner(gates.getFirst()));
+        while (picked.size() < 16 && !open.isEmpty()) { // each next the open cell farthest from all picked so far
+            int[] far = null;
+            double most = -1;
+            for (int[] c : open) {
+                double near = Double.MAX_VALUE;
+                for (int[] q : picked) near = Math.min(near, Math.hypot(c[0] - q[0], c[1] - q[1]));
+                if (near > most) {
+                    most = near;
+                    far = c;
+                }
+            }
+            picked.add(far);
+        }
+        List<BlockPos> out = new ArrayList<>();
+        for (int[] c : picked) out.add(new BlockPos(c[0], Math.floorDiv(h(c[0], c[1]), 2), c[1]));
+        return out;
+    }
+
+    /** A spot on the road six blocks outside the main gate (local x, walk height, z). */
+    public BlockPos outsideGate() {
+        return new BlockPos(0, outside(0, -6), -6);
+    }
+
+    /**
+     * Lamp posts beside each gate and every dozen steps or so along the main lanes and streets, on a level cell at the lane's
+     * edge (a house, yard or wall behind it), never before a door, at least eight apart.
+     */
+    private void streetLamps() {
+        java.util.Set<Long> nearDoor = new java.util.HashSet<>();
+        for (int[] d : doors) for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) nearDoor.add(BlockPos.asLong(d[0] + dx, 0, d[1] + dz));
+        List<int[]> spots = new ArrayList<>();
+        for (int[] g : gates)
+            for (int u : new int[] {-3, 3}) {
+                int x = switch (g[0]) { case NORTH, SOUTH -> g[1] + u; case WEST -> xw + 4; default -> xe - 4; };
+                int z = switch (g[0]) { case NORTH -> 4; case SOUTH -> depth - 4; default -> g[1] + u; };
+                spots.add(new int[] {x, z});
+            }
+        for (int[] c : spots) lamp(c[0], c[1], nearDoor);
+        for (List<int[]> way : ways) // along each way, the first good edge cell once ten steps have passed since the last lamp
+            for (int i = 0, since = 6; i < way.size(); i++, since++) {
+                if (since < 10) continue;
+                search:
+                for (int reach = 1; reach <= 3; reach++)
+                    for (int[] s : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                        int x = way.get(i)[0] + s[0] * reach, z = way.get(i)[1] + s[1] * reach;
+                        if (cell(x, z) == STREET && !open(x + s[0], z + s[1]) && lamp(x, z, nearDoor)) {
+                            since = 0;
+                            break search;
+                        }
+                    }
+            }
+    }
+
+    /** A lamp post on x,z if it is open, level, clear of doors and eight from the next lamp. */
+    private boolean lamp(int x, int z, java.util.Set<Long> nearDoor) {
+        int g = h(x, z);
+        if (!open(x, z) || g % 2 != 0 || nearDoor.contains(BlockPos.asLong(x, 0, z))) return false;
+        for (BlockPos l : lamps) if (Math.hypot(l.getX() - x, l.getZ() - z) < 8) return false;
+        at(x, g / 2, z, Rotation.NONE).lampPost();
+        lamps.add(new BlockPos(x, g / 2 + 3, z));
+        return true;
+    }
+
+    /** Plots every free spot facing a lane. Scanning cell by cell makes each house land against the one before. */
+    private void fill(int slack) {
+        int[][] sizes = {{7, 9}, {7, 7}, {5, 9}, {5, 7}, {9, 7}, {5, 6}, {5, 5}, {5, 4}, {3, 7}, {3, 5}, {3, 4}};
+        Rotation[] turns = Rotation.values();
+        for (int z = Z0; z <= Z1; z++)
+            for (int x = X0; x <= X1; x++)
+                for (Rotation r : turns) {
+                    int first = random.nextInt(4); // so the widths along a lane vary
+                    for (int i = 0; i < sizes.length; i++) {
+                        int[] size = sizes[i < 4 ? (first + i) % 4 : i];
+                        int w = size[0], d = size[1];
+                        if (!free(x, z, r, w, d)) continue;
+                        int front = frontage(x, z, r, w);
+                        if (front < (slack == 2 ? w - 1 : slack == 1 ? (w + 1) / 2 : 1)) continue;
+                        int door = door(x, z, r, w);
+                        if (door < 0) continue; // its only open ground is at a corner: no door can open onto it
+                        int floor = floorAt(x, z, r, door);
+                        boolean[] flush = new boolean[w]; // where the lane runs level with the floor, a plinth can stand on it
+                        for (int c = 0; c < w; c++) {
+                            BlockPos p = turned(x, z, r, c, -1);
+                            flush[c] = open(p.getX(), p.getZ()) && h(p.getX(), p.getZ()) == 2 * floor;
+                        }
+                        take(x, z, r, w, d, floor);
+                        BlockPos before = turned(x, z, r, door, -1);
+                        doors.add(new int[] {before.getX(), before.getZ()});
+                        boolean steep = random.nextInt(3) > 0;
+                        var house = new Medieval.House(w, d, w >= 7 && random.nextInt(3) == 0 || random.nextInt(5) == 0 ? 2 : 1,
+                                random.nextInt(3), random.nextInt(4) == 0, steep, random.nextInt(10) < 3,
+                                roof(m.style, random.nextInt(ROOFS.length)), plaster(m.style, random.nextInt(PLASTERS.length)));
+                        // lean out only over open lane, never into a neighbour round the corner (the roof reaches one further)
+                        boolean jetty = front == w;
+                        int seed = random.nextInt(100000), ax = x, az = z;
+                        buildings.add(() -> at(ax, floor, az, r).house(house, jetty, seed, door, flush));
+                        houses++;
+                        break;
+                    }
+                }
+    }
+
+    /**
+     * Earthworks inside the wall: land above a cell's height dug away, below it filled; under houses with masonry, so a
+     * house that stands higher than the lane beside it shows a stone foot.
+     */
+    private void shape() {
+        // outside the wall: level at its foot, sloping back to the land; under the wall a stone footing down to the ground
+        for (int x = xw - MARGIN; x <= xe + MARGIN; x++)
+            for (int z = -MARGIN; z <= depth + MARGIN; z++) {
+                if (x > xw && x < xe && z > 0 && z < depth || !reworked(x, z)) continue;
+                int t = outside(x, z), old = terrain.applyAsInt(x, z);
+                boolean wall = Math.max(Math.max(xw - x, x - xe), Math.max(-z, z - depth)) <= 5;
+                Medieval at = at(x, 0, z, Rotation.NONE);
+                for (int y = t; y < old; y++) at.block(0, y, 0, "air");
+                for (int y = Math.min(old, t - 1); y < t; y++) {
+                    if (wall && y < t - 1) at.masonry(0, y, 0);
+                    else at.block(0, y, 0, y == t - 1 ? "grass_block" : "dirt");
+                }
+            }
+        for (int x = xw + 1; x < xe; x++)
+            for (int z = 1; z < depth; z++) {
+                boolean house = floor2[x - xw][z] != NONE;
+                int base = base(x, z), old = terrain.applyAsInt(x, z);
+                int low = Math.min(Math.min(base(x - 1, z), base(x + 1, z)), Math.min(base(x, z - 1), base(x, z + 1)));
+                Medieval at = at(x, 0, z, Rotation.NONE);
+                // shortcut: digs only to the old ground's height, so trees stay; clear the plot when building on real land
+                for (int y = base; y < old; y++) at.block(0, y, 0, "air");
+                // filled up, and wherever a lower neighbour would bare the old earth in the side: stone
+                for (int y = Math.min(old, low); y <= base - 2; y++) {
+                    if (house || y >= base - 3 || y >= low - 1) at.masonry(0, y, 0);
+                    else at.block(0, y, 0, "dirt");
+                }
+            }
+    }
+
+    /** The block a cell's ground (or a house's floor) stands on top of, plus one. */
+    private int base(int x, int z) {
+        int f = inside(x, z) ? floor2[x - xw][z] : NONE;
+        return Math.floorDiv(f != NONE ? f : h(x, z), 2);
+    }
+
+    /** Paving everywhere, half steps as slabs; what no house took becomes yards, with clutter against the walls. */
+    private void ground() {
+        for (int x = xw + 1; x < xe; x++)
+            for (int z = 1; z < depth; z++) {
+                int c = cell(x, z);
+                if (c == TAKEN && floor2[x - xw][z] != NONE) continue;
+                int g = h(x, z);
+                Medieval at = at(x, Math.floorDiv(g, 2), z, Rotation.NONE);
+                if (g % 2 != 0) at.halfPaving(c == SQUARE);
+                else {
+                    boolean edge = h(x - 1, z) < g || h(x + 1, z) < g || h(x, z - 1) < g || h(x, z + 1) < g;
+                    at.paving(c == SQUARE, edge);
+                    if (c == FREE && random.nextInt(7) == 0) at.yardThing(random.nextInt(6));
+                }
+            }
+        for (int[] g : gates) // the road out of each gate
+            for (int v = 0; v <= 14; v++)
+                for (int u = -2; u <= 2; u++) {
+                    int x = g[0] == WEST ? xw - v : g[0] == EAST ? xe + v : g[1] + u;
+                    int z = g[0] == NORTH ? -v : g[0] == SOUTH ? depth + v : g[1] + u;
+                    at(x, outside(x, z), z, Rotation.NONE).paving(false); // following the land past the wall's foot
+                }
+    }
+
+    private void market() {
+        int y = square / 2;
+        double kx = rx / 14, kz = rz / 10;
+        at(sx, y, sz, Rotation.NONE).well();
+        String[] colours = {"red", "blue", "yellow", "green"};
+        int[][] stalls = {{-8, -4}, {4, -4}, {-8, 3}, {5, 3}};
+        for (int i = 0; i < (rx >= 11 ? 4 : 2); i++) // a small square has room for two
+            at(sx + (int) Math.round(stalls[i][0] * kx), y, sz + (int) Math.round(stalls[i][1] * kz), Rotation.NONE).stall(colours[i], i);
+        for (int[] lamp : new int[][] {{-10, 0}, {10, 0}, {0, -6}, {0, 6}}) {
+            int lx = sx + (int) Math.round(lamp[0] * kx), lz = sz + (int) Math.round(lamp[1] * kz);
+            at(lx, y, lz, Rotation.NONE).lampPost();
+            lamps.add(new BlockPos(lx, y + 3, lz));
+        }
+    }
+
+    /** The wall round all four sides, broken by the gates, with a round tower on each corner. */
+    private void walls() {
+        for (int side = 0; side < 4; side++) {
+            boolean alongX = side == NORTH || side == SOUTH;
+            int lo = (alongX ? xw : 0) + 4, hi = (alongX ? xe : depth) - 4;
+            List<int[]> gaps = new ArrayList<>();
+            for (int[] g : gates) if (g[0] == side) gaps.add(new int[] {g[1] - 10, g[1] + 10});
+            gaps.sort((a, b) -> a[0] - b[0]);
+            int a = lo;
+            for (int[] gap : gaps) {
+                segment(side, a, gap[0] - 1);
+                a = gap[1] + 1;
+            }
+            segment(side, a, hi);
+        }
+        for (int[] g : gates)
+            switch (g[0]) {
+                case NORTH -> at(g[1], 0, 0, Rotation.NONE).gatehouse("red");
+                case SOUTH -> at(g[1], 0, depth, Rotation.CLOCKWISE_180).gatehouse("red");
+                case WEST -> at(xw, 0, g[1], Rotation.COUNTERCLOCKWISE_90).gatehouse("red");
+                default -> at(xe, 0, g[1], Rotation.CLOCKWISE_90).gatehouse("red");
+            }
+        for (int x : new int[] {xw, xe}) for (int z : new int[] {0, depth}) at(x, 0, z, Rotation.NONE).tower(4.4, 12, "red");
+    }
+
+    /** A stretch of wall on one side, from a to b along it. */
+    private void segment(int side, int a, int b) {
+        if (b < a) return;
+        int n = b - a + 1;
+        switch (side) {
+            case NORTH -> at(a, 0, 0, Rotation.NONE).wall(n);
+            case SOUTH -> at(b, 0, depth, Rotation.CLOCKWISE_180).wall(n);
+            case WEST -> at(xw, 0, b, Rotation.COUNTERCLOCKWISE_90).wall(n);
+            default -> at(xe, 0, a, Rotation.CLOCKWISE_90).wall(n);
+        }
+    }
+
+    /** Self-check for the sample command: how dense it came out, how hilly, and that no neighbouring cells differ by over a half step. */
+    public List<String> report() {
+        int[] n = new int[4];
+        for (int[] column : cells) for (int c : column) n[c]++;
+        int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, steep = 0;
+        for (int x = xw; x <= xe; x++)
+            for (int z = 0; z <= depth; z++) {
+                lo = Math.min(lo, h(x, z));
+                hi = Math.max(hi, h(x, z));
+                if (x < xe && Math.abs(h(x, z) - h(x + 1, z)) > 1 || z < depth && Math.abs(h(x, z) - h(x, z + 1)) > 1) steep++;
+            }
+        // every door's lane joined to the main gate's over open ground
+        boolean[][] seen = new boolean[X1 - X0 + 1][Z1 - Z0 + 1];
+        java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
+        todo.add(new int[] {0, Z0});
+        seen[-X0][0] = true;
+        while (!todo.isEmpty()) {
+            int[] c = todo.poll();
+            for (int[] s : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = c[0] + s[0], z = c[1] + s[1];
+                if (!open(x, z) || seen[x - X0][z - Z0]) continue;
+                seen[x - X0][z - Z0] = true;
+                todo.add(new int[] {x, z});
+            }
+        }
+        int cut = 0;
+        StringBuilder where = new StringBuilder();
+        for (int[] d : doors)
+            if (!open(d[0], d[1]) || !seen[d[0] - X0][d[1] - Z0]) {
+                cut++;
+                where.append(' ').append(d[0]).append(',').append(d[1]).append(open(d[0], d[1]) ? "" : "(shut)");
+            }
+        List<String> out = new ArrayList<>();
+        out.add((xe - xw) + "x" + depth + ", " + gates.size() + " gates, " + lanes + " lanes, " + houses + " houses, "
+                + (n[STREET] + n[SQUARE]) + " street cells, " + n[FREE] + " yard cells, ground " + lo / 2.0 + ".." + hi / 2.0
+                + ", steep joints " + steep + ", landmarks " + built + ", square at " + sx + "," + sz + " y " + square / 2
+                + ", beds " + m.beds + ", work blocks " + m.jobs + ", lamps " + lamps.size() + ", doors cut off " + cut + "/" + doors.size() + where);
+        return out;
+    }
+}

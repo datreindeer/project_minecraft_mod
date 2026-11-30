@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "mechanical:mint_leaves",
+    "count": 12
+  },
+  "gives": {
+    "id": "mechanical:copper_coin",
+    "count": 3
+  },
+  "max_uses": 16,
+  "xp": 10,
+  "reputation_discount": 0.05
+}

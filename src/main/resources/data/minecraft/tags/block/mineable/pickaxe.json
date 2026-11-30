@@ -593,6 +593,7 @@
     "mechanical:electrum_block",
     "mechanical:soapstone_tool_rod_mold",
     "mechanical:soapstone_bolt_heads_mold",
-    "mechanical:soapstone_tuyere_mold"
+    "mechanical:soapstone_tuyere_mold",
+    "mechanical:bread_oven"
   ]
 }

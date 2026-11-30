@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * a felled one is hewn up and taken; then
  * they carry the wood home to feed the fire ({@link Tribesperson#carryingWood}).
  */
-class ChopWoodGoal extends Goal {
+public class ChopWoodGoal extends Goal {
     private static final int RANGE = 14, SWINGS = 14;
     private final Tribesperson mob;
     private BlockPos target;
@@ -51,7 +51,7 @@ class ChopWoodGoal extends Goal {
     }
 
     /** The foot of a tree that grew: a column of one kind of log standing on soil, with natural (not placed) leaves round its top. */
-    static boolean naturalTrunk(Level level, BlockPos foot) {
+    public static boolean naturalTrunk(Level level, BlockPos foot) {
         BlockState s = level.getBlockState(foot);
         if (!s.is(BlockTags.LOGS) || !level.getBlockState(foot.below()).is(BlockTags.SUBSTRATE_OVERWORLD)) return false;
         BlockPos.MutableBlockPos top = foot.mutable();

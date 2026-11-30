@@ -1,0 +1,102 @@
+package com.mechanical.client.village;
+
+import java.util.List;
+
+import com.mechanical.Mechanical;
+import com.mechanical.village.TownFolk;
+import com.mechanical.village.TownMayor;
+import com.mechanical.village.TownWorker;
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+
+/**
+ * The mayor and the town workers on {@link VillagerArmsModel}: a plains villager with their clothes as an overlay painted to
+ * the villager layout (scripts/gen_town_folk.py): the mayor's crimson fur-trimmed robe, chain of office and velvet cap; each
+ * worker the dress of his trade. The workers hold their tools (TownWorker sets them in hand).
+ */
+public final class TownFolkRenderers {
+    private static final Identifier PLAINS = Identifier.withDefaultNamespace("textures/entity/villager/type/plains.png");
+
+    private static Identifier tex(String name) {
+        return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/town/" + name + ".png");
+    }
+
+    public static class Mayor extends VillagerArmsRenderer<TownMayor, VillagerArmsRenderState> {
+        public Mayor(EntityRendererProvider.Context context) {
+            super(context);
+            addLayer(new Overlays<>(this, List.of(PLAINS, tex("mayor"))));
+            addLayer(new MayorCapeLayer(this, context));
+        }
+
+        @Override
+        public Identifier getTextureLocation(VillagerArmsRenderState state) {
+            return VILLAGER_BASE;
+        }
+
+        @Override
+        public VillagerArmsRenderState createRenderState() {
+            return new VillagerArmsRenderState();
+        }
+    }
+
+    /** A worker's state: which trade's clothes to draw. */
+    public static class WorkerState extends VillagerArmsRenderState {
+        public int role;
+    }
+
+    public static class Worker extends VillagerArmsRenderer<TownWorker, WorkerState> {
+        private static final List<Identifier> CLOTHES = java.util.Arrays.stream(TownWorker.Role.values()).map(r -> tex("worker_" + r.id())).toList();
+
+        public Worker(EntityRendererProvider.Context context) {
+            super(context);
+            addLayer(new Overlays<>(this, List.of(PLAINS)));
+            addLayer(new RenderLayer<WorkerState, VillagerArmsModel<WorkerState>>(this) {
+                @Override
+                public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, WorkerState state, float yRot, float xRot) {
+                    if (!state.isInvisible) renderColoredCutoutModel(getParentModel(), CLOTHES.get(state.role), poseStack, collector, light, state, -1, 2);
+                }
+            });
+        }
+
+        @Override
+        public void extractRenderState(TownWorker worker, WorkerState state, float partialTicks) {
+            super.extractRenderState(worker, state, partialTicks);
+            state.role = worker.role().ordinal();
+        }
+
+        @Override
+        public Identifier getTextureLocation(WorkerState state) {
+            return VILLAGER_BASE;
+        }
+
+        @Override
+        public WorkerState createRenderState() {
+            return new WorkerState();
+        }
+    }
+
+    @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
+    static final class Registration {
+        @SubscribeEvent
+        static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+            event.registerEntityRenderer(TownFolk.MAYOR.get(), Mayor::new);
+            event.registerEntityRenderer(TownFolk.WORKER.get(), Worker::new);
+        }
+
+        @SubscribeEvent
+        static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+            event.registerLayerDefinition(MayorCapeLayer.LAYER, MayorCapeLayer::createLayer);
+        }
+    }
+
+    private TownFolkRenderers() {}
+}

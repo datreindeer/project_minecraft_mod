@@ -1,0 +1,1294 @@
+package com.mechanical.village;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * The medieval look of the plains towns (docs/villages-plan.md): houses, town wall, round towers and the gatehouse, as
+ * block plans. Everything is drawn in local coordinates (y 0 = the first block above the ground, front/outside toward -z)
+ * and turned into place by {@link #at}.
+ */
+public final class Medieval {
+    /**
+     * The climate a town is built for: the temperate timber town, the desert's sandstone and mud brick with flat roofs, or
+     * the savanna's acacia frames, daub and thatch. The same streets, wall and people.
+     */
+    public enum Style { TEMPERATE, DESERT, SAVANNA }
+
+    /** The blocks drawn so far, in the order they are placed. */
+    public final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
+    public final Style style;
+    /** Block ids the style puts in place of the temperate ones the shared plans name (properties kept). */
+    private final Map<String, String> swap = new java.util.HashMap<>();
+
+    private BlockPos origin = BlockPos.ZERO;
+    private Rotation rotation = Rotation.NONE;
+
+    public Medieval() {
+        this(Style.TEMPERATE);
+    }
+
+    public Medieval(Style style) {
+        this.style = style;
+        if (style == Style.DESERT) {
+            swap.putAll(Map.of("stone_bricks", "cut_sandstone", "stone_brick_stairs", "sandstone_stairs", "stone_brick_slab", "cut_sandstone_slab",
+                    "stone_brick_wall", "sandstone_wall", "cobblestone_stairs", "smooth_sandstone_stairs", "cobblestone_wall", "sandstone_wall",
+                    "cobblestone", "sandstone", "chiseled_stone_bricks", "chiseled_sandstone", "polished_andesite", "smooth_sandstone", "andesite", "smooth_sandstone"));
+            swap.putAll(Map.of("calcite", "smooth_sandstone", "grass_block", "sand", "dirt", "sandstone", "pumpkin", "decorated_pot"));
+        } else if (style == Style.SAVANNA) {
+            // acacia for the light wood and the frames; dark oak stays for doors, hoods and brackets, so not all of it is orange
+            for (String part : new String[] {"_planks", "_stairs", "_slab", "_fence", "_trapdoor", "_door", "_wall_hanging_sign", "_pressure_plate", "_log"})
+                swap.put("spruce" + part, "acacia" + part);
+            for (String wood : new String[] {"spruce", "dark_oak"}) swap.put("stripped_" + wood + "_log", "stripped_acacia_log");
+            swap.put("dark_oak_log", "acacia_log");
+            swap.putAll(Map.of("stone_bricks", "mud_bricks", "stone_brick_stairs", "mud_brick_stairs", "stone_brick_slab", "mud_brick_slab",
+                    "stone_brick_wall", "mud_brick_wall", "chiseled_stone_bricks", "mechanical:adobe_bricks", "polished_andesite", "packed_mud",
+                    "andesite", "granite", "calcite", "mechanical:wattle_and_daub", "oak_log", "acacia_log"));
+            swap.putAll(Map.of("deepslate_tile_stairs", "mechanical:reed_thatch_stairs", "deepslate_tiles", "mechanical:reed_thatch",
+                    "cobbled_deepslate_stairs", "mechanical:reed_thatch_stairs", "polished_deepslate_stairs", "mechanical:reed_thatch_stairs",
+                    "bricks", "mud_bricks", "brick_stairs", "mud_brick_stairs", "brick_wall", "mud_brick_wall", "deepslate_tile_slab", "mechanical:reed_thatch_slab"));
+        }
+    }
+
+    /** Everything drawn after this is placed with local 0,0,0 on {@code o}, turned by {@code r} (CW90: front faces east). */
+    public Medieval at(BlockPos o, Rotation r) {
+        origin = o;
+        rotation = r;
+        return this;
+    }
+
+    private void put(int x, int y, int z, String spec) {
+        if (!swap.isEmpty()) {
+            int cut = spec.indexOf('[');
+            String to = swap.get(cut < 0 ? spec : spec.substring(0, cut));
+            if (to != null) spec = to + (cut < 0 ? "" : spec.substring(cut));
+        }
+        BlockState state;
+        try {
+            state = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, spec, false).blockState();
+        } catch (CommandSyntaxException e) {
+            throw new IllegalArgumentException(spec, e);
+        }
+        BlockPos p = origin.offset(new BlockPos(x, y, z).rotate(rotation));
+        blocks.remove(p); // re-inserted, so the later block is also placed later
+        blocks.put(p, state.rotate(rotation));
+    }
+
+    private void box(int x0, int y0, int z0, int x1, int y1, int z1, String spec) {
+        for (int y = y0; y <= y1; y++)
+            for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) put(x, y, z, spec);
+    }
+
+    private static int noise(int x, int y, int z) {
+        int h = x * 73428767 ^ y * 5237 ^ z * 912931;
+        return ((h ^ (h >>> 13)) * 1274126177 >>> 8) % 100;
+    }
+
+    /** Weathered masonry: darker, mossier and rougher near the ground. */
+    private void stone(int x, int y, int z) {
+        int n = noise(x + origin.getX(), y, z + origin.getZ());
+        String s;
+        if (style == Style.DESERT) s = y <= 1 ? n < 60 ? "sandstone" : n < 82 ? "cut_sandstone" : "smooth_sandstone"
+                : n < 64 ? "cut_sandstone" : n < 84 ? "sandstone" : "smooth_sandstone";
+        else if (style == Style.SAVANNA) s = y <= 1 ? n < 45 ? "cobblestone" : n < 70 ? "granite" : n < 85 ? "mossy_cobblestone" : "packed_mud" // a stone foot
+                : n < 62 ? "mud_bricks" : n < 78 ? "packed_mud" : n < 92 ? "mechanical:adobe_bricks" : "granite";
+        else if (y <= 1) s = n < 40 ? "cobblestone" : n < 58 ? "mossy_cobblestone" : n < 78 ? "stone_bricks" : n < 88 ? "mossy_stone_bricks" : "andesite";
+        else s = n < 74 ? "stone_bricks" : n < 82 ? "cracked_stone_bricks" : n < 90 ? "andesite" : n < 95 ? "cobblestone" : "mossy_stone_bricks";
+        put(x, y, z, s);
+    }
+
+    // ---- houses ----
+
+    private static final String PLASTER = "calcite";
+    /** The timber of the house being drawn: dark oak, or spruce for a lighter frame. */
+    private String BEAM = "dark_oak_log", POST = "stripped_dark_oak_log";
+
+    /** A beam lying along x or z. */
+    private String beam(char axis) {
+        return BEAM + "[axis=" + axis + "]";
+    }
+
+    /** A window in a side face (x). */
+    private void sideWindow(int x, int y, int z) {
+        put(x, y, z, "glass_pane[north=true,south=true]");
+    }
+
+    /** Weathered patches in a masonry roof: here and there an odd tile. */
+    private String mixed(String kind, int x, int y, int z) {
+        int n = noise(x + origin.getX() * 3, y + origin.getY(), z + origin.getZ() * 3);
+        return switch (kind) {
+            case "deepslate_tile" -> n < 10 ? "cobbled_deepslate" : n < 18 ? "polished_deepslate" : kind;
+            case "brick" -> n < 14 ? "mud_brick" : kind;
+            default -> kind;
+        };
+    }
+
+    /** The wood a roof is edged with, so its outline reads against the next roof. */
+    private static String trim(String roofKind) {
+        return roofKind.equals("dark_oak") ? "spruce" : roofKind.equals(THATCH) ? THATCH : "dark_oak";
+    }
+
+    /** The ridge of a wooden roof is capped in its trim wood, so seen from above the roofs part along a line. */
+    private static String ridgeCap(String roofKind, String here) {
+        return roofKind.endsWith("_tile") || roofKind.equals("brick") || roofKind.equals(THATCH) ? here : trim(roofKind);
+    }
+
+    /** The savanna's roofs: reed thatch, edged in acacia (the trim's dark oak, swapped). */
+    static final String THATCH = "mechanical:reed_thatch";
+
+    private static String solid(String roofKind) {
+        return switch (roofKind) {
+            case THATCH -> THATCH;
+            case "deepslate_tile" -> "deepslate_tiles";
+            case "brick" -> "bricks";
+            case "mud_brick" -> "mud_bricks";
+            case "cobbled_deepslate", "polished_deepslate" -> roofKind;
+            default -> roofKind + "_planks";
+        };
+    }
+
+    /**
+     * A gable roof with its ridge along z over x = 0..w-1 and z = z0..z1, its eaves one row above {@code top}. {@code rise} 2 is
+     * the steep town roof. It never leaves the walls sideways, so houses can stand wall to wall.
+     */
+    private void gableRoof(int w, int z0, int z1, int top, int rise, String kind) {
+        int mid = w / 2;
+        for (int z = z0; z <= z1; z++) {
+            String k = z == z0 || z == z1 ? trim(kind) : kind;
+            for (int i = 0; i < mid; i++) {
+                int y = top + 1 + rise * i;
+                for (int x : new int[] {i, w - 1 - i}) {
+                    String tile = i == 0 ? trim(kind) : k.equals(kind) ? mixed(kind, x, y, z) : k;
+                    put(x, y, z, tile + "_stairs[facing=" + (x == i ? "east" : "west") + "]");
+                    if (rise == 2 && i > 0) put(x, y - 1, z, solid(k));
+                }
+            }
+            int ridge = top + 1 + rise * mid;
+            String cap = ridgeCap(kind, k);
+            for (int y = ridge - rise + 1; y <= ridge; y++) put(mid, y, z, solid(y == ridge ? cap : k));
+            put(mid, ridge + 1, z, cap + "_slab");
+        }
+        int ridge = top + 1 + rise * mid; // a carved post on the front gable's tip
+        put(mid, ridge + 1, z0, solid(trim(kind)));
+        put(mid, ridge + 2, z0, (kind.equals(THATCH) ? "dark_oak" : trim(kind)) + "_fence");
+    }
+
+    /** Plaster and timber in the two gable triangles under {@link #gableRoof}, in the faces z = front and back. */
+    private void gables(int w, int front, int back, int top, int rise, String plaster) {
+        for (int x = 1; x < w - 1; x++) {
+            int i = Math.min(x, w - 1 - x);
+            int under = top + rise * i - (rise == 2 && x != w / 2 ? 1 : 0) - (x == w / 2 && rise == 2 ? 2 : 0);
+            for (int y = top + 1; y <= under; y++)
+                for (int z : new int[] {front, back}) put(x, y, z, y == top + 3 ? beam('x') : x == w / 2 ? POST : plaster);
+        }
+        if (rise * (w / 2) >= 4) put(w / 2, top + 2, front, "glass_pane[east=true,west=true]");
+    }
+
+    /** A 45 degree roof with its ridge along x, parallel to the street, eaves over z = z0..z1; gables in the side faces. */
+    private void sideRoof(int w, int d, int front, int z0, int z1, int top, String kind, String plaster) {
+        for (int z = z0; z <= z1; z++) {
+            int i = Math.min(z - z0, z1 - z), y = top + 1 + i;
+            boolean ridge = z - z0 == z1 - z;
+            for (int x = 0; x < w; x++) {
+                if (ridge) {
+                    put(x, y, z, solid(ridgeCap(kind, kind)));
+                    put(x, y + 1, z, ridgeCap(kind, kind) + "_slab");
+                } else put(x, y, z, (z == z0 ? trim(kind) : mixed(kind, x, y, z)) + "_stairs[facing=" + (z - z0 < z1 - z ? "south" : "north") + "]");
+            }
+            if (z >= front && z < d)
+                for (int x : new int[] {0, w - 1})
+                    for (int g = top + 1; g < y; g++) put(x, g, z, z == (z0 + z1) / 2 ? POST : plaster);
+        }
+    }
+
+    /** What makes one town house differ from the next. {@code ground}: 0 stone, 1 brick, 2 timbered. */
+    public record House(int w, int d, int storeys, int ground, boolean shop, boolean steep, boolean sideRidge, String roof, String plaster) {}
+
+    /**
+     * One house of a terrace: front at z = 0 toward the street, nothing outside x = 0..w-1 so it stands wall to wall with its
+     * neighbours. With {@code jetty} (the street is clear in front) the upper floors and roof lean out over it.
+     */
+    public Medieval house(House h, boolean jetty, int seed, int doorX, boolean[] flush) {
+        if (style == Style.DESERT) return desertHouse(h, jetty, seed, doorX, flush);
+        int w = h.w(), d = h.d(), top = 3 + 4 * h.storeys(), front = jetty ? -1 : 0;
+        boolean spruce = noise(seed, 9, 0) < 45;
+        BEAM = spruce ? "spruce_log" : "dark_oak_log";
+        POST = spruce ? "stripped_spruce_log" : "stripped_dark_oak_log";
+        box(0, -1, 0, w - 1, -1, d - 1, "spruce_planks");
+        String glass = "gray_stained_glass_pane[east=true,west=true]";
+        String[] shutterWoods = {"dark_oak", "mangrove", "crimson", "mangrove"};
+        String shutter = noise(seed, 13, 0) < 45 ? shutterWoods[noise(seed, 14, 0) % shutterWoods.length] + "_trapdoor[open=true,facing=north,half=bottom]" : null;
+        // ground floor: a stone, brick or timbered shell
+        for (int y = 0; y <= 3; y++)
+            for (int x = 0; x < w; x++)
+                for (int z = 0; z < d; z++) {
+                    if (x > 0 && x < w - 1 && z > 0 && z < d - 1) continue;
+                    boolean corner = (x == 0 || x == w - 1) && (z == 0 || z == d - 1);
+                    if (h.ground() == 0) stone(x, y, z);
+                    else if (h.ground() == 1) put(x, y, z, corner && y < 3 ? (noise(x, y, seed) < 50 ? "stone_bricks" : "andesite") // stone quoins
+                            : noise(x + seed, y, z) < 88 ? "bricks" : "granite");
+                    else put(x, y, z, y == 0 ? (noise(x + seed, 0, z) < 60 ? "cobblestone" : "stone_bricks") : corner ? BEAM
+                            : y == 3 ? beam(x == 0 || x == w - 1 ? 'z' : 'x') : h.plaster());
+                }
+        // windows set back into the wall under a timber lintel; a shop shows its goods over a counter
+        for (int x = 1; x < w - 1; x++) {
+            boolean window = h.shop() ? Math.abs(x - doorX) > 1 : Math.abs(x - doorX) > 1 && (x - doorX) % 2 == 0;
+            if (!window) continue;
+            put(x, 1, 1, glass);
+            put(x, 2, 1, glass);
+            put(x, 1, 0, h.shop() ? "spruce_trapdoor[half=bottom,facing=south]" : "air");
+            put(x, 2, 0, "air");
+            if (h.ground() < 2) put(x, 3, 0, beam('x'));
+            if (!h.shop() && shutter != null)
+                for (int s : new int[] {x - 1, x + 1})
+                    if (s > 0 && s < w - 1 && s != doorX) for (int y = 1; y <= 2; y++) put(s, y, -1, shutter);
+        }
+        // the door, set back a block in a timber frame
+        if (w >= 7) for (int x : new int[] {doorX - 1, doorX + 1}) for (int y = 0; y <= 2; y++) put(x, y, 0, POST);
+        put(doorX, 0, 0, "air");
+        put(doorX, 1, 0, "air");
+        door(doorX, 0, 1, noise(seed, 3, 0) < 50 ? "dark_oak" : "spruce");
+        put(doorX, 2, 0, beam('x'));
+        put(doorX, 2, 1, "dark_oak_planks");
+        if (h.ground() < 2) for (int x = 0; x < w; x++) if (x != doorX && flush[x]) put(x, 0, -1, (h.ground() == 0 ? "cobblestone" : "brick") + "_stairs[facing=south]");
+        // ivy creeping up the stone and brick fronts of the older houses
+        if (h.ground() < 2 && noise(seed, 11, 0) < 30)
+            for (int x = 0; x < w; x++) {
+                int up = noise(seed, 12, x) % 5 - 1;
+                if (Math.abs(x - doorX) > 1 && up > 0) for (int y = 1; y <= up; y++) put(x, y, -1, "vine[south=true]"); // above the plinth
+            }
+        // a shop hangs its sign out over the lane, on the far side from the door
+        // a shop, and now and then another house of a trade, hangs out a sign saying what is made there, away from the door
+        int job = job(h, seed);
+        if (h.shop() || job >= 0 && noise(seed, 10, 1) < 35)
+            sign(doorX > w / 2 ? 0 : w - 1, 2, -1, noise(seed, 10, 0) < 50 ? "spruce" : "dark_oak", job >= 0 ? TRADES[job] : "Goods");
+        if (!jetty) {
+            for (int x = Math.max(0, doorX - 1); x <= Math.min(w - 1, doorX + 1); x++) put(x, 2, -1, "dark_oak_slab[type=top]");
+            put(doorX, 3, -1, "dark_oak_stairs[facing=south,half=top]");
+        }
+        // the upper storeys: plaster between a few strong timbers, curved braces over the windows, painted shutters
+        // a post on the party wall at x = 0 (the next house's post closes the other side) and one mid way on a broad front
+        java.util.function.IntPredicate post = x -> x <= 0 || x >= w || w >= 7 && x == w / 2;
+        if (jetty) {
+            for (int x = 0; x < w; x++) if (post.test(x)) put(x, 3, -1, "dark_oak_stairs[facing=south,half=top]");
+            if (h.shop()) for (int x = 1; x < w - 1; x++) if (Math.abs(x - doorX) > 1 && !post.test(x)) put(x, 3, -1, "spruce_slab[type=top]");
+            if (noise(seed, 4, 0) < 40) put(1, 3, -1, "lantern[hanging=true]");
+        }
+        String brace = BEAM.replace("_log", "") + "_stairs[half=top,facing=";
+        String[] flowers = {"potted_poppy", "potted_cornflower", "potted_azure_bluet", "potted_red_tulip", "potted_allium", "potted_fern"};
+        for (int storey = 0; storey < h.storeys(); storey++) {
+            int floor = 4 + 4 * storey;
+            for (int x = 0; x < w; x++)
+                for (int z = front; z < d; z++)
+                    put(x, floor, z, z == front || z == d - 1 ? beam('x') : x == 0 || x == w - 1 ? beam('z') : "spruce_planks");
+            for (int y = floor + 1; y <= floor + 3; y++) {
+                int j = y - floor;
+                for (int z = front + 1; z < d - 1; z++)
+                    for (int x : new int[] {0, w - 1}) put(x, y, z, (z - front) % 3 == 0 ? POST : h.plaster());
+                for (int x = 0; x < w; x++) {
+                    if (post.test(x)) {
+                        for (int z : new int[] {front, d - 1}) put(x, y, z, x == 0 ? BEAM : POST);
+                        continue;
+                    }
+                    int a = x, b = x; // the bay x is in, between two posts
+                    while (!post.test(a - 1)) a--;
+                    while (!post.test(b + 1)) b++;
+                    boolean braced = b - a >= 2, edge = braced && (x == a || x == b);
+                    if (edge) {
+                        put(x, y, front, j == 3 ? brace + (x == a ? "west" : "east") + "]" : h.plaster());
+                        if (j == 3) put(x, y, front + 1, h.plaster()); // behind the brace's open corner
+                        put(x, y, d - 1, h.plaster());
+                    } else {
+                        put(x, y, front, j <= 2 ? "air" : h.plaster()); // the window sits a block back in its frame
+                        if (j <= 2) put(x, y, front + 1, glass);
+                        put(x, y, d - 1, j <= 2 ? "glass_pane[east=true,west=true]" : h.plaster());
+                    }
+                    if (shutter != null && j <= 2 && !braced && x == a) // a narrow window's shutters, folded back either side of it
+                        for (int s : new int[] {a - 1, b + 1}) if (s >= 0 && s < w) put(s, y, front - 1, shutter);
+                }
+            }
+            for (int x = 1; x < w - 1; x++) { // flower boxes under some windows
+                if (post.test(x) || noise(seed + storey, 5, x) >= 30) continue;
+                int a = x, b = x;
+                while (!post.test(a - 1)) a--;
+                while (!post.test(b + 1)) b++;
+                if (b - a >= 2 && (x == a || x == b)) continue;
+                put(x, floor, front - 1, "spruce_trapdoor[open=false,half=top,facing=south]");
+                put(x, floor + 1, front - 1, flowers[noise(seed, 7, x + storey) % flowers.length]);
+            }
+        }
+        int chimneyX = noise(seed, 6, 0) < 50 ? 0 : w - 1, chimneyZ = d - 3, chimneyTop;
+        if (h.sideRidge()) {
+            int z0 = jetty ? front - 1 : front;
+            sideRoof(w, d, front, z0, d - 1, top, h.roof(), h.plaster());
+            chimneyTop = top + 1 + Math.min(chimneyZ - z0, d - 1 - chimneyZ) + 3;
+            if (w >= 7 && d >= 7) { // a dormer on the slope over the street
+                int m = w / 2, fz = z0 + 1;
+                String t = trim(h.roof());
+                for (int y = top + 1; y <= top + 2; y++) {
+                    put(m - 1, y, fz, POST);
+                    put(m + 1, y, fz, POST);
+                    put(m, y, fz, "glass_pane[east=true,west=true]");
+                }
+                for (int z = fz; z <= fz + 1; z++) {
+                    put(m - 1, top + 3, z, t + "_stairs[facing=east]");
+                    put(m + 1, top + 3, z, t + "_stairs[facing=west]");
+                    put(m, top + 3, z, solid(t));
+                    put(m, top + 4, z, t + "_slab");
+                }
+            }
+        } else {
+            int rise = h.steep() && w <= 7 ? 2 : 1;
+            gableRoof(w, jetty ? front - 1 : front, d - 1, top, rise, h.roof());
+            gables(w, front, d - 1, top, rise, h.plaster());
+            chimneyTop = top + 4;
+            if (jetty) for (int x : new int[] {0, w - 1}) put(x, top, front - 1, trim(h.roof()) + "_stairs[half=top,facing=south]"); // brackets under the eaves
+        }
+        for (int y = 0; y < chimneyTop; y++) put(chimneyX, y, chimneyZ, noise(chimneyX + seed, y, 3) < 80 ? "bricks" : "cobblestone");
+        put(chimneyX, chimneyTop, chimneyZ, noise(seed, 8, 0) < 20 ? "campfire[lit=true]" : "brick_wall[up=true]");
+        put(w / 2, 3, d / 2, "lantern[hanging=true]");
+        put(w / 2, 7, d / 2, "lantern[hanging=true]");
+        furnish(h, front, doorX, seed);
+        BEAM = "dark_oak_log";
+        POST = "stripped_dark_oak_log";
+        return this;
+    }
+
+    // ---- the desert house ----
+
+    /** A desert house's walls: the main block, its weathered patches, the dressed trim, the plinth and the window lintels. */
+    private record Clay(String wall, String alt, String trim, String trimSlab, String stairs, String plinth, String plinthStairs, String lintel) {}
+
+    private static Clay clay(String kind) {
+        return switch (kind) {
+            case "sandstone" -> new Clay(kind, "smooth_sandstone", "cut_sandstone", "cut_sandstone_slab", "sandstone_stairs", "cut_sandstone",
+                    "sandstone_stairs", "cut_sandstone");
+            case "mechanical:adobe_bricks" -> new Clay(kind, "mechanical:mudstone", "smooth_sandstone", "smooth_sandstone_slab", "smooth_sandstone_stairs",
+                    "sandstone", "sandstone_stairs", "stripped_spruce_log[axis=x]");
+            case "mud_bricks" -> new Clay(kind, "packed_mud", "smooth_sandstone", "smooth_sandstone_slab", "smooth_sandstone_stairs", "sandstone",
+                    "sandstone_stairs", "stripped_spruce_log[axis=x]");
+            case "white_terracotta" -> new Clay(kind, "smooth_sandstone", "cut_sandstone", "cut_sandstone_slab", "smooth_sandstone_stairs", "terracotta",
+                    "smooth_sandstone_stairs", "stripped_dark_oak_log[axis=x]");
+            case "smooth_red_sandstone" -> new Clay(kind, "red_sandstone", "cut_red_sandstone", "cut_red_sandstone_slab", "smooth_red_sandstone_stairs",
+                    "red_sandstone", "red_sandstone_stairs", "cut_red_sandstone");
+            default -> new Clay("smooth_sandstone", "sandstone", "cut_sandstone", "cut_sandstone_slab", "smooth_sandstone_stairs", "sandstone",
+                    "sandstone_stairs", "stripped_dark_oak_log[axis=x]");
+        };
+    }
+
+    private static final String[] DESERT_SHUTTERS = {"warped", "crimson", "dark_oak", "mangrove", "warped", "acacia"};
+    private static final String[] DESERT_DOORS = {"dark_oak", "jungle", "acacia", "warped", "spruce", "dark_oak"};
+    private static final String[] CLOTHS = {"red", "orange", "yellow", "blue", "cyan", "light_blue", "magenta", "red"};
+    private static final String[] DESERT_POTS = {"potted_cactus", "potted_dead_bush", "potted_orange_tulip", "potted_red_tulip", "potted_azure_bluet",
+            "potted_cactus", "potted_oxeye_daisy", "potted_acacia_sapling"};
+
+    /** A window of the desert house in column x, rows y0..y1, set in the front wall: 0 grille, 1 lattice screen, 2 glass and shutters. */
+    private void desertWindow(int x, int y0, int y1, int kind, String shutter, Clay c, int w, int doorX) {
+        for (int y = y0; y <= y1; y++)
+            switch (kind) {
+                case 0 -> put(x, y, 0, "iron_bars[east=true,west=true]");
+                case 1 -> put(x, y, 0, "jungle_trapdoor[open=true,facing=north,half=bottom]"); // the screen sits at the back of the opening
+                default -> {
+                    put(x, y, 0, "air");
+                    put(x, y, 1, "glass_pane[east=true,west=true]");
+                    for (int s : new int[] {x - 1, x + 1}) if (s >= 0 && s < w && s != doorX) put(s, y, -1, shutter);
+                }
+            }
+        put(x, y1 + 1, 0, c.lintel());
+    }
+
+    /**
+     * A desert house on the same plot as {@link #house}: thick walls of sandstone or mud brick, small deep-set windows behind
+     * grilles, lattice screens or painted shutters, a flat roof behind a parapet with the roof beams poking through, and on
+     * top a terrace, a loggia ({@code sideRidge}) or a wind tower ({@code steep}). Shops open over a counter under a striped
+     * awning; with {@code jetty} (open lane before the whole front) the upper room may jut out as a latticed oriel.
+     */
+    private Medieval desertHouse(House h, boolean jetty, int seed, int doorX, boolean[] flush) {
+        int w = h.w(), d = h.d(), top = 3 + 4 * h.storeys(), deck = top + 1;
+        Clay c = clay(h.plaster());
+        int win = noise(seed, 13, 0) % 3;
+        String shutter = DESERT_SHUTTERS[noise(seed, 14, 0) % DESERT_SHUTTERS.length] + "_trapdoor[open=true,facing=north,half=bottom]";
+        String cloth = CLOTHS[noise(seed, 15, 0) % CLOTHS.length];
+        boolean vigas = c.lintel().contains("log") || noise(seed, 22, 0) < 40;
+        box(0, -1, 0, w - 1, -1, d - 1, "smooth_sandstone");
+        // the shell: a plinth, weathered walls, a dressed band at each floor across front and back, quoins on stone houses
+        for (int y = 0; y <= deck; y++)
+            for (int x = 0; x < w; x++)
+                for (int z = 0; z < d; z++) {
+                    boolean rim = x == 0 || x == w - 1 || z == 0 || z == d - 1, face = z == 0 || z == d - 1;
+                    if (!rim) {
+                        if (y == deck) put(x, y, z, c.alt());
+                        else if (y % 4 == 0 && y > 0) put(x, y, z, "spruce_planks");
+                        continue;
+                    }
+                    String s;
+                    if (y == 0 && h.ground() < 2) s = c.plinth();
+                    else if (y % 4 == 0 && y > 0 && face && y < deck) s = c.trim();
+                    else if (h.ground() == 0 && face && (x == 0 || x == w - 1) && y % 2 == 1) s = c.trim();
+                    else s = noise(x + seed, y, z + origin.getZ()) < (y <= 1 ? 28 : 12) ? c.alt() : c.wall();
+                    put(x, y, z, s);
+                }
+        // the ground floor: a counter under an awning in a shop's openings, else small high windows
+        for (int x = 1; x < w - 1; x++) {
+            boolean window = h.shop() ? Math.abs(x - doorX) > 1 : Math.abs(x - doorX) > 1 && (x - doorX) % 2 == 0;
+            if (!window) continue;
+            if (h.shop()) {
+                put(x, 0, 0, c.trimSlab() + "[type=top]");
+                put(x, 1, 0, "air");
+                put(x, 2, 0, "air");
+                put(x, 3, 0, c.lintel());
+                put(x, 0, 1, noise(seed, 24, x) < 50 ? "barrel[facing=up]" : "decorated_pot");
+                if (flush[x]) put(x, 3, -1, (x % 2 == 0 ? cloth : "white") + "_wool"); // a striped awning
+            } else desertWindow(x, 2, 2, win, shutter, c, w, doorX);
+        }
+        put(w / 2, 2, d - 1, "glass_pane[east=true,west=true]");
+        // the door, deep in the wall under a keystone or a timber lintel, dressed jambs on a broad front
+        if (w >= 7) for (int x : new int[] {doorX - 1, doorX + 1}) for (int y = 0; y <= 2; y++) put(x, y, 0, c.trim());
+        put(doorX, 0, 0, "air");
+        put(doorX, 1, 0, "air");
+        door(doorX, 0, 1, DESERT_DOORS[noise(seed, 3, 0) % DESERT_DOORS.length]);
+        put(doorX, 2, 0, c.lintel().contains("log") ? c.lintel() : c.trim().contains("red") ? "chiseled_red_sandstone" : "chiseled_sandstone");
+        if (h.shop() || noise(seed, 25, 0) < 60) // a cloth over the door
+            for (int x = Math.max(0, doorX - 1); x <= Math.min(w - 1, doorX + 1); x++) {
+                if (h.shop()) {
+                    put(x, 3, -1, (x % 2 == 0 ? cloth : "white") + "_wool");
+                    continue;
+                }
+                put(x, 3, -1, "spruce_slab[type=top]");
+                put(x, 4, -1, cloth + "_carpet");
+            }
+        if (noise(seed, 4, 0) < 40) put(doorX, 2, -1, "lantern[hanging=true]");
+        for (int x = 0; x < w; x++) // a bench of the plinth along the lane, or a potted plant
+            if (x != doorX && flush[x] && h.ground() < 2 && !h.shop()) put(x, 0, -1, noise(seed, 30, x) < 18 ? DESERT_POTS[noise(seed, 31, x) % DESERT_POTS.length]
+                    : c.plinthStairs() + "[facing=south]");
+        // the upper storeys: windows over one another, sills with plants; a latticed oriel over the lane
+        java.util.function.IntPredicate upper = x -> x > 0 && x < w - 1 && (w == 3 ? x == 1 : Math.floorMod(x - w / 2, 2) == 1);
+        boolean oriel = jetty && !h.shop() && w >= 5 && noise(seed, 26, 0) < 50;
+        int oa = w / 2 - 1, ob = w / 2 + 1;
+        for (int s = 0; s < h.storeys(); s++) {
+            int floor = 4 + 4 * s;
+            boolean here = oriel && s == 0;
+            for (int x = 1; x < w - 1; x++) {
+                if (upper.test(x)) {
+                    put(x, floor + 1, d - 1, "glass_pane[east=true,west=true]");
+                    put(x, floor + 2, d - 1, "glass_pane[east=true,west=true]");
+                }
+                if (here && x >= oa && x <= ob || !upper.test(x)) continue;
+                desertWindow(x, floor + 1, floor + 2, win, shutter, c, w, doorX);
+                if (noise(seed + s, 5, x) < 40) {
+                    put(x, floor, -1, c.trimSlab() + "[type=top]");
+                    put(x, floor + 1, -1, DESERT_POTS[noise(seed, 7, x + s) % DESERT_POTS.length]);
+                }
+            }
+            if (here)
+                for (int x = oa; x <= ob; x++) {
+                    boolean post = x == oa || x == ob;
+                    put(x, floor, -1, "spruce_stairs[facing=south,half=top]");
+                    for (int y = floor + 1; y <= floor + 2; y++) {
+                        put(x, y, -1, post ? "stripped_spruce_log" : "jungle_trapdoor[open=true,facing=south,half=bottom]");
+                        if (!post) put(x, y, 0, "air");
+                    }
+                    put(x, floor + 3, -1, "spruce_stairs[facing=south]");
+                }
+        }
+        // the roof's edge: beam ends poking out of the wall, or a moulded cornice
+        for (int x = 0; x < w; x++) {
+            if (!jetty && !flush[x]) continue;
+            if (!vigas) put(x, deck, -1, c.stairs() + "[facing=south,half=top]");
+            else if (x % 2 == 1 && x < w - 1) put(x, deck, -1, "spruce_slab[type=top]"); // a beam's end, half a block deep
+        }
+        if (w >= 5 && (!oriel || h.storeys() > 1) && noise(seed, 27, 0) < 30) put(w / 2, top, -1, cloth + "_wall_banner[facing=north]"); // a rug hung out
+        // up top: a loggia at the back, or a wind tower, or the open terrace; a parapet round what is open
+        boolean loggia = h.sideRidge() && d >= 6;
+        int zf = loggia ? d - (d >= 9 ? 4 : 3) : d;
+        String kind = h.roof();
+        for (int x = 0; x < w; x++)
+            for (int z = 0; z < zf; z++) {
+                if (x > 0 && x < w - 1 && z > 0 && z < d - 1) continue;
+                put(x, deck + 1, z, c.wall());
+                if (kind.equals("crenel")) {
+                    if ((x + z) % 2 == 0) put(x, deck + 2, z, c.trim());
+                } else if (kind.equals("stepped") && z == 0 && Math.abs(x - w / 2) <= 1 && w >= 5) {
+                    put(x, deck + 2, z, c.wall());
+                    put(x, deck + 3, z, x == w / 2 ? c.trim() : c.trimSlab());
+                    if (x == w / 2) put(x, deck + 4, z, c.trimSlab());
+                } else put(x, deck + 2, z, c.trimSlab());
+            }
+        int towerX = -1;
+        if (loggia) {
+            boolean[] posts = new boolean[w + 2]; // indexed x + 1, so -1 and w count as posts too
+            for (int p : new int[] {-1, 0, w - 1, w, w >= 9 ? w / 2 : 0}) posts[p + 1] = true;
+            for (int y = deck + 1; y <= deck + 4; y++)
+                for (int x = 0; x < w; x++)
+                    for (int z = zf; z < d; z++) {
+                        boolean rim = x == 0 || x == w - 1 || z == d - 1;
+                        if (y == deck + 4) put(x, y, z, z == zf ? c.trim() : c.wall());
+                        else if (z == zf) {
+                            boolean post = posts[x + 1];
+                            int a = x, b = x; // the bay x is in
+                            while (!posts[a]) a--;
+                            while (!posts[b + 2]) b++;
+                            if (post) put(x, y, z, c.trim());
+                            else if (y == deck + 3 && b - a >= 2 && (x == a || x == b)) put(x, y, z, c.stairs() + "[half=top,facing=" + (x == a ? "west" : "east") + "]");
+                        } else if (rim) put(x, y, z, c.wall());
+                    }
+            for (int x = 0; x < w; x++) for (int z = zf; z < d; z++) if (x == 0 || x == w - 1 || z == zf || z == d - 1) put(x, deck + 5, z, c.trimSlab());
+            for (int x = 1; x < w - 1; x++) for (int z = zf + 1; z < d - 1; z++) put(x, deck + 1, z, cloth + "_carpet");
+            put(w / 2, deck + 3, d - 2, "lantern[hanging=true]");
+            put(1, deck + 1, d - 2, DESERT_POTS[noise(seed, 32, 0) % DESERT_POTS.length]);
+        } else if (h.steep() && w >= 5 && d >= 5 && noise(seed, 23, 0) < 55) {
+            // a wind tower over the back corner: hollow, open on all four sides at the top to catch the breeze
+            towerX = doorX <= w / 2 ? w - 3 : 0;
+            for (int y = deck + 1; y <= deck + 7; y++)
+                for (int x = towerX; x <= towerX + 2; x++)
+                    for (int z = d - 3; z < d; z++) {
+                        boolean middle = x == towerX + 1 && z == d - 2, slot = (x == towerX + 1) != (z == d - 2);
+                        if (y == deck + 6) put(x, y, z, c.trim());
+                        else if (y == deck + 7) {
+                            if (!slot && !middle) put(x, y, z, c.trimSlab());
+                        } else if (middle || slot && y >= deck + 4) put(x, y, z, "air");
+                        else put(x, y, z, y == deck + 3 ? c.trim() : c.wall());
+                    }
+        }
+        // the terrace: plants along the parapet, a rug, a barrel or two
+        boolean rug = noise(seed, 29, 0) < 55;
+        for (int x = 1; x < w - 1; x++)
+            for (int z = 1; z < zf - 1; z++) {
+                if (towerX >= 0 && x >= towerX && x <= towerX + 2 && z >= d - 3) continue;
+                int n = noise(seed + x, 28, z);
+                if (z == 1 && n < 30) put(x, deck + 1, z, DESERT_POTS[n % DESERT_POTS.length]);
+                else if (n > 93) put(x, deck + 1, z, "barrel[facing=up]");
+                else if (rug && z >= 2 && z <= 3 && Math.abs(x - w / 2) <= 1) put(x, deck + 1, z, cloth + "_carpet");
+            }
+        if (!h.shop() && noise(seed, 33, 0) < 50) for (int z = 2; z <= d - 3; z++) put(w / 2, 0, z, cloth + "_carpet"); // a runner on the floor
+        int job = job(h, seed);
+        if (h.shop() || job >= 0 && noise(seed, 10, 1) < 35)
+            sign(doorX > w / 2 ? 0 : w - 1, 2, -1, noise(seed, 10, 0) < 50 ? "spruce" : "jungle", job >= 0 ? TRADES[job] : "Goods");
+        put(w / 2, 3, d / 2, "lantern[hanging=true]");
+        put(w / 2, 7, d / 2, "lantern[hanging=true]");
+        furnish(h, 0, doorX, seed);
+        return this;
+    }
+
+    /**
+     * The work blocks a villager can take a trade from, each as often as it should turn up in a town: the vanilla trades,
+     * and the town's own (TownProfessions) by rarity: common ones a little more often than a vanilla trade, uncommon ones
+     * half as often, rare ones a quarter. TRADES holds what each house calls its trade on its sign (short enough for a
+     * hanging sign).
+     */
+    private static final String[] JOBS, TRADES;
+
+    static {
+        String[] jobs = {"composter", "barrel[facing=up]", "smoker[facing=north]", "blast_furnace[facing=north]",
+                "cartography_table", "brewing_stand", "fletching_table", "cauldron", "lectern[facing=north]", "stonecutter[facing=north]",
+                "loom[facing=north]", "smithing_table", "grindstone[face=floor,facing=north]"};
+        String[] trades = {"Farmer", "Fishmonger", "Butcher", "Armourer", "Mapmaker", "Apothecary", "Fletcher",
+                "Tanner", "Scribe", "Mason", "Weaver", "Toolsmith", "Swordsmith"};
+        java.util.List<String> j = new java.util.ArrayList<>(), t = new java.util.ArrayList<>();
+        for (int i = 0; i < jobs.length; i++)
+            for (int n = 0; n < 4; n++) {
+                j.add(jobs[i]);
+                t.add(trades[i]);
+            }
+        Map<String, String> signs = Map.of("baker", "Baker", "innkeeper", "Alehouse", "herbalist", "Herbalist", "beekeeper", "Honey",
+                "moneychanger", "Exchange", "goldsmith", "Goldsmith", "minstrel", "Minstrel");
+        for (TownProfessions.Job job : TownProfessions.JOBS) {
+            int weight = switch (job.rarity()) {
+                case COMMON -> 5;
+                case UNCOMMON -> 2;
+                case RARE -> 1;
+            };
+            for (int n = 0; n < weight; n++) {
+                j.add(job.blockState(net.minecraft.core.Direction.NORTH));
+                t.add(signs.getOrDefault(job.id(), "Goods"));
+            }
+        }
+        JOBS = j.toArray(String[]::new);
+        TRADES = t.toArray(String[]::new);
+    }
+    private static final String[] INNS = {"The|Crown", "The Red|Lion", "The|Golden Goose", "The White|Hart", "The|Black Bull",
+            "The Rose|& Thistle", "The Old|Bell", "The|Green Man"};
+    /** Signs drawn so far and their words (lines split by |), to be written once the blocks stand. */
+    public final Map<BlockPos, String> signs = new LinkedHashMap<>();
+
+    /** The work block a house gets, as an index into JOBS, or -1: every shop, most houses wide enough for one. */
+    private static int job(House h, int seed) {
+        return h.w() >= 5 && (h.shop() || noise(seed, 17, 0) < 70) ? noise(seed, 18, 0) % JOBS.length : -1;
+    }
+
+    /** A hanging sign on the wall behind it (+z), its words written later by {@link #writeSigns}. */
+    private void sign(int x, int y, int z, String wood, String words) {
+        put(x, y, z, wood + "_wall_hanging_sign[facing=east]");
+        signs.put(origin.offset(new BlockPos(x, y, z).rotate(rotation)), words);
+    }
+
+    /** Writes the words on every sign that stands where {@code here} allows, both faces. */
+    public void writeSigns(net.minecraft.world.level.LevelAccessor level, java.util.function.Predicate<BlockPos> here) {
+        signs.forEach((p, words) -> {
+            if (!here.test(p) || !(level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign)) return;
+            String[] lines = words.split("\\|");
+            java.util.List<net.minecraft.network.chat.Component> m = new java.util.ArrayList<>(java.util.Collections.nCopies(4, net.minecraft.network.chat.CommonComponents.EMPTY));
+            for (int i = 0; i < lines.length && i < 3; i++) m.set(1 + i, net.minecraft.network.chat.Component.literal(lines[i])); // from the second line
+            var text = new net.minecraft.world.level.block.entity.SignText(m, m, net.minecraft.world.item.DyeColor.BLACK, false);
+            sign.setText(text, net.minecraft.world.level.block.entity.SignTextSlot.FRONT);
+            sign.setText(text, net.minecraft.world.level.block.entity.SignTextSlot.BACK);
+            sign.setChanged();
+        });
+    }
+
+    private static final String[] BEDS = {"red", "white", "brown", "blue", "green", "gray", "light_gray", "cyan"};
+    /** Beds and work blocks placed so far: each bed is a home for one villager. */
+    public int beds, jobs;
+
+    private void bed(int x, int y, int z, String colour) { // head against the back wall (+z), foot toward the street
+        put(x, y, z, colour + "_bed[part=head,facing=south]");
+        put(x, y, z - 1, colour + "_bed[part=foot,facing=south]");
+        beds++;
+    }
+
+    /**
+     * A house's insides: a work block and a chest below; a stair along a side wall up to the beds on the first floor, or the
+     * bed below where the house is too small for a stair (villagers cannot climb ladders). Kept off the front row, where the
+     * windows sit, and clear of the door.
+     */
+    private void furnish(House h, int front, int doorX, int seed) {
+        int w = h.w(), d = h.d(), side = doorX == 1 ? w - 2 : 1, other = side == 1 ? w - 2 : 1;
+        String colour = BEDS[noise(seed, 16, 0) % BEDS.length];
+        if (job(h, seed) >= 0) {
+            put(other, 0, d - 2, JOBS[job(h, seed)]);
+            jobs++;
+        }
+        if (w >= 5 && d >= 6) put(other, 0, d - 3, noise(seed, 19, 0) < 50 ? "chest[facing=" + (other == 1 ? "east" : "west") + "]" : "barrel[facing=up]");
+        if (w >= 7) { // a table under the lamp, a stool either side
+            put(w / 2, 0, d / 2, "spruce_fence");
+            put(w / 2, 1, d / 2, "spruce_pressure_plate");
+            put(w / 2 - 1, 0, d / 2, "spruce_stairs[facing=west]");
+            put(w / 2 + 1, 0, d / 2, "spruce_stairs[facing=east]");
+            if (other != doorX) put(other, 0, 2, "crafting_table");
+        }
+        if (w >= 5 && d >= 7) {
+            // five steps from the ground floor (top at 0) up to the first floor (top at 5), rising toward the street
+            for (int k = 0; k <= 4; k++) {
+                put(side, k, d - 2 - k, "spruce_stairs[facing=north]");
+                for (int y = k + 1; y <= k + 2; y++) put(side, y, d - 2 - k, "air"); // head room, through the floor above
+            }
+            int n = 0, most = w <= 5 ? 2 : 3;
+            for (int x = 1; x < w - 1 && n < most; x++) // beds along the back wall upstairs, clear of the stair
+                if (x != side && (n == 0 || noise(seed, 20, x) >= 35)) {
+                    bed(x, 5, d - 2, colour);
+                    n++;
+                }
+            put(other, 5, front + 2, "chest[facing=" + (other == 1 ? "east" : "west") + "]");
+            if (h.storeys() > 1) { // the attic floor is for storage
+                put(other, 9, d - 2, "barrel[facing=up]");
+                put(other, 9, d - 3, "barrel[facing=up]");
+            }
+        } else if (d >= 5) bed(side, 0, d - 2, colour);
+    }
+
+    private void door(int x, int y, int z, String kind) {
+        put(x, y, z, kind + "_door[facing=south,half=lower,hinge=left]");
+        put(x, y + 1, z, kind + "_door[facing=south,half=upper,hinge=left]");
+    }
+
+    /** A chimney against a wall, from the ground past the roof, smoking. */
+    private void chimney(int x, int z, int height) {
+        for (int y = 0; y < height; y++) stone(x, y, z);
+        put(x, height, z, "campfire[lit=true]");
+    }
+
+    // ---- the open ground of a town ----
+
+    /** One paving block at local 0,-1,0: {@code square} is the dressed stone of the market. */
+    /** One block, for the town's earthworks. */
+    public Medieval block(int x, int y, int z, String spec) {
+        put(x, y, z, spec);
+        return this;
+    }
+
+    /** One block of weathered masonry (foundations, retaining walls). */
+    public Medieval masonry(int x, int y, int z) {
+        stone(x, y, z);
+        return this;
+    }
+
+    /** {@link #paving} with a slab on top: the half step of a sloping lane. */
+    public Medieval halfPaving(boolean square) {
+        paving(square);
+        int n = noise(origin.getX(), 9, origin.getZ());
+        if (style == Style.DESERT) put(0, 0, 0, square ? "smooth_sandstone_slab" : n < 55 ? "mechanical:packed_sand_slab" : n < 80 ? "sandstone_slab" : "smooth_sandstone_slab");
+        else if (style == Style.SAVANNA) put(0, 0, 0, square ? "mud_brick_slab" : n < 50 ? "mechanical:coarse_dirt_slab" : n < 80 ? "cobblestone_slab" : "mud_brick_slab");
+        else put(0, 0, 0, square ? "stone_brick_slab" : n < 50 ? "cobblestone_slab" : n < 80 ? "andesite_slab" : "mossy_cobblestone_slab");
+        return this;
+    }
+
+    public Medieval paving(boolean square) {
+        return paving(square, false);
+    }
+
+    /** With {@code edge} (its side shows over a lower step) the worn earth and gravel patches give way to cobbles. */
+    public Medieval paving(boolean square, boolean edge) {
+        int n = noise(origin.getX(), 7, origin.getZ());
+        if (style == Style.DESERT) {
+            int x = origin.getX(), z = origin.getZ();
+            if (square) // dressed stone laid in a lattice of red bands
+                put(0, -1, 0, Math.floorMod(x + z, 7) == 0 || Math.floorMod(x - z, 7) == 0 ? "cut_red_sandstone" : n < 60 ? "smooth_sandstone" : n < 85 ? "cut_sandstone" : "sandstone");
+            else put(0, -1, 0, edge ? n < 60 ? "sandstone" : "smooth_sandstone"
+                    : n < 50 ? "mechanical:packed_sand" : n < 66 ? "smooth_sandstone" : n < 80 ? "sandstone" : n < 94 ? "sand" : "coarse_dirt");
+        } else if (style == Style.SAVANNA) {
+            if (square) put(0, -1, 0, n < 45 ? "mud_bricks" : n < 65 ? "packed_mud" : n < 82 ? "mechanical:adobe_bricks" : n < 92 ? "cobblestone" : "terracotta");
+            else put(0, -1, 0, edge ? n < 60 ? "cobblestone" : "mud_bricks"
+                    : n < 40 ? "coarse_dirt" : n < 60 ? "packed_mud" : n < 77 ? "cobblestone" : n < 88 ? "gravel" : n < 97 ? "rooted_dirt" : "granite");
+        } else if (square) put(0, -1, 0, n < 45 ? "stone_bricks" : n < 65 ? "andesite" : n < 80 ? "cobblestone" : n < 90 ? "cracked_stone_bricks" : "polished_andesite");
+        else if (edge && (n >= 89 || n >= 42 && n < 60)) put(0, -1, 0, "cobblestone");
+        else put(0, -1, 0, n < 42 ? "cobblestone" : n < 60 ? "gravel" : n < 75 ? "andesite" : n < 83 ? "mossy_cobblestone" : n < 89 ? "stone" : n < 96 ? "coarse_dirt" : "packed_mud");
+        return this;
+    }
+
+    /** Clutter in a back yard, one cell. */
+    public Medieval yardThing(int kind) {
+        switch (kind) {
+            case 0 -> put(0, 0, 0, "barrel[facing=up]");
+            case 1 -> { put(0, 0, 0, "barrel[facing=up]"); put(0, 1, 0, "barrel[facing=north]"); }
+            case 2 -> put(0, 0, 0, "hay_block");
+            case 3 -> put(0, 0, 0, "composter");
+            case 4 -> put(0, 0, 0, style == Style.DESERT ? "decorated_pot" : "oak_log[axis=x]");
+            default -> put(0, 0, 0, "water_cauldron[level=3]");
+        }
+        return this;
+    }
+
+    /** The town well, 3 x 3 round local 0,0, under a little roof. */
+    public Medieval well() {
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (x != 0 || z != 0) stone(x, 0, z);
+        put(0, -1, 0, "water");
+        for (int x : new int[] {-1, 1}) for (int z : new int[] {-1, 1}) for (int y = 1; y <= 2; y++) put(x, y, z, "dark_oak_fence");
+        for (int x = -1; x <= 1; x++) { // a small gable over the shaft, the winch beam under its ridge
+            for (int z : new int[] {-1, 1}) put(x, 3, z, "dark_oak_stairs[facing=" + (z < 0 ? "south" : "north") + "]");
+            put(x, 3, 0, "dark_oak_planks");
+            put(x, 4, 0, "dark_oak_slab");
+        }
+        put(0, 2, 0, "iron_chain");
+        return this;
+    }
+
+    /** A market stall, 4 x 3, with a striped cloth roof of {@code colour} and white. */
+    public Medieval stall(String colour, int goods) {
+        for (int x : new int[] {0, 3}) for (int z : new int[] {0, 2}) for (int y = 0; y <= 2; y++) put(x, y, z, "spruce_fence");
+        for (int x = 0; x <= 3; x++) {
+            String stripe = x % 2 == 0 ? colour : "white";
+            for (int z = 0; z <= 2; z++) put(x, 3, z, stripe + "_wool");
+        }
+        put(1, 0, 0, "barrel[facing=up]");
+        put(2, 0, 0, "spruce_slab[type=top]");
+        put(1, 0, 2, goods % 2 == 0 ? "hay_block" : "pumpkin");
+        put(2, 0, 2, goods % 2 == 0 ? "melon" : "barrel[facing=north]");
+        return this;
+    }
+
+    /** The smithy: a stone back room and an open, lean-to forge in front of it. 9 x 9. */
+    public Medieval smithy() {
+        int w = 9, d = 9;
+        for (int x = 0; x < w; x++) for (int z = 0; z < d; z++) put(x, -1, z, noise(x, 0, z) < 55 ? "cobblestone" : "andesite");
+        for (int y = 0; y <= 3; y++) {
+            for (int x = 0; x < w; x++) for (int z : new int[] {4, d - 1}) stone(x, y, z);
+            for (int z = 5; z < d - 1; z++) for (int x : new int[] {0, w - 1}) stone(x, y, z);
+        }
+        door(6, 0, 4, "dark_oak");
+        put(2, 1, 4, "glass_pane[east=true,west=true]");
+        sideWindow(0, 1, 6);
+        sideWindow(w - 1, 1, 6);
+        if (style == Style.DESERT) // a flat roof behind a crenellated parapet
+            for (int x = 0; x < w; x++)
+                for (int z = 4; z < d; z++) {
+                    boolean rim = x == 0 || x == w - 1 || z == 4 || z == d - 1;
+                    if (!rim) put(x, 4, z, "smooth_sandstone");
+                    else {
+                        stone(x, 4, z);
+                        put(x, 5, z, (x + z) % 2 == 0 ? "cut_sandstone" : "cut_sandstone_slab");
+                    }
+                }
+        else {
+            for (int x = 0; x < w; x++) { put(x, 4, 4, beam('x')); put(x, 4, d - 1, beam('x')); }
+            gableRoof(w, 3, d - 1, 3, 1, "deepslate_tile");
+            gables(w, 4, d - 1, 3, 1, PLASTER);
+        }
+        // the forge: posts, a beam and a roof falling toward the street
+        for (int x : new int[] {0, w - 1}) {
+            stone(x, 0, 0);
+            for (int y = 1; y <= 2; y++) put(x, y, 0, POST);
+            for (int z = 1; z < 4; z++) stone(x, 0, z);
+        }
+        for (int x = 0; x < w; x++) put(x, 3, 0, beam('x'));
+        for (int x = 0; x < w; x++) {
+            for (int z = -1; z <= 0; z++) put(x, 4, z, "spruce_slab");
+            for (int z = 1; z <= 2; z++) put(x, 4, z, "spruce_slab[type=top]");
+        }
+        put(2, 0, 2, "anvil[facing=east]");
+        put(1, 0, 3, "blast_furnace[facing=north]");
+        put(2, 0, 3, "furnace[facing=north]");
+        put(3, 0, 3, "smithing_table");
+        put(w - 2, 0, 1, "grindstone[face=floor,facing=north]");
+        put(w - 2, 0, 3, "water_cauldron[level=3]");
+        put(4, 0, 3, "barrel[facing=up]");
+        put(4, 2, 0, "lantern[hanging=true]");
+        chimney(1, d - 2, 10);
+        bed(3, 0, d - 2, "brown"); // the smith sleeps in the back room
+        sign(0, 2, -1, "dark_oak", "Smithy");
+        return this;
+    }
+
+    /**
+     * The town's storehouse, 9 x 9, double doors at x = 4 and 5 in the front wall: chests and barrels either side just inside
+     * (all within 3 blocks of local 4,0,1, where the workers stand), sacks and hay further back, a loft door in the front with a
+     * hoist beam and its chain over the lane. A stone and timber warehouse under a gable; in the desert all sandstone under a
+     * flat roof; on the savanna a mud and acacia granary under thatch.
+     */
+    public Medieval storehouse() {
+        int w = 9, d = 9;
+        boolean desert = style == Style.DESERT;
+        int wallTop = desert ? 8 : 3;
+        box(0, -1, 0, w - 1, -1, d - 1, desert ? "smooth_sandstone" : "spruce_planks");
+        for (int y = 0; y <= (desert ? 8 : 7); y++)
+            for (int x = 0; x < w; x++)
+                for (int z = 0; z < d; z++) {
+                    if (x > 0 && x < w - 1 && z > 0 && z < d - 1) continue;
+                    if (y <= wallTop) stone(x, y, z);
+                    else if (y == 4) put(x, y, z, beam(z == 0 || z == d - 1 ? 'x' : 'z'));
+                    else put(x, y, z, x % 4 == 0 && (z == 0 || z == d - 1) || z % 4 == 0 && (x == 0 || x == w - 1) ? POST : PLASTER);
+                }
+        for (int x = 1; x < w - 1; x++) for (int z = 1; z < d - 1; z++) put(x, 4, z, "spruce_planks"); // the loft floor
+        for (int x : new int[] {1, 7}) put(x, 2, 0, "glass_pane[east=true,west=true]");
+        for (int z : new int[] {3, 6}) for (int x : new int[] {0, w - 1}) sideWindow(x, desert ? 6 : 2, z);
+        // double doors under a lintel
+        put(4, 0, 0, "spruce_door[facing=south,half=lower,hinge=left]");
+        put(4, 1, 0, "spruce_door[facing=south,half=upper,hinge=left]");
+        put(5, 0, 0, "spruce_door[facing=south,half=lower,hinge=right]");
+        put(5, 1, 0, "spruce_door[facing=south,half=upper,hinge=right]");
+        for (int x = 3; x <= 6; x++) put(x, 2, 0, desert ? "cut_sandstone" : beam('x'));
+        for (int y = 0; y <= 2; y++) for (int x : new int[] {3, 6}) put(x, y, 0, desert ? "cut_sandstone" : POST);
+        // the stores, either side of the doors
+        for (int x : new int[] {1, 7}) {
+            String f = x == 1 ? "east" : "west";
+            put(x, 0, 1, "chest[facing=" + f + "]");
+            put(x, 0, 2, "chest[facing=" + f + "]");
+            put(x, 0, 3, "barrel[facing=up]");
+            put(x, 1, 3, "barrel[facing=up]");
+            put(x, 0, 6, "hay_block");
+            put(x, 0, 7, "barrel[facing=north]");
+        }
+        for (int x = 2; x <= 6; x++) if (x != 4) put(x, 0, 7, x % 2 == 0 ? "hay_block" : "barrel[facing=up]");
+        put(4, 3, 4, "lantern[hanging=true]");
+        // the loft door and the hoist over it
+        int loft = desert ? 6 : 5;
+        put(4, loft, 0, "spruce_trapdoor[open=true,facing=north,half=bottom]");
+        put(4, loft + 1, 0, "spruce_trapdoor[open=true,facing=north,half=bottom]");
+        int hoist = desert ? 8 : 10;
+        for (int z = -2; z <= 0; z++) put(4, hoist, z, desert ? "stripped_spruce_log[axis=z]" : beam('z'));
+        for (int y = hoist - 1; y >= hoist - 3; y--) put(4, y, -2, "iron_chain");
+        sign(0, 2, -1, desert ? "jungle" : "spruce", "Storehouse");
+        if (desert) {
+            for (int x = 0; x < w; x++)
+                for (int z = 0; z < d; z++) {
+                    boolean rim = x == 0 || x == w - 1 || z == 0 || z == d - 1;
+                    put(x, 9, z, rim ? "cut_sandstone" : "smooth_sandstone");
+                    if (rim) put(x, 10, z, (x + z) % 2 == 0 ? "cut_sandstone" : "cut_sandstone_slab");
+                }
+            for (int x = 1; x < w - 1; x += 2) if (x != 4) put(x, 8, -1, "stripped_spruce_log[axis=z]");
+        } else {
+            String roof = style == Style.SAVANNA ? THATCH : "spruce";
+            gableRoof(w, 0, d - 1, 7, 1, roof);
+            gables(w, 0, d - 1, 7, 1, PLASTER);
+            put(4, 8, 0, "spruce_trapdoor[open=true,facing=north,half=bottom]"); // a hatch high in the gable
+        }
+        return this;
+    }
+
+    /** The inn: a broad timbered house on the square, leaning out over benches, its signs and a lantern over the door. */
+    public Medieval inn() {
+        boolean[] flush = new boolean[9];
+        java.util.Arrays.fill(flush, true);
+        house(new House(9, 9, 2, 2, false, false, true, "spruce", "calcite"), true, 4242, 4, flush);
+        String name = INNS[noise(origin.getX(), 21, origin.getZ()) % INNS.length];
+        sign(1, 2, -1, "spruce", name);
+        sign(7, 2, -1, "spruce", name);
+        put(4, 2, -1, "lantern[hanging=true]");
+        for (int x : new int[] {1, 6}) { // a table with a bench either side
+            put(x, 0, -3, "spruce_stairs[facing=south]");
+            put(x + 1, 0, -3, "spruce_fence");
+            put(x + 1, 1, -3, "spruce_pressure_plate");
+            put(x + 2, 0, -3, "spruce_stairs[facing=north]");
+        }
+        put(8, 0, -1, "barrel[facing=up]");
+        put(8, 1, -1, "barrel[facing=north]");
+        put(0, 0, -1, "barrel[facing=up]");
+        return this;
+    }
+
+    /** The mayor's house: stone below, a slate roof with a dormer, banners either side of the door, lamps before it. */
+    public Medieval mayorHouse(int w, int d) {
+        boolean[] flush = new boolean[w];
+        java.util.Arrays.fill(flush, true);
+        house(new House(w, d, 2, 0, false, false, true, "deepslate_tile", "calcite"), false, 777, w / 2, flush);
+        for (int x : new int[] {w / 2 - 2, w / 2 + 2}) put(x, 3, -1, "red_wall_banner[facing=north]");
+        sign(1, 2, -1, "dark_oak", "Town|Hall");
+        for (int x : new int[] {0, w - 1}) {
+            put(x, 0, -2, "cobblestone_wall[up=true]");
+            put(x, 1, -2, "dark_oak_fence");
+            put(x, 2, -2, "lantern");
+        }
+        return this;
+    }
+
+    /**
+     * The parish church, 13 x 19: a stone tower at the front with a belfry, battlements and a tall slate spire over the town's
+     * roofs, and behind it the nave with buttresses, tall stained glass windows, pews and an altar.
+     */
+    public Medieval church() {
+        for (int x = 0; x <= 12; x++) for (int z = 0; z <= 18; z++) put(x, -1, z, noise(x, 1, z) < 70 ? "stone_bricks" : "polished_andesite");
+        // nave
+        for (int y = 0; y <= 7; y++)
+            for (int x = 1; x <= 11; x++)
+                for (int z = 4; z <= 18; z++) if (x == 1 || x == 11 || z == 4 || z == 18) stone(x, y, z);
+        String[] glass = style == Style.DESERT ? new String[] {"orange", "light_blue", "yellow", "light_blue", "white"} : new String[] {"purple", "blue", "red", "blue", "yellow"};
+        for (int z = 5; z <= 18; z++) {
+            put(0, 0, z, "stone_brick_stairs[facing=east]");
+            put(12, 0, z, "stone_brick_stairs[facing=west]");
+            put(0, 7, z, "stone_brick_stairs[facing=east,half=top]");
+            put(12, 7, z, "stone_brick_stairs[facing=west,half=top]");
+        }
+        for (int z : new int[] {6, 10, 14})
+            for (int y = 1; y <= 5; y++)
+                for (int x : new int[] {1, 11}) put(x, y, z, glass[(z / 4 + y) % glass.length] + "_stained_glass_pane[north=true,south=true]");
+        for (int z : new int[] {8, 12, 16, 18}) // buttresses between the windows
+            for (int x : new int[] {0, 12}) {
+                for (int y = 0; y <= 4; y++) stone(x, y, z);
+                put(x, 5, z, "stone_brick_stairs[facing=" + (x == 0 ? "east" : "west") + "]");
+            }
+        for (int x = 5; x <= 7; x++) for (int y = 1; y <= 5; y++) put(x, y, 18, (x == 6 ? "red" : "blue") + "_stained_glass_pane[east=true,west=true]");
+        for (int x : new int[] {2, 10}) for (int y = 2; y <= 4; y++) put(x, y, 4, "glass_pane[east=true,west=true]");
+        // the roof, with stone gable ends and a round window high in the east end
+        BlockPos o = origin;
+        Rotation turn = rotation;
+        if (style == Style.DESERT) {
+            // a flat roof behind a crenellated parapet, and over the middle of the nave a dome on a windowed drum
+            for (int x = 1; x <= 11; x++)
+                for (int z = 4; z <= 18; z++) {
+                    boolean rim = x == 1 || x == 11 || z == 4 || z == 18;
+                    double r = Math.hypot(x - 6, z - 11);
+                    if (rim) {
+                        stone(x, 8, z);
+                        put(x, 9, z, (x + z) % 2 == 0 ? "cut_sandstone" : "cut_sandstone_slab");
+                    } else put(x, 8, z, r < 4.2 ? "air" : "smooth_sandstone");
+                }
+            at(o.offset(new BlockPos(6, 0, 11).rotate(turn)), turn);
+            for (int y = 8; y <= 10; y++) {
+                int level = y;
+                ring(4.5, 1.2, (x, z) -> put(x, level, z, level == 9 && (x == 0 || z == 0) ? "orange_stained_glass_pane[" + (x == 0 ? "east=true,west=true" : "north=true,south=true") + "]"
+                        : level == 10 ? "cut_sandstone" : "smooth_sandstone"));
+            }
+            ring(5.5, 1.0, (x, z) -> put(x, 10, z, "smooth_sandstone_stairs[half=top,facing=" + inward(x, z) + "]"));
+            dome(4.5, 11, "smooth_sandstone_stairs", "smooth_sandstone");
+            for (int y = 10; y <= 14; y++) put(0, y, 0, "iron_chain");
+            put(0, 9, 0, "lantern[hanging=true]");
+            at(o, turn);
+        } else {
+            at(o.offset(new BlockPos(1, 0, 0).rotate(turn)), turn).gableRoof(11, 4, 18, 7, 1, "deepslate_tile");
+            at(o, turn);
+            for (int x = 2; x <= 10; x++) {
+                int i = Math.min(x - 1, 11 - x);
+                for (int y = 8; y <= 7 + i; y++) for (int z : new int[] {4, 18}) stone(x, y, z);
+            }
+            for (int y = 9; y <= 10; y++) for (int x = 5; x <= 7; x++) put(x, y, 18, "white_stained_glass_pane[east=true,west=true]");
+        }
+        // inside: pews facing the altar, a lectern, the altar with candles, lamps hung from the roof
+        for (int z = 7; z <= 13; z += 2)
+            for (int x : new int[] {3, 4, 8, 9}) put(x, 0, z, "spruce_stairs[facing=north]");
+        put(6, 0, 14, "lectern[facing=north]");
+        for (int x = 4; x <= 8; x++) put(x, 0, 16, "stone_brick_slab");
+        for (int x = 4; x <= 8; x++) put(x, 0, 17, "stone_bricks");
+        put(6, 1, 17, "chiseled_stone_bricks");
+        put(5, 1, 17, "candle[candles=3,lit=true]");
+        put(7, 1, 17, "candle[candles=3,lit=true]");
+        put(6, 2, 17, "candle[candles=1,lit=true]");
+        put(4, 1, 17, "brewing_stand"); // the priest's work
+        if (style != Style.DESERT)
+            for (int z : new int[] {8, 13}) {
+                for (int y = 9; y <= 12; y++) put(6, y, z, "iron_chain");
+                put(6, 8, z, "lantern[hanging=true]");
+            }
+        // the tower
+        for (int y = 0; y <= 21; y++)
+            for (int x = 4; x <= 8; x++)
+                for (int z = 0; z <= 4; z++) if (x == 4 || x == 8 || z == 0 || z == 4) stone(x, y, z);
+        for (int y = 0; y <= 3; y++) for (int x = 5; x <= 7; x++) put(x, y, 4, "air"); // into the nave
+        put(6, 4, 4, "air");
+        door(6, 0, 0, "dark_oak");
+        put(6, 2, 0, "chiseled_stone_bricks");
+        put(5, 2, 0, "stone_brick_stairs[facing=east,half=top]");
+        put(7, 2, 0, "stone_brick_stairs[facing=west,half=top]");
+        for (int y : new int[] {6, 7, 10, 11}) put(6, y, 0, "air"); // slits
+        for (int x = 5; x <= 7; x++) for (int z = 1; z <= 3; z++) put(x, 14, z, "spruce_planks");
+        for (int y = 15; y <= 17; y++) // belfry openings on all four sides
+            for (int[] s : new int[][] {{6, 0}, {6, 4}, {4, 2}, {8, 2}}) put(s[0], y, s[1], "air");
+        put(6, 17, 2, "dark_oak_planks");
+        put(6, 16, 2, "bell[attachment=ceiling,facing=north]");
+        for (int x = 3; x <= 9; x++)
+            for (int z = -1; z <= 5; z++) {
+                boolean rim = x == 3 || x == 9 || z == -1 || z == 5;
+                if (!rim) continue;
+                String f = x == 3 ? "east" : x == 9 ? "west" : z == -1 ? "south" : "north";
+                put(x, 21, z, "stone_brick_stairs[half=top,facing=" + f + "]");
+                put(x, 22, z, "stone_bricks");
+                if ((x + z) % 2 == 0) put(x, 23, z, "stone_brick_slab");
+            }
+        for (int[] c : new int[][] {{3, -1}, {9, -1}, {3, 5}, {9, 5}}) { // pinnacles
+            put(c[0], 23, c[1], "stone_bricks");
+            put(c[0], 24, c[1], "stone_brick_wall[up=true]");
+        }
+        for (int x = 4; x <= 8; x++) for (int z = 0; z <= 4; z++) put(x, 22, z, "stone_bricks");
+        // the spire, slate, eight sided, tapering to a vane
+        at(o.offset(new BlockPos(6, 0, 2).rotate(turn)), turn);
+        if (style == Style.DESERT) { // the belfry crowned with a little dome
+            dome(2.6, 23, "smooth_sandstone_stairs", "smooth_sandstone");
+            put(0, 26, 0, "chiseled_sandstone");
+            put(0, 27, 0, "lightning_rod");
+            return at(o, turn);
+        }
+        int y = 23;
+        for (double rr = 3.0; rr > 0.5; rr -= style == Style.SAVANNA ? 0.3 : 0.15, y++) {
+            int level = y;
+            double radius = rr;
+            ring(radius, 1.2, (x, z) -> put(x, level, z, "deepslate_tile_stairs[facing=" + inward(x, z) + "]"));
+            ring(radius - 1.0, 1.0, (x, z) -> put(x, level, z, "deepslate_tiles"));
+        }
+        put(0, y, 0, "deepslate_tiles");
+        put(0, y + 1, 0, "dark_oak_fence");
+        put(0, y + 2, 0, "lightning_rod");
+        return at(o, turn);
+    }
+
+    // ---- fortifications ----
+
+    /**
+     * A stretch of town wall along x = 0..length-1, outside toward -z: three thick, seven high with a battered foot,
+     * buttresses and arrow slits, a walk on top behind a parapet that juts out on corbels.
+     */
+    public Medieval wall(int length) {
+        for (int x = 0; x < length; x++) {
+            for (int y = -1; y <= 6; y++) for (int z = -1; z <= 1; z++) stone(x, y, z);
+            boolean buttress = x % 8 == 3 || x % 8 == 4;
+            if (buttress) {
+                for (int y = 0; y <= 3; y++) stone(x, y, -2);
+                put(x, 4, -2, "stone_brick_stairs[facing=south]");
+                put(x, 0, -3, "cobblestone_stairs[facing=south]");
+            } else put(x, 0, -2, "cobblestone_stairs[facing=south]");
+            if (x % 8 == 7) for (int y = 2; y <= 4; y++) put(x, y, -1, "air"); // arrow slit, a deep dark niche
+            put(x, 5, -2, "stone_brick_stairs[facing=south,half=top]");
+            put(x, 6, -2, "stone_bricks");
+            stone(x, 7, -2);
+            if (style == Style.SAVANNA) { // a palisade of acacia stakes, every other one taller with a sharpened tip
+                put(x, 8, -2, "acacia_log");
+                if (x % 2 == 0) {
+                    put(x, 9, -2, "acacia_log");
+                    put(x, 10, -2, "acacia_fence"); // alone at its height, so it stays a bare point
+                }
+            } else if (x % 3 != 2) {
+                stone(x, 8, -2);
+                put(x, 9, -2, "stone_brick_slab");
+            }
+            put(x, 7, 1, "stone_brick_wall[east=low,west=low,up=" + (x % 4 == 0) + "]");
+            if (x % 8 == 0) {
+                put(x, 8, 1, "dark_oak_fence");
+                put(x, 9, 1, "lantern");
+            }
+        }
+        return this;
+    }
+
+    /** The cells of a disc of radius r round x=0,z=0 whose distance is over r - thick. */
+    private interface Cell {
+        void accept(int x, int z);
+    }
+
+    private static void ring(double r, double thick, Cell cell) {
+        int n = (int) Math.ceil(r);
+        for (int x = -n; x <= n; x++)
+            for (int z = -n; z <= n; z++) {
+                double dist = Math.sqrt(x * x + z * z);
+                if (dist <= r && dist > r - thick) cell.accept(x, z);
+            }
+    }
+
+    /** The facing of a stair on a round roof or corbel at x,z: toward the middle. */
+    private static String inward(int x, int z) {
+        return Math.abs(x) >= Math.abs(z) ? x > 0 ? "west" : "east" : z > 0 ? "north" : "south";
+    }
+
+    /**
+     * A dome of radius r standing on local 0,y0,0: a shell one thick, solid where its sides stand steep, stepped with stairs
+     * where it flattens, closed over the top.
+     */
+    private void dome(double r, int y0, String stairs, String solid) {
+        int n = (int) Math.ceil(r);
+        for (int dy = 0; dy <= n; dy++) {
+            double rr = Math.sqrt(Math.max(0, r * r - dy * dy)), next = Math.sqrt(Math.max(0, r * r - (dy + 1) * (dy + 1)));
+            int level = y0 + dy;
+            if (rr < 0.7) {
+                put(0, level, 0, solid);
+                continue;
+            }
+            boolean flat = rr - next > 0.6;
+            ring(rr, 1.2, (x, z) -> put(x, level, z, flat ? stairs + "[facing=" + inward(x, z) + "]" : solid));
+            ring(rr - 1.0, dy >= n - 1 ? rr : 1.0, (x, z) -> put(x, level, z, solid));
+        }
+    }
+
+    /**
+     * A round tower round local 0,0: a shaft of radius r up to {@code height}, an overhanging fighting floor three high,
+     * and a tall pointed slate roof with a banner on its tip.
+     */
+    public Medieval tower(double r, int height, String banner) {
+        ring(r, r + 1, (x, z) -> put(x, -1, z, "cobblestone"));
+        for (int y = 0; y < height; y++) {
+            int level = y;
+            ring(r, 1.35, (x, z) -> stone(x, level, z));
+        }
+        ring(r + 0.8, 1.1, (x, z) -> put(x, 0, z, "cobblestone_stairs[facing=" + inward(x, z) + "]"));
+        int shaft = (int) r;
+        for (int[] side : new int[][] {{0, -1}, {1, 0}, {0, 1}, {-1, 0}}) // slits, two storeys
+            for (int y : new int[] {3, 4, height - 5, height - 4}) put(side[0] * shaft, y, side[1] * shaft, "air");
+        ring(r + 1, 1.2, (x, z) -> put(x, height - 1, z, "stone_brick_stairs[half=top,facing=" + inward(x, z) + "]"));
+        ring(r + 1, r + 2, (x, z) -> put(x, height, z, "spruce_planks"));
+        ring(r + 1, 1.3, (x, z) -> put(x, height, z, "stone_bricks"));
+        for (int y = height + 1; y <= height + 3; y++) {
+            int level = y;
+            ring(r + 1, 1.3, (x, z) -> stone(x, level, z));
+        }
+        int up = (int) (r + 1);
+        for (int[] side : new int[][] {{0, -1}, {1, 0}, {0, 1}, {-1, 0}})
+            for (int y = height + 1; y <= height + 2; y++) {
+                put(side[0] * up, y, side[1] * up, "air");
+                // two more openings either side of the middle one
+                for (int s : new int[] {-2, 2}) put(side[0] * (up - 0) + side[1] * s, y, side[1] * (up - 0) + side[0] * s, "air");
+            }
+        put(0, height + 3, 0, "lantern[hanging=true]");
+        if (style == Style.DESERT) { // a flat roof over the gallery, crenels round it and a little domed lookout
+            ring(r + 1, r + 2, (x, z) -> put(x, height + 4, z, "smooth_sandstone"));
+            ring(r + 1.9, 0.9, (x, z) -> put(x, height + 4, z, "smooth_sandstone_stairs[half=top,facing=" + inward(x, z) + "]"));
+            ring(r + 1.9, 0.9, (x, z) -> put(x, height + 5, z, (x + z) % 2 == 0 ? "cut_sandstone" : "cut_sandstone_slab"));
+            dome(1.9, height + 5, "smooth_sandstone_stairs", "smooth_sandstone");
+            put(0, height + 7, 0, "chiseled_sandstone");
+            put(0, height + 8, 0, "spruce_fence");
+            put(0, height + 9, 0, banner + "_banner[rotation=4]");
+            return this;
+        }
+        int y = height + 4;
+        put(0, y - 1, 0, "dark_oak_planks");
+        for (double rr = r + 1.9; rr > 0.4; rr -= 0.55, y++) {
+            int level = y;
+            double radius = rr;
+            ring(radius, 1.25, (x, z) -> put(x, level, z, "deepslate_tile_stairs[facing=" + inward(x, z) + "]"));
+            ring(radius - 1.0, 1.0, (x, z) -> put(x, level, z, "deepslate_tiles"));
+        }
+        put(0, y, 0, "deepslate_tiles");
+        put(0, y + 1, 0, "dark_oak_fence");
+        put(0, y + 2, 0, "dark_oak_fence");
+        put(0, y + 3, 0, banner + "_banner[rotation=4]");
+        return this;
+    }
+
+    /** The gatehouse round local 0,0 in a wall along x: two towers, an arched way five wide, a raised portcullis. */
+    public Medieval gatehouse(String banner) {
+        for (int x = -4; x <= 4; x++)
+            for (int z = -2; z <= 2; z++) {
+                for (int y = -1; y <= 10; y++) {
+                    boolean open = y >= 0 && (Math.abs(x) <= 2 && y <= 4 || Math.abs(x) <= 1 && y == 5);
+                    if (open) put(x, y, z, "air");
+                    else if (y <= 7 || Math.abs(z) == 2 || Math.abs(x) == 4) stone(x, y, z);
+                }
+            }
+        for (int z = -2; z <= 2; z++) { // the vault's shoulders
+            put(-2, 4, z, "stone_brick_stairs[facing=west,half=top]");
+            put(2, 4, z, "stone_brick_stairs[facing=east,half=top]");
+        }
+        for (int x = -2; x <= 2; x++) // portcullis, hauled half way up into the arch
+            for (int y = 4; y <= (Math.abs(x) <= 1 ? 5 : 4); y++) put(x, y, -1, "iron_bars[east=" + (x < 2) + ",west=" + (x > -2) + "]");
+        put(0, 5, 1, "lantern[hanging=true]");
+        for (int x = -4; x <= 4; x++) {
+            put(x, 7, -3, "stone_brick_stairs[facing=south,half=top]");
+            put(x, 7, 3, "stone_brick_stairs[facing=north,half=top]");
+            for (int z : new int[] {-3, 3}) {
+                if (style == Style.DESERT) { // a stone guard room with narrow windows, crenels on its flat roof
+                    stone(x, 8, z);
+                    if (x % 2 == 0) stone(x, 9, z);
+                    else put(x, 9, z, "iron_bars[east=true,west=true]");
+                    stone(x, 10, z);
+                    continue;
+                }
+                put(x, 8, z, x % 2 == 0 ? POST : PLASTER);
+                put(x, 9, z, x % 2 == 0 ? POST : "glass_pane[east=true,west=true]");
+                put(x, 10, z, x % 2 == 0 ? POST : PLASTER);
+                put(x, 11, z, beam('x'));
+            }
+        }
+        if (style == Style.DESERT)
+            for (int x = -5; x <= 5; x++)
+                for (int z = -4; z <= 4; z++) {
+                    int ax = Math.abs(x), az = Math.abs(z);
+                    if (ax <= 4 && az <= 3) {
+                        boolean rim = ax == 4 || az == 3;
+                        put(x, 11, z, rim ? "cut_sandstone" : "smooth_sandstone");
+                        if (rim) put(x, 12, z, (x + z) % 2 == 0 ? "cut_sandstone" : "cut_sandstone_slab");
+                    } else if (ax <= 4 || az <= 3) // a moulding round the roof's edge
+                        put(x, 11, z, "smooth_sandstone_stairs[half=top,facing=" + (az == 4 ? z < 0 ? "south" : "north" : x < 0 ? "east" : "west") + "]");
+                }
+        else {
+            String rk = style == Style.SAVANNA ? THATCH : "dark_oak", rs = style == Style.SAVANNA ? THATCH : "dark_oak_planks";
+            for (int x = -5; x <= 5; x++) // roof, ridge along the wall
+                for (int i = 0; i < 4; i++) {
+                    put(x, 12 + i, -4 + i, rk + "_stairs[facing=south]");
+                    put(x, 12 + i, 4 - i, rk + "_stairs[facing=north]");
+                    if (i > 0) { put(x, 11 + i, -4 + i, rs); put(x, 11 + i, 4 - i, rs); }
+                    if (i == 3) { put(x, 15, 0, rs); put(x, 16, 0, rk + "_slab"); }
+                }
+        }
+        for (int x : new int[] {-3, 3}) {
+            put(x, 5, -3, banner + "_wall_banner[facing=north]");
+            put(x, 5, 3, banner + "_wall_banner[facing=south]");
+            put(x, 2, -3, "wall_torch[facing=north]");
+            put(x, 2, 3, "wall_torch[facing=south]");
+        }
+        BlockPos o = origin;
+        Rotation turn = rotation;
+        for (int x : new int[] {-7, 7}) at(o.offset(new BlockPos(x, 0, 0).rotate(turn)), turn).tower(3.4, 12, banner);
+        return at(o, turn);
+    }
+
+    /** A cobbled street along z, x = -2..2. */
+    public Medieval street(int length) {
+        for (int z = 0; z < length; z++)
+            for (int x = -2; x <= 2; x++) {
+                int n = noise(x, 7, z);
+                if (Math.abs(x) == 2 && n < 35) put(x, -1, z, "coarse_dirt");
+                else put(x, -1, z, n < 40 ? "cobblestone" : n < 62 ? "gravel" : n < 80 ? "andesite" : n < 90 ? "mossy_cobblestone" : "stone");
+            }
+        return this;
+    }
+
+    public Medieval lampPost() {
+        put(0, 0, 0, "cobblestone_wall[up=true]");
+        put(0, 1, 0, "dark_oak_fence");
+        put(0, 2, 0, "dark_oak_fence");
+        put(0, 3, 0, "lantern");
+        return this;
+    }
+}

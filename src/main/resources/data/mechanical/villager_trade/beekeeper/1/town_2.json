@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "mechanical:copper_coin",
+    "count": 3
+  },
+  "gives": {
+    "id": "minecraft:honeycomb",
+    "count": 3
+  },
+  "max_uses": 16,
+  "xp": 1,
+  "reputation_discount": 0.05
+}

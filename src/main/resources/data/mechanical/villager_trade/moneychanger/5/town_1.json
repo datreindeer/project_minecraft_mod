@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "mechanical:gold_coin",
+    "count": 2
+  },
+  "gives": {
+    "id": "mechanical:flawless_ruby"
+  },
+  "max_uses": 2,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

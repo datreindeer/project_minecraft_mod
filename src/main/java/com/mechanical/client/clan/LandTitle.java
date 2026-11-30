@@ -57,7 +57,8 @@ public final class LandTitle {
     static Component standing(Lands.Entered land) {
         if (land.kind() == Lands.HOME) return Component.translatable("gui.mechanical.land.home");
         if (land.kind() == Lands.CLAN) return null;
-        if (land.kind() == Lands.VILLAGE) return Component.translatable("gui.mechanical.land.village");
+        if (land.kind() == Lands.VILLAGE) // a town is a people too (village.Towns): how it sees you
+            return Component.translatable("gui.mechanical.land.town_standing", Tribe.standing(land.rep()), land.rep());
         if (land.kind() == Lands.HERMIT) return Component.translatable("gui.mechanical.land.hermit");
         return Component.translatable("gui.mechanical.land.standing", Tribe.standing(land.rep()), land.rep());
     }
@@ -95,7 +96,7 @@ public final class LandTitle {
         TribeTabList.pennant(g, x + PAD, y + PAD - 2, alpha(colour, a));
         g.text(font, title, x + PAD + 14, y + PAD, alpha(TITLE, a));
         if (sub != null) {
-            int subColour = shown.kind() == Lands.HOME || place(shown) ? TEXT : STANDING[tier(shown.rep())];
+            int subColour = shown.kind() == Lands.HOME || shown.kind() == Lands.HERMIT ? TEXT : STANDING[tier(shown.rep())];
             g.centeredText(font, sub, x + w / 2, y + PAD + 12, alpha(subColour, a));
         }
     }

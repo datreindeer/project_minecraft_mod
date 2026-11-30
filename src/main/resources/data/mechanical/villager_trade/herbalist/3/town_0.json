@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "mechanical:meadowsweet_flowers",
+    "count": 10
+  },
+  "gives": {
+    "id": "mechanical:copper_coin",
+    "count": 4
+  },
+  "max_uses": 16,
+  "xp": 20,
+  "reputation_discount": 0.05
+}

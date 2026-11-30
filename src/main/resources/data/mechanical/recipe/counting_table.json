@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "LWL",
+    "W W"
+  ],
+  "key": {
+    "I": "mechanical:iron_plate",
+    "C": "mechanical:silver_coin",
+    "L": "mechanical:linen_cloth",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "mechanical:counting_table"
+  }
+}

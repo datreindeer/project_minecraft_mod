@@ -1,0 +1,64 @@
+{
+  "parent": "mechanical:wilderness/town_workshop",
+  "criteria": {
+    "baker": {
+      "trigger": "minecraft:impossible"
+    },
+    "innkeeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "herbalist": {
+      "trigger": "minecraft:impossible"
+    },
+    "beekeeper": {
+      "trigger": "minecraft:impossible"
+    },
+    "moneychanger": {
+      "trigger": "minecraft:impossible"
+    },
+    "goldsmith": {
+      "trigger": "minecraft:impossible"
+    },
+    "minstrel": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "baker"
+    ],
+    [
+      "innkeeper"
+    ],
+    [
+      "herbalist"
+    ],
+    [
+      "beekeeper"
+    ],
+    [
+      "moneychanger"
+    ],
+    [
+      "goldsmith"
+    ],
+    [
+      "minstrel"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:music_stand"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.town_craftsmen.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.town_craftsmen.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

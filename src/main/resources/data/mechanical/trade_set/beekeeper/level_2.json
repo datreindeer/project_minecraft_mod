@@ -1,0 +1,5 @@
+{
+  "amount": 2,
+  "random_sequence": "mechanical:trade_set/beekeeper/level_2",
+  "trades": "#mechanical:beekeeper/level_2"
+}

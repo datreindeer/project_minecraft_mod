@@ -1250,6 +1250,21 @@ TABS["wilderness"][1].extend([
      "Walk into a village. Every village has a name of its own, shown on screen as you arrive", by_code()),
     ("hermit_land", "village_land", "minecraft:cauldron", T, "Far From Anyone",
      "Find a Hermit's Hut deep in the woods and learn who lives there", by_code()),
+    # walled towns (village/Towns.java, TownGuard, TownMayor, MayorQuests; granted from Java)
+    ("town_gate", "village_land", "minecraft:stone_bricks", T, "Within the Walls",
+     "Walk through the gate of a walled town. Its folk judge you by what you do there: break nothing, steal nothing", by_code()),
+    ("town_mayor", "town_gate", "minecraft:bell", T, "An Audience",
+     "Speak with a town's mayor in the town hall on the square. He will not see you if the town dislikes you", by_code()),
+    ("mayor_quest", "town_mayor", "minecraft:bread", T, "In the Mayor's Service",
+     "Finish a task for a mayor. Every task raises your standing with the town", by_code()),
+    ("town_tabard", "mayor_quest", "town_tabard", G, "Under the Town's Colours",
+     "Earn a Town Tabard from a mayor and wear it in your Cloak slot: guards near you fight at your side", by_code()),
+    ("mayors_horse", "mayor_quest", "stable_writ", G, "The Mayor's Charger",
+     "Fill a mayor's hay loft and use his Writ to bring the best horse in his stable", by_code()),
+    ("town_signet", "town_tabard", "town_signet", C, "Freedom of the Town",
+     "Become a friend of a town and bring its guild the gold for a Town Signet: better prices in every town, and the guards greet you", by_code()),
+    ("town_outlaw", "town_gate", "minecraft:iron_sword", T, "Ordered Out",
+     "Make a town hate you so much that its guards order you out", by_code()),
     ("tribe_guests", "tribe_visit", "minecraft:campfire", T, "A Night by the Fire",
      "When the leader asks at dusk, let the band stay the night. At dawn they leave you a gift", by_code()),
     ("tribe_neighbours", "tribe_guests", "hide_tent_slope", G, "Neighbours",
@@ -1275,6 +1290,14 @@ TABS["wilderness"][1].extend([
     ("village_trade", "root", "copper_coin", T, "Market Day",
      "Trade with a villager. The trade screen shows what they sell and what they buy, how much is left, their level and the "
      "experience to the next one. A changed price shows the usual one struck through", {"trade": {"trigger": "minecraft:villager_trade"}}),
+    # the town's seven craftsmen (village/TownProfessions.java, scripts/gen_town_trades.py); criteria granted per profession from Java
+    ("town_workshop", "village_trade", "counting_table", T, "Workshops of the Town",
+     "Build a town craftsman's work place: Bread Oven, Ale Keg, Herb Table, Apiary Bench, Counting Table, Goldsmith's Bench or Music Stand. "
+     "A villager without a job takes it as their trade", has("bread_oven", "ale_keg", "herb_table", "apiary_bench", "counting_table",
+                                                            "goldsmiths_bench", "music_stand")),
+    ("town_craftsmen", "town_workshop", "music_stand", C, "Every Craft in Town",
+     "Trade with all seven town craftsmen: Baker, Innkeeper, Herbalist, Beekeeper, Moneychanger, Goldsmith and Minstrel",
+     AllOf({k: {"trigger": "minecraft:impossible"} for k in ("baker", "innkeeper", "herbalist", "beekeeper", "moneychanger", "goldsmith", "minstrel")})),
     # Trader Caravans (people/Caravans.java), in the Wandering Trader's place
     ("caravan", "root", "coin_purse", T, "The Caravan Has Come",
      "Talk to the old leader of a Trader Caravan: a handler with the animals, a laden cart and guards in armour, now and then near "
@@ -2599,6 +2622,9 @@ CODE_CRITERIA = {
     "herbs": "Trade with a Herb Caravan", "hunting": "Trade with a Hunters' Caravan", "mining": "Trade with a Miners' Caravan",
     "jewelry": "Trade with a Jewellers' Caravan", "foraging": "Trade with a Foragers' Caravan",
     "woodsman": "Trade with a Woodsmen's Caravan",
+    "baker": "Trade with a Baker", "innkeeper": "Trade with an Innkeeper", "herbalist": "Trade with a Herbalist",
+    "beekeeper": "Trade with a Beekeeper", "moneychanger": "Trade with a Moneychanger", "goldsmith": "Trade with a Goldsmith",
+    "minstrel": "Trade with a Minstrel",
 }
 QUEST_UI = {
     "title": "Quests", "done": "Done", "ready": "Ready", "locked": "Locked", "ready_now": "Ready to do now",

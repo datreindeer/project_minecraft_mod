@@ -1,0 +1,11 @@
+{
+  "wants": {
+    "id": "mechanical:silver_coin"
+  },
+  "gives": {
+    "id": "minecraft:note_block"
+  },
+  "max_uses": 8,
+  "xp": 5,
+  "reputation_discount": 0.05
+}

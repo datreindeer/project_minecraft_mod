@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "B B",
+    "SPS"
+  ],
+  "key": {
+    "B": "mechanical:fire_brick",
+    "S": "minecraft:stone_bricks",
+    "P": "mechanical:iron_plate"
+  },
+  "result": {
+    "id": "mechanical:bread_oven"
+  }
+}

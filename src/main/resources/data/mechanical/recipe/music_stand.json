@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    " R ",
+    "R R"
+  ],
+  "key": {
+    "S": "#minecraft:wooden_slabs",
+    "B": "minecraft:book",
+    "R": "minecraft:stick"
+  },
+  "result": {
+    "id": "mechanical:music_stand"
+  }
+}

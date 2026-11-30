@@ -1,0 +1,18 @@
+{
+  "wants": {
+    "id": "mechanical:gold_coin",
+    "count": 4
+  },
+  "gives": {
+    "id": "mechanical:gold_ring",
+    "components": {
+      "mechanical:jewel": {
+        "gem": "ruby",
+        "flawless": true
+      }
+    }
+  },
+  "max_uses": 2,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

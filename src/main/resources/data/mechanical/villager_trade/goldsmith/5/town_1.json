@@ -1,0 +1,18 @@
+{
+  "wants": {
+    "id": "mechanical:gold_coin",
+    "count": 6
+  },
+  "gives": {
+    "id": "mechanical:gold_necklace",
+    "components": {
+      "mechanical:jewel": {
+        "gem": "sapphire",
+        "flawless": true
+      }
+    }
+  },
+  "max_uses": 1,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

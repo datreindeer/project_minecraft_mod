@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "mechanical:chamomile_flowers",
+    "count": 12
+  },
+  "gives": {
+    "id": "mechanical:copper_coin",
+    "count": 2
+  },
+  "max_uses": 16,
+  "xp": 2,
+  "reputation_discount": 0.05
+}

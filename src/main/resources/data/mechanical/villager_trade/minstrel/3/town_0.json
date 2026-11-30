@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "mechanical:swan_quill",
+    "count": 2
+  },
+  "gives": {
+    "id": "mechanical:copper_coin",
+    "count": 6
+  },
+  "max_uses": 12,
+  "xp": 20,
+  "reputation_discount": 0.05
+}

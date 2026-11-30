@@ -1,0 +1,306 @@
+package com.mechanical.worldgen;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.mechanical.Mechanical;
+import com.mechanical.village.Medieval;
+import com.mechanical.village.MedievalTown;
+import com.mojang.serialization.MapCodec;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+/**
+ * The walled town that takes the place of every vanilla village (docs/villages-plan.md; the vanilla villages structure set is
+ * overridden in data), built for the climate at its middle: sandstone in the desert, acacia and thatch on the savanna, the
+ * timber town elsewhere. One piece holding a seed, the main gate's spot, the size and that style: the whole town
+ * follows from those ({@link MedievalTown}), planned once and kept while its chunks generate, each chunk placing its own
+ * slice. Before building, everything above the town's ground that it does not build goes (trees, plants). The chunk holding
+ * the square brings the townsfolk: one villager per few beds; they take the beds and work blocks themselves.
+ */
+public final class MedievalTownStructure extends Structure {
+    public static final MapCodec<MedievalTownStructure> CODEC = simpleCodec(MedievalTownStructure::new);
+    public static final StructureType<MedievalTownStructure> TYPE = () -> CODEC;
+    public static final StructurePieceType.ContextlessType PIECE = Piece::new;
+    public static final Identifier ID = Identifier.fromNamespaceAndPath(Mechanical.MODID, "medieval_town");
+    /** The piece's box reaches this far below and above the gate's level (earthworks, the church spire). */
+    static final int BELOW = 32, ABOVE = 64;
+    /** Logs why sites are refused (set by /medievalsample town). */
+    public static volatile boolean debug;
+
+    public MedievalTownStructure(StructureSettings settings) {
+        super(settings);
+    }
+
+    @Override
+    public StructureType<?> type() {
+        return TYPE;
+    }
+
+    @EventBusSubscriber(modid = Mechanical.MODID)
+    static final class Registration {
+        @SubscribeEvent
+        static void register(RegisterEvent event) {
+            event.register(Registries.STRUCTURE_TYPE, ID, () -> TYPE);
+            event.register(Registries.STRUCTURE_PIECE, ID, () -> PIECE);
+        }
+    }
+
+    /** The size a seed asks for: small, middling or large, middling most often. */
+    static int size(long seed) {
+        int n = (int) Math.floorMod(seed >>> 17, 100);
+        return n < 35 ? 0 : n < 80 ? 1 : 2;
+    }
+
+    @Override
+    public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        if (!context.couldValidBiomeExistOnTopOfChunkCenter()) return Optional.empty();
+        ChunkPos chunk = context.chunkPos();
+        ChunkGenerator gen = context.chunkGenerator();
+        long seed = context.random().nextLong();
+        // the size it wants, or smaller where that does not fit: dry land with no more than a moderate rise across it
+        for (int size = size(seed); size >= 0; size--) {
+            int[] dims = MedievalTown.dims(seed, size);
+            int gx = chunk.getMiddleBlockX(), gz = chunk.getMiddleBlockZ() - dims[2] / 2;
+            // mostly dry (a brook it fills is fine, a lake is not), and no more than a hill's rise across it: the town
+            // levels the rest itself (MedievalTown.heights)
+            List<Integer> heights = new ArrayList<>();
+            int wet = 0, n = 0;
+            for (int x = dims[0] - 4; x <= dims[1] + 4; x += 8)
+                for (int z = -4; z <= dims[2] + 4; z += 8) {
+                    int floor = gen.getBaseHeight(gx + x, gz + z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+                    int surface = gen.getBaseHeight(gx + x, gz + z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+                    n++;
+                    if (surface - floor > 3) wet += 100;
+                    else if (surface != floor) wet++;
+                    heights.add(floor);
+                }
+            heights.sort(null);
+            // the middle nine tenths: one odd spike or pit does not spoil a site
+            int lo = heights.get(heights.size() / 20), hi = heights.get(heights.size() - 1 - heights.size() / 20);
+            if (debug) Mechanical.LOGGER.info("medieval town site {} size {}: wet {}/{}, rise {}", chunk, size, wet, n, hi - lo);
+            if (wet * 100 > n * 8) continue;
+            if (hi - lo > 20 + 3 * size) continue;
+            BlockPos gate = new BlockPos(gx, heights.get(heights.size() / 2), gz);
+            int chosen = size;
+            // the climate at the middle of the town decides how all of it is built
+            Medieval.Style style = style(context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(gx + (dims[0] + dims[1]) / 2),
+                    QuartPos.fromBlock(gate.getY()), QuartPos.fromBlock(gz + dims[2] / 2)));
+            return Optional.of(new GenerationStub(gate, builder -> builder.addPiece(new Piece(seed, gate, chosen, style))));
+        }
+        return Optional.empty();
+    }
+
+    /** Sandstone towns where the desert villages stood, acacia and thatch on the savanna, the timber town elsewhere. */
+    static Medieval.Style style(Holder<Biome> biome) {
+        return biome.is(BiomeTags.HAS_VILLAGE_DESERT) ? Medieval.Style.DESERT : biome.is(BiomeTags.HAS_VILLAGE_SAVANNA) ? Medieval.Style.SAVANNA : Medieval.Style.TEMPERATE;
+    }
+
+    /** A planned town with its blocks sorted by chunk. */
+    private record Planned(MedievalTown town, Map<Long, List<Map.Entry<BlockPos, BlockState>>> byChunk) {}
+
+    /** The last few towns planned: their chunks generate close together in time, often on several threads. */
+    private static final Map<String, Planned> PLANNED = new LinkedHashMap<>(8, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Planned> eldest) {
+            return size() > 6;
+        }
+    };
+
+    private static Planned planned(long seed, BlockPos gate, int size, Medieval.Style style, ChunkGenerator generator, WorldGenLevel level) {
+        String key = seed + "@" + gate.asLong() + "/" + size + "/" + style;
+        synchronized (PLANNED) {
+            Planned p = PLANNED.get(key);
+            if (p != null) return p;
+            RandomState rs = level.getLevel().getChunkSource().randomState();
+            MedievalTown town = MedievalTown.plan(gate, seed, size,
+                    (x, z) -> generator.getBaseHeight(gate.getX() + x, gate.getZ() + z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) - gate.getY(), style);
+            Map<Long, List<Map.Entry<BlockPos, BlockState>>> byChunk = new HashMap<>();
+            for (var e : town.blocks().blocks.entrySet()) byChunk.computeIfAbsent(ChunkPos.pack(e.getKey()), k -> new ArrayList<>()).add(e);
+            p = new Planned(town, byChunk);
+            Mechanical.LOGGER.info("Medieval town ({}) at {}: {}", style, gate.toShortString(), town.report().getFirst());
+            PLANNED.put(key, p);
+            return p;
+        }
+    }
+
+    public static final class Piece extends StructurePiece {
+        private final long seed;
+        private final BlockPos gate;
+        private final int size;
+        private final Medieval.Style style;
+
+        public BlockPos gate() {
+            return gate;
+        }
+
+        /** Inside the town wall (any height). */
+        public boolean insideWalls(BlockPos pos) {
+            int[] d = MedievalTown.dims(seed, size);
+            int x = pos.getX() - gate.getX(), z = pos.getZ() - gate.getZ();
+            return x > d[0] && x < d[1] && z > 0 && z < d[2];
+        }
+
+        Piece(long seed, BlockPos gate, int size, Medieval.Style style) {
+            super(PIECE, 0, box(seed, gate, size));
+            this.seed = seed;
+            this.gate = gate;
+            this.size = size;
+            this.style = style;
+        }
+
+        Piece(CompoundTag tag) {
+            super(PIECE, tag);
+            seed = tag.getLongOr("seed", 0);
+            gate = BlockPos.of(tag.getLongOr("gate", 0));
+            size = tag.getIntOr("size", 1);
+            String s = tag.getStringOr("style", "");
+            style = java.util.Arrays.stream(Medieval.Style.values()).filter(v -> v.name().equals(s)).findFirst().orElse(Medieval.Style.TEMPERATE);
+        }
+
+        private static BoundingBox box(long seed, BlockPos gate, int size) {
+            int[] d = MedievalTown.dims(seed, size);
+            int m = MedievalTown.MARGIN;
+            return new BoundingBox(gate.getX() + d[0] - m, gate.getY() - BELOW, gate.getZ() - m, gate.getX() + d[1] + m, gate.getY() + ABOVE, gate.getZ() + d[2] + m);
+        }
+
+        @Override
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            tag.putLong("seed", seed);
+            tag.putLong("gate", gate.asLong());
+            tag.putInt("size", size);
+            tag.putString("style", style.name());
+        }
+
+        @Override
+        public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
+                BoundingBox box, ChunkPos chunkPos, BlockPos referencePos) {
+            // no neighbour reactions while it goes up (a live world would drop half-placed lanterns, beds and plants as items);
+            // the joints are set in a pass of their own below
+            int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+            Planned planned = planned(seed, gate, size, style, generator, level);
+            MedievalTown town = planned.town();
+            // outside the wall the reshaped ground keeps what topped it before: its soil (podzol, snowy grass, sand) and
+            // its small plants or snow, read before anything changes
+            int w = box.getXSpan(), d = box.getZSpan();
+            BlockState[] soil = new BlockState[w * d], cover = new BlockState[w * d];
+            for (int x = box.minX(); x <= box.maxX(); x++)
+                for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                    int lx = x - gate.getX(), lz = z - gate.getZ();
+                    if (!town.beyondWall(lx, lz) || town.surface(lx, lz) == MedievalTown.NONE) continue;
+                    int old = gate.getY() + town.land(lx, lz), i = (x - box.minX()) * d + (z - box.minZ());
+                    soil[i] = level.getBlockState(new BlockPos(x, old - 1, z));
+                    cover[i] = level.getBlockState(new BlockPos(x, old, z));
+                }
+            // clear what grew on the town's ground: from its surface up, every column of this chunk it covers
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            for (int x = box.minX(); x <= box.maxX(); x++)
+                for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                    int s = town.surface(x - gate.getX(), z - gate.getZ());
+                    if (s == MedievalTown.NONE) continue;
+                    int top = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
+                    for (int y = gate.getY() + s; y <= Math.max(top, gate.getY() + s + 24); y++)
+                        if (!level.getBlockState(p.set(x, y, z)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), flags);
+                }
+            List<Map.Entry<BlockPos, BlockState>> mine = planned.byChunk().getOrDefault(chunkPos.pack(), List.of());
+            for (var e : mine) if (box.isInside(e.getKey())) level.setBlock(e.getKey(), e.getValue(), flags);
+            // stair corners and the joints of panes, fences and walls; shortcut: blocks on a chunk edge join only what is
+            // already placed, so a fence or pane there can miss its neighbour in the next chunk
+            for (var e : mine) {
+                BlockPos at = e.getKey();
+                if (!box.isInside(at)) continue;
+                BlockState old = level.getBlockState(at), shaped = Block.updateFromNeighbourShapes(old, level, at);
+                if (shaped != old && !shaped.isAir()) level.setBlock(at, shaped, flags);
+            }
+            town.blocks().writeSigns(level, box::isInside);
+            for (int x = box.minX(); x <= box.maxX(); x++)
+                for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                    int i = (x - box.minX()) * d + (z - box.minZ());
+                    if (soil[i] == null) continue;
+                    BlockPos top = new BlockPos(x, gate.getY() + town.surface(x - gate.getX(), z - gate.getZ()) - 1, z);
+                    if (!level.getBlockState(top).is(Blocks.GRASS_BLOCK)) continue; // paved, the wall's footing, or the desert town's sand
+                    if (soil[i].is(net.minecraft.tags.BlockTags.DIRT) || soil[i].is(net.minecraft.tags.BlockTags.SAND) || soil[i].is(Blocks.SNOW_BLOCK))
+                        level.setBlock(top, soil[i], flags);
+                    BlockPos above = top.above();
+                    BlockState c = cover[i];
+                    boolean small = c.is(Blocks.SNOW) || c.is(Blocks.SHORT_GRASS) || c.is(Blocks.FERN) || c.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS);
+                    if (small && level.getBlockState(above).isAir() && c.canSurvive(level, above)) level.setBlock(above, c, flags);
+                }
+            // the mayor, in his hall, whichever chunk holds it
+            BlockPos hall = town.mayorHall();
+            if (hall != null && box.isInside(gate.offset(hall))) {
+                BlockPos at = gate.offset(hall);
+                StoneAgeFeature.spawn(level, random, com.mechanical.village.TownFolk.MAYOR.get(), at, m -> m.setup(at));
+            }
+            List<int[]> square = town.squareCells();
+            if (square.isEmpty()) return;
+            int[] mid = square.get(square.size() / 2);
+            if (!box.isInside(gate.offset(mid[0], town.squareY(), mid[1]))) return;
+            // the townsfolk, on the square: one for every three beds, at least six
+            List<int[]> here = new ArrayList<>();
+            for (int[] c : square) if (box.isInside(gate.offset(c[0], town.squareY(), c[1]))) here.add(c);
+            int folk = Math.max(6, Math.min(30, town.beds() / 3));
+            for (int i = 0; i < folk; i++) {
+                int[] c = here.get(random.nextInt(here.size()));
+                BlockPos spot = gate.offset(c[0], town.squareY(), c[1]);
+                if (!level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()) continue;
+                StoneAgeFeature.spawn(level, random, net.minecraft.world.entity.EntityTypes.VILLAGER, spot, v -> {});
+            }
+            // the watch: a few guards for each gate and the square, swords and bows by turns, sent off to their posts
+            List<BlockPos> posts = town.posts();
+            int guards = 3 + 2 * size;
+            for (int i = 0; i < guards; i++) {
+                int[] c = here.get(random.nextInt(here.size()));
+                BlockPos spot = gate.offset(c[0], town.squareY(), c[1]), post = gate.offset(posts.get(i % posts.size()));
+                if (!level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()) continue;
+                boolean bow = i % 2 == 1;
+                StoneAgeFeature.spawn(level, random, com.mechanical.village.TownFolk.GUARD.get(), spot, g -> g.setup(post, bow));
+            }
+            // the workers, who sell nothing: they sleep in the storehouse, bring their goods there and keep the town going
+            BlockPos store = town.storehouse();
+            if (store == null) return;
+            BlockPos storeAt = gate.offset(store), out = gate.offset(town.outsideGate());
+            List<BlockPos> lamps = town.lamps().stream().map(gate::offset).toList(), beat = town.beat().stream().map(gate::offset).toList();
+            List<com.mechanical.village.TownWorker.Role> roles = new ArrayList<>(List.of(com.mechanical.village.TownWorker.Role.WOODCUTTER,
+                    com.mechanical.village.TownWorker.Role.MINER, com.mechanical.village.TownWorker.Role.LAMPLIGHTER, com.mechanical.village.TownWorker.Role.SWEEPER));
+            if (size > 0) roles.add(com.mechanical.village.TownWorker.Role.MESSENGER);
+            if (size > 1) roles.add(com.mechanical.village.TownWorker.Role.WOODCUTTER);
+            for (var role : roles) {
+                int[] c = here.get(random.nextInt(here.size()));
+                BlockPos spot = gate.offset(c[0], town.squareY(), c[1]);
+                if (!level.getBlockState(spot).isAir() || !level.getBlockState(spot.above()).isAir()) continue;
+                StoneAgeFeature.spawn(level, random, com.mechanical.village.TownFolk.WORKER.get(), spot, wk -> wk.setup(role, storeAt, storeAt, out, lamps, beat));
+            }
+        }
+    }
+}

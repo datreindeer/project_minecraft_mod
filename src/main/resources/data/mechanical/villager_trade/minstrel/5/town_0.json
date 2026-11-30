@@ -1,0 +1,11 @@
+{
+  "wants": {
+    "id": "mechanical:gold_coin"
+  },
+  "gives": {
+    "id": "minecraft:jukebox"
+  },
+  "max_uses": 2,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

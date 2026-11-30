@@ -34,7 +34,9 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 public final class Tribe {
     /** How a tribe meets strangers: default standing, whether they guard their land, and how keen they are to trade. */
     public enum Temperament {
-        PEACEFUL(15, false, 0, 1.0), WARY(-5, false, 10, 0.8), RAIDERS(-20, true, 30, 0.6), TRADERS(10, false, -100, 1.5);
+        PEACEFUL(15, false, 0, 1.0), WARY(-5, false, 10, 0.8), RAIDERS(-20, true, 30, 0.6), TRADERS(10, false, -100, 1.5),
+        /** A town (village.Towns): everyone starts at 0, and trades from 0 up. */
+        TOWN(0, false, 0, 1.0);
 
         public final int start, minTrade;
         public final boolean territorial;
@@ -63,7 +65,8 @@ public final class Tribe {
             {DyeColor.GREEN, DyeColor.LIME, DyeColor.WHITE, DyeColor.LIGHT_BLUE},  // peaceful
             {DyeColor.BROWN, DyeColor.GRAY, DyeColor.GREEN, DyeColor.CYAN},        // wary
             {DyeColor.BLACK, DyeColor.RED, DyeColor.GRAY, DyeColor.BROWN},         // raiders
-            {DyeColor.YELLOW, DyeColor.ORANGE, DyeColor.BLUE, DyeColor.PURPLE}};   // traders
+            {DyeColor.YELLOW, DyeColor.ORANGE, DyeColor.BLUE, DyeColor.PURPLE},    // traders
+            {DyeColor.RED, DyeColor.BLUE, DyeColor.YELLOW, DyeColor.WHITE}};      // towns
     private static final List<ResourceKey<BannerPattern>> PATTERNS = List.of(BannerPatterns.STRIPE_BOTTOM, BannerPatterns.STRIPE_TOP,
             BannerPatterns.STRIPE_CENTER, BannerPatterns.STRIPE_MIDDLE, BannerPatterns.STRIPE_DOWNRIGHT, BannerPatterns.STRIPE_DOWNLEFT,
             BannerPatterns.CROSS, BannerPatterns.STRAIGHT_CROSS, BannerPatterns.TRIANGLE_BOTTOM, BannerPatterns.TRIANGLE_TOP,
@@ -92,7 +95,7 @@ public final class Tribe {
         this.id = id;
         java.util.SplittableRandom r = new java.util.SplittableRandom(id.getMostSignificantBits() ^ Long.rotateLeft(id.getLeastSignificantBits(), 32));
         int t = r.nextInt(10);
-        temperament = OAK.equals(id) ? Temperament.PEACEFUL : t < 3 ? Temperament.PEACEFUL : t < 6 ? Temperament.WARY : t < 8 ? Temperament.TRADERS : Temperament.RAIDERS;
+        temperament = com.mechanical.village.Towns.isTown(id) ? Temperament.TOWN : OAK.equals(id) ? Temperament.PEACEFUL : t < 3 ? Temperament.PEACEFUL : t < 6 ? Temperament.WARY : t < 8 ? Temperament.TRADERS : Temperament.RAIDERS;
         totem = TOTEMS[r.nextInt(TOTEMS.length)];
         DyeColor[] palette = COLOURS[temperament.ordinal()];
         base = palette[r.nextInt(palette.length)];
@@ -123,6 +126,7 @@ public final class Tribe {
     /** "Raven Tribe" ("Children of the Oak" for the Oak Folk). */
     public Component name() {
         if (oak()) return Component.translatable("tribe.mechanical.oak_folk");
+        if (temperament == Temperament.TOWN) return com.mechanical.village.Towns.name(id);
         return Component.translatable("tribe.mechanical.name", Component.translatable("tribe.mechanical.totem." + totem));
     }
 

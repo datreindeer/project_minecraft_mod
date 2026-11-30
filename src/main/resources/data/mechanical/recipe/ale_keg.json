@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WIW",
+    "W T",
+    "WIW"
+  ],
+  "key": {
+    "W": "#minecraft:planks",
+    "I": "mechanical:iron_plate",
+    "T": "minecraft:stick"
+  },
+  "result": {
+    "id": "mechanical:ale_keg"
+  }
+}

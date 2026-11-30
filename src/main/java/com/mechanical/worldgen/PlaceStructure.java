@@ -61,7 +61,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class PlaceStructure {
-    static final List<String> KINDS = List.of("tribe_village", "ancient_oak");
+    static final List<String> KINDS = List.of("tribe_village", "ancient_oak", "medieval_town");
 
     private static Identifier id(String kind) {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, kind);
@@ -101,7 +101,8 @@ public final class PlaceStructure {
                     + chunk.getPos().getMiddleBlockZ();
         }
 
-        String ground = village ? null : groundRefusal(level, centre(start));
+        boolean town = kind.equals("medieval_town"); // levels its own ground, like the village
+        String ground = village || town ? null : groundRefusal(level, centre(start));
         if (ground != null) return ground;
         // shortcut: entities of chunks nobody is near may not be read from disk yet; those keep existing, only blocks go
         if (!level.getEntitiesOfClass(Entity.class, AABB.of(box).inflate(0, 16, 0), PlaceStructure::keep).isEmpty())
@@ -120,7 +121,7 @@ public final class PlaceStructure {
         }
         if (start.getPieces().getFirst() instanceof TribeVillageStructure.Piece placed) AgeRebuild.found(placed);
         BlockPos c = centre(start);
-        Landmarks.add(level, kind, c.getX(), c.getZ());
+        if (!town) Landmarks.add(level, kind, c.getX(), c.getZ()); // towns show as villages (Villages)
         return null;
     }
 
@@ -323,6 +324,7 @@ public final class PlaceStructure {
     }
 
     static BlockPos centre(StructureStart start) {
+        if (start.getPieces().getFirst() instanceof MedievalTownStructure.Piece town) return town.gate();
         return start.getPieces().getFirst() instanceof TribeVillageStructure.Piece village ? village.centre()
                 : ((AncientOakStructure.Piece) start.getPieces().getFirst()).foot();
     }

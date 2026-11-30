@@ -13,6 +13,11 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class PeopleClient {
+    private static final OakQuestScreen.Style MAYOR = new OakQuestScreen.Style(com.mechanical.village.MayorQuests.QUESTS, "quest.mechanical.mayor.",
+            "gui.mechanical.mayor_quests.", () -> new net.minecraft.world.item.ItemStack(com.mechanical.village.MayorQuests.TOWN_SIGNET.get()),
+            new int[] {0xEE2A1416, 0xFFB0883C, 0xFFE8C66A, 0x30FFE0B0, 0xFF1C0E0F, 0xFF5A2A26, 0xFF2A1618, 0xFFF0D8A0, 0xFFEFE4D2,
+                    0xFFD8C8AE, 0xFF9C8A78, 0xFFB8D07A, 0xFFF2C64A, 0xFF5E4A44, 0xFFE07A5A, 0xFF140A0A, 0xFF180C0C, 0xFF341A1A, 0xFF402222});
+
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(People.TRIBESPERSON.get(), TribespersonRenderer::new);
@@ -44,6 +49,9 @@ public final class PeopleClient {
             else Minecraft.getInstance().gui.setScreen(new CaravanTradeScreen(payload));
         });
         event.register(com.mechanical.people.OakQuests.Open.TYPE, (payload, context) -> Minecraft.getInstance().gui.setScreen(new OakQuestScreen(payload)));
+        // the mayor's line, in the same screen dressed in the town's burgundy and gold
+        event.register(com.mechanical.village.MayorQuests.Open.TYPE, (payload, context) -> Minecraft.getInstance().gui.setScreen(new OakQuestScreen(payload.open(),
+                MAYOR, () -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.mechanical.village.MayorQuests.HandIn(payload.open().entity())))));
     }
 
     private PeopleClient() {}

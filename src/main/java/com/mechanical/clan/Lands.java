@@ -80,7 +80,7 @@ public final class Lands {
             for (var piece : start.getPieces()) {
                 if (piece.getBoundingBox().inflatedBy(VILLAGE_MARGIN).isInside(at))
                     return new Land(VILLAGE, "village:" + start.getChunkPos().pack(), Villages.name(level, start),
-                            net.minecraft.world.item.DyeColor.YELLOW.getId(), null);
+                            net.minecraft.world.item.DyeColor.YELLOW.getId(), com.mechanical.village.Towns.id(start.getChunkPos()));
             }
         }
         return null;

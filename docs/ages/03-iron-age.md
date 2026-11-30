@@ -741,3 +741,45 @@ hunger, håller 30 dagar). Advancements: *Brewer*, *Fruit Pie*, *Sunday Roast*.
   isolering mot kyla). Från tredje i rad lutar världen sakta lite åt sidorna (en grad eller två), mycket mjukare än Nausea; inget
   annat. Cider går också av ympade äpplen. *One More Round*.
 - **Wine** (flora 4): Fermenting Barrel, 4 Grapes (från vild Grape Vine) → 2 Wine (3 hunger). Ger Tipsy som Ale och Cider. *Vintner*.
+
+## Stadens hantverkare: sju nya yrken (byggt)
+
+De murade medeltidsstäderna (`docs/villages-plan.md`) får sju nya villager-yrken som handlar, vart och ett med ett eget
+arbetsblock. En villager utan yrke tar blocket som jobb, precis som vanillas arbetsblock (blocken ligger i
+`#minecraft:acquirable_job_site`). Blocken är dekorativa (Bread Oven ryker ur skorstenen och glöder, Goldsmith's Bench glöder),
+och spelare kan bygga dem för att ge egna villagers yrket. Kod: `village/TownProfessions.java` (listan `JOBS` med block och
+sällsynthet, som stadsgeneratorn möblerar husen från), `village/JobSiteBlock.java`; data: `scripts/gen_town_trades.py`
+(handel, recept, loot, lang), modeller `scripts/gen_town_jobsite_models.py`, kläder `scripts/gen_town_profession_textures.py`.
+Test: `TownProfessionsTest` (`town_professions`).
+Advancements (vildmarksfliken, efter *Market Day*): **Workshops of the Town** (ha ett av de sju blocken) och **Every Craft in
+Town** (handla med alla sju hantverkarna, ett kriterium per yrke som delas ut från Java).
+
+| Yrke | Hur vanlig | Arbetsblock | Recept |
+|---|---|---|---|
+| **Baker** | vanlig | **Bread Oven** | `[Fire Brick ×3]` / `[Fire Brick][ ][Fire Brick]` / `[Stone Bricks][Iron Plate][Stone Bricks]` |
+| **Innkeeper** | vanlig | **Ale Keg** | `[Planks][Iron Plate][Planks]` / `[Planks][ ][Stick]` / `[Planks][Iron Plate][Planks]` |
+| **Herbalist** | ovanlig | **Herb Table** | `[Yarrow Leaves][Storage Jar][Sage Leaves]` / `[Planks ×3]` / `[Planks][ ][Planks]` |
+| **Beekeeper** | ovanlig | **Apiary Bench** | `[Straw][Honeycomb][Straw]` / `[Planks ×3]` / `[Planks][ ][Planks]` |
+| **Moneychanger** | sällsynt | **Counting Table** | `[Iron Plate][Silver Coin][Iron Plate]` / `[Linen Cloth][Planks][Linen Cloth]` / `[Planks][ ][Planks]` |
+| **Goldsmith** | sällsynt | **Goldsmith's Bench** | `[Fire Brick][Wrought Iron Ingot][Gold Ingot]` / `[Planks ×3]` / `[Planks][ ][Planks]` |
+| **Minstrel** | sällsynt | **Music Stand** | `[Wooden Slab][Book][Wooden Slab]` / `[ ][Stick][ ]` / `[Stick][ ][Stick]` |
+
+Apiary Bench är inte vanillas Beehive: bin bor inte i den. Goldsmith's Bench (fältässja med degel, städ) är något annat än
+Jeweler's Bench, där spelaren själv fattar stenar.
+
+### Handel
+
+Allt är varor mot mynt som hos de andra yrkena (1 Silver = 10 Copper, 1 Gold = 10 Silver). Nivå 1–4 har tre byten var, och
+varje villager får två av dem (två bagare säljer inte exakt samma sak); mästaren (nivå 5) visar hela sitt särskilda lager.
+Bara Moneychanger växlar mynt mot mynt, och det kostar: 12 Copper för en Silver, en Silver tillbaka ger 9 Copper (12 Silver
+för en Gold, en Gold ger 9 Silver).
+
+| Yrke | Nivå 1 | Nivå 2 | Nivå 3 | Nivå 4 | Nivå 5 (mästare) |
+|---|---|---|---|---|---|
+| Baker | köper Wheat; säljer Bread, Flatbread | köper Flour, Egg; säljer Oatcakes | köper Sugar; säljer Honey Cake, Apple Pie | köper Fine Flour; säljer Gingerbread, Plum Pie | säljer Cake, Pear Pie; köper Cinnamon Bark |
+| Innkeeper | köper Barley Grain; säljer Ale, Stew | köper Crab Apple; säljer Cider, Sausage | köper Hop Cones; säljer Cheese, Roast with Herbs | köper Grapes; säljer Wine, Cloth Bed (ett rum för natten) | köper Salt; säljer Peppered Steak, Wine |
+| Herbalist | köper Yarrow Leaves, Chamomile Flowers; säljer Herbal Tea | köper Mint, Sage Leaves; säljer Snakebite Poultice | köper Meadowsweet Flowers; säljer Marmot Salve, Herb Salt | köper Rosemary Sprigs; säljer Castoreum Salve, Tea | säljer Night Eye Salve, Frost Lily Tea; köper Morel |
+| Beekeeper | köper Dandelion; säljer Wild Honey, Honeycomb | köper Glass Bottle; säljer Honey Bottle, Candle | köper Straw; säljer Honey Cake, Yellow Candle | köper Cornflower; säljer Honey Block, Honeycomb Block | säljer Beehive (1 Gold), Honey Bottle; köper Allium |
+| Moneychanger | växlar Copper ↔ Silver; köper Silver Nugget | köper Amber, Lead Ingot; säljer Coin Purse | växlar Silver ↔ Gold; köper Silver Ingot (3 Silver) | köper Gold Ingot (3 Gold), Gold Nugget, Ruby | säljer Flawless Sapphire, Flawless Ruby (2 Gold); köper Diamond (2 Gold), Emerald (1 Gold) |
+| Goldsmith | köper Silver Nugget, Rough Garnet; säljer Silver Ring | köper Rough Amber; säljer Silver Chain, Silver Ring Blank | köper Silver Ingot; säljer Gold Ring, Silver Necklace | köper Gold Ingot; säljer Gold Chain, Electrum Ring | säljer **Gold Ring med Flawless Ruby** (4 Gold), **Gold Necklace med Flawless Sapphire** (6 Gold), Electrum Necklace |
+| Minstrel | köper Sinew, Horn; säljer Bone Flute | köper Feather; säljer Signal Horn, Note Block | köper Swan Quill; säljer skivorna *cat*, *13* | köper Näckens sträng (Nacken String); säljer *mellohi*, *far* | säljer Jukebox (1 Gold), skivorna *otherside*, *wait* (2 Gold) |

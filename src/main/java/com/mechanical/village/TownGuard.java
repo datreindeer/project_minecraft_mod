@@ -1,0 +1,201 @@
+package com.mechanical.village;
+
+import com.mechanical.people.Tribe;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.Npc;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
+/**
+ * A town guard (docs/villages-plan.md phase 2): a villager in a kettle helmet and the town's tabard, with a sword or a bow.
+ * Walks the streets round his post, fights the monsters that come in (bowmen shoot creepers, swordsmen leave them be), and
+ * goes for any player the town has turned hostile to (standing -40, {@link Tribe#HOSTILE}) or who hits him. His town is the
+ * one he stands in when he first looks (Towns), kept from then on.
+ */
+public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
+    /** How far from his post a guard walks. */
+    static final int BEAT = 48;
+    private BlockPos post;
+    private java.util.UUID town;
+    private int greeted = -100000;
+
+    public TownGuard(EntityType<? extends TownGuard> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 30).add(Attributes.MOVEMENT_SPEED, 0.32)
+                .add(Attributes.ATTACK_DAMAGE, 3).add(Attributes.ARMOR, 4).add(Attributes.FOLLOW_RANGE, 32);
+    }
+
+    /** A post to guard round, and the bow (or else a sword). */
+    public void setup(BlockPos post, boolean bowman) {
+        this.post = post.immutable();
+        setHomeTo(this.post, BEAT);
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(bowman ? Items.BOW : Items.IRON_SWORD));
+        setDropChance(EquipmentSlot.MAINHAND, 0);
+    }
+
+    boolean bowman() {
+        return isHolding(s -> s.getItem() instanceof BowItem);
+    }
+
+    /** The people he serves: the town he stands in when first asked. */
+    public Tribe town() {
+        if (town == null && level() instanceof ServerLevel level) {
+            Tribe t = Towns.tribeAt(level, blockPosition());
+            if (t != null) town = t.id;
+        }
+        return town == null ? null : Tribe.of(town);
+    }
+
+    /** A player the town is hostile to, inside its walls, warned off and still there after the warning's grace. */
+    private boolean hostileTo(Player player) {
+        if (player.isCreative() || player.isSpectator() || !(level() instanceof ServerLevel level)) return false;
+        Tribe t = town();
+        if (t == null || !t.hostileTo(player)) return false;
+        Tribe there = Towns.tribeAt(level, player.blockPosition());
+        return there != null && there.id.equals(t.id) && Towns.warnedOff(level, player, t);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new RangedBowAttackGoal<>(this, 1.0, 20, 15.0F) {
+            @Override
+            public boolean canUse() {
+                return bowman() && super.canUse();
+            }
+        });
+        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.15, true) {
+            @Override
+            public boolean canUse() {
+                return !bowman() && super.canUse();
+            }
+        });
+        goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.8));
+        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.55));
+        goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, TownGuard.class).setAlertOthers());
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (t, l) -> hostileTo((Player) t)));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.Mob.class, 5, true, false,
+                (t, l) -> t instanceof Enemy && (!(t instanceof Creeper) || bowman())));
+    }
+
+    @Override
+    public void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        // a player who is no longer hostile (standing mended, or a quest) is let go
+        if (getTarget() instanceof Player p && getLastHurtByMob() != p && !hostileTo(p)) setTarget(null);
+        // a guard turns to greet the bearer of a Town Signet passing close by, now and then
+        if (tickCount % 20 == 0 && getTarget() == null) {
+            Player near = level.getNearestPlayer(this, 5);
+            if (near != null && TownFolk.wears(near, MayorQuests.TOWN_SIGNET.get(), com.mechanical.equipment.Accessory.RING_1, com.mechanical.equipment.Accessory.RING_2)) {
+                getLookControl().setLookAt(near, 30, 30);
+                getNavigation().stop();
+                if (tickCount - greeted > 1200) {
+                    greeted = tickCount;
+                    playSound(SoundEvents.VILLAGER_YES, 1.0F, 0.9F);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void performRangedAttack(LivingEntity target, float power) {
+        ItemStack bow = getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, item -> item instanceof BowItem));
+        ItemStack arrowItem = new ItemStack(Items.ARROW);
+        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, arrowItem, power, bow);
+        arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
+        double dx = target.getX() - getX(), dy = target.getY(0.3333) - arrow.getY(), dz = target.getZ() - getZ();
+        double dist = Math.sqrt(dx * dx + dz * dz);
+        if (level() instanceof ServerLevel level) Projectile.spawnProjectileUsingShoot(arrow, level, arrowItem, dx, dy + dist * 0.2F, dz, 1.6F, 4.0F);
+        playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
+    }
+
+    @Override
+    public ItemStack getProjectile(ItemStack weapon) {
+        return weapon.getItem() instanceof BowItem ? new ItemStack(Items.ARROW) : ItemStack.EMPTY;
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData data) {
+        SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
+        if (getMainHandItem().isEmpty()) setup(blockPosition(), getRandom().nextBoolean());
+        return out;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput out) {
+        super.addAdditionalSaveData(out);
+        if (post != null) out.putLong("post", post.asLong());
+        if (town != null) out.putString("town", town.toString());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput in) {
+        super.readAdditionalSaveData(in);
+        in.getLong("post").ifPresent(p -> {
+            post = BlockPos.of(p);
+            setHomeTo(post, BEAT);
+        });
+        in.getString("town").ifPresent(t -> town = java.util.UUID.fromString(t));
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return false;
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.VILLAGER_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.VILLAGER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.VILLAGER_DEATH;
+    }
+}

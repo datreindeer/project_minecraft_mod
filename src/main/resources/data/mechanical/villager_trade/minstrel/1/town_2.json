@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "mechanical:copper_coin",
+    "count": 5
+  },
+  "gives": {
+    "id": "mechanical:bone_flute"
+  },
+  "max_uses": 8,
+  "xp": 1,
+  "reputation_discount": 0.05
+}

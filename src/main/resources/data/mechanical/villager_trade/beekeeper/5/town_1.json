@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "mechanical:silver_coin",
+    "count": 2
+  },
+  "gives": {
+    "id": "minecraft:honey_bottle",
+    "count": 6
+  },
+  "max_uses": 8,
+  "xp": 30,
+  "reputation_discount": 0.05
+}

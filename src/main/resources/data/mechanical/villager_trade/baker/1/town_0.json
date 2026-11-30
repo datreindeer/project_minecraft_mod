@@ -1,0 +1,13 @@
+{
+  "wants": {
+    "id": "minecraft:wheat",
+    "count": 20
+  },
+  "gives": {
+    "id": "mechanical:copper_coin",
+    "count": 2
+  },
+  "max_uses": 12,
+  "xp": 2,
+  "reputation_discount": 0.05
+}

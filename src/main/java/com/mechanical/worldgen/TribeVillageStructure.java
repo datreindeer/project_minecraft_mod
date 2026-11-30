@@ -297,7 +297,7 @@ public final class TribeVillageStructure extends Structure {
             spruce = t == Tribe.Temperament.WARY || t == Tribe.Temperament.RAIDERS;
             daub = t == Tribe.Temperament.PEACEFUL || t == Tribe.Temperament.TRADERS;
             hides = switch (t) {
-                case PEACEFUL -> new DyeColor[] {DyeColor.WHITE, DyeColor.BROWN, DyeColor.LIGHT_GRAY};
+                case PEACEFUL, TOWN -> new DyeColor[] {DyeColor.WHITE, DyeColor.BROWN, DyeColor.LIGHT_GRAY};
                 case WARY -> new DyeColor[] {DyeColor.BROWN, DyeColor.GRAY, DyeColor.BROWN};
                 case RAIDERS -> new DyeColor[] {DyeColor.BLACK, DyeColor.GRAY, DyeColor.RED};
                 case TRADERS -> new DyeColor[] {DyeColor.ORANGE, DyeColor.YELLOW, DyeColor.WHITE};
@@ -472,7 +472,7 @@ public final class TribeVillageStructure extends Structure {
             boolean turf = tribe.temperament == Tribe.Temperament.WARY || cold, thatch = metal && !turf;
             BlockState daub = Blocks.PACKED_MUD.defaultBlockState(), hay = Blocks.HAY_BLOCK.defaultBlockState();
             BlockState gable = metal ? daub : switch (tribe.temperament) {
-                case PEACEFUL -> cold ? Blocks.WOOL.pick(hides[0]).defaultBlockState() : Blocks.PACKED_MUD.defaultBlockState();
+                case PEACEFUL, TOWN -> cold ? Blocks.WOOL.pick(hides[0]).defaultBlockState() : Blocks.PACKED_MUD.defaultBlockState();
                 case WARY -> stripped;
                 case RAIDERS, TRADERS -> Blocks.WOOL.pick(hides[1]).defaultBlockState();
             };
@@ -565,7 +565,7 @@ public final class TribeVillageStructure extends Structure {
 
         private BlockState warmWall() {
             return switch (tribe.temperament) {
-                case PEACEFUL -> Blocks.MUD_BRICKS.defaultBlockState();
+                case PEACEFUL, TOWN -> Blocks.MUD_BRICKS.defaultBlockState();
                 case WARY -> Blocks.PACKED_MUD.defaultBlockState();
                 case RAIDERS -> Blocks.RED_SANDSTONE.defaultBlockState();
                 case TRADERS -> Blocks.SMOOTH_SANDSTONE.defaultBlockState();
@@ -695,7 +695,7 @@ public final class TribeVillageStructure extends Structure {
                 put(m.above(6), fence);
             } else {
                 switch (tribe.temperament) {
-                    case PEACEFUL -> put(m.above(4), Blocks.MOSS_BLOCK.defaultBlockState());
+                    case PEACEFUL, TOWN -> put(m.above(4), Blocks.MOSS_BLOCK.defaultBlockState());
                     case WARY -> put(m.above(4), Blocks.GRASS_BLOCK.defaultBlockState());
                     case TRADERS -> put(m.above(4), Blocks.WOOL.pick(hide).defaultBlockState());
                     case RAIDERS -> {
@@ -907,7 +907,7 @@ public final class TribeVillageStructure extends Structure {
             TribeRole H = TribeRole.HUNTER, G = TribeRole.GATHERER, W = TribeRole.WOODCUTTER, F = TribeRole.FISHER, E = TribeRole.ELDER;
             List<TribeRole> list = new ArrayList<>(List.of(E));
             list.addAll(Arrays.asList(switch (tribe.temperament) {
-                case PEACEFUL -> new TribeRole[] {G, G, G, G, W, W, F, F, H};
+                case PEACEFUL, TOWN -> new TribeRole[] {G, G, G, G, W, W, F, F, H};
                 case WARY -> new TribeRole[] {H, H, H, H, G, G, W, W, F};
                 case RAIDERS -> new TribeRole[] {H, H, H, H, H, W, W, G, G};
                 case TRADERS -> new TribeRole[] {E, G, G, G, H, H, W, W, F};

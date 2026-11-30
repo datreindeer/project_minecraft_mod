@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SHS",
+    "WWW",
+    "W W"
+  ],
+  "key": {
+    "S": "mechanical:straw",
+    "H": "minecraft:honeycomb",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "mechanical:apiary_bench"
+  }
+}

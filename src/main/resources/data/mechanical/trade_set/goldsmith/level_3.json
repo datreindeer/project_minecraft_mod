@@ -1,0 +1,5 @@
+{
+  "amount": 2,
+  "random_sequence": "mechanical:trade_set/goldsmith/level_3",
+  "trades": "#mechanical:goldsmith/level_3"
+}

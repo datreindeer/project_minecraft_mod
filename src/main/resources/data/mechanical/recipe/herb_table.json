@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "YJS",
+    "WWW",
+    "W W"
+  ],
+  "key": {
+    "Y": "mechanical:yarrow_leaves",
+    "J": "mechanical:storage_jar",
+    "S": "mechanical:sage_leaves",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "mechanical:herb_table"
+  }
+}

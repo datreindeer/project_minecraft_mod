@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "mechanical:copper_coin",
+    "count": 6
+  },
+  "gives": {
+    "id": "mechanical:snakebite_poultice"
+  },
+  "max_uses": 8,
+  "xp": 5,
+  "reputation_discount": 0.05
+}

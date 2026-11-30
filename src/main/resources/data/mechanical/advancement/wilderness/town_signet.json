@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/town_tabard",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:town_signet"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.town_signet.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.town_signet.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

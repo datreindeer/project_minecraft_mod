@@ -1,0 +1,12 @@
+{
+  "wants": {
+    "id": "mechanical:gold_coin",
+    "count": 2
+  },
+  "gives": {
+    "id": "minecraft:music_disc_wait"
+  },
+  "max_uses": 1,
+  "xp": 30,
+  "reputation_discount": 0.05
+}
