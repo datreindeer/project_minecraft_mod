@@ -34,8 +34,8 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /**
  * Chopping a log of a natural tree (logs with non-persistent leaves) with an axe fells the whole tree:
- * chopping takes longer per log, the axe loses one durability per log, and the tree falls away from the player (or to
- * a side if a wall or another tree stands in its way).
+ * chopping takes longer per log, the axe loses one durability per log, and the tree falls away from the player, as far
+ * as whatever stands in its way lets it.
  * Sneaking chops a single log.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
@@ -132,13 +132,25 @@ public final class TreeFelling {
         List<BlockPos> falling = new ArrayList<>(tree.logs());
         falling.addAll(tree.leaves());
         FallingTreeEntity entity = FallingTreeEntity.create(level, cut, direction, falling, feller, tool);
+        List<BlockPos> stumps = cutSlice(level, cut, tree);
         for (BlockPos pos : falling) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         String log = BuiltInRegistries.BLOCK.getKey(cutState.getBlock()).getPath();
         var stump = Mechanical.STUMPS.get(log.replace("_log", ""));
-        if (stump != null) level.setBlock(cut, stump.get().defaultBlockState(), Block.UPDATE_ALL);
-        entity.clearPath(level); // with the tree gone: a wall or another tree in the way turns it aside
+        if (stump != null) for (BlockPos pos : stumps) level.setBlock(pos, stump.get().defaultBlockState(), Block.UPDATE_ALL);
+        entity.aim(level); // with the tree gone: how far it can tip
         level.addFreshEntity(entity);
         return entity;
+    }
+
+    /** Where stumps are left: a thick tree is cut through its whole 2x2, else just the cut log. */
+    private static List<BlockPos> cutSlice(Level level, BlockPos cut, Tree tree) {
+        for (int x = -1; x <= 0; x++)
+            for (int z = -1; z <= 0; z++) {
+                BlockPos at = cut.offset(x, 0, z);
+                List<BlockPos> square = List.of(at, at.east(), at.south(), at.south().east());
+                if (tree.logs().containsAll(square)) return square;
+            }
+        return List.of(cut);
     }
 
     private TreeFelling() {}

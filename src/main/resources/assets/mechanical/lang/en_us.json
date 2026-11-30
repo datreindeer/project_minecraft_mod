@@ -2705,6 +2705,7 @@
   "message.mechanical.wagon.log_loaded": "The log is loaded. Sneak + right-click with an empty hand to roll the last one off",
   "message.mechanical.wagon.log_full": "No room for another log",
   "message.mechanical.wagon.log_first": "Unload the log first: sneak + right-click with an empty hand",
+  "message.mechanical.felled_log.leaning": "It's still leaning: cut it free first",
   "message.mechanical.felled_log.too_big_to_lift": "Too big to lift by hand: tie a Lead to its root end (more people, or a horse)",
   "message.mechanical.felled_log.lift_by_hand": "Small enough to lift by hand: right-click an end with an empty hand",
   "message.mechanical.felled_log.grab_end": "Grab it by an end",

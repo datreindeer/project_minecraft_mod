@@ -47,7 +47,7 @@ public class FallingTreeRenderer extends EntityRenderer<FallingTreeEntity, Falli
     public void extractRenderState(FallingTreeEntity entity, State state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
         float t = Mth.clamp((entity.tickCount + partialTicks) / FallingTreeEntity.FALL_TICKS, 0.0F, 1.0F);
-        state.angle = t * t * Mth.HALF_PI;
+        state.angle = t * t * (90 - entity.stop()) * Mth.DEG_TO_RAD; // down to where it strikes something
         state.direction = entity.direction();
         state.offsets.clear();
         state.offsets.addAll(entity.offsets());

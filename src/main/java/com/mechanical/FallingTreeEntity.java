@@ -25,7 +25,8 @@ import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
 /**
  * A felled tree tipping over. Sits at the bottom-centre of the cut log; blocks are stored as offsets from it.
- * After FALL_TICKS the logs lie down as a FelledLogEntity and the leaves drop their loot and litter.
+ * It tips as far as it can ({@link #stop}); after FALL_TICKS the logs come to rest there as a FelledLogEntity, whatever
+ * gave way in its path is broken and the leaves drop their loot and litter.
  * shortcut: not saved (noSave), so a tree mid-fall when the server stops loses its drops; persist offsets if that ever matters.
  */
 public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn {
@@ -34,6 +35,8 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
     private final List<BlockPos> offsets = new ArrayList<>();
     private final List<BlockState> states = new ArrayList<>();
     private Direction direction = Direction.NORTH;
+    /** Degrees above level where the trunk strikes something on the way down; 0: it falls all the way. */
+    private float stop;
     // server only: who felled it, with what (for loot conditions like fortune)
     private net.minecraft.world.entity.Entity feller;
     private ItemStack tool = ItemStack.EMPTY;
@@ -58,22 +61,23 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
         return tree;
     }
 
-    /**
-     * Server, before it is added and once the tree's blocks are gone: if its trunk couldn't come to rest towards its
-     * direction (a wall, another tree, a steep hill in the way), it falls to a side where it can, never back at the feller.
-     */
-    void clearPath(ServerLevel level) {
+    /** Server, before it is added and once the tree's blocks are gone: how far it can tip before it strikes something. */
+    void aim(ServerLevel level) {
         List<BlockPos> logOffsets = new ArrayList<>();
         List<BlockState> logStates = new ArrayList<>();
+        logs(logOffsets, logStates);
+        stop = (float) FelledLogEntity.fallStop(level, blockPosition(), direction, logOffsets, logStates);
+    }
+
+    private void logs(List<BlockPos> logOffsets, List<BlockState> logStates) {
         for (int i = 0; i < offsets.size(); i++) if (states.get(i).is(net.minecraft.tags.BlockTags.LOGS)) {
             logOffsets.add(offsets.get(i));
             logStates.add(states.get(i));
         }
-        for (Direction d : new Direction[] {direction, direction.getClockWise(), direction.getCounterClockWise()})
-            if (FelledLogEntity.trunkLands(level, blockPosition(), d, logOffsets, logStates)) {
-                direction = d;
-                return;
-            }
+    }
+
+    public float stop() {
+        return stop;
     }
 
     public List<BlockPos> offsets() {
@@ -102,20 +106,18 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
         BlockPos base = blockPosition();
         List<BlockPos> logOffsets = new ArrayList<>();
         List<BlockState> logStates = new ArrayList<>();
+        logs(logOffsets, logStates);
+        if (!logOffsets.isEmpty()) FelledLogEntity.flatten(level, base, direction, logOffsets, logStates, stop, feller);
         for (int i = 0; i < offsets.size(); i++) {
             BlockState state = states.get(i);
             BlockPos o = offsets.get(i);
-            if (state.is(net.minecraft.tags.BlockTags.LOGS)) {
-                logOffsets.add(o);
-                logStates.add(state);
-                continue;
-            }
+            if (state.is(net.minecraft.tags.BlockTags.LOGS)) continue;
             // rotating 90 degrees away from the feller turns height into distance along the fall direction
             BlockPos column = base.offset(o.getX() + direction.getStepX() * o.getY(), 0, o.getZ() + direction.getStepZ() * o.getY());
             landLeaves(level, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column), state);
         }
         if (!logOffsets.isEmpty() && !(windfall && com.mechanical.worldgen.StormFelling.lie(level, base, direction, logOffsets, logStates)))
-            FelledLogEntity.land(level, base, direction, logOffsets, logStates);
+            FelledLogEntity.land(level, base, direction, logOffsets, logStates, stop);
         level.playSound(null, base.relative(direction, 3), SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 2.0F, 0.5F);
         discard();
     }
@@ -150,6 +152,7 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
     @Override
     public void writeSpawnData(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(direction.get3DDataValue());
+        buf.writeFloat(stop);
         buf.writeVarInt(offsets.size());
         for (int i = 0; i < offsets.size(); i++) {
             buf.writeBlockPos(offsets.get(i));
@@ -160,6 +163,7 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
     @Override
     public void readSpawnData(RegistryFriendlyByteBuf buf) {
         direction = Direction.from3DDataValue(buf.readVarInt());
+        stop = buf.readFloat();
         int count = buf.readVarInt();
         for (int i = 0; i < count; i++) {
             offsets.add(buf.readBlockPos());
