@@ -77,7 +77,7 @@ public class StoneWatcher extends PathfinderMob {
     void setUp(BlockPos stone, Waystones.Look look) {
         post = stone.immutable();
         hover();
-        entityData.set(LOOK, look.ordinal());
+        setLook(look);
         String name = NAMES[Math.floorMod(Long.hashCode(stone.asLong()), NAMES.length)];
         setCustomName(Component.translatable("entity.mechanical.stone_watcher.named", name, Tribe.of(Tribe.WATCHERS).name()));
         setCustomNameVisible(false);
@@ -89,6 +89,10 @@ public class StoneWatcher extends PathfinderMob {
 
     public Waystones.Look look() {
         return Waystones.Look.values()[Math.floorMod(entityData.get(LOOK), Waystones.Look.values().length)];
+    }
+
+    void setLook(Waystones.Look look) {
+        entityData.set(LOOK, look.ordinal());
     }
 
     void setCasting(int ticks) {

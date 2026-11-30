@@ -1,7 +1,25 @@
 {
   "variants": {
-    "": {
-      "model": "mechanical:block/corrupt_obelisk"
+    "look=mossy": {
+      "model": "mechanical:block/corrupt_obelisk_mossy"
+    },
+    "look=sand": {
+      "model": "mechanical:block/corrupt_obelisk_sand"
+    },
+    "look=frost": {
+      "model": "mechanical:block/corrupt_obelisk_frost"
+    },
+    "look=red": {
+      "model": "mechanical:block/corrupt_obelisk_red"
+    },
+    "look=dark": {
+      "model": "mechanical:block/corrupt_obelisk_dark"
+    },
+    "look=chalk": {
+      "model": "mechanical:block/corrupt_obelisk_chalk"
+    },
+    "look=grey": {
+      "model": "mechanical:block/corrupt_obelisk_grey"
     }
   }
 }

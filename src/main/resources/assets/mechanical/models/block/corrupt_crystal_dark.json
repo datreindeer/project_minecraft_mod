@@ -4,7 +4,7 @@
     "particle": "mechanical:block/corrupt_tile",
     "cap": "mechanical:block/corrupt_tile",
     "claw": "mechanical:block/corrupt_waystone_stone2",
-    "crystal": "mechanical:block/corrupt_waystone_core"
+    "crystal": "mechanical:block/waystone_gem_dark"
   },
   "elements": [
     {

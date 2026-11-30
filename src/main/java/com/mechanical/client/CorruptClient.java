@@ -9,6 +9,7 @@ import com.mechanical.Mechanical;
 import com.mechanical.people.CorruptWatcher;
 import com.mechanical.people.StoneWatchers;
 import com.mechanical.worldgen.CorruptWaystones;
+import com.mechanical.worldgen.Waystones;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.Minecraft;
@@ -108,25 +109,54 @@ public final class CorruptClient {
         return ((v >>> 40) & 0xFFFF) / 65535.0F;
     }
 
-    /**
-     * A crooked bolt of dark magic from {@code from} to {@code to} (in the pose's space): a black core in a red sheath,
-     * the kinks (up to {@code jitter} off the line, none at the ends) jumping every third tick.
-     */
+    /** A crooked bolt of the stone's dark magic: a black core in a red sheath. */
     public static void bolt(PoseStack pose, SubmitNodeCollector collector, Vec3 from, Vec3 to, float jitter, long seed, float width, float time) {
+        bolt(pose, collector, from, to, jitter, seed, width, time, 1, CorruptWatcher.BLACK, CorruptWatcher.RED);
+    }
+
+    /** The end of a Watcher's beam that the stone has taken back: hotter and thicker than its own bolts, to read against it. */
+    private static final int PUSH_CORE = 0xFF6A3C, PUSH_SHEATH = 0xFF1408;
+    private static final float PUSH_WIDTH = 1.5F;
+
+    /**
+     * A crooked bolt from {@code from} to {@code to} (in the pose's space), the kinks (up to {@code jitter} off the line,
+     * none at the ends) jumping every third tick. A {@code core} in a {@code sheath} as far as {@code meet} (0 to 1)
+     * along it; past that the stone's red.
+     */
+    public static void bolt(PoseStack pose, SubmitNodeCollector collector, Vec3 from, Vec3 to, float jitter, long seed, float width, float time,
+            float meet, int core, int sheath) {
         double length = from.distanceTo(to);
         int steps = Math.max(2, (int) (length / 0.55));
         long beat = seed * 131 + (long) (time / 3);
         Vec3 last = from;
+        float before = 0;
         for (int i = 1; i <= steps; i++) {
             float k = (float) i / steps, taper = Mth.sin(k * Mth.PI) * jitter;
             Vec3 next = from.lerp(to, k).add((rand(beat, i * 3) - 0.5) * 2 * taper, (rand(beat, i * 3 + 1) - 0.5) * 2 * taper,
                     (rand(beat, i * 3 + 2) - 0.5) * 2 * taper);
-            segment(pose, collector, last, next, width, time);
+            if (before < meet && k > meet) { // the kink the two colours meet in is cut exactly there
+                Vec3 cut = last.lerp(next, (meet - before) / (k - before));
+                segment(pose, collector, last, cut, width, time, core, sheath);
+                segment(pose, collector, cut, next, width * PUSH_WIDTH, time, PUSH_CORE, PUSH_SHEATH);
+                clash(pose, collector, cut, beat, width, time, core, sheath);
+            } else if (k <= meet) segment(pose, collector, last, next, width, time, core, sheath);
+            else if (meet < 1) segment(pose, collector, last, next, width * PUSH_WIDTH, time, PUSH_CORE, PUSH_SHEATH);
             last = next;
+            before = k;
         }
     }
 
-    private static void segment(PoseStack pose, SubmitNodeCollector collector, Vec3 a, Vec3 b, float width, float time) {
+    /** Short sparks of both colours spraying from where they push against each other. */
+    private static void clash(PoseStack pose, SubmitNodeCollector collector, Vec3 at, long beat, float width, float time, int core, int sheath) {
+        for (int i = 0; i < 6; i++) {
+            Vec3 way = new Vec3(rand(beat, 900 + i * 3) - 0.5, rand(beat, 901 + i * 3) - 0.5, rand(beat, 902 + i * 3) - 0.5).normalize()
+                    .scale(0.25 + 0.45 * rand(beat, 940 + i));
+            boolean mine = i % 2 == 0;
+            segment(pose, collector, at, at.add(way), width * 0.55F, time, mine ? core : PUSH_CORE, mine ? sheath : PUSH_SHEATH);
+        }
+    }
+
+    private static void segment(PoseStack pose, SubmitNodeCollector collector, Vec3 a, Vec3 b, float width, float time, int core, int sheath) {
         Vec3 way = b.subtract(a);
         float length = (float) way.length();
         if (length < 1.0E-3F) return;
@@ -135,8 +165,8 @@ public final class CorruptClient {
         pose.translate(a.x, a.y, a.z);
         pose.rotate(new Quaternionf().rotationTo(0, 1, 0, (float) dir.x, (float) dir.y, (float) dir.z));
         float scroll = -Mth.frac(time * 0.07F);
-        PylonBeamRenderer.tube(pose, collector, false, width * 0.42F, length, scroll, ARGB.color(255, CorruptWatcher.BLACK));
-        PylonBeamRenderer.tube(pose, collector, true, width, length, scroll, ARGB.color(125, CorruptWatcher.RED));
+        PylonBeamRenderer.tube(pose, collector, false, width * 0.42F, length, scroll, ARGB.color(255, core));
+        PylonBeamRenderer.tube(pose, collector, true, width, length, scroll, ARGB.color(125, sheath));
         pose.popPose();
     }
 
@@ -169,6 +199,7 @@ public final class CorruptClient {
         public static class State extends BlockEntityRenderState {
             /** From the stone's middle: each standing obelisk's crystal, or null where there is none. */
             final Vec3[] feeds = new Vec3[CorruptWaystones.PYLONS];
+            final int[] colours = new int[CorruptWaystones.PYLONS];
             float time, far;
             long seed;
         }
@@ -190,7 +221,9 @@ public final class CorruptClient {
             Vec3 middle = CorruptWaystones.StoneEntity.middle(stone.getBlockPos());
             for (int k = 0; k < CorruptWaystones.PYLONS; k++) {
                 BlockPos at = CorruptWaystones.crystal(stone.getBlockPos(), k);
-                boolean standing = stone.getLevel() != null && stone.getLevel().getBlockState(at).is(CorruptWaystones.CRYSTAL.get());
+                var crystal = stone.getLevel() == null ? null : stone.getLevel().getBlockState(at);
+                boolean standing = crystal != null && crystal.is(CorruptWaystones.CRYSTAL.get());
+                if (standing) state.colours[k] = crystal.getValue(Waystones.LOOK).glow;
                 state.feeds[k] = standing ? Vec3.atCenterOf(at).add(0, 0.4, 0).subtract(middle) : null;
             }
         }
@@ -242,12 +275,12 @@ public final class CorruptClient {
                 pose.translate(0, SEGMENT, 0);
             }
             pose.popPose();
-            // each obelisk's crystal feeds the stone
+            // each obelisk's crystal pushes at the stone, and the stone pushes back as against the Watchers
             for (int k = 0; k < CorruptWaystones.PYLONS; k++) {
                 if (state.feeds[k] == null) continue;
                 Vec3 from = state.feeds[k];
-                Vec3 out = new Vec3(from.x, 0, from.z).normalize();
-                bolt(pose, collector, from, new Vec3(out.x * 1.7, 18.0, out.z * 1.7), 0.2F, state.seed + 100 + k, 0.085F, time);
+                bolt(pose, collector, from, CorruptWatcher.onFace(from, 18.0), 0.2F, state.seed + 100 + k, 0.085F, time,
+                        CorruptWatcher.tug(k + 8, time), CorruptWatcher.pale(state.colours[k]), state.colours[k]); // seats 8 up: not in step with the ring
             }
             // pieces of the stone torn loose, circling it and bobbing: great ones high round the crown
             for (int k = 0; k < 40; k++) {

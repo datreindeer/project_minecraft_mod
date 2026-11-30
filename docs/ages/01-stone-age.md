@@ -3254,6 +3254,8 @@ En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Wa
 
 **Väktarna:** **4–8 Stone Watchers** (olika per sten) står i en ring och håller ihop stenen med sin magi. Framför den står ledaren, **Warden of the Rift**, med ett svart gevir med glödande spetsar, en kristall över huvudet, benmask, spetsiga axelskydd, en lång runmantel, ett pulserande hjärta framför bröstet och en dubbel ring av klingor bakom ryggen. Ingen av dem kan dödas.
 
+**Färger (v0.260.1):** ringen och Warden bär **biomets färger**, samma som Stone Watchers vid vanliga waystones, och all deras magi har den färgen. Ringens strålar mot stenen går i biomfärgen ungefär **3/4** av vägen. Sista biten är röd (stenen trycker tillbaka), med gnistor där färgerna möts, och gränsen vandrar fram och tillbaka, olika för varje stråle. Stenen och Rift Wretches är fortfarande röda och svarta.
+
 **Warden:**
 - Inom 25 block säger han åt dig att backa. Går du inom ca 8 block från stenens mitt, eller högerklickar på stenen, kastar han magi på dig: du kan inte röra dig, svävar upp, ditt HP dras ner till **1** och du kastas iväg (**ingen fallskada** vid den landningen).
 - **Nästa gång drar han tills du dör.** Totem och rustning hjälper inte. Det gäller även om du dött eller loggat ut emellan.

@@ -25,13 +25,6 @@ PX = WIDTH * 16  # the footprint in pixels
 RED, DEEP_RED, HOT = (232, 20, 12), (104, 4, 6), (255, 120, 70)
 BLACK = (11, 6, 9)
 
-# the corrupt Watchers wear the Watcher's own cut in black and blood: (base, dark, light, accent, accent2, glow)
-CORRUPT_LOOKS = {
-    "corrupt": ((52, 32, 36), (16, 9, 12), (86, 52, 56), (0, 0, 0), (0, 0, 0), (226, 24, 16)),
-    "warden": ((78, 26, 28), (30, 5, 8), (128, 54, 48), (0, 0, 0), (0, 0, 0), (255, 56, 24)),
-}
-
-
 # ---------------------------------------------------------------- textures
 
 def red(t):
@@ -409,8 +402,8 @@ def obelisk_side():
     return img
 
 
-def climbing_frames():
-    """The groove up an obelisk: runes of light that climb."""
+def climbing_frames(light):
+    """The groove up an obelisk: runes of light (``light``: brightness to colour) that climb."""
     shape_ = {(7, 1): 1, (8, 1): 1, (6, 2): .8, (9, 2): .8, (7, 3): 1, (8, 4): 1, (7, 5): 1, (7, 6): .7, (8, 6): .7,
               (6, 9): 1, (7, 10): 1, (8, 10): 1, (9, 9): 1, (7, 11): .8, (8, 12): .8, (7, 13): 1, (8, 13): 1}
     out = []
@@ -418,7 +411,7 @@ def climbing_frames():
         im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
         for (x, y), w in shape_.items():
             climb = max(0.0, math.cos(2 * math.pi * (y / 16 + f / 16))) ** 4
-            im.putpixel((x, y), (*red(min(1.0, w * (0.32 + 0.6 * climb))), 255))
+            im.putpixel((x, y), (*light(min(1.0, w * (0.32 + 0.6 * climb))), 255))
         out.append(im)
     return out
 
@@ -433,7 +426,9 @@ def platform_textures():
     save(step_side(12), t / "corrupt_step_side.png")
     animated(inlay_frames(STEP_GLYPHS, 0.0, 0.3, 0.75), t / "corrupt_step_glow.png", 3)
     save(obelisk_side(), t / "corrupt_obelisk_side.png")
-    animated(climbing_frames(), t / "corrupt_obelisk_glow.png", 2)
+    for look, colours in LOOKS.items():  # the Watchers' work: their colours, as on their own stones
+        glow = watch.vivid(colours[5])
+        animated(climbing_frames(lambda v: watch.glowing(glow, v)), t / f"corrupt_obelisk_glow_{look}.png", 2)
 
 
 # ---------------------------------------------------------------- the great circles (drawn by client.CorruptClient)
@@ -538,13 +533,14 @@ def platform_models():
     shaft = {"from": [3, 0, 3], "to": [13, 16, 13], "faces": {
         **{n: face("#side", [3, 0, 13, 16]) for n in ("north", "south", "east", "west")},
         "up": face("#side", [3, 3, 13, 13]), "down": face("#side", [3, 3, 13, 13])}}
-    model("corrupt_obelisk", {"particle": "obelisk_side", "side": "obelisk_side", "glow": "obelisk_glow", "cap": "tile"},
+    for look in LOOKS:
+        model(f"corrupt_obelisk_{look}", {"particle": "obelisk_side", "side": "obelisk_side", "glow": f"obelisk_glow_{look}", "cap": "tile"},
           [shaft, cuboid([2, 0, 2], [14, 2, 14], "#cap"),
            lit_layer([3, 0, 2.98], [13, 16, 2.98], "north", "#glow", [3, 0, 13, 16]),
            lit_layer([3, 0, 13.02], [13, 16, 13.02], "south", "#glow", [3, 0, 13, 16]),
            lit_layer([2.98, 0, 3], [2.98, 16, 13], "west", "#glow", [3, 0, 13, 16]),
            lit_layer([13.02, 0, 3], [13.02, 16, 13], "east", "#glow", [3, 0, 13, 16])])
-    write(A / "blockstates/corrupt_obelisk.json", {"variants": {"": {"model": f"{t}obelisk"}}})
+    write(A / "blockstates/corrupt_obelisk.json", {"variants": {f"look={look}": {"model": f"{t}obelisk_{look}"} for look in LOOKS}})
     turn = {"origin": [8, 14, 8], "axis": "y", "angle": 45}
     els = [cuboid([2, 0, 2], [14, 3, 14], "#cap"), cuboid([4, 3, 4], [12, 4, 12], "#cap")]
     for x, z in ((2, 2), (12, 2), (2, 12), (12, 12)):  # four black claws curling round the crystal
@@ -556,40 +552,32 @@ def platform_models():
         for f in e["faces"].values():
             f["uv"] = [2, 2, 14, 14]
         els.append(e)
-    model("corrupt_crystal", {"particle": "tile", "cap": "tile", "claw": "waystone_stone2", "crystal": "waystone_core"}, els)
-    write(A / "blockstates/corrupt_crystal.json", {"variants": {"": {"model": f"{t}crystal"}}})
+    for look in LOOKS:  # the crystal is the waystones' own gem of that look
+        model(f"corrupt_crystal_{look}", {"particle": "tile", "cap": "tile", "claw": "waystone_stone2",
+                                          "crystal": f"{S}block/waystone_gem_{look}"}, els)
+    write(A / "blockstates/corrupt_crystal.json", {"variants": {f"look={look}": {"model": f"{t}crystal_{look}"} for look in LOOKS}})
     block_item("corrupt_tile", "corrupt_tile")
     block_item("corrupt_rune", "corrupt_rune_0")
     block_item("corrupt_step", "corrupt_step")
-    block_item("corrupt_obelisk", "corrupt_obelisk")
-    block_item("corrupt_crystal", "corrupt_crystal")
+    block_item("corrupt_obelisk", "corrupt_obelisk_grey")
+    block_item("corrupt_crystal", "corrupt_crystal_grey")
 
 
 # ---------------------------------------------------------------- the corrupt Watchers
 
-IRON = [(30, 26, 30), (52, 44, 50), (74, 62, 68), (98, 82, 88)]
 BONE = [(112, 96, 84), (158, 142, 124), (196, 182, 160), (224, 212, 190)]
 
 
-def ring_skin():
-    """The ring wears the Watcher's own boxes and plain dark iron: gold is the Warden's alone."""
-    LOOKS["corrupt"] = CORRUPT_LOOKS["corrupt"]  # the Watcher's painter reads its colours here
-    gold, watch.GOLD = watch.GOLD, IRON
-    skin, glow_only = watch.painter("corrupt")
-    for suffix, colour in (("", skin), ("_glow", glow_only)):
-        m = watch.build_model(colour)
-        uv = pack(m.parts, 128, 128)  # the same boxes pack the same way as StoneWatcherGeometry's
-        save(paint(m.parts, uv, m.size), TEX / f"entity/stone_watcher/corrupt{suffix}.png")
-    watch.GOLD = gold
-    del LOOKS["corrupt"]
-
-
-def warden_material(m, q):
+def warden_material(look, m, q):
     """(rgb or None, lit) for what only the Warden wears, or None for the Watcher's own materials."""
+    stone_base, stone_dark, _, _, _, glow = LOOKS[look]
+    dark = clamp(mix((26, 22, 34), stone_dark, 0.35))
+    bright = lambda t: watch.glowing(glow, t)
     g = h(q.tx, q.ty, 9)
     side = q.face not in ("top", "bottom")
     if m in ("cape", "capeend"):
-        c = shade((62, 8, 14) if q.face == "front" else (28, 10, 14), 0.82 + 0.3 * g - (0.14 if q.i % 3 == 0 else 0))
+        cloth = clamp(mix(mix(stone_base, glow, 0.3), (24, 20, 36), 0.5))
+        c = shade(cloth if q.face == "front" else dark, 0.82 + 0.3 * g - (0.14 if q.i % 3 == 0 else 0))
         if not side:
             return c, False
         if m == "capeend":
@@ -597,33 +585,33 @@ def warden_material(m, q):
             if q.j > torn:
                 return None, False
             if q.j == torn:
-                return red(0.5), True  # the tatters smoulder
+                return bright(0.5), True  # the tatters smoulder
         if q.face == "back":
             mid = abs(q.i - (q.fw - 1) / 2)
             if mid > q.fw / 2 - 1.6:
                 return watch.GOLD[2 if q.j % 3 else 1], False
             col, row = int(q.i - (q.fw - 3) // 2), q.j % 5
             if 0 <= col < 3 and row > 0 and watch.GLYPHS[(q.j // 5 + (m == "capeend") * 3) % 8][row - 1][col] == "#":
-                return red(0.66 + 0.2 * g), True
+                return bright(0.66 + 0.2 * g), True
         return c, False
     if m == "antler":
-        return shade((38, 20, 24), 0.85 + 0.35 * g), False
+        return shade(dark, 1.1 + 0.4 * g), False
     if m == "tip":
-        return red(0.72 + 0.28 * g), True
+        return bright(0.72 + 0.28 * g), True
     if m == "bone":
         return shade(BONE[2], 0.88 + 0.22 * g), False
     if m == "mask":  # a bone half-mask over the mouth: a row of long teeth cut in it
         if q.face == "front" and q.j >= 1 and q.i % 2 == 1:
-            return (30, 8, 10), False
+            return dark, False
         return shade(BONE[3 if q.j == 0 else 1], 0.9 + 0.2 * g), False
     if m == "plate":
         if side and q.j == 0:
             return watch.GOLD[3], False
         if q.face == "front" and q.j == 2 and q.i % 2 == 1:
-            return red(0.7), True
-        return shade((46, 18, 22), 0.85 + 0.3 * g), False
+            return bright(0.7), True
+        return shade(clamp(mix(stone_base, dark, 0.6)), 0.85 + 0.3 * g), False
     if m == "heart":
-        return red(min(1.0, 0.55 + 0.4 * g + (0.2 if q.i == q.fw // 2 else 0))), True
+        return bright(min(1.0, 0.55 + 0.4 * g + (0.2 if q.i == q.fw // 2 else 0))), True
     return None
 
 
@@ -680,31 +668,30 @@ def warden_model(colour):
 
 
 def watchers():
-    ring_skin()
-    LOOKS["warden"] = CORRUPT_LOOKS["warden"]
-    base_skin, base_glow = watch.painter("warden")
-
-    def skin(m, q):
-        own = warden_material(m, q)
-        if own is None:
-            return base_skin(m, q)
-        return None if own[0] is None else lit(own[0], q, -24.0, 24.0)
-
-    def glow_only(m, q):
-        own = warden_material(m, q)
-        if own is None:
-            return base_glow(m, q)
-        return tuple(own[0]) if own[0] is not None and own[1] else None
-
+    """The ring wears the plain Watcher skins; the Warden has his own cut in each waystone look."""
     uv = None
-    for suffix, colour in (("", skin), ("_glow", glow_only)):
-        m = warden_model(colour)
-        if uv is None:
-            uv = pack(m.parts, *m.size)
-            write_java(ROOT / "src/main/java/com/mechanical/client/people/WardenGeometry.java", "com.mechanical.client.people",
-                       "WardenGeometry", "scripts/gen_corrupt_waystone.py", [java_method("warden", m.parts, uv, m.size)])
-        save(paint(m.parts, uv, m.size), TEX / f"entity/stone_watcher/warden{suffix}.png")
-    del LOOKS["warden"]
+    for look in LOOKS:
+        base_skin, base_glow = watch.painter(look)
+
+        def skin(m, q):
+            own = warden_material(look, m, q)
+            if own is None:
+                return base_skin(m, q)
+            return None if own[0] is None else lit(own[0], q, -24.0, 24.0)
+
+        def glow_only(m, q):
+            own = warden_material(look, m, q)
+            if own is None:
+                return base_glow(m, q)
+            return tuple(own[0]) if own[0] is not None and own[1] else None
+
+        for suffix, colour in (("", skin), ("_glow", glow_only)):
+            m = warden_model(colour)
+            if uv is None:
+                uv = pack(m.parts, *m.size)
+                write_java(ROOT / "src/main/java/com/mechanical/client/people/WardenGeometry.java", "com.mechanical.client.people",
+                           "WardenGeometry", "scripts/gen_corrupt_waystone.py", [java_method("warden", m.parts, uv, m.size)])
+            save(paint(m.parts, uv, m.size), TEX / f"entity/stone_watcher/warden_{look}{suffix}.png")
 
 
 # ---------------------------------------------------------------- the Rift Wretch
@@ -858,7 +845,7 @@ def data():
     path = A / "lang/en_us.json"
     lang = json.loads(path.read_text(encoding="utf-8"))
     lang.update(LANG)
-    path.write_text(json.dumps(lang, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
