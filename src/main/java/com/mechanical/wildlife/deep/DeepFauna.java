@@ -17,7 +17,10 @@ import com.mechanical.wildlife.underground.Underground;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
@@ -55,7 +58,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 /**
  * The deep fauna (docs/fauna/deep.md), the rest of the underground: the Cave Salamander (olm) and the Blind Cave Fish in
  * dark cave lakes, the Bat Swarm that pours out of a cave mouth at dusk (and so shows where the caves are), and the
- * Cavern Spider that spins big webs across narrow passages. The cave-lake and cave-mouth spawners are here; the spider
+ * Cavern Spider that spins big webs across narrow passages, and the Cave Cricket swarms whose chirping draws the Vittra. The cave-lake and cave-mouth spawners are here; the spider
  * uses {@link Underground}'s darkness rule. Data: scripts/gen_fauna_deep.py; textures: scripts/gen_fauna_deep_textures.py.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
@@ -68,6 +71,11 @@ public final class DeepFauna {
             "bat_swarm", BatSwarm::new, MobCategory.AMBIENT, b -> b.sized(1.2F, 1.0F).clientTrackingRange(10));
     public static final DeferredHolder<EntityType<?>, EntityType<CavernSpider>> CAVERN_SPIDER = ENTITY_TYPES.registerEntityType(
             "cavern_spider", CavernSpider::new, MobCategory.CREATURE, b -> b.sized(1.1F, 0.7F).clientTrackingRange(10));
+    public static final DeferredHolder<EntityType<?>, EntityType<CaveCricket>> CAVE_CRICKET = ENTITY_TYPES.registerEntityType(
+            "cave_cricket", CaveCricket::new, MobCategory.AMBIENT, b -> b.sized(0.3F, 0.25F).eyeHeight(0.15F).clientTrackingRange(6));
+
+    /** The cricket's chirp (sounds.json, gen_fauna_deep.py): Vittra hear it (CaveCricket#chirp). */
+    public static final SoundEvent CRICKET_CHIRP = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Mechanical.MODID, "entity.cave_cricket.chirp"));
 
     // ---- olm ----
     public static final int BROTH_TICKS = 3600;
@@ -79,6 +87,18 @@ public final class DeepFauna {
             .food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.4F).alwaysEdible().build(), Consumables.defaultFood()
                     .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, BROTH_TICKS, 0))).build())
             .usingConvertsTo(Items.BOWL));
+
+    /** Off a butchered olm: clear healing slime. Rubbed on a wound: Regeneration II for {@link #SLIME_TICKS} ticks. */
+    public static final int SLIME_TICKS = 240;
+    public static final DeferredItem<Item> OLM_SLIME = ITEMS.registerSimpleItem("olm_slime", p -> p.stacksTo(16)
+            .component(net.minecraft.core.component.DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumable.builder()
+                    .consumeSeconds(1.6F).animation(net.minecraft.world.item.ItemUseAnimation.BRUSH).sound(SoundEvents.HONEY_DRINK)
+                    .hasConsumeParticles(false)
+                    .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.REGENERATION, SLIME_TICKS, 1))).build()));
+
+    // ---- cave cricket ----
+    public static final DeferredItem<Item> CAVE_CRICKET_ITEM = food("cave_cricket", 1, 0.1F);
+    public static final DeferredItem<Item> ROASTED_CRICKET = food("roasted_cricket", 3, 0.4F);
 
     // ---- cave fish ----
     public static final DeferredItem<Item> BLIND_CAVE_FISH_ITEM = food("blind_cave_fish", 1, 0.1F);
@@ -101,9 +121,12 @@ public final class DeepFauna {
     public static final DeferredItem<SpawnEggItem> BLIND_CAVE_FISH_SPAWN_EGG = egg("blind_cave_fish_spawn_egg", BLIND_CAVE_FISH);
     public static final DeferredItem<SpawnEggItem> BAT_SWARM_SPAWN_EGG = egg("bat_swarm_spawn_egg", BAT_SWARM);
     public static final DeferredItem<SpawnEggItem> CAVERN_SPIDER_SPAWN_EGG = egg("cavern_spider_spawn_egg", CAVERN_SPIDER);
+    public static final DeferredItem<SpawnEggItem> CAVE_CRICKET_SPAWN_EGG = egg("cave_cricket_spawn_egg", CAVE_CRICKET);
 
     /** Spider band: the shallow caves, where the passages are narrow (Underground's darkness rule). */
     public static final int SPIDER_MIN_Y = 0, SPIDER_MAX_Y = 40;
+    /** Cricket band: the shallow caves too, in swarms (Underground's darkness rule). */
+    public static final int CRICKET_MIN_Y = 0, CRICKET_MAX_Y = 40;
     static final int INTERVAL = 200;
     static final float LAKE_CHANCE = 0.3F, MOUTH_CHANCE = 0.25F;
     static final int MAX_SALAMANDERS = 3, MAX_FISH = 8, MAX_SWARMS = 1;
@@ -125,7 +148,13 @@ public final class DeepFauna {
         Butchery.register(CAVERN_SPIDER::get, new Yield(SPIDER_LEG, 2, 4, List.of(x(SILK_GLAND, 0.9F, 1, 2)),
                 List.of(x(CAVERN_SPIDER_FANG, 0.7F, 1, 2), x(() -> Items.SPIDER_EYE, 0.5F, 1, 2))));
         Butchery.neverCarcass(BAT_SWARM::get);
+        Butchery.neverCarcass(CAVE_CRICKET::get);
         Underground.addBand(CAVERN_SPIDER, SPIDER_MIN_Y, SPIDER_MAX_Y, 2, 1, 1);
+        Underground.addBand(CAVE_CRICKET, CRICKET_MIN_Y, CRICKET_MAX_Y, 5, 4, 8);
+        // the olm: a carcass of its own (it is a fish in the code); the whole olm, then its healing slime
+        Butchery.alwaysCarcass(CAVE_SALAMANDER::get);
+        Butchery.wholeMeat(CAVE_SALAMANDER::get);
+        Butchery.register(CAVE_SALAMANDER::get, new Yield(CAVE_SALAMANDER_ITEM, 1, 1, List.of(), List.of(x(OLM_SLIME, 1.0F, 1, 1))));
     }
 
     @SubscribeEvent
@@ -134,6 +163,12 @@ public final class DeepFauna {
         event.put(BLIND_CAVE_FISH.get(), BlindCaveFish.createAttributes().build());
         event.put(BAT_SWARM.get(), BatSwarm.createAttributes().build());
         event.put(CAVERN_SPIDER.get(), CavernSpider.createAttributes().build());
+        event.put(CAVE_CRICKET.get(), CaveCricket.createAttributes().build());
+    }
+
+    @SubscribeEvent
+    static void sounds(net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(net.minecraft.core.registries.Registries.SOUND_EVENT, CRICKET_CHIRP.location(), () -> CRICKET_CHIRP);
     }
 
     /** Natural spawns come from the spawners below and Underground's; these rules cover spawners and commands. */
@@ -147,6 +182,8 @@ public final class DeepFauna {
                 (t, level, reason, pos, random) -> caveMouth(level, pos), RegisterSpawnPlacementsEvent.Operation.REPLACE);
         event.register(CAVERN_SPIDER.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 (t, level, reason, pos, random) -> Underground.canSpawn(level, pos, SPIDER_MIN_Y, SPIDER_MAX_Y), RegisterSpawnPlacementsEvent.Operation.REPLACE);
+        event.register(CAVE_CRICKET.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                (t, level, reason, pos, random) -> Underground.canSpawn(level, pos, CRICKET_MIN_Y, CRICKET_MAX_Y), RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     // ---------------------------------------------------------------- the rules

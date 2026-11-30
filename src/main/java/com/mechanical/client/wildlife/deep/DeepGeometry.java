@@ -196,5 +196,77 @@ final class DeepGeometry {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
+    static LayerDefinition caveCricket() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 8).addBox(-1.5F, -2.5F, -3.0F, 3.0F, 3.0F, 3.0F),
+                PartPose.offset(0.0F, 21.0F, 0.0F));
+        PartDefinition abdomen = body.addOrReplaceChild("abdomen", CubeListBuilder.create()
+                .texOffs(42, 0).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 3.0F, 3.0F),
+                PartPose.offsetAndRotation(0.0F, -2.5F, 0.0F, -0.35F, 0.0F, 0.0F));
+        PartDefinition tip = abdomen.addOrReplaceChild("tip", CubeListBuilder.create()
+                .texOffs(30, 8).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 2.0F, 2.0F),
+                PartPose.offsetAndRotation(0.0F, 0.5F, 3.0F, -0.45F, 0.0F, 0.0F));
+        PartDefinition right_cercus = tip.addOrReplaceChild("right_cercus", CubeListBuilder.create()
+                .texOffs(38, 8).addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 2.0F),
+                PartPose.offsetAndRotation(-0.5F, 0.5F, 2.0F, 0.35F, -0.4F, 0.0F));
+        PartDefinition left_cercus = tip.addOrReplaceChild("left_cercus", CubeListBuilder.create()
+                .texOffs(38, 8).mirror().addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 2.0F).mirror(false),
+                PartPose.offsetAndRotation(0.5F, 0.5F, 2.0F, 0.35F, 0.4F, 0.0F));
+        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(22, 8).addBox(-1.0F, -1.0F, -2.0F, 2.0F, 3.0F, 2.0F),
+                PartPose.offsetAndRotation(0.0F, -1.0F, -3.0F, 0.35F, 0.0F, 0.0F));
+        PartDefinition right_feeler = head.addOrReplaceChild("right_feeler", CubeListBuilder.create()
+                .texOffs(12, 8).addBox(-0.5F, -0.5F, -4.0F, 1.0F, 1.0F, 4.0F),
+                PartPose.offsetAndRotation(-0.5F, -1.0F, -1.5F, -0.3F, 0.45F, 0.0F));
+        PartDefinition right_feeler_tip = right_feeler.addOrReplaceChild("right_feeler_tip", CubeListBuilder.create()
+                .texOffs(16, 0).addBox(-0.5F, -0.5F, -6.0F, 1.0F, 1.0F, 6.0F),
+                PartPose.offsetAndRotation(0.0F, 0.0F, -4.0F, 0.45F, 0.3F, 0.0F));
+        PartDefinition left_feeler = head.addOrReplaceChild("left_feeler", CubeListBuilder.create()
+                .texOffs(12, 8).mirror().addBox(-0.5F, -0.5F, -4.0F, 1.0F, 1.0F, 4.0F).mirror(false),
+                PartPose.offsetAndRotation(0.5F, -1.0F, -1.5F, -0.3F, -0.45F, 0.0F));
+        PartDefinition left_feeler_tip = left_feeler.addOrReplaceChild("left_feeler_tip", CubeListBuilder.create()
+                .texOffs(16, 0).mirror().addBox(-0.5F, -0.5F, -6.0F, 1.0F, 1.0F, 6.0F).mirror(false),
+                PartPose.offsetAndRotation(0.0F, 0.0F, -4.0F, 0.45F, -0.3F, 0.0F));
+        PartDefinition right_leg0 = root.addOrReplaceChild("right_leg0", CubeListBuilder.create()
+                .texOffs(44, 8).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F),
+                PartPose.offsetAndRotation(-1.5F, 21.5F, -2.5F, -0.55F, 0.0F, 1.25F));
+        PartDefinition right_shin0 = right_leg0.addOrReplaceChild("right_shin0", CubeListBuilder.create()
+                .texOffs(52, 8).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, 2.0F, 0.0F, 0.0F, 0.0F, -0.95F));
+        PartDefinition left_leg0 = root.addOrReplaceChild("left_leg0", CubeListBuilder.create()
+                .texOffs(44, 8).mirror().addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F).mirror(false),
+                PartPose.offsetAndRotation(1.5F, 21.5F, -2.5F, -0.55F, 0.0F, -1.25F));
+        PartDefinition left_shin0 = left_leg0.addOrReplaceChild("left_shin0", CubeListBuilder.create()
+                .texOffs(52, 8).mirror().addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F).mirror(false),
+                PartPose.offsetAndRotation(0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.95F));
+        PartDefinition right_leg1 = root.addOrReplaceChild("right_leg1", CubeListBuilder.create()
+                .texOffs(48, 8).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F),
+                PartPose.offsetAndRotation(-1.5F, 21.5F, -1.0F, 0.25F, 0.0F, 1.25F));
+        PartDefinition right_shin1 = right_leg1.addOrReplaceChild("right_shin1", CubeListBuilder.create()
+                .texOffs(56, 8).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, 2.0F, 0.0F, 0.0F, 0.0F, -0.95F));
+        PartDefinition left_leg1 = root.addOrReplaceChild("left_leg1", CubeListBuilder.create()
+                .texOffs(48, 8).mirror().addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F).mirror(false),
+                PartPose.offsetAndRotation(1.5F, 21.5F, -1.0F, 0.25F, 0.0F, -1.25F));
+        PartDefinition left_shin1 = left_leg1.addOrReplaceChild("left_shin1", CubeListBuilder.create()
+                .texOffs(56, 8).mirror().addBox(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F).mirror(false),
+                PartPose.offsetAndRotation(0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.95F));
+        PartDefinition right_thigh = root.addOrReplaceChild("right_thigh", CubeListBuilder.create()
+                .texOffs(30, 0).addBox(-1.0F, -1.0F, 0.0F, 1.0F, 2.0F, 5.0F),
+                PartPose.offsetAndRotation(-1.5F, 21.0F, 0.0F, 0.85F, -0.12F, 0.0F));
+        PartDefinition right_hind_shin = right_thigh.addOrReplaceChild("right_hind_shin", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 7.0F),
+                PartPose.offsetAndRotation(-0.5F, 0.0F, 5.0F, -2.2F, 0.0F, 0.0F));
+        PartDefinition left_thigh = root.addOrReplaceChild("left_thigh", CubeListBuilder.create()
+                .texOffs(30, 0).mirror().addBox(0.0F, -1.0F, 0.0F, 1.0F, 2.0F, 5.0F).mirror(false),
+                PartPose.offsetAndRotation(1.5F, 21.0F, 0.0F, 0.85F, 0.12F, 0.0F));
+        PartDefinition left_hind_shin = left_thigh.addOrReplaceChild("left_hind_shin", CubeListBuilder.create()
+                .texOffs(0, 0).mirror().addBox(-0.5F, -0.5F, 0.0F, 1.0F, 1.0F, 7.0F).mirror(false),
+                PartPose.offsetAndRotation(0.5F, 0.0F, 5.0F, -2.2F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 64, 32);
+    }
+
     private DeepGeometry() {}
 }

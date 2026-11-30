@@ -27,7 +27,7 @@ public class BeingModel extends EntityModel<BeingModel.State> {
     public enum Kind {
         HULDRA(FolkloreGeometry::huldra), TOMTE(FolkloreGeometry::tomte), NACKEN(FolkloreGeometry::nacken), BOG_BODY(FolkloreGeometry::bogBody),
         FROST_GIANT(FolkloreGeometry::frostGiant), DUNE_WRAITH(FolkloreGeometry::duneWraith), MASK(FolkloreGeometry::jungleSpiritMask),
-        WISP(FolkloreGeometry::willOWisp);
+        WISP(FolkloreGeometry::willOWisp), BERGSRA(FolkloreGeometry::bergsra);
 
         public final ModelLayerLocation layer = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Mechanical.MODID, "folk_" + name().toLowerCase()), "main");
         public final java.util.function.Supplier<LayerDefinition> geometry;
@@ -71,6 +71,17 @@ public class BeingModel extends EntityModel<BeingModel.State> {
                 ModelPart tail = part.apply("tail");
                 tail.zRot = Mth.sin(t * 0.07F) * 0.3F;
                 tail.xRot += Mth.sin(t * 0.05F) * 0.08F;
+            }
+            case BERGSRA -> {
+                legs(0.45F * swing);
+                arms(-0.4F * swing, 0.4F * swing, 0.05F + Mth.sin(t * 0.04F) * 0.02F);
+                rightArm.xRot -= 0.75F; // the little lamp held out before her
+                rightArm.zRot += 0.1F;
+                ModelPart lamp = part.apply("lamp");
+                lamp.xRot = -rightArm.xRot; // hangs straight down from her fingers
+                lamp.zRot = Mth.sin(t * 0.09F) * 0.08F - rightArm.zRot;
+                head.zRot = Mth.sin(t * 0.025F) * 0.06F;
+                head.xRot -= 0.05F;
             }
             case TOMTE -> {
                 legs(1.1F * swing);

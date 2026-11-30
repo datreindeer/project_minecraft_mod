@@ -32,7 +32,8 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
  * {@link #HEAR_MINING} blocks or sprints within {@link #HEAR_SPRINT} (or just walks within {@link #HEAR_STEPS}, not
  * sneaking) is heard and hunted; a Vittra Hood muffles all of it. Its touch saps the strength to dig (Mining Fatigue). It
  * shuns light: someone holding a torch or standing in torchlight ({@link Underground#inLight}) is let go and backed away
- * from, and it won't stay in a lit spot itself.
+ * from, and it won't stay in a lit spot itself. A Cave Cricket's chirp draws it too ({@link #hearChirp}): it comes to eat
+ * the cricket, and turns on a player it hears on the way.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public class Vittra extends WildAnimal implements Underground.Fearless {
@@ -64,7 +65,14 @@ public class Vittra extends WildAnimal implements Underground.Fearless {
 
     /** Hears {@code p} if it can: not muffled, not in light, not their guest (Bergtagen), alive and in survival. */
     public void hear(Player p) {
-        if (getTarget() == null && canHear(p)) setTarget(p);
+        if (!(getTarget() instanceof Player) && canHear(p)) setTarget(p);
+    }
+
+    /** A Cave Cricket chirping in earshot: hunts it, unless it already hunts something (a player beats a cricket, see hear). */
+    public boolean hearChirp(LivingEntity cricket) {
+        if (getTarget() != null || Underground.inLight(cricket)) return false;
+        setTarget(cricket);
+        return true;
     }
 
     public static boolean canHear(Player p) {
@@ -75,7 +83,7 @@ public class Vittra extends WildAnimal implements Underground.Fearless {
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide() || (tickCount + getId()) % 10 != 0) return;
-        if (getTarget() == null) {
+        if (!(getTarget() instanceof Player)) {
             for (Player p : level().players()) {
                 double d = distanceTo(p);
                 if (p.isSprinting() && d < HEAR_SPRINT || !p.isShiftKeyDown() && d < HEAR_STEPS) hear(p);
