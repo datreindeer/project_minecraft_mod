@@ -36,8 +36,8 @@ import net.neoforged.fml.ModList;
 
 /** The dashboard's JSON, built on the server thread (Dashboard rebuilds it every second) so the HTTP threads only hand out finished strings. */
 public final class Snapshot {
-    /** One rebuild: the strings /api/status|players|tribes|map serve. */
-    public record Json(String status, String players, String tribes, String map) {}
+    /** One rebuild: the strings /api/status|players|tribes|map|npc-tribes serve. */
+    public record Json(String status, String players, String tribes, String map, String npcTribes) {}
 
     private static volatile long start = System.currentTimeMillis();
 
@@ -49,7 +49,7 @@ public final class Snapshot {
     }
 
     public static Json build(MinecraftServer server) {
-        return new Json(status(server), players(server), tribes(server), map(server));
+        return new Json(status(server), players(server), tribes(server), map(server), npcTribes(server));
     }
 
     public static String status(MinecraftServer server) {
@@ -171,6 +171,70 @@ public final class Snapshot {
             out.add(o);
         }
         return out.toString();
+    }
+
+    /** /api/npc-tribes: every NPC tribe village the mod tracks (worldgen Tribe Villages and the camps tribes build by player camps), with each player tribe's standing.
+     * People are counted only where the village is loaded (null otherwise); stage and stock exist only for camps. Worldgen Tribe Camps are not tracked yet.
+     * {@code mapId} is the village's id in /api/map's tribeVillages.
+     */
+    public static String npcTribes(MinecraftServer server) {
+        ServerLevel overworld = server.overworld();
+        List<Clans.Clan> clans = List.copyOf(Clans.get(server).all());
+        List<? extends com.mechanical.people.Tribesperson> people = overworld.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(com.mechanical.people.Tribesperson.class), e -> e.isAlive() && e.group() != null);
+        JsonArray out = new JsonArray();
+        for (AgeRebuild.Village v : AgeRebuild.Villages.get(overworld).villages)
+            out.add(npcTribe(overworld, clans, people, v.tribe, v.centre, TribeVillageStructure.WALL_R + 2, "village", v.age, null, null, "npc:" + v.centre.asLong()));
+        for (Neighbours.Settlement s : Neighbours.get(overworld).settlements)
+            out.add(npcTribe(overworld, clans, people, s.tribe, s.centre, Settlements.PALISADE_R + 2, "camp", s.age, s.stage, s.stock, "camp:" + s.centre.asLong()));
+        return out.toString();
+    }
+
+    private static JsonObject npcTribe(ServerLevel level, List<Clans.Clan> clans, List<? extends com.mechanical.people.Tribesperson> people, UUID id, BlockPos centre, int r,
+            String kind, int age, Integer stage, int[] stock, String mapId) {
+        Tribe t = Tribe.of(id);
+        JsonObject o = new JsonObject();
+        o.addProperty("id", id.toString());
+        o.addProperty("mapId", mapId);
+        o.addProperty("name", tribeName(t));
+        o.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
+        o.addProperty("kind", kind);
+        o.addProperty("temperament", t.temperament.name().toLowerCase(java.util.Locale.ROOT));
+        o.addProperty("age", WorldAge.AGES[Math.clamp(age, 0, WorldAge.AGES.length - 1)]);
+        if (stage == null) o.add("stage", JsonNull.INSTANCE);
+        else o.addProperty("stage", stage);
+        o.addProperty("x", centre.getX());
+        o.addProperty("y", centre.getY());
+        o.addProperty("z", centre.getZ());
+        boolean loaded = level.isLoaded(centre);
+        o.addProperty("loaded", loaded);
+        if (!loaded) o.add("people", JsonNull.INSTANCE);
+        else {
+            JsonObject roles = new JsonObject();
+            int total = 0;
+            for (var p : people) {
+                BlockPos home = p.home();
+                if (!p.group().equals(id) || home == null || home.distSqr(centre) > (double) r * r) continue;
+                String role = p.role().name().toLowerCase(java.util.Locale.ROOT);
+                roles.addProperty(role, (roles.has(role) ? roles.get(role).getAsInt() : 0) + 1);
+                total++;
+            }
+            JsonObject pe = new JsonObject();
+            pe.addProperty("total", total);
+            pe.add("roles", roles);
+            o.add("people", pe);
+        }
+        if (stock == null) o.add("stock", JsonNull.INSTANCE);
+        else {
+            JsonObject st = new JsonObject();
+            st.addProperty("wood", stock[Neighbours.Settlement.WOOD]);
+            st.addProperty("stone", stock[Neighbours.Settlement.STONE]);
+            st.addProperty("hides", stock[Neighbours.Settlement.HIDES]);
+            o.add("stock", st);
+        }
+        JsonObject rep = new JsonObject();
+        for (Clans.Clan c : clans) rep.addProperty(c.name(), c.reputation().getOrDefault(id.toString(), t.temperament.start));
+        o.add("standing", rep);
+        return o;
     }
 
     /** A tribe's rings with the territory they were made from (size + hash), so they are only rebuilt when the land changes. */

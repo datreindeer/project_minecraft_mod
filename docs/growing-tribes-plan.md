@@ -1,6 +1,6 @@
 # Växande stammar 2.0 (TODO BIG #8)
 
-Status: **plan, inget byggt än.** Frågorna besvarades 2026-11-30 (se längst ned). Värden märkta *(förslag)* är mina, inte bestämda.
+Status: **godkänd 2026-11-30, fas 1 pågår.** Frågorna besvarades 2026-11-30 (se längst ned). Värden märkta *(förslag)* är mina, inte bestämda.
 
 ## Mål
 Grannlägren ska leva som riktiga byar. De samlar riktiga saker och lägger dem i ett lager, bryter block som en spelare, röjer innan de bygger och växer med familjer och barn. Efter palissaden växer de vidare till en större by med Fire Pit, en yttre mur och facklor. Spelaren kan följa alla stammar på webbsidan och hyra en Hunter vid hög relation.
@@ -103,7 +103,7 @@ Det här ersätter beslutet B2 i living-world-plan ("inga relationer mellan NPC-
 Varje fas går att spela och släppa för sig. Ordningen följer vad som bygger på vad.
 
 1. **Webbsidan (J).** Liten och fristående. Den hjälper också att se att resten fungerar.
-2. **Inventory och warehouse (A).** Grunden för allt annat. Gamla läger flyttas över.
+2. **Inventory och warehouse (A).** Grunden för allt annat. Gamla läger fortsätter som idag.
 3. **Bryta som en spelare (B).** Woodcutter, stenhämtare och plockare går över till hjälparen.
 4. **Röjning och hel palissad (C).**
 5. **Mat (D).**

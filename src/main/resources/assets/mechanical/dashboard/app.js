@@ -1,4 +1,4 @@
-// Server dashboard: polls /api/* every 2 s and draws Overview, Players, Tribes and the live map. No libraries.
+// Server dashboard: polls /api/* every 2 s and draws Overview, Players, Tribes, NPC Tribes and the live map. No libraries.
 "use strict";
 
 const $ = id => document.getElementById(id);
@@ -14,11 +14,11 @@ const SEASONS = ["spring", "summer", "autumn", "winter"];
 const MONTHS = ["thaw", "sowing", "blossom", "midsun", "haymonth", "reaping", "leaffall", "hunting", "frostfall", "deepwinter", "wolfmoon", "snowmelt"];
 const HOUR = 3600e3;
 
-const data = { status: {}, players: [], tribes: [], map: {} };
+const data = { status: {}, players: [], tribes: [], npc: [], map: {} };
 const history = []; // {t, tps, online}, last hour, page memory only
 
 /* ---------- tabs ---------- */
-const TABS = ["overview", "players", "tribes", "map"];
+const TABS = ["overview", "players", "tribes", "npc", "map"];
 function showTab() {
   const tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
   for (const t of TABS) $(t).classList.toggle("open", t === tab);
@@ -42,13 +42,14 @@ async function get(path) {
 
 async function poll() {
   try {
-    const [status, players, tribes, mapData] = await Promise.all(["/api/status", "/api/players", "/api/tribes", "/api/map"].map(get));
+    const [status, players, tribes, mapData, npc] = await Promise.all(["/api/status", "/api/players", "/api/tribes", "/api/map", "/api/npc-tribes"].map(get));
     // Right after start the server answers {} / [] until its first snapshot: keep the shapes the page expects.
     data.status = status && typeof status === "object" ? status : {};
     data.players = Array.isArray(players) ? players : [];
     data.tribes = Array.isArray(tribes) ? tribes : [];
     data.map = mapData && typeof mapData === "object" ? mapData : {};
-    for (const t of [...data.tribes, ...(data.map.tribes || [])]) t.colour = colour(t.colour);
+    data.npc = Array.isArray(npc) ? npc : [];
+    for (const t of [...data.tribes, ...(data.map.tribes || []), ...data.npc]) t.colour = colour(t.colour);
     if (data.status.tps != null) {
       const now = Date.now();
       history.push({ t: now, tps: data.status.tps, online: data.status.online });
@@ -73,6 +74,7 @@ function render() {
   renderOverview();
   renderPlayers();
   renderTribes();
+  renderNpc();
   map.setData(data.map);
 }
 
@@ -257,6 +259,46 @@ function goTribe(el) {
 $("tribe-cards").addEventListener("click", e => goTribe(e.target));
 $("tribe-cards").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goTribe(e.target); } });
 
+/* ---------- NPC tribes ---------- */
+const KINDS = { village: "Tribe Village", camp: "Camp" };
+const npcText = t => [t.name, KINDS[t.kind], t.temperament, t.age + " age"].join(" ").toLowerCase();
+
+function renderNpc() {
+  const q = $("npc-search").value.trim().toLowerCase();
+  const all = data.npc;
+  const rows = all.filter(t => !q || npcText(t).includes(q)).sort((a, b) => a.name.localeCompare(b.name) || a.x - b.x);
+  $("npc-empty").hidden = all.length > 0;
+  const focused = document.activeElement?.closest?.("#npc-rows tr")?.dataset.map;
+  setHTML($("npc-rows"), rows.length ? rows.map(t => {
+    const p = t.people;
+    const people = p == null ? `<span class="dim" title="Only counted while the village is loaded">Not loaded</span>`
+      : `<b>${fmt(p.total)}</b> <span class="dim">${Object.entries(p.roles).sort().map(([r, n]) => `${n} ${esc(r)}`).join(", ")}</span>`;
+    const stock = t.stock ? `${fmt(t.stock.wood)} wood, ${fmt(t.stock.stone)} stone, ${fmt(t.stock.hides)} hides` : `<span class="dim">—</span>`;
+    const standing = Object.entries(t.standing || {}).map(([k, v]) => `<span class="nw">${esc(k)} <span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${fmt(v)}</span></span>`).join(", ") || `<span class="dim">No player tribes</span>`;
+    return `<tr class="go" tabindex="0" data-map="${esc(t.mapId)}" data-x="${t.x}" data-z="${t.z}" title="Show on the map">
+      <td><span class="swatch" style="background:${esc(t.colour)}"></span>${esc(t.name)}</td>
+      <td>${esc(KINDS[t.kind] || cap(t.kind))}</td>
+      <td>${esc(cap(t.temperament))}</td>
+      <td>${esc(cap(t.age))}</td>
+      <td class="num">${t.stage == null ? `<span class="dim">—</span>` : fmt(t.stage)}</td>
+      <td>${people}</td>
+      <td>${stock}</td>
+      <td>${fmt(t.x)}, ${fmt(t.y)}, ${fmt(t.z)}</td>
+      <td class="standing">${standing}</td></tr>`;
+  }).join("") : all.length ? `<tr><td colspan="9" class="dim">No tribe matches the search.</td></tr>` : "");
+  if (focused) [...$("npc-rows").rows].find(r => r.dataset.map === focused)?.focus({ preventScroll: true });
+}
+
+function goNpc(el) {
+  const tr = el.closest("tr.go");
+  if (!tr) return;
+  openMap();
+  if (!map.fitTribe(tr.dataset.map)) map.centre(+tr.dataset.x, +tr.dataset.z, 2);
+}
+$("npc-search").addEventListener("input", renderNpc);
+$("npc-rows").addEventListener("click", e => goNpc(e.target));
+$("npc-rows").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goNpc(e.target); } });
+
 /* ---------- map ---------- */
 const map = (() => {
   const canvas = $("map-canvas"), ctx = canvas.getContext("2d");
@@ -340,8 +382,8 @@ const map = (() => {
   function fitTribe(id) {
     touched = true;
     resize();
-    const t = (mapData.tribes || []).find(t => t.id === id);
-    if (t) return fit(bounds([t]));
+    const t = (mapData.tribes || []).find(t => t.id === id) || (mapData.tribeVillages || []).find(t => t.id === id);
+    if (t) { fit(bounds([t])); return true; }
     const pit = (data.tribes.find(t => t.id === id) || {}).pit;
     if (pit) centre(pit.x, pit.z, 2);
   }
