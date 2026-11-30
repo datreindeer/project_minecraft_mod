@@ -2,6 +2,7 @@ package com.mechanical.worldgen;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -61,7 +62,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * median error 2 blocks); only the chosen line is then measured with the generator's real base height.
  */
 final class RoadNetwork {
-    static final int HUB = 1536, EDGE_MARGIN = 448, APPROACH = 26, TOWN_SPUR = 1024, TRAIL_SPUR = 768;
+    static final int HUB = 1536, EDGE_MARGIN = 448, APPROACH = 38, TOWN_SPUR = 1024, TRAIL_SPUR = 768;
+    /** A road leaves a town's gate dead straight this far (past the towers and the wall's foot) before it bends. */
+    static final int GATE_STRAIGHT = 22;
     static final double TRAIL_DETOUR = 2.5;
     /** A trail whose profile would need a deeper cut or higher fill than this is not built. */
     static final int TRAIL_WORKS = 10;
@@ -74,8 +77,8 @@ final class RoadNetwork {
 
     /** A place roads lead to. {@code wall}: a town's walls {minX, minZ, maxX, maxZ}; {@code radius}: a round camp's. */
     record Place(long id, String name, Kind kind, int x, int z, List<Port> ports, int[] wall, int radius, Medieval.Style style) {
-        boolean blocks(int bx, int bz) {
-            int m = kind == Kind.TOWN ? 12 : 1;
+        boolean blocks(int bx, int bz, int townMargin) {
+            int m = kind == Kind.TOWN ? townMargin : 1;
             if (wall != null) return bx >= wall[0] - m && bx <= wall[2] + m && bz >= wall[1] - m && bz <= wall[3] + m;
             return radius > 0 && Math.hypot(bx - x, bz - z) < radius + 3;
         }
@@ -118,6 +121,7 @@ final class RoadNetwork {
     private final List<Spread> spreads = new ArrayList<>();
     private final DensitySampler offset, jagged;
     private final Map<Long, float[]> tiles = new ConcurrentHashMap<>();
+    private final Map<Long, Integer> columns = new ConcurrentHashMap<>();
     private final Map<Long, FutureTask<Optional<Place>>> hubs = new ConcurrentHashMap<>();
     private final Map<Long, FutureTask<Link>> edges = new ConcurrentHashMap<>(), spurs = new ConcurrentHashMap<>();
 
@@ -135,6 +139,31 @@ final class RoadNetwork {
                 spreads.add(new Spread(set.value(), p, towns, new ConcurrentHashMap<>()));
             }
         }
+    }
+
+    /**
+     * Planning's own threads. A task is only ever *run* by calling {@link #once}, which runs it on the caller's thread
+     * unless another thread is running it already: so a waiter always waits for work in progress, never for work in a
+     * queue, and no number of busy threads can lock this up (tasks only depend downward: spur, link, hub, place).
+     */
+    private static final java.util.concurrent.ExecutorService POOL = java.util.concurrent.Executors.newFixedThreadPool(
+            Math.max(2, Runtime.getRuntime().availableProcessors() - 2), r -> {
+                Thread t = new Thread(r, "mechanical-road-planner");
+                t.setDaemon(true);
+                return t;
+            });
+
+    /** Starts every piece on the pool; the caller then asks for each in turn, doing whatever nobody has started yet. */
+    private static <T> void ahead(List<T> pieces, java.util.function.Consumer<T> compute) {
+        if (pieces.size() < 2) return;
+        for (T piece : pieces)
+            POOL.execute(() -> {
+                try {
+                    compute.accept(piece);
+                } catch (RuntimeException e) { // whoever asks for the value gets the error
+                    Mechanical.LOGGER.debug("road planning piece failed", e);
+                }
+            });
     }
 
     /** Computes a value once, whatever thread asks; others wait. The tasks only depend downward (spur, edge, hub, place). */
@@ -206,7 +235,9 @@ final class RoadNetwork {
                     wanted.add(Map.entry(s, p));
                 }
         }
-        return wanted.parallelStream().map(w -> place(w.getKey(), w.getValue())).flatMap(Optional::stream).toList();
+        ahead(wanted.stream().filter(w -> !spreads.get(w.getKey()).found.containsKey(w.getValue().pack())).toList(),
+                w -> place(w.getKey(), w.getValue()));
+        return wanted.stream().map(w -> place(w.getKey(), w.getValue())).flatMap(Optional::stream).toList();
     }
 
     private Optional<Place> place(int index, ChunkPos p) {
@@ -364,15 +395,18 @@ final class RoadNetwork {
         return out;
     }
 
-    private LongPredicate blockers(RoadPlanner.Area area) {
+    /** How wide a berth roads give a town's walls, and the tighter one a link takes that can't get through with that. */
+    private static final int BERTH = 20, TIGHT_BERTH = 10, TIGHT_APPROACH = 28;
+
+    private LongPredicate blockers(RoadPlanner.Area area, int berth) {
         List<Place> near = new ArrayList<>(places(area.minX() - 128, area.minZ() - 160, area.maxX() + 128, area.maxZ() + 128, true));
         near.addAll(places(area.minX() - 64, area.minZ() - 64, area.maxX() + 64, area.maxZ() + 64, false));
         Set<Long> cells = new HashSet<>();
         for (Place p : near) {
             int[] b = p.wall != null ? p.wall : new int[] {p.x - p.radius, p.z - p.radius, p.x + p.radius, p.z + p.radius};
-            for (int x = Math.floorDiv(b[0] - 14, 8); x <= Math.floorDiv(b[2] + 14, 8) + 1; x++)
-                for (int z = Math.floorDiv(b[1] - 14, 8); z <= Math.floorDiv(b[3] + 14, 8) + 1; z++)
-                    if (p.blocks(x * 8, z * 8)) cells.add(RoadPlanner.key(x, z));
+            for (int x = Math.floorDiv(b[0] - berth - 2, 8); x <= Math.floorDiv(b[2] + berth + 2, 8) + 1; x++)
+                for (int z = Math.floorDiv(b[1] - berth - 2, 8); z <= Math.floorDiv(b[3] + berth + 2, 8) + 1; z++)
+                    if (p.blocks(x * 8, z * 8, berth)) cells.add(RoadPlanner.key(x, z));
         }
         return cells::contains;
     }
@@ -390,14 +424,25 @@ final class RoadNetwork {
         Port pa = a.portFor(b.x, b.z), pb = b.portFor(a.x, a.z);
         int[] s = out(pa, APPROACH), t = out(pb, APPROACH);
         RoadPlanner.Area area = corridor(s[0], s[1], t[0], t[1], EDGE_MARGIN);
-        LongPredicate blocked = blockers(area);
+        LongPredicate blocked = blockers(area, BERTH);
         Set<Long> reuse = legsOf(follow);
         RoadPlanner.Way way = RoadPlanner.search(grid, blocked, area, s[0], s[1], t[0], t[1], null, true, reuse);
-        if (way == null) return Link.NONE;
-        if (way.reached()) {
-            Road road = road(id, true, way, a, pa, b, pb, null, follow, null);
-            return road == null ? Link.NONE : new Link(List.of(road), true, pa, pb);
+        if (way != null && way.reached()) {
+            LongPredicate roomy = blocked;
+            Road road = refine(way, (ground, toll) -> RoadPlanner.search(ground, roomy, area, s[0], s[1], t[0], t[1], null, true, reuse, toll),
+                    w -> road(id, true, w, a, pa, b, pb, null, follow, null));
+            return new Link(List.of(road), true, pa, pb);
         }
+        // a town squeezed in by water or rock: starting closer to its gate and brushing past its walls may get out
+        int[] s2 = out(pa, TIGHT_APPROACH), t2 = out(pb, TIGHT_APPROACH);
+        LongPredicate tight = blockers(area, TIGHT_BERTH);
+        RoadPlanner.Way squeezed = RoadPlanner.search(grid, tight, area, s2[0], s2[1], t2[0], t2[1], null, true, reuse);
+        if (squeezed != null && squeezed.reached()) {
+            Road road = refine(squeezed, (ground, toll) -> RoadPlanner.search(ground, tight, area, s2[0], s2[1], t2[0], t2[1], null, true, reuse, toll),
+                    w -> road(id, true, w, a, pa, b, pb, null, follow, null));
+            return new Link(List.of(road), true, pa, pb);
+        }
+        if (way == null) return Link.NONE;
         // the sea (or something as final) is in the way: each side goes as far as it can and ends at a jetty on the coast
         List<Road> halves = new ArrayList<>();
         Road half = harbour(Trails.mix(id + 1), a, pa, way, follow);
@@ -457,8 +502,10 @@ final class RoadNetwork {
         Port port = p.portFor(hub.map(Place::x).orElse(p.x), hub.map(Place::z).orElse(p.z));
         int[] s = out(port, APPROACH);
         RoadPlanner.Area area = new RoadPlanner.Area(p.x - reach, p.z - reach, p.x + reach, p.z + reach);
+        LongPredicate blocked = blockers(area, town ? BERTH : TIGHT_BERTH);
+        boolean gentle = town; // how the way that was found searched
         RoadPlanner.Way way = goals.isEmpty() ? null
-                : RoadPlanner.search(grid, blockers(area), area, s[0], s[1], s[0], s[1], goals, town, Set.of());
+                : RoadPlanner.search(grid, blocked, area, s[0], s[1], s[0], s[1], goals, town, Set.of());
         if (way == null) {
             for (int[] o : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
                 for (int w = 0; w < 2; w++)
@@ -466,7 +513,8 @@ final class RoadNetwork {
                         mains.add(r);
                         goalsOf(r, p, reach, goals);
                     }
-            way = goals.isEmpty() ? null : RoadPlanner.search(grid, blockers(area), area, s[0], s[1], s[0], s[1], goals, true, Set.of());
+            way = goals.isEmpty() ? null : RoadPlanner.search(grid, blocked, area, s[0], s[1], s[0], s[1], goals, true, Set.of());
+            gentle = true;
         }
         if (way == null || way.size() < 2) return Link.NONE;
         if (!town) { // a trail is not worth a long way round
@@ -474,8 +522,11 @@ final class RoadNetwork {
             double nearest = goals.stream().mapToDouble(g -> Math.hypot((int) (g >> 32) * 8 - s[0], (int) (long) g * 8 - s[1])).min().orElse(0);
             if (way.length() > TRAIL_DETOUR * Math.max(64, Math.min(nearest, Math.hypot(ex - s[0], ez - s[1])))) return Link.NONE;
         }
-        Road road = road(Trails.mix(p.id + 5), town, way, p, port, null, null, null, mains, mains);
-        return road == null ? Link.NONE : new Link(List.of(road), true, port, null);
+        boolean rules = gentle;
+        Road road = refine(way, (ground, toll) -> RoadPlanner.search(ground, blocked, area, s[0], s[1], s[0], s[1], goals, rules, Set.of(), toll),
+                w -> road(Trails.mix(p.id + 5), town, w, p, port, null, null, null, mains, mains));
+        if (!town && worst(road) > TRAIL_WORKS) return Link.NONE;
+        return new Link(List.of(road), true, port, null);
     }
 
     /** The cells of a main road a side road from p may join it in. */
@@ -491,24 +542,31 @@ final class RoadNetwork {
     /**
      * Lays a road along a way: from port pa, straight out of it, round the corners of the way (bridge legs stay
      * straight), to port pb, to a jetty, or (with {@code junction}) onto the nearest sample of the roads it joins. Then
-     * measures the real ground, plans the bridges and the height profile. Null for a trail needing too big earthworks.
+     * measures the real ground, plans the bridges and the height profile.
      */
     private Road road(long id, boolean main, RoadPlanner.Way way, Place a, Port pa, Place b, Port pb, Jetty jetty, List<Road> follow,
             List<Road> junction) {
         // ---- the line ----
         List<double[]> v = new ArrayList<>(); // {x, z, pinned, the leg from here is a bridge}
-        v.add(new double[] {pa.x, pa.z, 1, 0});
-        if (pa.dx != 0 || pa.dz != 0) v.add(new double[] {pa.x + pa.dx * 12, pa.z + pa.dz * 12, 1, 0});
-        // the way's first and last points are the grid points by the approaches: left out unless a bridge hangs on them
+        int[] lead = wayOut(v, a, pa);
+        // the way's own first points, and its last ones, give way to the straight lead out of a gate and the sweep after it
         int first = way.size() > 2 && !way.bridge()[0] ? 1 : 0;
+        while (lead != null && first < way.size() - 3 && !way.bridge()[first]
+                && Math.hypot(way.x()[first] - lead[0], way.z()[first] - lead[1]) < SWEEP)
+            first++;
+        List<double[]> tail = new ArrayList<>();
+        int[] arrive = pb == null ? null : wayOut(tail, b, pb);
         int last = pb != null && way.size() > 2 && !way.bridge()[way.size() - 2] ? way.size() - 2 : way.size() - 1;
+        while (arrive != null && last > first + 1 && !way.bridge()[last - 1]
+                && Math.hypot(way.x()[last] - arrive[0], way.z()[last] - arrive[1]) < SWEEP)
+            last--;
         for (int k = first; k <= last; k++) {
             boolean bridge = k < last && way.bridge()[k];
             v.add(new double[] {way.x()[k], way.z()[k], bridge || k > 0 && way.bridge()[k - 1] ? 1 : 0, bridge ? 1 : 0});
         }
         if (pb != null) {
-            if (pb.dx != 0 || pb.dz != 0) v.add(new double[] {pb.x + pb.dx * 12, pb.z + pb.dz * 12, 1, 0});
-            v.add(new double[] {pb.x, pb.z, 1, 0});
+            Collections.reverse(tail);
+            v.addAll(tail);
         } else if (jetty != null) {
             v.add(new double[] {jetty.x, jetty.z, 1, 0});
         }
@@ -595,6 +653,8 @@ final class RoadNetwork {
             pins.add(new float[] {s[1], plan.h()[s[3] == 1 ? 0 : m - 1] / 2F});
         }
         pins.add(new float[] {0, pa.y});
+        if (a != null && a.kind == Kind.TOWN) pins.add(new float[] {Math.min(6, n - 1), pa.y});
+        if (b != null && b.kind == Kind.TOWN) pins.add(new float[] {Math.max(0, n - 7), pb.y});
         if (pb != null) pins.add(new float[] {n - 1, pb.y});
         if (jetty != null) pins.add(new float[] {n - 1, jetty.water + 2});
         if (junctionPin != Integer.MIN_VALUE) pins.add(new float[] {n - 1, junctionPin / 2F});
@@ -621,8 +681,6 @@ final class RoadNetwork {
                 h[k] = plan.h()[s[3] == 1 ? s[1] - k : k - s[0]];
             }
         }
-        if (!main)
-            for (int k = 0; k < n; k++) if (!onBridge[k] && Math.abs(h[k] / 2F - target[k]) > TRAIL_WORKS) return null;
 
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         for (int k = 0; k < n; k++) {
@@ -639,6 +697,77 @@ final class RoadNetwork {
         return new Road(id, main, x, z, h, target, onBridge, List.copyOf(bridges), a != null && a.kind == Kind.TOWN ? a.style : null,
                 b != null && b.kind == Kind.TOWN ? b.style : null, jetty, walked,
                 new BoundingBox(minX - pad, -64, minZ - pad, maxX + pad, 320, maxZ + pad));
+    }
+
+    /** How many times a way is searched again where its first tries needed digging or filling beyond {@link #WORKS}. */
+    static final int RETRIES = 4;
+    /** The cut or fill a road should stay within. */
+    static final int WORKS = 3;
+
+    /**
+     * The search only sees the coarse map. So: lay the road, correct the map with the ground measured under it, put a toll
+     * on the cells where the profile still had to dig or fill more than {@link #WORKS}, and search again; the try with the
+     * least such earthwork wins. All of it local to this one road, so the order roads are planned in changes nothing.
+     */
+    private Road refine(RoadPlanner.Way way, java.util.function.BiFunction<RoadPlanner.Ground, RoadPlanner.Toll, RoadPlanner.Way> again,
+            java.util.function.Function<RoadPlanner.Way, Road> lay) {
+        Map<Long, Float> measured = new HashMap<>(), tolls = new HashMap<>();
+        RoadPlanner.Ground corrected = (x, z) -> {
+            Float h = measured.get(RoadPlanner.cell(x, z));
+            return h != null ? h : grid.at(x, z);
+        };
+        Road best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int attempt = 0; attempt < RETRIES && way != null && way.reached(); attempt++) {
+            Road road = lay.apply(way);
+            double over = 0;
+            for (int k = 0; k < road.size(); k++) {
+                if (road.onBridge[k]) continue;
+                long cell = RoadPlanner.cell((int) Math.floor(road.x[k]), (int) Math.floor(road.z[k]));
+                measured.put(cell, road.ground[k] - 1);
+                float dev = Math.abs(road.h[k] / 2F - road.ground[k]);
+                if (dev <= WORKS - 0.5F) continue;
+                over += Math.max(0, dev - WORKS) + 4 * Math.max(0, dev - Trails.TUNNEL);
+                int cx = (int) (cell >> 32), cz = (int) (long) cell;
+                for (int dx = -1; dx <= 1; dx++)
+                    for (int dz = -1; dz <= 1; dz++)
+                        tolls.merge(RoadPlanner.key(cx + dx, cz + dz), (dev - WORKS + 0.5F) * (dx == 0 && dz == 0 ? 0.25F : 0.1F), Float::sum);
+            }
+            double score = over + 0.05 * road.size();
+            if (score < bestScore) {
+                bestScore = score;
+                best = road;
+            }
+            if (over == 0) break;
+            way = again.apply(corrected, k -> Math.min(20, tolls.getOrDefault(k, 0F)));
+        }
+        return best;
+    }
+
+    /** The deepest cut or highest fill off the bridges. */
+    static float worst(Road r) {
+        float worst = 0;
+        for (int k = 0; k < r.size(); k++) if (!r.onBridge[k]) worst = Math.max(worst, Math.abs(r.h[k] / 2F - r.ground[k]));
+        return worst;
+    }
+
+    /** Way points nearer than this to a gate's sweep point are left out, so the bend after the straight stretch is wide. */
+    private static final int SWEEP = 18;
+
+    /**
+     * Adds the way out of a port to a line being laid: the port, straight out of it (pinned), and at a town one loose point
+     * further out that the corner cutting turns into a wide bend. Returns that point, or null where there is no such bend.
+     */
+    private static int[] wayOut(List<double[]> v, Place place, Port p) {
+        v.add(new double[] {p.x, p.z, 1, 0});
+        if (p.dx == 0 && p.dz == 0) return null;
+        boolean town = place != null && place.kind == Kind.TOWN;
+        int straight = town ? GATE_STRAIGHT : 8;
+        v.add(new double[] {p.x + p.dx * straight, p.z + p.dz * straight, 1, 0});
+        if (!town) return null;
+        int[] sweep = {p.x + p.dx * (straight + 12), p.z + p.dz * (straight + 12)};
+        v.add(new double[] {sweep[0], sweep[1], 0, 0});
+        return sweep;
     }
 
     /** One pass of corner cutting; pinned points stay, so gate approaches and bridge legs stay straight. */
@@ -661,7 +790,13 @@ final class RoadNetwork {
     private void measure(double[] x, double[] z, int k, int[] floor, int[] water, boolean[] measured) {
         if (measured[k]) return;
         int bx = (int) Math.floor(x[k]), bz = (int) Math.floor(z[k]);
-        int ground = walk(bx, bz) - 1, sea = world.gen.getSeaLevel() - 1; // the terrain's only open water is the sea's
+        long column = ChunkPos.pack(bx, bz);
+        Integer known = columns.get(column);
+        if (known == null) {
+            if (columns.size() > 200_000) columns.clear(); // shortcut: crude bound, a column is measured the same again
+            columns.put(column, known = walk(bx, bz) - 1);
+        }
+        int ground = known, sea = world.gen.getSeaLevel() - 1; // the terrain's only open water is the sea's
         floor[k] = ground;
         water[k] = ground < sea ? sea : StoneBridge.DRY;
         measured[k] = true;
@@ -739,7 +874,7 @@ final class RoadNetwork {
         List<int[]> wanted = new ArrayList<>();
         Set<Long> squares = new HashSet<>();
         for (int i = ci - 1; i <= ci + 1; i++) for (int j = cj - 1; j <= cj + 1; j++) squares.add(ChunkPos.pack(i, j));
-        squares.parallelStream().forEach(k -> hub((int) (long) k, (int) (k >> 32)));
+        ahead(squares.stream().filter(k -> !hubs.containsKey(k)).toList(), k -> hub((int) (long) k, (int) (k >> 32)));
         for (int i = ci - 2; i <= ci + 2; i++)
             for (int j = cj - 2; j <= cj + 1; j++)
                 for (int way = 0; way < WAYS.length; way++) {
@@ -752,14 +887,14 @@ final class RoadNetwork {
                     if (a.isEmpty() || b.isEmpty() || !corridor(a.get().x, a.get().z, b.get().x, b.get().z, m).touches(x0, z0, x1, z1)) continue;
                     wanted.add(new int[] {i, j, way});
                 }
-        wanted.parallelStream().forEach(e -> edge(e[0], e[1], e[2]));
+        ahead(wanted.stream().filter(e -> !edges.containsKey(ChunkPos.pack(e[0], e[1]) * 4 + e[2])).toList(), e -> edge(e[0], e[1], e[2]));
         for (int[] e : wanted) for (Road r : edge(e[0], e[1], e[2]).roads) if (r.box.intersects(x0, z0, x1, z1)) mains.put(r.id, r);
         List<Port> unused = new ArrayList<>();
         List<Medieval.Style> styles = new ArrayList<>();
         for (boolean towns : new boolean[] {true, false}) {
             int reach = (towns ? TOWN_SPUR : TRAIL_SPUR) + 32;
             List<Place> close = places(x0 - reach, z0 - reach, x1 + reach, z1 + reach, towns);
-            close.parallelStream().forEach(this::spur);
+            ahead(close.stream().filter(p -> !spurs.containsKey(p.id)).toList(), this::spur);
             for (Place p : close)
                 for (Road r : spur(p).roads) if (r.box.intersects(x0, z0, x1, z1)) sides.put(r.id, r);
         }

@@ -29,6 +29,16 @@ final class RoadPlanner {
         float at(int x, int z);
     }
 
+    /** The grade the search aims at: a margin under {@link #GRADE}, since the real ground is rougher than the coarse map. */
+    static final double AIM = 0.18;
+
+    /** Extra price per block for walking into a grid point: where an earlier try needed too much digging. */
+    interface Toll {
+        double at(long key);
+
+        Toll NONE = k -> 0;
+    }
+
     /** Where a search may go, in blocks. */
     record Area(int minX, int minZ, int maxX, int maxZ) {
         boolean touches(int x0, int z0, int x1, int z1) {
@@ -71,6 +81,11 @@ final class RoadPlanner {
      */
     static Way search(Ground ground, LongPredicate blocked, Area area, int sx, int sz, int tx, int tz, Set<Long> goals,
             boolean main, Set<Long> reuse) {
+        return search(ground, blocked, area, sx, sz, tx, tz, goals, main, reuse, Toll.NONE);
+    }
+
+    static Way search(Ground ground, LongPredicate blocked, Area area, int sx, int sz, int tx, int tz, Set<Long> goals,
+            boolean main, Set<Long> reuse, Toll toll) {
         int gx0 = Math.floorDiv(area.minX, STEP), gz0 = Math.floorDiv(area.minZ, STEP);
         int w = Math.floorDiv(area.maxX, STEP) - gx0 + 1, d = Math.floorDiv(area.maxZ, STEP) - gz0 + 1;
         int sgx = Math.floorDiv(sx + STEP / 2, STEP) - gx0, sgz = Math.floorDiv(sz + STEP / 2, STEP) - gz0;
@@ -124,8 +139,8 @@ final class RoadPlanner {
                         int rx = Math.clamp(nx + dir[1], 0, w - 1), rz = Math.clamp(nz - dir[0], 0, d - 1);
                         double cross = Math.abs(height(ground, height, w, gx0, gz0, lx, lz) - height(ground, height, w, gx0, gz0, rx, rz))
                                 / (2 * len);
-                        double price = len * (1 + 3 * grade + 60 * Math.max(0, grade - GRADE) + 4 * Math.max(0, cross - 0.15)
-                                + 0.012 * Math.max(0, nh - 100));
+                        double price = len * (1 + 3 * grade + 200 * Math.max(0, grade - AIM) + 4 * Math.max(0, cross - 0.15)
+                                + 0.012 * Math.max(0, nh - 100) + toll.at(key(nx + gx0, nz + gz0)));
                         if (reuse.contains(leg(cx + gx0, cz + gz0, nx + gx0, nz + gz0))) price *= 0.5;
                         relax(queue, cost, from, jumped, done, at, nx + nz * w, price, false, floor, nx - tgx, nz - tgz);
                     }

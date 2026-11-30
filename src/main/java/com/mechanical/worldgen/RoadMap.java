@@ -43,6 +43,11 @@ final class RoadMap {
             for (int cz = 0; cz < 24; cz++, chunks++) cold.near(new BoundingBox(cx * 16, -64, cz * 16, cx * 16 + 15, 320, cz * 16 + 15));
         lines.add(String.format("the next %d chunks (384 x 384): %.2f ms a chunk on average", chunks, (System.nanoTime() - t) / 1e6 / chunks));
 
+        if (prefix.startsWith("travel")) {
+            travel(RoadNetwork.forSeed(server, seed), false, lines);
+            travel(RoadNetwork.forSeed(server, seed), true, lines);
+        }
+
         RoadNetwork net = RoadNetwork.forSeed(server, seed);
         t = System.nanoTime();
         int lo = Math.floorDiv(min, hubs) - 1, hi = Math.floorDiv(min + side - 1, hubs) + 1;
@@ -174,7 +179,7 @@ final class RoadMap {
         lines.add(big.toString());
 
         // ---- grade and earthworks ----
-        long samples = 0, steep = 0, over3 = 0, over7 = 0, bridgeSamples = 0;
+        long samples = 0, steep = 0, over3 = 0, over4 = 0, over5 = 0, over7 = 0, bridgeSamples = 0;
         int bridges = 0, jetties = 0;
         double length = 0;
         List<RoadNetwork.Road> all = new ArrayList<>(mains);
@@ -195,6 +200,8 @@ final class RoadMap {
                     if (worst.isEmpty()) worst = String.format(" e.g. at %d %d: %d half blocks over 4", (int) r.x()[k], (int) r.z()[k], r.h()[k + 4] - r.h()[k]);
                 }
                 if (Math.abs(r.h()[k] / 2F - r.ground()[k]) > 3) over3++;
+                if (Math.abs(r.h()[k] / 2F - r.ground()[k]) > 4) over4++;
+                if (Math.abs(r.h()[k] / 2F - r.ground()[k]) > 5) over5++;
                 if (r.h()[k] / 2F < r.ground()[k] - Trails.TUNNEL) over7++;
             }
         }
@@ -206,6 +213,7 @@ final class RoadMap {
         lines.add(String.format("planning time, %d threads: %d main links %d ms, %d spurs %d ms", Runtime.getRuntime().availableProcessors(), links.size(),
                 edgeMs, towns.size() + camps.size(), spurMs));
 
+        lines.add(String.format("  cut or fill over 4: %.2f %%, over 5: %.2f %%", 100.0 * over4 / Math.max(1, samples), 100.0 * over5 / Math.max(1, samples)));
         // ---- spots to photograph ----
         RoadNetwork.Road high = null;
         int highAt = 0;
@@ -230,6 +238,25 @@ final class RoadMap {
         towns.stream().sorted(java.util.Comparator.comparingDouble(p -> Math.hypot(p.x(), p.z()))).limit(6)
                 .forEach(p -> lines.add("spot town: " + p.x() + " " + p.z() + " used gates "
                         + net.usedPorts(p).stream().map(g -> g.x() + "," + g.y() + "," + g.z() + " out " + g.dx() + "," + g.dz()).toList()));
+
+        // the tunnel and the deep open cut nearest 0,0, with a point 24 samples back to look from
+        for (boolean bored : new boolean[] {true, false}) {
+            String found = null;
+            double near = 1e18;
+            for (var r : mains)
+                for (int k = 30; k < r.size() - 30; k++) {
+                    float deep = r.ground()[k] - r.h()[k] / 2F;
+                    boolean fits = bored ? Trails.tunnel(r, k) && Trails.tunnel(r, k - 5) && Trails.tunnel(r, k + 5) && !Trails.tunnel(r, k - 24)
+                            : deep > 5 && deep <= Trails.TUNNEL;
+                    double d = Math.hypot(r.x()[k], r.z()[k]);
+                    if (fits && d < near) {
+                        near = d;
+                        found = String.format("at %d %.1f %d, from %d %.1f %d, ground %.0f", (int) r.x()[k], r.h()[k] / 2.0, (int) r.z()[k],
+                                (int) r.x()[k - 24], r.h()[k - 24] / 2.0, (int) r.z()[k - 24], r.ground()[k]);
+                    }
+                }
+            lines.add("spot " + (bored ? "tunnel " : "cut ") + found);
+        }
 
         // ---- the picture ----
         int px = side / PX;
@@ -268,6 +295,37 @@ final class RoadMap {
         ImageIO.write(img, "png", new File(out, prefix + "_seed" + seed + "_roads.png"));
         Files.write(new File(out, prefix + "_seed" + seed + "_roads.txt").toPath(), lines);
         for (String l : lines) Mechanical.LOGGER.info("roadmap: {}", l);
+    }
+
+    /**
+     * A player going east from 20000,0 at 20 blocks a second (sprinting is 5.6, creative flight 11), with the chunks 12
+     * ahead being made as they come in sight: how long the road planning holds each such chunk up. With {@code warm},
+     * RoadPrewarm works ahead as it does in the game.
+     */
+    private static void travel(RoadNetwork net, boolean warm, List<String> lines) throws InterruptedException {
+        List<Long> waits = new ArrayList<>(), arrival = new ArrayList<>();
+        int start = warm ? 20_000 : -20_000, steps = 160; // different ground for the two runs: the column cache is per network anyway
+        long first = 0;
+        for (int step = 0; step < steps; step++) {
+            long began = System.nanoTime();
+            int x = start + step * 16;
+            if (warm) RoadPrewarm.around(net, x, 0, RoadPrewarm.AHEAD);
+            if (step == 0 && warm) Thread.sleep(0);
+            for (int dz = -2; dz <= 2; dz++) {
+                long t = System.nanoTime();
+                int cx = (x + 192) >> 4 << 4, cz = dz * 64;
+                net.near(new BoundingBox(cx, -64, cz, cx + 15, 320, cz + 15));
+                long ms = (System.nanoTime() - t) / 1_000_000;
+                if (step == 0 && dz == -2) first = ms;
+                else (step < 20 ? arrival : waits).add(ms); // the first 16 s: arriving somewhere nothing was planned
+            }
+            Thread.sleep(Math.max(0, 800 - (System.nanoTime() - began) / 1_000_000)); // 16 blocks at 20 a second
+        }
+        waits.sort(null);
+        arrival.sort(null);
+        lines.add(String.format("travel %d blocks at 20 b/s, %s: very first chunk %d ms, rest of the arrival (16 s) worst %d ms; travelling on worst %d ms, p99 %d ms, over 250 ms: %d of %d, over 1 s: %d",
+                steps * 16, warm ? "with prewarm" : "no prewarm", first, arrival.getLast(), waits.getLast(), waits.get(waits.size() * 99 / 100),
+                waits.stream().filter(w -> w > 250).count(), waits.size(), waits.stream().filter(w -> w > 1000).count()));
     }
 
     private static void line(Graphics2D g, RoadNetwork.Road r, int min, Color colour, int width) {
