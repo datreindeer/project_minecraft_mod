@@ -60,9 +60,27 @@ Varje sak får en egen kvalitetsgranskning med bild ([[quality-bar]]). Hellre f�
   rasat Miner-läger med kista, offerplatser och benhögar längre ned.
 - **Ljud:** droppande vatten, eko och långt borta muller. Mer ju djupare man är.
 
-## Fas 4: Fler väsen som bara finns under jord
+## Fas 4: Fler väsen som bara finns under jord (delvis klart)
 Fyller luckorna i djuptabellen och ger det nya djupet sina invånare. Alla får eget Carcass och egna produkter, utom
 magiska väsen.
+
+**Byggt (branch feat/caves-mobs): Cave Cricket, Olm och Bergsrå.** Dvärgar, Muspelsväsen och Surt väntar på fas 5 och 6.
+- **Cave Cricket** (`wildlife/deep/CaveCricket`, i DeepFauna): puckelryggig, vinglös kamelsyrsa med långa antenner och stora
+  hoppben. Svärmar på 4–8 via `Underground.addBand` (y 40 till 0, vikt 5), klättrar på väggar (ritas med huvudet uppåt),
+  hoppar undan från spelare och djur. Spelar då och då: varje Vittra inom 16 block som inte jagar hör det och kommer för att
+  äta den (`Vittra.hearChirp`; en spelare den hör går före). Tystnar nära spelare, och i facklans sken hörs den inte. Inget
+  kadaver (som andra insekter): tappar Cave Cricket (snarbete, rostas till Roasted Cricket). Eget ljud
+  `entity.cave_cricket.chirp`.
+- **Olm:** fanns redan som **Cave Salamander** (grottolm, docs/fauna/deep.md), så den byggdes ut i stället för att bli ett
+  andra, likadant djur: den lämnar nu ett **kadaver** (styckas till sig själv + **Olm Slime**), och Olm Slime smörjs in för
+  Regeneration II i 12 s. Den spawnar som förut i mörka grottsjöar under y 50 (inte bara y 40 till 0).
+- **Bergsrå** (`folklore/Bergsra`, en `Spirit`, syn 30): y 0 till −60 via `Underground.addBand` (vikt 1, stannar bara på
+  en av tre platser och bara nära en troende). Alla hör henne sjunga (`entity.bergsra.song`); den som tror ser henne vid
+  ljusets kant med en liten kopparlykta (eget glödlager) och ett glimmerspår. Hon håller sig 10 block före, längre in och
+  nedåt; efter 90 s är hon borta och följarna är Lost i 90 s. Slå henne: Lost. Inget kadaver, kan inte dödas.
+- Advancements: Chirping in the Dark och Slippery Cure (wilderness), olmen i Hunting-gruppen *The Deep*, Song in the Deep och
+  Led Into the Mountain (folklore). Gametester `deep_cricket_lure`, `folklore_bergsra`, utökade `deep_yields`,
+  `deep_small_loot` och `underground_spawn_rule` (banden).
 - **y 40 till 0:** Cave Cricket-svärmar (ofarliga, men ljudet lockar Vittra) och Olm (blind grottödla i sjöar, ger ett
   läkande slem).
 - **y 0 till −60:** **Bergsrå** (bergets motsvarighet till skogsrået): hörs locka längre in i grottan och leder vilse.

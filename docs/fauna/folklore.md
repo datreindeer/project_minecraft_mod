@@ -2,11 +2,12 @@
 
 Alla folktroposter i [fauna-expansion-plan.md](../fauna-expansion-plan.md): **Skogsrået (Huldra)**, **Lyktgubbe**,
 **Jungle Spirit Mask**, **Vätten (Tomte)**, **Näcken**, **Myrmannen (Bog Body)**, **Bergatroll i skogen**,
-**Frostjätte (Rimthurs)**, **Bergtagen** och **Dune Wraith**. Byggt i folktrons stil ([folklore-plan.md](../folklore-plan.md)):
+**Frostjätte (Rimthurs)**, **Bergtagen** och **Dune Wraith**, och från [caves-upgrade-plan.md](../caves-upgrade-plan.md)
+fas 4 **Bergsrået**. Byggt i folktrons stil ([folklore-plan.md](../folklore-plan.md)):
 magin syns lite, händer sällan och förklaras aldrig.
 
 Kod: `folklore/` (`Beings` = registreringar, `Spirit` = gemensam grund, `Huldra`, `Wisp` (lyktgubbe och mask), `Tomte`,
-`Nacken`, `BogBody`, `FrostGiant`, `DuneWraith`, `TrollStone`, `Bergtagen`, test `BeingsTest`), `worldgen/TrollStoneSleeperFeature`,
+`Nacken`, `BogBody`, `FrostGiant`, `DuneWraith`, `Bergsra`, `TrollStone`, `Bergtagen`, test `BeingsTest`), `worldgen/TrollStoneSleeperFeature`,
 ändringar i `wildlife/underground/Troll` (skogstroll) och `Vittra` (gäster), `Thaw.melt` (Frost Heart).
 Klient: `client/folklore/BeingsClient` (renderare) och `BeingModel` (poser och rörelser). Modeller och skins:
 `scripts/gen_folklore_models.py` (skriver `FolkloreGeometry.java` och `textures/entity/folklore/*.png` ur samma tabell),
@@ -40,13 +41,14 @@ Varje väsen har en egen modell (ingen lånad zombiekropp):
 
 ## Gemensamt för andeväsendena
 
-Huldra, lyktgubbe, mask, tomte, Näcken och Dune Wraith är **andar** (`Spirit`):
+Huldra, lyktgubbe, mask, tomte, Näcken, Dune Wraith och Bergsrået är **andar** (`Spirit`):
 - Syns bara för den vars **syn** (Faith, +50 under Second Sight, +15 med en Spirit Mask på huvudet) når väsendets tröskel.
   Andra ser inget och kan inte klicka på dem. De finns ändå på servern, och det de gör (stjäla vatten, spela fiol) händer ändå.
 - Går inte att skada. Ett slag från en spelare får dem att försvinna i en pust (eller det väsendet själv gör, se nedan).
 - Ingen Carcass, inga drops, inga ljud utom sina egna.
 - Första gången man ser ett slags väsen: **+5 Faith** och advancement.
-- De spawnar som monster (biome modifiers, `MobCategory.MONSTER`) med egna, sällsynta regler.
+- De spawnar som monster (biome modifiers, `MobCategory.MONSTER`) med egna, sällsynta regler. Bergsrået spawnar i stället
+  med grottornas mörkerregel (`Underground`).
 
 | Väsen | Syn | Var | När |
 |---|---|---|---|
@@ -56,6 +58,7 @@ Huldra, lyktgubbe, mask, tomte, Näcken och Dune Wraith är **andar** (`Spirit`)
 | Huldra | 25 | Forest, Birch Forest, Dark Forest, Old Growth Birch Forest, Flower Forest, Deciduous Forest | Natt, på skogsjord |
 | Jungle Spirit Mask | 25 | Jungle, Bamboo Jungle, Sparse Jungle | Natt, öppen himmel |
 | Näcken | 30 | River | Månljus natt (mörkt, inget regn), i vattnet vid forsar (strömmande vatten inom 3 block) |
+| Bergsrå | 30 | Grottor y 0 till −60 | Alltid (där är det alltid natt): totalt mörker, sällsynt |
 
 ## Skogsrået (Huldra)
 
@@ -145,6 +148,24 @@ höjd 100 eller mer) kan man en morgon (1 på 4, högst en gång per kalenderår
 - man är deras **gäst** (Mountain Guest, 5 min): ingen vittra hör en. Slår man en vittra slår den tillbaka.
 - +5 Faith.
 
+## Bergsrået
+
+Skogsråets syster i berget, gruvfolkets rå. En blek kvinna (hon ser aldrig solen) i grått vadmal med en kopparfärgad
+sicksackbård som en malmåder, långt kopparrött hår med en kvartsnål, och hennes **rygg är ihålig sten**: en mörk håla med
+en grön och en kopparröd åder och några kristallglimtar, inramad av rå berg. I handen en liten **kopparlykta** med en låga
+som lyser (ett eget lager som ritas fullt ljust, `bergsra_glow.png`) men inte lyser upp något runt henne.
+- **Var:** grottorna **y 0 till −60**, med grottornas mörkerregel (`Underground.addBand`, vikt 1, ensam). Av de platser
+  spawnern väljer åt henne stannar hon bara på en av tre, och bara om någon som **ser henne** (syn 30) finns inom 48 block.
+  Annars är hon borta direkt. Ensam i 60 s (ingen som ser henne inom 48 block): borta.
+- **Sången:** var 8:e–16:e s **sjunger** hon (allayns nynnande, mycket långsammare och mörkare, hörs långt). **Alla hör
+  sången**, troende eller inte, från längre in i grottan. Hon tystnar när man är henne riktigt nära.
+- **Hon lockar:** den som ser henne har henne **vid ljusets kant**: hon håller sig 10 block före, och kommer man närmare går
+  hon längre in, och **nedåt** där det går (av tre platser bort från en väljer hon den lägsta). Hon lämnar ett **svagt spår
+  av glimmer** efter sig (bara troende ser det).
+- **Hon leder vilse:** efter **90 s** av att följa henne är hon bara inte där längre (ingen pust), och den som följde är
+  **Lost i 90 s** (synen glider åt sidan) djupt inne i berget. Slår man henne är man Lost direkt och hon är borta.
+- Kan inte dödas, inget kadaver, inga drops. Varför hon gör det förklaras aldrig.
+
 ## Dune Wraith
 
 En gestalt av sand i ökenns sandstorm (åska över öknen). Alla ser **sanden som virvlar** runt den; själva gestalten syns bara
@@ -178,7 +199,8 @@ Fair Is the Forest (se en huldra), Her Gift (ta hennes gåva), A Light in the Bo
 en skatt vid slutet), Faces in the Leaves (se en mask), Wear the Face (Spirit Mask), The Farm's Own (se tomten), Porridge for
 the Tomte (julgröt), Heard the Fiddle (höra Näcken), The Fiddler in the Rapids (se honom), The Nix's Lesson (hans lärdom),
 Out of the Peat (döda en Bog Body), A Troll in the Woods (väcka ett skogstroll), Rimthurs (döda en frostjätte), Heart of
-Winter (Frost Heart), Taken by the Mountain (Bergtagen), Shape in the Sand (se en Dune Wraith), Glass from the Storm (Dune Glass).
+Winter (Frost Heart), Taken by the Mountain (Bergtagen), Shape in the Sand (se en Dune Wraith), Glass from the Storm (Dune Glass),
+Song in the Deep (se ett bergsrå), Led Into the Mountain (följa henne tills hon är borta).
 
 ## Test
 

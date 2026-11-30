@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
- * Models of the deep fauna: Cave Salamander, Blind Cave Fish, Bat Swarm, Cavern Spider. Parts, boxes and skins come from
+ * Models of the deep fauna: Cave Salamander, Blind Cave Fish, Bat Swarm, Cavern Spider, Cave Cricket. Parts, boxes and skins come from
  * scripts/gen_fauna_deep_textures.py (DeepGeometry); the motion is here. None of them has an emissive layer: in a
  * pitch-black cave they are as dark as the rock.
  */
@@ -174,6 +174,69 @@ public final class DeepModels {
                 left[i].yRot -= swing;
                 right[i].zRot += lift;
                 left[i].zRot -= lift;
+            }
+        }
+    }
+
+    /**
+     * Cave cricket: the arched body, feelers that wave slowly (faster when it's on the move), little front legs that step,
+     * and great hind legs: folded with the knees over the back on the ground, kicked out straight behind in a hop.
+     */
+    public static class CaveCricketModel extends EntityModel<WildAnimalRenderState> {
+        public static final ModelLayerLocation LAYER = layer("cave_cricket");
+        private final ModelPart head, abdomen;
+        private final ModelPart[] feelers = new ModelPart[2], tips = new ModelPart[2], thighs = new ModelPart[2], shins = new ModelPart[2];
+        private final ModelPart[] legs = new ModelPart[4];
+
+        public CaveCricketModel(ModelPart root) {
+            super(root);
+            ModelPart body = root.getChild("body");
+            head = body.getChild("head");
+            abdomen = body.getChild("abdomen");
+            String[] sides = {"right", "left"};
+            for (int s = 0; s < 2; s++) {
+                feelers[s] = head.getChild(sides[s] + "_feeler");
+                tips[s] = feelers[s].getChild(sides[s] + "_feeler_tip");
+                thighs[s] = root.getChild(sides[s] + "_thigh");
+                shins[s] = thighs[s].getChild(sides[s] + "_hind_shin");
+                legs[s * 2] = root.getChild(sides[s] + "_leg0");
+                legs[s * 2 + 1] = root.getChild(sides[s] + "_leg1");
+            }
+        }
+
+        public static LayerDefinition createBodyLayer() {
+            return DeepGeometry.caveCricket();
+        }
+
+        @Override
+        public void setupAnim(WildAnimalRenderState state) {
+            super.setupAnim(state);
+            // thin limbs: the boxes are whole pixels, drawn slimmer (a feeler is a thread, a leg a stalk)
+            for (int i = 0; i < 2; i++) {
+                feelers[i].xScale = feelers[i].yScale = 0.4F;
+                thighs[i].xScale = 0.8F;
+                shins[i].xScale = 0.6F / 0.8F;
+                shins[i].yScale = 0.6F;
+            }
+            for (ModelPart leg : legs) leg.xScale = leg.zScale = 0.65F;
+            if (CarcassRenderer.isCarcass(state) || CarcassRenderer.isHung(state)) return;
+            float t = state.ageInTicks, s = Math.min(state.walkAnimationSpeed * 2.0F, 1.0F), p = state.walkAnimationPos * 2.2F;
+            float wave = 0.06F + 0.1F * s;
+            for (int i = 0; i < 2; i++) {
+                float k = i == 0 ? 1 : -1, ph = i * 1.7F + state.entityId;
+                feelers[i].xRot += Mth.sin(t * 0.13F + ph) * wave;
+                feelers[i].yRot += k * Mth.sin(t * 0.09F + ph * 1.3F) * wave;
+                tips[i].xRot += Mth.sin(t * 0.17F + ph + 1.0F) * wave * 1.4F;
+            }
+            for (int i = 0; i < 4; i++) legs[i].xRot += Mth.cos(p + (i == 0 || i == 3 ? 0 : Mth.PI)) * 0.5F * s;
+            abdomen.xRot += Mth.sin(t * 0.08F + state.entityId) * 0.03F; // breathing
+            head.xRot += Mth.sin(t * 0.05F) * 0.03F;
+            if (state.flying) { // in a hop: the hind legs thrust out straight behind, feelers swept back
+                for (int i = 0; i < 2; i++) {
+                    thighs[i].xRot = -0.15F;
+                    shins[i].xRot = -0.25F;
+                    feelers[i].xRot -= 0.35F;
+                }
             }
         }
     }

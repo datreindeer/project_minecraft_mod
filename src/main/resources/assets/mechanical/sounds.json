@@ -143,5 +143,55 @@
         "attenuation_distance": 256
       }
     ]
+  },
+  "entity.bergsra.song": {
+    "subtitle": "subtitles.mechanical.entity.bergsra.song",
+    "sounds": [
+      {
+        "name": "entity.allay.ambient_with_item",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.9
+      },
+      {
+        "name": "entity.allay.ambient_without_item",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:mob/allay/idle_with_item1",
+        "pitch": 0.6,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "minecraft:mob/allay/idle_with_item3",
+        "pitch": 0.58,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "entity.cave_cricket.chirp": {
+    "subtitle": "subtitles.mechanical.entity.cave_cricket.chirp",
+    "sounds": [
+      {
+        "name": "block.note_block.hat",
+        "type": "event",
+        "pitch": 2.0,
+        "volume": 0.35
+      },
+      {
+        "name": "minecraft:mob/bat/idle1",
+        "pitch": 1.9,
+        "volume": 0.25,
+        "attenuation_distance": 20
+      },
+      {
+        "name": "minecraft:mob/bat/idle3",
+        "pitch": 2.0,
+        "volume": 0.25,
+        "attenuation_distance": 20
+      }
+    ]
   }
 }

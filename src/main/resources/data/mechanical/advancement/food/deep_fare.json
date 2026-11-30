@@ -20,12 +20,23 @@
           }
         ]
       }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:roasted_cricket"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "has_0",
-      "has_1"
+      "has_1",
+      "has_2"
     ]
   ],
   "display": {

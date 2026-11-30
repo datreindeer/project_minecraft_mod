@@ -41,7 +41,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * The folklore beings of docs/fauna-expansion-plan.md (docs/fauna/folklore.md): Huldra, Will-o'-the-wisp and Jungle Spirit
- * Mask, Tomte, Näcken, Bog Body, Frost Giant, Dune Wraith, the sleeping forest troll (Mossy Troll Stone) and Bergtagen.
+ * Mask, Tomte, Näcken, Bog Body, Frost Giant, Dune Wraith, Bergsrå, the sleeping forest troll (Mossy Troll Stone) and
+ * Bergtagen.
  * Registrations here; the beings in their own classes. Data: scripts/gen_folklore.py, textures: gen_folklore_textures.py.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
@@ -75,6 +76,11 @@ public final class Beings {
             "frost_giant", FrostGiant::new, MobCategory.MONSTER, b -> b.sized(1.6F, 5.0F).clientTrackingRange(12));
     public static final DeferredHolder<EntityType<?>, EntityType<DuneWraith>> DUNE_WRAITH = ENTITY_TYPES.registerEntityType(
             "dune_wraith", DuneWraith::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.9F).clientTrackingRange(10));
+    public static final DeferredHolder<EntityType<?>, EntityType<Bergsra>> BERGSRA = ENTITY_TYPES.registerEntityType(
+            "bergsra", Bergsra::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.9F).clientTrackingRange(10));
+    /** Her song from deeper in the cave (sounds.json, gen_folklore.py). */
+    public static final net.minecraft.sounds.SoundEvent BERGSRA_SONG = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(
+            Identifier.fromNamespaceAndPath(Mechanical.MODID, "entity.bergsra.song"));
 
     public static final DeferredItem<SpawnEggItem> HULDRA_SPAWN_EGG = egg("huldra", HULDRA);
     public static final DeferredItem<SpawnEggItem> WILL_O_WISP_SPAWN_EGG = egg("will_o_wisp", WILL_O_WISP);
@@ -84,6 +90,7 @@ public final class Beings {
     public static final DeferredItem<SpawnEggItem> BOG_BODY_SPAWN_EGG = egg("bog_body", BOG_BODY);
     public static final DeferredItem<SpawnEggItem> FROST_GIANT_SPAWN_EGG = egg("frost_giant", FROST_GIANT);
     public static final DeferredItem<SpawnEggItem> DUNE_WRAITH_SPAWN_EGG = egg("dune_wraith", DUNE_WRAITH);
+    public static final DeferredItem<SpawnEggItem> BERGSRA_SPAWN_EGG = egg("bergsra", BERGSRA);
 
     // ---- gifts and trophies
     /** Huldra's gift, taken from her hand: a trophy (the luck is the effect). */
@@ -143,11 +150,18 @@ public final class Beings {
     static void init(IEventBus modEventBus) {
         POI_TYPES.register(modEventBus);
         Tomte.selfCheck();
+        // the Bergsrå: Underground's darkness rule, Y 0 to -60, one at a time, and rare (Bergsra.stays)
+        com.mechanical.wildlife.underground.Underground.addBand(BERGSRA, -60, 0, 1, 1, 1);
+    }
+
+    @SubscribeEvent
+    static void sounds(net.neoforged.neoforge.registries.RegisterEvent event) {
+        event.register(Registries.SOUND_EVENT, BERGSRA_SONG.location(), () -> BERGSRA_SONG);
     }
 
     @SubscribeEvent
     static void attributes(EntityAttributeCreationEvent event) {
-        for (var t : java.util.List.of(HULDRA, WILL_O_WISP, JUNGLE_SPIRIT_MASK, TOMTE, NACKEN, DUNE_WRAITH))
+        for (var t : java.util.List.of(HULDRA, WILL_O_WISP, JUNGLE_SPIRIT_MASK, TOMTE, NACKEN, DUNE_WRAITH, BERGSRA))
             event.put(t.get(), Spirit.createAttributes().build());
         event.put(BOG_BODY.get(), BogBody.createAttributes().build());
         event.put(FROST_GIANT.get(), FrostGiant.createAttributes().build());
@@ -164,6 +178,8 @@ public final class Beings {
         event.register(BOG_BODY.get(), SpawnPlacementTypes.ON_GROUND, ground, (t, l, r, pos, rnd) -> BogBody.canSpawn(l, pos, rnd), replace);
         event.register(FROST_GIANT.get(), SpawnPlacementTypes.ON_GROUND, ground, (t, l, r, pos, rnd) -> FrostGiant.canSpawn(l, pos, rnd), replace);
         event.register(DUNE_WRAITH.get(), SpawnPlacementTypes.ON_GROUND, ground, (t, l, r, pos, rnd) -> DuneWraith.canSpawn(l, pos, rnd), replace);
+        event.register(BERGSRA.get(), SpawnPlacementTypes.ON_GROUND, ground,
+                (t, l, r, pos, rnd) -> com.mechanical.wildlife.underground.Underground.canSpawn(l, pos, -60, 0), replace);
     }
 
     private Beings() {}

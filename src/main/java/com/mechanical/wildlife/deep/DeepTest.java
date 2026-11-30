@@ -75,6 +75,7 @@ public final class DeepTest {
         TESTS.put("deep_bat_swarm", DeepTest::batSwarm);
         TESTS.put("deep_fishing", DeepTest::fishing);
         TESTS.put("steppe_biome", DeepTest::steppe);
+        TESTS.put("deep_cricket_lure", DeepTest::cricketLure);
         TESTS.forEach((name, fn) -> TEST_FUNCTIONS.register(name, () -> fn));
     }
 
@@ -180,14 +181,19 @@ public final class DeepTest {
         h.assertTrue(s.meat().get() == DeepFauna.SPIDER_LEG.get() && has(s.outer(), DeepFauna.SILK_GLAND.get())
                 && has(s.inner(), DeepFauna.CAVERN_SPIDER_FANG.get()) && has(s.inner(), Items.SPIDER_EYE),
                 "cavern spider: legs, the silk glands first, then fangs and eyes");
+        var olm = Butchery.yieldFor(DeepFauna.CAVE_SALAMANDER.get());
+        h.assertTrue(olm.meat().get() == DeepFauna.CAVE_SALAMANDER_ITEM.get() && has(olm.inner(), DeepFauna.OLM_SLIME.get()),
+                "olm: the whole olm and its healing slime");
+        var slime = DeepFauna.OLM_SLIME.get().components().get(net.minecraft.core.component.DataComponents.CONSUMABLE);
+        h.assertTrue(slime != null && !slime.onConsumeEffects().isEmpty(), "olm slime is rubbed on (a consumable with its healing)");
         h.succeed();
     }
 
-    /** Olm, fish and swarm leave no carcass: killed, they drop their loot. */
+    /** Cricket, fish and swarm leave no carcass: killed, they drop their loot. The olm leaves one (butchered). */
     private static void smallLoot(GameTestHelper h) {
         floor(h, 12);
         ServerLevel level = h.getLevel();
-        Object[][] cases = {{DeepFauna.CAVE_SALAMANDER.get(), DeepFauna.CAVE_SALAMANDER_ITEM.get()}, {DeepFauna.BLIND_CAVE_FISH.get(), DeepFauna.BLIND_CAVE_FISH_ITEM.get()},
+        Object[][] cases = {{DeepFauna.CAVE_CRICKET.get(), DeepFauna.CAVE_CRICKET_ITEM.get()}, {DeepFauna.BLIND_CAVE_FISH.get(), DeepFauna.BLIND_CAVE_FISH_ITEM.get()},
                 {DeepFauna.BAT_SWARM.get(), com.mechanical.wildlife.VanillaGame.BAT_WING.get()}, {DeepFauna.BAT_SWARM.get(), com.mechanical.wildlife.VanillaGame.GUANO.get()}};
         int x = 2;
         for (int i = 0; i < 3; i++) {
@@ -202,10 +208,60 @@ public final class DeepTest {
                 h.assertTrue(!level.getEntitiesOfClass(ItemEntity.class, area(h), i -> i.getItem().is(want)).isEmpty(), "drops " + want);
             }
             h.assertTrue(level.getEntitiesOfClass(CarcassEntity.class, area(h)).isEmpty(), "no carcass for the small ones");
+            var olm = DeepFauna.CAVE_SALAMANDER.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            h.assertTrue(Butchery.leavesCarcass(olm), "the olm leaves a carcass");
+            olm.discard();
         }).thenExecute(() -> level.getEntitiesOfClass(ItemEntity.class, area(h)).forEach(ItemEntity::discard)).thenSucceed();
     }
 
     // ---------------------------------------------------------------- behaviour
+
+    /**
+     * On a stone floor with no torchlight: a chirping cricket brings the vittra 8 blocks off to
+     * hunt it; a vittra already hunting is not drawn off, and a cricket in torchlight
+     * is not heard. A scared cricket hops up and away. Their spawn rule (a dark sealed room beside it): Y 0 to
+     * 40, Underground's darkness rule.
+     */
+    private static void cricketLure(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        floor(h, 16);
+        sealed(h, 0, 10, Blocks.AIR);
+        BlockPos room = h.absolutePos(new BlockPos(2, 2, 12)), at = h.absolutePos(new BlockPos(3, 1, 3));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(level.getBrightness(net.minecraft.world.level.LightLayer.SKY, room) == 0
+                        && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, room) == 0, "the sealed room is dark (" + light(level, room) + ")"))
+                .thenExecute(() -> {
+                    h.assertTrue(com.mechanical.wildlife.underground.Underground.canSpawn(level, room, room.getY(), room.getY() + 1),
+                            "a cricket may spawn on the dark floor");
+                    h.assertTrue(net.minecraft.world.entity.SpawnPlacements.checkSpawnRules(DeepFauna.CAVE_CRICKET.get(), level,
+                            net.minecraft.world.entity.EntitySpawnReason.NATURAL, room, level.getRandom()) == (room.getY() >= DeepFauna.CRICKET_MIN_Y
+                            && room.getY() < DeepFauna.CRICKET_MAX_Y), "the cricket's spawn rule is its band, Y 0 to 40");
+                    h.assertFalse(net.minecraft.world.entity.SpawnPlacements.checkSpawnRules(DeepFauna.CAVE_CRICKET.get(), level,
+                            net.minecraft.world.entity.EntitySpawnReason.NATURAL, at, level.getRandom()), "not under the open sky");
+                    CaveCricket cricket = (CaveCricket) h.spawn(DeepFauna.CAVE_CRICKET.get(), 3, 1, 3);
+                    cricket.setNoAi(true);
+                    var vittra = (com.mechanical.wildlife.underground.Vittra) h.spawn(com.mechanical.wildlife.underground.UndergroundFauna.VITTRA.get(), 11, 1, 3);
+                    vittra.setNoAi(true);
+                    h.assertTrue(cricket.chirp() == 1 && vittra.getTarget() == cricket, "the chirp draws the vittra to hunt the cricket");
+                    var other = (CaveCricket) h.spawn(DeepFauna.CAVE_CRICKET.get(), 13, 1, 2);
+                    other.setNoAi(true);
+                    h.assertTrue(other.chirp() == 0 && vittra.getTarget() == cricket, "a vittra on the hunt is not drawn off by another chirp");
+                    // (a player it hears beating the cricket, Vittra#hear, can't be shown with a fake player: its targeting is vetoed)
+                    Vec3 from = cricket.position().add(1.5, 0, 0);
+                    cricket.hopFrom(from);
+                    h.assertTrue(cricket.getDeltaMovement().y > 0.3 && cricket.getDeltaMovement().x < 0, "it hops up and away from what scared it");
+                    h.setBlock(3, 2, 2, Blocks.TORCH.defaultBlockState());
+                })
+                .thenWaitUntil(() -> h.assertTrue(level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, at) >= com.mechanical.wildlife.underground.Underground.LIT,
+                        "torchlight at the cricket (" + light(level, at) + ")"))
+                .thenExecute(() -> {
+                    var cricket = level.getEntitiesOfClass(CaveCricket.class, area(h), c -> c.blockPosition().equals(at)).getFirst();
+                    var vittra = level.getEntitiesOfClass(com.mechanical.wildlife.underground.Vittra.class, area(h)).getFirst();
+                    vittra.setTarget(null);
+                    h.assertTrue(cricket.chirp() == 0 && vittra.getTarget() == null, "a cricket in torchlight: no vittra comes");
+                })
+                .thenSucceed();
+    }
 
     /**
      * A passage one block wide and two high (walls z 3 and 5, roof y 4): the spider webs it across, floor to roof. Nothing
