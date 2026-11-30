@@ -1,10 +1,12 @@
 """Data for the deep fauna (wildlife/deep/DeepFauna.java): Cave Salamander (olm), Blind Cave Fish, Bat Swarm, Cavern Spider
-and its Cave Web.
+and its Cave Web, Cave Cricket.
 
 - item models (flat items; the Cave Web item shows the block texture), lang (entities, items, spawn eggs, the web)
 - the Cave Web block: blockstate, cross model, loot (whole with shears or a knife, otherwise String), sword-efficient tag
-- loot: the olm drops itself, the fish itself, the swarm Bat Wings and Guano (VanillaGame's; none leave a carcass); the spider is butchered
-- recipes: Dark-Sight Broth (olm + Glow Lichen + Bowl), cave fish and spider legs on the Campfire / in the smoker, Silk
+- loot: the fish drops itself, the swarm Bat Wings and Guano (VanillaGame's), the cricket itself (none leave a carcass); the
+  spider and the olm are butchered (the olm: itself and Olm Slime)
+- sounds.json: the cricket's chirp (entity.cave_cricket.chirp), vanilla sounds pitched up
+- recipes: Dark-Sight Broth (olm + Glow Lichen + Bowl), cave fish, spider legs and crickets on the Campfire / in the smoker, Silk
   Gland + knife -> 3 String, 8 Arrows round a Cavern Spider Fang -> 8 Arrows of Slowness
 - tags: spoilage / smoking
 - fishing: Blind Cave Fish join the fish pool of gameplay/fishing/fish (gen_data.py writes it) where the air over the hook is
@@ -76,15 +78,17 @@ def count(lo, hi):
 
 
 ANIMALS = {"cave_salamander": "Cave Salamander", "blind_cave_fish": "Blind Cave Fish", "bat_swarm": "Bat Swarm",
-           "cavern_spider": "Cavern Spider"}
+           "cavern_spider": "Cavern Spider", "cave_cricket": "Cave Cricket"}
 ITEMS = {"cave_salamander": "Cave Salamander", "dark_sight_broth": "Dark-Sight Broth", "blind_cave_fish": "Blind Cave Fish",
          "cooked_cave_fish": "Cooked Cave Fish", "spider_leg": "Spider Leg",
-         "roasted_spider_leg": "Roasted Spider Leg", "silk_gland": "Silk Gland", "cavern_spider_fang": "Cavern Spider Fang"}
+         "roasted_spider_leg": "Roasted Spider Leg", "silk_gland": "Silk Gland", "cavern_spider_fang": "Cavern Spider Fang",
+         "olm_slime": "Olm Slime", "cave_cricket": "Cave Cricket", "roasted_cricket": "Roasted Cricket"}
 
 lang = {f"entity.mechanical.{k}": v for k, v in ANIMALS.items()}
 lang.update({f"item.mechanical.{k}_spawn_egg": f"{v} Spawn Egg" for k, v in ANIMALS.items()})
 lang.update({f"item.mechanical.{k}": v for k, v in ITEMS.items()})
 lang["block.mechanical.cave_web"] = "Cave Web"
+lang["subtitles.mechanical.entity.cave_cricket.chirp"] = "Cricket chirps"
 
 for k in ITEMS:
     flat_item(k)
@@ -105,7 +109,8 @@ w(D / "mechanical/loot_table/blocks/cave_web.json", {"type": "minecraft:block", 
 tag_add(D / "minecraft/tags/block/sword_efficient.json", M + "cave_web")
 
 # ---- loot of the ones without a carcass ----
-loot("cave_salamander", {"rolls": 1, "entries": [{"type": "minecraft:item", "name": M + "cave_salamander"}]})
+(D / "mechanical/loot_table/entities/cave_salamander.json").unlink(missing_ok=True)  # butchered now (Butchery)
+loot("cave_cricket", {"rolls": 1, "entries": [{"type": "minecraft:item", "name": M + "cave_cricket"}]})
 loot("blind_cave_fish", {"rolls": 1, "entries": [{"type": "minecraft:item", "name": M + "blind_cave_fish"}]},
      {"rolls": 1, "condition": {"type": "minecraft:random_chance", "chance": 0.05},
       "entries": [{"type": "minecraft:item", "name": MC + "bone_meal"}]})
@@ -115,6 +120,7 @@ loot("bat_swarm", {"rolls": 1, "entries": [{"type": "minecraft:item", "name": M 
 # ---- recipes ----
 cook("cooked_cave_fish", M + "blind_cave_fish", M + "cooked_cave_fish", 300)
 cook("roasted_spider_leg", M + "spider_leg", M + "roasted_spider_leg", 300)
+cook("roasted_cricket", M + "cave_cricket", M + "roasted_cricket", 200)
 shapeless("dark_sight_broth", [M + "cave_salamander", MC + "glow_lichen", MC + "bowl"], M + "dark_sight_broth", category="misc")
 shapeless("string_from_silk_gland", [M + "silk_gland", "#mechanical:knives"], MC + "string", 3)
 recipe("slowness_arrows_from_cavern_spider_fang", {"type": "minecraft:crafting_shaped", "category": "equipment",
@@ -122,13 +128,20 @@ recipe("slowness_arrows_from_cavern_spider_fang", {"type": "minecraft:crafting_s
        "result": {"id": MC + "tipped_arrow", "count": 8, "components": {"minecraft:potion_contents": {"potion": "minecraft:slowness"}}}})
 
 # ---- tags ----
-RAW = [M + "blind_cave_fish", M + "spider_leg", M + "cave_salamander"]
-COOKED = [M + "cooked_cave_fish", M + "roasted_spider_leg"]
+RAW = [M + "blind_cave_fish", M + "spider_leg", M + "cave_salamander", M + "cave_cricket"]
+COOKED = [M + "cooked_cave_fish", M + "roasted_spider_leg", M + "roasted_cricket"]
 item_tag("perishes_1_day", *RAW)
 item_tag("perishes_3_days", *COOKED)
 item_tag("rots_to_flesh", *RAW, *COOKED)
 item_tag("smokable_fish", M + "blind_cave_fish")
 item_tag("smokable_meat", M + "spider_leg")
+item_tag("snare_bait", M + "cave_cricket")  # like the Grub
+
+# ---- the cricket's chirp: short, high clicks and squeaks (no vanilla cricket); CaveCricket#chirp plays it, Vittra hear it ----
+merge(A / "sounds.json", {"entity.cave_cricket.chirp": {"subtitle": "subtitles.mechanical.entity.cave_cricket.chirp", "sounds": [
+    {"name": "block.note_block.hat", "type": "event", "pitch": 2.0, "volume": 0.35},
+    {"name": "minecraft:mob/bat/idle1", "pitch": 1.9, "volume": 0.25, "attenuation_distance": 20},
+    {"name": "minecraft:mob/bat/idle3", "pitch": 2.0, "volume": 0.25, "attenuation_distance": 20}]}})
 
 # ---- fishing: in a cave lake the blind fish bite most. The block over the hook (offsetY 1: the air above the water;
 # the water itself dims the sky light, so it never "sees the sky") out of the sky, below y 50 (Temperature.CAVE_TOP) ----

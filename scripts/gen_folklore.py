@@ -82,7 +82,7 @@ w(D / "mechanical/neoforge/biome_modifier/add_mountain_watcher.json", {"type": "
     "spawners": [{"type": M + "mountain_watcher", "weight": 2, "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 1}}]})
 
 # ---------------------------------------------------------------- the folklore beings (folklore.Beings, docs/fauna/folklore.md)
-BEINGS = ["huldra", "will_o_wisp", "jungle_spirit_mask", "tomte", "nacken", "bog_body", "frost_giant", "dune_wraith"]
+BEINGS = ["huldra", "will_o_wisp", "jungle_spirit_mask", "tomte", "nacken", "bog_body", "frost_giant", "dune_wraith", "bergsra"]
 for name in [b + "_spawn_egg" for b in BEINGS] + ["huldra_comb", "wisp_ember", "spirit_mask", "straw_yule_goat", "nacken_string",
                                                     "peat_tanned_hide", "bog_torc", "vittra_silver", "dune_glass"]:
     flat_item(name)
@@ -172,6 +172,10 @@ lang.update({
     "entity.mechanical.bog_body": "Bog Body",
     "entity.mechanical.frost_giant": "Frost Giant",
     "entity.mechanical.dune_wraith": "Dune Wraith",
+    "entity.mechanical.bergsra": "Bergsrå",
+    "item.mechanical.bergsra_spawn_egg": "Bergsrå Spawn Egg",
+    "message.mechanical.bergsra.astray": "The singing stops. Which way did you come?",
+    "subtitles.mechanical.entity.bergsra.song": "Someone sings, far off",
     "item.mechanical.huldra_spawn_egg": "Huldra Spawn Egg",
     "item.mechanical.will_o_wisp_spawn_egg": "Will-o'-the-wisp Spawn Egg",
     "item.mechanical.jungle_spirit_mask_spawn_egg": "Jungle Spirit Mask Spawn Egg",
@@ -207,5 +211,14 @@ lang.update({
     "message.mechanical.dune_wraith.touch": "Sand brushes past you and is gone.",
     "message.mechanical.bergtagen": "You wake in the dark, deep inside the mountain. Small grey shapes watch you.",
 })
+# the Bergsrå's song from deeper in the cave: the allay's humming, slowed into a low, wordless call, heard from far off
+SOUNDS = A / "sounds.json"
+sounds = json.loads(SOUNDS.read_text(encoding="utf-8"))
+sounds["entity.bergsra.song"] = {"subtitle": "subtitles.mechanical.entity.bergsra.song", "sounds": [
+    {"name": "entity.allay.ambient_with_item", "type": "event", "pitch": 0.55, "volume": 0.9},
+    {"name": "entity.allay.ambient_without_item", "type": "event", "pitch": 0.5, "volume": 0.9},
+    {"name": "minecraft:mob/allay/idle_with_item1", "pitch": 0.6, "attenuation_distance": 40},
+    {"name": "minecraft:mob/allay/idle_with_item3", "pitch": 0.58, "attenuation_distance": 40}]}
+SOUNDS.write_text(json.dumps(sounds, indent=2) + "\n", encoding="utf-8")
 LANG.write_text(json.dumps(lang, indent=2) + "\n", encoding="utf-8")
 print("folklore ok")

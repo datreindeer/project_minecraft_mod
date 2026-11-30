@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:wilderness/deep_cold",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:cave_cricket"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:cave_cricket"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.cave_cricket.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.cave_cricket.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

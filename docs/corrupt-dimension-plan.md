@@ -1,6 +1,18 @@
 # TODO #19: Corrupt Waystone-dimensionen (The Rift)
 
-Kravtexten står i `docs/TODO BIG` (#19). Inget är byggt än. Namn på block, items och monster är förslag.
+Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är förslag.
+
+## Status
+| Fas | Läge |
+|---|---|
+| 0. Watchernas och pylonernas färger | Klar, v0.260.1 |
+| 1. Dimensionen och reglerna | Klar i v0.261.0. Himlen klar i v0.264.0, shaders stängs av därinne |
+| 2. Ichor, himmel, ljus, dimma, ljud | Klar, v0.265.0 (bilder utan shaders: `docs/shots/rift_ichor.png`) |
+| 3 till 10 | Inte påbörjade |
+
+Fas 1: kod i `rift/` (`Rift`, `RiftData`, `RiftTest`), data i `scripts/gen_rift.py`. Dimensionen är provad i en
+värld som skapades innan den fanns. Gametestservern har inga datapack-dimensioner, så `RiftTest` kör reglerna i
+Nether som ersättning. Corrupt-nivån per död räknas först i fas 9.
 
 ## Finns redan
 - Corrupt Waystone, ringen av Stone Watchers, The Warden och Rift Wretch (`CorruptWaystones`, `CorruptWatcher`).
@@ -10,7 +22,7 @@ Kravtexten står i `docs/TODO BIG` (#19). Inget är byggt än. Namn på block, i
 
 ## Watcherna vid Corrupt Waystone (nytt utseende)
 **Byggt i v0.260.1** (bilder utan shaders: `docs/shots/corrupt_watcher_colors.png`). Kvar: kontroll med shaders.
-**Öppen fråga:** ska obeliskerna (pylonerna) och deras kristaller också få Watchernas färger?
+**Beslut:** obeliskerna och deras kristaller har också biomets färger, med samma dragkamp i strålarna (byggt).
 
 Just nu ser ringen ut att höra till det röda "laget". De ska tydligt kämpa **mot** stenen.
 
@@ -34,29 +46,15 @@ Just nu ser ringen ut att höra till det röda "laget". De ska tydligt kämpa **
 - Fast tid, inget väder. Årstider, klimat/frost på block, djupkyla, vanliga mob-spawns, caravans och
   kalender-HUD stängs av här.
 
-## Iris-shaders (krav)
-Dimensionen ska vara snygg både utan och med shaders. Målet är det som Mechanical-instansen kör: Iris 1.11.7
-och Complementary Reimagined r5.9.3 + Euphoria Patches 1.10.5.
+## Iris-shaders
+**Beslut 2026-11-30:** moden **stänger av shaders i Rift** och slår på dem igen utanför (`rift/ShaderHold`,
+`client/RiftShaders`, via Iris API, utan beroende till Iris).
 
-**Problemet:** paketets `dimension.properties` ger alla okända dimensioner overworld-shaders (`dimension.world0=*`).
-Då ritar shadern sin egen himmel med sol, måne och moln, och modens himmel kan försvinna. Namn som innehåller
-`end` får i stället End-shaders.
+Skälet: provat med Complementary Reimagined i Mechanical-instansen. Paketet ritar himlens geometri som rent ljus
+(förstärkt och adderat), så tornen, den svarta röken och pupillen försvann, och paketets egna moln lades ovanpå.
+`rift_end` är borttagen och dimensionen heter `mechanical:rift`.
 
-Vägar att prova, i den här ordningen:
-1. **Ögat och himlens delar ritas som lysande geometri i världen**, så att shadern ritar dem som vanliga objekt.
-2. **End-shaders** genom namnet på dimensionen: ingen sol eller måne, men paketets egna End-färger. Namnet går
-   inte att byta efter att öar har skapats, så det måste väljas i fas 1.
-3. **Reserv:** moden upptäcker att shaders är på (Iris API) och anpassar sin egen ritning.
-
-Moden ändrar och skickar inte med någon version av shaderpaketet. Andra paket testas inte och lovas inte.
-
-**Provat 2026-11-30:** dev-klienten laddar Iris, Sodium och shaderpaketet, men Iris kraschar när världen ritas
-(`Missing uniform InSampler` i `CenterDepthSampler`). Orsaken är inte utredd. Tills den är det tas shaderbilder i
-Mechanical-instansen.
-
-Prototypen görs **i fas 1**, med bilder med shaders av och på, innan något annat byggs på dimensionen. Samma två
-bilder ingår sedan i godkännandet av Ichor, block, borg och boss (även att Ichor och lysande block ser rätt ut).
-Strålarna i fas 0 kontrolleras också med shaders på.
+Konsekvens: bilder till godkännandet av Ichor, block, borg och boss tas utan shaders.
 
 ## Regler på ön
 | Regel | Lösning |
@@ -68,12 +66,34 @@ Strålarna i fas 0 kontrolleras också med shaders på.
 | Nödutgång | `/rift leave <spelare>` för op, om någon fastnar av en bugg |
 
 ## Himlen
+**Inspiration: Oblivion-världarna.** Prototyp i v0.262.0 (`client/RiftSky`, `scripts/gen_rift_sky.py`, bild utan
+shaders: `docs/shots/rift_sky.png`). Allt ritas som lysande geometri runt kameran.
+- **Gräns:** himlen ligger på 0,8 av renderingsavståndet (längre ut döljer spelets dimma den), så den skymmer
+  mark längre bort än så. Måste lösas innan den 500 block långa ön byggs (fas 4).
+
 Ingen sol eller måne. Ett stort **öga** på himlen vars pupill följer spelaren och som ibland blinkar.
 Mörkröd himmel med långsamt virvlande moln och röd dimma vid havet. Skymningsljust, plus lysande
 sprickor, lyktor, kristaller och svampar. Ögat ska fungera med Iris-shaders.
 
 ## Ön
-En enda tydlig väg, ungefär 500 block, med havet och höga väggar som gränser. Svårare för varje zon.
+**Godkänd form (2026-11-30):** karta `docs/concept/rift_map.png` och sidovy `docs/concept/rift_side.png`
+(ritas av `scripts/draw_rift_concept.py`, samma siffror styr båda).
+
+- Ön är ungefär 600 × 225 block och huvudvägen ungefär 1080 block. Ankomsten ligger i söder, så att man går
+  mot Ögat hela vägen. Havet och höga väggar är gränser. Svårare för varje zon.
+- **Enorm borg:** ringmur, Great Hall, skattkammare, kapell, East Tower, High Bridge och The Great Tower. Tronen
+  ligger 180 block över Ichor och spirorna når 250.
+- **Höjden** (användarens idé: sänk Ichor): havet sänks från y 96 till y 32 och världen höjs från 256 till 320.
+  Det ger 288 block över havet i stället för 160. Görs före fas 4. Redan skapade Rift-chunks behåller det gamla
+  havet, så testvärldar som varit i Rift får ta bort dimensionens regionfiler.
+- **På långt håll:** från stranden är det drygt 500 block till tronen, längre än riktiga block syns. Borgen ritas
+  därför som en siluett i himlen som lämnar över till de riktiga blocken när man närmar sig. Löser också att
+  himlen annars döljer mark långt bort.
+- **Landmärken:** Fallen Colossus (stranden), Hanging Stone (broarna), Bell Tower (staden), Great Tower.
+- **Beslut: Ögat hänger över borgen.** Borgen byggs norr om ankomsten, med The Great Tower rakt under Ögat.
+  I spelet siktar Ögat på tornets plats och stiger när man närmar sig, så att borgen aldrig skymmer det
+  (v0.265.2, `RiftSky`: `KEEP_NORTH` och `KEEP_SPIRES` ska stämma med bygget i fas 4–5).
+- **Beslut: kedjehiss** från ankomsten upp till foten av borgen. Låses upp uppifrån och består mellan försöken.
 
 | Zon | Innehåll | Nya monster |
 |---|---|---|
@@ -85,6 +105,18 @@ En enda tydlig väg, ungefär 500 block, med havet och höga väggar som gränse
 
 Nya block (tyngd på brick): Riftbrick i flera varianter (vanlig, sprucken, huggen, rune), trappor, slabs,
 väggar, pelare, galler, kedjor, Blood Lantern, Eye Sconce och svart marksten.
+
+## Loot
+**Krav:** det finns loot på ön, i ett **nytt block** (ingen kista) som öppnas med högerklick.
+
+**Beslut:** egen loot per spelare. Namn och detaljer nedan är förslag:
+- Namn **Rift Reliquary**: ett skrin av svart tegel med ett stängt öga som sigill. Vid högerklick öppnar sig ögat,
+  locket glider undan och det lyser inifrån.
+- Går inte att bryta eller flytta.
+- Varje spelare får sin egen loot ur varje skrin, så att ingen i stammen blir utan.
+- Ett skrin ger vanlig loot en gång per spelare. Att dö och gå in igen fyller inte på det.
+- Seal Fragments (quest 8) och The Warden's Lost Sigil (quest 9) ligger i egna skrin.
+- Vad skrinen innehåller bestäms zon för zon, bättre längre in.
 
 ## Bossen: The Sunless One
 Ett stort monster vars huvud är ett öga som lyser som en sol. Svår, och skalas efter antal spelare inne.

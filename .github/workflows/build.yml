@@ -48,5 +48,6 @@ jobs:
           name: Jackt - Ages of Man ${{ steps.version.outputs.version }}
           files: |
             build/libs/jackt-${{ steps.version.outputs.version }}.jar
+            build/libs/JacktLauncher.jar
             build/libs/mechanical-${{ steps.version.outputs.version }}.jar
             docs/registry.html

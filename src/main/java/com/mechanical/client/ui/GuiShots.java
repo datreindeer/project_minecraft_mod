@@ -259,6 +259,8 @@ public final class GuiShots {
         menu("menu_keys", () -> new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(new TitleScreen(), mc.options));
         menu("menu_accessibility", () -> new net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen(new TitleScreen(), mc.options));
         menu("menu_worlds", () -> new net.minecraft.client.gui.screens.worldselection.SelectWorldScreen(new TitleScreen()));
+        // a local test server, so the page has real data (the official address only works once its DNS record exists)
+        menu("menu_official", () -> new com.mechanical.client.clan.OfficialServerScreen(new TitleScreen(), "localhost:25599"));
         menu("menu_multiplayer", () -> new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(new TitleScreen()));
         menu("menu_confirm", () -> new net.minecraft.client.gui.screens.ConfirmScreen(yes -> {}, Component.literal("Delete world?"),
                 Component.literal("It will be lost forever (a long time).")));

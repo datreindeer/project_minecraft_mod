@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/rift_warden",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:corrupt_rune"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.rift_enter.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.rift_enter.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

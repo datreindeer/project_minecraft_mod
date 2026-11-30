@@ -524,25 +524,76 @@ och deras träbroar. Allt följer ur seeden, så resultatet blir detsamma oavset
 - **Ordning:** biome-modifiern heter `roads` och körs efter alla `add_*`-dekorationer, så inget läggs på vägen efteråt.
   `SmoothGround` hoppar över vägen och broarnas rutor. Gamla chunks får inga nya vägar (`Retrogen` rör dem inte).
 
+**Så byggs vägen** (efter användarens granskning 2026-11-30, då vägarna såg trasiga ut; grundorsakerna hittades med
+`RoadCheck`, se nedan):
+- Vägen letar efter marken genom **allt som växer eller ligger löst**: träd, blommor, buskar, snår, mossa, snö och moddens
+  lösa stenar, nedfallna stockar, torrved och kvistar. Förut hoppade den över hela kolumner med en blomma eller en lös
+  sten överst ("någons golv"), och det blev schackbrädet. Bara byggda block (plankor, tegel) lämnas orörda, och bara nära
+  vägbanans höjd.
+- Under vägen kan det vara tomt (en grotta eller ravin som den grova kartan inte ser). Då bärs bädden av en stenbank ner
+  till något fast (högst 40 block), och vatten som står ovanför vägbanan tas bort. Förut byggdes ingen väg alls där.
+- Bredare väg går före smalare stig i varje kolumn (förut avgjorde id-numret, och en stig med trasiga kanter lämnade
+  gräshål tvärs över en stadsgata). Vägen går ut ur en port dead rak 22 block (förbi tornen och murfoten), svänger sedan
+  brett, och gatustycket (20 block) läggs med full stenläggning även under portvalvet. Jord under vägen i berg och i
+  dal ger samma yta (förut växlade den med blocket under varje kolumn). Snön sopas av vägbanan sist av allt
+  (`Trails.sweep`, från `SmoothGround`), eftersom vanillas snösteg annars lägger lager på hela block men inte på
+  halvstegen.
+- Skärningar: sidorna läggs tillbaka mjukt, bar sten (strata av Stone, Andesite, Tuff, Cobblestone) bara i djupa
+  skärningar. Under en kulle (skärning över 7 block) blir vägen en tunnel med välvt tak, stenfodring och en bjälke var
+  sjätte block.
+- Sökningen rättas av resultatet: efter varje försök mäts den riktiga marken under vägen, och rutor där skärningen eller
+  utfyllnaden blev över 3 block får en avgift och vägen söks om (högst 4 försök, bäst vinner).
+- **Förplanering** (`RoadPrewarm`): en egen tråd planerar vägarna runt världens mitt när världen laddas och 640 block runt
+  varje spelare, medan planeringen själv körs på en egen trådpool (`RoadNetwork#ahead`). Ingen väntar på arbete som bara
+  ligger i kö (en uppgift körs av den som ber om den, om ingen annan redan gör det), så det kan inte låsa sig, och
+  resultatet är detsamma oavsett ordning.
+
 **Mätt** (12 288 × 12 288 block runt 0,0, `BiomeMap` med rad 5 `roads`, `worldgen/RoadMap`):
 
 | | seed 2 | seed 1 | seed 4242 |
 |---|---|---|---|
-| Städer i landmassans största vägnät | 25/26 | 39/40 | 35/36 |
-| Övriga strukturer med stig | 206/271 | 241/319 | 212/273 |
-| Mätpunkter brantare än 1 på 4 (utanför broar) | 0 | 0 | 0 |
-| Skärning/utfyllnad över 3 block / tunnel | 8,5 % / 2,0 % | 6,5 % / 2,0 % | 5,9 % / 1,3 % |
-| Första chunken utan cache | 10,9 s | 7,5 s | 11,0 s |
+| Städer i landmassans största vägnät | 25/26 | 38/40 | 34/36 |
+| Övriga strukturer med stig | 219/271 | 248/319 | 217/273 |
+| Mätpunkter brantare än 1 på 4 (utanför broar, planerat) | 0 | 0 | 0 |
+| Skärning/utfyllnad över 3 / 4 / 5 block, planerat | 6,4 / 4,6 / 3,4 % | 5,2 / 3,7 / 2,6 % | 5,1 / 3,6 / 2,5 % |
+| Skärning över 7 block (tunnel), planerat | 1,1 % | 1,3 % | 0,8 % |
+| Första chunken utan cache | 13 s | 8,8 s | 13,5 s |
 
-Resten av strukturerna ligger på öar, för långt från en huvudväg eller bakom terräng där stigen hade krävt mer än 10
-blocks skärning eller en omväg över 2,5 gånger fågelvägen.
+Före omarbetningen: över 3 block 8,5 / 6,4 / 5,9 %, över 7 block 2,0 / 2,0 / 1,3 %. Planeringen kostar tre gånger så mycket
+CPU som en enda sökning (retrier och återmätning): 400 huvudlänkar tar 27–45 s på 16 trådar. Den första chunken väntar nu
+9–14 s i en kall JVM, men förplaneringen börjar redan när världen laddas.
 
-Bilder: `docs/shots/roads2/` (kartor för tre seeds, port, bergsväg, broar). Gametest `road_planner_ground`,
-`road_profile_grade`, `road_network_seed`.
+**Förplaneringens effekt** (en spelare som reser 2 560 block i 20 block i sekunden, chunkar 12 framför; `RoadMap` med
+prefix `travel`): utan förplanering väntade 4 av 700 chunkar över 250 ms och värsta väntan var 6,5 s (seed 1); med
+förplanering 0 av 700 och värsta väntan 0 ms efter att området runt spelaren planerats. Att komma till ett helt oplanerat
+ställe (en teleport, en Waystone) tar fortfarande 9–14 s första gången, och några sekunder till för chunkarna närmast
+därefter.
 
-**Kända brister:** vägen är svår att se på snö uppifrån; vid en port kan den svänga tätt längs muren; skärningar i
-branter syns som jordgropar med raka kanter; dekorationer som läggs i `top_layer_modification` med namn efter `roads`
-finns inte i dag, men en ny sådan måste använda `Trails.cover`; bryggorna är inte granskade i spelet.
+**De byggda blocken** (`worldgen/RoadCheck`, bara för utveckling): en fil `roadcheck.flag` i en dedikerad servers mapp
+(rad 1: utfil, sedan en ruta `x z radie` per rad) genererar riktiga chunkar kring varje väg i rutan och går längs vägens
+mitt i de placerade blocken: inget hål (golv lägre än planerat), ingen stående sten över planen, inget vatten, två
+block fri höjd, tre kolumner i samma nivå tvärs över (stigar två) och inga steg över ett halvt block. Den namnger för
+varje fel de vägar som gör anspråk på kolumnen och deras planerade höjd, med hela blockkolumnen. Första körningen, innan
+rättningarna, gav 397 fel på 1 674 mätpunkter på fem platser (de planerade lutningssiffrorna ovan syntes inte i det).
+Efter: 23 fel på 1 574 punkter på samma fem platser (kvar: löv från grannträd som hänger i huvudhöjd, smala ställen i
+sidolut). På 12 platser: tolv av dem har 0–15 fel per 150–500 punkter, och en, en stad vid (−1016, 750), har 324.
+Gametest `road_bed_obstacles` bygger en väg över blommor, lösa stenar och en grop på 15 block och kontrollerar blocken.
+
+**Kända brister:**
+- **Överlappande vägar med olika höjd.** Två vägar som planerats var för sig och går i samma körfält kan få olika nivå,
+  och där de delar sig blir det ett steg eller en pelare mitt i den andra vägen. Vägar följer bara de huvudvägar de
+  hör hemma hos (en sydväg de österut, en stadsväg sin rutas fyra), så det finns luckor.
+- **Staden vid (−1016, 750)** (seed 2) har en port som ligger 7 block över marken med luft under (stadens egen
+  utjämning och en ravin) och flera vägar i olika höjd; där är 324 av 490 mätpunkter fel.
+- **Löv, torrved och plantor från grannchunkar** som placeras efter vägen kan hänga i huvudhöjd (cirka 0,5 % av
+  punkterna). En städning när chunken blivit klar skulle ta bort dem.
+- **Brofästen** vid vatten är ojämna (stenbank, kullersten och jord om vartannat), och två vägar som delar en korsning kan
+  få olika broar (4 punkter utan däck på seed 2).
+- **Tunnelmynningen** har ingen portal, bara fodringen. Vägen syns dåligt på snö uppifrån trots svepet av snön.
+- Hamnbryggor och gamla chunkar (inga nya vägar) är inte granskade i spelet.
+
+Bilder: `docs/shots/roads2/` (kartor för tre seeds, port, korsning, broar). Gametest `road_planner_ground`,
+`road_profile_grade`, `road_network_seed`, `road_bed_obstacles`.
 
 ## Stenvalvsbroar (worldgen/StoneBridge)
 

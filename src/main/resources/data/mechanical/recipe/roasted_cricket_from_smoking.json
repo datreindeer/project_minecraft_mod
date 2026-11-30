@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 50,
+  "experience": 0.1,
+  "ingredient": "mechanical:cave_cricket",
+  "result": {
+    "id": "mechanical:roasted_cricket",
+    "count": 1
+  }
+}

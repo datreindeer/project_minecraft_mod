@@ -707,7 +707,7 @@ Ancient Oak-block ...), även de som inte går att få i survival.
 
 ### Stockar och trädfällning
 - **Logs kan inte brytas utan yxa** (minst Flint Axe).
-- Stammen på ett **naturligt träd** (logs med naturliga löv) **hugger eller sågar man igenom**: håll in höger- eller
+- Stammen på ett **naturligt träd** (se *Vad som räknas som ett träd* nedan) **hugger eller sågar man igenom**: håll in höger- eller
   vänsterklick på stammen med en **yxa** (ett vågrätt tvåhandshugg från sidan, ett var 20:e tick) eller en **såg** (drag
   fram och tillbaka; även sågen ur en buren väska med tom högerhand, då med högerklick). Då fälls hela trädet ovanför:
   - Ett **jack går in vågrätt i stammen** från den sida man står på: yxan en bred trappstegsformad V-skåra, sågen en tunn
@@ -729,20 +729,35 @@ Ancient Oak-block ...), även de som inte går att få i survival.
     (eller hugger av den) tippar den vidare runt rotänden. En lutande stock kan inte lyftas eller dras ("cut it free
     first"), man hugger eller sågar den.
   - Den går **rakt igenom löv, bambu, sockerrör, rankor, buskar och alla växter**, som går sönder (och släpper sina
-    vanliga drops) i hela fallbanan. Den kan inte heller bli liggande ovanpå dem.
+    vanliga drops) i hela fallbanan. Den kan inte heller bli liggande ovanpå dem. **Utplacerade löv** (häckar, lövtak)
+    går den inte igenom: de står kvar och stocken kan bli liggande mot dem.
   - **Mindre träd i vägen fälls också:** ett naturligt träd med högst hälften så många logs som det fallande stoppar det
-    inte, utan går omkull åt samma håll. Större träd står kvar och tar emot stammen.
+    inte, utan går omkull åt samma håll. Större träd står kvar och tar emot stammen. Byggen är inga träd och fälls aldrig.
   - En grov stam på **2x2** (Dark Oak, jättegran, jättedjungelträd) fälls och ligger som **en enda stock**, 2 bred och
     2 hög, även om stammen kröker sig uppåt. Alla 4 block i snittet blir stubbar. Grenar blir egna stockar. Löven
     släpper saplings, sticks och äpplen som innan och blir **Leaf Litter** på marken där de landar (flera löv på samma
     ställe ger tjockare lager). Varje lövsort har sin egen **färska leaf litter** i lövens färg (18 sorter, även
     poppelns gula/orange/röda och azalea); den **torkar** med tiden till vanlig brun Leaf Litter. Bryter man den får
     man vanlig Leaf Litter (tändmaterial).
-  - Bara löven som hör till just det trädet tas med (grannträd lämnas).
-  - En Stump blir kvar.
+  - Bara det fällda trädet går omkull. Står en annan stam på marken intill (även när kronorna eller grenarna går ihop)
+    står den kvar, och varje log följer med den stam den sitter närmast längs veden.
+  - En Stump blir kvar. Har snittet inget under sig (strax ovanför en krök i stammen) blir det ingen stubbe.
+  - Ett fall som avbryts av att servern stängs eller området laddas ur sparas, och trädet faller klart när det laddas igen.
 - **Planks och Crafting Table kräver också yxa:** bryts de utan yxa splittras de till 1–2 Sticks (ingen genväg via
   byarnas hus).
-- **Smyg** för att bryta en enda log på vanligt sätt (ger 2 Firewood). Hus av logs fälls aldrig (placerade löv räknas inte som naturliga).
+- **Smyg** för att bryta en enda log på vanligt sätt (ger 2 Firewood).
+- **Vad som räknas som ett träd:** snittet måste gå i en **stående stam** som når ner till marken (rakt eller längs en
+  krök). En **gren** (liggande log, eller en log utan något under sig) fäller inget: den bryts som en enda log. Bara logs
+  och naturliga löv av **samma träslag** räknas (azalealöv hör till ek, ympade äppellöv till Wild Apple). Hänger en stam i luften (någon har huggit bort foten) får den tas ner log för log.
+- **Byggen fälls aldrig**, varken av yxa, såg, NPC:er, djur, stormar eller träd som faller förbi:
+  - logs som **någon placerat** (spelare, NPC-läger, pistonger) sparas som byggda och räknas aldrig till ett träd,
+  - en stam som rör vid **byggblock** (plank, trappor, dörrar, staket, grindar, glas, facklor, stegar, skyltar, kistor och
+    andra block med innehåll, barktak, slipade pålar, tegel, murar ...) går inte att fälla; sitter blocket på en gren
+    står den biten kvar,
+  - **flera stolpar i rad** (stockvägg, palissad) och **väggar av liggande logs**, även en stugas hörnstolpe.
+  - Byggen som fanns innan placerade logs började sparas, och worldgen-strukturer, känns igen enbart på formen. En
+    **ensam stolpe** (eller två i bredd, eller en massiv 2x2) tätt intill löv av samma träslag kan då
+    fortfarande tas för ett träd.
 
 ### Akaciaträd (paraplyakacia)
 Vanillas Acacia har ny form, i nyskapad terräng och från Acacia Sapling (träd som redan står är orörda). Tre sorter:
@@ -1569,6 +1584,17 @@ värde **Sanity 0–100** (sparas, synkas till klienten, nollställs till 100 vi
   Kniv eller sax tar nätet helt (en fälla), annars String; Silk Gland + kniv → 3 String, Cavern Spider Fang + 8 Arrow → 8 Arrow
   of Slowness, Spider Leg → Roasted Spider Leg. I skymningen väller en **Bat Swarm** ut ur grottmynningar: där finns en grotta
   (Bat Wing, Guano). Se [fauna/deep.md](../fauna/deep.md).
+  - Olmen lämnar ett **kadaver**: styckad ger den sig själv och en **Olm Slime**. Smörj in slemmet (håll höger): Regeneration
+    II i 12 s, den snabbaste läkningen i stenåldern.
+  - **Cave Cricket** svärmar på golv och väggar i de grunda grottorna (y 40 till 0) och hoppar undan när man kommer. Deras spel
+    **lockar Vittra** som vill äta dem: där syrsorna spelar är vittrorna nära. Tappar **Cave Cricket** (bete i snaran, som Grub)
+    som rostas till **Roasted Cricket**:
+
+    | Recept | Var | Tid |
+    |---|---|---|
+    | Cave Cricket → Roasted Cricket | Campfire / Smoker | 10 s / 2,5 s |
+  - Djupare (y 0 till −60) hörs ibland någon **sjunga** längre in i grottan. Den som tror ser **Bergsrået** vid ljusets kant;
+    följer man henne leder hon en vilse ([fauna/folklore.md](../fauna/folklore.md#bergsrået)).
 - **Leather Armor** isolerar mot kyla: 15 % per del (60 % med full rustning). **Fur-rustning** 25 % per del (100 % = ingen kyla). **Wolf Fur** och Wolf Hood 20 % per del. En vila i en Furred Straw Bed ger +30 % i 5 minuter (högst 100 % totalt).
 - **Under 8:** maten går åt fortare. **Under 3:** man fryser (frost på skärmen, långsam, tar frysskada).
 
@@ -3259,14 +3285,27 @@ En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Wa
 **Warden:**
 - Inom 25 block säger han åt dig att backa. Går du inom ca 8 block från stenens mitt, eller högerklickar på stenen, kastar han magi på dig: du kan inte röra dig, svävar upp, ditt HP dras ner till **1** och du kastas iväg (**ingen fallskada** vid den landningen).
 - **Nästa gång drar han tills du dör.** Totem och rustning hjälper inte. Det gäller även om du dött eller loggat ut emellan.
-- **Efter Watchers-quest 5** (The Song Between) är han lugn: du kan gå nära, och högerklick på honom ger hans berättelse, en bit i taget (5 bitar). Högerklick på stenen säger att den inte är stabil än (i framtiden ska den leda till en annan dimension).
-- Creative och spectator påverkas aldrig.
+- **Efter Watchers-quest 5** (The Song Between) är han lugn: du kan gå nära, och högerklick på honom ger hans berättelse, en bit i taget (5 bitar). Högerklick på stenen leder in i **Rift** (se nedan).
+- Warden angriper aldrig creative eller spectator.
+
+**Rift (v0.261.0 reglerna, v0.265.0 Ichor-havet; ön är en tillfällig rund plattform):**
+- **In:** efter Watchers-quest 5, högerklicka på stenen **två gånger** (inom 10 s). Den första varnar att bara döden tar dig ut.
+- Varje stam (eller ensam spelare) har en egen ö, långt från de andras.
+- Inget går att bryta eller sätta ut, varken med hinkar, explosioner eller pistonger. Går du för långt från ön dras du tillbaka och skadas.
+- Det går inte att teleportera ut, och ingen kan gå med i, lämna eller sparkas ur en stam så länge hen är därinne. Loggar du ut är du kvar.
+- **Död:** Downed gäller. Dör du på riktigt samlas allt du bar i en **Rift Grave** framför stenen. Bara du kan hämta sakerna (högerklick). Graven går inte att bryta, och innehållet sparas även om blocket försvinner.
+- **Nödutgång (op):** `/rift leave <spelare>`.
+- **Ichor (v0.265.0):** hela världen är ett hav av svart blod, åtta block djupt. Det flödar aldrig, går inte att bryta, sikta på eller hämta med hink. I det sjunker du långsamt och bränns (3 skada var halva sekund, rustning hjälper inte). Når det över huvudet dras du tillbaka till ön (4 skada till). Ett fall från full hälsa kostar ungefär 9 HP. Med huvudet i Ichor ser du bara rött mörker. Ytan bubblar, ryker och släpper röda och svarta gnistor, och två lager röd dimma driver över den.
+- **Ljus och ljud (v0.265.0):** svagt rött grundljus (inte kolmörkt), Ichor lyser själv, aska i luften och dova ljud och musik. Kylan och värmen (temperaturen) räknas inte därinne.
+- Creative och spectator kan alltid bygga och lämna.
+- **Himlen (v0.262.0, prototyp):** inspirerad av Oblivion-världarna. Brinnande horisont, två lager svarta rökmoln, svarta torn runt om, röda blixtar med åska och **Ögat** i en virvel i norr. Pupillen följer dig, rycker till och ibland smalnar ögat ihop. Från v0.265.2 hänger Ögat över platsen där borgen ska stå och stiger när du kommer närmare. Kalendern visas inte därinne. Op i creative: `/rift sky` och `/rift sky back`.
+- **Shaders (v0.264.0):** Iris-shaders stängs av i Rift och slås på igen när du kommer ut, även om spelet stängdes därinne. Ett shaderpaket skulle annars göra allt mörkt i himlen osynligt. Slår du på dem för hand därinne får de vara på.
 
 **Väktarna mot monster:** alla dödar monster som kommer inom 28 block från stenen. De vanliga Stone Watchers gör samma sak inom 16 block från sin sten. De måste kunna se monstret. Bossar (80 HP eller mer) och namngivna mobbar lämnas i fred. Monstren släpper sin vanliga loot.
 
 **Rift Wretches:** ibland (var 15–40 s när någon är inom 64 block) kryper 1–4 flygande monster ur sprickorna. Warden fångar dem direkt, flera samtidigt, och drar ur deras liv tills de sprängs i magi. De kan inte skadas av spelare och ger ingen loot.
 
-**Advancements:** Where the Light Goes Out → Keeper of the Rift.
+**Advancements:** Where the Light Goes Out → Keeper of the Rift → No Way Back → Black Blood.
 
 ## Bergarter och byggsten (byggt, fas 1 av världsmaterialplanen)
 

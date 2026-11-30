@@ -102,7 +102,15 @@ public class PlantGoal extends Goal {
     }
 
     /** Woodcutters replant: a sapling of the felled tree's kind beside its stump. */
-    public static void replant(ServerLevel level, BlockPos stump, BlockState log) {
+    /** A woodcutter's felling: the tree goes over, and a sapling of its wood is planted by the stump. */
+    public static void fellAndReplant(ServerLevel level, BlockPos cut, com.mechanical.TreeFelling.Tree tree, net.minecraft.core.Direction away,
+            net.minecraft.world.entity.Entity feller, net.minecraft.world.item.ItemStack axe) {
+        BlockState log = com.mechanical.TreeCutBlock.logAt(level, cut); // before the felling: a player's cut may be open in it
+        com.mechanical.TreeFelling.fell(level, cut, tree, away, feller, axe);
+        replant(level, cut, log);
+    }
+
+    private static void replant(ServerLevel level, BlockPos stump, BlockState log) {
         BlockState sapling = saplingFor(log);
         if (sapling == null) return;
         for (BlockPos p : BlockPos.betweenClosed(stump.offset(-2, -1, -2), stump.offset(2, 1, 2))) {

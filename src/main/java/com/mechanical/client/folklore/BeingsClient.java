@@ -49,6 +49,8 @@ public final class BeingsClient {
         event.registerEntityRenderer(Beings.BOG_BODY.get(), c -> new BeingRenderer<>(c, Kind.BOG_BODY, "bog_body", 1.0F, 0.5F, s -> true));
         event.registerEntityRenderer(Beings.FROST_GIANT.get(), c -> new BeingRenderer<FrostGiant>(c, Kind.FROST_GIANT, "frost_giant", 2.0F, 1.4F, s -> true)
                 .glowing(tex("frost_giant_glow")));
+        event.registerEntityRenderer(Beings.BERGSRA.get(), c -> new BeingRenderer<>(c, Kind.BERGSRA, "bergsra", 1.0F, 0.0F, s -> true)
+                .glowing(tex("bergsra_glow")));
     }
 
     @SubscribeEvent

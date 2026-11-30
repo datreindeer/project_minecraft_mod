@@ -127,7 +127,8 @@ flyr när den skadas (`Underground.Fearless`). De slåss eller backar efter egna
 - **Beteende:** nästan blind, **jagar efter ljud**. Den som **hackar** ett block inom 24 block, **springer** inom 20 eller
   **går** (utan att smyga) inom 6 block blir hörd, och vittran kommer. Smyga och gå långsamt förbi fungerar, och en **Vittra
   Hood** dämpar allt. Beröringen ger **Mining Fatigue I i 10 s** (vittrans förbannelse över gruvarbetaren). Skyr ljus (se
-  ovan). Sover aldrig och slåss när den skadas.
+  ovan). Sover aldrig och slåss när den skadas. **Grottsyrsornas spel lockar den** ([deep.md](deep.md#cave-cricket-grottsyrsa)):
+  en vittra inom 16 block som inte jagar något kommer för att äta syrsan, men en spelare den hör går före.
 - **Stats:** 14 liv, 3 skada, fart 0,32 (snabb), ingen rustning.
 - **Modell:** smal och gråblek, stort huvud med långa spetsiga öron och enorma svarta ögon med en blek glimt, långt
   svart hår ner över ryggen, en trasig tunika av grått vadmal med vävd bård och snörbälte, huvan nerfälld på axlarna,
