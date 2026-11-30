@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "mechanical:block/tree_cut" }
+  }
+}

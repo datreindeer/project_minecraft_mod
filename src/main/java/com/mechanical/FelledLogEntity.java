@@ -654,7 +654,7 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
                     if (seen.contains(p) || !level.getBlockState(p).is(BlockTags.LOGS)) continue;
                     BlockPos foot = p;
                     while (level.getBlockState(foot.below()).is(BlockTags.LOGS)) foot = foot.below();
-                    TreeFelling.Tree tree = TreeFelling.find(level, foot);
+                    TreeFelling.Tree tree = TreeFelling.scan(level, foot);
                     seen.add(p);
                     if (tree == null) continue;
                     seen.addAll(tree.logs());
@@ -680,8 +680,10 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
                     && Math.toDegrees(Math.atan2(to.y, a)) >= stop - 5;
         };
         for (SmallTree t : smallTrees(level, base, direction, length, logStates.size()))
-            if (t.tree().logs().stream().anyMatch(swept) && level.getBlockState(t.base()).is(BlockTags.LOGS))
-                TreeFelling.fell(level, t.base(), t.tree(), direction, feller, ItemStack.EMPTY);
+            if (t.tree().logs().stream().anyMatch(swept) && level.getBlockState(t.base()).is(BlockTags.LOGS)) {
+                TreeFelling.Tree tree = TreeFelling.find(level, t.base()); // closes a half-made cut in it before it goes
+                if (tree != null) TreeFelling.fell(level, t.base(), tree, direction, feller, ItemStack.EMPTY);
+            }
         BlockPos from = BlockPos.containing(pivot);
         for (BlockPos p : BlockPos.betweenClosed(from.offset(-length - 1, -1, -length - 1), from.offset(length + 1, length + 1, length + 1)))
             if (swept.test(p) && gives(level.getBlockState(p))) level.destroyBlock(p.immutable(), true);
