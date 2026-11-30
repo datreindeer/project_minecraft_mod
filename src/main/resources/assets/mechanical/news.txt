@@ -1,3 +1,3 @@
+In the Rift, the Eye now watches from over the Black Keep
+New command for admins: /locate villager_town finds the nearest town
 The Rift's islands now stand in a sea of Ichor
-Jackt now updates itself when the game starts
-A new page for the official server
