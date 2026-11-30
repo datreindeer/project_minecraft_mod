@@ -721,18 +721,23 @@ Ancient Oak-block ...), även de som inte går att få i survival.
     inte som item; spränger man det droppar den riktiga stocken).
   - I creative fäller man som förr genom att bryta en log med yxa.
   - Verktyget slits 1 per log i trädet. Räcker det inte går det sönder, men trädet faller ändå.
-  - Trädet faller som en animation bort från spelaren och **blir liggande där det landar**: stockarna blir en
-    **Felled Log** (entity `felled_log`, se *Fällda träd* nedan) som ligger längs fallriktningen med rotänden precis
-    bakom stubben. Stockarna lägger sig på det som verkligen ligger i fallvägen: marken (lutande längs en backe),
-    vatten eller stockar som redan landat, aldrig inne i block eller svävande i luften. Står en **vägg, ett annat träds
-    stam eller en för brant backe** i vägen (något stammen inte kan ligga över, brantare än ~37°) faller trädet åt sidan
-    i stället (aldrig tillbaka mot den som högg); går ingen sida landar stammen kort framför hindret med rotänden bakom
-    stubben. En grov stam på **2x2** (Dark Oak, jättegran, jättedjungelträd) landar som en stam 2 bred och 2 hög: fyra
-    stockar, den bakre halvan ovanpå den främre, var och en lika lång som trädet var högt. Gräs, blommor, plantor,
-    buskar, svamp och **löv** där stockarna landar krossas (och släpper sina vanliga drops). Löven släpper saplings, sticks och äpplen som innan och
-    blir **Leaf Litter** på marken där de landar (flera löv på samma ställe ger tjockare lager). Varje lövsort har sin
-    egen **färska leaf litter** i lövens färg (18 sorter, även poppelns gula/orange/röda och azalea); den **torkar** med
-    tiden till vanlig brun Leaf Litter. Bryter man den får man vanlig Leaf Litter (tändmaterial).
+  - Trädet faller som en animation bort från spelaren och **stannar där det slår i**: tar stammen i en sten, vägg, ett
+    stående träd eller en stigande backe på vägen ner, blir den liggande i just den vinkeln. Stockarna blir en
+    **Felled Log** (entity `felled_log`, se *Fällda träd* nedan) längs fallriktningen med rotänden precis bakom stubben.
+    Tar inget emot lägger den sig på marken (lutande längs en backe), på vatten eller på stockar som redan landat.
+  - Brantare än ~37° **lutar** den mot det den slog i. Den ligger kvar så länge något håller den; tar man bort stödet
+    (eller hugger av den) tippar den vidare runt rotänden. En lutande stock kan inte lyftas eller dras ("cut it free
+    first"), man hugger eller sågar den.
+  - Den går **rakt igenom löv, bambu, sockerrör, rankor, buskar och alla växter**, som går sönder (och släpper sina
+    vanliga drops) i hela fallbanan. Den kan inte heller bli liggande ovanpå dem.
+  - **Mindre träd i vägen fälls också:** ett naturligt träd med högst hälften så många logs som det fallande stoppar det
+    inte, utan går omkull åt samma håll. Större träd står kvar och tar emot stammen.
+  - En grov stam på **2x2** (Dark Oak, jättegran, jättedjungelträd) fälls och ligger som **en enda stock**, 2 bred och
+    2 hög, även om stammen kröker sig uppåt. Alla 4 block i snittet blir stubbar. Grenar blir egna stockar. Löven
+    släpper saplings, sticks och äpplen som innan och blir **Leaf Litter** på marken där de landar (flera löv på samma
+    ställe ger tjockare lager). Varje lövsort har sin egen **färska leaf litter** i lövens färg (18 sorter, även
+    poppelns gula/orange/röda och azalea); den **torkar** med tiden till vanlig brun Leaf Litter. Bryter man den får
+    man vanlig Leaf Litter (tändmaterial).
   - Bara löven som hör till just det trädet tas med (grannträd lämnas).
   - En Stump blir kvar.
 - **Planks och Crafting Table kräver också yxa:** bryts de utan yxa splittras de till 1–2 Sticks (ingen genväg via
@@ -771,6 +776,10 @@ krockar inte med den.
   djupare för varje sågtag (såg och yxa fördjupar samma snitt, man kan byta mitt i); efter 8 sågtag är blocket avsågat (Bark om det
   hade bark kvar, + 3 Rough Logs) och stocken delas där. Ett block i mitten delar stocken i två, en ände gör den kortare.
   Woodcutters hugger fällda träd från toppänden först (ett block per tur, de bär hem veden), och bävrar gnager dem.
+- **Grov 2x2-stock:** hålls ihop som en kropp. Ett snitt med yxa eller såg går **genom alla blocken i tvärsnittet**
+  (de närmaste först, från ovan eller från sidan man står på) och tar så lång tid som blocken tillsammans: yxan 4 vanliga
+  huggsteg per block (bark ingår), sågen 8 sågtag per block. Alla ger sina drops och stocken delas i två grova stycken.
+  Den kan inte lyftas, lastas på vagn eller bli Dugout Blank, bara dras med Leads (en spelare per 8 block eller en häst).
 - **Lyfta för hand (upp till 12 block):** högerklicka **en ände** (rotänden eller toppänden) med tom hand. Stocken rätas
   ut och du bär den änden i händerna medan den andra släpar i marken bakom (stocken lutar). **Du håller alltid änden:**
   den ligger vid händerna (0,4 block från dig, högst ~0,65), står du längre bort när du lyfter dras du fram till den, och
