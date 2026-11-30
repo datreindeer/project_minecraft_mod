@@ -103,14 +103,30 @@ public final class SawClient {
         brace.zRot = 0;
     }
 
+    /** How far (radians) {@link #poseArmsAtTree} raises the saw arm from hanging. */
+    private static float raise(float push, float aim) {
+        return 1.3F + 0.25F * push - aim;
+    }
+
+    private static float aim(float xRot) {
+        return Mth.clamp(xRot, -40.0F, 55.0F) * Mth.DEG_TO_RAD * 0.8F;
+    }
+
+    /** The held saw turned back down by the arm's raise, in the hand's frame (mixin SawArmPoseMixin). */
+    public static void levelSaw(Object renderState, PoseStack poseStack, ItemStack stack) {
+        if (!(renderState instanceof HumanoidRenderState state)) return;
+        float push = SawItem.push(state.ticksUsingItem, strokeTicks(stack));
+        poseStack.rotate(Axis.XP.rotation(-raise(push, aim(state.xRot))));
+    }
+
     /** At a standing trunk: both arms out level (following the look up or down to the cut), pushing and pulling. */
     private static void poseArmsAtTree(HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm arm) {
         int side = arm == HumanoidArm.RIGHT ? 1 : -1;
         ModelPart saw = arm == HumanoidArm.RIGHT ? model.rightArm : model.leftArm;
         ModelPart brace = arm == HumanoidArm.RIGHT ? model.leftArm : model.rightArm;
         float push = SawItem.push(state.ticksUsingItem, strokeTicks(state.getUseItemStackForArm(arm)));
-        float aim = Mth.clamp(state.xRot, -40.0F, 55.0F) * Mth.DEG_TO_RAD * 0.8F;
-        saw.xRot = -1.05F - 0.35F * push + aim;
+        float aim = aim(state.xRot);
+        saw.xRot = -raise(push, aim);
         saw.yRot = -side * 0.1F;
         saw.zRot = 0;
         saw.z += 2.0F - 3.5F * push; // the shoulder draws well back on the pull

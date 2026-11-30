@@ -19,7 +19,9 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A log block drawn as textured boxes (FelledLogRenderer; TreeCutRenderer for a standing one), so a cut can be carved into it: the block's own face
@@ -56,14 +58,17 @@ public final class LogMesh {
      * {@code depth} 0..1.
      */
     public static void draw(PoseStack.Pose pose, VertexConsumer buffer, BlockState state, int code, float depth, int light) {
-        carve(pose, buffer, state, code, SLOT, new float[] {0, depth <= 0.001F ? 0 : depth, 0}, light);
+        carve(pose, buffer, state, code, SLOT, new float[] {0, depth <= 0.001F ? 0 : depth, 0}, light, null);
     }
 
     /**
      * As {@link #draw}, the kerf any profile: the block in slices along the plane's normal, slice i from {@code bounds[i]}
      * to {@code bounds[i + 1]} and cut {@code depths[i]} (0..1) in from the opening (the two outer slices uncut).
+     * {@code shade}: for a block standing in the world (unturned pose), its faces shaded as the world's blocks are, so it
+     * matches its neighbours; null: lit as an entity.
      */
-    public static void carve(PoseStack.Pose pose, VertexConsumer buffer, BlockState state, int code, float[] bounds, float[] depths, int light) {
+    public static void carve(PoseStack.Pose pose, VertexConsumer buffer, BlockState state, int code, float[] bounds, float[] depths, int light,
+            @Nullable CardinalLighting shade) {
         Face[] faces = faces(state);
         if (faces == null) return;
         int plane = code / 8, n = plane == 1 ? 0 : plane == LEVEL ? 1 : 2; // the axis normal to the kerf's plane
@@ -71,14 +76,14 @@ public final class LogMesh {
         if (open.getAxis().ordinal() == n) open = n == 1 ? Direction.SOUTH : Direction.UP; // can't open along its own normal
         int o = open.getAxis().ordinal();
         boolean oPos = open.getAxisDirection() == Direction.AxisDirection.POSITIVE;
-        for (int i = 0; i < depths.length; i++) slice(pose, buffer, faces, light, bounds, depths, i, n, o, oPos);
+        for (int i = 0; i < depths.length; i++) slice(pose, buffer, faces, light, shade, bounds, depths, i, n, o, oPos);
     }
 
     /**
      * What is left of slice {@code i}: the block's faces where it is on the outside, the kerf's floor where it is cut, and
      * the kerf's walls where a neighbouring slice is cut deeper.
      */
-    private static void slice(PoseStack.Pose pose, VertexConsumer buffer, Face[] faces, int light, float[] bounds, float[] depths, int i, int n, int o, boolean oPos) {
+    private static void slice(PoseStack.Pose pose, VertexConsumer buffer, Face[] faces, int light, @Nullable CardinalLighting shade, float[] bounds, float[] depths, int i, int n, int o, boolean oPos) {
         float depth = depths[i];
         float[] min = {0, 0, 0}, max = {1, 1, 1};
         min[n] = bounds[i];
@@ -97,24 +102,27 @@ public final class LogMesh {
                 float[] wMin = min.clone(), wMax = max.clone();
                 wMin[o] = oPos ? 1 - other : depth;
                 wMax[o] = oPos ? 1 - depth : other;
-                quad(pose, buffer, light, d, plane, wMin, wMax, null, kerf());
+                quad(pose, buffer, light, shade, d, plane, wMin, wMax, null, kerf());
             } else if (!solid) {
                 continue;
             } else if (outer) {
-                quad(pose, buffer, light, d, plane, min, max, faces[d.ordinal()], null);
+                quad(pose, buffer, light, shade, d, plane, min, max, faces[d.ordinal()], null);
             } else if (k == o && pos == oPos) {
-                quad(pose, buffer, light, d, plane, min, max, null, kerf());
+                quad(pose, buffer, light, shade, d, plane, min, max, null, kerf());
             }
         }
     }
 
     /** One face: the rect min..max on the plane normal to {@code d}; uv from the block's face (by position) or the whole kerf sprite. */
-    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, int light, Direction d, float plane, float[] min, float[] max, Face face, TextureAtlasSprite sprite) {
+    private static void quad(PoseStack.Pose pose, VertexConsumer buffer, int light, @Nullable CardinalLighting shade, Direction d, float plane, float[] min, float[] max, Face face, TextureAtlasSprite sprite) {
         if (face == null && sprite == null) return;
         int k = d.getAxis().ordinal(), u = (k + 1) % 3, v = (k + 2) % 3;
         boolean pos = d.getAxisDirection() == Direction.AxisDirection.POSITIVE;
         float[][] corners = {{min[u], min[v]}, {max[u], min[v]}, {max[u], max[v]}, {min[u], max[v]}};
-        float nx = d.getStepX(), ny = d.getStepY(), nz = d.getStepZ();
+        // shaded as a block: the face's own shade in the colour, and a normal up so the entity light adds none of its own
+        float nx = shade == null ? d.getStepX() : 0, ny = shade == null ? d.getStepY() : 1, nz = shade == null ? d.getStepZ() : 0;
+        int grey = shade == null ? 255 : Math.round(shade.byFace(d) * 255);
+        int colour = 0xFF000000 | grey << 16 | grey << 8 | grey;
         for (int i = 0; i < 4; i++) {
             float[] c = corners[pos ? i : 3 - i]; // counter-clockwise seen from outside
             float[] p = new float[3];
@@ -130,7 +138,7 @@ public final class LogMesh {
                 tu = sprite.getU(c[0]);
                 tv = sprite.getV(c[1]);
             }
-            buffer.addVertex(pose, p[0], p[1], p[2]).setColor(-1).setUv(tu, tv).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+            buffer.addVertex(pose, p[0], p[1], p[2]).setColor(colour).setUv(tu, tv).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
         }
     }
 

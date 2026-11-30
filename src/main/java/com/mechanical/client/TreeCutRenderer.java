@@ -5,6 +5,7 @@ import com.mechanical.TreeCutBlock;
 import com.mechanical.TreeCutBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -13,6 +14,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -27,6 +29,7 @@ public class TreeCutRenderer implements BlockEntityRenderer<TreeCutBlockEntity, 
         BlockState log;
         int code;
         float[] bounds, depths;
+        CardinalLighting shade;
     }
 
     /**
@@ -48,6 +51,7 @@ public class TreeCutRenderer implements BlockEntityRenderer<TreeCutBlockEntity, 
             ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(cut, state, partialTicks, camera, breakProgress);
         state.log = cut.original();
+        state.shade = ((ClientLevel) cut.getLevel()).cardinalLighting();
         state.code = LogMesh.code(LogMesh.LEVEL, cut.side());
         state.bounds = cut.notch() ? AXE_BOUNDS : SAW_BOUNDS;
         float[] reach = cut.notch() ? AXE_REACH : SAW_REACH;
@@ -61,8 +65,9 @@ public class TreeCutRenderer implements BlockEntityRenderer<TreeCutBlockEntity, 
         BlockState log = state.log;
         int code = state.code, light = state.lightCoords;
         float[] bounds = state.bounds, depths = state.depths;
+        CardinalLighting shade = state.shade;
         collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS),
-                (p, buffer) -> LogMesh.carve(p, buffer, log, code, bounds, depths, light));
+                (p, buffer) -> LogMesh.carve(p, buffer, log, code, bounds, depths, light, shade));
     }
 
     @Override

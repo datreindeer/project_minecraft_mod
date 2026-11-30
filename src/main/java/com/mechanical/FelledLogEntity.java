@@ -299,7 +299,10 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
     /** Block {@code i}'s bottom middle on the log's own grid (x across, z along from the middle; y its layer). */
     public Vec3 localCell(int i) {
         Vec3 l = local(cells.get(i), cx, cz);
-        return entityData == null ? l : l.multiply(1, 1, spacing(tilt()));
+        if (entityData == null || !leaning()) return l;
+        // turned as it is drawn: a block's middle, half a block (and its layer) off the underside, swings back over the root
+        double a = Math.atan(tilt());
+        return new Vec3(l.x, l.y, l.z * Math.cos(a) - (l.y + 0.5) * Math.sin(a));
     }
 
     /** A world point on the log's own grid (only x and z turned), and back. */
@@ -427,6 +430,7 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
             FelledLogEntity log = unplaced(level, run, run.root());
             boolean leans = Math.tan(Math.toRadians(stop)) > MAX_TILT;
             if (leans || !log.restOn(level, base)) log.swing(pivot(run), Math.toRadians(stop));
+            if (leans) log.seat(level);
             log.setBoundingBox(log.makeBoundingBox());
             log.add(level);
         }
@@ -608,9 +612,29 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
     /** It tips on the stump's top, so a step in the ground right by the stump doesn't catch its root end. */
     private static final double HINGE = 1;
 
-    /** The bottom middle of the root end of {@code run}, where it tips about. */
+    /** The bottom middle of the root end of {@code run}, where it tips about: just over the stump's (inset) top, which holds it. */
     private static Vec3 pivot(Run run) {
-        return run.root().add(Vec3.directionFromRotation(0, run.yaw()).scale(-0.5)).add(0, HINGE, 0);
+        return run.root().add(Vec3.directionFromRotation(0, run.yaw()).scale(-0.75)).add(0, HINGE, 0);
+    }
+
+    /**
+     * A leaning trunk whose end caught on an edge (a wall's top) would hang with its foot in the air: the foot comes down
+     * onto what is under it, the trunk turning as much steeper as it takes to stay clear of the edge.
+     */
+    private void seat(Level level) {
+        for (int n = 0; n < 24; n++) {
+            Vec3 foot = foot();
+            double angle = Math.atan(tilt());
+            boolean fits = false;
+            for (int more = 0; more <= 8 && !fits; more++) {
+                swing(foot.add(0, -0.05, 0), angle + Math.toRadians(0.5 * more));
+                fits = fits(level, position(), getYRot(), tilt());
+            }
+            if (!fits) {
+                swing(foot, angle);
+                return;
+            }
+        }
     }
 
     /** Degrees a falling trunk is tried at, from upright down. */
@@ -1226,6 +1250,9 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
 
     /** A leaning trunk's turn this tick (radians), growing as it goes. */
     private double leanSpeed;
+    /** Where its foot came down (NaN: not turning yet): turning may free it by a hair from there, never walk it up a wall. */
+    private double footRest = Double.NaN;
+    private static final double FOOT_PLAY = 0.04;
     private static final double LEAN_ACCEL = Math.toRadians(0.35), LEAN_MAX = Math.toRadians(6), LEAN_CHECK = Math.toRadians(1);
 
     /** The bottom of its root end. */
@@ -1245,7 +1272,8 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
         double angle = Math.max(Math.atan(MAX_TILT), Math.atan(k) - down);
         // all the way down it lies as a log on a slope does, a little longer than turned
         boolean fits = false; // its foot may have sunk a hair into the ground: the shallower it turns, the more that catches
-        for (double up = 0; up <= 0.12 && !fits; up += 0.04) {
+        double most = Double.isNaN(footRest) ? FOOT_PLAY : footRest + FOOT_PLAY - foot.y;
+        for (double up = 0; up <= most + 1.0E-6 && !fits; up += 0.04) {
             swing(foot.add(0, up, 0), angle);
             fits = fits(level, position(), getYRot(), tilt());
         }
@@ -1271,8 +1299,10 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
             double drop = fallSpeed;
             while (drop > 0.05 && !fitsLowered(level, drop)) drop /= 2;
             setPos(getX(), getY() - drop, getZ());
+            footRest = Double.NaN;
             return true;
         }
+        if (Double.isNaN(footRest)) footRest = foot().y;
         leanSpeed = Math.min(leanSpeed + LEAN_ACCEL, LEAN_MAX);
         for (double step = leanSpeed; step >= LEAN_ACCEL / 2; step /= 2) {
             if (!turn(level, step, true)) continue;
@@ -1717,7 +1747,9 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
     /** Block {@code i}'s rise on a slope from the log's middle (its position's height). */
     public double tiltOffset(int i) {
         double k = tilt();
-        return k == 0 ? 0 : k * (cells.get(i).getZ() - cz) * spacing(k);
+        if (!leaning()) return k == 0 ? 0 : k * (cells.get(i).getZ() - cz);
+        double a = Math.atan(k); // as localCell: where the turned block's middle is, over its layer's own height
+        return (cells.get(i).getZ() - cz) * Math.sin(a) + (cells.get(i).getY() + 0.5) * (Math.cos(a) - 1);
     }
 
     /** How much higher each next block lies on a slope (0: level). Both sides. */

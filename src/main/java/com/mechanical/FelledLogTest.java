@@ -618,6 +618,8 @@ public final class FelledLogTest {
                 Vec3 at = h.relativeVec(l.position());
                 h.assertTrue(l.leaning() && l.tilt() > 1.5, "it leans where it struck (tilt " + l.tilt() + ", " + at + ")");
                 h.assertTrue(at.z < 12.9, "on this side of the wall (" + at + ")");
+                double foot = at.y - l.length() / 2.0 * Math.sin(Math.atan(l.tilt()));
+                h.assertTrue(foot < 1.7, "its foot stays down on the stump, not hanging or walked up what it leans on (" + foot + ")");
             }
             h.assertTrue(h.getBlockState(new BlockPos(8, 10, 5)).is(Blocks.SPRUCE_LOG), "the other tree still stands");
             for (int y = 1; y <= 10; y++) h.setBlock(new BlockPos(8, y, 5), Blocks.AIR); // what held the first one up goes

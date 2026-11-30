@@ -26,7 +26,8 @@
     "ServerSelectionListMixin",
     "OnlineServerEntryMixin",
     "SectionCompilerTimingMixin",
-    "FirstPersonHandsAndItemsMixin"
+    "FirstPersonHandsAndItemsMixin",
+    "SawArmPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1
