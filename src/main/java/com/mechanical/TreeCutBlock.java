@@ -88,6 +88,21 @@ public class TreeCutBlock extends Block implements EntityBlock {
         return state.is(BLOCK.get()) || state.is(BlockTags.LOGS) && TreeFelling.natural(player, pos);
     }
 
+    /**
+     * Is {@code entity} looking at a standing trunk: a log block, with no lying log nearer along the view? Both sides,
+     * for any player (how a held saw or axe is posed).
+     */
+    public static boolean facingTrunk(net.minecraft.world.entity.LivingEntity entity) {
+        if (!(entity.pick(5.0, 1.0F, false) instanceof net.minecraft.world.phys.BlockHitResult hit)
+                || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK || !entity.level().getBlockState(hit.getBlockPos()).is(BlockTags.LOGS))
+            return false;
+        Vec3 eye = entity.getEyePosition();
+        double trunk = eye.distanceToSqr(hit.getLocation());
+        for (FelledLogEntity log : entity.level().getEntitiesOfClass(FelledLogEntity.class, new net.minecraft.world.phys.AABB(eye, hit.getLocation()).inflate(1)))
+            if (log.rayDistanceSqr(eye, hit.getLocation()) < trunk) return false;
+        return true;
+    }
+
     private static boolean upright(BlockState state) {
         return !state.hasProperty(RotatedPillarBlock.AXIS) || state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y;
     }

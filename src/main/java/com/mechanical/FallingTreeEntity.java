@@ -35,8 +35,10 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
     private final List<BlockPos> offsets = new ArrayList<>();
     private final List<BlockState> states = new ArrayList<>();
     private Direction direction = Direction.NORTH;
-    /** Degrees above level where the trunk strikes something on the way down; 0: it falls all the way. */
+    /** Server: degrees above level where the trunk strikes something on the way down; 0: it falls all the way. */
     private float stop;
+    /** Where the motion ends: just where its felled log will be. */
+    private FelledLogEntity.FallEnd end = new FelledLogEntity.FallEnd(0.5F, 0.5F, 0, 0);
     // server only: who felled it, with what (for loot conditions like fortune)
     private net.minecraft.world.entity.Entity feller;
     private ItemStack tool = ItemStack.EMPTY;
@@ -67,6 +69,7 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
         List<BlockState> logStates = new ArrayList<>();
         logs(logOffsets, logStates);
         stop = (float) FelledLogEntity.fallStop(level, blockPosition(), direction, logOffsets, logStates);
+        if (!logOffsets.isEmpty()) end = FelledLogEntity.fallEnd(level, blockPosition(), direction, logOffsets, logStates, stop);
     }
 
     private void logs(List<BlockPos> logOffsets, List<BlockState> logStates) {
@@ -78,6 +81,10 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
 
     public float stop() {
         return stop;
+    }
+
+    public FelledLogEntity.FallEnd end() {
+        return end;
     }
 
     public List<BlockPos> offsets() {
@@ -152,7 +159,10 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
     @Override
     public void writeSpawnData(RegistryFriendlyByteBuf buf) {
         buf.writeVarInt(direction.get3DDataValue());
-        buf.writeFloat(stop);
+        buf.writeFloat(end.edge());
+        buf.writeFloat(end.along());
+        buf.writeFloat(end.up());
+        buf.writeFloat(end.degrees());
         buf.writeVarInt(offsets.size());
         for (int i = 0; i < offsets.size(); i++) {
             buf.writeBlockPos(offsets.get(i));
@@ -163,7 +173,7 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
     @Override
     public void readSpawnData(RegistryFriendlyByteBuf buf) {
         direction = Direction.from3DDataValue(buf.readVarInt());
-        stop = buf.readFloat();
+        end = new FelledLogEntity.FallEnd(buf.readFloat(), buf.readFloat(), buf.readFloat(), buf.readFloat());
         int count = buf.readVarInt();
         for (int i = 0; i < count; i++) {
             offsets.add(buf.readBlockPos());

@@ -378,9 +378,20 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
 
     /** The block {@code player} looks at, or -1: their view ray against each block's box on the log's own grid. */
     public int pick(Player player) {
-        float r = getYRot() * Mth.DEG_TO_RAD;
         Vec3 eye = player.getEyePosition();
-        Vec3 a = eye.subtract(position()).yRot(r), b = eye.add(player.getViewVector(1.0F).scale(player.entityInteractionRange() + 1)).subtract(position()).yRot(r);
+        return cast(eye, eye.add(player.getViewVector(1.0F).scale(player.entityInteractionRange() + 1)), null);
+    }
+
+    /** The squared distance from {@code from} to the first of its blocks on the way to {@code to}, or infinity. */
+    public double rayDistanceSqr(Vec3 from, Vec3 to) {
+        double[] distance = {Double.POSITIVE_INFINITY};
+        cast(from, to, distance);
+        return distance[0];
+    }
+
+    private int cast(Vec3 from, Vec3 to, double[] distance) {
+        float r = getYRot() * Mth.DEG_TO_RAD;
+        Vec3 a = from.subtract(position()).yRot(r), b = to.subtract(position()).yRot(r);
         int best = -1;
         double bestD = Double.MAX_VALUE;
         for (int i = 0; i < cells.size(); i++) {
@@ -392,6 +403,7 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
                 best = i;
             }
         }
+        if (distance != null && best >= 0) distance[0] = bestD;
         return best;
     }
 
@@ -421,19 +433,50 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
     static void land(ServerLevel level, BlockPos base, Direction direction, List<BlockPos> offsets, List<BlockState> logStates, double stop) {
         List<Run> runs = layout(level, base, direction, offsets, logStates, true);
         Run trunk = trunk(runs);
-        for (Run run : runs) {
-            if (run != trunk || stop <= 0) {
-                dropLine(level, base, direction, run);
-                continue;
-            }
-            // it stays where it struck: leaning if that is steeper than a log lies, else resting over what it hit
-            FelledLogEntity log = unplaced(level, run, run.root());
-            boolean leans = Math.tan(Math.toRadians(stop)) > MAX_TILT;
-            if (leans || !log.restOn(level, base)) log.swing(pivot(run), Math.toRadians(stop));
-            if (leans) log.seat(level);
-            log.setBoundingBox(log.makeBoundingBox());
-            log.add(level);
-        }
+        // the trunk first, so nothing else of the tree is under it: it ends up just where {@link #fallEnd} said
+        if (trunk != null) placeTrunk(level, base, direction, trunk, stop, java.util.Set.of()).add(level);
+        for (Run run : runs) if (run != trunk) dropLine(level, base, direction, run).add(level);
+    }
+
+    /**
+     * A log not yet in the world, put where the trunk {@code run} comes to rest: if it struck something it stays there,
+     * leaning if that is steeper than a log lies, else resting over what it hit; else along its line ({@link #dropLine}).
+     */
+    private static FelledLogEntity placeTrunk(ServerLevel level, BlockPos base, Direction direction, Run run, double stop, java.util.Set<BlockPos> passable) {
+        if (stop <= 0) return dropLine(level, base, direction, run, passable);
+        FelledLogEntity log = unplaced(level, run, run.root());
+        log.passable = passable;
+        boolean leans = Math.tan(Math.toRadians(stop)) > MAX_TILT;
+        if (leans || !log.restOn(level, base)) log.swing(pivot(run), Math.toRadians(stop));
+        if (leans) log.seat(level);
+        log.setBoundingBox(log.makeBoundingBox());
+        log.passable = java.util.Set.of();
+        return log;
+    }
+
+    /**
+     * How a falling tree's motion ends, in its fall plane (blocks along the fall and above the cut, from the bottom centre
+     * of the cut log): standing, its trunk's front bottom edge is at ({@code edge}, 0); that edge ends as the bottom of the
+     * root end of the lying trunk, at ({@code along}, {@code up}), the trunk {@code degrees} above level.
+     */
+    public record FallEnd(float edge, float along, float up, float degrees) {}
+
+    /** Server, once the tree's blocks are gone: where the felled log of its trunk will be ({@link #land} puts it just there). */
+    public static FallEnd fallEnd(ServerLevel level, BlockPos base, Direction direction, List<BlockPos> offsets, List<BlockState> logStates, double stop) {
+        int front = 0;
+        for (int i = 0; i < offsets.size(); i++)
+            if (offsets.get(i).getY() == 0 && grainAxis(logStates.get(i)) == Direction.Axis.Y) front = Math.max(front, forward(offsets.get(i), direction));
+        float edge = front + 0.5F;
+        Run run = trunk(layout(level, base, direction, offsets, logStates, false));
+        if (run == null) return new FallEnd(edge, edge, 0, (float) stop);
+        java.util.Set<BlockPos> passable = new java.util.HashSet<>(); // the small trees it will have knocked over by then
+        for (SmallTree t : smallTrees(level, base, direction, run.length(), logStates.size())) passable.addAll(t.tree().logs());
+        FelledLogEntity log = placeTrunk(level, base, direction, run, stop, passable);
+        // the root end as it is drawn: half its length back from its middle, along its tilt
+        double angle = Math.atan(log.tilt()), half = log.length / 2.0;
+        double middle = log.position().subtract(Vec3.atBottomCenterOf(base)).dot(Vec3.atLowerCornerOf(direction.getUnitVec3i()));
+        return new FallEnd(edge, (float) (middle - half * Math.cos(angle)), (float) (log.getY() - base.getY() - half * Math.sin(angle)),
+                (float) Math.toDegrees(angle));
     }
 
     private void add(ServerLevel level) {
@@ -469,10 +512,9 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
                 if (corners(upright, new BlockPos(x, 0, z)).size() == 4) square = new BlockPos(x, 0, z);
         Map<BlockPos, BlockPos> out = new HashMap<>();
         if (square == null) return out;
-        Direction right = direction.getClockWise();
-        int sideBase = Integer.MAX_VALUE, front = Integer.MIN_VALUE; // across and forward, of the square at the cut
+        Direction left = direction.getCounterClockWise(); // a lying log's local +x
+        int front = Integer.MIN_VALUE; // forward, of the square at the cut
         for (BlockPos p : corners(upright, square)) {
-            sideBase = Math.min(sideBase, forward(p, right));
             front = Math.max(front, forward(p, direction));
         }
         BlockPos start = square;
@@ -489,7 +531,8 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
                 // where it stood in the square at the cut: a bend further up doesn't move it on the lying trunk
                 BlockPos in = p.offset(start.getX() - square.getX(), 0, start.getZ() - square.getZ());
                 // a thick trunk tips over its front edge: what stood further back comes down a layer higher; it starts past the stumps
-                out.put(p, new BlockPos(forward(in, right) - sideBase, front - forward(in, direction), y + 1 + Math.max(0, front)));
+                // across measured from the cut block, as the other logs are laid out
+                out.put(p, new BlockPos(forward(in, left), front - forward(in, direction), y + 1 + Math.max(0, front)));
             }
         }
     }
@@ -614,7 +657,16 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
 
     /** The bottom middle of the root end of {@code run}, where it tips about: just over the stump's (inset) top, which holds it. */
     private static Vec3 pivot(Run run) {
-        return run.root().add(Vec3.directionFromRotation(0, run.yaw()).scale(-0.75)).add(0, HINGE, 0);
+        double across = 0;
+        if (run.cells() != null) {
+            int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+            for (BlockPos c : run.cells()) {
+                min = Math.min(min, c.getX());
+                max = Math.max(max, c.getX());
+            }
+            across = (min + max) / 2.0; // as unplaced() centres it
+        }
+        return run.root().add(new Vec3(across, 0, -0.75).yRot(-run.yaw() * Mth.DEG_TO_RAD)).add(0, HINGE, 0);
     }
 
     /**
@@ -728,11 +780,16 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
      * it comes down short of it, its root end further back past the stump. Only if it fits nowhere does it come down on
      * the highest ground under it, as before.
      */
-    private static void dropLine(ServerLevel level, BlockPos base, Direction direction, Run run) {
+    private static FelledLogEntity dropLine(ServerLevel level, BlockPos base, Direction direction, Run run) {
+        return dropLine(level, base, direction, run, java.util.Set.of());
+    }
+
+    private static FelledLogEntity dropLine(ServerLevel level, BlockPos base, Direction direction, Run run, java.util.Set<BlockPos> passable) {
         Vec3 back = Vec3.atLowerCornerOf(direction.getOpposite().getUnitVec3i());
         FelledLogEntity log = null;
         for (int s = 0; s <= Math.max(4, run.length()) && log == null; s++) {
             FelledLogEntity at = unplaced(level, run, run.root().add(back.scale(s)));
+            at.passable = passable;
             if (at.restOn(level, base)) log = at;
         }
         if (log == null) { // shortcut: no clear spot within its length back; it lies on the highest ground under it as before, maybe in something
@@ -746,7 +803,8 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
             while (lift < 4 && !log.fits(level, new Vec3(log.getX(), y + lift, log.getZ()), log.getYRot())) lift++;
             log.setPos(log.getX(), y + lift, log.getZ());
         }
-        log.add(level);
+        log.passable = java.util.Set.of();
+        return log;
     }
 
     /**
@@ -1090,7 +1148,12 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
 
     /** As {@link #fits(Level, Vec3, float)}, lying with tilt {@code k}. */
     boolean fits(Level level, Vec3 pos, float yaw, double k) {
+        boolean turned = k > MAX_TILT + 1.0E-3; // leaning, it is tested as the turned body it is drawn as
         for (Strip s : strips(k)) {
+            if (turned) {
+                if (turnedHits(level, s, pos, yaw, Math.atan(k))) return false;
+                continue;
+            }
             double b0 = s.bottom(pos.y, s.z0), b1 = s.bottom(pos.y, s.z1);
             for (AABB b : boxes(level, s, pos, yaw, Math.min(b0, b1), Math.max(b0, b1) + 1, false, passable)) {
                 double[] sp = span(s, pos, yaw, b);
@@ -1101,7 +1164,10 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
         }
         for (int i = 0; i < cells.size(); i++) {
             double along = (cells.get(i).getZ() - cz) * spacing(k);
+            double angle = Math.atan(k), off2 = cells.get(i).getY() + 0.5, run = cells.get(i).getZ() - cz;
             Vec3 w = !bundle() || lifterCount() > 0 ? world(i, pos, yaw).add(0, 0.5 + liftOffset(i), 0)
+                    : turned ? pos.add(new Vec3(cells.get(i).getX() - cx, run * Math.sin(angle) + off2 * Math.cos(angle),
+                            run * Math.cos(angle) - off2 * Math.sin(angle)).yRot(-yaw * Mth.DEG_TO_RAD))
                     : pos.add(new Vec3(cells.get(i).getX() - cx, cells.get(i).getY() + 0.5 + k * along, along).yRot(-yaw * Mth.DEG_TO_RAD));
             // the middle and near the four corners of the block, on its own grid
             for (int c = 0; c < 5; c++) {
@@ -1110,6 +1176,36 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
             }
         }
         return true;
+    }
+
+    /**
+     * Does strip {@code s} of a leaning log, turned {@code angle} above level about the log's middle at {@code pos} (as it
+     * is drawn), overlap a block's shape? In the log's upright plane the strip is a turned rectangle (t along it, n off its
+     * underside, the strip's layer) and each box a level one: they overlap unless one of their four edge directions
+     * separates them. Both are drawn in by {@link #SKIN}.
+     */
+    private boolean turnedHits(Level level, Strip s, Vec3 pos, float yaw, double angle) {
+        double cos = Math.cos(angle), sin = Math.sin(angle);
+        double t0 = s.z0 / cos + SKIN, t1 = s.z1 / cos - SKIN, n0 = s.c0 + SKIN, n1 = s.c0 + 1 - SKIN; // strips(k) hold z = t cos
+        double z0 = t0 * cos - n1 * sin, z1 = t1 * cos - n0 * sin, y0 = t0 * sin + n0 * cos, y1 = t1 * sin + n1 * cos;
+        Strip reach = new Strip(s.x0, z0 - SKIN, z1 + SKIN, 0, 0); // span() draws its ends in by the skin again
+        for (AABB b : boxes(level, reach, pos, yaw, pos.y + y0, pos.y + y1, false, passable)) {
+            double[] sp = span(reach, pos, yaw, b);
+            if (sp == null) continue;
+            double lo = b.minY - pos.y, hi = b.maxY - pos.y;
+            if (hi <= y0 || lo >= y1 || sp[1] <= z0 || sp[0] >= z1) continue;
+            double tMin = Double.MAX_VALUE, tMax = -Double.MAX_VALUE, nMin = Double.MAX_VALUE, nMax = -Double.MAX_VALUE;
+            for (double z : sp)
+                for (double y : new double[] {lo, hi}) {
+                    double t = z * cos + y * sin, n = y * cos - z * sin;
+                    tMin = Math.min(tMin, t);
+                    tMax = Math.max(tMax, t);
+                    nMin = Math.min(nMin, n);
+                    nMax = Math.max(nMax, n);
+                }
+            if (tMax > t0 && tMin < t1 && nMax > n0 && nMin < n1) return true;
+        }
+        return false;
     }
 
     /**

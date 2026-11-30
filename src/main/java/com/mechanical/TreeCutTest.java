@@ -167,6 +167,17 @@ public final class TreeCutTest {
         h.assertTrue(!sneak.isCanceled(), "sneaking, the right click is vanilla's too");
         chopper.setShiftKeyDown(false);
 
+        // which is looked at, a standing trunk or a lying log: the nearer (how a held saw is posed)
+        chopper.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(at));
+        h.assertTrue(TreeCutBlock.facingTrunk(chopper), "looking at the standing trunk");
+        FelledLogEntity between = FelledLogEntity.spawnStraight(level, Vec3.atBottomCenterOf(at).add(-1, 0, 1.2), -90, 3, Blocks.BIRCH_LOG.defaultBlockState());
+        chopper.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, between.position().add(0, 0.8, 0));
+        h.assertTrue(chopper.pick(5.0, 1.0F, false) instanceof BlockHitResult behind && behind.getBlockPos().getZ() == at.getZ(),
+                "the trunk is right behind the lying log in the view");
+        h.assertTrue(!TreeCutBlock.facingTrunk(chopper), "a lying log in front of a trunk is what is sawn");
+        between.discard();
+        h.assertTrue(TreeCutBlock.facingTrunk(chopper), "and with it gone, the trunk");
+
         // a build (no natural leaves) is left alone
         BlockPos post = new BlockPos(14, 1, 14);
         h.setBlock(post, Blocks.OAK_LOG);

@@ -27,7 +27,7 @@
     "OnlineServerEntryMixin",
     "SectionCompilerTimingMixin",
     "FirstPersonHandsAndItemsMixin",
-    "SawArmPoseMixin"
+    "HeldToolMixin"
   ],
   "injectors": {
     "defaultRequire": 1
