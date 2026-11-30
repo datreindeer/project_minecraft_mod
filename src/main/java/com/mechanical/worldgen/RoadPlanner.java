@@ -224,7 +224,18 @@ final class RoadPlanner {
      * over any 4 samples it changes by at most 2 (one block).
      */
     /** Where between the all-cut (0) and all-bank (1) profiles a road runs; both keep the grade, so any blend does too. */
-    static final float FILL = 0.75F;
+    static final float FILL = 0.9F;
+    /**
+     * Next to a pin (a gate, a bridge deck, another road) a road may climb this steeply for {@link #NEAR} samples: half a
+     * block a block, a ramp of slabs, so it gets up to the land beside a gate instead of running in a cut below it.
+     */
+    static final float STEEP = 0.5F;
+    static final int NEAR = 16;
+
+    /** How far a road can climb or drop over {@code d} samples from a pin. */
+    static float reach(int d) {
+        return STEEP * Math.min(d, NEAR) + (float) GRADE * Math.max(0, d - NEAR);
+    }
 
     static int[] profile(float[] target, int[] pinAt, float[] pinY) {
         int n = target.length;
@@ -243,7 +254,7 @@ final class RoadPlanner {
             float v = low[i] + FILL * (high[i] - low[i]); // rather over the land on a low bank than dug into it
             float floor = -1e9F, ceil = 1e9F;
             for (int k = 0; k < pinAt.length; k++) {
-                float reach = step * Math.abs(i - pinAt[k]);
+                float reach = reach(Math.abs(i - pinAt[k]));
                 floor = Math.max(floor, pinY[k] - reach);
                 ceil = Math.min(ceil, pinY[k] + reach);
             }

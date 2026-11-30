@@ -73,9 +73,9 @@ final class Trails extends StoneAgeFeature {
     /** A bank at least this high over the land beside it gets a stone edge; lower ones are turf all the way. */
     static final int HIGH_BANK = 4;
 
-    /** The top of the bank {@code out} columns beside a road at {@code deck}: down one block for every two out. */
+    /** The top of the bank {@code out} columns beside a road at {@code deck}: a verge level with it, then down one for every two out. */
     static int bank(int deck, int out) {
-        return deck - (out + 1) / 2;
+        return deck - out / 2;
     }
 
     private static volatile ChunkGeneratorStructureState cachedState;
@@ -217,9 +217,13 @@ final class Trails extends StoneAgeFeature {
         Reach[] reach = new Reach[roads.size()];
         for (int n = 0; n < roads.size(); n++) reach[n] = Reach.of(roads.get(n), box, MAIN_HALF + SHOULDER);
         boolean any = !bridges.isEmpty();
+        long[] bed = new long[4]; // the columns snow must keep off (Mechanical.ROAD_BED)
         for (int k = 0; k < 256; k++) {
-            int x = box.minX() + k / 16, z = box.minZ() + k % 16;
-            if (bridges.stream().anyMatch(b -> x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ())) continue;
+            int x = box.minX() + k / 16, z = box.minZ() + k % 16, bit = (z & 15) * 16 + (x & 15);
+            if (bridges.stream().anyMatch(b -> x >= b.minX() && x <= b.maxX() && z >= b.minZ() && z <= b.maxZ())) {
+                bed[bit >> 6] |= 1L << (bit & 63);
+                continue;
+            }
             // the first road (main roads come first) whose bed holds the column has it; else the nearest shoulder
             int core = -1, side = -1;
             double beyond = SHOULDER;
@@ -234,6 +238,7 @@ final class Trails extends StoneAgeFeature {
             }
             if (core >= 0) {
                 bed(level, x, z, roads.get(core), reach[core].sample[k], reach[core].away[k], soil);
+                bed[bit >> 6] |= 1L << (bit & 63);
                 any = true;
             } else if (side >= 0) {
                 RoadNetwork.Road r = roads.get(side);
@@ -241,6 +246,12 @@ final class Trails extends StoneAgeFeature {
                 int out = (int) Math.ceil(beyond);
                 if (fromTown(r, i) >= SHOULDERS_FROM || out <= SOLID) shoulder(level, x, z, r, i, out);
             }
+        }
+        if (any) {
+            var chunk = level.getChunk(box.minX() >> 4, box.minZ() >> 4);
+            long[] had = chunk.getData(Mechanical.ROAD_BED);
+            for (int w = 0; w < 4; w++) bed[w] |= had[w];
+            chunk.setData(Mechanical.ROAD_BED, bed);
         }
         for (int n = 0; n < unused.size(); n++) gateStub(level, box, unused.get(n), unusedStyle.get(n), soil);
         for (RoadNetwork.Road r : roads) {
@@ -491,7 +502,8 @@ final class Trails extends StoneAgeFeature {
         }
         if (water) return;
         BlockState topping = gs.getBlock() instanceof TrampledPathBlock ? Blocks.GRASS_BLOCK.defaultBlockState() : gs;
-        int slope = deck + out + Math.max(0, out - 2) + (wave(x, z, 4) > 0.62 ? 1 : 0);
+        // a cut laid back as a turf slope, one up for each column out from a verge level with the road (no wall beside it)
+        int slope = deck + out - 1 + (out > 1 && wave(x, z, 4) > 0.62 ? 1 : 0);
         if (g.getY() > slope) {
             for (int y = slope + 1; y <= g.getY() + 3; y++) clear(level, new BlockPos(x, y, z));
             fell(level, new BlockPos(x, g.getY() + 4, z));

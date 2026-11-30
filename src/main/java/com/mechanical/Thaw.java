@@ -93,7 +93,7 @@ public final class Thaw {
 
     /** One more snow layer at p (a new layer on air where snow can lie), up to max; false when nothing changed. */
     static boolean pile(ServerLevel level, BlockPos p, int max) {
-        if (Magma.meltsSnow(level, p)) return false;
+        if (Magma.meltsSnow(level, p) || Mechanical.roadBed(level, p)) return false;
         BlockState s = level.getBlockState(p);
         if (s.is(Blocks.SNOW)) {
             int layers = s.getValue(SnowLayerBlock.LAYERS);

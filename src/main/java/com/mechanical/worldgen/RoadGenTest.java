@@ -104,8 +104,10 @@ public final class RoadGenTest {
             int[] at = {0, 299};
             float[] pins = {target[0], target[0] + random.nextInt(60) - 30}; // 30 up or down over 300 is within reach
             int[] p = RoadPlanner.profile(target, at, pins);
-            for (int i = 0; i + 4 < p.length; i++)
-                h.assertTrue(Math.abs(p[i + 4] - p[i]) <= 2, "run " + run + ": " + (p[i + 4] - p[i]) + " half blocks over 4 at " + i);
+            for (int i = 0; i + 4 < p.length; i++) { // 1 in 4, or 1 in 2 on the ramps next to a pin
+                boolean ramp = i < RoadPlanner.NEAR || i + 4 > p.length - 1 - RoadPlanner.NEAR;
+                h.assertTrue(Math.abs(p[i + 4] - p[i]) <= (ramp ? 4 : 2), "run " + run + ": " + (p[i + 4] - p[i]) + " half blocks over 4 at " + i);
+            }
             h.assertTrue(Math.abs(p[0] - pins[0] * 2) <= 1 && Math.abs(p[299] - pins[1] * 2) <= 1, "run " + run + ": ends meet their pins");
         }
         h.succeed();
@@ -173,6 +175,9 @@ public final class RoadGenTest {
                     var p = new net.minecraft.core.BlockPos(cx, y, z0 + 8 + dz);
                     h.assertTrue(!level.getBlockState(p).isAir(), "hollow under the road or its edge at " + p.toShortString());
                 }
+        // the bed is marked so snow keeps off it (Mechanical.ROAD_BED); the land beside it is not
+        h.assertTrue(com.mechanical.Mechanical.roadBed(level, new net.minecraft.core.BlockPos(x0 + 5, ground + 1, z0 + 8)), "road bed marked for no snow");
+        h.assertTrue(!com.mechanical.Mechanical.roadBed(level, new net.minecraft.core.BlockPos(x0 + 5, ground + 1, z0 + 15)), "land beside not marked");
         // beside the road over the open pit: an embankment, no slot down to the cave floor
         for (int cx = x0 + 10; cx <= x0 + 13; cx++)
             for (int dz : new int[] {-5, -4, -3, 3, 4, 5}) {
@@ -214,8 +219,8 @@ public final class RoadGenTest {
             for (int k = 0; k + 4 < r.size(); k++) {
                 boolean bridge = false;
                 for (int j = k; j <= k + 4; j++) bridge |= r.onBridge()[j];
-                if (!bridge)
-                    h.assertTrue(Math.abs(r.h()[k + 4] - r.h()[k]) <= 2, "road " + r.id() + " too steep at " + (int) r.x()[k] + " " + (int) r.z()[k] + ": "
+                if (!bridge) // 1 in 4, steepening to 1 in 2 on the short ramps by gates, decks and junctions (profileGrade checks where)
+                    h.assertTrue(Math.abs(r.h()[k + 4] - r.h()[k]) <= 4, "road " + r.id() + " too steep at " + (int) r.x()[k] + " " + (int) r.z()[k] + ": "
                             + (r.h()[k + 4] - r.h()[k]) + " half blocks over 4");
             }
         for (RoadNetwork.Road r : seen.values()) {
