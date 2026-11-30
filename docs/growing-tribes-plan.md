@@ -1,6 +1,6 @@
 # Växande stammar 2.0 (TODO BIG #8)
 
-Status: **godkänd 2026-11-30. Fas 1 klar (v0.251.0), fas 2 klar (v0.252.0), fas 3 klar (v0.255.0).** Frågorna besvarades 2026-11-30 (se längst ned). Värden märkta *(förslag)* är mina, inte bestämda.
+Status: **godkänd 2026-11-30. Fas 1 klar (v0.251.0), fas 2 klar (v0.252.0), fas 3 klar (v0.255.0), fas 4 klar (v0.256.0).** Frågorna besvarades 2026-11-30 (se längst ned). Värden märkta *(förslag)* är mina, inte bestämda.
 
 ## Mål
 Grannlägren ska leva som riktiga byar. De samlar riktiga saker och lägger dem i ett lager, bryter block som en spelare, röjer innan de bygger och växer med familjer och barn. Efter palissaden växer de vidare till en större by med Fire Pit, en yttre mur och facklor. Spelaren kan följa alla stammar på webbsidan och hyra en Hunter vid hög relation.
