@@ -1,5 +1,6 @@
 package com.mechanical.wildlife.coast;
 
+import com.mechanical.Air;
 import com.mechanical.Mechanical;
 
 import net.minecraft.core.BlockPos;
@@ -33,6 +34,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * them. Right-click with lamp fuel (Blubber; Tallow, Lard or Bear Fat burn too) to fill it, up to {@link #MAX_FUEL}; light
  * it with a Fire Drill, Flint and Steel or a Torch (empty hand puts it out). A lit lamp gives a steady light 14 and burns
  * one fill in about seven minutes (random ticks), then goes out. Rain does it no harm: it is meant for indoors and tents.
+ * It is the Stone Age's deep light (Air): it burns in thin air but chokes in bad air below y -30. The Bronze Lantern is the
+ * same block with another shape that copes with bad air too. Picked up, it keeps its fuel and flame (LampItem).
  */
 public class OilLampBlock extends Block {
     public static final int MAX_FUEL = 4, LIGHT = 14;
@@ -41,10 +44,23 @@ public class OilLampBlock extends Block {
     /** Per random tick (~68 s): about 7 minutes per fill. */
     private static final float BURN_CHANCE = 1.0F / 6.0F;
     private static final VoxelShape SHAPE = box(4, 0, 4, 12, 4, 12);
+    private final Air.Quality copesWith;
+    private final VoxelShape shape;
 
     public OilLampBlock(Properties properties) {
+        this(properties, Air.Quality.THIN, SHAPE);
+    }
+
+    public OilLampBlock(Properties properties, Air.Quality copesWith, VoxelShape shape) {
         super(properties);
+        this.copesWith = copesWith;
+        this.shape = shape;
         registerDefaultState(stateDefinition.any().setValue(FUEL, 0).setValue(LIT, false));
+    }
+
+    /** The worst air its flame burns in. */
+    public Air.Quality copesWith() {
+        return copesWith;
     }
 
     @Override
@@ -54,7 +70,7 @@ public class OilLampBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return shape;
     }
 
     @Override
@@ -86,6 +102,10 @@ public class OilLampBlock extends Block {
         }
         if (lighter(stack) && !state.getValue(LIT)) {
             if (state.getValue(FUEL) == 0) return InteractionResult.FAIL;
+            if (!copesWith.allows(Air.quality(level, pos))) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mechanical.air.lamp_out"));
+                return InteractionResult.FAIL;
+            }
             if (!level.isClientSide()) {
                 level.setBlock(pos, state.setValue(LIT, true), Block.UPDATE_ALL);
                 level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.6F);
@@ -114,6 +134,11 @@ public class OilLampBlock extends Block {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!copesWith.allows(Air.quality(level, pos))) {
+            level.setBlock(pos, state.setValue(LIT, false), Block.UPDATE_ALL);
+            level.playSound(null, pos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.8F);
+            return;
+        }
         if (random.nextFloat() >= BURN_CHANCE) return;
         int fuel = state.getValue(FUEL) - 1;
         level.setBlock(pos, state.setValue(FUEL, Math.max(0, fuel)).setValue(LIT, fuel > 0), Block.UPDATE_ALL);

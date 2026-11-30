@@ -59,7 +59,7 @@ Sinew, Tool Station och Leatherworking Bench.
 - **Saw:** fler planks per log. Utan såg fortsätter det vara 1–2 sticks.
 - **Bronze Knife:** snabbare styckning, klarar björn.
 - **Byar:** handelsnivå 3 öppnas (bronsålderns varor). Smedjan i byn blir "lite" användbar.
-- **Lantern / ljus:** en bronslykta som skydd mot horder (eld utan lägereld)?
+- **Lantern / ljus:** byggt som **Bronze Lantern** (se nedan), ljuset som klarar den dåliga luften på djupet.
 
 ## Beslut (2026-11-19)
 
@@ -1839,3 +1839,17 @@ Fås från ruinerade portaler och havsbotten (kontrollerat i en genererad värld
   träkol; inte till koppar, brons, guld eller fire brick (i Smelting Furnace smälter bara tenn, men den är förvärmd).
 - **Crushed Magma:** se 04-steel-age.md, avsnitt 7.
 - Advancements **Captive Heat** och **Cinder Grit** (Bronze Age-fliken).
+
+## Bronze Lantern (byggt, fas 1 av [grottplanen](../caves-upgrade-plan.md))
+
+En bronsbur med hornrutor runt en fettlampa. Samma sak som en Oil Lamp (fylls med Tallow, Lard, Bear Fat eller Blubber,
+upp till 4 fyllningar på ~7 min; tänds med Fire Drill, Flint and Steel eller fackla; tom hand släcker), men **ljus 15**
+och den skyddade lågan **klarar dålig luft ända ned till −80**, där facklor kvävs på en halv minut och Oil Lamp slocknar.
+Plockas upp med bränsle och låga kvar och **lyser i handen**, med en bränslemätare på itemet (fyll eller tänd i handen
+genom att högerklicka i luften med fett eller tändare i andra handen).
+
+| Recept | |
+|---|---|
+| `[ ][N][ ]` / `[B][Plant Fibre][B]` / `[ ][B][ ]` | B = Bronze Ingot, N = Bronze Nugget → 1 Bronze Lantern |
+
+Advancements: **Horn and Bronze** (craftad, efter Bronze!) och **Steady Flame** (håll en tänd lampa under y −30).

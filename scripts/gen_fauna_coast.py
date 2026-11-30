@@ -185,9 +185,12 @@ w(A / "models/block/oil_lamp_lit.json", {"parent": "minecraft:block/block", "tex
 w(A / "blockstates/oil_lamp.json", {"variants": {f"fuel={f},lit={str(lit).lower()}":
     {"model": M + "block/" + ("oil_lamp_lit" if lit and f > 0 else "oil_lamp_filled" if f > 0 else "oil_lamp")}
     for f in range(5) for lit in (False, True)}})
-w(A / "items/oil_lamp.json", {"model": {"type": "minecraft:model", "model": M + "block/oil_lamp_filled"}})
+w(A / "items/oil_lamp.json", {"model": {"type": "minecraft:select", "property": "minecraft:block_state", "block_state_property": "lit",
+    "cases": [{"when": "true", "model": {"type": "minecraft:model", "model": M + "block/oil_lamp_lit"}}],  # a lit lamp carried (LampItem)
+    "fallback": {"type": "minecraft:model", "model": M + "block/oil_lamp_filled"}}})
 w(D / "mechanical/loot_table/blocks/oil_lamp.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
-    {"type": "minecraft:item", "name": M + "oil_lamp"}], "condition": {"type": "minecraft:survives_explosion"}}],
+    {"type": "minecraft:item", "name": M + "oil_lamp", "modifier": [  # picked up it keeps its fuel and flame (LampItem)
+        {"type": "minecraft:copy_state", "block": M + "oil_lamp", "properties": ["fuel", "lit"]}]}], "condition": {"type": "minecraft:survives_explosion"}}],
     "random_sequence": "mechanical:blocks/oil_lamp"})
 tag_add(D / "minecraft/tags/block/mineable/pickaxe.json", M + "oil_lamp")
 lang["block.mechanical.oil_lamp"] = "Oil Lamp"

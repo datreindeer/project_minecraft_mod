@@ -399,6 +399,8 @@ public class Mechanical {
             .noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.POPPED));
     public static final DeferredBlock<UnlitTorchBlock.Wall> UNLIT_WALL_TORCH = BLOCKS.registerBlock("unlit_wall_torch", UnlitTorchBlock.Wall::new, p -> p
             .noCollision().instabreak().sound(SoundType.WOOD).pushReaction(PushReaction.POPPED));
+    /** A torch burnt out in bad air (Air), or an unlit one picked up: places as the blocks above, relit on a fire. */
+    public static final DeferredItem<UnlitTorchItem> UNLIT_TORCH_ITEM = ITEMS.registerItem("unlit_torch", UnlitTorchItem::new);
 
     public static final DeferredHolder<EntityType<?>, EntityType<CarcassEntity>> CARCASS = ENTITY_TYPES.registerEntityType(
             "carcass", CarcassEntity::new, MobCategory.MISC, b -> b.sized(0.9F, 0.5F).clientTrackingRange(8).updateInterval(1)); // every tick: a dragged body glides (CarcassEntity interpolates)
@@ -441,6 +443,7 @@ public class Mechanical {
         com.mechanical.wildlife.elkwight.Elkwights.init(modEventBus); com.mechanical.wildlife.temperate.TemperateFauna.init(); com.mechanical.wildlife.temperate.TemperateTest.init(modEventBus); Deadwood.init();
         Chemistry.init(modEventBus);
         StoneCrafts.init(modEventBus);
+        AirTest.init(modEventBus);
         Masonry.init(modEventBus);
         WaterPower.init(); Sawmill.init(); WaterPowerTest.init(modEventBus); HighFurnace.init(); HighFurnaceTest.init(modEventBus); MetalsTest.init(modEventBus); Magma.init(); MagmaTest.init(modEventBus); com.mechanical.viewer.SeenItems.init(); com.mechanical.viewer.ViewerTest.init(modEventBus); com.mechanical.map.MapTest.init(modEventBus); com.mechanical.skills.Skills.init(); com.mechanical.skills.SkillsTest.init(modEventBus); com.mechanical.tools.ToolsTest.init(modEventBus); com.mechanical.tools.ToolParts.init(); ArrowParts.init(); ArrowPartsTest.init(modEventBus);
         registerMissingBlockItems();

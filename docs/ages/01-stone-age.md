@@ -1479,12 +1479,32 @@ Nytt item: **Wolf Pelt**: Wolf Hood, Wolf Fur-rustning, Wolf Rug och fäll på S
 - **Blåsiga nätter:** ungefär var femte natt (bestämt av världens seed, oberoende av blodmånen) blåser det från
   skymning till gryning. Ett meddelande vid skymningen, vindbyar hörs och aska driver förbi. **Lägereldar och facklor
   under bar himmel kan blåsa ut:** en Campfire sjunker till glöd (mata med Firewood), en fackla blir en **Unlit Torch**
-  (tänds igen med en fackla, Fire Drill eller Flint and Steel; bryts den får man facklan). I snitt håller en fackla ute
+  (tänds igen med en fackla, Fire Drill eller Flint and Steel; bryts den får man en Unlit Torch). I snitt håller en fackla ute
   2–3 min och en lägereld ~3 min i vinden. **Tak över, eller väggar på tre sidor, skyddar.** Testa med `/windynight` (op).
 - **Regn släcker:** när det regnar på en Campfire eller fackla under bar himmel kan den slockna, när som helst på dygnet
   (samma sätt som vinden: glöd respektive Unlit Torch). Lite långsammare än vinden: en fackla håller i snitt 4–5 min och en
   lägereld ~6 min i regnet, **hälften så länge vid åska**. Tak skyddar (då regnar det inte på den). I snöbiomer regnar det
   inte, där gäller bara vinden. Regnet gör också att en eld bränner sitt bränsle dubbelt så fort.
+- **Dålig luft på djupet** (byggt, fas 1 av [grottplanen](../caves-upgrade-plan.md)): under jord i Overworld är luften
+  bra ovanför y 0, **tunn** från y 0 till −30, **dålig** från −30 till −80 och bra igen under −80 (Underjorden).
+  Flooded och Ice Caves är ett steg friskare, Magma Vents ett steg sämre. Öppen himmel, eller mindre än 8 block mark
+  ovanför, räknas aldrig.
+  - **Facklor på väggen** (även Copper och Soul Torch) slocknar ibland i tunn luft (~6 min i snitt) och inom 10–50 s i
+    dålig luft. De blir en **Unlit Torch** som tänds igen med fackla, Fire Drill eller Flint and Steel.
+  - **En fackla i handen** brinner ner: 3 min i tunn luft, 45 s i dålig luft (räknas per hög i handen, står still i bra
+    luft). De sista 10 sekunderna ryker och fräser den. Sedan blir hela högen **Unlit Torch** (item) och slutar lysa.
+    Unlit Torch tänds igen genom att använda den på en eld (Campfire, Fire Pit, fackla, eld, lava) eller i luften med
+    Fire Drill / Flint and Steel / fackla i andra handen. Den kan också placeras som block.
+  - **Campfires och Fire Pits** slocknar helt i dålig luft (vid nästa random tick, ~1 min).
+  - **Oil Lamp** är stenålderns djupljus (det fanns redan en lampa av sten och fett, så den fick rollen som "Tallow Lamp"
+    i stället för en ny): den klarar tunn luft men slocknar i dålig luft och går inte att tända där. Den är permanent,
+    fylls med Tallow, Lard, Bear Fat eller Blubber (4 fyllningar, ~7 min var), och **plockas upp med bränsle och låga
+    kvar**: i handen lyser den (ljus 14), drar bränsle och visar bränslet som en mätare på itemet. Fyll eller tänd den i
+    handen genom att högerklicka i luften med fett eller tändare i andra handen. Alabaster Lamp fungerar likadant.
+    Bronsålderns **Bronze Lantern** klarar dålig luft, och vanilla Lantern/Soul Lantern (järnåldern) klarar allt.
+  - **Trötthet:** efter 2 min i dålig luft får man **Mining Fatigue I**, och springer man mer än ~4 s tappar man andan
+    (sprinten bryts, kort Slowness). Det går över direkt när man kommer upp i bättre luft.
+  - Advancement **Thin Air** (Stone Age, efter Friction): en fackla slocknar på dig.
 - **Zombiehorder:** bara under blodmåne, i två vågor (en tidigt på natten och en efter midnatt), med 8–12 zombies per våg
   32–48 block från en spelare. De håller ihop och
   går **först på ljuset**: de söker upp närmaste brinnande Campfire eller Clay Kiln (inom 48 block) och släcker den helt

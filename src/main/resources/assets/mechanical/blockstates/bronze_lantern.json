@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "fuel=0,lit=false": {
+      "model": "mechanical:block/bronze_lantern_unlit"
+    },
+    "fuel=0,lit=true": {
+      "model": "mechanical:block/bronze_lantern_unlit"
+    },
+    "fuel=1,lit=false": {
+      "model": "mechanical:block/bronze_lantern_unlit"
+    },
+    "fuel=1,lit=true": {
+      "model": "mechanical:block/bronze_lantern"
+    },
+    "fuel=2,lit=false": {
+      "model": "mechanical:block/bronze_lantern_unlit"
+    },
+    "fuel=2,lit=true": {
+      "model": "mechanical:block/bronze_lantern"
+    },
+    "fuel=3,lit=false": {
+      "model": "mechanical:block/bronze_lantern_unlit"
+    },
+    "fuel=3,lit=true": {
+      "model": "mechanical:block/bronze_lantern"
+    },
+    "fuel=4,lit=false": {
+      "model": "mechanical:block/bronze_lantern_unlit"
+    },
+    "fuel=4,lit=true": {
+      "model": "mechanical:block/bronze_lantern"
+    }
+  }
+}

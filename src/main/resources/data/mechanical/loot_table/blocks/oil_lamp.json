@@ -6,7 +6,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "mechanical:oil_lamp"
+          "name": "mechanical:oil_lamp",
+          "modifier": [
+            {
+              "type": "minecraft:copy_state",
+              "block": "mechanical:oil_lamp",
+              "properties": [
+                "fuel",
+                "lit"
+              ]
+            }
+          ]
         }
       ],
       "condition": {

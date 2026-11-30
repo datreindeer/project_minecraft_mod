@@ -67,8 +67,11 @@ def recolour(img, palette):
 
 
 def loot(block):
+    entry = {"type": "minecraft:item", "name": M + block}
+    if block.endswith("_lamp"):  # keeps its fuel and flame when picked up (LampItem)
+        entry["modifier"] = [{"type": "minecraft:copy_state", "block": M + block, "properties": ["fuel", "lit"]}]
     w(D / f"mechanical/loot_table/blocks/{block}.json", {"type": "minecraft:block", "pools": [{"rolls": 1,
-      "condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": M + block}]}],
+      "condition": {"type": "minecraft:survives_explosion"}, "entries": [entry]}],
       "random_sequence": f"mechanical:blocks/{block}"})
 
 
