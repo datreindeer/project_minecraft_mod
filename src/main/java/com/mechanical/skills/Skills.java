@@ -22,7 +22,7 @@ import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Twelve skills, levels 1..100 from XP. Total XP for level L is 25(L-1)^2 + 75(L-1). */
+/** The skills, levels 1..100 from XP. Total XP for level L is 25(L-1)^2 + 75(L-1). */
 public final class Skills {
     public static final int MAX_LEVEL = 100;
     /** Skill key to total XP. */
@@ -57,6 +57,13 @@ public final class Skills {
         return level(xp(p, s));
     }
 
+    /** The sum of every skill's own level (jewelry not counted): what stands where the vanilla level used to. */
+    public static int totalLevel(Player p) {
+        int total = 0;
+        for (Skill s : Skill.values()) total += level(p, s);
+        return total;
+    }
+
     /** Levels from worn rings and necklace (the synced equipment, so the client sees it too). */
     public static int bonus(Player p, Skill s) {
         int sum = 0;
@@ -84,6 +91,7 @@ public final class Skills {
             award(p, "stone_age/skill_level_up");
             if (after >= 50) award(p, "stone_age/skill_50");
             if (after >= 100) award(p, "stone_age/skill_100");
+            if (totalLevel(p) >= 100) award(p, "stone_age/total_level_100");
         }
     }
 
@@ -96,6 +104,7 @@ public final class Skills {
     public static void cooked(Player p, ItemStack food) {
         if (!(p instanceof ServerPlayer sp) || !food.has(DataComponents.FOOD) || food.is(Mechanical.BURNT_FOOD.get()) || food.is(Items.ROTTEN_FLESH)) return;
         addXp(sp, Skill.COOKING, 5 * food.getCount());
+        if (SkillHooks.isTea(food)) addXp(sp, Skill.HERBLORE, 10 * food.getCount()); // teas are brewed as food
         if (SkillPerks.COOK_EXTRA.roll(sp)) SkillPerks.give(sp, SkillPerks.extra(List.of(food)));
     }
 

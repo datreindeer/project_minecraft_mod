@@ -678,7 +678,7 @@ public final class GuiShots {
     /** Varied levels (set straight, so no popups lie under the screen), Fletching at the top, and a gold Topaz ring: Mining +3. */
     private static void skilled(ServerPlayer p) {
         reset(p);
-        int[] levels = {22, 13, 8, 3, 15, 41, 5, 11, 1, 2, 6, 100};
+        int[] levels = {22, 13, 8, 3, 15, 41, 5, 11, 1, 2, 6, 100, 1, 34, 18, 27, 9, 12, 45, 52, 31};
         java.util.Map<String, Integer> xp = new java.util.HashMap<>();
         for (Skill s : Skill.values()) {
             int l = levels[s.ordinal()];
@@ -870,7 +870,7 @@ public final class GuiShots {
                 mc.getWindow().setWindowed(size[0], size[1]);
                 mc.options.guiScale().set(size[2]);
                 mc.resizeGui();
-                show(new com.mechanical.client.skills.SkillsScreen(Skill.MINING));
+                show(new com.mechanical.client.skills.SkillsScreen(size[2] == 3 ? Skill.MONSTER_HUNTING : Skill.MAGIC));
             }, null);
         }
         // Mining 4 XP short of 14: two gains of 10 merge into one popup that says the new level
