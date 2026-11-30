@@ -4,6 +4,7 @@ import com.mechanical.FallenLogBlock;
 import com.mechanical.FelledLogEntity;
 import com.mechanical.Mechanical;
 import com.mechanical.SawItem;
+import com.mechanical.TreeCutBlock;
 import com.mechanical.TreeChopping;
 
 import net.minecraft.client.Minecraft;
@@ -27,7 +28,8 @@ import net.neoforged.neoforge.client.event.InputEvent;
 /**
  * Chopping a fallen tree (a Fallen Log, a felled log, a stump) with an axe: a two-handed overhead blow, the axe high over
  * the head and down onto the log (TreeChopping's heavy WHACK swing, {@link TreeChopping#CHOP_TICKS} long, which every
- * client is sent). Third person here (from HumanoidModelMixin), first person in {@link FirstPersonHolds}. And on a fallen
+ * client is sent). Third person here (from HumanoidModelMixin), first person in {@link FirstPersonHolds}. A standing
+ * tree gets a level side swing instead ({@link TreeCutBlock}). And on a fallen or natural standing
  * tree the left button does what the right one does with an axe or saw (chop, saw) instead of breaking it: while it is
  * held there, the use key is held for it.
  */
@@ -36,11 +38,36 @@ public final class AxeChopClient {
     /** The use key is held down by us (the attack key is on a fallen tree). */
     private static boolean mirroring;
 
-    /** Is this the chop's swing (its progress then is {@code swingAnimation})? */
+    /** Is this the overhead chop's swing (its progress then is {@code swingAnimation})? */
     public static boolean chopping(HumanoidRenderState state) {
+        return whack(state, TreeChopping.CHOP_TICKS);
+    }
+
+    /** Is this the level side swing into a standing trunk ({@link TreeCutBlock})? */
+    public static boolean sideChopping(HumanoidRenderState state) {
+        return whack(state, TreeCutBlock.SIDE_CHOP_TICKS);
+    }
+
+    private static boolean whack(HumanoidRenderState state, int ticks) {
         var swing = state.currentSwing;
         return swing != null && swing.hand() == InteractionHand.MAIN_HAND && swing.animation().type() == SwingAnimationType.WHACK
-                && swing.animation().duration() == TreeChopping.CHOP_TICKS && state.swingAnimation > 0;
+                && swing.animation().duration() == ticks && state.swingAnimation > 0;
+    }
+
+    /** Both hands on the haft, the torso wound back to the right (r 1) and unwound into the trunk (0), the axe level. */
+    private static void poseSideArms(HumanoidModel<?> model, float r) {
+        float body = Mth.lerp(r, -0.25F, 0.65F), sin = Mth.sin(body) * 5, cos = Mth.cos(body) * 5;
+        model.body.yRot = body;
+        model.body.xRot = 0;
+        model.rightArm.x = -cos;
+        model.rightArm.z = sin;
+        model.leftArm.x = cos;
+        model.leftArm.z = -sin;
+        model.rightArm.xRot = Mth.lerp(r, -1.2F, -1.35F);
+        model.leftArm.xRot = Mth.lerp(r, -1.25F, -1.5F);
+        model.rightArm.yRot = body + Mth.lerp(r, -0.4F, 0.55F);
+        model.leftArm.yRot = body + Mth.lerp(r, 0.5F, 0.9F); // across the chest to the haft
+        model.rightArm.zRot = model.leftArm.zRot = 0;
     }
 
     /** How far up the axe is over a chop's progress {@code p}: it comes down onto the log first (0: struck), rises over the head (1) and waits there for the next. */
@@ -57,7 +84,9 @@ public final class AxeChopClient {
 
     /** End of HumanoidModel#setupAnim: both arms up over the head with the axe, and down. */
     public static void poseArms(HumanoidModel<?> model, HumanoidRenderState state) {
-        if (!chopping(state) || state.swimAmount > 0) return;
+        if (state.swimAmount > 0) return;
+        if (sideChopping(state)) poseSideArms(model, raise(state.swingAnimation));
+        if (!chopping(state)) return;
         float r = raise(state.swingAnimation);
         model.body.yRot = 0; // undo vanilla's swing twist and the arms it moved with it
         model.rightArm.x = -5;
@@ -74,11 +103,12 @@ public final class AxeChopClient {
         model.body.xRot = 0.12F * (1 - r); // a little bend into the blow
     }
 
-    /** A fallen tree under the crosshair. */
-    private static boolean onFallenTree(Minecraft mc) {
+    /** A fallen tree, or a natural tree's trunk that the left button works instead of mining, under the crosshair. */
+    private static boolean onTree(Minecraft mc) {
         HitResult hit = mc.hitResult;
         if (hit instanceof EntityHitResult e) return e.getEntity() instanceof FelledLogEntity;
-        return hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK && mc.level.getBlockState(b.getBlockPos()).getBlock() instanceof FallenLogBlock;
+        return hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK && (mc.level.getBlockState(b.getBlockPos()).getBlock() instanceof FallenLogBlock
+                || !mc.player.isCreative() && TreeCutBlock.canCut(mc.player, b.getBlockPos()));
     }
 
     private static boolean cutter(Player player) {
@@ -87,7 +117,7 @@ public final class AxeChopClient {
     }
 
     private static boolean leftOnTree(Minecraft mc) {
-        return mc.player != null && mc.level != null && mc.gui.screen() == null && mc.options.keyAttack.isDown() && cutter(mc.player) && onFallenTree(mc);
+        return mc.player != null && mc.level != null && mc.gui.screen() == null && mc.options.keyAttack.isDown() && cutter(mc.player) && onTree(mc);
     }
 
     @SubscribeEvent
@@ -102,7 +132,7 @@ public final class AxeChopClient {
         }
     }
 
-    /** The left button on a fallen tree with an axe or saw doesn't hit or break it (the use key does its work). */
+    /** The left button on such a tree with an axe or saw doesn't hit or break it (the use key does its work). */
     @SubscribeEvent
     static void onClick(InputEvent.InteractionKeyMappingTriggered event) {
         if (event.isAttack() && leftOnTree(Minecraft.getInstance())) {

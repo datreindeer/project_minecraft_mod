@@ -540,6 +540,8 @@ Monteras i **Tool Station**, låses upp när man bär det slipade huvudet.
 
 ### Bronze Saw och planks
 
+- Fäller stående naturliga träd: håll in höger- eller vänsterklick på stammen, 8 sågtag per block i tvärsnittet (2x2 =
+  32), sågen slits 1 per log i trädet. Se 01-stone-age.md, *Stockar och trädfällning*.
 - 480 hållbarhet. I crafting table: **Log + Bronze Saw → 4 Planks** (alla träslag, recepten `sawn_<trä>_planks`);
   sågen blir kvar och slits 1. Utan såg ger en log fortfarande 2 planks.
 - **Fallen Log:** håll in högerklick på stocken med sågen och fortsätt titta på den: man drar sågen fram och tillbaka

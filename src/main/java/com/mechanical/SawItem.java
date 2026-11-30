@@ -19,7 +19,7 @@ import net.minecraft.world.phys.HitResult;
  * The Bronze Saw: a crafting tool like the flint pickaxe (Log + Saw → planks, losing 1 durability), and it cuts fallen
  * logs across while right-click is held on one: started by {@link TreeChopping}, it goes on while the player keeps looking
  * at that same log, one stroke (push or pull) every {@link #strokeTicks} (Bronze {@link #STROKE_TICKS}; the forged Iron and
- * Steel Saws cut faster, Smithing). The arms' push-pull is drawn from the use
+ * Steel Saws cut faster, Smithing). Held on a natural tree's trunk it saws the tree down ({@link TreeCutBlock}). The arms' push-pull is drawn from the use
  * time (client: SawClient), so everyone sees it in step with the strokes.
  */
 public class SawItem extends FlintPickaxeItem {
@@ -91,13 +91,20 @@ public class SawItem extends FlintPickaxeItem {
         }
         BlockPos log = SAWING.get(player);
         BlockState state = log == null ? null : level.getBlockState(log);
-        if (state == null || !(state.getBlock() instanceof FallenLogBlock)
+        boolean standing = state != null && !(state.getBlock() instanceof FallenLogBlock) && TreeCutBlock.canCut(player, log);
+        if (state == null || !standing && !(state.getBlock() instanceof FallenLogBlock)
                 || !(player.pick(player.blockInteractionRange(), 1.0F, false) instanceof BlockHitResult hit)
                 || hit.getType() != HitResult.Type.BLOCK || !hit.getBlockPos().equals(log)) {
             player.stopUsingItem();
             return;
         }
-        if (level instanceof ServerLevel server && ticks > 0 && ticks % strokeTicks == 0)
-            TreeChopping.sawStroke(server, player, player.getUsedItemHand(), log, state, stack, ticks / strokeTicks % 2 == 1);
+        if (level instanceof ServerLevel server && ticks > 0 && ticks % strokeTicks == 0) {
+            InteractionHand hand = player.getUsedItemHand();
+            boolean push = ticks / strokeTicks % 2 == 1;
+            if (!standing) TreeChopping.sawStroke(server, player, hand, log, state, stack, push);
+            else if (TreeCutBlock.sawStroke(server, player, log, stack, push, n -> stack.hurtAndBreak(n, player,
+                    hand == InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND)))
+                player.stopUsingItem();
+        }
     }
 }

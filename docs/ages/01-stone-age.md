@@ -707,9 +707,20 @@ Ancient Oak-block ...), även de som inte går att få i survival.
 
 ### Stockar och trädfällning
 - **Logs kan inte brytas utan yxa** (minst Flint Axe).
-- Hugger man en log i ett **naturligt träd** (logs med naturliga löv) med yxa fälls hela trädet ovanför huggstället:
-  - Hugg-tiden delas med antalet logs (stort träd = lång tid).
-  - Yxan slits 1 per log. Räcker den inte går den sönder, men trädet faller ändå.
+- Stammen på ett **naturligt träd** (logs med naturliga löv) **hugger eller sågar man igenom**: håll in höger- eller
+  vänsterklick på stammen med en **yxa** (ett vågrätt tvåhandshugg från sidan, ett var 20:e tick) eller en **såg** (drag
+  fram och tillbaka; även sågen ur en buren väska med tom högerhand, då med högerklick). Då fälls hela trädet ovanför:
+  - Ett **jack går in vågrätt i stammen** från den sida man står på: yxan en bred trappstegsformad V-skåra, sågen en tunn
+    springa. Det går igenom **hela stammens tvärsnitt**, 1 block eller alla 4 i en **2x2-stam** (Dark Oak, jättegran,
+    jättedjungelträd), de närmaste blocken först och sedan de bortre. Grenar tas inte med i tvärsnittet.
+  - Arbetet är lika stort per block i tvärsnittet (en 2x2-stam tar 4 gånger så lång tid): **yxa** 6 hugg per block med
+    Flint Axe (~5 s), 4 med Stone/Iron Axe (~3 s); **såg** 8 sågtag per block (Bronze Saw ~4 s). Woodcutting-färdighetens
+    hastighetsperk gör varje hugg och sågtag djupare. Trädets höjd påverkar inte tiden.
+  - Man kan byta verktyg mitt i snittet. Ett snitt som ingen rört på **1 minut** går igen, liksom om man bryter i det
+    (smyg) eller något annat fäller trädet. Under tiden räknas blocken fortfarande som logs (blocket `tree_cut`, finns
+    inte som item; spränger man det droppar den riktiga stocken).
+  - I creative fäller man som förr genom att bryta en log med yxa.
+  - Verktyget slits 1 per log i trädet. Räcker det inte går det sönder, men trädet faller ändå.
   - Trädet faller som en animation bort från spelaren och **blir liggande där det landar**: stockarna blir en
     **Felled Log** (entity `felled_log`, se *Fällda träd* nedan) som ligger längs fallriktningen med rotänden precis
     bakom stubben. Stockarna lägger sig på det som verkligen ligger i fallvägen: marken (lutande längs en backe),
@@ -726,7 +737,7 @@ Ancient Oak-block ...), även de som inte går att få i survival.
   - En Stump blir kvar.
 - **Planks och Crafting Table kräver också yxa:** bryts de utan yxa splittras de till 1–2 Sticks (ingen genväg via
   byarnas hus).
-- **Smyg** för att hugga en enda log (ger 2 Firewood). Hus av logs fälls aldrig (placerade löv räknas inte som naturliga).
+- **Smyg** för att bryta en enda log på vanligt sätt (ger 2 Firewood). Hus av logs fälls aldrig (placerade löv räknas inte som naturliga).
 
 ### Akaciaträd (paraplyakacia)
 Vanillas Acacia har ny form, i nyskapad terräng och från Acacia Sapling (träd som redan står är orörda). Tre sorter:
@@ -894,7 +905,8 @@ Ett tungt hugg var 0,45:e sekund (långsam svingning, sprickor i blocket). Varje
 
 Chans att lyckas: Flint Axe 60 %, Crude Stone Axe 65 %, Stone Axe 75 %, Iron Axe 95 %.
 Bryter man en Fallen Log med vanlig brytning blir det bara 1–2 Sticks.
-**Bronze Saw** (bronsåldern) på en Fallen Log: håll in högerklick, 8 sågtag (~3,5 s, sågen slits 1) så kapas hela stocken på en gång
+**Bronze Saw** (bronsåldern) fäller också stående naturliga träd (se *Stockar och trädfällning* ovan).
+**Bronze Saw** på en Fallen Log: håll in högerklick, 8 sågtag (~3,5 s, sågen slits 1) så kapas hela stocken på en gång
 till **3 Rough Logs**, alltid, utan slump, plus barken (1–2 Bark) om den satt kvar. Har yxan redan huggit den smalare blir det
 färre (2 respektive 1).
 
@@ -902,7 +914,7 @@ Nya items: **Rough Log** (14 träslag, stackar 16), **Bark** (tändmaterial, bas
 
 **Bark, en per träslag:** Oak Bark, Spruce Bark, Birch Bark, Jungle Bark, Acacia Bark, Dark Oak Bark, Mangrove Bark,
 Cherry Bark, Pale Oak Bark, Poplar Bark, Aspen Bark, Alder Bark, Beech Bark, Linden Bark, Willow Bark, Ash Bark, Hazel Bark,
-Pine Bark och Yew Bark (`mechanical:<träslag>_bark`). En Fallen Log (eller ett block av en Felled Log) ger barken av sitt eget träslag (Birch Bark från björk), och att barka en stående stock eller ett Wood-block med yxa (högerklick) ger 1 bark av samma träslag.
+Pine Bark och Yew Bark (`mechanical:<träslag>_bark`). En Fallen Log (eller ett block av en Felled Log) ger barken av sitt eget träslag (Birch Bark från björk), och att barka en stående stock eller ett Wood-block med yxa (högerklick; på ett naturligt träd måste man **smyga**, annars hugger man) ger 1 bark av samma träslag.
 Texturen är tre böjda barkremsor i träslagets egna barkfärger (gen_rough_log_textures.py). Alla sorter ligger i item-taggen
 `mechanical:barks`, och **varje användning tar taggen**: bast, Bark Basket, Castoreum Salve, tändmaterial, garvning i Bronze
 Kettle, kompost. Undantag är byten som bara kan be om ett bestämt item (bybornas och stammarnas byten, kistor): där är det

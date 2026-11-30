@@ -33,10 +33,10 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /**
- * Chopping a log of a natural tree (logs with non-persistent leaves) with an axe fells the whole tree:
- * chopping takes longer per log, the axe loses one durability per log, and the tree falls away from the player (or to
- * a side if a wall or another tree stands in its way).
- * Sneaking chops a single log.
+ * Cutting through the trunk of a natural tree (logs with non-persistent leaves) with an axe or saw ({@link TreeCutBlock})
+ * fells the whole tree: the tool loses one durability per log, and the tree falls away from the player (or to a side if
+ * a wall or another tree stands in its way). Where mining a log with an axe still breaks it (creative) that fells it too,
+ * taking longer per log. Sneaking chops a single log.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class TreeFelling {
@@ -46,14 +46,35 @@ public final class TreeFelling {
 
     /** Last scan per player, so the per-tick break speed check doesn't rescan the tree every tick. */
     private record Cached(BlockPos pos, long time, Tree tree) {}
-    private static final Map<Player, Cached> CACHE = new WeakHashMap<>();
+    private static final Map<Player, Cached> CACHE = new WeakHashMap<>(), CLIENT_CACHE = new WeakHashMap<>();
+    /** TreeCutBlock is posting the break event of a tree it is about to fell itself. */
+    static boolean announcing;
+
+    /** Per side: in singleplayer the client's and the server's player are equal, and run on different threads. */
+    private static Map<Player, Cached> cache(Player player) {
+        return player.level().isClientSide() ? CLIENT_CACHE : CACHE;
+    }
 
     private static boolean wantsToFell(Player player, BlockState state) {
         return state.is(BlockTags.LOGS) && !player.isShiftKeyDown() && player.getMainHandItem().is(ItemTags.AXES);
     }
 
-    /** All logs connected to {@code cut} at or above it, plus the leaves that belong to them; null if it isn't a natural tree. */
+    /**
+     * All logs connected to {@code cut} at or above it, plus the leaves that belong to them; null if it isn't a natural tree.
+     * On the server any half-made cut in the tree ({@link TreeCutBlock}) is closed first, so it can be felled as it stood.
+     */
     public static Tree find(Level level, BlockPos cut) {
+        Tree tree = scan(level, cut);
+        if (tree != null && level instanceof ServerLevel) for (BlockPos pos : tree.logs()) TreeCutBlock.restore(level, pos);
+        return tree;
+    }
+
+    /** Is {@code pos} a log of a natural tree? Cheap to ask every tick, and changes nothing. */
+    static boolean natural(Player player, BlockPos pos) {
+        return findCached(player, pos) != null;
+    }
+
+    private static Tree scan(Level level, BlockPos cut) {
         Set<BlockPos> logs = new HashSet<>(List.of(cut));
         ArrayDeque<BlockPos> queue = new ArrayDeque<>(logs);
         while (!queue.isEmpty() && logs.size() < MAX_LOGS) {
@@ -90,10 +111,10 @@ public final class TreeFelling {
 
     private static Tree findCached(Player player, BlockPos pos) {
         long now = player.level().getGameTime();
-        Cached cached = CACHE.get(player);
+        Cached cached = cache(player).get(player);
         if (cached == null || !cached.pos.equals(pos) || now - cached.time > 20) {
-            cached = new Cached(pos.immutable(), now, find(player.level(), pos));
-            CACHE.put(player, cached);
+            cached = new Cached(pos.immutable(), now, scan(player.level(), pos));
+            cache(player).put(player, cached);
         }
         return cached.tree;
     }
@@ -109,21 +130,28 @@ public final class TreeFelling {
     @SubscribeEvent
     static void onBreak(BreakBlockEvent event) {
         Player player = event.getPlayer();
-        if (!(event.getLevel() instanceof ServerLevel level) || !wantsToFell(player, event.getState())) return;
+        if (announcing || !(event.getLevel() instanceof ServerLevel level) || !wantsToFell(player, event.getState())) return;
         BlockPos cut = event.getPos();
         Tree tree = find(level, cut);
         CACHE.remove(player);
         if (tree == null) return;
-        if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.WOODCUTTING, 3 * tree.logs().size());
 
         // We take over the whole break (cancel vanilla) so the cut log falls with the tree instead of dropping at the stump.
         event.setCanceled(true);
         event.setNotifyClient(false); // otherwise Neo re-sends the old log to the client, hiding the stump
         ItemStack axe = player.getMainHandItem();
-        fell(level, cut, tree, player.getDirection(), player, axe);
-        if (SkillPerks.WOOD_LOG.roll(player)) Block.popResource(level, cut, new ItemStack(event.getState().getBlock()));
-        // one durability per log; breaks the axe if it runs out, the tree still falls
-        if (!SkillPerks.keepsTool(player, axe)) axe.hurtAndBreak(tree.logs().size(), player, EquipmentSlot.MAINHAND);
+        fellBy(level, cut, tree, player.getDirection(), player, axe, n -> axe.hurtAndBreak(n, player, EquipmentSlot.MAINHAND));
+    }
+
+    /** A player's felling: {@link #fell} plus the Woodcutting XP and perks, and the tool's wear (given to {@code wear}). */
+    static void fellBy(ServerLevel level, BlockPos cut, Tree tree, Direction direction, Player player, ItemStack tool, java.util.function.IntConsumer wear) {
+        Block log = level.getBlockState(cut).getBlock();
+        CACHE.remove(player);
+        if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.WOODCUTTING, 3 * tree.logs().size());
+        fell(level, cut, tree, direction, player, tool);
+        if (SkillPerks.WOOD_LOG.roll(player)) Block.popResource(level, cut, new ItemStack(log));
+        // one durability per log; breaks the tool if it runs out, the tree still falls
+        if (!SkillPerks.keepsTool(player, tool)) wear.accept(tree.logs().size());
     }
 
     /** Fells {@code tree} cut at {@code cut}: it falls towards {@code direction} as a FallingTreeEntity, a stump is left. Also used by woodcutter NPCs. */

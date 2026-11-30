@@ -22,7 +22,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A felled log's block drawn as textured boxes (FelledLogRenderer), so a cut can be carved into it: the block's own face
+ * A log block drawn as textured boxes (FelledLogRenderer; TreeCutRenderer for a standing one), so a cut can be carved into it: the block's own face
  * textures (from its model) on whatever is left of each outer face, the saw kerf's texture on the walls and floor of the
  * cut. The cut is a slot 1/8 wide through the middle of the block, its plane across the log (normal along local z) or
  * along it (normal along local x), opening from the top or a side and reaching {@code depth} (0..1) in.
@@ -40,70 +40,71 @@ public final class LogMesh {
     /** The way a cut opens: up, +x, -x, +z, -z (index in a cut code, see {@link #draw}). */
     private static final Direction[] OPENINGS = {Direction.UP, Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH};
 
+    /** Plane of a level cut into a standing log (normal y); it opens from a side. For 0 and 1 see {@link #draw}. */
+    public static final int LEVEL = 2;
+
+    private static final float[] SLOT = {0, 0.5F - W, 0.5F + W, 1};
+
+    /** The cut code of a cut in {@code plane} opening towards {@code open} (see {@link #draw}). */
+    public static int code(int plane, Direction open) {
+        return plane * 8 + Math.max(0, List.of(OPENINGS).indexOf(open));
+    }
+
     /**
      * Draws the unit block of {@code state} at the pose's origin with a cut: {@code code} = plane * 8 + opening (plane 0:
-     * across the log, normal z; 1: along it, normal x; opening an index into {@link #OPENINGS}), {@code depth} 0..1.
+     * across the log, normal z; 1: along it, normal x; {@link #LEVEL}; opening an index into {@link #OPENINGS}),
+     * {@code depth} 0..1.
      */
     public static void draw(PoseStack.Pose pose, VertexConsumer buffer, BlockState state, int code, float depth, int light) {
-        Face[] faces = faces(state);
-        if (faces == null) return;
-        int n = (code / 8) == 1 ? 0 : 2; // the axis normal to the kerf's plane: x for a cut along the log, z across it
-        Direction open = OPENINGS[Math.min(OPENINGS.length - 1, code % 8)];
-        if (open.getAxis().ordinal() == n) open = Direction.UP; // can't open along its own normal
-        int o = open.getAxis().ordinal();
-        boolean oPos = open.getAxisDirection() == Direction.AxisDirection.POSITIVE;
-        if (depth <= 0.001F) {
-            box(pose, buffer, faces, light, new float[] {0, 0, 0}, new float[] {1, 1, 1}, -1, null, 0);
-            return;
-        }
-        float lo = 0.5F - W, hi = 0.5F + W;
-        float cutFrom = oPos ? 1 - depth : 0, cutTo = oPos ? 1 : depth; // the cut's extent along o
-        // A and B: either side of the slot, whole; their faces into the slot are kerf where the slot is open
-        float[] aMin = {0, 0, 0}, aMax = {1, 1, 1}, bMin = {0, 0, 0}, bMax = {1, 1, 1};
-        aMax[n] = lo;
-        bMin[n] = hi;
-        box(pose, buffer, faces, light, aMin, aMax, n, new float[] {cutFrom, cutTo}, o);
-        box(pose, buffer, faces, light, bMin, bMax, n, new float[] {cutFrom, cutTo}, o);
-        // C: the slot's uncut floor part; its face towards the opening is the kerf's floor
-        float[] cMin = {0, 0, 0}, cMax = {1, 1, 1};
-        cMin[n] = lo;
-        cMax[n] = hi;
-        if (oPos) cMax[o] = 1 - depth;
-        else cMin[o] = depth;
-        if (cMax[o] - cMin[o] > 0.001F) boxC(pose, buffer, faces, light, cMin, cMax, n, o, oPos);
+        carve(pose, buffer, state, code, SLOT, new float[] {0, depth <= 0.001F ? 0 : depth, 0}, light);
     }
 
     /**
-     * Faces of the box min..max: those on the block's outside with the block's texture; those at the kerf's walls (normal
-     * {@code wallAxis}, not on the outside) with the kerf texture over the open part {@code open} along axis {@code o}.
+     * As {@link #draw}, the kerf any profile: the block in slices along the plane's normal, slice i from {@code bounds[i]}
+     * to {@code bounds[i + 1]} and cut {@code depths[i]} (0..1) in from the opening (the two outer slices uncut).
      */
-    private static void box(PoseStack.Pose pose, VertexConsumer buffer, Face[] faces, int light, float[] min, float[] max, int wallAxis, float[] open, int o) {
-        for (Direction d : Direction.values()) {
-            int k = d.getAxis().ordinal();
-            boolean pos = d.getAxisDirection() == Direction.AxisDirection.POSITIVE;
-            float plane = pos ? max[k] : min[k];
-            boolean outer = plane <= 0.0001F || plane >= 0.9999F;
-            if (outer) {
-                quad(pose, buffer, light, d, plane, min, max, faces[d.ordinal()], null);
-            } else if (k == wallAxis && open != null) { // a wall of the slot, where it is cut open
-                float[] wMin = min.clone(), wMax = max.clone();
-                wMin[o] = Math.max(min[o], open[0]);
-                wMax[o] = Math.min(max[o], open[1]);
-                if (wMax[o] - wMin[o] > 0.001F) quad(pose, buffer, light, d, plane, wMin, wMax, null, kerf());
-            }
-        }
+    public static void carve(PoseStack.Pose pose, VertexConsumer buffer, BlockState state, int code, float[] bounds, float[] depths, int light) {
+        Face[] faces = faces(state);
+        if (faces == null) return;
+        int plane = code / 8, n = plane == 1 ? 0 : plane == LEVEL ? 1 : 2; // the axis normal to the kerf's plane
+        Direction open = OPENINGS[Math.min(OPENINGS.length - 1, code % 8)];
+        if (open.getAxis().ordinal() == n) open = n == 1 ? Direction.SOUTH : Direction.UP; // can't open along its own normal
+        int o = open.getAxis().ordinal();
+        boolean oPos = open.getAxisDirection() == Direction.AxisDirection.POSITIVE;
+        for (int i = 0; i < depths.length; i++) slice(pose, buffer, faces, light, bounds, depths, i, n, o, oPos);
     }
 
-    /** The slot's floor part: outside faces textured, the face towards the opening kerf, its sides against A and B hidden. */
-    private static void boxC(PoseStack.Pose pose, VertexConsumer buffer, Face[] faces, int light, float[] min, float[] max, int n, int o, boolean oPos) {
+    /**
+     * What is left of slice {@code i}: the block's faces where it is on the outside, the kerf's floor where it is cut, and
+     * the kerf's walls where a neighbouring slice is cut deeper.
+     */
+    private static void slice(PoseStack.Pose pose, VertexConsumer buffer, Face[] faces, int light, float[] bounds, float[] depths, int i, int n, int o, boolean oPos) {
+        float depth = depths[i];
+        float[] min = {0, 0, 0}, max = {1, 1, 1};
+        min[n] = bounds[i];
+        max[n] = bounds[i + 1];
+        if (oPos) max[o] = 1 - depth;
+        else min[o] = depth;
+        boolean solid = max[o] - min[o] > 0.001F;
         for (Direction d : Direction.values()) {
             int k = d.getAxis().ordinal();
-            if (k == n) continue; // against A and B
             boolean pos = d.getAxisDirection() == Direction.AxisDirection.POSITIVE;
             float plane = pos ? max[k] : min[k];
             boolean outer = plane <= 0.0001F || plane >= 0.9999F;
-            if (outer) quad(pose, buffer, light, d, plane, min, max, faces[d.ordinal()], null);
-            else if (k == o && pos == oPos) quad(pose, buffer, light, d, plane, min, max, null, kerf());
+            if (k == n && !outer) { // against the next slice: kerf wall over what that one has cut away and this one hasn't
+                float other = depths[i + (pos ? 1 : -1)];
+                if (other - depth <= 0.001F) continue;
+                float[] wMin = min.clone(), wMax = max.clone();
+                wMin[o] = oPos ? 1 - other : depth;
+                wMax[o] = oPos ? 1 - depth : other;
+                quad(pose, buffer, light, d, plane, wMin, wMax, null, kerf());
+            } else if (!solid) {
+                continue;
+            } else if (outer) {
+                quad(pose, buffer, light, d, plane, min, max, faces[d.ordinal()], null);
+            } else if (k == o && pos == oPos) {
+                quad(pose, buffer, light, d, plane, min, max, null, kerf());
+            }
         }
     }
 
