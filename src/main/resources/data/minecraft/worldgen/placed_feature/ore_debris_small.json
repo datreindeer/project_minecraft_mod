@@ -1,0 +1,23 @@
+{
+  "feature": "minecraft:ore_ancient_debris_small",
+  "placement": [
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": {
+          "absolute": -108
+        },
+        "min_inclusive": {
+          "absolute": -244
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

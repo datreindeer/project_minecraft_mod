@@ -4,6 +4,7 @@
   "package": "com.mechanical.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "DeepSectionCullMixin",
     "AbstractContainerScreenAccessor",
     "AdultChickenModelMixin",
     "BloodMoonMoonMixin",
@@ -33,6 +34,12 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "StructureDepthMixin",
+    "FeaturePlacerRetrogenMixin",
+    "DeepFluidPickerMixin",
+    "DeepRetrogenMixin",
+    "BelowZeroRetrogenMixin",
+    "ProtoChunkRetrogenMixin",
     "AbstractHorseMixin",
     "PlayerAdvancementsQuestMixin",
     "MultiNoiseBiomeSourceMixin",

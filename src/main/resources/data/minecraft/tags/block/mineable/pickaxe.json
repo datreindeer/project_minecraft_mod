@@ -598,6 +598,7 @@
     "mechanical:bread_oven",
     "mechanical:bronze_lantern",
     "mechanical:raw_tin_block",
-    "mechanical:raw_galena_block"
+    "mechanical:raw_galena_block",
+    "mechanical:deep_rock"
   ]
 }

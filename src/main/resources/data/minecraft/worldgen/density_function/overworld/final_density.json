@@ -22,7 +22,43 @@
                 "to_coordinate": -40,
                 "to_value": 1.0
               },
-              "first": 0.1171875,
+              "first": {
+                "type": "minecraft:lerp",
+                "alpha": {
+                  "type": "minecraft:gradient",
+                  "axis": "y",
+                  "from_coordinate": -72,
+                  "from_value": 0.0,
+                  "to_coordinate": -64,
+                  "to_value": 1.0
+                },
+                "first": {
+                  "type": "minecraft:lerp",
+                  "alpha": {
+                    "type": "minecraft:gradient",
+                    "axis": "y",
+                    "from_coordinate": -256,
+                    "from_value": 0.0,
+                    "to_coordinate": -224,
+                    "to_value": 1.0
+                  },
+                  "first": 2.5,
+                  "second": {
+                    "type": "minecraft:lerp",
+                    "alpha": {
+                      "type": "minecraft:gradient",
+                      "axis": "y",
+                      "from_coordinate": -104,
+                      "from_value": 1.0,
+                      "to_coordinate": -80,
+                      "to_value": 0.0
+                    },
+                    "first": 0.9375,
+                    "second": "minecraft:nether/base_3d_noise"
+                  }
+                },
+                "second": 0.1171875
+              },
               "second": {
                 "type": "minecraft:lerp",
                 "alpha": {

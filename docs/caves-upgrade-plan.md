@@ -151,6 +151,36 @@ Det största steget. Kräver att världen blir djupare.
 - Himlen ritas inte i Underjorden (biomdimman tar över).
 - Servern skickar fortfarande hela chunken. Att hoppa över sektioner i nätverket går, men väntar tills det behövs.
 
+## Spike fas 5–7 (klart 2026-11-30, branch feat/caves-deep)
+En prototyp som visar att allt tekniskt går. Data: `scripts/gen_deep.py` (körs efter gen_terrain och gen_ore_veins).
+Java: `worldgen/Deep.java` och mixinerna `DeepFluidPickerMixin`, `DeepRetrogenMixin`, `BelowZeroRetrogenMixin`,
+`ProtoChunkRetrogenMixin`, `FeaturePlacerRetrogenMixin` och (klient) `DeepSectionCullMixin`.
+- **Höjden:** `dimension_type/overworld` och `noise_settings/overworld` med `min_y −256`, höjd 576 (vanillas gräns är
+  4064). En ny värld laddar och genererar ned till −256. Bedrock-golvet hamnar av sig själv vid −256 (vanillas regel räknar
+  från botten).
+- **Lavan:** den hårdkodade lavan under −54 sitter i `NoiseBasedChunkGenerator.createFluidPicker`. En mixin byter den:
+  under −80 är den globala vätskan lava upp till −220, ovanför havets vatten. Inget vatten i Underjorden.
+- **Terrängen:** under botten-sliden i `final_density` (y < −64) ligger nu vanillas nether-densitet (`nether/base_3d_noise`
+  med tak-slide −104..−80 och golv-slide −256..−224). Ovanför −64 är värdet exakt det gamla, så terrängen där är
+  oförändrad (gamla och nya chunks passar ihop).
+- **Biomerna:** ingen mixin behövs. Routerns `depth` (används bara för biomval) får ett hopp på +10 mellan −72 och −90
+  (`mechanical:deep/biome_depth`), och fem nya rader i `ModBiomes.CAVES` lägger nether-biomerna på depth 6..30. Netherns
+  surface rules ligger under −80 med flyttade höjder, och netherns placerade features flyttas till Underjordens höjder.
+  Biomerna får netherns täta dimma och en himmel i dimmans färg (annars syns overworldens blå himmel längst bort).
+- **Placeringar mot botten:** 61 vanilla-placeringar använder `above_bottom` och skulle följa med ned 192 block
+  (diamanterna skulle försvinna, grottorna glesna). De låses till de gamla absoluta höjderna.
+- **Gamla chunks (retrogen):** fungerar. En chunk sparad med botten −64 får vanillas `below_zero_retrogen`-märkning när
+  den laddas (samma som 1.18:s datafixare gjorde), genereras om men får bara skriva under −64, och det gamla bedrock-golvet
+  blir Deep Rock. Provat i en egen kopia: en kista vid −62, en guldpelare och alla block ovanför −64 är kvar, och under
+  finns Deep Rock, tak, salar och bedrock-golv.
+- **Prestanda:** samma 3 × 256 chunks: 6,8 s → 8,6 s (ungefär +25 %). Heap efter GC med ~300 chunks: 342 → 377 MB.
+- **Klienten (fas 7):** en liten mixin i `SectionOcclusionGraph.getRelativeFrom` klipper grannsökningen vid Deep Rock-bandet.
+
+Kvar till det riktiga bygget: Deep Rock-textur och familj, få trånga grottor i bandet, ojämn gräns mot taket (den är
+platt vid −80), mindre nether-biomer (de följer overworldens stora klimatbrus nu), Fortress (hårdkodad y 48–70) och
+Bastion (start_height 33) flyttas ned, mineshafts och strongholds får inte hamna under −64, portaler av, CaveDark i
+Underjorden, och nether-vegetation som placeras med `count_on_every_layer`.
+
 ---
 
 ## Ordning och storlek
