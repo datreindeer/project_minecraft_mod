@@ -6,7 +6,7 @@ Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är 
 | Fas | Läge |
 |---|---|
 | 0. Watchernas och pylonernas färger | Klar, v0.260.1 |
-| 1. Dimensionen och reglerna | Klar i v0.261.0, **utom himmelsprototypen för Iris** |
+| 1. Dimensionen och reglerna | Klar i v0.261.0. Himmelsprototypen i v0.262.0 **väntar på bedömning med shaders** |
 | 2 till 10 | Inte påbörjade |
 
 Fas 1: kod i `rift/` (`Rift`, `RiftData`, `RiftTest`), data i `scripts/gen_rift.py`. Dimensionen är provad i en
@@ -22,7 +22,7 @@ himmelsprototypen **innan** någon ö skapas i en riktig värld.
 
 ## Watcherna vid Corrupt Waystone (nytt utseende)
 **Byggt i v0.260.1** (bilder utan shaders: `docs/shots/corrupt_watcher_colors.png`). Kvar: kontroll med shaders.
-**Öppen fråga:** ska obeliskerna (pylonerna) och deras kristaller också få Watchernas färger?
+**Beslut:** obeliskerna och deras kristaller har också biomets färger, med samma dragkamp i strålarna (byggt).
 
 Just nu ser ringen ut att höra till det röda "laget". De ska tydligt kämpa **mot** stenen.
 
@@ -80,6 +80,13 @@ Strålarna i fas 0 kontrolleras också med shaders på.
 | Nödutgång | `/rift leave <spelare>` för op, om någon fastnar av en bugg |
 
 ## Himlen
+**Inspiration: Oblivion-världarna.** Prototyp i v0.262.0 (`client/RiftSky`, `scripts/gen_rift_sky.py`, bild utan
+shaders: `docs/shots/rift_sky.png`). Allt ritas som lysande geometri runt kameran.
+- **Att bedöma med shaders** i Mechanical-instansen: `/rift sky rift` mot `/rift sky rift_end` (paketets
+  overworld- mot End-shaders). Den som väljs bort tas sedan bort (`Rift.END_LOOK` och `dimension/rift_end.json`).
+- **Gräns:** himlen ligger på 0,8 av renderingsavståndet (längre ut döljer spelets dimma den), så den skymmer
+  mark längre bort än så. Måste lösas innan den 500 block långa ön byggs (fas 4).
+
 Ingen sol eller måne. Ett stort **öga** på himlen vars pupill följer spelaren och som ibland blinkar.
 Mörkröd himmel med långsamt virvlande moln och röd dimma vid havet. Skymningsljust, plus lysande
 sprickor, lyktor, kristaller och svampar. Ögat ska fungera med Iris-shaders.

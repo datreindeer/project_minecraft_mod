@@ -25,7 +25,10 @@ def dimension():
             "minecraft:gameplay/straw_bed_rule": never,
             "minecraft:gameplay/respawn_anchor_works": False,
             "minecraft:visual/ambient_light_color": "#3a1416",
-            "minecraft:visual/fog_color": "#1c0407",
+            "minecraft:visual/fog_color": "#2a0604",
+            # far off: the sky (client/RiftSky) is geometry in the world and must not drown in it
+            "minecraft:visual/fog_start_distance": 600.0,
+            "minecraft:visual/fog_end_distance": 900.0,
             "minecraft:visual/sky_color": "#2a0508",
             "minecraft:visual/sky_light_color": "#ff9084",
         },
@@ -42,10 +45,11 @@ def dimension():
         "monster_spawn_light_level": 0,
         "skybox": "none",
     })
-    # an empty world: every island is built by code
-    write(D / "mechanical/dimension/rift.json", {"type": S + "rift", "generator": {"type": "minecraft:flat", "settings": {
-        "biome": S + "rift", "features": False, "lakes": False, "layers": [{"block": "minecraft:air", "height": 1}],
-        "structure_overrides": []}}})
+    # an empty world: every island is built by code. rift_end is the sky prototype's second candidate (Rift.END_LOOK)
+    for name in ("rift", "rift_end"):
+        write(D / f"mechanical/dimension/{name}.json", {"type": S + "rift", "generator": {"type": "minecraft:flat", "settings": {
+            "biome": S + "rift", "features": False, "lakes": False, "layers": [{"block": "minecraft:air", "height": 1}],
+            "structure_overrides": []}}})
     write(D / "mechanical/worldgen/biome/rift.json", {
         "attributes": {"minecraft:gameplay/natural_mob_spawns": {
             "argument": {"spawn_costs": {}, "spawns_by_category": {}}, "modifier": "overlay"}},

@@ -3296,6 +3296,7 @@ En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Wa
 - **Död:** Downed gäller. Dör du på riktigt samlas allt du bar i en **Rift Grave** framför stenen. Bara du kan hämta sakerna (högerklick). Graven går inte att bryta, och innehållet sparas även om blocket försvinner.
 - **Nödutgång (op):** `/rift leave <spelare>`.
 - Creative och spectator kan alltid bygga och lämna.
+- **Himlen (v0.262.0, prototyp):** inspirerad av Oblivion-världarna. Brinnande horisont, två lager svarta rökmoln, svarta torn runt om, röda blixtar med åska och **Ögat** i en virvel i norr. Pupillen följer dig, rycker till och ibland smalnar ögat ihop. Op i creative: `/rift sky rift`, `/rift sky rift_end` (samma himmel, för att jämföra med shaders) och `/rift sky back`.
 
 **Väktarna mot monster:** alla dödar monster som kommer inom 28 block från stenen. De vanliga Stone Watchers gör samma sak inom 16 block från sin sten. De måste kunna se monstret. Bossar (80 HP eller mer) och namngivna mobbar lämnas i fred. Monstren släpper sin vanliga loot.
 
