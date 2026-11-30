@@ -3112,6 +3112,66 @@ Drops: malm → 1 Rough (Fortune), blocket självt med Silk Touch. Small Crystal
 
 **`/regen <radie 0–16>`** (op): lägger in det som kommit senare i chunkar runt dig som skapades innan det fanns: White Currant, Gooseberry, Cranberry, Grape Vine, Wild Maize och fruktträdgårdens 13 träd, plus en Waystone om en ska stå där. Fungerar även på land där spelare har varit, men hoppar över chunkar med byggen intill (de kan få det vid en senare körning). Varje chunk får det bara en gång. **`/regen waystones <block 0–20000>`** bygger alla Waystones inom så många block.
 
+## Waystones och Stone Watchers (v0.245.0)
+
+**Stenen** har en magisk ädelsten infattad i guld på båda runsidorna. Den pulserar och slänger ut runpartiklar i stenens färg. **Plattformen** (7×7) är en animerad runcirkel över 5×5 block (**Waystone Rune Circle**) med guldringar, omgiven av **Waystone Step** med lysande runor. I varje hörn står en **Waystone Pylon** (svävande kristall) på en **Waystone Plinth**, och varje kristall skjuter en stråle in i stenens ädelsten. Inget går att bryta. Stenar byggda tidigare uppgraderas av sig själva när spelare är i närheten: bara de gamla plattformsblocken byts, och yttersta stegen och pylonerna ställs bara där det är tomt på fast mark, så spelarbyggen rörs inte.
+
+**Stone Watchers** är ett eget lag (en gemensam relation för alla väktare, delad i spelartriben). Vid varje sten finns en **Stone Watcher** i stenens färger. Den svävar runt stenen på en rundtur, stannar ibland, och står alltid still när en spelare är nära. Högerklick öppnar prövningarna. Ingen handel än (kommer senare). Väktaren kan inte skadas: slår du på den kastas du bakåt, blir blind och långsam, tar 6 magisk skada och förlorar 15 i relation. Vid Hostile vägrar den allt tills du ger den Gold Coins (högerklick med myntet, +12 per mynt). Försvinner en väktare kommer en ny inom en stund.
+
+### Prövningar (en gemensam kedja för alla väktare, +4 relation per klar)
+
+| # | Namn | Uppgift | Belöning (preliminär) |
+|---|---|---|---|
+| 1 | Walk Both Roads | Res med 2 olika Waystone-par | 2 Homeward Rune |
+| 2 | Eyes of the Stone | Lämna in 4 Flawless Amethyst | Wayfinder's Eye |
+| 3 | The Great Hunt | Slakta 10 större vilda djur | 5 Gold Coin |
+| 4 | Lights that Lead Astray | Lämna in 8 Wisp Ember | 3 Homeward Rune |
+| 5 | The Song Between | Lämna in 1 Näcken's String | 5 Homeward Rune |
+| 6 | The Old King's Crown | Lämna in 4 Giant Antler | Ancient Amber |
+| 7 | What Gnaws Below | Lämna in 2 Lindworm Heart | 10 Gold Coin |
+| 8 | Light Made Hard | Lämna in 4 Flawless Diamond | 8 Homeward Rune + 8 Gold Coin |
+| 9 | The Burnt Hall | Lämna in 1 Elkwight Hide | Watcher's Heart |
+| 10 | Beyond the Wound | Döda bossen i dimensionen bakom Corrupt Waystone. **Går inte att klara än**, dimensionen är inte byggd | 2 stable waystones (kommer med dimensionen) |
+
+- **Waystone-paren** räknas per spelare, från den här versionen. Fram och tillbaka mellan samma två stenar är ett par.
+- **Jakten:** djuret ska vara minst 1,4 block långt eller högt och vilt (inga gårdsdjur, fåglar eller odöda), och slaktas klart innan det ruttnar. Bara slakter medan prövningen pågår räknas; hela spelartriben samlar tillsammans.
+- Näcken ger sin sträng en gång per kalenderår och spelare.
+
+### Magiska föremål (går inte att crafta, fås från prövningarna)
+
+- **Homeward Rune:** förbrukas. Tar dig till den senaste Waystone du högerklickade på (bara i Overworld).
+- **Watcher's Heart:** samma resa, förbrukas aldrig, 5 min nedkylning.
+- **Wayfinder's Eye:** en ström av runpartiklar pekar mot närmaste Waystone och avståndet visas.
+
+**Advancements:** The Watch → First Trial → One of the Watch.
+
+## Large Corrupt Waystones (v0.248.0)
+
+En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Waystone**, **4×4 tjock och 28 hög**) med en glödande kärna och en krona av fyra stora horn. Mörk magi sprutar ur sprickorna som röda och svarta blixtar, en stråle skjuter ur kronan **upp till världens topp, som en beacon** (syns så långt render distance räcker), och stora stenstycken och runringar svävar runt den. **Det blir mörkt ju närmare du går** (börjar vid ca 76 block, fullt vid 18): himlen och dimman blir svartröda och dagsljuset nästan försvinner. Stenen kan inte brytas.
+
+**Plattformen** (ca 44 block bred, kan inte brytas):
+- Ett golv av **Corrupt Flagstone** som spricker upp utåt i bränd mark, med glödande sprickor (**Corrupt Rock**) och svarta taggar vid kanten.
+- En upphöjd dais under stenen med runstenar (**Corrupt Runestone**) och lysande trappsteg (**Corrupt Step**).
+- Två stora runcirklar på golvet som roterar åt olika håll, en på daisen och ringar som svävar runt stenen.
+- En piedestal för varje Watcher och en större för Warden.
+- 8 obelisker (**Corrupt Obelisk**, 5–9 höga) med en svävande **Corrupt Crystal** som skickar en stråle in i stenen. De två högsta står vid ingången.
+
+**Var:** högst en per 4096×4096-område, minst 1500 block från mitten, bara på land och i chunkar som skapas från nu. `/locate corrupt_waystone` (op) hittar den närmaste, `/structure corrupt_waystone <x> <z>` (op) bygger en.
+
+**Väktarna:** **4–8 Stone Watchers** (olika per sten) står i en ring och håller ihop stenen med sin magi. Framför den står ledaren, **Warden of the Rift**, med ett svart gevir med glödande spetsar, en kristall över huvudet, benmask, spetsiga axelskydd, en lång runmantel, ett pulserande hjärta framför bröstet och en dubbel ring av klingor bakom ryggen. Ingen av dem kan dödas.
+
+**Warden:**
+- Inom 25 block säger han åt dig att backa. Går du inom ca 8 block från stenens mitt, eller högerklickar på stenen, kastar han magi på dig: du kan inte röra dig, svävar upp, ditt HP dras ner till **1** och du kastas iväg (**ingen fallskada** vid den landningen).
+- **Nästa gång drar han tills du dör.** Totem och rustning hjälper inte. Det gäller även om du dött eller loggat ut emellan.
+- **Efter Watchers-quest 5** (The Song Between) är han lugn: du kan gå nära, och högerklick på honom ger hans berättelse, en bit i taget (5 bitar). Högerklick på stenen säger att den inte är stabil än (i framtiden ska den leda till en annan dimension).
+- Creative och spectator påverkas aldrig.
+
+**Väktarna mot monster:** alla dödar monster som kommer inom 28 block från stenen. De vanliga Stone Watchers gör samma sak inom 16 block från sin sten. De måste kunna se monstret. Bossar (80 HP eller mer) och namngivna mobbar lämnas i fred. Monstren släpper sin vanliga loot.
+
+**Rift Wretches:** ibland (var 15–40 s när någon är inom 64 block) kryper 1–4 flygande monster ur sprickorna. Warden fångar dem direkt, flera samtidigt, och drar ur deras liv tills de sprängs i magi. De kan inte skadas av spelare och ger ingen loot.
+
+**Advancements:** Where the Light Goes Out → Keeper of the Rift.
+
 ## Bergarter och byggsten (byggt, fas 1 av världsmaterialplanen)
 
 Sex nya bergarter i berget, var och en med en hel familj byggblock kopierad från en vanilla-familj (samma recept och

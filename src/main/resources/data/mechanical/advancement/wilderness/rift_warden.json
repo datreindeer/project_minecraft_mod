@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/corrupt_waystone",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:corrupt_rock"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.rift_warden.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.rift_warden.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

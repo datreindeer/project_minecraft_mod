@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "look=mossy": {
+      "model": "mechanical:block/waystone_plinth_mossy"
+    },
+    "look=sand": {
+      "model": "mechanical:block/waystone_plinth_sand"
+    },
+    "look=frost": {
+      "model": "mechanical:block/waystone_plinth_frost"
+    },
+    "look=red": {
+      "model": "mechanical:block/waystone_plinth_red"
+    },
+    "look=dark": {
+      "model": "mechanical:block/waystone_plinth_dark"
+    },
+    "look=chalk": {
+      "model": "mechanical:block/waystone_plinth_chalk"
+    },
+    "look=grey": {
+      "model": "mechanical:block/waystone_plinth_grey"
+    }
+  }
+}

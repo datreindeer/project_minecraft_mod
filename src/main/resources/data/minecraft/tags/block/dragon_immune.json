@@ -2,6 +2,16 @@
   "replace": false,
   "values": [
     "#mechanical:ancient_oak",
-    "mechanical:waystone"
+    "mechanical:waystone",
+    "mechanical:waystone_sigil",
+    "mechanical:waystone_pylon",
+    "mechanical:waystone_step",
+    "mechanical:waystone_plinth",
+    "mechanical:corrupt_waystone",
+    "mechanical:corrupt_tile",
+    "mechanical:corrupt_rune",
+    "mechanical:corrupt_step",
+    "mechanical:corrupt_obelisk",
+    "mechanical:corrupt_crystal"
   ]
 }

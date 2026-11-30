@@ -101,14 +101,45 @@ def upper():
     ]
 
 
+def gems():
+    """The magic gem in the head of the stone, on both rune faces: a gold bezel and claws, a stepped cut stone that burns
+    full bright and pulses, and its rays in front of the carving (textures: gen_stone_watchers.py)."""
+    def solid(frm, to, tex, lit=False):
+        e = {"from": frm, "to": to, "faces": {n: {"texture": tex} for n in ("north", "south", "east", "west", "up", "down")}}
+        if lit:  # each face shows the whole cut stone
+            for f in e["faces"].values():
+                f["uv"] = [0, 0, 16, 16]
+            e.update(light_emission=15, shade=False)
+        return e
+
+    front = [solid([5.5, 2, 2.9], [10.5, 8, 3.5], "#socket"), solid([6.5, 1, 2.9], [9.5, 9, 3.5], "#socket"),
+             solid([4.5, 3.5, 2.9], [11.5, 6.5, 3.5], "#socket"),
+             solid([6, 3, 2.1], [10, 7, 2.9], "#gem", True), solid([7, 1.8, 2.3], [9, 8.2, 2.9], "#gem", True),
+             solid([5.2, 4, 2.3], [10.8, 6, 2.9], "#gem", True), solid([7, 4, 1.6], [9, 6, 2.1], "#gem", True)]
+    front += [solid([x, y, 2.4], [x + 1, y + 1, 3.5], "#socket") for x in (5.2, 9.8) for y in (2.3, 6.7)]
+    front.append(glow([2, -1, 2.8], [14, 11, 2.8], "north", [0, 0, 16, 16], "#rays"))
+    for e in front:  # a third bigger, about its middle
+        for end in (e["from"], e["to"]):
+            end[0], end[1] = round(8 + (end[0] - 8) * 1.35, 2), round(5 + (end[1] - 5) * 1.35, 2)
+    back = json.loads(json.dumps(front))
+    for e in back:  # the same turned half round the stone
+        (x0, y0, z0), (x1, y1, z1) = e["from"], e["to"]
+        e["from"], e["to"] = [16 - x1, y0, 16 - z1], [16 - x0, y1, 16 - z0]
+        if "north" in e["faces"] and len(e["faces"]) == 1:
+            e["faces"] = {"south": e["faces"]["north"]}
+    return front + back
+
+
 def textures(look, half):
     t = f"{S}block/waystone_{look}"
     return {"particle": f"{t}_side", "side": f"{t}_side", "top": f"{t}_top", "base": f"{t}_base",
-            "front": f"{t}_front_{half}", "glow": f"{t}_glow_{half}"}
+            "front": f"{t}_front_{half}", "glow": f"{t}_glow_{half}",
+            **({"gem": f"{S}block/waystone_gem_{look}", "rays": f"{S}block/waystone_rays_{look}",
+                "socket": f"{S}block/waystone_gem_socket"} if half == "upper" else {})}
 
 
 for look in LOOKS:
-    for half, els in (("lower", lower()), ("middle", middle()), ("upper", upper())):
+    for half, els in (("lower", lower()), ("middle", middle()), ("upper", upper() + gems())):
         w(A / f"models/block/waystone_{look}_{half}.json", {"parent": M + "block/block", "textures": textures(look, half), "elements": els})
 
 ROT = {"north": 0, "east": 90, "south": 180, "west": 270}
@@ -142,8 +173,9 @@ w(A / "models/item/waystone.json", {
     "parent": M + "block/block",
     "textures": {"particle": f"{t}_side", "side": f"{t}_side", "top": f"{t}_top", "base": f"{t}_base", "front_lower": f"{t}_front_lower",
                  "front_middle": f"{t}_front_middle", "front_upper": f"{t}_front_upper", "glow_lower": f"{t}_glow_lower",
-                 "glow_middle": f"{t}_glow_middle", "glow_upper": f"{t}_glow_upper"},
-    "elements": retex(lower(), "lower", -16) + retex(middle(), "middle", 0) + retex(upper(), "upper", 16),
+                 "glow_middle": f"{t}_glow_middle", "glow_upper": f"{t}_glow_upper",
+                 "gem": f"{S}block/waystone_gem_grey", "rays": f"{S}block/waystone_rays_grey", "socket": f"{S}block/waystone_gem_socket"},
+    "elements": retex(lower(), "lower", -16) + retex(middle(), "middle", 0) + retex(upper() + gems(), "upper", 16),
     "display": {
         "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.36, 0.36, 0.36]},
         "ground": {"rotation": [0, 0, 0], "translation": [0, 4, 0], "scale": [0.22, 0.22, 0.22]},

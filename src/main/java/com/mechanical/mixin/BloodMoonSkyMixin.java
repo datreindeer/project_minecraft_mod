@@ -20,5 +20,6 @@ public abstract class BloodMoonSkyMixin {
         SmokeClient.addLayers(builder);
         com.mechanical.client.RuinFogClient.addLayers(builder);
         com.mechanical.client.SanityClient.addLayers(builder);
+        com.mechanical.client.CorruptClient.addLayers(builder);
     }
 }

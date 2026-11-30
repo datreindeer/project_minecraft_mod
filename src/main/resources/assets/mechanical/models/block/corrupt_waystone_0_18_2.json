@@ -1,0 +1,220 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mechanical:block/corrupt_waystone_stone",
+    "rock": "mechanical:block/corrupt_waystone_stone",
+    "rock2": "mechanical:block/corrupt_waystone_stone2",
+    "core": "mechanical:block/corrupt_waystone_core",
+    "crack0": "mechanical:block/corrupt_waystone_cracks_0",
+    "crack1": "mechanical:block/corrupt_waystone_cracks_1",
+    "crack2": "mechanical:block/corrupt_waystone_cracks_2"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rock",
+          "uv": [
+            0,
+            0,
+            11,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#rock",
+          "uv": [
+            5,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#rock",
+          "uv": [
+            0,
+            0,
+            11,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#rock",
+          "uv": [
+            5,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#rock",
+          "uv": [
+            5,
+            5,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#rock",
+          "uv": [
+            5,
+            0,
+            16,
+            11
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        7
+      ],
+      "to": [
+        5,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rock2",
+          "uv": [
+            11,
+            4,
+            14,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#rock2",
+          "uv": [
+            2,
+            4,
+            5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#rock2",
+          "uv": [
+            0,
+            4,
+            9,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#rock2",
+          "uv": [
+            7,
+            4,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#rock2",
+          "uv": [
+            2,
+            7,
+            5,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#rock2",
+          "uv": [
+            2,
+            0,
+            5,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#core",
+          "uv": [
+            0,
+            0,
+            6,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#core",
+          "uv": [
+            10,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#core",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#core",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#core",
+          "uv": [
+            10,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#core",
+          "uv": [
+            10,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ]
+}

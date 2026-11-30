@@ -44,11 +44,20 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  * player's tribe (clan.Clans#sharerOf: shared by all members) or to the player outside one, saved here. Each finished
  * quest gives its reward to whoever handed in the last of it, and raises the standing with the Oak Folk. Falling to a
  * hostile standing ({@link #close}, from Tribe#addReputation) closes the line for good. Rewards: docs/ages (F4 table).
+ * The Stone Watchers (StoneWatchers) use the same machinery for a line of their own ({@link Line#WATCHERS}, saved apart),
+ * which a hostile standing only pauses. The methods without a {@link Line} are the Oak Folk's.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class OakQuests extends SavedData {
-    /** One quest: bring {@code count} of {@code item}; get {@code rewards}. */
-    public record Quest(String id, Supplier<? extends Item> item, int count, List<Supplier<ItemStack>> rewards) {}
+    /** What a quest asks: items handed in, waystone pairs travelled, or large wild game butchered. */
+    public enum Task { BRING, PAIRS, BUTCHER, BOSS }
+
+    /** One quest: {@code count} of its task (for {@link Task#BRING} of {@code item}, else that is just its icon); get {@code rewards}. */
+    public record Quest(String id, Task task, Supplier<? extends Item> item, int count, List<Supplier<ItemStack>> rewards) {
+        public Quest(String id, Supplier<? extends Item> item, int count, List<Supplier<ItemStack>> rewards) {
+            this(id, Task.BRING, item, count, rewards);
+        }
+    }
 
     public static final int STANDING_PER_QUEST = 4;
 
@@ -71,6 +80,42 @@ public final class OakQuests extends SavedData {
             new Quest("giant_antler", Wildlife.GIANT_ANTLER, 1, List.of(give(Coins.GOLD_COIN, 3))),
             new Quest("steel", com.mechanical.Smithing.STEEL_INGOT, 4, List.of(give(OakFolk.ANCIENT_RITUAL_KNIFE, 1))));
 
+    /** The Stone Watchers' line, hard: travel and the hunt between flawless gems and the rarest magic. One line for every Watcher. */
+    public static final List<Quest> WATCHER_QUESTS = List.of(
+            new Quest("paths", Task.PAIRS, () -> com.mechanical.worldgen.Waystones.WAYSTONE.get().asItem(), 2, List.of(give(StoneWatchers.HOMEWARD_RUNE, 2))),
+            new Quest("amethysts", rare("flawless_amethyst"), 4, List.of(give(StoneWatchers.WAYFINDER_EYE, 1))),
+            new Quest("hunt", Task.BUTCHER, () -> Mechanical.FLINT_KNIFE.get(), 10, List.of(give(Coins.GOLD_COIN, 5))),
+            new Quest("embers", rare("wisp_ember"), 8, List.of(give(StoneWatchers.HOMEWARD_RUNE, 3))),
+            new Quest("string", rare("nacken_string"), 1, List.of(give(StoneWatchers.HOMEWARD_RUNE, 5))), // one a year per player (Nacken#gift)
+            new Quest("crowns", () -> Wildlife.GIANT_ANTLER.get(), 4, List.of(give(() -> AncientOak.ANCIENT_AMBER.get().asItem(), 1))),
+            new Quest("wyrm", rare("lindworm_heart"), 2, List.of(give(Coins.GOLD_COIN, 10))),
+            new Quest("diamonds", rare("flawless_diamond"), 4, List.of(give(StoneWatchers.HOMEWARD_RUNE, 8), give(Coins.GOLD_COIN, 8))),
+            new Quest("wight", rare("elkwight_hide"), 1, List.of(give(StoneWatchers.WATCHERS_HEART, 1))),
+            // shortcut: nothing completes BOSS yet. The boss behind the Corrupt Waystone and its reward (two stable
+            // waystones) come with that dimension: complete the quest from its death and fill in the rewards then
+            new Quest("rift", Task.BOSS, () -> com.mechanical.worldgen.CorruptWaystones.STONE.get().asItem(), 1, List.of()));
+
+    private static Supplier<Item> rare(String id) {
+        return () -> StoneWatchers.item(id);
+    }
+
+    /** Whose quest line: its tribe and its lang prefix ({@code quest.mechanical.<key>.<id>}). */
+    public enum Line {
+        OAK(Tribe.OAK, "oak"), WATCHERS(Tribe.WATCHERS, "watcher");
+
+        public final UUID tribe;
+        public final String key;
+
+        Line(UUID tribe, String key) {
+            this.tribe = tribe;
+            this.key = key;
+        }
+
+        public List<Quest> quests() {
+            return this == OAK ? QUESTS : WATCHER_QUESTS;
+        }
+    }
+
     /** A tribe's (or lone player's) place in the line: quests done, items brought for the current one, closed for good. */
     public record Progress(int stage, int delivered, boolean closed) {
         static final Codec<Progress> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -78,13 +123,20 @@ public final class OakQuests extends SavedData {
                 Codec.BOOL.fieldOf("closed").forGetter(Progress::closed)).apply(i, Progress::new));
         static final Progress START = new Progress(0, 0, false);
 
+        public boolean finished(Line line) {
+            return stage >= line.quests().size();
+        }
+
         public boolean finished() {
-            return stage >= QUESTS.size();
+            return finished(Line.OAK);
         }
     }
 
     private static final Codec<OakQuests> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Progress.CODEC).xmap(OakQuests::new, q -> q.progress);
     private static final SavedDataType<OakQuests> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "oak_quests"),
+            () -> new OakQuests(Map.of()), CODEC);
+
+    private static final SavedDataType<OakQuests> WATCHER_TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "watcher_quests"),
             () -> new OakQuests(Map.of()), CODEC);
 
     private final Map<UUID, Progress> progress;
@@ -93,25 +145,30 @@ public final class OakQuests extends SavedData {
         this.progress = new HashMap<>(progress);
     }
 
-    static OakQuests get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+    static OakQuests get(Line line, MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(line == Line.OAK ? TYPE : WATCHER_TYPE);
     }
 
     /** The progress {@code player} shares with their tribe. */
-    public static Progress of(Player player) {
+    public static Progress of(Line line, Player player) {
         if (!(player.level() instanceof ServerLevel level)) return Progress.START;
-        return get(level.getServer()).progress.getOrDefault(com.mechanical.clan.Clans.sharerOf(player), Progress.START);
+        return get(line, level.getServer()).progress.getOrDefault(com.mechanical.clan.Clans.sharerOf(player), Progress.START);
+    }
+
+    public static Progress of(Player player) {
+        return of(Line.OAK, player);
     }
 
     /** For game tests: put the player's tribe at this point of the line (null: forget it). */
-    static void set(Player player, Progress p) {
-        if (p == null) {
-            get(((ServerLevel) player.level()).getServer()).progress.remove(com.mechanical.clan.Clans.sharerOf(player));
-            return;
-        }
-        OakQuests data = get(((ServerLevel) player.level()).getServer());
-        data.progress.put(com.mechanical.clan.Clans.sharerOf(player), p);
+    static void set(Line line, Player player, Progress p) {
+        OakQuests data = get(line, ((ServerLevel) player.level()).getServer());
+        if (p == null) data.progress.remove(com.mechanical.clan.Clans.sharerOf(player));
+        else data.progress.put(com.mechanical.clan.Clans.sharerOf(player), p);
         data.setDirty();
+    }
+
+    static void set(Player player, Progress p) {
+        set(Line.OAK, player, p);
     }
 
     /** A hostile standing with the Oak Folk: their quest line is closed to this player's tribe for good. */
@@ -122,32 +179,67 @@ public final class OakQuests extends SavedData {
     }
 
     /** Closed for good, or hostile right now. */
+    public static boolean closed(Line line, Player player) {
+        return of(line, player).closed() || Tribe.of(line.tribe).hostileTo(player);
+    }
+
     public static boolean closed(Player player) {
-        return of(player).closed() || Tribe.of(Tribe.OAK).hostileTo(player);
+        return closed(Line.OAK, player);
     }
 
     /**
      * Brings what the player carries of the current quest's item (up to what is still missing). Finishing it gives the
      * rewards to this player and moves the line on. Returns how many items were taken.
      */
-    public static int handIn(Player player) {
-        Progress p = of(player);
-        if (closed(player) || p.finished()) return 0;
-        Quest q = QUESTS.get(p.stage());
-        int taken = take(player.getInventory(), q.item().get(), q.count() - p.delivered());
-        if (taken == 0) return 0;
-        int delivered = p.delivered() + taken;
+    public static int handIn(Line line, Player player) {
+        Progress p = of(line, player);
+        if (closed(line, player) || p.finished(line)) return 0;
+        Quest q = line.quests().get(p.stage());
+        // BRING takes from the inventory; the others only report what has been done
+        int taken = q.task() == Task.BRING ? take(player.getInventory(), q.item().get(), q.count() - p.delivered()) : 0;
+        int delivered = q.task() == Task.BRING ? p.delivered() + taken : done(q, p, player);
+        if (taken == 0 && (q.task() == Task.BRING || delivered < q.count())) return 0;
         if (delivered < q.count()) {
-            set(player, new Progress(p.stage(), delivered, false));
+            set(line, player, new Progress(p.stage(), delivered, false));
             return taken;
         }
-        set(player, new Progress(p.stage() + 1, 0, false));
+        set(line, player, new Progress(p.stage() + 1, 0, false));
         for (Supplier<ItemStack> r : q.rewards()) player.getInventory().placeItemBackInInventory(r.get(), net.minecraft.util.Prediction.SERVER_ONLY);
-        Tribe.of(Tribe.OAK).addReputation(player, STANDING_PER_QUEST);
+        Tribe.of(line.tribe).addReputation(player, STANDING_PER_QUEST);
         player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.0F);
-        player.sendSystemMessage(Component.translatable("message.mechanical.oak_quest.done", Component.translatable("quest.mechanical.oak." + q.id())));
-        if (player instanceof ServerPlayer sp) TribeVisits.award(sp, "oak_quest");
-        return taken;
+        player.sendSystemMessage(Component.translatable("message.mechanical." + line.key + "_quest.done",
+                Component.translatable("quest.mechanical." + line.key + "." + q.id())));
+        if (player instanceof ServerPlayer sp) {
+            if (line == Line.OAK) TribeVisits.award(sp, "oak_quest");
+            else com.mechanical.FirePit.award(sp, "wilderness/watcher_quest");
+        }
+        return q.task() == Task.BRING ? taken : q.count();
+    }
+
+    /** How far {@code player} has come on {@code q}: pairs are their own travels, the rest is the shared progress. */
+    private static int done(Quest q, Progress p, Player player) {
+        return q.task() == Task.PAIRS ? Math.min(q.count(), com.mechanical.worldgen.Waystones.pairsUsed(player)) : p.delivered();
+    }
+
+    /** A body butchered to the end (CarcassEntity): counts for a Watchers' hunt in progress, if it was large wild game. */
+    public static void butchered(Player player, net.minecraft.world.entity.EntityType<?> animal) {
+        Progress p = of(Line.WATCHERS, player);
+        if (!(player.level() instanceof ServerLevel) || p.finished(Line.WATCHERS) || closed(Line.WATCHERS, player)) return;
+        Quest q = WATCHER_QUESTS.get(p.stage());
+        if (q.task() != Task.BUTCHER || p.delivered() >= q.count() || !largeGame(animal)) return;
+        set(Line.WATCHERS, player, new Progress(p.stage(), p.delivered() + 1, false));
+        player.sendSystemMessage(Component.translatable("message.mechanical.watcher_quest.hunt", p.delivered() + 1, q.count()));
+    }
+
+    /** At least 1.4 blocks long or tall, and wild: no farm animals, undead or birds. */
+    static boolean largeGame(net.minecraft.world.entity.EntityType<?> animal) {
+        return Math.max(animal.getWidth(), animal.getHeight()) >= 1.4F && !com.mechanical.Butchery.isDomestic(animal)
+                && !com.mechanical.Birds.isBird(animal)
+                && com.mechanical.Butchery.yieldFor(animal).meat().get() != net.minecraft.world.item.Items.ROTTEN_FLESH;
+    }
+
+    public static int handIn(Player player) {
+        return handIn(Line.OAK, player);
     }
 
     private static int take(Inventory inv, Item item, int max) {
@@ -165,13 +257,21 @@ public final class OakQuests extends SavedData {
 
     // ---- the screen ----
 
-    /** Server -> client: open (or refresh) the quest screen for the keeper {@code entity}. */
-    public record Open(int entity, Component name, int stage, int delivered, boolean closed, int standing) implements CustomPacketPayload {
+    /** Server -> client: open (or refresh) the quest screen for the keeper or Stone Watcher {@code entity}. */
+    public record Open(int entity, Component name, int stage, int delivered, boolean closed, int standing, boolean watcher) implements CustomPacketPayload {
+        public Open(int entity, Component name, int stage, int delivered, boolean closed, int standing) {
+            this(entity, name, stage, delivered, closed, standing, false);
+        }
+
+        public Line line() {
+            return watcher ? Line.WATCHERS : Line.OAK;
+        }
+
         public static final Type<Open> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "oak_quests"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Open::entity, net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC, Open::name,
                 ByteBufCodecs.VAR_INT, Open::stage, ByteBufCodecs.VAR_INT, Open::delivered, ByteBufCodecs.BOOL, Open::closed,
-                ByteBufCodecs.VAR_INT, Open::standing, Open::new);
+                ByteBufCodecs.VAR_INT, Open::standing, ByteBufCodecs.BOOL, Open::watcher, Open::new);
 
         @Override
         public Type<Open> type() {
@@ -179,7 +279,7 @@ public final class OakQuests extends SavedData {
         }
     }
 
-    /** Client -> server: hand in to the keeper {@code entity}. */
+    /** Client -> server: hand in to the keeper or Stone Watcher {@code entity}. */
     public record HandIn(int entity) implements CustomPacketPayload {
         public static final Type<HandIn> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "oak_hand_in"));
         public static final StreamCodec<RegistryFriendlyByteBuf, HandIn> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, HandIn::entity, HandIn::new);
@@ -204,8 +304,22 @@ public final class OakQuests extends SavedData {
                 Tribe.of(Tribe.OAK).reputation(player)));
     }
 
+    /** A Stone Watcher was right-clicked: its quests. */
+    static void open(ServerPlayer player, StoneWatcher watcher) {
+        Progress p = of(Line.WATCHERS, player);
+        int delivered = p.finished(Line.WATCHERS) ? 0 : done(WATCHER_QUESTS.get(p.stage()), p, player);
+        PacketDistributor.sendToPlayer(player, new Open(watcher.getId(), watcher.getDisplayName(), p.stage(), delivered, p.closed(),
+                Tribe.of(Tribe.WATCHERS).reputation(player), true));
+    }
+
     private static void onHandIn(HandIn msg, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
+        if (player.level().getEntity(msg.entity()) instanceof StoneWatcher watcher) {
+            if (!watcher.isAlive() || watcher.distanceToSqr(player) > TribeDialog.REACH * TribeDialog.REACH) return;
+            handIn(Line.WATCHERS, player);
+            open(player, watcher);
+            return;
+        }
         if (!(player.level().getEntity(msg.entity()) instanceof Tribesperson keeper) || !keeper.isAlive() || keeper.role() != TribeRole.OAK_KEEPER
                 || keeper.distanceToSqr(player) > TribeDialog.REACH * TribeDialog.REACH) return;
         handIn(player);

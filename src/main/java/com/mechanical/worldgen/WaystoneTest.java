@@ -39,12 +39,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class WaystoneTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final ResourceKey<Consumer<GameTestHelper>> TELEPORT = key("waystone_teleport"), UNBREAKABLE = key("waystone_unbreakable"),
-            PAIRS = key("waystone_pairs");
+            PAIRS = key("waystone_pairs"), WATCHED = key("waystone_watched");
 
     static {
         TEST_FUNCTIONS.register("waystone_teleport", () -> WaystoneTest::teleport);
         TEST_FUNCTIONS.register("waystone_unbreakable", () -> WaystoneTest::unbreakable);
         TEST_FUNCTIONS.register("waystone_pairs", () -> WaystoneTest::pairs);
+        TEST_FUNCTIONS.register("waystone_watched", () -> WaystoneTest::watched);
     }
 
     private static ResourceKey<Consumer<GameTestHelper>> key(String name) {
@@ -61,6 +62,7 @@ public final class WaystoneTest {
         event.registerTest(TELEPORT.identifier(), new FunctionGameTestInstance(TELEPORT, TestArea.of(env, 40, true)));
         event.registerTest(UNBREAKABLE.identifier(), new FunctionGameTestInstance(UNBREAKABLE, TestArea.of(env, 40, true)));
         event.registerTest(PAIRS.identifier(), new FunctionGameTestInstance(PAIRS, TestArea.of(env, 20, true)));
+        event.registerTest(WATCHED.identifier(), new FunctionGameTestInstance(WATCHED, TestArea.of(env, 60, true)));
     }
 
     private static void floor(GameTestHelper h) {
@@ -153,6 +155,31 @@ public final class WaystoneTest {
         }
         if (found == 0) throw h.assertionException("no waystone pairs round the origin");
         h.succeed();
+    }
+
+    /** Every stone near a player gets exactly one Watcher, in its own look, also after losing it. */
+    private static void watched(GameTestHelper h) {
+        floor(h);
+        ServerLevel level = h.getLevel();
+        BlockPos a = h.absolutePos(new BlockPos(4, 1, 4)), b = h.absolutePos(new BlockPos(12, 1, 12));
+        Waystones.buildPair(level, a, b);
+        h.runAfterDelay(5, () -> {
+            for (BlockPos column : new BlockPos[] {a, b})
+                com.mechanical.people.StoneWatchers.at(level, Waystones.findStone(level, column.getX(), column.getZ()))
+                        .forEach(net.minecraft.world.entity.Entity::discard);
+            h.runAfterDelay(2, () -> {
+                Waystones.tendAround(level, a);
+                Waystones.tendAround(level, a);
+                for (BlockPos column : new BlockPos[] {a, b}) {
+                    BlockPos base = Waystones.findStone(level, column.getX(), column.getZ());
+                    var watchers = com.mechanical.people.StoneWatchers.at(level, base);
+                    if (watchers.size() != 1) throw h.assertionException(watchers.size() + " Watchers at " + column);
+                    if (watchers.get(0).look() != level.getBlockState(base).getValue(Waystones.LOOK)) throw h.assertionException("not in the stone's look");
+                    watchers.get(0).discard();
+                }
+                h.succeed();
+            });
+        });
     }
 
     private WaystoneTest() {}

@@ -452,6 +452,36 @@
    },
    {
     "title": {
+     "sv": "Waystones och Stone Watchers",
+     "en": "Waystones and the Stone Watchers"
+    },
+    "items": [
+     "waystone",
+     "homeward_rune",
+     "wayfinder_eye",
+     "watchers_heart"
+    ],
+    "text": {
+     "sv": "Vid varje [[structure:waystone]] vakar en Stone Watcher. Väktarna är ett eget lag med en gemensam relation. Högerklicka för 10 mycket svåra prövningar (resor mellan två stenpar, felfria ädelstenar, stora jakten, magiska föremål och bosstroféer; kedjan delas av hela din tribe). Prövning 9 ger [[watchers_heart]]; den tionde (bossen bakom [[corrupt_waystone]]) går inte att klara än. Väktarna dödar monster nära sina stenar.",
+     "en": "A Stone Watcher keeps every [[structure:waystone]]. The Watchers are a faction of their own with one shared standing. Right-click for 10 very hard trials (travel between two stone pairs, flawless gems, the great hunt, rare magic and boss trophies; one line your whole tribe shares). Trial 9 gives the [[watchers_heart]]; the tenth (the boss beyond the [[corrupt_waystone]]) cannot be done yet. The Watchers kill monsters near their stones."
+    }
+   },
+   {
+    "title": {
+     "sv": "Stora korrupta Waystones",
+     "en": "Large Corrupt Waystones"
+    },
+    "items": [
+     "corrupt_waystone",
+     "corrupt_rock"
+    ],
+    "text": {
+     "sv": "Långt från mitten (minst 1500 block) står sällsynta [[corrupt_waystone]]: svarta, spruckna monoliter med mörk magi. Det mörknar när du närmar dig. 4–8 Stone Watchers håller stenen stabil, och framför den står Warden of the Rift. **Håll avstånd:** går du för nära eller rör stenen drar han dig ner till 1 HP och kastar iväg dig. Nästa gång dör du. Efter Watchers-quest 5 släpper han fram dig och berättar om stenen. Ingen väktare kan dödas.",
+     "en": "Far from the centre (at least 1500 blocks) stand rare [[corrupt_waystone]]s: split black monoliths full of dark magic. The world darkens as you come near. 4-8 Stone Watchers hold the stone steady, and the Warden of the Rift stands before it. **Keep your distance:** come too close or touch the stone and he drains you to 1 HP and throws you away. The next time you die. After the fifth trial of the Watch he lets you near and tells you about the stone. No Watcher can be killed."
+    }
+   },
+   {
+    "title": {
      "sv": "Ädelstenar och slipning",
      "en": "Gemstones and cutting"
     },
