@@ -223,7 +223,7 @@ public final class Medieval {
         BEAM = spruce ? "spruce_log" : "dark_oak_log";
         POST = spruce ? "stripped_spruce_log" : "stripped_dark_oak_log";
         box(0, -1, 0, w - 1, -1, d - 1, "spruce_planks");
-        String glass = "gray_stained_glass_pane[east=true,west=true]";
+        String glass = "glass_pane[east=true,west=true]";
         String[] shutterWoods = {"dark_oak", "mangrove", "crimson", "mangrove"};
         String shutter = noise(seed, 13, 0) < 45 ? shutterWoods[noise(seed, 14, 0) % shutterWoods.length] + "_trapdoor[open=true,facing=north,half=bottom]" : null;
         // ground floor: a stone, brick or timbered shell
@@ -238,14 +238,12 @@ public final class Medieval {
                     else put(x, y, z, y == 0 ? (noise(x + seed, 0, z) < 60 ? "cobblestone" : "stone_bricks") : corner ? BEAM
                             : y == 3 ? beam(x == 0 || x == w - 1 ? 'z' : 'x') : h.plaster());
                 }
-        // windows set back into the wall under a timber lintel; a shop shows its goods over a counter
+        // windows in the wall under a timber lintel; a shop has one in every bay
         for (int x = 1; x < w - 1; x++) {
             boolean window = h.shop() ? Math.abs(x - doorX) > 1 : Math.abs(x - doorX) > 1 && (x - doorX) % 2 == 0;
             if (!window) continue;
-            put(x, 1, 1, glass);
-            put(x, 2, 1, glass);
-            put(x, 1, 0, h.shop() ? "spruce_trapdoor[half=bottom,facing=south]" : "air");
-            put(x, 2, 0, "air");
+            put(x, 1, 0, glass);
+            put(x, 2, 0, glass);
             if (h.ground() < 2) put(x, 3, 0, beam('x'));
             if (!h.shop() && shutter != null)
                 for (int s : new int[] {x - 1, x + 1})
@@ -268,8 +266,8 @@ public final class Medieval {
         // a shop hangs its sign out over the lane, on the far side from the door
         // a shop, and now and then another house of a trade, hangs out a sign saying what is made there, away from the door
         int job = job(h, seed);
-        if (h.shop() || job >= 0 && noise(seed, 10, 1) < 35)
-            sign(doorX > w / 2 ? 0 : w - 1, 2, -1, noise(seed, 10, 0) < 50 ? "spruce" : "dark_oak", job >= 0 ? TRADES[job] : "Goods");
+        if (job >= 0 && (h.shop() || noise(seed, 10, 1) < 35))
+            sign(doorX > w / 2 ? 0 : w - 1, 2, -1, noise(seed, 10, 0) < 50 ? "spruce" : "dark_oak", TRADES[job]);
         if (!jetty) {
             for (int x = Math.max(0, doorX - 1); x <= Math.min(w - 1, doorX + 1); x++) put(x, 2, -1, "dark_oak_slab[type=top]");
             put(doorX, 3, -1, "dark_oak_stairs[facing=south,half=top]");
@@ -307,8 +305,7 @@ public final class Medieval {
                         if (j == 3) put(x, y, front + 1, h.plaster()); // behind the brace's open corner
                         put(x, y, d - 1, h.plaster());
                     } else {
-                        put(x, y, front, j <= 2 ? "air" : h.plaster()); // the window sits a block back in its frame
-                        if (j <= 2) put(x, y, front + 1, glass);
+                        put(x, y, front, j <= 2 ? glass : h.plaster());
                         put(x, y, d - 1, j <= 2 ? "glass_pane[east=true,west=true]" : h.plaster());
                     }
                     if (shutter != null && j <= 2 && !braced && x == a) // a narrow window's shutters, folded back either side of it
@@ -326,7 +323,7 @@ public final class Medieval {
             }
         }
         int chimneyX = noise(seed, 6, 0) < 50 ? 0 : w - 1, chimneyZ = d - 3, chimneyTop;
-        if (h.sideRidge()) {
+        if (h.sideRidge() || w % 2 == 0) {
             int z0 = jetty ? front - 1 : front;
             sideRoof(w, d, front, z0, d - 1, top, h.roof(), h.plaster());
             chimneyTop = top + 1 + Math.min(chimneyZ - z0, d - 1 - chimneyZ) + 3;
@@ -397,8 +394,7 @@ public final class Medieval {
                 case 0 -> put(x, y, 0, "iron_bars[east=true,west=true]");
                 case 1 -> put(x, y, 0, "jungle_trapdoor[open=true,facing=north,half=bottom]"); // the screen sits at the back of the opening
                 default -> {
-                    put(x, y, 0, "air");
-                    put(x, y, 1, "glass_pane[east=true,west=true]");
+                    put(x, y, 0, "glass_pane[east=true,west=true]");
                     for (int s : new int[] {x - 1, x + 1}) if (s >= 0 && s < w && s != doorX) put(s, y, -1, shutter);
                 }
             }
@@ -445,7 +441,7 @@ public final class Medieval {
                 put(x, 1, 0, "air");
                 put(x, 2, 0, "air");
                 put(x, 3, 0, c.lintel());
-                put(x, 0, 1, noise(seed, 24, x) < 50 ? "barrel[facing=up]" : "decorated_pot");
+                put(x, 0, 1, noise(seed, 24, x) < 50 ? "mechanical:storage_barrel[facing=up]" : "decorated_pot");
                 if (flush[x]) put(x, 3, -1, (x % 2 == 0 ? cloth : "white") + "_wool"); // a striped awning
             } else desertWindow(x, 2, 2, win, shutter, c, w, doorX);
         }
@@ -565,13 +561,13 @@ public final class Medieval {
                 if (towerX >= 0 && x >= towerX && x <= towerX + 2 && z >= d - 3) continue;
                 int n = noise(seed + x, 28, z);
                 if (z == 1 && n < 30) put(x, deck + 1, z, DESERT_POTS[n % DESERT_POTS.length]);
-                else if (n > 93) put(x, deck + 1, z, "barrel[facing=up]");
+                else if (n > 93) put(x, deck + 1, z, "mechanical:storage_barrel[facing=up]");
                 else if (rug && z >= 2 && z <= 3 && Math.abs(x - w / 2) <= 1) put(x, deck + 1, z, cloth + "_carpet");
             }
         if (!h.shop() && noise(seed, 33, 0) < 50) for (int z = 2; z <= d - 3; z++) put(w / 2, 0, z, cloth + "_carpet"); // a runner on the floor
         int job = job(h, seed);
-        if (h.shop() || job >= 0 && noise(seed, 10, 1) < 35)
-            sign(doorX > w / 2 ? 0 : w - 1, 2, -1, noise(seed, 10, 0) < 50 ? "spruce" : "jungle", job >= 0 ? TRADES[job] : "Goods");
+        if (job >= 0 && (h.shop() || noise(seed, 10, 1) < 35))
+            sign(doorX > w / 2 ? 0 : w - 1, 2, -1, noise(seed, 10, 0) < 50 ? "spruce" : "jungle", TRADES[job]);
         put(w / 2, 3, d / 2, "lantern[hanging=true]");
         put(w / 2, 7, d / 2, "lantern[hanging=true]");
         furnish(h, 0, doorX, seed);
@@ -641,7 +637,7 @@ public final class Medieval {
 
     /** The work block a house gets, as an index into JOBS, or -1: every shop, most houses wide enough for one. */
     private static int job(House h, int seed) {
-        return h.w() >= 5 && (h.shop() || noise(seed, 17, 0) < 70) ? noise(seed, 18, 0) % JOBS.length : -1;
+        return h.w() >= 4 && (h.shop() || noise(seed, 17, 0) < 70) ? noise(seed, 18, 0) % JOBS.length : -1;
     }
 
     /** A hanging sign on the wall behind it (+z), its words written later by {@link #writeSigns}. */
@@ -703,7 +699,7 @@ public final class Medieval {
             home().work()[0] = origin.offset(new BlockPos(other, 0, d - 2).rotate(rotation));
             jobs++;
         }
-        if (w >= 5 && d >= 6) put(other, 0, d - 3, noise(seed, 19, 0) < 50 ? "chest[facing=" + (other == 1 ? "east" : "west") + "]" : "barrel[facing=up]");
+        if (w >= 5 && d >= 6) put(other, 0, d - 3, noise(seed, 19, 0) < 50 ? "chest[facing=" + (other == 1 ? "east" : "west") + "]" : "mechanical:storage_barrel[facing=up]");
         if (w >= 7) { // a table under the lamp, a stool either side
             put(w / 2, 0, d / 2, "spruce_fence");
             put(w / 2, 1, d / 2, "spruce_pressure_plate");
@@ -711,11 +707,11 @@ public final class Medieval {
             put(w / 2 + 1, 0, d / 2, "spruce_stairs[facing=east]");
             if (other != doorX) put(other, 0, 2, "crafting_table");
         }
-        if (w >= 5 && d >= 7) {
+        if (w >= 5 && d - 7 > front) {
             // five steps from the ground floor (top at 0) up to the first floor (top at 5), rising toward the street
             for (int k = 0; k <= 4; k++) {
                 put(side, k, d - 2 - k, "spruce_stairs[facing=north]");
-                for (int y = k + 1; y <= k + 2; y++) put(side, y, d - 2 - k, "air"); // head room, through the floor above
+                for (int y = k + 1; y <= k + 3; y++) put(side, y, d - 2 - k, "air"); // head room, through the floor above
             }
             int n = 0, most = w <= 5 ? 2 : 3;
             for (int x = 1; x < w - 1 && n < most; x++) // beds along the back wall upstairs, clear of the stair
@@ -725,8 +721,8 @@ public final class Medieval {
                 }
             put(other, 5, front + 2, "chest[facing=" + (other == 1 ? "east" : "west") + "]");
             if (h.storeys() > 1) { // the attic floor is for storage
-                put(other, 9, d - 2, "barrel[facing=up]");
-                put(other, 9, d - 3, "barrel[facing=up]");
+                put(other, 9, d - 2, "mechanical:storage_barrel[facing=up]");
+                put(other, 9, d - 3, "mechanical:storage_barrel[facing=up]");
             }
         } else if (d >= 5) bed(side, 0, d - 2, colour);
     }
@@ -793,8 +789,8 @@ public final class Medieval {
     /** Clutter in a back yard, one cell. */
     public Medieval yardThing(int kind) {
         switch (kind) {
-            case 0 -> put(0, 0, 0, "barrel[facing=up]");
-            case 1 -> { put(0, 0, 0, "barrel[facing=up]"); put(0, 1, 0, "barrel[facing=north]"); }
+            case 0 -> put(0, 0, 0, "mechanical:storage_barrel[facing=up]");
+            case 1 -> { put(0, 0, 0, "mechanical:storage_barrel[facing=up]"); put(0, 1, 0, "mechanical:storage_barrel[facing=north]"); }
             case 2 -> put(0, 0, 0, "hay_block");
             case 3 -> put(0, 0, 0, "composter");
             case 4 -> put(0, 0, 0, style == Style.DESERT ? "decorated_pot" : "oak_log[axis=x]");
@@ -824,10 +820,10 @@ public final class Medieval {
             String stripe = x % 2 == 0 ? colour : "white";
             for (int z = 0; z <= 2; z++) put(x, 3, z, stripe + "_wool");
         }
-        put(1, 0, 0, "barrel[facing=up]");
+        put(1, 0, 0, "mechanical:storage_barrel[facing=up]");
         put(2, 0, 0, "spruce_slab[type=top]");
         put(1, 0, 2, goods % 2 == 0 ? "hay_block" : "pumpkin");
-        put(2, 0, 2, goods % 2 == 0 ? "melon" : "barrel[facing=north]");
+        put(2, 0, 2, goods % 2 == 0 ? "melon" : "mechanical:storage_barrel[facing=north]");
         return this;
     }
 
@@ -875,7 +871,7 @@ public final class Medieval {
         put(3, 0, 3, "smithing_table");
         put(w - 2, 0, 1, "grindstone[face=floor,facing=north]");
         put(w - 2, 0, 3, "water_cauldron[level=3]");
-        put(4, 0, 3, "barrel[facing=up]");
+        put(4, 0, 3, "mechanical:storage_barrel[facing=up]");
         put(4, 2, 0, "lantern[hanging=true]");
         chimney(1, d - 2, 10);
         bed(3, 0, d - 2, "brown"); // the smith sleeps in the back room
@@ -917,12 +913,12 @@ public final class Medieval {
             String f = x == 1 ? "east" : "west";
             put(x, 0, 1, "chest[facing=" + f + "]");
             put(x, 0, 2, "chest[facing=" + f + "]");
-            put(x, 0, 3, "barrel[facing=up]");
-            put(x, 1, 3, "barrel[facing=up]");
+            put(x, 0, 3, "mechanical:storage_barrel[facing=up]");
+            put(x, 1, 3, "mechanical:storage_barrel[facing=up]");
             put(x, 0, 6, "hay_block");
-            put(x, 0, 7, "barrel[facing=north]");
+            put(x, 0, 7, "mechanical:storage_barrel[facing=north]");
         }
-        for (int x = 2; x <= 6; x++) if (x != 4) put(x, 0, 7, x % 2 == 0 ? "hay_block" : "barrel[facing=up]");
+        for (int x = 2; x <= 6; x++) if (x != 4) put(x, 0, 7, x % 2 == 0 ? "hay_block" : "mechanical:storage_barrel[facing=up]");
         put(4, 3, 4, "lantern[hanging=true]");
         // the loft door and the hoist over it
         int loft = desert ? 6 : 5;
@@ -964,9 +960,9 @@ public final class Medieval {
             put(x + 1, 1, -3, "spruce_pressure_plate");
             put(x + 2, 0, -3, "spruce_stairs[facing=north]");
         }
-        put(8, 0, -1, "barrel[facing=up]");
-        put(8, 1, -1, "barrel[facing=north]");
-        put(0, 0, -1, "barrel[facing=up]");
+        put(8, 0, -1, "mechanical:storage_barrel[facing=up]");
+        put(8, 1, -1, "mechanical:storage_barrel[facing=north]");
+        put(0, 0, -1, "mechanical:storage_barrel[facing=up]");
         return this;
     }
 

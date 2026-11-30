@@ -197,6 +197,20 @@ def main():
             "random_sequence": f"mechanical:blocks/{block}"})
         w(D / f"mechanical/recipe/{block}.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
                                                   "key": key, "result": {"id": M + block}})
+    # the town's Storage Barrel (village/StorageBarrel.java): the vanilla barrel without its fisherman's job site, so a town
+    # stocked with barrels keeps its trades; it looks like the vanilla one and swaps for it either way
+    sb = "storage_barrel"
+    lang[f"block.mechanical.{sb}"] = "Storage Barrel"
+    tag_add(D / "minecraft/tags/block/mineable/axe.json", M + sb)
+    w(D / f"mechanical/loot_table/blocks/{sb}.json", {"type": "minecraft:block", "pools": [{
+        "rolls": 1, "condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": M + sb}]}],
+        "random_sequence": f"mechanical:blocks/{sb}"})
+    for name, frm, to in ((sb, V + "barrel", M + sb), ("barrel_from_storage_barrel", M + sb, V + "barrel")):
+        w(D / f"mechanical/recipe/{name}.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": [frm], "result": {"id": to}})
+    turns = {"down": {"x": 180}, "east": {"x": 90, "y": 90}, "north": {"x": 90}, "south": {"x": 90, "y": 180}, "up": {}, "west": {"x": 90, "y": 270}}
+    w(A / f"blockstates/{sb}.json", {"variants": {f"facing={f},open={str(o).lower()}": {"model": "minecraft:block/barrel" + ("_open" if o else ""), **r}
+                                                  for f, r in turns.items() for o in (False, True)}})
+    w(A / f"items/{sb}.json", {"model": {"type": "minecraft:model", "model": "minecraft:block/barrel"}})
     w(lang_path, lang)
     print("town trades:", ", ".join(f"{p} ({sum(len(t) for t in l.values())})" for p, l in TRADES.items()))
 

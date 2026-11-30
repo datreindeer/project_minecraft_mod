@@ -59,6 +59,8 @@ public final class SkillsTest {
             noDupeUnstackable(h);
             perkUnlock(h);
             jewelryBonus(h);
+            combatXp(h);
+            otherXp(h);
             h.succeed();
         } catch (RuntimeException e) {
             e.printStackTrace();
@@ -254,6 +256,37 @@ public final class SkillsTest {
         for (int i = 0; i < 300; i++) h.assertTrue(!ore.roll(q), "level 9 never rolls the level 10 perk");
         Skills.addXp(q, Skill.MINING, Skills.xpForLevel(10) - Skills.xpForLevel(9));
         h.assertTrue(ore.unlocked(q) && Math.abs(ore.value(q) - 0.04) < 1e-9, "unlocked at level 10 with 4 %");
-        for (Skill s : Skill.values()) h.assertTrue(!Skills.perks(s).isEmpty(), "perks for " + s);
+        for (Skill s : Skill.values()) h.assertTrue(Skills.perks(s).isEmpty() == (s == Skill.MAGIC), "perks for every skill but Magic: " + s);
+    }
+
+    private static void combatXp(GameTestHelper h) {
+        ServerPlayer q = fresh(h, "fighter");
+        var level = h.getLevel();
+        h.assertTrue(Skills.totalLevel(q) == Skill.values().length, "a fresh player's total is one per skill");
+        var zombie = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(8, 1, 4));
+        q.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD));
+        int pays = SkillHooks.killXp(zombie); // a leader zombie spawns with extra health
+        zombie.hurtServer(level, level.damageSources().playerAttack(q), 1000F);
+        h.assertTrue(Skills.xp(q, Skill.MELEE) == pays && Skills.xp(q, Skill.MONSTER_HUNTING) == pays, "zombie with a sword pays Melee and Monster Hunting");
+        h.assertTrue(Skills.xp(q, Skill.ARCHERY) == 0, "no Archery from a sword");
+        var second = h.spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(8, 1, 6));
+        var bow = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW);
+        var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(level, q,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), bow);
+        int shot = SkillHooks.killXp(second);
+        second.hurtServer(level, level.damageSources().arrow(arrow, q), 1000F);
+        h.assertTrue(Skills.xp(q, Skill.ARCHERY) == shot && Skills.xp(q, Skill.MELEE) == pays, "a bow kill pays Archery only");
+    }
+
+    private static void otherXp(GameTestHelper h) {
+        ServerPlayer q = fresh(h, "mystic");
+        com.mechanical.folklore.Faith.offer(q, h.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1)), 5);
+        h.assertTrue(Skills.xp(q, Skill.FAITH) == 40, "a stump gift gives 40 Faith");
+        Skills.cooked(q, new net.minecraft.world.item.ItemStack(com.mechanical.Herbs.TEA_LEAVES.get()));
+        h.assertTrue(Skills.xp(q, Skill.HERBLORE) == 0, "tea leaves are no brew");
+        h.assertTrue(SkillHooks.isRemedy(new net.minecraft.world.item.ItemStack(com.mechanical.wildlife.mountain.MountainFauna.MARMOT_SALVE.get())), "a salve is a remedy");
+        var level = h.getLevel();
+        var at = h.absolutePos(new net.minecraft.core.BlockPos(2, 2, 2));
+        h.assertTrue(!level.addFreshEntity(new net.minecraft.world.entity.ExperienceOrb(level, at.getX(), at.getY(), at.getZ(), 5)), "no vanilla XP orbs");
     }
 }

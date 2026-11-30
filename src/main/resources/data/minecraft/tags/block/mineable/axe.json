@@ -596,6 +596,7 @@
     "mechanical:apiary_bench",
     "mechanical:counting_table",
     "mechanical:goldsmiths_bench",
-    "mechanical:music_stand"
+    "mechanical:music_stand",
+    "mechanical:storage_barrel"
   ]
 }

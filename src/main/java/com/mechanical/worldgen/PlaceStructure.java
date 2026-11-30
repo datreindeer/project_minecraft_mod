@@ -121,7 +121,11 @@ public final class PlaceStructure {
         }
         if (start.getPieces().getFirst() instanceof TribeVillageStructure.Piece placed) AgeRebuild.found(placed);
         BlockPos c = centre(start);
-        if (!town) Landmarks.add(level, kind, c.getX(), c.getZ()); // towns show as villages (Villages)
+        if (!town) Landmarks.add(level, kind, c.getX(), c.getZ());
+        else if (start.getPieces().getFirst() instanceof MedievalTownStructure.Piece) { // a town's outline is a village's (Villages), its sign a landmark
+            BlockPos m = start.getBoundingBox().getCenter();
+            Landmarks.add(level, "town", m.getX(), m.getZ());
+        }
         return null;
     }
 

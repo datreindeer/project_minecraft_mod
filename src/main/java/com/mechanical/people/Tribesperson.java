@@ -1138,8 +1138,8 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
 
     /** {@code player} took {@code offer} once (CaravanTrade): used up once, standing and advancements. */
     void traded(Player player, MerchantOffer offer) {
-        offer.increaseUses();
-        if (tribe() != null) tribe().addReputation(player, Tribe.TRADE);
+        if (!com.mechanical.skills.SkillPerks.TRADE_STOCK.roll(player)) offer.increaseUses();
+        CaravanTrade.traded(player, tribe());
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && Caravans.isGem(offer.getBaseCostA())) TribeVisits.award(sp, "caravan_gem");
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && role() == TribeRole.MINER) TribeVisits.award(sp, "miner_trade");
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && tribe() != null && role() == TribeRole.ELDER

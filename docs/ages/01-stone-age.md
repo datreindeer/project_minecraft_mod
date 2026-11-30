@@ -3787,3 +3787,25 @@ M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M
 - **Hover:** marken eller platsen under muspekaren lyser upp, och en ruta uppe till höger visar koordinater och vad som finns där.
 - **Legend** (knappen **Legend**): tribes, tribe-byar, byar och antal platser. Håll över en rad för att markera marken, klicka för att hoppa dit, scrolla om listan är lång.
 - **All tribes** visar alla kända tribes marker på en gång; **+** och **−** zoomar. Rutnätet visar regioner, och chunks när du är nära.
+
+## Skills och Total Level (v0.249.0)
+
+Vanillas Level är borta. XP-mätaren visar **Total Level** (summan av alla skills egna levels, utan smyckesbonus),
+och stapeln visar vägen till nästa level i den skill du tränade senast. **K** öppnar skill-sidan (två kolumner,
+pilar eller mushjul byter skill). XP-orbs finns inte, så **Mending** gör inget. **Enchanting Table** går inte att
+använda förrän Magic finns, och vanillas Anvil är redan låst. Förtrollningar som redan finns på saker verkar som förut.
+
+| Ny skill | XP | Förmåner (upplåsning, effekt per level) |
+|---|---|---|
+| Magic | ingen än | inga än |
+| Monster Hunting | döda ett monster: dess max-HP (1–500) | L10 skada mot monster +0,2 %; L40 extra drop 0,3 % (inte bossar eller mobs som plockar upp items) |
+| Trading | 10 per affär (villager, tribe, caravan) | L10 dubbel standing 0,4 %; L40 affären förbrukar inget lager 0,2 % (båda bara tribes/caravans) |
+| Husbandry | mata hungrigt djur för hand 5; matning mot tämjning 5, sista 40; vanilla-tämjning 40; naturlig födsel inom 24 block 25 | L10 maten sparas 0,4 %; L40 tvillingar 0,1 % |
+| Herblore | skära/plocka vild ört 8; salva, poultice eller potion i crafting 20; te från matlagning 10 | L10 +1 ört 0,4 %; L40 extra salva/poultice 0,2 % |
+| Faith | gåva vid Glimmering Stump 40; nytt väsen 100; offergåva på Offering Altar 150 | L10 +0,1 sikt (+10 vid 100); L40 dubbelt svar på en gåva 0,3 % |
+| Archery | kill med båge/crossbow: offrets max-HP | L10 skada +0,2 %; L50 kritisk träff (×1,5) 0,2 % |
+| Melee | kill med något i handen: offrets max-HP | L10 skada +0,2 %; L50 kritiskt slag (×1,5) 0,2 % |
+| Defense | 2 per skadepoäng (max 50 per träff) från mobs, med rustning eller blockat med sköld | L10 mindre skada från mobs 0,1 %; L40 skölden slits inte 0,3 % |
+
+Det gamla Faith-värdet (0–100, styr vad du ser) är separat från Faith-skillen. Inga smycken ger levels i de nya
+skillsen än. Advancement: **Jack of All Trades** (Total Level 100; alla börjar på 21).

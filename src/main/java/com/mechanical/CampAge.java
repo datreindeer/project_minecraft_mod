@@ -120,6 +120,11 @@ public final class CampAge extends SavedData {
             // a tribe's own fire is no player camp
             if (!level.getEntitiesOfClass(com.mechanical.people.Tribesperson.class, new AABB(fire).inflate(TRIBE_CHECK), t -> fire.equals(t.home())).isEmpty()) continue;
             if (data == null) data = get(level);
+            if (com.mechanical.village.Towns.townAt(level, fire) != null) { // a town's chimneys are no camp (and one counted before is forgotten)
+                Camp old = data.find(fire);
+                if (old != null && com.mechanical.village.Towns.townAt(level, old.centre) != null && data.camps.remove(old)) data.setDirty();
+                continue;
+            }
             Camp camp = data.find(fire);
             if (camp == null) camp = data.burn(fire, 0);
             burning.add(camp);
