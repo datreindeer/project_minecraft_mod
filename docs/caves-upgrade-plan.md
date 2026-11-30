@@ -1,7 +1,7 @@
 # Uppgradera grottor: plan
 
 TODO BIG #10. Bygger vidare på [underground-plan.md](underground-plan.md) (kyla, Miner, mörkrets väsen, kolsvarta grottor,
-smådjur) och [caves.md](caves.md) (tolv grottbiomer). Inget här är påbörjat. Faserna byggs i ordning, en i taget.
+smådjur) och [caves.md](caves.md) (tolv grottbiomer). Fas 1 och 2 är klara (se respektive fas). Faserna byggs i ordning, en i taget.
 
 Det som redan finns och ska återanvändas:
 - `UnlitTorchBlock` + `Wind.torchTick` (facklor som vinden släcker, tänds igen med fackla/Fire Drill/Flint and Steel).
