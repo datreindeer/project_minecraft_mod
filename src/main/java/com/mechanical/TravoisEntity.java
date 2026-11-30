@@ -287,6 +287,10 @@ public class TravoisEntity extends Entity {
             player.sendOverlayMessage(Component.translatable("message.mechanical.wagon.log_full"));
             return;
         }
+        if (log.thick() || log.leaning()) {
+            player.sendOverlayMessage(Component.translatable("message.mechanical.wagon.log_no_room"));
+            return;
+        }
         if (log.size() > logMax()) {
             player.sendOverlayMessage(Component.translatable("message.mechanical.wagon.log_too_long", logMax()));
             return;

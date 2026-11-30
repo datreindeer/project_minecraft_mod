@@ -232,15 +232,16 @@ def glow_layer(mask, look):
     return img
 
 
-for i, look in enumerate(LOOKS):
-    seed = 9100 + i * 31
-    stone(look, seed, "side").save(TEX / f"waystone_{look}_side.png")
-    stone(look, seed + 1, "top").save(TEX / f"waystone_{look}_top.png")
-    stone(look, seed + 2, "base").save(TEX / f"waystone_{look}_base.png")
-    carve(stone(look, seed + 3, "side"), LOWER, look).save(TEX / f"waystone_{look}_front_lower.png")
-    carve(stone(look, seed + 4, "side"), UPPER, look).save(TEX / f"waystone_{look}_front_upper.png")
-    carve(stone(look, seed + 5, "side"), MIDDLE, look).save(TEX / f"waystone_{look}_front_middle.png")
-    glow_layer(MIDDLE, look).save(TEX / f"waystone_{look}_glow_middle.png")
-    glow_layer(LOWER, look).save(TEX / f"waystone_{look}_glow_lower.png")
-    glow_layer(UPPER, look).save(TEX / f"waystone_{look}_glow_upper.png")
-print("waystone textures ok")
+if __name__ == "__main__":
+    for i, look in enumerate(LOOKS):
+        seed = 9100 + i * 31
+        stone(look, seed, "side").save(TEX / f"waystone_{look}_side.png")
+        stone(look, seed + 1, "top").save(TEX / f"waystone_{look}_top.png")
+        stone(look, seed + 2, "base").save(TEX / f"waystone_{look}_base.png")
+        carve(stone(look, seed + 3, "side"), LOWER, look).save(TEX / f"waystone_{look}_front_lower.png")
+        carve(stone(look, seed + 4, "side"), UPPER, look).save(TEX / f"waystone_{look}_front_upper.png")
+        carve(stone(look, seed + 5, "side"), MIDDLE, look).save(TEX / f"waystone_{look}_front_middle.png")
+        glow_layer(MIDDLE, look).save(TEX / f"waystone_{look}_glow_middle.png")
+        glow_layer(LOWER, look).save(TEX / f"waystone_{look}_glow_lower.png")
+        glow_layer(UPPER, look).save(TEX / f"waystone_{look}_glow_upper.png")
+    print("waystone textures ok")

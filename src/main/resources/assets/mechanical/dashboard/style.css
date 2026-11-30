@@ -244,3 +244,14 @@ tr.away td { color: var(--ash); }
 
 /* landmark icons in the legend and the readout (the same shapes the map draws) */
 .mark { width: 18px; height: 18px; flex: none; vertical-align: middle; margin-right: 6px; }
+
+/* NPC Tribes */
+.tab-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 24px; max-width: 1400px; margin-bottom: 16px; }
+.tab-head .tab-title { margin-bottom: 0; }
+.search { font: 15px var(--sans, inherit); color: var(--bone); background: var(--hide); border: 1px solid var(--seam); border-radius: 5px 8px 6px 7px; padding: 8px 12px; width: min(360px, 100%); }
+.search::placeholder { color: var(--ash); }
+.search:focus-visible { outline: 2px solid var(--ochre); outline-offset: 1px; }
+table.npc td.standing { white-space: normal; min-width: 160px; }
+.standing .pos { color: var(--moss); }
+.standing .neg { color: var(--blood); }
+.standing .nw { white-space: nowrap; }

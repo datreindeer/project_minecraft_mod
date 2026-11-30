@@ -1,5 +1,6 @@
 {
   "values": [
-    "mechanical:smoke"
+    "mechanical:smoke",
+    "mechanical:rift_drain"
   ]
 }

@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "look=mossy": {
+      "model": "mechanical:block/waystone_pylon_mossy"
+    },
+    "look=sand": {
+      "model": "mechanical:block/waystone_pylon_sand"
+    },
+    "look=frost": {
+      "model": "mechanical:block/waystone_pylon_frost"
+    },
+    "look=red": {
+      "model": "mechanical:block/waystone_pylon_red"
+    },
+    "look=dark": {
+      "model": "mechanical:block/waystone_pylon_dark"
+    },
+    "look=chalk": {
+      "model": "mechanical:block/waystone_pylon_chalk"
+    },
+    "look=grey": {
+      "model": "mechanical:block/waystone_pylon_grey"
+    }
+  }
+}

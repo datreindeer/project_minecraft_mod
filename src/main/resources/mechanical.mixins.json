@@ -26,7 +26,8 @@
     "ServerSelectionListMixin",
     "OnlineServerEntryMixin",
     "SectionCompilerTimingMixin",
-    "FirstPersonHandsAndItemsMixin"
+    "FirstPersonHandsAndItemsMixin",
+    "HeldToolMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -170,17 +170,23 @@ public final class TreeChopping {
 
     /** One chop's blow if the cooldown allows: the heavy swing, the sound and chips at {@code at}. No progress is kept; true if it struck. */
     static boolean swing(ServerLevel level, Player player, InteractionHand hand, BlockPos at, BlockState state) {
+        if (!swing(level, player, hand, at, CHOP_TICKS)) return false;
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state.getBlock() instanceof StumpBlock ? Blocks.OAK_LOG.defaultBlockState() : state),
+                at.getX() + 0.5, at.getY() + 0.6, at.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0.05);
+        return true;
+    }
+
+    /** The swing and sound alone, {@code ticks} long (which also says how it is drawn, client/AxeChopClient). */
+    static boolean swing(ServerLevel level, Player player, InteractionHand hand, BlockPos at, int ticks) {
         long now = level.getGameTime();
         Long last = LAST_CHOP.get(player);
-        if (last != null && now - last < CHOP_TICKS) return false;
+        if (last != null && now - last < ticks) return false;
         LAST_CHOP.put(player, now);
 
         RandomSource random = level.getRandom();
         // slow, heavy swing
-        player.swing(hand, new net.minecraft.world.item.component.SwingAnimation(net.minecraft.world.item.SwingAnimationType.WHACK, CHOP_TICKS), true);
+        player.swing(hand, new net.minecraft.world.item.component.SwingAnimation(net.minecraft.world.item.SwingAnimationType.WHACK, ticks), true);
         level.playSound(null, at, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 0.9F, 0.6F + random.nextFloat() * 0.2F);
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state.getBlock() instanceof StumpBlock ? Blocks.OAK_LOG.defaultBlockState() : state),
-                at.getX() + 0.5, at.getY() + 0.6, at.getZ() + 0.5, 6, 0.25, 0.2, 0.25, 0.05);
         return true;
     }
 

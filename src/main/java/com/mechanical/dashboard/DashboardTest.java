@@ -97,6 +97,7 @@ public final class DashboardTest {
             int lx = mine.getAsJsonObject("label").get("x").getAsInt() >> 4, lz = mine.getAsJsonObject("label").get("z").getAsInt() >> 4;
             check(h, Clans.get(server).all().stream().anyMatch(c -> c.territory().contains(ChunkPos.pack(lx, lz))), "the label is inside a tribe's land");
             check(h, m.getAsJsonArray("fires").size() >= 1 && m.has("players"), "the map lists the tribe's pit");
+            npcTribes(h);
         } finally {
             remove.run();
         }
@@ -134,6 +135,32 @@ public final class DashboardTest {
         mapColours(h);
         failingWritesStayBounded(h);
         h.succeed();
+    }
+
+    /** A tribe village with one hunter living in it shows in /api/npc-tribes: loaded, counted by role, with the test tribe's standing. */
+    private static void npcTribes(GameTestHelper h) {
+        var level = h.getLevel();
+        BlockPos centre = h.absolutePos(new BlockPos(10, 1, 10));
+        var village = new com.mechanical.people.AgeRebuild.Village(centre, 12345L, 0, 0, List.of());
+        var villages = com.mechanical.people.AgeRebuild.Villages.get(level).villages;
+        villages.add(village);
+        var p = com.mechanical.people.People.TRIBESPERSON.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        try {
+            p.setup(com.mechanical.people.TribeRole.HUNTER, centre, village.tribe, false);
+            p.setPos(centre.getX() + .5, centre.getY(), centre.getZ() + .5);
+            level.addFreshEntity(p);
+            JsonObject t = null;
+            for (var e : JsonParser.parseString(Snapshot.npcTribes(level.getServer())).getAsJsonArray())
+                if (e.getAsJsonObject().get("mapId").getAsString().equals("npc:" + centre.asLong())) t = e.getAsJsonObject();
+            check(h, t != null, "npc-tribes lists the village");
+            check(h, t.get("kind").getAsString().equals("village") && t.get("stage").isJsonNull() && t.get("stock").isJsonNull(), "a tribe village has no stage or stock");
+            check(h, t.get("loaded").getAsBoolean() && t.getAsJsonObject("people").get("total").getAsInt() == 1
+                    && t.getAsJsonObject("people").getAsJsonObject("roles").get("hunter").getAsInt() == 1, "its hunter is counted");
+            check(h, t.getAsJsonObject("standing").size() == Clans.get(level.getServer()).all().size(), "every player tribe's standing is listed");
+        } finally {
+            p.discard();
+            villages.remove(village);
+        }
     }
 
     private static Set<Long> chunks(int... xz) {

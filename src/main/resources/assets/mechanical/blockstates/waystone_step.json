@@ -1,0 +1,109 @@
+{
+  "variants": {
+    "facing=north,look=mossy": {
+      "model": "mechanical:block/waystone_step_mossy"
+    },
+    "facing=east,look=mossy": {
+      "model": "mechanical:block/waystone_step_mossy",
+      "y": 90
+    },
+    "facing=south,look=mossy": {
+      "model": "mechanical:block/waystone_step_mossy",
+      "y": 180
+    },
+    "facing=west,look=mossy": {
+      "model": "mechanical:block/waystone_step_mossy",
+      "y": 270
+    },
+    "facing=north,look=sand": {
+      "model": "mechanical:block/waystone_step_sand"
+    },
+    "facing=east,look=sand": {
+      "model": "mechanical:block/waystone_step_sand",
+      "y": 90
+    },
+    "facing=south,look=sand": {
+      "model": "mechanical:block/waystone_step_sand",
+      "y": 180
+    },
+    "facing=west,look=sand": {
+      "model": "mechanical:block/waystone_step_sand",
+      "y": 270
+    },
+    "facing=north,look=frost": {
+      "model": "mechanical:block/waystone_step_frost"
+    },
+    "facing=east,look=frost": {
+      "model": "mechanical:block/waystone_step_frost",
+      "y": 90
+    },
+    "facing=south,look=frost": {
+      "model": "mechanical:block/waystone_step_frost",
+      "y": 180
+    },
+    "facing=west,look=frost": {
+      "model": "mechanical:block/waystone_step_frost",
+      "y": 270
+    },
+    "facing=north,look=red": {
+      "model": "mechanical:block/waystone_step_red"
+    },
+    "facing=east,look=red": {
+      "model": "mechanical:block/waystone_step_red",
+      "y": 90
+    },
+    "facing=south,look=red": {
+      "model": "mechanical:block/waystone_step_red",
+      "y": 180
+    },
+    "facing=west,look=red": {
+      "model": "mechanical:block/waystone_step_red",
+      "y": 270
+    },
+    "facing=north,look=dark": {
+      "model": "mechanical:block/waystone_step_dark"
+    },
+    "facing=east,look=dark": {
+      "model": "mechanical:block/waystone_step_dark",
+      "y": 90
+    },
+    "facing=south,look=dark": {
+      "model": "mechanical:block/waystone_step_dark",
+      "y": 180
+    },
+    "facing=west,look=dark": {
+      "model": "mechanical:block/waystone_step_dark",
+      "y": 270
+    },
+    "facing=north,look=chalk": {
+      "model": "mechanical:block/waystone_step_chalk"
+    },
+    "facing=east,look=chalk": {
+      "model": "mechanical:block/waystone_step_chalk",
+      "y": 90
+    },
+    "facing=south,look=chalk": {
+      "model": "mechanical:block/waystone_step_chalk",
+      "y": 180
+    },
+    "facing=west,look=chalk": {
+      "model": "mechanical:block/waystone_step_chalk",
+      "y": 270
+    },
+    "facing=north,look=grey": {
+      "model": "mechanical:block/waystone_step_grey"
+    },
+    "facing=east,look=grey": {
+      "model": "mechanical:block/waystone_step_grey",
+      "y": 90
+    },
+    "facing=south,look=grey": {
+      "model": "mechanical:block/waystone_step_grey",
+      "y": 180
+    },
+    "facing=west,look=grey": {
+      "model": "mechanical:block/waystone_step_grey",
+      "y": 270
+    }
+  }
+}

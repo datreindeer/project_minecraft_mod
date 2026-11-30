@@ -1,0 +1,171 @@
+- Stora saker
+
+✅ 1. Level system för varje "skill". Det ska inte begränsa utan ge förmåner. tex level 10 mining har en chans att droppa extra ores.  Ringar och Amuletter kan ge + x levels av en skill tex.
+	> Smithing
+	> Mining
+	> Farming
+	> Fishing
+	> Slaughter
+	> Woodcutting
+	> Gold Smithing (jewelery?)
+	> och fler
+	Det ska vara en ny GUI sida som visar alla skills. 
+
+✅ 2. Dynamiska tools
+	Varje tool man gör kan sättas ihop på flera sätt och materialen man använder avgör durability, speed, damage, osv
+	begränsningar finns så som flint kan bara använda sig av trä toolrod, medans steel tex kan använda alla olika upp till steel tool tod. (vi får göra så varje metall har dessa items
+	Vi kan behöva bygga om toolstation så man får en UI där man väljer tool typ på vänster sidan och rutorna där man lägger input ändras efter vad man valt med bakgrunder på slotten så man tydligt ser vad man lägger in.
+	Högersidan visar det klara toolet + dens stats och vad varje del bidrar med.
+	
+3. Nya "typer" av varelser
+
+	Vi har stammar som är människor, låt oss expandera det lite
+	* Orc - Aggressiva krigare, neutrala eller lägre vid start och blir lätt arga. Bor i specifika biomes och erbjuder items som bara dom har tillgång till.
+	* Goblins - 
+	* Fairy - Lojala flygande.
+	* Teemo likt små varelser, dom är scouts och älskar att plocka/äta svampar, dom planterar också en ny unik typ av svamp som sprider ett moln av gift om man går/slår på den, gäller alla mobs förutom Temmos. Ger man dom blommor blir dom glada. Dom bor i skogar.
+	
+	* Knights (Vandrande och senare Castles) Alla knights är i samma "stam". 
+	Det finns 1 "huvud stad" med ett slott och en Kung i med riktigt svåra quests med unika rewards per värld. Dom har också "camps" lite mer avancerade än tribes camps. 
+	Dom har också små städer (vilket deras camps alltid har vägar till minst 1) 
+	Dom små städerna har ingen murar men det är som en village fast lite mer avancerad och detaljerad.
+	Huvudstaden har en hög mur runt staden.
+	Huvudstaden har en helt custom mark och så vidare så att inte random structures eller träd kan förekomma där vi inte vill ha dom, viktigt bara att det smälter in i terrängen.
+	Knights har Svart/mörkgrå armor (custom models.) Dom har sköljdar i samma metall/färg och långa svärd eller crossbows.
+	Deras "små städer" har en waystone/portal/eller något annat magiskt i mitten som är hårdlinkad till huvudstaden. MEN krävs att man har en 75+ standing med dom. 
+	Deras städer har invånare med avancerad AI så dom "lever" och "arbetar" om dagarna. 
+	Invånarna har stort fokus på mining, farming, woodcutting, fishing. en blacksmith som man kan trade med (dyra iron + saker. random per stad)
+	Knights vakterna har olika roller, crossbows som vaktar uppe i torn. Vakter vid porten och patrulerar städerna.
+	
+✅ 4. En JEI typ av recept "kollare" tryck R på ett item för att få recept. tryck U för att kolla usage.
+
+✅ 5. Gör en Karta inne i spelet likt serverns webkarta (keybind M)
+	Man ska kunna se det klienten har laddat, Man ser sig själv och stammen på kartan. Annars är allt samma
+	
+6. Vanilla Villager upgrade
+	* Jag vill att vanilla villager ska få en liten "upgrade". Deras byar ska bli snyggare, större, bättre. 
+	Dom ska få en mur runt sitt område med torn i hörnen (så staden blir en rektangel.
+	Vi byter ut iron golems mot villager vakter. Dom har svärd eller pilbåge. 
+	Varje stad blir som en tribe stam så man kan interact med dom så kan man blir mer vänner osv.
+	Det ska finnas en "borgmästare" i varje stad, han kan erbjuda dig quests mot villager unika rewards.
+	Dom andra villagers som har ett jobb utför det om dagarna likt nu och deras trade är som vanliga att ju mer man köper av dom desto bättre saker får man(dom levlar up).
+	Dom behöver också arbetare som inte säljer saker så som woodcutter, miner och andra arbetare som håller igång staden.
+	Det finns 1-2 portar i muren med en stor gate med vakter. Tar man sönder något innanför stadens mark går repuation ner.
+	Vid under 0 så vill dom inte längre trade med dig längre och borgmästaren vill inte prata med dig.
+	vid -25/50 så blir dom arga ifall du försöker gå in i staden och vakterna kommer attackera ifall du går in.
+	Varje dag man är negativ får man lite + tills den stannar på 0.
+
+	* Många fler olika typer av villager, en chans för varje typ (vissa är mer rare)
+	
+✅ 7. Dynamiska Pilar
+	* varje pils material påverkar pilens egenskaper, vikt(hur mycket den sjunker), hastighet, skada + dom olika extra egenskaper som vissa material ger.
+	* Varje pil måste då ritas rätt i världen och på bow/crossbow
+	
+8. Växande stammar 2.0
+	* Stammar ska växa så länge dom har material för det. Dom behöver och en viss antal mat för att kunna upgradera. 
+	* när dom bygger sin första palisade, så blir dom inte klara förens hela cirkeln är klar. om det är block ivägen hugger dom sönder det / hugger ner träden i vägen.
+	* Lägg till i websidan där man kan se en översikt över alla npc stammar, (sök också) här ser man deras ledare, antal medlämmar, deras resurser osv.
+	* Lägg till barn npcer. Stammer växer och det kommer barn (varje familj måste ha ett eget hem) I framtiden så sover dom inte längre vid brasen utan i egna hem/skydd
+	* Efter palisade steget (3?) är klar så börjar dom planera en större by. Detta är ett stort steg och tar 1-2 månader att bli klart. Dom byter ut campfire till fire pit.
+	* Dom bygger nu en större/grövre mur några block utanför deras palisade. (marken utökas i takt med upgradering av stam). Dom börjar sätta ut facklor som dom tänder igen om dom slocknar.
+	* Ju större dom blir desto mer traders har dom också. Ibland skickar dom en caravan med traders till deras friendly grannar.
+	* när dom gräver eller tar sönder saker hamnar det i den npc's "inventory". Den går sedan och lämnar sakerna i deras warehouse. Det är deras resurser, om dom ska bygga något måste det finnas i inventory och om det fattars så msåte dom få tag på det.
+	* NPC ska bryta block på samma vis som spelare, samma hastighet, beroende på tool. man ser att dom hugger sönder och blocket droppas, dom hår fram och tar upp den, Både när dom expanderar men också när dom bygger vägar. 
+	* När dom bygger (hus, vägar, murar etc etc) så rensar dom ytan först, hugger sönder det som måste tas bort så att det är plant för bygget. Är det ett träd i vägen hugger dom ner den likt en spelare, den faller och dom hugger upp stocken.
+	* När dom bygger vägar specifikt så är det en npc som hugger marken/träd,blommor,småstenar allt som är i vägen och den andra lägger ut block. *
+	* har man en 75+ relation ska mna kunna hyra "jägare" som följer med dig. Du betalar dom per dag, när dagen är slut så frågar dom om dom ska gå hem igen eller så kan du betala för 1 dag till.
+	
+9. Autouppdatera vid uppstart av moddet.
+	* vi post ska den kolla om det finns en ny uppdatering om den hittar en så uppdaterar den och startar om.
+	
+10. Upgradera grottor
+	* just nu är grottor ganska basic och tråkiga. hur kan vi göra det roligare?
+	* mer mobs som bara finns under marken
+	* vanliga torches slocknar i världen och i handen under en viss Y värde. (dåligt med syre). Kräver en högre tier torch så som en lantern.
+	* Veins med ores + raw ores blocks. 
+	* Mer misc clutter som gör det roligt. 
+	
+	* Stor request. men jag vill utöka -Y just nu är bedrock på y -60 till -64 jag vill att vid -60 ska det börja komma ett bedrock likt stenblock (som inte är bedrock men svart hård sten.) 
+	vid -80 ska vi göra så "nether" kommer under. Taket av nether och sedan går det ner under liksom. 
+	Det svåra men bra skulle vara att Klienten slutade rendera block över dig när du kommer tillräckligt långt ner. Så att man inte behöver rendera nether delen / deep cave / overworld delarna samtidigt.
+	
+	
+11. Upgradera blood moon.
+	Just nu är det typ bara en röd himel/måne och det kommer horde
+	* Mer visuell himmel som är blod röd. 
+	* Månen ska lysa starkare med rött sken
+	* Dimma på marken vilket förhindrar spelare att se långt
+	* Speciella mobs som bara finns då (unika drops som behövs för quests i framtiden.)
+	
+12. Realistik world gen terrain.
+	* Mer smooth mark men ändå höga berg.
+	* Se över alla biomes och gör dom bättre,roligare och mer realistika
+	
+13. Fler skills
+	* Ta bort vanilla Level och gör om det till en Total Level av alla skills
+	* Magic/Enchanting - detta kommer vi använda för enchantments i framtiden
+	* Monster Hunting - xp för att döda monster
+	* Trading - xp för att sälja / köpa saker
+	* Husbandry - xp för att ta hand om djur, mata, see till att dom breedar osv.
+	* Herblore - Potion making eller liknande.
+	* Faith - xp för att bidra till sin Faith / interact med faith relaterade saker.
+	* Archery - xp för att döda med pilbåge/crossbow relaterade vapen.
+	* Melee - xp för att döda med melee vapen.
+	* Defense - xp för att blocka med sköld eller ta skada med armor på sig.
+	
+	
+14. Hugga ner träd.
+	* hugga animation plus break animation likt sågning av stock. om möjligt, gör så man kan "såga" ner ett träd också.
+	* är trädet 2x2 (dark oak, jungle osv) ska "hålet" i stocken gå igenom alla 4 block uträknat med hur lång tid det tar.
+	* är det 2x2 eller mer än 1 block så ska dom "sitta" ihop likt trädet var när det stod upp. 
+	* Ett fallande träd ska falla igenom löv, buskage, bamboo osv och landa på marken om möjligt. ett jättestort träd kan fällas på andra små träd så dom också går sönder. (mer realistikt) Just nu kan ett jungle träd 2x2 delas upp i 4 1x1 pelare och också landa ovanpå en bambu pinne som sticker upp långt upp. 
+	* Försöka räkna ut så träden "landar" där den slår i. slår 5 block upp i stock i en sten så ska den "landa" i den vinkeln och positionen som den slog i.
+	
+15. Ge öar/kontinenter namn. som syns på kartan, kanske en disktret notifaction när man går in i en ny.	
+
+✅ 16. Shaders med tex Iris gör så att det inte längre är kolsvart. går det lösa?
+
+✅ 17. Waystone + Stone Watchers 
+	* plattformen måste se mer magisk och coolare. Animerade block osv 
+	Själva stenen borde ha en magisk "gemstone" i sig som skiner och pulserar ut magiska partiklar osv.
+	* en npc med magiska krafter, som vakar över stenen. ny tribe vid namn "Stone Watchers" varje sten har en npc som har både quests(mycket svåra) och säljer/köper magiska saker. 
+	 NPC måste vara cool med mycket partiklar (kanske custom, samma som stenen har.)
+	
+✅18. Large Corrupt Waystones.
+	* Stora waystones, själva stenen är 2x2 tjock och hög med sprickor och magi som sprutar ut. 
+	* Den är röd och svart tema
+	* Det är 4-8 Stone Watchers runt om som står i runt stenen och fokuserar deras magi mot stenen för att försöka få den stabil.
+	* Det finns 1 till Stone watcher som är "Ledaren" han går det prata med om man har klara quest 5 i stone watcher questerna annars säger han att man måste backa för det är farlig. 
+	Går man fram/högerklickar på waystonen ändå så kastar han magi på dig som gör att du inte kan röra dig, du börjar sväva upp och han "drainar" ditt hp ner till 1hp och kastar iväg dig (du tar inte fall damage här).
+	går man fram igen så säger han att han varnade dig och och denna gång kommer du dö av drainen. 
+	Han blir lugn igen när man klarat quest 5.
+	
+	* Ibland så kommer det ut flygande monster ifrån stenens sprickor. Ledaren fånger dom direkt och drainar deras liv. Han kan fånga flera stycker i taget. När dom kommer ner till 0 så sprängs dom av magi.
+	* all magi runt dom här stenarna är röda och svarta. Det är dark magic här.
+	* gör så det blir mörkt runt dig ju närmare du går.
+	* alla watchers kan inte bli dödade. 
+	
+	* Denna sten ska i fram tiden leda till en annan dimension.
+	* Detta är en inspiration från Oblivion gates
+    * Quest 10 för waystone watchers ska vara att döda den nya dimensions bossen.
+    * Corrupt waystone ska skjuta upp till världen topp likt beacons. 
+    * Waystone watchers dödar monster
+	
+19. Corrupt waystone dimensionen
+	* Blodröd / svart liquid som fyller hela världen.
+	* unika block med fokus på brick. Det finns bara en tydlig väg och man kan inte hugga sönder något.
+	* Om det är möjligt gör så att spelare inte kan sätta ut block här. (En magi stoppar dig)
+	* Stoppar spelare från att lämna ön
+	* Himlen ska vara speciell också + det finns ingen måne eller sol utan det är ett corrupt öga likt sauron som kollar på dig. Tiden står still och det är inte allt för mörkt här men det finns lysande saker i världen.
+	* En svart / blod röd tema "ö" likt the end start ön. 
+	* Denna dimension ska vara stam "instance" så varje ny stam som går in i portalen kommer till en egen "ö"
+	* ön ska ha unika monster som blir svårare ju längre in man går.
+	* Det blir typ som en dungeon fast en ö med ett enormt Slott/borg i slutet med en slut boss. 
+	* Går man in kommer man inte ut om man inte dör / dödar bossen vilket ska skapa en stable waystone i mitten av bossrummet. 
+	* Lyckas man teleportera genom den stable waystone ska den currupt waystone i vanliga värden(den man gick in igenm) bli en stable waystone. Ledaren tackar dig för hjälpen och hjältemodet och ger dig 2st "stable waystones" 
+	En egen typ av waystone som inte har en stor plattform. Spelare kan sätta ner dom var dom vill och dom synkas. (Krav att man är i samma stam som klarade bossen tidigare)
+	* Bossen ska vara ett stort monster med ett öga likt "solen". Ska vara svårt att döda honom.
+	* Quest 10 för waystone watchers ska vara att döda den nya dimensions bossen och reward är då dom stenarna ovan.
+    * varje misslyckat försök(en i stammen dör där inne) gör att marken runt stenen i overworld sprider corrupt, 10 nivåer, kan ta över stor del av marken runt om. 
+    förlorar man vid försök 10:(alla stammedlemmar inne i dimensionen teleporteras ut) Då säger watcherna runt om att dom inte kan hålla det längre. Ledaren skjuter en stråle på alla hans "kompisar" (en grön/vit färg). sedan teleporteras dom iväg medan han en "channeling" ljud görs. 
+    Stenen börjar skaka enormt mycket och exploderar sedan vilket skapar ett hål runt och där plattformen stod med vätskan som finns i dimensionen. Stene spricker och lägger sig i mitten av den vätskan. här spawnar det dimensons monster runt stenen. 

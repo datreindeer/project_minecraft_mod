@@ -707,26 +707,42 @@ Ancient Oak-block ...), även de som inte går att få i survival.
 
 ### Stockar och trädfällning
 - **Logs kan inte brytas utan yxa** (minst Flint Axe).
-- Hugger man en log i ett **naturligt träd** (logs med naturliga löv) med yxa fälls hela trädet ovanför huggstället:
-  - Hugg-tiden delas med antalet logs (stort träd = lång tid).
-  - Yxan slits 1 per log. Räcker den inte går den sönder, men trädet faller ändå.
-  - Trädet faller som en animation bort från spelaren och **blir liggande där det landar**: stockarna blir en
-    **Felled Log** (entity `felled_log`, se *Fällda träd* nedan) som ligger längs fallriktningen med rotänden precis
-    bakom stubben. Stockarna lägger sig på det som verkligen ligger i fallvägen: marken (lutande längs en backe),
-    vatten eller stockar som redan landat, aldrig inne i block eller svävande i luften. Står en **vägg, ett annat träds
-    stam eller en för brant backe** i vägen (något stammen inte kan ligga över, brantare än ~37°) faller trädet åt sidan
-    i stället (aldrig tillbaka mot den som högg); går ingen sida landar stammen kort framför hindret med rotänden bakom
-    stubben. En grov stam på **2x2** (Dark Oak, jättegran, jättedjungelträd) landar som en stam 2 bred och 2 hög: fyra
-    stockar, den bakre halvan ovanpå den främre, var och en lika lång som trädet var högt. Gräs, blommor, plantor,
-    buskar, svamp och **löv** där stockarna landar krossas (och släpper sina vanliga drops). Löven släpper saplings, sticks och äpplen som innan och
-    blir **Leaf Litter** på marken där de landar (flera löv på samma ställe ger tjockare lager). Varje lövsort har sin
-    egen **färska leaf litter** i lövens färg (18 sorter, även poppelns gula/orange/röda och azalea); den **torkar** med
-    tiden till vanlig brun Leaf Litter. Bryter man den får man vanlig Leaf Litter (tändmaterial).
+- Stammen på ett **naturligt träd** (logs med naturliga löv) **hugger eller sågar man igenom**: håll in höger- eller
+  vänsterklick på stammen med en **yxa** (ett vågrätt tvåhandshugg från sidan, ett var 20:e tick) eller en **såg** (drag
+  fram och tillbaka; även sågen ur en buren väska med tom högerhand, då med högerklick). Då fälls hela trädet ovanför:
+  - Ett **jack går in vågrätt i stammen** från den sida man står på: yxan en bred trappstegsformad V-skåra, sågen en tunn
+    springa. Det går igenom **hela stammens tvärsnitt**, 1 block eller alla 4 i en **2x2-stam** (Dark Oak, jättegran,
+    jättedjungelträd), de närmaste blocken först och sedan de bortre. Grenar tas inte med i tvärsnittet.
+  - Arbetet är lika stort per block i tvärsnittet (en 2x2-stam tar 4 gånger så lång tid): **yxa** 6 hugg per block med
+    Flint Axe (~5 s), 4 med Stone/Iron Axe (~3 s); **såg** 8 sågtag per block (Bronze Saw ~4 s). Woodcutting-färdighetens
+    hastighetsperk gör varje hugg och sågtag djupare. Trädets höjd påverkar inte tiden.
+  - Man kan byta verktyg mitt i snittet. Ett snitt som ingen rört på **1 minut** går igen, liksom om man bryter i det
+    (smyg) eller något annat fäller trädet. Under tiden räknas blocken fortfarande som logs (blocket `tree_cut`, finns
+    inte som item; spränger man det droppar den riktiga stocken).
+  - I creative fäller man som förr genom att bryta en log med yxa.
+  - Verktyget slits 1 per log i trädet. Räcker det inte går det sönder, men trädet faller ändå.
+  - Trädet faller som en animation bort från spelaren och **stannar där det slår i**: tar stammen i en sten, vägg, ett
+    stående träd eller en stigande backe på vägen ner, blir den liggande i just den vinkeln. Stockarna blir en
+    **Felled Log** (entity `felled_log`, se *Fällda träd* nedan) längs fallriktningen med rotänden precis bakom stubben.
+    Tar inget emot lägger den sig på marken (lutande längs en backe), på vatten eller på stockar som redan landat.
+  - Brantare än ~37° **lutar** den mot det den slog i. Den ligger kvar så länge något håller den; tar man bort stödet
+    (eller hugger av den) tippar den vidare runt rotänden. En lutande stock kan inte lyftas eller dras ("cut it free
+    first"), man hugger eller sågar den.
+  - Den går **rakt igenom löv, bambu, sockerrör, rankor, buskar och alla växter**, som går sönder (och släpper sina
+    vanliga drops) i hela fallbanan. Den kan inte heller bli liggande ovanpå dem.
+  - **Mindre träd i vägen fälls också:** ett naturligt träd med högst hälften så många logs som det fallande stoppar det
+    inte, utan går omkull åt samma håll. Större träd står kvar och tar emot stammen.
+  - En grov stam på **2x2** (Dark Oak, jättegran, jättedjungelträd) fälls och ligger som **en enda stock**, 2 bred och
+    2 hög, även om stammen kröker sig uppåt. Alla 4 block i snittet blir stubbar. Grenar blir egna stockar. Löven
+    släpper saplings, sticks och äpplen som innan och blir **Leaf Litter** på marken där de landar (flera löv på samma
+    ställe ger tjockare lager). Varje lövsort har sin egen **färska leaf litter** i lövens färg (18 sorter, även
+    poppelns gula/orange/röda och azalea); den **torkar** med tiden till vanlig brun Leaf Litter. Bryter man den får
+    man vanlig Leaf Litter (tändmaterial).
   - Bara löven som hör till just det trädet tas med (grannträd lämnas).
   - En Stump blir kvar.
 - **Planks och Crafting Table kräver också yxa:** bryts de utan yxa splittras de till 1–2 Sticks (ingen genväg via
   byarnas hus).
-- **Smyg** för att hugga en enda log (ger 2 Firewood). Hus av logs fälls aldrig (placerade löv räknas inte som naturliga).
+- **Smyg** för att bryta en enda log på vanligt sätt (ger 2 Firewood). Hus av logs fälls aldrig (placerade löv räknas inte som naturliga).
 
 ### Akaciaträd (paraplyakacia)
 Vanillas Acacia har ny form, i nyskapad terräng och från Acacia Sapling (träd som redan står är orörda). Tre sorter:
@@ -760,6 +776,10 @@ krockar inte med den.
   djupare för varje sågtag (såg och yxa fördjupar samma snitt, man kan byta mitt i); efter 8 sågtag är blocket avsågat (Bark om det
   hade bark kvar, + 3 Rough Logs) och stocken delas där. Ett block i mitten delar stocken i två, en ände gör den kortare.
   Woodcutters hugger fällda träd från toppänden först (ett block per tur, de bär hem veden), och bävrar gnager dem.
+- **Grov 2x2-stock:** hålls ihop som en kropp. Ett snitt med yxa eller såg går **genom alla blocken i tvärsnittet**
+  (de närmaste först, från ovan eller från sidan man står på) och tar så lång tid som blocken tillsammans: yxan 4 vanliga
+  huggsteg per block (bark ingår), sågen 8 sågtag per block. Alla ger sina drops och stocken delas i två grova stycken.
+  Den kan inte lyftas, lastas på vagn eller bli Dugout Blank, bara dras med Leads (en spelare per 8 block eller en häst).
 - **Lyfta för hand (upp till 12 block):** högerklicka **en ände** (rotänden eller toppänden) med tom hand. Stocken rätas
   ut och du bär den änden i händerna medan den andra släpar i marken bakom (stocken lutar). **Du håller alltid änden:**
   den ligger vid händerna (0,4 block från dig, högst ~0,65), står du längre bort när du lyfter dras du fram till den, och
@@ -894,7 +914,8 @@ Ett tungt hugg var 0,45:e sekund (långsam svingning, sprickor i blocket). Varje
 
 Chans att lyckas: Flint Axe 60 %, Crude Stone Axe 65 %, Stone Axe 75 %, Iron Axe 95 %.
 Bryter man en Fallen Log med vanlig brytning blir det bara 1–2 Sticks.
-**Bronze Saw** (bronsåldern) på en Fallen Log: håll in högerklick, 8 sågtag (~3,5 s, sågen slits 1) så kapas hela stocken på en gång
+**Bronze Saw** (bronsåldern) fäller också stående naturliga träd (se *Stockar och trädfällning* ovan).
+**Bronze Saw** på en Fallen Log: håll in högerklick, 8 sågtag (~3,5 s, sågen slits 1) så kapas hela stocken på en gång
 till **3 Rough Logs**, alltid, utan slump, plus barken (1–2 Bark) om den satt kvar. Har yxan redan huggit den smalare blir det
 färre (2 respektive 1).
 
@@ -902,7 +923,7 @@ Nya items: **Rough Log** (14 träslag, stackar 16), **Bark** (tändmaterial, bas
 
 **Bark, en per träslag:** Oak Bark, Spruce Bark, Birch Bark, Jungle Bark, Acacia Bark, Dark Oak Bark, Mangrove Bark,
 Cherry Bark, Pale Oak Bark, Poplar Bark, Aspen Bark, Alder Bark, Beech Bark, Linden Bark, Willow Bark, Ash Bark, Hazel Bark,
-Pine Bark och Yew Bark (`mechanical:<träslag>_bark`). En Fallen Log (eller ett block av en Felled Log) ger barken av sitt eget träslag (Birch Bark från björk), och att barka en stående stock eller ett Wood-block med yxa (högerklick) ger 1 bark av samma träslag.
+Pine Bark och Yew Bark (`mechanical:<träslag>_bark`). En Fallen Log (eller ett block av en Felled Log) ger barken av sitt eget träslag (Birch Bark från björk), och att barka en stående stock eller ett Wood-block med yxa (högerklick; på ett naturligt träd måste man **smyga**, annars hugger man) ger 1 bark av samma träslag.
 Texturen är tre böjda barkremsor i träslagets egna barkfärger (gen_rough_log_textures.py). Alla sorter ligger i item-taggen
 `mechanical:barks`, och **varje användning tar taggen**: bast, Bark Basket, Castoreum Salve, tändmaterial, garvning i Bronze
 Kettle, kompost. Undantag är byten som bara kan be om ett bestämt item (bybornas och stammarnas byten, kistor): där är det
@@ -3111,6 +3132,66 @@ Drops: malm → 1 Rough (Fortune), blocket självt med Silk Touch. Small Crystal
 **Resa med Waystone:** rider du på ett djur (t.ex. en häst) följer det med, och du sitter kvar. En kropp du bär på axlarna, kroppar som hänger på hästens sidor och en papegoja på axeln följer också med. **Travois, Cart, Wagon och plog** följer med när du drar dem själv, eller rider eller leder en häst i spannet (och ingen annan spelare rider ledhästen): hela ekipaget flyttas som det står, med båda hästarna, kopplad Cart, last och passagerare. Finns ingen fri yta för hela ekipaget inom 16 block från den andra stenen sker ingen resa ("There is no room for your wagon by the other stone"). Ett parkerat fordon utan dragare, en handelskaravan, ett ekipage som någon annan styr (som passagerare reser du ensam, utan häst) och det du släpar efter dig stannar kvar.
 
 **`/regen <radie 0–16>`** (op): lägger in det som kommit senare i chunkar runt dig som skapades innan det fanns: White Currant, Gooseberry, Cranberry, Grape Vine, Wild Maize och fruktträdgårdens 13 träd, plus en Waystone om en ska stå där. Fungerar även på land där spelare har varit, men hoppar över chunkar med byggen intill (de kan få det vid en senare körning). Varje chunk får det bara en gång. **`/regen waystones <block 0–20000>`** bygger alla Waystones inom så många block.
+
+## Waystones och Stone Watchers (v0.245.0)
+
+**Stenen** har en magisk ädelsten infattad i guld på båda runsidorna. Den pulserar och slänger ut runpartiklar i stenens färg. **Plattformen** (7×7) är en animerad runcirkel över 5×5 block (**Waystone Rune Circle**) med guldringar, omgiven av **Waystone Step** med lysande runor. I varje hörn står en **Waystone Pylon** (svävande kristall) på en **Waystone Plinth**, och varje kristall skjuter en stråle in i stenens ädelsten. Inget går att bryta. Stenar byggda tidigare uppgraderas av sig själva när spelare är i närheten: bara de gamla plattformsblocken byts, och yttersta stegen och pylonerna ställs bara där det är tomt på fast mark, så spelarbyggen rörs inte.
+
+**Stone Watchers** är ett eget lag (en gemensam relation för alla väktare, delad i spelartriben). Vid varje sten finns en **Stone Watcher** i stenens färger. Den svävar runt stenen på en rundtur, stannar ibland, och står alltid still när en spelare är nära. Högerklick öppnar prövningarna. Ingen handel än (kommer senare). Väktaren kan inte skadas: slår du på den kastas du bakåt, blir blind och långsam, tar 6 magisk skada och förlorar 15 i relation. Vid Hostile vägrar den allt tills du ger den Gold Coins (högerklick med myntet, +12 per mynt). Försvinner en väktare kommer en ny inom en stund.
+
+### Prövningar (en gemensam kedja för alla väktare, +4 relation per klar)
+
+| # | Namn | Uppgift | Belöning (preliminär) |
+|---|---|---|---|
+| 1 | Walk Both Roads | Res med 2 olika Waystone-par | 2 Homeward Rune |
+| 2 | Eyes of the Stone | Lämna in 4 Flawless Amethyst | Wayfinder's Eye |
+| 3 | The Great Hunt | Slakta 10 större vilda djur | 5 Gold Coin |
+| 4 | Lights that Lead Astray | Lämna in 8 Wisp Ember | 3 Homeward Rune |
+| 5 | The Song Between | Lämna in 1 Näcken's String | 5 Homeward Rune |
+| 6 | The Old King's Crown | Lämna in 4 Giant Antler | Ancient Amber |
+| 7 | What Gnaws Below | Lämna in 2 Lindworm Heart | 10 Gold Coin |
+| 8 | Light Made Hard | Lämna in 4 Flawless Diamond | 8 Homeward Rune + 8 Gold Coin |
+| 9 | The Burnt Hall | Lämna in 1 Elkwight Hide | Watcher's Heart |
+| 10 | Beyond the Wound | Döda bossen i dimensionen bakom Corrupt Waystone. **Går inte att klara än**, dimensionen är inte byggd | 2 stable waystones (kommer med dimensionen) |
+
+- **Waystone-paren** räknas per spelare, från den här versionen. Fram och tillbaka mellan samma två stenar är ett par.
+- **Jakten:** djuret ska vara minst 1,4 block långt eller högt och vilt (inga gårdsdjur, fåglar eller odöda), och slaktas klart innan det ruttnar. Bara slakter medan prövningen pågår räknas; hela spelartriben samlar tillsammans.
+- Näcken ger sin sträng en gång per kalenderår och spelare.
+
+### Magiska föremål (går inte att crafta, fås från prövningarna)
+
+- **Homeward Rune:** förbrukas. Tar dig till den senaste Waystone du högerklickade på (bara i Overworld).
+- **Watcher's Heart:** samma resa, förbrukas aldrig, 5 min nedkylning.
+- **Wayfinder's Eye:** en ström av runpartiklar pekar mot närmaste Waystone och avståndet visas.
+
+**Advancements:** The Watch → First Trial → One of the Watch.
+
+## Large Corrupt Waystones (v0.248.0)
+
+En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Waystone**, **4×4 tjock och 28 hög**) med en glödande kärna och en krona av fyra stora horn. Mörk magi sprutar ur sprickorna som röda och svarta blixtar, en stråle skjuter ur kronan **upp till världens topp, som en beacon** (syns så långt render distance räcker), och stora stenstycken och runringar svävar runt den. **Det blir mörkt ju närmare du går** (börjar vid ca 76 block, fullt vid 18): himlen och dimman blir svartröda och dagsljuset nästan försvinner. Stenen kan inte brytas.
+
+**Plattformen** (ca 44 block bred, kan inte brytas):
+- Ett golv av **Corrupt Flagstone** som spricker upp utåt i bränd mark, med glödande sprickor (**Corrupt Rock**) och svarta taggar vid kanten.
+- En upphöjd dais under stenen med runstenar (**Corrupt Runestone**) och lysande trappsteg (**Corrupt Step**).
+- Två stora runcirklar på golvet som roterar åt olika håll, en på daisen och ringar som svävar runt stenen.
+- En piedestal för varje Watcher och en större för Warden.
+- 8 obelisker (**Corrupt Obelisk**, 5–9 höga) med en svävande **Corrupt Crystal** som skickar en stråle in i stenen. De två högsta står vid ingången.
+
+**Var:** högst en per 4096×4096-område, minst 1500 block från mitten, bara på land och i chunkar som skapas från nu. `/locate corrupt_waystone` (op) hittar den närmaste, `/structure corrupt_waystone <x> <z>` (op) bygger en.
+
+**Väktarna:** **4–8 Stone Watchers** (olika per sten) står i en ring och håller ihop stenen med sin magi. Framför den står ledaren, **Warden of the Rift**, med ett svart gevir med glödande spetsar, en kristall över huvudet, benmask, spetsiga axelskydd, en lång runmantel, ett pulserande hjärta framför bröstet och en dubbel ring av klingor bakom ryggen. Ingen av dem kan dödas.
+
+**Warden:**
+- Inom 25 block säger han åt dig att backa. Går du inom ca 8 block från stenens mitt, eller högerklickar på stenen, kastar han magi på dig: du kan inte röra dig, svävar upp, ditt HP dras ner till **1** och du kastas iväg (**ingen fallskada** vid den landningen).
+- **Nästa gång drar han tills du dör.** Totem och rustning hjälper inte. Det gäller även om du dött eller loggat ut emellan.
+- **Efter Watchers-quest 5** (The Song Between) är han lugn: du kan gå nära, och högerklick på honom ger hans berättelse, en bit i taget (5 bitar). Högerklick på stenen säger att den inte är stabil än (i framtiden ska den leda till en annan dimension).
+- Creative och spectator påverkas aldrig.
+
+**Väktarna mot monster:** alla dödar monster som kommer inom 28 block från stenen. De vanliga Stone Watchers gör samma sak inom 16 block från sin sten. De måste kunna se monstret. Bossar (80 HP eller mer) och namngivna mobbar lämnas i fred. Monstren släpper sin vanliga loot.
+
+**Rift Wretches:** ibland (var 15–40 s när någon är inom 64 block) kryper 1–4 flygande monster ur sprickorna. Warden fångar dem direkt, flera samtidigt, och drar ur deras liv tills de sprängs i magi. De kan inte skadas av spelare och ger ingen loot.
+
+**Advancements:** Where the Light Goes Out → Keeper of the Rift.
 
 ## Bergarter och byggsten (byggt, fas 1 av världsmaterialplanen)
 

@@ -84,6 +84,9 @@ public final class Tribe {
     /** The Oak Folk (OakFolk, F4): one people for every Ancient Oak, peaceful, with their own name. */
     public static final UUID OAK = UUID.fromString("0a4c0a4c-0000-4000-8000-0000000a4c01");
 
+    /** The Stone Watchers (StoneWatchers): the faction that guards the waystones; one standing for all of them. */
+    public static final UUID WATCHERS = UUID.fromString("57a7c4e5-0000-4000-8000-00000057a7c4");
+
     public final UUID id;
     public final Temperament temperament;
     public final String totem;
@@ -95,7 +98,8 @@ public final class Tribe {
         this.id = id;
         java.util.SplittableRandom r = new java.util.SplittableRandom(id.getMostSignificantBits() ^ Long.rotateLeft(id.getLeastSignificantBits(), 32));
         int t = r.nextInt(10);
-        temperament = com.mechanical.village.Towns.isTown(id) ? Temperament.TOWN : OAK.equals(id) ? Temperament.PEACEFUL : t < 3 ? Temperament.PEACEFUL : t < 6 ? Temperament.WARY : t < 8 ? Temperament.TRADERS : Temperament.RAIDERS;
+        temperament = com.mechanical.village.Towns.isTown(id) ? Temperament.TOWN : OAK.equals(id) || WATCHERS.equals(id) ? Temperament.PEACEFUL
+                : t < 3 ? Temperament.PEACEFUL : t < 6 ? Temperament.WARY : t < 8 ? Temperament.TRADERS : Temperament.RAIDERS;
         totem = TOTEMS[r.nextInt(TOTEMS.length)];
         DyeColor[] palette = COLOURS[temperament.ordinal()];
         base = palette[r.nextInt(palette.length)];
@@ -126,6 +130,7 @@ public final class Tribe {
     /** "Raven Tribe" ("Children of the Oak" for the Oak Folk). */
     public Component name() {
         if (oak()) return Component.translatable("tribe.mechanical.oak_folk");
+        if (WATCHERS.equals(id)) return Component.translatable("tribe.mechanical.stone_watchers");
         if (temperament == Temperament.TOWN) return com.mechanical.village.Towns.name(id);
         return Component.translatable("tribe.mechanical.name", Component.translatable("tribe.mechanical.totem." + totem));
     }

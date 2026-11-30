@@ -235,6 +235,12 @@ public final class FirstPersonHolds {
             return;
         }
         ItemStack mainItem = player.getMainHandItem(), offItem = player.getOffhandItem();
+        // a level swing into a standing trunk (AxeChopClient)
+        if (AxeChopClient.sideChopping(avatar)) {
+            event.setCanceled(true);
+            if (main) sideChopHands(event, player, avatar, mainItem, AxeChopClient.raise(avatar.swingAnimation));
+            return;
+        }
         // an overhead chop at a fallen tree: both hands on the axe, high and down (AxeChopClient)
         if (AxeChopClient.chopping(avatar)) {
             event.setCanceled(true);
@@ -450,6 +456,22 @@ public final class FirstPersonHolds {
      * The overhead chop in first person: the axe upright in both hands, raised ({@code raise} 1) up out of the top of the
      * view and tipped back, struck (0) down before you, head forward onto the log.
      */
+    /** The side swing: the axe drawn out to the side, upright (raise 1), and swept in, laid over level into the trunk (0). */
+    private static void sideChopHands(RenderHandEvent event, Player player, AvatarRenderState avatar, ItemStack axe, float raise) {
+        PoseStack ps = event.getPoseStack();
+        int s = side(avatar.mainArm);
+        ps.pushPose();
+        ps.translate(s * Mth.lerp(raise, 0.14F, 0.9F), Mth.lerp(raise, -0.34F, -0.24F), Mth.lerp(raise, -0.88F, -0.66F));
+        ps.rotateDegrees(Axis.YP, s * Mth.lerp(raise, 20.0F, -35.0F)); // the sweep
+        ps.rotateDegrees(Axis.ZP, s * Mth.lerp(raise, 72.0F, 5.0F)); // laid over as it comes in
+        ps.rotateDegrees(Axis.YP, s * 65.0F);
+        ItemStackRenderState state = new ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForLiving(state, axe,
+                s < 0 ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, player);
+        state.submit(ps, event.getSubmitNodeCollector(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, 0);
+        ps.popPose();
+    }
+
     private static void chopHands(RenderHandEvent event, Player player, AvatarRenderState avatar, ItemStack axe, float raise) {
         PoseStack ps = event.getPoseStack();
         ps.pushPose();

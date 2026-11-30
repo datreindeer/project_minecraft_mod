@@ -26,7 +26,9 @@ public class FallingTreeRenderer extends EntityRenderer<FallingTreeEntity, Falli
         final List<MovingBlockRenderState> blocks = new ArrayList<>();
         final List<BlockPos> offsets = new ArrayList<>();
         Direction direction = Direction.NORTH;
-        float angle;
+        /** How far through the fall, and the angle turned so far. */
+        float fallen, angle;
+        com.mechanical.FelledLogEntity.FallEnd end;
     }
 
     public FallingTreeRenderer(EntityRendererProvider.Context context) {
@@ -46,8 +48,11 @@ public class FallingTreeRenderer extends EntityRenderer<FallingTreeEntity, Falli
     @Override
     public void extractRenderState(FallingTreeEntity entity, State state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
-        float t = Mth.clamp((entity.tickCount + partialTicks) / FallingTreeEntity.FALL_TICKS, 0.0F, 1.0F);
-        state.angle = t * t * Mth.HALF_PI;
+        // there a tick before the felled log takes its place, so the last picture of the fall is the one it leaves
+        float t = Mth.clamp((entity.tickCount + partialTicks) / (FallingTreeEntity.FALL_TICKS - 1), 0.0F, 1.0F);
+        state.end = entity.end();
+        state.fallen = t * t;
+        state.angle = state.fallen * (90 - state.end.degrees()) * Mth.DEG_TO_RAD;
         state.direction = entity.direction();
         state.offsets.clear();
         state.offsets.addAll(entity.offsets());
@@ -79,8 +84,13 @@ public class FallingTreeRenderer extends EntityRenderer<FallingTreeEntity, Falli
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
+        // it tips about the front bottom edge of its foot, which slides to where the lying trunk's root end will be
+        float edge = state.end.edge(), along = edge + (state.end.along() - edge) * state.fallen;
+        float dx = state.direction.getStepX(), dz = state.direction.getStepZ();
+        poseStack.translate(dx * along, state.end.up() * state.fallen, dz * along);
         // rotating about (dz, 0, -dx) tips +Y towards the fall direction
-        poseStack.rotate(new Quaternionf().rotationAxis(state.angle, state.direction.getStepZ(), 0, -state.direction.getStepX()));
+        poseStack.rotate(new Quaternionf().rotationAxis(state.angle, dz, 0, -dx));
+        poseStack.translate(-dx * edge, 0, -dz * edge);
         for (int i = 0; i < state.blocks.size(); i++) {
             BlockPos o = state.offsets.get(i);
             poseStack.pushPose();

@@ -208,7 +208,7 @@ public final class MayorQuests extends SavedData {
         Towns.award(player, "town_mayor");
         Progress p = of(player, town);
         PacketDistributor.sendToPlayer(player, new Open(new OakQuests.Open(mayor.getId(), mayor.getDisplayName(), p.stage(), p.delivered(), false,
-                town.reputation(player))));
+                town.reputation(player), false)));
     }
 
     private static void onHandIn(HandIn msg, IPayloadContext context) {

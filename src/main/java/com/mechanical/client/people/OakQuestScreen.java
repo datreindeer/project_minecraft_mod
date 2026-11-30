@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.mechanical.people.OakFolk;
 import com.mechanical.people.OakQuests;
+import com.mechanical.people.StoneWatchers;
 import com.mechanical.people.Tribe;
 
 import net.minecraft.ChatFormatting;
@@ -23,50 +24,81 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * its item large in a medallion, number, title, the keeper's words, then two cards: what to bring (with a progress bar)
  * and the reward. Under it a strip of tokens, one per quest (done ticked, current glowing, later ones hidden); clicking
  * a done or the current one puts it in focus. "Hand in" gives what you carry of the item (the server answers with a
- * fresh screen); a closed or finished line puts the keeper's last words in focus instead.
+ * fresh screen); a closed or finished line puts the keeper's last words in focus instead. The Stone Watchers' line
+ * (OakQuests.Line#WATCHERS) uses it too, in violet.
  */
 public class OakQuestScreen extends Screen {
     private static final int W = 340, H = 208, PAD = 6, BUTTON_H = 20, TOKEN = 18, TOKEN_GAP = 4, MEDAL = 56;
     private static final int BOX_TOP = 22, BOX_H = 128, CARD_TOP = 98, CARD_H = 46, STRIP_TOP = 158;
-
-    /**
-     * Whose line it is: its quests, the lang prefix of their names and stories ("quest.mechanical.oak."), of the giver's
-     * last words when the line is closed or done ("gui.mechanical.oak_quests."), the item in the last words' medallion, and
-     * the panel's colours: panel, border, corner, shine, inset, inset edge, card, name, text, story, dim, done, current,
-     * hidden, closed, bar background, and three medallion fills.
-     */
-    public record Style(List<OakQuests.Quest> quests, String questKey, String wordsKey, java.util.function.Supplier<ItemStack> medal, int[] colours) {}
-
-    public static final Style OAK = new Style(OakQuests.QUESTS, "quest.mechanical.oak.", "gui.mechanical.oak_quests.",
-            () -> new ItemStack(OakFolk.VERDANT_STAFF.get()), new int[] {0xEC1C2A16, 0xFF6FA64A, 0xFFC9B46A, 0x30E8FFC0, 0xFF131D0E,
-                    0xFF3C5A2A, 0xFF1A2814, 0xFFD8F0A8, 0xFFE4ECD8, 0xFFC6D2B6, 0xFF8A9A7C, 0xFF8CD06A, 0xFFF2D46A, 0xFF56634C, 0xFFE07A5A,
-                    0xFF0C130A, 0xFF0E160A, 0xFF22341A, 0xFF2A3F20});
-    private final int PANEL, BORDER, CORNER, SHINE, INSET, INSET_EDGE, CARD, NAME, TEXT, STORY, DIM, DONE, CURRENT, HIDDEN, CLOSED, BAR_BG,
-            MEDAL_0, MEDAL_1, MEDAL_2;
-    private final Style style;
+    private final int PANEL, BORDER, CORNER, SHINE, INSET, INSET_EDGE, CARD, NAME, TEXT, STORY, DIM, DONE, CURRENT, HIDDEN, CLOSED, BAR_BG;
     private final OakQuests.Open open;
-    private final Runnable handIn;
+    private final List<OakQuests.Quest> quests;
     private final int count;
     /** The quest in focus, or -1: the keeper's last words (line closed or finished). */
     private int focus;
     private int left, top;
 
+    /**
+     * Another giver's line in this screen (the mayor's, village.MayorQuests): its quests, the lang prefix of their names and
+     * stories, the prefix of the giver's own words (line, done_title, all_done, closed_title, closed; the rest are shared),
+     * the item in the last words' medallion, and its colours in the order of {@link #BASE} (anything else is tinted by
+     * swapping red and green).
+     */
+    public record Style(List<OakQuests.Quest> quests, String questKey, String wordsKey, java.util.function.Supplier<ItemStack> medal, int[] colours) {}
+
+    /** The Oak Folk's colours, in the order a Style lists its own. */
+    private static final int[] BASE = {0xEC1C2A16, 0xFF6FA64A, 0xFFC9B46A, 0x30E8FFC0, 0xFF131D0E, 0xFF3C5A2A, 0xFF1A2814, 0xFFD8F0A8,
+            0xFFE4ECD8, 0xFFC6D2B6, 0xFF8A9A7C, 0xFF8CD06A, 0xFFF2D46A, 0xFF56634C, 0xFFE07A5A, 0xFF0C130A, 0xFF0E160A, 0xFF22341A, 0xFF2A3F20};
+    private static final java.util.Set<String> WORDS = java.util.Set.of("line", "done_title", "all_done", "closed_title", "closed");
+    private final Style style;
+    private final Runnable handIn;
+
     public OakQuestScreen(OakQuests.Open open) {
-        this(open, OAK, () -> ClientPacketDistributor.sendToServer(new OakQuests.HandIn(open.entity())));
+        this(open, null, null);
     }
 
-    /** Another giver's line in this screen ({@code open} carries their name, the line's progress and the standing). */
     public OakQuestScreen(OakQuests.Open open, Style style, Runnable handIn) {
         super(open.name());
         this.open = open;
         this.style = style;
-        this.handIn = handIn;
-        count = style.quests().size();
-        int[] c = style.colours();
-        PANEL = c[0]; BORDER = c[1]; CORNER = c[2]; SHINE = c[3]; INSET = c[4]; INSET_EDGE = c[5]; CARD = c[6]; NAME = c[7]; TEXT = c[8];
-        STORY = c[9]; DIM = c[10]; DONE = c[11]; CURRENT = c[12]; HIDDEN = c[13]; CLOSED = c[14]; BAR_BG = c[15];
-        MEDAL_0 = c[16]; MEDAL_1 = c[17]; MEDAL_2 = c[18];
+        this.handIn = handIn != null ? handIn : () -> ClientPacketDistributor.sendToServer(new OakQuests.HandIn(open.entity()));
+        quests = style != null ? style.quests() : open.line().quests();
+        count = quests.size();
+        PANEL = tint(0xEC1C2A16);
+        BORDER = tint(0xFF6FA64A);
+        CORNER = tint(0xFFC9B46A);
+        SHINE = tint(0x30E8FFC0);
+        INSET = tint(0xFF131D0E);
+        INSET_EDGE = tint(0xFF3C5A2A);
+        CARD = tint(0xFF1A2814);
+        NAME = tint(0xFFD8F0A8);
+        TEXT = tint(0xFFE4ECD8);
+        STORY = tint(0xFFC6D2B6);
+        DIM = tint(0xFF8A9A7C);
+        DONE = tint(0xFF8CD06A);
+        CURRENT = tint(0xFFF2D46A);
+        HIDDEN = tint(0xFF56634C);
+        CLOSED = tint(0xFFE07A5A);
+        BAR_BG = tint(0xFF0C130A);
         focus = open.closed() || finished() ? -1 : open.stage();
+    }
+
+    private int tint(int argb) {
+        if (style != null) {
+            for (int i = 0; i < BASE.length; i++) if (BASE[i] == argb) return style.colours()[i];
+            return argb & 0xFF0000FF | (argb & 0xFF00) << 8 | (argb & 0xFF0000) >> 8; // red and green swapped
+        }
+        return open.watcher() ? argb & 0xFFFF0000 | (argb & 0xFF) << 8 | argb >> 8 & 0xFF : argb;
+    }
+
+    /** A screen text: the Watchers have their own, another giver ({@link Style}) his own words. */
+    private String gui(String name) {
+        if (style != null && WORDS.contains(name)) return style.wordsKey() + name;
+        return "gui.mechanical." + (open.watcher() ? "watcher_quests." : "oak_quests.") + name;
+    }
+
+    private String quest(OakQuests.Quest q) {
+        return style != null ? style.questKey() + q.id() : "quest.mechanical." + open.line().key + "." + q.id();
     }
 
     private boolean finished() {
@@ -82,12 +114,14 @@ public class OakQuestScreen extends Screen {
         left = (width - W) / 2;
         top = Math.max(2, (height - H) / 2);
         int y = top + H - PAD - BUTTON_H, cx = width / 2;
-        if (!open.closed() && !finished()) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.mechanical.oak_quests.hand_in"), b -> handIn.run())
-                    .bounds(cx - 102, y, 100, BUTTON_H).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.mechanical.tribe_dialog.farewell"), b -> onClose()).bounds(cx + 2, y, 100, BUTTON_H).build());
-        } else {
-            addRenderableWidget(Button.builder(Component.translatable("gui.mechanical.tribe_dialog.farewell"), b -> onClose()).bounds(cx - 50, y, 100, BUTTON_H).build());
+        List<Button.Builder> buttons = new ArrayList<>();
+        if (!open.closed() && !finished())
+            buttons.add(Button.builder(Component.translatable(gui("hand_in")), x -> handIn.run()));
+        buttons.add(Button.builder(Component.translatable("gui.mechanical.tribe_dialog.farewell"), x -> onClose()));
+        int bx = cx - (buttons.size() * 104 - 4) / 2;
+        for (Button.Builder button : buttons) {
+            addRenderableWidget(button.bounds(bx, y, 100, BUTTON_H).build());
+            bx += 104;
         }
     }
 
@@ -129,7 +163,7 @@ public class OakQuestScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         // header: the keeper, and how the Oak Folk see your tribe
         graphics.text(font, open.name(), left + PAD + 2, top + PAD + 1, NAME, true);
-        Component standing = Component.translatable("gui.mechanical.oak_quests.standing", Tribe.standing(open.standing()), open.standing());
+        Component standing = Component.translatable(gui("standing"), Tribe.standing(open.standing()), open.standing());
         graphics.text(font, standing, left + W - PAD - 2 - font.width(standing), top + PAD + 1, DIM, false);
 
         int bx0 = left + PAD, by0 = top + BOX_TOP, bx1 = left + W - PAD, by1 = by0 + BOX_H;
@@ -144,9 +178,9 @@ public class OakQuestScreen extends Screen {
     /** The medallion: a framed, stepped square with {@code item} drawn three times its size. */
     private void medallion(GuiGraphicsExtractor graphics, ItemStack item, int x, int y, int ring) {
         graphics.fill(x, y, x + MEDAL, y + MEDAL, ring);
-        graphics.fill(x + 1, y + 1, x + MEDAL - 1, y + MEDAL - 1, MEDAL_0);
-        graphics.fill(x + 3, y + 3, x + MEDAL - 3, y + MEDAL - 3, MEDAL_1);
-        graphics.fill(x + 6, y + 6, x + MEDAL - 6, y + MEDAL - 6, MEDAL_2);
+        graphics.fill(x + 1, y + 1, x + MEDAL - 1, y + MEDAL - 1, tint(0xFF0E160A));
+        graphics.fill(x + 3, y + 3, x + MEDAL - 3, y + MEDAL - 3, tint(0xFF22341A));
+        graphics.fill(x + 6, y + 6, x + MEDAL - 6, y + MEDAL - 6, tint(0xFF2A3F20));
         corners(graphics, x, y, MEDAL, MEDAL);
         var pose = graphics.pose();
         pose.pushMatrix();
@@ -172,25 +206,27 @@ public class OakQuestScreen extends Screen {
     }
 
     private void featured(GuiGraphicsExtractor graphics, int i, int mouseX, int mouseY) {
-        OakQuests.Quest q = style.quests().get(i);
+        OakQuests.Quest q = quests.get(i);
         boolean done = i < open.stage();
         int delivered = done ? q.count() : open.delivered(), accent = done ? DONE : CURRENT;
         medallion(graphics, new ItemStack(q.item().get()), left + PAD + 6, top + BOX_TOP + 6, accent);
-        heading(graphics, Component.translatable("gui.mechanical.oak_quests.number", i + 1, count),
-                Component.translatable(done ? "gui.mechanical.oak_quests.completed" : "gui.mechanical.oak_quests.in_progress"), accent,
-                Component.translatable(style.questKey() + q.id()),
-                Component.translatable(style.questKey() + q.id() + ".story").withStyle(ChatFormatting.ITALIC), STORY);
+        heading(graphics, Component.translatable(gui("number"), i + 1, count),
+                Component.translatable(gui(done ? "completed" : "in_progress")), accent,
+                Component.translatable(quest(q)),
+                Component.translatable(quest(q) + ".story").withStyle(ChatFormatting.ITALIC), STORY);
 
         // two cards: what to bring (with progress) and the reward
         int cy = top + CARD_TOP, cw = (W - PAD * 2 - 18) / 2, c1 = left + PAD + 6, c2 = c1 + cw + 6;
-        card(graphics, c1, cy, cw, Component.translatable("gui.mechanical.oak_quests.bring"));
-        card(graphics, c2, cy, cw, Component.translatable("gui.mechanical.oak_quests.reward"));
+        boolean bring = q.task() == OakQuests.Task.BRING;
+        card(graphics, c1, cy, cw, Component.translatable(gui(bring ? "bring" : "task")));
+        card(graphics, c2, cy, cw, Component.translatable(gui("reward")));
 
         Component tally = Component.literal(delivered + " / " + q.count());
         graphics.text(font, tally, c1 + cw - 5 - font.width(tally), cy + 4, accent, false);
-        ItemStack wanted = new ItemStack(q.item().get(), q.count());
+        ItemStack wanted = new ItemStack(q.item().get(), bring ? q.count() : 1);
         slot(graphics, wanted, c1 + 5, cy + 15, mouseX, mouseY);
-        graphics.text(font, wanted.getHoverName(), c1 + 27, cy + 20, TEXT, false);
+        Component what = bring ? wanted.getHoverName() : Component.translatable(quest(q) + ".task");
+        graphics.textWithWordWrap(font, what, c1 + 27, cy + (font.width(what) > cw - 31 ? 15 : 20), cw - 31, TEXT);
         bar(graphics, c1 + 5, cy + CARD_H - 8, cw - 10, delivered, q.count(), accent);
 
         int rx = c2 + 5;
@@ -199,14 +235,16 @@ public class OakQuestScreen extends Screen {
             rx += 20;
         }
         int nw = c2 + cw - rx - 6;
-        if (q.rewards().size() == 1) {
+        if (q.rewards().isEmpty()) { // the last Watchers' trial: what it gives does not exist yet
+            graphics.textWithWordWrap(font, Component.translatable(gui("reward_later")), rx, cy + 20, nw, DIM);
+        } else if (q.rewards().size() == 1) {
             Component name = q.rewards().get(0).get().getHoverName();
             graphics.textWithWordWrap(font, name, rx + 2, cy + (font.width(name) > nw ? 15 : 20), nw, TEXT);
         } else { // several: one short name a line beside the slots
             for (int n = 0; n < Math.min(2, q.rewards().size()); n++)
                 graphics.text(font, font.substrByWidth(q.rewards().get(n).get().getHoverName(), nw).getString(), rx + 2, cy + 15 + n * 9, TEXT, false);
         }
-        if (done) graphics.text(font, Component.translatable("gui.mechanical.oak_quests.received"), c2 + 5, cy + CARD_H - 10, DONE, false);
+        if (done) graphics.text(font, Component.translatable(gui("received")), c2 + 5, cy + CARD_H - 10, DONE, false);
     }
 
     /** A progress bar {@code value} of {@code max}, with a notch between each step while they fit. */
@@ -228,9 +266,9 @@ public class OakQuestScreen extends Screen {
 
     /** An inventory-like slot with {@code stack} and its count; its tooltip when hovered. */
     private void slot(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int mouseX, int mouseY) {
-        graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF0A1007);
+        graphics.fill(x - 1, y - 1, x + 17, y + 17, tint(0xFF0A1007));
         graphics.fill(x, y, x + 17, y + 17, INSET_EDGE);
-        graphics.fill(x, y, x + 16, y + 16, 0xFF26381C);
+        graphics.fill(x, y, x + 16, y + 16, tint(0xFF26381C));
         graphics.item(stack, x, y);
         graphics.itemDecorations(font, stack, x, y);
         if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) graphics.setTooltipForNextFrame(font, stack, mouseX, mouseY);
@@ -240,20 +278,21 @@ public class OakQuestScreen extends Screen {
     private void lastWords(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         boolean closed = open.closed();
         int accent = closed ? CLOSED : DONE;
-        medallion(graphics, style.medal().get(), left + PAD + 6, top + BOX_TOP + 6, accent);
-        heading(graphics, Component.translatable(style.wordsKey() + "line"), Component.literal(Math.min(open.stage(), count) + " / " + count), accent,
-                Component.translatable(style.wordsKey() + (closed ? "closed_title" : "done_title")),
-                Component.translatable(style.wordsKey() + (closed ? "closed" : "all_done")).withStyle(ChatFormatting.ITALIC),
+        medallion(graphics, style != null ? style.medal().get() : new ItemStack(open.watcher() ? StoneWatchers.WATCHERS_HEART.get() : OakFolk.VERDANT_STAFF.get()),
+                left + PAD + 6, top + BOX_TOP + 6, accent);
+        heading(graphics, Component.translatable(gui("line")), Component.literal(Math.min(open.stage(), count) + " / " + count), accent,
+                Component.translatable(gui(closed ? "closed_title" : "done_title")),
+                Component.translatable(gui(closed ? "closed" : "all_done")).withStyle(ChatFormatting.ITALIC),
                 closed ? 0xFFE8B8A4 : STORY);
         // what the line has given so far
         int x = left + PAD + 6, y = top + CARD_TOP, w = W - PAD * 2 - 12, done = Math.min(open.stage(), count), sx = x + 5;
-        card(graphics, x, y, w, Component.translatable("gui.mechanical.oak_quests.gifts"));
+        card(graphics, x, y, w, Component.translatable(gui("gifts")));
         for (int i = 0; i < done; i++)
-            for (var r : style.quests().get(i).rewards()) {
+            for (var r : quests.get(i).rewards()) {
                 slot(graphics, r.get(), sx, y + 15, mouseX, mouseY);
                 sx += 20;
             }
-        if (done == 0) graphics.text(font, Component.translatable("gui.mechanical.oak_quests.no_gifts"), sx, y + 20, DIM, false);
+        if (done == 0) graphics.text(font, Component.translatable(gui("no_gifts")), sx, y + 20, DIM, false);
         bar(graphics, x + 5, y + CARD_H - 8, w - 10, done, count, accent);
     }
 
@@ -265,7 +304,7 @@ public class OakQuestScreen extends Screen {
         float pulse = (float) (0.5 + 0.5 * Math.sin(Util.getMillis() / 300.0));
         int hovered = tokenAt(mouseX, mouseY);
         for (int i = 0; i < count; i++) {
-            OakQuests.Quest q = style.quests().get(i);
+            OakQuests.Quest q = quests.get(i);
             int tx = tokenX(i);
             boolean done = i < open.stage(), cur = current(i), shown = done || cur;
             if (i == focus) {
@@ -273,11 +312,11 @@ public class OakQuestScreen extends Screen {
                 for (int n = 0; n < 3; n++) graphics.fill(tx + TOKEN / 2 - 3 + n, ty - 3 - n, tx + TOKEN / 2 + 3 - n, ty - 2 - n, CORNER);
             }
             graphics.fill(tx - 1, ty - 1, tx + TOKEN + 1, ty + TOKEN + 1, done ? DONE : cur ? lerp(0xFFB89A44, CURRENT, pulse) : HIDDEN);
-            graphics.fill(tx, ty, tx + TOKEN, ty + TOKEN, shown ? (i == hovered ? 0xFF33492A : 0xFF22341A) : 0xFF141C10);
+            graphics.fill(tx, ty, tx + TOKEN, ty + TOKEN, shown ? (i == hovered ? tint(0xFF33492A) : tint(0xFF22341A)) : tint(0xFF141C10));
             if (shown) {
                 graphics.item(new ItemStack(q.item().get()), tx + 1, ty + 1);
                 if (done) {
-                    graphics.fill(tx + TOKEN - 7, ty + TOKEN - 7, tx + TOKEN, ty + TOKEN, 0xFF1C2A16);
+                    graphics.fill(tx + TOKEN - 7, ty + TOKEN - 7, tx + TOKEN, ty + TOKEN, tint(0xFF1C2A16));
                     graphics.text(font, "✔", tx + TOKEN - 6, ty + TOKEN - 8, DONE, false);
                 }
             } else {
@@ -286,11 +325,11 @@ public class OakQuestScreen extends Screen {
             if (i == hovered) {
                 List<Component> tip = new ArrayList<>();
                 if (shown) {
-                    tip.add(Component.translatable(style.questKey() + q.id()).withColor(done ? DONE : CURRENT));
-                    tip.add(done ? Component.translatable("gui.mechanical.oak_quests.completed").withStyle(ChatFormatting.GRAY)
+                    tip.add(Component.translatable(quest(q)).withColor(done ? DONE : CURRENT));
+                    tip.add(done ? Component.translatable(gui("completed")).withStyle(ChatFormatting.GRAY)
                             : Component.literal(open.delivered() + " / " + q.count()).withStyle(ChatFormatting.GRAY));
                 } else {
-                    tip.add(Component.translatable("gui.mechanical.oak_quests.hidden").withStyle(ChatFormatting.GRAY));
+                    tip.add(Component.translatable(gui("hidden")).withStyle(ChatFormatting.GRAY));
                 }
                 graphics.setTooltipForNextFrame(tip.stream().map(Component::getVisualOrderText).toList(), mouseX, mouseY);
             }

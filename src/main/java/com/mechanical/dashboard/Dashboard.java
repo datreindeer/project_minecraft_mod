@@ -34,7 +34,7 @@ public final class Dashboard {
     /** Signed integers only, so a tile name can never become a path. */
     static final Pattern TILE = Pattern.compile("/tiles/(-?\\d{1,6})\\.(-?\\d{1,6})\\.png");
     private static final Pattern FACE = Pattern.compile("/faces/(\\p{XDigit}{8}(?:-\\p{XDigit}{4}){3}-\\p{XDigit}{12})\\.png");
-    private static volatile Snapshot.Json latest = new Snapshot.Json("{}", "[]", "[]", "{}");
+    private static volatile Snapshot.Json latest = new Snapshot.Json("{}", "[]", "[]", "{}", "[]");
 
     private Dashboard() {}
 
@@ -121,6 +121,7 @@ public final class Dashboard {
                     case "/api/players" -> j.players();
                     case "/api/tribes" -> j.tribes();
                     case "/api/map" -> j.map();
+                    case "/api/npc-tribes" -> j.npcTribes();
                     default -> null;
                 };
                 if (body == null) send(ex, 404, "text/plain", "not found");

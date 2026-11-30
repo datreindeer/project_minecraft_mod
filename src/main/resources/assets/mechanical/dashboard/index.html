@@ -17,6 +17,7 @@
     <a href="#overview" data-tab="overview">Overview</a>
     <a href="#players" data-tab="players">Players</a>
     <a href="#tribes" data-tab="tribes">Tribes</a>
+    <a href="#npc" data-tab="npc">NPC Tribes</a>
     <a href="#map" data-tab="map">Map</a>
   </nav>
   <p class="live" id="live" role="status"><span class="dot"></span><span id="live-text">Connecting</span></p>
@@ -64,6 +65,20 @@
     <h2 id="tribes-h" class="tab-title">Tribes</h2>
     <div class="tribes" id="tribe-cards"></div>
     <p class="empty" id="tribes-empty" hidden>No tribes yet. A tribe shows up here once a player founds one at a Fire Pit.</p>
+  </section>
+
+  <section id="npc" class="tab" aria-labelledby="npc-h">
+    <div class="tab-head">
+      <h2 id="npc-h" class="tab-title">NPC Tribes</h2>
+      <input type="search" id="npc-search" class="search" placeholder="Search name, kind, temperament, age" aria-label="Search NPC tribes" autocomplete="off">
+    </div>
+    <div class="table-wrap">
+      <table class="npc">
+        <thead><tr><th>Tribe</th><th>Kind</th><th>Temperament</th><th>Age</th><th class="num">Stage</th><th>People</th><th>Stock</th><th>Position</th><th>Standing</th></tr></thead>
+        <tbody id="npc-rows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="npc-empty" hidden>No NPC tribes yet. Tribe villages show up once they are found, and camps once a tribe settles by a player camp.</p>
   </section>
 
   <section id="map" class="tab" aria-label="Map">

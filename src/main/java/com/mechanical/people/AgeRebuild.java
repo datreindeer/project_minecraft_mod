@@ -69,7 +69,7 @@ public final class AgeRebuild {
         public int age;
         public final List<Job> jobs;
 
-        Village(BlockPos centre, long seed, int climate, int age, List<Job> jobs) {
+        public Village(BlockPos centre, long seed, int climate, int age, List<Job> jobs) {
             this.centre = centre;
             this.seed = seed;
             this.climate = ClimateZone.byId(climate);

@@ -54,6 +54,7 @@ public final class FelledLogTest {
         TEST_FUNCTIONS.register("felled_tree_slope", () -> FelledLogTest::slope);
         TEST_FUNCTIONS.register("felled_tree_blocked", () -> FelledLogTest::blocked);
         TEST_FUNCTIONS.register("felled_tree_thick", () -> FelledLogTest::thick);
+        TEST_FUNCTIONS.register("felled_tree_path", () -> FelledLogTest::path);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -73,9 +74,9 @@ public final class FelledLogTest {
                 new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "felled_log_old_world")), TestArea.of(env, 100, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "felled_log_drag"),
                 new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "felled_log_drag")), TestArea.of(env, 120, true)));
-        for (String name : List.of("felled_tree_slope", "felled_tree_blocked", "felled_tree_thick"))
+        for (String name : List.of("felled_tree_slope", "felled_tree_blocked", "felled_tree_thick", "felled_tree_path"))
             event.registerTest(Identifier.fromNamespaceAndPath(MODID, name),
-                    new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, name)), TestArea.of(env, 120, true)));
+                    new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, name)), TestArea.of(env, 240, true)));
     }
 
     private static List<FelledLogEntity> logs(GameTestHelper h) {
@@ -106,6 +107,73 @@ public final class FelledLogTest {
                             if (b.move(p).contains(w)) return "block " + i + " in " + level.getBlockState(p) + " at " + w;
                     }
         }
+        return null;
+    }
+
+    /** The falling trees in the test area, as they are now (to check later that their logs appear where their fall ends). */
+    private static List<FallingTreeEntity> falling(GameTestHelper h) {
+        return h.getLevel().getEntitiesOfClass(FallingTreeEntity.class, new AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(16, 16, 16).inflate(1));
+    }
+
+    /** Each falling tree's motion ends with the root end of its trunk just where a landed log's is drawn, at its tilt. */
+    private static void assertNoJump(GameTestHelper h, List<FallingTreeEntity> trees, String what) {
+        h.assertTrue(!trees.isEmpty(), what + ": trees were falling");
+        for (FallingTreeEntity tree : trees) {
+            var end = tree.end();
+            Vec3 base = Vec3.atBottomCenterOf(tree.blockPosition()), dir = Vec3.atLowerCornerOf(tree.direction().getUnitVec3i());
+            Vec3 foot = base.add(dir.scale(end.along())).add(0, end.up(), 0);
+            double best = 99, tilt = 99;
+            for (FelledLogEntity l : logs(h)) {
+                double a = Math.atan(l.tilt());
+                // its root end as drawn: half its length back from its middle along its tilt (on the fall line, a thick one centred beside it)
+                Vec3 root = l.position().subtract(Vec3.directionFromRotation(0, l.getYRot()).scale(l.length() / 2.0 * Math.cos(a))).add(0, -l.length() / 2.0 * Math.sin(a), 0);
+                Vec3 off = root.subtract(foot);
+                double d = Math.hypot(off.dot(dir), off.y);
+                if (d < best) {
+                    best = d;
+                    tilt = Math.abs(Math.toDegrees(a) - end.degrees());
+                }
+            }
+            h.assertTrue(best < 0.1 && tilt < 2, what + ": the log appears where the fall ended (" + best + " blocks, " + tilt + " degrees off)");
+        }
+    }
+
+    /** A thick trunk lies centred on the line its trunk stood on, whichever way it falls and whichever of its four blocks is cut. */
+    private static void assertThickCentred(GameTestHelper h) {
+        for (Direction dir : Direction.Plane.HORIZONTAL)
+            for (int corner = 0; corner < 4; corner++) {
+                List<BlockPos> offsets = new java.util.ArrayList<>();
+                List<BlockState> states = new java.util.ArrayList<>();
+                for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) for (int y = 0; y < 5; y++) {
+                    offsets.add(new BlockPos(x - (corner & 1), y, z - (corner >> 1)));
+                    states.add(Blocks.SPRUCE_LOG.defaultBlockState());
+                }
+                BlockPos base = h.absolutePos(new BlockPos(8, 1, 8));
+                var run = FelledLogEntity.layout(h.getLevel(), base, dir, offsets, states, false).get(0);
+                double across = (run.cells().stream().mapToInt(BlockPos::getX).min().orElseThrow() + run.cells().stream().mapToInt(BlockPos::getX).max().orElseThrow()) / 2.0;
+                Vec3 middle = run.root().add(new Vec3(across, 0, 0).yRot(-run.yaw() * net.minecraft.util.Mth.DEG_TO_RAD)).subtract(Vec3.atBottomCenterOf(base));
+                // the standing square's middle, from the cut block's
+                Vec3 stood = new Vec3(0.5 - (corner & 1), 0, 0.5 - (corner >> 1));
+                Vec3 side = Vec3.atLowerCornerOf(dir.getClockWise().getUnitVec3i());
+                h.assertTrue(Math.abs(middle.dot(side) - stood.dot(side)) < 0.01,
+                        "a thick trunk lies where it stood, falling " + dir + " cut at corner " + corner + " (" + middle.dot(side) + " for " + stood.dot(side) + ")");
+            }
+    }
+
+    /** Does any point of a leaning log as it is drawn (turned about its middle, FelledLogRenderer), its skin left out, lie in a block? */
+    private static String drawnPokes(ServerLevel level, FelledLogEntity log) {
+        double a = Math.atan(log.tilt());
+        for (BlockPos c : log.cells())
+            for (double x = 0.04; x < 0.97; x += 0.23)
+                for (double t = 0.04; t < 0.97; t += 0.092)
+                    for (double n = 0.04; n < 0.97; n += 0.092) {
+                        double along = c.getZ() - log.centreZ() - 0.5 + t, off = c.getY() + n;
+                        Vec3 w = log.toWorld(new Vec3(c.getX() - log.centreX() - 0.5 + x, off * Math.cos(a) + along * Math.sin(a),
+                                along * Math.cos(a) - off * Math.sin(a)));
+                        BlockPos p = BlockPos.containing(w);
+                        for (AABB b : level.getBlockState(p).getCollisionShape(level, p).toAabbs())
+                            if (b.move(p).contains(w)) return level.getBlockState(p).getBlock() + " at " + w;
+                    }
         return null;
     }
 
@@ -547,9 +615,9 @@ public final class FelledLogTest {
      */
     private static boolean rests(ServerLevel level, FelledLogEntity log) {
         boolean lo = false, hi = false;
-        double half = log.size() / 2.0;
+        double half = log.length() / 2.0;
         for (double z = -half + 0.1; z <= half - 0.1 + 1.0E-6; z += 0.2) {
-            Vec3 w = log.toWorld(new Vec3(0, log.tilt() * z - 0.08, z));
+            Vec3 w = log.toWorld(new Vec3(log.thick() ? 0.5 : 0, log.tilt() * z - 0.08, z));
             BlockPos p = BlockPos.containing(w);
             boolean under = FelledLogEntity.inOtherLog(level, w, log)
                     || level.getBlockState(p).getCollisionShape(level, p).toAabbs().stream().anyMatch(b -> b.move(p).inflate(1.0E-3).contains(w));
@@ -610,16 +678,57 @@ public final class FelledLogTest {
         for (int x = 0; x <= 16; x++) for (int y = 1; y <= 6; y++) h.setBlock(new BlockPos(x, y, 13), Blocks.STONE_BRICKS); // a wall 3 blocks south
         fell(h, new BlockPos(8, 1, 2), Direction.SOUTH);
         fell(h, new BlockPos(8, 1, 10), Direction.SOUTH);
-        h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 50, () -> {
+        List<FallingTreeEntity> trees = falling(h);
+        h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 1, () -> assertNoJump(h, trees, "leaning"));
+        h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 20, () -> {
             List<FelledLogEntity> logs = logs(h);
             h.assertTrue(logs.stream().map(FelledLogEntity::size).sorted().toList().equals(List.of(5, 5)), "two trunks of 5 (" + logs.stream().map(FelledLogEntity::size).toList() + ")");
-            assertLanded(h, logs, "a trunk felled at a tree or a wall");
             for (FelledLogEntity l : logs) {
                 Vec3 at = h.relativeVec(l.position());
-                h.assertTrue(at.z < 12.9 && l.getY() < h.absoluteVec(new Vec3(0, 2, 0)).y, "it lies on the ground on this side of the wall, not on it or past it (" + at + ")");
+                h.assertTrue(l.leaning() && l.tilt() > 1.5, "it leans where it struck (tilt " + l.tilt() + ", " + at + ")");
+                h.assertTrue(at.z < 12.9, "on this side of the wall (" + at + ")");
+                double foot = at.y - l.length() / 2.0 * Math.sin(Math.atan(l.tilt()));
+                h.assertTrue(foot < 1.7, "its foot stays down on the stump, not hanging or walked up what it leans on (" + foot + ")");
             }
             h.assertTrue(h.getBlockState(new BlockPos(8, 10, 5)).is(Blocks.SPRUCE_LOG), "the other tree still stands");
-            for (FelledLogEntity l : logs) l.discard();
+            for (int y = 1; y <= 10; y++) h.setBlock(new BlockPos(8, y, 5), Blocks.AIR); // what held the first one up goes
+        });
+        h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 120, () -> {
+            FelledLogEntity first = logs(h).stream().filter(l -> h.relativeVec(l.position()).z < 9).findFirst().orElseThrow();
+            h.assertTrue(!first.leaning() && first.getY() < h.absoluteVec(new Vec3(0, 1.2, 0)).y, "and it comes the rest of the way down (tilt " + first.tilt() + ", " + h.relativeVec(first.position()) + ")");
+            for (FelledLogEntity l : logs(h)) l.discard();
+            h.succeed();
+        });
+    }
+
+    /**
+     * A tall tree felled south through bamboo and over a much smaller tree lands on the ground: the bamboo breaks, the
+     * small tree goes over too. One felled onto a boulder comes to rest tilted on it.
+     */
+    private static void path(GameTestHelper h) {
+        for (FelledLogEntity l : logs(h)) l.discard();
+        for (int x = 0; x <= 16; x++) for (int z = 0; z <= 16; z++) {
+            h.setBlock(new BlockPos(x, 0, z), x == 3 ? Blocks.GRASS_BLOCK : Blocks.STONE);
+            for (int y = 1; y <= 14; y++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+        }
+        BlockState oak = Blocks.OAK_LOG.defaultBlockState(), leaves = Blocks.OAK_LEAVES.defaultBlockState();
+        tree(h, new BlockPos(3, 1, 2), 10, oak, leaves);
+        for (int y = 1; y <= 7; y++) h.setBlock(new BlockPos(3, y, 6), Blocks.BAMBOO);
+        tree(h, new BlockPos(3, 1, 9), 4, Blocks.BIRCH_LOG.defaultBlockState(), Blocks.BIRCH_LEAVES.defaultBlockState());
+        tree(h, new BlockPos(12, 1, 2), 8, oak, leaves);
+        for (int y = 1; y <= 2; y++) h.setBlock(new BlockPos(12, y, 9), Blocks.COBBLESTONE); // 2 high, 6 along the fall
+        fell(h, new BlockPos(3, 1, 2), Direction.SOUTH);
+        fell(h, new BlockPos(12, 1, 2), Direction.SOUTH);
+        h.runAfterDelay(2 * FallingTreeEntity.FALL_TICKS + 60, () -> {
+            for (int y = 1; y <= 7; y++) h.assertTrue(!h.getBlockState(new BlockPos(3, y, 6)).is(Blocks.BAMBOO), "the bamboo broke at " + y);
+            for (int y = 2; y <= 4; y++) h.assertTrue(!h.getBlockState(new BlockPos(3, y, 9)).is(Blocks.BIRCH_LOG), "the small birch went over (" + y + ")");
+            FelledLogEntity big = logs(h).stream().filter(l -> l.size() == 10).findFirst().orElseThrow();
+            h.assertTrue(!big.leaning() && big.getY() < h.absoluteVec(new Vec3(0, 1.6, 0)).y, "the big oak lies on the ground (" + h.relativeVec(big.position()) + ", tilt " + big.tilt() + ")");
+            FelledLogEntity rock = logs(h).stream().filter(l -> l.size() == 8).findFirst().orElseThrow();
+            Vec3 tip = h.relativeVec(rock.endPoint(false));
+            h.assertTrue(rock.tilt() > 0.15 && rock.tilt() < 0.75, "the other rests tilted on the boulder (tilt " + rock.tilt() + ", " + h.relativeVec(rock.position()) + ", crown end " + tip + ")");
+            assertLanded(h, List.of(rock), "on a boulder");
+            for (FelledLogEntity l : logs(h)) l.discard();
             h.succeed();
         });
     }
@@ -634,29 +743,69 @@ public final class FelledLogTest {
             h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
             for (int y = 1; y <= 12; y++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
         }
+        assertThickCentred(h);
         BlockState log = Blocks.DARK_OAK_LOG.defaultBlockState();
         for (int x = 7; x <= 8; x++) for (int z = 2; z <= 3; z++) for (int y = 1; y <= 6; y++) h.setBlock(new BlockPos(x, y, z), log);
         BlockState leaf = Blocks.DARK_OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1).setValue(LeavesBlock.PERSISTENT, false);
         for (int x = 7; x <= 8; x++) for (int z = 2; z <= 3; z++) h.setBlock(new BlockPos(x, 7, z), leaf);
         fell(h, new BlockPos(7, 1, 2), Direction.SOUTH);
+        for (int x = 7; x <= 8; x++) for (int z = 2; z <= 3; z++)
+            h.assertTrue(h.getLevel().getBlockState(h.absolutePos(new BlockPos(x, 1, z))).getBlock() instanceof StumpBlock, "the whole 2x2 is cut: a stump at " + x + " " + z);
+        List<FallingTreeEntity> flat = falling(h);
+        h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 1, () -> assertNoJump(h, flat, "a thick trunk, flat"));
         h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 50, () -> {
             List<FelledLogEntity> logs = logs(h);
-            h.assertTrue(logs.size() == 4 && logs.stream().allMatch(l -> l.size() == 6 && l.straight()), "four straight logs of 6 (" + logs.stream().map(FelledLogEntity::size).toList() + ")");
+            h.assertTrue(logs.size() == 1 && logs.get(0).size() == 24 && logs.get(0).length() == 6 && logs.get(0).thick(),
+                    "one thick log of 6 slices (" + logs.stream().map(FelledLogEntity::size).toList() + ")");
+            FelledLogEntity l = logs.get(0);
             double floor = h.absoluteVec(new Vec3(0, 1, 0)).y;
-            java.util.Set<String> spots = new java.util.HashSet<>();
-            for (FelledLogEntity l : logs) {
-                Vec3 at = h.relativeVec(l.position());
-                h.assertTrue(Math.abs(l.tilt()) < 1.0E-4 && Math.abs(Mth.wrapDegrees(l.getYRot())) < 0.01, "it lies level along the fall line (" + l.tilt() + ", " + l.getYRot() + ")");
-                int layer = (int) Math.round(l.getY() - floor);
-                h.assertTrue(Math.abs(l.getY() - floor - layer) < 0.01 && (layer == 0 || layer == 1), "on the ground or on a log (y " + at.y + ")");
-                h.assertTrue(Math.abs(at.x - 7.5) < 0.01 || Math.abs(at.x - 8.5) < 0.01, "in one of the trunk's two rows (x " + at.x + ")");
-                h.assertTrue(Math.abs(at.z - 6.0) < 0.01, "from just past the stump south (z " + at.z + ")");
-                spots.add(Math.round(at.x - 0.5) + "," + layer);
-            }
-            h.assertTrue(spots.size() == 4, "2 wide and 2 high, no two in one place (" + spots + ")");
-            assertLanded(h, logs, "a thick trunk");
+            Vec3 at = h.relativeVec(l.position());
+            h.assertTrue(Math.abs(l.tilt()) < 1.0E-4 && Math.abs(l.getY() - floor) < 0.01, "level on the ground (" + l.tilt() + ", " + at + ")");
+            h.assertTrue(Math.abs(at.x - 8.0) < 0.01 && Math.abs(at.z - 7.0) < 0.01, "2 wide, from past the stumps south (" + at + ")");
+            h.assertTrue(pokes(h.getLevel(), l) == null, "in nothing: " + pokes(h.getLevel(), l));
+            h.assertTrue(l.slice(0).size() == 4, "a cut goes through all 4 (" + l.slice(0).size() + ")");
+            int middle = 0;
+            for (int i = 0; i < l.size(); i++) if (l.cells().get(i).getZ() - l.cells().get(0).getZ() == 2) middle = i;
+            l.removeBlock(h.getLevel(), middle);
+        });
+        h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 70, () -> {
+            List<FelledLogEntity> logs = logs(h);
+            h.assertTrue(logs.stream().map(FelledLogEntity::size).sorted().toList().equals(List.of(8, 12)) && logs.stream().allMatch(FelledLogEntity::thick),
+                    "cut through, it parts into two thick pieces of 2 and 3 slices (" + logs.stream().map(FelledLogEntity::size).toList() + ")");
+            assertLanded(h, logs, "the pieces");
             for (FelledLogEntity l : logs) l.discard();
-            h.succeed();
+            for (int x = 0; x <= 16; x++) for (int z = 0; z <= 16; z++) for (int y = 1; y <= 12; y++) h.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+            for (int x = 2; x <= 3; x++) for (int z = 7; z <= 8; z++) {
+                for (int y = 1; y <= 9; y++) h.setBlock(new BlockPos(x, y, z), log);
+                h.setBlock(new BlockPos(x, 10, z), leaf);
+            }
+            for (int z = 7; z <= 8; z++) for (int y = 1; y <= 6; y++) h.setBlock(new BlockPos(9, y, z), Blocks.STONE_BRICKS);
+            fell(h, new BlockPos(2, 1, 8), Direction.EAST);
+            List<FallingTreeEntity> leaning = falling(h);
+            h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 1, () -> assertNoJump(h, leaning, "a thick trunk, leaning"));
+            h.runAfterDelay(FallingTreeEntity.FALL_TICKS + 20, () -> {
+                FelledLogEntity l = logs(h).stream().max(java.util.Comparator.comparingInt(FelledLogEntity::size)).orElseThrow();
+                Vec3 at = h.relativeVec(l.position());
+                h.assertTrue(l.thick() && l.leaning() && Math.abs(at.z - 8.0) < 0.01, "it leans on the wall, in line with where it stood (" + l.tilt() + ", " + at + ")");
+                String p = drawnPokes(h.getLevel(), l);
+                h.assertTrue(p == null, "nothing of it as drawn is in a block: " + p);
+                // and the log's own test is of that same volume: a stone anywhere into the drawn trunk leaves no room for it
+                int into = 0;
+                for (BlockPos near : BlockPos.betweenClosed(BlockPos.containing(l.getBoundingBox().getMinPosition()).offset(-1, 0, -1),
+                        BlockPos.containing(l.getBoundingBox().getMaxPosition()).offset(1, 2, 1))) {
+                    if (!h.getLevel().getBlockState(near).isAir()) continue;
+                    h.getLevel().setBlock(near, Blocks.STONE.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                    boolean drawnIn = drawnPokes(h.getLevel(), l) != null;
+                    boolean room = l.fits(h.getLevel(), l.position(), l.getYRot(), l.tilt());
+                    h.getLevel().setBlock(near, Blocks.AIR.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                    if (!drawnIn) continue;
+                    into++;
+                    h.assertTrue(!room, "a block in the trunk as drawn is in its way: " + h.relativePos(near));
+                }
+                h.assertTrue(into > 20, "the stones reached into the trunk (" + into + ")");
+                for (FelledLogEntity each : logs(h)) each.discard();
+                h.succeed();
+            });
         });
     }
 }
