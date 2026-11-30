@@ -40,14 +40,16 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * left in it, bends included) and nothing grows on it;</li>
  * <li>road_price: free to 500 blocks, 1 Silver per started 50 beyond, double for a trade road, none past 1000; paying
  * takes silver first and changes a Gold Coin;</li>
+ * <li>road_crew: with two builders, one clears ahead (grass, flowers, a loose stone, a tree felled and hewn up) and the
+ * other lays only cleared cells;</li>
  * <li>road_window: the force-loaded chunks follow a builder who moves far off, and the old ones are let go.</li>
  * </ul>
  */
 @EventBusSubscriber(modid = MODID)
 public final class RoadTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] NAMES = {"road_route", "road_steps", "road_builders", "road_price", "road_window", "road_trade", "road_flat"};
-    private static final int[] TICKS = {20, 20, 600, 20, 40, 20, 20};
+    private static final String[] NAMES = {"road_route", "road_steps", "road_builders", "road_price", "road_window", "road_trade", "road_flat", "road_crew"};
+    private static final int[] TICKS = {20, 20, 600, 20, 40, 20, 20, 4000};
 
     static {
         TEST_FUNCTIONS.register("road_route", () -> RoadTest::route);
@@ -57,6 +59,7 @@ public final class RoadTest {
         TEST_FUNCTIONS.register("road_window", () -> RoadTest::window);
         TEST_FUNCTIONS.register("road_trade", () -> RoadTest::trade);
         TEST_FUNCTIONS.register("road_flat", () -> RoadTest::flat);
+        TEST_FUNCTIONS.register("road_crew", () -> RoadTest::crew);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -218,6 +221,44 @@ public final class RoadTest {
             if (!r.done() || r.cells.size() < 7) h.fail("planned " + r.planned + ", laid " + r.built + " of " + r.cells.size() + " cells, builder at " + builder.blockPosition() + ", dark " + level.isDarkOutside());
             long laid = java.util.stream.IntStream.range(0, r.cells.size()).filter(i -> !level.getBlockState(r.cell(i)).is(Blocks.GRASS_BLOCK)).count();
             h.assertTrue(laid * 2 >= r.cells.size(), "most cells laid, " + laid + " of " + r.cells.size());
+            data.remove(level, r);
+        });
+    }
+
+    private static void crew(GameTestHelper h) {
+        floor(h);
+        ServerLevel level = h.getLevel();
+        for (int x = 1; x <= 15; x++) h.setBlock(new BlockPos(x, 1, 8), Blocks.SHORT_GRASS.defaultBlockState());
+        h.setBlock(new BlockPos(6, 1, 10), Blocks.POPPY.defaultBlockState());
+        h.setBlock(new BlockPos(7, 1, 10), com.mechanical.Mechanical.LOOSE_GRANITE.get().defaultBlockState()); // beside the road (the route keeps off stones)
+        for (int x = 0; x <= 16; x++) { // low walls either side all along, so the route has to go through the tree
+            h.setBlock(new BlockPos(x, 1, 7), Blocks.OAK_PLANKS.defaultBlockState());
+            h.setBlock(new BlockPos(x, 1, 9), Blocks.OAK_PLANKS.defaultBlockState());
+        }
+        for (int y = 1; y <= 4; y++) h.setBlock(new BlockPos(12, y, 8), Blocks.OAK_LOG.defaultBlockState()); // a small tree on the road
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) h.setBlock(new BlockPos(12 + dx, 5, 8 + dz), Blocks.OAK_LEAVES.defaultBlockState());
+        RoadBuilding.Road r = road(h, plan(h, new BlockPos(1, 0, 8), new BlockPos(16, 0, 8)), RoadBuilding.PATH);
+        Tribesperson a = h.spawn(People.TRIBESPERSON.get(), new BlockPos(1, 1, 6)), b = h.spawn(People.TRIBESPERSON.get(), new BlockPos(2, 1, 6));
+        a.setup(TribeRole.GATHERER, h.absolutePos(new BlockPos(1, 1, 4)), r.tribe, false);
+        b.setup(TribeRole.GATHERER, h.absolutePos(new BlockPos(2, 1, 4)), r.tribe, false);
+        a.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.mechanical.Mechanical.FLINT_AXE.get()));
+        r.walkers.add(a.getUUID());
+        r.walkers.add(b.getUUID());
+        RoadBuilding data = RoadBuilding.get(level.getServer());
+        data.add(r);
+        h.assertTrue(RoadBuilding.clears(r, a.getUUID()) && !RoadBuilding.clears(r, b.getUUID()), "the first clears, the second lays");
+        h.onEachTick(() -> {
+            if (r.built > r.clearedTo()) h.fail("laid " + r.built + " but cleared only " + r.cleared);
+            if (r.cleared > r.built + RoadBuilding.CLEAR_AHEAD) h.fail("the clearer ran " + (r.cleared - r.built) + " cells ahead");
+        });
+        h.succeedWhen(() -> {
+            if (!r.done()) h.fail("laid " + r.built + ", cleared " + r.cleared + " of " + r.cells.size() + ", clearer at " + a.blockPosition() + ", layer at " + b.blockPosition());
+            for (int y = 1; y <= 4; y++) h.assertBlockNotPresent(Blocks.OAK_LOG, new BlockPos(12, y, 8));
+            h.assertBlockNotPresent(com.mechanical.Mechanical.LOOSE_GRANITE.get(), new BlockPos(7, 1, 10));
+            h.assertBlockNotPresent(Blocks.POPPY, new BlockPos(6, 1, 10));
+            h.assertTrue(level.getEntitiesOfClass(com.mechanical.FelledLogEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new BlockPos(8, 1, 8))).inflate(16)).isEmpty(),
+                    "the felled tree was hewn up");
             data.remove(level, r);
         });
     }

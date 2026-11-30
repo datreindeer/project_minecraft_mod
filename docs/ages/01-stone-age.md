@@ -2443,6 +2443,11 @@ En stam som slagit sig ner nära dig kan bygga en **väg** åt dig (koden: `peop
   förbjudet**. Byggarna gräver och fyller bara naturlig mark (jord, gräs, sand, grus, sten, snö), växter och vatten, så
   inget du byggt rivs; går en körfil in i något byggt lämnas just den rutan. Vatten korsas på en **plankbana** (Oak eller
   Spruce Planks i vattenytan) bara när det inte går runt. Kommer de inte vidare slutar vägen där de är, och du får ett meddelande.
+- **Två roller (sedan v0.259.0):** när båda byggarna är ute delar de på jobbet. Den första går **före och röjer**, som en
+  spelare skulle: gräs, blommor, buskar och lösa stenar på och bredvid nästa rutor bryts (sprickorna syns), och ett träd
+  som står på vägen fälls framåt längs den och huggs upp bit för bit. Det som faller hamnar i röjarens packning och bärs
+  hem till lagret (läger utan lager låter det försvinna, som förut). Den andra **går efter och lägger vägen**, men bara på
+  röjda rutor, och röjaren går aldrig mer än 8 rutor före. Är bara en byggare kvar gör den båda delarna, som förut.
 - **Inga stup:** vägen ändras högst 1 block mellan två rutor, och aldrig två rutor i rad. Den skär in i backar och fylls upp (Dirt) över gropar, och
   varje steg på 1 block får en slab av vägens egen mark (Coarse Dirt Slab, Sand Slab, Grass Slab ...), så det blir
   ett halvsteg på var sida. En skärning i en backe trappas av med en slab och ett lägre block bredvid vägen, så ingen vägg står kvar.
@@ -2458,7 +2463,7 @@ En stam som slagit sig ner nära dig kan bygga en **väg** åt dig (koden: `peop
   runt fronten), som följer med när de går. En stam med en **färdig handelsväg** håller dessutom sitt läger (3x3 chunks)
   laddat, och dess handlare följs av ett eget fönster när de går mellan lägren, så handel och liv rullar på även när ingen
   är där.
-- **Avancemang** (Wilderness): *Paths Between Us* (sätt ner en Road Marker) och *The Trade Road* (låt dem bygga en handelsväg).
+- **Avancemang** (Wilderness): *Paths Between Us* (sätt ner en Road Marker), *Road Crew* (se en röjare och en vägläggare arbeta) och *The Trade Road* (låt dem bygga en handelsväg).
 
 ### Gränssnittets stil (hud och bark)
 

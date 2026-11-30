@@ -79,6 +79,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * force-loaded ({@link #WINDOW}), a moving window, not the whole road. A tribe with a finished trade road keeps its camp
  * (3x3 chunks) loaded ({@link #BASE}).</li>
  * </ul>
+ * With two builders the work is split (growing tribes phase 7): one goes ahead and clears the way (RoadClearGoal), the other
+ * lays the cleared cells (RoadBuildGoal).
  * Roads are saved (SavedData mechanical:roads); a finished road stays on record for the upgrade and A8.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
@@ -88,6 +90,8 @@ public final class RoadBuilding extends SavedData {
     /** How far from the frontier a route is planned (the window loads that far while building) and how much of it is kept before
      * planning again, so it always sees well past what it lays. Builders per road, camp edge. */
     static final int PLAN_R = 96, COMMIT = 24, BUILDERS = 2, START_OUT = Settlements.PALISADE_R + 3, HOME_R = 24, LOST_CHECKS = 30;
+    /** Growing tribes phase 7: how many cells the clearer may get ahead of the layer. */
+    static final int CLEAR_AHEAD = 8;
     static final TicketController WINDOW = new TicketController(Identifier.fromNamespaceAndPath(Mechanical.MODID, "road_window"), RoadBuilding::validateWindow);
     static final TicketController BASE = new TicketController(Identifier.fromNamespaceAndPath(Mechanical.MODID, "road_base"), RoadBuilding::validateBase);
 
@@ -99,6 +103,8 @@ public final class RoadBuilding extends SavedData {
         /** Centre cells in order, y = the road's surface; {@link #built} of them are laid. */
         public final List<Long> cells;
         public int built;
+        /** Growing tribes phase 7: cells cleared by the crew's clearer (RoadClearGoal); the layer waits for them. */
+        public int cleared;
         /** The plan reaches the end. */
         public boolean planned;
         /** Builders, and traders out on a finished trade road: the force-loaded window follows them. */
@@ -118,6 +124,11 @@ public final class RoadBuilding extends SavedData {
             this.built = built;
             this.planned = planned;
             this.walkers = new ArrayList<>(walkers);
+        }
+
+        /** The first cell not cleared yet (laid cells count as cleared). */
+        public int clearedTo() {
+            return Math.max(cleared, built);
         }
 
         public boolean done() {
@@ -149,7 +160,12 @@ public final class RoadBuilding extends SavedData {
                 Codec.LONG.listOf().fieldOf("cells").forGetter(r -> r.cells),
                 Codec.INT.fieldOf("built").forGetter(r -> r.built),
                 Codec.BOOL.fieldOf("planned").forGetter(r -> r.planned),
-                UUIDUtil.STRING_CODEC.listOf().fieldOf("walkers").forGetter(r -> r.walkers)).apply(i, Road::new));
+                UUIDUtil.STRING_CODEC.listOf().fieldOf("walkers").forGetter(r -> r.walkers),
+                Codec.INT.optionalFieldOf("cleared", 0).forGetter(r -> r.cleared)).apply(i, (t, o, b, e, k, c, bu, p, w, cl) -> {
+                    Road r = new Road(t, o, b, e, k, c, bu, p, w);
+                    r.cleared = cl;
+                    return r;
+                }));
     }
 
     private static final Codec<RoadBuilding> CODEC = Road.CODEC.listOf().fieldOf("roads").codec().xmap(RoadBuilding::new, d -> d.roads);
@@ -561,7 +577,7 @@ public final class RoadBuilding extends SavedData {
     }
 
     /** The brush runs from this offset to 1, both ways: 2x2 for a path, 3x3 for a trade road. */
-    private static int brush(Road r) {
+    static int brush(Road r) {
         return r.kind == TRADE ? -1 : 0;
     }
 
@@ -914,6 +930,16 @@ public final class RoadBuilding extends SavedData {
         setDirty();
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(r.owner);
         if (owner != null) owner.sendSystemMessage(Component.translatable("message.mechanical.road.blocked", Tribe.of(r.tribe).name()));
+    }
+
+    /** Growing tribes phase 7: a road with two builders has a crew, the first clearing ahead (RoadClearGoal), the second laying (RoadBuildGoal). */
+    static boolean crew(Road r) {
+        return r.walkers.size() >= 2 && !r.done();
+    }
+
+    /** Whether {@code id} is the crew's clearer. */
+    static boolean clears(Road r, UUID id) {
+        return crew(r) && r.walkers.get(0).equals(id);
     }
 
     /** Up to {@link #BUILDERS} of the tribe's working folk near their camp or the frontier. */
