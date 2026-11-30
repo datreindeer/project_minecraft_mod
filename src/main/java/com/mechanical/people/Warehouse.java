@@ -58,10 +58,13 @@ public final class Warehouse {
             ItemStack.CODEC.listOf().fieldOf("buffer").forGetter(w -> w.buffer.stream().filter(s -> !s.isEmpty()).toList()),
             BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("wood", Items.OAK_LOG).forGetter(w -> w.wood)).apply(i, Warehouse::new));
 
+    private static final net.minecraft.tags.TagKey<Item> ROUGH_LOGS = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "rough_logs"));
+
     /** {@link Settlement#WOOD}, STONE or HIDES for an item the stores count, else -1. */
     static int kind(ItemStack st) {
-        if (st.is(ItemTags.LOGS) || st.is(ItemTags.BAMBOO_BLOCKS)) return Settlement.WOOD;
-        if (st.is(Mechanical.LOOSE_STONE.get().asItem()) || st.is(Items.COBBLESTONE)) return Settlement.STONE;
+        if (st.is(ItemTags.LOGS) || st.is(ItemTags.BAMBOO_BLOCKS) || st.is(ROUGH_LOGS)) return Settlement.WOOD;
+        if (st.is(Mechanical.LOOSE_STONE.get().asItem()) || st.is(Items.COBBLESTONE) || st.is(Mechanical.ROCK_CHUNKS)) return Settlement.STONE;
         if (st.is(Mechanical.RAW_HIDE.get()) || st.is(Mechanical.SCRAPED_HIDE.get())) return Settlement.HIDES;
         return -1;
     }
@@ -87,7 +90,7 @@ public final class Warehouse {
     void add(ServerLevel level, Settlement s, ItemStack stack) {
         Container c = chest(level);
         ItemStack rest = c == null ? stack.copy() : HopperBlockEntity.addItem(null, c, stack.copy(), null);
-        if (!rest.isEmpty()) merge(buffer, rest);
+        if (!rest.isEmpty() && kind(rest) >= 0) merge(buffer, rest); // other things (bark, sticks) only go in a chest with room
         recount(level, s);
     }
 

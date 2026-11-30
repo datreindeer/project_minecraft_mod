@@ -377,6 +377,27 @@ public final class TribeTest {
                 StoreGoal.unload(t, chest);
                 h.assertTrue(t.pack.isEmpty() && s.stock[0] == 14 && Warehouse.count(box)[0] == 14, "emptied into the chest");
 
+                // phase 3: breaking as a player, and picking up what fell
+                var empty = net.minecraft.world.item.ItemStack.EMPTY;
+                h.assertTrue(NpcBreaking.ticks(Blocks.DIRT.defaultBlockState(), level, chest, empty) == 15
+                        && NpcBreaking.ticks(Blocks.STONE.defaultBlockState(), level, chest, empty) == 150
+                        && NpcBreaking.ticks(Blocks.BEDROCK.defaultBlockState(), level, chest, empty) == -1, "break times follow the player's (dirt 15, stone by hand 150 ticks)");
+                BlockPos rock = h.absolutePos(mid.north(3));
+                level.setBlock(rock, com.mechanical.Mechanical.LOOSE_STONE.get().defaultBlockState().setValue(com.mechanical.RockBlock.SIZE, 2), 3);
+                NpcBreaking.breakBlock(level, t, rock, t.getMainHandItem());
+                NpcBreaking.collect(t, rock, 3);
+                h.assertTrue(level.getBlockState(rock).isAir() && Warehouse.count(t.pack)[Neighbours.Settlement.STONE] == 2, "a loose stone breaks into its Stone Chunks, picked up (pack " + t.pack + ")");
+                t.pack.clearContent();
+                var felled = com.mechanical.FelledLogEntity.spawnStraight(level, net.minecraft.world.phys.Vec3.atBottomCenterOf(h.absolutePos(mid.south(4))), 0, 3, Blocks.OAK_LOG.defaultBlockState());
+                felled.hewOff(level, felled.size() - 1, new net.minecraft.world.item.ItemStack(com.mechanical.Mechanical.FLINT_AXE.get()));
+                NpcBreaking.collect(t, felled.cellPos(0), 6);
+                int left = level.getEntitiesOfClass(com.mechanical.FelledLogEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(mid.south(4))).inflate(6), net.minecraft.world.entity.Entity::isAlive)
+                        .stream().mapToInt(com.mechanical.FelledLogEntity::size).sum(); // the log is rebuilt as a new entity
+                h.assertTrue(left == 2 && !t.pack.isEmpty() && (t.pack.hasAnyMatching(st -> st.is(net.minecraft.world.item.Items.STICK)) || Warehouse.count(t.pack)[0] > 0),
+                        "a felled log's end block is cut off with an axe's drops, picked up (pack " + t.pack + ")");
+                level.getEntitiesOfClass(com.mechanical.FelledLogEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(mid.south(4))).inflate(6)).forEach(net.minecraft.world.entity.Entity::discard);
+                t.pack.clearContent();
+
                 var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
                 s.ware.buffer.add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.OAK_LOG, 2));
                 Neighbours.Settlement back = Neighbours.Settlement.CODEC.parse(ops, Neighbours.Settlement.CODEC.encodeStart(ops, s).getOrThrow()).getOrThrow();

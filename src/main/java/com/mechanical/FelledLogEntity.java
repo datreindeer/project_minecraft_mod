@@ -2173,6 +2173,34 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
         removeBlock(level, i);
     }
 
+    /** Axe chops an NPC (a woodcutter) needs to cut a block through with {@code axe}: bark and all, as a player's chops. */
+    public static int npcChops(ItemStack axe) {
+        return TreeChopping.chopsNeeded(axe) * (FallenLogBlock.LAST_STAGE + 1);
+    }
+
+    /**
+     * Server: an NPC's last chop through block {@code i} (or the slice of a thick trunk): the drops a player's axe gets
+     * there (bark if it still had it, then the hewn-through log: a Rough Log at the axe's success chance, else Sticks),
+     * and the log parts there.
+     */
+    public void hewOff(ServerLevel level, int i, ItemStack axe) {
+        BlockPos at = cellPos(i);
+        for (int j : thick ? slice(i) : List.of(i)) {
+            BlockState st = states.get(j);
+            String wood = wood(j);
+            if (wood == null) {
+                Block.dropResources(st, level, at, null, null, axe);
+                continue;
+            }
+            boolean barked = st.getBlock() instanceof FallenLogBlock && st.getValue(FallenLogBlock.STAGE) > 0;
+            if (!barked) TreeChopping.hewDrops(level, at, wood, 0, axe, null);
+            TreeChopping.hewDrops(level, at, wood, FallenLogBlock.LAST_STAGE, axe, null);
+        }
+        crack(-1, 0);
+        level.playSound(null, at, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 0.9F);
+        removeBlock(level, i);
+    }
+
     /**
      * Server: the cut into block {@code i} deepens by {@code strokes} saw strokes' worth; true once it is through. A fresh
      * cut opens on the side of the block facing {@code player} (from the top if they look down on it). Shown by the
@@ -2305,7 +2333,7 @@ public class FelledLogEntity extends Entity implements IEntityWithComplexSpawn {
     }
 
     /** The crack overlay: block {@code i} at stage {@code stage} (0-9), or none. Server. */
-    void crack(int i, int stage) {
+    public void crack(int i, int stage) {
         entityData.set(CRACK, i < 0 ? -1 : i * 16 + Math.min(9, stage));
         lastCrack = level().getGameTime();
         wake(); // so the crack can fade

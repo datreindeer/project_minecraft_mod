@@ -219,15 +219,15 @@ public final class TreeChopping {
         level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
-    /** All four hewing stages of a log at once (a block cut off a {@link FelledLogEntity}): what a Fallen Log gives, stage by stage. */
-    static void hewWhole(ServerLevel level, BlockPos pos, String wood, ItemStack axe, Player player) {
+    /** All four hewing stages of a log at once (a block cut off a {@link FelledLogEntity}): what a Fallen Log gives, stage by stage. {@code player} may be null (an NPC). */
+    public static void hewWhole(ServerLevel level, BlockPos pos, String wood, ItemStack axe, Player player) {
         for (int stage = 0; stage <= FallenLogBlock.LAST_STAGE; stage++) hewDrops(level, pos, wood, stage, axe, player);
         level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 0.8F);
     }
 
     /** What finishing hewing stage {@code stage} of a {@code wood} log drops: bark, then sticks and maybe a Rough Log, last a Rough Log (or sticks). */
     static void hewDrops(ServerLevel level, BlockPos pos, String wood, int stage, ItemStack axe, Player player) {
-        int wood2 = AncientOak.woodMultiplier(player); // Heart of the Oak doubles the wood
+        int wood2 = player == null ? 1 : AncientOak.woodMultiplier(player); // Heart of the Oak doubles the wood
         RandomSource random = level.getRandom();
         if (stage == 0) Block.popResource(level, pos, new ItemStack(Mechanical.BARKS.get(wood).get(), 1 + random.nextInt(2)));
         else if (stage < FallenLogBlock.LAST_STAGE) {
