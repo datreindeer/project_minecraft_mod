@@ -513,6 +513,36 @@ De förgenererade stigarna mellan byar, Tribe Villages och Ancient Oaks:
 Bilder: `docs/shots/terrain/trails2_*.png` (ravin före och efter, bron från sidan och från stranden, byn uppifrån och vid
 porten före och efter, en låg övergång som är oförändrad).
 
+## Stenvalvsbroar (worldgen/StoneBridge, prototyp)
+
+Terräng v2 (`docs/terrain-v2-plan.md`, "Broar"). Fyra typer ur en och samma byggare. **Inget i världen använder dem
+ännu**: stigarna bygger sina träbroar som förut tills vägplaneraren finns.
+
+| Typ | Bredd | Form |
+|---|---|---|
+| `STREAM` | 5 | välvd rygg, ett valv över vattnet |
+| `RIVER` | 7 | plan körbana på flera valv |
+| `VIADUCT` | 7 | smalare, höga valv över djup dal, med eller utan vatten; höga pelare är tjockare under valvfoten |
+| `GATE` | 7 | viadukt med porttorn i båda ändar (portöppning 5 bred) |
+
+- **Alltid rak** längs X eller Z. Körbanan ändras högst ett halvt block per kolumn, så man går över utan att hoppa.
+- **In:** markhöjden under mittlinjen (`floor`, en per kolumn), vattennivån (`water` eller `DRY`), axel, startpunkt och
+  stenpalett (`STONE` eller `SANDSTONE`). `plan()` ger ett deterministiskt upplägg, och `build()` placerar delen inom en
+  given låda. Bara pelarnas djup läser världen, och bara i den egna kolumnen, så bron kan byggas chunk för chunk.
+- **Delar:** valv av block, trappor och slabs; ring med indragen fyllnad bakom; pelare med strävpelare och breddad fot;
+  list under körbanan; bröstvärn av murar med stolpar och stenhuv (inga lyktor); mossig sten nära vattnet. Över körbanan
+  tas mark, halvblock, träd och löv bort.
+- **Till vägplaneraren:** `SmoothGround` och senare features måste hoppa över brons ruta (`Plan.bounds()`). Ändarna
+  får skilja högst ett halvt block per kolumn i höjd, annars kastar `plan()` `IllegalArgumentException`.
+- **Verktyg:** `worldgen/BridgeSites` via `TerrainShots`: `cmd bridgefind cx cz radie` söker platser,
+  `cmd bridge TYP X|Z x z längd` bygger en bro (och fäller träden runt den för fotot). Kamerahöjd `=D+5` räknas från
+  däcket. Gametest `stone_bridge_stream|river|viaduct|gate`. Bilder: `docs/shots/terrain/bridges_*.png` (seed 2).
+  `SANDSTONE` är inte fotograferad.
+
+**Kända brister (prototyp):** bäckbrons valv ser fortfarande lågt och oregelbundet ut från sidan; indragningen bredvid
+pelarna ger små mörka fyrkantiga hål; pelarnas fot och strävpelare ser kantiga ut; porttornen saknar tak och är enkla;
+körbanan slutar tvärt mot terrängen eftersom ingen väg ansluter ännu.
+
 ## Terrängens form (gen_terrain.py)
 
 Terrängplanens fas 1 (`docs/terrain-plan.md`). Modden skriver över vanillas density functions för Overworld:
