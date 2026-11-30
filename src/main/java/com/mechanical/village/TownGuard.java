@@ -54,9 +54,23 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     private java.util.UUID town;
     private int greeted = -100000;
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ARMS =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TownGuard.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+
+    /** His town's arms, once known (for his colours): null before. */
+    public Heraldry arms() {
+        return Heraldry.unpack(entityData.get(ARMS));
+    }
+
     public TownGuard(EntityType<? extends TownGuard> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+    }
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ARMS, -1);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -122,6 +136,10 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     @Override
     public void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (entityData.get(ARMS) < 0 && tickCount % 40 == 7) { // wear the town's colours once its arms are known
+            Tribe t = town();
+            if (t != null) entityData.set(ARMS, Heraldry.of(t.id).pack());
+        }
         // a player who is no longer hostile (standing mended, or a quest) is let go
         if (getTarget() instanceof Player p && getLastHurtByMob() != p && !hostileTo(p)) setTarget(null);
         // a guard turns to greet the bearer of a Town Signet passing close by, now and then
@@ -165,6 +183,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
+        if (entityData.get(ARMS) >= 0) out.putInt("arms", entityData.get(ARMS));
         if (post != null) out.putLong("post", post.asLong());
         if (town != null) out.putString("town", town.toString());
     }
@@ -172,6 +191,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
+        in.getInt("arms").ifPresent(a -> entityData.set(ARMS, a));
         in.getLong("post").ifPresent(p -> {
             post = BlockPos.of(p);
             setHomeTo(post, BEAT);

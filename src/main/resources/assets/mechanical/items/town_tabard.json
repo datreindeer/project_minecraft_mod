@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "mechanical:item/town_tabard"
+    "model": "mechanical:item/town_tabard",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -6413790
+      }
+    ]
   }
 }

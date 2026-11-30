@@ -616,6 +616,26 @@ public final class Medieval {
     }
     private static final String[] INNS = {"The|Crown", "The Red|Lion", "The|Golden Goose", "The White|Hart", "The|Black Bull",
             "The Rose|& Thistle", "The Old|Bell", "The|Green Man"};
+    /** The town's arms: its banners fly them, in the field's colour with the charge laid on once they stand ({@link #dressBanners}). */
+    public Heraldry arms = Heraldry.DEFAULT;
+    /** Where the town's banners stand. */
+    public final java.util.List<BlockPos> banners = new java.util.ArrayList<>();
+
+    /** A banner of the town's arms ({@code suffix}: "_banner[...]" or "_wall_banner[...]"). */
+    private void flag(int x, int y, int z, String suffix) {
+        put(x, y, z, arms.field().getSerializedName() + suffix);
+        banners.add(origin.offset(new BlockPos(x, y, z).rotate(rotation)));
+    }
+
+    /** Lays the town's charge on every banner standing where {@code here} allows. */
+    public void dressBanners(net.minecraft.world.level.LevelAccessor level, java.util.function.Predicate<BlockPos> here) {
+        for (BlockPos p : banners)
+            if (here.test(p) && level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.BannerBlockEntity banner) {
+                banner.applyComponentsFromItemStack(arms.banner(level.registryAccess(), null));
+                banner.setChanged();
+            }
+    }
+
     /** Signs drawn so far and their words (lines split by |), to be written once the blocks stand. */
     public final Map<BlockPos, String> signs = new LinkedHashMap<>();
 
@@ -938,7 +958,7 @@ public final class Medieval {
         boolean[] flush = new boolean[w];
         java.util.Arrays.fill(flush, true);
         house(new House(w, d, 2, 0, false, false, true, "deepslate_tile", "calcite"), false, 777, w / 2, flush);
-        for (int x : new int[] {w / 2 - 2, w / 2 + 2}) put(x, 3, -1, "red_wall_banner[facing=north]");
+        for (int x : new int[] {w / 2 - 2, w / 2 + 2}) flag(x, 3, -1, "_wall_banner[facing=north]");
         sign(1, 2, -1, "dark_oak", "Town|Hall");
         for (int x : new int[] {0, w - 1}) {
             put(x, 0, -2, "cobblestone_wall[up=true]");
@@ -1188,7 +1208,7 @@ public final class Medieval {
             dome(1.9, height + 5, "smooth_sandstone_stairs", "smooth_sandstone");
             put(0, height + 7, 0, "chiseled_sandstone");
             put(0, height + 8, 0, "spruce_fence");
-            put(0, height + 9, 0, banner + "_banner[rotation=4]");
+            flag(0, height + 9, 0, "_banner[rotation=4]");
             return this;
         }
         int y = height + 4;
@@ -1202,7 +1222,7 @@ public final class Medieval {
         put(0, y, 0, "deepslate_tiles");
         put(0, y + 1, 0, "dark_oak_fence");
         put(0, y + 2, 0, "dark_oak_fence");
-        put(0, y + 3, 0, banner + "_banner[rotation=4]");
+        flag(0, y + 3, 0, "_banner[rotation=4]");
         return this;
     }
 
@@ -1262,8 +1282,8 @@ public final class Medieval {
                 }
         }
         for (int x : new int[] {-3, 3}) {
-            put(x, 5, -3, banner + "_wall_banner[facing=north]");
-            put(x, 5, 3, banner + "_wall_banner[facing=south]");
+            flag(x, 5, -3, "_wall_banner[facing=north]");
+            flag(x, 5, 3, "_wall_banner[facing=south]");
             put(x, 2, -3, "wall_torch[facing=north]");
             put(x, 2, 3, "wall_torch[facing=south]");
         }

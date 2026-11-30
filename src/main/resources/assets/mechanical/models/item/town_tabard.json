@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "mechanical:item/town_tabard"
+    "layer0": "mechanical:item/town_tabard",
+    "layer1": "mechanical:item/town_tabard_overlay"
   }
 }

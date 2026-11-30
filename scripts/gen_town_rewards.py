@@ -85,7 +85,31 @@ writ = sprite([
     "........oo......",
     "................",
     "................"], {"o": OUT, "P": PARCH, "L": PARCH_L, "R": RED, "W": WAX, "w": WAX_D})
-for name, img in [("town_tabard", tabard), ("town_signet", signet), ("stable_writ", writ)]:
+# the Town Tabard takes the colour of the town that gave it (MayorQuests sets its dye): its cloth is grey on layer0 (tinted),
+# the gold and the outline on layer1
+GREY_OF = {RED: (205, 205, 205, 255), RED_D: (150, 150, 150, 255), RED_L: (235, 235, 235, 255)}
+
+
+def split(img):
+    cloth, rest = Image.new("RGBA", img.size, (0, 0, 0, 0)), Image.new("RGBA", img.size, (0, 0, 0, 0))
+    for x in range(img.width):
+        for y in range(img.height):
+            col = img.getpixel((x, y))
+            if col in GREY_OF:
+                cloth.putpixel((x, y), GREY_OF[col])
+            elif col[3]:
+                rest.putpixel((x, y), col)
+    return cloth, rest
+
+
+cloth_icon, gold_icon = split(tabard)
+cloth_icon.save(A / "textures/item/town_tabard.png")
+gold_icon.save(A / "textures/item/town_tabard_overlay.png")
+w(A / "models/item/town_tabard.json", {"parent": "minecraft:item/generated",
+                                        "textures": {"layer0": "mechanical:item/town_tabard", "layer1": "mechanical:item/town_tabard_overlay"}})
+w(A / "items/town_tabard.json", {"model": {"type": "minecraft:model", "model": "mechanical:item/town_tabard",
+                                           "tints": [{"type": "minecraft:dye", "default": -6413790}]}})
+for name, img in [("town_signet", signet), ("stable_writ", writ)]:
     img.save(A / f"textures/item/{name}.png")
     w(A / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"mechanical:item/{name}"}})
     w(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"mechanical:item/{name}"}})
@@ -108,8 +132,11 @@ body_face(32, 20, 8, 12, False)  # back
 for x in range(20, 28):          # shoulders
     for y in range(16, 20):
         layer.putpixel((x, y), RED_L if y == 16 else RED)
-layer.save(A / "textures/entity/equipment/humanoid/town_tabard.png")
-w(A / "equipment/town_tabard.json", {"layers": {"humanoid": [{"texture": "mechanical:town_tabard"}]}})
+worn_cloth, worn_gold = split(layer)
+worn_cloth.save(A / "textures/entity/equipment/humanoid/town_tabard.png")
+worn_gold.save(A / "textures/entity/equipment/humanoid/town_tabard_overlay.png")
+w(A / "equipment/town_tabard.json", {"layers": {"humanoid": [{"texture": "mechanical:town_tabard", "dyeable": {"color_when_undyed": -6413790}},
+                                                             {"texture": "mechanical:town_tabard_overlay"}]}})
 w(D / "mechanical/tags/item/repairs_town_tabard.json", {"values": ["#minecraft:wool"]})
 
 # the mayor's spawn egg: the guard's egg in purple and gold

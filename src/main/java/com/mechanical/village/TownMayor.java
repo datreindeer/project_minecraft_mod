@@ -48,9 +48,23 @@ public class TownMayor extends PathfinderMob implements Npc {
     private BlockPos hall;
     private UUID town;
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ARMS =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TownMayor.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+
+    /** His town's arms, once known (for his colours): null before. */
+    public Heraldry arms() {
+        return Heraldry.unpack(entityData.get(ARMS));
+    }
+
     public TownMayor(EntityType<? extends TownMayor> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+    }
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ARMS, -1);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -81,6 +95,15 @@ public class TownMayor extends PathfinderMob implements Npc {
     }
 
     @Override
+    public void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (entityData.get(ARMS) < 0 && tickCount % 40 == 7) { // wear the town's colours once its arms are known
+            Tribe t = town();
+            if (t != null) entityData.set(ARMS, Heraldry.of(t.id).pack());
+        }
+    }
+
+    @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer sp) MayorQuests.open(sp, this);
@@ -96,6 +119,7 @@ public class TownMayor extends PathfinderMob implements Npc {
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
+        if (entityData.get(ARMS) >= 0) out.putInt("arms", entityData.get(ARMS));
         if (hall != null) out.putLong("hall", hall.asLong());
         if (town != null) out.putString("town", town.toString());
     }
@@ -103,6 +127,7 @@ public class TownMayor extends PathfinderMob implements Npc {
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
+        in.getInt("arms").ifPresent(a -> entityData.set(ARMS, a));
         in.getLong("hall").ifPresent(p -> setup(BlockPos.of(p)));
         in.getString("town").ifPresent(t -> town = UUID.fromString(t));
     }

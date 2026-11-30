@@ -102,6 +102,13 @@ public final class Tribe {
                 : t < 3 ? Temperament.PEACEFUL : t < 6 ? Temperament.WARY : t < 8 ? Temperament.TRADERS : Temperament.RAIDERS;
         totem = TOTEMS[r.nextInt(TOTEMS.length)];
         DyeColor[] palette = COLOURS[temperament.ordinal()];
+        if (temperament == Temperament.TOWN) { // a town flies its arms (village.Heraldry)
+            com.mechanical.village.Heraldry arms = com.mechanical.village.Heraldry.of(id);
+            base = arms.field();
+            layers = new ResourceKey<?>[] {arms.pattern(), BannerPatterns.BORDER};
+            layerColours = new DyeColor[] {arms.metal(), arms.metal()};
+            return;
+        }
         base = palette[r.nextInt(palette.length)];
         int n = 2 + r.nextInt(2);
         layers = new ResourceKey<?>[n];

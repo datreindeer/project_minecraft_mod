@@ -83,6 +83,14 @@ public class TownWorker extends PathfinderMob implements Npc {
     private final List<BlockPos> lamps = new ArrayList<>(), beat = new ArrayList<>();
     private final List<ItemStack> carried = new ArrayList<>();
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ARMS =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TownWorker.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+
+    /** His town's arms, once known (for his colours): null before. */
+    public Heraldry arms() {
+        return Heraldry.unpack(entityData.get(ARMS));
+    }
+
     public TownWorker(EntityType<? extends TownWorker> type, Level level) {
         super(type, level);
         setPersistenceRequired();
@@ -96,6 +104,7 @@ public class TownWorker extends PathfinderMob implements Npc {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ROLE, 0);
+        builder.define(ARMS, -1);
     }
 
     public Role role() {
@@ -427,6 +436,10 @@ public class TownWorker extends PathfinderMob implements Npc {
     @Override
     public void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (entityData.get(ARMS) < 0 && tickCount % 40 == 7) { // wear the town's colours once its arms are known
+            Tribe t = town();
+            if (t != null) entityData.set(ARMS, Heraldry.of(t.id).pack());
+        }
         if (home == null) { // not set up by a town (an egg, a command): at home where he stands, in the trade he has
             BlockPos here = blockPosition();
             setup(role(), here, here, here, List.of(), List.of(here));
@@ -464,6 +477,7 @@ public class TownWorker extends PathfinderMob implements Npc {
     @Override
     protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
+        if (entityData.get(ARMS) >= 0) out.putInt("arms", entityData.get(ARMS));
         out.putInt("role", entityData.get(ROLE));
         if (home != null) out.putLong("home", home.asLong());
         if (store != null) out.putLong("store", store.asLong());
@@ -477,6 +491,7 @@ public class TownWorker extends PathfinderMob implements Npc {
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
         super.readAdditionalSaveData(in);
+        in.getInt("arms").ifPresent(a -> entityData.set(ARMS, a));
         entityData.set(ROLE, in.getInt("role").orElse(0));
         in.getLong("home").ifPresent(p -> {
             home = BlockPos.of(p);

@@ -34,7 +34,16 @@ public final class TownFolkRenderers {
         public Mayor(EntityRendererProvider.Context context) {
             super(context);
             addLayer(new Overlays<>(this, List.of(PLAINS, tex("mayor"))));
+            addLayer(new ArmsLayer<>(this, arms -> ROBE, com.mechanical.village.Heraldry::fieldRgb, 3)); // his robe in the town's colour
             addLayer(new MayorCapeLayer(this, context));
+        }
+
+        private static final Identifier ROBE = tex("mayor_cloth");
+
+        @Override
+        public void extractRenderState(TownMayor mayor, VillagerArmsRenderState state, float partialTicks) {
+            super.extractRenderState(mayor, state, partialTicks);
+            state.arms = mayor.arms();
         }
 
         @Override
@@ -54,6 +63,7 @@ public final class TownFolkRenderers {
     }
 
     public static class Worker extends VillagerArmsRenderer<TownWorker, WorkerState> {
+        private static final Identifier MESSENGER_FIELD = tex("worker_messenger_field"), MESSENGER_METAL = tex("worker_messenger_metal");
         private static final List<Identifier> CLOTHES = java.util.Arrays.stream(TownWorker.Role.values()).map(r -> tex("worker_" + r.id())).toList();
 
         public Worker(EntityRendererProvider.Context context) {
@@ -65,12 +75,26 @@ public final class TownFolkRenderers {
                     if (!state.isInvisible) renderColoredCutoutModel(getParentModel(), CLOTHES.get(state.role), poseStack, collector, light, state, -1, 2);
                 }
             });
+            // the messenger in his town's arms: the tunic in the field, the quarters in the metal
+            addLayer(new ArmsLayer<WorkerState>(this, arms -> MESSENGER_FIELD, com.mechanical.village.Heraldry::fieldRgb, 3) {
+                @Override
+                public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, WorkerState state, float yRot, float xRot) {
+                    if (state.role == TownWorker.Role.MESSENGER.ordinal()) super.submit(poseStack, collector, light, state, yRot, xRot);
+                }
+            });
+            addLayer(new ArmsLayer<WorkerState>(this, arms -> MESSENGER_METAL, com.mechanical.village.Heraldry::metalRgb, 4) {
+                @Override
+                public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, WorkerState state, float yRot, float xRot) {
+                    if (state.role == TownWorker.Role.MESSENGER.ordinal()) super.submit(poseStack, collector, light, state, yRot, xRot);
+                }
+            });
         }
 
         @Override
         public void extractRenderState(TownWorker worker, WorkerState state, float partialTicks) {
             super.extractRenderState(worker, state, partialTicks);
             state.role = worker.role().ordinal();
+            state.arms = worker.arms();
         }
 
         @Override

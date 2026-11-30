@@ -56,26 +56,60 @@ paint(0, 22, 4, 12, 4, lambda n, x, y, fw, fh: (BOOT_LIGHT if y == 8 else BOOT) 
 paint(16, 20, 8, 12, 6, lambda n, x, y, fw, fh: mail(x, y))
 
 
-def tabard(n, x, y, fw, fh):
-    if n == "bottom":
-        return mail(x, y)
-    if n == "top":
-        return RED
-    if y == 8:  # the belt, all round
-        return BUCKLE if n == "front" and x in (3, 4) else BELT
-    if n in ("right", "left"):
-        return mail(x, y)  # open at the sides: the hauberk shows
-    if y >= 18:
-        return mail(x, y)  # the hauberk's hem below the tabard
-    if x in (0, fw - 1) or y == 17:
-        return GOLD
-    if n == "front" and (x in (3, 4) and 2 <= y <= 13 or y == 5 and 1 <= x <= 6):
-        return GOLD  # the town's cross
-    return RED_DARK if y >= 12 and (x + y) % 3 == 0 else RED
+# the town's arms (village/Heraldry) colour the tabard: its cloth (TABARD, a grey to be tinted with the field), its edge and
+# charge (white, tinted with the metal) go on layers of their own; this sheet keeps what is the same in every town
+cloth = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+trim = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+CHARGES = ["cross", "saltire", "fleur", "roundel", "lozenge", "chevron", "bend", "pale"]
+charges = {c: Image.new("RGBA", (64, 64), (0, 0, 0, 0)) for c in CHARGES}
+GREY, GREY_DARK, GREY_LIGHT, WHITE = (205, 205, 205, 255), (160, 160, 160, 255), (235, 235, 235, 255), (255, 255, 255, 255)
+
+
+def charge(name, x, y):
+    """Whether the charge {@code name} covers pixel x (0..7), y (0..16) of the tabard's front or back."""
+    cx, cy = x - 3.5, y - 7.0
+    if name == "cross":
+        return x in (3, 4) and 2 <= y <= 13 or y in (5, 6) and 1 <= x <= 6
+    if name == "saltire":
+        return abs(abs(cx) - abs(cy) * 0.6) < 0.9 and 2 <= y <= 12
+    if name == "fleur":
+        petals = x in (3, 4) and 2 <= y <= 11 or y in (5, 6) and x in (1, 2, 5, 6) or y == 4 and x in (1, 6) or y == 7 and 1 <= x <= 6
+        return petals or y in (9, 10) and x in (2, 5)
+    if name == "roundel":
+        return cx * cx + (cy + 1) * (cy + 1) <= 6.5
+    if name == "lozenge":
+        return abs(cx) / 2.6 + abs(cy + 1) / 4.2 <= 1.0
+    if name == "chevron":
+        return 0 <= (y - 4) - abs(cx) * 1.1 <= 1.8 and y <= 11
+    if name == "bend":
+        return abs((y - 1) * 0.5 - x) < 1.1 and 1 <= y <= 15
+    return 2 <= x <= 5 and 1 <= y <= 16  # pale
+
+
+def robe_sheet(u, v, w, h, d):
+    for name, x0, y0, fw, fh in faces(u, v, w, h, d):
+        for x in range(fw):
+            for y in range(fh):
+                X, Y = x0 + x, y0 + y
+                if name == "bottom":
+                    px[X, Y] = mail(x, y)
+                elif name == "top":
+                    cloth.putpixel((X, Y), GREY)
+                elif y == 8:  # the belt, all round
+                    px[X, Y] = BUCKLE if name == "front" and x in (3, 4) else BELT
+                elif name in ("right", "left") or y >= 18:
+                    px[X, Y] = mail(x, y)  # open at the sides, the hauberk's hem below the tabard
+                elif x in (0, fw - 1) or y == 17:
+                    trim.putpixel((X, Y), WHITE)
+                else:
+                    cloth.putpixel((X, Y), GREY_DARK if y >= 12 and (x + y) % 3 == 0 else (GREY_LIGHT if y == 0 else GREY))
+                    for c in CHARGES:
+                        if charge(c, x, y):
+                            charges[c].putpixel((X, Y), WHITE)
 
 
 # the robe layer (0,38, 8x20x6): tabard over a hauberk
-paint(0, 38, 8, 20, 6, tabard)
+robe_sheet(0, 38, 8, 20, 6)
 
 
 def helmet(n, x, y, fw, fh):
@@ -113,6 +147,10 @@ for i in range(1, 15):
 out = A / "textures/entity/town/guard.png"
 out.parent.mkdir(parents=True, exist_ok=True)
 img.save(out)
+cloth.save(A / "textures/entity/town/guard_tabard.png")
+trim.save(A / "textures/entity/town/guard_trim.png")
+for c, im in charges.items():
+    im.save(A / f"textures/entity/town/guard_charge_{c}.png")
 
 # spawn egg: the tribesperson's egg in iron grey with red spots
 egg = Image.open(A / "textures/item/tribesperson_spawn_egg.png").convert("RGBA")

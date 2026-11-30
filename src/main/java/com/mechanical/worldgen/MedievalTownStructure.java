@@ -144,7 +144,8 @@ public final class MedievalTownStructure extends Structure {
             if (p != null) return p;
             RandomState rs = level.getLevel().getChunkSource().randomState();
             MedievalTown town = MedievalTown.plan(gate, seed, size,
-                    (x, z) -> generator.getBaseHeight(gate.getX() + x, gate.getZ() + z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) - gate.getY(), style);
+                    (x, z) -> generator.getBaseHeight(gate.getX() + x, gate.getZ() + z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) - gate.getY(), style,
+                    com.mechanical.village.Heraldry.of(com.mechanical.village.Towns.id(startChunk(seed, gate, size))));
             Map<Long, List<Map.Entry<BlockPos, BlockState>>> byChunk = new HashMap<>();
             for (var e : town.blocks().blocks.entrySet()) byChunk.computeIfAbsent(ChunkPos.pack(e.getKey()), k -> new ArrayList<>()).add(e);
             p = new Planned(town, byChunk);
@@ -152,6 +153,11 @@ public final class MedievalTownStructure extends Structure {
             PLANNED.put(key, p);
             return p;
         }
+    }
+
+    /** The chunk the town's structure starts in (the middle of the town, where findGenerationPoint was asked): its id. */
+    static ChunkPos startChunk(long seed, BlockPos gate, int size) {
+        return ChunkPos.containing(gate.offset(0, 0, MedievalTown.dims(seed, size)[2] / 2));
     }
 
     public static final class Piece extends StructurePiece {
@@ -243,6 +249,7 @@ public final class MedievalTownStructure extends Structure {
                 if (shaped != old && !shaped.isAir()) level.setBlock(at, shaped, flags);
             }
             town.blocks().writeSigns(level, box::isInside);
+            town.blocks().dressBanners(level, box::isInside);
             for (int x = box.minX(); x <= box.maxX(); x++)
                 for (int z = box.minZ(); z <= box.maxZ(); z++) {
                     int i = (x - box.minX()) * d + (z - box.minZ());

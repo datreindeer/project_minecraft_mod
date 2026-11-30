@@ -2,7 +2,13 @@
   "layers": {
     "humanoid": [
       {
-        "texture": "mechanical:town_tabard"
+        "texture": "mechanical:town_tabard",
+        "dyeable": {
+          "color_when_undyed": -6413790
+        }
+      },
+      {
+        "texture": "mechanical:town_tabard_overlay"
       }
     ]
   }

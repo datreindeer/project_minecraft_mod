@@ -10,6 +10,8 @@ import net.minecraft.world.entity.npc.villager.VillagerData;
 public class VillagerArmsRenderState extends HumanoidRenderState implements VillagerDataHolderRenderState {
     public boolean isUnhappy;
     public @Nullable VillagerData villagerData;
+    /** The wearer's town arms (village.Heraldry) for town folk, null for others: their colours tint the town's clothes. */
+    public com.mechanical.village.@Nullable Heraldry arms;
 
     @Override
     public @Nullable VillagerData getVillagerData() {

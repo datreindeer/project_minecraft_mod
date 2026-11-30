@@ -30,6 +30,10 @@ import net.minecraft.util.Mth;
 public class MayorCapeLayer extends RenderLayer<VillagerArmsRenderState, VillagerArmsModel<VillagerArmsRenderState>> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Mechanical.MODID, "mayor_cape"), "main");
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/town/mayor_cape.png");
+    /** The velvet, tinted with the town's field; the gold work and crest, tinted with its metal, one sheet for each charge. */
+    private static final Identifier CLOTH = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/town/mayor_cape_cloth.png");
+    private static final Identifier[] METAL = java.util.Arrays.stream(com.mechanical.village.Heraldry.CHARGES)
+            .map(c -> Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/town/mayor_cape_metal_" + c + ".png")).toArray(Identifier[]::new);
     private final ModelPart cape, beard;
     private final ModelPart top, middle, hem;
 
@@ -77,11 +81,15 @@ public class MayorCapeLayer extends RenderLayer<VillagerArmsRenderState, Village
         middle.xRot = 0.04F + 0.20F * walk + sway * 1.5F + flutter;
         hem.xRot = 0.03F + 0.15F * walk + sway * 2.0F + flutter * 1.5F;
         RenderType type = RenderTypes.entityCutout(TEXTURE);
+        com.mechanical.village.Heraldry arms = state.arms != null ? state.arms : com.mechanical.village.Heraldry.DEFAULT;
         poseStack.pushPose();
         model.root().translateAndRotate(poseStack);
         poseStack.pushPose();
         model.body.translateAndRotate(poseStack);
         collector.submitModelPart(cape, poseStack, type, light, OverlayTexture.NO_OVERLAY, null, -1, state.outlineColor);
+        collector.submitModelPart(cape, poseStack, RenderTypes.entityCutout(CLOTH), light, OverlayTexture.NO_OVERLAY, null, arms.fieldRgb(), state.outlineColor);
+        collector.submitModelPart(cape, poseStack, RenderTypes.entityCutout(METAL[arms.charge()]), light, OverlayTexture.NO_OVERLAY, null, arms.metalRgb(),
+                state.outlineColor);
         poseStack.popPose();
         poseStack.pushPose();
         model.head.translateAndRotate(poseStack);

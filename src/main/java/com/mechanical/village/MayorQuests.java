@@ -161,9 +161,14 @@ public final class MayorQuests extends SavedData {
 
     /** A reward that carries the town that gave it (its name on the tooltip). */
     public interface TownReward {
+        /** The town's name and arms on the tooltip; the tabard also takes the colour of the town's field. */
         default void forTown(ItemStack stack, Tribe town) {
-            stack.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(
-                    List.of(Component.translatable("item.mechanical.town_reward.from", town.name()).withStyle(net.minecraft.ChatFormatting.GRAY))));
+            Heraldry arms = Heraldry.of(town.id);
+            stack.set(net.minecraft.core.component.DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+                    Component.translatable("item.mechanical.town_reward.from", town.name()).withStyle(net.minecraft.ChatFormatting.GRAY),
+                    Component.literal(arms.blazon()).withStyle(net.minecraft.ChatFormatting.DARK_GRAY, net.minecraft.ChatFormatting.ITALIC))));
+            if (stack.getItem() instanceof TownTabardItem)
+                stack.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(arms.fieldRgb()));
         }
     }
 

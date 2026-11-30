@@ -129,7 +129,13 @@ public final class MedievalTown {
 
     /** A town of {@code size} 0 (small), 1 or 2 (large), built for the climate {@code style}. */
     public static MedievalTown plan(BlockPos origin, long seed, int size, IntBinaryOperator terrain, Medieval.Style style) {
+        return plan(origin, seed, size, terrain, style, Heraldry.DEFAULT);
+    }
+
+    /** The same, flying the town's own {@code arms} on its banners. */
+    public static MedievalTown plan(BlockPos origin, long seed, int size, IntBinaryOperator terrain, Medieval.Style style, Heraldry arms) {
         MedievalTown t = new MedievalTown(origin, seed, size, terrain, style);
+        t.m.arms = arms;
         t.layout();
         t.heights();
         t.church();

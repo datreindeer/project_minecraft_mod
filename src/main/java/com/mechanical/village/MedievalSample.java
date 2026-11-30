@@ -29,7 +29,7 @@ public final class MedievalSample {
         java.util.function.IntBinaryOperator hills = (x, z) -> (int) Math.round(10 * Math.exp(-((x + 16) * (x + 16) + (z - 50) * (z - 50)) / 420.0)
                 + 5 * Math.exp(-((x - 22) * (x - 22) + (z - 18) * (z - 18)) / 220.0)
                 - 4 * Math.exp(-((x - 22) * (x - 22) + (z - 56) * (z - 56)) / 180.0));
-        MedievalTown town = MedievalTown.plan(o, seed, size, hills, style);
+        MedievalTown town = MedievalTown.plan(o, seed, size, hills, style, Heraldry.of(Towns.id(new net.minecraft.world.level.ChunkPos((int) seed, 0)))); // arms by seed
         boolean desert = style == Medieval.Style.DESERT;
         java.util.function.IntBinaryOperator land = (x, z) -> x <= town.xw || x >= town.xe || z <= 0 || z >= town.depth ? 0 : hills.applyAsInt(x, z);
         for (BlockPos p : BlockPos.betweenClosed(o.offset(-75, -8, -20), o.offset(75, 44, 120))) {
@@ -44,6 +44,7 @@ public final class MedievalSample {
             if (shaped != old && !shaped.isAir()) set(level, p, shaped);
         });
         m.writeSigns(level, p -> true);
+        m.dressBanners(level, p -> true);
         // self-check: no bare earth showing anywhere inside the wall (a dirt face beside air)
         List<String> bare = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(o.offset(town.xw + 1, -8, 1), o.offset(town.xe - 1, 20, town.depth - 1))) {
@@ -95,6 +96,7 @@ public final class MedievalSample {
             if (shaped != old && !shaped.isAir()) set(level, p, shaped);
         });
         m.writeSigns(level, p -> true);
+        m.dressBanners(level, p -> true);
         return "beds " + m.beds + ", work blocks " + m.jobs + ", row of " + (kinds.length + 4) + " buildings, " + (x + 44) + " long";
     }
 

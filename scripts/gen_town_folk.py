@@ -160,6 +160,17 @@ for u0, skip in ((0, (6, 7)), (16, (0, 1)), (24, ())):  # right side, left side,
             if y == 6 and (x * 5) % 3 == 0:
                 continue
             s.px[u0 + x, 8 + y] = rgb("c9c4ba") if (x * 3 + y) % 4 else rgb("a8a398")
+# his robe's velvet takes the town's colour (client/village/TownFolkRenderers tints it with the arms' field): it goes grey on a
+# layer of its own, the fur, chain, cap and face stay
+GREYS = {CRIMSON: (190, 190, 190, 255), CRIMSON_D: (140, 140, 140, 255), CRIMSON_L: (225, 225, 225, 255)}
+robe_cloth = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+for x in range(64):
+    for y in range(64):
+        col = s.px[x, y]
+        if col in GREYS:
+            robe_cloth.putpixel((x, y), GREYS[col])
+            s.px[x, y] = (0, 0, 0, 0)
+robe_cloth.save(OUT / "mayor_cloth.png")
 s.save("mayor")
 
 # the mayor's state cape and beard (client/village/MayorCapeLayer): 64x32, box UVs of that layer
@@ -210,9 +221,7 @@ def length(crest, hem_row):
             if abs(x - m) == half + 1 and y <= 6 or y == 0 and abs(x - m) <= 3:
                 return GOLD_D
             if abs(x - m) <= half and 1 <= y <= 6:
-                tower = abs(x - m) <= 1 and 2 <= y <= 5 or y == 1 and abs(x - m) == 1
-                door = x == m and y == 5
-                return VEL_D if door else GOLD_L if tower else VEL_D
+                return VEL_D  # the shield's field: the town's charge is laid on it in the metal (below)
         return velvet(x, y)
     return f
 
@@ -231,7 +240,45 @@ def beard(n, x, y, fw, fh):
 box(36, 3, 6, 5, 1, beard)
 box(50, 3, 4, 3, 1, beard)
 box(36, 10, 1, 4, 3, beard)
+# the velvet takes the arms' field and the gold work their metal (MayorCapeLayer tints each layer): split them off
+VGREYS = {VEL: (190, 190, 190, 255), VEL_D: (140, 140, 140, 255), VEL_L: (225, 225, 225, 255)}
+MGREYS = {GOLD: (225, 225, 225, 255), GOLD_D: (170, 170, 170, 255), GOLD_L: (255, 255, 255, 255)}
+cape_cloth = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+cape_metal = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+for x in range(64):
+    for y in range(32):
+        col = c.px[x, y]
+        if col in VGREYS:
+            cape_cloth.putpixel((x, y), VGREYS[col])
+            c.px[x, y] = (0, 0, 0, 0)
+        elif col in MGREYS:
+            cape_metal.putpixel((x, y), MGREYS[col])
+            c.px[x, y] = (0, 0, 0, 0)
 c.img.save(OUT / "mayor_cape.png")
+cape_cloth.save(OUT / "mayor_cape_cloth.png")
+
+
+def crest(name, dx, y):
+    """The town's charge on the crest shield (middle length, back face at 13,23; shield middle x 5, rows 1..6)."""
+    cy = y - 3
+    return {"cross": dx == 0 or cy == 0 and abs(dx) <= 2,
+            "saltire": abs(abs(dx) - abs(y - 3.5)) < 0.6 and y <= 5,
+            "fleur": dx == 0 and 1 <= y <= 5 or y == 3 and abs(dx) == 1 or y == 2 and abs(dx) == 2,
+            "roundel": dx * dx + cy * cy <= 2,
+            "lozenge": abs(dx) + abs(cy) <= 2 and not (abs(dx) + abs(cy) == 0),
+            "chevron": y == 4 - abs(dx) or y == 5 - abs(dx) and abs(dx) == 2,
+            "bend": dx == cy or dx == cy + 1,
+            "pale": dx == 0}[name]
+
+
+for name in ["cross", "saltire", "fleur", "roundel", "lozenge", "chevron", "bend", "pale"]:
+    im = cape_metal.copy()
+    for x in range(11):
+        for y in range(1, 7):
+            half = 2 if y <= 4 else 1 if y == 5 else 0
+            if abs(x - 5) <= half and crest(name, x - 5, y):
+                im.putpixel((13 + x, 23 + y), (255, 255, 255, 255))
+    im.save(OUT / f"mayor_cape_metal_{name}.png")
 
 # ---------------------------------------------------------------- the workers
 ROLES = {}
@@ -458,6 +505,22 @@ def feathered_cap(n, x, y, fw, fh):
 s.hat(feathered_cap)
 ROLES["messenger"] = s
 
+# the messenger wears his town's arms: the blue of his tunic takes the field, the red quarters the metal
+msg = ROLES["messenger"]
+field_im, metal_im = Image.new("RGBA", (64, 64), (0, 0, 0, 0)), Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+F_GREY = {BLUE: (190, 190, 190, 255), BLUE_D: (140, 140, 140, 255), BLUE_L: (225, 225, 225, 255)}
+M_GREY = {RED: (225, 225, 225, 255), RED_D: (170, 170, 170, 255), rgb("a83234"): (250, 250, 250, 255)}
+for x in range(64):
+    for y in range(64):
+        col = msg.px[x, y]
+        if col in F_GREY:
+            field_im.putpixel((x, y), F_GREY[col])
+            msg.px[x, y] = (0, 0, 0, 0)
+        elif col in M_GREY:
+            metal_im.putpixel((x, y), M_GREY[col])
+            msg.px[x, y] = (0, 0, 0, 0)
+field_im.save(OUT / "worker_messenger_field.png")
+metal_im.save(OUT / "worker_messenger_metal.png")
 for role, sheet in ROLES.items():
     sheet.save("worker_" + role)
 
