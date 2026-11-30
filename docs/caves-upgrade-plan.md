@@ -126,3 +126,11 @@ Det största steget. Kräver att världen blir djupare.
 - Alla föreslagna väsen ska med: Cave Cricket, Olm, Bergsrå, Dvärgar, Muspelsväsen och Surt.
 - Världen ska ned till **y −256**.
 - Fas 1 och fas 2 byggs först, **parallellt** i varsin worktree.
+- Fas 2, ådror: **Tin, Galena, koppar, järn, guld och kol** (kolet som platta flötser). Ädelstenarna får inga ådror.
+- Tallow Lamp är **permanent**, har en mätare och fylls på med Tallow eller annat fett.
+- Dålig luft påverkar mer än ljuset: **Campfires och eldar slocknar**, och spelaren **tröttnar** av att vara länge
+  under −30 (mining fatigue och kortare andning efter spring).
+- En Torch i handen räcker **3 min** i tunn luft och **45 s** i dålig luft.
+- Den dåliga luften slutar vid det gamla bedrock-golvet: **i Underjorden (under −80) fungerar facklor, eldar och
+  andningen som vanligt igen**. Luftzonerna blir alltså: bra ovanför y 0, tunn y 0 till −30, dålig −30 till −80 (genom
+  Deep Rock), och bra igen under −80.
