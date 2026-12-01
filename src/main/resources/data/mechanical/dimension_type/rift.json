@@ -13,6 +13,7 @@
     },
     "minecraft:gameplay/respawn_anchor_works": false,
     "minecraft:visual/ambient_light_color": "#3a1416",
+    "minecraft:visual/block_light_tint": "#ff6a3a",
     "minecraft:visual/fog_color": "#2a0604",
     "minecraft:visual/fog_start_distance": 600.0,
     "minecraft:visual/fog_end_distance": 900.0,

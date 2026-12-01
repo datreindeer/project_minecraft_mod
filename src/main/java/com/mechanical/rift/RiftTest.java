@@ -70,6 +70,7 @@ public final class RiftTest {
         List<ServerPlayer> players = new java.util.ArrayList<>();
         try {
             shaders(h);
+            shapes(h);
             rules(h, players);
         } finally {
             players.forEach(RiftTest::remove);
@@ -77,6 +78,35 @@ public final class RiftTest {
             ServerConfig.NETHER_AND_END_CLOSED.set(closed);
         }
         h.succeed();
+    }
+
+    /** The Rift's blocks that shape themselves after their neighbours (RiftShapes). */
+    private static void shapes(GameTestHelper h) {
+        var cloth = block("eye_banner");
+        for (int y = 3; y >= 1; y--) h.setBlock(2, y, 2, cloth);
+        h.assertTrue(part(h, 3) == RiftShapes.Part.TOP && part(h, 2) == RiftShapes.Part.MIDDLE && part(h, 1) == RiftShapes.Part.END,
+                "a banner is rod, cloth and torn end");
+        var glass = block("blood_glass");
+        h.setBlock(4, 1, 2, glass);
+        h.setBlock(4, 2, 2, glass);
+        h.assertTrue(!h.getBlockState(new BlockPos(4, 1, 2)).getValue(RiftShapes.GlassBlock.ARCHED)
+                && h.getBlockState(new BlockPos(4, 2, 2)).getValue(RiftShapes.GlassBlock.ARCHED), "only the top pane is pointed");
+        h.setBlock(6, 1, 2, block("charred_deadwood"));
+        h.setBlock(7, 1, 2, block("rift_branch"));
+        h.setBlock(8, 1, 2, block("rift_branch"));
+        var arm = h.getBlockState(new BlockPos(7, 1, 2));
+        h.assertTrue(arm.getValue(net.minecraft.world.level.block.PipeBlock.EAST), "a branch reaches the next branch: " + arm);
+        var reliquary = block("rift_reliquary");
+        h.assertTrue(reliquary.defaultDestroyTime() < 0, "a reliquary cannot be broken");
+        for (int x = 2; x <= 8; x++) for (int y = 1; y <= 3; y++) h.setBlock(x, y, 2, Blocks.AIR);
+    }
+
+    private static net.minecraft.world.level.block.Block block(String name) {
+        return RiftBlocks.ALL.stream().filter(b -> b.getId().getPath().equals(name)).findFirst().orElseThrow().get();
+    }
+
+    private static RiftShapes.Part part(GameTestHelper h, int y) {
+        return h.getBlockState(new BlockPos(2, y, 2)).getValue(RiftShapes.BannerBlock.PART);
     }
 
     /** ShaderHold: off on the way in, back outside (also after a restart), and never on for who had them off. */

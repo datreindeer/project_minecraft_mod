@@ -52,7 +52,8 @@ GROUND_LOW = ["mechanical:chalk_block", "mechanical:wood_ash", "mechanical:burnt
               "clay", "mechanical:kaolin", "mud", "packed_mud", "dirt"]
 # functional blocks that only look like masonry
 NOT_BLENDED = {"mechanical:furnace_bricks", "mechanical:silica_bricks", "mechanical:slag_stone_bricks", "mechanical:furnace_bricks_tuyere", "mechanical:bloomery_bricks", "mechanical:bloomery_bricks_sooty",
-               "minecraft:packed_ice"}  # the ice slabs (gen_dirt_slab.py): ice does not fray into ground
+               "minecraft:packed_ice",  # the ice slabs (gen_dirt_slab.py): ice does not fray into ground
+               "mechanical:riftbrick_tiles"}  # the Rift's floor tiles keep a clean edge
 
 
 def ns_id(b):

@@ -8,7 +8,8 @@ Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är 
 | 0. Watchernas och pylonernas färger | Klar, v0.260.1 |
 | 1. Dimensionen och reglerna | Klar i v0.261.0. Himlen klar i v0.264.0, shaders stängs av därinne |
 | 2. Ichor, himmel, ljus, dimma, ljud | Klar, v0.265.0 (bilder utan shaders: `docs/shots/rift_ichor.png`) |
-| 3 till 10 | Inte påbörjade |
+| 3. Blocken | Klar, v0.272.0 (65 block, rödorange blockljus; ljustest i spelet: `docs/shots/rift_blocks_game_*.png`) |
+| 4 till 10 | Inte påbörjade |
 
 Fas 1: kod i `rift/` (`Rift`, `RiftData`, `RiftTest`), data i `scripts/gen_rift.py`. Dimensionen är provad i en
 värld som skapades innan den fanns. Gametestservern har inga datapack-dimensioner, så `RiftTest` kör reglerna i
@@ -106,7 +107,12 @@ sprickor, lyktor, kristaller och svampar. Ögat ska fungera med Iris-shaders.
 Nya block (tyngd på brick): Riftbrick i flera varianter (vanlig, sprucken, huggen, rune), trappor, slabs,
 väggar, pelare, galler, kedjor, Blood Lantern, Eye Sconce och svart marksten.
 
-## Blocken och utseendet (fas 3, förslag som väntar på godkännande)
+## Blocken och utseendet (fas 3, godkänt och byggt)
+**Ljustestet 2026-12-01:** Outer Ward och borgens port byggdes upp i spelet block för block ur konceptscenen
+(410 000 block, utan stora kedjor och glödpartiklar). 26.3 har `minecraft:visual/block_light_tint`, så blockljuset i
+Rift tonas rödorange, och konceptbildernas strålkastare ersätts av osynliga `minecraft:light`-block. Testklienten höll
+runt 118 FPS (tak 120) med 32 chunks. Ögat och himlen i spelet ser starkare ut än i förhandsbilderna. Testet lade
+tillfälligt Ichor på y 32 och höjde världen till 320 (ska göras på riktigt före fas 4).
 Konceptbilder i `docs/concept/`, ritade av `scripts/draw_rift_blocks.py` (med `rift_mock.py`, `rift_pixels.py`,
 `rift_textures_extra.py`). Det är förhandsbilder med utkast till texturer, inte skärmdumpar, och inget finns i moden än.
 Bilder: `rift_blocks.png`, `rift_reliquary.png`, `rift_arrival.png`, `rift_zone1_ashen_shore.png` till

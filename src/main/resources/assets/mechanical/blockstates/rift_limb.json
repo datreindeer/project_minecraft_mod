@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanical:block/rift_limb"
+    },
+    "axis=z": {
+      "model": "mechanical:block/rift_limb",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mechanical:block/rift_limb",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

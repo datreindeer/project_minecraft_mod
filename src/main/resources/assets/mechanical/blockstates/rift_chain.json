@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mechanical:block/rift_chain",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "mechanical:block/rift_chain"
+    },
+    "axis=z": {
+      "model": "mechanical:block/rift_chain",
+      "x": 90
+    }
+  }
+}

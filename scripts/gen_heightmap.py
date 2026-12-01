@@ -34,9 +34,10 @@ SOFT_PARENTS = ("block/cross", "block/tinted_cross", "block/crop", "block/stem_g
 # game test heightmap_tags names any new one
 NO_COLLISION = {"mechanical:" + b for b in (
     "soot fern_flower blackthorn sea_buckthorn jujube hazel_shrub juniper bramble sapling_thicket rib_cage mammoth_tusk "
-    "cave_painting tripod elkwight_antler_crown rosehip crowberry bearberry barberry caper red_currant black_currant wild_rice white_currant gooseberry cranberry grape_vine ichor").split()}
+    "cave_painting tripod elkwight_antler_crown rosehip crowberry bearberry barberry caper red_currant black_currant wild_rice white_currant gooseberry cranberry grape_vine ichor eye_sconce rift_candles rift_skull rift_skull_pile rift_rubble ember_cap "
+    "ash_thorn gore_vine eye_banner rift_drape").split()}
 # blocks drawn only by a block entity renderer (empty model) that still have a collision shape: solid
-SOLID = {"mechanical:" + b for b in "water_wheel wooden_shaft".split()}
+SOLID = {"mechanical:" + b for b in "water_wheel wooden_shaft rift_chain".split()}
 # names (suffixes) of blocks drawn as crosses that still have a collision shape, like vanilla's amethyst clusters: solid
 SOLID_SUFFIXES = ("_crystal",)
 

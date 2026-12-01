@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/watcher_stone_0"
+      },
+      {
+        "model": "mechanical:block/watcher_stone_1"
+      },
+      {
+        "model": "mechanical:block/watcher_stone_2"
+      }
+    ]
+  }
+}

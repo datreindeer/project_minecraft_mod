@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mechanical:block/rift/pillar",
+    "end": "mechanical:block/rift/pillar_top"
+  }
+}

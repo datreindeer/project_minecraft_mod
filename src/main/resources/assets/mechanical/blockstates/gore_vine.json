@@ -1,0 +1,42 @@
+{
+  "variants": {
+    "facing=south": [
+      {
+        "model": "mechanical:block/gore_vine_vine_s_0"
+      },
+      {
+        "model": "mechanical:block/gore_vine_vine_s_1"
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "mechanical:block/gore_vine_vine_s_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/gore_vine_vine_s_1",
+        "y": 90
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "mechanical:block/gore_vine_vine_s_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/gore_vine_vine_s_1",
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "mechanical:block/gore_vine_vine_s_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/gore_vine_vine_s_1",
+        "y": 270
+      }
+    ]
+  }
+}

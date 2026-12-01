@@ -1,7 +1,3 @@
+The Rift's 65 new blocks are in: dark brick, banners, bones and blood glass
 14 new curious finds from the Rift; its items now live: animated art, and magic with its own sights and sounds
 New items for the Rift: materials, four gems, the metal Umbrite and rare weapons, staffs and armour (not yet found in play)
-Tribe Villages and Tribe Camps in new land now live and grow too
-Neighbouring camps now grow into villages: houses, a storehouse and a great wall
-The mayor's tasks are harder: deeds, skill levels and goods with a purpose
-New command for admins: /locate villager_town finds the nearest town
-Nine new skills and a Total Level

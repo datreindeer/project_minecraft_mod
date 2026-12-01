@@ -96,6 +96,9 @@
     "mechanical:coarse_dirt_stairs",
     "mechanical:sand_stairs",
     "mechanical:red_sand_stairs",
-    "mechanical:packed_ice_stairs"
+    "mechanical:packed_ice_stairs",
+    "mechanical:riftbrick_stairs",
+    "mechanical:rift_trimstone_stairs",
+    "mechanical:bloodslate_stairs"
   ]
 }

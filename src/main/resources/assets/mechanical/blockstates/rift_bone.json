@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/rift_bone_0"
+      },
+      {
+        "model": "mechanical:block/rift_bone_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_bone_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_bone_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_bone_1"
+      },
+      {
+        "model": "mechanical:block/rift_bone_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_bone_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_bone_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_bone_2"
+      },
+      {
+        "model": "mechanical:block/rift_bone_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_bone_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_bone_2",
+        "y": 270
+      }
+    ]
+  }
+}

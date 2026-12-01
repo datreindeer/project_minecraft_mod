@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/riftbrick_arcade_0"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/riftbrick_0"
+      },
+      {
+        "model": "mechanical:block/riftbrick_1"
+      },
+      {
+        "model": "mechanical:block/riftbrick_2"
+      },
+      {
+        "model": "mechanical:block/riftbrick_3"
+      },
+      {
+        "model": "mechanical:block/riftbrick_4"
+      },
+      {
+        "model": "mechanical:block/riftbrick_5"
+      }
+    ]
+  }
+}

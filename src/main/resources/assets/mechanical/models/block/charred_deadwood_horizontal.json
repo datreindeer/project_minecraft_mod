@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "side": "mechanical:block/rift/deadwood",
+    "end": "mechanical:block/rift/deadwood_top"
+  }
+}

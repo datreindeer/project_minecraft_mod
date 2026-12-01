@@ -3801,6 +3801,26 @@ M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M
 - **Legend** (knappen **Legend**): tribes, tribe-byar, byar och antal platser. Håll över en rad för att markera marken, klicka för att hoppa dit, scrolla om listan är lång.
 - **All tribes** visar alla kända tribes marker på en gång; **+** och **−** zoomar. Rutnätet visar regioner, och chunks när du är nära.
 
+## The Rift: blocken (v0.272.0, fas 3 av TODO #19)
+
+65 nya block som bara hör till The Rift. De går inte att tillverka eller hitta i overworld, men finns i creative.
+Inne i dimensionen går ingenting att bryta. Texturer och former kommer från samma ritkod som de godkända
+konceptbilderna (`scripts/gen_rift_blocks.py`).
+
+- **Mark:** Rift Ashstone, Rift Ash, Ember Fissure, Rift Strata, Charred Deadwood, Rift Limb, Rift Branch.
+- **Tegel och sten:** Riftbrick (även Cracked, Bleeding, Sooted, Damp, Ashen, Banded, Chiseled, Rune, Arcade, Tiles,
+  Pillar), Riftstone Ashlar, Rift Trimstone, Bloodslate Shingles, Bloodstone Brick, Watcher Stone, Rift Cobbles,
+  Eye Mosaic, Eyevein Stone, Old Gilt, Rift Bone, Rift Void.
+- **Former:** trappor, plattor och murar av Riftbrick och Rift Trimstone; trappor och plattor av Bloodslate; Rift Grate,
+  Rift Chain.
+- **Ljus och glas:** Blood Lantern, Eye Sconce, Watch Beacon, Rift Candles, Blood Glass, Ember Glass, Eye Core, Eye
+  Flame, Eye Rim, Blood Crystal, Ember Cap.
+- **Dekor:** Eye Banner och Rift Drape (smyg när du sätter ut dem för ögat), Gore Vine, Ash Thorn, Hanging Gibbet,
+  Bone Fang, Rift Skull, Rift Skull Pile, Rift Rubble, Rune Steel, Rift Iron, Rift Steel, Tarnished Bronze.
+- **Rift Reliquary:** loot-skrinet. Går inte att bryta. Looten och öppnandet kommer i en senare fas.
+
+Allt blockljus i Rift tonas rödorange.
+
 ## Skills och Total Level (v0.249.0)
 
 Vanillas Level är borta. XP-mätaren visar **Total Level** (summan av alla skills egna levels, utan smyckesbonus),

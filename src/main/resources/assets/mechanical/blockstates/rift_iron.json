@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/rift_iron_0"
+      },
+      {
+        "model": "mechanical:block/rift_iron_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_iron_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_iron_0",
+        "y": 270
+      }
+    ]
+  }
+}

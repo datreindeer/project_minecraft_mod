@@ -10814,5 +10814,200 @@
   "cracked_bell": {
     "text": "A cracked bell from the Bell Tower. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
+  },
+  "ash_thorn": {
+    "text": "Ash Thorn: a building block of The Rift."
+  },
+  "ashen_riftbrick": {
+    "text": "Ashen Riftbrick: a building block of The Rift."
+  },
+  "banded_riftbrick": {
+    "text": "Banded Riftbrick: a building block of The Rift."
+  },
+  "bleeding_riftbrick": {
+    "text": "Bleeding Riftbrick: a building block of The Rift."
+  },
+  "blood_crystal": {
+    "text": "Blood Crystal: a building block of The Rift."
+  },
+  "blood_glass": {
+    "text": "Blood Glass: a building block of The Rift."
+  },
+  "blood_lantern": {
+    "text": "Blood Lantern: a building block of The Rift."
+  },
+  "bloodslate_shingles": {
+    "text": "Bloodslate Shingles: a building block of The Rift."
+  },
+  "bloodslate_slab": {
+    "text": "Bloodslate Slab: a building block of The Rift."
+  },
+  "bloodslate_stairs": {
+    "text": "Bloodslate Stairs: a building block of The Rift."
+  },
+  "bloodstone_brick": {
+    "text": "Bloodstone Brick: a building block of The Rift."
+  },
+  "bone_fang": {
+    "text": "Bone Fang: a building block of The Rift."
+  },
+  "charred_deadwood": {
+    "text": "Charred Deadwood: a building block of The Rift."
+  },
+  "chiseled_riftbrick": {
+    "text": "Chiseled Riftbrick: a building block of The Rift."
+  },
+  "cracked_riftbrick": {
+    "text": "Cracked Riftbrick: a building block of The Rift."
+  },
+  "damp_riftbrick": {
+    "text": "Damp Riftbrick: a building block of The Rift."
+  },
+  "ember_cap": {
+    "text": "Ember Cap: a building block of The Rift."
+  },
+  "ember_fissure": {
+    "text": "Ember Fissure: a building block of The Rift."
+  },
+  "ember_glass": {
+    "text": "Ember Glass: a building block of The Rift."
+  },
+  "eye_banner": {
+    "text": "Eye Banner: a building block of The Rift."
+  },
+  "eye_core": {
+    "text": "Eye Core: a building block of The Rift."
+  },
+  "eye_flame": {
+    "text": "Eye Flame: a building block of The Rift."
+  },
+  "eye_mosaic": {
+    "text": "Eye Mosaic: a building block of The Rift."
+  },
+  "eye_rim": {
+    "text": "Eye Rim: a building block of The Rift."
+  },
+  "eye_sconce": {
+    "text": "Eye Sconce: a building block of The Rift."
+  },
+  "eyevein_stone": {
+    "text": "Eyevein Stone: a building block of The Rift."
+  },
+  "gore_vine": {
+    "text": "Gore Vine: a building block of The Rift."
+  },
+  "old_gilt": {
+    "text": "Old Gilt: a building block of The Rift."
+  },
+  "rift_ash": {
+    "text": "Rift Ash: a building block of The Rift."
+  },
+  "rift_ashstone": {
+    "text": "Rift Ashstone: a building block of The Rift."
+  },
+  "rift_bone": {
+    "text": "Rift Bone: a building block of The Rift."
+  },
+  "rift_branch": {
+    "text": "Rift Branch: a building block of The Rift."
+  },
+  "rift_candles": {
+    "text": "Rift Candles: a building block of The Rift."
+  },
+  "rift_chain": {
+    "text": "Rift Chain: a building block of The Rift."
+  },
+  "rift_cobbles": {
+    "text": "Rift Cobbles: a building block of The Rift."
+  },
+  "rift_drape": {
+    "text": "Rift Drape: a building block of The Rift."
+  },
+  "rift_gibbet": {
+    "text": "Hanging Gibbet: a building block of The Rift."
+  },
+  "rift_grate": {
+    "text": "Rift Grate: a building block of The Rift."
+  },
+  "rift_iron": {
+    "text": "Rift Iron: a building block of The Rift."
+  },
+  "rift_limb": {
+    "text": "Rift Limb: a building block of The Rift."
+  },
+  "rift_reliquary": {
+    "text": "Rift Reliquary: a building block of The Rift."
+  },
+  "rift_rubble": {
+    "text": "Rift Rubble: a building block of The Rift."
+  },
+  "rift_skull": {
+    "text": "Rift Skull: a building block of The Rift."
+  },
+  "rift_skull_pile": {
+    "text": "Rift Skull Pile: a building block of The Rift."
+  },
+  "rift_steel": {
+    "text": "Rift Steel: a building block of The Rift."
+  },
+  "rift_strata": {
+    "text": "Rift Strata: a building block of The Rift."
+  },
+  "rift_trimstone": {
+    "text": "Rift Trimstone: a building block of The Rift."
+  },
+  "rift_trimstone_slab": {
+    "text": "Rift Trimstone Slab: a building block of The Rift."
+  },
+  "rift_trimstone_stairs": {
+    "text": "Rift Trimstone Stairs: a building block of The Rift."
+  },
+  "rift_trimstone_wall": {
+    "text": "Rift Trimstone Wall: a building block of The Rift."
+  },
+  "rift_void": {
+    "text": "Rift Void: a building block of The Rift."
+  },
+  "riftbrick": {
+    "text": "Riftbrick: a building block of The Rift."
+  },
+  "riftbrick_arcade": {
+    "text": "Riftbrick Arcade: a building block of The Rift."
+  },
+  "riftbrick_pillar": {
+    "text": "Riftbrick Pillar: a building block of The Rift."
+  },
+  "riftbrick_slab": {
+    "text": "Riftbrick Slab: a building block of The Rift."
+  },
+  "riftbrick_stairs": {
+    "text": "Riftbrick Stairs: a building block of The Rift."
+  },
+  "riftbrick_tiles": {
+    "text": "Riftbrick Tiles: a building block of The Rift."
+  },
+  "riftbrick_wall": {
+    "text": "Riftbrick Wall: a building block of The Rift."
+  },
+  "riftstone_ashlar": {
+    "text": "Riftstone Ashlar: a building block of The Rift."
+  },
+  "rune_riftbrick": {
+    "text": "Rune Riftbrick: a building block of The Rift."
+  },
+  "rune_steel": {
+    "text": "Rune Steel: a building block of The Rift."
+  },
+  "sooted_riftbrick": {
+    "text": "Sooted Riftbrick: a building block of The Rift."
+  },
+  "tarnished_bronze": {
+    "text": "Tarnished Bronze: a building block of The Rift."
+  },
+  "watch_beacon": {
+    "text": "Watch Beacon: a building block of The Rift."
+  },
+  "watcher_stone": {
+    "text": "Watcher Stone: a building block of The Rift."
   }
 }

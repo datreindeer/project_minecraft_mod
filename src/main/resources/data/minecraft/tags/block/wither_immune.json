@@ -14,6 +14,7 @@
     "mechanical:corrupt_obelisk",
     "mechanical:corrupt_crystal",
     "mechanical:rift_grave",
-    "mechanical:ichor"
+    "mechanical:ichor",
+    "mechanical:rift_reliquary"
   ]
 }

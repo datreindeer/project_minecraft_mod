@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/rift_ash_0"
+      },
+      {
+        "model": "mechanical:block/rift_ash_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_ash_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_ash_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_ash_1"
+      },
+      {
+        "model": "mechanical:block/rift_ash_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_ash_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_ash_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_ash_2"
+      },
+      {
+        "model": "mechanical:block/rift_ash_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_ash_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_ash_2",
+        "y": 270
+      }
+    ]
+  }
+}

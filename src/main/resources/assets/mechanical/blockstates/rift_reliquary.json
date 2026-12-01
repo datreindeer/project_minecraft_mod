@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=south,open=false": [
+      {
+        "model": "mechanical:block/rift_reliquary_reliquary"
+      }
+    ],
+    "facing=west,open=false": [
+      {
+        "model": "mechanical:block/rift_reliquary_reliquary",
+        "y": 90
+      }
+    ],
+    "facing=north,open=false": [
+      {
+        "model": "mechanical:block/rift_reliquary_reliquary",
+        "y": 180
+      }
+    ],
+    "facing=east,open=false": [
+      {
+        "model": "mechanical:block/rift_reliquary_reliquary",
+        "y": 270
+      }
+    ],
+    "facing=south,open=true": [
+      {
+        "model": "mechanical:block/rift_reliquary_reliquary_open"
+      }
+    ],
+    "facing=west,open=true": [
+      {
+        "model": "mechanical:block/rift_reliquary_reliquary_open",
+        "y": 90
+      }
+    ],
+    "facing=north,open=true": [
+      {
+        "model": "mechanical:block/rift_reliquary_reliquary_open",
+        "y": 180
+      }
+    ],
+    "facing=east,open=true": [
+      {
+        "model": "mechanical:block/rift_reliquary_reliquary_open",
+        "y": 270
+      }
+    ]
+  }
+}

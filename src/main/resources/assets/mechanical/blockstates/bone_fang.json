@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "hanging=false": [
+      {
+        "model": "mechanical:block/bone_fang_fang_up_0"
+      },
+      {
+        "model": "mechanical:block/bone_fang_fang_up_1"
+      },
+      {
+        "model": "mechanical:block/bone_fang_fang_up_2"
+      }
+    ],
+    "hanging=true": [
+      {
+        "model": "mechanical:block/bone_fang_fang_down_0"
+      },
+      {
+        "model": "mechanical:block/bone_fang_fang_down_1"
+      },
+      {
+        "model": "mechanical:block/bone_fang_fang_down_2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "variants": {
+    "facing=south,emblem=false,part=top": [
+      {
+        "model": "mechanical:block/rift_drape_banner_top_s"
+      }
+    ],
+    "facing=west,emblem=false,part=top": [
+      {
+        "model": "mechanical:block/rift_drape_banner_top_s",
+        "y": 90
+      }
+    ],
+    "facing=north,emblem=false,part=top": [
+      {
+        "model": "mechanical:block/rift_drape_banner_top_s",
+        "y": 180
+      }
+    ],
+    "facing=east,emblem=false,part=top": [
+      {
+        "model": "mechanical:block/rift_drape_banner_top_s",
+        "y": 270
+      }
+    ],
+    "facing=south,emblem=false,part=middle": [
+      {
+        "model": "mechanical:block/rift_drape_drape_s_0"
+      },
+      {
+        "model": "mechanical:block/rift_drape_drape_s_1"
+      },
+      {
+        "model": "mechanical:block/rift_drape_drape_s_2"
+      }
+    ],
+    "facing=west,emblem=false,part=middle": [
+      {
+        "model": "mechanical:block/rift_drape_drape_s_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_drape_drape_s_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_drape_drape_s_2",
+        "y": 90
+      }
+    ],
+    "facing=north,emblem=false,part=middle": [
+      {
+        "model": "mechanical:block/rift_drape_drape_s_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_drape_drape_s_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_drape_drape_s_2",
+        "y": 180
+      }
+    ],
+    "facing=east,emblem=false,part=middle": [
+      {
+        "model": "mechanical:block/rift_drape_drape_s_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_drape_drape_s_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_drape_drape_s_2",
+        "y": 270
+      }
+    ],
+    "facing=south,emblem=false,part=end": [
+      {
+        "model": "mechanical:block/rift_drape_drape_end_s"
+      }
+    ],
+    "facing=west,emblem=false,part=end": [
+      {
+        "model": "mechanical:block/rift_drape_drape_end_s",
+        "y": 90
+      }
+    ],
+    "facing=north,emblem=false,part=end": [
+      {
+        "model": "mechanical:block/rift_drape_drape_end_s",
+        "y": 180
+      }
+    ],
+    "facing=east,emblem=false,part=end": [
+      {
+        "model": "mechanical:block/rift_drape_drape_end_s",
+        "y": 270
+      }
+    ],
+    "facing=south,emblem=true,part=top": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s"
+      }
+    ],
+    "facing=west,emblem=true,part=top": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s",
+        "y": 90
+      }
+    ],
+    "facing=north,emblem=true,part=top": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s",
+        "y": 180
+      }
+    ],
+    "facing=east,emblem=true,part=top": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s",
+        "y": 270
+      }
+    ],
+    "facing=south,emblem=true,part=middle": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s"
+      }
+    ],
+    "facing=west,emblem=true,part=middle": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s",
+        "y": 90
+      }
+    ],
+    "facing=north,emblem=true,part=middle": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s",
+        "y": 180
+      }
+    ],
+    "facing=east,emblem=true,part=middle": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s",
+        "y": 270
+      }
+    ],
+    "facing=south,emblem=true,part=end": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s"
+      }
+    ],
+    "facing=west,emblem=true,part=end": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s",
+        "y": 90
+      }
+    ],
+    "facing=north,emblem=true,part=end": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s",
+        "y": 180
+      }
+    ],
+    "facing=east,emblem=true,part=end": [
+      {
+        "model": "mechanical:block/rift_drape_banner_eye_s",
+        "y": 270
+      }
+    ]
+  }
+}

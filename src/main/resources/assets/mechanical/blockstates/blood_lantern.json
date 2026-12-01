@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "hanging=false": [
+      {
+        "model": "mechanical:block/blood_lantern_lantern"
+      }
+    ],
+    "hanging=true": [
+      {
+        "model": "mechanical:block/blood_lantern_hanging_lantern"
+      }
+    ]
+  }
+}

@@ -30,6 +30,8 @@ def dimension():
             "minecraft:gameplay/straw_bed_rule": never,
             "minecraft:gameplay/respawn_anchor_works": False,
             "minecraft:visual/ambient_light_color": "#3a1416",
+            # every lamp, fire and glowing pane in the Rift throws a red-orange light
+            "minecraft:visual/block_light_tint": "#ff6a3a",
             "minecraft:visual/fog_color": "#2a0604",
             # far off: the sky (client/RiftSky) is geometry in the world and must not drown in it
             "minecraft:visual/fog_start_distance": 600.0,

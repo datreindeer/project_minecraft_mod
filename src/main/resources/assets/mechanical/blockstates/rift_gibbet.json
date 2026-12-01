@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=south": [
+      {
+        "model": "mechanical:block/rift_gibbet_cage"
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "mechanical:block/rift_gibbet_cage",
+        "y": 90
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "mechanical:block/rift_gibbet_cage",
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "mechanical:block/rift_gibbet_cage",
+        "y": 270
+      }
+    ]
+  }
+}

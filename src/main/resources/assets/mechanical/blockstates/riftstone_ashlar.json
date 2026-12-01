@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/riftstone_ashlar_0"
+      },
+      {
+        "model": "mechanical:block/riftstone_ashlar_1"
+      },
+      {
+        "model": "mechanical:block/riftstone_ashlar_2"
+      }
+    ]
+  }
+}

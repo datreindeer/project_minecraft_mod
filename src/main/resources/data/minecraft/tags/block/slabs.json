@@ -115,6 +115,9 @@
     "mechanical:packed_red_sand_slab",
     "mechanical:packed_snow_slab",
     "mechanical:burnt_soil_slab",
-    "mechanical:packed_ice_slab"
+    "mechanical:packed_ice_slab",
+    "mechanical:riftbrick_slab",
+    "mechanical:rift_trimstone_slab",
+    "mechanical:bloodslate_slab"
   ]
 }

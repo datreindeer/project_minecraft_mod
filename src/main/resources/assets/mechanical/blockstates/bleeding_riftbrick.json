@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/bleeding_riftbrick_0"
+      }
+    ]
+  }
+}
