@@ -17,7 +17,7 @@ import net.neoforged.neoforge.client.event.SelectMusicEvent;
 
 /**
  * The Rift's own song, looping for as long as you are inside, under the Jukebox/Note Blocks slider. The game's own music
- * is held quiet there. The file (assets/mechanical/sounds/rift/theme.ogg) is the user's and is not in git; it is made
+ * is held quiet there. The file (assets/mechanical/sounds/rift/theme.ogg) is the user's own choice; it was made
  * with: ffmpeg -i Dishonored-Dead.opus -vn -c:a libvorbis -q:a 4 theme.ogg
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
