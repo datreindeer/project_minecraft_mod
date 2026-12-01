@@ -3932,3 +3932,7 @@ aldrig varit vid. Bara den som bär amuletten får se dem. Advancement: "Every S
 När man går in genom en Corrupt Waystone spelas en scen på cirka 10 sekunder: svart skärm med hjärtslag, mörkret lyfter
 mellan två svarta lister, Ögat öppnas med ett vrål medan blicken dras upp mot det och marken skakar, och namnet
 "THE RIFT" visas. Man kan röra sig hela tiden. Scenen spelas vid varje inträde, inte vid inloggning.
+
+## Musiken i The Rift
+En egen låt spelas i loop så länge man är i The Rift, under reglaget Jukebox/Note Blocks. Spelets bakgrundsmusik är
+tyst där inne. Låten tonas in på cirka fem sekunder och tonas ut när man lämnar.

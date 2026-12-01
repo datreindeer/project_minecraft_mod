@@ -45,3 +45,6 @@ __pycache__/
 .claude/
 /registry.html
 *_preview.png
+
+# the user's own music for the Rift: not ours to publish in the repository (client/RiftMusic)
+src/main/resources/assets/mechanical/sounds/rift/theme.ogg

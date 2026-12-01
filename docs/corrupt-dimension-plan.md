@@ -152,7 +152,7 @@ Bilder: `rift_blocks.png`, `rift_reliquary.png`, `rift_arrival.png`, `rift_zone1
   fäster blicken på spelaren, titeln "The Rift", musiken börjar.
 
 ## Musik (önskemål 2026-11-30)
-En egen låt (mp3 från användaren) spelas i loop så länge man är i Rift, under reglaget **Jukebox/Note Blocks**
+**Byggd i v0.291.0** (`client/RiftMusic`). Filen ligger inte i git, bara på disk. En egen låt (från användaren) spelas i loop så länge man är i Rift, under reglaget **Jukebox/Note Blocks**
 (`SoundSource.RECORDS`). Görs om till `.ogg` med `ffmpeg`, spelas strömmad, spelets bakgrundsmusik tystas därinne
 och låten tonas ut när man går ut. Väntar på filen. Den följer med i jar-filen som sprids via sidan, så den måste
 få spridas.
