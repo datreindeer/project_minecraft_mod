@@ -345,7 +345,8 @@ public final class Clans extends SavedData {
             if (!FirePit.isPit(state)) continue;
             GlobalPos pit = GlobalPos.of(player.level().dimension(), FirePitBlock.controller(state, p).immutable());
             double d = pit.pos().distSqr(at);
-            if (d < bestDist && !isClaimed(pit)) {
+            if (d < bestDist && !isClaimed(pit) && (player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD
+                    || com.mechanical.people.Neighbours.get((net.minecraft.server.level.ServerLevel) player.level()).builtBy(p) == null)) { // never an NPC camp's own pit
                 best = pit;
                 bestDist = d;
             }

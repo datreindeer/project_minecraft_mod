@@ -106,8 +106,44 @@ sprickor, lyktor, kristaller och svampar. Ögat ska fungera med Iris-shaders.
 Nya block (tyngd på brick): Riftbrick i flera varianter (vanlig, sprucken, huggen, rune), trappor, slabs,
 väggar, pelare, galler, kedjor, Blood Lantern, Eye Sconce och svart marksten.
 
+## Blocken och utseendet (fas 3, förslag som väntar på godkännande)
+Konceptbilder i `docs/concept/`, ritade av `scripts/draw_rift_blocks.py` (med `rift_mock.py`, `rift_pixels.py`,
+`rift_textures_extra.py`). Det är förhandsbilder med utkast till texturer, inte skärmdumpar, och inget finns i moden än.
+Bilder: `rift_blocks.png`, `rift_reliquary.png`, `rift_arrival.png`, `rift_zone1_ashen_shore.png` till
+`rift_zone5_throne.png`.
+
+- **Krav 2026-11-30:** inte samma block över allt, lägg tid på detaljer. Det ska se **episkt** ut när man kommer in,
+  och lite läskigt.
+- **Variation:** flera viktade varianter per textur. Vädring när ön byggs: grundsten nederst, järnband, röd fukt
+  nära Ichor, sot högt upp, sprickor och blod i klungor, aska på avsatser, lagrade klippor, trasig stenläggning.
+- **Ankomsten:** Bone Road in under ett jätteskelett med besten skalle bredvid, två jättelika huvförsedda väktare
+  med glödande ögon och svarta runsvärd, Ash Gate, borgen med kedjor upp i himlen, fastkedjade svävande klippor,
+  Ögat. Bilden är hoptryckt: i spelet ligger borgen drygt 500 block bort (kräver siluetten, se "Ön").
+- **Chain Bridges:** raka stenbroar på breda valv med pirar, banér och hängande burar.
+- **Borgen** (förlaga för bygget i fas 4–5: `scripts/rift_keep.py` och `rift_keep_detail.py`, i full storlek efter
+  kartan; bilder `rift_zone4_black_keep.png` och `rift_keep_gate.png`). **Krav 2026-11-30:** den får inte bli en svart
+  tegelklump. Material per byggnadsdel: Rift Trimstone runt hörn, fönster och avsatser, Bloodslate Shingles på taken,
+  Bloodstone Brick i salarna, Old Gilt på spirorna. Porten är ett gap med huggtänder under ett jätteöga. Dessutom
+  rosettfönster formade som ögon, hörntorn, takkupor, nischer med väktare, vattenkastare med Ichor, gallerier och
+  stöttor på Great Tower, banér, Ichor-fall nedför klippan och kedjor upp i skyn.
+- **Tronen** har inte fått samma detaljarbete än.
+- **De stora kedjorna** går inte att bygga med block (sneda block nuddar bara varandra). I spelet: två fästblock och
+  en renderare som ritar länkarna mellan dem. Ingen kollision. Lodräta små kedjor är vanliga block.
+- **Idé, inte beslutad:** en ankomstscen första sekunderna: skärmen mörknar, ett dovt dån, Ögat öppnas och
+  fäster blicken på spelaren, titeln "The Rift", musiken börjar.
+
+## Musik (önskemål 2026-11-30)
+En egen låt (mp3 från användaren) spelas i loop så länge man är i Rift, under reglaget **Jukebox/Note Blocks**
+(`SoundSource.RECORDS`). Görs om till `.ogg` med `ffmpeg`, spelas strömmad, spelets bakgrundsmusik tystas därinne
+och låten tonas ut när man går ut. Väntar på filen. Den följer med i jar-filen som sprids via sidan, så den måste
+få spridas.
+
 ## Loot
 **Krav:** det finns loot på ön, i ett **nytt block** (ingen kista) som öppnas med högerklick.
+
+**Beslut 2026-11-30, innehållet:** massor av nya items som bara finns här inne. Vanligast är råvaror till magi,
+vapen, gemstones och så vidare. **Rare:** en ny metall. **Ultra rare:** unika vapen, rustningar, magistavar och så
+vidare. Listan och chanserna tas fram när looten byggs.
 
 **Beslut:** egen loot per spelare. Namn och detaljer nedan är förslag:
 - Namn **Rift Reliquary**: ett skrin av svart tegel med ett stängt öga som sigill. Vid högerklick öppnar sig ögat,
@@ -204,6 +240,9 @@ emot inlämningar och öppnar vägen vidare. Varje quest hör till en zon och ö
 | 9 | The Black Keep | Ta **The Warden's Lost Sigil** i borgens skattkammare | Tronrummet |
 | 10 | Throne of the Eye | Döda The Sunless One | Vägen ut |
 
+- **The Lost Watcher ser uppgiven ut** (önskemål 2026-11-30, litet sidosteg senare): till exempel nere på knä.
+  Den visar questlinjen och säger att enda vägen ut ligger i slutet av vägen. Den säger också att varje gång Ögat
+  tar någon (någon dör därinne) växer waystonens kraft i overworld (berättarrösten för corrupt-nivåerna, fas 9).
 - Framsteg och öppnade portar delas av stammen och består mellan försöken.
 - Quest-items går till graven med resten om man dör, och går att lämna in vid nästa försök.
 - Eftersom quest 9 öppnar tronrummet kan ingen döda bossen innan quest 6 till 9 är klara.

@@ -2417,6 +2417,14 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   Tribe!"; högerklicka för samma ruta med Trade), eller ett besök hos ett av de andra lägren inom 300 block. Handlare
   kommer bara om spelaren vid lägret inte är fientlig och stammen handlar med hen. På vägen **nöter de marken tre gånger
   så hårt** som en spelare, så det växer fram **Worn Grass och Trodden Paths** mellan lägren.
+- **Steg 4, den större byn (sedan v0.268.0):** när palissaden står, lägret har mat (5 dagar för alla) och minst 20 trä och 10
+  sten i lagret börjar ett **nytt läger** bygga ut till en by. Det tar ungefär **40 speldagar**: en dags andel block per dag, i
+  den takt lagret räcker till (stenblock kostar sten, facklor trä). Byn får en **Fire Pit** i stället för lägerelden (NPC:erna
+  håller den tänd; en spelarstam kan inte göra den till sitt centrum), en **yttre mur** (radie 22) med port och två torn,
+  facklor längs muren och vid porten (en slocknad tänds igen av en stamfrände), **två hus** (hem för familjer före tälten), ett
+  **förråd** (lagret rymmer dubbelt så mycket), en plats för hudarbete, en för flintslagning och upptrampade stigar. Stammens
+  mark (även på webbsidans karta) följer muren, och vägar till byn börjar utanför den. Spelares block lämnas, den platsen byggs
+  inte. Meddelande när bygget börjar och när byn står. Framsteget *A Village of Their Own*.
 - **Stammarnas inriktning (sedan v0.258.0):** varje stam är bäst på något, fast för stammen: **Woodworkers** (Rough Logs,
   Firewood, bark, Sticks, Bark Basket), **Stoneworkers** (flint, Stone/Granite/Diorite/Andesite Chunks, stenverktyg),
   **Hunters** (kött, hudar, sena, Flint Spear, Crude Bow, Fur Hood, jerky, Bone Arrows), **Fishers** (Whole Cod/Salmon,
@@ -2447,7 +2455,7 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   stänga åsens bakre ände. Ett tält: sluttningar längs båda sidorna, åsar ovanpå i mitten, en Hide Canvas längst in.
 - **Avancemang** (Wilderness & Hunting): *Guests at the Fire* (första besöket), *A Night by the Fire* (låta dem sova
   över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Stores of Their Own* (ett nytt grannläger ställer
-  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *A New Generation* (ett barn föds i ett grannläger), *Every Craft* (stammarnas egna varor från alla sex inriktningar), *Best of Friends*
+  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *A New Generation* (ett barn föds i ett grannläger), *A Village of Their Own* (ett grannläger blir en by), *Every Craft* (stammarnas egna varor från alla sex inriktningar), *Best of Friends*
   (rykte 80 hos en stam), *Meat for the Pot* (en carcass som gåva till ett läger), *Peoples of the World* (gå in i en Tribe Village i vart och ett av de fyra klimaten: kallt,
   tempererat, varmt och djungel; efter *Palisade*).
 - Op: `/tribes visit` skickar ett band mot lägret där du står, `/tribes info` visar besök, lägrens nästa besök och
@@ -3787,3 +3795,25 @@ M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M
 - **Hover:** marken eller platsen under muspekaren lyser upp, och en ruta uppe till höger visar koordinater och vad som finns där.
 - **Legend** (knappen **Legend**): tribes, tribe-byar, byar och antal platser. Håll över en rad för att markera marken, klicka för att hoppa dit, scrolla om listan är lång.
 - **All tribes** visar alla kända tribes marker på en gång; **+** och **−** zoomar. Rutnätet visar regioner, och chunks när du är nära.
+
+## Skills och Total Level (v0.249.0)
+
+Vanillas Level är borta. XP-mätaren visar **Total Level** (summan av alla skills egna levels, utan smyckesbonus),
+och stapeln visar vägen till nästa level i den skill du tränade senast. **K** öppnar skill-sidan (två kolumner,
+pilar eller mushjul byter skill). XP-orbs finns inte, så **Mending** gör inget. **Enchanting Table** går inte att
+använda förrän Magic finns, och vanillas Anvil är redan låst. Förtrollningar som redan finns på saker verkar som förut.
+
+| Ny skill | XP | Förmåner (upplåsning, effekt per level) |
+|---|---|---|
+| Magic | ingen än | inga än |
+| Monster Hunting | döda ett monster: dess max-HP (1–500) | L10 skada mot monster +0,2 %; L40 extra drop 0,3 % (inte bossar eller mobs som plockar upp items) |
+| Trading | 10 per affär (villager, tribe, caravan) | L10 dubbel standing 0,4 %; L40 affären förbrukar inget lager 0,2 % (båda bara tribes/caravans) |
+| Husbandry | mata hungrigt djur för hand 5; matning mot tämjning 5, sista 40; vanilla-tämjning 40; naturlig födsel inom 24 block 25 | L10 maten sparas 0,4 %; L40 tvillingar 0,1 % |
+| Herblore | skära/plocka vild ört 8; salva, poultice eller potion i crafting 20; te från matlagning 10 | L10 +1 ört 0,4 %; L40 extra salva/poultice 0,2 % |
+| Faith | gåva vid Glimmering Stump 40; nytt väsen 100; offergåva på Offering Altar 150 | L10 +0,1 sikt (+10 vid 100); L40 dubbelt svar på en gåva 0,3 % |
+| Archery | kill med båge/crossbow: offrets max-HP | L10 skada +0,2 %; L50 kritisk träff (×1,5) 0,2 % |
+| Melee | kill med något i handen: offrets max-HP | L10 skada +0,2 %; L50 kritiskt slag (×1,5) 0,2 % |
+| Defense | 2 per skadepoäng (max 50 per träff) från mobs, med rustning eller blockat med sköld | L10 mindre skada från mobs 0,1 %; L40 skölden slits inte 0,3 % |
+
+Det gamla Faith-värdet (0–100, styr vad du ser) är separat från Faith-skillen. Inga smycken ger levels i de nya
+skillsen än. Advancement: **Jack of All Trades** (Total Level 100; alla börjar på 21).

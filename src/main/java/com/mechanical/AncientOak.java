@@ -422,7 +422,11 @@ public final class AncientOak {
         @Override
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (!(level.getBlockEntity(pos) instanceof OfferingAltarBlockEntity altar) || !altar.item().isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
-            if (level instanceof ServerLevel server) altar.place(server, stack.consumeAndReturn(1, player));
+            if (level instanceof ServerLevel server) {
+                if (stack.is(ALTAR_OFFERINGS) && player instanceof net.minecraft.server.level.ServerPlayer sp)
+                    com.mechanical.skills.Skills.addXp(sp, com.mechanical.skills.Skill.FAITH, 150);
+                altar.place(server, stack.consumeAndReturn(1, player));
+            }
             return InteractionResult.SUCCESS;
         }
 

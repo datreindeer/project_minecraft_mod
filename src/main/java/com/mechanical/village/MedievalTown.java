@@ -885,7 +885,7 @@ public final class MedievalTown {
 
     /** Plots every free spot facing a lane. Scanning cell by cell makes each house land against the one before. */
     private void fill(int slack) {
-        int[][] sizes = {{7, 9}, {7, 7}, {5, 9}, {5, 7}, {9, 7}, {5, 6}, {5, 5}, {5, 4}, {3, 7}, {3, 5}, {3, 4}};
+        int[][] sizes = {{7, 9}, {7, 7}, {5, 9}, {5, 7}, {9, 7}, {5, 6}, {5, 5}, {4, 7}, {4, 5}};
         Rotation[] turns = Rotation.values();
         for (int z = Z0; z <= Z1; z++)
             for (int x = X0; x <= X1; x++)

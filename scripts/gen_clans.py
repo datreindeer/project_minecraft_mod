@@ -133,6 +133,7 @@ LANG.update({
     W + "coords": "X %s   Z %s",
     W + "place.ancient_oak": "Ancient Oak",
     W + "place.waystone": "Waystone",
+    W + "place.town": "Town",
     W + "places.ancient_oak": "Ancient Oaks",
     W + "places.waystone": "Waystones",
     W + "hint": "Drag to pan  \u00b7  Scroll to zoom  \u00b7  Space finds you  \u00b7  %s or Esc closes",

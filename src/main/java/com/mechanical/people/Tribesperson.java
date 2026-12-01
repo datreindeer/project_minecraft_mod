@@ -838,12 +838,13 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     /** The wall round home: a tribe village's palisade, or a settled camp's once it goes up; null if none. Looked up per home. */
     Wall wall() {
         if (home == null || !(level() instanceof ServerLevel level)) return null;
-        if (!home.equals(wallFor) || wall == null && tickCount % 200 == 0) {
+        // looked up again now and then while there is none, or only the palisade (an outer wall may have gone up)
+        if (!home.equals(wallFor) || (wall == null || wall.radius() == Settlements.PALISADE_R) && tickCount % 200 == 0) {
             wallFor = home;
             var village = com.mechanical.worldgen.TribeVillageStructure.villageAt(level, home);
             Neighbours.Settlement s = village == null ? Settlements.of(this) : null;
             wall = village != null ? new Wall(com.mechanical.worldgen.TribeVillageStructure.WALL_R, village.trailEnd(-1))
-                    : s != null && s.stage >= 2 && s.centre.equals(home) ? new Wall(Settlements.PALISADE_R, s.centre.relative(s.gate, Settlements.PALISADE_R + 2))
+                    : s != null && s.stage >= 2 && s.centre.equals(home) ? new Wall(Settlements.radius(s), s.centre.relative(s.gate, Settlements.radius(s) + 2))
                     : null;
         }
         return wall;
@@ -967,6 +968,14 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     private void tendFire(ServerLevel level, long now) {
         if (distanceToSqr(Vec3.atCenterOf(home)) > 4 * 4) return;
         BlockState state = level.getBlockState(home);
+        if (state.getBlock() instanceof com.mechanical.FirePitBlock) { // stage 4: the Fire Pit only needs keeping alight
+            if (state.getValue(com.mechanical.FirePitBlock.LIT) || now < nextFireTend
+                    || !(level.getBlockEntity(com.mechanical.FirePitBlock.controller(state, home)) instanceof com.mechanical.FirePitBlockEntity pit)) return;
+            nextFireTend = now + FIRE_TEND_TICKS;
+            swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+            pit.light();
+            return;
+        }
         if (!state.is(Blocks.CAMPFIRE) || !(level.getBlockEntity(home) instanceof CampfireAccess fire)) return; // fire taken away
         boolean lit = state.getValue(CampfireBlock.LIT);
         if (!carryingWood && (now < nextFireTend || (role() != TribeRole.ELDER && lit))) return;
@@ -1138,8 +1147,8 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
 
     /** {@code player} took {@code offer} once (CaravanTrade): used up once, standing and advancements. */
     void traded(Player player, MerchantOffer offer) {
-        offer.increaseUses();
-        if (tribe() != null) tribe().addReputation(player, Tribe.TRADE);
+        if (!com.mechanical.skills.SkillPerks.TRADE_STOCK.roll(player)) offer.increaseUses();
+        CaravanTrade.traded(player, tribe());
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && Caravans.isGem(offer.getBaseCostA())) TribeVisits.award(sp, "caravan_gem");
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && role() == TribeRole.MINER) TribeVisits.award(sp, "miner_trade");
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && tribe() != null && role() == TribeRole.ELDER

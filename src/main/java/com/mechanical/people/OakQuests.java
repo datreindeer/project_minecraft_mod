@@ -49,8 +49,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class OakQuests extends SavedData {
-    /** What a quest asks: items handed in, waystone pairs travelled, or large wild game butchered. */
-    public enum Task { BRING, PAIRS, BUTCHER, BOSS }
+    /** What a quest asks: items handed in, waystone pairs travelled, large wild game butchered, monsters slain or a skill level (the mayor's). */
+    public enum Task { BRING, PAIRS, BUTCHER, BOSS, SLAY, SKILL }
 
     /** One quest: {@code count} of its task (for {@link Task#BRING} of {@code item}, else that is just its icon); get {@code rewards}. */
     public record Quest(String id, Task task, Supplier<? extends Item> item, int count, List<Supplier<ItemStack>> rewards) {

@@ -217,8 +217,8 @@ public final class CaravanTrade {
             stock.purse -= d.price();
             if (Caravans.isGem(d.goods()) && player instanceof ServerPlayer sp) TribeVisits.award(sp, "caravan_gem");
         }
-        stock.deals.set(index, d.used());
-        if (leader.tribe() != null) leader.tribe().addReputation(player, Tribe.TRADE);
+        if (!com.mechanical.skills.SkillPerks.TRADE_STOCK.roll(player)) stock.deals.set(index, d.used());
+        traded(player, leader.tribe());
         leader.playSound(TribeSounds.TRADE, 1.0F, leader.getVoicePitch());
         return true;
     }
@@ -245,6 +245,16 @@ public final class CaravanTrade {
         t.traded(player, offer);
         t.playSound(TribeSounds.TRADE, 1.0F, t.getVoicePitch());
         return true;
+    }
+
+    /** After any deal with a tribe or caravan: standing (twice with the Trading perk) and Trading XP. */
+    static void traded(Player player, Tribe tribe) {
+        if (tribe != null) {
+            tribe.addReputation(player, Tribe.TRADE);
+            if (com.mechanical.skills.SkillPerks.TRADE_STANDING.roll(player)) tribe.addReputation(player, Tribe.TRADE);
+        }
+        if (player instanceof ServerPlayer sp)
+            com.mechanical.skills.Skills.addXp(sp, com.mechanical.skills.Skill.TRADING, com.mechanical.skills.SkillHooks.TRADE_XP);
     }
 
     private static void take(Inventory inv, ItemStack goods) {

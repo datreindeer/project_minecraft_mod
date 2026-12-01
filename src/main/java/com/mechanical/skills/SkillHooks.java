@@ -10,6 +10,22 @@ import com.mechanical.Butchery;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.neoforged.neoforge.event.entity.living.AnimalTameEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.TradeWithVillagerEvent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +50,8 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 @EventBusSubscriber(modid = MODID)
 public final class SkillHooks {
     private static final TagKey<Block> ORES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(com.mechanical.Mechanical.MODID, "mining_xp_ores"));
+
+    public static final int TRADE_XP = 10;
 
     private SkillHooks() {}
 
@@ -118,8 +136,81 @@ public final class SkillHooks {
         if (SkillPerks.FISH_EXTRA.roll(p)) SkillPerks.give(p, SkillPerks.extra(event.getDrops()));
     }
 
+    /** An arrow or bolt out of a bow or crossbow (thrown spears are not). */
+    static boolean isBowShot(DamageSource source) {
+        ItemStack weapon = source.getWeaponItem();
+        return source.getDirectEntity() instanceof AbstractArrow && weapon != null && weapon.getItem() instanceof ProjectileWeaponItem;
+    }
+
+    /** A blow struck with something in hand; fists and bows used as clubs don't count. */
+    static boolean isMelee(DamageSource source) {
+        ItemStack weapon = source.getWeaponItem();
+        return source.getEntity() != null && source.getDirectEntity() == source.getEntity() && weapon != null && !weapon.isEmpty()
+                && !(weapon.getItem() instanceof ProjectileWeaponItem);
+    }
+
+    /** XP for a kill: the victim's max health, so tougher foes pay more. */
+    static int killXp(LivingEntity victim) {
+        return Math.clamp(Math.round(victim.getMaxHealth()), 1, 500);
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     static void onDeath(LivingDeathEvent event) {
-        if (event.getSource().getEntity() instanceof ServerPlayer p && Butchery.leavesCarcass(event.getEntity())) Skills.addXp(p, Skill.HUNTING, 25);
+        LivingEntity victim = event.getEntity();
+        if (!(event.getSource().getEntity() instanceof ServerPlayer p) || victim instanceof Player) return;
+        if (Butchery.leavesCarcass(victim)) Skills.addXp(p, Skill.HUNTING, 25);
+        if (victim instanceof Enemy) Skills.addXp(p, Skill.MONSTER_HUNTING, killXp(victim));
+        if (isBowShot(event.getSource())) Skills.addXp(p, Skill.ARCHERY, killXp(victim));
+        if (isMelee(event.getSource())) Skills.addXp(p, Skill.MELEE, killXp(victim));
+    }
+
+    /** Defense: 2 XP per point of damage; only from mobs, so friends can't train each other. */
+    private static void defended(ServerPlayer p, float damage) {
+        if (damage > 0) Skills.addXp(p, Skill.DEFENSE, Math.clamp(Math.round(damage * 2), 1, 50));
+    }
+
+    @SubscribeEvent
+    static void onArmorHit(LivingDamageEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer p && event.getSource().getEntity() instanceof Mob && p.getArmorValue() > 0
+                && event.getInflictedDamage() > 0) defended(p, event.getOriginalDamage());
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onShieldBlock(LivingShieldBlockEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !event.getBlocked() || !(event.getDamageSource().getEntity() instanceof Mob)) return;
+        defended(p, event.getBlockedDamage());
+        if (SkillPerks.DEFENSE_SHIELD.roll(p)) event.setShieldDamage(0);
+    }
+
+    @SubscribeEvent
+    static void onVillagerTrade(TradeWithVillagerEvent event) {
+        // tribesfolk pay theirs through CaravanTrade.traded
+        if (event.getEntity() instanceof ServerPlayer p && event.getAbstractVillager() instanceof Villager) Skills.addXp(p, Skill.TRADING, TRADE_XP);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    static void onTame(AnimalTameEvent event) {
+        if (!event.isCanceled() && event.getTamer() instanceof ServerPlayer p) Skills.addXp(p, Skill.HUSBANDRY, 40);
+    }
+
+    /** Salves, poultices and potions mixed by hand train Herblore. */
+    @SubscribeEvent
+    static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !isRemedy(event.getCrafting())) return;
+        Skills.addXp(p, Skill.HERBLORE, 20);
+        if (SkillPerks.HERB_REMEDY.roll(p)) SkillPerks.give(p, SkillPerks.extra(List.of(event.getCrafting())));
+    }
+
+    private static String path(ItemStack s) {
+        return BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
+    }
+
+    static boolean isRemedy(ItemStack s) {
+        // the only craftable potion is the Vittra Eye one: brewing stands are locked
+        return !s.isEmpty() && (path(s).endsWith("_salve") || path(s).endsWith("_poultice") || s.is(Items.POTION));
+    }
+
+    static boolean isTea(ItemStack s) {
+        return path(s).endsWith("_tea");
     }
 }

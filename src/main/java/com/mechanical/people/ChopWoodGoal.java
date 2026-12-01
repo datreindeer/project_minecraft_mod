@@ -75,7 +75,7 @@ public class ChopWoodGoal extends Goal {
         ServerLevel level = (ServerLevel) mob.level();
         Neighbours.Settlement home = Settlements.of(mob);
         real = home != null && home.ware != null;
-        if (real && home.stock[Neighbours.Settlement.WOOD] >= Settlements.CAP[Neighbours.Settlement.WOOD]) return false; // the stores are full of wood
+        if (real && home.stock[Neighbours.Settlement.WOOD] >= Settlements.cap(home, Neighbours.Settlement.WOOD)) return false; // the stores are full of wood
         BlockPos c = mob.workCenter();
         int camp = mob.campRadius(), r = camp + RANGE;
         // felled trees lying about are hewn up first, from the crown end; never one someone is dragging or that lies in the camp

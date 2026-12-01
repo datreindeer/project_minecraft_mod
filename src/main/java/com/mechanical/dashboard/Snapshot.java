@@ -185,7 +185,7 @@ public final class Snapshot {
         for (AgeRebuild.Village v : AgeRebuild.Villages.get(overworld).villages)
             out.add(npcTribe(overworld, clans, people, v.tribe, v.centre, TribeVillageStructure.WALL_R + 2, "village", v.age, null, null, "npc:" + v.centre.asLong()));
         for (Neighbours.Settlement s : Neighbours.get(overworld).settlements) {
-            JsonObject o = npcTribe(overworld, clans, people, s.tribe, s.centre, Settlements.PALISADE_R + 2, "camp", s.age, s.stage, s.stock, "camp:" + s.centre.asLong());
+            JsonObject o = npcTribe(overworld, clans, people, s.tribe, s.centre, Settlements.radius(s) + 2, "camp", s.age, s.stage, s.stock, "camp:" + s.centre.asLong());
             if (s.ware != null) { // growing tribes: food in store and what growing needs
                 o.addProperty("food", s.ware.food);
                 o.addProperty("foodNeed", Settlements.FOOD_DAYS * Math.max(1, s.ware.people));
@@ -417,14 +417,15 @@ public final class Snapshot {
         }
         // a tribe's camp built by a player camp (Neighbours.Settlement): its palisade ring, in its tribe's colour
         for (Neighbours.Settlement s : Neighbours.get(overworld).settlements) {
-            Set<Long> land = seen == null ? null : seen.of(circle(s.centre, Settlements.PALISADE_R + 2));
+            int r = Settlements.radius(s) + 2;
+            Set<Long> land = seen == null ? null : seen.of(circle(s.centre, r));
             if (land != null && land.isEmpty()) continue;
             Tribe t = Tribe.of(s.tribe);
             JsonObject j = new JsonObject();
             j.addProperty("id", "camp:" + (seen == null ? s.centre.asLong() : npc.size())); // the centre may be unexplored: never in a player's id
             j.addProperty("name", tribeName(t));
             j.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
-            j.add("rings", json(land == null ? CAMP_OUTLINES.computeIfAbsent(s.centre, c -> Outline.of(circle(c, Settlements.PALISADE_R + 2))) : Outline.of(land)));
+            j.add("rings", json(land == null ? CAMP_OUTLINES.computeIfAbsent(s.centre.atY(r), c -> Outline.of(circle(c, r))) : Outline.of(land)));
             j.add("label", point(land == null || seen.at(s.centre.getX(), s.centre.getZ()) ? new int[] {s.centre.getX(), s.centre.getZ()} : label(land)));
             npc.add(j);
         }

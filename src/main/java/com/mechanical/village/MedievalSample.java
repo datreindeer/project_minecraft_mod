@@ -89,7 +89,7 @@ public final class MedievalSample {
                 {7, 9, 1, 0, true, false, true, "deepslate_tile", "calcite", false},
                 {5, 7, 2, 1, false, true, false, "brick", "mushroom_stem", false},
                 {7, 9, 2, 2, true, false, true, "spruce", "white_terracotta", true},
-                {3, 7, 1, 2, false, true, false, "spruce", "calcite", true},
+                {4, 7, 1, 2, false, true, false, "spruce", "calcite", true},
                 {7, 7, 2, 1, false, true, false, "deepslate_tile", "smooth_sandstone", true},
                 {5, 9, 1, 0, false, false, false, "dark_oak", "calcite", false}};
         for (int i = 0; i < kinds.length; i++) {

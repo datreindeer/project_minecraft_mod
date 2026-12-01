@@ -103,7 +103,7 @@ public final class StoneWatchers {
         return ColorParticleOption.create(RUNE_ORBIT.get(), 0xFF000000 | rgb);
     }
 
-    static Item item(String id) {
+    public static Item item(String id) {
         return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mechanical.MODID, id));
     }
 
