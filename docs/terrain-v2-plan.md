@@ -1,6 +1,7 @@
 # Plan: realistisk terräng, floder och vägar (TODO #12, 2026-11-30)
 
-> Status: förslag, inget är byggt. Bygger vidare på `docs/terrain-plan.md` (fas 0–7, byggda).
+> Status: vägnätet och broarna är byggda (v0.270.0), och av fas 2 marken efter lutning (v0.296.0, `docs/biomes.md`
+> *Berg i branterna*). Lugnare backar och fas 3–4 är inte byggda. Bygger vidare på `docs/terrain-plan.md` (fas 0–7, byggda).
 
 Önskemålet: mjukare mark men fortfarande höga berg, alla biomer bättre, roligare och mer realistiska, floder som ser
 verkliga ut, och vägar som ser genomtänkta ut.

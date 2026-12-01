@@ -1,3 +1,4 @@
+Steep ground shows rock: the earth in cliff faces is now layered stone, andesite and tuff (or the biome's own rock) with talus at the foot, and the green stays on top (new land only)
 Roads wander and change width, are laid in new Trodden Earth and Trodden Mud with pebbles, hoof prints and roots, and trees by the road are felled whole instead of cut into a tunnel
 Roads now join every town, with wide straight stone bridges and walls where they cut into hills
 The Watchers' trials inside the Rift pay better: Rift gemstones, Umbrite and Runed Shards
