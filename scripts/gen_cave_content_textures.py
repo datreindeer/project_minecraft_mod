@@ -134,37 +134,6 @@ def fossils():
 
 # ---------------------------------------------------------------- cave mushrooms
 OYSTER = {"w": "f4f0e4", "c": "e2dccd", "g": "c9c1ae", "s": "a89f8a", "d": "857c68", "t": "d8d0bd", "T": "b0a790"}
-OYSTER_BLOCK = [  # a wide fan on top and a fan out to each side (symmetric: the model's cap plates sit on both crosses)
-    "....wwwwwwwc....",
-    "...wccccccccg...",
-    "...sgsgsgsgsgd..",
-    "....dsdsdsdsd...",
-    "wwwc...tT...wwwc",
-    "cccgs..tT..wcccg",
-    "sgsgd..tT..sgsgd",
-    ".dsd...tT...dsd.",
-    ".......tT.......",
-    "......tTT.......",
-    ".....tTTT.......",
-]
-OYSTER_TOP = [  # the caps seen from above (the model's flat plates): cream, a darker rim, faint radial ridges
-    "..gccccccccccg..",
-    ".gcwwcwwcwwcwcg.",
-    "gcwwcwwcwwcwwwcg",
-    "cwwwwcwwwcwwwwwc",
-    "cwcwwwcwwcwwcwwc",
-    "cwwcwwwcwcwcwwwc",
-    "cwwwcwwwcwcwwwcc",
-    "ccwwwccwwcwwccwc",
-    "cwccwwwccwcwwwcc",
-    "cwwwcwcwwcwwcwwc",
-    "cwwcwwwcwwwcwwwc",
-    "cwcwwwcwwcwwwcwc",
-    "cwwwwcwwwcwwcwwc",
-    "gcwwcwwcwwcwwwcg",
-    ".gcwwcwwcwwcwcg.",
-    "..gccccccccccg..",
-]
 OYSTER_ITEM = [
     "................",
     ".....wwwwwwc....",
@@ -252,6 +221,23 @@ GHOST_ITEM = [
 ]
 
 
+def oyster_faces():
+    """The Cave Oyster model's faces (gen_cave_content.oyster_model): the cap in strips, oyster grey-brown heart (rows
+    0-5), paler middle (6-10), cream lip (11-15), each with faint streaks; the gills, fine cream and fawn lines running
+    out from the rock; the side faces, cap edge over gill shade (rows 0-2 heart, 3-4 middle, 5 the cream lip)."""
+    pal = {k: hexc(v) for k, v in {**OYSTER, "1": "857d70", "2": "9d9587", "3": "b7b0a2"}.items()}
+    rnd = __import__("random").Random(31)
+    top, gills, rim = (Image.new("RGBA", (16, 16)) for _ in range(3))
+    for y in range(16):
+        for x in range(16):
+            base, fleck = ("1", "2") if y < 6 else ("3", "t") if y < 11 else ("w", "c")
+            top.putpixel((x, y), pal[fleck if (x * 5 + y) % 7 == 0 or rnd.random() < 0.12 else base])
+            gills.putpixel((x, y), pal["T" if y >= 14 else "g" if x % 2 else "t"])
+            row = ["2", "3", "g", "3", "g", "w"][y] if y < 6 else "s"
+            rim.putpixel((x, y), pal["c" if row == "w" and x % 5 == 0 else row])
+    return {"block/cave_oyster_top": top, "block/cave_oyster_gills": gills, "block/cave_oyster_rim": rim}
+
+
 # ---------------------------------------------------------------- rope bridge
 def rope():
     """Two-ply twisted cord, tiling along x: strands crossing on the diagonal."""
@@ -317,8 +303,7 @@ def main():
     for xy, tone in ammonite(7.3, 8, 8, 2.0, 14).items():
         item.putpixel(xy, hexc(["5c4a33", "f2e2b8", "cdb47f", "6d5a3e", "3b2f20"][tone]))
     out["item/ammonite_fossil"] = item
-    out["block/cave_oyster"] = grid(OYSTER_BLOCK, OYSTER)
-    out["block/cave_oyster_top"] = draw(Image.new("RGBA", (16, 16)), OYSTER_TOP, 0, 0, OYSTER)
+    out.update(oyster_faces())
     out["item/cave_oyster"] = draw(Image.new("RGBA", (16, 16)), OYSTER_ITEM, 0, 0, OYSTER)
     out["block/pale_inkcap"] = grid(INKCAP_BLOCK, INKCAP)
     out["item/pale_inkcap"] = draw(Image.new("RGBA", (16, 16)), INKCAP_ITEM, 0, 0, INKCAP)

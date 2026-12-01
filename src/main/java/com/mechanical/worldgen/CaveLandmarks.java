@@ -23,16 +23,21 @@ import net.minecraft.world.level.material.Fluids;
 /**
  * Features that dress the landmark caves (scripts/gen_cave_landmarks.py carves them): {@link #HALL_LAKE} sinks a lake
  * into the lowest point of a tall cave floor (up to 3 deep, a shore of the cave's rock wherever the floor falls away, a
- * gravel and clay bed) and opens a spring in the ceiling above it, so a waterfall drops into it; {@link #ROPE_BRIDGE} spans a
+ * gravel and clay bed) and opens a spring in the ceiling above it, so a waterfall drops into it; {@link #POOL} sinks a
+ * small clean pool the same way (the Limestone Caverns' travertine pools); {@link #ROPE_BRIDGE} spans a
  * 2-9 block gap over a deep drop (a chasm or ravine) with a Rope Bridge, sagging toward the middle, its ropes tied to
  * posts on both landings; where a wall has no ledge, a landing and a short passage on to the nearest cave are cut into it. Placement: scripts/gen_cave_content.py.
  */
 final class CaveLandmarks extends StoneAgeFeature {
-    enum Kind { HALL_LAKE, ROPE_BRIDGE }
+    enum Kind { HALL_LAKE, POOL, ROPE_BRIDGE }
 
-    static final CaveLandmarks HALL_LAKE = new CaveLandmarks(Kind.HALL_LAKE), ROPE_BRIDGE = new CaveLandmarks(Kind.ROPE_BRIDGE);
+    static final CaveLandmarks HALL_LAKE = new CaveLandmarks(Kind.HALL_LAKE), POOL = new CaveLandmarks(Kind.POOL), ROPE_BRIDGE = new CaveLandmarks(Kind.ROPE_BRIDGE);
     /** A hall: at least this much air over the floor. The lake: within LAKE_RADIUS of the origin, at least LAKE_MIN cells. */
     static final int HALL_HEIGHT = 14, LAKE_RADIUS = 13, LAKE_MIN = 24;
+    /** POOL: a small clean pool (radius 2-4, 1-2 deep) in a cave biome's floor, rimmed with the floor's own block. */
+    static final int POOL_MIN = 6;
+    /** POOL: at least this share of the open floor in the bowl must be level. */
+    static final double POOL_FLAT = 0.85;
     /** Rope bridges: gaps of MIN_GAP to MAX_GAP blocks, at least DROP deep. */
     static final int MIN_GAP = 2, MAX_GAP = 9, DROP = 10, TUNNEL = 9, ALCOVE = 3;
 
@@ -51,7 +56,11 @@ final class CaveLandmarks extends StoneAgeFeature {
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        return kind == Kind.HALL_LAKE ? lake(level, random, origin) : bridge(level, random, origin);
+        return switch (kind) {
+            case HALL_LAKE -> lake(level, random, origin);
+            case POOL -> pool(level, random, origin);
+            case ROPE_BRIDGE -> bridge(level, random, origin);
+        };
     }
 
     // ---------------------------------------------------------------- hall lake and waterfall
@@ -68,7 +77,7 @@ final class CaveLandmarks extends StoneAgeFeature {
             if (low == f) break;
             f = low;
         }
-        Set<BlockPos> water = sink(level, random, f, origin);
+        Set<BlockPos> water = sink(level, random, f, origin, 4, 8, 3, true);
         if (water == null) return false;
         int w = f.getY() - 1;
         List<Set<BlockPos>> layers = List.of(water.stream().filter(p -> p.getY() == w).collect(java.util.stream.Collectors.toSet()));
@@ -77,26 +86,39 @@ final class CaveLandmarks extends StoneAgeFeature {
         return true;
     }
 
+    /** A small pool in the floor near origin, like the hall lake but small, shallow and without a gravel bed. */
+    static boolean pool(WorldGenLevel level, RandomSource random, BlockPos origin) {
+        BlockPos f = CaveClutter.floor(level, origin, 12);
+        if (f == null || sink(level, random, f, origin, 2, 4, 2, false) == null) return false;
+        Decor.logPlaced("cave_pool", f);
+        return true;
+    }
+
     /** The lake: a bowl sunk into the floor round f (air over the floor), up to 3 deep in the middle, its surface level
      * with the floor there; rock standing higher stays as islands and shore. The water cells, or null if too small. */
-    static Set<BlockPos> sink(WorldGenLevel level, RandomSource random, BlockPos f, BlockPos origin) {
-        int w = f.getY() - 1, rx = 4 + random.nextInt(5), rz = 4 + random.nextInt(5);
+    static Set<BlockPos> sink(WorldGenLevel level, RandomSource random, BlockPos f, BlockPos origin, int rMin, int rMax, int maxDepth, boolean gravelBed) {
+        int w = f.getY() - 1, rx = rMin + random.nextInt(rMax - rMin + 1), rz = rMin + random.nextInt(rMax - rMin + 1);
         BlockState rock = level.getBlockState(f.below());
         if (!rock.isSolidRender()) rock = Blocks.STONE.defaultBlockState();
         Set<BlockPos> water = new HashSet<>();
+        int inside = 0;
+        // a wobbly blob, not a speckled ellipse: the edge swells and dips smoothly round the bowl
+        double a2 = 0.1 + random.nextDouble() * 0.15, p2 = random.nextDouble() * Math.PI * 2, a3 = random.nextDouble() * 0.15, p3 = random.nextDouble() * Math.PI * 2;
         for (int dx = -rx; dx <= rx; dx++) {
             for (int dz = -rz; dz <= rz; dz++) {
-                double r = (double) dx * dx / (rx * rx) + (double) dz * dz / (rz * rz);
-                if (r > 1 + random.nextDouble() * 0.15) continue;
+                double r = (double) dx * dx / (rx * rx) + (double) dz * dz / (rz * rz), t = Math.atan2(dz, dx);
+                if (r > 1 + a2 * Math.sin(2 * t + p2) + a3 * Math.sin(3 * t + p3)) continue;
                 BlockPos col = new BlockPos(f.getX() + dx, w, f.getZ() + dz);
-                // open to the hall above, and floor at the lake's level (or a 1-block dip): no water walls over a drop-off
-                if (!reach(origin, col) || !level.getBlockState(col.above()).isAir()
-                        || !level.getBlockState(col).isSolidRender() && !level.getBlockState(col.below()).isSolidRender()) continue;
-                int depth = Mth.clamp((int) Math.round(3.2 * (1 - r)), 1, 3);
+                // open to the hall above, and floor at the lake's level (or, for a lake, a 1-block dip): no water walls over a drop-off
+                if (!reach(origin, col) || !level.getBlockState(col.above()).isAir()) continue;
+                inside++;
+                if (!level.getBlockState(col).isSolidRender() && (!gravelBed || !level.getBlockState(col.below()).isSolidRender())) continue;
+                int depth = Mth.clamp((int) Math.round((maxDepth + 0.2) * (1 - r)), 1, maxDepth);
                 for (int y = 0; y < depth; y++) water.add(col.below(y));
             }
         }
-        if (water.size() < LAKE_MIN) return null;
+        // a pool only goes on level floor: on a slope its cells at different heights made a striped mesh of water and rim
+        if (water.size() < (gravelBed ? LAKE_MIN : POOL_MIN) || !gravelBed && water.stream().filter(p -> p.getY() == w).count() < inside * POOL_FLAT) return null;
         for (BlockPos p : water) set(level, p, Blocks.WATER.defaultBlockState());
         for (BlockPos p : water) {
             for (Direction d : Direction.Plane.HORIZONTAL) { // a shore wherever the floor dips away outside the bowl
@@ -107,7 +129,7 @@ final class CaveLandmarks extends StoneAgeFeature {
             if (water.contains(bed)) continue;
             BlockState under = level.getBlockState(bed);
             if (!under.isSolidRender()) set(level, bed, rock);
-            else if (under.is(BlockTags.BASE_STONE_OVERWORLD) && random.nextInt(5) < 3) set(level, bed, random.nextInt(3) > 0 ? Blocks.GRAVEL.defaultBlockState() : Blocks.CLAY.defaultBlockState());
+            else if (gravelBed && under.is(BlockTags.BASE_STONE_OVERWORLD) && random.nextInt(5) < 3) set(level, bed, random.nextInt(3) > 0 ? Blocks.GRAVEL.defaultBlockState() : Blocks.CLAY.defaultBlockState());
         }
         return water;
     }

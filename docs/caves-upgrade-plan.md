@@ -70,7 +70,9 @@ Varje sak får en egen kvalitetsgranskning med bild ([[quality-bar]]). Hellre f�
 - **Smått** (`worldgen.CaveClutter`): **Speleothems** av sex stenar (Limestone, Rock Salt, Chalk, Soapstone, Shale, Basalt;
   `SpeleothemBlock`, form som droppsten, växer/faller inte) i grottbiomerna i stället för de gamla väggblock-stalaktiterna,
   med droppande spetsar och droppvattenpölar; rasmassor; **Limestone/Shale Fossil** (ben, sällsynt **Ammonite Fossil**);
-  tre grottsvampar (**Cave Oyster** ätbar, **Pale Inkcap** rostas, **Ghost Cap** giftig och lyser svagt); rötter i grunda tak.
+  tre grottsvampar (**Cave Oyster** ätbar, växer som halvrunda hyllor ut ur väggen, **Pale Inkcap** rostas, **Ghost Cap**
+  giftig och lyser svagt); rötter i grunda tak. Limestone Caverns travertinpölar är egna små sänkor i golvet
+  (`CaveLandmarks.POOL`, oregelbunden kant) i stället för vanillas pölfält, som gjorde ett rutmönster av vatten i salarna.
 - **Spår av folk** (`worldgen.CaveTraces`): gamla stenåldersgångar med ruttna Deadwood-stöttor, ras och igenrasad ände
   (egen, sällsyntare struktur; vanillas mineshafts finns kvar), rasat gruvläger (kista `chests/miner_camp`, hans ben),
   offerplatser under y −10 (`chests/cave_offering`).

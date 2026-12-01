@@ -2854,7 +2854,7 @@
   "shale_fossil": {"text": "A fossil in shale (Galena Seams). Like [[limestone_fossil]].", "category": "blocks"},
   "ammonite_fossil": {"text": "A whole ammonite from a Fossil block (8 % per block), sometimes in an offering pot deep in the caves. A trophy, stacks to 16. Advancement *Older Than Bones*.", "category": "materials"},
   "rope_bridge": {"text": "A bridge of planks on two ropes, with hand lines and posts at the ends. The world spans them over chasms (2-9 blocks wide, 10+ deep), sometimes cutting a passage on to the next cave; it sags toward the middle. Recipe: `[Cordage][ ][Cordage]` / `[slab][slab][slab]` (wooden slabs) makes 3. Placed along your view, needs nothing under it. Axe.", "category": "blocks"},
-  "cave_oyster": {"text": "A cave mushroom of the shallow caves: pale fans on bare rock. **Edible raw** (2 hunger); roasts on a Campfire into [[roasted_mushrooms]], can be dried. Picked like the forest mushrooms (always with a knife, half the time by hand).", "category": "food"},
+  "cave_oyster": {"text": "A cave mushroom of the shallow caves: pale, semicircular shelves growing out of the cave wall in clusters (like bracket fungi). **Edible raw** (2 hunger); roasts on a Campfire into [[roasted_mushrooms]], can be dried. Picked like the forest mushrooms (always with a knife, half the time by hand).", "category": "food"},
   "pale_inkcap": {"text": "A cave mushroom at middle depth: white shaggy bells with black inky rims. **Raw it makes you sick and hungry**, roasted it is fine ([[roasted_mushrooms]]).", "category": "food"},
   "ghost_cap": {"text": "A cave mushroom deep down (below y -15): small translucent blue-green caps that **glow faintly** (light 3). **Poisonous** (Poison, Blindness); can't be roasted.", "category": "food"}
 }

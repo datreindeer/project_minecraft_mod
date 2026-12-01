@@ -78,7 +78,7 @@ public final class CaveContentTest {
         // 2. a hall lake sunk into a stone floor (y 1..3) round x 7 z 5: watertight, deepest in the middle, a gravel/clay/stone bed
         fill(h, 1, 1, 1, 13, 3, 9, Blocks.STONE);
         BlockPos f = h.absolutePos(new BlockPos(7, 4, 5));
-        var water = CaveLandmarks.sink(level, net.minecraft.util.RandomSource.create(7), f, f);
+        var water = CaveLandmarks.sink(level, net.minecraft.util.RandomSource.create(7), f, f, 4, 8, 3, true);
         h.assertTrue(water != null && water.size() >= CaveLandmarks.LAKE_MIN, "a lake of " + (water == null ? 0 : water.size()) + " cells");
         h.assertTrue(h.getBlockState(new BlockPos(7, 1, 5)).is(Blocks.WATER), "three deep in the middle");
         for (BlockPos w : water)
@@ -87,6 +87,11 @@ public final class CaveContentTest {
                 h.assertTrue(n.is(Blocks.WATER) || n.isSolidRender(), "watertight at " + w.relative(d) + ": " + n);
             }
         h.assertTrue(level.getBlockState(f).isAir(), "the surface is level with the floor, air over it");
+        // 2b. no small pool on a floor that steps down (x 7+ one lower): it would leave water and rim at two heights
+        fill(h, 1, 7, 1, 13, 7, 9, Blocks.STONE);
+        fill(h, 1, 8, 1, 6, 8, 9, Blocks.STONE);
+        BlockPos up = h.absolutePos(new BlockPos(6, 9, 5));
+        h.assertTrue(CaveLandmarks.sink(level, net.minecraft.util.RandomSource.create(7), up, up, 2, 4, 2, false) == null, "no pool over a step");
         // 3. a rope bridge over a 5-wide, 11-deep gap between two ledges along x at z 12
         fill(h, 0, 1, 10, 3, 11, 14, Blocks.STONE);
         fill(h, 9, 1, 10, 12, 11, 14, Blocks.STONE);
@@ -102,6 +107,12 @@ public final class CaveContentTest {
         // 4. cave mushrooms grow on bare stone
         BlockPos m = new BlockPos(14, 1, 2);
         h.assertTrue(Caves.MUSHROOM_BLOCKS.get("ghost_cap").get().defaultBlockState().canSurvive(level, h.absolutePos(m)), "Ghost Cap on stone");
+        // 5. Cave Oyster grows out of a wall: facing away from the rock, never into the air
+        h.setBlock(new BlockPos(14, 1, 3), Blocks.STONE);
+        var oyster = Caves.MUSHROOM_BLOCKS.get("cave_oyster").get().defaultBlockState();
+        BlockPos o = h.absolutePos(new BlockPos(14, 1, 4));
+        h.assertTrue(oyster.setValue(Caves.OysterBlock.FACING, Direction.SOUTH).canSurvive(level, o)
+                && !oyster.setValue(Caves.OysterBlock.FACING, Direction.NORTH).canSurvive(level, o), "Cave Oyster on the wall behind it only");
         h.succeedWhen(() -> h.assertBlockNotPresent(drip, root.below(2))); // the stalactite broke without its rock
     }
 }

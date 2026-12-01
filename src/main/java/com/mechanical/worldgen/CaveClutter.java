@@ -40,6 +40,8 @@ final class CaveClutter extends StoneAgeFeature {
             Map.entry("shale", "shale"), Map.entry("alum_shale", "shale"), Map.entry("coastal_basalt", "basalt"), Map.entry("scoria", "basalt"));
     /** Ceiling roots: no deeper than this below the surface. */
     static final int ROOT_DEPTH = 14;
+    /** A stalactite over open floor drips into a puddle one time in this many (at most one per cluster). */
+    static final int PUDDLE_ONE_IN = 10;
 
     private final Kind kind;
     private final MapCodec<CaveClutter> codec;
@@ -70,6 +72,7 @@ final class CaveClutter extends StoneAgeFeature {
         BlockPos c = ceiling(level, origin, 12);
         if (c == null) return false;
         int placed = 0;
+        boolean puddled = false; // a drip puddle is a rare single spot, never a field of them
         for (int i = 0; i < 5 + random.nextInt(6); i++) {
             BlockPos at = ceiling(level, c.offset(random.nextInt(9) - 4, random.nextInt(5) - 2, random.nextInt(9) - 4), 4);
             if (at == null) continue;
@@ -85,7 +88,7 @@ final class CaveClutter extends StoneAgeFeature {
             if (!floor) continue;
             BlockPos ground = at.below(room - 1);
             if (random.nextInt(5) < 2) column(level, block, ground, Math.min(1 + random.nextInt(3), room - down - 1), Direction.UP);
-            else if (random.nextInt(3) == 0) puddle(level, ground.below());
+            else if (!puddled && random.nextInt(PUDDLE_ONE_IN) == 0) puddled = puddle(level, ground.below());
         }
         return placed > 0;
     }
@@ -178,6 +181,21 @@ final class CaveClutter extends StoneAgeFeature {
                 : random.nextInt(3) == 0 ? "pale_inkcap" : "ghost_cap";
         BlockState m = Caves.MUSHROOM_BLOCKS.get(name).get().defaultBlockState();
         int placed = 0;
+        if (name.equals("cave_oyster")) { // brackets on the walls round the spot, a few in a group, low down
+            for (int i = 0; i < 24 && placed < 2 + random.nextInt(4); i++) {
+                BlockPos p = c.offset(random.nextInt(7) - 3, random.nextInt(3), random.nextInt(7) - 3);
+                if (!level.getBlockState(p).isAir()) continue;
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    BlockState s = m.setValue(Caves.OysterBlock.FACING, d.getOpposite());
+                    if (s.canSurvive(level, p)) {
+                        set(level, p, s);
+                        placed++;
+                        break;
+                    }
+                }
+            }
+            return placed > 0;
+        }
         for (int i = 0; i < 12 && placed < 3 + random.nextInt(5); i++) {
             BlockPos p = floor(level, c.offset(random.nextInt(5) - 2, 1, random.nextInt(5) - 2), 3);
             if (p == null || !m.canSurvive(level, p)) continue;

@@ -2852,7 +2852,7 @@
   "shale_fossil": {"text": "Fossil i skiffer (Galena Seams). Som [[limestone_fossil]].", "category": "blocks"},
   "ammonite_fossil": {"text": "En hel ammonit ur ett Fossil-block (8 % per block), ibland i en offerkruka djupt i grottorna. En trofé, staplas till 16. Advancement *Older Than Bones*.", "category": "materials"},
   "rope_bridge": {"text": "Hängbro av plankor på två rep, med ledrep och stolpar vid fästena. Världen lägger dem över klyftor (2–9 block breda, minst 10 djupa) och hugger ibland en gång till nästa grotta; bron sjunker mot mitten. Recept: `[Cordage][ ][Cordage]` / `[slab][slab][slab]` (trähalvstenar) ger 3. Placeras längs blickriktningen, behöver inget under sig. Axe.", "category": "blocks"},
-  "cave_oyster": {"text": "Grottsvamp i grunda grottor: bleka solfjädrar på bar sten. **Ätbar rå** (2 hunger); rostas på Campfire till [[roasted_mushrooms]], kan torkas. Plockas som skogens svampar (kniv alltid, för hand hälften av gångerna).", "category": "food"},
+  "cave_oyster": {"text": "Grottsvamp i grunda grottor: bleka, halvrunda hyllor som växer ut ur grottväggen i grupper (som tickor). **Ätbar rå** (2 hunger); rostas på Campfire till [[roasted_mushrooms]], kan torkas. Plockas som skogens svampar (kniv alltid, för hand hälften av gångerna).", "category": "food"},
   "pale_inkcap": {"text": "Grottsvamp på mellandjup: vita fjälliga klockor med svart bläckkant. **Rå ger illamående och hunger**, rostad är den bra ([[roasted_mushrooms]]).", "category": "food"},
   "ghost_cap": {"text": "Grottsvamp djupt ned (under y −15): små genomskinliga blågröna hattar som **lyser svagt** (ljus 3). **Giftig** (Poison, Blindness), går inte att rosta.", "category": "food"}
 }

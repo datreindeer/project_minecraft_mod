@@ -65,7 +65,7 @@ public final class Caves {
     private static final FoodProperties RAW = new FoodProperties.Builder().nutrition(1).saturationModifier(0.2F).build();
     public static final List<String> MUSHROOMS = List.of("cave_oyster", "pale_inkcap", "ghost_cap");
     public static final Map<String, DeferredItem<Item>> MUSHROOM_ITEMS = new LinkedHashMap<>();
-    public static final Map<String, DeferredBlock<WildMushroomBlock>> MUSHROOM_BLOCKS = new LinkedHashMap<>();
+    public static final Map<String, DeferredBlock<? extends Block>> MUSHROOM_BLOCKS = new LinkedHashMap<>();
     public static final int GHOST_CAP_LIGHT = 3;
 
     static {
@@ -77,8 +77,11 @@ public final class Caves {
             };
             MUSHROOM_ITEMS.put(name, item);
             int light = name.equals("ghost_cap") ? GHOST_CAP_LIGHT : 0;
-            MUSHROOM_BLOCKS.put(name, BLOCKS.registerBlock(name, p -> new CaveMushroomBlock(item, p), p -> p.mapColor(MapColor.PLANT)
-                    .noCollision().randomTicks().instabreak().sound(SoundType.GRASS).lightLevel(s -> light).pushReaction(PushReaction.POPPED)));
+            MUSHROOM_BLOCKS.put(name, name.equals("cave_oyster")
+                    ? BLOCKS.registerBlock(name, p -> new OysterBlock(item, p), p -> p.mapColor(MapColor.PLANT).noCollision().instabreak()
+                            .sound(SoundType.FUNGUS).noOcclusion().pushReaction(PushReaction.POPPED))
+                    : BLOCKS.registerBlock(name, p -> new CaveMushroomBlock(item, p), p -> p.mapColor(MapColor.PLANT)
+                            .noCollision().randomTicks().instabreak().sound(SoundType.GRASS).lightLevel(s -> light).pushReaction(PushReaction.POPPED)));
         }
     }
 
@@ -102,6 +105,66 @@ public final class Caves {
         @Override
         protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
             return state.isFaceSturdy(level, pos, Direction.UP);
+        }
+    }
+
+    /** Cave Oyster: overlapping pale brackets growing out of a cave wall; FACING points away from the rock. Picked by hand
+     * like the floor mushrooms (right-click), breaks off when its rock goes. shortcut: it doesn't spread like they do; add
+     * a random tick if players should be able to farm it. */
+    public static final class OysterBlock extends net.minecraft.world.level.block.HorizontalDirectionalBlock {
+        private static final Map<Direction, net.minecraft.world.phys.shapes.VoxelShape> SHAPES =
+                net.minecraft.world.phys.shapes.Shapes.rotateHorizontal(box(0, 3, 10, 16, 13, 16));
+        private final java.util.function.Supplier<Item> item;
+
+        OysterBlock(java.util.function.Supplier<Item> item, Properties p) {
+            super(p);
+            this.item = item;
+            registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos,
+                net.minecraft.world.phys.shapes.CollisionContext context) {
+            return SHAPES.get(state.getValue(FACING));
+        }
+
+        @Override
+        protected boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+            Direction facing = state.getValue(FACING);
+            BlockPos wall = pos.relative(facing.getOpposite());
+            return level.getBlockState(wall).isFaceSturdy(level, wall, facing);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+            Direction face = context.getClickedFace();
+            if (face.getAxis().isVertical()) return null;
+            BlockState state = defaultBlockState().setValue(FACING, face);
+            return state.canSurvive(context.getLevel(), context.getClickedPos()) ? state : null;
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks,
+                BlockPos pos, Direction direction, BlockPos neighbourPos, BlockState neighbourState, net.minecraft.util.RandomSource random) {
+            return direction == state.getValue(FACING).getOpposite() && !state.canSurvive(level, pos)
+                    ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()
+                    : super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighbourState, random);
+        }
+
+        @Override
+        protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+                net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+            if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                server.removeBlock(pos, false);
+                server.playSound(null, pos, net.minecraft.sounds.SoundEvents.FUNGUS_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.3F);
+                Block.popResource(server, pos, new net.minecraft.world.item.ItemStack(item.get()));
+            }
+            return net.minecraft.world.InteractionResult.SUCCESS;
         }
     }
 

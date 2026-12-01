@@ -11,6 +11,7 @@ Generator order: after gen_caves.py (and gen_cave_landmarks.py), before gen_bloc
 gen_advancements and gen_loot_format. Idempotent. Run: python scripts/gen_cave_content.py
 """
 import json
+import math
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
@@ -89,21 +90,45 @@ def bridge_model(sag, end):
             "elements": el}
 
 
+# Cave Oyster brackets on a wall (rock at z 16, model facing north), shingled like a real cluster: (centre x, radius,
+# bottom y).
+OYSTER_BRACKETS = [(3, 4, 3), (12, 4, 4), (7, 6, 7), (3, 3, 10), (12, 3, 11)]
+
+
+def oyster_bands(r):
+    """A semicircle of radius r against the wall at z 16, in whole pixels: (depth from the wall d0, d1, half width) bands,
+    neighbouring rows of the same width merged."""
+    bands = []
+    for d in range(r):
+        hw = round(math.sqrt(r * r - (d + 0.5) ** 2))
+        if bands and bands[-1][2] == hw:
+            bands[-1][1] = d + 1
+        else:
+            bands.append([d, d + 1, hw])
+    return bands
+
+
 def oyster_model():
-    """Cave Oyster: the cross, plus flat cap plates where its fans are (one wide on top, one at each end of both crosses),
-    so the fans read as shelves from above too, not as thin slivers."""
-    cross = [{"from": [0.8, 0, 8], "to": [15.2, 16, 8], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
-              "shade_direction_override": "up", "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#cross"} for f in ("north", "south")}},
-             {"from": [8, 0, 0.8], "to": [8, 16, 15.2], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": 45, "rescale": True},
-              "shade_direction_override": "up", "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#cross"} for f in ("east", "west")}}]
-    def plate(x0, z0, x1, z1, y):
-        uv = [x0, z0, x1, z1]
-        return {"from": [x0, y, z0], "to": [x1, y + 1, z1], "faces": {"up": {"uv": uv, "texture": "#top"}, "down": {"uv": uv, "texture": "#top"},
-                                                                      **{f: {"uv": [x0, 0, x1, 1], "texture": "#top"} for f in ("north", "south", "east", "west")}}}
-    plates = [plate(4.5, 4.5, 11.5, 11.5, 10)] + [plate(x, z, x + 4.5, z + 4.5, 6) for x in (1, 10.5) for z in (1, 10.5)]
+    """Cave Oyster: semicircular brackets fanning out of a wall at different heights, overlapping like a real shelf
+    fungus. Each is a low dome in steps: up to 3 px thick and grey-brown by the rock, thinning to a 1 px cream lip; the
+    underside is flat. cave_oyster_top holds the cap in strips (rows 0-5 heart, 6-10 middle, 11-15 lip), cave_oyster_rim
+    the side faces (rows 0-2 heart, 3-4 middle, 5 lip)."""
+    el = []
+    for cx, r, y0 in OYSTER_BRACKETS:
+        bands = oyster_bands(r)
+        for n, (d0, d1, hw) in enumerate(bands):
+            x0, x1, z0, z1 = max(cx - hw, 0), min(cx + hw, 16), 16 - d1, 16 - d0
+            t = max(1, min(r // 2 + 1, 3) - n)
+            part = 2 if n == len(bands) - 1 else min(n, 1) if t > 1 else 1  # 0 heart, 1 middle, 2 lip
+            v = (0, 6, 11)[part]
+            rim = {0: (3 - t, 3), 1: (3, 3 + t), 2: (5, 6)}[part]
+            el.append({"from": [x0, y0, z0], "to": [x1, y0 + t, z1], "faces": {
+                "up": {"uv": [x0, v, x1, v + d1 - d0], "texture": "#top"}, "down": {"uv": [x0, z0, x1, z1], "texture": "#gills"},
+                **{f: {"uv": [x0 if f == "north" else z0, rim[0], x1 if f == "north" else z1, rim[1]], "texture": "#rim"}
+                   for f in ("north", "east", "west")}}})
     return {"parent": "minecraft:block/block", "ambientocclusion": False,
-            "textures": {"particle": f"{MOD}block/cave_oyster", "cross": f"{MOD}block/cave_oyster", "top": f"{MOD}block/cave_oyster_top"},
-            "elements": cross + plates}
+            "textures": {"particle": f"{MOD}block/cave_oyster_top", **{k: f"{MOD}block/cave_oyster_{k}" for k in ("top", "gills", "rim")}},
+            "elements": el}
 
 
 # ---------------------------------------------------------------- features
@@ -173,7 +198,11 @@ def main():
     for name, title in MUSHROOMS.items():
         w(A / f"models/block/{name}.json", oyster_model() if name == "cave_oyster" else
           {"parent": "minecraft:block/cross", "textures": {"cross": f"{MOD}block/{name}"}})
-        w(A / f"blockstates/{name}.json", {"variants": {"": {"model": f"{MOD}block/{name}"}}})
+        if name == "cave_oyster":  # on a wall, FACING away from the rock
+            w(A / f"blockstates/{name}.json", {"variants": {f"facing={f}": {"model": f"{MOD}block/{name}", **({"y": r} if r else {})}
+                                                            for f, r in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
+        else:
+            w(A / f"blockstates/{name}.json", {"variants": {"": {"model": f"{MOD}block/{name}"}}})
         item_model(name, f"{MOD}item/{name}")
         w(D / f"loot_table/blocks/{name}.json", {"type": M + "block", "random_sequence": f"{MOD}blocks/{name}", "pools": [{"rolls": 1, "entries": [
             {"type": M + "alternatives", "children": [

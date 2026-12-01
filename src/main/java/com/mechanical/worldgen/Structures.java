@@ -67,6 +67,7 @@ public final class Structures {
         FEATURE_TYPES.register("cave_mushrooms", CaveClutter.MUSHROOMS::codec);
         FEATURE_TYPES.register("cave_roots", CaveClutter.ROOTS::codec);
         FEATURE_TYPES.register("hall_lake", CaveLandmarks.HALL_LAKE::codec);
+        FEATURE_TYPES.register("cave_pool", CaveLandmarks.POOL::codec);
         FEATURE_TYPES.register("rope_bridge", CaveLandmarks.ROPE_BRIDGE::codec);
         FEATURE_TYPES.register("old_mine", CaveTraces.OLD_MINE::codec);
         FEATURE_TYPES.register("collapsed_miner_camp", CaveTraces.COLLAPSED_CAMP::codec);

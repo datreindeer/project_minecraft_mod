@@ -91,7 +91,8 @@ final class CaveTraces extends StoneAgeFeature {
         for (int i = 1; i <= length; i++) {
             BlockPos mid = c.relative(d, i);
             if (!CaveLandmarks.reach(origin, mid.relative(side, 1)) || !CaveLandmarks.reach(origin, mid.relative(side, -1))) break;
-            if (!level.getBlockState(mid.below()).isSolidRender() || !rock(level, mid.above(3))) break; // a void or no roof: they stopped here
+            if (!level.getBlockState(mid.below()).isSolidRender() || !level.getBlockState(mid.relative(side).below()).isSolidRender()
+                    || !level.getBlockState(mid.relative(side, -1).below()).isSolidRender() || !rock(level, mid.above(3))) break; // a void or no roof: they stopped here
             boolean wet = false;
             for (int w = -1; w <= 1; w++) for (int h = 0; h <= 2; h++) wet |= !level.getFluidState(mid.relative(side, w).above(h)).isEmpty();
             if (wet) break;

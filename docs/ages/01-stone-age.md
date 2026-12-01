@@ -2569,7 +2569,7 @@ Allt i detalj i [caves.md](../caves.md), "Grottor att utforska". Kort:
 - **Speleothems** (Limestone, Rock Salt, Chalk, Soapstone, Shale, Basalt Speleothem): stalaktiter och stalagmiter av
   grottans sten. Plockas med pickaxe och kan placeras igen (mot tak eller golv); utan sitt fäste går de sönder.
 - **Limestone Fossil / Shale Fossil** i väggarna: pickaxe ger 1–3 Bone, 0–2 Bone Meal och ibland en **Ammonite Fossil**.
-- **Grottsvamp:** **Cave Oyster** (ätbar rå), **Pale Inkcap** (rå gör dig illamående, rostad bra), **Ghost Cap** (lyser
+- **Grottsvamp:** **Cave Oyster** (bleka hyllor på grottväggar, ätbar rå), **Pale Inkcap** (rå gör dig illamående, rostad bra), **Ghost Cap** (lyser
   svagt, giftig). Cave Oyster och Pale Inkcap rostas på Campfire till Roasted Mushrooms (som skogens svampar) och kan
   torkas.
 - **Spår av folk:** gamla gruvgångar med ruttna Deadwood-stöttor, rasade gruvläger (kista med Minerns loot) och

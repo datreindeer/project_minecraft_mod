@@ -148,7 +148,7 @@ gång huggen i berget fram till närmaste grotta; ibland har gången rasat igen 
   en fisk i stenen. Kräver pickaxe. Ger 1–3 Bone, 0–2 Bone Meal och ibland (8 %) en **Ammonite Fossil**, en trofé.
   Silk Touch ger blocket. Advancement *Older Than Bones*.
 - **Grottsvamp** (växer på bar sten i mörker och sprider sig långsamt, plockas som skogens svampar):
-  - **Cave Oyster** (grunda grottor): blekgrå solfjädrar, ätbar rå (2 hunger), rostas till Roasted Mushrooms.
+  - **Cave Oyster** (grunda grottor): blekgrå hyllor ut ur väggen (som tickor), ätbar rå (2 hunger), rostas till Roasted Mushrooms.
   - **Pale Inkcap** (mellandjup): vita fjälliga klockor med svart bläckkant. Rå ger illamående och hunger; rostad är den bra
     (Roasted Mushrooms).
   - **Ghost Cap** (djupt, under y −15): små genomskinliga blågröna hattar som **lyser svagt** (ljus 3). **Giftig**

@@ -156,7 +156,9 @@ GEMS = ["clear_quartz", "rose_quartz", "smoky_quartz", "citrine", "fluorite"]
 # 2 local_modifications, 6 underground_ores, 9 vegetal_decoration.
 FEATURES = {
     "limestone_caverns": {
-        "travertine_pools": (9, pool(MOD + "travertine"), on_floor(40, -20, 60)),
+        # clean, coherent pools sunk into the floor (CaveLandmarks.POOL); vanilla's patch pools made a mesh of 1-block
+        # puddles on the big hall floors
+        "travertine_pools": (9, {"type": MOD + "cave_pool"}, in_rock(5, -20, 60)),
         "speleothems": (9, SPELEOTHEMS, in_rock(10, -20, 60)),
         "fossils": (9, FOSSILS, in_rock(3, -20, 60)),
         "travertine": (6, ore(MOD + "travertine", 32), in_rock(4, -20, 60)),
