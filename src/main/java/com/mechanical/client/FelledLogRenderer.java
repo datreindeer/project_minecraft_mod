@@ -122,9 +122,15 @@ public class FelledLogRenderer extends EntityRenderer<FelledLogEntity, FelledLog
             {0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0}, {0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1}, // north, south
             {0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0}, {1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1}}; // west, east
         float[][] uv = {{0, 1}, {1, 1}, {1, 0}, {0, 0}};
-        for (float[] f : faces)
+        for (int side = 0; side < faces.length; side++) {
+            float[] f = faces[side];
+            net.minecraft.core.Direction n = net.minecraft.core.Direction.values()[side]; // same order as faces
+            // the vanilla crumbling format has no normal, but Iris swaps in one that does when a shader pack is on
             for (int k = 0; k < 4; k++)
-                buffer.addVertex(pose, f[k * 3], f[k * 3 + 1], f[k * 3 + 2]).setColor(-1).setUv(uv[k][0], uv[k][1]).setLight(0xF000F0);
+                buffer.addVertex(pose, f[k * 3], f[k * 3 + 1], f[k * 3 + 2]).setColor(-1).setUv(uv[k][0], uv[k][1])
+                        .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY).setLight(0xF000F0)
+                        .setNormal(pose, n.getStepX(), n.getStepY(), n.getStepZ());
+        }
     }
 
     @Override
