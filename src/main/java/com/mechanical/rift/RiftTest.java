@@ -110,6 +110,81 @@ public final class RiftTest {
         return h.getBlockState(new BlockPos(2, y, 2)).getValue(RiftShapes.BannerBlock.PART);
     }
 
+    /** The boss's numbers, the stone's fate by deaths and by victory, the rot and its healing, the reward and the stones. */
+    private static void ending(GameTestHelper h, ServerPlayer player) {
+        h.assertTrue(RiftBoss.health(1) == RiftBoss.BASE_HEALTH && RiftBoss.health(3) > RiftBoss.health(2), "stronger for more");
+        h.assertTrue(RiftBoss.phaseAt(0.9F) == 1 && RiftBoss.phaseAt(0.5F) == 2 && RiftBoss.phaseAt(0.2F) == 3, "three phases");
+        ServerLevel level = h.getLevel();
+        var server = level.getServer();
+        RiftData data = RiftData.get(server);
+        var boss = RiftCreatures.SUNLESS.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        boss.rise(2);
+        h.assertTrue(boss.getMaxHealth() == RiftBoss.health(2) && boss.getHealth() == boss.getMaxHealth(), "risen for two");
+        boss.snapTo(h.absolutePos(new BlockPos(4, 1, 24)), 0, 0);
+        boss.hurtServer(level, level.damageSources().onFire(), 50.0F);
+        h.assertTrue(boss.getHealth() == boss.getMaxHealth(), "nothing of the room harms him");
+        boss.discard();
+
+        // a stone far from every test: its fate is only data until the server ticks, and it is wiped before that
+        BlockPos far = new BlockPos(200_000, 70, 200_000);
+        for (int i = 1; i < RiftStones.LEVELS; i++) h.assertTrue(RiftStones.feed(server, far) == i, "level " + i);
+        h.assertTrue(RiftStones.open(server, far), "still held at nine");
+        RiftStones.feed(server, far);
+        h.assertTrue(!RiftStones.open(server, far) && data.fate(far).state() == RiftStones.FALLING, "at ten it falls");
+        h.assertTrue(!RiftStones.stabilise(server, far), "and nothing makes it stable then");
+        h.assertTrue(RiftStones.reach(0) == 0 && RiftStones.reach(1) > RiftStones.FIRST_REACH
+                && RiftStones.reach(RiftStones.LEVELS) == RiftStones.FULL_REACH, "the rot reaches 120 blocks at the last");
+        data.fates().remove(Long.toString(far.asLong()));
+        level.getChunk(far);
+        level.setBlockAndUpdate(far, com.mechanical.worldgen.CorruptWaystones.STONE.get().defaultBlockState());
+        h.assertTrue(RiftStones.stabilise(server, far) && !RiftStones.open(server, far)
+                && level.getBlockState(far).getValue(com.mechanical.worldgen.CorruptWaystones.StoneBlock.STABLE), "made stable, and shut");
+        data.fates().remove(Long.toString(far.asLong()));
+        level.setBlockAndUpdate(far, Blocks.AIR.defaultBlockState());
+
+        // the burst: the stone's cells gone, Ichor in the bottom of the bowl
+        BlockPos doomed = new BlockPos(200_400, 90, 200_400);
+        RiftStones.burst(level, doomed, net.minecraft.util.RandomSource.create(1));
+        BlockPos pool = BlockPos.containing(com.mechanical.people.CorruptWatcher.centre(doomed)).atY(doomed.getY() - 7);
+        h.assertTrue(java.util.stream.IntStream.rangeClosed(-8, 8).anyMatch(d -> level.getBlockState(pool.offset(d, 0, 7)).is(Rift.ICHOR.get())),
+                "Ichor stands in the crater");
+        h.assertTrue(level.getBlockState(doomed.above(20)).isAir(), "nothing of the stone is left standing");
+
+        // the rot and its healing, on one column of ground with a flower on it; what is built stays
+        BlockPos ground = h.absolutePos(new BlockPos(6, 1, 26));
+        level.setBlockAndUpdate(ground, Blocks.GRASS_BLOCK.defaultBlockState());
+        level.setBlockAndUpdate(ground.above(), Blocks.DANDELION.defaultBlockState());
+        RiftStones.turn(level, ground.getX(), ground.getZ(), true);
+        h.assertTrue(level.getBlockState(ground).is(RiftStones.EARTH.get()) && level.getBlockState(ground.above()).isAir(), "rotted");
+        RiftStones.turn(level, ground.getX(), ground.getZ(), false);
+        h.assertTrue(level.getBlockState(ground).is(Blocks.GRASS_BLOCK), "healed");
+        level.setBlockAndUpdate(ground, Blocks.OAK_PLANKS.defaultBlockState());
+        RiftStones.turn(level, ground.getX(), ground.getZ(), true);
+        h.assertTrue(level.getBlockState(ground).is(Blocks.OAK_PLANKS), "what somebody built is left alone");
+        level.setBlockAndUpdate(ground, Blocks.AIR.defaultBlockState());
+
+        // the reward, once for a tribe and once for a player; the stones lead to one another
+        UUID sharer = com.mechanical.clan.Clans.sharerOf(player);
+        player.getInventory().clearContent();
+        UUID another = UUID.randomUUID();
+        h.assertTrue(RiftVictory.reward(server, player, another), "the tribe's reward");
+        h.assertTrue(player.getInventory().countItem(RiftVictory.STABLE_WAYSTONE.get().asItem()) == RiftVictory.STONES, "two stones");
+        h.assertTrue(!RiftVictory.reward(server, player, UUID.randomUUID()) && !RiftVictory.reward(server, player, another),
+                "no second time, for him or for them");
+        player.getInventory().clearContent();
+        data.reward(sharer);
+        BlockPos one = h.absolutePos(new BlockPos(10, 1, 24)), two = h.absolutePos(new BlockPos(16, 1, 24));
+        for (BlockPos p : new BlockPos[] {one, two}) {
+            level.setBlockAndUpdate(p.below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(p.east().below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(p, RiftVictory.STABLE_WAYSTONE.get().defaultBlockState());
+            data.addStone(sharer, net.minecraft.core.GlobalPos.of(level.dimension(), p));
+        }
+        h.assertTrue(data.stones(sharer).size() == 2, "both known");
+        for (var stone : java.util.List.copyOf(data.stones(sharer))) data.removeStone(sharer, stone);
+        for (BlockPos p : new BlockPos[] {one, two}) level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+    }
+
     /** Trials 6 to 9 on the island: the gates keep their order, a beacon counts once, a reliquary gives once. */
     private static void trials(GameTestHelper h, ServerLevel rift, ServerPlayer player, int island) {
         var features = RiftIsland.plan(rift.getServer()).features();
@@ -268,6 +343,7 @@ public final class RiftTest {
         h.assertTrue(!player.getAbilities().mayBuild, "his hands cannot build");
 
         trials(h, rift, player, island);
+        ending(h, player);
         creatures(h);
 
         // down in a pocket there is no walking out of: the island fetches him
@@ -295,6 +371,8 @@ public final class RiftTest {
         player.hurtServer(rift, rift.damageSources().genericKill(), Float.MAX_VALUE);
         h.assertTrue(!player.isAlive(), "dead");
         h.assertTrue(data.anyGrave(stone), "his things are in a grave");
+        h.assertTrue(data.fate(stone).level() == 1, "and the stone has grown by his death: " + data.fate(stone));
+        data.fates().remove(Long.toString(stone.asLong())); // or its rot would creep over the other tests
         h.assertTrue(rift.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player.getBoundingBox().inflate(6)).isEmpty(),
                 "nothing dropped on the island");
         BlockPos grave = Rift.gravePos(stone);

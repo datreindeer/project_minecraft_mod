@@ -653,6 +653,7 @@
     "mechanical:tarnished_bronze",
     "mechanical:watch_beacon",
     "mechanical:watcher_stone",
-    "mechanical:eyevein_stone"
+    "mechanical:eyevein_stone",
+    "mechanical:corrupted_stone"
   ]
 }

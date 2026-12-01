@@ -13,6 +13,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -35,6 +36,22 @@ public final class RiftData extends SavedData {
                 .apply(i, Grave::new));
     }
 
+    /** What has become of one corrupt stone: its corruption, its state (RiftStones), the fall's clock, how far the rot lies. */
+    public record Fate(int level, int state, int clock, int reach) {
+        static final Codec<Fate> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("level").forGetter(Fate::level),
+                Codec.INT.fieldOf("state").forGetter(Fate::state), Codec.INT.fieldOf("clock").forGetter(Fate::clock),
+                Codec.INT.fieldOf("reach").forGetter(Fate::reach)).apply(i, Fate::new));
+        static final Fate UNTOUCHED = new Fate(0, RiftStones.HELD, 0, 0);
+
+        Fate withState(int to) {
+            return new Fate(level, to, clock, reach);
+        }
+
+        Fate withReach(int to) {
+            return new Fate(level, state, clock, to);
+        }
+    }
+
     private static final Codec<RiftData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT).fieldOf("islands").forGetter(d -> d.islands),
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Visit.CODEC).fieldOf("inside").forGetter(d -> d.inside),
@@ -42,10 +59,15 @@ public final class RiftData extends SavedData {
             Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("built", Map.of()).forGetter(d -> d.built),
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT).optionalFieldOf("beacons", Map.of()).forGetter(d -> d.beacons),
             Codec.STRING.listOf().optionalFieldOf("taken", List.of()).forGetter(d -> List.copyOf(d.taken)),
-            Codec.INT.listOf().optionalFieldOf("fallen", List.of()).forGetter(d -> List.copyOf(d.fallen)))
+            Codec.INT.listOf().optionalFieldOf("fallen", List.of()).forGetter(d -> List.copyOf(d.fallen)),
+            Codec.unboundedMap(Codec.STRING, Fate.CODEC).optionalFieldOf("fates", Map.of()).forGetter(d -> d.fates),
+            Codec.INT.listOf().optionalFieldOf("slain", List.of()).forGetter(d -> List.copyOf(d.slain)),
+            UUIDUtil.STRING_CODEC.listOf().optionalFieldOf("rewarded", List.of()).forGetter(d -> List.copyOf(d.rewarded)),
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, GlobalPos.CODEC.listOf()).optionalFieldOf("stones", Map.of()).forGetter(d -> d.stones))
             .apply(i, RiftData::new));
     private static final SavedDataType<RiftData> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift"),
-            () -> new RiftData(Map.of(), Map.of(), List.of(), Map.of(), Map.of(), List.of(), List.of()), CODEC);
+            () -> new RiftData(Map.of(), Map.of(), List.of(), Map.of(), Map.of(), List.of(), List.of(), Map.of(), List.of(), List.of(),
+                    Map.of()), CODEC);
 
     private final Map<UUID, Integer> islands;
     private final Map<UUID, Visit> inside;
@@ -61,7 +83,12 @@ public final class RiftData extends SavedData {
     private final Set<Integer> fallen;
 
     private RiftData(Map<UUID, Integer> islands, Map<UUID, Visit> inside, List<Grave> graves, Map<String, Integer> built,
-            Map<UUID, Integer> beacons, List<String> taken, List<Integer> fallen) {
+            Map<UUID, Integer> beacons, List<String> taken, List<Integer> fallen, Map<String, Fate> fates, List<Integer> slain,
+            List<UUID> rewarded, Map<UUID, List<GlobalPos>> stones) {
+        this.fates = new HashMap<>(fates);
+        this.slain = new HashSet<>(slain);
+        this.rewarded = new HashSet<>(rewarded);
+        this.stones = new HashMap<>(stones);
         this.beacons = new HashMap<>(beacons);
         this.taken = new HashSet<>(taken);
         this.fallen = new HashSet<>(fallen);
@@ -133,6 +160,61 @@ public final class RiftData extends SavedData {
 
     void fell(int island) {
         if (fallen.add(island)) setDirty();
+    }
+
+    private final Map<String, Fate> fates;
+    private final Set<Integer> slain;
+    private final Set<UUID> rewarded;
+    private final Map<UUID, List<GlobalPos>> stones;
+
+    public Fate fate(BlockPos anchor) {
+        return fates.getOrDefault(Long.toString(anchor.asLong()), Fate.UNTOUCHED);
+    }
+
+    void fate(BlockPos anchor, Fate to) {
+        fates.put(Long.toString(anchor.asLong()), to);
+        setDirty();
+    }
+
+    Map<String, Fate> fates() {
+        return fates;
+    }
+
+    boolean slain(int island) {
+        return slain.contains(island);
+    }
+
+    void slayBoss(int island) {
+        if (slain.add(island)) setDirty();
+    }
+
+    /** A tribe (or a player) that has had its Stable Waystones. */
+    boolean rewarded(UUID who) {
+        return rewarded.contains(who);
+    }
+
+    void reward(UUID who) {
+        if (rewarded.add(who)) setDirty();
+    }
+
+    /** Where a tribe's Stable Waystones stand, the oldest first. */
+    List<GlobalPos> stones(UUID sharer) {
+        return stones.getOrDefault(sharer, List.of());
+    }
+
+    void addStone(UUID sharer, GlobalPos at) {
+        List<GlobalPos> all = new ArrayList<>(stones(sharer));
+        all.add(at);
+        stones.put(sharer, all);
+        setDirty();
+    }
+
+    void removeStone(UUID sharer, GlobalPos at) {
+        List<GlobalPos> all = new ArrayList<>(stones(sharer));
+        if (all.remove(at)) {
+            stones.put(sharer, all);
+            setDirty();
+        }
     }
 
     public Visit visit(UUID player) {

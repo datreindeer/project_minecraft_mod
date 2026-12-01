@@ -284,6 +284,14 @@ public final class Clans extends SavedData {
         return Calendar.day(server.overworld().getOverworldClockTime());
     }
 
+    /** Whether this player speaks for his own: the leader of his tribe, or one who has none. */
+    public static boolean leads(ServerPlayer player) {
+        Clan clan = get(player.level().getServer()).clanOf(player.getUUID());
+        if (clan == null) return true;
+        Member member = clan.member(player.getUUID());
+        return member != null && member.rank == LEADER;
+    }
+
     /** Are both players in the same tribe? (Locator bar: mixin.LivingEntityWaypointMixin.) */
     public static boolean sameTribe(ServerPlayer a, ServerPlayer b) {
         Clan clan = get(a.level().getServer()).clanOf(a.getUUID());

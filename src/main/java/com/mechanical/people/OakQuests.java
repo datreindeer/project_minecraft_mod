@@ -175,6 +175,16 @@ public final class OakQuests extends SavedData {
         set(Line.OAK, player, p);
     }
 
+    /** The last trial: the lord of the other side is dead, and the player's tribe has walked home. */
+    public static void completeRift(Player player) {
+        Progress p = of(Line.WATCHERS, player);
+        if (p.stage() != WATCHER_QUESTS.size() - 1) return;
+        set(Line.WATCHERS, player, new Progress(p.stage() + 1, 0, false));
+        Tribe.of(Tribe.WATCHERS).addReputation(player, STANDING_PER_QUEST);
+        player.sendSystemMessage(Component.translatable("message.mechanical.watcher_quest.done",
+                Component.translatable("quest.mechanical.watcher.rift")));
+    }
+
     /** A hostile standing with the Oak Folk: their quest line is closed to this player's tribe for good. */
     static void close(Player player) {
         if (!(player.level() instanceof ServerLevel)) return;

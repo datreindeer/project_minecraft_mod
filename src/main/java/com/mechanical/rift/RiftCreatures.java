@@ -37,6 +37,12 @@ public final class RiftCreatures {
         }
     }
 
+    public static final DeferredHolder<EntityType<?>, EntityType<RiftBoss>> SUNLESS = ENTITY_TYPES.registerEntityType(
+            "sunless_one", RiftBoss::new, MobCategory.MONSTER,
+            b -> b.sized(2.4F, 6.0F).eyeHeight(5.2F).clientTrackingRange(10).fireImmune().noSave());
+    /** The boss's mark among the taken posts. */
+    private static final int THRONE = -1;
+
     /** A post wakes when someone comes this near (but not so near that its keeper appears in their face). */
     private static final double WAKE = 42, TOO_NEAR = 12;
     /** Island number to the posts that have had their keeper since the island was last empty. */
@@ -49,6 +55,7 @@ public final class RiftCreatures {
     private static void attributes(EntityAttributeCreationEvent event) {
         MONSTERS.forEach((kind, type) -> event.put(type.get(), kind.attributes().build()));
         event.put(com.mechanical.people.StoneWatchers.LOST_WATCHER.get(), LostWatcher.createAttributes().build());
+        event.put(SUNLESS.get(), RiftBoss.createAttributes().build());
     }
 
     /** The number of the island in whose square of the grid {@code pos} lies. */
@@ -64,6 +71,7 @@ public final class RiftCreatures {
         var box = new AABB(middle.getX() + RiftIsland.WEST, 0, middle.getZ() + RiftIsland.NORTH,
                 middle.getX() + RiftIsland.EAST, 320, middle.getZ() + RiftIsland.SOUTH);
         level.getEntitiesOfClass(RiftMonster.class, box).forEach(RiftMonster::discard);
+        level.getEntitiesOfClass(RiftBoss.class, box).forEach(RiftBoss::discard);
     }
 
     /** Resets every island nobody is on. */
@@ -81,6 +89,7 @@ public final class RiftCreatures {
         BlockPos middle = Rift.centre(n);
         var posts = RiftIsland.plan(level.getServer()).features().posts();
         Set<Integer> taken = TAKEN.computeIfAbsent(n, k -> new HashSet<>());
+        throne(level, player, n, taken);
         for (int i = 0; i < posts.size(); i++) {
             if (taken.contains(i)) continue;
             var post = posts.get(i);
@@ -94,6 +103,46 @@ public final class RiftCreatures {
             if (monster == null) continue;
             monster.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
             level.addFreshEntity(monster);
+        }
+    }
+
+    /** Someone stands on the throne floor: the Sunless One rises, or, if he is dead already, the way home is there. */
+    private static void throne(ServerLevel level, ServerPlayer player, int n, Set<Integer> taken) {
+        BlockPos arena = Rift.centre(n).offset(0, RiftBoss.ARENA_UP, -RiftBoss.ARENA_NORTH);
+        if (player.getY() < arena.getY() - 1.5 || Math.hypot(player.getX() - arena.getX(), player.getZ() - arena.getZ()) > 31
+                || !level.hasChunkAt(arena) || level.getBlockState(arena.below()).isAir()) return;
+        if (RiftData.get(level.getServer()).slain(n)) {
+            if (!level.getBlockState(arena.above()).is(RiftVictory.WAY_HOME.get()))
+                level.setBlockAndUpdate(arena.above(), RiftVictory.WAY_HOME.get().defaultBlockState());
+            return;
+        }
+        if (!taken.add(THRONE)) return;
+        raisePillars(level, n, arena);
+        RiftBoss boss = SUNLESS.get().create(level, EntitySpawnReason.TRIGGERED);
+        if (boss == null) return;
+        boss.snapTo(arena.getX() + 0.5, arena.getY(), arena.getZ() - 11.5, 0, 0);
+        var here = level.players().stream().filter(p -> p.isAlive() && !p.isSpectator() && islandAt(p.blockPosition()) == n).toList();
+        boss.rise(here.size());
+        level.addFreshEntity(boss);
+        here.forEach(p -> p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("message.mechanical.rift.boss_wakes")));
+        level.playSound(null, boss.blockPosition(), net.minecraft.sounds.SoundEvents.WITHER_SPAWN,
+                net.minecraft.sounds.SoundSource.HOSTILE, 4.0F, 0.5F);
+    }
+
+    /** The arena's pillars as they were built, whatever the last fight left of them. */
+    static void raisePillars(ServerLevel level, int n, BlockPos arena) {
+        var plan = RiftIsland.plan(level.getServer());
+        BlockPos middle = Rift.centre(n).atY(0);
+        Set<BlockPos> wanted = new HashSet<>();
+        for (int i = 0; i < 8; i++)
+            for (BlockPos pos : RiftBoss.pillar(arena, i)) wanted.add(pos.subtract(middle));
+        short[] b = plan.blocks();
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < plan.size(); i++) {
+            at.set(b[i * 4], b[i * 4 + 1], b[i * 4 + 2]);
+            if (wanted.contains(at))
+                level.setBlock(middle.offset(at), plan.palette()[b[i * 4 + 3]], net.minecraft.world.level.block.Block.UPDATE_CLIENTS
+                        | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
         }
     }
 

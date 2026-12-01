@@ -389,14 +389,18 @@ public final class CorruptWaystones {
     // ------------------------------------------------------------------ the block
 
     public static final class StoneBlock extends Block implements EntityBlock {
+        /** Made stable by the Rift's victory: pale light in place of the red, and no way through. */
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty STABLE =
+                net.minecraft.world.level.block.state.properties.BooleanProperty.create("stable");
+
         public StoneBlock(Properties p) {
             super(p);
-            registerDefaultState(defaultBlockState().setValue(CX, 0).setValue(CY, 0).setValue(CZ, 0));
+            registerDefaultState(defaultBlockState().setValue(CX, 0).setValue(CY, 0).setValue(CZ, 0).setValue(STABLE, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(CX, CY, CZ);
+            builder.add(CX, CY, CZ, STABLE);
         }
 
         /** Creative placement: the whole stone grows from the clicked spot. */

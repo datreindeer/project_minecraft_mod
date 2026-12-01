@@ -137,6 +137,10 @@ public final class Rift {
             Mechanical.LOGGER.error("The Rift dimension is missing");
             return false;
         }
+        if (!RiftStones.open(server, stone)) {
+            player.sendOverlayMessage(Component.translatable("message.mechanical.rift.closed"));
+            return false;
+        }
         RiftData data = RiftData.get(server);
         UUID sharer = Clans.sharerOf(player);
         int island = data.island(sharer);
