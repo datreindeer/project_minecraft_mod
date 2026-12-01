@@ -54,6 +54,58 @@ final class RiftMonsterGeometry {
         return LayerDefinition.create(mesh, 128, 128);
     }
 
+    static LayerDefinition ashenWretch() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3.0F, -9.0F, -2.0F, 6.0F, 6.0F, 4.0F)
+                .texOffs(28, 10).addBox(-2.0F, -3.0F, -1.5F, 4.0F, 4.0F, 3.0F)
+                .texOffs(32, 19).addBox(-0.5F, -9.0F, 2.0F, 1.0F, 1.0F, 2.0F)
+                .texOffs(38, 19).addBox(-0.5F, -6.5F, 2.0F, 1.0F, 1.0F, 2.0F)
+                .texOffs(44, 19).addBox(-0.5F, -4.0F, 2.0F, 1.0F, 1.0F, 2.0F)
+                .texOffs(50, 19).addBox(-0.5F, -1.5F, 2.0F, 1.0F, 1.0F, 2.0F),
+                PartPose.offsetAndRotation(0.0F, 15.0F, 1.0F, 0.75F, 0.0F, 0.0F));
+        PartDefinition mantle = body.addOrReplaceChild("mantle", CubeListBuilder.create()
+                .texOffs(40, 0).addBox(-4.5F, 0.0F, 0.0F, 9.0F, 9.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, -8.5F, 2.25F, 0.12F, 0.0F, 0.0F));
+        PartDefinition right_flap = body.addOrReplaceChild("right_flap", CubeListBuilder.create()
+                .texOffs(96, 0).addBox(-3.0F, 0.0F, -1.0F, 3.0F, 7.0F, 3.0F),
+                PartPose.offsetAndRotation(-3.0F, -9.0F, 0.5F, 0.2F, 0.0F, 0.42F));
+        PartDefinition left_flap = body.addOrReplaceChild("left_flap", CubeListBuilder.create()
+                .texOffs(72, 0).addBox(0.0F, 0.0F, -1.0F, 3.0F, 7.0F, 3.0F),
+                PartPose.offsetAndRotation(3.0F, -9.0F, 0.5F, 0.2F, 0.0F, -0.42F));
+        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(20, 0).addBox(-2.5F, -4.0F, -4.0F, 5.0F, 5.0F, 5.0F)
+                .texOffs(70, 10).addBox(-2.0F, -2.0F, -7.0F, 4.0F, 3.0F, 3.0F)
+                .texOffs(84, 10).addBox(-1.5F, 1.0F, -6.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(58, 10).addBox(-3.5F, -6.0F, -1.0F, 1.0F, 5.0F, 2.0F)
+                .texOffs(64, 10).addBox(2.5F, -6.0F, -1.0F, 1.0F, 5.0F, 2.0F),
+                PartPose.offsetAndRotation(0.0F, -9.0F, -2.0F, -0.75F, 0.0F, 0.0F));
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(116, 0).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 8.0F, 2.0F)
+                .texOffs(84, 0).addBox(-1.5F, 7.0F, -1.5F, 3.0F, 7.0F, 3.0F)
+                .texOffs(16, 19).addBox(-1.5F, 13.0F, -2.5F, 1.0F, 1.0F, 3.0F)
+                .texOffs(24, 19).addBox(0.5F, 13.0F, -2.5F, 1.0F, 1.0F, 3.0F),
+                PartPose.offsetAndRotation(-4.0F, -8.0F, -0.5F, -0.55F, 0.0F, 0.08F));
+        PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                .texOffs(14, 10).addBox(-1.5F, -1.0F, -2.5F, 3.0F, 5.0F, 4.0F)
+                .texOffs(50, 10).addBox(-1.0F, 3.0F, 0.0F, 2.0F, 5.0F, 2.0F)
+                .texOffs(110, 10).addBox(-1.5F, 7.0F, -2.0F, 3.0F, 1.0F, 3.0F),
+                PartPose.offset(-2.0F, 16.0F, 2.0F));
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(108, 0).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 8.0F, 2.0F)
+                .texOffs(60, 0).addBox(-1.5F, 7.0F, -1.5F, 3.0F, 7.0F, 3.0F)
+                .texOffs(0, 19).addBox(-1.5F, 13.0F, -2.5F, 1.0F, 1.0F, 3.0F)
+                .texOffs(8, 19).addBox(0.5F, 13.0F, -2.5F, 1.0F, 1.0F, 3.0F),
+                PartPose.offsetAndRotation(4.0F, -8.0F, -0.5F, -0.55F, 0.0F, -0.08F));
+        PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                .texOffs(0, 10).addBox(-1.5F, -1.0F, -2.5F, 3.0F, 5.0F, 4.0F)
+                .texOffs(42, 10).addBox(-1.0F, 3.0F, 0.0F, 2.0F, 5.0F, 2.0F)
+                .texOffs(98, 10).addBox(-1.5F, 7.0F, -2.0F, 3.0F, 1.0F, 3.0F),
+                PartPose.offset(2.0F, 16.0F, 2.0F));
+        return LayerDefinition.create(mesh, 128, 128);
+    }
+
     static LayerDefinition chainWraith() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();

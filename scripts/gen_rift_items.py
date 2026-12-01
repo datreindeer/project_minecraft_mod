@@ -322,8 +322,8 @@ for gem, (sv_bonus, en_bonus, tier, sv_grit, en_grit) in GEM_BONUS.items():
     SV["flawless_" + gem] = (f"En felfri [[{gem}]]. Ger mycket större bonus i smycken.", f"A flawless [[{gem}]]. Gives a far larger bonus in jewellery.")
 for curio, (title, lore_line, sv, en) in CURIOS.items():
     NAMES[curio], LORE[curio] = title, lore_line
-    SV[curio] = (f"{sv} " + ("Går in i [[umbrite_harness]]." if curio == "ashen_hide" else "Misc-föremål, ingen användning än.") + " Finns bara i The Rift.",
-                 f"{en} " + ("Goes into the [[umbrite_harness]]." if curio == "ashen_hide" else "A miscellaneous item with no use yet.") + " Only found in the Rift.")
+    SV[curio] = (f"{sv} " + ("Släpps av Ashen Wretch (zon 1–2). Går in i [[umbrite_harness]]." if curio == "ashen_hide" else "Misc-föremål, ingen användning än.") + " Finns bara i The Rift.",
+                 f"{en} " + ("Dropped by the Ashen Wretch (zones 1-2). Goes into the [[umbrite_harness]]." if curio == "ashen_hide" else "A miscellaneous item with no use yet.") + " Only found in the Rift.")
 for item in ("wraith_thread", "shackle_iron"):
     SV[item] = (SV[item][0] + " Går redan in i [[umbrite_harness]].", SV[item][1] + " Already goes into the [[umbrite_harness]].")
 assert set(SV) == set(NAMES), set(SV) ^ set(NAMES)

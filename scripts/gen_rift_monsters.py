@@ -130,6 +130,23 @@ def material(m, q):
         return grain(q, (60, 8, 12), 0.25), False
     if m == "orb":
         return (HOT if g > 0.7 else EMBER), True
+    if m in ("wretch_hide", "wretch_flap"):  # grey skin cracked like burnt earth, embers in the deepest splits
+        if m == "wretch_flap":
+            if q.face == "bottom":
+                return None, False
+            if q.face in ("front", "back", "left", "right") and q.j > q.fh - 1 - (0, 2, 1, 3, 0, 2, 3, 1)[(q.i + q.tx) % 8]:
+                return None, False
+        split = (q.i * 2 + int(2.2 * math.sin(q.j * 1.3 + q.tx * 0.21))) % 9 == 0 or (q.j * 3 + q.i) % 11 == 0
+        if split:
+            return ((EMBER, True) if h(q.tx, q.ty, 53) > 0.95 else ((30, 20, 20), False))
+        return grain(q, (118, 104, 100) if m == "wretch_flap" else (92, 78, 76), 0.28), False
+    if m == "wretch_face":
+        if q.face == "front":
+            if q.j == 1 and q.i in (0, q.fw - 1):
+                return HOT, True
+            if q.j == q.fh - 1:
+                return (206, 190, 164) if q.i % 2 == 0 else (24, 6, 6), False
+        return material("wretch_hide", q)
     if m == "skin":
         return grain(q, (112, 92, 90), 0.2), False
     if m == "warden":
@@ -176,6 +193,37 @@ def ash_husk(m):
         m.box(f"{side}_leg", "ash_dim", -1.5, 0, -1.5, 3, 7, 3)
         m.box(f"{side}_leg", "ash", -1, 7, -1, 2, 5, 2)
         m.box(f"{side}_leg", "ash_dim", -1.5, 11, -3, 3, 1, 3)
+
+
+def ashen_wretch(m):
+    """A starved scavenger of the shore: hunched almost double, knuckles in the ash, its own cracked hide hanging off
+    its back in loose flaps."""
+    m.part("body", None, (0, 15, 1), (0.75, 0, 0))
+    m.box("body", "wretch_hide", -3, -9, -2, 6, 6, 4)                 # chest
+    m.box("body", "ash_dim", -2, -3, -1.5, 4, 4, 3)                   # sunken belly
+    for y in (-9, -6.5, -4, -1.5):
+        m.box("body", "ash_bone", -0.5, y, 2, 1, 1, 2)                # the spine standing out
+    m.part("mantle", "body", (0, -8.5, 2.25), (0.12, 0, 0))
+    m.box("mantle", "wretch_flap", -4.5, 0, 0, 9, 9, 1)               # the loose hide over its back
+    for side, sx in both(m):
+        m.part(f"{side}_flap", "body", (3 * sx, -9, 0.5), (0.2, 0, -0.42 * sx))
+        m.box(f"{side}_flap", "wretch_flap", mirrored(sx, 0, 3), 0, -1, 3, 7, 3)
+    m.part("head", "body", (0, -9, -2), (-0.75, 0, 0))
+    m.box("head", "wretch_hide", -2.5, -4, -4, 5, 5, 5)
+    m.box("head", "wretch_face", -2, -2, -7, 4, 3, 3)                 # the long snout
+    m.box("head", "ash_dim", -1.5, 1, -6, 3, 1, 4)                    # hanging jaw
+    for side, sx in both(m):
+        m.box("head", "wretch_flap", mirrored(sx, 2.5, 1), -6, -1, 1, 5, 2)  # torn ears
+    for side, sx in both(m):
+        m.part(f"{side}_arm", "body", (4 * sx, -8, -0.5), (-0.55, 0, -0.08 * sx))
+        m.box(f"{side}_arm", "wretch_hide", -1, -1, -1, 2, 8, 2)
+        m.box(f"{side}_arm", "ash_dim", -1.5, 7, -1.5, 3, 7, 3)
+        for fx in (-1.5, 0.5):
+            m.box(f"{side}_arm", "ash_bone", fx, 13, -2.5, 1, 1, 3)   # claws along the ground
+        m.part(f"{side}_leg", None, (2 * sx, 16, 2))
+        m.box(f"{side}_leg", "wretch_hide", -1.5, -1, -2.5, 3, 5, 4)  # folded thigh
+        m.box(f"{side}_leg", "ash_dim", -1, 3, 0, 2, 5, 2)
+        m.box(f"{side}_leg", "ash_dim", -1.5, 7, -2, 3, 1, 3)
 
 
 def chain_wraith(m):
@@ -290,7 +338,8 @@ def gatewarden(m):
         m.box("ball", "horn", x, y, z, w, hh, d)
 
 
-CREATURES = {"ash_husk": ("Ash Husk", ash_husk), "chain_wraith": ("Chain Wraith", chain_wraith),
+CREATURES = {"ash_husk": ("Ash Husk", ash_husk), "ashen_wretch": ("Ashen Wretch", ashen_wretch),
+             "chain_wraith": ("Chain Wraith", chain_wraith),
              "bloodbound_knight": ("Bloodbound Knight", bloodbound_knight),
              "eye_acolyte": ("Eye Acolyte", eye_acolyte), "gatewarden": ("The Gatewarden", gatewarden)}
 
@@ -383,7 +432,7 @@ RAW = [("sunless_ash", range(1, 6), 0.6, 2, 6), ("husk_marrow", range(1, 4), 0.5
        ("wraith_thread", range(2, 4), 0.35, 1, 3), ("runed_shard", range(3, 6), 0.3, 1, 3),
        ("rough_bleedstone", range(1, 4), 0.25, 1, 2), ("rough_duskglass", range(2, 5), 0.2, 1, 2),
        ("rough_grave_onyx", range(3, 6), 0.15, 1, 1), ("rough_eyestone", range(4, 6), 0.08, 1, 1)]
-CURIOS = {"wretch_fang": (1, 3), "ashen_hide": (1, 2), "gallows_feather": (1, 3), "ichor_vial": (1, 5),
+CURIOS = {"wretch_fang": (1, 3), "gallows_feather": (1, 3), "ichor_vial": (1, 5),
           "hollow_skull": (1, 4), "weeping_eye": (2, 5), "bottled_whisper": (2, 4), "gaol_key": (2, 4),
           "cracked_bell": (3, 3), "mourning_wax": (3, 4), "tattered_banner": (3, 4), "sunless_coin": (3, 5),
           "acolyte_mask": (3, 5), "torn_litany": (4, 5)}
@@ -406,6 +455,7 @@ def loot():
                                                              "random_sequence": f"{S}chests/rift/zone{zone}"})
     # what the creatures leave: the husks carry the embers quest 6 asks for
     drops = {"ash_husk": [entry(S + "ember_shard"), entry(S + "husk_marrow", 0.5, 1, 2), entry(S + "sunless_ash", 0.5, 1, 2)],
+             "ashen_wretch": [entry(S + "ashen_hide", 0.5), entry(S + "wretch_fang", 0.15)],
              "chain_wraith": [entry(S + "wraith_thread", 0.6, 1, 2), entry(S + "shackle_iron", 0.4)],
              "bloodbound_knight": [entry(S + "shackle_iron", 0.5, 1, 2), entry(S + "ichor_clot", 0.4)],
              "eye_acolyte": [entry(S + "runed_shard", 0.5), entry(S + "acolyte_mask", 0.08)],

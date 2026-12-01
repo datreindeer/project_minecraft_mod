@@ -31,7 +31,7 @@ ur de som passar zonen. Taggen `mechanical:rift_curios` innehåller alla.
 | Id | Namn | Zoner |
 |---|---|---|
 | `wretch_fang` | Wretch Fang | 1–3 |
-| `ashen_hide` | Ashen Hide | 1–2 |
+| `ashen_hide` | Ashen Hide | 1–2, **bara från Ashen Wretch** (inte i skrin) |
 | `gallows_feather` | Gallows Feather | 1–3 |
 | `ichor_vial` | Ichor Vial | 1–5 |
 | `hollow_skull` | Hollow Skull | 1–4 |
@@ -105,8 +105,10 @@ före `gen_tool_parts.py`).
 | Boots | 2 | 1 |
 
 **Umbrite Harness** görs på Crafting Table: 2 Shackle Iron, 2 Wraith Thread och 1 Ashen Hide. Hela rustningen tar
-5 stommar, alltså 10 Shackle Iron, 10 Wraith Thread och 5 Ashen Hide. Ashen Hide är den sällsynta delen: den finns
-bara i zon 1–2, bland misc-föremålen.
+5 stommar, alltså 10 Shackle Iron, 10 Wraith Thread och 5 Ashen Hide.
+
+**Ashen Wretch** (`ashen_wretch`) står på 7 poster i zon 1 och 2. 18 hälsa, 3 skada, snabb, hoppar på sitt byte.
+Släpper Ashen Hide (50 %) och Wretch Fang (15 %). Den kommer tillbaka vid varje nytt besök på ön.
 
 | Del | Hållbarhet | Fart | Skada |
 |---|---|---|---|

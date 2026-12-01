@@ -38,6 +38,7 @@ public final class RiftMonsterClient {
     private static LayerDefinition geometry(RiftMonster.Kind kind) {
         return switch (kind) {
             case ASH_HUSK -> RiftMonsterGeometry.ashHusk();
+            case ASHEN_WRETCH -> RiftMonsterGeometry.ashenWretch();
             case CHAIN_WRAITH -> RiftMonsterGeometry.chainWraith();
             case BLOODBOUND_KNIGHT -> RiftMonsterGeometry.bloodboundKnight();
             case EYE_ACOLYTE -> RiftMonsterGeometry.eyeAcolyte();

@@ -2763,6 +2763,8 @@ TABS["rift"] = ("minecraft:block/blackstone", [
     ("umbrite_tool", "forged_umbrite", "umbrite_pickaxe", G, "Nightforged",
      "Put an Umbrite head together with a binding and a rod at the Tool Station",
      has("umbrite_pickaxe", "umbrite_axe", "umbrite_shovel", "umbrite_hoe", "umbrite_sword", "umbrite_knife", "umbrite_spear")),
+    ("hide", "root", "ashen_hide", T, "Skin and Ash",
+     "Take the cracked hide off an Ashen Wretch, down on the Rift's shore or among the chain bridges", has("ashen_hide")),
     ("harness", "all_materials", "umbrite_harness", T, "Bones of the Armour",
      "Tie an Umbrite Harness from Shackle Iron, Wraith Thread and Ashen Hide: the frame Umbrite armour is built on",
      has("umbrite_harness")),

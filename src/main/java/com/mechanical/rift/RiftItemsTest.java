@@ -105,6 +105,13 @@ public final class RiftItemsTest {
         h.assertTrue(h.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, weave, h.getLevel())
                 .map(r -> r.value().assemble(weave).is(UmbriteGear.HARNESS.get())).orElse(false), "an Umbrite Harness is crafted");
 
+        // Ashen Hide comes off the Ashen Wretch, which keeps posts on the island and is not in any reliquary
+        var wretch = h.spawnWithNoFreeWill(RiftCreatures.MONSTERS.get(RiftMonster.Kind.ASHEN_WRETCH).get(), new BlockPos(4, 2, 2));
+        h.assertTrue(wretch.getMaxHealth() == RiftMonster.Kind.ASHEN_WRETCH.health, "the Ashen Wretch spawns with its health");
+        wretch.discard();
+        var posts = RiftIsland.plan(h.getLevel().getServer()).features().posts();
+        h.assertTrue(posts.stream().filter(p -> p.kind() == RiftMonster.Kind.ASHEN_WRETCH).count() == 7, "seven Ashen Wretch posts");
+
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         var zombie = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 6));
         player.snapTo(zombie.getX(), zombie.getY(), zombie.getZ() - 4, 0, 0); // yaw 0 looks toward +z
