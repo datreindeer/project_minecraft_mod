@@ -42,7 +42,7 @@ def blobs(rnd, n, r):
     return f
 
 
-def packed(src, warm, seed, pebbles):
+def packed(src, warm, seed, pebbles, dark=0.97):
     rnd = random.Random(seed)
     img = src.copy()
     px = img.load()
@@ -55,8 +55,8 @@ def packed(src, warm, seed, pebbles):
             l = lum(c)
             if l > mean:
                 c = mix(c, tuple(int(v * mean / max(l, 1)) for v in c[:3]), 0.45)
-            k = 0.97 - 0.02 * damp[y][x]
-            px[x, y] = mix(tuple(int(v * k) for v in c[:3]) + (255,), warm, 0.2)  # warm, so darkening never turns it olive
+            k = dark - 0.04 * damp[y][x]
+            px[x, y] = mix(tuple(int(v * k) for v in c[:3]) + (255,), warm, 0.3)  # warm, so darkening never turns it olive
     # a few small pebbles, low contrast, never in a row
     for _ in range(pebbles):
         x, y = rnd.randrange(16), rnd.randrange(16)
@@ -85,7 +85,7 @@ def packed_snow(seed):
     return img
 
 
-packed(vanilla("sand"), (200, 168, 120), 11, 2).save(OUT / "packed_sand.png")
-packed(vanilla("red_sand"), (160, 96, 60), 12, 2).save(OUT / "packed_red_sand.png")
+packed(vanilla("sand"), (165, 128, 88), 11, 3, 0.78).save(OUT / "packed_sand.png")
+packed(vanilla("red_sand"), (130, 74, 46), 12, 3, 0.80).save(OUT / "packed_red_sand.png")
 packed_snow(13).save(OUT / "packed_snow.png")
 print("ok")
