@@ -23,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -36,12 +37,13 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The creatures of the Rift's island. They stand at their posts (RiftIsland), are never saved, and are all there again
  * the next time somebody comes, all but the Gatewarden once it has fallen. Each has one trick of its own: the husk bursts
- * in embers, the wraith drags you toward it (and so toward the edge), the acolyte burns from afar and keeps its distance,
+ * in embers, the wretch (the source of Ashen Hide) springs at you, the wraith drags you toward it (and so toward the edge), the acolyte burns from afar and keeps its distance,
  * the knight is hard to hurt and hits hard, the Gatewarden slams the ground. Models and skins: scripts/gen_rift_monsters.py.
  */
 public class RiftMonster extends Monster {
     public enum Kind {
         ASH_HUSK(26, 4, 0.27, 0, 0.0, 5),
+        ASHEN_WRETCH(18, 3, 0.31, 0, 0.0, 4),
         CHAIN_WRAITH(24, 3, 0.24, 2, 0.1, 8),
         BLOODBOUND_KNIGHT(50, 8, 0.23, 12, 0.6, 12),
         EYE_ACOLYTE(28, 3, 0.25, 2, 0.1, 10),
@@ -101,6 +103,12 @@ public class RiftMonster extends Monster {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new LeapAtTargetGoal(this, 0.38F) {
+            @Override
+            public boolean canUse() {
+                return kind() == Kind.ASHEN_WRETCH && super.canUse();
+            }
+        });
         // the acolyte does not close in (see its trick); everyone else does. No wandering: the ledges are narrow
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false) {
             @Override
@@ -249,6 +257,7 @@ public class RiftMonster extends Monster {
     protected SoundEvent getAmbientSound() {
         return switch (kind) {
             case ASH_HUSK -> SoundEvents.HUSK_AMBIENT;
+            case ASHEN_WRETCH -> SoundEvents.ZOMBIE_VILLAGER_AMBIENT;
             case CHAIN_WRAITH -> SoundEvents.VEX_AMBIENT;
             case BLOODBOUND_KNIGHT -> SoundEvents.WITHER_SKELETON_AMBIENT;
             case EYE_ACOLYTE -> SoundEvents.ILLUSIONER_AMBIENT;
@@ -260,6 +269,7 @@ public class RiftMonster extends Monster {
     protected SoundEvent getHurtSound(DamageSource source) {
         return switch (kind) {
             case ASH_HUSK -> SoundEvents.HUSK_HURT;
+            case ASHEN_WRETCH -> SoundEvents.ZOMBIE_VILLAGER_HURT;
             case CHAIN_WRAITH -> SoundEvents.VEX_HURT;
             case BLOODBOUND_KNIGHT -> SoundEvents.WITHER_SKELETON_HURT;
             case EYE_ACOLYTE -> SoundEvents.ILLUSIONER_HURT;
@@ -271,6 +281,7 @@ public class RiftMonster extends Monster {
     protected SoundEvent getDeathSound() {
         return switch (kind) {
             case ASH_HUSK -> SoundEvents.HUSK_DEATH;
+            case ASHEN_WRETCH -> SoundEvents.ZOMBIE_VILLAGER_DEATH;
             case CHAIN_WRAITH -> SoundEvents.VEX_DEATH;
             case BLOODBOUND_KNIGHT -> SoundEvents.WITHER_SKELETON_DEATH;
             case EYE_ACOLYTE -> SoundEvents.ILLUSIONER_DEATH;
@@ -280,6 +291,6 @@ public class RiftMonster extends Monster {
 
     @Override
     public float getVoicePitch() {
-        return kind == Kind.GATEWARDEN ? 0.5F : 0.75F;
+        return kind == Kind.GATEWARDEN ? 0.5F : kind == Kind.ASHEN_WRETCH ? 1.35F : 0.75F;
     }
 }

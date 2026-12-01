@@ -200,11 +200,13 @@ public class MechanicalClient {
         event.registerLayerDefinition(BirdModel.PTARMIGAN, BirdModel::createPtarmiganLayer);
         event.registerLayerDefinition(BirdModel.SEAGULL, BirdModel::createSeagullLayer);
         event.registerLayerDefinition(WolfHoodModel.LAYER, WolfHoodModel::createLayer);
+        RiftArmorModel.registerLayers(event);
     }
 
     @SubscribeEvent
     static void registerClientExtensions(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
         event.registerItem(WolfHoodModel.EXTENSIONS, Mechanical.WOLF_HOOD.get());
+        RiftArmorModel.registerExtensions(event);
     }
 
     /** Passes the bear's rearing amount to its model. */

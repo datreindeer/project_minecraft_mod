@@ -10630,11 +10630,11 @@
     "category": "materials"
   },
   "wraith_thread": {
-    "text": "Blek tråd efter kedjevålnaderna. Råvara till magi och rustning (användning kommer senare). Bara i The Rift.",
+    "text": "Blek tråd efter kedjevålnaderna. Råvara till magi och rustning (användning kommer senare). Bara i The Rift. Går redan in i [[umbrite_harness]].",
     "category": "materials"
   },
   "shackle_iron": {
-    "text": "En sprängd länk av svart järn. Vapenråvara (användning kommer senare). Finns bara i The Rift.",
+    "text": "En sprängd länk av svart järn. Vapenråvara (användning kommer senare). Finns bara i The Rift. Går redan in i [[umbrite_harness]].",
     "category": "materials"
   },
   "runed_shard": {
@@ -10758,7 +10758,7 @@
     "category": "materials"
   },
   "ashen_hide": {
-    "text": "Sprucken, askgrå hud. Foder i Umbrite-rustningen. Finns bara i The Rift.",
+    "text": "Sprucken, askgrå hud. Släpps av Ashen Wretch (zon 1–2). Går in i [[umbrite_harness]]. Finns bara i The Rift.",
     "category": "materials"
   },
   "hollow_skull": {
@@ -11073,19 +11073,19 @@
     "category": "tools"
   },
   "umbrite_helmet": {
-    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
+    "text": "2 [[umbrite_plate]] nitade på 1 [[umbrite_harness]] i Armor Station. 3 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "umbrite_chestplate": {
-    "text": "4 [[umbrite_plate]] nitade på 4 [[ashen_hide]] i Armor Station. 8 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
+    "text": "4 [[umbrite_plate]] nitade på 2 [[umbrite_harness]] i Armor Station. 8 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "umbrite_leggings": {
-    "text": "3 [[umbrite_plate]] nitade på 3 [[ashen_hide]] i Armor Station. 6 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
+    "text": "3 [[umbrite_plate]] nitade på 1 [[umbrite_harness]] i Armor Station. 6 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "umbrite_boots": {
-    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
+    "text": "2 [[umbrite_plate]] nitade på 1 [[umbrite_harness]] i Armor Station. 3 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "entity:ash_husk": {
@@ -11129,6 +11129,10 @@
   },
   "corrupted_stone": {
     "text": "Berg som en Corrupt Waystone har förstört."
+  },
+  "umbrite_harness": {
+    "text": "Stommen till Umbrite-rustningen. Crafting Table: 2 [[shackle_iron]], 2 [[wraith_thread]] och 1 [[ashen_hide]].",
+    "category": "materials"
   },
   "entity:free_wretch": {
     "text": "Rift Wretch, fri: flyger i flockar över The Rift och ur kratern efter en fallen sten, där ingen Warden fångar dem. Cirklar över dig och störtdyker en i taget. Lämnar Wretch Fang."

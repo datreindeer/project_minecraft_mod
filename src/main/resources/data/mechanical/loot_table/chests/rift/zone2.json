@@ -175,10 +175,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "mechanical:ashen_hide"
-        },
-        {
-          "type": "minecraft:item",
           "name": "mechanical:gallows_feather"
         },
         {

@@ -31,7 +31,8 @@ public final class RiftCreatures {
         for (RiftMonster.Kind kind : RiftMonster.Kind.values()) {
             float wide = kind == RiftMonster.Kind.GATEWARDEN ? 1.7F : kind == RiftMonster.Kind.BLOODBOUND_KNIGHT ? 0.8F : 0.65F;
             float high = kind == RiftMonster.Kind.GATEWARDEN ? 3.8F : kind == RiftMonster.Kind.BLOODBOUND_KNIGHT ? 2.25F
-                    : kind == RiftMonster.Kind.ASH_HUSK ? 1.75F : 2.1F;
+                    : kind == RiftMonster.Kind.ASH_HUSK ? 1.75F
+                    : kind == RiftMonster.Kind.ASHEN_WRETCH ? 1.2F : 2.1F;
             MONSTERS.put(kind, ENTITY_TYPES.registerEntityType(kind.id(), (type, level) -> new RiftMonster(kind, type, level),
                     MobCategory.MONSTER, b -> b.sized(wide, high).eyeHeight(high * 0.85F).clientTrackingRange(8).fireImmune().noSave()));
         }

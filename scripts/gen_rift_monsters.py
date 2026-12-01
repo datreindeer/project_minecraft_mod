@@ -145,154 +145,8 @@ def material(m, q):
 
 # ---------------------------------------------------------------- the five
 
-def both(m):
-    return (("right", -1), ("left", 1))
-
-
 def mirrored(sx, x, w):
     return x if sx > 0 else -x - w
-
-
-def ash_husk(m):
-    """A burnt husk of a man, bent forward, arms too long, ribs and spine standing out of the cracked ash."""
-    m.part("body", None, (0, 12, 0), (0.32, 0, 0))
-    m.box("body", "ash", -4, -10, -2.5, 8, 7, 5)
-    m.box("body", "ash_dim", -3, -3, -2, 6, 4, 4)
-    for y in (-10, -7.5, -5):
-        m.box("body", "ash_bone", -1, y, 2.5, 2, 1, 1)
-    m.box("body", "ash_dim", -5, -11, -2, 4, 3, 4)  # the lopsided shoulder hump
-    m.part("head", "body", (0, -10, -2), (-0.3, 0, 0))
-    m.box("head", "ash_face", -3, -6, -4, 6, 6, 6)
-    m.box("head", "ash_dim", -2, 0, -4, 4, 2, 4)
-    m.box("head", "ash_bone", -3, -8, -1, 1, 2, 1)
-    m.box("head", "ash_bone", 1, -7, 0, 1, 1, 1)
-    for side, sx in both(m):
-        m.part(f"{side}_arm", "body", (5 * sx, -9, 0))
-        m.box(f"{side}_arm", "ash_dim", -1.5, -1, -1.5, 3, 9, 3)
-        m.box(f"{side}_arm", "ash", -1, 8, -1, 2, 7, 2)
-        for fx in (-1.5, 0.5):
-            m.box(f"{side}_arm", "ash_bone", fx, 15, -1.5, 1, 3, 1)
-        m.part(f"{side}_leg", None, (2.2 * sx, 12, 0.5))
-        m.box(f"{side}_leg", "ash_dim", -1.5, 0, -1.5, 3, 7, 3)
-        m.box(f"{side}_leg", "ash", -1, 7, -1, 2, 5, 2)
-        m.box(f"{side}_leg", "ash_dim", -1.5, 11, -3, 3, 1, 3)
-
-
-def chain_wraith(m):
-    """A gaoler's ghost: hood and rags hanging in the air over nothing, a collar of iron, chains from both wrists."""
-    m.part("body", None, (0, 8, 0), (0.1, 0, 0))
-    m.box("body", "shroud", -4, -8, -2, 8, 9, 4)
-    m.box("body", "iron", -4.5, -8.5, -2.5, 9, 2, 5)
-    m.box("body", "pale", -1, -6, -3, 2, 5, 1)
-    m.part("skirt", "body", (0, 1, 0), (0.12, 0, 0))
-    m.box("skirt", "shroud", -3.5, 0, -2, 7, 6, 4)
-    m.part("tatter", "skirt", (0, 6, 0), (0.18, 0, 0))
-    m.box("tatter", "shroud_end", -3, 0, -1.5, 6, 9, 3)
-    m.part("head", "body", (0, -8, 0))
-    m.box("head", "hood", -4, -8, -4, 8, 8, 8)
-    m.box("head", "shroud", -3, -10, -1, 6, 2, 5)
-    for side, sx in both(m):
-        m.part(f"{side}_arm", "body", (5.2 * sx, -7, 0), (0, 0, -0.18 * sx))
-        m.box(f"{side}_arm", "shroud", -1.5, -1, -1.5, 3, 8, 3)
-        m.box(f"{side}_arm", "pale", -1, 7, -1, 2, 4, 2)
-        m.box(f"{side}_arm", "iron", -1.5, 9, -1.5, 3, 2, 3)
-        m.part(f"{side}_chain", f"{side}_arm", (0, 11, 0))
-        m.box(f"{side}_chain", "link", -1.5, 0, 0, 3, 14, 0)
-        m.box(f"{side}_chain", "iron", -1, 14, -1, 2, 3, 2)
-        m.box(f"{side}_chain", "iron", 0.5 if sx > 0 else -3.5, 16, -0.5, 3, 1, 1)
-
-
-def armoured(m, plate, wide, shoulder):
-    m.part("body", None, (0, 12, 0))
-    m.box("body", plate, -wide, -12, -3, wide * 2, 9, 6)
-    m.box("body", plate, -wide + 1, -3, -2.5, wide * 2 - 2, 3, 5)
-    for side, sx in both(m):
-        m.part(f"{side}_arm", "body", ((wide + 2) * sx, -10, 0))
-        m.box(f"{side}_arm", plate, mirrored(sx, -2.5, shoulder), -3, -3, shoulder, 5, 6)
-        m.box(f"{side}_arm", "plate", -1.5, 2, -1.5, 3, 6, 3)
-        m.box(f"{side}_arm", plate, -2, 8, -2, 4, 5, 4)
-        m.part(f"{side}_leg", None, (2.8 * sx, 12, 0))
-        m.box(f"{side}_leg", "plate", -2, 0, -2, 4, 6, 4)
-        m.box(f"{side}_leg", plate, -2.5, 6, -2.5, 5, 5, 5)
-        m.box(f"{side}_leg", "plate", -2.5, 11, -3.5, 5, 1, 6)
-
-
-def bloodbound_knight(m):
-    """A knight in black plate that weeps red: horned helm with a burning slit, the Eye on its tabard, a great blade."""
-    armoured(m, "plate", 5, 6)
-    m.box("body", "tabard", -3, -10, -3.6, 6, 10, 1)
-    m.part("cloth", "body", (0, 0, -3))
-    m.box("cloth", "tabard", -3, 0, -0.6, 6, 7, 1)
-    m.part("head", "body", (0, -12, 0))
-    m.box("head", "helm", -3.5, -7, -3.5, 7, 7, 7)
-    m.box("head", "plate", -0.5, -9, -3, 1, 2, 6)
-    for side, sx in both(m):
-        m.box("head", "horn", mirrored(sx, 3.5, 3), -6, -1, 3, 2, 2)
-        m.box("head", "horn", mirrored(sx, 5.5, 1), -10, -0.5, 1, 4, 1)
-        for k, tall in ((0, 3), (3, 2)):
-            m.box(f"{side}_arm", "horn", mirrored(sx, k - 1, 1), -3 - tall, -0.5, 1, tall, 1)
-    m.part("weapon", "right_arm", (0, 12, 0), (1.4, 0, 0))
-    m.box("weapon", "iron", -0.5, -3, -0.5, 1, 6, 1)
-    m.box("weapon", "gold", -0.5, 3, -3.5, 1, 1, 7)
-    m.box("weapon", "blade", -0.5, 4, -2, 1, 17, 4)
-    m.box("weapon", "blade", -0.5, 21, -1, 1, 3, 2)
-
-
-def eye_acolyte(m):
-    """A tall priest in blood red whose face is one burning eye, an ember turning over its open hand."""
-    m.part("body", None, (0, 9, 0))
-    m.box("body", "robe_dark", -4, -10, -2, 8, 11, 4)
-    m.box("body", "gold", -4.5, -10.5, -2.5, 9, 2, 5)
-    m.box("body", "gold", -1, -8, -2.6, 2, 9, 1)
-    m.part("skirt", "body", (0, 1, 0))
-    m.box("skirt", "robe", -4.5, 0, -2.5, 9, 7, 5)
-    m.part("tatter", "skirt", (0, 7, 0))
-    m.box("tatter", "robe", -5.5, 0, -3.5, 11, 7, 7)
-    m.part("head", "body", (0, -10, 0))
-    m.box("head", "mask", -3.5, -8, -3.5, 7, 8, 7)
-    m.box("head", "robe", -4.5, -9, -2.5, 9, 2, 7)
-    m.box("head", "robe", -4.5, -7, 3.5, 9, 7, 1)
-    m.box("head", "gold", -0.5, -13, -0.5, 1, 4, 1)
-    m.box("head", "orb", -1.5, -15, -0.5, 3, 2, 1)
-    for side, sx in both(m):
-        m.part(f"{side}_arm", "body", (5.5 * sx, -9, 0), (0, 0, -0.1 * sx))
-        m.box(f"{side}_arm", "robe_dark", -1.5, -1, -1.5, 3, 6, 3)
-        m.box(f"{side}_arm", "robe", -2.5, 5, -2.5, 5, 5, 5)
-        m.box(f"{side}_arm", "skin", -1, 10, -1, 2, 3, 2)
-    m.part("orb", "right_arm", (0, 16, -1))
-    m.box("orb", "orb", -1.5, -1.5, -1.5, 3, 3, 3)
-
-
-def gatewarden(m):
-    """The keeper of the Keep's gate: a walking siege of black iron, a furnace caged where a face should be, its keys at
-    its belt, and a flail on a chain as thick as a man's arm."""
-    armoured(m, "warden", 8, 9)
-    m.box("body", "iron", -9, -5, -4, 18, 2, 8)
-    m.box("body", "warden", -6, -15, -1, 12, 3, 6)
-    for k, x in enumerate((-6, -2, 2, 5)):
-        m.box("body", "horn", x, -20 - (k % 2) * 2, 3, 2, 8, 2)
-    m.box("body", "gold", 3, -3, -4.6, 1, 6, 1)
-    m.box("body", "gold", 4, 1, -4.6, 2, 1, 1)
-    m.box("body", "gold", 5, -3, -4.6, 1, 4, 1)
-    m.part("head", "body", (0, -12, -2.5))
-    m.box("head", "warden_helm", -4, -7, -4, 8, 8, 7)
-    for side, sx in both(m):
-        m.box("head", "horn", mirrored(sx, 4, 4), -5, -1, 4, 2, 2)
-        m.box("head", "horn", mirrored(sx, 7, 2), -9, -1, 2, 5, 2)
-        for k, tall in ((0, 5), (4, 3)):
-            m.box(f"{side}_arm", "horn", mirrored(sx, k - 1, 2), -3 - tall, -1, 2, tall, 2)
-    m.part("weapon", "right_arm", (0, 12, 0))
-    m.box("weapon", "link", -2, 0, 0, 4, 12, 0)
-    m.part("ball", "weapon", (0, 12, 0))
-    m.box("ball", "warden", -4, 0, -4, 8, 8, 8)
-    for x, y, z, w, hh, d in ((-1, 8, -1, 2, 4, 2), (-8, 3, -1, 4, 2, 2), (4, 3, -1, 4, 2, 2), (-1, 3, -8, 2, 2, 4),
-                              (-1, 3, 4, 2, 2, 4)):
-        m.box("ball", "horn", x, y, z, w, hh, d)
-
-
-CREATURES_OLD = {"ash_husk": ("Ash Husk", ash_husk), "chain_wraith": ("Chain Wraith", chain_wraith),
-             "bloodbound_knight": ("Bloodbound Knight", bloodbound_knight),
-             "eye_acolyte": ("Eye Acolyte", eye_acolyte), "gatewarden": ("The Gatewarden", gatewarden)}
 
 
 def creatures():
@@ -384,7 +238,7 @@ RAW = [("sunless_ash", range(1, 6), 0.6, 2, 6), ("husk_marrow", range(1, 4), 0.5
        ("wraith_thread", range(2, 4), 0.35, 1, 3), ("runed_shard", range(3, 6), 0.3, 1, 3),
        ("rough_bleedstone", range(1, 4), 0.25, 1, 2), ("rough_duskglass", range(2, 5), 0.2, 1, 2),
        ("rough_grave_onyx", range(3, 6), 0.15, 1, 1), ("rough_eyestone", range(4, 6), 0.08, 1, 1)]
-CURIOS = {"wretch_fang": (1, 3), "ashen_hide": (1, 2), "gallows_feather": (1, 3), "ichor_vial": (1, 5),
+CURIOS = {"wretch_fang": (1, 3), "gallows_feather": (1, 3), "ichor_vial": (1, 5),
           "hollow_skull": (1, 4), "weeping_eye": (2, 5), "bottled_whisper": (2, 4), "gaol_key": (2, 4),
           "cracked_bell": (3, 3), "mourning_wax": (3, 4), "tattered_banner": (3, 4), "sunless_coin": (3, 5),
           "acolyte_mask": (3, 5), "torn_litany": (4, 5)}
@@ -407,6 +261,7 @@ def loot():
                                                              "random_sequence": f"{S}chests/rift/zone{zone}"})
     # what the creatures leave: the husks carry the embers quest 6 asks for
     drops = {"ash_husk": [entry(S + "ember_shard"), entry(S + "husk_marrow", 0.5, 1, 2), entry(S + "sunless_ash", 0.5, 1, 2)],
+             "ashen_wretch": [entry(S + "ashen_hide", 0.5), entry(S + "wretch_fang", 0.15)],
              "chain_wraith": [entry(S + "wraith_thread", 0.6, 1, 2), entry(S + "shackle_iron", 0.4)],
              "bloodbound_knight": [entry(S + "shackle_iron", 0.5, 1, 2), entry(S + "ichor_clot", 0.4)],
              "eye_acolyte": [entry(S + "runed_shard", 0.5), entry(S + "acolyte_mask", 0.08)],

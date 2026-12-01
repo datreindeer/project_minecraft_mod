@@ -1,7 +1,7 @@
 """The Rift's items (TODO #19, rift/RiftItems.java, list for the loot tables in docs/rift-items.md): materials, four
 gems (rough/cut/flawed/flawless, cut on the Lapidary Wheel, set in jewellery), the metal Umbrite, and the unique weapons,
 staffs and the Sunless armour. Writes textures (drawn here; the Umbrite Ingot is the library's adamant ingot recoloured,
-the worn armour layers are the Steel layers recoloured), models, item definitions, tags, recipes, lang and registry notes.
+the worn armour is gen_umbrite_armor_model.py's), models, item definitions, tags, recipes, lang and registry notes.
 Generator order: after gen_gemstones.py and gen_metals.py, before gen_unlocks.py. Run: python scripts/gen_rift_items.py
 """
 import json
@@ -209,39 +209,7 @@ for sid, (title, shaft, metal_ramp, head, time) in STAFFS.items():
                                               "elements": elements, "display": DISPLAY})
     held(sid)
 
-# ---------------------------------------------------------------- worn armour: the Steel layers in Umbrite, with gold trim and the eye
-ENT = A / "textures/entity/equipment"
-for layer in ("humanoid", "humanoid_leggings"):
-    src = Image.open(ENT / layer / "steel.png").convert("RGBA")
-    lums = sorted({sum(p[:3]) for p in src.get_flattened_data() if p[3]})
-    out = Image.new("RGBA", src.size, (0, 0, 0, 0))
-    for x in range(src.width):
-        for y in range(src.height):
-            p = src.getpixel((x, y))
-            if p[3]:
-                out.putpixel((x, y), UMBRITE[str(1 + min(4, lums.index(sum(p[:3])) * 5 // len(lums)))])
-
-    def dot(x, y, c):
-        if out.getpixel((x, y))[3]:
-            out.putpixel((x, y), c)
-
-    if layer == "humanoid":
-        for x in range(20, 28):  # gold collar and belt on the chest, front
-            dot(x, 21, GOLD["4" if x % 3 else "3"])
-            dot(x, 29, GOLD["3"])
-        for x, y, ch in ((23, 23, "y"), (24, 23, "y"), (22, 24, "y"), (23, 24, "R"), (24, 24, "k"), (25, 24, "y"), (23, 25, "y"), (24, 25, "y")):
-            dot(x, y, X[ch])
-        for x in range(8, 16):  # the hood's gold brow
-            dot(x, 10, GOLD["4"])
-        dot(10, 12, X["R"])
-        dot(13, 12, X["R"])
-        for x in range(0, 16):  # boot cuffs
-            dot(x, 26, GOLD["3"])
-    else:
-        for x in range(16, 40):
-            dot(x, 27, GOLD["3" if x % 3 else "4"])
-    (ENT / layer).mkdir(parents=True, exist_ok=True)
-    out.save(ENT / layer / "sunless.png")
+# ---------------------------------------------------------------- worn armour: skins and models by gen_umbrite_armor_model.py
 w(A / "equipment/sunless.json", {"layers": {k: [{"texture": M + "sunless"}] for k in ("humanoid", "humanoid_leggings")}})
 
 # ---------------------------------------------------------------- tags
@@ -354,8 +322,10 @@ for gem, (sv_bonus, en_bonus, tier, sv_grit, en_grit) in GEM_BONUS.items():
     SV["flawless_" + gem] = (f"En felfri [[{gem}]]. Ger mycket större bonus i smycken.", f"A flawless [[{gem}]]. Gives a far larger bonus in jewellery.")
 for curio, (title, lore_line, sv, en) in CURIOS.items():
     NAMES[curio], LORE[curio] = title, lore_line
-    SV[curio] = (f"{sv} " + ("Foder i Umbrite-rustningen." if curio == "ashen_hide" else "Misc-föremål, ingen användning än.") + " Finns bara i The Rift.",
-                 f"{en} " + ("The lining of Umbrite armour." if curio == "ashen_hide" else "A miscellaneous item with no use yet.") + " Only found in the Rift.")
+    SV[curio] = (f"{sv} " + ("Släpps av Ashen Wretch (zon 1–2). Går in i [[umbrite_harness]]." if curio == "ashen_hide" else "Misc-föremål, ingen användning än.") + " Finns bara i The Rift.",
+                 f"{en} " + ("Dropped by the Ashen Wretch (zones 1-2). Goes into the [[umbrite_harness]]." if curio == "ashen_hide" else "A miscellaneous item with no use yet.") + " Only found in the Rift.")
+for item in ("wraith_thread", "shackle_iron"):
+    SV[item] = (SV[item][0] + " Går redan in i [[umbrite_harness]].", SV[item][1] + " Already goes into the [[umbrite_harness]].")
 assert set(SV) == set(NAMES), set(SV) ^ set(NAMES)
 
 lang_path = A / "lang/en_us.json"

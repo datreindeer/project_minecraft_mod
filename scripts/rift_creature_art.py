@@ -139,6 +139,29 @@ def material(m, q):
         c = folds(q, (54, 40, 32), 3, ragged=True)
         return (c, False) if c is None else (c, False)
 
+    # ---- the Ashen Wretch
+    if m == "scab":  # grey skin cracked like burnt earth, an ember in the deepest splits
+        if lines(q, 0.3, 61):
+            return (ember_line(q), True) if h(q.tx, q.ty, 62) > 0.72 else ((30, 20, 20), False)
+        if q.face == "top" and h(q.tx, q.ty, 63) > 0.6:
+            return grain(q, (150, 138, 130), 0.15), False
+        return grain(q, (104, 90, 86), 0.24), False
+    if m in ("flap", "ear"):  # its own hide hanging loose: pale and dry, creased, torn at the lower edge
+        c = folds(q, (146, 128, 116) if m == "flap" else (128, 96, 90), 4, ragged=True)
+        if c is not None and q.face in ("front", "back") and lines(q, 0.2, 67):
+            return (62, 40, 38), False  # splits in it
+        return c, False
+    if m == "snout":  # the skin drawn back off the muzzle: bare teeth, two small hungry eyes
+        if q.face == "front":
+            mid = (q.fw - 1) / 2
+            if q.j == 0:
+                return ((HOT, True) if abs(q.i - mid) > 1 else ((36, 22, 22), False))
+            if q.j == q.fh - 1:
+                return ((214, 198, 170) if q.i % 2 == 0 else (24, 6, 6)), False
+            return shade((150, 132, 116), 0.9 + 0.15 * g), False
+        if q.face in ("left", "right") and q.j == q.fh - 1:
+            return ((214, 198, 170) if q.i % 2 else (40, 8, 8)), False
+        return material("scab", q)
     # ---- the Chain Wraith
     if m == "shroud":
         return folds(q, (58, 52, 64), 4), False
@@ -356,6 +379,52 @@ def ash_husk(m):
         m.box(f"{side}_leg", "claw", 0.5, 11, -4, 1, 1, 1)
 
 
+def ashen_wretch(m):
+    """A starved scavenger of the shore: hunched almost double over arms longer than its legs, knuckles in the ash, the
+    spine standing out in hooks and its own dry hide hanging off its back in torn layers."""
+    m.part("body", None, (0, 15, 1), (0.75, 0, 0))
+    m.box("body", "scab", -3.5, -10, -2.5, 7, 6, 5)  # the chest, all rib
+    m.box("body", "ribs", -3, -9, -3, 6, 4, 1)
+    m.box("body", "ash_dim", -2, -4, -1.5, 4, 5, 3)  # the sunken belly
+    m.box("body", "scab", -2.5, 0, -2, 5, 2, 4)  # the hips
+    for k, y in enumerate((-10, -8, -6, -4, -2)):  # the spine in hooks
+        m.box("body", "bone", -0.5, y, 2, 1, 1, 2 + (k < 3))
+        m.box("body", "claw", -0.5, y - 1, 3 + (k < 3), 1, 1, 1)
+    # the loose hide: two layers off the shoulders, parted by the spine, and a strip off each hip
+    for side, sx in sides():
+        m.part(f"{side}_hide", "body", (0.8 * sx, -9.5, 2.6), (0.18, 0, -0.14 * sx))
+        m.box(f"{side}_hide", "flap", m_(sx, -5, 5), 0, 0, 5, 9, 0)
+        m.part(f"{side}_hide_low", f"{side}_hide", (0, 4, 0.2), (0.28, 0, -0.1 * sx))
+        m.box(f"{side}_hide_low", "flap", m_(sx, -4, 4), 0, 0, 4, 9, 0)
+        m.part(f"{side}_flap", "body", (3.6 * sx, -9.5, 0), (0.15, 0, -0.5 * sx))
+        m.box(f"{side}_flap", "flap", m_(sx, -0.5, 1), 0, -2, 1, 8, 4)
+        m.box("body", "flap", m_(sx, -3, 2), 1, 0, 2, 6, 0)
+    m.part("head", "body", (0, -10, -2), (-0.75, 0, 0))
+    m.box("head", "scab", -2.5, -4, -3.5, 5, 5, 5)
+    m.box("head", "ash_dim", -3, -3.5, -4, 6, 1, 1)  # the brow
+    m.box("head", "snout", -2, -2, -7.5, 4, 3, 4)
+    m.part("jaw", "head", (0, 1, -3), (0.4, 0, 0))
+    m.box("jaw", "jaw", -1.5, 0, -4.5, 3, 1, 5)
+    for side, sx in sides():
+        m.part(f"{side}_ear", "head", (2.2 * sx, -3.5, -0.5), (-0.25, 0, 0.55 * sx))
+        m.box(f"{side}_ear", "ear", m_(sx, -0.5, 1), -5, -0.5, 1, 5, 2)
+        m.box("head", "claw", m_(sx, -2, 1), 1, -7, 1, 2, 1)  # tusks
+        m.part(f"{side}_arm", "body", (4.4 * sx, -9, -0.5), (-0.55, 0, -0.08 * sx))
+        m.box(f"{side}_arm", "scab", -1, -1, -1, 2, 8, 2)
+        m.box(f"{side}_arm", "scab", -1.5, -2, -1.5, 3, 3, 3)  # the shoulder
+        m.box(f"{side}_arm", "bone", -1.5, 6, -1, 3, 1, 3)  # the elbow
+        m.box(f"{side}_arm", "ash_dim", -1, 7, -1, 2, 6, 2)
+        m.box(f"{side}_arm", "scab", -2, 12, -1.5, 4, 2, 3)  # the knuckled hand
+        for fx in (-2, -0.5, 1):
+            m.box(f"{side}_arm", "claw", fx, 13, -3.5, 1, 1, 3)  # claws along the ground
+        m.part(f"{side}_leg", None, (2.2 * sx, 16, 2))
+        m.box(f"{side}_leg", "scab", -1.5, -1, -2.5, 3, 5, 4)  # the folded thigh
+        m.box(f"{side}_leg", "ash_dim", -1, 3, 0, 2, 5, 2)
+        m.box(f"{side}_leg", "ash_dim", -1.5, 7, -2, 3, 1, 3)
+        m.box(f"{side}_leg", "claw", -1.5, 7, -3, 1, 1, 1)
+        m.box(f"{side}_leg", "claw", 0.5, 7, -3, 1, 1, 1)
+
+
 def chain_wraith(m):
     """A gaoler's ghost: a deep hood and rags over nothing, an iron collar with its lock, a ring of keys, and from both
     shackled wrists a chain of real links ending in a spiked weight."""
@@ -528,7 +597,8 @@ def gatewarden(m):
 
 
 # per creature: name, shape, texture size
-CREATURES = {"ash_husk": ("Ash Husk", ash_husk, (128, 128)), "chain_wraith": ("Chain Wraith", chain_wraith, (128, 128)),
+CREATURES = {"ash_husk": ("Ash Husk", ash_husk, (128, 128)), "ashen_wretch": ("Ashen Wretch", ashen_wretch, (128, 128)),
+             "chain_wraith": ("Chain Wraith", chain_wraith, (128, 128)),
              "bloodbound_knight": ("Bloodbound Knight", bloodbound_knight, (128, 128)),
              "eye_acolyte": ("Eye Acolyte", eye_acolyte, (128, 128)),
              "gatewarden": ("The Gatewarden", gatewarden, (256, 256))}
