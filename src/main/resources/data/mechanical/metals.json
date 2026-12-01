@@ -51,6 +51,7 @@
       "density": 10.49,
       "color": "F4F6FF",
       "melts": {
+        "mechanical:leaded_cupel": 22,
         "mechanical:silver_ingot": 200,
         "mechanical:silver_nugget": 22,
         "mechanical:silver_block": 1800

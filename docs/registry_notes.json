@@ -4681,15 +4681,15 @@
     "text": "Blyglans i deepslate (järnåldern). Som [[galena_ore]] men hårdare. **Kräver Bronze Pickaxe**. Ger 1 [[raw_galena]]."
   },
   "raw_galena": {
-    "text": "Rå blyglans från [[galena_ore]]. Smälts i [[kiln]] vid **800°** (Charcoal räcker, inga Bellows) → 1 [[lead_ingot]] (20 s).",
+    "text": "Rå blyglans från [[galena_ore]]. Smälts i [[high_furnace_front]] (300 mB Lead) och gjuts till [[lead_ingot]]; kilnen bakar den inte.",
     "category": "materials"
   },
   "lead_ingot": {
-    "text": "Bly ur [[raw_galena]] (Clay Kiln, 800°). + Bone Meal (formlöst) → [[leaded_cupel]], som ger silver. Blyet behövs senare till rör och batterier (ång- och elåldern).",
+    "text": "Bly ur [[raw_galena]] (High Furnace). + Bone Meal (formlöst) → [[leaded_cupel]], som ger silver. Blyet behövs senare till rör och batterier (ång- och elåldern).",
     "category": "materials"
   },
   "leaded_cupel": {
-    "text": "[[lead_ingot]] + Bone Meal (formlöst): en kupell av benaska med bly i. Bränns i [[kiln]] vid **1000°** (Charcoal + Bellows): benaskan suger upp blyet och kvar blir 1 [[silver_nugget]] (30 s). **Kupellering**: blyet går åt.",
+    "text": "[[lead_ingot]] + Bone Meal (formlöst): en kupell av benaska med bly i. Smälts i [[high_furnace_front]] vid **1000°**: benaskan suger upp blyet och kvar blir 22 mB Silver (en [[silver_nugget]]). **Kupellering**: blyet går åt.",
     "category": "materials"
   },
   "silver_nugget": {

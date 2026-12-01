@@ -135,9 +135,7 @@ public class KilnBlockEntity extends BaseContainerBlockEntity {
             new Recipe(s -> s.is(Chemistry.GYPSUM_POWDER.get()), 1, () -> Chemistry.PLASTER_OF_PARIS.get(), 300, Chemistry.PLASTER_TEMP),
             // roof tiles (Masonry): fired hotter than a brick
             new Recipe(s -> s.is(Masonry.UNFIRED_ROOF_TILE.get()), 1, () -> Masonry.FIRED_ROOF_TILE.get(), 400, Masonry.ROOF_TILE_TEMP),
-            // Iron Age ores (IronOres): lead, cupellation (silver); gold melts in the High Furnace only
-            new Recipe(s -> s.is(IronOres.RAW_GALENA.get()), 1, () -> IronOres.LEAD_INGOT.get(), 400, IronOres.LEAD_TEMP),
-            new Recipe(s -> s.is(IronOres.LEADED_CUPEL.get()), 1, () -> IronOres.SILVER_NUGGET.get(), 600, IronOres.CUPEL_TEMP),
+            // lead, silver and gold ores melt in the High Furnace only (IronOres), never baked to an ingot here
             new Recipe(s -> s.is(Ironworking.UNFIRED_CLAY_HAMMER_HEAD_MOLD.get()), 1, () -> Ironworking.CLAY_HAMMER_HEAD_MOLD_ITEM.get(), 400, 600),
             new Recipe(s -> s.is(Ironworking.UNFIRED_CLAY_ANVIL_MOLD.get()), 1, () -> Ironworking.CLAY_ANVIL_MOLD_ITEM.get(), 600, 600),
             // the High Furnace (HighFurnace): its tuyere mold, and silica bricks fired at 1250° (bellows)

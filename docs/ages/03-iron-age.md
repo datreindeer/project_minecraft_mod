@@ -267,9 +267,9 @@ Alla fyra hör till järnåldern. Kod: `IronOres` (block, items, gametest `iron_
 | **Galena Ore**, **Deepslate Galena Ore** | Ådror (storlek 8) i sten och deepslate i hela Overworld: 8 försök per chunk, y −48 till 80 (trapets, flest kring y 16). Lite ovanligare än järn. **Kräver Bronze Pickaxe** (`mechanical:needs_bronze_tool`, som Iron Ore). Hårdhet 3 / 4,5. |
 | **Raw Galena** | 1 per block (Fortune hjälper), blocket med Silk Touch. |
 | **Stora galenaådror** | y −32 till 16, i Limestone, med klumpar av **Raw Galena Block** (9 Raw Galena ↔ 1 block, kräver Bronze Pickaxe, ger sig själv). Järnådror ligger i Tuff (y −48 till −8), guldådror i Quartzite (y −62 till −36). Se `02-bronze-age.md` "Stora malmådror". |
-| **Lead Ingot** | Raw Galena i **Clay Kiln vid 800°**, 20 s. 800° är Charcoals naturliga max, så bly går **utan Bellows**. |
+| **Lead Ingot** | Raw Galena smälts i **High Furnace** (300 mB Lead) och gjuts i Iron Ingot Mold (inte i Clay Kiln). |
 | **Leaded Cupel** | Lead Ingot + Bone Meal (formlöst): en kupell av benaska med blyet i. |
-| **Silver Nugget** | Leaded Cupel i **Clay Kiln vid 1000°** (Charcoal + Bellows), 30 s → 1 Silver Nugget. **Kupellering**: blyet sugs upp av benaskan och går åt. |
+| **Silver** | Leaded Cupel smälts i **High Furnace vid 1000°** → 22 mB Silver (gjuts till nugget/tacka). **Kupellering**: blyet sugs upp av benaskan och går åt. |
 | **Silver Ingot** | 9 Silver Nugget (3×3), och tillbaka till 9. |
 | **Lead Nugget** | 9 ↔ 1 Lead Ingot; rest under en tacka ur tråg, 18 ur Iron Nugget Mold, 22 mB i High Furnace (v0.209.0). |
 | **Silver Block** | 9 Silver Ingot ↔ 1 block, eller gjutet i Foundry Basin (1800 mB) (v0.209.0). |
@@ -535,7 +535,7 @@ Inga öppna beslut just nu: rostning (sämre, inte oanvändbar), malmerna (alla 
 | Crossbow (vanilla) | Item | **Byggd.** Tool Station: Iron Crossbow Prod + sträng + stock |
 | Steel Ingot | Item | Wrought Iron + Charcoal, cementering |
 | Galena Ore, Deepslate Galena Ore | Block | **Byggd.** Bronze Pickaxe, ger Raw Galena |
-| Raw Galena, Lead Ingot | Items | **Byggd.** Kiln 800° |
+| Raw Galena, Lead Ingot | Items | **Byggd.** High Furnace |
 | Leaded Cupel, Silver Nugget, Silver Ingot | Items | **Byggd.** Kupellering vid 1000°, 9 nuggets = 1 tacka |
 | Limestone, Flux | Block/Item | **Byggd.** Stone Anvil: 1 → 2 Flux, taggen `mechanical:flux` |
 | Polished Limestone, Limestone Bricks, Chiseled Limestone (Bricks), slabs/stairs/walls | Block | **Byggd.** Vanilla Tuff-recept, Bronze Chisel |
