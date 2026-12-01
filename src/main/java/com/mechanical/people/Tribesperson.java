@@ -98,6 +98,7 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
     /** A Trader Caravan member's kind (TraderKinds id, "" for everyone else), for the skins. */
     private static final EntityDataAccessor<String> KIND = SynchedEntityData.defineId(Tribesperson.class, EntityDataSerializers.STRING);
     /** A child of a camp's family (growing tribes phase 6): half size, no work, grows up after Families.GROW_DAYS. */
+    private static final EntityDataAccessor<Boolean> DOWN = SynchedEntityData.defineId(Tribesperson.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> CHILD = SynchedEntityData.defineId(Tribesperson.class, EntityDataSerializers.BOOLEAN);
     /** A child's birth day and the parent it keeps to. */
     long bornDay = -1;
@@ -451,6 +452,7 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new FleeThreatGoal(this));
+        goalSelector.addGoal(1, new ReviveMateGoal(this));
         goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.BreakDoorGoal(this, d -> true) {
             @Override
             public boolean canUse() {
@@ -598,7 +600,16 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         if (source.getEntity() instanceof Tribesperson) return false; // no friendly fire (stray arrows)
         if (source.is(DamageTypes.CAMPFIRE)) return false;
-        boolean hurt = super.hurtServer(level, source, damage);
+        boolean hurt;
+        if (isDowned()) {
+            // like a downed player: only players and raiders finish them, the rest (mobs, fire, falls) does nothing; /kill still kills
+            if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !(source.getEntity() instanceof Player) && !(source.getEntity() instanceof Tribesperson r && r.isRaider())) return false;
+            entityData.set(DOWN, false);
+            hurt = super.hurtServer(level, source, Float.MAX_VALUE);
+        } else if (damage >= getHealth() && raid == null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && hasMateToHelp()) {
+            goDown();
+            hurt = true;
+        } else hurt = super.hurtServer(level, source, damage);
         // fighting off raiders is no crime against their tribe
         if (hurt && source.getEntity() instanceof Player player && raid == null) angerGroup(player, level.getGameTime() + ANGER_TICKS, isBaby() ? Tribe.HIT_CHILD : Tribe.HIT);
         if (hurt && source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Player)) {
@@ -606,6 +617,50 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
             for (Tribesperson t : groupNearby(16)) if (t.getTarget() == null && t.isArmed()) t.setTarget(attacker);
         }
         return hurt;
+    }
+
+    // ---- downed (like players, clan.Downed): lie down instead of dying while a mate can come, bleed out after DOWN_TICKS ----
+
+    public static final int DOWN_TICKS = com.mechanical.clan.Downed.DOWN_TICKS;
+    private int downTicks;
+
+    public boolean isDowned() {
+        return entityData.get(DOWN);
+    }
+
+    private boolean hasMateToHelp() {
+        return !groupNearby(32).stream().noneMatch(t -> t != this && t.isAlive() && !t.isDowned() && !t.isBaby());
+    }
+
+    private void goDown() {
+        entityData.set(DOWN, true);
+        downTicks = 0;
+        setHealth(1.0F);
+        clearFire();
+        setTarget(null);
+        getNavigation().stop();
+        setPose(Pose.SLEEPING);
+    }
+
+    /** A mate got them up: back on their feet with the players' revive health. */
+    void getUp() {
+        entityData.set(DOWN, false);
+        setHealth(com.mechanical.clan.Downed.REVIVE_HEALTH);
+        setPose(Pose.STANDING);
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || isDowned();
+    }
+
+    private void tickDowned() {
+        if (getHealth() > 1.0F) setHealth(1.0F);
+        if (++downTicks >= DOWN_TICKS || !hasMateToHelp() && downTicks > 20) {
+            // bled out (or everyone who could help is gone): a real death
+            entityData.set(DOWN, false);
+            hurtServer((ServerLevel) level(), damageSources().genericKill(), Float.MAX_VALUE);
+        }
     }
 
     @Override
@@ -753,6 +808,11 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
         if (getTarget() == null) tendWounds(level);
         restock(level); // elders, and envoys of any role
         if (tradingPlayer != null && (now > tradeUntil || !stillValid(tradingPlayer))) tradingPlayer = null; // the trade screen has no close packet
+        if (isDowned()) {
+            if (getPose() != Pose.SLEEPING) setPose(Pose.SLEEPING);
+            tickDowned();
+            return;
+        }
         if (getPose() == Pose.CROUCHING && !isWorking()) setPose(Pose.STANDING);
         if (getPose() == Pose.SLEEPING && !isSleeping()) setPose(Pose.STANDING);
         // the player's swimming pose while swimming somewhere (FloatGoal keeps the head above water, so nobody drowns)
@@ -1285,6 +1345,7 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
         builder.define(IDLE, 0);
         builder.define(KIND, "");
         builder.define(CHILD, false);
+        builder.define(DOWN, false);
     }
 
     @Override
