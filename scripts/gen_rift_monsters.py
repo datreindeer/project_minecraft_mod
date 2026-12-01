@@ -412,7 +412,7 @@ def loot():
              "eye_acolyte": [entry(S + "runed_shard", 0.5), entry(S + "acolyte_mask", 0.08)],
              "gatewarden": [entry(S + "umbrite_ingot", None, 1, 2), entry(S + "gaol_key"),
                             entry(S + "runed_shard", None, 2, 4)],
-             "free_wretch": [entry(S + "wretch_fang", 0.6, 1, 2), entry(S + "ashen_hide", 0.3)]}
+             "free_wretch": [entry(S + "wretch_fang", 0.6, 1, 2)]}
     for cid, pools in drops.items():
         write(D / f"loot_table/entities/{cid}.json", {"type": "minecraft:entity", "pools": pools,
                                                      "random_sequence": f"{S}entities/{cid}"})
