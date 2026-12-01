@@ -513,7 +513,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         boolean guarding = fire != null && t.distanceToSqr(Vec3.atCenterOf(fire)) < com.mechanical.CampAge.RADIUS * com.mechanical.CampAge.RADIUS;
         if (!guarding && t.distanceToSqr(this) >= 12 * 12) return false;
         if (guarding && t instanceof Tribesperson other && other.raid != null && !inGroup(other)) return true;
-        return t instanceof Monster && !(t instanceof NeutralMob) || MonstersHuntPeople.huntsPeople(t) || !(t instanceof Tribesperson) && t instanceof Mob m && m.getTarget() instanceof Tribesperson;
+        return FleeThreatGoal.isHostile(t) || !(t instanceof Tribesperson) && t instanceof Mob m && m.getTarget() instanceof Tribesperson;
     }
 
     /** The player camp fire a visiting band gathered at (Neighbours.Visit#fire), or null when not visiting. */

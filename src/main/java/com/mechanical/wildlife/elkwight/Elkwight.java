@@ -47,6 +47,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 /**
+ * He attacks every creature he sees, not only players.
+ * <p>
  * The Elkwight (docs/elkwight-plan.md): a giant with an elk's head and a huge palmate antler crown (visual only; the
  * hitbox is the body, 1.2 x 3.6), a double-bladed rune axe in both hands. He waits asleep until a player comes within
  * {@link #WAKE_RANGE} blocks in sight, steps into his ruin (worldgen.ElkwightRuins#ruinAt), hurts him or calls {@link #wake()}; then he is fought with a
@@ -243,7 +245,12 @@ public class Elkwight extends WildAnimal implements com.mechanical.wildlife.unde
         if (!isAwake()) {
             if (tickCount % 10 == 0) {
                 Player near = level.getNearestPlayer(this, WAKE_RANGE);
+                LivingEntity other = prey();
                 if (near != null && fair(near) && hasLineOfSight(near) || someoneInRuin(level)) wake();
+                else if (other != null) {
+                    wake();
+                    setTarget(other);
+                }
                 else if (home != null && distanceToSqr(Vec3.atBottomCenterOf(home)) > 4) getNavigation().moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0.8);
             }
             return;
@@ -329,14 +336,33 @@ public class Elkwight extends WildAnimal implements com.mechanical.wildlife.unde
         return false;
     }
 
-    /** The player he fights: the current one while fair and near, else the nearest fair one in range. */
+    /**
+     * Who he fights: the nearest fair player in range comes first; the current target is kept while it lives and is near
+     * (but a creature gives way to a player); with neither, any creature he sees ({@link #prey}).
+     */
     private LivingEntity target() {
         LivingEntity t = getTarget();
         if (t != null && t.isAlive() && !(t instanceof Player p && (p.isSpectator() || p.isCreative() && t.level().players().contains(p)))
-                && distanceTo(t) < SLEEP_RANGE) return t;
+                && distanceTo(t) < SLEEP_RANGE) {
+            if (t instanceof Player || tickCount % 10 != 0) return t;
+        } else t = null;
         Player p = level().getNearestPlayer(getX(), getY(), getZ(), SLEEP_RANGE, e -> e instanceof Player pl && fair(pl));
-        setTarget(p);
-        return p;
+        if (p != null) scaleFor(fighters().size()); // he may have woken to a beast, unscaled
+        LivingEntity next = p != null ? p : t != null ? t : prey();
+        setTarget(next);
+        return next;
+    }
+
+    /**
+     * The nearest other creature he sees. Only those on the ground (not birds or fish he could never reach) and within
+     * {@link #WAKE_RANGE} of his home, so hunting never leads him off from his ruin.
+     */
+    private LivingEntity prey() {
+        BlockPos centre = home != null ? home : blockPosition();
+        return level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(WAKE_RANGE),
+                e -> !(e instanceof Player) && !(e instanceof Elkwight) && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
+                        && e.onGround() && e.canBeSeenAsEnemy() && e.blockPosition().closerThan(centre, WAKE_RANGE) && hasLineOfSight(e))
+                .stream().min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
     }
 
     private int crowd(double radius) {
