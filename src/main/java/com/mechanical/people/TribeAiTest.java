@@ -47,7 +47,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class TribeAiTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] NAMES = {"tribe_fire_path", "tribe_visit_sit", "tribe_night_camp", "tribe_night_home", "tribe_dig_out", "tribe_new_leader"};
+    private static final String[] NAMES = {"tribe_fire_path", "tribe_visit_sit", "tribe_night_camp", "tribe_night_home", "tribe_dig_out", "tribe_new_leader", "tribe_downed"};
 
     static {
         TEST_FUNCTIONS.register(NAMES[0], () -> TribeAiTest::firePath);
@@ -56,6 +56,7 @@ public final class TribeAiTest {
         TEST_FUNCTIONS.register(NAMES[3], () -> TribeAiTest::nightHome);
         TEST_FUNCTIONS.register(NAMES[4], () -> TribeAiTest::digOut);
         TEST_FUNCTIONS.register(NAMES[5], () -> TribeAiTest::newLeader);
+        TEST_FUNCTIONS.register(NAMES[6], () -> TribeAiTest::downed);
     }
 
     static void init(IEventBus modEventBus) {
@@ -65,7 +66,7 @@ public final class TribeAiTest {
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "tribe_ai"), new TestEnvironmentDefinition.AllOf(List.of()));
-        int[] ticks = {400, 600, 1200, 900, 600, 100};
+        int[] ticks = {400, 600, 1200, 900, 600, 100, 600};
         for (int i = 0; i < NAMES.length; i++) {
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, NAMES[i]));
             event.registerTest(Identifier.fromNamespaceAndPath(MODID, NAMES[i]), new FunctionGameTestInstance(key, TestArea.of(env, ticks[i], true)));
@@ -243,6 +244,20 @@ public final class TribeAiTest {
         other.discard();
         third.discard();
         h.succeed();
+    }
+
+    /** A tribe member hit to death lies down instead; a mate walks over and helps them up. A lone one dies. */
+    private static void downed(GameTestHelper h) {
+        floor(h);
+        UUID group = UUID.randomUUID();
+        Tribesperson hurt = person(h, TribeRole.GATHERER, new BlockPos(4, 1, 4), null, group, false);
+        Tribesperson mate = person(h, TribeRole.HUNTER, new BlockPos(12, 1, 12), null, group, true);
+        Tribesperson alone = person(h, TribeRole.FISHER, new BlockPos(14, 1, 2), null, UUID.randomUUID(), false);
+        alone.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 1000F);
+        h.assertTrue(!alone.isAlive(), "no mate: dies at once");
+        hurt.hurtServer(h.getLevel(), h.getLevel().damageSources().generic(), 1000F);
+        h.assertTrue(hurt.isAlive() && hurt.isDowned() && hurt.getPose() == net.minecraft.world.entity.Pose.SLEEPING, "lies down instead of dying");
+        h.succeedWhen(() -> h.assertTrue(hurt.isAlive() && !hurt.isDowned() && hurt.getHealth() == com.mechanical.clan.Downed.REVIVE_HEALTH, "a mate helps them up (alive " + hurt.isAlive() + ", down " + hurt.isDowned() + ", hp " + hurt.getHealth() + ", mate at " + mate.position() + " goals " + running(mate) + ")"));
     }
 
     private static void isElder(GameTestHelper h, Tribesperson t, String when) {
