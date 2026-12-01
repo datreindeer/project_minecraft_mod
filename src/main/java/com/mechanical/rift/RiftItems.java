@@ -5,10 +5,13 @@ import static com.mechanical.Mechanical.MODID;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -56,8 +59,14 @@ public final class RiftItems {
     public static final List<DeferredItem<Item>> MATERIALS = List.of(material("husk_marrow"), material("sunless_ash"),
             material("ichor_clot"), material("wraith_thread"), material("shackle_iron"), material("runed_shard"));
 
+    /** Common too: finds with no use yet, kept for later recipes, quests and trades. */
+    public static final List<DeferredItem<Item>> CURIOS = Stream.of("wretch_fang", "ashen_hide", "hollow_skull", "gallows_feather",
+            "weeping_eye", "ichor_vial", "bottled_whisper", "mourning_wax", "torn_litany", "tattered_banner", "gaol_key", "sunless_coin",
+            "acolyte_mask", "cracked_bell").map(RiftItems::material).toList();
+
     // ---- rare: the new metal ----
-    public static final DeferredItem<Item> UMBRITE_INGOT = ITEMS.registerSimpleItem("umbrite_ingot", p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<Item> UMBRITE_INGOT = ITEMS.registerSimpleItem("umbrite_ingot",
+            p -> lore(p.rarity(Rarity.RARE), "umbrite_ingot", ChatFormatting.DARK_GRAY));
     public static final DeferredItem<Item> UMBRITE_NUGGET = ITEMS.registerSimpleItem("umbrite_nugget", p -> p.rarity(Rarity.RARE));
 
     // ---- ultra rare: weapons ----
@@ -75,22 +84,19 @@ public final class RiftItems {
     // ---- ultra rare: staffs ----
     /** What a staff does to the creature its wielder looks at. */
     public enum Spell {
-        CINDER(16, 5.0F, 60, 250, 0xFF7A18, SoundEvents.FIRECHARGE_USE),
-        CHAIN(20, 2.0F, 100, 250, 0x7ADCD4, SoundEvents.TRIDENT_RETURN),
-        SUNLESS(32, 12.0F, 160, 150, 0xF8C024, SoundEvents.EVOKER_CAST_SPELL);
+        CINDER(16, 5.0F, 60, 250),
+        CHAIN(20, 2.0F, 100, 250),
+        SUNLESS(32, 12.0F, 160, 150);
 
         final double range;
         final float damage;
-        final int cooldown, uses, colour;
-        final SoundEvent sound;
+        final int cooldown, uses;
 
-        Spell(double range, float damage, int cooldown, int uses, int colour, SoundEvent sound) {
+        Spell(double range, float damage, int cooldown, int uses) {
             this.range = range;
             this.damage = damage;
             this.cooldown = cooldown;
             this.uses = uses;
-            this.colour = colour;
-            this.sound = sound;
         }
     }
 
@@ -130,17 +136,78 @@ public final class RiftItems {
                     target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60), player);
                 }
             }
-            Vec3 from = player.getEyePosition().add(player.getLookAngle()).subtract(0, 0.2, 0), to = target.getBoundingBox().getCenter();
-            int steps = (int) (from.distanceTo(to) * 3) + 1;
-            for (int i = 0; i <= steps; i++) {
-                Vec3 at = from.lerp(to, (double) i / steps);
-                server.sendParticles(new DustParticleOptions(spell.colour, 1.1F), at.x, at.y, at.z, 1, 0.03, 0.03, 0.03, 0);
-            }
-            server.playSound(null, player.blockPosition(), spell.sound, SoundSource.PLAYERS, 1.0F, 0.9F);
+            effects(server, spell, player, target);
             player.getCooldowns().addCooldown(stack, spell.cooldown);
             stack.hurtAndBreak(1, player, hand);
             return InteractionResult.SUCCESS;
         }
+    }
+
+    // ---- how the magic looks and sounds ----
+
+    /** Each spell's own beam from the staff to the struck creature, what bursts there, and its voice at both ends. */
+    private static void effects(ServerLevel level, Spell spell, Player caster, LivingEntity target) {
+        Vec3 from = caster.getEyePosition().add(caster.getLookAngle()).subtract(0, 0.2, 0), to = target.getBoundingBox().getCenter();
+        Vec3 along = to.subtract(from).normalize();
+        Vec3 side = along.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 up = side.cross(along);
+        int steps = (int) (from.distanceTo(to) * 5) + 1;
+        for (int i = 0; i <= steps; i++) {
+            Vec3 at = from.lerp(to, (double) i / steps);
+            switch (spell) {
+                case CINDER -> { // a ragged tongue of fire, smoke curling off it
+                    dot(level, ParticleTypes.FLAME, at, 2, 0.06, 0.005);
+                    if (i % 4 == 0) dot(level, ParticleTypes.SMOKE, at.add(0, 0.12, 0), 1, 0.05, 0.01);
+                }
+                case CHAIN -> { // links: pale iron, each turned a quarter from the last, a soul wisp now and then
+                    Vec3 across = (i / 3) % 2 == 0 ? side : up;
+                    double bow = Math.sin((i % 3) * Math.PI / 2) * 0.12;
+                    dot(level, new DustParticleOptions(0x928A96, 0.7F), at.add(across.scale(bow)), 1, 0, 0);
+                    dot(level, new DustParticleOptions(0x57505C, 0.7F), at.subtract(across.scale(bow)), 1, 0, 0);
+                    if (i % 7 == 0) dot(level, ParticleTypes.SOUL_FIRE_FLAME, at, 1, 0.05, 0.01);
+                }
+                case SUNLESS -> { // a gold core with two black strands winding round it
+                    double turn = i * 0.55;
+                    Vec3 coil = side.scale(Math.cos(turn) * 0.22).add(up.scale(Math.sin(turn) * 0.22));
+                    dot(level, new DustParticleOptions(0xFFD458, 1.3F), at, 1, 0, 0);
+                    dot(level, new DustParticleOptions(0x1C0C10, 0.9F), at.add(coil), 1, 0, 0);
+                    dot(level, new DustParticleOptions(0x1C0C10, 0.9F), at.subtract(coil), 1, 0, 0);
+                }
+            }
+        }
+        switch (spell) {
+            case CINDER -> {
+                dot(level, ParticleTypes.LAVA, to, 8, 0.2, 0);
+                dot(level, ParticleTypes.FLAME, to, 30, 0.1, 0.12);
+                voice(level, caster, SoundEvents.BLAZE_SHOOT, 0.8F, 0.6F);
+                voice(level, target, SoundEvents.FIRECHARGE_USE, 1.0F, 0.7F);
+            }
+            case CHAIN -> {
+                dot(level, ParticleTypes.SOUL, to, 12, 0.35, 0.03);
+                voice(level, caster, SoundEvents.TRIDENT_RETURN, 1.0F, 0.5F);
+                voice(level, target, SoundEvents.ANVIL_LAND, 0.35F, 1.8F);
+            }
+            case SUNLESS -> { // the Eye opens on the struck one: a gold lid round a black pupil, square to the caster
+                for (int i = 0; i < 40; i++) {
+                    double a = i * Math.PI / 20;
+                    dot(level, new DustParticleOptions(0xFFD458, 1.2F), to.add(side.scale(Math.cos(a) * 1.1))
+                            .add(up.scale(Math.sin(a) * 0.55 * Math.abs(Math.sin(a)))), 1, 0, 0);
+                }
+                for (int i = -4; i <= 4; i++) dot(level, new DustParticleOptions(0x100408, 1.4F), to.add(up.scale(i * 0.1)), 2, 0.03, 0);
+                dot(level, ParticleTypes.END_ROD, to, 14, 0.1, 0.15);
+                voice(level, caster, SoundEvents.EVOKER_CAST_SPELL, 1.0F, 0.5F);
+                voice(level, target, SoundEvents.WITHER_SHOOT, 0.6F, 0.5F);
+            }
+        }
+    }
+
+    private static void dot(ServerLevel level, ParticleOptions particle, Vec3 at, int count, double spread, double speed) {
+        level.sendParticles(particle, at.x, at.y, at.z, count, spread, spread, spread, speed);
+    }
+
+    private static void voice(ServerLevel level, LivingEntity at, SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, at.getX(), at.getY(), at.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
     }
 
     /** Pulls {@code target} toward {@code to}; knockback resistance holds against it. */
@@ -182,23 +249,41 @@ public final class RiftItems {
                 || event.getHealthDamage() <= 0) return;
         ItemStack weapon = player.getMainHandItem();
         LivingEntity target = event.getEntity();
-        if (weapon.is(THIRSTING_BLADE.get())) player.heal(event.getHealthDamage() * THIRST);
-        else if (weapon.is(GAOLBREAKER.get())) drag(target, player, 0.8);
-        else if (weapon.is(EYEPIERCER.get())) {
+        if (!(target.level() instanceof ServerLevel level)) return;
+        Vec3 wound = target.getBoundingBox().getCenter();
+        if (weapon.is(THIRSTING_BLADE.get())) {
+            player.heal(event.getHealthDamage() * THIRST);
+            Vec3 mouth = player.getBoundingBox().getCenter();
+            for (int i = 0; i <= 10; i++) // blood drawn back to the wielder
+                dot(level, new DustParticleOptions(0xB40C18, 1.0F - i * 0.05F), wound.lerp(mouth, i / 10.0), 2, 0.07, 0);
+            voice(level, target, SoundEvents.HONEY_BLOCK_BREAK, 0.9F, 0.6F);
+        } else if (weapon.is(GAOLBREAKER.get())) {
+            drag(target, player, 0.8);
+            dot(level, ParticleTypes.CRIT, wound, 14, 0.25, 0.3);
+            voice(level, target, SoundEvents.ANVIL_LAND, 0.3F, 1.4F);
+        } else if (weapon.is(EYEPIERCER.get())) {
             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 160), player);
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 160), player);
+            dot(level, ParticleTypes.ENCHANTED_HIT, wound, 16, 0.3, 0.2);
+            dot(level, new DustParticleOptions(0xFFD458, 1.2F), target.getEyePosition(), 8, 0.2, 0);
+            voice(level, target, SoundEvents.AMETHYST_BLOCK_BREAK, 1.0F, 0.5F);
         }
     }
 
     // ---- registration ----
 
     private static DeferredItem<Item> material(String name) {
-        return ITEMS.registerSimpleItem(name);
+        return ITEMS.registerSimpleItem(name, p -> lore(p, name, ChatFormatting.DARK_GRAY));
+    }
+
+    /** The line of story under an item's name (lang key item.mechanical.&lt;key&gt;.lore). */
+    private static Item.Properties lore(Item.Properties p, String key, ChatFormatting colour) {
+        return p.component(DataComponents.LORE, new ItemLore(List.of(
+                Component.translatable("item.mechanical." + key + ".lore").withStyle(colour, ChatFormatting.ITALIC))));
     }
 
     private static Item.Properties unique(Item.Properties p, String loreKey) {
-        return p.rarity(Rarity.EPIC).fireResistant().component(DataComponents.LORE, new ItemLore(List.of(
-                Component.translatable("item.mechanical." + loreKey + ".lore").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC))));
+        return lore(p.rarity(Rarity.EPIC).fireResistant(), loreKey, ChatFormatting.DARK_PURPLE);
     }
 
     private static DeferredItem<Staff> staff(String name, Spell spell) {

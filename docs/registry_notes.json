@@ -10752,5 +10752,61 @@
   "flawless_eyestone": {
     "text": "En felfri [[eyestone]]. Ger mycket större bonus i smycken.",
     "category": "materials"
+  },
+  "wretch_fang": {
+    "text": "En huggtand från en Rift Wretch. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "ashen_hide": {
+    "text": "Sprucken, askgrå hud. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "hollow_skull": {
+    "text": "En behornad skalle med en glöd kvar i ögonhålorna. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "gallows_feather": {
+    "text": "En svart, oljeglänsande fjäder. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "weeping_eye": {
+    "text": "Ett öga som fortfarande ser sig omkring. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "ichor_vial": {
+    "text": "Ichor i en förseglad flaska. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "bottled_whisper": {
+    "text": "En instängd viskning i en burk. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "mourning_wax": {
+    "text": "Ett svart ljus vars låga aldrig slocknar. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "torn_litany": {
+    "text": "En utriven sida ur en bönbok. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "tattered_banner": {
+    "text": "En trasig fana med borgens öga. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "gaol_key": {
+    "text": "En rostig fängelsenyckel. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "sunless_coin": {
+    "text": "Ett gammalt guldmynt präglat med ett slutet öga. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "acolyte_mask": {
+    "text": "En blek, sprucken mask efter en av Ögats tjänare. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
+  },
+  "cracked_bell": {
+    "text": "En sprucken klocka från Bell Tower. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "category": "materials"
   }
 }

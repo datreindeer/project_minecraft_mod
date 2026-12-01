@@ -4,6 +4,9 @@ Alla items finns i moden, men inget i spelet ger dem ännu. Rift Reliquary och d
 Id har namespace `mechanical:`. Zoner: 1 Ashen Shore, 2 Chain Bridges, 3 Outer Ward, 4 The Black Keep,
 5 Throne of the Eye.
 
+Pixelkonsten finns i `scripts/riftitem_art.py`. Mycket av den rör sig (blod, glöd, själar och ögon som blinkar), och
+varje stav och vapen har egna partiklar och ljud.
+
 Kod: `rift/RiftItems.java` (gemmen registreras i `Gemstones.RIFT`). Data och texturer: `scripts/gen_rift_items.py`,
 körs efter `gen_gemstones.py` och `gen_metals.py` och före `gen_unlocks.py`. Test: `rift_items`.
 
@@ -20,6 +23,27 @@ körs efter `gen_gemstones.py` och `gen_metals.py` och före `gen_unlocks.py`. T
 | `runed_shard` | Runed Shard | 3–5 | 30 %, 1–3 | magi, stavar |
 
 Råvarorna har inga recept ännu.
+
+## Vanliga: misc (ingen användning än)
+Sparade till framtida recept, quests och byten. Förslag: varje skrin har 35 % chans att ge 1–2 misc-föremål, dragna
+ur de som passar zonen. Taggen `mechanical:rift_curios` innehåller alla.
+
+| Id | Namn | Zoner |
+|---|---|---|
+| `wretch_fang` | Wretch Fang | 1–3 |
+| `ashen_hide` | Ashen Hide | 1–2 |
+| `gallows_feather` | Gallows Feather | 1–3 |
+| `ichor_vial` | Ichor Vial | 1–5 |
+| `hollow_skull` | Hollow Skull | 1–4 |
+| `weeping_eye` | Weeping Eye | 2–5 |
+| `bottled_whisper` | Bottled Whisper | 2–4 |
+| `gaol_key` | Rusted Gaol Key | 2–4 |
+| `cracked_bell` | Cracked Bell | 3 |
+| `mourning_wax` | Mourning Wax | 3–4 |
+| `tattered_banner` | Tattered Banner | 3–4 |
+| `sunless_coin` | Sunless Coin | 3–5 |
+| `acolyte_mask` | Acolyte's Mask | 3–5 |
+| `torn_litany` | Torn Litany | 4–5 |
 
 ## Vanliga: gemstones (som råstenar)
 Lägg bara råstenen i looten. Spelaren slipar den själv på Lapidary Wheel till slipad, Flawed eller Flawless.
