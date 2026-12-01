@@ -13,7 +13,8 @@ def ramp(*hexes):
     return {str(i + 1): rgb(h) for i, h in enumerate(hexes)}
 
 
-UMBRITE = ramp("0e0614", "241034", "44205c", "70388a", "b274c8")
+# black with warm glints; v / V: its ember seam, blood red to the Eye's orange (over X's violet, for Umbrite sprites only)
+UMBRITE = ramp("070305", "16090e", "29121a", "46202a", "8a4448")
 IRON = ramp("0a080c", "1e1a22", "36303a", "57505c", "928a96")
 BONE = ramp("3a2a26", "6e5a4a", "a89478", "d6c6a0", "f6eecc")
 ASH = ramp("120e12", "2a2228", "463a40", "6a5a5e", "9c8c88")
@@ -28,6 +29,8 @@ GEM_PAL = {"bleedstone": ramp("2c0010", "620420", "a60e24", "e23430", "ffa488"),
            "grave_onyx": ramp("040308", "121018", "24222e", "454258", "a6a2c8"),
            "eyestone": ramp("3c1002", "7e3002", "cc7006", "fab81e", "fff6a4")}
 
+EMBER_SEAM = {"v": "c4260a", "V": "ff8c1e"}
+
 # shared letters: details laid over a sprite's own ramp
 X = {"w": rgb("ffffff"), "k": rgb("050204"),
      "q": rgb("56000c"), "r": rgb("b40c18"), "R": rgb("ff4020"), "y": rgb("ffac28"), "Y": rgb("fff29a"),   # blood and fire
@@ -37,6 +40,7 @@ X = {"w": rgb("ffffff"), "k": rgb("050204"),
      "b": rgb("6e5a4a"), "B": rgb("c0ac88"), "C": rgb("f2e8c4"),                                          # bone
      "i": rgb("1e1a22"), "I": rgb("57505c"), "J": rgb("a49cac"),                                          # iron
      "a": rgb("180a0c"), "m": rgb("4a1a20"), "M": rgb("7c2c30")}                                          # old leather
+UMBRITE |= {k: rgb(v) for k, v in EMBER_SEAM.items()}
 
 BAD = []
 
@@ -596,7 +600,7 @@ SUN = [  # a sunburst of gold gone black at the tips round a living eye
     "....1v21........",
     "..11G21.........",
     "..1GG1.........."]
-SUN_PAL = {"1": rgb("1c0c10"), "2": rgb("241034"), "3": GOLD["2"], "4": GOLD["4"], "5": GOLD["5"]}
+SUN_PAL = {"1": rgb("1c0c10"), "2": UMBRITE["2"], "v": UMBRITE["v"], "3": GOLD["2"], "4": GOLD["4"], "5": GOLD["5"]}
 SPRITES["sunless_staff"] = ([draw(SUN, SUN_PAL, "sunless_staff")] * 10
                             + [draw(patched(SUN, {5: "......154YkRyy41"}), SUN_PAL)] * 5   # it glances aside
                             + [draw(SUN, SUN_PAL)] * 4

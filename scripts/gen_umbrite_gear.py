@@ -1,5 +1,5 @@
 """What is forged from Umbrite (rift/UmbriteGear.java): the hot ingot, plate, tool rod, tool heads, the dynamic tools and
-the armour. Textures are the Steel ones with their metal in the Umbrite Ingot's colours and its violet seam; wood is kept.
+the armour. Textures are the Steel ones with their metal in the Umbrite Ingot's colours and its ember seam; wood is kept.
 Writes textures, models, item definitions (not the dynamic tools': gen_tool_parts.py writes those), tags, lang and
 registry notes. Generator order: after gen_iron_age.py and gen_rift_items.py, before gen_tool_parts.py.
 Run: python scripts/gen_umbrite_gear.py
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from riftitem_art import UMBRITE, X
+from riftitem_art import UMBRITE, rgb
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -35,8 +35,29 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def vein(inside, length=7):
+    """One unbroken crack along the middle of a part: the longest shortest path through its inside pixels (8-connected),
+    cut to {length} round its middle."""
+    def walk(start):
+        back, todo = {start: None}, [start]
+        for p in todo:
+            for dx, dy in ((1, -1), (1, 0), (0, -1), (-1, 1), (-1, 0), (0, 1), (1, 1), (-1, -1)):
+                q = (p[0] + dx, p[1] + dy)
+                if q in inside and q not in back:
+                    back[q] = p
+                    todo.append(q)
+        path = [todo[-1]]
+        while back[path[-1]]:
+            path.append(back[path[-1]])
+        return path
+
+    best = max((walk(walk(p)[0]) for p in sorted(inside)), key=len, default=[])
+    cut = max(0, len(best) - length) // 2
+    return best[cut:cut + length]
+
+
 def umbrite(img, seam=True):
-    """The grey-blue metal in the Umbrite ramp, by brightness rank; browns (wood, leather) stay. A violet seam runs along
+    """The grey-blue metal in the Umbrite ramp, by brightness rank; browns (wood, leather) stay. An ember seam runs along
     the lit side."""
     out = img.convert("RGBA").copy()
     px = out.load()
@@ -47,9 +68,10 @@ def umbrite(img, seam=True):
     for p in steel:
         px[p] = UMBRITE[str(rank[p])]
     if seam:
-        lit = sorted((p for p in steel if rank[p] >= 4), key=lambda p: (p[0] - p[1], p))
-        for i in range(1, len(lit), 3):
-            px[lit[i]] = X["V" if i % 6 == 1 else "v"]
+        crack = vein({p for p in steel if all((p[0] + dx, p[1] + dy) in rank for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))})
+        for i, p in enumerate(crack):  # dim at both ends, hottest in the middle
+            heat = min(i, len(crack) - 1 - i)
+            px[p] = rgb("7a1204") if heat == 0 else UMBRITE["v"] if heat == 1 or i % 2 else UMBRITE["V"]
     return out
 
 
@@ -79,7 +101,7 @@ for part in PARTS:
     simple("umbrite_" + part)
     definition("umbrite_" + part)
 
-# the hot ingot: the cold one's first frame at forging heat (no violet: the heat drowns it)
+# the hot ingot: the cold one's first frame at forging heat
 glowing(Image.open(TEX / "umbrite_ingot.png").convert("RGBA").crop((0, 0, 16, 16))).save(TEX / "hot_umbrite_ingot.png")
 simple("hot_umbrite_ingot")
 definition("hot_umbrite_ingot")
@@ -99,14 +121,14 @@ for piece in ARMOR:
     simple("umbrite_" + piece)
     definition("umbrite_" + piece)
 
-# worn: plain dark plate with violet light in the visor and down the breast (the Sunless set is the one with gold)
+# worn: plain black plate with ember light in the visor and down the breast (the Sunless set is the one with gold)
 ENT = A / "textures/entity/equipment"
 for layer in ("humanoid", "humanoid_leggings"):
     out = umbrite(Image.open(ENT / layer / "steel.png"), seam=False)
     if layer == "humanoid":
-        for x, y, c in [(x, 11, "v") for x in (9, 10, 13, 14)] + [(23, y, "V" if y % 3 == 0 else "v") for y in range(22, 29)]:
+        for x, y, c in [(x, 10, "V" if x in (10, 13) else "v") for x in (9, 10, 13, 14)] + [(x, y, "V" if y in (24, 26) else "v") for y, x in enumerate((23, 23, 24, 24, 23, 23, 24), 22)]:
             if out.getpixel((x, y))[3]:
-                out.putpixel((x, y), X[c])
+                out.putpixel((x, y), UMBRITE[c])
     out.save(ENT / layer / "umbrite.png")
 w(A / "equipment/umbrite.json", {"layers": {k: [{"texture": M + "umbrite"}] for k in ("humanoid", "humanoid_leggings")}})
 

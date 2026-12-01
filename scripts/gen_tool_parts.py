@@ -53,7 +53,7 @@ PLANED, END_GRAIN = [(46, 28, 14), (78, 48, 22), (112, 72, 34), (146, 100, 48)],
 RODS = {"stick": (0, "minecraft:stick"), "tool_rod": (0, PLANED), "leather": (0, LEATHER),
         "bone_tool_rod": (1, "bone_tool_rod"), "copper_tool_rod": (1, "copper_tool_rod"),
         "bronze_tool_rod": (2, "bronze_tool_rod"), "iron_tool_rod": (3, "iron_tool_rod"), "steel_tool_rod": (4, "steel_tool_rod"),
-        "umbrite_tool_rod": (5, [(22, 14, 30), (48, 32, 68), (76, 54, 106), (110, 82, 150), (150, 112, 190)])}
+        "umbrite_tool_rod": (5, [(12, 5, 8), (28, 14, 19), (48, 26, 32), (78, 40, 46), (134, 70, 72)])}
 BINDINGS = {"twine": 0, "cordage": 0, "hide_glue": 0, "leather": 0, "sinew": 0, "bronze_plate": 2, "iron_plate": 3,
             "steel_plate": 4, "iron_tool_rod": 3, "umbrite_plate": 5}  # part id path -> tier
 
@@ -67,7 +67,7 @@ BIND = {"twine": [(96, 90, 78), (150, 144, 128), (225, 218, 196)],
         "iron_plate": [(46, 46, 52), (166, 168, 176), (226, 227, 231)],
         "steel_plate": [(28, 34, 44), (128, 144, 168), (202, 212, 226)],
         "iron_tool_rod": [(40, 40, 44), (148, 148, 154), (212, 212, 216)],
-        "umbrite_plate": [(20, 14, 26), (70, 52, 92), (150, 112, 190)]}
+        "umbrite_plate": [(12, 5, 8), (66, 28, 36), (204, 62, 20)]}
 WOOD = {"stick", "tool_rod", "leather"}
 
 # (namespace, name, default binding, default rod, overrides) — the dynamic recipes of ToolStationRecipes.ALL.

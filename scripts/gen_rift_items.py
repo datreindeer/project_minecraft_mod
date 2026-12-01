@@ -54,13 +54,13 @@ if lib.exists():
                 ingot.putpixel((x, y), UMBRITE[str(1 + min(4, lums.index(sum(p[:3])) * 5 // len(lums)))])
 else:  # without the library the committed texture's first frame is the base
     ingot = Image.open(ingot_path).convert("RGBA").crop((0, 0, 16, 16))
-SEAM = [(4, 10), (5, 9), (6, 9), (7, 8), (8, 8), (9, 7), (10, 7), (11, 6), (8, 9), (8, 10)]  # a vein of violet light
+SEAM = [(4, 10), (5, 9), (6, 9), (7, 8), (8, 8), (9, 7), (10, 7), (11, 6), (8, 9), (8, 10)]  # a vein of ember light
 seams = []
 for step in range(14):
     frame = ingot.copy()
     for i, at in enumerate(SEAM):
         if frame.getpixel(at)[3]:
-            frame.putpixel(at, {0: X["V"], 1: X["v"], 2: UMBRITE["4"]}.get(abs(i - step), UMBRITE["2"]))
+            frame.putpixel(at, {0: UMBRITE["V"], 1: UMBRITE["v"], 2: rgb("8a1604")}.get(abs(i - step), rgb("4e0c04")))  # never quite out
     seams.append(frame)
 SPRITES["umbrite_ingot"] = (seams, 3)
 
