@@ -17,6 +17,8 @@
     "mechanical:ichor",
     "mechanical:rift_reliquary",
     "mechanical:stable_waystone",
-    "mechanical:rift_way_home"
+    "mechanical:rift_way_home",
+    "mechanical:spirit_orb",
+    "mechanical:spirit_sigil"
   ]
 }

@@ -73,6 +73,9 @@ LINES = {
     "villager.nitwit": "Work? No, no. The weather is far too good for that.",
     "villager.child": "I am not supposed to talk to strangers!",
     "villager.armorer": "A dented breastplate is better than a dented chest. Remember that.",
+    "spawn_spirit.welcome": "Welcome, wanderer. You wake where the world began, beneath the old lights. The land is wide and "
+                            "the roads are long, and not one of them has known your step. Go and find them. When the dark "
+                            "finds you, the light here will call you home.",
     "villager.butcher": "Fresh cuts this morning. The smoke house never rests.",
     "villager.cartographer": "Every road leads somewhere. I like to know where.",
     "villager.cleric": "May the lamps keep burning for you.",

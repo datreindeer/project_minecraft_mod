@@ -468,6 +468,7 @@ public class Mechanical {
         com.mechanical.rift.RiftLift.init();
         com.mechanical.rift.RiftStones.init();
         com.mechanical.rift.RiftCreatures.init(modEventBus);
+        com.mechanical.worldgen.SpawnMonument.init(modEventBus);
         registerMissingBlockItems();
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);

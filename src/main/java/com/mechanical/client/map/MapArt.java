@@ -91,6 +91,13 @@ final class MapArt {
                 {"M-8 12 L-6 8 L6 8 L8 12 Z", "3a2a2e"},
                 {"M-5.5 8 L-5 -6 L-2 -12 L-0.8 -3 L-2 1 L0 8 Z M1.4 8 L0.4 1 L1.8 -3 L1 -9 L4.5 -7 L5.5 8 Z", "241419"},
                 {"M-0.8 -3 L1 -9 L1.8 -3 L0.4 1 L1.4 8 L0 8 L-2 1 Z", "e8321c"}});
+        // the world spawn: a stepped platform between two pillars, an orb of light on each and a bright one between them
+        shapes("world_spawn", new String[][] {
+                {"M-11 12 L-11 9 L-8 9 L-8 6 L8 6 L8 9 L11 9 L11 12 Z", "a9a294"},
+                {"M-7 6 L-7 -4 L-4 -4 L-4 6 Z M4 6 L4 -4 L7 -4 L7 6 Z", "d6cfbf"},
+                {"M-8 -4 L-8 -6 L-3 -6 L-3 -4 Z M3 -4 L3 -6 L8 -6 L8 -4 Z", "8f887a"},
+                {"M-7.7 -8.6 C-7.7 -11.5 -3.3 -11.5 -3.3 -8.6 C-3.3 -5.7 -7.7 -5.7 -7.7 -8.6 Z M3.3 -8.6 C3.3 -11.5 7.7 -11.5 7.7 -8.6 C7.7 -5.7 3.3 -5.7 3.3 -8.6 Z M-3.5 0 C-3.5 -4.7 3.5 -4.7 3.5 0 C3.5 4.7 -3.5 4.7 -3.5 0 Z", "9fe8ff"},
+                {"M-1.6 -1 C-1.6 -3.1 1.6 -3.1 1.6 -1 C1.6 1.1 -1.6 1.1 -1.6 -1 Z", "f2feff"}});
         // a walled town: roofs and a tower over a crenellated wall with its gate
         shapes("town", new String[][] {
                 {"M-10 1 L-6.5 -6 L-3 1 Z M3 1 L6.5 -6 L10 1 Z M-3.6 -6.5 L0 -12.5 L3.6 -6.5 Z", "b5533c"},
