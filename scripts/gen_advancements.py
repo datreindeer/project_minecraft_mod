@@ -2037,6 +2037,8 @@ TABS["wilderness"][1].extend([
     ("rift_keep", "rift_bridges", "mechanical:old_gilt", G, "Under the Black Keep",
      "Walk the whole of the Rift's one road: the shore, the bridges and the ruined ward, in at the gate under the Eye",
      by_code()),
+    ("rift_throne", "rift_keep", "mechanical:eye_core", C, "Before the Throne",
+     "Climb through the Black Keep to the Throne of the Eye, with nothing between you and what watches", by_code()),
 ])
 # nature that changes with time (docs/terrain-plan.md phases 5-7, worldgen/NatureClock and friends)
 TABS["wilderness"][1].extend([

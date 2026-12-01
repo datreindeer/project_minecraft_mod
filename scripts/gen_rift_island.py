@@ -5,6 +5,7 @@ above the Ichor) with the builders that drew the approved pictures (draw_rift_bl
 data/mechanical/rift/island.bin for rift/RiftIsland.java. Fails if the way cannot be walked from the arrival to every
 gate and quest place. Run: python scripts/gen_rift_island.py [--map picture.png]
 """
+import collections
 import gzip
 import json
 import math
@@ -19,6 +20,7 @@ import numpy as np
 import draw_rift_blocks as c
 import gen_rift_blocks as blocks
 import rift_keep
+import rift_keep_inside
 from draw_rift_concept import PATH, SHORTCUTS, SPURS, STACKS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,7 +45,10 @@ for quest, spurs in SPURS.items():
 
 
 class Isle:
+    c = c
+
     def __init__(self):
+        self.heights_to_reach = {}
         self.w = c.make_world(SIZE)
         self.rng = random.Random(1904)
         self.plan = rift_keep.Plan(c, self.w, OX, OZ, self.rng)
@@ -424,6 +429,8 @@ class Isle:
         self.ashen_shore()
         self.chain_bridges()
         self.outer_ward()
+        places, self.heights_to_reach = rift_keep_inside.way_through(self)
+        TARGETS.update({name: (*at, None) for name, at in places.items()})
         self.strew()
         self.clear_way()
         c.weather(self.w, waterline=c.SEA, high_soot=0.03, seed=21)
@@ -432,7 +439,7 @@ class Isle:
 
 # ---------------------------------------------------------------- can it be walked?
 
-def walkable(isle):
+def walkable(isle, start=None, goal=None, record=None):
     """Breadth first over the places one can stand, moving as a player does without building: a step or a jump up one
     block, down at most three, never through anything solid. Returns the reached feet positions."""
     w = isle.w
@@ -456,35 +463,56 @@ def walkable(isle):
             return not solid[x, y + 1, z] and not solid[x, y + 2, z]
         return bool(solid[x, y - 1, z]) and not solid[x, y, z] and not solid[x, y + 1, z] and not deadly[x, y, z]
 
-    ax, ay, az = isle.at(ARRIVAL[0], ARRIVAL[1], ARRIVAL[2] + 1)
-    assert stands(ax, ay, az), "the arrival is not a place to stand"
-    seen = {(ax, ay, az)}
+    if start is None:
+        start = isle.at(ARRIVAL[0], ARRIVAL[1], ARRIVAL[2] + 1)
+        assert stands(*start), "the arrival is not a place to stand"
+    seen = {start}
     queue = deque(seen)
     while queue:
         x, y, z = queue.popleft()
         for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             for dy in (0, 1, -1, -2, -3):
                 n = (x + dx, y + dy, z + dz)
-                if n in seen or not stands(*n):
+                if not stands(*n) or (record is None and n in seen):
                     continue
                 if dy > 0 and solid[x, y + 2, z]:
                     continue
+                if record is not None:  # every move counts, also onto places already found
+                    record[n].append((x, y, z))
+                    if n in seen:
+                        break
                 seen.add(n)
+                if n == goal:
+                    return seen
                 queue.append(n)
                 break
     return seen
 
 
-def check(isle, seen):
+def check(isle):
+    """Walks the whole island. Fails if a gate or quest place cannot be reached and walked home from. Returns the spots
+    walked and, among them, the traps: spots one can get to (by dropping) with no way back, which the game must know."""
+    edges = collections.defaultdict(list)  # to -> where one came from
+    seen = walkable(isle, record=edges)
+    home = isle.at(ARRIVAL[0], ARRIVAL[1], ARRIVAL[2] + 1)
+    back, queue = {home}, deque([home])
+    while queue:
+        for came in edges[queue.popleft()]:
+            if came not in back:
+                back.add(came)
+                queue.append(came)
     columns = {}
-    for x, y, z in seen:
+    for x, y, z in back:
         columns.setdefault((x - OX, z - OZ), []).append(y - c.SEA)
     missing = []
     for name, (x, z, _h) in TARGETS.items():
-        if not any((x + dx, z + dz) in columns for dx in range(-3, 4) for dz in range(-3, 4)):
+        need = isle.heights_to_reach.get(name)
+        if not any(need is None or any(abs(h - need - 1) <= 1 for h in columns[(x + dx, z + dz)])
+                   for dx in range(-3, 4) for dz in range(-3, 4) if (x + dx, z + dz) in columns):
             near = min(columns, key=lambda p: math.hypot(p[0] - x, p[1] - z))
-            missing.append(f"{name} at {(x, z)}: walked no closer than {near}")
-    assert not missing, "the way cannot be walked to:\n  " + "\n  ".join(missing)
+            missing.append(f"{name} at {(x, z)}: walked there and home no closer than {near}")
+    assert not missing, "the way cannot be walked:\n  " + "\n  ".join(missing)
+    return seen, seen - back
 
 
 # ---------------------------------------------------------------- writing it out
@@ -534,7 +562,7 @@ def state(name):
     return M + f"{block}[facing={way},part={part},emblem={emblem}]"
 
 
-def export(isle):
+def export(isle, traps):
     """Every block anyone could ever see (the buried ones are left out), the lamps' hidden lights, and the great
     chains' ends. Positions are the game's, from the island's middle: x east, y from the world's floor, z south."""
     w = isle.w
@@ -578,7 +606,9 @@ def export(isle):
     top = max(y for _x, y, _z in cells)
     assert top < 320, f"the island reaches y {top}, above the world"
     point = lambda p: [round(p[0] - OX, 2), round(p[1] - c.SEA + GAME_SEA, 2), round(-(p[2] - OZ), 2)]
-    head = json.dumps({"palette": [b for b, _ in sorted(palette.items(), key=lambda kv: kv[1])],
+    # feet cells with no way home, in the game's terms, three numbers each
+    lost = [v for x, y, z in sorted(traps) for v in (x - OX, y - c.SEA + GAME_SEA, -(z - OZ))]
+    head = json.dumps({"traps": lost, "palette": [b for b, _ in sorted(palette.items(), key=lambda kv: kv[1])],
                        "chains": [{"from": point(a), "to": point(b), "sag": round(sag, 2), "link": link}
                                   for a, b, sag, link in w.chains]}).encode()
     # nearest the arrival first, a column of a chunk at a time, so one can walk while the rest rises
@@ -639,15 +669,15 @@ def silhouette():
 
 def main():
     isle = Isle().build()
-    seen = walkable(isle)
+    seen, traps = check(isle)
     if "--map" in sys.argv:
-        map_picture(isle, seen, sys.argv[sys.argv.index("--map") + 1])
-    check(isle, seen)
-    count, states, extent = export(isle)
+        map_picture(isle, seen - traps, sys.argv[sys.argv.index("--map") + 1])
+    count, states, extent = export(isle, traps)
     silhouette()
     print(f"{OUT.relative_to(ROOT)}: {count} blocks, {states} states, x {extent[0]}..{extent[1]}, "
           f"z {extent[2]}..{extent[3]}, top y {extent[4]}, {OUT.stat().st_size // 1024} KB; "
-          f"{len(TARGETS)} places walkable ({len(seen)} spots), {len(isle.w.chains)} great chains")
+          f"{len(TARGETS)} places walkable there and back ({len(seen) - len(traps)} spots, {len(traps)} traps), "
+          f"{len(isle.w.chains)} great chains")
 
 
 if __name__ == "__main__":

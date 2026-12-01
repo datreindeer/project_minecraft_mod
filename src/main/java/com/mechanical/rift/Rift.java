@@ -81,7 +81,7 @@ public final class Rift {
     /** Where each one last stood firmly, to be set back there: the way is long, the arrival far behind. */
     private static final Map<UUID, Vec3> FOOTING = new HashMap<>();
     /** How far north of the island's middle the Chain Bridges and the Keep Gate lie. */
-    private static final int BRIDGES_NORTH = 118, KEEP_GATE_NORTH = 386;
+    private static final int BRIDGES_NORTH = 118, KEEP_GATE_NORTH = 386, THRONE_UP = 180;
     public static final float PULL_DAMAGE = 4.0F;
     /** A second touch this soon (in ticks) after the first takes you through. */
     private static final int CONFIRM_MIN = 10, CONFIRM_MAX = 200;
@@ -217,12 +217,14 @@ public final class Rift {
         BlockPos c = centre(island);
         ServerLevel level = (ServerLevel) player.level();
         boolean under = level.getBlockState(BlockPos.containing(player.getEyePosition())).is(ICHOR.get());
-        if (!under && player.getY() >= c.getY() - DEPTH && RiftIsland.holds(player.getX() - c.getX(), player.getZ() - c.getZ())) {
+        boolean trapped = player.onGround() && RiftIsland.trapped(level.getServer(), island, player.blockPosition());
+        if (!under && !trapped && player.getY() >= c.getY() - DEPTH && RiftIsland.holds(player.getX() - c.getX(), player.getZ() - c.getZ())) {
             if (player.onGround() && player.tickCount % 20 == 0 && !level.getBlockState(player.getOnPos()).is(ICHOR.get()))
             {
                 FOOTING.put(player.getUUID(), player.position());
                 if (c.getZ() - player.getZ() > BRIDGES_NORTH) FirePit.award(player, "wilderness/rift_bridges");
                 if (c.getZ() - player.getZ() > KEEP_GATE_NORTH) FirePit.award(player, "wilderness/rift_keep");
+                if (player.getY() - c.getY() >= THRONE_UP) FirePit.award(player, "wilderness/rift_throne");
             }
             return;
         }

@@ -10,6 +10,9 @@ import com.google.gson.JsonParser;
 import com.mechanical.Mechanical;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -36,8 +39,11 @@ public final class RiftIsland {
     /** The island's reach from its middle (blocks), north being negative z: beyond it the island takes you back. */
     public static final int WEST = -135, EAST = 135, NORTH = -640, SOUTH = 30;
 
-    /** @param blocks four values to a block: x and z from the island's middle, y from the world's floor, state */
-    public record Plan(BlockState[] palette, short[] blocks) {
+    /**
+     * @param blocks four values to a block: x and z from the island's middle, y from the world's floor, state
+     * @param traps feet cells one can drop to with no way back (as BlockPos longs, x and z from the island's middle)
+     */
+    public record Plan(BlockState[] palette, short[] blocks, LongSet traps) {
         public int size() {
             return blocks.length / 4;
         }
@@ -51,7 +57,12 @@ public final class RiftIsland {
         try (var in = new DataInputStream(new GZIPInputStream(server.getResourceManager().getResourceOrThrow(id).open()))) {
             byte[] head = new byte[in.readInt()];
             in.readFully(head);
-            var states = JsonParser.parseString(new String(head, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonArray("palette");
+            var json = JsonParser.parseString(new String(head, StandardCharsets.UTF_8)).getAsJsonObject();
+            var states = json.getAsJsonArray("palette");
+            var lost = json.getAsJsonArray("traps");
+            LongSet traps = new LongOpenHashSet(lost.size() / 3);
+            for (int i = 0; i < lost.size(); i += 3)
+                traps.add(BlockPos.asLong(lost.get(i).getAsInt(), lost.get(i + 1).getAsInt(), lost.get(i + 2).getAsInt()));
             var lookup = server.registryAccess().lookupOrThrow(Registries.BLOCK);
             BlockState[] palette = new BlockState[states.size()];
             for (int i = 0; i < palette.length; i++) {
@@ -63,7 +74,7 @@ public final class RiftIsland {
             }
             short[] blocks = new short[in.readInt() * 4];
             for (int i = 0; i < blocks.length; i++) blocks[i] = in.readShort();
-            return plan = new Plan(palette, blocks);
+            return plan = new Plan(palette, blocks, traps);
         } catch (IOException e) {
             throw new UncheckedIOException("The Rift's island is missing: " + id, e);
         }
@@ -72,6 +83,12 @@ public final class RiftIsland {
     /** The island's size once it has been read; until then any begun island counts as unfinished. */
     static int size() {
         return plan == null ? Integer.MAX_VALUE : plan.size();
+    }
+
+    /** Whether feet at {@code feet} on island {@code n} stand somewhere there is no walking home from. */
+    static boolean trapped(MinecraftServer server, int n, BlockPos feet) {
+        BlockPos middle = Rift.centre(n);
+        return plan(server).traps().contains(BlockPos.asLong(feet.getX() - middle.getX(), feet.getY(), feet.getZ() - middle.getZ()));
     }
 
     /** Whether a place this far from an island's middle is still the island's. */

@@ -3844,6 +3844,18 @@ Varje stam får nu en riktig ö, ungefär 600 × 240 block, i stället för den 
   havet: ta bort dimensionens mapp `dimensions/mechanical/rift` så skapas den på nytt.
 - Nya advancements: Over the Black Blood och Under the Black Keep.
 
+## The Rift: borgen inifrån (v0.276.0, fas 5 av TODO #19)
+
+Vägen fortsätter in genom Keep Gate: en yttre gård, **Great Hall** med pelare, banér och lyktor i kedjor,
+**skattkammaren** i väster (där The Warden's Lost Sigil ska ligga), ramper upp till **East Tower**, en trappa inne i
+tornet, **High Bridge**, en avsats runt **The Great Tower** och till sist **Throne of the Eye**: en öppen arena med
+åtta pelare att gömma sig bakom och tronen i norr. Bossen kommer i fas 7.
+
+- Generatorn kontrollerar att alla portar, questplatser och tronen går att nå **och gå hem ifrån**.
+- **Fickor:** platser man kan hoppa ned till utan väg tillbaka (cirka 10 000 rutor) sparas i öfilen. Landar du på en
+  dras du tillbaka till där du senast stod säkert, med lite skada.
+- Nytt advancement: Before the Throne.
+
 ## Skills och Total Level (v0.249.0)
 
 Vanillas Level är borta. XP-mätaren visar **Total Level** (summan av alla skills egna levels, utan smyckesbonus),

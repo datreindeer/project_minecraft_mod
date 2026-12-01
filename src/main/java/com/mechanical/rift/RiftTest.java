@@ -202,6 +202,16 @@ public final class RiftTest {
         h.assertTrue(player.getHealth() < health, "and it hurts");
         h.assertTrue(!player.getAbilities().mayBuild, "his hands cannot build");
 
+        // down in a pocket there is no walking out of: the island fetches him
+        var trap = RiftIsland.plan(server).traps().longStream().mapToObj(BlockPos::of).filter(t -> t.getY() < 110).findAny().orElseThrow();
+        BlockPos lost = Rift.centre(island).atY(0).offset(trap);
+        player.setHealth(player.getMaxHealth());
+        player.snapTo(lost.getX() + 0.5, lost.getY(), lost.getZ() + 0.5, 0, 0);
+        player.setOnGround(true);
+        Rift.onTick(new PlayerTickEvent.Post(player));
+        h.assertTrue(player.position().distanceTo(Rift.arrival(island)) < 1, "fetched out of a trap: " + player.position());
+        player.setOnGround(false);
+
         // head under in the Ichor: the island tears him out again
         BlockPos pit = c.offset(3, 1, 3);
         rift.setBlockAndUpdate(pit, Rift.ICHOR.get().defaultBlockState());
