@@ -11114,5 +11114,20 @@
   },
   "warden_sigil": {
     "text": "Väktarnas förlorade sigill, till quest 9."
+  },
+  "entity:sunless_one": {
+    "text": "Rifts herre och slutboss, på Throne of the Eye."
+  },
+  "stable_waystone": {
+    "text": "Två länkade stenar som stammen får för att ha dödat bossen. Sätts var som helst i overworld."
+  },
+  "rift_way_home": {
+    "text": "Vägen hem som reser sig när bossen dör."
+  },
+  "corrupted_earth": {
+    "text": "Mark som en Corrupt Waystone har förstört."
+  },
+  "corrupted_stone": {
+    "text": "Berg som en Corrupt Waystone har förstört."
   }
 }

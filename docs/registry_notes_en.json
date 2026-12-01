@@ -11120,5 +11120,20 @@
   },
   "warden_sigil": {
     "text": "The Watch's lost sigil, for trial 9."
+  },
+  "entity:sunless_one": {
+    "text": "The lord of The Rift and its final boss, on the Throne of the Eye."
+  },
+  "stable_waystone": {
+    "text": "Two linked stones a tribe earns by killing the boss. They stand anywhere in the overworld."
+  },
+  "rift_way_home": {
+    "text": "The way home that rises when the boss dies."
+  },
+  "corrupted_earth": {
+    "text": "Ground spoiled by a Corrupt Waystone."
+  },
+  "corrupted_stone": {
+    "text": "Rock spoiled by a Corrupt Waystone."
   }
 }

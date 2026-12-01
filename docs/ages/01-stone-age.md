@@ -3875,6 +3875,32 @@ tornet, **High Bridge**, en avsats runt **The Great Tower** och till sist **Thro
   `chests/rift/zone1` till `zone5`, efter `docs/rift-items.md`).
 - Advancements: What the Eye Keeps, The Gate Is Unkept.
 
+## The Rift: bossen och slutet (v0.281.0, fas 7 till 10 av TODO #19)
+
+**The Sunless One** väntar på tronen. Han vaknar när någon går upp i arenan och får mer liv för varje utmanare
+(500, plus 60 % per extra spelare).
+1. **Blicken:** en stråle sveper över arenan. Bara en pelare emellan skyddar.
+2. **Pelarna faller:** han kallar på vakter och river pelare, tills tre står kvar.
+3. **Ögat öppnat:** han går bara att skada medan ögat laddar. Skadar du honom tillräckligt då uteblir smällen.
+Dör alla är han tillbaka med hela arenan nästa gång.
+
+**Vinsten:** en väg hem reser sig i bossrummet. Går du igenom kommer du ut vid stenen du gick in genom. Den blir
+**stabil** (ljust grönvit, utan mörker, ingen kommer in mer), quest 10 klaras, och stammen får **2 Stable Waystones**,
+en gång per stam och en gång per spelare. Marken runt stenen läker sakta.
+- **Stable Waystone:** sätts var som helst i overworld. De två leder till varandra (högerklick). Smyg och högerklicka
+  för att plocka upp. Bara stammen som klarat bossen kan använda dem. De går inte att bryta eller spränga.
+- Förlorad sten: **stamledaren** högerklickar på en Warden (smygande om båda redan står ute, så glöms den äldsta).
+
+**Spridningen:** varje riktig död inne i Rift ger stenen man gick in genom **+1 corrupt-nivå** (max 10). Marken runt
+förvandlas ringvis till Corrupted Earth och Corrupted Stone, upp till 120 block, även i land som laddas senare.
+Växter och löv dör. Stammars land och det spelare byggt lämnas.
+
+**Stenens fall (nivå 10):** alla som gick in genom stenen dras ut. Warden säger att de inte kan hålla den längre och
+skickar iväg dem som står nära. Stenen skakar och **sprängs**: en krater med Ichor, den spruckna stenen i tre delar,
+och Rifts monster fortsätter krypa upp runt den (aldrig fler än sex).
+
+Nya advancements: The Eye Is Blind, A Stone Made Steady.
+
 ## Skills och Total Level (v0.249.0)
 
 Vanillas Level är borta. XP-mätaren visar **Total Level** (summan av alla skills egna levels, utan smyckesbonus),
