@@ -123,6 +123,8 @@
     "mechanical:deep_rock_brick_slab",
     "mechanical:deep_rock_tile_slab",
     "mechanical:polished_deep_rock_slab",
-    "mechanical:mossy_deep_rock_brick_slab"
+    "mechanical:mossy_deep_rock_brick_slab",
+    "mechanical:trodden_earth_slab",
+    "mechanical:trodden_mud_slab"
   ]
 }

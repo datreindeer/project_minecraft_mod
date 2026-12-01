@@ -1,6 +1,8 @@
 {
   "values": [
     "mechanical:worn_grass",
-    "mechanical:trodden_path"
+    "mechanical:trodden_path",
+    "mechanical:trodden_earth",
+    "mechanical:trodden_mud"
   ]
 }

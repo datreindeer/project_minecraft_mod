@@ -1,4 +1,5 @@
-"""Trodden road ground (people.RoadBuilding): Packed Sand, Packed Red Sand, Packed Snow and their slabs.
+"""Trodden road ground (people.RoadBuilding): Packed Sand, Packed Red Sand, Packed Snow and their slabs; the worldgen roads'
+Trodden Earth and Trodden Mud (worldgen.Trails), four faces each, and their slabs.
 
 Models (full block on the textures from gen_road_ground_textures.py; slabs on the ground_slab models of gen_dirt_slab),
 blockstates, item models, loot (itself; the slab 2 when double), shovel and slab tags, lang. Where they lie naturally:
@@ -61,11 +62,47 @@ for b in BLOCKS:
     w(D / f"mechanical/recipe/{s}.json", {"type": "minecraft:crafting_shaped", "category": "building", "pattern": ["###"],
                                           "key": {"#": M + b}, "result": {"id": M + s, "count": 6}})
 
+# the worldgen roads' earth (gen_trodden_textures.py): four faces each, picked by weight and turned at random
+TRODDEN = {"trodden_earth": [4, 2, 1, 1], "trodden_mud": [4, 1, 2, 1]}
+
+
+def faces(model_of, weights):
+    return [{"model": model_of(i), **({"y": r} if r else {}), **({"weight": wt} if wt > 1 else {})}
+            for i, wt in enumerate(weights) for r in (0, 90, 180, 270)]
+
+
+for b, weights in TRODDEN.items():
+    s = b + "_slab"
+    for i in range(len(weights)):
+        tex = M + f"block/{b}_{i}"
+        cube = {"top": tex, "side": tex, "bottom": tex, "particle": tex}
+        w(A / f"models/block/{b}_{i}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": tex}})
+        w(A / f"models/block/{s}_{i}.json", {"parent": M + "block/ground_slab", "textures": cube})
+        w(A / f"models/block/{s}_top_{i}.json", {"parent": "minecraft:block/slab_top", "textures": cube})
+    w(A / f"blockstates/{b}.json", {"variants": {"": faces(lambda i: M + f"block/{b}_{i}", weights)}})
+    w(A / f"blockstates/{s}.json", {"variants": {"type=bottom": faces(lambda i: M + f"block/{s}_{i}", weights),
+                                                 "type=top": faces(lambda i: M + f"block/{s}_top_{i}", weights),
+                                                 "type=double": faces(lambda i: M + f"block/{b}_{i}", weights)}})
+    w(A / f"items/{b}.json", {"model": {"type": "minecraft:model", "model": M + f"block/{b}_0"}})
+    w(A / f"items/{s}.json", {"model": {"type": "minecraft:model", "model": M + f"block/{s}_0"}})
+    w(D / f"mechanical/loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
+                                                     "entries": [{"type": "minecraft:item", "name": M + b}]}], "random_sequence": f"mechanical:blocks/{b}"})
+    w(D / f"mechanical/loot_table/blocks/{s}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
+        {"type": "minecraft:item", "name": M + s, "modifier": [
+            {"type": "minecraft:set_count", "count": 2, "condition": {"type": "minecraft:match_block", "blocks": M + s, "state": {"type": "double"}}},
+            {"type": "minecraft:explosion_decay"}]}]}], "random_sequence": f"mechanical:blocks/{s}"})
+    w(D / f"mechanical/recipe/{s}.json", {"type": "minecraft:crafting_shaped", "category": "building", "pattern": ["###"],
+                                          "key": {"#": M + b}, "result": {"id": M + s, "count": 6}})
+BLOCKS = BLOCKS + list(TRODDEN)
+
 ids = [M + b for b in BLOCKS]
 slabs = [M + b + "_slab" for b in BLOCKS]
 tag_add("minecraft/tags/block/mineable/shovel.json", ids + slabs)
 tag_add("minecraft/tags/block/slabs.json", slabs)
 tag_add("minecraft/tags/item/slabs.json", slabs)
+# the roads' earth stands where coarse dirt stood: the same ground to animals, plants and a shovel's path
+for t in ("dirt", "wolves_spawnable_on", "foxes_spawnable_on", "armadillo_spawnable_on", "turns_into_dirt_path"):
+    tag_add(f"minecraft/tags/block/{t}.json", [M + b for b in TRODDEN])
 
 # where they lie naturally: small disks in the top block (the origin is the air just above the ground)
 PATCHES = {
@@ -88,7 +125,8 @@ for name, (block, target, biomes, chance, (rmin, rmax)) in PATCHES.items():
 lang_path = A / "lang/en_us.json"
 text = lang_path.read_text(encoding="utf-8")
 have = json.loads(text)
-names = {"packed_sand": "Packed Sand", "packed_red_sand": "Packed Red Sand", "packed_snow": "Packed Snow"}
+names = {"packed_sand": "Packed Sand", "packed_red_sand": "Packed Red Sand", "packed_snow": "Packed Snow", "trodden_earth": "Trodden Earth",
+         "trodden_mud": "Trodden Mud"}
 LANG = {}
 for b, n in names.items():
     LANG[f"block.mechanical.{b}"] = n

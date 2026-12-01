@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "mechanical:trodden_mud"
+  },
+  "result": {
+    "id": "mechanical:trodden_mud_slab",
+    "count": 6
+  }
+}

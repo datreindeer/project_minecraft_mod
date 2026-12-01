@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "top": "mechanical:block/trodden_mud_2",
+    "side": "mechanical:block/trodden_mud_2",
+    "bottom": "mechanical:block/trodden_mud_2",
+    "particle": "mechanical:block/trodden_mud_2"
+  }
+}

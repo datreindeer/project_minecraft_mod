@@ -2023,6 +2023,9 @@ TABS["wilderness"][1].extend([
      "Dig up Packed Sand from a wind-packed flat in the desert or on a beach, Packed Red Sand in the badlands, or Packed Snow "
      "from a scoured patch on a snowy slope. Tribe trade roads are trodden into the same ground",
      has("packed_sand", "packed_red_sand", "packed_snow", "packed_sand_slab", "packed_red_sand_slab", "packed_snow_slab")),
+    ("worn_way", "packed_ground", "trodden_earth", T, "The Worn Way",
+     "Dig up Trodden Earth or Trodden Mud from one of the old roads between the towns, pressed hard by feet, hooves and wheels",
+     has("trodden_earth", "trodden_mud", "trodden_earth_slab", "trodden_mud_slab")),
     # Elkwight phases 1-2 (docs/elkwight-plan.md; gen_world_biomes.py, gen_elkwight.py)
     ("into_the_ashes", "chalk_downs", "charred_log", G, "Into the Ashes",
      "Travel more than 2500 blocks from the world's centre and find the rare Scorched Barrens: a burnt forest of Charred Logs and Wood Ash, ravens overhead",

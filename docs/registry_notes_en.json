@@ -11222,5 +11222,21 @@
   "minecraft:netherrack": {
     "text": "The Underworld (caves plan phase 6): under the Deep Rock band, from about y −80 down to −256, the Nether's biomes lie in great halls with a roof and a floor, a lava sea at −220 and bedrock at −256. It replaces the Nether dimension: portals no longer light. Torches, fires and breathing work normally again, and the halls have a faint red glow. Nether Fortresses and Bastion Remnants stand here.",
     "vanilla": true
+  },
+  "trodden_earth": {
+    "text": "Coarse earth trodden hard by feet, hooves and wheels: the old roads between the towns are laid in it, with pebbles, hoof prints and roots in its face. Drops itself.",
+    "category": "blocks"
+  },
+  "trodden_earth_slab": {
+    "text": "3 [[trodden_earth]] in a row → 6. Lies on the roads' half steps. Drops itself.",
+    "category": "blocks"
+  },
+  "trodden_mud": {
+    "text": "Packed mud trodden hard, with dry cracks and prints: lies in long patches in the old roads between the towns. Drops itself.",
+    "category": "blocks"
+  },
+  "trodden_mud_slab": {
+    "text": "3 [[trodden_mud]] in a row → 6. Lies on the roads' half steps. Drops itself.",
+    "category": "blocks"
   }
 }

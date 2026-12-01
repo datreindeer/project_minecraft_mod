@@ -1,0 +1,9 @@
+{
+  "parent": "mechanical:block/ground_slab",
+  "textures": {
+    "top": "mechanical:block/trodden_earth_0",
+    "side": "mechanical:block/trodden_earth_0",
+    "bottom": "mechanical:block/trodden_earth_0",
+    "particle": "mechanical:block/trodden_earth_0"
+  }
+}

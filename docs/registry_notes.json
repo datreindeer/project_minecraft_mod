@@ -11216,5 +11216,21 @@
   "minecraft:netherrack": {
     "text": "Underjorden (grottplanen fas 6): under Deep Rock-bandet, från ca y −80 ned till −256, ligger Netherns biomer i stora salar med tak och golv, ett lavahav vid −220 och bedrock vid −256. Den ersätter Nether-dimensionen: portalerna tänds inte. Facklor, eldar och andning fungerar som vanligt igen, och salarna har ett svagt rött sken. Nether Fortress och Bastion Remnant ligger här.",
     "vanilla": true
+  },
+  "trodden_earth": {
+    "text": "Grov jord nedtrampad hård av fötter, hovar och hjul: de gamla vägarna mellan städerna ligger i den, med småsten, hovavtryck och rötter i ytan. Släpper sig själv.",
+    "category": "blocks"
+  },
+  "trodden_earth_slab": {
+    "text": "3 [[trodden_earth]] i rad → 6. Ligger på vägarnas halva steg. Släpper sig själv.",
+    "category": "blocks"
+  },
+  "trodden_mud": {
+    "text": "Packad lera trampad hård, med torrsprickor och avtryck: ligger i långa fläckar i de gamla vägarna mellan städerna. Släpper sig själv.",
+    "category": "blocks"
+  },
+  "trodden_mud_slab": {
+    "text": "3 [[trodden_mud]] i rad → 6. Ligger på vägarnas halva steg. Släpper sig själv.",
+    "category": "blocks"
   }
 }

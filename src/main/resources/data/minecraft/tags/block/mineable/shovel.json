@@ -47,6 +47,10 @@
     "mechanical:burnt_casting_sand",
     "mechanical:sand_runner",
     "mechanical:pig_mold",
-    "mechanical:corrupted_earth"
+    "mechanical:corrupted_earth",
+    "mechanical:trodden_earth",
+    "mechanical:trodden_mud",
+    "mechanical:trodden_earth_slab",
+    "mechanical:trodden_mud_slab"
   ]
 }
