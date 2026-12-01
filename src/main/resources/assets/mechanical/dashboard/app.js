@@ -275,7 +275,9 @@ function renderNpc() {
       : `<b>${fmt(p.total)}</b> <span class="dim">${Object.entries(p.roles).sort().map(([r, n]) => `${n} ${esc(r)}`).join(", ")}</span>`;
     const food = t.food == null ? "" : `, <span class="${t.food < t.foodNeed ? "neg" : "pos"}" title="Growing needs ${fmt(t.foodNeed)} (5 days for everyone)">${fmt(t.food)} food</span>`;
     const stock = t.stock ? `${fmt(t.stock.wood)} wood, ${fmt(t.stock.stone)} stone, ${fmt(t.stock.hides)} hides${food}` : `<span class="dim">—</span>`;
-    const standing = Object.entries(t.standing || {}).map(([k, v]) => `<span class="nw">${esc(k)} <span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${fmt(v)}</span></span>`).join(", ") || `<span class="dim">No player tribes</span>`;
+    const score = ([k, v]) => `<span class="nw">${esc(k)} <span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${fmt(v)}</span></span>`;
+    const standing = Object.entries(t.standing || {}).map(score).join(", ") || `<span class="dim">No player tribes</span>`;
+    const relations = Object.entries(t.relations || {}).sort((x, y) => y[1] - x[1]).map(score).join(", ") || `<span class="dim">—</span>`;
     return `<tr class="go" tabindex="0" data-map="${esc(t.mapId)}" data-x="${t.x}" data-z="${t.z}" title="Show on the map">
       <td><span class="swatch" style="background:${esc(t.colour)}"></span>${esc(t.name)}</td>
       <td>${esc(KINDS[t.kind] || cap(t.kind))}</td>
@@ -286,8 +288,9 @@ function renderNpc() {
       <td>${people}</td>
       <td>${stock}</td>
       <td>${fmt(t.x)}, ${fmt(t.y)}, ${fmt(t.z)}</td>
-      <td class="standing">${standing}</td></tr>`;
-  }).join("") : all.length ? `<tr><td colspan="10" class="dim">No tribe matches the search.</td></tr>` : "");
+      <td class="standing">${standing}</td>
+      <td class="standing" title="Friends from +30">${relations}</td></tr>`;
+  }).join("") : all.length ? `<tr><td colspan="11" class="dim">No tribe matches the search.</td></tr>` : "");
   if (focused) [...$("npc-rows").rows].find(r => r.dataset.map === focused)?.focus({ preventScroll: true });
 }
 

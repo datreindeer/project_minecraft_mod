@@ -170,6 +170,7 @@ LANG = {
     "chat.mechanical.visit.seek": "This is good land, and we would stay. But we see no place for our camp yet. We will walk the land nearby and look.",
     "dialog.mechanical.tribe.seeking": "The %s walk the land near your fire, looking for a good place for our camp. When we find it, we stay.",
     "chat.mechanical.settlement.trader": "Greetings from the camp of the %s! I have goods; talk to me before I walk back.",
+    "chat.mechanical.relations.friends": "The %s and the %s are friends now.",
     "message.mechanical.visit.approach": "People are coming toward your camp from the %s...",
     "message.mechanical.visit.answered": "Someone has already answered them.",
     "message.mechanical.visit.invited": "%s invited the %s to stay the night.",

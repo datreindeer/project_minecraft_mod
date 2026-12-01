@@ -125,7 +125,7 @@ public final class Settlements {
         ware.homes.addAll(homes);
         ware.lastMeal = Families.day(level);
         long now = level.getGameTime();
-        Settlement s = new Settlement(tribe, centre, centre, gate, village ? 3 : 1, 0, false, List.of(), List.of(), now, Long.MAX_VALUE, List.of(),
+        Settlement s = new Settlement(tribe, centre, centre, gate, village ? 3 : 1, 0, false, List.of(), List.of(), now, now + ERRAND_MIN, List.of(),
                 Optional.empty(), WorldAge.npcAge(level.getServer(), tribe), List.of(), Optional.of(ware));
         data.settlements.add(s);
         // the fire and the loose stones round it are the camp's own (stage 4 puts its Fire Pit there)
@@ -1038,7 +1038,7 @@ public final class Settlements {
                 if (s.ware.hungry >= LEAVE_AFTER) leave(level, s, members);
                 Families.tick(level, data, s, members);
             }
-            if (s.hasFire() && !wild(s) && now >= s.nextErrand && dayTime >= 2000 && dayTime < 7000) errand(level, data, s, members, now);
+            if (s.hasFire() && now >= s.nextErrand && dayTime >= 2000 && dayTime < 7000) errand(level, data, s, members, now);
         }
     }
 
@@ -1073,26 +1073,33 @@ public final class Settlements {
 
     private static void remove(Neighbours data, Settlement s) {
         data.settlements.remove(s);
+        Relations.forget(data, s);
         BUILDER.remove(s.tribe);
         EMPTY_CHECKS.remove(s.tribe);
         data.setDirty();
     }
 
     /** Someone walks over: a trader to the player camp, or a visit to another camp nearby. */
-    private static void errand(ServerLevel level, Neighbours data, Settlement s, List<Tribesperson> members, long now) {
+    static void errand(ServerLevel level, Neighbours data, Settlement s, List<Tribesperson> members, long now) {
         RandomSource r = level.getRandom();
         s.nextErrand = now + ERRAND_MIN + r.nextInt((int) ERRAND_SPREAD);
         data.setDirty();
         Tribe tribe = s.tribeInfo();
         List<ServerPlayer> players = TribeVisits.playersNear(level, s.anchor, TribeVisits.PLAYER_RANGE);
-        boolean trade = !players.isEmpty() && players.stream().noneMatch(tribe::hostileTo) && players.stream().anyMatch(tribe::trades);
-        List<Settlement> others = data.settlementsNear(s.centre, 300).stream().filter(o -> o != s && o.hasFire()).toList();
+        boolean trade = !wild(s) && !players.isEmpty() && players.stream().noneMatch(tribe::hostileTo) && players.stream().anyMatch(tribe::trades);
+        List<Settlement> others = data.settlementsNear(s.centre, s.ware != null ? Relations.RANGE : 300).stream().filter(o -> o != s && o.hasFire()).toList();
         BlockPos target;
         if (trade && (others.isEmpty() || r.nextBoolean())) target = TribeVisits.campFire(level, s.anchor);
         else if (!others.isEmpty()) {
             target = others.get(r.nextInt(others.size())).centre;
             trade = false;
         } else return;
+        BlockPos there = target;
+        Settlement host = trade ? null : others.stream().filter(o -> o.centre.equals(there)).findFirst().orElse(null);
+        if (host != null && !level.isPositionEntityTicking(target)) { // nobody can walk there out of sight: the visit just counts
+            Relations.befriend(level, data, s, host, Relations.VISIT_GAIN);
+            return;
+        }
         boolean asTrader = trade;
         List<Tribesperson> free = members.stream().filter(t -> t.home() != null && !t.isBaby() && t.errand == null && t.visit == null && t.getTarget() == null
                 && (!asTrader || t.role() != TribeRole.HUNTER)).toList();

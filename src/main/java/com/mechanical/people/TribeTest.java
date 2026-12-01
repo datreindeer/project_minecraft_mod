@@ -83,6 +83,7 @@ public final class TribeTest {
     private static final ResourceKey<Consumer<GameTestHelper>> WAREHOUSE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_warehouse"));
     private static final ResourceKey<Consumer<GameTestHelper>> BIG_VILLAGE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_big_village"));
     private static final ResourceKey<Consumer<GameTestHelper>> JOIN = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_join"));
+    private static final ResourceKey<Consumer<GameTestHelper>> RELATIONS = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_relations"));
     private static final ResourceKey<Consumer<GameTestHelper>> SWIM = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_swim"));
     private static final int C = 20, WALL = 6; // the ring's centre (relative x, z) and radius in tribe_gate
 
@@ -98,6 +99,7 @@ public final class TribeTest {
         TEST_FUNCTIONS.register("tribe_warehouse", () -> TribeTest::warehouse);
         TEST_FUNCTIONS.register("tribe_big_village", () -> TribeTest::bigVillage);
         TEST_FUNCTIONS.register("tribe_join", () -> TribeTest::join);
+        TEST_FUNCTIONS.register("tribe_relations", () -> TribeTest::relations);
     }
 
     static void init(IEventBus modEventBus) {
@@ -126,6 +128,7 @@ public final class TribeTest {
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_warehouse"), new FunctionGameTestInstance(WAREHOUSE, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_big_village"), new FunctionGameTestInstance(BIG_VILLAGE, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_join"), new FunctionGameTestInstance(JOIN, com.mechanical.TestArea.of(env, 40, true)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_relations"), new FunctionGameTestInstance(RELATIONS, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_swim"), new FunctionGameTestInstance(SWIM,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 600, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
     }
@@ -662,6 +665,46 @@ public final class TribeTest {
                 data.settlements.removeIf(o -> o.tribe.equals(camp) || o.tribe.equals(town));
             }
         });
+    }
+
+    /** Growing tribes phase 10: NPC tribes start by temperament and grow friendlier with every visit, out of sight too. */
+    private static void relations(GameTestHelper h) {
+        guarded(h, () -> {
+            ServerLevel level = h.getLevel();
+            Neighbours data = Neighbours.get(level);
+            BlockPos c = h.absolutePos(new BlockPos(8, 1, 8));
+            Tribe.Temperament peace = Tribe.Temperament.PEACEFUL, raid = Tribe.Temperament.RAIDERS, wary = Tribe.Temperament.WARY;
+            h.assertTrue(Relations.start(peace, Tribe.Temperament.TRADERS) == 20 && Relations.start(raid, peace) == -10
+                    && Relations.start(peace, raid) == -10 && Relations.start(wary, peace) == 0 && Relations.start(raid, raid) == 0, "starting relations");
+            UUID one = keenTribe("relations one"), two = keenTribe("relations two"), old = keenTribe("relations old");
+            // far past any loaded ground, so the visit counts without a walker
+            Neighbours.Settlement a = camp(one, c.offset(5000, 0, 5000), true), b = camp(two, c.offset(5300, 0, 5000), true),
+                    before = camp(old, c.offset(5100, 0, 5000), false);
+            try {
+                data.settlements.addAll(List.of(a, b, before));
+                h.assertTrue(Relations.of(data, a).equals(List.of(b)), "only growing tribes within range, not the old camp");
+                int from = Relations.get(data, a, b);
+                Relations.befriend(level, data, a, b, Relations.VISIT_GAIN);
+                h.assertTrue(Relations.get(data, b, a) == from + Relations.VISIT_GAIN, "a visit counts for both");
+                data.settlements.remove(before);
+                Settlements.errand(level, data, a, List.of(), level.getGameTime());
+                h.assertTrue(Relations.get(data, a, b) == from + 2 * Relations.VISIT_GAIN, "an unseen visit counts too");
+                Relations.befriend(level, data, a, b, 500);
+                h.assertTrue(Relations.get(data, a, b) == Tribe.MAX, "never past the top");
+                Relations.forget(data, b);
+                h.assertTrue(Relations.get(data, a, b) == from, "a gone camp is forgotten");
+                h.succeed();
+            } finally {
+                Relations.forget(data, a);
+                data.settlements.removeAll(List.of(a, b, before));
+            }
+        });
+    }
+
+    private static Neighbours.Settlement camp(UUID tribe, BlockPos at, boolean growing) {
+        return new Neighbours.Settlement(tribe, at, at, Direction.EAST, 1, 0, false, List.of(), List.of(), 0, 0, List.of(),
+                java.util.Optional.empty(), 0, List.of(), growing
+                ? java.util.Optional.of(Warehouse.fresh(net.minecraft.world.item.Items.OAK_LOG)) : java.util.Optional.empty());
     }
 
     private static void rebuild(GameTestHelper h) {
