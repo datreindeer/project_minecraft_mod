@@ -312,9 +312,9 @@ SV = {  # id: (Swedish, English)
     "runed_shard": ("En stenskärva med en glödande runa. Råvara till magi och stavar (användning kommer senare). Bara i The Rift.",
                     "A stone shard with a glowing rune. For magic and staffs (uses come later). Only in the Rift."),
     "umbrite_ingot": ("**Sällsynt** metall som bara finns i The Rift. Lagar [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], stavarna "
-                      "och Sunless-rustningen på smidesstädet (Anvil). Hettas till [[hot_umbrite_ingot]] och smids till verktygsdelar och [[umbrite_plate]]. Kan inte smältas. 9 [[umbrite_nugget]] ↔ 1.",
+                      "och Sunless-rustningen på smidesstädet (Anvil). Smids till verktygsdelar och [[umbrite_plate]], men kräver 2000°: ingen eld blir så het än. Kan inte smältas. 9 [[umbrite_nugget]] ↔ 1.",
                       "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and "
-                      "the Sunless armour on an anvil. Heated into a [[hot_umbrite_ingot]], it is forged into tool parts and [[umbrite_plate]]. It cannot be melted. 9 [[umbrite_nugget]] ↔ 1."),
+                      "the Sunless armour on an anvil. It is forged into tool parts and [[umbrite_plate]], but needs 2000°: no fire gets that hot yet. It cannot be melted. 9 [[umbrite_nugget]] ↔ 1."),
     "umbrite_nugget": ("En nionde del av en [[umbrite_ingot]].", "A ninth of an [[umbrite_ingot]]."),
     "thirsting_blade": ("**Unikt** svärd (11 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
                         "A **unique** sword (11 damage). Heals you by a quarter of the damage it deals. Durability 4500, repaired with [[umbrite_ingot]]."),

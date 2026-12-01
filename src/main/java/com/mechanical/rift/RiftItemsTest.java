@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.mechanical.ArmorStationRecipes;
+import com.mechanical.BloomeryBlockEntity;
+import com.mechanical.HighFurnaceBlockEntity;
+import com.mechanical.KilnBlockEntity;
 import com.mechanical.Jewelry;
 import com.mechanical.Mechanical;
 import com.mechanical.Smithing;
@@ -35,7 +38,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** {@code rift_items}: Umbrite is forged and the uniques are only found, the Rift's gems go into jewellery, a staff strikes what is looked at and wears, the Sunless set wards. */
+/** {@code rift_items}: Umbrite forges (but nothing heats it yet) and the uniques are only found, the Rift's gems go into jewellery, a staff strikes what is looked at and wears, the Sunless set wards. */
 @EventBusSubscriber(modid = MODID)
 public final class RiftItemsTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
@@ -62,10 +65,13 @@ public final class RiftItemsTest {
                 h.assertTrue(!stack.isEmpty() && Jewelry.gemOf(stack) != null, form + gem + " can be set in jewellery");
             }
 
-        // Umbrite is forged: heated like steel, struck with the Steel Smithing Hammer only, its parts built into dynamic tools
+        // Umbrite needs more heat than any fire gives yet; once hot it is struck with the Steel Smithing Hammer only, its parts built into dynamic tools
         ItemStack hot = new ItemStack(UmbriteGear.HOT_UMBRITE_INGOT.get());
-        h.assertTrue(Smithing.hotOf(new ItemStack(RiftItems.UMBRITE_INGOT.get())) == hot.getItem() && Smithing.forgeable(hot)
-                && Smithing.stacksOn(hot, hot), "Umbrite heats, stacks and forges");
+        ItemStack cold = new ItemStack(RiftItems.UMBRITE_INGOT.get());
+        h.assertTrue(Smithing.UMBRITE_FORGE_TEMP > HighFurnaceBlockEntity.MAX_HEAT && Smithing.hotOf(cold) == null
+                && !KilnBlockEntity.canBake(cold) && BloomeryBlockEntity.RECIPES.stream().noneMatch(r -> r.input().test(cold)),
+                "no fire there is heats Umbrite yet");
+        h.assertTrue(Smithing.forgeable(hot) && Smithing.stacksOn(hot, hot), "hot Umbrite stacks and forges");
         h.assertTrue(Smithing.tooHardFor(hot, new ItemStack(Smithing.IRON_SMITHING_HAMMER.get()))
                 && !Smithing.tooHardFor(hot, new ItemStack(Smithing.STEEL_SMITHING_HAMMER.get())), "only the steel hammer works it");
         h.assertTrue(Smithing.Pattern.PICKAXE_HEAD.result(hot).is(UmbriteGear.PICKAXE_HEAD.get()) && !Smithing.Pattern.TONG_ARMS.allowedFor(hot),

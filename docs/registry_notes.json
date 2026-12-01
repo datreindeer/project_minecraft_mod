@@ -10642,7 +10642,7 @@
     "category": "materials"
   },
   "umbrite_ingot": {
-    "text": "**Sällsynt** metall som bara finns i The Rift. Lagar [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], stavarna och Sunless-rustningen på smidesstädet (Anvil). Hettas till [[hot_umbrite_ingot]] och smids till verktygsdelar och [[umbrite_plate]]. Kan inte smältas. 9 [[umbrite_nugget]] ↔ 1.",
+    "text": "**Sällsynt** metall som bara finns i The Rift. Lagar [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], stavarna och Sunless-rustningen på smidesstädet (Anvil). Smids till verktygsdelar och [[umbrite_plate]], men kräver 2000°: ingen eld blir så het än. Kan inte smältas. 9 [[umbrite_nugget]] ↔ 1.",
     "category": "materials"
   },
   "umbrite_nugget": {
@@ -11005,7 +11005,7 @@
     "text": "Watcher Stone: stenen i jättestatyerna. Ett block i The Rift."
   },
   "hot_umbrite_ingot": {
-    "text": "En [[umbrite_ingot]] vid smidesvärme, hettad i [[smithing_hearth]], bloomery eller Clay Kiln. Bara [[steel_smithing_hammer]] biter på den.",
+    "text": "En [[umbrite_ingot]] vid smidesvärme, 2000°. Ingen eld i spelet blir så het än (det kommer med framtida Rift-innehåll). Bara [[steel_smithing_hammer]] biter på den.",
     "category": "materials"
   },
   "umbrite_plate": {

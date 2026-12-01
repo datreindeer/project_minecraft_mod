@@ -88,7 +88,9 @@ bygger på de effekterna. Blicken i fas 1 bör till exempel vara skada, inte bar
 Kod: `rift/UmbriteGear.java`. Data: `scripts/gen_umbrite_gear.py` (efter `gen_iron_age.py` och `gen_rift_items.py`,
 före `gen_tool_parts.py`).
 
-1. Hetta en Umbrite Ingot i Smithing Hearth, bloomery eller Clay Kiln (1100°).
+1. Hetta en Umbrite Ingot till **2000°**. **Det går inte än:** High Furnace når 1800°, bloomery 1500° och Clay Kiln
+   1300°, och Smithing Hearth tar inte emot den. Värmen är ett framtida Rift-projekt. Det behöver bara göra
+   `hot_umbrite_ingot` (värmegränsen är `Smithing.UMBRITE_FORGE_TEMP`). Resten av kedjan finns redan.
 2. Smid den på Bronze Anvil. Bara **Steel Smithing Hammer** biter.
 3. Delarna: Plate, Tool Rod, och huvud eller blad till pickaxe, axe, shovel, hoe, knife, sword och spear. Samma antal
    tackor och slag som för järn och stål.

@@ -127,15 +127,16 @@ NAMES |= {f"umbrite_{k}": f"Umbrite {k.title()}" for k in (*TOOLS, *ARMOR)}
 lang_path = A / "lang/en_us.json"
 lang = read(lang_path)
 lang |= {f"item.mechanical.{k}": v for k, v in NAMES.items()}
+lang["message.mechanical.hearth.umbrite"] = "Umbrite needs %s°: no fire you can build gets that hot"
 lang["message.mechanical.forge.umbrite_hammer"] = "Umbrite is harder than steel: work it with a Steel Smithing Hammer"
 w(lang_path, lang)
 
 FORGE_SV = "Smids ur [[hot_umbrite_ingot]] på [[bronze_anvil]] med [[steel_smithing_hammer]]."
 FORGE_EN = "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]."
-SV = {"hot_umbrite_ingot": ("En [[umbrite_ingot]] vid smidesvärme, hettad i [[smithing_hearth]], bloomery eller Clay Kiln. Bara "
-                            "[[steel_smithing_hammer]] biter på den.",
-                            "An [[umbrite_ingot]] at forging heat, from the [[smithing_hearth]], a bloomery or the Clay Kiln. Only the "
-                            "[[steel_smithing_hammer]] can work it."),
+SV = {"hot_umbrite_ingot": ("En [[umbrite_ingot]] vid smidesvärme, 2000°. Ingen eld i spelet blir så het än (det kommer med framtida "
+                            "Rift-innehåll). Bara [[steel_smithing_hammer]] biter på den.",
+                            "An [[umbrite_ingot]] at forging heat, 2000°. No fire in the game gets that hot yet (it will come with later "
+                            "Rift content). Only the [[steel_smithing_hammer]] can work it."),
       "umbrite_plate": (f"{FORGE_SV} Till Umbrite-rustningen (Armor Station) eller som binding på Umbrite-verktyg: håller 30 % längre.",
                         f"{FORGE_EN} For Umbrite armour (Armor Station), or as the binding of an Umbrite tool: it lasts 30% longer."),
       "umbrite_tool_rod": (f"{FORGE_SV} Det starkaste skaftet, bara till Umbrite-verktyg: dubbel hållbarhet och +1,5 skada.",

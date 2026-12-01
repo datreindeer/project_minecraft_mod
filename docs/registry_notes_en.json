@@ -10648,7 +10648,7 @@
     "category": "materials"
   },
   "umbrite_ingot": {
-    "text": "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and the Sunless armour on an anvil. Heated into a [[hot_umbrite_ingot]], it is forged into tool parts and [[umbrite_plate]]. It cannot be melted. 9 [[umbrite_nugget]] ↔ 1.",
+    "text": "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and the Sunless armour on an anvil. It is forged into tool parts and [[umbrite_plate]], but needs 2000°: no fire gets that hot yet. It cannot be melted. 9 [[umbrite_nugget]] ↔ 1.",
     "category": "materials"
   },
   "umbrite_nugget": {
@@ -11011,7 +11011,7 @@
     "text": "Watcher Stone: a building block of The Rift."
   },
   "hot_umbrite_ingot": {
-    "text": "An [[umbrite_ingot]] at forging heat, from the [[smithing_hearth]], a bloomery or the Clay Kiln. Only the [[steel_smithing_hammer]] can work it.",
+    "text": "An [[umbrite_ingot]] at forging heat, 2000°. No fire in the game gets that hot yet (it will come with later Rift content). Only the [[steel_smithing_hammer]] can work it.",
     "category": "materials"
   },
   "umbrite_plate": {

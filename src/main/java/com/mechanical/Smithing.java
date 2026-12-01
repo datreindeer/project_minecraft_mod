@@ -345,6 +345,12 @@ public final class Smithing {
         return metal.is(HOT_BLISTER_STEEL.get()) || metal.is(HOT_STEEL_INGOT.get()) || metal.is(BLISTER_STEEL.get()) || metal.is(STEEL_INGOT.get());
     }
 
+    /**
+     * Umbrite's forging heat: hotter than any fire there is (the High Furnace tops out at 1800°), so nothing heats an Umbrite
+     * Ingot yet. A later Rift project brings the heat; it then makes {@link UmbriteGear#HOT_UMBRITE_INGOT}.
+     */
+    public static final int UMBRITE_FORGE_TEMP = 2000;
+
     public static boolean isUmbrite(ItemStack metal) {
         return metal.is(RiftItems.UMBRITE_INGOT.get()) || metal.is(UmbriteGear.HOT_UMBRITE_INGOT.get());
     }
@@ -360,7 +366,6 @@ public final class Smithing {
         if (cold.is(Ironworking.WROUGHT_IRON_INGOT.get())) return HOT_WROUGHT_IRON_INGOT.get();
         if (cold.is(BLISTER_STEEL.get())) return HOT_BLISTER_STEEL.get();
         if (cold.is(STEEL_INGOT.get())) return HOT_STEEL_INGOT.get();
-        if (cold.is(RiftItems.UMBRITE_INGOT.get())) return UmbriteGear.HOT_UMBRITE_INGOT.get();
         return null;
     }
 

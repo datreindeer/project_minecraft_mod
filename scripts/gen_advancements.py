@@ -2749,7 +2749,7 @@ TABS["rift"] = ("minecraft:block/blackstone", [
     ("umbrite", "root", "umbrite_ingot", G, "Umbrite", "Find the Rift's own metal: rare. It mends what else you may find there",
      has("umbrite_ingot", "umbrite_nugget")),
     ("forged_umbrite", "umbrite", "umbrite_plate", G, "Darker Than Steel",
-     "Heat an Umbrite Ingot and forge it on the anvil with a Steel Smithing Hammer",
+     "Forge Umbrite with a Steel Smithing Hammer. No fire you can build yet is hot enough for it",
      has("umbrite_plate", "umbrite_tool_rod", "umbrite_pickaxe_head", "umbrite_axe_head", "umbrite_shovel_head", "umbrite_hoe_head",
          "umbrite_knife_blade", "umbrite_sword_blade", "umbrite_spear_head")),
     ("umbrite_tool", "forged_umbrite", "umbrite_pickaxe", G, "Nightforged",
