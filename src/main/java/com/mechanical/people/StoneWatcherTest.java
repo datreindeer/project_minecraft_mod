@@ -128,6 +128,9 @@ public final class StoneWatcherTest {
         }
         StoneWatcher w = StoneWatchers.spawn(level, level, base, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        Player tester = h.makeMockPlayer(GameType.SURVIVAL);
+        h.assertTrue(OakQuests.skipToRift(tester) && OakQuests.WATCHER_QUESTS.get(OakQuests.of(OakQuests.Line.WATCHERS, tester).stage()).id().equals("rift_embers")
+                && !OakQuests.skipToRift(tester), "/rift ready goes to the first trial inside the Rift, once");
         BlockPos a = new BlockPos(8, 0, 8), b = new BlockPos(3000, 0, 8), c = new BlockPos(8, 0, 5000), d = new BlockPos(4000, 0, 5000);
         Waystones.travelled(p, a, b);
         Waystones.travelled(p, b, a);

@@ -382,6 +382,8 @@ public final class Rift {
     static void registerCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("rift").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("leave").then(Commands.argument("player", EntityArgument.player()).executes(Rift::leaveCommand)))
+                // for trying the Rift out: the first five trials counted as passed, for the player's whole tribe
+                .then(Commands.literal("ready").executes(Rift::readyCommand))
                 // a look at the sky without going through a stone (creative or spectator only)
                 .then(Commands.literal("sky").executes(Rift::sky).then(Commands.literal("back").executes(Rift::skyBack))));
     }
@@ -411,6 +413,17 @@ public final class Rift {
         BlockPos spawn = overworld.getRespawnData().pos();
         overworld.getChunk(spawn);
         player.teleport(new TeleportTransition(overworld, Vec3.atBottomCenterOf(spawn), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+        return 1;
+    }
+
+    private static int readyCommand(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        if (!com.mechanical.people.OakQuests.skipToRift(player)) {
+            ctx.getSource().sendFailure(Component.literal("Your tribe has already passed the first five trials"));
+            return 0;
+        }
+        ctx.getSource().sendSuccess(() -> Component.literal(
+                "Trials 1 to 5 count as passed. Touch a Corrupt Waystone twice, in survival, to go in"), true);
         return 1;
     }
 

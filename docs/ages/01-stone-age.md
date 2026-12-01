@@ -3259,18 +3259,18 @@ Drops: malm → 1 Rough (Fortune), blocket självt med Silk Touch. Small Crystal
 
 ### Prövningar (en gemensam kedja för alla väktare, +4 relation per klar)
 
-| # | Namn | Uppgift | Belöning (preliminär) |
-|---|---|---|---|
-| 1 | Walk Both Roads | Res med 2 olika Waystone-par | 2 Homeward Rune |
-| 2 | Eyes of the Stone | Lämna in 4 Flawless Amethyst | Wayfinder's Eye |
-| 3 | The Great Hunt | Slakta 10 större vilda djur | 5 Gold Coin |
-| 4 | Lights that Lead Astray | Lämna in 8 Wisp Ember | 3 Homeward Rune |
-| 5 | The Song Between | Lämna in 1 Näcken's String | 5 Homeward Rune |
-| 6 | The Old King's Crown | Lämna in 4 Giant Antler | Ancient Amber |
-| 7 | What Gnaws Below | Lämna in 2 Lindworm Heart | 10 Gold Coin |
-| 8 | Light Made Hard | Lämna in 4 Flawless Diamond | 8 Homeward Rune + 8 Gold Coin |
-| 9 | The Burnt Hall | Lämna in 1 Elkwight Hide | Watcher's Heart |
-| 10 | Beyond the Wound | Döda bossen i dimensionen bakom Corrupt Waystone. **Går inte att klara än**, dimensionen är inte byggd | 2 stable waystones (kommer med dimensionen) |
+| # | Uppgift | Belöning |
+|---|---|---|
+| 1 | Res med 2 olika Waystone-par | 2 Homeward Rune |
+| 2 | Lämna in 4 Flawless Amethyst | Wayfinder's Eye |
+| 3 | Slakta 10 större vilda djur | 5 Gold Coin |
+| 4 | Lämna in 8 Wisp Ember | 3 Homeward Rune |
+| 5 | Lämna in 1 Näcken's String | Waystone Amulet + 5 Homeward Rune |
+| 6 | I The Rift: lämna in 12 Ember Shard | 1 Ancient Amber + 3 Rough Bleedstone |
+| 7 | I The Rift: tänd 4 Watch Beacons | 2 Rough Duskglass + 4 Umbrite Nugget |
+| 8 | I The Rift: lämna in 3 Seal Fragments | 1 Umbrite Ingot + 3 Runed Shard + 8 Gold Coin |
+| 9 | I The Rift: lämna in The Warden's Lost Sigil | Watcher's Heart |
+| 10 | Döda The Sunless One | 2 Stable Waystones (en gång per stam) |
 
 - **Waystone-paren** räknas per spelare, från den här versionen. Fram och tillbaka mellan samma två stenar är ett par.
 - **Jakten:** djuret ska vara minst 1,4 block långt eller högt och vilt (inga gårdsdjur, fåglar eller odöda), och slaktas klart innan det ruttnar. Bara slakter medan prövningen pågår räknas; hela spelartriben samlar tillsammans.
@@ -3943,3 +3943,6 @@ gått hela vägen och slagit ur sprinten på den övre. Därefter går hissen f�
 Högerklicka på en vinsch för att åka: en järnkorg lyfter, går tvärs över ön under den stora kedjan och sätter ner en i
 andra änden (cirka 25 sekunder). Man kan inte kliva ur på vägen. Loggar man ut under färden hamnar man vid målet.
 Advancement: "The Chain Runs Free".
+
+## Testa The Rift
+Testkommando (operatör): `/rift ready` räknar de fem första Watcher-uppdragen som klara för ens stam.

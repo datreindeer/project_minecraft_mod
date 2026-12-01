@@ -281,6 +281,9 @@ Alla Stone Watcher-items ses över tillsammans senare. Ett önskemål redan nu:
 - **Beslut:** Corrupt Waystones syns också, med en egen röd markör.
 
 ## Att gå igenom
+- **Beslut 2026-12-01 (byggt i v0.293.0):** quest 6 = 1 Ancient Amber + 3 Rough Bleedstone; quest 7 = 2 Rough
+  Duskglass + 4 Umbrite Nugget; quest 8 = 1 Umbrite Ingot + 3 Runed Shard + 8 Gold Coin. Quest 1 till 5, 9 och 10
+  är oförändrade. Testkommando för operatörer: `/rift ready` räknar quest 1 till 5 som klara för stammen.
 - Belöningarna för quest 6 till 9. Förslag: behåll dagens (Ancient Amber, 10 guldmynt, 8 Homeward Rune och
   8 guldmynt, Watcher's Heart). Rörs inte förrän vi gått igenom dem.
 - Uppgifter och antal i tabellen ovan.

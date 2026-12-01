@@ -89,10 +89,10 @@ public final class OakQuests extends SavedData {
             new Quest("string", rare("nacken_string"), 1, List.of(give(StoneWatchers.WAYSTONE_AMULET, 1), give(StoneWatchers.HOMEWARD_RUNE, 5))), // one a year per player (Nacken#gift)
             // trials 6 to 9 lie inside the Rift: each opens the gate after it (rift/RiftQuests)
             new Quest("rift_embers", () -> com.mechanical.rift.RiftQuests.EMBER_SHARD.get(), 12,
-                    List.of(give(() -> AncientOak.ANCIENT_AMBER.get().asItem(), 1))),
-            new Quest("rift_beacons", Task.BEACONS, () -> com.mechanical.rift.RiftQuests.beaconIcon(), 4, List.of(give(Coins.GOLD_COIN, 10))),
+                    List.of(give(() -> AncientOak.ANCIENT_AMBER.get().asItem(), 1), give(rare("rough_bleedstone"), 3))),
+            new Quest("rift_beacons", Task.BEACONS, () -> com.mechanical.rift.RiftQuests.beaconIcon(), 4, List.of(give(rare("rough_duskglass"), 2), give(rare("umbrite_nugget"), 4))),
             new Quest("rift_seals", () -> com.mechanical.rift.RiftQuests.SEAL_FRAGMENT.get(), 3,
-                    List.of(give(StoneWatchers.HOMEWARD_RUNE, 8), give(Coins.GOLD_COIN, 8))),
+                    List.of(give(rare("umbrite_ingot"), 1), give(rare("runed_shard"), 3), give(Coins.GOLD_COIN, 8))),
             new Quest("rift_sigil", () -> com.mechanical.rift.RiftQuests.WARDEN_SIGIL.get(), 1,
                     List.of(give(StoneWatchers.WATCHERS_HEART, 1))),
             // shortcut: nothing completes BOSS yet. The boss behind the Corrupt Waystone and its reward (two stable
@@ -173,6 +173,16 @@ public final class OakQuests extends SavedData {
 
     static void set(Player player, Progress p) {
         set(Line.OAK, player, p);
+    }
+
+    /** For /rift ready: the player's tribe has the first five trials behind it, so the corrupt stone lets it through.
+     * False if it is already that far or further, and then nothing is touched. */
+    public static boolean skipToRift(Player player) {
+        int first = 0;
+        while (!WATCHER_QUESTS.get(first).id().startsWith("rift_")) first++;
+        if (of(Line.WATCHERS, player).stage() >= first) return false;
+        set(Line.WATCHERS, player, new Progress(first, 0, false));
+        return true;
     }
 
     /** The last trial: the lord of the other side is dead, and the player's tribe has walked home. */
