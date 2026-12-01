@@ -139,11 +139,11 @@ public final class Butchery {
         return new Yield(() -> Items.BONE, 1, 3, List.of(), inner);
     }
 
-    /** Bosses and splitting slimes keep their own death; every other monster killed by a player leaves a carcass. */
+    /** Bosses and splitting slimes keep their own death; every other monster leaves a carcass, however it died. */
     private static boolean carcassMonster(LivingEntity entity) {
         EntityType<?> t = entity.getType();
         return entity instanceof Enemy && t != EntityTypes.ENDER_DRAGON && t != EntityTypes.WITHER && t != EntityTypes.SLIME && t != EntityTypes.MAGMA_CUBE
-                && entity.getLastHurtByPlayer() != null;
+                && BuiltInRegistries.ENTITY_TYPE.getKey(t).getNamespace().equals("minecraft"); // the mod's own monsters (frost giant, rift) have quest loot of their own
     }
 
     /** True when butchering this yields clean food (meat); false for monsters that give rotten flesh, bones or parts only. */
@@ -243,6 +243,11 @@ public final class Butchery {
         LivingEntity entity = event.getEntity();
         if (!(entity.level() instanceof ServerLevel level) || !leavesCarcass(entity)) return;
         event.setCanceled(true);
+        // worn gear is not butchered: it falls beside the body
+        if (entity instanceof Enemy) for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            ItemStack worn = entity.getItemBySlot(slot);
+            if (!worn.isEmpty()) entity.spawnAtLocation(level, worn.copy());
+        }
         // the carcass appears when the death animation ends, where the body came to rest (see onLeave)
         entity.addTag(CARCASS_TAG);
     }
