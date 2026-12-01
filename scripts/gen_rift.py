@@ -140,6 +140,8 @@ LANG = {
     "block.mechanical.ichor": "Ichor",
     "death.attack.mechanical.ichor": "%1$s was swallowed by the Ichor",
     "message.mechanical.rift.confirm": "Beyond the stone there is no way back, except through death. Touch it again to step through",
+    "gui.mechanical.rift.arrival": "THE RIFT",
+    "gui.mechanical.rift.arrival.sub": "The Eye sees you",
     "message.mechanical.rift.entered": "The stone closes behind you. Nothing here will let you leave",
     "message.mechanical.rift.will": "A dark will stays your hand",
     "message.mechanical.rift.held": "A dark will holds you here",

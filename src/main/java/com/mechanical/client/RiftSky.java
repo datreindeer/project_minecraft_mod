@@ -56,7 +56,7 @@ public final class RiftSky {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/environment/rift/" + name + ".png");
     }
 
-    private static boolean here() {
+    static boolean here() {
         var level = Minecraft.getInstance().level;
         return level != null && level.dimension() == Rift.LEVEL;
     }
@@ -291,6 +291,9 @@ public final class RiftSky {
 
         // now and then it shuts: lidless, but it narrows to a line and opens again
         float beat = time % 340, open = beat > 12 ? 1 : Math.max(0.04F, Math.abs(beat - 6) / 6);
+        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        open *= RiftArrival.eyeOpen(partial);
+        throb *= RiftArrival.eyeSwell(partial);
         float wide = r * 0.25F * throb, high = r * 0.125F * throb * open;
         card(pose, out, 3, EYE, wide, high, 0, 0, -1);
         card(pose, out, 3, EYE, wide * 1.05F, high * (1.12F + 0.05F * Mth.sin(time * 0.31F)), 0, 0, ARGB.color(80, 255, 255, 255));

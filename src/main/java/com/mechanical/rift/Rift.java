@@ -149,6 +149,7 @@ public final class Rift {
         player.stopRiding();
         if (player.teleport(new TeleportTransition(rift, arrival(island), Vec3.ZERO, 180, 0, TeleportTransition.DO_NOTHING)) == null) return false;
         data.enter(player.getUUID(), new RiftData.Visit(stone.immutable(), sharer));
+        if (player.connection.hasChannel(ArrivalPayload.TYPE)) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new ArrivalPayload());
         player.sendSystemMessage(Component.translatable("message.mechanical.rift.entered"));
         rift.playSound(null, player.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 0.5F, 0.6F);
         FirePit.award(player, "wilderness/rift_enter");

@@ -148,7 +148,7 @@ Bilder: `rift_blocks.png`, `rift_reliquary.png`, `rift_arrival.png`, `rift_zone1
 - **Tronen** har inte fått samma detaljarbete än.
 - **De stora kedjorna** går inte att bygga med block (sneda block nuddar bara varandra). I spelet: två fästblock och
   en renderare som ritar länkarna mellan dem. Ingen kollision. Lodräta små kedjor är vanliga block.
-- **Idé, inte beslutad:** en ankomstscen första sekunderna: skärmen mörknar, ett dovt dån, Ögat öppnas och
+- **Byggd i v0.290.0** (`client/RiftArrival`, bilder `docs/shots/rift_arrival_scene.png`): en ankomstscen första sekunderna: skärmen mörknar, ett dovt dån, Ögat öppnas och
   fäster blicken på spelaren, titeln "The Rift", musiken börjar.
 
 ## Musik (önskemål 2026-11-30)

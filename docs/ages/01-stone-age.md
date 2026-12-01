@@ -3927,3 +3927,8 @@ skillsen än. Advancement: **Jack of All Trades** (Total Level 100; alla börjar
 Belöning för Stone Watchers femte uppdrag (tillsammans med 5 Homeward Rune). Bärs i halsplatsen. Med den på visar kartan
 (M) alla waystones och Corrupt Waystones inom två regioner (cirka 8000 till 12000 block) åt varje håll, även sådana man
 aldrig varit vid. Bara den som bär amuletten får se dem. Advancement: "Every Stone Remembered".
+
+## Ankomsten till The Rift
+När man går in genom en Corrupt Waystone spelas en scen på cirka 10 sekunder: svart skärm med hjärtslag, mörkret lyfter
+mellan två svarta lister, Ögat öppnas med ett vrål medan blicken dras upp mot det och marken skakar, och namnet
+"THE RIFT" visas. Man kan röra sig hela tiden. Scenen spelas vid varje inträde, inte vid inloggning.
