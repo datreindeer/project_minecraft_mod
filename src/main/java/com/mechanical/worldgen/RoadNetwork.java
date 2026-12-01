@@ -668,8 +668,15 @@ final class RoadNetwork {
             pins.add(new float[] {s[1], plan.h()[s[3] == 1 ? 0 : m - 1] / 2F});
         }
         pins.add(new float[] {0, pa.y});
-        if (a != null && a.kind == Kind.TOWN) pins.add(new float[] {Math.min(6, n - 1), pa.y});
-        if (b != null && b.kind == Kind.TOWN) pins.add(new float[] {Math.max(0, n - 7), pb.y});
+        // the straight way out of a town gate lies at the gate's own levels, so every road leaving by it shares one surface
+        if (a != null && a.kind == Kind.TOWN) {
+            int[] out = gateProfile(a, pa);
+            for (int k = 1; k <= Math.min(GATE_STRAIGHT, n - 1); k++) pins.add(new float[] {k, out[k] / 2F});
+        }
+        if (b != null && b.kind == Kind.TOWN) {
+            int[] in = gateProfile(b, pb);
+            for (int k = 1; k <= Math.min(GATE_STRAIGHT, n - 1); k++) pins.add(new float[] {n - 1 - k, in[k] / 2F});
+        }
         if (pb != null) pins.add(new float[] {n - 1, pb.y});
         if (jetty != null) pins.add(new float[] {n - 1, jetty.water + 2});
         if (junctionPin != Integer.MIN_VALUE) pins.add(new float[] {n - 1, junctionPin / 2F});
@@ -823,6 +830,31 @@ final class RoadNetwork {
         floor[k] = ground;
         water[k] = ground < sea ? sea : StoneBridge.DRY;
         measured[k] = true;
+    }
+
+    /**
+     * The heights (half blocks) of a town gate's straight way out, sample k k blocks from the gate: from the gate's port
+     * and the land along it alone, so every road leaving by that gate gets the same ones.
+     */
+    private int[] gateProfile(Place town, Port p) {
+        int n = GATE_STRAIGHT + 13;
+        double[] x = new double[n], z = new double[n];
+        int[] floor = new int[n], water = new int[n];
+        boolean[] measured = new boolean[n];
+        float[] target = new float[n], smooth = new float[n];
+        for (int k = 0; k < n; k++) {
+            x[k] = p.x + p.dx * k + 0.5;
+            z[k] = p.z + p.dz * k + 0.5;
+            measure(x, z, k, floor, water, measured);
+            target[k] = townGround(town, p, x[k], z[k], water[k] != StoneBridge.DRY ? water[k] + 2 : floor[k] + 1);
+        }
+        for (int k = 0; k < n; k++) { // as road() smooths its own target
+            float sum = 0;
+            int c = 0;
+            for (int m = Math.max(0, k - 4); m <= Math.min(n - 1, k + 4); m++, c++) sum += target[m];
+            smooth[k] = sum / c;
+        }
+        return RoadPlanner.profile(smooth, new int[] {0}, new float[] {p.y});
     }
 
     /** The ground a town leaves round its walls (MedievalTown.outside, without its ragged edge). */

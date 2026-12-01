@@ -547,9 +547,14 @@ final class Trails extends StoneAgeFeature {
         BlockState topping = gs.getBlock() instanceof TrampledPathBlock ? Blocks.GRASS_BLOCK.defaultBlockState() : gs;
         // a deep cut: a dry-stone wall at the road's edge holds the bank back under its turf, and the land beyond stays as it is
         // (a face of bare earth or laid-back terraces many blocks high reads as a wound, a wall as something built)
-        if (g.getY() - deck >= HIGH_BANK) {
-            boolean sandy = topping.is(BlockTags.TERRACOTTA) || topping.is(BlockTags.SAND) || topping.is(Blocks.SANDSTONE);
-            if (out == 1) for (int y = deck + 1; y < g.getY(); y++) set(level, new BlockPos(x, y, z), sandy ? strata(topping, x, y, z) : stone(x, y, z));
+        int beyond = out == 1 ? highBeyond(level, x, z, r, i, deck) : Integer.MIN_VALUE;
+        if (g.getY() - deck >= HIGH_BANK || beyond != Integer.MIN_VALUE) {
+            if (out == 1) { // the wall rises to the high land beyond it, flush with its turf
+                boolean sandy = topping.is(BlockTags.TERRACOTTA) || topping.is(BlockTags.SAND) || topping.is(Blocks.SANDSTONE);
+                int top = Math.max(g.getY(), beyond);
+                for (int y = deck + 1; y < top; y++) set(level, new BlockPos(x, y, z), sandy ? strata(topping, x, y, z) : stone(x, y, z));
+                if (top > g.getY()) set(level, new BlockPos(x, top, z), topping);
+            }
             return;
         }
         // a cut laid back as a turf slope, one up for each column out from a verge level with the road (no wall beside it)
@@ -567,6 +572,18 @@ final class Trails extends StoneAgeFeature {
             set(level, new BlockPos(x, b, z), topping);
             if (topping.is(Blocks.GRASS_BLOCK)) set(level, g, Blocks.DIRT.defaultBlockState());
         }
+    }
+
+    /**
+     * The height of the land just beyond the edge column x,z (the next column further from the road) where it rises to a
+     * deep cut, else MIN_VALUE: then the wall stands at the edge, as the edge terraced down would leave the high land beyond a
+     * bare face of earth.
+     */
+    private static int highBeyond(WorldGenLevel level, int x, int z, RoadNetwork.Road r, int i, int deck) {
+        double dx = x + 0.5 - r.x()[i], dz = z + 0.5 - r.z()[i], len = Math.hypot(dx, dz);
+        if (len < 1e-6) return Integer.MIN_VALUE;
+        BlockPos g = ground(level, (int) Math.floor(x + 0.5 + dx / len), (int) Math.floor(z + 0.5 + dz / len));
+        return earthen(level.getBlockState(g)) && g.getY() - deck >= HIGH_BANK ? g.getY() : Integer.MIN_VALUE;
     }
 
     private static BlockState stone(int x, int y, int z) {
