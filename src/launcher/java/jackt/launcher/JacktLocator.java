@@ -2,6 +2,8 @@ package jackt.launcher;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.Reader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -12,13 +14,19 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Properties;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.fml.loading.progress.StartupNotificationManager;
 import net.neoforged.neoforgespi.ILaunchContext;
@@ -33,7 +41,8 @@ import org.slf4j.LoggerFactory;
  * JacktLauncher.jar, the only file a player puts in mods: before NeoForge looks for mods it fetches the latest GitHub
  * release into &lt;game dir&gt;/jackt and hands that jar to the loader, so an update applies without a restart. Offline
  * (or on a bad download) the last fetched jar is used. An older jackt jar left in mods is harmless: the loader picks the
- * newest version of a mod id, so a newer local build there still wins.
+ * newest version of a mod id, so a newer local build there still wins. A dedicated server zips its world into backups/
+ * before it switches version; if that fails it keeps the old version.
  */
 public final class JacktLocator implements IModFileCandidateLocator {
     private static final Logger LOGGER = LoggerFactory.getLogger("JacktLauncher");
@@ -45,20 +54,24 @@ public final class JacktLocator implements IModFileCandidateLocator {
     @Override
     public void findCandidates(ILaunchContext context, IDiscoveryPipeline pipeline) {
         Path dir = FMLPaths.GAMEDIR.get().resolve("jackt");
+        boolean server = context.getRequiredDistribution() == Dist.DEDICATED_SERVER;
         try {
             Files.createDirectories(dir);
-            update(dir);
+            update(dir, server ? FMLPaths.GAMEDIR.get() : null);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } catch (IOException | RuntimeException e) {
             LOGGER.warn("Could not check for a Jackt update, using the last downloaded version: {}", e.toString());
         }
         Path jar = installed(dir);
+        // a server must never open its world without the mod: its blocks and items would be lost
+        if (jar == null && server) throw new IllegalStateException("No Jackt jar could be installed, see the warning above");
         if (jar != null) pipeline.addPath(jar, ModFileDiscoveryAttributes.DEFAULT, IncompatibleFileReporting.ERROR);
         else LOGGER.error("No Jackt jar has been downloaded yet; start once with an internet connection");
     }
 
-    private static void update(Path dir) throws IOException, InterruptedException {
+    /** @param serverDir the dedicated server's folder, whose world is backed up first; null on a client */
+    private static void update(Path dir, Path serverDir) throws IOException, InterruptedException {
         HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
                 .followRedirects(HttpClient.Redirect.NORMAL).build();
         HttpResponse<String> answer = http.send(request(LATEST, 10), HttpResponse.BodyHandlers.ofString());
@@ -75,9 +88,48 @@ public final class JacktLocator implements IModFileCandidateLocator {
             Files.deleteIfExists(part);
             throw new IOException("Bad download of " + release.name() + " (status " + download.statusCode() + ")");
         }
+        if (serverDir != null) {
+            StartupNotificationManager.addModMessage("Backing up the world...");
+            Path zip = backup(serverDir, release.name().replace(".jar", ""));
+            if (zip != null) LOGGER.info("World backed up to {}", zip);
+        }
         Files.move(part, target, StandardCopyOption.REPLACE_EXISTING);
         try (var old = Files.newDirectoryStream(dir, "jackt-*.jar")) {
             for (Path jar : old) if (!jar.equals(target)) jar.toFile().delete();
+        }
+    }
+
+    /** Zips the world named in server.properties into backups/; null if there is no world yet. */
+    // shortcut: backups are never pruned and a --world/--universe argument is ignored; add either when it matters
+    static Path backup(Path serverDir, String before) throws IOException {
+        Properties properties = new Properties();
+        Path config = serverDir.resolve("server.properties");
+        if (Files.exists(config)) {
+            try (Reader reader = Files.newBufferedReader(config)) {
+                properties.load(reader);
+            }
+        }
+        String level = properties.getProperty("level-name", "world");
+        Path world = serverDir.resolve(level);
+        if (!Files.isDirectory(world)) return null;
+
+        String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
+        Path backups = Files.createDirectories(serverDir.resolve("backups"));
+        Path zip = backups.resolve(world.getFileName() + "_" + time + "_before-" + before + ".zip");
+        Path part = backups.resolve(zip.getFileName() + ".part");
+        try {
+            try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(part)); var files = Files.walk(world)) {
+                for (Path file : (Iterable<Path>) files::iterator) {
+                    // session.lock holds no world data and cannot be read while locked
+                    if (!Files.isRegularFile(file) || file.getFileName().toString().equals("session.lock")) continue;
+                    out.putNextEntry(new ZipEntry(serverDir.relativize(file).toString().replace('\\', '/')));
+                    Files.copy(file, (OutputStream) out);
+                    out.closeEntry();
+                }
+            }
+            return Files.move(part, zip);
+        } finally {
+            Files.deleteIfExists(part);
         }
     }
 
@@ -101,7 +153,7 @@ public final class JacktLocator implements IModFileCandidateLocator {
         throw new IOException("The latest release has no Jackt jar");
     }
 
-    /** Self-check of what {@link #parse} accepts (gradlew checkLauncher, part of check). */
+    /** Self-check of {@link #backup} and of what {@link #parse} accepts (gradlew checkLauncher, part of check). */
     public static void main(String[] args) throws IOException {
         String good = DOWNLOADS + "v1.2.3/jackt-1.2.3.jar";
         if (!parse(asset("jackt-1.2.3.jar", good, "\"sha256:ab\"")).sha256().equals("ab")) throw new AssertionError("good release");
@@ -114,6 +166,15 @@ public final class JacktLocator implements IModFileCandidateLocator {
                 continue;
             }
             throw new AssertionError("accepted " + bad);
+        }
+        Path server = Files.createTempDirectory("jackt-backup");
+        if (backup(server, "x") != null) throw new AssertionError("backup without a world");
+        Files.writeString(server.resolve("server.properties"), "level-name=my world\n");
+        Path region = Files.createDirectories(server.resolve("my world/region"));
+        Files.writeString(region.resolve("r.0.0.mca"), "chunks");
+        Files.writeString(server.resolve("my world/session.lock"), "x");
+        try (var zip = new java.util.zip.ZipFile(backup(server, "x").toFile())) {
+            if (zip.size() != 1 || zip.getEntry("my world/region/r.0.0.mca") == null) throw new AssertionError("backup content");
         }
     }
 
