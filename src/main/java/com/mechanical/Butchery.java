@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -107,8 +108,49 @@ public final class Butchery {
             // phantom: undead, so no meat; the membrane hide comes off first, then rotten flesh and maybe a membrane
             Map.entry(EntityTypes.PHANTOM, new Yield(() -> Items.ROTTEN_FLESH, 1, 2, List.of(new Extra(Mechanical.RAW_PHANTOM_HIDE, 0.6F, 1, 1)),
                     List.of(new Extra(() -> Items.PHANTOM_MEMBRANE, 0.5F, 1, 1)))),
+            Map.entry(EntityTypes.HOGLIN, new Yield(Mechanical.PORKCHOP_SCRAPS, 2, 4, List.of(hide(0.4F)), List.of(new Extra(Wildlife.LARD, 0.5F, 1, 2)))),
+            // monsters: rotten flesh (or bones, or their own special part) instead of meat, so butchering them is no Slaughter
+            Map.entry(EntityTypes.ZOMBIE, new Yield(() -> Items.ROTTEN_FLESH, 1, 2, List.of(), List.of())),
+            Map.entry(EntityTypes.HUSK, new Yield(() -> Items.ROTTEN_FLESH, 1, 2, List.of(), List.of())),
+            Map.entry(EntityTypes.DROWNED, new Yield(() -> Items.ROTTEN_FLESH, 1, 2, List.of(), List.of(new Extra(() -> Items.COPPER_INGOT, 0.1F, 1, 1)))),
+            Map.entry(EntityTypes.ZOMBIE_VILLAGER, new Yield(() -> Items.ROTTEN_FLESH, 1, 2, List.of(), List.of())),
+            Map.entry(EntityTypes.ZOMBIFIED_PIGLIN, new Yield(() -> Items.ROTTEN_FLESH, 1, 2, List.of(), List.of(new Extra(() -> Items.GOLD_NUGGET, 0.4F, 1, 2)))),
+            Map.entry(EntityTypes.SKELETON, new Yield(() -> Items.BONE, 1, 3, List.of(), List.of(new Extra(() -> Items.ARROW, 0.6F, 1, 2)))),
+            Map.entry(EntityTypes.STRAY, new Yield(() -> Items.BONE, 1, 3, List.of(), List.of(new Extra(() -> Items.ARROW, 0.6F, 1, 2)))),
+            Map.entry(EntityTypes.BOGGED, new Yield(() -> Items.BONE, 1, 3, List.of(), List.of(new Extra(() -> Items.ARROW, 0.6F, 1, 2)))),
+            Map.entry(EntityTypes.WITHER_SKELETON, new Yield(() -> Items.BONE, 1, 3, List.of(), List.of(new Extra(() -> Items.COAL, 0.5F, 1, 1), new Extra(() -> Items.WITHER_SKELETON_SKULL, 0.1F, 1, 1)))),
+            Map.entry(EntityTypes.CREEPER, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.GUNPOWDER, 0.9F, 1, 2)))),
+            Map.entry(EntityTypes.SPIDER, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.STRING, 0.9F, 1, 2), new Extra(() -> Items.SPIDER_EYE, 0.4F, 1, 1)))),
+            Map.entry(EntityTypes.CAVE_SPIDER, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.STRING, 0.9F, 1, 2), new Extra(() -> Items.SPIDER_EYE, 0.4F, 1, 1)))),
+            Map.entry(EntityTypes.ENDERMAN, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.ENDER_PEARL, 0.6F, 1, 1)))),
+            Map.entry(EntityTypes.BLAZE, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.BLAZE_ROD, 0.6F, 1, 1)))),
+            Map.entry(EntityTypes.GHAST, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.GHAST_TEAR, 0.4F, 1, 1), new Extra(() -> Items.GUNPOWDER, 0.8F, 1, 2)))),
+            Map.entry(EntityTypes.WITCH, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.GLOWSTONE_DUST, 0.5F, 1, 2), new Extra(() -> Items.STICK, 0.5F, 1, 2)))),
             Map.entry(EntityTypes.RABBIT, new Yield(Mechanical.RABBIT_SCRAPS, 1, 1,
                     List.of(new Extra(() -> Items.RABBIT_HIDE, 0.3F, 1, 1)), List.of(new Extra(() -> Items.RABBIT_FOOT, 0.05F, 1, 1)))));
+    }
+
+    private static Yield rotten(int min, int max, List<Extra> inner) {
+        return new Yield(() -> Items.ROTTEN_FLESH, min, max, List.of(), inner);
+    }
+
+    /** A skeleton: its bones are the "meat"; what is left afterwards is the bone pile. */
+    private static Yield bones(List<Extra> inner) {
+        return new Yield(() -> Items.BONE, 1, 3, List.of(), inner);
+    }
+
+    /** Bosses and splitting slimes keep their own death; every other monster killed by a player leaves a carcass. */
+    private static boolean carcassMonster(LivingEntity entity) {
+        EntityType<?> t = entity.getType();
+        return entity instanceof Enemy && t != EntityTypes.ENDER_DRAGON && t != EntityTypes.WITHER && t != EntityTypes.SLIME && t != EntityTypes.MAGMA_CUBE
+                && entity.getLastHurtByPlayer() != null;
+    }
+
+    /** True when butchering this yields clean food (meat); false for monsters that give rotten flesh, bones or parts only. */
+    public static boolean yieldsCleanFood(EntityType<?> type) {
+        if (type.getCategory() != net.minecraft.world.entity.MobCategory.MONSTER) return true;
+        Item meat = yieldFor(type).meat().get();
+        return meat != Items.ROTTEN_FLESH && meat != Items.BONE && new ItemStack(meat).has(net.minecraft.core.component.DataComponents.FOOD);
     }
 
     /** Animals not in the table: game meat and hide scaled by body size. */
@@ -125,7 +167,7 @@ public final class Butchery {
             for (var e : REGISTERED) all.put(e.type().get(), e.yield());
             yields = all;
         }
-        return yields.getOrDefault(type, bySize(type));
+        return yields.getOrDefault(type, type.getCategory() == net.minecraft.world.entity.MobCategory.MONSTER ? rotten(0, 1, List.of()) : bySize(type));
     }
 
     private record Registered(Supplier<? extends EntityType<?>> type, Yield yield) {}
@@ -187,6 +229,7 @@ public final class Butchery {
         if (entity.getType() == EntityTypes.PHANTOM) return entity.getLastHurtByPlayer() != null;
         if (listed(NEVER_CARCASS, entity.getType())) return false;
         if (listed(ALWAYS_CARCASS, entity.getType())) return !entity.isBaby();
+        if (carcassMonster(entity)) return true;
         if (!(entity instanceof Animal animal) || animal.isBaby()) return false;
         // crows and gulls just drop their feathers (loot tables); the edible flock birds leave a carcass
         if (animal instanceof com.mechanical.wildlife.FlockBird && !Birds.isBird(animal.getType())) return false;
@@ -217,7 +260,7 @@ public final class Butchery {
      * shared between animals (hides, meat, feathers), so each animal's advancement also needs that very animal cut up.
      */
     static void awardButchered(net.minecraft.server.level.ServerPlayer player, EntityType<?> type) {
-        Skills.addXp(player, Skill.SLAUGHTER, 20);
+        Skills.addXp(player, yieldsCleanFood(type) ? Skill.SLAUGHTER : Skill.MONSTER_HUNTING, 20);
         if (player instanceof net.neoforged.neoforge.common.util.FakePlayer) return;
         String path = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
         var holder = player.level().getServer().getAdvancements().get(net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "hunting/" + path));
@@ -271,7 +314,7 @@ public final class Butchery {
             dropExtras(level, at, y.inner(), yieldMultiplier);
             return;
         }
-        if (spoiled || meat == Items.ROTTEN_FLESH) drop(level, at, Items.ROTTEN_FLESH, hung ? scraps * 2 : scraps);
+        if (spoiled || meat == Items.ROTTEN_FLESH || meat == Items.BONE) drop(level, at, spoiled && meat != Items.BONE ? Items.ROTTEN_FLESH : meat, hung ? scraps * 2 : scraps);
         else if (!hung) drop(level, at, meat, scraps);
         else {
             int[] cuts = cuts(Math.round(scraps * 2 * (aged ? 1.25F : 1.0F)));
@@ -302,7 +345,7 @@ public final class Butchery {
      */
     public static List<Extra> ritualParts(EntityType<?> type) {
         for (var e : RITUAL) if (e.type().get() == type) return e.yield();
-        if (Birds.isBird(type) || listed(WHOLE_MEAT, type) || yieldFor(type).meat().get() == Items.ROTTEN_FLESH) return List.of();
+        if (Birds.isBird(type) || listed(WHOLE_MEAT, type) || !yieldsCleanFood(type) || type == EntityTypes.PHANTOM) return List.of();
         float size = Math.max(type.getWidth(), type.getHeight());
         List<Extra> out = new ArrayList<>();
         if (size >= 0.7F) out.add(new Extra(com.mechanical.people.OakFolk.ANIMAL_HEART, 0.9F, 1, 1));

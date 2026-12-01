@@ -1,0 +1,53 @@
+package com.mechanical;
+
+import static com.mechanical.Mechanical.MODID;
+
+import java.util.function.Consumer;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+/** A zombie killed by a player leaves a carcass of rotten flesh with no Slaughter; skeletons give bones; hoglins count as food. */
+@EventBusSubscriber(modid = MODID)
+public final class MonsterCarcassTest {
+    private static final Identifier ID = Identifier.fromNamespaceAndPath(MODID, "monster_carcass");
+
+    @SubscribeEvent
+    static void registerFunction(RegisterEvent event) {
+        event.register(Registries.TEST_FUNCTION, ID, () -> (Consumer<GameTestHelper>) MonsterCarcassTest::test);
+    }
+
+    @SubscribeEvent
+    static void registerTests(RegisterGameTestsEvent event) {
+        var env = event.registerEnvironment(ID, new TestEnvironmentDefinition.AllOf(java.util.List.of()));
+        event.registerTest(ID, new FunctionGameTestInstance(net.minecraft.resources.ResourceKey.create(Registries.TEST_FUNCTION, ID), TestArea.of(env, 100, true)));
+    }
+
+    private static void test(GameTestHelper h) {
+        h.assertTrue(Butchery.yieldFor(EntityTypes.ZOMBIE).meat().get() == Items.ROTTEN_FLESH, "zombie yields rotten flesh");
+        h.assertTrue(Butchery.yieldFor(EntityTypes.SKELETON).meat().get() == Items.BONE, "skeleton yields bones");
+        h.assertFalse(Butchery.yieldsCleanFood(EntityTypes.ZOMBIE), "zombie is no clean food");
+        h.assertTrue(Butchery.yieldsCleanFood(EntityTypes.HOGLIN) && Butchery.yieldsCleanFood(EntityTypes.COW), "hoglin and cow are food");
+        for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) h.setBlock(new net.minecraft.core.BlockPos(x, 0, z), Blocks.STONE);
+        var player = h.makeMockPlayer(GameType.SURVIVAL);
+        Zombie zombie = h.spawn(EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(2, 1, 2));
+        zombie.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(player), 1000);
+        h.runAfterDelay(60, () -> {
+            h.assertTrue(!h.getLevel().getEntitiesOfClass(CarcassEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2))).inflate(4)).isEmpty(), "a zombie killed by a player leaves a carcass");
+            h.succeed();
+        });
+    }
+
+    private MonsterCarcassTest() {}
+}

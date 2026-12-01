@@ -1039,6 +1039,15 @@ Båtar med plankor (vanilla Boat, Chest Boat, Bamboo Raft) kommer tillbaka i **b
 utbredda, ögonen slocknade). Efter omgång 1 ser den flådd ut (grått odött kött, trasiga vingmembran). Den släpper ingen
 vanilla-loot direkt (Phantom Membrane kommer i omgång 2). Phantoms som brinner upp i solen försvinner utan kropp.
 
+**Monster:** dödar en spelare ett monster (utom bossar och slimes) blir kroppen en Carcass, och monstrets vanliga drops
+ersätts av vad man får genom att stycka den (`Butchery.carcassMonster`, tabell i `Butchery.createYields`):
+- **Zombie, Husk, Drowned, Zombie Villager, Zombified Piglin:** bara Rotten Flesh (ett enda pass, ingen hud), plus t.ex. Gold Nugget.
+- **Skeleton, Stray, Bogged, Wither Skeleton:** Bone (och Arrow, Coal, Wither Skeleton Skull); det som blir kvar är en **Bone Pile**.
+- **Creeper, Spider, Enderman, Blaze, Ghast, Witch:** sin egen del (Gunpowder, String, Ender Pearl, Blaze Rod ...).
+- **Hoglin** ger riktigt kött (Porkchop Scraps, hud).
+- Övriga monster: Rotten Flesh. **Skill Monster Hunting:** att stycka ett monster ger **Monster Hunting-XP** i stället för Slaughter,
+  om det inte ger rent kött (hoglin ger Slaughter). Varje monster har en rad i Hunting-fliken (genererad från tabellen).
+
 ### Bära hem bytet (Carcass, Travois, Hanging Rack)
 En Carcass som ligger på marken försvinner efter 5 minuter. Vill man ha ut mer av djuret bär man hem det.
 
