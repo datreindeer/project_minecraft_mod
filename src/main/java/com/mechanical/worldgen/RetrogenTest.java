@@ -41,7 +41,7 @@ public final class RetrogenTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final ResourceKey<Consumer<GameTestHelper>> RETROGEN = key("retrogen"), RESTOCK = key("restock_missing_species"),
             SMOOTH = key("smooth_ground"), GRASS_STAIRS = key("grass_stairs_creep"),
-            WALK_UP = key("smooth_ground_walk_up");
+            WALK_UP = key("smooth_ground_walk_up"), ROCKY = key("rocky_slopes");
     /** Far from the test grid, so features placed here can't land in another test. */
     private static final int FAR = 400;
 
@@ -51,6 +51,7 @@ public final class RetrogenTest {
         TEST_FUNCTIONS.register("smooth_ground", () -> RetrogenTest::smoothGround);
         TEST_FUNCTIONS.register("grass_stairs_creep", () -> RetrogenTest::grassStairsCreep);
         TEST_FUNCTIONS.register("smooth_ground_walk_up", () -> RetrogenTest::walkUp);
+        TEST_FUNCTIONS.register("rocky_slopes", () -> RetrogenTest::rockySlopes);
     }
 
     private static ResourceKey<Consumer<GameTestHelper>> key(String name) {
@@ -74,10 +75,43 @@ public final class RetrogenTest {
                 new FunctionGameTestInstance(RESTOCK, com.mechanical.TestArea.of(env, 20, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "smooth_ground"),
                 new FunctionGameTestInstance(SMOOTH, com.mechanical.TestArea.of(env, 20, true)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "rocky_slopes"),
+                new FunctionGameTestInstance(ROCKY, com.mechanical.TestArea.of(env, 20, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "grass_stairs_creep"),
                 new FunctionGameTestInstance(GRASS_STAIRS, com.mechanical.TestArea.of(env, 100, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "smooth_ground_walk_up"),
                 new FunctionGameTestInstance(WALK_UP, com.mechanical.TestArea.of(env, 400, true)));
+    }
+
+    /** A grass hill 3 blocks up per block, once facing west and once north: the grass stays, the earth in the faces turns to rock. */
+    private static void rockySlopes(GameTestHelper h) {
+        for (boolean alongX : new boolean[] {true, false}) {
+            for (int u = 0; u <= 15; u++)
+                for (int v = 0; v <= 15; v++) {
+                    int top = 1 + 3 * Math.max(0, Math.min(4, u - 6));
+                    for (int y = 0; y <= 14; y++)
+                        h.setBlock(new BlockPos(alongX ? u : v, y, alongX ? v : u), y < top ? Blocks.DIRT : y == top ? Blocks.GRASS_BLOCK : Blocks.AIR);
+                }
+            BlockPos a = h.absolutePos(new BlockPos(2, 0, 2));
+            RockySlopes.apply(h.getLevel(), a.getX(), a.getZ(), 12);
+            for (int v = 3; v <= 12; v++) {
+                BlockPos face = new BlockPos(alongX ? 8 : v, 5, alongX ? v : 8), flat = new BlockPos(alongX ? 2 : v, 1, alongX ? v : 2);
+                // the column's top is at y 7, its lower neighbour's at 4
+                h.assertTrue(h.getBlockState(face.above(2)).is(Blocks.GRASS_BLOCK), "the top keeps its grass, got " + h.getBlockState(face.above(2)));
+                for (int y = 0; y < 2; y++)
+                    h.assertTrue(SmoothGround.rock(h.getBlockState(face.above(y))), "rock in the face, got " + h.getBlockState(face.above(y)));
+                h.assertTrue(h.getBlockState(flat).is(Blocks.GRASS_BLOCK), "flat ground stays grass, got " + h.getBlockState(flat));
+            }
+        }
+        // a bare stone hill gets layers
+        for (int x = 0; x <= 15; x++)
+            for (int z = 0; z <= 15; z++) {
+                int top = 1 + 3 * Math.max(0, Math.min(4, x - 6));
+                for (int y = 0; y <= 14; y++) h.setBlock(new BlockPos(x, y, z), y <= top ? Blocks.STONE : Blocks.AIR);
+            }
+        BlockPos a = h.absolutePos(new BlockPos(2, 0, 2));
+        h.assertTrue(RockySlopes.apply(h.getLevel(), a.getX(), a.getZ(), 12) > 0, "layers in bare stone");
+        h.succeed();
     }
 
     /** Terraces 1 block apart, smoothed: a cow sent up them walks the half steps and never jumps. */

@@ -1,4 +1,3 @@
-Fixed: crash when hewing or sawing a felled log with shaders on
 Caves go deep: torches gutter in bad air below y 0, ore veins with raw ore blocks, cave halls, finds and old mines
-Surt the fire giant waits on his throne by the lava sea, and it grows warm as you dig down through the Deep Rock
-Surt the fire giant waits on his throne by the lava sea
+Below y -56 lies black Deep Rock with Dwarf halls, growing warm down to the Underworld at -80 that replaces the Nether: fortresses, bastions, Muspels and Surt the fire giant
+Steep ground shows layered rock in cliff faces (new land only); fixed a crash hewing felled logs with shaders on
