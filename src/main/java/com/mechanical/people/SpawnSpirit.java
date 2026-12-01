@@ -143,6 +143,9 @@ public class SpawnSpirit extends PathfinderMob {
             for (int i = 0; i < 2; i++)
                 level.sendParticles(StoneWatchers.orbit(i == 0 ? GLOW : PALE), getX(), getY() + 0.2, getZ(), 0, 0.6, 0.03, a + i * Math.PI, 1.0);
         }
+        if (tickCount % 4 == 0) // its tail of light thinning away into motes
+            level.sendParticles(StoneWatchers.mote(getRandom().nextBoolean() ? GLOW : PALE), getX() + (getRandom().nextDouble() - 0.5) * 0.3,
+                    getY() + 0.15 + getRandom().nextDouble() * 0.3, getZ() + (getRandom().nextDouble() - 0.5) * 0.3, 1, 0.08, 0.05, 0.08, 0.004);
         if (tickCount % 17 == 0)
             level.sendParticles(StoneWatchers.mote(GLOW), getX(), getY() + 1.2, getZ(), 0, (getRandom().nextDouble() - 0.5) * 0.4, 1.0, (getRandom().nextDouble() - 0.5) * 0.4, 0.02);
         int cast = casting();

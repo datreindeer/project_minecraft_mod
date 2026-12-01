@@ -6,7 +6,7 @@ New players arrive on a ruined platform with a pale blue spirit waiting for them
 - Weathered **Dolomite** (bricks, mossy and cracked bricks, chiseled bricks, polished dolomite, brick stairs and slabs).
 - A **platform** (9x9, corners cut) one block over the median ground, a **terrace** (13x13, corners cut, ragged eroded rim)
   one lower, stairs up on all four sides. Founded down to solid ground (or up out of water).
-- At the heart a **Spirit Sigil** (carved rune star, glowing lines pulsing outward, light 10) inside a ring of chiseled bricks.
+- At the heart a **Spirit Sigil** (carved rune star, glowing lines pulsing outward, light 15) inside a ring of chiseled bricks, and round that a ring of eight **Spirit Runes** (small glowing runes, light 11) so the platform itself glows at night.
   The open 5x5 in the middle is where players land.
 - Four **orb pillars** at the platform corners (two heights), each carrying a **Spirit Orb** (light-blue orb in a carved
   cradle, light 15, animated pulse, motes of light circling and rising).

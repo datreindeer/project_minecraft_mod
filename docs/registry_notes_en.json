@@ -11277,5 +11277,8 @@
   },
   "spirit_sigil": {
     "text": "Spirit Sigil: the carved rune star at the heart of the World Spawn Monument's platform, its lines pulsing light blue (light 10). Cannot be broken."
+  },
+  "spirit_rune": {
+    "text": "Spirit Rune: a small light-blue glowing rune, eight of them in a ring round the [[spirit_sigil]] on the spawn platform. Gives light (level 11) so the platform glows and feels safe at night. Unbreakable."
   }
 }

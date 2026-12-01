@@ -79,7 +79,11 @@ public final class SpawnMonument {
     /** The rune star at the heart of the platform. */
     public static final DeferredBlock<Block> SIGIL = Mechanical.BLOCKS.registerBlock("spirit_sigil", Block::new,
             p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
-                    .sound(SoundType.DEEPSLATE_TILES).lightLevel(s -> 10).isValidSpawn((s, l, pos, e) -> false));
+                    .sound(SoundType.DEEPSLATE_TILES).lightLevel(s -> 15).isValidSpawn((s, l, pos, e) -> false));
+    /** The ring of small runes round the sigil, so the platform itself glows at night. */
+    public static final DeferredBlock<Block> RUNE = Mechanical.BLOCKS.registerBlock("spirit_rune", Block::new,
+            p -> p.mapColor(MapColor.STONE).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
+                    .sound(SoundType.DEEPSLATE_TILES).lightLevel(s -> 11).isValidSpawn((s, l, pos, e) -> false));
     public static final DeferredHolder<EntityType<?>, EntityType<SpawnSpirit>> SPIRIT = ENTITY_TYPES.registerEntityType(
             "spawn_spirit", SpawnSpirit::new, MobCategory.MISC, b -> b.sized(0.7F, 2.3F).eyeHeight(2.0F).clientTrackingRange(10).fireImmune());
 
@@ -366,7 +370,8 @@ public final class SpawnMonument {
                 int topY;
                 if (onPlatform(dx, dz)) {
                     topY = platformY;
-                    top = ring == 0 ? SIGIL.get().defaultBlockState() : ring == 1 ? fam("chiseled_dolomite_bricks")
+                    top = ring == 0 ? SIGIL.get().defaultBlockState() : ring == 2 && (dx == 0 || dz == 0 || Math.abs(dx) == 2 && Math.abs(dz) == 2)
+                            ? RUNE.get().defaultBlockState() : ring == 1 ? fam("chiseled_dolomite_bricks")
                             : ring <= 3 ? (r.nextInt(100) < 14 ? brick(r, 35, 65) : fam("polished_dolomite")) : brick(r, 30, 22);
                 } else if (onTerrace(dx, dz)) {
                     topY = terraceY;
@@ -408,7 +413,7 @@ public final class SpawnMonument {
                 if (!onTerrace(dx, dz) || Math.max(Math.abs(dx), Math.abs(dz)) <= SPAWN_RADIUS) continue;
                 BlockPos top = new BlockPos(x + dx, onPlatform(dx, dz) ? platformY : terraceY, z + dz);
                 BlockState s = level.getBlockState(top);
-                if (!s.isSolid() || s.getBlock() instanceof StairBlock || s.is(SIGIL.get())) continue;
+                if (!s.isSolid() || s.getBlock() instanceof StairBlock || s.is(SIGIL.get()) || s.is(RUNE.get())) continue;
                 if (level.getBlockState(top.above()).isAir() && r.nextInt(onPlatform(dx, dz) ? 14 : 6) == 0)
                     set(level, top.above(), Blocks.MOSS_CARPET.defaultBlockState());
                 if (Math.max(Math.abs(dx), Math.abs(dz)) == TERRACE && r.nextInt(3) == 0) {

@@ -68,6 +68,7 @@ public final class SpawnSpiritTest {
         h.runAfterDelay(5, () -> {
             h.assertTrue(c.getY() == column.getY() + 2, "the platform stands two over the ground: " + c.getY() + " vs " + column.getY());
             h.assertTrue(level.getBlockState(c.below()).is(SpawnMonument.SIGIL.get()), "the rune star in the middle");
+            h.assertTrue(level.getBlockState(c.below().offset(2, 0, -2)).is(SpawnMonument.RUNE.get()) && level.getBlockState(c.below().offset(0, 0, 2)).is(SpawnMonument.RUNE.get()), "the ring of runes");
             for (int dx = -SpawnMonument.SPAWN_RADIUS; dx <= SpawnMonument.SPAWN_RADIUS; dx++)
                 for (int dz = -SpawnMonument.SPAWN_RADIUS; dz <= SpawnMonument.SPAWN_RADIUS; dz++) {
                     BlockPos p = c.offset(dx, 0, dz);

@@ -11271,5 +11271,8 @@
   },
   "spirit_sigil": {
     "text": "Spirit Sigil: den huggna runstjärnan i mitten av World Spawn-monumentets plattform, med linjer som pulserar ljusblått (ljus 10). Kan inte förstöras."
+  },
+  "spirit_rune": {
+    "text": "Spirit Rune: en liten glödande runa i ljusblått, åtta stycken i en ring runt [[spirit_sigil]] på spawnplattformen. Lyser (ljusnivå 11) så att plattformen syns och känns trygg på natten. Kan inte brytas."
   }
 }
