@@ -22,7 +22,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** The Rift Wretch's renderer. The corrupt Watchers use the Watcher's own (StoneWatcherClient), which draws their beams. */
+/** The Rift Wretch's renderer, held by a Warden or loose (rift/RiftFlyer). The corrupt Watchers use the Watcher's own (StoneWatcherClient), which draws their beams. */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class CorruptEntityClient {
     private static final Identifier SKIN = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/rift_wretch.png");
@@ -31,6 +31,7 @@ public final class CorruptEntityClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(StoneWatchers.RIFT_WRETCH.get(), Wretch::new);
+        event.registerEntityRenderer(com.mechanical.rift.RiftCreatures.FREE_WRETCH.get(), Wretch::new);
     }
 
     @SubscribeEvent
@@ -43,7 +44,7 @@ public final class CorruptEntityClient {
         return w.getPosition(partialTicks).add(0, 2.2, 0);
     }
 
-    private static final class Wretch extends MobRenderer<RiftWretch, RiftWretchModel.State, RiftWretchModel> {
+    private static final class Wretch extends MobRenderer<net.minecraft.world.entity.Mob, RiftWretchModel.State, RiftWretchModel> {
         Wretch(EntityRendererProvider.Context context) {
             super(context, new RiftWretchModel(context.bakeLayer(RiftWretchModel.LAYER)), 0.3F);
             RenderType glow = RenderTypes.eyes(GLOW);
@@ -61,10 +62,12 @@ public final class CorruptEntityClient {
         }
 
         @Override
-        public void extractRenderState(RiftWretch wretch, RiftWretchModel.State state, float partialTicks) {
-            super.extractRenderState(wretch, state, partialTicks);
-            state.drained = 1.0F - wretch.getHealth() / wretch.getMaxHealth();
+        public void extractRenderState(net.minecraft.world.entity.Mob mob, RiftWretchModel.State state, float partialTicks) {
+            super.extractRenderState(mob, state, partialTicks);
             state.beam = null;
+            state.free = !(mob instanceof RiftWretch);
+            state.drained = state.free ? 0 : 1.0F - mob.getHealth() / mob.getMaxHealth();
+            if (!(mob instanceof RiftWretch wretch)) return;
             Entity captor = wretch.level().getEntity(wretch.captor());
             if (captor instanceof CorruptWatcher w && wretch.tickCount > RiftWretch.FREE_TICKS) {
                 state.beam = hands(w, partialTicks).subtract(wretch.getPosition(partialTicks));
@@ -88,7 +91,7 @@ public final class CorruptEntityClient {
         protected void scale(RiftWretchModel.State state, PoseStack pose) {
             // it swells and shudders before it bursts
             float over = Math.max(0, state.drained - 0.75F) * 4;
-            float s = 1.0F + over * 0.3F * (1 + (float) Math.sin(state.ageInTicks * 2.2F) * 0.35F);
+            float s = (state.free ? 1.25F : 0.8F) + over * 0.3F * (1 + (float) Math.sin(state.ageInTicks * 2.2F) * 0.35F);
             pose.scale(s, s, s);
         }
 

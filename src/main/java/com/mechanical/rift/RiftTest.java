@@ -248,6 +248,14 @@ public final class RiftTest {
         watcher.hurtServer(level, level.damageSources().mobAttack(watcher), 1000.0F);
         h.assertTrue(watcher.isAlive() && watcher.getHealth() == watcher.getMaxHealth(), "the Lost Watcher takes no harm");
         watcher.discard();
+        // a loose wretch flies: left alone in the air it wheels where it is and does not drop
+        var wretch = RiftCreatures.FREE_WRETCH.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        wretch.snapTo(at.getX() + 0.5, at.getY() + 12, at.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(wretch);
+        for (int i = 0; i < 40; i++) wretch.tick();
+        h.assertTrue(wretch.isAlive() && wretch.getY() > at.getY() + 8 && wretch.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(at).add(0, 12, 0)) < 14,
+                "the wretch wheels in the air: " + wretch.position());
+        wretch.discard();
     }
 
     /** The island's own data: every state it names exists, and there is ground under the arrival. */

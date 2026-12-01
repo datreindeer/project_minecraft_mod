@@ -371,7 +371,18 @@ public final class RiftStones {
     /** What keeps crawling out of a crater while anyone is near it: never more than six about at once. */
     private static void crawl(ServerLevel level, BlockPos m) {
         if (level.getNearestPlayer(m.getX(), m.getY(), m.getZ(), 56, p -> !p.isSpectator() && !((net.minecraft.world.entity.player.Player) p).isCreative()) == null) return;
-        if (level.getEntitiesOfClass(RiftMonster.class, new AABB(m).inflate(48, 24, 48)).size() >= 6) return;
+        if (level.getEntitiesOfClass(RiftMonster.class, new AABB(m).inflate(48, 24, 48)).size()
+                + level.getEntitiesOfClass(RiftFlyer.class, new AABB(m).inflate(48, 40, 48)).size() >= 6) return;
+        if (level.getRandom().nextInt(3) == 0) { // a wretch, out of the black blood itself and up, with no Warden left to catch it
+            RiftFlyer wretch = RiftCreatures.FREE_WRETCH.get().create(level, EntitySpawnReason.TRIGGERED);
+            if (wretch == null) return;
+            wretch.snapTo(m.getX() + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, m.getX(), m.getZ()) + 1, m.getZ() + 0.5, 0, 0);
+            wretch.setDeltaMovement(0, 0.8, 0);
+            level.addFreshEntity(wretch);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, wretch.getX(), wretch.getY(), wretch.getZ(), 30, 0.4, 0.7, 0.4, 0.05);
+            level.playSound(null, wretch.blockPosition(), SoundEvents.VEX_CHARGE, SoundSource.HOSTILE, 2.0F, 0.5F);
+            return;
+        }
         RiftMonster.Kind[] kinds = {RiftMonster.Kind.ASH_HUSK, RiftMonster.Kind.ASH_HUSK, RiftMonster.Kind.CHAIN_WRAITH,
                 RiftMonster.Kind.EYE_ACOLYTE, RiftMonster.Kind.BLOODBOUND_KNIGHT};
         RiftMonster monster = RiftCreatures.MONSTERS.get(kinds[level.getRandom().nextInt(kinds.length)]).get().create(level, EntitySpawnReason.TRIGGERED);

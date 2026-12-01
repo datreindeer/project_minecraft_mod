@@ -411,7 +411,8 @@ def loot():
              "bloodbound_knight": [entry(S + "shackle_iron", 0.5, 1, 2), entry(S + "ichor_clot", 0.4)],
              "eye_acolyte": [entry(S + "runed_shard", 0.5), entry(S + "acolyte_mask", 0.08)],
              "gatewarden": [entry(S + "umbrite_ingot", None, 1, 2), entry(S + "gaol_key"),
-                            entry(S + "runed_shard", None, 2, 4)]}
+                            entry(S + "runed_shard", None, 2, 4)],
+             "free_wretch": [entry(S + "wretch_fang", 0.6, 1, 2), entry(S + "ashen_hide", 0.3)]}
     for cid, pools in drops.items():
         write(D / f"loot_table/entities/{cid}.json", {"type": "minecraft:entity", "pools": pools,
                                                      "random_sequence": f"{S}entities/{cid}"})
@@ -421,6 +422,7 @@ LANG = {
     **{f"entity.mechanical.{k}": v[0] for k, v in __import__("rift_creature_art").CREATURES.items()},
     **{f"item.mechanical.{k}": v[0] for k, v in ITEMS.items()},
     "entity.mechanical.lost_watcher": "The Lost Watcher",
+    "entity.mechanical.free_wretch": "Rift Wretch",
     "chat.mechanical.lost_watcher.way": "...another one. Listen. There is no way back through the stone. The only way "
                                         "out lies at the end of the road.",
     "chat.mechanical.lost_watcher.eye": "Each time the Eye takes one of you, the stone outside grows stronger. I could "

@@ -40,6 +40,13 @@ public final class RiftCreatures {
     public static final DeferredHolder<EntityType<?>, EntityType<RiftBoss>> SUNLESS = ENTITY_TYPES.registerEntityType(
             "sunless_one", RiftBoss::new, MobCategory.MONSTER,
             b -> b.sized(2.4F, 6.0F).eyeHeight(5.2F).clientTrackingRange(10).fireImmune().noSave());
+    /** Rift Wretches loose over the islands and out of fallen stones' craters (RiftFlyer). */
+    public static final DeferredHolder<EntityType<?>, EntityType<RiftFlyer>> FREE_WRETCH = ENTITY_TYPES.registerEntityType(
+            "free_wretch", RiftFlyer::new, MobCategory.MONSTER,
+            b -> b.sized(1.1F, 0.9F).eyeHeight(0.6F).clientTrackingRange(10).fireImmune().noSave());
+    /** At most this many wretches over one island, and none come down within this of the arrival. */
+    private static final int FLOCK = 6;
+    private static final double SAFE = 32;
     /** The boss's mark among the taken posts. */
     private static final int THRONE = -1;
 
@@ -56,6 +63,7 @@ public final class RiftCreatures {
         MONSTERS.forEach((kind, type) -> event.put(type.get(), kind.attributes().build()));
         event.put(com.mechanical.people.StoneWatchers.LOST_WATCHER.get(), LostWatcher.createAttributes().build());
         event.put(SUNLESS.get(), RiftBoss.createAttributes().build());
+        event.put(FREE_WRETCH.get(), RiftFlyer.createAttributes().build());
     }
 
     /** The number of the island in whose square of the grid {@code pos} lies. */
@@ -72,6 +80,7 @@ public final class RiftCreatures {
                 middle.getX() + RiftIsland.EAST, 320, middle.getZ() + RiftIsland.SOUTH);
         level.getEntitiesOfClass(RiftMonster.class, box).forEach(RiftMonster::discard);
         level.getEntitiesOfClass(RiftBoss.class, box).forEach(RiftBoss::discard);
+        level.getEntitiesOfClass(RiftFlyer.class, box).forEach(RiftFlyer::discard);
     }
 
     /** Resets every island nobody is on. */
@@ -90,6 +99,7 @@ public final class RiftCreatures {
         var posts = RiftIsland.plan(level.getServer()).features().posts();
         Set<Integer> taken = TAKEN.computeIfAbsent(n, k -> new HashSet<>());
         throne(level, player, n, taken);
+        flock(level, player, n);
         for (int i = 0; i < posts.size(); i++) {
             if (taken.contains(i)) continue;
             var post = posts.get(i);
@@ -103,6 +113,25 @@ public final class RiftCreatures {
             if (monster == null) continue;
             monster.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
             level.addFreshEntity(monster);
+        }
+    }
+
+    /** Now and then a few wretches come down out of the red sky on whoever is under it, away from the arrival. */
+    private static void flock(ServerLevel level, ServerPlayer player, int n) {
+        var random = level.getRandom();
+        if (random.nextInt(25) != 0 || !level.canSeeSky(player.blockPosition().above())) return;
+        if (player.position().distanceTo(Rift.arrival(n)) < SAFE) return;
+        BlockPos middle = Rift.centre(n);
+        var box = new AABB(middle.getX() + RiftIsland.WEST, 0, middle.getZ() + RiftIsland.NORTH,
+                middle.getX() + RiftIsland.EAST, 320, middle.getZ() + RiftIsland.SOUTH);
+        int about = level.getEntitiesOfClass(RiftFlyer.class, box).size();
+        double a = random.nextDouble() * Math.PI * 2;
+        for (int i = 0, many = 2 + random.nextInt(2); i < many && about + i < FLOCK; i++) {
+            RiftFlyer wretch = FREE_WRETCH.get().create(level, EntitySpawnReason.TRIGGERED);
+            if (wretch == null) return;
+            wretch.snapTo(player.getX() + Math.cos(a) * 24 + i * 2, Math.min(300, player.getY() + 16 + i), player.getZ() + Math.sin(a) * 24, 0, 0);
+            wretch.setTarget(player);
+            level.addFreshEntity(wretch);
         }
     }
 

@@ -93,9 +93,16 @@ def material(m, q):
     g = h(q.tx, q.ty, 5)
     # ---- the Ash Husk
     if m == "ash":
-        return ash(q)
+        return ash(q, 0.85)
     if m == "ash_dim":
-        return ash(q, 0.15)
+        return ash(q, 0.35)
+    if m == "flame":  # tongues of fire standing up out of it, white at the root
+        t = q.j / max(1, q.fh - 1)
+        return ((255, 236, 170) if t > 0.75 else HOT if t > 0.4 else EMBER), True
+    if m == "stake":  # a charred pike it was run through with, the iron head still on
+        if q.face in ("top", "bottom"):
+            return EMBER if q.face == "top" else (20, 14, 12), q.face == "top"
+        return grain(q, (52, 36, 26) if q.i % 3 else (34, 22, 16), 0.25), False
     if m == "ribs":  # the ribcage: bars of black bone over a burning heart
         if q.face != "front":
             return ash(q, 0.5)
@@ -310,12 +317,22 @@ def ash_husk(m):
         m.box("body", "bone", -0.5, y, 1.5 + (k % 2) * 0.5, 1, 1, 1 + k % 2)
     m.box("body", "rag", -2.5, 0, -2.2, 5, 6, 0)
     m.box("body", "rag", -2.5, 0, 2.2, 5, 5, 0)
+    # two charred pikes it was run through with and walks on regardless
+    m.part("stake0", "body", (1, -8, 0), (0.5, 0.35, 0.2))
+    m.box("stake0", "stake", -1, -1, -9, 2, 2, 18)
+    m.box("stake0", "spike", -0.5, -0.5, -12, 1, 1, 3)
+    m.part("stake1", "body", (-1.5, -4, 0), (-0.3, -0.6, -0.15))
+    m.box("stake1", "stake", -0.5, -0.5, -6, 1, 1, 16)
+    m.box("stake1", "rag", -1.5, 0.5, 8, 3, 4, 0)  # a scrap of its banner still on the shaft
+    for side, sx in sides():  # the shoulders smoulder
+        m.box("body", "flame", m_(sx, -4.5, 2), -14, 0, 2, 2, 1)
+        m.box("body", "flame", m_(sx, -4, 1), -15, 1, 1, 2, 1)
     m.part("head", "body", (0, -11.5, -1), (-0.42, 0, 0))
     m.box("head", "skull", -3, -6, -3.5, 6, 5, 5)
     m.box("head", "ash", -3.5, -5, -4, 7, 1, 1)  # the brow
     m.box("head", "ash_dim", -2.5, -7, -2.5, 5, 1, 4)
-    for x, tall in ((-2, 2), (0, 3), (1.5, 2)):  # what burnt hair is left, still glowing at the ends
-        m.box("head", "ash", x, -7 - tall, -1, 1, tall, 1)
+    for x, z, tall in ((-2.5, -1.5, 2), (-1, -2.5, 4), (1.5, -1, 3), (-2, 0.5, 3), (0.5, 1, 5), (2, 1.5, 2)):
+        m.box("head", "flame", x, -7 - tall, z, 1, tall, 1)  # its scalp still burns in thin tongues
     m.part("jaw", "head", (0, -1, -1), (0.35, 0, 0))
     m.box("jaw", "jaw", -2.5, 0, -2.5, 5, 2, 4)
     for side, sx in sides():
@@ -325,6 +342,9 @@ def ash_husk(m):
         m.part(f"{side}_fore", f"{side}_arm", (0, 7, 0), (-0.45, 0, 0))
         m.box(f"{side}_fore", "ash", -1, 0, -1, 2, 7, 2)
         m.box(f"{side}_fore", "ash_dim", -1.5, 7, -1.5, 3, 2, 3)
+        if sx > 0:  # a shackle still on the left wrist, its chain snapped
+            m.box(f"{side}_fore", "iron", -1.5, 5, -1.5, 3, 1, 3)
+            link_chain(m, f"{side}_fore", 3, 1.5, 0, 2)
         for k, fx in enumerate((-1.5, 0, 1.5)):
             m.box(f"{side}_fore", "claw", fx - 0.5, 9, -1.5 + (k == 1) * -0.5, 1, 3 + (k == 1), 1)
         m.part(f"{side}_leg", None, (2.2 * sx, 12, 0.5))
@@ -508,7 +528,124 @@ def gatewarden(m):
 
 
 # per creature: name, shape, texture size
-CREATURES = {"ash_husk": ("Ash Husk", ash_husk, (64, 64)), "chain_wraith": ("Chain Wraith", chain_wraith, (128, 128)),
+CREATURES = {"ash_husk": ("Ash Husk", ash_husk, (128, 128)), "chain_wraith": ("Chain Wraith", chain_wraith, (128, 128)),
              "bloodbound_knight": ("Bloodbound Knight", bloodbound_knight, (128, 128)),
              "eye_acolyte": ("Eye Acolyte", eye_acolyte, (128, 128)),
              "gatewarden": ("The Gatewarden", gatewarden, (256, 256))}
+
+
+# ---------------------------------------------------------------- the Rift Wretch (people/RiftWretch and rift/RiftFlyer)
+
+def wretch_material(m, q):
+    """What the winged thing out of the stone is made of; the rest is the creatures' (material)."""
+    g = h(q.tx, q.ty, 41)
+    if m == "hide":  # leathery black skin, scabbed, the corruption showing through in thin lines
+        if lines(q, 0.22, 43):
+            return ember_line(q), True
+        return grain(q, (44, 28, 34) if q.j % 4 else (34, 22, 28), 0.3), False
+    if m == "chest":  # a narrow keel of a chest, ribs standing out over the burning inside
+        if q.face != "front":
+            return wretch_material("hide", q)
+        mid = (q.fw - 1) / 2
+        if abs(q.i - mid) < 0.6:
+            return grain(q, (120, 100, 92)), False  # the keel bone
+        if q.j % 2 == 1 and q.j < q.fh - 1:
+            return shade((132, 112, 100), 1.1 - 0.25 * abs(q.i - mid) / mid), False
+        heat = 1 - abs(q.i - mid) / (mid + 1) * 0.8 - q.j / q.fh * 0.4
+        return (CORE if heat > 0.75 else HOT if heat > 0.45 else EMBER), True
+    if m == "wskull":  # a long bare skull: four close burning eyes, a mouth split back to the ears
+        mid = (q.fw - 1) / 2
+        if q.face == "front":
+            if q.j == 1 and abs(q.i - mid) in (0.5, 1.5):
+                return (CORE if abs(q.i - mid) < 1 else HOT), True
+            if q.j == q.fh - 1:
+                return ((214, 198, 170) if q.i % 2 == 0 else (30, 4, 6)), False
+            return shade((150, 132, 116), 1.05 - 0.1 * q.j + 0.12 * g), False
+        if q.face == "top" and q.j < 3 and abs(q.i - mid) in (0.5, 1.5):
+            return (HOT, True) if q.j == 0 else (shade((150, 132, 116), 0.7), False)  # the eyes from above, in pits
+        if q.face in ("left", "right") and q.j == q.fh - 1:
+            return ((214, 198, 170) if q.i % 2 else (30, 4, 6)), False  # the teeth run back along the jaw
+        if q.face == "top":
+            return shade((150, 132, 116), 0.95 + 0.15 * g), False
+        return shade((128, 110, 98), 0.85 + 0.2 * g - 0.04 * q.j), False
+    if m == "wjaw":
+        if q.face == "top":
+            return mix(EMBER, (60, 4, 4), 0.35 + 0.3 * g), True  # the burning gullet
+        if q.face in ("front", "left", "right") and q.j == 0:
+            return ((214, 198, 170) if q.i % 2 == 0 else (60, 8, 8)), False
+        return shade((118, 100, 90), 0.85 + 0.2 * g), False
+    if m == "finger":  # the long bones of the wing, pale at the knuckles
+        return shade((110, 84, 84), 0.8 + 0.35 * (q.i % 4 == 0) + 0.15 * g), False
+    if m in ("web", "webtip"):  # membrane: thin dark red, veined with light, torn and holed at the trailing edge
+        tear = (0, 1, 3, 1, 0, 2, 5, 2, 0, 1, 2, 4, 1)[(q.i + (5 if m == "webtip" else 0)) % 13]
+        if m == "webtip":
+            tear += max(0, int(abs(q.x)) - q.fw // 2)  # narrowing toward the fingertip (x runs out from the wrist)
+        if q.j >= q.fh - tear or (h(q.tx // 2, q.ty // 2, 47) > 0.985 and 1 < q.j < q.fh - tear - 1):
+            return None, False
+        if q.j < q.fh - tear - 1 and lines(q, 0.8, 49):
+            return mix(BLOOD, HOT, 0.25 + 0.35 * g), True  # veins of light, running down from the bone
+        smooth = h(q.tx // 3, q.ty // 3, 53)
+        return shade((122, 22, 30), (0.62 if q.j >= q.fh - tear - 1 else 0.9 + 0.15 * smooth) - 0.2 * q.j / q.fh), False
+    if m == "spine":  # ridge spines down its back, bone fading to black
+        return shade((150, 124, 108), 1.0 - 0.45 * q.j / max(1, q.fh - 1)), False
+    return material(m, q)
+
+
+def rift_wretch(m):
+    """A starved, bat-winged thing some three blocks across the wings: a keel of a chest burning between its ribs, a long
+    bare skull with four close burning eyes and a mouth split back to its ears, wings of torn red membrane on long
+    fingers, hooked thumbs, clawed hands held up to grab, talons, and a long barbed tail.
+    Part names: client/people/RiftWretchModel."""
+    m.part("torso", None, (0, 14, 0))
+    m.box("torso", "chest", -3, -5, -2, 6, 7, 4)
+    m.box("torso", "hide", -2, 2, -1.5, 4, 3, 3)  # the pinched belly
+    m.box("torso", "hide", -4, -6, -1.5, 8, 2, 4)  # the shoulders, hunched up round the neck
+    for k, y in enumerate((-6, -4, -2, 0, 2)):
+        m.box("torso", "spine", -0.5, y - (k == 0), 2, 1, 2, 1 + (k < 3))
+    m.part("head", "torso", (0, -5.5, -1))
+    m.box("head", "wskull", -2.5, -3, -6.5, 5, 3, 7)  # long and low, pushed forward
+    m.box("head", "hide", -3, -3.5, -0.5, 6, 3, 3)  # the back of the skull
+    for side, sx in sides():  # horns swept back along the skull, curling down
+        m.box("head", "horn", m_(sx, -3.5, 1), -4, -2, 1, 1, 4)
+        m.box("head", "horn", m_(sx, -3.5, 1), -4.5, 2, 1, 1, 3)
+        m.box("head", "horn", m_(sx, -3.5, 1), -4, 4.5, 1, 2, 1)
+    m.box("head", "spine", -0.5, -4.5, -3, 1, 1, 5)  # a crest
+    m.part("jaw", "head", (0, 0, 0))
+    m.box("jaw", "wjaw", -2, 0, -6, 4, 1, 6)
+    for side, sx in sides():
+        # the wing: the arm bone out to the wrist, then the tip with its long fingers fanning the membrane
+        m.part(f"{side}_wing", "torso", (3 * sx, -5, 1), (0, 0, 0.18 * sx))
+        m.box(f"{side}_wing", "finger", m_(sx, -10, 10), -1, -0.5, 10, 1, 1)
+        m.box(f"{side}_wing", "hide", m_(sx, -3, 3), -1.5, -1, 3, 2, 2)  # the shoulder's muscle
+        m.box(f"{side}_wing", "web", m_(sx, -10, 10), 0, 0, 10, 12, 0)
+        m.part(f"{side}_tip", f"{side}_wing", (10 * sx, -0.5, 0), (0, 0, -0.3 * sx))
+        m.box(f"{side}_tip", "finger", m_(sx, -1.5, 2), -1, -1, 2, 2, 2)  # the wrist
+        m.box(f"{side}_tip", "claw", m_(sx, -1, 1), -3, -1, 1, 2, 1)  # the hooked thumb
+        m.box(f"{side}_tip", "claw", m_(sx, -1, 1), -4, -2, 1, 1, 1)
+        for k, (turn, long, deep) in enumerate(((0.12, 13, 8), (0.62, 12, 7), (1.12, 10, 6))):
+            # three long fingers fanning out and down from the wrist, the membrane hanging behind each
+            f = f"{side}_finger{k}"
+            m.part(f, f"{side}_tip", (0, 0, 0), (0, 0, turn * sx))
+            m.box(f, "finger", m_(sx, -long, long), -0.5, -0.5, long, 1, 1)
+            m.box(f, "claw", m_(sx, -long - 1, 1), -0.5, -0.5, 1, 1, 1)
+            m.box(f, "webtip", m_(sx, -long, long), 0.5, 0.01 * k, long, deep, 0)
+        m.part(f"{side}_arm", "torso", (3.5 * sx, -4, -1))
+        m.box(f"{side}_arm", "hide", -0.5, 0, -0.5, 1, 5, 1)
+        m.box(f"{side}_arm", "hide", -1, 4.5, -1.5, 2, 1, 2)
+        for k, fx in enumerate((-1, 0, 1)):  # three hooked fingers
+            m.box(f"{side}_arm", "claw", fx - 0.5, 5.5, -1.5 - (k == 1), 1, 2 + (k == 1), 1)
+        m.part(f"{side}_leg", "torso", (1.5 * sx, 4.5, 0))
+        m.box(f"{side}_leg", "hide", -1, 0, -1, 2, 3, 2)  # the haunch
+        m.box(f"{side}_leg", "hide", -0.5, 3, 0, 1, 3, 1)  # the shin, bent back
+        m.box(f"{side}_leg", "claw", -1.5, 6, -2, 1, 1, 3)  # talons
+        m.box(f"{side}_leg", "claw", 0.5, 6, -2, 1, 1, 3)
+        m.box(f"{side}_leg", "claw", -0.5, 6, 0.5, 1, 1, 2)
+    m.part("tail", "torso", (0, 4.5, 1), (-0.9, 0, 0))
+    m.box("tail", "hide", -1, 0, -1, 2, 6, 2)
+    m.box("tail", "spine", -0.5, 1, 1, 1, 1, 1)
+    m.box("tail", "spine", -0.5, 4, 1, 1, 1, 1)
+    m.part("tail_end", "tail", (0, 6, 0), (0.45, 0, 0))
+    m.box("tail_end", "hide", -0.5, 0, -0.5, 1, 7, 1)
+    m.box("tail_end", "claw", -0.5, 7, -0.5, 1, 4, 1)  # the barb, with two hooks
+    m.box("tail_end", "claw", -2, 7, -0.5, 1, 2, 1)
+    m.box("tail_end", "claw", 1, 7, -0.5, 1, 2, 1)

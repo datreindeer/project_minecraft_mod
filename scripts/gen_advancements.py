@@ -2040,6 +2040,9 @@ TABS["wilderness"][1].extend([
      "Kill the Sunless One on the Throne of the Eye", by_code()),
     ("rift_victory", "rift_slayer", "mechanical:stable_waystone", C, "A Stone Made Steady",
      "Walk home through the stone that rises where the Sunless One fell, and see the Corrupt Waystone shine", by_code()),
+    ("rift_wretch", "rift_enter", "mechanical:wretch_fang", T, "Clipped Wings",
+     "Bring down a Rift Wretch. At a standing stone the Warden catches them; in the Rift, and round a fallen stone, "
+     "nothing does", by_code()),
     ("rift_gatewarden", "rift_bridges", "mechanical:rift_iron", G, "The Gate Is Unkept",
      "Bring down the Gatewarden on the causeway before the Black Keep. It does not rise again", by_code()),
     ("rift_keep", "rift_bridges", "mechanical:old_gilt", G, "Under the Black Keep",
