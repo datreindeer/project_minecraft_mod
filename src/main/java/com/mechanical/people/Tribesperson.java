@@ -164,6 +164,8 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     int caravanPhase;
     /** A caravan leader's goods and purse (CaravanTrade), saved; null for everyone else. */
     CaravanTrade.Stock stock;
+    /** One of a growing camp's traders (Settlements.nameTraders), saved: barters like an elder. */
+    boolean campTrader;
     /** A walk to another camp and back (ErrandGoal), not saved; walking it wears paths. */
     ErrandGoal.Errand errand;
     boolean travelling;
@@ -1054,7 +1056,15 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
 
     /** Elders and the Miner trade when right-clicked (the others greet). */
     boolean barters() {
-        return role() == TribeRole.ELDER || role() == TribeRole.MINER;
+        return role() == TribeRole.ELDER || role() == TribeRole.MINER || campTrader;
+    }
+
+    void becomeTrader() {
+        campTrader = true;
+        offers = null;
+        setCustomName(Component.translatable("entity.mechanical.tribesperson.named", tribeName,
+                Component.translatable("entity.mechanical.tribesperson.role." + TribeRole.TRADER.id()), tribe().name()));
+        setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(com.mechanical.Coins.COIN_PURSE.get()));
     }
 
     /** A visiting band's leader, or a camp's trader on the way to a player camp: they talk through TribeDialog. */
@@ -1069,7 +1079,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
      */
     void openTrade(Player player) {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        if (role() == TribeRole.ELDER && tribe() != null) // what this tribe is known for
+        if (barters() && role() != TribeRole.MINER && tribe() != null) // what this tribe is known for
             say(player, Component.translatable("chat.mechanical.tribesperson.specialty." + tribe().specialty.id()));
         getNavigation().stop();
         CaravanTrade.open(sp, this);
@@ -1163,7 +1173,8 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         CaravanTrade.traded(player, tribe());
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && Caravans.isGem(offer.getBaseCostA())) TribeVisits.award(sp, "caravan_gem");
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && role() == TribeRole.MINER) TribeVisits.award(sp, "miner_trade");
-        if (player instanceof net.minecraft.server.level.ServerPlayer sp && tribe() != null && role() == TribeRole.ELDER
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp && campTrader) TribeVisits.award(sp, "tribe_camp_trader");
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp && tribe() != null && barters() && role() != TribeRole.MINER
                 && TribeSpecialties.offers(tribe().specialty).stream().anyMatch(o -> o.getResult().is(offer.getResult().getItem())))
             TribeVisits.award(sp, "tribe_crafts", tribe().specialty.id()); // the goods this tribe is known for
     }
@@ -1283,6 +1294,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         if (raid != null) raid.save(output);
         if (visit != null) output.store("visit", UUIDUtil.CODEC, visit);
         if (leaveAt >= 0) output.putLong("leave_at", leaveAt);
+        if (campTrader) output.putBoolean("camp_trader", true);
         if (caravanCamp != null) output.store("caravan_camp", BlockPos.CODEC, caravanCamp);
         if (caravanPhase != 0) output.putInt("caravan_phase", caravanPhase);
         if (stock != null) output.store("caravan_stock", CaravanTrade.Stock.CODEC, stock);
@@ -1314,6 +1326,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         raid = RaidGoal.State.load(input);
         visit = input.read("visit", UUIDUtil.CODEC).orElse(null);
         leaveAt = input.getLongOr("leave_at", -1);
+        campTrader = input.getBooleanOr("camp_trader", false);
         caravanCamp = input.read("caravan_camp", BlockPos.CODEC).orElse(null);
         caravanPhase = input.getIntOr("caravan_phase", 0);
         stock = input.read("caravan_stock", CaravanTrade.Stock.CODEC).orElse(null);

@@ -1027,7 +1027,7 @@ public final class Settlements {
             if (s.ware != null && s.stage == 3 && s.ware.bigStart == 0 && s.plan.isEmpty() && fed(s) && s.stock[0] >= BIG_WOOD && s.stock[1] >= BIG_STONE
                     && level.hasChunksAt(s.centre.offset(-out, 0, -out), s.centre.offset(out, 0, out)))
                 startBig(level, data, s);
-            List<Tribesperson> members = level.getEntitiesOfClass(Tribesperson.class, new AABB(s.centre).inflate(64, 32, 64), t -> s.tribe.equals(t.group()) && t.isAlive());
+            List<Tribesperson> members = level.getEntitiesOfClass(Tribesperson.class, new AABB(s.centre).inflate(64, 32, 64), t -> s.tribe.equals(t.group()) && t.isAlive() && !t.role().caravan());
             if (members.isEmpty() && s.hasFire()) {
                 if (EMPTY_CHECKS.merge(s.tribe, 1, Integer::sum) >= 3) remove(data, s); // all gone: the camp stands empty
                 continue;
@@ -1037,9 +1037,20 @@ public final class Settlements {
                 s.ware.people = members.size();
                 if (s.ware.hungry >= LEAVE_AFTER) leave(level, s, members);
                 Families.tick(level, data, s, members);
+                nameTraders(members);
+                TribeCaravans.tick(level, data, s, now);
             }
             if (s.hasFire() && now >= s.nextErrand && dayTime >= 2000 && dayTime < 7000) errand(level, data, s, members, now);
         }
+    }
+
+    public static final int PEOPLE_PER_TRADER = 6, MAX_TRADERS = 3;
+
+    /** The camp has a trader for every few people (phase 11); one more takes it up at a time, keeping their own work. */
+    static void nameTraders(List<Tribesperson> members) {
+        if (members.stream().filter(t -> t.campTrader).count() >= Math.min(MAX_TRADERS, members.size() / PEOPLE_PER_TRADER)) return;
+        members.stream().filter(t -> !t.campTrader && !t.isBaby() && t.home() != null && t.role() != TribeRole.ELDER && t.role() != TribeRole.HUNTER)
+                .findFirst().ifPresent(Tribesperson::becomeTrader);
     }
 
     /** Once a day everyone eats a portion out of the stores; short of it, they go hungry (and after LEAVE_AFTER days someone leaves). */
@@ -1104,7 +1115,8 @@ public final class Settlements {
         List<Tribesperson> free = members.stream().filter(t -> t.home() != null && !t.isBaby() && t.errand == null && t.visit == null && t.getTarget() == null
                 && (!asTrader || t.role() != TribeRole.HUNTER)).toList();
         if (free.isEmpty()) return;
-        Tribesperson who = free.stream().filter(t -> asTrader && t.role() == TribeRole.ELDER).findFirst().orElse(free.get(r.nextInt(free.size())));
+        Tribesperson who = free.stream().filter(t -> asTrader && (t.campTrader || t.role() == TribeRole.ELDER))
+                .min(java.util.Comparator.comparing(t -> !t.campTrader)).orElse(free.get(r.nextInt(free.size())));
         who.errand = new ErrandGoal.Errand(target.immutable(), trade, now);
     }
 

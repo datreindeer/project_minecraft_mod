@@ -102,6 +102,11 @@ public final class Caravans {
 
     /** As {@link #arrive(ServerLevel, BlockPos, BlockPos, Identifier, boolean)}, setting out {@code dist} away. */
     static Tribesperson arrive(ServerLevel level, BlockPos stop, BlockPos from, Identifier kind, boolean big, int dist) {
+        return arrive(level, stop, from, kind, big, dist, null);
+    }
+
+    /** With {@code own} set it is that tribe's caravan (TribeCaravans): its name and colours, dealing in {@code kind}. */
+    static Tribesperson arrive(ServerLevel level, BlockPos stop, BlockPos from, Identifier kind, boolean big, int dist, UUID own) {
         RandomSource r = level.getRandom();
         Vec3 dir = Vec3.atLowerCornerOf(from.subtract(stop)).multiply(1, 0, 1);
         double base = dir.lengthSqr() < 16 ? r.nextDouble() * Math.PI * 2 : Math.atan2(dir.z, dir.x);
@@ -115,7 +120,7 @@ public final class Caravans {
         if (start == null) start = stop.offset((int) Math.round(Math.cos(base) * dist), 0, (int) Math.round(Math.sin(base) * dist));
         Vec3 toStop = Vec3.atLowerCornerOf(stop.subtract(start));
         float yaw = (float) Math.toDegrees(Math.atan2(-toStop.x, toStop.z));
-        Tribesperson leader = spawn(level, start, kind, big, yaw);
+        Tribesperson leader = spawn(level, start, kind, big, yaw, own);
         if (leader == null) return null;
         BlockPos target = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, stop);
         phase(leader, ARRIVING, target);
@@ -184,11 +189,15 @@ public final class Caravans {
 
     /** As {@link #spawn(ServerLevel, BlockPos, Identifier, boolean)}, the team facing {@code yaw}. */
     static Tribesperson spawn(ServerLevel level, BlockPos at, Identifier kindId, boolean big, float yaw) {
+        return spawn(level, at, kindId, big, yaw, null);
+    }
+
+    private static Tribesperson spawn(ServerLevel level, BlockPos at, Identifier kindId, boolean big, float yaw, UUID own) {
         TraderKinds.Kind kind = TraderKinds.get(kindId);
         if (kind == null) return null;
         RandomSource r = level.getRandom();
-        UUID tribe;
-        do tribe = new UUID(r.nextLong(), r.nextLong()); while (Tribe.of(tribe).temperament != Tribe.Temperament.TRADERS);
+        UUID tribe = own;
+        while (tribe == null || own == null && Tribe.of(tribe).temperament != Tribe.Temperament.TRADERS) tribe = new UUID(r.nextLong(), r.nextLong());
         int age = com.mechanical.WorldAge.npcAge(level.getServer(), tribe);
         long leaveAt = level.getGameTime() + STAY;
         BlockPos camp = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at);
@@ -201,7 +210,7 @@ public final class Caravans {
             if (t == null) continue;
             t.leaveAt = leaveAt;
             t.caravanCamp = camp;
-            t.setCaravanKind(kindId);
+            if (own == null) t.setCaravanKind(kindId);
             if (role == TribeRole.TRADER) {
                 leader = t;
                 t.stock = stock(kindId, kind, age, big, r);

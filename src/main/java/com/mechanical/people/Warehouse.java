@@ -52,6 +52,8 @@ public final class Warehouse {
     public int extraHomes;
     /** Phase 8: the day the stage-4 build began, plus one; 0 before it. */
     long bigStart;
+    /** Phase 11: the game time of the camp's next caravan of its own; 0 before it has one planned. */
+    long nextCaravan;
     /** Phase 9: a worldgen Tribe Village that joined (its own palisade and huts), and the homes that stood when it did. */
     boolean village;
     final List<BlockPos> homes = new ArrayList<>();
@@ -94,10 +96,12 @@ public final class Warehouse {
             Neighbours.Placement.CODEC.listOf().optionalFieldOf("extra", List.of()).forGetter(w -> w.extra),
             Codec.LONG.optionalFieldOf("big_start", 0L).forGetter(w -> w.bigStart),
             Codec.BOOL.optionalFieldOf("village", false).forGetter(w -> w.village),
-            BlockPos.CODEC.listOf().optionalFieldOf("homes", List.of()).forGetter(w -> w.homes)).apply(i, (v, c, b, wo, g, f, p, m, h, fa, eh, ex, big, village, homes) -> {
+            BlockPos.CODEC.listOf().optionalFieldOf("homes", List.of()).forGetter(w -> w.homes),
+            Codec.LONG.optionalFieldOf("next_caravan", 0L).forGetter(w -> w.nextCaravan)).apply(i, (v, c, b, wo, g, f, p, m, h, fa, eh, ex, big, village, homes, next) -> {
                 Warehouse w = new Warehouse(v, c, b, wo, g, f, p, m, h, fa, eh, ex);
                 w.bigStart = big;
                 w.village = village;
+                w.nextCaravan = next;
                 w.homes.addAll(homes);
                 return w;
             }));
@@ -168,7 +172,7 @@ public final class Warehouse {
                 if (takeFrom(st, left)) c.setItem(i, st.isEmpty() ? ItemStack.EMPTY : st);
             }
             c.setChanged();
-        }
+        } else for (int k = 0; k < 3; k++) takeUnseen(k, left[k]);
         recount(level, s);
         return true;
     }
@@ -185,18 +189,22 @@ public final class Warehouse {
                 if (takeFrom(st, left)) c.setItem(i, st.isEmpty() ? ItemStack.EMPTY : st);
             }
             c.setChanged();
-        } else if (left[FOOD] > 0 && inChest != null) { // unloaded: the chest's food as last counted
-            int got = Math.min(left[FOOD], inChest[FOOD]);
-            pendingEaten += got;
-            inChest[FOOD] -= got;
-            left[FOOD] -= got;
-        }
+        } else left[FOOD] -= takeUnseen(FOOD, left[FOOD]);
         recount(level, s);
         return n - left[FOOD];
     }
 
-    /** Portions eaten from the chest while it was unloaded: taken out of it once it is loaded again. Not saved (a restart forgives them). */
-    private int pendingEaten;
+    /** Taken from the chest while it was unloaded, by kind: comes out once it is loaded again. Not saved (a restart forgives it). */
+    private final int[] pending = new int[4];
+
+    /** Takes up to {@code n} of {@code kind} out of the unloaded chest's last count; how many there were. */
+    private int takeUnseen(int kind, int n) {
+        if (inChest == null) return 0;
+        int got = Math.max(0, Math.min(n, inChest[kind]));
+        pending[kind] += got;
+        inChest[kind] -= got;
+        return got;
+    }
 
     private static boolean takeFrom(ItemStack st, int[] left) {
         int k = kind(st);
@@ -216,13 +224,13 @@ public final class Warehouse {
             inChest[FOOD] = Math.max(0, food - buf[FOOD]);
         }
         Container c = chest(level);
-        if (c != null && pendingEaten > 0) { // what was eaten while it was unloaded comes out now
-            int[] left = {0, 0, 0, pendingEaten};
-            for (int i = 0; i < c.getContainerSize() && left[FOOD] > 0; i++) {
+        if (c != null && java.util.Arrays.stream(pending).anyMatch(n -> n > 0)) { // what was taken while it was unloaded comes out now
+            int[] left = pending.clone();
+            for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack st = c.getItem(i);
                 if (takeFrom(st, left)) c.setItem(i, st.isEmpty() ? ItemStack.EMPTY : st);
             }
-            pendingEaten = 0;
+            java.util.Arrays.fill(pending, 0);
         }
         if (c != null) {
             java.util.Arrays.fill(inChest, 0);

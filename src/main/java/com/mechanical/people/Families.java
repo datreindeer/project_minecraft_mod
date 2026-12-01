@@ -120,7 +120,7 @@ public final class Families {
     /** {@code t} died or left: out of their family (a family with nobody grown-up left is gone; its children stay in the camp). */
     static void gone(Tribesperson t) {
         Settlement s = Settlements.of(t);
-        if (s == null || s.ware == null) return;
+        if (s == null || s.ware == null || t.role().caravan()) return; // its caravans are not counted among its people
         UUID id = t.getUUID();
         for (Family f : List.copyOf(s.ware.families)) {
             f.kids.remove(id);

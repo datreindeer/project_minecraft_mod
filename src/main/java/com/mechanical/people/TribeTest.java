@@ -84,6 +84,7 @@ public final class TribeTest {
     private static final ResourceKey<Consumer<GameTestHelper>> BIG_VILLAGE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_big_village"));
     private static final ResourceKey<Consumer<GameTestHelper>> JOIN = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_join"));
     private static final ResourceKey<Consumer<GameTestHelper>> RELATIONS = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_relations"));
+    private static final ResourceKey<Consumer<GameTestHelper>> CARAVANS = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_own_caravans"));
     private static final ResourceKey<Consumer<GameTestHelper>> SWIM = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_swim"));
     private static final int C = 20, WALL = 6; // the ring's centre (relative x, z) and radius in tribe_gate
 
@@ -100,6 +101,7 @@ public final class TribeTest {
         TEST_FUNCTIONS.register("tribe_big_village", () -> TribeTest::bigVillage);
         TEST_FUNCTIONS.register("tribe_join", () -> TribeTest::join);
         TEST_FUNCTIONS.register("tribe_relations", () -> TribeTest::relations);
+        TEST_FUNCTIONS.register("tribe_own_caravans", () -> TribeTest::ownCaravans);
     }
 
     static void init(IEventBus modEventBus) {
@@ -129,6 +131,7 @@ public final class TribeTest {
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_big_village"), new FunctionGameTestInstance(BIG_VILLAGE, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_join"), new FunctionGameTestInstance(JOIN, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_relations"), new FunctionGameTestInstance(RELATIONS, com.mechanical.TestArea.of(env, 40, true)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_own_caravans"), new FunctionGameTestInstance(CARAVANS, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_swim"), new FunctionGameTestInstance(SWIM,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 600, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
     }
@@ -697,6 +700,65 @@ public final class TribeTest {
             } finally {
                 Relations.forget(data, a);
                 data.settlements.removeAll(List.of(a, b, before));
+            }
+        });
+    }
+
+    /** Growing tribes phase 11: a trader per six people; the camp's own caravan carries its spare stores to players and friends. */
+    private static void ownCaravans(GameTestHelper h) {
+        guarded(h, () -> {
+            ServerLevel level = h.getLevel();
+            for (int x = -16; x <= 32; x++)
+                for (int z = -16; z <= 32; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
+            Neighbours data = Neighbours.get(level);
+            BlockPos c = h.absolutePos(new BlockPos(8, 1, 8));
+            UUID home = keenTribe("caravan home"), far = keenTribe("caravan friend");
+            Neighbours.Settlement a = camp(home, c.offset(0, 0, 60), true), b = camp(far, c.offset(300, 0, 60), true); // within trading range, out of sight
+            List<Tribesperson> folk = new java.util.ArrayList<>();
+            try {
+                data.settlements.addAll(List.of(a, b));
+                for (int i = 0; i < 12; i++) {
+                    Tribesperson t = h.spawn(People.TRIBESPERSON.get(), new BlockPos(3 + i % 6, 1, 3 + i / 6));
+                    t.setup(i == 0 ? TribeRole.ELDER : TribeRole.GATHERER, c, home, false);
+                    t.setNoAi(true);
+                    folk.add(t);
+                }
+                for (int i = 0; i < 4; i++) Settlements.nameTraders(folk);
+                List<Tribesperson> traders = folk.stream().filter(t -> t.campTrader).toList();
+                h.assertTrue(traders.size() == 2 && traders.stream().allMatch(t -> t.barters() && t.role() == TribeRole.GATHERER),
+                        "twelve people have two traders besides the elder: " + traders.size());
+                folk.forEach(Tribesperson::discard);
+
+                for (int k = 0; k < 3; k++) a.ware.add(level, a, a.ware.item(k, 100));
+                int wood = a.stock[0];
+                h.assertTrue(TribeCaravans.lots(a, 0) == TribeCaravans.MAX_LOTS, "plenty to spare");
+                h.assertTrue(TribeCaravans.visitPlayers(level, a, c), "a caravan sets out");
+                Tribesperson leader = level.getEntitiesOfClass(Tribesperson.class, new net.minecraft.world.phys.AABB(c).inflate(64),
+                        t -> home.equals(t.group()) && t.role() == TribeRole.TRADER).getFirst();
+                h.assertTrue(leader.caravanKind() == null && leader.colour() == Tribe.of(home).baseColour().getId() && leader.stock != null,
+                        "in the tribe's name and colours");
+                h.assertTrue(leader.stock.deals.stream().filter(CaravanTrade.Deal::sale).count() == 3
+                        && a.stock[0] == wood - TribeCaravans.MAX_LOTS * TribeCaravans.LOT[0], "it sells what left the stores: " + a.stock[0]);
+                Caravans.leaveAll(level.getEntitiesOfClass(Tribesperson.class, new net.minecraft.world.phys.AABB(c).inflate(64),
+                        t -> home.equals(t.group()) && t.role() == TribeRole.HANDLER).getFirst());
+
+                a.ware.take(level, a, a.stock.clone());
+                a.ware.add(level, a, a.ware.item(0, 100));
+                for (int k = 1; k < 3; k++) b.ware.add(level, b, b.ware.item(k, 100));
+                int had = a.stock[0], stone = a.stock[1], hides = a.stock[2], from = Relations.get(data, a, b);
+                TribeCaravans.exchange(level, data, a, b);
+                h.assertTrue(a.stock[0] < had && b.stock[0] > 0, "the friend got wood");
+                h.assertTrue(a.stock[1] + a.stock[2] > stone + hides, "and something came back");
+                h.assertTrue(Relations.get(data, a, b) == from + TribeCaravans.GAIN, "trade makes better friends");
+                var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+                a.ware.nextCaravan = 1234;
+                Neighbours.Settlement saved = Neighbours.Settlement.CODEC.parse(ops, Neighbours.Settlement.CODEC.encodeStart(ops, a).getOrThrow()).getOrThrow();
+                h.assertTrue(saved.ware.nextCaravan == 1234, "the next caravan survives saving");
+                h.succeed();
+            } finally {
+                folk.forEach(Tribesperson::discard);
+                Relations.forget(data, a);
+                data.settlements.removeAll(List.of(a, b));
             }
         });
     }
