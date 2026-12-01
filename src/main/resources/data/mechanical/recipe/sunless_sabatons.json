@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FXF",
+    "UHU"
+  ],
+  "key": {
+    "F": "mechanical:gallows_feather",
+    "X": "mechanical:steel_boots",
+    "H": "mechanical:ashen_hide",
+    "U": "mechanical:umbrite_ingot"
+  },
+  "result": {
+    "id": "mechanical:sunless_sabatons",
+    "count": 1
+  }
+}

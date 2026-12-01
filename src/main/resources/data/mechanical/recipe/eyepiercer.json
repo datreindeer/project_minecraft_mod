@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "WEU",
+    " UW",
+    "S  "
+  ],
+  "key": {
+    "W": "mechanical:weeping_eye",
+    "E": "mechanical:eyestone",
+    "S": "mechanical:shackle_iron",
+    "U": "mechanical:umbrite_ingot"
+  },
+  "result": {
+    "id": "mechanical:eyepiercer",
+    "count": 1
+  }
+}

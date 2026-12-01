@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "UUK",
+    "USH",
+    " S "
+  ],
+  "key": {
+    "K": "mechanical:gaol_key",
+    "S": "mechanical:shackle_iron",
+    "H": "mechanical:hollow_skull",
+    "U": "mechanical:umbrite_ingot"
+  },
+  "result": {
+    "id": "mechanical:gaolbreaker",
+    "count": 1
+  }
+}
