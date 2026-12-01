@@ -604,6 +604,7 @@ final class RoadNetwork {
             x[k] = line.get(k)[0];
             z[k] = line.get(k)[1];
         }
+        wander(x, z, legs, main);
 
         // ---- the real ground under it, every other sample ----
         int[] floor = new int[n], water = new int[n];
@@ -801,6 +802,41 @@ final class RoadNetwork {
     }
 
     /** One pass of corner cutting; pinned points stay, so gate approaches and bridge legs stay straight. */
+    /** Samples from either end, and from a bridge, over which a road stays on its planned line before it starts to wander. */
+    static final int WANDER_CALM = 40, WANDER_BRIDGE = 16, WANDER_RAMP = 24;
+
+    /**
+     * Lets the line wander a few blocks to either side, so a road is not ruled straight between the planner's corners. The
+     * shift is one field over the world (not per road), taken across the road: two roads sharing a lane wander together,
+     * whichever way they run. Ends (gates, junctions, jetties) and bridges keep their place.
+     */
+    static void wander(double[] x, double[] z, List<int[]> legs, boolean main) {
+        int n = x.length;
+        double amp = main ? 4.0 : 3.0;
+        double[] ox = new double[n], oz = new double[n];
+        for (int k = 0; k < n; k++) {
+            int calm = Math.min(k, n - 1 - k) - WANDER_CALM;
+            for (int[] leg : legs) calm = Math.min(calm, k < leg[0] ? leg[0] - k - WANDER_BRIDGE : k > leg[1] ? k - leg[1] - WANDER_BRIDGE : -1);
+            if (calm <= 0) continue;
+            double t = Math.min(1, calm / (double) WANDER_RAMP);
+            t = t * t * (3 - 2 * t);
+            int a = Math.max(0, k - 3), b = Math.min(n - 1, k + 3);
+            double tx = x[b] - x[a], tz = z[b] - z[a], len = Math.hypot(tx, tz);
+            if (len < 1e-6) continue;
+            double nx = -tz / len, nz = tx / len;
+            int bx = (int) Math.floor(x[k]), bz = (int) Math.floor(z[k]);
+            double fx = 0.75 * (2 * Trails.wave(bx, bz, 53) - 1) + 0.25 * (2 * Trails.wave(bx, bz, 19) - 1);
+            double fz = 0.75 * (2 * Trails.wave(bx + 911, bz - 457, 47) - 1) + 0.25 * (2 * Trails.wave(bx - 313, bz + 701, 17) - 1);
+            double off = Math.clamp((fx * nx + fz * nz) * amp * 1.6, -amp, amp) * t;
+            ox[k] = off * nx;
+            oz[k] = off * nz;
+        }
+        for (int k = 0; k < n; k++) {
+            x[k] += ox[k];
+            z[k] += oz[k];
+        }
+    }
+
     private static List<double[]> round(List<double[]> v) {
         List<double[]> out = new ArrayList<>(v.size() * 2);
         out.add(v.getFirst());

@@ -175,13 +175,18 @@ public final class RoadGenTest {
                     var p = new net.minecraft.core.BlockPos(cx, y, z0 + 8 + dz);
                     h.assertTrue(!level.getBlockState(p).isAir(), "hollow under the road or its edge at " + p.toShortString());
                 }
-        // a tree grown over the road afterwards (as from a chunk generated later): its trunk, leaves and a bush come off
+        // a tree grown over the road afterwards (as from a chunk generated later): felled whole, its crown too, and a bush comes off
         var on = new net.minecraft.core.BlockPos(x0 + 5, ground + 1, z0 + 8);
-        for (int y = 0; y < 3; y++) level.setBlock(on.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), 2);
-        level.setBlock(on.above(4), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState(), 2);
+        for (int y = 0; y < 6; y++) level.setBlock(on.above(y), net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState(), 2);
+        for (int y = 3; y <= 6; y++)
+            for (var d : net.minecraft.core.Direction.Plane.HORIZONTAL)
+                level.setBlock(on.above(y).relative(d), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 1), 2);
+        level.setBlock(on.above(6), net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.DISTANCE, 1), 2);
         level.setBlock(on.south(), net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH.defaultBlockState(), 2);
         Trails.clearOver(level, new net.minecraft.world.level.ChunkPos(on.getX() >> 4, on.getZ() >> 4));
-        for (int y = 0; y <= 4; y++) h.assertTrue(level.getBlockState(on.above(y)).isAir(), "cleared over the road at y+" + y + ": " + level.getBlockState(on.above(y)));
+        for (int y = 0; y <= 6; y++) h.assertTrue(level.getBlockState(on.above(y)).isAir(), "cleared over the road at y+" + y + ": " + level.getBlockState(on.above(y)));
+        for (int y = 3; y <= 6; y++) h.assertTrue(level.getBlockState(on.above(y).east()).isAir(), "no leaf of the felled tree left at y+" + y);
         h.assertTrue(level.getBlockState(on.south()).isAir(), "bush cleared off the road");
         // the bed is marked so snow keeps off it (Mechanical.ROAD_BED); the land beside it is not
         h.assertTrue(com.mechanical.Mechanical.roadBed(level, new net.minecraft.core.BlockPos(x0 + 5, ground + 1, z0 + 8)), "road bed marked for no snow");

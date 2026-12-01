@@ -239,6 +239,22 @@ final class RoadMap {
                 .forEach(p -> lines.add("spot town: " + p.x() + " " + p.z() + " used gates "
                         + net.usedPorts(p).stream().map(g -> g.x() + "," + g.y() + "," + g.z() + " out " + g.dx() + "," + g.dz()).toList()));
 
+        // the nearest stretch of road (not a bridge, not by a town) in each biome, to look along from 16 samples back
+        Map<String, String> byBiome = new java.util.TreeMap<>();
+        Map<String, Double> biomeNear = new HashMap<>();
+        var overworld = server.overworld();
+        for (var r : all)
+            for (int k = 40; k < r.size() - 40; k += 12) {
+                if (r.onBridge()[k] || Trails.fromTown(r, k) < 80 || Math.abs(r.x()[k]) > 2500 || Math.abs(r.z()[k]) > 2500) continue;
+                double d = Math.hypot(r.x()[k], r.z()[k]);
+                String biome = overworld.getUncachedNoiseBiome((int) r.x()[k] >> 2, 16, (int) r.z()[k] >> 2).unwrapKey().map(e -> e.identifier().getPath()).orElse("?")
+                        + (r.main() ? "" : "_trail");
+                if (d >= biomeNear.getOrDefault(biome, 1e18)) continue;
+                biomeNear.put(biome, d);
+                byBiome.put(biome, String.format("%d %d %d %d", (int) r.x()[k - 16], (int) r.z()[k - 16], (int) r.x()[k], (int) r.z()[k]));
+            }
+        byBiome.forEach((b, at) -> lines.add("spot road in " + b + ": " + at));
+
         // the tunnel and the deep open cut nearest 0,0, with a point 24 samples back to look from
         for (boolean bored : new boolean[] {true, false}) {
             String found = null;

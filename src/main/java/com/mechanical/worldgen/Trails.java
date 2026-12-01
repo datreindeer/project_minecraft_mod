@@ -1,8 +1,13 @@
 package com.mechanical.worldgen;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import com.mechanical.EarthBlocks;
 import com.mechanical.Mechanical;
@@ -27,6 +32,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowyBlock;
@@ -120,10 +126,13 @@ final class Trails extends StoneAgeFeature {
         return drawn;
     }
 
-    /** How high over a road's surface everything that grows or lies loose is taken away, leaves of overhanging trees too. */
-    static final int HEADROOM = 6;
+    /**
+     * How high over a road's surface nothing may hang (a rider, a wagon's load). A tree reaching into it is felled whole;
+     * a crown higher up is left to arch over the road.
+     */
+    static final int HEADROOM = 4;
 
-    /** Takes trees, leaves, bushes, plants, snow and loose stones off the marked road columns of a chunk, up to HEADROOM. */
+    /** Takes trees, bushes, plants, snow and loose stones off the marked road columns of a chunk, up to HEADROOM. */
     static void clearOver(WorldGenLevel level, ChunkPos c) {
         var chunk = level.getChunk(c.x(), c.z(), net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY, false);
         if (chunk == null || !chunk.hasData(Mechanical.ROAD_BED)) return;
@@ -141,7 +150,7 @@ final class Trails extends StoneAgeFeature {
             for (int y = p.getY() + 1; y <= p.getY() + HEADROOM; y++) {
                 BlockPos at = new BlockPos(x, y, z);
                 BlockState s = level.getBlockState(at);
-                if (s.is(BlockTags.LOGS)) fell(level, at);
+                if (tree(s)) fellTree(level, at);
                 else if (!s.isAir() && s.getFluidState().isEmpty() && growth(level, at, s)) set(level, at, AIR);
             }
         }
@@ -179,8 +188,21 @@ final class Trails extends StoneAgeFeature {
         }
     }
 
+    /** The widest a road gets (half width): a main road swells to 6 or 7 blocks in places. */
+    static final double MAX_HALF = 3.3;
+
+    /**
+     * Half the road's width at a sample. A main road narrows and widens along its way, 3 to 7 blocks, except through a
+     * town's gate and onto a bridge, where it keeps the gateway's 5; a trail is 2 to 4.
+     */
     static double halfWidth(RoadNetwork.Road r, int sample) {
-        return r.main() ? MAIN_HALF : 1.5 + 0.35 * Math.sin(sample / 23.0 + (r.id() & 63));
+        double t = sample + (r.id() & 1023) * 7.3;
+        if (!r.main()) return 1.5 + 0.35 * Math.sin(sample / 23.0 + (r.id() & 63)) + 0.2 * Math.sin(t / 9.0);
+        double free = Math.min(1, Math.max(0, fromTown(r, sample) - PAVED_END) / 24.0);
+        for (int k = 0; k <= 20 && free > 0; k++)
+            if (sample - k >= 0 && r.onBridge()[sample - k] || sample + k < r.size() && r.onBridge()[sample + k]) free = Math.min(free, k / 20.0);
+        double swing = 0.55 * Math.sin(t / 37.0) + 0.3 * Math.sin(t / 14.0 + 1.3) + 0.15 * Math.sin(t / 6.0 + 2.1);
+        return Math.clamp(MAIN_HALF + free * swing * 1.1, 1.5, MAX_HALF);
     }
 
     /**
@@ -216,7 +238,7 @@ final class Trails extends StoneAgeFeature {
     static Cover cover(RoadNetwork net, BoundingBox box, double margin) {
         List<BoundingBox> bridges = new ArrayList<>();
         List<double[]> beds = new ArrayList<>(); // {x, z, radius squared} of every sample near the box
-        double pad = MAIN_HALF + margin + 1;
+        double pad = MAX_HALF + margin + 1;
         for (RoadNetwork.Road r : net.near(box).roads()) {
             for (StoneBridge.Plan p : r.bridges()) bridges.add(p.bounds());
             for (int i = 0; i < r.size(); i++) {
@@ -249,7 +271,7 @@ final class Trails extends StoneAgeFeature {
                 StoneBridge.build(level, p, box);
             }
         Reach[] reach = new Reach[roads.size()];
-        for (int n = 0; n < roads.size(); n++) reach[n] = Reach.of(roads.get(n), box, MAIN_HALF + SHOULDER);
+        for (int n = 0; n < roads.size(); n++) reach[n] = Reach.of(roads.get(n), box, MAX_HALF + SHOULDER);
         boolean any = !bridges.isEmpty();
         long[] bed = new long[4]; // the columns snow must keep off (Mechanical.ROAD_BED)
         for (int k = 0; k < 256; k++) {
@@ -475,7 +497,7 @@ final class Trails extends StoneAgeFeature {
     }
 
     /** Smooth noise in [0,1) with features about {@code size} blocks across. */
-    private static double wave(int x, int z, int size) {
+    static double wave(int x, int z, int size) {
         int gx = Math.floorDiv(x, size), gz = Math.floorDiv(z, size);
         double fx = Math.floorMod(x, size) / (double) size, fz = Math.floorMod(z, size) / (double) size;
         fx = fx * fx * (3 - 2 * fx);
@@ -595,8 +617,153 @@ final class Trails extends StoneAgeFeature {
     private static void clear(WorldGenLevel level, BlockPos p) {
         BlockState s = level.getBlockState(p);
         if (s.isAir() || !s.getFluidState().isEmpty()) return;
-        if (s.is(BlockTags.LOGS)) fell(level, p);
+        if (tree(s)) fellTree(level, p);
         else if (earthen(s) || growth(level, p, s) || s.getBlock() instanceof SlabBlock) set(level, p, AIR);
+    }
+
+    /** A tree bigger than this many logs (an Ancient Oak, a giant) is never felled: only what stands in the road goes. */
+    static final int TREE_MAX = 400;
+
+    /**
+     * Takes away the whole tree a log or leaf in the road belongs to: every log joined to its trunk, then every leaf left
+     * with no log within reach (as leaves decay), and what hung on them. A tree is never left cut off in a box over the
+     * road. Where that cannot be done (no trunk found, a house's timber, a giant, a tree reaching past the chunks this step
+     * may write) only the block itself goes, a trunk with what stands on it.
+     */
+    static void fellTree(WorldGenLevel level, BlockPos at) {
+        // a leaf that also hangs from a neighbour stays when its nearest tree goes: then that one goes too
+        for (int i = 0; i < 4 && tree(level.getBlockState(at)); i++) fellOne(level, at);
+        if (tree(level.getBlockState(at))) set(level, at, AIR);
+    }
+
+    private static void fellOne(WorldGenLevel level, BlockPos at) {
+        BlockState s = level.getBlockState(at);
+        BlockPos root = s.is(BlockTags.LOGS) ? at : ownLog(level, at);
+        Set<BlockPos> logs = root == null ? null : trunk(level, root);
+        if (logs == null) {
+            if (s.is(BlockTags.LOGS)) fell(level, at);
+            else set(level, at, AIR);
+            return;
+        }
+        Set<BlockPos> gone = new HashSet<>(logs);
+        for (BlockPos p : logs) set(level, p, AIR);
+        // the leaves within reach of the felled logs
+        Map<BlockPos, Integer> leaves = new HashMap<>(), depth = new HashMap<>();
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        for (BlockPos p : logs) {
+            depth.put(p, 0);
+            open.add(p);
+        }
+        while (!open.isEmpty()) {
+            BlockPos p = open.poll();
+            int d = depth.get(p);
+            if (d + 1 >= LeavesBlock.DECAY_DISTANCE) continue;
+            for (Direction dir : Direction.values()) {
+                BlockPos q = p.relative(dir);
+                if (depth.containsKey(q) || !writable(level, q)) continue;
+                BlockState qs = level.getBlockState(q);
+                if (!living(qs)) continue;
+                depth.put(q, d + 1);
+                leaves.put(q, LeavesBlock.DECAY_DISTANCE);
+                open.add(q);
+            }
+        }
+        // how far each is now from a log still standing (a neighbour's): a log beside it, or a leaf outside the set
+        for (var e : leaves.entrySet()) {
+            int best = LeavesBlock.DECAY_DISTANCE;
+            for (Direction dir : Direction.values()) {
+                BlockPos q = e.getKey().relative(dir);
+                if (leaves.containsKey(q)) continue;
+                BlockState qs = level.getBlockState(q);
+                if (qs.is(BlockTags.LOGS)) best = 1;
+                else if (qs.hasProperty(LeavesBlock.DISTANCE)) best = Math.min(best, qs.getValue(LeavesBlock.DISTANCE) + 1);
+            }
+            e.setValue(best);
+        }
+        for (int d = 1; d < LeavesBlock.DECAY_DISTANCE; d++) { // spread inward one step at a time
+            final int step = d;
+            for (var e : List.copyOf(leaves.entrySet()))
+                if (e.getValue() == step)
+                    for (Direction dir : Direction.values()) leaves.computeIfPresent(e.getKey().relative(dir), (k, v) -> Math.min(v, step + 1));
+        }
+        for (var e : leaves.entrySet()) {
+            BlockState ls = level.getBlockState(e.getKey());
+            if (e.getValue() >= LeavesBlock.DECAY_DISTANCE) {
+                set(level, e.getKey(), AIR);
+                gone.add(e.getKey());
+            } else if (ls.getValue(LeavesBlock.DISTANCE) != e.getValue()) set(level, e.getKey(), ls.setValue(LeavesBlock.DISTANCE, e.getValue()));
+        }
+        // vines, cocoa, snow, hives and nests that hung on what was taken
+        for (BlockPos p : gone)
+            for (Direction dir : Direction.values()) {
+                BlockPos q = p.relative(dir);
+                if (gone.contains(q) || !writable(level, q)) continue;
+                BlockState qs = level.getBlockState(q);
+                if (qs.isAir() || !qs.getFluidState().isEmpty() || qs.is(BlockTags.LOGS) || qs.hasProperty(LeavesBlock.DISTANCE)) continue;
+                if (qs.is(BlockTags.BEEHIVES) || qs.getBlock() instanceof com.mechanical.BirdNestBlock || !qs.canSurvive(level, q)) set(level, q, AIR);
+            }
+    }
+
+    /** A leaf that grew on a tree (not one somebody placed, which keeps). */
+    private static boolean living(BlockState s) {
+        return s.hasProperty(LeavesBlock.DISTANCE) && !(s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT));
+    }
+
+    /** The nearest log a leaf hangs from, through leaves (as a leaf's distance is counted); null if none within reach. */
+    private static BlockPos ownLog(WorldGenLevel level, BlockPos leaf) {
+        Map<BlockPos, Integer> seen = new HashMap<>();
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        seen.put(leaf, 0);
+        open.add(leaf);
+        while (!open.isEmpty()) {
+            BlockPos p = open.poll();
+            int d = seen.get(p);
+            for (Direction dir : Direction.values()) {
+                BlockPos q = p.relative(dir);
+                if (seen.containsKey(q) || !writable(level, q)) continue;
+                BlockState qs = level.getBlockState(q);
+                if (qs.is(BlockTags.LOGS)) return q;
+                if (d + 1 < LeavesBlock.DECAY_DISTANCE && qs.hasProperty(LeavesBlock.DISTANCE)) {
+                    seen.put(q, d + 1);
+                    open.add(q);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Every log joined to {@code root} (corners count: branches go out diagonally), or null where this is no tree to fell:
+     * no living leaves on it (a house's timber, a fallen log), more than TREE_MAX logs, or a log this step may not write.
+     */
+    private static Set<BlockPos> trunk(WorldGenLevel level, BlockPos root) {
+        Set<BlockPos> logs = new HashSet<>();
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        logs.add(root);
+        open.add(root);
+        boolean leafy = false;
+        while (!open.isEmpty()) {
+            BlockPos p = open.poll();
+            if (!writable(level, p)) return null;
+            for (int dx = -1; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dz = -1; dz <= 1; dz++) {
+                        BlockPos q = p.offset(dx, dy, dz);
+                        if (logs.contains(q)) continue;
+                        BlockState qs = level.getBlockState(q);
+                        if (qs.is(BlockTags.LOGS)) {
+                            if (logs.size() >= TREE_MAX) return null;
+                            logs.add(q);
+                            open.add(q);
+                        } else if (Math.abs(dx) + Math.abs(dy) + Math.abs(dz) == 1 && living(qs)) leafy = true;
+                    }
+        }
+        return leafy ? logs : null;
+    }
+
+    /** Whether this generation step may set a block there (a feature writes only into the chunks round its own). */
+    private static boolean writable(WorldGenLevel level, BlockPos p) {
+        return !(level instanceof net.minecraft.server.level.WorldGenRegion r) || r.isWithinWriteZone(p);
     }
 
     /** A trunk that stood where the road goes comes down whole, upward. */
@@ -622,13 +789,21 @@ final class Trails extends StoneAgeFeature {
         return p;
     }
 
+    /** Smooth noise in [0,1) spread out to cover the range evenly: thresholds on it pick clumps, not single blocks. */
+    static double clumps(int x, int z, int size, int salt) {
+        double n = 0.7 * wave(x + salt * 131, z - salt * 71, size) + 0.3 * wave(x - salt * 37, z + salt * 53, Math.max(2, size / 2));
+        return Math.clamp((n - 0.5) * 2.2 + 0.5, 0, 0.999);
+    }
+
     private static Paving paving(RoadNetwork.Road r, int i, int x, int z, BlockState under, boolean edge, double away) {
-        if (hash(x, z, 8) < cobbled(r, i)) {
+        // cobbles lie in clumps that thin out away from the town, not as single stones scattered over the earth
+        if (clumps(x, z, 5, 8) < cobbled(r, i)) {
             Medieval.Style style = r.startTown() != null && (r.endTown() == null || i < r.size() / 2) ? r.startTown() : r.endTown();
             return cobbles(style, x, z);
         }
-        // one trodden surface, its shades in patches a few blocks across (single speckled blocks read as broken ground)
-        double patch = wave(x, z, 4), m = hash(x, z, 2);
+        // one trodden surface, its shades in long patches (single speckled blocks read as broken ground); the frayed edge
+        // too comes in runs of a few blocks
+        double patch = clumps(x, z, 10, 2), m = clumps(x, z, 3, 5);
         if (under.is(Blocks.RED_SAND) || under.is(BlockTags.TERRACOTTA) || under.is(EarthBlocks.PACKED_RED_SAND))
             return edge && m < 0.4 ? Paving.of(Blocks.RED_SAND, EarthBlocks.RED_SAND_SLAB.get())
                     : Paving.of(EarthBlocks.PACKED_RED_SAND.get(), EarthBlocks.PACKED_RED_SAND_SLAB.get());
@@ -646,13 +821,14 @@ final class Trails extends StoneAgeFeature {
         if (edge && m < 0.4)
             return new Paving(TrampledPaths.WORN_GRASS.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true),
                     EarthBlocks.COARSE_DIRT_SLAB.get().defaultBlockState());
-        return Paving.of(m > 0.96 ? Blocks.GRAVEL : patch > 0.64 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT,
-                m > 0.96 ? EarthBlocks.GRAVEL_SLAB.get() : EarthBlocks.COARSE_DIRT_SLAB.get());
+        double stones = clumps(x, z, 7, 3);
+        return Paving.of(stones > 0.94 ? Blocks.GRAVEL : patch > 0.6 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT,
+                stones > 0.94 ? EarthBlocks.GRAVEL_SLAB.get() : EarthBlocks.COARSE_DIRT_SLAB.get());
     }
 
     /** A town's own street stones (Medieval.paving), without the dressed squares. */
     private static Paving cobbles(Medieval.Style style, int x, int z) {
-        double m = hash(x, z, 9);
+        double m = clumps(x, z, 3, 9);
         if (style == Medieval.Style.DESERT)
             return m < 0.5 ? Paving.of(EarthBlocks.PACKED_SAND.get(), EarthBlocks.PACKED_SAND_SLAB.get())
                     : m < 0.8 ? Paving.of(Blocks.SMOOTH_SANDSTONE, Blocks.SMOOTH_SANDSTONE_SLAB) : Paving.of(Blocks.SANDSTONE, Blocks.SANDSTONE_SLAB);
