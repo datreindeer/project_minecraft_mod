@@ -9,6 +9,7 @@ import java.util.function.Supplier;
 
 import com.mechanical.Coins;
 import com.mechanical.Mechanical;
+import com.mechanical.people.NpcTalk;
 import com.mechanical.people.OakQuests;
 import com.mechanical.people.Tribe;
 import com.mechanical.skills.Skill;
@@ -253,7 +254,37 @@ public final class MayorQuests extends SavedData {
         event.registrar("1").optional().playToClient(Open.TYPE, Open.CODEC).playToServer(HandIn.TYPE, HandIn.CODEC, MayorQuests::onHandIn);
     }
 
-    /** The mayor was right-clicked: his screen, or (disliked) the door. */
+    /** The mayor was right-clicked: the talk screen, with Quest unless the town dislikes the player (then: the door). */
+    static void talk(ServerPlayer player, TownMayor mayor) {
+        Tribe town = mayor.town();
+        if (town == null) return;
+        Component greeting = NpcTalk.mood("mayor", town.reputation(player));
+        if (closed(player, town)) {
+            mayor.playSound(SoundEvents.VILLAGER_NO, 1.0F, 1.0F);
+            com.mechanical.people.TribeDialog.open(player, mayor, greeting, 0);
+            return;
+        }
+        Towns.award(player, "town_mayor");
+        Progress p = known(player, town);
+        Component words;
+        if (p.stage() >= QUESTS.size()) words = Component.translatable("talk.mechanical.mayor.quest.finished");
+        else {
+            OakQuests.Quest q = QUESTS.get(p.stage());
+            String state = p.stage() == FRIEND_QUEST && town.reputation(player) < Tribe.FRIENDLY ? "friends"
+                    : NpcTalk.state(q, p.stage(), done(q, p, player), player);
+            words = NpcTalk.quest("mayor", state, "quest.mechanical.mayor." + q.id());
+        }
+        com.mechanical.people.TribeDialog.open(player, mayor, NpcTalk.join(greeting, words), com.mechanical.people.TribeDialog.QUEST);
+    }
+
+    /** The player's progress with the town, saved from now on (so kills count). */
+    private static Progress known(Player player, Tribe town) {
+        Progress p = of(player, town);
+        if (!get(((ServerLevel) player.level()).getServer()).progress.containsKey(key(player, town))) set(player, town, p);
+        return p;
+    }
+
+    /** The mayor's quest screen. */
     static void open(ServerPlayer player, TownMayor mayor) {
         Tribe town = mayor.town();
         if (town == null) return;
@@ -262,9 +293,7 @@ public final class MayorQuests extends SavedData {
             mayor.playSound(SoundEvents.VILLAGER_NO, 1.0F, 1.0F);
             return;
         }
-        Towns.award(player, "town_mayor");
-        Progress p = of(player, town);
-        if (!get(player.level().getServer()).progress.containsKey(key(player, town))) set(player, town, p); // known now, so kills count
+        Progress p = known(player, town);
         int delivered = p.stage() < QUESTS.size() ? done(QUESTS.get(p.stage()), p, player) : 0;
         PacketDistributor.sendToPlayer(player, new Open(new OakQuests.Open(mayor.getId(), mayor.getDisplayName(), p.stage(), delivered, false,
                 town.reputation(player), false)));

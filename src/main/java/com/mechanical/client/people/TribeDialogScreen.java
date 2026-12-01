@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
- * What a tribe's envoy says, on a hide-coloured panel, with a row of buttons: Trade, Yes / No when they ask to stay the
+ * What someone being talked to says, on a hide-coloured panel, with a row of buttons: Trade, Yes / No when they ask to stay the
  * night, and Farewell. A click goes to the server (TribeDialog.Answer) and closes the screen; the server decides.
  */
 public class TribeDialogScreen extends Screen {
@@ -37,6 +37,7 @@ public class TribeDialogScreen extends Screen {
         }
         if ((open.buttons() & TribeDialog.ROAD) != 0) buttons.add(button("gui.mechanical.tribe_dialog.road", TribeDialog.CHOOSE_ROAD));
         if ((open.buttons() & TribeDialog.UPGRADE) != 0) buttons.add(button("gui.mechanical.tribe_dialog.upgrade", TribeDialog.CHOOSE_UPGRADE));
+        if ((open.buttons() & TribeDialog.QUEST) != 0) buttons.add(button("talk.mechanical.button.quest", TribeDialog.CHOOSE_QUEST));
         buttons.add(Button.builder(Component.translatable("gui.mechanical.tribe_dialog.farewell"), b -> onClose()).build());
         int bw = Math.min(80, (W - PAD * 2 - 4 * (buttons.size() - 1)) / buttons.size());
         int x = (this.width - (bw * buttons.size() + 4 * (buttons.size() - 1))) / 2;

@@ -43,10 +43,10 @@ public class LostWatcher extends StoneWatcher {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         OakQuests.Progress progress = OakQuests.of(OakQuests.Line.WATCHERS, player);
-        for (String line : new String[] {"chat.mechanical.lost_watcher.way", "chat.mechanical.lost_watcher.eye"})
-            sp.sendSystemMessage(Component.translatable("chat.mechanical.tribesperson.says", getDisplayName(), Component.translatable(line)));
         level().playSound(null, blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL, 1.2F, 0.6F);
-        if (!progress.closed()) OakQuests.open(sp, this);
+        TribeDialog.open(sp, this, NpcTalk.join(Component.translatable("chat.mechanical.lost_watcher.way"),
+                Component.translatable("chat.mechanical.lost_watcher.eye"), OakQuests.questWords(OakQuests.Line.WATCHERS, player)),
+                progress.closed() ? 0 : TribeDialog.QUEST);
         return InteractionResult.SUCCESS;
     }
 

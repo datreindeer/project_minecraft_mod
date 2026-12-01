@@ -42,7 +42,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * the square before it; right-click him for his quest line (MayorQuests), which he will not even discuss while the town
  * dislikes you. Hurt, he runs; killed, the town gets a new one a few days later ({@link Seat}).
  */
-public class TownMayor extends PathfinderMob implements Npc {
+public class TownMayor extends PathfinderMob implements com.mechanical.people.TribeDialog.Talker, Npc {
     /** How far from his hall he walks; days before a dead mayor's successor arrives. */
     static final int REACH = 8, DAYS_TO_REPLACE = 3;
     private BlockPos hall;
@@ -106,8 +106,13 @@ public class TownMayor extends PathfinderMob implements Npc {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer sp) MayorQuests.open(sp, this);
+        if (player instanceof ServerPlayer sp) MayorQuests.talk(sp, this);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
     }
 
     @Override

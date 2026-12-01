@@ -47,7 +47,7 @@ import net.minecraft.world.phys.Vec3;
  * harmed: a blow only costs standing, throws the attacker back in a burst of runes and sends the Watcher blinking to the
  * stone's other side. At a hostile standing it has nothing for you until a Gold Coin is laid in its hand.
  */
-public class StoneWatcher extends PathfinderMob {
+public class StoneWatcher extends PathfinderMob implements TribeDialog.Talker {
     /** The waystone look it serves, for its colours and sparks. */
     private static final EntityDataAccessor<Integer> LOOK = SynchedEntityData.defineId(StoneWatcher.class, EntityDataSerializers.INT);
     /** Ticks left of feeding the stone (arms raised), synced for the model. */
@@ -321,7 +321,7 @@ public class StoneWatcher extends PathfinderMob {
         Tribe tribe = Tribe.of(Tribe.WATCHERS);
         if (tribe.hostileTo(player)) {
             if (!held.is(Coins.GOLD_COIN.get())) {
-                say(player, "chat.mechanical.stone_watcher.hostile");
+                TribeDialog.open(sp, this, NpcTalk.mood("watcher", tribe.reputation(player)), 0);
                 return InteractionResult.CONSUME;
             }
             held.consume(1, player);
@@ -330,8 +330,14 @@ public class StoneWatcher extends PathfinderMob {
             return InteractionResult.SUCCESS;
         }
         getLookControl().setLookAt(player);
-        OakQuests.open(sp, this);
+        TribeDialog.open(sp, this, NpcTalk.join(NpcTalk.mood("watcher", tribe.reputation(player)), OakQuests.questWords(OakQuests.Line.WATCHERS, player)),
+                OakQuests.of(OakQuests.Line.WATCHERS, player).closed() ? 0 : TribeDialog.QUEST);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (choice == TribeDialog.CHOOSE_QUEST) OakQuests.open(player, this);
     }
 
     // ---- its voice ----

@@ -484,10 +484,10 @@ public class CorruptWatcher extends StoneWatcher {
             sp.sendOverlayMessage(Component.translatable("message.mechanical.corrupt_waystone.channeling"));
         } else if (hand == InteractionHand.MAIN_HAND && !com.mechanical.rift.RiftVictory.replace(sp)) {
             if (calm(sp)) { // what he knows, one piece at a time
-                say(sp, "chat.mechanical.warden.calm." + spoken++ % 5);
+                TribeDialog.open(sp, this, Component.translatable("chat.mechanical.warden.calm." + spoken++ % 5), 0);
                 FirePit.award(sp, "wilderness/rift_warden");
             } else {
-                say(sp, sp.getData(DRAINED) ? "chat.mechanical.warden.warn_again" : "chat.mechanical.warden.back");
+                TribeDialog.open(sp, this, Component.translatable(sp.getData(DRAINED) ? "chat.mechanical.warden.warn_again" : "chat.mechanical.warden.back"), 0);
             }
         }
         return InteractionResult.SUCCESS;

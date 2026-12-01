@@ -321,9 +321,27 @@ public final class OakQuests extends SavedData {
         event.registrar("1").optional().playToClient(Open.TYPE, Open.CODEC).playToServer(HandIn.TYPE, HandIn.CODEC, OakQuests::onHandIn);
     }
 
-    /** The keeper was right-clicked: the screen, or (hostile) a curt word. */
-    static void open(ServerPlayer player, Tribesperson keeper) {
+    /** The keeper was right-clicked: the talk screen, with Quest unless the line is closed. */
+    static void talk(ServerPlayer player, Tribesperson keeper) {
         TribeVisits.award(player, "oak_folk");
+        if (closed(player)) close(player);
+        TribeDialog.open(player, keeper, NpcTalk.join(NpcTalk.mood("oak", Tribe.of(Tribe.OAK).reputation(player)),
+                Component.translatable("chat.mechanical.tribesperson.greet.oak_keeper." + keeper.getRandom().nextInt(TribeRole.GREETINGS)),
+                questWords(Line.OAK, player)), of(player).closed() ? 0 : TribeDialog.QUEST);
+    }
+
+    /** What the giver of {@code line} says of where this player stands in it. */
+    static Component questWords(Line line, Player player) {
+        String who = line == Line.OAK ? "oak" : "watcher";
+        Progress p = of(line, player);
+        if (p.closed()) return Component.translatable("talk.mechanical." + who + ".quest.closed");
+        if (p.finished(line)) return Component.translatable("talk.mechanical." + who + ".quest.finished");
+        Quest q = line.quests().get(p.stage());
+        return NpcTalk.quest(who, NpcTalk.state(q, p.stage(), done(q, p, player), player), "quest.mechanical." + line.key + "." + q.id());
+    }
+
+    /** The keeper's quest screen. */
+    static void open(ServerPlayer player, Tribesperson keeper) {
         if (closed(player)) close(player);
         Progress p = of(player);
         PacketDistributor.sendToPlayer(player, new Open(keeper.getId(), keeper.getDisplayName(), p.stage(), p.delivered(), p.closed(),
