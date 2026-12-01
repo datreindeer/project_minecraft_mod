@@ -336,3 +336,5 @@ salarna (vanillas spawns följer med biomerna, inte provat i lek). Sammanslagnin
 - Den dåliga luften slutar vid det gamla bedrock-golvet: **i Underjorden (under −80) fungerar facklor, eldar och
   andningen som vanligt igen**. Luftzonerna blir alltså: bra ovanför y 0, tunn y 0 till −30, dålig −30 till −80 (genom
   Deep Rock), och bra igen under −80.
+
+- Värme (v0.296.1): Deep Rock-bandet blir gradvis varmare nedåt, från grottkylan vid −56 till Underjordens hetta (lika varmt som Nether) vid −80.

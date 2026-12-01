@@ -221,8 +221,11 @@ public final class Tribe {
 
     /** Hostile, unfriendly, neutral, friendly or honoured. */
     public static Component standing(int rep) {
-        String key = rep <= HOSTILE ? "hostile" : rep < 0 ? "unfriendly" : rep < FRIENDLY ? "neutral" : rep < 70 ? "friendly" : "honoured";
-        return Component.translatable("tribe.mechanical.standing." + key);
+        return Component.translatable("tribe.mechanical.standing." + tier(rep));
+    }
+
+    static String tier(int rep) {
+        return rep <= HOSTILE ? "hostile" : rep < 0 ? "unfriendly" : rep < FRIENDLY ? "neutral" : rep < 70 ? "friendly" : "honoured";
     }
 
     public boolean hostileTo(Player player) {

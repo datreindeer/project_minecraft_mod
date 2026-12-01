@@ -469,8 +469,13 @@ public class TownWorker extends PathfinderMob implements Npc {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer sp) {
-            sp.sendOverlayMessage(Component.translatable("message.mechanical.town_worker." + role().id()));
-            playSound(SoundEvents.VILLAGER_NO, 1.0F, 1.0F);
+            Component text = Component.translatable("message.mechanical.town_worker." + role().id());
+            Tribe town = town();
+            if (town != null) text = com.mechanical.people.NpcTalk.join(com.mechanical.people.NpcTalk.mood("town", town.reputation(sp)), text);
+            getNavigation().stop();
+            getLookControl().setLookAt(sp);
+            com.mechanical.people.TribeDialog.open(sp, this, text, 0);
+            playSound(SoundEvents.VILLAGER_AMBIENT, 1.0F, 1.0F);
         }
         return InteractionResult.SUCCESS;
     }

@@ -201,7 +201,11 @@ public final class Towns {
         if (!townsfolk(event.getTarget()) || !(event.getEntity() instanceof ServerPlayer player)) return;
         Tribe town = tribeAt((ServerLevel) event.getLevel(), event.getTarget().blockPosition());
         if (town == null || town.reputation(player) >= 0) return;
-        player.sendOverlayMessage(Component.translatable("message.mechanical.town.no_trade", town.name()));
+        boolean main = event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND;
+        if (main && event.getTarget() instanceof net.minecraft.world.entity.npc.villager.Villager villager)
+            com.mechanical.people.TribeDialog.open(player, villager, Component.translatable("talk.mechanical.town.refuse", town.name()), 0);
+        else if (main && event.getTarget() instanceof TownMayor mayor) MayorQuests.talk(player, mayor);
+        else player.sendOverlayMessage(Component.translatable("message.mechanical.town.no_trade", town.name()));
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
     }

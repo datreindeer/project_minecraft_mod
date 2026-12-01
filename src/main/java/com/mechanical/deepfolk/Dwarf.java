@@ -64,7 +64,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * first trade and restock each morning. Peaceful, but hit him and he (and every dwarf near) fights back with the pickaxe;
  * whoever hit him gets no trade for {@link #GRUDGE_TICKS}. Never despawns.
  */
-public class Dwarf extends PathfinderMob implements Merchant, Npc {
+public class Dwarf extends PathfinderMob implements com.mechanical.people.TribeDialog.Talker, Merchant, Npc {
     public static final int HOME_RANGE = 10;
     public static final long GRUDGE_TICKS = 6000;
     private MerchantOffers offers;
@@ -113,17 +113,33 @@ public class Dwarf extends PathfinderMob implements Merchant, Npc {
         if (!isAlive() || player.getItemInHand(hand).is(DeepFolk.DWARF_SPAWN_EGG.get())) return super.mobInteract(player, hand);
         if (level().isClientSide()) return InteractionResult.SUCCESS;
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.CONSUME;
-        if (getTarget() != null || grudges.getOrDefault(player.getUUID(), 0L) > level().getGameTime()) {
+        if (getTarget() != null) { // busy fighting
             player.sendOverlayMessage(Component.translatable("chat.mechanical.dwarf.no_trade"));
             playSound(SoundEvents.VILLAGER_NO, 1.0F, getVoicePitch());
             return InteractionResult.CONSUME;
         }
-        if (tradingPlayer != null && tradingPlayer != player) return InteractionResult.CONSUME;
-        if (getOffers().isEmpty()) return InteractionResult.CONSUME;
+        if (!(player instanceof ServerPlayer sp)) return InteractionResult.CONSUME;
+        getNavigation().stop();
+        getLookControl().setLookAt(player);
+        boolean grudge = holdsGrudge(player);
+        if (grudge) playSound(SoundEvents.VILLAGER_NO, 1.0F, getVoicePitch());
+        com.mechanical.people.TribeDialog.open(sp, this,
+                Component.translatable("talk.mechanical.dwarf." + (grudge ? "refuse" : "greet." + getRandom().nextInt(3))),
+                grudge || getOffers().isEmpty() ? 0 : com.mechanical.people.TribeDialog.TRADE);
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private boolean holdsGrudge(Player player) {
+        return grudges.getOrDefault(player.getUUID(), 0L) > level().getGameTime();
+    }
+
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (choice != com.mechanical.people.TribeDialog.CHOOSE_TRADE || getTarget() != null || holdsGrudge(player)
+                || tradingPlayer != null && tradingPlayer != player || getOffers().isEmpty()) return;
         setTradingPlayer(player);
         getNavigation().stop();
         openTradingScreen(player, getDisplayName(), 1);
-        return InteractionResult.SUCCESS_SERVER;
     }
 
     @Override

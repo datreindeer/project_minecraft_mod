@@ -10,6 +10,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -17,18 +20,25 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * The talk screen of a tribe's envoy (a visiting band's leader, or a trader from a camp nearby): the server sends
+ * The talk screen of everyone who can be talked to (tribesfolk, Stone Watchers, townsfolk, dwarves): the server sends
  * {@link Open} (who, what they say, which buttons), the client shows client.people.TribeDialogScreen, and a click comes
- * back as {@link Answer}, which the server checks again (the envoy still there and close, the question still open), so
- * on a server whoever answers first decides.
+ * back as {@link Answer}, which the server checks again (the speaker still there and close, the button offered), so on a
+ * server whoever answers an envoy's question first decides. A new button: a bit, a choice, a line in the screen and a
+ * case in the speaker's {@link Talker#answer}.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class TribeDialog {
     /** Button bits. Farewell is always there. */
-    public static final int TRADE = 1, YES_NO = 2, ROAD = 4, UPGRADE = 8, HIRE = 16, PAY = 32, HOME = 64;
+    public static final int TRADE = 1, YES_NO = 2, ROAD = 4, UPGRADE = 8, QUEST = 16, HIRE = 32, PAY = 64, HOME = 128;
     /** Answers. */
-    public static final int CHOOSE_TRADE = 0, CHOOSE_YES = 1, CHOOSE_NO = 2, CHOOSE_ROAD = 3, CHOOSE_UPGRADE = 4, CHOOSE_HIRE = 5, CHOOSE_PAY = 6, CHOOSE_HOME = 7;
+    public static final int CHOOSE_TRADE = 0, CHOOSE_YES = 1, CHOOSE_NO = 2, CHOOSE_ROAD = 3, CHOOSE_UPGRADE = 4,
+            CHOOSE_QUEST = 5, CHOOSE_HIRE = 6, CHOOSE_PAY = 7, CHOOSE_HOME = 8;
     static final double REACH = 10;
+
+    /** Someone whose talk screen has buttons: what a click on one does (only offered ones get here). */
+    public interface Talker {
+        void answer(ServerPlayer player, int choice);
+    }
 
     public record Open(int entity, Component name, Component text, int buttons) implements CustomPacketPayload {
         public static final Type<Open> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "tribe_dialog"));
@@ -62,9 +72,9 @@ public final class TribeDialog {
     private record Offered(int entity, int buttons) {}
     private static final java.util.Map<ServerPlayer, Offered> OFFERED = new java.util.WeakHashMap<>();
 
-    static void open(ServerPlayer player, Tribesperson envoy, Component text, int buttons) {
-        OFFERED.put(player, new Offered(envoy.getId(), buttons));
-        PacketDistributor.sendToPlayer(player, new Open(envoy.getId(), envoy.getDisplayName(), text, buttons));
+    public static void open(ServerPlayer player, Entity speaker, Component text, int buttons) {
+        OFFERED.put(player, new Offered(speaker.getId(), buttons));
+        PacketDistributor.sendToPlayer(player, new Open(speaker.getId(), speaker.getDisplayName(), text, buttons));
     }
 
     /** Was this choice on the screen the server last opened for this player, for this envoy? */
@@ -76,6 +86,7 @@ public final class TribeDialog {
             case CHOOSE_YES, CHOOSE_NO -> (o.buttons() & YES_NO) != 0;
             case CHOOSE_ROAD -> (o.buttons() & ROAD) != 0;
             case CHOOSE_UPGRADE -> (o.buttons() & UPGRADE) != 0;
+            case CHOOSE_QUEST -> (o.buttons() & QUEST) != 0;
             case CHOOSE_HIRE -> (o.buttons() & HIRE) != 0;
             case CHOOSE_PAY -> (o.buttons() & PAY) != 0;
             case CHOOSE_HOME -> (o.buttons() & HOME) != 0;
@@ -86,10 +97,12 @@ public final class TribeDialog {
     /** Server, main thread: a button was clicked. Anything stale or out of reach is ignored. */
     private static void onAnswer(Answer answer, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
-        if (!(player.level().getEntity(answer.entity()) instanceof Tribesperson envoy) || !envoy.isAlive()
-                || envoy.distanceToSqr(player) > REACH * REACH || !wasOffered(player, answer.entity(), answer.choice())) return;
+        Entity speaker = player.level().getEntity(answer.entity());
+        if (speaker == null || !speaker.isAlive() || speaker.distanceToSqr(player) > REACH * REACH
+                || !wasOffered(player, answer.entity(), answer.choice())) return;
         OFFERED.remove(player); // one answer per opened dialog
-        answer(player, envoy, answer.choice());
+        if (speaker instanceof Talker talker) talker.answer(player, answer.choice());
+        else if (speaker instanceof Villager villager && answer.choice() == CHOOSE_TRADE) villager.mobInteract(player, InteractionHand.MAIN_HAND);
     }
 
     /** What a click does (also used by tests): open the trade, or answer the leader's question. */
@@ -99,6 +112,7 @@ public final class TribeDialog {
             case CHOOSE_YES, CHOOSE_NO -> TribeVisits.answerStay(player, envoy, choice == CHOOSE_YES);
             case CHOOSE_ROAD -> RoadBuilding.askRoad(player, envoy);
             case CHOOSE_UPGRADE -> RoadBuilding.askUpgrade(player, envoy);
+            case CHOOSE_QUEST -> OakQuests.open(player, envoy);
             case CHOOSE_HIRE -> HiredHunter.hire(player, envoy);
             case CHOOSE_PAY -> HiredHunter.extend(player, envoy);
             case CHOOSE_HOME -> {

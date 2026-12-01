@@ -78,6 +78,16 @@ public final class QuestTest {
         }
         h.assertTrue(shown > 800 && shown == QuestData.QUESTS.size(), "quests.json has " + QuestData.QUESTS.size() + " of " + shown);
 
+        // the talk screen's lines (gen_dialog.py): every greeting and quest state, and every villager's trade
+        List<String> talk = new ArrayList<>();
+        for (String who : new String[] {"tribe", "oak", "watcher", "town", "mayor"})
+            for (String tier : new String[] {"hostile", "unfriendly", "neutral", "friendly", "honoured"}) talk.add(who + ".mood." + tier);
+        for (String who : new String[] {"oak", "watcher", "mayor"})
+            for (String state : new String[] {"first", "next", "progress", "ready", "finished", who.equals("mayor") ? "friends" : "closed"})
+                talk.add(who + ".quest." + state);
+        for (var job : BuiltInRegistries.VILLAGER_PROFESSION.keySet()) talk.add("villager." + job.getPath());
+        for (String line : talk) h.assertTrue(Language.getInstance().has("talk.mechanical." + line), "no talk line " + line);
+
         // layout
         int chapters = 0;
         for (AdvancementNode root : tree.roots()) {

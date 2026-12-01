@@ -88,7 +88,7 @@ import net.minecraft.world.phys.Vec3;
  * that player for a day; killing one makes the group hostile to that player for good. Elders and the Miner (Miners) barter
  * (their offers shown in the caravans' trade screen, CaravanTrade: item-for-item, or coins).
  */
-public class Tribesperson extends PathfinderMob implements Merchant, RangedAttackMob, Npc {
+public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, Merchant, RangedAttackMob, Npc {
     private static final EntityDataAccessor<Integer> ROLE = SynchedEntityData.defineId(Tribesperson.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(Tribesperson.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CLIMATE = SynchedEntityData.defineId(Tribesperson.class, EntityDataSerializers.INT);
@@ -1041,32 +1041,35 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
             say(player, Component.translatable("chat.mechanical.tribesperson.gift"));
             return InteractionResult.SUCCESS_SERVER;
         }
-        if (role() == TribeRole.OAK_KEEPER && hand == InteractionHand.MAIN_HAND && player instanceof net.minecraft.server.level.ServerPlayer sp) {
-            getNavigation().stop();
-            getLookControl().setLookAt(player);
-            OakQuests.open(sp, this);
-            return InteractionResult.SUCCESS_SERVER;
-        }
-        if (player.getUUID().equals(employer)) {
-            if (hand == InteractionHand.MAIN_HAND && player instanceof net.minecraft.server.level.ServerPlayer sp) HiredHunter.openDialog(sp, this);
-            return InteractionResult.SUCCESS;
-        }
-        if (isEnvoy() && hand == InteractionHand.MAIN_HAND && getTarget() == null && player instanceof net.minecraft.server.level.ServerPlayer sp) {
-            getNavigation().stop();
-            getLookControl().setLookAt(player);
-            TribeVisits.openDialog(sp, this);
-            return InteractionResult.SUCCESS_SERVER;
-        }
-        if (barters() && tribe() != null && !tribe().trades(player)) {
-            say(player, Component.translatable("chat.mechanical.tribesperson.no_trade_stranger"));
+        if (hand != InteractionHand.MAIN_HAND || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) return InteractionResult.CONSUME;
+        if (getTarget() != null) { // busy fighting: a word over the shoulder, no talk screen
+            say(player, Component.translatable("chat.mechanical.tribesperson.greet." + role().id() + "." + getRandom().nextInt(TribeRole.GREETINGS)));
             return InteractionResult.CONSUME;
         }
-        if (!barters() || getTarget() != null) {
-            if (hand == InteractionHand.MAIN_HAND) say(player, Component.translatable("chat.mechanical.tribesperson.greet." + role().id() + "." + getRandom().nextInt(TribeRole.GREETINGS)));
-            return InteractionResult.CONSUME;
-        }
-        openTrade(player);
+        getNavigation().stop();
+        getLookControl().setLookAt(player);
+        if (role() == TribeRole.OAK_KEEPER) OakQuests.talk(sp, this);
+        else if (sp.getUUID().equals(employer)) HiredHunter.openDialog(sp, this);
+        else if (isEnvoy() && tribe() != null) TribeVisits.openDialog(sp, this);
+        else talk(sp);
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    /** The talk screen of anyone but an envoy or the Oak's keeper; elders and the Miner offer their barter. */
+    private void talk(net.minecraft.server.level.ServerPlayer player) {
+        Tribe tribe = tribe();
+        Component text = Component.translatable("chat.mechanical.tribesperson.greet." + role().id() + "." + getRandom().nextInt(TribeRole.GREETINGS));
+        if ((role() == TribeRole.ELDER || campTrader) && tribe != null) // what this tribe is known for
+            text = NpcTalk.join(text, Component.translatable("chat.mechanical.tribesperson.specialty." + tribe.specialty.id()));
+        if (tribe != null) text = NpcTalk.join(NpcTalk.mood("tribe", tribe.reputation(player)), text);
+        boolean trades = barters() && (tribe == null || tribe.trades(player));
+        if (barters() && !trades) text = NpcTalk.join(text, Component.translatable("chat.mechanical.tribesperson.no_trade_stranger"));
+        TribeDialog.open(player, this, text, trades ? TribeDialog.TRADE : 0);
+    }
+
+    @Override
+    public void answer(net.minecraft.server.level.ServerPlayer player, int choice) {
+        TribeDialog.answer(player, this, choice);
     }
 
     /** Elders and the Miner trade when right-clicked (the others greet). */
@@ -1094,8 +1097,6 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
      */
     void openTrade(Player player) {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)) return;
-        if (barters() && role() != TribeRole.MINER && tribe() != null) // what this tribe is known for
-            say(player, Component.translatable("chat.mechanical.tribesperson.specialty." + tribe().specialty.id()));
         getNavigation().stop();
         CaravanTrade.open(sp, this);
     }

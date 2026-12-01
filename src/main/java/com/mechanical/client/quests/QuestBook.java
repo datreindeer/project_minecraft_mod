@@ -5,8 +5,12 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import com.mechanical.Mechanical;
 import com.mechanical.quests.QuestData;
 import com.mechanical.quests.QuestLayout;
 
@@ -144,6 +148,10 @@ final class QuestBook {
         }
     }
 
+    /** Quest lines not to be given away: each, with all that follows it, is left out until something in it is done. */
+    private static final Set<Identifier> SECRET = Stream.of("rift/root", "folklore/root", "wilderness/corrupt_waystone")
+            .map(path -> Identifier.fromNamespaceAndPath(Mechanical.MODID, path)).collect(Collectors.toSet());
+
     final List<Chapter> chapters = new ArrayList<>();
     final Map<Identifier, Quest> byId = new HashMap<>();
     int done, total;
@@ -155,7 +163,9 @@ final class QuestBook {
         });
         roots.sort(Comparator.<AdvancementNode>comparingInt(n -> QuestData.chapterOrder(n.holder().id())).<String>thenComparing(n -> n.holder().id().toString()));
         for (AdvancementNode root : roots) {
-            Chapter chapter = new Chapter(quest(advancements, root, null));
+            Quest first = quest(advancements, root, null);
+            if (hidden(first)) continue;
+            Chapter chapter = new Chapter(first);
             for (Quest q : chapter.quests) {
                 if (q.state == State.DONE) chapter.done++;
                 else if (q.state == State.READY) chapter.ready++;
@@ -182,8 +192,21 @@ final class QuestBook {
         });
         // the client keeps children in no order: back to the generator's
         children.sort(Comparator.<AdvancementNode>comparingInt(n -> QuestData.order(n.holder().id())).<String>thenComparing(n -> n.holder().id().toString()));
-        for (AdvancementNode child : children) q.next.add(quest(advancements, child, q));
+        for (AdvancementNode child : children) {
+            Quest next = quest(advancements, child, q);
+            if (!hidden(next)) q.next.add(next);
+        }
         return q;
+    }
+
+    /** Whether {@code q} begins a secret line not yet found; its quests are then forgotten. */
+    private boolean hidden(Quest q) {
+        if (!SECRET.contains(q.id())) return false;
+        List<Quest> line = new ArrayList<>();
+        walk(q, line::add);
+        if (line.stream().anyMatch(l -> l.state == State.DONE)) return false;
+        line.forEach(l -> byId.remove(l.id()));
+        return true;
     }
 
     private static void walk(Quest q, Consumer<Quest> each) {

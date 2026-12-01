@@ -131,7 +131,9 @@ public final class Temperature {
     public static float cave(Holder<Biome> biome, int y) {
         if (biome.is(ModBiomes.ICE_CAVES)) return ICE_CAVE_AIR;
         if (biome.is(ModBiomes.MAGMA_VENTS)) return MAGMA_VENT_AIR;
-        if (y < com.mechanical.worldgen.Deep.UNDERWORLD_TOP) return MAX; // the Underworld: as hot as the Nether
+        int top = com.mechanical.worldgen.Deep.DEEP_ROCK_TOP, bottom = com.mechanical.worldgen.Deep.UNDERWORLD_TOP;
+        // the Deep Rock band warms with depth towards the Underworld's heat; the Underworld is as hot as the Nether
+        if (y < top) return net.minecraft.util.Mth.lerp(Math.min(1F, (top - y) / (float) (top - bottom)), cave(top), MAX);
         return cave(y);
     }
 
