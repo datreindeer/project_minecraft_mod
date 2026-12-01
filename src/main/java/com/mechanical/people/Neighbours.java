@@ -2,6 +2,7 @@ package com.mechanical.people;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -197,15 +198,20 @@ public final class Neighbours extends SavedData {
     private static final Codec<Neighbours> CODEC = RecordCodecBuilder.create(i -> i.group(
             CampInfo.CODEC.listOf().fieldOf("camps").forGetter(n -> n.camps),
             Visit.CODEC.listOf().fieldOf("visits").forGetter(n -> n.visits),
-            Settlement.CODEC.listOf().fieldOf("settlements").forGetter(n -> n.settlements)).apply(i, Neighbours::new));
+            Settlement.CODEC.listOf().fieldOf("settlements").forGetter(n -> n.settlements),
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("relations", Map.of()).forGetter(n -> n.relations)).apply(i, Neighbours::new));
     private static final SavedDataType<Neighbours> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "neighbours"),
-            () -> new Neighbours(List.of(), List.of(), List.of()), CODEC);
+            () -> new Neighbours(List.of(), List.of(), List.of(), Map.of()), CODEC);
 
     public final List<CampInfo> camps;
     public final List<Visit> visits;
     public final List<Settlement> settlements;
 
-    private Neighbours(List<CampInfo> camps, List<Visit> visits, List<Settlement> settlements) {
+    /** NPC tribe pairs that have moved from their starting relation (Relations). */
+    final Map<String, Integer> relations;
+
+    private Neighbours(List<CampInfo> camps, List<Visit> visits, List<Settlement> settlements, Map<String, Integer> relations) {
+        this.relations = new java.util.HashMap<>(relations);
         this.camps = new ArrayList<>(camps);
         this.visits = new ArrayList<>(visits);
         this.settlements = new ArrayList<>(settlements);

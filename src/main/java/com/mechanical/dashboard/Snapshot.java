@@ -188,16 +188,28 @@ public final class Snapshot {
             Neighbours.Settlement s = neighbours.settlement(v.tribe); // a village that joined the growing tribes
             JsonObject o = npcTribe(overworld, clans, people, v.tribe, v.centre, villageRadius(neighbours, v) + 2, "village", v.age,
                     s == null ? null : s.stage, s == null ? null : s.stock, "npc:" + v.centre.asLong());
-            if (s != null) addFood(o, s);
+            if (s != null) {
+                addFood(o, s);
+                addRelations(o, neighbours, s);
+            }
             out.add(o);
         }
         for (Neighbours.Settlement s : neighbours.settlements) {
             if (Settlements.isVillage(s)) continue; // listed with the villages
             JsonObject o = npcTribe(overworld, clans, people, s.tribe, s.centre, Settlements.radius(s) + 2, "camp", s.age, s.stage, s.stock, "camp:" + s.centre.asLong());
             addFood(o, s);
+            addRelations(o, neighbours, s);
             out.add(o);
         }
         return out.toString();
+    }
+
+    /** How the tribe stands with the NPC tribes round it (Relations). */
+    private static void addRelations(JsonObject o, Neighbours neighbours, Neighbours.Settlement s) {
+        JsonObject r = new JsonObject();
+        for (Neighbours.Settlement other : com.mechanical.people.Relations.of(neighbours, s))
+            r.addProperty(tribeName(other.tribeInfo()), com.mechanical.people.Relations.get(neighbours, s, other));
+        o.add("relations", r);
     }
 
     /** Growing tribes: food in store and what growing needs. */
