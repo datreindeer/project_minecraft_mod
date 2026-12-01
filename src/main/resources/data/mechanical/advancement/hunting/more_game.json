@@ -10,11 +10,33 @@
           }
         ]
       }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:bone"
+          }
+        ]
+      }
+    },
+    "has_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:rotten_flesh"
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
-      "has_0"
+      "has_0",
+      "has_1",
+      "has_2"
     ]
   ],
   "display": {
