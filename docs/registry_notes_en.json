@@ -10636,11 +10636,11 @@
     "category": "materials"
   },
   "wraith_thread": {
-    "text": "Pale thread left by the chain wraiths. For magic and armour (uses come later). Only in the Rift.",
+    "text": "Pale thread left by the chain wraiths. For magic and armour (uses come later). Only in the Rift. Already goes into the [[umbrite_harness]].",
     "category": "materials"
   },
   "shackle_iron": {
-    "text": "A burst link of black iron. A weapon material (uses come later). Only found in the Rift.",
+    "text": "A burst link of black iron. A weapon material (uses come later). Only found in the Rift. Already goes into the [[umbrite_harness]].",
     "category": "materials"
   },
   "runed_shard": {
@@ -10764,7 +10764,7 @@
     "category": "materials"
   },
   "ashen_hide": {
-    "text": "A cracked, ash-grey hide. The lining of Umbrite armour. Only found in the Rift.",
+    "text": "A cracked, ash-grey hide. Goes into the [[umbrite_harness]]. Only found in the Rift.",
     "category": "materials"
   },
   "hollow_skull": {
@@ -11079,19 +11079,19 @@
     "category": "tools"
   },
   "umbrite_helmet": {
-    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
+    "text": "2 [[umbrite_plate]] riveted onto 1 [[umbrite_harness]] at the Armor Station. 3 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "umbrite_chestplate": {
-    "text": "4 [[umbrite_plate]] riveted onto 4 [[ashen_hide]] at the Armor Station. 8 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
+    "text": "4 [[umbrite_plate]] riveted onto 2 [[umbrite_harness]] at the Armor Station. 8 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "umbrite_leggings": {
-    "text": "3 [[umbrite_plate]] riveted onto 3 [[ashen_hide]] at the Armor Station. 6 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
+    "text": "3 [[umbrite_plate]] riveted onto 1 [[umbrite_harness]] at the Armor Station. 6 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "umbrite_boots": {
-    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
+    "text": "2 [[umbrite_plate]] riveted onto 1 [[umbrite_harness]] at the Armor Station. 3 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "entity:ash_husk": {
@@ -11135,5 +11135,9 @@
   },
   "corrupted_stone": {
     "text": "Rock spoiled by a Corrupt Waystone."
+  },
+  "umbrite_harness": {
+    "text": "The frame of Umbrite armour. Crafting Table: 2 [[shackle_iron]], 2 [[wraith_thread]] and 1 [[ashen_hide]].",
+    "category": "materials"
   }
 }

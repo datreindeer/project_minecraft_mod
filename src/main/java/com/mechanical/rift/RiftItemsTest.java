@@ -95,7 +95,15 @@ public final class RiftItemsTest {
         for (String made : List.of("thirsting_blade", "sunless_staff", "sunless_hood"))
             h.assertTrue(h.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MODID, made)))
                     .isEmpty() && ArmorStationRecipes.ALL.stream().noneMatch(r -> r.id().equals(MODID + ":" + made)), made + " is only found");
-        h.assertTrue(ArmorStationRecipes.ALL.stream().anyMatch(r -> r.result().get() == UmbriteGear.CHESTPLATE.get()), "Umbrite armour is riveted");
+        h.assertTrue(ArmorStationRecipes.ALL.stream().anyMatch(r -> r.result().get() == UmbriteGear.CHESTPLATE.get()
+                && r.parts().get(2).matches(new ItemStack(UmbriteGear.HARNESS.get(), 2))
+                && !r.parts().get(2).matches(new ItemStack(UmbriteGear.HARNESS.get()))), "the Umbrite Chestplate is riveted onto two harnesses");
+        var weave = net.minecraft.world.item.crafting.CraftingInput.of(3, 2, java.util.stream.Stream.of("shackle_iron", "", "shackle_iron",
+                "wraith_thread", "ashen_hide", "wraith_thread")
+                .map(n -> n.isEmpty() ? ItemStack.EMPTY
+                        : new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MODID, n)))).toList());
+        h.assertTrue(h.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, weave, h.getLevel())
+                .map(r -> r.value().assemble(weave).is(UmbriteGear.HARNESS.get())).orElse(false), "an Umbrite Harness is crafted");
 
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         var zombie = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 6));

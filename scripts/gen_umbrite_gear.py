@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from riftitem_art import UMBRITE, rgb
+from riftitem_art import ASH, BAD, UMBRITE, draw, rgb
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "src/main/resources"
@@ -135,12 +135,47 @@ for item, tag in (TOOLS | ARMOR).items():
     add_tag(D / f"minecraft/tags/item/{tag}.json", [M + "umbrite_" + item])
 add_tag(D / "mechanical/tags/item/knives.json", [M + "umbrite_knife"])
 
+# ---------------------------------------------------------------- the harness: hide straps crossed through an iron ring,
+# sewn with Wraith Thread whose pale light wanders along the stitches (t / u / v: three stitches taking turns)
+HARNESS = [
+    "................",
+    ".111........111.",
+    ".1541......1431.",
+    ".15t41....14u31.",
+    "..14441..14431..",
+    "...14v4114t31...",
+    "....144JJ431....",
+    ".....1JiiJ1.....",
+    ".....JikkiJ.....",
+    ".....1JiiJ1.....",
+    "....14uJJv31....",
+    "...144114 4431..".replace(" ", "1"),
+    "..14t31..14u31..",
+    ".154441..144431.",
+    ".1v2221..12t221.",
+    ".11111....11111."]
+DARK, LIT = rgb("5c8c94"), rgb("e4fffa")
+frames = [draw(HARNESS, ASH | {"J": rgb("a49cac"), "i": rgb("57505c"), "k": rgb("0a080c")}
+               | {c: LIT if n == step else DARK for n, c in enumerate("tuv")}, "umbrite_harness") for step in range(3)]
+assert not BAD, BAD
+sheet = Image.new("RGBA", (16, 48), (0, 0, 0, 0))
+for i, frame in enumerate(frames):
+    sheet.paste(frame, (0, i * 16))
+sheet.save(TEX / "umbrite_harness.png")
+w(TEX / "umbrite_harness.png.mcmeta", {"animation": {"frametime": 6}})
+simple("umbrite_harness")
+definition("umbrite_harness")
+w(D / "mechanical/recipe/umbrite_harness.json", {"type": "minecraft:crafting_shaped", "category": "equipment",
+    "pattern": ["S S", "THT"], "key": {"S": M + "shackle_iron", "T": M + "wraith_thread", "H": M + "ashen_hide"},
+    "result": {"id": M + "umbrite_harness", "count": 1}})
+
 # ---------------------------------------------------------------- lang and registry notes
-NAMES = {"hot_umbrite_ingot": "Hot Umbrite Ingot"} | {"umbrite_" + k: v for k, v in PARTS.items()}
+NAMES = {"hot_umbrite_ingot": "Hot Umbrite Ingot", "umbrite_harness": "Umbrite Harness"} | {"umbrite_" + k: v for k, v in PARTS.items()}
 NAMES |= {f"umbrite_{k}": f"Umbrite {k.title()}" for k in (*TOOLS, *ARMOR)}
 lang_path = A / "lang/en_us.json"
 lang = read(lang_path)
 lang |= {f"item.mechanical.{k}": v for k, v in NAMES.items()}
+lang["item.mechanical.umbrite_harness.lore"] = "The stitches pull tight on their own"
 lang["message.mechanical.hearth.umbrite"] = "Umbrite needs %s°: no fire you can build gets that hot"
 lang["message.mechanical.forge.umbrite_hammer"] = "Umbrite is harder than steel: work it with a Steel Smithing Hammer"
 w(lang_path, lang)
@@ -165,9 +200,11 @@ for tool in TOOLS:
                              f"lagas med [[umbrite_ingot]].",
                              f"A dynamic tool: [[{head}]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, "
                              f"repaired with [[umbrite_ingot]].")
-for piece, (plates, armor) in {"helmet": (2, 3), "chestplate": (4, 8), "leggings": (3, 6), "boots": (2, 3)}.items():
-    SV["umbrite_" + piece] = (f"{plates} [[umbrite_plate]] nitade på {plates} [[ashen_hide]] i Armor Station. {armor} rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
-                              f"{plates} [[umbrite_plate]] riveted onto {plates} [[ashen_hide]] at the Armor Station. {armor} armour, "
+SV["umbrite_harness"] = ("Stommen till Umbrite-rustningen. Crafting Table: 2 [[shackle_iron]], 2 [[wraith_thread]] och 1 [[ashen_hide]].",
+                         "The frame of Umbrite armour. Crafting Table: 2 [[shackle_iron]], 2 [[wraith_thread]] and 1 [[ashen_hide]].")
+for piece, (plates, harness, armor) in {"helmet": (2, 1, 3), "chestplate": (4, 2, 8), "leggings": (3, 1, 6), "boots": (2, 1, 3)}.items():
+    SV["umbrite_" + piece] = (f"{plates} [[umbrite_plate]] nitade på {harness} [[umbrite_harness]] i Armor Station. {armor} rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
+                              f"{plates} [[umbrite_plate]] riveted onto {harness} [[umbrite_harness]] at the Armor Station. {armor} armour, "
                               f"toughness 3 and a little knockback resistance. Lava does not burn it.")
 assert set(SV) == set(NAMES), set(SV) ^ set(NAMES)
 CATEGORY = {n: "materials" for n in NAMES} | {"umbrite_" + n: "tools" for n in TOOLS} | {"umbrite_" + n: "armor" for n in ARMOR}

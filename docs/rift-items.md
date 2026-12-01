@@ -95,7 +95,18 @@ före `gen_tool_parts.py`).
 3. Delarna: Plate, Tool Rod, och huvud eller blad till pickaxe, axe, shovel, hoe, knife, sword och spear. Samma antal
    tackor och slag som för järn och stål.
 4. Verktyg sätts ihop i **Tool Station**. De är dynamiska, nivå 5. Standarddelar som för stål.
-5. Rustning nitas i **Armor Station**: Umbrite Plate och Ashen Hide (huva 2+2, bröst 4+4, ben 3+3, stövlar 2+2).
+5. Rustning nitas i **Armor Station**: Umbrite Plate på en **Umbrite Harness**.
+
+| Del | Umbrite Plate | Umbrite Harness |
+|---|---|---|
+| Helmet | 2 | 1 |
+| Chestplate | 4 | 2 |
+| Leggings | 3 | 1 |
+| Boots | 2 | 1 |
+
+**Umbrite Harness** görs på Crafting Table: 2 Shackle Iron, 2 Wraith Thread och 1 Ashen Hide. Hela rustningen tar
+5 stommar, alltså 10 Shackle Iron, 10 Wraith Thread och 5 Ashen Hide. Ashen Hide är den sällsynta delen: den finns
+bara i zon 1–2, bland misc-föremålen.
 
 | Del | Hållbarhet | Fart | Skada |
 |---|---|---|---|

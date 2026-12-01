@@ -277,7 +277,7 @@ public final class RiftItems {
     }
 
     /** The line of story under an item's name (lang key item.mechanical.&lt;key&gt;.lore). */
-    private static Item.Properties lore(Item.Properties p, String key, ChatFormatting colour) {
+    static Item.Properties lore(Item.Properties p, String key, ChatFormatting colour) {
         return p.component(DataComponents.LORE, new ItemLore(List.of(
                 Component.translatable("item.mechanical." + key + ".lore").withStyle(colour, ChatFormatting.ITALIC))));
     }

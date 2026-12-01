@@ -5,13 +5,9 @@ import static com.mechanical.StationRecipe.Part.tool;
 
 import java.util.List;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
 
 import com.mechanical.rift.UmbriteGear;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -26,7 +22,6 @@ public final class ArmorStationRecipes {
     private static final Predicate<ItemStack> STEEL_PLATE = s -> s.is(Smithing.STEEL_PLATE.get());
 
     private static final Predicate<ItemStack> UMBRITE_PLATE = s -> s.is(UmbriteGear.PLATE.get());
-    private static final Supplier<Item> ASHEN_HIDE = () -> BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mechanical.MODID, "ashen_hide"));
 
     public static final List<StationRecipe> ALL = List.of(
             StationRecipe.of(Bronze.BRONZE_HELMET::get, 1, of(Bronze.BRONZE_PLATE, 2), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(() -> Items.LEATHER, 2), BRONZE_PLATE),
@@ -41,11 +36,11 @@ public final class ArmorStationRecipes {
             StationRecipe.of(Smithing.STEEL_CHESTPLATE::get, 1, of(Smithing.STEEL_PLATE, 6), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(() -> Items.LEATHER, 4), STEEL_PLATE),
             StationRecipe.of(Smithing.STEEL_LEGGINGS::get, 1, of(Smithing.STEEL_PLATE, 5), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(() -> Items.LEATHER, 3), STEEL_PLATE),
             StationRecipe.of(Smithing.STEEL_BOOTS::get, 1, of(Smithing.STEEL_PLATE, 2), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(() -> Items.LEATHER, 2), STEEL_PLATE),
-            // Umbrite Plates, lined with the Rift's own Ashen Hide
-            StationRecipe.of(UmbriteGear.HELMET::get, 1, of(UmbriteGear.PLATE, 2), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(ASHEN_HIDE, 2), UMBRITE_PLATE),
-            StationRecipe.of(UmbriteGear.CHESTPLATE::get, 1, of(UmbriteGear.PLATE, 4), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(ASHEN_HIDE, 4), UMBRITE_PLATE),
-            StationRecipe.of(UmbriteGear.LEGGINGS::get, 1, of(UmbriteGear.PLATE, 3), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(ASHEN_HIDE, 3), UMBRITE_PLATE),
-            StationRecipe.of(UmbriteGear.BOOTS::get, 1, of(UmbriteGear.PLATE, 2), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(ASHEN_HIDE, 2), UMBRITE_PLATE));
+            // Umbrite Plates, riveted onto an Umbrite Harness (two for the chest)
+            StationRecipe.of(UmbriteGear.HELMET::get, 1, of(UmbriteGear.PLATE, 2), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(UmbriteGear.HARNESS, 1), UMBRITE_PLATE),
+            StationRecipe.of(UmbriteGear.CHESTPLATE::get, 1, of(UmbriteGear.PLATE, 4), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(UmbriteGear.HARNESS, 2), UMBRITE_PLATE),
+            StationRecipe.of(UmbriteGear.LEGGINGS::get, 1, of(UmbriteGear.PLATE, 3), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(UmbriteGear.HARNESS, 1), UMBRITE_PLATE),
+            StationRecipe.of(UmbriteGear.BOOTS::get, 1, of(UmbriteGear.PLATE, 2), tool(BronzeOres.HAMMERSTONES, Bronze.BRONZE_PICKAXE), of(UmbriteGear.HARNESS, 1), UMBRITE_PLATE));
 
     private ArmorStationRecipes() {}
 }

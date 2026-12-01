@@ -22,7 +22,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * What is forged from the Rift's metal, as steel is ({@link com.mechanical.Smithing}): a hot Umbrite Ingot, worked with the
- * Steel Smithing Hammer, gives parts for dynamic tools (Tool Station) and plates for armour (Armor Station). Hard to come by,
+ * Steel Smithing Hammer, gives parts for dynamic tools (Tool Station) and plates for armour (Armor Station, each piece on a {@link #HARNESS}). Hard to come by,
  * so it beats netherite; only the Rift's uniques, which are only found, are better. Lava does not burn it. Data: scripts/gen_umbrite_gear.py.
  */
 public final class UmbriteGear {
@@ -39,6 +39,10 @@ public final class UmbriteGear {
     public static final DeferredItem<Item> KNIFE_BLADE = part("umbrite_knife_blade");
     public static final DeferredItem<Item> SWORD_BLADE = part("umbrite_sword_blade");
     public static final DeferredItem<Item> SPEAR_HEAD = part("umbrite_spear_head");
+
+    /** The frame every piece of Umbrite armour is built on, tied from Ashen Hide, Wraith Thread and Shackle Iron. */
+    public static final DeferredItem<Item> HARNESS = ITEMS.registerSimpleItem("umbrite_harness",
+            p -> RiftItems.lore(p, "umbrite_harness", net.minecraft.ChatFormatting.DARK_GRAY));
 
     // ---- dynamic tools: the numbers are for the Tool Station's default parts
     public static final ToolMaterial MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 3500, 10.0F, 4.5F, 18, RiftItems.REPAIR);
