@@ -1,0 +1,17 @@
+{
+  "feature": "mechanical:surt_lair",
+  "placement": [
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:constant",
+        "value": {
+          "absolute": -200
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

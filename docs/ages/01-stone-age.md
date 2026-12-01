@@ -2436,14 +2436,14 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   Från **30** är de vänner: spelare nära något av lägren får ett meddelande och framsteget *Friends Among Themselves*.
   Inget sänker relationen än, och det finns inga krig. Webbsidans flik **NPC Tribes** visar den. Byar och läger från
   världsgeneratorn besöker nu också sina grannar (men handlar inte hos spelare). Läger från före de växande stammarna har inga relationer.
-- **Fler traders och egna caravans (sedan v0.296.0):** ett växande läger har **en trader per sex invånare (högst tre)**,
+- **Fler traders och egna caravans (sedan v0.298.0):** ett växande läger har **en trader per sex invånare (högst tre)**,
   förutom Elder. En trader behåller sitt vanliga arbete, bär en **Coin Purse**, kan byta varor som Elder och är den som går
   till spelarläger för att handla. Ett läger som är klart med palissaden (steg 3) skickar ibland (**ungefär var 7:e speldag**)
   en **egen caravan** med stammens namn och färger. Den tar det lagret kan avvara (det som är över 40 trä, 20 sten och 8
   hudar, högst fyra partier av varje). Till ett **spelarläger** inom 400 block, där en spelare med rykte **30+** är i närheten,
   säljer den partierna (osålt följer inte med hem). Till en **vänlig NPC-stam** (relation 30+) byts varor så att båda
   lagren ändras, och relationen går upp **+3**. Framsteg: *More Hands to Barter* och *Their Own Caravan*.
-- **Hyra en Hunter (sedan v0.297.0):** vid rykte **75+** hos ett **växande läger** kan man be **Elder** om en Hunter för
+- **Hyra en Hunter (sedan v0.298.0):** vid rykte **75+** hos ett **växande läger** kan man be **Elder** om en Hunter för
   **2 Silver Coins per dag** (24000 ticks), en åt gången. Hon eller han får en **Crude Bow**, följer med, slåss mot det som
   angriper spelaren eller det spelaren angriper, jagar vilt nära spelaren om dagen och hoppar ikapp som ett husdjur om
   avståndet blir över 24 block. Fällt vilt rör Huntern inte: det är ditt. Högerklick ger **Go home**. När dagen är slut

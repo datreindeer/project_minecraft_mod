@@ -11232,5 +11232,31 @@
   "trodden_mud_slab": {
     "text": "3 [[trodden_mud]] i rad → 6. Ligger på vägarnas halva steg. Släpper sig själv.",
     "category": "blocks"
+  },
+  "entity:dwarf": {
+    "text": "Dvärg: kort och bred, långt kopparrött skägg i två flätor med mässingsringar, järnhjälm med en liten mässingslampa i pannan och hackan i näven. Bor i **dvärgsalar** i Deep Rock-bandet (**y −63 till −75**, sällsynt, en eller två per sal) och håller sig nära hemmet. Högerklicka för att **handla**: han köper Raw Copper, Cassiterite, Raw Galena, Raw Iron, Raw Gold och råmalmsblocken för mynt, och säljer Lantern, en fylld Bronze Lantern, Iron Pickaxe Head, Iron Shovel Head, Iron Tool Rod, Deep Rock Bricks och Chiseled Deep Rock; var tredje dvärg också en karta till en guldåder. Erbjudandena fylls på varje morgon. Fredlig, men slå honom så slåss han (och dvärgarna runt honom) med hackan, och han handlar inte med dig på 5 min. Försvinner aldrig, inget kadaver."
+  },
+  "entity:muspel": {
+    "text": "Muspel, eldjättarnas småfolk ur Muspelheim: magert och framåtlutat, kolsvarta stenplattor med glödande sprickor och lågor till hår. Fientligt i **Underjordens salar** (nether-biomerna, under **y −96**; aldrig i bandet). Eldfast; klorna sätter eld på det de träffar, och på 4–18 blocks håll lyfter det handen (den flammar: varningen) och kastar en eldkula. Vatten skadar det. Ger 1–2 [[muspel_ember]]. Inget kadaver."
+  },
+  "entity:surt": {
+    "text": "**Surt**, eldjätten (boss, 600 liv, boss-bar). Sitter på sin tron i en bränd sal vid Underjordens lavahav, **en sal per region** (ca 770×770 block). Vaknar när en spelare kommer inom 16 block och syns, eller slår honom. Varje attack syns och hörs i förväg: **Hugg** (svärdet draget bakåt, sedan allt framför honom inom 5,5 block), **Eldvåg** (svärdet över huvudet, linjen pyr redan: kliv åt sidan, vågen löper 18 block). Vid **halva livet** vrålar han (kan inte skadas då), svärdet börjar brinna och två Muspels kliver ur elden; sedan sätter hans hugg eld, han anfaller oftare och lägger till **Eldringen** (svärdet nedstött, en ring av rök på 7 block: spring ut). Eldattackerna är eldskada (Fire Resistance hjälper). Utan motståndare går han tillbaka och sätter sig; såren finns kvar. Ger [[surt_sword_shard]], 6–12 [[muspel_ember]] och guldmynt."
+  },
+  "muspel_ember": {
+    "text": "Glödande slagg från en [[entity:muspel]], slocknar aldrig. **Bränsle**: i Clay Kiln 3 min, 1000° utan bälg (1400° med), i Bloomery 1100° utan bälg. **Tänder** Unlit Torch, lampor och facklor (håll i andra handen) utan att ta slut. Över 2 Stick: 8 Torch.",
+    "category": "materials"
+  },
+  "surt_sword_shard": {
+    "text": "En bit av [[entity:surt]]s svarta svärd, fortfarande het. Hållen i någon hand: **Fire Resistance** så länge du håller den. Bara en, från Surt själv.",
+    "category": "materials"
+  },
+  "dwarf_spawn_egg": {
+    "text": "Creative: spawnar en [[entity:dwarf]]."
+  },
+  "muspel_spawn_egg": {
+    "text": "Creative: spawnar en [[entity:muspel]]."
+  },
+  "surt_spawn_egg": {
+    "text": "Creative: spawnar [[entity:surt]]."
   }
 }

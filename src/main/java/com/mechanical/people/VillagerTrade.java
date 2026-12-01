@@ -58,7 +58,8 @@ public record VillagerTrade(int containerId, int offer, boolean all) implements 
         menu.quickMoveStack(player, 1);
         menu.broadcastChanges();
         // vanilla only resends offers on a level-up (its own client counts along); ours shows the server's numbers
-        if (player instanceof ServerPlayer sp && ((MerchantMenuAccessor) menu).mechanical$trader() instanceof AbstractVillager trader)
+        if (player instanceof ServerPlayer sp && ((MerchantMenuAccessor) menu).mechanical$trader() instanceof net.minecraft.world.item.trading.Merchant trader
+                && (trader instanceof AbstractVillager || trader instanceof com.mechanical.deepfolk.Dwarf))
             sp.sendMerchantOffers(menu.containerId, trader.getOffers(), trader instanceof Villager v ? v.getVillagerData().level() : 1,
                     trader.getVillagerXp(), trader.showProgressBar(), trader.canRestock());
         return done;

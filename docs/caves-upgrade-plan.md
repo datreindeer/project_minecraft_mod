@@ -125,11 +125,11 @@ Varje sak får en egen kvalitetsgranskning med bild ([[quality-bar]]). Hellre f�
   rasat Miner-läger med kista, offerplatser och benhögar längre ned.
 - **Ljud:** droppande vatten, eko och långt borta muller. Mer ju djupare man är.
 
-## Fas 4: Fler väsen som bara finns under jord (delvis klart)
+## Fas 4: Fler väsen som bara finns under jord (klart)
 Fyller luckorna i djuptabellen och ger det nya djupet sina invånare. Alla får eget Carcass och egna produkter, utom
 magiska väsen.
 
-**Byggt (branch feat/caves-mobs): Cave Cricket, Olm och Bergsrå.** Dvärgar, Muspelsväsen och Surt väntar på fas 5 och 6.
+**Byggt (branch feat/caves-mobs): Cave Cricket, Olm och Bergsrå.** Dvärgar, Muspelsväsen och Surt: se *Fas 4b* nedan.
 - **Cave Cricket** (`wildlife/deep/CaveCricket`, i DeepFauna): puckelryggig, vinglös kamelsyrsa med långa antenner och stora
   hoppben. Svärmar på 4–8 via `Underground.addBand` (y 40 till 0, vikt 5), klättrar på väggar (ritas med huvudet uppåt),
   hoppar undan från spelare och djur. Spelar då och då: varje Vittra inom 16 block som inte jagar hör det och kommer för att
@@ -154,6 +154,37 @@ magiska väsen.
   säljer bättre verktyg och lampor. Ett bra motstycke till faran.
 - **Underjorden (under −80):** eldväsen ur nordisk myt, **Muspelsväsen** (eldjättarnas småfolk). Längre fram eventuellt
   en boss, **Surt**.
+
+**Fas 4b (klart 2026-12-01, branch feat/caves-deepmobs, byggd på feat/caves-deep): Dvärgar, Muspels och Surt.**
+Java: `deepfolk/DeepFolk` (register, spawnregel, skärvans Fire Resistance), `Dwarf`, `Muspel`, `Surt`, `DeepFolkTest`;
+världen `worldgen/DwarfHall` och `worldgen/SurtLair` (registrerade i `PeopleFeatures`); klienten `client/deepfolk`
+(`DeepFolkModel`, `DeepFolkClient`, genererad `DeepFolkGeometry`). Data: `scripts/gen_deep_folk.py` (efter `gen_deep.py`),
+modeller/skinn/ikoner: `scripts/gen_deep_folk_textures.py` (fristående, box_paint som folkloreväsendena).
+- **Dvärgsalar** i det massiva bandet (y −63..−75, rarity 1/40 chunks, i provvärlden ungefär en per 25 chunks, bara där minst 75 % av lådan är berg och utan
+  vätska): 9×7×4 i Deep Rock Bricks/Tiles/Polished, Chiseled-pelare, valv av trappsteg, **hängande Lanterns** (brinner i
+  dålig luft), arbetsbänk (Crafting/Smithing Table, Anvil, Blast Furnace), tunnor (`chests/dwarf_hall`), en upplyst gång
+  6–12 block. 1–2 **Dvärgar** (kort och bred, flätat kopparskägg med mässingsringar, järnhjälm med mässingslampa som lyser,
+  läderförkläde, hammare i bältet, hackan i näven). Handel i vanillas merchant-meny (ritas av `VillagerTradeScreen`):
+  köper Raw Copper/Cassiterite/Raw Galena/Raw Iron/Raw Gold och alla fem råmalmsblock för mynt, säljer Lantern, fylld
+  Bronze Lantern, Iron Pickaxe/Shovel Head, Iron Tool Rod, Deep Rock Bricks, Chiseled Deep Rock och (var tredje) en karta
+  till en guldåder (`Miners.veinMap`). Inget från stålåldern. Fredlig; slagen slåss han (och grannarna) och vägrar handla i
+  5 min. `VillagerTrade` skickar nu om erbjudandena även för dvärgen.
+- **Muspels** spawnar via `neoforge:add_spawns` i `#minecraft:is_nether` (vikt 40, 1–3), regeln håller dem under −96.
+  Eldfasta, brännande klor, kastar en vanilla-eldkula efter en tydlig uppladdning (handen lyfts och flammar), vatten skadar,
+  ljusa i mörkret (glödlager + blocklight 15). Ger **Muspel Ember**: bränsle i Clay Kiln (1000°/1400°) och Bloomery
+  (1100°), tänder Unlit Torch och lampor utan att ta slut, 1 + 2 Stick → 8 Torch.
+- **Surt** (600 liv, rustning 14, röd boss-bar, ritas 2× som Frostjätten): sitter på tronen tills en spelare kommer inom 16
+  block och syns. Hugg (18 ticks uppladdning), Eldvåg (26 ticks, linjen ryker först, 18 block, eld efter sig), vid halva
+  livet ett vrål (osårbar 44 ticks), svärdet brinner (eget glödlager `surt_flame`), två Muspels; sedan Eldring (30 ticks,
+  rökring på 7 block). Eldattackerna är eldskada. Tillbaka till tronen efter 30 s utan motståndare (såren kvar).
+  Ger **Shard of Surt's Sword** (Fire Resistance i handen), embers, guldmynt. Lyan: en per 48×48 chunks, den regionens
+  utvalda chunk (från fröet) bygger den om den hittar ett golv nära lavahavet (y −226..−160, närmast −212).
+- Advancements (Iron Age): *Under the Mountain* (efter *Into the Deep Rock*), *Sons of Muspel* (efter *The Underworld*),
+  *Twilight of the Fire Giant* (efter *Sons of Muspel*). Ålderdok: 03-iron-age.md *12. Djupets folk*. Registry notes sv+en,
+  progression.json.
+- Bilder (riktig världsgenerering, frö 20261201): `docs/shots/deepfolk/` (dvärgsalen, dvärgen, lyan, Surt på tronen, stående, Eldringens och vrålets poser, Muspels). Lyan rensas från svampträd som grannchunkarna växer in (`SurtLair.clearGrowth`, när Surt tickar första gången).
+- Öppet/förenklat: Surt skalar inte med antalet spelare (Elkwight gör det); lyan kan saknas i en region där den utvalda
+  chunken inte har något golv; dvärgarna tänder inte släckta facklor (de använder lyktor, som inte slocknar).
 
 ## Fas 5: Deep rock-bandet (−60 till −80) (klart, se "Bygget fas 5–7")
 - Nytt block **Deep Rock** (svart, mycket hårt, inte bedrock): kräver en Iron-pickaxe och är långsamt att hacka. Det
@@ -271,7 +302,7 @@ klientens `DeepShots`. Gametest `deep_world` (i `MagmaTest`), `dimension_lock` u
 Bilder: `deep3shots/r1` och `r2` i sessionens scratchpad (bandet, salarna, fästningen, bastionen, lavahavet), snitt med
 `/deepslice` i `deep2/slices_e.png`.
 
-Öppet: dvärgarnas gångar och de sällsyntaste ådrorna i bandet (fas 4/2), Muspelsväsen och Surt, musik, ghasts i de låga
+Öppet: de sällsyntaste ådrorna i bandet (fas 2), musik, ghasts i de låga
 salarna (vanillas spawns följer med biomerna, inte provat i lek). Sammanslagning med fas 3: `gen_deep.py` läser
 `noise_settings/overworld.json` och `final_density.json` som `gen_terrain.py` skrivit och lappar bara det djupet behöver
 (höjd, router depth/temperature/vegetation, aquifer, botten-sliden som söks upp i trädet), så landmärkestermer behålls.

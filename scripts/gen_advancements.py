@@ -2209,6 +2209,16 @@ TABS["iron_age"][1].extend([
      "Find a Nether Fortress in the halls of the Underworld, above its lava sea", visit("minecraft:fortress")),
     ("underworld_bastion", "underworld", "minecraft:gilded_blackstone", G, "Bastion of the Deep",
      "Find a Bastion Remnant standing at the shore of the Underworld's lava sea", visit("minecraft:bastion_remnant")),
+    # the deep folk (caves phase 4b; deepfolk.DeepFolk, gen_deep_folk.py)
+    ("dwarf_trade", "deep_rock", "dwarf_spawn_egg", G, "Under the Mountain",
+     "Find a lantern-lit dwarf hall in the Deep Rock and trade with a Dwarf: he buys raw ore for coin and sells lamps and iron tool heads",
+     by_code()),
+    ("muspel", "underworld", "muspel_ember", T, "Sons of Muspel",
+     "Kill a Muspel in the Underworld's halls and take its Muspel Ember: a hot fuel, and it lights torches and lamps without going out",
+     killed({"minecraft:entity_type": "mechanical:muspel"})),
+    ("surt", "muspel", "surt_sword_shard", C, "Twilight of the Fire Giant",
+     "Find Surt on his throne in a burnt hall by the lava sea and defeat him. The Shard of his sword keeps fire off whoever holds it",
+     by_code()),
 ])
 
 # the Iron Age's new ores (IronOres.java; gen_iron_ores.py)

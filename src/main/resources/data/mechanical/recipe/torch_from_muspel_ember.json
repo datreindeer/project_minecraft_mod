@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "E",
+    "S",
+    "S"
+  ],
+  "key": {
+    "E": "mechanical:muspel_ember",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:torch",
+    "count": 8
+  }
+}
