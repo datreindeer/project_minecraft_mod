@@ -61,6 +61,8 @@ public final class StoneWatchers {
             p -> p.spawnEgg(STONE_WATCHER.get()));
 
     /** The ring and the Warden at a Large Corrupt Waystone, and what crawls out of it (CorruptWatcher, RiftWretch). */
+    public static final DeferredHolder<EntityType<?>, EntityType<LostWatcher>> LOST_WATCHER = ENTITY_TYPES.registerEntityType(
+            "lost_watcher", LostWatcher::new, MobCategory.MISC, b -> b.sized(0.8F, 1.7F).eyeHeight(1.3F).clientTrackingRange(8).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<CorruptWatcher>> CORRUPT_WATCHER = ENTITY_TYPES.registerEntityType(
             "corrupt_watcher", CorruptWatcher::new, MobCategory.MISC, b -> b.sized(0.7F, 2.2F).eyeHeight(1.85F).clientTrackingRange(10).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<RiftWretch>> RIFT_WRETCH = ENTITY_TYPES.registerEntityType(

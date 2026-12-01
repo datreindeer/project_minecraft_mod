@@ -219,6 +219,11 @@ public final class Rift {
         boolean under = level.getBlockState(BlockPos.containing(player.getEyePosition())).is(ICHOR.get());
         boolean trapped = player.onGround() && RiftIsland.trapped(level.getServer(), island, player.blockPosition());
         if (!under && !trapped && player.getY() >= c.getY() - DEPTH && RiftIsland.holds(player.getX() - c.getX(), player.getZ() - c.getZ())) {
+            if (player.tickCount % 20 == 0) {
+                RiftQuests.gates(level, island, com.mechanical.people.OakQuests.of(com.mechanical.people.OakQuests.Line.WATCHERS, player).stage());
+                RiftCreatures.keeper(level, island);
+                RiftCreatures.wake(level, player, island);
+            }
             if (player.onGround() && player.tickCount % 20 == 0 && !level.getBlockState(player.getOnPos()).is(ICHOR.get()))
             {
                 FOOTING.put(player.getUUID(), player.position());

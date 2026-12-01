@@ -2,6 +2,8 @@ package com.mechanical.rift;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -37,10 +39,13 @@ public final class RiftData extends SavedData {
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT).fieldOf("islands").forGetter(d -> d.islands),
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Visit.CODEC).fieldOf("inside").forGetter(d -> d.inside),
             Grave.CODEC.listOf().fieldOf("graves").forGetter(d -> d.graves),
-            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("built", Map.of()).forGetter(d -> d.built))
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("built", Map.of()).forGetter(d -> d.built),
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT).optionalFieldOf("beacons", Map.of()).forGetter(d -> d.beacons),
+            Codec.STRING.listOf().optionalFieldOf("taken", List.of()).forGetter(d -> List.copyOf(d.taken)),
+            Codec.INT.listOf().optionalFieldOf("fallen", List.of()).forGetter(d -> List.copyOf(d.fallen)))
             .apply(i, RiftData::new));
     private static final SavedDataType<RiftData> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift"),
-            () -> new RiftData(Map.of(), Map.of(), List.of(), Map.of()), CODEC);
+            () -> new RiftData(Map.of(), Map.of(), List.of(), Map.of(), Map.of(), List.of(), List.of()), CODEC);
 
     private final Map<UUID, Integer> islands;
     private final Map<UUID, Visit> inside;
@@ -48,7 +53,18 @@ public final class RiftData extends SavedData {
     /** Island number -> how many of its blocks stand (RiftIsland). */
     private final Map<String, Integer> built;
 
-    private RiftData(Map<UUID, Integer> islands, Map<UUID, Visit> inside, List<Grave> graves, Map<String, Integer> built) {
+    /** Tribe -> which Watch Beacons it has lit, a bit each. */
+    private final Map<UUID, Integer> beacons;
+    /** "player/island/reliquary" for every reliquary a player has had his loot from. */
+    private final Set<String> taken;
+    /** Islands whose Gatewarden has fallen for good. */
+    private final Set<Integer> fallen;
+
+    private RiftData(Map<UUID, Integer> islands, Map<UUID, Visit> inside, List<Grave> graves, Map<String, Integer> built,
+            Map<UUID, Integer> beacons, List<String> taken, List<Integer> fallen) {
+        this.beacons = new HashMap<>(beacons);
+        this.taken = new HashSet<>(taken);
+        this.fallen = new HashSet<>(fallen);
         this.built = new HashMap<>(built);
         this.islands = new HashMap<>(islands);
         this.inside = new HashMap<>(inside);
@@ -89,6 +105,34 @@ public final class RiftData extends SavedData {
         pending = built.entrySet().stream().filter(e -> e.getValue() < whole).map(e -> Integer.parseInt(e.getKey()))
                 .findFirst().orElse(-1);
         return pending;
+    }
+
+    /** Lights a tribe's beacon {@code i}; false if it already burned for them. */
+    boolean lightBeacon(UUID sharer, int i) {
+        int lit = beacons.getOrDefault(sharer, 0);
+        if ((lit & 1 << i) != 0) return false;
+        beacons.put(sharer, lit | 1 << i);
+        setDirty();
+        return true;
+    }
+
+    int beacons(UUID sharer) {
+        return Integer.bitCount(beacons.getOrDefault(sharer, 0));
+    }
+
+    /** Notes that this player has had his loot from this reliquary; true the first time. */
+    boolean takeFrom(UUID player, int island, BlockPos reliquary) {
+        boolean first = taken.add(player + "/" + island + "/" + reliquary.asLong());
+        if (first) setDirty();
+        return first;
+    }
+
+    boolean fallen(int island) {
+        return fallen.contains(island);
+    }
+
+    void fell(int island) {
+        if (fallen.add(island)) setDirty();
     }
 
     public Visit visit(UUID player) {

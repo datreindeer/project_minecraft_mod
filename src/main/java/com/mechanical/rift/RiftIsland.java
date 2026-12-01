@@ -4,8 +4,15 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mechanical.Mechanical;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -15,6 +22,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -43,10 +51,50 @@ public final class RiftIsland {
      * @param blocks four values to a block: x and z from the island's middle, y from the world's floor, state
      * @param traps feet cells one can drop to with no way back (as BlockPos longs, x and z from the island's middle)
      */
-    public record Plan(BlockState[] palette, short[] blocks, LongSet traps) {
+    public record Plan(BlockState[] palette, short[] blocks, LongSet traps, Features features) {
         public int size() {
             return blocks.length / 4;
         }
+    }
+
+    /** Where a creature stands guard. */
+    public record Post(RiftMonster.Kind kind, BlockPos pos) {}
+
+    /** A gate: the block that bars it and the cells it fills. */
+    public record Gate(BlockState bars, List<BlockPos> cells) {}
+
+    /** A reliquary: how far in it is (1 to 5), and whether it holds a quest thing ("seal", "sigil") besides ("loot"). */
+    public record Reliquary(BlockPos pos, int zone, String kind) {}
+
+    /** The island's places that matter to the game. All positions: x and z from the island's middle, y from the world's floor. */
+    public record Features(List<Post> posts, BlockPos keeper, Map<String, Gate> gates, List<BlockPos> beacons,
+            List<Reliquary> reliquaries) {}
+
+    private static BlockPos at(JsonArray a, int from) {
+        return new BlockPos(a.get(from).getAsInt(), a.get(from + 1).getAsInt(), a.get(from + 2).getAsInt());
+    }
+
+    private static Features features(JsonObject json, HolderLookup<Block> lookup) throws CommandSyntaxException {
+        List<Post> posts = new ArrayList<>();
+        for (var e : json.getAsJsonArray("spawns"))
+            posts.add(new Post(RiftMonster.Kind.valueOf(e.getAsJsonObject().get("kind").getAsString().toUpperCase(Locale.ROOT)),
+                    at(e.getAsJsonObject().getAsJsonArray("pos"), 0)));
+        Map<String, Gate> gates = new HashMap<>();
+        for (var e : json.getAsJsonObject("gates").entrySet()) {
+            JsonObject gate = e.getValue().getAsJsonObject();
+            JsonArray flat = gate.getAsJsonArray("cells");
+            List<BlockPos> cells = new ArrayList<>();
+            for (int i = 0; i < flat.size(); i += 3) cells.add(at(flat, i));
+            gates.put(e.getKey(), new Gate(BlockStateParser.parseForBlock(lookup, gate.get("state").getAsString(), false).blockState(), cells));
+        }
+        List<BlockPos> beacons = new ArrayList<>();
+        for (var e : json.getAsJsonArray("beacons")) beacons.add(at(e.getAsJsonArray(), 0));
+        List<Reliquary> reliquaries = new ArrayList<>();
+        for (var e : json.getAsJsonArray("reliquaries")) {
+            JsonObject r = e.getAsJsonObject();
+            reliquaries.add(new Reliquary(at(r.getAsJsonArray("pos"), 0), r.get("zone").getAsInt(), r.get("kind").getAsString()));
+        }
+        return new Features(posts, at(json.getAsJsonArray("keeper"), 0), gates, beacons, reliquaries);
     }
 
     private static Plan plan;
@@ -72,9 +120,15 @@ public final class RiftIsland {
                     throw new IllegalStateException("island.bin names a block state there is none of: " + states.get(i), e);
                 }
             }
+            Features features;
+            try {
+                features = features(json, lookup);
+            } catch (CommandSyntaxException e) {
+                throw new IllegalStateException("island.bin's gates name no block", e);
+            }
             short[] blocks = new short[in.readInt() * 4];
             for (int i = 0; i < blocks.length; i++) blocks[i] = in.readShort();
-            return plan = new Plan(palette, blocks, traps);
+            return plan = new Plan(palette, blocks, traps, features);
         } catch (IOException e) {
             throw new UncheckedIOException("The Rift's island is missing: " + id, e);
         }
@@ -125,11 +179,13 @@ public final class RiftIsland {
         RiftData data = RiftData.get(server);
         int unfinished = data.unfinished();
         if (unfinished >= 0) lay(rift, data, unfinished, PER_TICK);
+        if (server.getTickCount() % 100 == 0) RiftCreatures.emptied(rift);
     }
 
     @SubscribeEvent
     static void onStopped(ServerStoppedEvent event) {
         plan = null; // the next world reads its own data packs
+        RiftCreatures.forgetAll();
     }
 
     private RiftIsland() {}

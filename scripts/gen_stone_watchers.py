@@ -718,12 +718,17 @@ QUESTS = {  # OakQuests.WATCHER_QUESTS id -> (title, the Watcher's words)
     "string": ("The Song Between", "Two stones sing the same note, or no one passes. A string from the N\u00e4cken himself holds that note true."),
     "embers": ("Lights that Lead Astray", "The wisps steal the light our stones once gave to travellers. Take it back from them, ember by ember."),
     "amethysts": ("Eyes of the Stone", "A stone sees through its gem, and the old ones cloud. Only amethyst cut without a flaw will do."),
-    "wyrm": ("What Gnaws Below", "Something coils round the buried roots of the stones. Go down in the dark and bring me its heart."),
-    "crowns": ("The Old King's Crown", "Before the stones, the great stags walked these roads and knew every one. Lay their crowns at our feet."),
-    "diamonds": ("Light Made Hard", "The first Watchers set the hearts of the stones in flawless diamond. Four have cracked."),
+    "rift_embers": ("Embers of the Lost", "The husks on the shore were Watchers' men once, and what burned them still "
+                                          "burns in them. Bring me twelve of their Ember Shards, and the first gate will "
+                                          "know a friend."),
+    "rift_beacons": ("The Four Beacons", "Four beacons stand on the rocks off the Chain Bridges. We lit them when the "
+                                         "Watch still stood here. Light them again, so the way remembers us."),
+    "rift_seals": ("The Broken Seal", "The seal on the Keep was broken in three, and the pieces locked away in "
+                                      "reliquaries among the ruins of the ward. Bring me all three."),
+    "rift_sigil": ("The Warden's Sigil", "The Warden lost the sigil of the Watch in the Keep, in what the Eye calls its "
+                                         "treasury. Bring it back, and the door to the throne cannot hold against you."),
     "rift": ("Beyond the Wound", "One trial is left, and none of us can take it. Something rules the far side of the corrupt stones. "
              "Until we can open the way, grow strong. When it opens, end it."),
-    "wight": ("The Burnt Hall", "Far in the ashes the Elkwight keeps a hall where our stone once stood. Bring its hide, and you are one of us."),
 }
 
 LANG = {
@@ -756,6 +761,7 @@ LANG = {
     "quest.mechanical.watcher.paths.task": "Waystone pairs travelled",
     "quest.mechanical.watcher.hunt.task": "Large wild game butchered",
     "quest.mechanical.watcher.rift.task": "Slay the lord of the other side",
+    "quest.mechanical.watcher.rift_beacons.task": "Watch Beacons lit",
     "gui.mechanical.watcher_quests.reward_later": "Not yet forged",
     "gui.mechanical.watcher_quests.task": "Task",
     "message.mechanical.watcher_quest.hunt": "The Watch counts your hunt: %s of %s",

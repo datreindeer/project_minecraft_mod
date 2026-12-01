@@ -36,6 +36,21 @@ SHORE = [(-14, -6), (30, 0), (52, 22), (48, 48), (78, 64), (76, 86), (48, 96), (
          (-52, 110), (-66, 92), (-48, 76), (-82, 74), (-80, 56), (-56, 40), (-48, 16)]
 GATE_A, GATE_B = (14, 112, 14), (-5, 212, 24)
 ARRIVAL = (0, 14, 5)
+# the gates the quests open: where each bars the way (x, z, floor), half its width, its height, and the axis it spans
+BARS = {"A": ((14, 112, 14), 7, 12, "x"), "B": ((-5, 213, 24), 7, 12, "x"), "C": ((0, 385, 61), 8, 24, "x"),
+        "D": ((16, 540, 176), 6, 12, "z")}
+# what lies behind each gate and must not be reached while it is shut
+BEHIND = {"A": "Chain Gate", "B": "Keep Gate", "C": "Great Hall", "D": "Throne of the Eye"}
+# the monsters' posts: kind, then places on the map (they are moved to the nearest spot one can walk to)
+POSTS = {
+    "ash_husk": [(-30, 54), (-60, 52), (-68, 70), (-62, 62), (-20, 90), (-48, 96), (-34, 92), (48, 74), (64, 78),
+                 (58, 68), (-8, 72), (18, 84), (-40, 40), (10, 98), (28, 60), (-14, 104)],
+    "chain_wraith": [(36, 140), (30, 156), (-4, 170), (-20, 186), (62, 190), (-60, 152), (-68, 182), (80, 142)],
+    "bloodbound_knight": [(-40, 240), (-20, 266), (14, 272), (36, 292), (6, 312), (-4, 340), (-46, 438), (-52, 446),
+                          (-8, 454), (30, 461), (-30, 552), (28, 556)],
+    "eye_acolyte": [(-66, 230), (54, 256), (-58, 316), (20, 300), (-40, 432), (-82, 446), (62, 498), (0, 571)],
+    "gatewarden": [(0, 368)],
+}
 # every place that must be reachable on foot
 TARGETS = {"Ash Gate": (14, 116, 15), "Chain Gate": (-5, 214, 24), "Keep Gate": (0, 390, 60)}
 for quest, spurs in SPURS.items():
@@ -49,6 +64,7 @@ class Isle:
 
     def __init__(self):
         self.heights_to_reach = {}
+        self.beacons = []
         self.w = c.make_world(SIZE)
         self.rng = random.Random(1904)
         self.plan = rift_keep.Plan(c, self.w, OX, OZ, self.rng)
@@ -300,6 +316,7 @@ class Isle:
             gx, gy, gz = self.at(sx + 2, sz + 2, int(h1) + 1)
             self.w.set(gx, gy, gz, "chiseled")
             self.w.set(gx, gy + 1, gz, "brazier")
+            self.beacons.append((gx, gy + 1, gz))
             self.w.light((gx + .5, gy + 3, gz + .5), c.EMBER, 14)
         self.railings(cells)
         self.lamps(zone, 14, 4)
@@ -424,6 +441,19 @@ class Isle:
                                 if grid[gx + dx, gy + dy, gz + dz] in soft:
                                     grid[gx + dx, gy + dy, gz + dz] = 0
 
+    def bar_gates(self):
+        """The cells each gate fills when it is shut: every opening in its span. They are not part of the island's
+        blocks; the game sets them and takes them away."""
+        self.bars = {}
+        for gate, ((x, z, floor), half, high, axis) in BARS.items():
+            cells = []
+            for off in range(-half, half + 1):
+                for h in range(floor - 1, floor + high):
+                    cell = self.at(x + off, z, h) if axis == "x" else self.at(x, z + off, h)
+                    if self.w.grid[cell] == 0:
+                        cells.append(cell)
+            self.bars[gate] = cells
+
     def build(self):
         self.plan.build()
         self.ashen_shore()
@@ -434,12 +464,13 @@ class Isle:
         self.strew()
         self.clear_way()
         c.weather(self.w, waterline=c.SEA, high_soot=0.03, seed=21)
+        self.bar_gates()
         return self
 
 
 # ---------------------------------------------------------------- can it be walked?
 
-def walkable(isle, start=None, goal=None, record=None):
+def walkable(isle, start=None, goal=None, record=None, shut=()):
     """Breadth first over the places one can stand, moving as a player does without building: a step or a jump up one
     block, down at most three, never through anything solid. Returns the reached feet positions."""
     w = isle.w
@@ -452,6 +483,9 @@ def walkable(isle, start=None, goal=None, record=None):
         if name in w.ids:
             block[w.ids[name]] = False
     solid = block[w.grid]
+    for gate in shut:
+        for cell in isle.bars[gate]:
+            solid[cell] = True
     slab = w.grid == w.ids["slab"]
     deadly = np.isin(w.grid, [w.ids[n] for n in ("ichor", "channel", "ichorfall") if n in w.ids])
 
@@ -512,7 +546,50 @@ def check(isle):
             near = min(columns, key=lambda p: math.hypot(p[0] - x, p[1] - z))
             missing.append(f"{name} at {(x, z)}: walked there and home no closer than {near}")
     assert not missing, "the way cannot be walked:\n  " + "\n  ".join(missing)
+    # every gate must hold: with it shut, what lies behind it cannot be reached
+    for gate, behind in BEHIND.items():
+        x, z, _h = TARGETS[behind]
+        got = walkable(isle, shut=(gate,))
+        need = isle.heights_to_reach.get(behind)
+        leaked = [p for p in got if abs(p[0] - OX - x) <= 3 and abs(p[2] - OZ - z) <= 3
+                  and (need is None or abs(p[1] - c.SEA - need - 1) <= 1)]
+        assert not leaked, f"gate {gate} does not hold: {behind} can still be walked to"
     return seen, seen - back
+
+
+def features(isle, good):
+    """What the game needs to know of the island besides its blocks, in the game's terms."""
+    w = isle.w
+    game = lambda x, y, z: [int(x - OX), int(y - c.SEA + GAME_SEA), int(-(z - OZ))]
+    reliquaries = []
+    for x, y, z in np.argwhere(np.isin(w.grid, [w.ids["reliquary"], w.ids["reliquary_open"]])):
+        px, pz, h = int(x - OX), int(z - OZ), int(y - c.SEA)
+        zone = 5 if h >= 175 and pz > 505 else 4 if pz >= 386 else 3 if pz >= 212 else 2 if pz >= 112 else 1
+        kind = "loot"
+        if zone == 3 and any(math.hypot(px - s[-1][0], pz - s[-1][1]) < 8 for s in SPURS["8"]):
+            kind = "seal"
+        if zone == 4 and math.hypot(px + 87, pz - 443) < 3:
+            kind = "sigil"
+        reliquaries.append({"pos": game(x, y, z), "zone": zone, "kind": kind})
+    kinds = [r["kind"] for r in reliquaries]
+    assert kinds.count("seal") == 3 and kinds.count("sigil") == 1, f"quest reliquaries: {kinds}"
+    spawns = []
+    for kind, places in POSTS.items():
+        for px, pz in places:
+            best = min((s for s in good if abs(s[0] - OX - px) <= 12 and abs(s[2] - OZ - pz) <= 12),
+                       key=lambda s: (math.hypot(s[0] - OX - px, s[2] - OZ - pz), -s[1], s), default=None)
+            assert best, f"nowhere to stand for a {kind} near {(px, pz)}"
+            spawns.append({"kind": kind, "pos": game(*best)})
+    ax, az, ah = ARRIVAL
+    keeper = min(good, key=lambda s: (math.hypot(s[0] - OX - (ax - 4), s[2] - OZ - (az + 2)),
+                                      abs(s[1] - c.SEA - ah - 1)))
+    gates = {}
+    for gate, cells in isle.bars.items():
+        span = BARS[gate][3]
+        sides = "east=true,west=true" if span == "x" else "north=true,south=true"
+        gates[gate] = {"state": M + f"rift_grate[{sides}]", "cells": [v for cell in cells for v in game(*cell)]}
+    return {"reliquaries": reliquaries, "beacons": [game(*b) for b in isle.beacons], "spawns": spawns,
+            "keeper": game(*keeper), "gates": gates}
 
 
 # ---------------------------------------------------------------- writing it out
@@ -562,7 +639,7 @@ def state(name):
     return M + f"{block}[facing={way},part={part},emblem={emblem}]"
 
 
-def export(isle, traps):
+def export(isle, traps, extra):
     """Every block anyone could ever see (the buried ones are left out), the lamps' hidden lights, and the great
     chains' ends. Positions are the game's, from the island's middle: x east, y from the world's floor, z south."""
     w = isle.w
@@ -601,14 +678,15 @@ def export(isle, traps):
         gx, gy, gz = (int(math.floor(v)) for v in pos)
         key = (gx - OX, gy - c.SEA + GAME_SEA, -(gz - OZ))
         level = min(15, int(round(radius)))
-        if key[1] > GAME_SEA and 0 <= gx < SIZE[0] and 0 <= gy < SIZE[1] and 0 <= gz < SIZE[2] and grid[gx, gy, gz] == 0:
+        barred = any((gx, gy, gz) in cells_ for cells_ in map(set, isle.bars.values()))
+        if not barred and key[1] > GAME_SEA and 0 <= gx < SIZE[0] and 0 <= gy < SIZE[1] and 0 <= gz < SIZE[2] and grid[gx, gy, gz] == 0:
             cells[key] = palette.setdefault(f"minecraft:light[level={level}]", len(palette))
     top = max(y for _x, y, _z in cells)
     assert top < 320, f"the island reaches y {top}, above the world"
     point = lambda p: [round(p[0] - OX, 2), round(p[1] - c.SEA + GAME_SEA, 2), round(-(p[2] - OZ), 2)]
     # feet cells with no way home, in the game's terms, three numbers each
     lost = [v for x, y, z in sorted(traps) for v in (x - OX, y - c.SEA + GAME_SEA, -(z - OZ))]
-    head = json.dumps({"traps": lost, "palette": [b for b, _ in sorted(palette.items(), key=lambda kv: kv[1])],
+    head = json.dumps({**extra, "traps": lost, "palette": [b for b, _ in sorted(palette.items(), key=lambda kv: kv[1])],
                        "chains": [{"from": point(a), "to": point(b), "sag": round(sag, 2), "link": link}
                                   for a, b, sag, link in w.chains]}).encode()
     # nearest the arrival first, a column of a chunk at a time, so one can walk while the rest rises
@@ -672,7 +750,10 @@ def main():
     seen, traps = check(isle)
     if "--map" in sys.argv:
         map_picture(isle, seen - traps, sys.argv[sys.argv.index("--map") + 1])
-    count, states, extent = export(isle, traps)
+    extra = features(isle, seen - traps)
+    count, states, extent = export(isle, traps, extra)
+    print(f"{len(extra['reliquaries'])} reliquaries, {len(extra['beacons'])} beacons, {len(extra['spawns'])} monster posts, "
+          + ", ".join(f"gate {k} {len(v['cells']) // 3} bars" for k, v in extra['gates'].items()))
     silhouette()
     print(f"{OUT.relative_to(ROOT)}: {count} blocks, {states} states, x {extent[0]}..{extent[1]}, "
           f"z {extent[2]}..{extent[3]}, top y {extent[4]}, {OUT.stat().st_size // 1024} KB; "

@@ -26,6 +26,8 @@ public class StoneWatcherModel extends EntityModel<StoneWatcherModel.State> {
         /** Corrupt Watchers only: where the dark beams from the hands go, from the feet; and whether this is the Warden. */
         public final java.util.List<net.minecraft.world.phys.Vec3> beams = new java.util.ArrayList<>();
         public boolean warden;
+        /** The Lost Watcher: down on its knees, its magic all but gone. */
+        public boolean kneeling;
         /** Corrupt Watchers only: the biome colour of their magic, its pale thread, and where the stone pushes back. */
         public int magic, pale;
         public float meet = 1;
@@ -76,6 +78,31 @@ public class StoneWatcherModel extends EntityModel<StoneWatcherModel.State> {
         for (int i = 0; i < TABLETS; i++) {
             tablets[i].y += Mth.sin(t * 0.09F + i * Mth.HALF_PI) * 2.0F - 6.0F * cast;
             tablets[i].zRot = Mth.sin(t * 0.06F + i * 1.9F) * 0.2F;
+        }
+        ring.visible = !s.kneeling;
+        if (s.kneeling) { // sunk to the ground, bowed, hands in its lap; the shard ring barely turns and has slipped
+            float breath = Mth.sin(t * 0.045F);
+            hover.y += 8.5F - Mth.sin(t * 0.07F) * 1.1F + breath * 0.25F;
+            body.xRot = 0.38F + breath * 0.025F;
+            skirt.xRot = -1.15F;
+            hem.xRot = -0.35F;
+            tatters[0].xRot = -0.1F;
+            tatters[1].xRot = -0.2F;
+            head.y += 2.0F;
+            head.z -= 3.5F;
+            head.xRot = 0.62F + breath * 0.03F;
+            head.yRot *= 0.3F;
+            leftArm.y += 2.0F;
+            rightArm.y += 2.0F;
+            leftArm.z -= 2.5F;
+            rightArm.z -= 2.5F;
+            leftArm.xRot = -0.55F;
+            rightArm.xRot = -0.5F;
+            leftArm.zRot = 0.12F;
+            rightArm.zRot = -0.12F;
+            halo.zRot = t * 0.004F + 0.5F;
+            halo.xScale = halo.yScale = 0.82F;
+            halo.y += 3.0F;
         }
     }
 }

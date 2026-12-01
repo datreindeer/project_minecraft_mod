@@ -35,6 +35,7 @@ public final class StoneWatcherClient {
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(StoneWatchers.STONE_WATCHER.get(), Renderer::new);
+        event.<StoneWatcher>registerEntityRenderer((net.minecraft.world.entity.EntityType) StoneWatchers.LOST_WATCHER.get(), Renderer::new);
         event.<StoneWatcher>registerEntityRenderer(StoneWatchers.CORRUPT_WATCHER.get(), Renderer::new);
     }
 
@@ -89,6 +90,7 @@ public final class StoneWatcherClient {
         @Override
         public void extractRenderState(StoneWatcher watcher, StoneWatcherModel.State state, float partialTicks) {
             super.extractRenderState(watcher, state, partialTicks);
+            state.kneeling = watcher instanceof com.mechanical.people.LostWatcher;
             state.look = watcher.look().ordinal();
             // up over the first 12 ticks, down over the last 12
             int left = watcher.casting();

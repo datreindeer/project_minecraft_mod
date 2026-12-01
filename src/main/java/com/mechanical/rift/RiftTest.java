@@ -110,6 +110,71 @@ public final class RiftTest {
         return h.getBlockState(new BlockPos(2, y, 2)).getValue(RiftShapes.BannerBlock.PART);
     }
 
+    /** Trials 6 to 9 on the island: the gates keep their order, a beacon counts once, a reliquary gives once. */
+    private static void trials(GameTestHelper h, ServerLevel rift, ServerPlayer player, int island) {
+        var features = RiftIsland.plan(rift.getServer()).features();
+        BlockPos middle = Rift.centre(island).atY(0);
+        for (var gate : features.gates().values()) gate.cells().forEach(cell -> rift.getChunk(middle.offset(cell)));
+        java.util.function.Predicate<String> barred = g -> rift.getBlockState(middle.offset(features.gates().get(g).cells().getFirst()))
+                .is(features.gates().get(g).bars().getBlock());
+        RiftQuests.gates(rift, island, RiftQuests.EMBERS);
+        h.assertTrue(barred.test("A") && barred.test("B") && barred.test("C") && barred.test("D"), "every gate shut after trial 5");
+        RiftQuests.gates(rift, island, RiftQuests.BEACONS);
+        h.assertTrue(!barred.test("A") && barred.test("B"), "trial 6 opens the first gate only");
+        RiftQuests.gates(rift, island, RiftQuests.SIGIL + 1);
+        h.assertTrue(!barred.test("B") && !barred.test("C") && !barred.test("D"), "after trial 9 the way to the throne is open");
+
+        h.assertTrue(features.beacons().size() == 4, "four beacons: " + features.beacons().size());
+        BlockPos beacon = middle.offset(features.beacons().getFirst());
+        rift.getChunk(beacon);
+        int lit = RiftQuests.beaconsLit(player);
+        h.assertTrue(RiftQuests.use(rift, player, island, beacon) && RiftQuests.use(rift, player, island, beacon)
+                && RiftQuests.beaconsLit(player) == lit + 1, "a beacon is lit once");
+
+        var seal = features.reliquaries().stream().filter(r -> r.kind().equals("seal")).findFirst().orElseThrow();
+        BlockPos at = middle.offset(seal.pos());
+        rift.getChunk(at);
+        rift.setBlockAndUpdate(at, block("rift_reliquary").defaultBlockState());
+        player.getInventory().clearContent();
+        h.assertTrue(RiftQuests.use(rift, player, island, at), "the reliquary answers");
+        h.assertTrue(rift.getBlockState(at).getValue(RiftShapes.ReliquaryBlock.OPEN), "and opens");
+        java.util.function.IntSupplier fragments = () -> player.getInventory().countItem(RiftQuests.SEAL_FRAGMENT.get());
+        h.assertTrue(fragments.getAsInt() == 1, "its Seal Fragment: " + fragments.getAsInt());
+        int items = player.getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum();
+        RiftQuests.use(rift, player, island, at);
+        h.assertTrue(player.getInventory().getNonEquipmentItems().stream().mapToInt(ItemStack::getCount).sum() == items,
+                "nothing the second time");
+        player.getInventory().clearContent();
+        rift.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+    }
+
+    /** Every creature can be made as strong as it should be; the husk leaves its ember; the Lost Watcher cannot be hurt. */
+    private static void creatures(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos at = h.absolutePos(new BlockPos(4, 1, 20));
+        for (var entry : RiftCreatures.MONSTERS.entrySet()) {
+            var monster = entry.getValue().get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+            h.assertTrue(monster != null && monster.getMaxHealth() == entry.getKey().health && monster.kind() == entry.getKey(),
+                    "a " + entry.getKey());
+            monster.discard();
+        }
+        var husk = RiftCreatures.MONSTERS.get(RiftMonster.Kind.ASH_HUSK).get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        husk.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(husk);
+        husk.hurtServer(level, level.damageSources().genericKill(), Float.MAX_VALUE);
+        var around = new net.minecraft.world.phys.AABB(at).inflate(3);
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, around);
+        h.assertTrue(drops.stream().anyMatch(e -> e.getItem().is(RiftQuests.EMBER_SHARD.get())), "an Ember Shard: " + drops);
+        drops.forEach(net.minecraft.world.entity.Entity::discard);
+        husk.discard();
+        var watcher = com.mechanical.people.StoneWatchers.LOST_WATCHER.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        watcher.settle(at);
+        level.addFreshEntity(watcher);
+        watcher.hurtServer(level, level.damageSources().mobAttack(watcher), 1000.0F);
+        h.assertTrue(watcher.isAlive() && watcher.getHealth() == watcher.getMaxHealth(), "the Lost Watcher takes no harm");
+        watcher.discard();
+    }
+
     /** The island's own data: every state it names exists, and there is ground under the arrival. */
     private static void island(GameTestHelper h) {
         RiftIsland.Plan plan = RiftIsland.plan(h.getLevel().getServer());
@@ -201,6 +266,9 @@ public final class RiftTest {
         h.assertTrue(player.position().distanceTo(Rift.arrival(island)) < 1, "pulled back from beyond the island: " + player.position());
         h.assertTrue(player.getHealth() < health, "and it hurts");
         h.assertTrue(!player.getAbilities().mayBuild, "his hands cannot build");
+
+        trials(h, rift, player, island);
+        creatures(h);
 
         // down in a pocket there is no walking out of: the island fetches him
         var trap = RiftIsland.plan(server).traps().longStream().mapToObj(BlockPos::of).filter(t -> t.getY() < 110).findAny().orElseThrow();
