@@ -247,7 +247,7 @@ w(D / "minecraft/block_transformer/shovel.json", [{"block_state_provider": {"typ
     "disallowed_faces": ["down"], "item_damage_per_use": 1, "sound": "minecraft:item.shovel.flatten"}])
 
 # the smoothing pass (worldgen/SmoothGround), once per chunk in every overworld biome, last in top_layer_modification:
-# after the trails and the snow. The modifier's name sorts after add_trails, and modifiers apply in name order.
+# after the trails and the snow. The modifier's name sorts after "roads", and modifiers apply in name order.
 w(D / "mechanical/worldgen/feature/smooth_ground.json", {"type": M + "smooth_ground"})
 w(D / "mechanical/worldgen/placed_feature/smooth_ground.json", {"feature": M + "smooth_ground", "placement": []})
 w(D / "mechanical/neoforge/biome_modifier/smooth_ground.json", {"type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",

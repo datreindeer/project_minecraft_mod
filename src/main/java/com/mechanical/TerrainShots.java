@@ -28,9 +28,10 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Dev only: with {@code terrainshots.flag} in the game directory the client photographs natural terrain. Line 1: output
  * folder; line 2: seed, plus {@code fresh} to delete and recreate the world and {@code world=Name} for another world than
  * "TerrainShots" (created with that seed if missing); line 3: file prefix; then one camera spot per line:
- * {@code name camX camZ targetX targetZ height [pitch]}, the camera {@code height} blocks above the ground (tree tops
+ * {@code name camX camZ targetX targetZ height [pitch or =targetY]}, the camera {@code height} blocks above the ground (tree tops
  * count) at camX/camZ, or at y N for {@code =N}, looking at the ground at the target (or at the given pitch). Noon, clear
- * sky, no clouds or HUD, render distance 24; a line {@code cmd <command>} runs a command first (to stage a scene); waits for the terrain to render, writes {@code <prefix>_<name>.png} and
+ * sky, no clouds or HUD, render distance 24; a line {@code cmd <command>} runs a command first (to stage a scene;
+ * {@code cmd bridgefind} and {@code cmd bridge} are worldgen.BridgeSites); waits for the terrain to render, writes {@code <prefix>_<name>.png} and
  * {@code <prefix>_result.txt} and quits. Does nothing without the flag file.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
@@ -119,8 +120,14 @@ public final class TerrainShots {
                 String[] s = spots.get(spot);
                 if (s[0].equals("cmd")) { // "cmd <command>": run a command (stage a scene) before the next spot
                     String c = String.join(" ", java.util.Arrays.copyOfRange(s, 1, s.length));
-                    server.execute(() -> cmd(c));
                     result.add("cmd " + c);
+                    if (s[1].equals("bridgefind")) server.executeBlocking(() -> result.addAll(com.mechanical.worldgen.BridgeSites.find(
+                            server.overworld(), Integer.parseInt(s[2]), Integer.parseInt(s[3]), Integer.parseInt(s[4]))));
+                    else if (s[1].equals("bridge")) server.executeBlocking(() -> result.add(com.mechanical.worldgen.BridgeSites.place(
+                            server.overworld(), com.mechanical.worldgen.StoneBridge.Type.valueOf(s[2]),
+                            net.minecraft.core.Direction.Axis.byName(s[3].toLowerCase(java.util.Locale.ROOT)), Integer.parseInt(s[4]),
+                            Integer.parseInt(s[5]), Integer.parseInt(s[6]))));
+                    else server.execute(() -> cmd(c));
                     spot++;
                     ticks = 0;
                     return;
@@ -129,11 +136,12 @@ public final class TerrainShots {
                     ServerPlayer p = server.getPlayerList().getPlayers().get(0);
                     ServerLevel level = p.level();
                     int cx = Integer.parseInt(s[1]), cz = Integer.parseInt(s[2]), tx = Integer.parseInt(s[3]), tz = Integer.parseInt(s[4]);
-                    double cy = s[5].startsWith("=") ? Double.parseDouble(s[5].substring(1)) : ground(level, cx, cz, Heightmap.Types.MOTION_BLOCKING) + Double.parseDouble(s[5]),
-                            ty = ground(level, tx, tz, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
+                    double cy = s[5].startsWith("=") ? height(s[5]) : ground(level, cx, cz, Heightmap.Types.MOTION_BLOCKING) + Double.parseDouble(s[5]),
+                            ty = s.length > 6 && s[6].startsWith("=") ? height(s[6])
+                            : ground(level, tx, tz, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
                     double dx = tx - cx, dz = tz - cz, d = Math.sqrt(dx * dx + dz * dz);
                     float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-                    float pitch = s.length > 6 ? Float.parseFloat(s[6]) : (float) Math.toDegrees(Math.atan2(cy + 1.62 - ty, d));
+                    float pitch = s.length > 6 && !s[6].startsWith("=") ? Float.parseFloat(s[6]) : (float) Math.toDegrees(Math.atan2(cy + 1.62 - ty, d));
                     p.teleportTo(level, cx + 0.5, cy, cz + 0.5, java.util.Set.of(), yaw, pitch, true);
                     result.add(s[0] + ": camera " + cx + " " + (int) cy + " " + cz + ", ground at target y " + (int) ty + ", yaw " + (int) yaw + " pitch "
                             + (int) pitch);
@@ -159,6 +167,12 @@ public final class TerrainShots {
     private static int ground(ServerLevel level, int x, int z, Heightmap.Types type) {
         level.getChunk(x >> 4, z >> 4);
         return level.getHeight(type, x, z);
+    }
+
+    /** "=70", or "=D+5": relative to the deck of the bridge built last. */
+    private static double height(String s) {
+        return s.startsWith("=D") ? com.mechanical.worldgen.BridgeSites.lastDeck + (s.length() > 2 ? Double.parseDouble(s.substring(2)) : 0)
+                : Double.parseDouble(s.substring(1));
     }
 
     private static void cmd(String c) {

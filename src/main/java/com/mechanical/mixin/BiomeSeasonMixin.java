@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.mechanical.Magma;
+import com.mechanical.Mechanical;
 import com.mechanical.Seasons;
 
 import net.minecraft.core.BlockPos;
@@ -28,9 +29,13 @@ public abstract class BiomeSeasonMixin {
         cir.setReturnValue(cir.getReturnValueF() + Seasons.offset(getBaseTemperature()));
     }
 
-    /** No new snow in a Magma Block's warmth (worldgen reads a WorldGenRegion and is left alone). */
+    /**
+     * No new snow in a Magma Block's warmth (worldgen reads a WorldGenRegion and is left alone), nor on a worldgen road's
+     * bed: snow lies only on whole blocks, so a road climbing in half steps would come out striped white.
+     */
     @Inject(method = "shouldSnow", at = @At("RETURN"), cancellable = true)
     private void mechanical$magma(LevelReader level, BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ() && level instanceof ServerLevel server && Magma.meltsSnow(server, pos)) cir.setReturnValue(false);
+        if (!cir.getReturnValueZ()) return;
+        if (level instanceof ServerLevel server && Magma.meltsSnow(server, pos) || Mechanical.roadBed(level, pos)) cir.setReturnValue(false);
     }
 }

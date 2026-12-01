@@ -68,6 +68,20 @@ public class Mechanical {
             .copyOnDeath()
             .build());
 
+    // The worldgen roads' bed columns in a chunk (bit z * 16 + x), set by worldgen.Trails: snow never lies there (BiomeSeasonMixin).
+    public static final Supplier<AttachmentType<long[]>> ROAD_BED = ATTACHMENTS.register("road_bed", () -> AttachmentType
+            .builder(() -> new long[4])
+            .serialize(Codec.LONG_STREAM.<long[]>xmap(java.util.stream.LongStream::toArray, java.util.Arrays::stream).fieldOf("bits"))
+            .build());
+
+    /** Whether worldgen laid a road's bed in this column (no snow lies on it); false where the chunk isn't loaded. */
+    public static boolean roadBed(net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos) {
+        var chunk = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY, false);
+        if (chunk == null || !chunk.hasData(ROAD_BED)) return false;
+        int bit = (pos.getZ() & 15) * 16 + (pos.getX() & 15);
+        return (chunk.getData(ROAD_BED)[bit >> 6] >>> (bit & 63) & 1) != 0;
+    }
+
     // --- Tin ---
     // Tin ore: stone-like, needs at least a stone pickaxe (see the needs_stone_tool tag) and drops itself
     public static final DeferredBlock<Block> TIN_ORE = BLOCKS.registerSimpleBlock("tin_ore", p -> p

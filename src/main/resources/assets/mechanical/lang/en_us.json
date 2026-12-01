@@ -4991,6 +4991,7 @@
   "entity.mechanical.rift_lift": "Chain Lift",
   "message.mechanical.rift.lift_slack": "The chain hangs slack. It can only be loosed from above",
   "message.mechanical.rift.lift_freed": "You knock out the pin. Far below, iron begins to move: the lift runs for your tribe now",
+  "message.mechanical.rift.lift_ride": "Hold fast: there is no stepping off until the cage is down",
   "advancements.mechanical.stone_age.root.title": "Stone Age",
   "advancements.mechanical.stone_age.root.description": "Bare hands. Pick up Loose Rocks and Loose Flint lying on the ground",
   "advancements.mechanical.stone_age.plant_fibre.title": "Grass Roots",
@@ -5813,6 +5814,8 @@
   "advancements.mechanical.wilderness.windthrow.description": "See a thunderstorm bring down a tall tree. Its trunk is left lying as a fallen log, and within a week or so it has rotted into moss and podzol with a sapling beside it",
   "advancements.mechanical.wilderness.from_the_ashes.title": "From the Ashes",
   "advancements.mechanical.wilderness.from_the_ashes.description": "Stand in a young forest that grew back where a wildfire burned. Dry summer lightning lights the woods; the ash turns to soil, Fireweed comes first, then grass, flowers and birch saplings, and after a few seasons young trees stand",
+  "advancements.mechanical.wilderness.stone_crossing.title": "Stone Crossing",
+  "advancements.mechanical.wilderness.stone_crossing.description": "Roads run from town to town without end. Follow one until it meets a river, and walk across the stone bridge",
   "advancements.mechanical.wilderness.high_water.title": "High Water",
   "advancements.mechanical.wilderness.high_water.description": "Wade into a spring flood. When the snow melts, late in Snowmelt, creeks and rivers rise a block over their flat banks for a few days, and leave clay, gravel and driftwood behind when they go down",
   "advancements.mechanical.wilderness.elkwight.title": "The Smoke Clears",
@@ -6984,6 +6987,5 @@
   "gui.mechanical.quests.frame.task": "Task",
   "gui.mechanical.quests.frame.goal": "Goal",
   "gui.mechanical.quests.frame.challenge": "Challenge",
-  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest",
-  "message.mechanical.rift.lift_ride": "Hold fast: there is no stepping off until the cage is down"
+  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest"
 }

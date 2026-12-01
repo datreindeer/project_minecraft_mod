@@ -205,6 +205,19 @@ public final class MedievalTownStructure extends Structure {
             return gate;
         }
 
+        /** The town's seed, size and style: all the roads need to find its gates and walls (MedievalTown.gateWays). */
+        long townSeed() {
+            return seed;
+        }
+
+        int size() {
+            return size;
+        }
+
+        Medieval.Style style() {
+            return style;
+        }
+
         /** Inside the town wall (any height). */
         public boolean insideWalls(BlockPos pos) {
             int[] d = MedievalTown.dims(seed, size);
