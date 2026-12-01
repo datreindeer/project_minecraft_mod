@@ -76,6 +76,10 @@ public class SmithingHearthBlock extends Block implements EntityBlock {
             if (lightUp(server, pos, hearth, player)) stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
             return InteractionResult.SUCCESS;
         }
+        if (Smithing.isUmbrite(stack) && !Ironworking.hotItem(stack)) { // say why, instead of nothing happening
+            player.sendOverlayMessage(Component.translatable("message.mechanical.hearth.umbrite", Smithing.UMBRITE_FORGE_TEMP));
+            return InteractionResult.SUCCESS;
+        }
         if (Smithing.hotOf(stack) != null || Ironworking.hotItem(stack)) {
             if (!hearth.put(stack.copyWithCount(1))) player.sendOverlayMessage(Component.translatable("message.mechanical.hearth.no_room"));
             else {

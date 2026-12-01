@@ -11,7 +11,8 @@ Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är 
 | 3. Blocken | Klar, v0.273.0 (65 block, rödorange blockljus; ljustest i spelet: `docs/shots/rift_blocks_game_*.png`) |
 | 4. Ön, zon 1 till 3 och vägen | Klar, v0.274.0. `scripts/gen_rift_island.py` bygger ön och kontrollerar att hela vägen går att gå. Bilder: `docs/shots/rift_island_*.png` |
 | 5. Borgen och bossrummet | Klar, v0.277.0 (`scripts/rift_keep_inside.py`). Gångkontrollen går hela vägen till tronen och tillbaka; platser utan väg hem sparas och spelet drar tillbaka den som hamnar där. Insidan är inte granskad i spelet än |
-| 6 till 10 | Inte påbörjade |
+| 6. Monstren, quest 6 till 9, portar, Lost Watcher, loot | Klar, v0.280.0 |
+| 7 till 10 | Inte påbörjade |
 
 Fas 1: kod i `rift/` (`Rift`, `RiftData`, `RiftTest`), data i `scripts/gen_rift.py`. Dimensionen är provad i en
 värld som skapades innan den fanns. Gametestservern har inga datapack-dimensioner, så `RiftTest` kör reglerna i

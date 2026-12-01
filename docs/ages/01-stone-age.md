@@ -3856,6 +3856,25 @@ tornet, **High Bridge**, en avsats runt **The Great Tower** och till sist **Thro
   dras du tillbaka till där du senast stod säkert, med lite skada.
 - Nytt advancement: Before the Throne.
 
+## The Rift: väktarna, uppdragen och looten (v0.280.0, fas 6 av TODO #19)
+
+- **Monster** (står på sina poster, kommer tillbaka när ön har varit tom):
+  - **Ash Husk** (26 hp): närstrid. Lämnar alltid en Ember Shard.
+  - **Chain Wraith** (24 hp): drar dig mot sig med en kedja, alltså mot kanten.
+  - **Eye Acolyte** (28 hp): bränner med blicken på håll.
+  - **Bloodbound Knight** (50 hp, rustning 12): tung närstrid.
+  - **The Gatewarden** (260 hp, bossmätare): minibossen vid borgens port. Slår i marken så att man kastas.
+    Fälld en gång är den borta för den ön.
+- **The Lost Watcher** knäböjer vid ankomsten, säger hur man kommer ut och tar emot inlämningarna.
+- **Quest 6 till 9** ersätter de gamla (crowns, wyrm, diamonds, wight), med samma belöningar:
+  6. Embers of the Lost: 12 Ember Shard. Öppnar Ash Gate.
+  7. The Four Beacons: tänd fyra Watch Beacons ute på klipporna (högerklick). Öppnar Chain Gate.
+  8. The Broken Seal: 3 Seal Fragment ur skrinen i ruinstaden. Öppnar Keep Gate.
+  9. The Warden's Sigil: ur skrinet i skattkammaren. Öppnar dörren till tronen.
+- **Rift Reliquary:** högerklicka. Varje spelare får egen loot en gång per skrin, bättre längre in (tabellerna
+  `chests/rift/zone1` till `zone5`, efter `docs/rift-items.md`).
+- Advancements: What the Eye Keeps, The Gate Is Unkept.
+
 ## Skills och Total Level (v0.249.0)
 
 Vanillas Level är borta. XP-mätaren visar **Total Level** (summan av alla skills egna levels, utan smyckesbonus),

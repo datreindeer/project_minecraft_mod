@@ -211,7 +211,8 @@ public class BronzeAnvilBlockEntity extends StoneAnvilBlockEntity {
         if (!Ironworking.isHot(item, level.getGameTime())) {
             cool(level);
             level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4F, 1.6F);
-            player.sendOverlayMessage(Component.translatable("message.mechanical.forge.cold", BloomeryBlockEntity.FORGE_TEMP));
+            player.sendOverlayMessage(Component.translatable("message.mechanical.forge.cold",
+                    Smithing.isUmbrite(item) ? Smithing.UMBRITE_FORGE_TEMP : BloomeryBlockEntity.FORGE_TEMP));
             return;
         }
         if (Smithing.needsIronHammer(item) && !Smithing.worksSteel(hammer)) {

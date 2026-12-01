@@ -66,20 +66,20 @@ smälta, och det finns inget block. Det går att smida, se "Smide".
 
 ## Ultra rare: unika föremål
 Förslag: högst ett per skrin, ungefär 1 % i zon 3, 2–3 % i zon 4 och garanterat ett ur skrinen i zon 5.
-Alla tål eld och har Hållbarhet 3200 (vapnen), 150–250 (stavarna) eller netherite-nivå (rustningen).
+Alla tål eld och har Hållbarhet 4500 (vapnen) eller 150–250 (stavarna). Rustningen har seghet 4, 15 % knockback-motstånd och håller längre än Umbrite-rustningen.
 
 | Id | Namn | Zoner | Funktion |
 |---|---|---|---|
-| `thirsting_blade` | Thirsting Blade | 3–5 | Svärd, 8 skada. Läker en fjärdedel av skadan |
-| `gaolbreaker` | Gaolbreaker | 3–5 | Yxa, 11 skada. Drar den träffade mot dig |
+| `thirsting_blade` | Thirsting Blade | 3–5 | Svärd, 11 skada. Läker en fjärdedel av skadan |
+| `gaolbreaker` | Gaolbreaker | 3–5 | Yxa, 14 skada. Drar den träffade mot dig |
 | `eyepiercer` | Eyepiercer | 4–5 | Spjut. Den träffade lyser och blir försvagad i 8 s |
 | `cinder_staff` | Cinder Staff | 3–4 | 16 block: 5 magisk skada och 6 s eld. Väntetid 3 s, 250 laddningar |
 | `chain_staff` | Staff of Chains | 3–5 | 20 block: 2 skada, drar målet till dig och saktar ner. Väntetid 5 s, 250 laddningar |
 | `sunless_staff` | Sunless Staff | 5 | 32 block: 12 magisk skada, lyser och förblindar. Väntetid 8 s, 150 laddningar |
-| `sunless_hood` | Sunless Hood | 4–5 | Rustning 3, seghet 3 |
-| `sunless_cuirass` | Sunless Cuirass | 5 | Rustning 8, seghet 3 |
-| `sunless_greaves` | Sunless Greaves | 4–5 | Rustning 6, seghet 3 |
-| `sunless_sabatons` | Sunless Sabatons | 4–5 | Rustning 3, seghet 3 |
+| `sunless_hood` | Sunless Hood | 4–5 | Rustning 3, seghet 4 |
+| `sunless_cuirass` | Sunless Cuirass | 5 | Rustning 8, seghet 4 |
+| `sunless_greaves` | Sunless Greaves | 4–5 | Rustning 6, seghet 4 |
+| `sunless_sabatons` | Sunless Sabatons | 4–5 | Rustning 3, seghet 4 |
 
 **Hela Sunless-setet:** Darkness, Blindness och Wither får inget fäste. Tänk på det om bossen eller monstren
 bygger på de effekterna. Blicken i fas 1 bör till exempel vara skada, inte bara blindhet.
@@ -88,7 +88,9 @@ bygger på de effekterna. Blicken i fas 1 bör till exempel vara skada, inte bar
 Kod: `rift/UmbriteGear.java`. Data: `scripts/gen_umbrite_gear.py` (efter `gen_iron_age.py` och `gen_rift_items.py`,
 före `gen_tool_parts.py`).
 
-1. Hetta en Umbrite Ingot i Smithing Hearth, bloomery eller Clay Kiln (1100°).
+1. Hetta en Umbrite Ingot till **2000°**. **Det går inte än:** High Furnace når 1800°, bloomery 1500° och Clay Kiln
+   1300°, och Smithing Hearth tar inte emot den. Värmen är ett framtida Rift-projekt. Det behöver bara göra
+   `hot_umbrite_ingot` (värmegränsen är `Smithing.UMBRITE_FORGE_TEMP`). Resten av kedjan finns redan.
 2. Smid den på Bronze Anvil. Bara **Steel Smithing Hammer** biter.
 3. Delarna: Plate, Tool Rod, och huvud eller blad till pickaxe, axe, shovel, hoe, knife, sword och spear. Samma antal
    tackor och slag som för järn och stål.
@@ -100,8 +102,16 @@ före `gen_tool_parts.py`).
 | Umbrite Tool Rod (skaft) | ×2,0 | ×0,95 | +1,5 |
 | Umbrite Plate (binding) | ×1,3 | ×0,96 | |
 
-Delarna går bara på Umbrite-huvuden. Verktygsmaterialet: hållbarhet 2800, brytfart 8,5 (stål: 2200 och 7,5).
-Rustningen: 3/8/6/3, seghet 2. De unika föremålen har **inga recept** och finns bara som loot.
+Delarna går bara på Umbrite-huvuden. Umbrite är svårt att få tag på och är därför bättre än netherite. Inget av det brinner i lava.
+
+| | Umbrite (smitt) | Netherite | Stål | Unika |
+|---|---|---|---|---|
+| Hållbarhet | 3500 | 2031 | 2200 | 4500 |
+| Brytfart | 10 | 9 | 7,5 | 11 |
+| Svärdsskada, standarddelar | 8,5 | 8 | 6,5 | 11 |
+
+Med Umbrite Tool Rod blir svärdet 10 i skada, och med skaft och plate håller verktygen ungefär dubbelt så länge.
+Rustningen: 3/8/6/3, seghet 3, 10 % knockback-motstånd. De unika föremålen har **inga recept** och finns bara som loot.
 
 ## Taggar
 `mechanical:rift_materials`, `rift_rough_gems`, `rift_gems`, `rift_staffs`, `umbrite_repair`.

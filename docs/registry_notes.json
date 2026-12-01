@@ -10642,7 +10642,7 @@
     "category": "materials"
   },
   "umbrite_ingot": {
-    "text": "**Sällsynt** metall som bara finns i The Rift. Lagar [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], stavarna och Sunless-rustningen på smidesstädet (Anvil). Hettas till [[hot_umbrite_ingot]] och smids till verktygsdelar och [[umbrite_plate]]. Kan inte smältas. 9 [[umbrite_nugget]] ↔ 1.",
+    "text": "**Sällsynt** metall som bara finns i The Rift. Lagar [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], stavarna och Sunless-rustningen på smidesstädet (Anvil). Smids till verktygsdelar och [[umbrite_plate]], men kräver 2000°: ingen eld blir så het än. Kan inte smältas. 9 [[umbrite_nugget]] ↔ 1.",
     "category": "materials"
   },
   "umbrite_nugget": {
@@ -10650,15 +10650,15 @@
     "category": "materials"
   },
   "thirsting_blade": {
-    "text": "**Unikt** svärd (8 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
+    "text": "**Unikt** svärd (11 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "gaolbreaker": {
-    "text": "**Unik** yxa (11 skada). Varje träff drar fienden mot dig. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
+    "text": "**Unik** yxa (14 skada). Varje träff drar fienden mot dig. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "eyepiercer": {
-    "text": "**Unikt** spjut. Träffade lyser genom väggar och blir försvagade i 8 s. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
+    "text": "**Unikt** spjut. Träffade lyser genom väggar och blir försvagade i 8 s. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "cinder_staff": {
@@ -10674,19 +10674,19 @@
     "category": "tools"
   },
   "sunless_hood": {
-    "text": "**Unik** rustningsdel (3 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (3 rustning, seghet 4). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_cuirass": {
-    "text": "**Unik** rustningsdel (8 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (8 rustning, seghet 4). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_greaves": {
-    "text": "**Unik** rustningsdel (6 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (6 rustning, seghet 4). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_sabatons": {
-    "text": "**Unik** rustningsdel (3 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (3 rustning, seghet 4). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
     "category": "armor"
   },
   "bleedstone": {
@@ -11005,7 +11005,7 @@
     "text": "Watcher Stone: stenen i jättestatyerna. Ett block i The Rift."
   },
   "hot_umbrite_ingot": {
-    "text": "En [[umbrite_ingot]] vid smidesvärme, hettad i [[smithing_hearth]], bloomery eller Clay Kiln. Bara [[steel_smithing_hammer]] biter på den.",
+    "text": "En [[umbrite_ingot]] vid smidesvärme, 2000°. Ingen eld i spelet blir så het än (det kommer med framtida Rift-innehåll). Bara [[steel_smithing_hammer]] biter på den.",
     "category": "materials"
   },
   "umbrite_plate": {
@@ -11045,47 +11045,74 @@
     "category": "materials"
   },
   "umbrite_pickaxe": {
-    "text": "Dynamiskt verktyg ur [[umbrite_pickaxe_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_pickaxe_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_axe": {
-    "text": "Dynamiskt verktyg ur [[umbrite_axe_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_axe_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_shovel": {
-    "text": "Dynamiskt verktyg ur [[umbrite_shovel_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_shovel_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_hoe": {
-    "text": "Dynamiskt verktyg ur [[umbrite_hoe_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_hoe_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_sword": {
-    "text": "Dynamiskt verktyg ur [[umbrite_sword_blade]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_sword_blade]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_knife": {
-    "text": "Dynamiskt verktyg ur [[umbrite_knife_blade]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_knife_blade]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_spear": {
-    "text": "Dynamiskt verktyg ur [[umbrite_spear_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_spear_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_helmet": {
-    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 2.",
+    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "umbrite_chestplate": {
-    "text": "4 [[umbrite_plate]] nitade på 4 [[ashen_hide]] i Armor Station. 8 rustning, seghet 2.",
+    "text": "4 [[umbrite_plate]] nitade på 4 [[ashen_hide]] i Armor Station. 8 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "umbrite_leggings": {
-    "text": "3 [[umbrite_plate]] nitade på 3 [[ashen_hide]] i Armor Station. 6 rustning, seghet 2.",
+    "text": "3 [[umbrite_plate]] nitade på 3 [[ashen_hide]] i Armor Station. 6 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "umbrite_boots": {
-    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 2.",
+    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
+  },
+  "entity:ash_husk": {
+    "text": "Förkolnad vakt i The Rift. Lämnar en Ember Shard."
+  },
+  "entity:chain_wraith": {
+    "text": "Svävande fångvaktare som drar dig mot kanten."
+  },
+  "entity:bloodbound_knight": {
+    "text": "Tungt rustad riddare i The Rift."
+  },
+  "entity:eye_acolyte": {
+    "text": "Präst vars ansikte är ett öga som bränner på håll."
+  },
+  "entity:gatewarden": {
+    "text": "Minibossen vid borgens port."
+  },
+  "entity:lost_watcher": {
+    "text": "Instängd Stone Watcher som tar emot uppdragen inne i The Rift."
+  },
+  "ember_shard": {
+    "text": "Glödande skärva från Ash Husk, till quest 6."
+  },
+  "seal_fragment": {
+    "text": "En tredjedel av det brutna sigillet, till quest 8."
+  },
+  "warden_sigil": {
+    "text": "Väktarnas förlorade sigill, till quest 9."
   }
 }

@@ -153,7 +153,6 @@ public class KilnBlockEntity extends BaseContainerBlockEntity {
             new Recipe(s -> s.is(Ironworking.WROUGHT_IRON_INGOT.get()), 1, () -> Smithing.HOT_WROUGHT_IRON_INGOT.get(), 200, 1100),
             new Recipe(s -> s.is(Smithing.BLISTER_STEEL.get()), 1, () -> Smithing.HOT_BLISTER_STEEL.get(), 200, 1100),
             new Recipe(s -> s.is(Smithing.STEEL_INGOT.get()), 1, () -> Smithing.HOT_STEEL_INGOT.get(), 200, 1100),
-            new Recipe(s -> s.is(com.mechanical.rift.RiftItems.UMBRITE_INGOT.get()), 1, () -> com.mechanical.rift.UmbriteGear.HOT_UMBRITE_INGOT.get(), 200, 1100),
             // cementation (Smithing): the fire-clay pot fired, then a packed pot held at 1000°
             new Recipe(s -> s.is(Smithing.UNFIRED_CEMENTATION_POT.get()), 1, () -> Smithing.CEMENTATION_POT.get(), 400, 1100),
             // lime burning (IronOres): a lime stone block, or 4 Chalk, -> Quicklime

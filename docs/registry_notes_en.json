@@ -10648,7 +10648,7 @@
     "category": "materials"
   },
   "umbrite_ingot": {
-    "text": "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and the Sunless armour on an anvil. Heated into a [[hot_umbrite_ingot]], it is forged into tool parts and [[umbrite_plate]]. It cannot be melted. 9 [[umbrite_nugget]] ↔ 1.",
+    "text": "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and the Sunless armour on an anvil. It is forged into tool parts and [[umbrite_plate]], but needs 2000°: no fire gets that hot yet. It cannot be melted. 9 [[umbrite_nugget]] ↔ 1.",
     "category": "materials"
   },
   "umbrite_nugget": {
@@ -10656,15 +10656,15 @@
     "category": "materials"
   },
   "thirsting_blade": {
-    "text": "A **unique** sword (8 damage). Heals you by a quarter of the damage it deals. Durability 3200, repaired with [[umbrite_ingot]].",
+    "text": "A **unique** sword (11 damage). Heals you by a quarter of the damage it deals. Durability 4500, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "gaolbreaker": {
-    "text": "A **unique** axe (11 damage). Every hit drags the enemy toward you. Durability 3200, repaired with [[umbrite_ingot]].",
+    "text": "A **unique** axe (14 damage). Every hit drags the enemy toward you. Durability 4500, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "eyepiercer": {
-    "text": "A **unique** spear. Those it hits glow through walls and are weakened for 8 s. Durability 3200, repaired with [[umbrite_ingot]].",
+    "text": "A **unique** spear. Those it hits glow through walls and are weakened for 8 s. Durability 4500, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "cinder_staff": {
@@ -10680,19 +10680,19 @@
     "category": "tools"
   },
   "sunless_hood": {
-    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (3 armour, toughness 4). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_cuirass": {
-    "text": "A **unique** armour piece (8 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (8 armour, toughness 4). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_greaves": {
-    "text": "A **unique** armour piece (6 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (6 armour, toughness 4). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_sabatons": {
-    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (3 armour, toughness 4). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "bleedstone": {
@@ -11011,7 +11011,7 @@
     "text": "Watcher Stone: a building block of The Rift."
   },
   "hot_umbrite_ingot": {
-    "text": "An [[umbrite_ingot]] at forging heat, from the [[smithing_hearth]], a bloomery or the Clay Kiln. Only the [[steel_smithing_hammer]] can work it.",
+    "text": "An [[umbrite_ingot]] at forging heat, 2000°. No fire in the game gets that hot yet (it will come with later Rift content). Only the [[steel_smithing_hammer]] can work it.",
     "category": "materials"
   },
   "umbrite_plate": {
@@ -11051,47 +11051,74 @@
     "category": "materials"
   },
   "umbrite_pickaxe": {
-    "text": "A dynamic tool: [[umbrite_pickaxe_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_pickaxe_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_axe": {
-    "text": "A dynamic tool: [[umbrite_axe_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_axe_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_shovel": {
-    "text": "A dynamic tool: [[umbrite_shovel_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_shovel_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_hoe": {
-    "text": "A dynamic tool: [[umbrite_hoe_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_hoe_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_sword": {
-    "text": "A dynamic tool: [[umbrite_sword_blade]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_sword_blade]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_knife": {
-    "text": "A dynamic tool: [[umbrite_knife_blade]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_knife_blade]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_spear": {
-    "text": "A dynamic tool: [[umbrite_spear_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_spear_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_helmet": {
-    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 2.",
+    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "umbrite_chestplate": {
-    "text": "4 [[umbrite_plate]] riveted onto 4 [[ashen_hide]] at the Armor Station. 8 armour, toughness 2.",
+    "text": "4 [[umbrite_plate]] riveted onto 4 [[ashen_hide]] at the Armor Station. 8 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "umbrite_leggings": {
-    "text": "3 [[umbrite_plate]] riveted onto 3 [[ashen_hide]] at the Armor Station. 6 armour, toughness 2.",
+    "text": "3 [[umbrite_plate]] riveted onto 3 [[ashen_hide]] at the Armor Station. 6 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "umbrite_boots": {
-    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 2.",
+    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
+  },
+  "entity:ash_husk": {
+    "text": "A burnt guard of The Rift. Drops an Ember Shard."
+  },
+  "entity:chain_wraith": {
+    "text": "A hovering gaoler that drags you toward the edge."
+  },
+  "entity:bloodbound_knight": {
+    "text": "A heavily armoured knight of The Rift."
+  },
+  "entity:eye_acolyte": {
+    "text": "A priest whose face is an eye that burns from afar."
+  },
+  "entity:gatewarden": {
+    "text": "The mini boss at the Keep's gate."
+  },
+  "entity:lost_watcher": {
+    "text": "A trapped Stone Watcher who takes the trials inside The Rift."
+  },
+  "ember_shard": {
+    "text": "A glowing shard from Ash Husks, for trial 6."
+  },
+  "seal_fragment": {
+    "text": "A third of the broken seal, for trial 8."
+  },
+  "warden_sigil": {
+    "text": "The Watch's lost sigil, for trial 9."
   }
 }

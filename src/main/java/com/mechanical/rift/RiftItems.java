@@ -71,7 +71,7 @@ public final class RiftItems {
 
     // ---- ultra rare: weapons ----
     static final TagKey<Item> REPAIR = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "umbrite_repair"));
-    public static final ToolMaterial UMBRITE = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 3200, 9.0F, 4.0F, 18, REPAIR);
+    public static final ToolMaterial UMBRITE = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 4500, 11.0F, 7.0F, 22, REPAIR);
     /** Share of the damage dealt that the Thirsting Blade heals. */
     public static final float THIRST = 0.25F;
     public static final DeferredItem<Item> THIRSTING_BLADE = ITEMS.registerSimpleItem("thirsting_blade",
@@ -220,8 +220,8 @@ public final class RiftItems {
     }
 
     // ---- ultra rare: the Sunless armour ----
-    public static final ArmorMaterial SUNLESS = new ArmorMaterial(40, Map.of(ArmorType.HELMET, 3, ArmorType.CHESTPLATE, 8,
-            ArmorType.LEGGINGS, 6, ArmorType.BOOTS, 3, ArmorType.BODY, 11), 18, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.0F, 0.1F, REPAIR,
+    public static final ArmorMaterial SUNLESS = new ArmorMaterial(55, Map.of(ArmorType.HELMET, 3, ArmorType.CHESTPLATE, 8,
+            ArmorType.LEGGINGS, 6, ArmorType.BOOTS, 3, ArmorType.BODY, 11), 18, SoundEvents.ARMOR_EQUIP_NETHERITE, 4.0F, 0.15F, REPAIR,
             ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(MODID, "sunless")));
     public static final DeferredItem<Item> SUNLESS_HOOD = armor("sunless_hood", ArmorType.HELMET);
     public static final DeferredItem<Item> SUNLESS_CUIRASS = armor("sunless_cuirass", ArmorType.CHESTPLATE);
