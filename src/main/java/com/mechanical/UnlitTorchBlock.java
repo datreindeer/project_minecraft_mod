@@ -28,7 +28,8 @@ public class UnlitTorchBlock extends TorchBlock {
     }
 
     static boolean lights(ItemStack stack) {
-        return stack.is(Items.TORCH) || stack.is(Items.FLINT_AND_STEEL) || stack.getItem() instanceof FireDrillItem;
+        return stack.is(Items.TORCH) || stack.is(Items.FLINT_AND_STEEL) || stack.getItem() instanceof FireDrillItem
+                || stack.is(com.mechanical.deepfolk.DeepFolk.MUSPEL_EMBER.get()); // a Muspel's cinder never goes out
     }
 
     static InteractionResult relight(ItemStack stack, Level level, BlockPos pos, Player player, InteractionHand hand, BlockState lit) {

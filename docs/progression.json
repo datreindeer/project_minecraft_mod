@@ -1130,6 +1130,21 @@
    },
    {
     "title": {
+     "sv": "Dvärgarna, Muspels och Surt",
+     "en": "The Dwarves, the Muspels and Surt"
+    },
+    "items": [
+     "dwarf_spawn_egg",
+     "muspel_ember",
+     "surt_sword_shard"
+    ],
+    "text": {
+     "sv": "I Deep Rock-bandet ligger sällsynta **dvärgsalar**, upplysta av lyktor. [[entity:dwarf]] köper råmalm och råmalmsblock för mynt och säljer Lantern, Bronze Lantern, järnhuvuden till verktyg och Deep Rock-murverk, ibland en karta till en guldåder.\n\nI Underjordens salar lever [[entity:muspel]]: eldfasta, brännande klor och eldkulor. De ger [[muspel_ember]], ett hett bränsle som också tänder facklor och lampor utan att ta slut. Vid lavahavet sitter **[[entity:surt]]** på sin tron, en per region: en boss med två faser. Han ger [[surt_sword_shard]], som håller elden borta från den som håller den.",
+     "en": "In the Deep Rock band lie rare **dwarf halls**, lit by lanterns. The [[entity:dwarf]] buys raw ore and raw ore blocks for coin and sells Lanterns, Bronze Lanterns, iron tool heads and Deep Rock masonry, sometimes a map to a gold vein.\n\nIn the Underworld's halls live the [[entity:muspel]]: fire-proof, burning claws and firebolts. They drop [[muspel_ember]], a hot fuel that also lights torches and lamps without running out. By the lava sea **[[entity:surt]]** sits on his throne, one per region: a boss with two phases. He drops the [[surt_sword_shard]], which keeps fire off whoever holds it."
+    }
+   },
+   {
+    "title": {
      "sv": "Armborst och smidda sågar",
      "en": "Crossbow and forged saws"
     },

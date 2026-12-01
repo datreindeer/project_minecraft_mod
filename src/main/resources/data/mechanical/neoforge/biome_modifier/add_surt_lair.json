@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_nether",
+  "features": "mechanical:surt_lair",
+  "step": "top_layer_modification"
+}

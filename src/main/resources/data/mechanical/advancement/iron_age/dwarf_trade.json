@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:iron_age/deep_rock",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:dwarf_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.mechanical.iron_age.dwarf_trade.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.iron_age.dwarf_trade.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

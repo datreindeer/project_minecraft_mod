@@ -412,6 +412,76 @@ bastionerna vid dess strand). Glowstone, svampar, rötter, Nether Wart i fästni
 **Advancements** (Iron Age, under *Ironsmith*): *Into the Deep Rock* → *Black Mason* och *The Underworld* →
 *Fortress Below* och *Bastion of the Deep*.
 
+### 12. Djupets folk: dvärgar, Muspels och Surt (byggd, grottplanen fas 4b)
+
+Kod: `deepfolk/DeepFolk.java`, `Dwarf`, `Muspel`, `Surt`, världen `worldgen/DwarfHall.java` och `worldgen/SurtLair.java`.
+Data: `scripts/gen_deep_folk.py` (efter `gen_deep.py`); modeller, skinn och ikoner: `scripts/gen_deep_folk_textures.py`.
+Test: `DeepFolkTest` (`deepfolk_*`).
+
+**Dvärgar** bor i sällsynta **dvärgsalar** som är uthuggna i det massiva Deep Rock-bandet (y −63 till −75, ungefär en på
+25 chunks där berget är helt fast). Salen är 9×7 block och 4 hög, murad i Deep Rock Bricks med golv av Polished Deep Rock
+och Deep Rock Tiles, Chiseled Deep Rock-pelare i hörnen och ett valv av trappsteg. Den lyses upp av **Lanterns** (de brinner
+i den dåliga luften där facklor slocknar), har dvärgarnas arbetsbänk (Crafting Table, Smithing Table, Anvil, Blast Furnace),
+tunnor med förråd (en med loot `chests/dwarf_hall`), högar av Raw Iron och kol, och en upplyst gång 6–12 block ut i berget.
+En eller två dvärgar bor där och håller sig inom 10 block.
+
+Högerklicka på en dvärg för att handla (mynt, som i järnåldern):
+
+| Han köper | För | | Han säljer | För |
+|---|---|---|---|---|
+| 8 Raw Copper | 5 Copper Coin | | 2 Lantern | 1 Silver Coin |
+| 6 Cassiterite | 6 Copper Coin | | Bronze Lantern (fylld) | 8 Copper Coin |
+| 6 Raw Galena | 7 Copper Coin | | Iron Pickaxe Head | 3 Silver Coin |
+| 6 Raw Iron | 8 Copper Coin | | Iron Shovel Head | 2 Silver Coin |
+| 3 Raw Gold | 1 Silver Coin | | Iron Tool Rod | 1 Silver Coin |
+| Raw Copper Block | 7 Copper Coin | | 16 Deep Rock Bricks | 4 Copper Coin |
+| Raw Tin Block | 11 Copper Coin | | 4 Chiseled Deep Rock | 3 Copper Coin |
+| Raw Galena Block | 12 Copper Coin | | Gold Vein Map (var tredje dvärg) | 2 Silver Coin |
+| Raw Iron Block | 14 Copper Coin | | | |
+| Raw Gold Block | 4 Silver Coin | | | |
+
+Inget från stålåldern: järnhuvudena sätts på spelarens egna skaft i Tool Station. Erbjudandena fylls på varje morgon.
+Dvärgar är fredliga, men slår man en slåss han (och dvärgarna runt honom) tillbaka med hackan och vägrar handla med en i
+5 minuter.
+
+**Muspels** (eldjättarnas småfolk) lever i **Underjordens salar**, i alla fem nether-biomerna men bara under y −96, aldrig
+i bandet. De är fientliga och eldfasta, klorna sätter eld på det de träffar, och på 4–18 blocks håll lyfter de en flammande
+hand och kastar en eldkula (handen som lyfts är varningen). Vatten skadar dem. De ger 1–2 **Muspel Ember**:
+
+| Muspel Ember | Hur |
+|---|---|
+| Bränsle i Clay Kiln | 3 min, 1000° utan bälg, 1400° med |
+| Bränsle i Bloomery | 1,5 min, 1100° utan bälg |
+| Tänder | Unlit Torch, Bronze Lantern och andra lampor (i andra handen), utan att ta slut |
+| 8 Torch | Muspel Ember över 2 Stick |
+
+```
+[E]       E = Muspel Ember
+[S]       S = Stick
+[S]  ->  8 Torch
+```
+
+**Surt**, eldjätten, sitter på sin tron i en **bränd sal vid lavahavet**, en per region på 48×48 chunks (ungefär 770 block
+i fyrkant). Salen är en rund plattform av sprucken blackstone på basaltpelare, med en ring av rasade murar och en port,
+basaltpelare med eldskålar, en gång mellan magmablock upp till en tronpall och tronen av blackstone och gilded blackstone.
+Bredvid tronen står hans skattkista (`chests/surt_hoard`: Muspel Ember, guld, silvermynt, ibland Ancient Debris).
+
+Surt (600 liv, boss-bar) vaknar när man kommer inom 16 block och han ser en, eller när man slår honom. Alla attacker syns och
+hörs i förväg:
+- **Hugg:** svärdet dras bakåt (nästan en sekund), sedan träffas allt framför honom inom 5,5 block.
+- **Eldvåg:** svärdet lyfts över huvudet och linjen vågen ska gå längs pyr redan; kliv av linjen. Vågen går 18 block och
+  lämnar eld efter sig.
+- Vid **halva livet** vrålar han (kan inte skadas under vrålet), svärdet börjar brinna och två Muspels kliver ur elden.
+  Sedan sätter hans hugg eld, han anfaller oftare, och han lägger till **Eldringen**: svärdet stöts ned och en ring av rök
+  visar sig 7 block ut. Spring ut ur ringen innan den brinner.
+
+Eldvågen och eldringen är eldskada, så Fire Resistance hjälper mot dem (svärdets egg bryr sig inte). Går alla därifrån går
+han tillbaka och sätter sig på tronen igen, men såren finns kvar. Han ger **Shard of Surt's Sword** (håll den i någon hand:
+Fire Resistance så länge), 6–12 Muspel Ember och 1–3 Gold Coin.
+
+**Advancements** (Iron Age): *Into the Deep Rock* → *Under the Mountain* (handla med en dvärg); *The Underworld* →
+*Sons of Muspel* (döda en Muspel) → *Twilight of the Fire Giant* (besegra Surt; alla spelare inom 32 block får den).
+
 ## Vänta med
 
 - **Zinc** (mässing), **Nickel**, **Redstone**, **Sulfur**: ång- och elåldern.
