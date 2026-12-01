@@ -163,6 +163,7 @@ public final class SeenItems {
         for (Smithing.Pattern pattern : Smithing.Pattern.values()) {
             part(out, pattern.result(new ItemStack(Smithing.HOT_WROUGHT_IRON_INGOT.get())), Ironworking.WROUGHT_IRON_INGOT.get());
             part(out, pattern.result(new ItemStack(Smithing.HOT_STEEL_INGOT.get())), Smithing.STEEL_INGOT.get());
+            part(out, pattern.result(new ItemStack(com.mechanical.rift.UmbriteGear.HOT_UMBRITE_INGOT.get())), com.mechanical.rift.RiftItems.UMBRITE_INGOT.get());
         }
         for (var d : DryingRackBlockEntity.TABLE) part(out, new ItemStack(d.output().get()), d.input().get());
         for (var d : Preserving.DRYING) {

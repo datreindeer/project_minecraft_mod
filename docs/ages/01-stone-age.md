@@ -3844,7 +3844,7 @@ Varje stam får nu en riktig ö, ungefär 600 × 240 block, i stället för den 
   havet: ta bort dimensionens mapp `dimensions/mechanical/rift` så skapas den på nytt.
 - Nya advancements: Over the Black Blood och Under the Black Keep.
 
-## The Rift: borgen inifrån (v0.276.0, fas 5 av TODO #19)
+## The Rift: borgen inifrån (v0.277.0, fas 5 av TODO #19)
 
 Vägen fortsätter in genom Keep Gate: en yttre gård, **Great Hall** med pelare, banér och lyktor i kedjor,
 **skattkammaren** i väster (där The Warden's Lost Sigil ska ligga), ramper upp till **East Tower**, en trappa inne i

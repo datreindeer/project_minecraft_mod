@@ -5,7 +5,12 @@ import static com.mechanical.Mechanical.MODID;
 import java.util.List;
 import java.util.function.Consumer;
 
+import com.mechanical.ArmorStationRecipes;
 import com.mechanical.Jewelry;
+import com.mechanical.Mechanical;
+import com.mechanical.Smithing;
+import com.mechanical.ToolStationRecipes;
+import com.mechanical.tools.ToolParts;
 import com.mechanical.TestArea;
 
 import net.minecraft.core.BlockPos;
@@ -29,7 +34,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** {@code rift_items}: the uniques have recipes, the Rift's gems go into jewellery, a staff strikes what is looked at and wears, the Sunless set wards. */
+/** {@code rift_items}: Umbrite is forged and the uniques are only found, the Rift's gems go into jewellery, a staff strikes what is looked at and wears, the Sunless set wards. */
 @EventBusSubscriber(modid = MODID)
 public final class RiftItemsTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
@@ -56,16 +61,26 @@ public final class RiftItemsTest {
                 h.assertTrue(!stack.isEmpty() && Jewelry.gemOf(stack) != null, form + gem + " can be set in jewellery");
             }
 
-        for (String made : List.of("thirsting_blade", "gaolbreaker", "eyepiercer", "cinder_staff", "chain_staff", "sunless_staff",
-                "sunless_hood", "sunless_cuirass", "sunless_greaves", "sunless_sabatons"))
+        // Umbrite is forged: heated like steel, struck with the Steel Smithing Hammer only, its parts built into dynamic tools
+        ItemStack hot = new ItemStack(UmbriteGear.HOT_UMBRITE_INGOT.get());
+        h.assertTrue(Smithing.hotOf(new ItemStack(RiftItems.UMBRITE_INGOT.get())) == hot.getItem() && Smithing.forgeable(hot)
+                && Smithing.stacksOn(hot, hot), "Umbrite heats, stacks and forges");
+        h.assertTrue(Smithing.tooHardFor(hot, new ItemStack(Smithing.IRON_SMITHING_HAMMER.get()))
+                && !Smithing.tooHardFor(hot, new ItemStack(Smithing.STEEL_SMITHING_HAMMER.get())), "only the steel hammer works it");
+        h.assertTrue(Smithing.Pattern.PICKAXE_HEAD.result(hot).is(UmbriteGear.PICKAXE_HEAD.get()) && !Smithing.Pattern.TONG_ARMS.allowedFor(hot),
+                "the anvil makes its tool parts, and no tongs");
+        h.assertTrue(ToolStationRecipes.ALL.stream().filter(r -> ToolParts.tier(r.head().get()) == 5).count() == 7,
+                "seven Umbrite tools at the Tool Station");
+        ItemStack pick = new ItemStack(UmbriteGear.PICKAXE.get());
+        ToolParts.apply(pick, Smithing.IRON_TOOL_ROD.get(), Mechanical.TOOL_ROD.get(),
+                new ToolParts.Parts(UmbriteGear.PLATE.get(), UmbriteGear.TOOL_ROD.get(), 0));
+        h.assertTrue(pick.getMaxDamage() > UmbriteGear.MATERIAL.durability(), "an Umbrite rod and plate make it last longer");
+        h.assertTrue(!ToolParts.allowed(Smithing.STEEL_PICKAXE_HEAD.get(), Mechanical.TOOL_ROD.get(), UmbriteGear.PLATE.get(),
+                Mechanical.TOOL_ROD.get()), "Umbrite parts do not go on a steel head");
+        for (String made : List.of("thirsting_blade", "sunless_staff", "sunless_hood"))
             h.assertTrue(h.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MODID, made)))
-                    .isPresent(), made + " has a recipe that loads");
-        var grid = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.stream.Stream.of("umbrite_ingot", "acolyte_mask",
-                "umbrite_ingot", "wraith_thread", "steel_helmet", "wraith_thread", "", "grave_onyx", "")
-                .map(n -> n.isEmpty() ? ItemStack.EMPTY
-                        : new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MODID, n)))).toList());
-        h.assertTrue(h.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, h.getLevel())
-                .map(r -> r.value().assemble(grid).is(RiftItems.SUNLESS_HOOD.get())).orElse(false), "a Steel Helmet becomes a Sunless Hood");
+                    .isEmpty() && ArmorStationRecipes.ALL.stream().noneMatch(r -> r.id().equals(MODID + ":" + made)), made + " is only found");
+        h.assertTrue(ArmorStationRecipes.ALL.stream().anyMatch(r -> r.result().get() == UmbriteGear.CHESTPLATE.get()), "Umbrite armour is riveted");
 
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         var zombie = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 6));

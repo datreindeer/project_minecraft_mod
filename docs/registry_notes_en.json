@@ -10624,31 +10624,31 @@
     "vanilla": true
   },
   "husk_marrow": {
-    "text": "Marrow from the dead of the Rift. A magic material. Only found in the Rift. Used in: [[thirsting_blade]].",
+    "text": "Marrow from the dead of the Rift. A magic material (uses come later). Only found in the Rift.",
     "category": "materials"
   },
   "sunless_ash": {
-    "text": "Ash that never quite cools. A magic material. Only found in the Rift. Used in: [[cinder_staff]].",
+    "text": "Ash that never quite cools. A magic material (uses come later). Only found in the Rift.",
     "category": "materials"
   },
   "ichor_clot": {
-    "text": "Clotted Ichor. A magic material. Only found in the Rift. Used in: [[thirsting_blade]].",
+    "text": "Clotted Ichor. A magic material (uses come later). Only found in the Rift.",
     "category": "materials"
   },
   "wraith_thread": {
-    "text": "Pale thread left by the chain wraiths. For magic and armour. Only in the Rift. Used in: [[chain_staff]], [[sunless_hood]], [[sunless_greaves]].",
+    "text": "Pale thread left by the chain wraiths. For magic and armour (uses come later). Only in the Rift.",
     "category": "materials"
   },
   "shackle_iron": {
-    "text": "A burst link of black iron. A weapon material. Only found in the Rift. Used in: [[gaolbreaker]], [[eyepiercer]], [[chain_staff]].",
+    "text": "A burst link of black iron. A weapon material (uses come later). Only found in the Rift.",
     "category": "materials"
   },
   "runed_shard": {
-    "text": "A stone shard with a glowing rune. For magic and staffs. Only in the Rift. Used in: [[cinder_staff]], [[chain_staff]].",
+    "text": "A stone shard with a glowing rune. For magic and staffs (uses come later). Only in the Rift.",
     "category": "materials"
   },
   "umbrite_ingot": {
-    "text": "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and the Sunless armour on an anvil. It goes into every unique recipe. It cannot be melted yet. 9 [[umbrite_nugget]] ↔ 1.",
+    "text": "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and the Sunless armour on an anvil. Heated into a [[hot_umbrite_ingot]], it is forged into tool parts and [[umbrite_plate]]. It cannot be melted. 9 [[umbrite_nugget]] ↔ 1.",
     "category": "materials"
   },
   "umbrite_nugget": {
@@ -10656,47 +10656,47 @@
     "category": "materials"
   },
   "thirsting_blade": {
-    "text": "A **unique** sword (8 damage). Heals you by a quarter of the damage it deals. Durability 3200, repaired with [[umbrite_ingot]]. Crafting Table: 2 [[wretch_fang]], 2 [[ichor_clot]], 1 [[ichor_vial]], 1 [[bleedstone]], 1 [[husk_marrow]], 2 [[umbrite_ingot]].",
+    "text": "A **unique** sword (8 damage). Heals you by a quarter of the damage it deals. Durability 3200, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "gaolbreaker": {
-    "text": "A **unique** axe (11 damage). Every hit drags the enemy toward you. Durability 3200, repaired with [[umbrite_ingot]]. Crafting Table: 1 [[gaol_key]], 2 [[shackle_iron]], 1 [[hollow_skull]], 3 [[umbrite_ingot]].",
+    "text": "A **unique** axe (11 damage). Every hit drags the enemy toward you. Durability 3200, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "eyepiercer": {
-    "text": "A **unique** spear. Those it hits glow through walls and are weakened for 8 s. Durability 3200, repaired with [[umbrite_ingot]]. Crafting Table: 2 [[weeping_eye]], 1 [[eyestone]], 1 [[shackle_iron]], 2 [[umbrite_ingot]].",
+    "text": "A **unique** spear. Those it hits glow through walls and are weakened for 8 s. Durability 3200, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "cinder_staff": {
-    "text": "A **unique** magic staff. Right-click: sets the creature you look at (16 blocks) ablaze, 5 magic damage and 6 s of fire. 3 s cooldown, 250 uses, repaired with [[umbrite_ingot]]. Crafting Table: 2 [[sunless_ash]], 1 [[runed_shard]], 2 [[mourning_wax]], 1 [[walking_staff]], 1 [[umbrite_ingot]].",
+    "text": "A **unique** magic staff. Right-click: sets the creature you look at (16 blocks) ablaze, 5 magic damage and 6 s of fire. 3 s cooldown, 250 uses, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "chain_staff": {
-    "text": "A **unique** magic staff. Right-click: drags the creature you look at (20 blocks) to you and slows it, 2 magic damage. 5 s cooldown, 250 uses, repaired with [[umbrite_ingot]]. Crafting Table: 2 [[shackle_iron]], 1 [[runed_shard]], 2 [[wraith_thread]], 1 [[bottled_whisper]], 1 [[walking_staff]], 1 [[duskglass]], 1 [[umbrite_ingot]].",
+    "text": "A **unique** magic staff. Right-click: drags the creature you look at (20 blocks) to you and slows it, 2 magic damage. 5 s cooldown, 250 uses, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "sunless_staff": {
-    "text": "A **unique** magic staff. Right-click: the Eye's gaze burns the creature you look at (32 blocks), 12 magic damage, glowing and blinded. 8 s cooldown, 150 uses, repaired with [[umbrite_ingot]]. Crafting Table: 2 [[sunless_coin]], 1 [[eyestone]], 2 [[torn_litany]], 1 [[walking_staff]], 3 [[umbrite_ingot]].",
+    "text": "A **unique** magic staff. Right-click: the Eye's gaze burns the creature you look at (32 blocks), 12 magic damage, glowing and blinded. 8 s cooldown, 150 uses, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "sunless_hood": {
-    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]]. Crafting Table: 1 [[acolyte_mask]], 2 [[wraith_thread]], 1 [[steel_helmet]], 1 [[grave_onyx]], 2 [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_cuirass": {
-    "text": "A **unique** armour piece (8 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]]. Crafting Table: 1 [[tattered_banner]], 2 [[ashen_hide]], 1 [[steel_chestplate]], 1 [[grave_onyx]], 4 [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (8 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_greaves": {
-    "text": "A **unique** armour piece (6 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]]. Crafting Table: 1 [[cracked_bell]], 2 [[wraith_thread]], 1 [[steel_leggings]], 2 [[ashen_hide]], 3 [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (6 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_sabatons": {
-    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]]. Crafting Table: 2 [[gallows_feather]], 1 [[steel_boots]], 1 [[ashen_hide]], 2 [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "bleedstone": {
-    "text": "A gem only found in the Rift. Cut from [[rough_bleedstone]] and set in a ring or necklace: attack damage (stronger than ordinary gems). Used in: [[thirsting_blade]].",
+    "text": "A gem only found in the Rift. Cut from [[rough_bleedstone]] and set in a ring or necklace: attack damage (stronger than ordinary gems).",
     "category": "materials"
   },
   "rough_bleedstone": {
@@ -10712,7 +10712,7 @@
     "category": "materials"
   },
   "duskglass": {
-    "text": "A gem only found in the Rift. Cut from [[rough_duskglass]] and set in a ring or necklace: movement speed (stronger than ordinary gems). Used in: [[chain_staff]].",
+    "text": "A gem only found in the Rift. Cut from [[rough_duskglass]] and set in a ring or necklace: movement speed (stronger than ordinary gems).",
     "category": "materials"
   },
   "rough_duskglass": {
@@ -10728,7 +10728,7 @@
     "category": "materials"
   },
   "grave_onyx": {
-    "text": "A gem only found in the Rift. Cut from [[rough_grave_onyx]] and set in a ring or necklace: armour toughness (stronger than ordinary gems). Used in: [[sunless_hood]], [[sunless_cuirass]].",
+    "text": "A gem only found in the Rift. Cut from [[rough_grave_onyx]] and set in a ring or necklace: armour toughness (stronger than ordinary gems).",
     "category": "materials"
   },
   "rough_grave_onyx": {
@@ -10744,7 +10744,7 @@
     "category": "materials"
   },
   "eyestone": {
-    "text": "A gem only found in the Rift. Cut from [[rough_eyestone]] and set in a ring or necklace: max health (stronger than ordinary gems). Used in: [[eyepiercer]], [[sunless_staff]].",
+    "text": "A gem only found in the Rift. Cut from [[rough_eyestone]] and set in a ring or necklace: max health (stronger than ordinary gems).",
     "category": "materials"
   },
   "rough_eyestone": {
@@ -10760,59 +10760,59 @@
     "category": "materials"
   },
   "wretch_fang": {
-    "text": "A fang from a Rift Wretch. Only found in the Rift. Used in: [[thirsting_blade]].",
+    "text": "A fang from a Rift Wretch. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "ashen_hide": {
-    "text": "A cracked, ash-grey hide. Only found in the Rift. Used in: [[sunless_cuirass]], [[sunless_greaves]], [[sunless_sabatons]].",
+    "text": "A cracked, ash-grey hide. The lining of Umbrite armour. Only found in the Rift.",
     "category": "materials"
   },
   "hollow_skull": {
-    "text": "A horned skull with a glow left in its sockets. Only found in the Rift. Used in: [[gaolbreaker]].",
+    "text": "A horned skull with a glow left in its sockets. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "gallows_feather": {
-    "text": "A black, oil-sheened feather. Only found in the Rift. Used in: [[sunless_sabatons]].",
+    "text": "A black, oil-sheened feather. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "weeping_eye": {
-    "text": "An eye that still looks around. Only found in the Rift. Used in: [[eyepiercer]].",
+    "text": "An eye that still looks around. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "ichor_vial": {
-    "text": "Ichor in a sealed vial. Only found in the Rift. Used in: [[thirsting_blade]].",
+    "text": "Ichor in a sealed vial. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "bottled_whisper": {
-    "text": "A whisper shut in a jar. Only found in the Rift. Used in: [[chain_staff]].",
+    "text": "A whisper shut in a jar. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "mourning_wax": {
-    "text": "A black candle whose flame never dies. Only found in the Rift. Used in: [[cinder_staff]].",
+    "text": "A black candle whose flame never dies. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "torn_litany": {
-    "text": "A page torn from a prayer book. Only found in the Rift. Used in: [[sunless_staff]].",
+    "text": "A page torn from a prayer book. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "tattered_banner": {
-    "text": "A torn banner bearing the Keep's eye. Only found in the Rift. Used in: [[sunless_cuirass]].",
+    "text": "A torn banner bearing the Keep's eye. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "gaol_key": {
-    "text": "A rusted gaol key. Only found in the Rift. Used in: [[gaolbreaker]].",
+    "text": "A rusted gaol key. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "sunless_coin": {
-    "text": "An old gold coin struck with a shut eye. Only found in the Rift. Used in: [[sunless_staff]].",
+    "text": "An old gold coin struck with a shut eye. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "acolyte_mask": {
-    "text": "A pale, split mask left by a servant of the Eye. Only found in the Rift. Used in: [[sunless_hood]].",
+    "text": "A pale, split mask left by a servant of the Eye. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "cracked_bell": {
-    "text": "A cracked bell from the Bell Tower. Only found in the Rift. Used in: [[sunless_greaves]].",
+    "text": "A cracked bell from the Bell Tower. A miscellaneous item with no use yet. Only found in the Rift.",
     "category": "materials"
   },
   "ash_thorn": {
@@ -11009,5 +11009,89 @@
   },
   "watcher_stone": {
     "text": "Watcher Stone: a building block of The Rift."
+  },
+  "hot_umbrite_ingot": {
+    "text": "An [[umbrite_ingot]] at forging heat, from the [[smithing_hearth]], a bloomery or the Clay Kiln. Only the [[steel_smithing_hammer]] can work it.",
+    "category": "materials"
+  },
+  "umbrite_plate": {
+    "text": "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]. For Umbrite armour (Armor Station), or as the binding of an Umbrite tool: it lasts 30% longer.",
+    "category": "materials"
+  },
+  "umbrite_tool_rod": {
+    "text": "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]. The strongest haft, for Umbrite tools only: twice the durability and +1.5 damage.",
+    "category": "materials"
+  },
+  "umbrite_pickaxe_head": {
+    "text": "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]. Becomes the [[umbrite_pickaxe]] at the Tool Station.",
+    "category": "materials"
+  },
+  "umbrite_axe_head": {
+    "text": "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]. Becomes the [[umbrite_axe]] at the Tool Station.",
+    "category": "materials"
+  },
+  "umbrite_shovel_head": {
+    "text": "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]. Becomes the [[umbrite_shovel]] at the Tool Station.",
+    "category": "materials"
+  },
+  "umbrite_hoe_head": {
+    "text": "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]. Becomes the [[umbrite_hoe]] at the Tool Station.",
+    "category": "materials"
+  },
+  "umbrite_knife_blade": {
+    "text": "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]. Becomes the [[umbrite_knife]] at the Tool Station.",
+    "category": "materials"
+  },
+  "umbrite_sword_blade": {
+    "text": "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]. Becomes the [[umbrite_sword]] at the Tool Station.",
+    "category": "materials"
+  },
+  "umbrite_spear_head": {
+    "text": "Forged from a [[hot_umbrite_ingot]] on the [[bronze_anvil]] with the [[steel_smithing_hammer]]. Becomes the [[umbrite_spear]] at the Tool Station.",
+    "category": "materials"
+  },
+  "umbrite_pickaxe": {
+    "text": "A dynamic tool: [[umbrite_pickaxe_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "umbrite_axe": {
+    "text": "A dynamic tool: [[umbrite_axe_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "umbrite_shovel": {
+    "text": "A dynamic tool: [[umbrite_shovel_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "umbrite_hoe": {
+    "text": "A dynamic tool: [[umbrite_hoe_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "umbrite_sword": {
+    "text": "A dynamic tool: [[umbrite_sword_blade]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "umbrite_knife": {
+    "text": "A dynamic tool: [[umbrite_knife_blade]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "umbrite_spear": {
+    "text": "A dynamic tool: [[umbrite_spear_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "umbrite_helmet": {
+    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 2.",
+    "category": "armor"
+  },
+  "umbrite_chestplate": {
+    "text": "4 [[umbrite_plate]] riveted onto 4 [[ashen_hide]] at the Armor Station. 8 armour, toughness 2.",
+    "category": "armor"
+  },
+  "umbrite_leggings": {
+    "text": "3 [[umbrite_plate]] riveted onto 3 [[ashen_hide]] at the Armor Station. 6 armour, toughness 2.",
+    "category": "armor"
+  },
+  "umbrite_boots": {
+    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 2.",
+    "category": "armor"
   }
 }

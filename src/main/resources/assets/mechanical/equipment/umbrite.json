@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mechanical:umbrite"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mechanical:umbrite"
+      }
+    ]
+  }
+}

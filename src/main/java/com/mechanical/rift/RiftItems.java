@@ -70,7 +70,7 @@ public final class RiftItems {
     public static final DeferredItem<Item> UMBRITE_NUGGET = ITEMS.registerSimpleItem("umbrite_nugget", p -> p.rarity(Rarity.RARE));
 
     // ---- ultra rare: weapons ----
-    private static final TagKey<Item> REPAIR = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "umbrite_repair"));
+    static final TagKey<Item> REPAIR = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "umbrite_repair"));
     public static final ToolMaterial UMBRITE = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 3200, 9.0F, 4.0F, 18, REPAIR);
     /** Share of the damage dealt that the Thirsting Blade heals. */
     public static final float THIRST = 0.25F;

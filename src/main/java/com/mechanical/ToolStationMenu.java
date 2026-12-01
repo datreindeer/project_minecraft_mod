@@ -23,7 +23,8 @@ public class ToolStationMenu extends AbstractContainerMenu {
     public static final int HEAD = 0, BINDING = 1, ROD = 2, RESULT = 3;
     private static final int INV_START = 4, INV_END = 40;
     private static final java.util.Set<Item> METAL_RODS = java.util.Set.of(Smithing.COPPER_TOOL_ROD.get(), Smithing.BRONZE_TOOL_ROD.get(),
-            Smithing.IRON_TOOL_ROD.get(), Smithing.STEEL_TOOL_ROD.get());
+            Smithing.IRON_TOOL_ROD.get(), Smithing.STEEL_TOOL_ROD.get(),
+            com.mechanical.rift.UmbriteGear.TOOL_ROD.get());
 
     private final ContainerLevelAccess access;
     private final Player player;
