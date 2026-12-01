@@ -246,7 +246,8 @@ public final class Temperature {
     @SubscribeEvent
     static void onTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (!(player.level() instanceof ServerLevel level) || player.isCreative() || player.isSpectator()) return;
+        if (!(player.level() instanceof ServerLevel level) || player.isCreative() || player.isSpectator()
+                || level.dimension() == com.mechanical.rift.Rift.LEVEL) return; // no weather or seasons in the Rift
         float body = of(player);
         if (player.tickCount % 20 == 0) {
             float target = target(player);

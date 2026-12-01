@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_bars_cap",
+  "textures": {
+    "bars": "mechanical:block/rift/grate",
+    "edge": "mechanical:block/rift/grate"
+  }
+}

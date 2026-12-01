@@ -12,8 +12,16 @@ import com.mechanical.village.Medieval;
 import com.mechanical.village.MedievalTown;
 import com.mojang.serialization.MapCodec;
 
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -65,6 +73,33 @@ public final class MedievalTownStructure extends Structure {
     @Override
     public StructureType<?> type() {
         return TYPE;
+    }
+
+    /** /locate villager_town: the nearest town worldgen puts down (like /locate structure, it misses hand-built ones). */
+    @EventBusSubscriber(modid = Mechanical.MODID)
+    static final class Locate {
+        @SubscribeEvent
+        static void register(RegisterCommandsEvent event) {
+            // Brigadier merges this into vanilla's /locate
+            event.getDispatcher().register(Commands.literal("locate").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .then(Commands.literal("villager_town").executes(ctx -> {
+                        ServerLevel level = ctx.getSource().getLevel();
+                        BlockPos at = BlockPos.containing(ctx.getSource().getPosition());
+                        var town = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ID).orElseThrow();
+                        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, HolderSet.direct(town), at, 100, false);
+                        if (found == null) {
+                            ctx.getSource().sendFailure(Component.literal("No Villager Town nearby"));
+                            return 0;
+                        }
+                        BlockPos p = found.getFirst();
+                        int dist = (int) Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ());
+                        ctx.getSource().sendSuccess(() -> Component.literal("Villager Town ").append(ComponentUtils.wrapInSquareBrackets(
+                                Component.literal(p.getX() + ", ~, " + p.getZ())).withStyle(s -> s.withColor(ChatFormatting.GREEN)
+                                .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + p.getX() + " ~ " + p.getZ()))))
+                                .append(" distance " + dist), false);
+                        return dist;
+                    })));
+        }
     }
 
     @EventBusSubscriber(modid = Mechanical.MODID)
@@ -168,6 +203,19 @@ public final class MedievalTownStructure extends Structure {
 
         public BlockPos gate() {
             return gate;
+        }
+
+        /** The town's seed, size and style: all the roads need to find its gates and walls (MedievalTown.gateWays). */
+        long townSeed() {
+            return seed;
+        }
+
+        int size() {
+            return size;
+        }
+
+        Medieval.Style style() {
+            return style;
         }
 
         /** Inside the town wall (any height). */

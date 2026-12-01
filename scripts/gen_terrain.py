@@ -19,6 +19,10 @@ data/minecraft/worldgen/density_function/overworld/:
   1 + FLAT_BOOST * max(flatness, FLAT_BASE on all lowland). Windswept spots (vanilla factor below 2) keep their
   shattered look.
 - jaggedness.json: vanilla's times JAG_SCALE (slightly spikier tops on the highest ridges).
+- final_density.json: the landmark caves (mechanical:caves/landmarks, gen_cave_landmarks.py) are min()ed into the
+  underground cave branch.
+- noise_settings/overworld.json: vanilla's, with mechanical:caves/dry max()ed into the aquifer exclusion, so the landmark
+  caves are never flooded.
 - final_density.json and preliminary_surface_level.json: vanilla's top slide (terrain squeezed out between y 240 and 256)
   moves up to TOP_SLIDE so peaks can reach ~280.
 
@@ -86,6 +90,9 @@ CALM_SCALE = 0.55  # ... and the calm lowland's height above sea level is scaled
 CALM = (-0.2, -0.1, 0.2, 0.4, 0.58)  # erosion points (hilly and flat lowland) whose calm copy loses its hills
 FLATNESS = "mechanical:flatness"
 TOP_SLIDE = (272, 296)  # vanilla (240, 256)
+LANDMARKS = "mechanical:caves/landmarks"  # great halls, chasms and shafts (gen_cave_landmarks.py)
+DRY = "mechanical:caves/dry"  # ... kept dry by the aquifer
+NOISE_SETTINGS = BASE / "src/main/resources/data/minecraft/worldgen/noise_settings/overworld.json"
 JAG_SCALE = 1.1  # jaggedness (the spiky tops of the highest ridges) times this
 
 
@@ -225,6 +232,22 @@ def top_slide(node):
     return n
 
 
+def landmarks(node):
+    """Carves the landmark caves (gen_cave_landmarks.py) into the underground branch of final_density: the range_choice on
+    sloped_cheese whose out-of-range side is vanilla's cave mix. Returns how many were changed."""
+    n = 0
+    if isinstance(node, dict):
+        if node.get("type") == "minecraft:range_choice" and node.get("input") == "minecraft:overworld/sloped_cheese":
+            node["when_out_of_range"] = {"type": "minecraft:min", "left": node["when_out_of_range"], "right": LANDMARKS}
+            return 1
+        for v in node.values():
+            n += landmarks(v)
+    elif isinstance(node, list):
+        for v in node:
+            n += landmarks(v)
+    return n
+
+
 def main():
     with zipfile.ZipFile(JAR) as jar:
         read = lambda name: json.loads(jar.read(DF + name + ".json"))
@@ -232,7 +255,14 @@ def main():
         for name in ("final_density", "preliminary_surface_level"):
             doc = read(name)
             assert top_slide(doc) == 1, name
+            if name == "final_density":
+                assert landmarks(doc) == 1
             out[name] = doc
+        # the aquifer leaves the landmark caves dry (gen_cave_landmarks.dry)
+        settings = json.loads(jar.read("data/minecraft/worldgen/noise_settings/overworld.json"))
+        settings["aquifers"]["exclusion"] = {"type": "minecraft:max", "left": settings["aquifers"]["exclusion"], "right": DRY}
+        NOISE_SETTINGS.parent.mkdir(parents=True, exist_ok=True)
+        NOISE_SETTINGS.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
     for name, doc in out.items():
         (OUT / f"{name}.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")

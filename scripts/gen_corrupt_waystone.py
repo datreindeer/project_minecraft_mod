@@ -696,100 +696,24 @@ def watchers():
 
 # ---------------------------------------------------------------- the Rift Wretch
 
-def wretch_material(m, q):
-    """(rgb or None, lit)."""
-    g = h(q.tx, q.ty, 5)
-    hide = shade((38, 24, 30), 0.82 + 0.36 * g)
-    if m == "torso":
-        if q.face == "front":  # ribs over the burning inside
-            mid = (q.fw - 1) / 2
-            if q.j in (1, 3, 5) and 0.4 < abs(q.i - mid) < 2.6:
-                return red(0.62 + 0.3 * g), True
-            if abs(q.i - mid) < 0.6 and 0 < q.j < 6:
-                return red(0.9), True
-        if q.face == "back" and q.i in (q.fw // 2 - 1, q.fw // 2) and q.j % 2 == 0:
-            return (74, 54, 58), False  # the spine
-        return hide, False
-    if m == "head":
-        if q.face == "front":
-            if q.j == 1 and q.i in (0, 1, q.fw - 2, q.fw - 1):
-                return red(1.0 if q.i in (1, q.fw - 2) else 0.8), True
-            if q.j == q.fh - 1:
-                return (208, 194, 170) if q.i % 2 == 0 else (26, 6, 8), False  # upper teeth
-        return hide, False
-    if m == "jaw":
-        if q.face == "top":
-            return red(0.45 + 0.3 * g), True
-        if q.face == "front" and q.j == 0:
-            return (208, 194, 170) if q.i % 2 else (60, 20, 22), False
-        return shade(hide, 0.85), False
-    if m == "horn":
-        return shade((92, 76, 74), 1.15 - 0.09 * q.j + 0.1 * g), False
-    if m == "limb":
-        return shade(hide, 0.9 if q.j % 3 else 1.15), False
-    if m == "claw":
-        return shade((150, 128, 112), 0.8 + 0.3 * g), False
-    if m == "bone":
-        return shade((70, 40, 44), 0.85 + 0.3 * g), False
-    if m in ("web", "webtip"):  # the membrane: ragged lower edge, veins of red light
-        far = q.i if m == "webtip" else 0
-        edge = q.fh - 1 - (1, 0, 2, 3, 1, 0, 2, 1, 3, 0)[(q.i + (3 if m == "webtip" else 0)) % 10] - far // 2
-        if q.j > edge or (q.j == 3 and q.i % 7 == 5):
-            return None, False
-        if q.i % 4 == 1 and q.j < edge - 1:
-            return red(0.42 + 0.18 * g), True
-        return shade((58, 10, 16), 0.75 + 0.4 * g - (0.2 if q.j == edge else 0)), False
-    raise KeyError(m)
-
-
-def wretch_model(colour):
-    m = Model("wretch", (64, 64), 1, colour)
-    m.part("torso", None, (0, 16, 0))
-    m.box("torso", "torso", -2.5, -4, -1.5, 5, 7, 3)
-    m.box("torso", "torso", -1.5, 3, -1, 3, 2, 2)
-    m.part("head", "torso", (0, -4, -0.5))
-    m.box("head", "head", -2.5, -4, -2.5, 5, 4, 4)
-    for x in (-3, 2):
-        m.box("head", "horn", x, -7, -0.5, 1, 4, 1)
-        m.box("head", "horn", x, -8, 0.5, 1, 2, 1)
-    m.part("jaw", "head", (0, 0, 0))
-    m.box("jaw", "jaw", -2, 0, -2.5, 4, 1, 3)
-    for side, sx in (("right", -1), ("left", 1)):
-        m.part(f"{side}_wing", "torso", (2 * sx, -3, 1.5), (0, 0, 0.12 * sx))
-        m.box(f"{side}_wing", "bone", 0 if sx > 0 else -8, -1, -0.5, 8, 1, 1)
-        m.box(f"{side}_wing", "web", 0 if sx > 0 else -8, 0, 0, 8, 8, 0)
-        m.part(f"{side}_tip", f"{side}_wing", (8 * sx, -0.5, 0), (0, 0, -0.25 * sx))
-        m.box(f"{side}_tip", "bone", 0 if sx > 0 else -7, -0.5, -0.5, 7, 1, 1)
-        m.box(f"{side}_tip", "claw", 6 * sx if sx > 0 else -7, -2.5, -0.5, 1, 2, 1)
-        m.box(f"{side}_tip", "webtip", 0 if sx > 0 else -7, 0.5, 0, 7, 7, 0)
-        m.part(f"{side}_arm", "torso", (3 * sx, -2.5, 0))
-        m.box(f"{side}_arm", "limb", -0.5, 0, -0.5, 1, 6, 1)
-        m.box(f"{side}_arm", "claw", -1, 6, -1, 2, 2, 1)
-        m.part(f"{side}_leg", "torso", (1.5 * sx, 4.5, 0))
-        m.box(f"{side}_leg", "limb", -0.5, 0, -0.5, 1, 5, 1)
-        m.box(f"{side}_leg", "claw", -1, 5, -2, 2, 1, 2)
-    m.part("tail", "torso", (0, 4, 1), (-0.9, 0, 0))
-    m.box("tail", "limb", -0.5, 0, -0.5, 1, 6, 1)
-    m.part("tail_end", "tail", (0, 6, 0), (0.5, 0, 0))
-    m.box("tail_end", "limb", -0.5, 0, -0.5, 1, 4, 1)
-    m.box("tail_end", "claw", -1.5, 4, -0.5, 3, 2, 1)
-    return m
-
-
 def wretch():
-    def skin(m, q):
-        c, _ = wretch_material(m, q)
-        return None if c is None else lit(c, q, 8.0, 28.0)
-
-    def glow_only(m, q):
-        c, is_lit = wretch_material(m, q)
-        return tuple(c) if c is not None and is_lit else None
+    """The Rift Wretch is drawn with the Rift's other creatures (rift_creature_art.rift_wretch)."""
+    import rift_creature_art as art
 
     uv = None
-    for suffix, colour in (("", skin), ("_glow", glow_only)):
-        m = wretch_model(colour)
+    for suffix in ("", "_glow"):
+        def colour(mm, q, glow=suffix):
+            c, shines = art.wretch_material(mm, q)
+            if c is None:
+                return None
+            if glow:
+                return tuple(c) if shines else None
+            return tuple(c) if shines else lit(tuple(c), q, 8.0, 28.0)
+
+        m = Model("wretch", (128, 128), 1, colour)
+        art.rift_wretch(m)
         if uv is None:
-            uv = pack(m.parts, 64, 64)
+            uv = pack(m.parts, 128, 128)
             write_java(ROOT / "src/main/java/com/mechanical/client/people/RiftWretchGeometry.java", "com.mechanical.client.people",
                        "RiftWretchGeometry", "scripts/gen_corrupt_waystone.py", [java_method("wretch", m.parts, uv, m.size)])
         save(paint(m.parts, uv, m.size), TEX / f"entity/rift_wretch{suffix}.png")
@@ -808,7 +732,6 @@ LANG = {
     "entity.mechanical.corrupt_watcher": "Stone Watcher",
     "entity.mechanical.corrupt_watcher.warden": "Warden of the Rift",
     "entity.mechanical.rift_wretch": "Rift Wretch",
-    "message.mechanical.corrupt_waystone.unstable": "The stone shudders under your hand. It is not stable enough to take you anywhere",
     "message.mechanical.corrupt_waystone.channeling": "The Watcher does not look away from the stone",
     "message.mechanical.corrupt_waystone.untouchable": "Your blow breaks on the Watcher's magic",
     "chat.mechanical.warden.warn": "Stand back! The stone is dangerous. Come no closer.",

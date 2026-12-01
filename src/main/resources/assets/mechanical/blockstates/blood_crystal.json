@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=south": [
+      {
+        "model": "mechanical:block/blood_crystal_crystal"
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "mechanical:block/blood_crystal_crystal",
+        "y": 90
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "mechanical:block/blood_crystal_crystal",
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "mechanical:block/blood_crystal_crystal",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -899,3 +899,22 @@ för en Gold, en Gold ger 9 Silver).
 | Moneychanger | växlar Copper ↔ Silver; köper Silver Nugget | köper Amber, Lead Ingot; säljer Coin Purse | växlar Silver ↔ Gold; köper Silver Ingot (3 Silver) | köper Gold Ingot (3 Gold), Gold Nugget, Ruby | säljer Flawless Sapphire, Flawless Ruby (2 Gold); köper Diamond (2 Gold), Emerald (1 Gold) |
 | Goldsmith | köper Silver Nugget, Rough Garnet; säljer Silver Ring | köper Rough Amber; säljer Silver Chain, Silver Ring Blank | köper Silver Ingot; säljer Gold Ring, Silver Necklace | köper Gold Ingot; säljer Gold Chain, Electrum Ring | säljer **Gold Ring med Flawless Ruby** (4 Gold), **Gold Necklace med Flawless Sapphire** (6 Gold), Electrum Necklace |
 | Minstrel | köper Sinew, Horn; säljer Bone Flute | köper Feather; säljer Signal Horn, Note Block | köper Swan Quill; säljer skivorna *cat*, *13* | köper Näckens sträng (Nacken String); säljer *mellohi*, *far* | säljer Jukebox (1 Gold), skivorna *otherside*, *wait* (2 Gold) |
+
+### Storage Barrel (stadens tunna)
+
+Städerna är möblerade med **Storage Barrel** i stället för vanliga Barrel, eftersom vanliga Barrel är fiskarens arbetsblock och gjorde alla till fiskare. Den ser ut och fungerar som en Barrel, men ger inget yrke. Recept (formlöst): 1 Barrel → 1 Storage Barrel, och 1 Storage Barrel → 1 Barrel.
+
+### Borgmästarens uppgifter
+
+| # | Uppgift | Krav | Belöning |
+|---|---------|------|----------|
+| 1 | Bread for the Winter | 64 Bread | 8 Silver Coins |
+| 2 | Clear the Roads | döda 30 monster inom 128 block från staden | 2 Gold Coins |
+| 3 | A Mason for the Wall | Masonry nivå 15 | 2 Gold Coins |
+| 4 | Mortar for the North Wall | 48 Lime Mortar | 3 Gold Coins |
+| 5 | Spears for the Gate Guard | 6 Iron Spears | 4 Gold Coins |
+| 6 | Captain of the Watch | Melee nivå 25 | Town Tabard |
+| 7 | The Mayor's Charger | Husbandry nivå 15 | Writ of the Mayor's Stable |
+| 8 | A Seal of Your Own | 1 Flawless Ruby, och staden räknar dig som vän | Town Signet |
+
+Skill-nivåerna räknas utan bonus från smycken. Varje stad har sin egen rad. Raden börjar om från början sedan v0.267.0.

@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:rift/all_materials",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:umbrite_harness"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:umbrite_harness"
+    },
+    "title": {
+      "translate": "advancements.mechanical.rift.harness.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.rift.harness.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

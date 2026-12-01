@@ -1,0 +1,148 @@
+{
+  "parent": "mechanical:wilderness/log_bridge",
+  "criteria": {
+    "stone_crossing": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:entity_properties",
+              "entity": "this",
+              "predicate": {
+                "minecraft:stepping_on": {
+                  "block": {
+                    "blocks": [
+                      "minecraft:cobblestone",
+                      "minecraft:cobblestone_slab",
+                      "minecraft:andesite",
+                      "minecraft:andesite_slab",
+                      "minecraft:stone_bricks",
+                      "minecraft:stone_brick_slab"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "type": "minecraft:any_of",
+              "terms": [
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -3,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -4,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -5,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -6,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -7,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -8,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -9,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -10,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -11,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                },
+                {
+                  "type": "minecraft:location_check",
+                  "offsetY": -12,
+                  "predicate": {
+                    "fluid": {
+                      "fluids": "#minecraft:water"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stone_crossing"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:stone_bricks"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.stone_crossing.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.stone_crossing.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

@@ -57,13 +57,14 @@ public class ChopWoodGoal extends Goal {
 
     /** The foot of a tree that grew: a column of one kind of log standing on soil, with natural (not placed) leaves round its top. */
     public static boolean naturalTrunk(Level level, BlockPos foot) {
-        BlockState s = level.getBlockState(foot);
+        BlockState s = com.mechanical.TreeCutBlock.logAt(level, foot);
         if (!s.is(BlockTags.LOGS) || !level.getBlockState(foot.below()).is(BlockTags.SUBSTRATE_OVERWORLD)) return false;
         BlockPos.MutableBlockPos top = foot.mutable();
-        for (int h = 0; h < 40 && level.getBlockState(top.above()).is(s.getBlock()); h++) top.move(Direction.UP);
+        for (int h = 0; h < 40 && com.mechanical.TreeCutBlock.logAt(level, top.above()).is(s.getBlock()); h++) top.move(Direction.UP);
         for (BlockPos p : BlockPos.betweenClosed(top.offset(-1, 0, -1), top.offset(1, 1, 1))) {
             BlockState n = level.getBlockState(p);
-            if (n.getBlock() instanceof LeavesBlock && !n.getValue(LeavesBlock.PERSISTENT)) return true;
+            // else a build under a crown would be walked to again and again
+            if (n.getBlock() instanceof LeavesBlock && !n.getValue(LeavesBlock.PERSISTENT)) return com.mechanical.TreeFelling.find(level, foot) != null;
         }
         return false;
     }
@@ -74,7 +75,7 @@ public class ChopWoodGoal extends Goal {
         ServerLevel level = (ServerLevel) mob.level();
         Neighbours.Settlement home = Settlements.of(mob);
         real = home != null && home.ware != null;
-        if (real && home.stock[Neighbours.Settlement.WOOD] >= Settlements.CAP[Neighbours.Settlement.WOOD]) return false; // the stores are full of wood
+        if (real && home.stock[Neighbours.Settlement.WOOD] >= Settlements.cap(home, Neighbours.Settlement.WOOD)) return false; // the stores are full of wood
         BlockPos c = mob.workCenter();
         int camp = mob.campRadius(), r = camp + RANGE;
         // felled trees lying about are hewn up first, from the crown end; never one someone is dragging or that lies in the camp
@@ -147,7 +148,7 @@ public class ChopWoodGoal extends Goal {
                     log.hewOff(level, i, axe);
                     for (var p : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, mob.getBoundingBox().inflate(24))) TribeVisits.award(p, "tribe_woodcutter");
                 }
-            } else if (s.is(BlockTags.LOGS)) fell(level, s, c); // it lies there now, to be cut up next
+            } else if (s.is(BlockTags.LOGS)) fell(level, c); // it lies there now, to be cut up next
             else if (s.getBlock() instanceof FallenLogBlock fallen) {
                 com.mechanical.TreeChopping.hewWhole(level, target, fallen.wood(), axe, null);
                 level.removeBlock(target, false);
@@ -160,7 +161,7 @@ public class ChopWoodGoal extends Goal {
             if (log != null) {
                 com.mechanical.FelledLogEntity.removeAt(level, target); // hewn up and carried off
             } else if (s.is(BlockTags.LOGS)) {
-                fell(level, s, c);
+                fell(level, c);
             } else if (s.getBlock() instanceof FallenLogBlock) {
                 level.removeBlock(target, false); // hewn up and carried off
             }
@@ -170,12 +171,11 @@ public class ChopWoodGoal extends Goal {
     }
 
     /** A real tree comes down like when a player fells it, falling away from the woodcutter. */
-    private void fell(ServerLevel level, BlockState s, Vec3 c) {
+    private void fell(ServerLevel level, Vec3 c) {
         var tree = com.mechanical.TreeFelling.find(level, target);
         if (tree != null && tree.logs().stream().allMatch(mob::outsideCamp)) { // never a tree grown into the camp's wall
             net.minecraft.core.Direction away = net.minecraft.core.Direction.getApproximateNearest(c.x - mob.getX(), 0, c.z - mob.getZ());
-            com.mechanical.TreeFelling.fell(level, target, tree, away, mob, mob.getMainHandItem());
-            PlantGoal.replant(level, target, s); // a new tree for the one taken
+            PlantGoal.fellAndReplant(level, target, tree, away, mob, mob.getMainHandItem()); // a new tree for the one taken
             level.playSound(null, target, net.minecraft.sounds.SoundEvents.WOOD_BREAK, SoundSource.NEUTRAL, 1.2F, 0.6F);
         }
     }

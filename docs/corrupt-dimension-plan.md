@@ -1,6 +1,32 @@
 # TODO #19: Corrupt Waystone-dimensionen (The Rift)
 
-Kravtexten står i `docs/TODO BIG` (#19). Inget är byggt än. Namn på block, items och monster är förslag.
+Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är förslag.
+
+## Status
+| Fas | Läge |
+|---|---|
+| 0. Watchernas och pylonernas färger | Klar, v0.260.1 |
+| 1. Dimensionen och reglerna | Klar i v0.261.0. Himlen klar i v0.264.0, shaders stängs av därinne |
+| 2. Ichor, himmel, ljus, dimma, ljud | Klar, v0.265.0 (bilder utan shaders: `docs/shots/rift_ichor.png`) |
+| 3. Blocken | Klar, v0.273.0 (65 block, rödorange blockljus; ljustest i spelet: `docs/shots/rift_blocks_game_*.png`) |
+| 4. Ön, zon 1 till 3 och vägen | Klar, v0.274.0. `scripts/gen_rift_island.py` bygger ön och kontrollerar att hela vägen går att gå. Bilder: `docs/shots/rift_island_*.png` |
+| 5. Borgen och bossrummet | Klar, v0.277.0 (`scripts/rift_keep_inside.py`). Gångkontrollen går hela vägen till tronen och tillbaka; platser utan väg hem sparas och spelet drar tillbaka den som hamnar där. Insidan är inte granskad i spelet än |
+| 6. Monstren, quest 6 till 9, portar, Lost Watcher, loot | Klar, v0.280.0 |
+| 7. Bossen | Klar, v0.281.0 (`rift/RiftBoss`). Sedd i spelet stillastående; striden inte provspelad |
+| 8. Vinsten | Klar, v0.281.0 (`rift/RiftVictory`) |
+| 9. Spridningen | Klar, v0.281.0 (`rift/RiftStones`) |
+| 10. Stenens fall | Klar, v0.281.0 (`rift/RiftStones`). Fallscenen inte sedd i spelet |
+
+**Varelserna omgjorda (v0.284.0):** efter användarens varning om Elkwight (första versionen fick göras om) har alla
+fem fått nya modeller och handmålade material (`scripts/rift_creature_art.py`), och bossens huvud har djup.
+Granskade från fem håll med `scripts/model_preview.py` och i spelet (`docs/shots/rift_creatures.png`).
+
+**Kvar efter fas 10:** musiken (väntar på mp3-filen), idén om en ankomstscen (inte beslutad), Waystone Amulet och
+genomgången av Watcher-belöningarna, genvägen med kedjehiss, och trappor/portar att finslipa efter provspelning.
+
+Fas 1: kod i `rift/` (`Rift`, `RiftData`, `RiftTest`), data i `scripts/gen_rift.py`. Dimensionen är provad i en
+värld som skapades innan den fanns. Gametestservern har inga datapack-dimensioner, så `RiftTest` kör reglerna i
+Nether som ersättning. Corrupt-nivån per död räknas först i fas 9.
 
 ## Finns redan
 - Corrupt Waystone, ringen av Stone Watchers, The Warden och Rift Wretch (`CorruptWaystones`, `CorruptWatcher`).
@@ -10,7 +36,7 @@ Kravtexten står i `docs/TODO BIG` (#19). Inget är byggt än. Namn på block, i
 
 ## Watcherna vid Corrupt Waystone (nytt utseende)
 **Byggt i v0.260.1** (bilder utan shaders: `docs/shots/corrupt_watcher_colors.png`). Kvar: kontroll med shaders.
-**Öppen fråga:** ska obeliskerna (pylonerna) och deras kristaller också få Watchernas färger?
+**Beslut:** obeliskerna och deras kristaller har också biomets färger, med samma dragkamp i strålarna (byggt).
 
 Just nu ser ringen ut att höra till det röda "laget". De ska tydligt kämpa **mot** stenen.
 
@@ -34,29 +60,15 @@ Just nu ser ringen ut att höra till det röda "laget". De ska tydligt kämpa **
 - Fast tid, inget väder. Årstider, klimat/frost på block, djupkyla, vanliga mob-spawns, caravans och
   kalender-HUD stängs av här.
 
-## Iris-shaders (krav)
-Dimensionen ska vara snygg både utan och med shaders. Målet är det som Mechanical-instansen kör: Iris 1.11.7
-och Complementary Reimagined r5.9.3 + Euphoria Patches 1.10.5.
+## Iris-shaders
+**Beslut 2026-11-30:** moden **stänger av shaders i Rift** och slår på dem igen utanför (`rift/ShaderHold`,
+`client/RiftShaders`, via Iris API, utan beroende till Iris).
 
-**Problemet:** paketets `dimension.properties` ger alla okända dimensioner overworld-shaders (`dimension.world0=*`).
-Då ritar shadern sin egen himmel med sol, måne och moln, och modens himmel kan försvinna. Namn som innehåller
-`end` får i stället End-shaders.
+Skälet: provat med Complementary Reimagined i Mechanical-instansen. Paketet ritar himlens geometri som rent ljus
+(förstärkt och adderat), så tornen, den svarta röken och pupillen försvann, och paketets egna moln lades ovanpå.
+`rift_end` är borttagen och dimensionen heter `mechanical:rift`.
 
-Vägar att prova, i den här ordningen:
-1. **Ögat och himlens delar ritas som lysande geometri i världen**, så att shadern ritar dem som vanliga objekt.
-2. **End-shaders** genom namnet på dimensionen: ingen sol eller måne, men paketets egna End-färger. Namnet går
-   inte att byta efter att öar har skapats, så det måste väljas i fas 1.
-3. **Reserv:** moden upptäcker att shaders är på (Iris API) och anpassar sin egen ritning.
-
-Moden ändrar och skickar inte med någon version av shaderpaketet. Andra paket testas inte och lovas inte.
-
-**Provat 2026-11-30:** dev-klienten laddar Iris, Sodium och shaderpaketet, men Iris kraschar när världen ritas
-(`Missing uniform InSampler` i `CenterDepthSampler`). Orsaken är inte utredd. Tills den är det tas shaderbilder i
-Mechanical-instansen.
-
-Prototypen görs **i fas 1**, med bilder med shaders av och på, innan något annat byggs på dimensionen. Samma två
-bilder ingår sedan i godkännandet av Ichor, block, borg och boss (även att Ichor och lysande block ser rätt ut).
-Strålarna i fas 0 kontrolleras också med shaders på.
+Konsekvens: bilder till godkännandet av Ichor, block, borg och boss tas utan shaders.
 
 ## Regler på ön
 | Regel | Lösning |
@@ -68,12 +80,34 @@ Strålarna i fas 0 kontrolleras också med shaders på.
 | Nödutgång | `/rift leave <spelare>` för op, om någon fastnar av en bugg |
 
 ## Himlen
+**Inspiration: Oblivion-världarna.** Prototyp i v0.262.0 (`client/RiftSky`, `scripts/gen_rift_sky.py`, bild utan
+shaders: `docs/shots/rift_sky.png`). Allt ritas som lysande geometri runt kameran.
+- **Gräns:** himlen ligger på 0,8 av renderingsavståndet (längre ut döljer spelets dimma den), så den skymmer
+  mark längre bort än så. Måste lösas innan den 500 block långa ön byggs (fas 4).
+
 Ingen sol eller måne. Ett stort **öga** på himlen vars pupill följer spelaren och som ibland blinkar.
 Mörkröd himmel med långsamt virvlande moln och röd dimma vid havet. Skymningsljust, plus lysande
 sprickor, lyktor, kristaller och svampar. Ögat ska fungera med Iris-shaders.
 
 ## Ön
-En enda tydlig väg, ungefär 500 block, med havet och höga väggar som gränser. Svårare för varje zon.
+**Godkänd form (2026-11-30):** karta `docs/concept/rift_map.png` och sidovy `docs/concept/rift_side.png`
+(ritas av `scripts/draw_rift_concept.py`, samma siffror styr båda).
+
+- Ön är ungefär 600 × 225 block och huvudvägen ungefär 1080 block. Ankomsten ligger i söder, så att man går
+  mot Ögat hela vägen. Havet och höga väggar är gränser. Svårare för varje zon.
+- **Enorm borg:** ringmur, Great Hall, skattkammare, kapell, East Tower, High Bridge och The Great Tower. Tronen
+  ligger 180 block över Ichor och spirorna når 250.
+- **Höjden** (användarens idé: sänk Ichor): havet sänks från y 96 till y 32 och världen höjs från 256 till 320.
+  Det ger 288 block över havet i stället för 160. Görs före fas 4. Redan skapade Rift-chunks behåller det gamla
+  havet, så testvärldar som varit i Rift får ta bort dimensionens regionfiler.
+- **På långt håll:** från stranden är det drygt 500 block till tronen, längre än riktiga block syns. Borgen ritas
+  därför som en siluett i himlen som lämnar över till de riktiga blocken när man närmar sig. Löser också att
+  himlen annars döljer mark långt bort.
+- **Landmärken:** Fallen Colossus (stranden), Hanging Stone (broarna), Bell Tower (staden), Great Tower.
+- **Beslut: Ögat hänger över borgen.** Borgen byggs norr om ankomsten, med The Great Tower rakt under Ögat.
+  I spelet siktar Ögat på tornets plats och stiger när man närmar sig, så att borgen aldrig skymmer det
+  (v0.265.2, `RiftSky`: `KEEP_NORTH` och `KEEP_SPIRES` ska stämma med bygget i fas 4–5).
+- **Byggd i v0.292.0** (`rift/RiftLift`, bild `docs/shots/rift_lift.png`). **Beslut: kedjehiss** från ankomsten upp till foten av borgen. Låses upp uppifrån och består mellan försöken.
 
 | Zon | Innehåll | Nya monster |
 |---|---|---|
@@ -85,6 +119,59 @@ En enda tydlig väg, ungefär 500 block, med havet och höga väggar som gränse
 
 Nya block (tyngd på brick): Riftbrick i flera varianter (vanlig, sprucken, huggen, rune), trappor, slabs,
 väggar, pelare, galler, kedjor, Blood Lantern, Eye Sconce och svart marksten.
+
+## Blocken och utseendet (fas 3, godkänt och byggt)
+**Ljustestet 2026-12-01:** Outer Ward och borgens port byggdes upp i spelet block för block ur konceptscenen
+(410 000 block, utan stora kedjor och glödpartiklar). 26.3 har `minecraft:visual/block_light_tint`, så blockljuset i
+Rift tonas rödorange, och konceptbildernas strålkastare ersätts av osynliga `minecraft:light`-block. Testklienten höll
+runt 118 FPS (tak 120) med 32 chunks. Ögat och himlen i spelet ser starkare ut än i förhandsbilderna. Testet lade
+tillfälligt Ichor på y 32 och höjde världen till 320 (ska göras på riktigt före fas 4).
+Konceptbilder i `docs/concept/`, ritade av `scripts/draw_rift_blocks.py` (med `rift_mock.py`, `rift_pixels.py`,
+`rift_textures_extra.py`). Det är förhandsbilder med utkast till texturer, inte skärmdumpar, och inget finns i moden än.
+Bilder: `rift_blocks.png`, `rift_reliquary.png`, `rift_arrival.png`, `rift_zone1_ashen_shore.png` till
+`rift_zone5_throne.png`.
+
+- **Krav 2026-11-30:** inte samma block över allt, lägg tid på detaljer. Det ska se **episkt** ut när man kommer in,
+  och lite läskigt.
+- **Variation:** flera viktade varianter per textur. Vädring när ön byggs: grundsten nederst, järnband, röd fukt
+  nära Ichor, sot högt upp, sprickor och blod i klungor, aska på avsatser, lagrade klippor, trasig stenläggning.
+- **Ankomsten:** Bone Road in under ett jätteskelett med besten skalle bredvid, två jättelika huvförsedda väktare
+  med glödande ögon och svarta runsvärd, Ash Gate, borgen med kedjor upp i himlen, fastkedjade svävande klippor,
+  Ögat. Bilden är hoptryckt: i spelet ligger borgen drygt 500 block bort (kräver siluetten, se "Ön").
+- **Chain Bridges:** raka stenbroar på breda valv med pirar, banér och hängande burar.
+- **Borgen** (förlaga för bygget i fas 4–5: `scripts/rift_keep.py` och `rift_keep_detail.py`, i full storlek efter
+  kartan; bilder `rift_zone4_black_keep.png` och `rift_keep_gate.png`). **Krav 2026-11-30:** den får inte bli en svart
+  tegelklump. Material per byggnadsdel: Rift Trimstone runt hörn, fönster och avsatser, Bloodslate Shingles på taken,
+  Bloodstone Brick i salarna, Old Gilt på spirorna. Porten är ett gap med huggtänder under ett jätteöga. Dessutom
+  rosettfönster formade som ögon, hörntorn, takkupor, nischer med väktare, vattenkastare med Ichor, gallerier och
+  stöttor på Great Tower, banér, Ichor-fall nedför klippan och kedjor upp i skyn.
+- **Tronen** har inte fått samma detaljarbete än.
+- **De stora kedjorna** går inte att bygga med block (sneda block nuddar bara varandra). I spelet: två fästblock och
+  en renderare som ritar länkarna mellan dem. Ingen kollision. Lodräta små kedjor är vanliga block.
+- **Byggd i v0.290.0** (`client/RiftArrival`, bilder `docs/shots/rift_arrival_scene.png`): en ankomstscen första sekunderna: skärmen mörknar, ett dovt dån, Ögat öppnas och
+  fäster blicken på spelaren, titeln "The Rift", musiken börjar.
+
+## Musik (önskemål 2026-11-30)
+**Byggd i v0.291.0** (`client/RiftMusic`). Filen ligger inte i git, bara på disk. En egen låt (från användaren) spelas i loop så länge man är i Rift, under reglaget **Jukebox/Note Blocks**
+(`SoundSource.RECORDS`). Görs om till `.ogg` med `ffmpeg`, spelas strömmad, spelets bakgrundsmusik tystas därinne
+och låten tonas ut när man går ut. Väntar på filen. Den följer med i jar-filen som sprids via sidan, så den måste
+få spridas.
+
+## Loot
+**Krav:** det finns loot på ön, i ett **nytt block** (ingen kista) som öppnas med högerklick.
+
+**Beslut 2026-11-30, innehållet:** massor av nya items som bara finns här inne. Vanligast är råvaror till magi,
+vapen, gemstones och så vidare. **Rare:** en ny metall. **Ultra rare:** unika vapen, rustningar, magistavar och så
+vidare. Listan och chanserna tas fram när looten byggs.
+
+**Beslut:** egen loot per spelare. Namn och detaljer nedan är förslag:
+- Namn **Rift Reliquary**: ett skrin av svart tegel med ett stängt öga som sigill. Vid högerklick öppnar sig ögat,
+  locket glider undan och det lyser inifrån.
+- Går inte att bryta eller flytta.
+- Varje spelare får sin egen loot ur varje skrin, så att ingen i stammen blir utan.
+- Ett skrin ger vanlig loot en gång per spelare. Att dö och gå in igen fyller inte på det.
+- Seal Fragments (quest 8) och The Warden's Lost Sigil (quest 9) ligger i egna skrin.
+- Vad skrinen innehåller bestäms zon för zon, bättre längre in.
 
 ## Bossen: The Sunless One
 Ett stort monster vars huvud är ett öga som lyser som en sol. Svår, och skalas efter antal spelare inne.
@@ -172,6 +259,9 @@ emot inlämningar och öppnar vägen vidare. Varje quest hör till en zon och ö
 | 9 | The Black Keep | Ta **The Warden's Lost Sigil** i borgens skattkammare | Tronrummet |
 | 10 | Throne of the Eye | Döda The Sunless One | Vägen ut |
 
+- **The Lost Watcher ser uppgiven ut** (önskemål 2026-11-30, litet sidosteg senare): till exempel nere på knä.
+  Den visar questlinjen och säger att enda vägen ut ligger i slutet av vägen. Den säger också att varje gång Ögat
+  tar någon (någon dör därinne) växer waystonens kraft i overworld (berättarrösten för corrupt-nivåerna, fas 9).
 - Framsteg och öppnade portar delas av stammen och består mellan försöken.
 - Quest-items går till graven med resten om man dör, och går att lämna in vid nästa försök.
 - Eftersom quest 9 öppnar tronrummet kan ingen döda bossen innan quest 6 till 9 är klara.
@@ -187,10 +277,13 @@ Alla Stone Watcher-items ses över tillsammans senare. Ett önskemål redan nu:
   kartan (M), även utanför det man har sett eller har laddat.
 - Förslag: servern räknar ut platserna (världens par från seeden och de handsatta länkarna) och skickar bara
   dem till den som bär amuletten.
-- **Beslut:** den är en quest-belöning. Vilket quest bestäms när belöningarna gås igenom.
+- **Beslut:** den är en quest-belöning. **Byggd i v0.289.0** som belöning för quest 5.
 - **Beslut:** Corrupt Waystones syns också, med en egen röd markör.
 
 ## Att gå igenom
+- **Beslut 2026-12-01 (byggt i v0.293.0):** quest 6 = 1 Ancient Amber + 3 Rough Bleedstone; quest 7 = 2 Rough
+  Duskglass + 4 Umbrite Nugget; quest 8 = 1 Umbrite Ingot + 3 Runed Shard + 8 Gold Coin. Quest 1 till 5, 9 och 10
+  är oförändrade. Testkommando för operatörer: `/rift ready` räknar quest 1 till 5 som klara för stammen.
 - Belöningarna för quest 6 till 9. Förslag: behåll dagens (Ancient Amber, 10 guldmynt, 8 Homeward Rune och
   8 guldmynt, Watcher's Heart). Rörs inte förrän vi gått igenom dem.
 - Uppgifter och antal i tabellen ovan.

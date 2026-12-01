@@ -49,6 +49,8 @@ public final class Gemstones {
     static final String[] CRYSTALS = {"clear_quartz", "rose_quartz", "citrine", "smoky_quartz", "aquamarine", "fluorite", "celestine",
             "moonstone", "tourmaline"};
     static final String[] PEBBLES = {"agate", "jasper", "carnelian", "chalcedony", "bloodstone"};
+    /** Found only in the Rift (rift/RiftItems): no ore or crystal blocks, the stones come from its loot. */
+    static final String[] RIFT = {"bleedstone", "duskglass", "grave_onyx", "eyestone"};
     /** Vanilla gems that are found rough too (their ores and the Amethyst Cluster drop the Rough gem) and what they cut into. */
     static final java.util.Map<String, Item> VANILLA = java.util.Map.of("diamond", Items.DIAMOND, "emerald", Items.EMERALD, "amethyst", Items.AMETHYST_SHARD);
     /** Chance that an abrasive of the gem's own tier (only just hard enough) cracks it into a Flawed gem. */
@@ -92,6 +94,7 @@ public final class Gemstones {
             crystal("medium_" + gem + "_crystal", 5, 10, moon ? 5 : 2, SoundType.LARGE_AMETHYST_BUD);
             crystal("large_" + gem + "_crystal", 7, 10, moon ? 7 : 4, SoundType.AMETHYST_CLUSTER);
         }
+        for (String gem : RIFT) gem(gem);
         for (String gem : PEBBLES) {
             gem(gem);
             BLOCKS.registerBlock("loose_" + gem, RockBlock::new, p -> p

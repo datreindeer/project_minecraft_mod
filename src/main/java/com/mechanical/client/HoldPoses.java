@@ -156,7 +156,7 @@ public final class HoldPoses {
      * {@link FirstPersonHolds}; null: vanilla's - the tongs' grip is drawn there by item), or null for vanilla's.
      */
     private static @Nullable Held extensionsFor(Item item) {
-        if (item == Mechanical.WALKING_STAFF.get() || item == Mechanical.ELDERS_STAFF.get() || item == com.mechanical.people.OakFolk.VERDANT_STAFF.get()) return extensions(STAFF_POSE, Fp.STAFF);
+        if (item == Mechanical.WALKING_STAFF.get() || item == Mechanical.ELDERS_STAFF.get() || item == com.mechanical.people.OakFolk.VERDANT_STAFF.get() || item instanceof com.mechanical.rift.RiftItems.Staff) return extensions(STAFF_POSE, Fp.STAFF);
         if (item == Mechanical.BARK_BASKET.get()) return extensions(BASKET_POSE, Fp.BASKET);
         if (item == BronzeTools.BRONZE_TONGS.get() || item == com.mechanical.Smithing.IRON_TONGS.get()) return extensions(TONGS_POSE, null); // tags aren't bound yet here
         if (item instanceof com.mechanical.WaterJugItem) return extensions(BUCKET_POSE, Fp.BUCKET);
@@ -170,7 +170,8 @@ public final class HoldPoses {
                 || item == BronzeTools.BRONZE_QUARRY_HAMMER.get() || item == com.mechanical.Smithing.STEEL_QUARRY_HAMMER.get()
                 || item == Mechanical.FLINT_AXE.get() || item == Mechanical.CRUDE_STONE_AXE.get() || item == com.mechanical.Bronze.BRONZE_AXE.get())
             return extensions(SHOULDER_POSE, Fp.SHOULDER);
-        if (item == Mechanical.FLINT_SPEAR.get() || item == com.mechanical.Bronze.BRONZE_SPEAR.get() || item == com.mechanical.Smithing.STEEL_SPEAR.get())
+        if (item == Mechanical.FLINT_SPEAR.get() || item == com.mechanical.Bronze.BRONZE_SPEAR.get() || item == com.mechanical.Smithing.STEEL_SPEAR.get()
+                || item == com.mechanical.rift.UmbriteGear.SPEAR.get())
             return extensions(SPEAR_LOW_POSE, e -> e.isCrouching() && !e.isUsingItem(), Fp.SPEAR_LOW); // otherwise vanilla's spear poses
         if (item instanceof com.mechanical.BoneHookRodItem) return extensions(ROD_POSE, null);
         if (item instanceof com.mechanical.PanItem) return extensions(PAN_POSE, LivingEntity::isUsingItem, Fp.PAN);

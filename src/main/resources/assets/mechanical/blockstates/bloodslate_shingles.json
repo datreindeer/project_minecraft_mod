@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/bloodslate_shingles_0"
+      },
+      {
+        "model": "mechanical:block/bloodslate_shingles_1"
+      },
+      {
+        "model": "mechanical:block/bloodslate_shingles_2"
+      }
+    ]
+  }
+}

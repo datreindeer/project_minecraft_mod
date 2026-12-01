@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Landmarks extends SavedData {
-    /** One place: kind (tribe_village, ancient_oak, waystone) and block x, z. */
+    /** One place: kind (tribe_village, ancient_oak, waystone, town) and block x, z. */
     public record Mark(String kind, int x, int z) {
         static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("kind").forGetter(Mark::kind),
@@ -78,6 +78,10 @@ public final class Landmarks extends SavedData {
                 StructurePiece piece = start.getPieces().getFirst();
                 if (piece instanceof TribeVillageStructure.Piece v) FOUND.add(new Mark("tribe_village", v.centre().getX(), v.centre().getZ()));
                 if (piece instanceof AncientOakStructure.Piece oak) FOUND.add(new Mark("ancient_oak", oak.foot().getX(), oak.foot().getZ()));
+                if (piece instanceof com.mechanical.worldgen.MedievalTownStructure.Piece) { // a town: its sign in the middle of its outline (Villages)
+                    BlockPos c = start.getBoundingBox().getCenter();
+                    FOUND.add(new Mark("town", c.getX(), c.getZ()));
+                }
             });
             CHECK.add(event.getChunk().getPos());
         });

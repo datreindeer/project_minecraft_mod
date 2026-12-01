@@ -49,8 +49,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class OakQuests extends SavedData {
-    /** What a quest asks: items handed in, waystone pairs travelled, or large wild game butchered. */
-    public enum Task { BRING, PAIRS, BUTCHER, BOSS }
+    /** What a quest asks: items handed in, waystone pairs travelled, large wild game butchered, monsters slain or a skill level (the mayor's). */
+    public enum Task { BRING, PAIRS, BUTCHER, BOSS, SLAY, SKILL, BEACONS }
 
     /** One quest: {@code count} of its task (for {@link Task#BRING} of {@code item}, else that is just its icon); get {@code rewards}. */
     public record Quest(String id, Task task, Supplier<? extends Item> item, int count, List<Supplier<ItemStack>> rewards) {
@@ -86,11 +86,15 @@ public final class OakQuests extends SavedData {
             new Quest("amethysts", rare("flawless_amethyst"), 4, List.of(give(StoneWatchers.WAYFINDER_EYE, 1))),
             new Quest("hunt", Task.BUTCHER, () -> Mechanical.FLINT_KNIFE.get(), 10, List.of(give(Coins.GOLD_COIN, 5))),
             new Quest("embers", rare("wisp_ember"), 8, List.of(give(StoneWatchers.HOMEWARD_RUNE, 3))),
-            new Quest("string", rare("nacken_string"), 1, List.of(give(StoneWatchers.HOMEWARD_RUNE, 5))), // one a year per player (Nacken#gift)
-            new Quest("crowns", () -> Wildlife.GIANT_ANTLER.get(), 4, List.of(give(() -> AncientOak.ANCIENT_AMBER.get().asItem(), 1))),
-            new Quest("wyrm", rare("lindworm_heart"), 2, List.of(give(Coins.GOLD_COIN, 10))),
-            new Quest("diamonds", rare("flawless_diamond"), 4, List.of(give(StoneWatchers.HOMEWARD_RUNE, 8), give(Coins.GOLD_COIN, 8))),
-            new Quest("wight", rare("elkwight_hide"), 1, List.of(give(StoneWatchers.WATCHERS_HEART, 1))),
+            new Quest("string", rare("nacken_string"), 1, List.of(give(StoneWatchers.WAYSTONE_AMULET, 1), give(StoneWatchers.HOMEWARD_RUNE, 5))), // one a year per player (Nacken#gift)
+            // trials 6 to 9 lie inside the Rift: each opens the gate after it (rift/RiftQuests)
+            new Quest("rift_embers", () -> com.mechanical.rift.RiftQuests.EMBER_SHARD.get(), 12,
+                    List.of(give(() -> AncientOak.ANCIENT_AMBER.get().asItem(), 1), give(rare("rough_bleedstone"), 3))),
+            new Quest("rift_beacons", Task.BEACONS, () -> com.mechanical.rift.RiftQuests.beaconIcon(), 4, List.of(give(rare("rough_duskglass"), 2), give(rare("umbrite_nugget"), 4))),
+            new Quest("rift_seals", () -> com.mechanical.rift.RiftQuests.SEAL_FRAGMENT.get(), 3,
+                    List.of(give(rare("umbrite_ingot"), 1), give(rare("runed_shard"), 3), give(Coins.GOLD_COIN, 8))),
+            new Quest("rift_sigil", () -> com.mechanical.rift.RiftQuests.WARDEN_SIGIL.get(), 1,
+                    List.of(give(StoneWatchers.WATCHERS_HEART, 1))),
             // shortcut: nothing completes BOSS yet. The boss behind the Corrupt Waystone and its reward (two stable
             // waystones) come with that dimension: complete the quest from its death and fill in the rewards then
             new Quest("rift", Task.BOSS, () -> com.mechanical.worldgen.CorruptWaystones.STONE.get().asItem(), 1, List.of()));
@@ -171,6 +175,26 @@ public final class OakQuests extends SavedData {
         set(Line.OAK, player, p);
     }
 
+    /** For /rift ready: the player's tribe has the first five trials behind it, so the corrupt stone lets it through.
+     * False if it is already that far or further, and then nothing is touched. */
+    public static boolean skipToRift(Player player) {
+        int first = 0;
+        while (!WATCHER_QUESTS.get(first).id().startsWith("rift_")) first++;
+        if (of(Line.WATCHERS, player).stage() >= first) return false;
+        set(Line.WATCHERS, player, new Progress(first, 0, false));
+        return true;
+    }
+
+    /** The last trial: the lord of the other side is dead, and the player's tribe has walked home. */
+    public static void completeRift(Player player) {
+        Progress p = of(Line.WATCHERS, player);
+        if (p.stage() != WATCHER_QUESTS.size() - 1) return;
+        set(Line.WATCHERS, player, new Progress(p.stage() + 1, 0, false));
+        Tribe.of(Tribe.WATCHERS).addReputation(player, STANDING_PER_QUEST);
+        player.sendSystemMessage(Component.translatable("message.mechanical.watcher_quest.done",
+                Component.translatable("quest.mechanical.watcher.rift")));
+    }
+
     /** A hostile standing with the Oak Folk: their quest line is closed to this player's tribe for good. */
     static void close(Player player) {
         if (!(player.level() instanceof ServerLevel)) return;
@@ -218,6 +242,8 @@ public final class OakQuests extends SavedData {
 
     /** How far {@code player} has come on {@code q}: pairs are their own travels, the rest is the shared progress. */
     private static int done(Quest q, Progress p, Player player) {
+        if (q.task() == Task.BEACONS && player instanceof ServerPlayer sp)
+            return Math.min(q.count(), com.mechanical.rift.RiftQuests.beaconsLit(sp));
         return q.task() == Task.PAIRS ? Math.min(q.count(), com.mechanical.worldgen.Waystones.pairsUsed(player)) : p.delivered();
     }
 

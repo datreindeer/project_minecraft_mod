@@ -101,6 +101,12 @@ public final class EarthBlocks {
     public static final DeferredBlock<SlabBlock> PACKED_SAND_SLAB = slab("packed_sand_slab", PACKED_SAND);
     public static final DeferredBlock<Block> PACKED_RED_SAND = block("packed_red_sand", Block::new, soil(MapColor.COLOR_ORANGE, 0.6F, SoundType.SAND));
     public static final DeferredBlock<SlabBlock> PACKED_RED_SAND_SLAB = slab("packed_red_sand_slab", PACKED_RED_SAND);
+    // the worldgen roads' own earth (worldgen.Trails): coarse dirt and packed mud trodden hard, with pebbles, hoof prints,
+    // roots and cracks on faces picked at random per block
+    public static final DeferredBlock<Block> TRODDEN_EARTH = block("trodden_earth", Block::new, soil(MapColor.DIRT, 0.6F, SoundType.GRAVEL));
+    public static final DeferredBlock<SlabBlock> TRODDEN_EARTH_SLAB = slab("trodden_earth_slab", TRODDEN_EARTH);
+    public static final DeferredBlock<Block> TRODDEN_MUD = block("trodden_mud", Block::new, soil(MapColor.DIRT, 1.0F, SoundType.PACKED_MUD));
+    public static final DeferredBlock<SlabBlock> TRODDEN_MUD_SLAB = slab("trodden_mud_slab", TRODDEN_MUD);
     private static final Supplier<Properties> PACKED_SNOW_LIKE = () -> Properties.of().mapColor(MapColor.SNOW).strength(0.4F).sound(SoundType.SNOW).randomTicks();
     public static final DeferredBlock<PackedSnowBlock> PACKED_SNOW = block("packed_snow", PackedSnowBlock::new, PACKED_SNOW_LIKE);
     public static final DeferredBlock<PackedSnowBlock.Slab> PACKED_SNOW_SLAB = block("packed_snow_slab", PackedSnowBlock.Slab::new, PACKED_SNOW_LIKE);

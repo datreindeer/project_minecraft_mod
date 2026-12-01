@@ -1,0 +1,22 @@
+{
+  "type": "mechanical:rift",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "mechanical:rift",
+      "features": false,
+      "lakes": false,
+      "structure_overrides": [],
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 24
+        },
+        {
+          "block": "mechanical:ichor",
+          "height": 8
+        }
+      ]
+    }
+  }
+}

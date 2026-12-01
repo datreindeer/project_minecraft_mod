@@ -241,8 +241,9 @@ public class OakQuestScreen extends Screen {
             Component name = q.rewards().get(0).get().getHoverName();
             graphics.textWithWordWrap(font, name, rx + 2, cy + (font.width(name) > nw ? 15 : 20), nw, TEXT);
         } else { // several: one short name a line beside the slots
-            for (int n = 0; n < Math.min(2, q.rewards().size()); n++)
-                graphics.text(font, font.substrByWidth(q.rewards().get(n).get().getHoverName(), nw).getString(), rx + 2, cy + 15 + n * 9, TEXT, false);
+            int lines = Math.min(3, q.rewards().size()), first = lines > 2 ? 13 : 15;
+            for (int n = 0; n < lines; n++)
+                graphics.text(font, font.substrByWidth(q.rewards().get(n).get().getHoverName(), nw).getString(), rx + 2, cy + first + n * 9, TEXT, false);
         }
         if (done) graphics.text(font, Component.translatable(gui("received")), c2 + 5, cy + CARD_H - 10, DONE, false);
     }

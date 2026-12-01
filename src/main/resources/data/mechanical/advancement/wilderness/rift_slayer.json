@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/rift_enter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:eye_core"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.rift_slayer.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.rift_slayer.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

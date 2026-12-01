@@ -25,6 +25,10 @@
     "mechanical:rough_bloodstone",
     "mechanical:rough_diamond",
     "mechanical:rough_emerald",
-    "mechanical:rough_amethyst"
+    "mechanical:rough_amethyst",
+    "mechanical:rough_bleedstone",
+    "mechanical:rough_duskglass",
+    "mechanical:rough_grave_onyx",
+    "mechanical:rough_eyestone"
   ]
 }

@@ -1,0 +1,74 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/trodden_mud_0",
+        "weight": 4
+      },
+      {
+        "model": "mechanical:block/trodden_mud_0",
+        "y": 90,
+        "weight": 4
+      },
+      {
+        "model": "mechanical:block/trodden_mud_0",
+        "y": 180,
+        "weight": 4
+      },
+      {
+        "model": "mechanical:block/trodden_mud_0",
+        "y": 270,
+        "weight": 4
+      },
+      {
+        "model": "mechanical:block/trodden_mud_1"
+      },
+      {
+        "model": "mechanical:block/trodden_mud_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/trodden_mud_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/trodden_mud_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/trodden_mud_2",
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/trodden_mud_2",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/trodden_mud_2",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/trodden_mud_2",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/trodden_mud_3"
+      },
+      {
+        "model": "mechanical:block/trodden_mud_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/trodden_mud_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/trodden_mud_3",
+        "y": 270
+      }
+    ]
+  }
+}

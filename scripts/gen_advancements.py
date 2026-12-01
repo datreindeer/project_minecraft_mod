@@ -140,6 +140,16 @@ def log_bridge():
         {"type": "minecraft:any_of", "terms": [water(-2), water(-3)]}]}}}}
 
 
+def stone_crossing():
+    """The player on a bridge's paving (cobble, andesite or stone brick, whole or half) with water 3 to 12 blocks below."""
+    water = lambda dy: {"type": "minecraft:location_check", "offsetY": dy, "predicate": {"fluid": {"fluids": "#minecraft:water"}}}
+    deck = ["minecraft:cobblestone", "minecraft:cobblestone_slab", "minecraft:andesite", "minecraft:andesite_slab",
+            "minecraft:stone_bricks", "minecraft:stone_brick_slab"]
+    return {"stone_crossing": {"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:all_of", "terms": [
+        {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:stepping_on": {"block": {"blocks": deck}}}},
+        {"type": "minecraft:any_of", "terms": [water(-dy) for dy in range(3, 13)]}]}}}}
+
+
 def under_arch():
     """The player under a natural rock arch: rock 3-7 blocks over the feet, rock on both sides 2-6 blocks off, and open sky
     3 blocks ahead and behind (so not in a cave or under an overhang), the way through running east-west or north-south."""
@@ -188,6 +198,17 @@ def above_y(y):
     return {"above": {"trigger": "minecraft:location", "conditions": {"player": {
         "type": "minecraft:entity_properties", "entity": "this",
         "predicate": {"minecraft:location": {"position": {"y": {"min": y}}}}}}}}
+
+
+def in_hall():
+    """The player in a great cave hall (gen_cave_landmarks.py): under ground (no sky, below y 30), with open air 6, 10 and
+    14 blocks over the head and 8 blocks off to all four sides, which ordinary caves don't have."""
+    air = lambda x, y, z: {"type": "minecraft:location_check", "offsetX": x, "offsetY": y, "offsetZ": z,
+                           "predicate": {"block": {"blocks": "minecraft:air"}}}
+    return {"in_hall": {"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:all_of", "terms": [
+        {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:location": {"position": {"y": {"max": 30}}}}},
+        {"type": "minecraft:location_check", "predicate": {"can_see_sky": False}},
+        air(0, 6, 0), air(0, 10, 0), air(0, 14, 0), air(8, 3, 0), air(-8, 3, 0), air(0, 3, 8), air(0, 3, -8)]}}}}
 
 
 def killed(predicate):
@@ -963,6 +984,8 @@ TABS["stone_age"][1].extend([
      "Raise any skill to level 50", by_code()),
     ("skill_100", "skill_50", "minecraft:experience_bottle", C, "Master",
      "Raise any skill to level 100", by_code()),
+    ("total_level_100", "skill_level_up", "minecraft:experience_bottle", G, "Jack of All Trades",
+     "Reach a total level of 100 across all your skills", by_code()),
 ])
 
 # fauna: waterfowl
@@ -1291,6 +1314,10 @@ TABS["wilderness"][1].extend([
      "A tribe you hosted settles nearby and builds a camp of hide tents. Its traders walk over to you", by_code()),
     ("tribe_palisade", "tribe_neighbours", "sharpened_spruce_log", G, "Walls of Their Own",
      "A neighbouring camp gathers enough wood, stone and hides to grow, and raises a palisade", by_code()),
+    ("tribe_big_village", "tribe_palisade", "unlit_torch", C, "A Village of Their Own",
+     "A neighbouring camp grows into a village: a Fire Pit, houses and a storehouse behind an outer wall with torches", by_code()),
+    ("tribe_npc_friends", "tribe_neighbours", "minecraft:campfire", T, "Friends Among Themselves",
+     "Be near when two NPC tribes have visited each other so often that they become friends", by_code()),
     ("tribe_warehouse", "tribe_neighbours", "minecraft:chest", T, "Stores of Their Own",
      "A neighbouring camp puts a chest of stores by its fire. Its people carry in the logs, stones and hides they gather, and build with what is in it", by_code()),
     ("tribe_woodcutter", "tribe_warehouse", "flint_axe", T, "Hewn by Hand",
@@ -1394,6 +1421,20 @@ TABS["wilderness"][1].extend([
     ("magma_vents_cool_off", "cave_magma_vents", "minecraft:water_bucket", G, "Hot Spring",
      "The Magma Vents' air overheats you: you tire, and above 19 on the thermometer you burn. Cool off in water there",
      by_code()),
+])
+# cave content (docs/caves-upgrade-plan.md phase 3; Caves.java, worldgen.CaveClutter/CaveLandmarks/CaveTraces)
+TABS["wilderness"][1].extend([
+    ("great_hall", "cave_limestone_caverns", "limestone_speleothem", G, "Hall of the Mountain",
+     "Find one of the rare great cave halls deep under ground: open dark all round you, stone pillars holding up the roof, "
+     "sometimes a lake with a waterfall from the ceiling. Bring light", in_hall()),
+    ("rope_bridge", "cave_limestone_caverns", "rope_bridge", T, "Over the Chasm",
+     "Cross an old Rope Bridge over a chasm, or build your own: 2 Cordage over 3 wooden slabs makes 3", stood_on("rope_bridge")),
+    ("cave_mushrooms", "cave_limestone_caverns", "cave_oyster", T, "Cave Forager",
+     "Pick a cave mushroom: Cave Oyster is good raw, Pale Inkcap only roasted on a campfire, and the faintly glowing Ghost Cap is poison",
+     has("cave_oyster", "pale_inkcap", "ghost_cap")),
+    ("ammonite_fossil", "cave_limestone_caverns", "ammonite_fossil", G, "Older Than Bones",
+     "Break Fossil blocks in limestone or shale cave walls: mostly bones, but now and then a whole Ammonite Fossil",
+     has("ammonite_fossil")),
 ])
 TABS["food"][1].extend([
     ("peat_smoke", "smoked", "dried_peat", T, "Peat Smoke",
@@ -1982,6 +2023,9 @@ TABS["wilderness"][1].extend([
      "Dig up Packed Sand from a wind-packed flat in the desert or on a beach, Packed Red Sand in the badlands, or Packed Snow "
      "from a scoured patch on a snowy slope. Tribe trade roads are trodden into the same ground",
      has("packed_sand", "packed_red_sand", "packed_snow", "packed_sand_slab", "packed_red_sand_slab", "packed_snow_slab")),
+    ("worn_way", "packed_ground", "trodden_earth", T, "The Worn Way",
+     "Dig up Trodden Earth or Trodden Mud from one of the old roads between the towns, pressed hard by feet, hooves and wheels",
+     has("trodden_earth", "trodden_mud", "trodden_earth_slab", "trodden_mud_slab")),
     # Elkwight phases 1-2 (docs/elkwight-plan.md; gen_world_biomes.py, gen_elkwight.py)
     ("into_the_ashes", "chalk_downs", "charred_log", G, "Into the Ashes",
      "Travel more than 2500 blocks from the world's centre and find the rare Scorched Barrens: a burnt forest of Charred Logs and Wood Ash, ravens overhead",
@@ -2011,6 +2055,9 @@ TABS["wilderness"][1].extend([
      "Strike one and the whole Watch thinks less of you", by_code()),
     ("watcher_quest", "stone_watcher", "homeward_rune", G, "First Trial",
      "Pass a trial of the Stone Watchers. One line of trials for all Watchers, shared by your tribe", by_code()),
+    ("waystone_amulet", "watcher_quest", "waystone_amulet", G, "Every Stone Remembered",
+     "Pass the fifth trial for the Waystone Amulet: wear it round your neck and your map (M) shows every waystone and "
+     "corrupt stone within a long way, whether you have been there or not", has("waystone_amulet")),
     ("watchers_heart", "watcher_quest", "watchers_heart", C, "One of the Watch",
      "Pass the ninth trial for the Watcher's Heart: right-click it to return to the last Waystone you used, again and again",
      has("watchers_heart")),
@@ -2020,6 +2067,33 @@ TABS["wilderness"][1].extend([
      "Their Warden wants you to stay back, and means it", by_code()),
     ("rift_warden", "corrupt_waystone", "corrupt_rock", C, "Keeper of the Rift",
      "Pass five trials of the Stone Watchers, then speak with the Warden of the Rift", by_code()),
+    ("rift_enter", "rift_warden", "corrupt_rune", C, "No Way Back",
+     "Lay your hand on a Corrupt Waystone twice and step through. Inside nothing can be broken or built, and only death lets "
+     "you go: what you carried then waits in a Rift Grave by the stone", by_code()),
+    ("rift_ichor", "rift_enter", "minecraft:redstone", T, "Black Blood",
+     "Feel the Ichor that the Rift's islands stand in. It burns, it drags you down, and it never gives back what sinks",
+     by_code()),
+    ("rift_bridges", "rift_enter", "mechanical:rift_chain", T, "Over the Black Blood",
+     "Pass the Ash Gate and set foot on the Chain Bridges of the Rift", by_code()),
+    ("rift_reliquary", "rift_enter", "mechanical:rift_reliquary", T, "What the Eye Keeps",
+     "Wake a Rift Reliquary. What lies in it is yours alone, and only once", by_code()),
+    ("rift_slayer", "rift_enter", "mechanical:eye_core", C, "The Eye Is Blind",
+     "Kill the Sunless One on the Throne of the Eye", by_code()),
+    ("rift_victory", "rift_slayer", "mechanical:stable_waystone", C, "A Stone Made Steady",
+     "Walk home through the stone that rises where the Sunless One fell, and see the Corrupt Waystone shine", by_code()),
+    ("rift_wretch", "rift_enter", "mechanical:wretch_fang", T, "Clipped Wings",
+     "Bring down a Rift Wretch. At a standing stone the Warden catches them; in the Rift, and round a fallen stone, "
+     "nothing does", by_code()),
+    ("rift_lift", "rift_bridges", "mechanical:rift_chain", G, "The Chain Runs Free",
+     "Walk to the foot of the Black Keep and knock the pin out of the Chain Winch there: from then on the chain lift carries "
+     "your tribe from the arrival to the Keep and back", by_code()),
+    ("rift_gatewarden", "rift_bridges", "mechanical:rift_iron", G, "The Gate Is Unkept",
+     "Bring down the Gatewarden on the causeway before the Black Keep. It does not rise again", by_code()),
+    ("rift_keep", "rift_bridges", "mechanical:old_gilt", G, "Under the Black Keep",
+     "Walk the whole of the Rift's one road: the shore, the bridges and the ruined ward, in at the gate under the Eye",
+     by_code()),
+    ("rift_throne", "rift_keep", "mechanical:eye_core", C, "Before the Throne",
+     "Climb through the Black Keep to the Throne of the Eye, with nothing between you and what watches", by_code()),
 ])
 # nature that changes with time (docs/terrain-plan.md phases 5-7, worldgen/NatureClock and friends)
 TABS["wilderness"][1].extend([
@@ -2029,6 +2103,10 @@ TABS["wilderness"][1].extend([
     ("from_the_ashes", "after_the_fire", "minecraft:birch_sapling", G, "From the Ashes",
      "Stand in a young forest that grew back where a wildfire burned. Dry summer lightning lights the woods; the ash turns to "
      "soil, Fireweed comes first, then grass, flowers and birch saplings, and after a few seasons young trees stand", by_code()),
+    # the road network (docs/terrain-v2-plan.md, worldgen/RoadNetwork)
+    ("stone_crossing", "log_bridge", "minecraft:stone_bricks", G, "Stone Crossing",
+     "Roads run from town to town without end. Follow one until it meets a river, and walk across the stone bridge",
+     stone_crossing()),
     ("high_water", "log_bridge", "minecraft:clay_ball", T, "High Water",
      "Wade into a spring flood. When the snow melts, late in Snowmelt, creeks and rivers rise a block over their flat banks for a "
      "few days, and leave clay, gravel and driftwood behind when they go down", by_code()),
@@ -2737,6 +2815,50 @@ def criterion_spec(tab, aid, name, c):
     return "@quests.mechanical.criterion." + name
 
 
+# ---------------------------------------------------------------- The Rift tab (TODO #19): the items found only there
+TABS["rift"] = ("minecraft:block/blackstone", [
+    ("root", None, "runed_shard", T, "The Rift",
+     "Whatever you carry out of the Rift is found nowhere else. Bring home any of its materials", has("#rift_materials")),
+    ("all_materials", "root", "wraith_thread", G, "Spoils of the Rift",
+     "Gather all six Rift materials: Husk Marrow, Sunless Ash, Ichor Clot, Wraith Thread, Shackle Iron and a Runed Shard",
+     has_all("husk_marrow", "sunless_ash", "ichor_clot", "wraith_thread", "shackle_iron", "runed_shard")),
+    ("curios", "root", "hollow_skull", T, "Grim Keepsakes",
+     "The Rift is full of odd remains: fangs, masks, keys and stranger things. No one knows yet what they are for",
+     has("#rift_curios")),
+    ("rough_gem", "root", "rough_bleedstone", T, "Stones That Bleed",
+     "Find a rough gem in the Rift: Bleedstone, Duskglass, Grave Onyx or Eyestone", has("#rift_rough_gems")),
+    ("cut_gem", "rough_gem", "duskglass", G, "Dark Facets",
+     "Cut a Rift gem on the Lapidary Wheel: the further in it was found, the harder the abrasive. Set it in jewellery",
+     has("#rift_gems")),
+    ("eyestone", "cut_gem", "eyestone", C, "It Looks Back", "Cut an Eyestone with Diamond Dust", has("eyestone")),
+    ("umbrite", "root", "umbrite_ingot", G, "Umbrite", "Find the Rift's own metal: rare. It mends what else you may find there",
+     has("umbrite_ingot", "umbrite_nugget")),
+    ("forged_umbrite", "umbrite", "umbrite_plate", G, "Darker Than Steel",
+     "Forge Umbrite with a Steel Smithing Hammer. No fire you can build yet is hot enough for it",
+     has("umbrite_plate", "umbrite_tool_rod", "umbrite_pickaxe_head", "umbrite_axe_head", "umbrite_shovel_head", "umbrite_hoe_head",
+         "umbrite_knife_blade", "umbrite_sword_blade", "umbrite_spear_head")),
+    ("umbrite_tool", "forged_umbrite", "umbrite_pickaxe", G, "Nightforged",
+     "Put an Umbrite head together with a binding and a rod at the Tool Station",
+     has("umbrite_pickaxe", "umbrite_axe", "umbrite_shovel", "umbrite_hoe", "umbrite_sword", "umbrite_knife", "umbrite_spear")),
+    ("hide", "root", "ashen_hide", T, "Skin and Ash",
+     "Take the cracked hide off an Ashen Wretch, down on the Rift's shore or among the chain bridges", has("ashen_hide")),
+    ("harness", "all_materials", "umbrite_harness", T, "Bones of the Armour",
+     "Tie an Umbrite Harness from Shackle Iron, Wraith Thread and Ashen Hide: the frame Umbrite armour is built on",
+     has("umbrite_harness")),
+    ("umbrite_armor", "forged_umbrite", "umbrite_chestplate", C, "Clad in the Dark",
+     "Rivet all four pieces of Umbrite armour onto their harnesses at the Armor Station",
+     has_all("umbrite_helmet", "umbrite_chestplate", "umbrite_leggings", "umbrite_boots")),
+    ("weapon", "umbrite", "thirsting_blade", C, "Armed by the Dark",
+     "Find one of the unique weapons: the Thirsting Blade, Gaolbreaker or Eyepiercer. Very rare",
+     has("thirsting_blade", "gaolbreaker", "eyepiercer")),
+    ("staff", "umbrite", "sunless_staff", C, "Borrowed Power",
+     "Find a magic staff of the Rift and right-click while looking at a foe. Very rare", has("#rift_staffs")),
+    ("sunless_set", "umbrite", "sunless_hood", C, "Sunless",
+     "Gather the whole Sunless armour. Worn together, no darkness, blindness or withering takes hold",
+     has_all("sunless_hood", "sunless_cuirass", "sunless_greaves", "sunless_sabatons")),
+])
+
+
 def build():
     chapters = []
     out_root = D / "mechanical/advancement"
@@ -2793,7 +2915,7 @@ def build():
     lang |= {"gui.mechanical.quests." + k: v for k, v in QUEST_UI.items()}
     old = {k: v for k, v in old.items()
            if not k.startswith(("advancements.mechanical.", "quests.mechanical.", "gui.mechanical.quests."))} | lang
-    LANG.write_text(json.dumps(old, indent=2) + "\n", encoding="utf-8")
+    LANG.write_text(json.dumps(old, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"advancements: {count} ({sum(count.values())}), vanilla hidden: {hidden}")
 
 

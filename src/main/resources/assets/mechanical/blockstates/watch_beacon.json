@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=south": [
+      {
+        "model": "mechanical:block/watch_beacon_brazier"
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "mechanical:block/watch_beacon_brazier",
+        "y": 90
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "mechanical:block/watch_beacon_brazier",
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "mechanical:block/watch_beacon_brazier",
+        "y": 270
+      }
+    ]
+  }
+}

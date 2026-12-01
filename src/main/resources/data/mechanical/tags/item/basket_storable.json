@@ -84,6 +84,9 @@
     "mechanical:maize_kernels",
     "mechanical:teosinte",
     "mechanical:grapes",
-    "mechanical:raisins"
+    "mechanical:raisins",
+    "mechanical:cave_oyster",
+    "mechanical:pale_inkcap",
+    "mechanical:ghost_cap"
   ]
 }

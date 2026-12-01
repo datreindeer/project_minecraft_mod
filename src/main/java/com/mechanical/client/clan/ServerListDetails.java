@@ -120,7 +120,7 @@ public final class ServerListDetails {
     }
 
     /** A tribe's chip: like its banner bar on the Tab list, with members online of all and the age icon on the right. */
-    private static void tribe(GuiGraphicsExtractor g, Font font, ServerListInfo.Tribe t, int x, int y, int w) {
+    static void tribe(GuiGraphicsExtractor g, Font font, ServerListInfo.Tribe t, int x, int y, int w) {
         int dye = TribeTabList.dye(t.colour());
         g.fill(x, y, x + w, y + CHIP, 0xD8000000 | TribeTabList.mix(dye, 0x201810, 0.5F));
         g.fill(x, y, x + w, y + 1, 0x90000000 | dye & 0xFFFFFF);

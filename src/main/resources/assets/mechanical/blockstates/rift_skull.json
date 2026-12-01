@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "facing=south": [
+      {
+        "model": "mechanical:block/rift_skull_skull_0"
+      },
+      {
+        "model": "mechanical:block/rift_skull_skull_1"
+      },
+      {
+        "model": "mechanical:block/rift_skull_skull_2"
+      }
+    ],
+    "facing=west": [
+      {
+        "model": "mechanical:block/rift_skull_skull_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_skull_skull_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_skull_skull_2",
+        "y": 90
+      }
+    ],
+    "facing=north": [
+      {
+        "model": "mechanical:block/rift_skull_skull_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_skull_skull_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_skull_skull_2",
+        "y": 180
+      }
+    ],
+    "facing=east": [
+      {
+        "model": "mechanical:block/rift_skull_skull_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_skull_skull_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_skull_skull_2",
+        "y": 270
+      }
+    ]
+  }
+}

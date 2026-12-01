@@ -19,6 +19,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.util.LightCoordsUtil;
 
 /**
  * What a player wears in the accessory slots, drawn on their model (data from EquipmentClient's render-state modifier):
@@ -30,6 +31,7 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
  * <li>the Miner's ore sack ({@link MinerSackModel}, people.TribespersonRenderer adds this layer too);</li>
  * <li>a tribesperson's gear: hood, mantle, cloak, necklace, braids, beard, feathers ({@link TribeGearModel}).</li>
  * </ul>
+ * And the embers of worn Rift armour ({@link RiftArmorModel}), full-bright.
  */
 public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private final HumanoidModel<AvatarRenderState> cloakBody;
@@ -62,6 +64,12 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
         if (state.isInvisible) return;
+        for (ItemStack worn : new ItemStack[] {state.headEquipment, state.chestEquipment, state.legsEquipment, state.feetEquipment}) {
+            RiftArmorModel.Piece piece = RiftArmorModel.piece(worn);
+            // the armour's own render type (it is drawn a hair toward the camera, so an eyes layer would hide behind it), fully lit
+            if (piece != null) collector.order(4).submitModel(piece.model(), state, poseStack, RenderTypes.armorCutoutNoCull(piece.glow),
+                    LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        }
         ItemStack cloak = EquipmentClient.cloak(state);
         if (cloak != null && cloak.getItem() instanceof CloakItem item) {
             equipmentRenderer.renderLayers(EquipmentClientInfo.LayerType.HUMANOID, item.asset(), cloakBody, state, cloak, poseStack, collector, light, state.outlineColor);

@@ -61,6 +61,12 @@ public final class MedievalTownTest {
                     check(h, r.contains("church") && r.contains("mayor"), "no church or mayor's house (size " + size + "): " + r);
                     check(h, t.beds() * 2 >= t.houses, "too few beds (size " + size + "): " + r);
                     check(h, t.storehouse() != null && t.lamps().size() >= 6 && t.beat().size() >= 12, "no storehouse, lamps or sweeper's round: " + r);
+                    // a vanilla barrel is the fisherman's job site: only a fishmonger's work block may be one, or every villager fishes
+                    java.util.Set<BlockPos> work = new java.util.HashSet<>();
+                    for (Medieval.Home home : t.blocks().homes.values()) if (home.work()[0] != null) work.add(home.work()[0]);
+                    t.blocks().blocks.forEach((p, s) -> check(h, !s.is(net.minecraft.world.level.block.Blocks.BARREL) || work.contains(p),
+                            "a vanilla barrel that is no work block at " + p.toShortString() + ": " + r));
+                    check(h, !t.blocks().signs.containsValue("Goods"), "a shop sign over a house with no trade: " + r);
                     if (style == Medieval.Style.TEMPERATE) continue;
                     // nothing of the temperate town left over: no slate, grey stone brick or white plaster
                     for (var s : t.blocks().blocks.values()) {
@@ -83,6 +89,7 @@ public final class MedievalTownTest {
         check(h, town.temperament.start == 0 && town.temperament.minTrade == 0, "a town should start at 0 and trade from 0");
         check(h, Towns.tribeAt(h.getLevel(), mid.offset(400, 0, 400)) == null, "a town found where none stands");
         mayorQuests(h, town);
+        houses(h);
         h.succeed();
     }
 
@@ -90,24 +97,106 @@ public final class MedievalTownTest {
     private static void mayorQuests(GameTestHelper h, com.mechanical.people.Tribe town) {
         var p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
         p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 10));
-        check(h, MayorQuests.handIn(p, town) == 10 && MayorQuests.of(p, town).delivered() == 10, "10 of 24 bread should count");
-        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 20));
+        check(h, MayorQuests.handIn(p, town) == 10 && MayorQuests.of(p, town).delivered() == 10, "10 of 64 bread should count");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 60));
         MayorQuests.handIn(p, town);
         check(h, MayorQuests.of(p, town).stage() == 1 && p.getInventory().countItem(net.minecraft.world.item.Items.BREAD) == 6, "bread done, 6 left over");
         int rep = town.reputation(p);
         check(h, rep == MayorQuests.STANDING_PER_QUEST, "a quest should raise the standing by " + MayorQuests.STANDING_PER_QUEST + ", is " + rep);
-        MayorQuests.set(p, town, new MayorQuests.Progress(2, 0));
-        p.getInventory().add(new net.minecraft.world.item.ItemStack(com.mechanical.Ironworking.WROUGHT_IRON_INGOT.get(), 8));
+        // the roads (the stage the bread leads to): only kills near this town count
+        var middle = net.minecraft.world.level.ChunkPos.unpack(town.id.getLeastSignificantBits()).getMiddleBlockPosition(64);
+        MayorQuests.slain(p, middle.offset(MayorQuests.HUNT_REACH + 20, 0, 0));
+        MayorQuests.slain(p, middle.offset(40, 0, 0));
+        check(h, MayorQuests.of(p, town).delivered() == 1, "one of the two kills was near the town: " + MayorQuests.of(p, town).delivered());
+        // a skill quest: nothing without the level, the Tabard with it
+        int captain = MayorQuests.QUESTS.stream().map(com.mechanical.people.OakQuests.Quest::id).toList().indexOf("captain");
+        MayorQuests.set(p, town, new MayorQuests.Progress(captain, 0));
         MayorQuests.handIn(p, town);
-        check(h, p.getInventory().countItem(MayorQuests.TOWN_TABARD.get()) == 1, "the iron should give the Town Tabard");
+        check(h, MayorQuests.of(p, town).stage() == captain, "the captaincy without the Melee level");
+        p.setData(com.mechanical.skills.Skills.XP.get(), java.util.Map.of(com.mechanical.skills.Skill.MELEE.key(), com.mechanical.skills.Skills.xpForLevel(25)));
+        MayorQuests.handIn(p, town);
+        check(h, p.getInventory().countItem(MayorQuests.TOWN_TABARD.get()) == 1, "Melee 25 should give the Town Tabard");
+        for (var q : MayorQuests.QUESTS) {
+            check(h, q.item().get() != net.minecraft.world.item.Items.AIR && !q.rewards().get(0).get().isEmpty(), "quest " + q.id() + " has no icon or reward");
+            check(h, (q.task() == com.mechanical.people.OakQuests.Task.SKILL) == MayorQuests.SKILLS.containsKey(q.id()), "quest " + q.id() + " and its skill disagree");
+        }
         MayorQuests.set(p, town, new MayorQuests.Progress(MayorQuests.FRIEND_QUEST, 0));
-        p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLD_INGOT, 6));
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(com.mechanical.people.StoneWatchers.item("flawless_ruby")));
         check(h, MayorQuests.handIn(p, town) == 0, "the guild's gift is only for friends of the town");
         town.addReputation(p, com.mechanical.people.Tribe.FRIENDLY);
         MayorQuests.handIn(p, town);
-        check(h, p.getInventory().countItem(MayorQuests.TOWN_SIGNET.get()) == 1, "a friend's gold should give the Town Signet");
+        check(h, p.getInventory().countItem(MayorQuests.TOWN_SIGNET.get()) == 1, "a friend's ruby should give the Town Signet");
         town.addReputation(p, -200);
         check(h, MayorQuests.closed(p, town), "a disliked player gets no tasks");
+    }
+
+    /**
+     * Every house plan in every style, built one after another in the test area: a villager on the lane before its door must
+     * find a way in to each of its beds (up the stair where they are upstairs) and to its work block.
+     */
+    private static void houses(GameTestHelper h) {
+        var level = h.getLevel();
+        int flags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+        var ground = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        for (BlockPos p : BlockPos.betweenClosed(h.absolutePos(new BlockPos(-2, 0, 0)), h.absolutePos(new BlockPos(18, 0, 18)))) level.setBlock(p, ground, flags);
+        BlockPos o = h.absolutePos(new BlockPos(4, 1, 6));
+        var villager = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.VILLAGER, 1, 1, 1);
+        int[][] sizes = {{7, 9}, {7, 7}, {5, 9}, {5, 7}, {9, 7}, {5, 6}, {5, 5}, {4, 7}, {4, 5}};
+        int built = 0;
+        for (Medieval.Style style : Medieval.Style.values())
+            for (int[] size : sizes)
+                for (int storeys = 1; storeys <= 2; storeys++)
+                    for (boolean jetty : new boolean[] {false, true})
+                        for (int door : new int[] {1, size[0] / 2, size[0] - 2}) {
+                            int w = size[0], d = size[1], i = built++;
+                            boolean[] flush = new boolean[w];
+                            java.util.Arrays.fill(flush, true);
+                            Medieval m = new Medieval(style).at(o, net.minecraft.world.level.block.Rotation.NONE);
+                            m.house(new Medieval.House(w, d, storeys, i % 3, i % 4 == 0, i % 2 == 0, i % 5 == 0, MedievalTown.roof(style, i % 7), MedievalTown.plaster(style, i % 7)),
+                                    jetty, 100 + i * 37, door, flush);
+                            m.blocks.forEach((p, s) -> level.setBlock(p, s, flags));
+                            String what = style + " house " + w + "x" + d + ", " + storeys + " storeys, door " + door + (jetty ? ", jetty" : "");
+                            villager.snapTo(o.getX() + door + 0.5, o.getY(), o.getZ() - 2 + 0.5);
+                            villager.setOnGround(true); // a navigation only plans from the ground
+                            Medieval.Home home = m.homes.get(o);
+                            java.util.List<BlockPos> goals = new java.util.ArrayList<>(home == null ? List.of() : home.beds());
+                            if (home != null && home.work()[0] != null) goals.add(home.work()[0]);
+                            for (BlockPos goal : goals) {
+                                var path = villager.getNavigation().createPath(goal, 1);
+                                check(h, path != null && path.canReach(), what + ": no way from the lane to " + level.getBlockState(goal).getBlock().getName().getString()
+                                        + " at " + h.relativePos(goal).toShortString());
+                            }
+                            m.blocks.keySet().forEach(p -> level.setBlock(p, p.getY() < o.getY() ? ground : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), flags));
+                        }
+        com.mechanical.Mechanical.LOGGER.info("medieval_town: {} house plans walked", built);
+        // the town's own buildings, in every style: the same walk to every bed and work block
+        for (Medieval.Style style : Medieval.Style.values()) {
+            java.util.Map<String, Consumer<Medieval>> big = new java.util.LinkedHashMap<>();
+            big.put("inn", Medieval::inn);
+            big.put("mayor's house", m -> m.mayorHouse(9, 9));
+            big.put("smithy", Medieval::smithy);
+            big.put("storehouse", Medieval::storehouse);
+            big.forEach((name, build) -> {
+                Medieval m = new Medieval(style).at(o, net.minecraft.world.level.block.Rotation.NONE);
+                build.accept(m);
+                m.blocks.forEach((p, s) -> level.setBlock(p, s, flags));
+                Medieval.Home home = m.homes.get(o);
+                java.util.List<BlockPos> goals = new java.util.ArrayList<>(home == null ? List.of() : home.beds());
+                if (home != null && home.work()[0] != null) goals.add(home.work()[0]);
+                for (BlockPos goal : goals) {
+                    boolean reached = false;
+                    for (int x = 0; x < 9 && !reached; x++) { // from somewhere on the lane before it
+                        villager.snapTo(o.getX() + x + 0.5, o.getY(), o.getZ() - 2 + 0.5);
+                        villager.setOnGround(true);
+                        var path = villager.getNavigation().createPath(goal, 1);
+                        reached = path != null && path.canReach();
+                    }
+                    check(h, reached, style + " " + name + ": no way from the lane to " + level.getBlockState(goal).getBlock().getName().getString()
+                            + " at " + h.relativePos(goal).toShortString());
+                }
+                m.blocks.keySet().forEach(p -> level.setBlock(p, p.getY() < o.getY() ? ground : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), flags));
+            });
+        }
     }
 
     private MedievalTownTest() {}

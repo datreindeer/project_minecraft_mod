@@ -181,8 +181,8 @@
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
       "mechanical:limestone_caverns_travertine_pools",
-      "mechanical:limestone_caverns_stalactites",
-      "mechanical:limestone_caverns_stalagmites"
+      "mechanical:limestone_caverns_speleothems",
+      "mechanical:limestone_caverns_fossils"
     ],
     [
       "minecraft:freeze_top_layer"

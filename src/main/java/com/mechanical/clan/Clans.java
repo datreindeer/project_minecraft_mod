@@ -284,6 +284,14 @@ public final class Clans extends SavedData {
         return Calendar.day(server.overworld().getOverworldClockTime());
     }
 
+    /** Whether this player speaks for his own: the leader of his tribe, or one who has none. */
+    public static boolean leads(ServerPlayer player) {
+        Clan clan = get(player.level().getServer()).clanOf(player.getUUID());
+        if (clan == null) return true;
+        Member member = clan.member(player.getUUID());
+        return member != null && member.rank == LEADER;
+    }
+
     /** Are both players in the same tribe? (Locator bar: mixin.LivingEntityWaypointMixin.) */
     public static boolean sameTribe(ServerPlayer a, ServerPlayer b) {
         Clan clan = get(a.level().getServer()).clanOf(a.getUUID());
@@ -345,7 +353,8 @@ public final class Clans extends SavedData {
             if (!FirePit.isPit(state)) continue;
             GlobalPos pit = GlobalPos.of(player.level().dimension(), FirePitBlock.controller(state, p).immutable());
             double d = pit.pos().distSqr(at);
-            if (d < bestDist && !isClaimed(pit)) {
+            if (d < bestDist && !isClaimed(pit) && (player.level().dimension() != net.minecraft.world.level.Level.OVERWORLD
+                    || com.mechanical.people.Neighbours.get((net.minecraft.server.level.ServerLevel) player.level()).builtBy(p) == null)) { // never an NPC camp's own pit
                 best = pit;
                 bestDist = d;
             }
@@ -418,10 +427,16 @@ public final class Clans extends SavedData {
         return true;
     }
 
+    private static boolean riftHolds(ServerPlayer asking, UUID member) {
+        if (!com.mechanical.rift.Rift.locked(asking.level().getServer(), member)) return false;
+        asking.sendSystemMessage(Component.translatable("message.mechanical.rift.clan_locked"));
+        return true;
+    }
+
     boolean accept(ServerPlayer player, UUID clanId) {
         Set<UUID> mine = invites.get(player.getUUID());
         Clan clan = byId(clanId);
-        if (clan == null || mine == null || !mine.contains(clanId) || clanOf(player.getUUID()) != null) return false;
+        if (clan == null || mine == null || !mine.contains(clanId) || clanOf(player.getUUID()) != null || riftHolds(player, player.getUUID())) return false;
         invites.remove(player.getUUID());
         long today = today(player.level().getServer());
         clan.members.add(new Member(player.getUUID(), player.getGameProfile().name(), NEWCOMER, today, today));
@@ -439,7 +454,7 @@ public final class Clans extends SavedData {
 
     boolean leave(ServerPlayer player) {
         Clan clan = clanOf(player.getUUID());
-        if (clan == null || clan.member(player.getUUID()).rank == LEADER) return false;
+        if (clan == null || clan.member(player.getUUID()).rank == LEADER || riftHolds(player, player.getUUID())) return false;
         remove(player.level().getServer(), clan, player.getUUID(), "message.mechanical.clan.left");
         return true;
     }
@@ -447,7 +462,7 @@ public final class Clans extends SavedData {
     boolean kick(ServerPlayer actor, UUID target) {
         Clan clan = clanOf(actor.getUUID());
         Member a = clan == null ? null : clan.member(actor.getUUID()), t = clan == null ? null : clan.member(target);
-        if (t == null || t == a || !(a.rank == LEADER || a.rank == ELDER && t.rank == NEWCOMER)) return false;
+        if (t == null || t == a || !(a.rank == LEADER || a.rank == ELDER && t.rank == NEWCOMER) || riftHolds(actor, target)) return false;
         remove(actor.level().getServer(), clan, target, "message.mechanical.clan.kicked");
         return true;
     }

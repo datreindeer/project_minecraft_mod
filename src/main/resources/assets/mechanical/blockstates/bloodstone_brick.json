@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/bloodstone_brick_0"
+      },
+      {
+        "model": "mechanical:block/bloodstone_brick_1"
+      },
+      {
+        "model": "mechanical:block/bloodstone_brick_2"
+      }
+    ]
+  }
+}

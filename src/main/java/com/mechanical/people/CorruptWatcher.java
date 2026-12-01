@@ -246,8 +246,15 @@ public class CorruptWatcher extends StoneWatcher {
                 level.sendParticles(StoneWatchers.orbit(i == 0 ? magic() : pale()), getX(), getY() + 0.2, getZ(), 0, 1.3, 0.05, tickCount * 0.13 + i * Math.PI, 1.0);
         // every one of them has an eye out, each in its own tick: nothing hostile lives long on the platform
         if ((tickCount + (seat() + 1) * 3) % 20 == 0) smite(level, centre(anchor), PLATFORM_GUARD, magic(), 0xFFFFFF);
-        if (leader()) warden(level, anchor);
+        if (stable(level, anchor)) setCasting(0); // the work is done: they only stand watch over what they won
+        else if (leader()) warden(level, anchor);
         else channel(level, anchor);
+    }
+
+    /** Whether the stone at this anchor has been made stable. */
+    public static boolean stable(Level level, BlockPos anchor) {
+        var state = level.getBlockState(anchor);
+        return state.is(CorruptWaystones.STONE.get()) && state.getValue(CorruptWaystones.StoneBlock.STABLE);
     }
 
     /** One of the ring: arms up, never resting, its magic pouring into the stone (the beam is client.CorruptClient's). */
@@ -353,8 +360,13 @@ public class CorruptWatcher extends StoneWatcher {
 
     /** A player laid a hand on the stone with this anchor. */
     public static void touched(ServerPlayer player, BlockPos anchor) {
-        if (calm(player) || player.isCreative() || player.isSpectator()) {
-            player.sendOverlayMessage(Component.translatable("message.mechanical.corrupt_waystone.unstable"));
+        if (player.isSpectator()) return;
+        if (stable(player.level(), anchor)) {
+            player.sendOverlayMessage(Component.translatable("message.mechanical.rift.closed"));
+            return;
+        }
+        if (calm(player) || player.isCreative()) { // he lets this one by: the stone is the way into the Rift
+            com.mechanical.rift.Rift.touch(player, anchor);
             return;
         }
         around((ServerLevel) player.level(), anchor).stream().filter(CorruptWatcher::leader).findFirst().ifPresent(w -> w.provoke(player));
@@ -470,7 +482,7 @@ public class CorruptWatcher extends StoneWatcher {
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         if (!leader()) {
             sp.sendOverlayMessage(Component.translatable("message.mechanical.corrupt_waystone.channeling"));
-        } else if (hand == InteractionHand.MAIN_HAND) {
+        } else if (hand == InteractionHand.MAIN_HAND && !com.mechanical.rift.RiftVictory.replace(sp)) {
             if (calm(sp)) { // what he knows, one piece at a time
                 say(sp, "chat.mechanical.warden.calm." + spoken++ % 5);
                 FirePit.award(sp, "wilderness/rift_warden");

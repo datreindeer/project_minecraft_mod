@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    "THT"
+  ],
+  "key": {
+    "S": "mechanical:shackle_iron",
+    "T": "mechanical:wraith_thread",
+    "H": "mechanical:ashen_hide"
+  },
+  "result": {
+    "id": "mechanical:umbrite_harness",
+    "count": 1
+  }
+}

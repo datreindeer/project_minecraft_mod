@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/riftbrick_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/riftbrick_0"
+    },
+    "type=top": {
+      "model": "mechanical:block/riftbrick_slab_top"
+    }
+  }
+}

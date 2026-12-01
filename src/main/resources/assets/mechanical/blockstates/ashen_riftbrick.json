@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/ashen_riftbrick_0"
+      },
+      {
+        "model": "mechanical:block/ashen_riftbrick_1"
+      },
+      {
+        "model": "mechanical:block/ashen_riftbrick_2"
+      }
+    ]
+  }
+}

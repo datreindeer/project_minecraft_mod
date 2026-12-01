@@ -99,6 +99,11 @@ public final class Jewelry {
         b("carnelian", Attributes.MOVEMENT_SPEED, MUL, 0.02, 0.1, 0xF49646);
         b("chalcedony", Attributes.MOVEMENT_EFFICIENCY, ADD, 0.05, 0.25, 0xC8D4E0);
         b("bloodstone", Attributes.MAX_HEALTH, ADD, 0.5, 2, 0x3C6E4C);
+        // the Rift's gems: stronger than the Overworld's
+        b("bleedstone", Attributes.ATTACK_DAMAGE, ADD, 0.5, 1.5, 0xA8141E);
+        b("duskglass", Attributes.MOVEMENT_SPEED, MUL, 0.04, 0.15, 0x8E5ADE);
+        b("grave_onyx", Attributes.ARMOR_TOUGHNESS, ADD, 1, 3, 0x4C4A62);
+        b("eyestone", Attributes.MAX_HEALTH, ADD, 2, 6, 0xF8BC24);
     }
 
     /** The skill each gem raises while worn (spec "Smycken"); garnet, amber and citrine are the builder's pick by theme. */
@@ -113,7 +118,9 @@ public final class Jewelry {
             Map.entry("smoky_quartz", Skill.COOKING), Map.entry("citrine", Skill.COOKING),
             Map.entry("agate", Skill.MASONRY), Map.entry("sapphire", Skill.MASONRY),
             Map.entry("clear_quartz", Skill.GOLD_SMITHING), Map.entry("opal", Skill.GOLD_SMITHING), Map.entry("emerald", Skill.GOLD_SMITHING),
-            Map.entry("rose_quartz", Skill.LEATHERWORKING), Map.entry("celestine", Skill.FLETCHING));
+            Map.entry("rose_quartz", Skill.LEATHERWORKING), Map.entry("celestine", Skill.FLETCHING),
+            Map.entry("bleedstone", Skill.SLAUGHTER), Map.entry("duskglass", Skill.HUNTING),
+            Map.entry("grave_onyx", Skill.SMITHING), Map.entry("eyestone", Skill.GOLD_SMITHING));
 
     /** The skill a worn piece raises, or null. */
     public static Skill skillOf(ItemStack stack) {

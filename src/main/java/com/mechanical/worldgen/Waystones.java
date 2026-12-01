@@ -245,6 +245,20 @@ public final class Waystones {
         return pair(level.getSeed(), source.getGenerator(), source.randomState(), rx, rz);
     }
 
+    /** The columns (y 0) of every waystone, built yet or not, within {@code reach} regions of (px, pz): the world's own pairs
+     * and the hand-set ones. */
+    public static java.util.Set<BlockPos> all(ServerLevel level, int px, int pz, int reach) {
+        java.util.Set<BlockPos> out = new java.util.LinkedHashSet<>();
+        int rx0 = Math.floorDiv(px, REGION), rz0 = Math.floorDiv(pz, REGION);
+        for (int rx = rx0 - reach; rx <= rx0 + reach; rx++)
+            for (int rz = rz0 - reach; rz <= rz0 + reach; rz++) {
+                int[] p = pair(level, rx, rz);
+                for (int i = 0; i + 1 < p.length; i += 2) out.add(new BlockPos(p[i] * 16 + 8, 0, p[i + 1] * 16 + 8));
+            }
+        Links.get(level).ends.keySet().forEach(end -> out.add(BlockPos.of(end)));
+        return out;
+    }
+
     // ------------------------------------------------------------------ the site
 
     /** Which stone suits the biome. */

@@ -52,9 +52,10 @@ PLANED, END_GRAIN = [(46, 28, 14), (78, 48, 22), (112, 72, 34), (146, 100, 48)],
 # part id path -> (tier, ramp source); a ramp is a list of colours dark to light
 RODS = {"stick": (0, "minecraft:stick"), "tool_rod": (0, PLANED), "leather": (0, LEATHER),
         "bone_tool_rod": (1, "bone_tool_rod"), "copper_tool_rod": (1, "copper_tool_rod"),
-        "bronze_tool_rod": (2, "bronze_tool_rod"), "iron_tool_rod": (3, "iron_tool_rod"), "steel_tool_rod": (4, "steel_tool_rod")}
+        "bronze_tool_rod": (2, "bronze_tool_rod"), "iron_tool_rod": (3, "iron_tool_rod"), "steel_tool_rod": (4, "steel_tool_rod"),
+        "umbrite_tool_rod": (5, [(12, 5, 8), (28, 14, 19), (48, 26, 32), (78, 40, 46), (134, 70, 72)])}
 BINDINGS = {"twine": 0, "cordage": 0, "hide_glue": 0, "leather": 0, "sinew": 0, "bronze_plate": 2, "iron_plate": 3,
-            "steel_plate": 4, "iron_tool_rod": 3}  # part id path -> tier
+            "steel_plate": 4, "iron_tool_rod": 3, "umbrite_plate": 5}  # part id path -> tier
 
 # Binding colours (end line, shade, light, accent), set apart from the wood: every light is above the stick's lightest.
 BIND = {"twine": [(96, 90, 78), (150, 144, 128), (225, 218, 196)],
@@ -65,7 +66,8 @@ BIND = {"twine": [(96, 90, 78), (150, 144, 128), (225, 218, 196)],
         "bronze_plate": [(72, 46, 16), (190, 140, 62), (242, 206, 126)],
         "iron_plate": [(46, 46, 52), (166, 168, 176), (226, 227, 231)],
         "steel_plate": [(28, 34, 44), (128, 144, 168), (202, 212, 226)],
-        "iron_tool_rod": [(40, 40, 44), (148, 148, 154), (212, 212, 216)]}
+        "iron_tool_rod": [(40, 40, 44), (148, 148, 154), (212, 212, 216)],
+        "umbrite_plate": [(12, 5, 8), (66, 28, 36), (204, 62, 20)]}
 WOOD = {"stick", "tool_rod", "leather"}
 
 # (namespace, name, default binding, default rod, overrides) — the dynamic recipes of ToolStationRecipes.ALL.
@@ -124,11 +126,18 @@ TOOLS = [
     ("mechanical", "iron_tongs", "iron_tool_rod", "leather", {"haft": hexset("4c4e55", "393b41"), "zone_px": TONG_RINGS, "art_rod": "iron_tool_rod"}),
     ("mechanical", "iron_quarry_hammer", "iron_plate", "tool_rod", {"haft_add": hexset("34200c")}),
     ("mechanical", "steel_smithing_hammer", "iron_tool_rod", "tool_rod", {}),
+    ("mechanical", "umbrite_pickaxe", "iron_tool_rod", "tool_rod", {}),
+    ("mechanical", "umbrite_axe", "iron_tool_rod", "tool_rod", {}),
+    ("mechanical", "umbrite_shovel", "iron_tool_rod", "tool_rod", {}),
+    ("mechanical", "umbrite_hoe", "iron_tool_rod", "tool_rod", HOE_END),
+    ("mechanical", "umbrite_knife", "leather", "stick", {"wrap_size": 2}),
+    ("mechanical", "umbrite_sword", "iron_tool_rod", "leather", {"wrap_size": 2, "art_rod": "stick"}),
+    ("mechanical", "umbrite_spear", "iron_tool_rod", "tool_rod", {"spear": True}),
 ]
 
 
 def tier(name):
-    return next((t for p, t in (("steel", 4), ("iron", 3), ("bronze", 2), ("copper", 1)) if name.startswith(p)), 0)
+    return next((t for p, t in (("umbrite", 5), ("steel", 4), ("iron", 3), ("bronze", 2), ("copper", 1)) if name.startswith(p)), 0)
 
 
 def lum(c):

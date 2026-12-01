@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:rift_materials"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:runed_shard"
+    },
+    "title": {
+      "translate": "advancements.mechanical.rift.root.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.rift.root.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:block/blackstone"
+  }
+}

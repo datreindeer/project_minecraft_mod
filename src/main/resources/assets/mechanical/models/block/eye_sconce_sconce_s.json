@@ -1,0 +1,217 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "iron": "mechanical:block/rift/iron",
+    "eye_open": "mechanical:block/rift/eye_open",
+    "eye_open_glow": "mechanical:block/rift/eye_open_glow",
+    "particle": "mechanical:block/rift/iron"
+  },
+  "elements": [
+    {
+      "from": [
+        3.0,
+        3.0,
+        0.0
+      ],
+      "to": [
+        13.0,
+        13.0,
+        3.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            3.0,
+            13.0,
+            13.0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            3.0,
+            0,
+            13.0,
+            3.0
+          ]
+        },
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            3.0,
+            3.0,
+            13.0,
+            13.0
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            13.0,
+            3.0,
+            16,
+            13.0
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            3.0,
+            3.0,
+            13.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.0,
+        4.0,
+        3.0
+      ],
+      "to": [
+        12.0,
+        12.0,
+        4.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#eye_open",
+          "uv": [
+            4.0,
+            12.0,
+            12.0,
+            13.0
+          ]
+        },
+        "up": {
+          "texture": "#eye_open",
+          "uv": [
+            4.0,
+            3.0,
+            12.0,
+            4.0
+          ]
+        },
+        "north": {
+          "texture": "#eye_open",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#eye_open",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        },
+        "east": {
+          "texture": "#eye_open",
+          "uv": [
+            12.0,
+            4.0,
+            13.0,
+            12.0
+          ]
+        },
+        "west": {
+          "texture": "#eye_open",
+          "uv": [
+            3.0,
+            4.0,
+            4.0,
+            12.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3.99,
+        3.99,
+        2.99
+      ],
+      "to": [
+        12.01,
+        12.01,
+        4.01
+      ],
+      "faces": {
+        "down": {
+          "texture": "#eye_open_glow",
+          "uv": [
+            4.0,
+            12.0,
+            12.0,
+            13.0
+          ]
+        },
+        "up": {
+          "texture": "#eye_open_glow",
+          "uv": [
+            4.0,
+            3.0,
+            12.0,
+            4.0
+          ]
+        },
+        "north": {
+          "texture": "#eye_open_glow",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        },
+        "south": {
+          "texture": "#eye_open_glow",
+          "uv": [
+            4.0,
+            4.0,
+            12.0,
+            12.0
+          ]
+        },
+        "east": {
+          "texture": "#eye_open_glow",
+          "uv": [
+            12.0,
+            4.0,
+            13.0,
+            12.0
+          ]
+        },
+        "west": {
+          "texture": "#eye_open_glow",
+          "uv": [
+            3.0,
+            4.0,
+            4.0,
+            12.0
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ]
+}

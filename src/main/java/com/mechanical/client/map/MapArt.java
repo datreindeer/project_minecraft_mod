@@ -86,6 +86,17 @@ final class MapArt {
                 {"M-8 12 L-6 8 L6 8 L8 12 Z", "6f675b"},
                 {"M-5 8 L-4.5 -7 L0 -12 L4.5 -7 L5 8 Z", "b9b1a2"},
                 {"M0 -7 L2.8 -3 L0 1 L-2.8 -3 Z M-1 2 L1 2 L1 6 L-1 6 Z", "7fe0e0"}});
+        // a corrupt stone: a split black monolith bleeding red
+        shapes("corrupt_waystone", new String[][] {
+                {"M-8 12 L-6 8 L6 8 L8 12 Z", "3a2a2e"},
+                {"M-5.5 8 L-5 -6 L-2 -12 L-0.8 -3 L-2 1 L0 8 Z M1.4 8 L0.4 1 L1.8 -3 L1 -9 L4.5 -7 L5.5 8 Z", "241419"},
+                {"M-0.8 -3 L1 -9 L1.8 -3 L0.4 1 L1.4 8 L0 8 L-2 1 Z", "e8321c"}});
+        // a walled town: roofs and a tower over a crenellated wall with its gate
+        shapes("town", new String[][] {
+                {"M-10 1 L-6.5 -6 L-3 1 Z M3 1 L6.5 -6 L10 1 Z M-3.6 -6.5 L0 -12.5 L3.6 -6.5 Z", "b5533c"},
+                {"M-2.6 1 L-2.6 -6.5 L2.6 -6.5 L2.6 1 Z", "a59d8f"},
+                {"M-11 11 L-11 0 L-8 0 L-8 2 L-5 2 L-5 0 L-2 0 L-2 2 L2 2 L2 0 L5 0 L5 2 L8 2 L8 0 L11 0 L11 11 Z", "c9c1b0"},
+                {"M-2.5 11 L-2.5 7 C-2.5 4.5 2.5 4.5 2.5 7 L2.5 11 Z", "3b2a1c"}});
         shapes("tribe_village", new String[][] {
                 {"M-11 10 L0 -9 L11 10 Z", "c9955c"},
                 {"M-4 10 L0 1 L4 10 Z", "3b2a1c"},

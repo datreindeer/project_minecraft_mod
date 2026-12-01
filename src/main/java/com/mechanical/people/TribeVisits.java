@@ -339,7 +339,7 @@ public final class TribeVisits {
     static void seek(ServerLevel level, Neighbours data, Visit v, Tribesperson leader, List<Tribesperson> members, long now) {
         v.since = now; // last seen
         data.setDirty();
-        if (data.settlementsNear(v.camp, Settlements.AREA).size() >= Settlements.MAX_NEAR) {
+        if (data.settlementsNear(v.camp, Settlements.AREA).stream().filter(s -> !Settlements.wild(s)).count() >= Settlements.MAX_NEAR) {
             setState(data, v, Visit.LEAVING, now);
             return;
         }

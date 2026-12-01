@@ -11,7 +11,9 @@ import net.minecraft.world.item.ItemStack;
 public enum Skill {
     SMITHING("iron_smithing_hammer"), MINING("steel_pickaxe"), FARMING("bronze_hoe"), FISHING("bone_hook_fishing_rod"),
     SLAUGHTER("iron_knife"), WOODCUTTING("steel_axe"), GOLD_SMITHING("gold_ring"), COOKING("iron_skillet"),
-    HUNTING("bronze_spear"), MASONRY("iron_chisel"), LEATHERWORKING("leather_satchel"), FLETCHING("bronze_arrow");
+    HUNTING("bronze_spear"), MASONRY("iron_chisel"), LEATHERWORKING("leather_satchel"), FLETCHING("bronze_arrow"),
+    MAGIC("elders_staff"), MONSTER_HUNTING("troll_tusk_knife"), TRADING("gold_coin"), HUSBANDRY("feeding_trough"),
+    HERBLORE("marmot_salve"), FAITH("offering_altar"), ARCHERY("horn_bow"), MELEE("steel_sword"), DEFENSE("steel_chestplate");
 
     private final String icon;
 

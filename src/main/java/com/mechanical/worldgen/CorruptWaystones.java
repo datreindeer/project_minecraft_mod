@@ -153,6 +153,18 @@ public final class CorruptWaystones {
         return best;
     }
 
+    /** The columns (y 0) of the world's own corrupt stones within {@code reach} regions of (px, pz). */
+    public static java.util.List<BlockPos> all(ServerLevel level, int px, int pz, int reach) {
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        int rx0 = Math.floorDiv(px, REGION), rz0 = Math.floorDiv(pz, REGION);
+        for (int rx = rx0 - reach; rx <= rx0 + reach; rx++)
+            for (int rz = rz0 - reach; rz <= rz0 + reach; rz++) {
+                int[] s = site(level, rx, rz);
+                if (s.length > 0) out.add(new BlockPos(s[0] * 16 + 8, 0, s[1] * 16 + 8));
+            }
+        return out;
+    }
+
     // ------------------------------------------------------------------ building
 
     /**
@@ -389,14 +401,18 @@ public final class CorruptWaystones {
     // ------------------------------------------------------------------ the block
 
     public static final class StoneBlock extends Block implements EntityBlock {
+        /** Made stable by the Rift's victory: pale light in place of the red, and no way through. */
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty STABLE =
+                net.minecraft.world.level.block.state.properties.BooleanProperty.create("stable");
+
         public StoneBlock(Properties p) {
             super(p);
-            registerDefaultState(defaultBlockState().setValue(CX, 0).setValue(CY, 0).setValue(CZ, 0));
+            registerDefaultState(defaultBlockState().setValue(CX, 0).setValue(CY, 0).setValue(CZ, 0).setValue(STABLE, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(CX, CY, CZ);
+            builder.add(CX, CY, CZ, STABLE);
         }
 
         /** Creative placement: the whole stone grows from the clicked spot. */
@@ -444,6 +460,7 @@ public final class CorruptWaystones {
                 if (l.getGameTime() % 40 != 0) return;
                 com.mechanical.people.CorruptWatcher.muster((ServerLevel) l, pos);
                 dressPylons((ServerLevel) l, pos);
+                com.mechanical.rift.Rift.tendGrave((ServerLevel) l, pos);
             };
         }
     }

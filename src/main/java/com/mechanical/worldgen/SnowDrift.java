@@ -90,7 +90,8 @@ final class SnowDrift {
         if (s.is(Blocks.SNOW)) {
             int layers = s.getValue(SnowLayerBlock.LAYERS);
             if (layers < want) d.set(p, s.setValue(SnowLayerBlock.LAYERS, layers + 1));
-        } else if ((s.isAir() || s.canBeReplaced() && s.getFluidState().isEmpty()) && Blocks.SNOW.defaultBlockState().canSurvive(d.level, p)) { // grass and flowers are snowed under
+        } else if ((s.isAir() || s.canBeReplaced() && s.getFluidState().isEmpty()) && Blocks.SNOW.defaultBlockState().canSurvive(d.level, p)
+                && !com.mechanical.Mechanical.roadBed(d.level, p)) { // grass and flowers are snowed under; a road stays clear
             d.set(p, Blocks.SNOW.defaultBlockState());
         }
     }

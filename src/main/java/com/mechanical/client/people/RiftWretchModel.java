@@ -24,6 +24,8 @@ public class RiftWretchModel extends EntityModel<RiftWretchModel.State> {
         public net.minecraft.world.phys.Vec3 beam;
         /** Its captor's colours. */
         public int magic, pale;
+        /** Loose (rift/RiftFlyer) and so drawn bigger. */
+        public boolean free;
     }
 
     private final ModelPart torso, head, jaw, rightWing, leftWing, rightTip, leftTip, rightArm, leftArm, rightLeg, leftLeg, tail, tailEnd;
@@ -53,10 +55,14 @@ public class RiftWretchModel extends EntityModel<RiftWretchModel.State> {
         torso.y += Mth.sin(t * 0.3F) * 1.2F;
         torso.xRot += 0.35F - 0.75F * held; // held, it is arched back toward the Warden
         torso.zRot = held * Mth.sin(t * 0.8F) * 0.22F * (1 - limp);
-        rightWing.yRot = flap * 0.7F * (1 - 0.6F * limp) + 0.25F;
+        // the long-fingered wings beat up and down, the tips a little behind, and sweep back a touch on the down stroke
+        float beat = flap * 0.6F * (1 - 0.6F * limp), lag = Mth.sin(t * (0.9F + 0.5F * held) - 0.9F) * 0.45F * (1 - 0.6F * limp);
+        rightWing.zRot += beat;
+        leftWing.zRot -= beat;
+        rightWing.yRot = 0.2F + flap * 0.15F;
         leftWing.yRot = -rightWing.yRot;
-        rightTip.yRot = Mth.sin(t * (0.9F + 0.5F * held) - 0.9F) * 0.6F + 0.35F;
-        leftTip.yRot = -rightTip.yRot;
+        rightTip.zRot += lag;
+        leftTip.zRot -= lag;
         head.xRot += -0.2F - 0.5F * held + held * Mth.sin(t * 1.3F) * 0.15F;
         head.yRot = held * Mth.sin(t * 0.95F) * 0.35F;
         jaw.xRot = 0.15F + held * (0.45F + 0.2F * Mth.sin(t * 1.7F)); // screaming

@@ -1,5 +1,16 @@
 package com.mechanical.map;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mechanical.equipment.Accessory;
+import com.mechanical.equipment.Equipment;
+import com.mechanical.people.StoneWatchers;
+import com.mechanical.worldgen.CorruptWaystones;
+import com.mechanical.worldgen.Waystones;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -194,7 +205,42 @@ public final class MapNetwork {
 
     static String features(MinecraftServer server, UUID viewer) {
         Clans.Clan clan = Clans.get(server).clanOf(viewer);
-        return Snapshot.map(server, new Snapshot.Seen(ExploredMap.get(server).seen(ExploredMap.group(server, viewer)), clan == null ? null : clan.id()));
+        String json = Snapshot.map(server, new Snapshot.Seen(ExploredMap.get(server).seen(ExploredMap.group(server, viewer)), clan == null ? null : clan.id()));
+        ServerPlayer player = server.getPlayerList().getPlayer(viewer);
+        return player != null && wearsAmulet(player) ? withStones(server, player, json) : json;
+    }
+
+    /** How many 4096 block regions each way the Waystone Amulet reaches from its wearer. */
+    private static final int AMULET_REACH = 2;
+
+    static boolean wearsAmulet(ServerPlayer player) {
+        return Equipment.get(player, Accessory.NECK).is(StoneWatchers.WAYSTONE_AMULET.get());
+    }
+
+    /** The marks with every waystone and corrupt stone round the wearer added, explored or not: only the wearer is told. */
+    static String withStones(MinecraftServer server, ServerPlayer wearer, String json) {
+        JsonObject o = JsonParser.parseString(json).getAsJsonObject();
+        JsonArray marks = o.getAsJsonArray("landmarks");
+        List<int[]> known = new ArrayList<>();
+        for (JsonElement e : marks) {
+            JsonObject m = e.getAsJsonObject();
+            if (m.get("kind").getAsString().equals("waystone")) known.add(new int[] {m.get("x").getAsInt(), m.get("z").getAsInt()});
+        }
+        ServerLevel level = server.overworld();
+        int x = wearer.getBlockX(), z = wearer.getBlockZ();
+        for (BlockPos stone : Waystones.all(level, x, z, AMULET_REACH))
+            if (known.stream().noneMatch(k -> Math.abs(k[0] - stone.getX()) < 24 && Math.abs(k[1] - stone.getZ()) < 24))
+                marks.add(mark("waystone", stone));
+        for (BlockPos stone : CorruptWaystones.all(level, x, z, AMULET_REACH)) marks.add(mark("corrupt_waystone", stone));
+        return o.toString();
+    }
+
+    private static JsonObject mark(String kind, BlockPos at) {
+        JsonObject m = new JsonObject();
+        m.addProperty("kind", kind);
+        m.addProperty("x", at.getX());
+        m.addProperty("z", at.getZ());
+        return m;
     }
 
     /** A wanted region the viewer has explored part of, with what they may see of it. */

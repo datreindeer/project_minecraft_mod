@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/eye_mosaic_0"
+      },
+      {
+        "model": "mechanical:block/eye_mosaic_1"
+      }
+    ]
+  }
+}

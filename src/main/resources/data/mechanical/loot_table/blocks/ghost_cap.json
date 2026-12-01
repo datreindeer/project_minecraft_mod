@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "mechanical:blocks/ghost_cap",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "mechanical:ghost_cap",
+              "condition": {
+                "type": "minecraft:match_tool",
+                "predicate": {
+                  "items": "#mechanical:knives"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "mechanical:ghost_cap",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,11 @@
     "mechanical:corrupt_rune",
     "mechanical:corrupt_step",
     "mechanical:corrupt_obelisk",
-    "mechanical:corrupt_crystal"
+    "mechanical:corrupt_crystal",
+    "mechanical:rift_grave",
+    "mechanical:ichor",
+    "mechanical:rift_reliquary",
+    "mechanical:stable_waystone",
+    "mechanical:rift_way_home"
   ]
 }

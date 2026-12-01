@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanical:block/riftbrick_pillar"
+    },
+    "axis=z": {
+      "model": "mechanical:block/riftbrick_pillar_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mechanical:block/riftbrick_pillar_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

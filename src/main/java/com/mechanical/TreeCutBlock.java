@@ -103,16 +103,23 @@ public class TreeCutBlock extends Block implements EntityBlock {
         return true;
     }
 
+    /** The block at {@code pos}; where a trunk is being cut, the log it was. */
+    public static BlockState logAt(BlockGetter level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.is(BLOCK.get()) && level.getBlockEntity(pos) instanceof TreeCutBlockEntity cut && !cut.original().isAir() ? cut.original() : state;
+    }
+
     private static boolean upright(BlockState state) {
         return !state.hasProperty(RotatedPillarBlock.AXIS) || state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y;
     }
 
     /**
      * The trunk's cross-section at {@code at}: the upright logs of the same kind side by side with it within one 2x2 square
-     * (the square holding the most), so branches and anything wider are left out.
+     * (the square holding the most), so branches and anything wider are left out. A thick trunk is 3 or 4 of them: two
+     * side by side are two trunks.
      */
     static List<BlockPos> crossSection(Level level, BlockPos at) {
-        BlockState state = level.getBlockState(at);
+        BlockState state = logAt(level, at);
         List<BlockPos> best = List.of(at.immutable());
         if (!upright(state)) return best;
         for (int ox = -1; ox <= 0; ox++) for (int oz = -1; oz <= 0; oz++) {
@@ -122,11 +129,11 @@ public class TreeCutBlock extends Block implements EntityBlock {
                     BlockPos next = found.get(i).relative(d);
                     int x = next.getX() - at.getX() - ox, z = next.getZ() - at.getZ() - oz;
                     if (x < 0 || x > 1 || z < 0 || z > 1 || found.contains(next)) continue;
-                    BlockState other = level.getBlockState(next);
+                    BlockState other = logAt(level, next);
                     if (other.is(state.getBlock()) && upright(other)) found.add(next);
                 }
             }
-            if (found.size() > best.size()) best = found;
+            if (found.size() >= 3 && found.size() > best.size()) best = found;
         }
         return best;
     }

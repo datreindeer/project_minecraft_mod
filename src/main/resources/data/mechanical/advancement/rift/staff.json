@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:rift/umbrite",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:rift_staffs"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:sunless_staff"
+    },
+    "title": {
+      "translate": "advancements.mechanical.rift.staff.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.rift.staff.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

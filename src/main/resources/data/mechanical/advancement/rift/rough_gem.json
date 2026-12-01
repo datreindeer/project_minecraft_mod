@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:rift/root",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:rift_rough_gems"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:rough_bleedstone"
+    },
+    "title": {
+      "translate": "advancements.mechanical.rift.rough_gem.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.rift.rough_gem.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

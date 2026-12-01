@@ -48,8 +48,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class ElkwightTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"elkwight_tower", "elkwight_hole", "elkwight_rules", "elkwight_eat", "elkwight_wave", "elkwight_pull"};
-    private static final int[] TICKS = {900, 1200, 100, 400, 200, 120};
+    private static final String[] TESTS = {"elkwight_tower", "elkwight_hole", "elkwight_rules", "elkwight_eat", "elkwight_wave", "elkwight_pull", "elkwight_hunts"};
+    private static final int[] TICKS = {900, 1200, 100, 400, 200, 120, 200};
 
     static {
         TEST_FUNCTIONS.register("elkwight_tower", () -> ElkwightTest::tower);
@@ -58,6 +58,7 @@ public final class ElkwightTest {
         TEST_FUNCTIONS.register("elkwight_eat", () -> ElkwightTest::eat);
         TEST_FUNCTIONS.register("elkwight_wave", () -> ElkwightTest::wave);
         TEST_FUNCTIONS.register("elkwight_pull", () -> ElkwightTest::pull);
+        TEST_FUNCTIONS.register("elkwight_hunts", () -> ElkwightTest::hunts);
     }
 
     static void init(IEventBus modEventBus) {
@@ -298,6 +299,21 @@ public final class ElkwightTest {
             h.assertTrue(moved[4] > 1.5, "two drag the axe " + all);
             for (HeavyLoad l : loads) l.discard();
             h.succeed();
+        });
+    }
+
+    /** With no player about, a creature he sees wakes him and he goes for it. */
+    private static void hunts(GameTestHelper h) {
+        clearOld(h);
+        floor(h, 0, Blocks.STONE.defaultBlockState());
+        var pig = EntityTypes.PIG.create(h.getLevel(), EntitySpawnReason.MOB_SUMMONED);
+        pig.setPos(h.absoluteVec(new Vec3(12.5, 1, 8.5)));
+        h.getLevel().addFreshEntity(pig);
+        Elkwight e = boss(h, new Vec3(3.5, 1, 8.5));
+        h.succeedWhen(() -> {
+            h.assertTrue(e.isAwake() && (!pig.isAlive() || pig.getHealth() < pig.getMaxHealth()), "he hunts the pig: " + e.debug());
+            e.discard();
+            pig.discard();
         });
     }
 

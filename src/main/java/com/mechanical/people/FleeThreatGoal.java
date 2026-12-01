@@ -29,11 +29,16 @@ class FleeThreatGoal extends Goal {
         setFlags(EnumSet.of(Flag.MOVE));
     }
 
+    /** A monster or boss, whatever class it is built on (slimes, the dragon and the Elkwight are no {@code Monster}). */
+    static boolean isHostile(LivingEntity e) {
+        return e instanceof Enemy && !(e instanceof NeutralMob) || e instanceof com.mechanical.wildlife.elkwight.Elkwight || MonstersHuntPeople.huntsPeople(e);
+    }
+
     /** A hostile monster, any non-player mob that is after this person, or (for visitors) another tribe's raider. */
     static boolean isThreat(Tribesperson mob, LivingEntity e) {
         if (!e.isAlive() || e instanceof Player) return false;
         if (e instanceof Tribesperson t) return mob.visit != null && t.raid != null && !t.inGroup(mob); // visitors run from raiders at the camp
-        return e instanceof Enemy && !(e instanceof NeutralMob) || MonstersHuntPeople.huntsPeople(e) || e instanceof Mob m && m.getTarget() == mob;
+        return isHostile(e) || e instanceof Mob m && m.getTarget() == mob;
     }
 
     /** Even hunters break off from a fighting Giant Deer once it has hurt them badly (below half health). */

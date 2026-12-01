@@ -5,6 +5,9 @@ import static com.mechanical.Mechanical.MODID;
 
 import java.util.function.Supplier;
 
+import com.mechanical.rift.RiftItems;
+import com.mechanical.rift.UmbriteGear;
+
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -30,6 +33,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
  * <p>
  * Steel the same way: Blister Steel (cementation) worked hot {@link #BLISTER_HITS} blows into a Steel Ingot, hot Steel
  * Ingots into steel parts, steel tools a tier above iron.
+ * <p>
+ * And the Rift's Umbrite ({@link UmbriteGear}): hot ingots into its parts, with the Steel Smithing Hammer only.
  */
 @EventBusSubscriber(modid = MODID)
 public final class Smithing {
@@ -253,14 +258,32 @@ public final class Smithing {
             this.steel = steel;
         }
 
+        /** The Umbrite part of this pattern, or null: the Rift's metal makes tool parts and plates only. */
+        private Item umbrite() {
+            return switch (this) {
+                case PLATE -> UmbriteGear.PLATE.get();
+                case TOOL_ROD -> UmbriteGear.TOOL_ROD.get();
+                case PICKAXE_HEAD -> UmbriteGear.PICKAXE_HEAD.get();
+                case AXE_HEAD -> UmbriteGear.AXE_HEAD.get();
+                case SHOVEL_HEAD -> UmbriteGear.SHOVEL_HEAD.get();
+                case HOE_HEAD -> UmbriteGear.HOE_HEAD.get();
+                case KNIFE_BLADE -> UmbriteGear.KNIFE_BLADE.get();
+                case SWORD_BLADE -> UmbriteGear.SWORD_BLADE.get();
+                case SPEAR_HEAD -> UmbriteGear.SPEAR_HEAD.get();
+                default -> null;
+            };
+        }
+
         /** The part this pattern makes from {@code metal} (a hot ingot), or empty. */
         public ItemStack result(ItemStack metal) {
+            if (metal.is(UmbriteGear.HOT_UMBRITE_INGOT.get())) return umbrite() == null ? ItemStack.EMPTY : new ItemStack(umbrite(), count);
             Supplier<Item> part = metal.is(HOT_STEEL_INGOT.get()) ? steel : metal.is(HOT_WROUGHT_IRON_INGOT.get()) ? iron : null;
             return part == null ? ItemStack.EMPTY : new ItemStack(part.get(), count);
         }
 
         /** May an anvil holding {@code metal} be set to this pattern? Steel (hot or cold ingot) has no part where there is no steel one. */
         public boolean allowedFor(ItemStack metal) {
+            if (isUmbrite(metal)) return umbrite() != null;
             boolean isSteel = metal.is(HOT_STEEL_INGOT.get()) || metal.is(STEEL_INGOT.get());
             return isSteel ? steel != null : iron != null;
         }
@@ -313,12 +336,28 @@ public final class Smithing {
 
     /** Does hot {@code added} go onto hot {@code onAnvil} to be welded with it: the same metal, iron or steel (not blister)? */
     public static boolean stacksOn(ItemStack onAnvil, ItemStack added) {
-        return (onAnvil.is(HOT_WROUGHT_IRON_INGOT.get()) || onAnvil.is(HOT_STEEL_INGOT.get())) && added.is(onAnvil.getItem());
+        return (onAnvil.is(HOT_WROUGHT_IRON_INGOT.get()) || onAnvil.is(HOT_STEEL_INGOT.get()) || onAnvil.is(UmbriteGear.HOT_UMBRITE_INGOT.get()))
+                && added.is(onAnvil.getItem());
     }
 
     /** Steel is too hard for bronze: only the Iron Smithing Hammer works it. */
     public static boolean needsIronHammer(ItemStack metal) {
         return metal.is(HOT_BLISTER_STEEL.get()) || metal.is(HOT_STEEL_INGOT.get()) || metal.is(BLISTER_STEEL.get()) || metal.is(STEEL_INGOT.get());
+    }
+
+    /**
+     * Umbrite's forging heat: hotter than any fire there is (the High Furnace tops out at 1800°), so nothing heats an Umbrite
+     * Ingot yet. A later Rift project brings the heat; it then makes {@link UmbriteGear#HOT_UMBRITE_INGOT}.
+     */
+    public static final int UMBRITE_FORGE_TEMP = 2000;
+
+    public static boolean isUmbrite(ItemStack metal) {
+        return metal.is(RiftItems.UMBRITE_INGOT.get()) || metal.is(UmbriteGear.HOT_UMBRITE_INGOT.get());
+    }
+
+    /** Umbrite is harder than steel: only the Steel Smithing Hammer works it. */
+    public static boolean tooHardFor(ItemStack metal, ItemStack hammer) {
+        return isUmbrite(metal) && !hammer.is(STEEL_SMITHING_HAMMER.get());
     }
 
     /** The hot form of a cold bloom or ingot ({@link #SMITHING_HEARTH} heats them), or null. */
@@ -368,7 +407,7 @@ public final class Smithing {
     /** Iron and steel that go on the anvil to be forged (hot, or cold to be told it must be heated). */
     public static boolean forgeable(ItemStack stack) {
         return stack.is(Ironworking.WROUGHT_IRON_INGOT.get()) || stack.is(HOT_WROUGHT_IRON_INGOT.get()) || stack.is(BLISTER_STEEL.get())
-                || stack.is(HOT_BLISTER_STEEL.get()) || stack.is(STEEL_INGOT.get()) || stack.is(HOT_STEEL_INGOT.get());
+                || stack.is(HOT_BLISTER_STEEL.get()) || stack.is(STEEL_INGOT.get()) || stack.is(HOT_STEEL_INGOT.get()) || isUmbrite(stack);
     }
 
     /** Vanilla's iron tools: {@link #IRON_TOOL_DURABILITY} instead of 250. */

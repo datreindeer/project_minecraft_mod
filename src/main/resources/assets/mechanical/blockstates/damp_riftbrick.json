@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/damp_riftbrick_0"
+      },
+      {
+        "model": "mechanical:block/damp_riftbrick_1"
+      },
+      {
+        "model": "mechanical:block/damp_riftbrick_2"
+      }
+    ]
+  }
+}

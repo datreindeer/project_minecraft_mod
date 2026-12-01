@@ -74,7 +74,7 @@ public final class CorruptClient {
     /** Each tick of a loaded stone: how near it is, and what bleeds out of it. */
     private static void stoneTick(Level level, BlockPos anchor) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
+        if (mc.player == null || CorruptWatcher.stable(level, anchor)) return; // a stable stone casts no darkness
         Vec3 c = CorruptWatcher.centre(anchor);
         double far = Math.hypot(mc.player.getX() - c.x, mc.player.getZ() - c.z) + Math.max(0, Math.abs(mc.player.getY() - c.y) - 24);
         nearest = Math.min(nearest, far);
@@ -197,6 +197,7 @@ public final class CorruptClient {
         }
 
         public static class State extends BlockEntityRenderState {
+            boolean stable;
             /** From the stone's middle: each standing obelisk's crystal, or null where there is none. */
             final Vec3[] feeds = new Vec3[CorruptWaystones.PYLONS];
             final int[] colours = new int[CorruptWaystones.PYLONS];
@@ -217,6 +218,7 @@ public final class CorruptClient {
             BlockEntityRenderer.super.extractRenderState(stone, state, partialTicks, camera, breakProgress);
             state.time = (stone.getLevel() == null ? 0 : stone.getLevel().getGameTime() % 24000) + partialTicks;
             state.seed = stone.getBlockPos().asLong();
+            state.stable = stone.getLevel() != null && CorruptWatcher.stable(stone.getLevel(), stone.getBlockPos());
             state.far = (float) Math.hypot(stone.getBlockPos().getX() - camera.x, stone.getBlockPos().getZ() - camera.z);
             Vec3 middle = CorruptWaystones.StoneEntity.middle(stone.getBlockPos());
             for (int k = 0; k < CorruptWaystones.PYLONS; k++) {
@@ -230,6 +232,7 @@ public final class CorruptClient {
 
         @Override
         public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+            if (state.stable) return; // the red circles and shards are gone with the corruption
             pose.pushPose();
             pose.translate(CorruptWaystones.WIDTH / 2.0, 0, CorruptWaystones.WIDTH / 2.0); // the stone's middle
             float time = state.time, throb = 0.82F + 0.18F * Mth.sin(time * 0.09F);

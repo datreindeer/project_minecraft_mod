@@ -107,15 +107,49 @@ public final class MedievalTown {
         h2 = new int[xe - xw + 1][depth + 1];
         floor2 = new int[xe - xw + 1][depth + 1];
         for (int[] column : floor2) java.util.Arrays.fill(column, NONE);
-        rx = new double[] {8, 11, 14}[Math.max(0, Math.min(2, size))] + random.nextInt(3) - 1;
-        rz = rx * (0.65 + 0.1 * random.nextDouble());
-        wobble = random.nextDouble() * Math.PI * 2;
-        gates.add(new int[] {NORTH, 0});
+        double[] square = square(random, size);
+        rx = square[0];
+        rz = square[1];
+        wobble = square[2];
+        gates.addAll(gates(random, size, dims));
+    }
+
+    /** The square's half axes and the wobble of its edge: drawn between the walls and the gates. */
+    private static double[] square(Random random, int size) {
+        double rx = new double[] {8, 11, 14}[Math.max(0, Math.min(2, size))] + random.nextInt(3) - 1;
+        double rz = rx * (0.65 + 0.1 * random.nextDouble());
+        return new double[] {rx, rz, random.nextDouble() * Math.PI * 2};
+    }
+
+    private static List<int[]> gates(Random random, int size, int[] dims) {
+        int xw = dims[0], xe = dims[1], depth = dims[2];
+        List<int[]> out = new ArrayList<>();
+        out.add(new int[] {NORTH, 0});
         if (size > 0 && random.nextInt(100) < 65) {
             int side = new int[] {SOUTH, SOUTH, WEST, EAST}[random.nextInt(4)];
-            gates.add(side == SOUTH ? new int[] {SOUTH, xw + 16 + random.nextInt(Math.max(1, xe - xw - 31))}
+            out.add(side == SOUTH ? new int[] {SOUTH, xw + 16 + random.nextInt(Math.max(1, xe - xw - 31))}
                     : new int[] {side, 18 + random.nextInt(Math.max(1, depth - 35))});
         }
+        return out;
+    }
+
+    /**
+     * Where a town of this seed and size gets its gates, without planning it (for the roads): {local x, local z, outward x,
+     * outward z} of the middle of each gate in the wall line; the first is the main gate.
+     */
+    public static List<int[]> gateWays(long seed, int size) {
+        Random random = new Random(seed);
+        int[] dims = dims(random, size);
+        square(random, size);
+        List<int[]> out = new ArrayList<>();
+        for (int[] g : gates(random, size, dims))
+            out.add(switch (g[0]) {
+                case NORTH -> new int[] {g[1], 0, 0, -1};
+                case SOUTH -> new int[] {g[1], dims[2], 0, 1};
+                case WEST -> new int[] {dims[0], g[1], -1, 0};
+                default -> new int[] {dims[1], g[1], 1, 0};
+            });
+        return out;
     }
 
     /** The wall lines {xw, xe, depth} a town of this seed and size gets: the first draws of its random. */
@@ -851,7 +885,7 @@ public final class MedievalTown {
 
     /** Plots every free spot facing a lane. Scanning cell by cell makes each house land against the one before. */
     private void fill(int slack) {
-        int[][] sizes = {{7, 9}, {7, 7}, {5, 9}, {5, 7}, {9, 7}, {5, 6}, {5, 5}, {5, 4}, {3, 7}, {3, 5}, {3, 4}};
+        int[][] sizes = {{7, 9}, {7, 7}, {5, 9}, {5, 7}, {9, 7}, {5, 6}, {5, 5}, {4, 7}, {4, 5}};
         Rotation[] turns = Rotation.values();
         for (int z = Z0; z <= Z1; z++)
             for (int x = X0; x <= X1; x++)
@@ -943,12 +977,13 @@ public final class MedievalTown {
                     if (c == FREE && random.nextInt(7) == 0) at.yardThing(random.nextInt(6));
                 }
             }
-        for (int[] g : gates) // the road out of each gate
-            for (int v = 0; v <= 14; v++)
+        // the gateways' own floor, 5 wide through the wall: the road beyond it is the road network's (worldgen/Trails)
+        for (int[] g : gates)
+            for (int v = 0; v <= 2; v++)
                 for (int u = -2; u <= 2; u++) {
                     int x = g[0] == WEST ? xw - v : g[0] == EAST ? xe + v : g[1] + u;
                     int z = g[0] == NORTH ? -v : g[0] == SOUTH ? depth + v : g[1] + u;
-                    at(x, outside(x, z), z, Rotation.NONE).paving(false); // following the land past the wall's foot
+                    at(x, outside(x, z), z, Rotation.NONE).paving(false);
                 }
     }
 

@@ -168,7 +168,9 @@
       "minecraft:patch_grass_plain",
       "minecraft:brown_mushroom_normal",
       "minecraft:red_mushroom_normal",
-      "minecraft:patch_pumpkin"
+      "minecraft:patch_pumpkin",
+      "mechanical:galena_seams_speleothems",
+      "mechanical:galena_seams_fossils"
     ],
     [
       "minecraft:freeze_top_layer"

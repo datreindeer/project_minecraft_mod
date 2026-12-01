@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/bloodslate_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/bloodslate_shingles_0"
+    },
+    "type=top": {
+      "model": "mechanical:block/bloodslate_slab_top"
+    }
+  }
+}

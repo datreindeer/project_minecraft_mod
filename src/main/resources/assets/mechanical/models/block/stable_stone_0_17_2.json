@@ -1,0 +1,12 @@
+{
+  "parent": "mechanical:block/corrupt_waystone_0_17_2",
+  "textures": {
+    "particle": "mechanical:block/stable_waystone_stone",
+    "rock": "mechanical:block/stable_waystone_stone",
+    "rock2": "mechanical:block/stable_waystone_stone2",
+    "core": "mechanical:block/stable_waystone_core",
+    "crack0": "mechanical:block/stable_waystone_cracks_0",
+    "crack1": "mechanical:block/stable_waystone_cracks_1",
+    "crack2": "mechanical:block/stable_waystone_cracks_2"
+  }
+}

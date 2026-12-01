@@ -61,6 +61,8 @@ public final class StoneWatchers {
             p -> p.spawnEgg(STONE_WATCHER.get()));
 
     /** The ring and the Warden at a Large Corrupt Waystone, and what crawls out of it (CorruptWatcher, RiftWretch). */
+    public static final DeferredHolder<EntityType<?>, EntityType<LostWatcher>> LOST_WATCHER = ENTITY_TYPES.registerEntityType(
+            "lost_watcher", LostWatcher::new, MobCategory.MISC, b -> b.sized(0.8F, 1.7F).eyeHeight(1.3F).clientTrackingRange(8).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<CorruptWatcher>> CORRUPT_WATCHER = ENTITY_TYPES.registerEntityType(
             "corrupt_watcher", CorruptWatcher::new, MobCategory.MISC, b -> b.sized(0.7F, 2.2F).eyeHeight(1.85F).clientTrackingRange(10).fireImmune());
     public static final DeferredHolder<EntityType<?>, EntityType<RiftWretch>> RIFT_WRETCH = ENTITY_TYPES.registerEntityType(
@@ -77,6 +79,9 @@ public final class StoneWatchers {
     /** The Watchers' last gift: the same, never used up, once every five minutes. */
     public static final DeferredItem<RecallItem> WATCHERS_HEART = ITEMS.registerItem("watchers_heart", p -> new RecallItem(p, false, 6000),
             p -> p.stacksTo(1).rarity(Rarity.EPIC));
+    /** Worn round the neck, it marks every waystone on the map, found or not (map/MapNetwork). Trial 5's gift. */
+    public static final DeferredItem<net.minecraft.world.item.Item> WAYSTONE_AMULET = ITEMS.registerSimpleItem("waystone_amulet",
+            p -> p.stacksTo(1).rarity(Rarity.RARE));
     /** Shows the way to the nearest waystone. */
     public static final DeferredItem<WayfinderEye> WAYFINDER_EYE = ITEMS.registerItem("wayfinder_eye", WayfinderEye::new,
             p -> p.stacksTo(1).rarity(Rarity.RARE));
@@ -103,7 +108,7 @@ public final class StoneWatchers {
         return ColorParticleOption.create(RUNE_ORBIT.get(), 0xFF000000 | rgb);
     }
 
-    static Item item(String id) {
+    public static Item item(String id) {
         return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mechanical.MODID, id));
     }
 

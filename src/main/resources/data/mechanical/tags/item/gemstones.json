@@ -22,6 +22,10 @@
     "mechanical:jasper",
     "mechanical:carnelian",
     "mechanical:chalcedony",
-    "mechanical:bloodstone"
+    "mechanical:bloodstone",
+    "mechanical:bleedstone",
+    "mechanical:duskglass",
+    "mechanical:grave_onyx",
+    "mechanical:eyestone"
   ]
 }

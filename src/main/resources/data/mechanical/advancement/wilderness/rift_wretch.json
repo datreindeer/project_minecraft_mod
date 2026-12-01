@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/rift_enter",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:wretch_fang"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.rift_wretch.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.rift_wretch.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

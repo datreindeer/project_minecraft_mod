@@ -71,6 +71,7 @@ class ErrandGoal extends Goal {
                     e.phase = STAY;
                     e.arrived = now;
                     mob.getNavigation().stop();
+                    if (!e.trade()) arrive(level, mob, e.target);
                 } else walk(mob, e.target, 0.75);
             }
             case STAY -> {
@@ -90,6 +91,15 @@ class ErrandGoal extends Goal {
                 else walk(mob, mob.home(), 0.75);
             }
         }
+    }
+
+    /** A visit to another tribe's camp raises how the two stand. */
+    static void arrive(ServerLevel level, Tribesperson mob, BlockPos target) {
+        Neighbours data = Neighbours.get(level);
+        Neighbours.Settlement from = data.settlement(mob.group());
+        if (from == null) return;
+        for (Neighbours.Settlement to : data.settlementsNear(target, 6))
+            if (to.centre.equals(target)) Relations.befriend(level, data, from, to, Relations.VISIT_GAIN);
     }
 
     @Override

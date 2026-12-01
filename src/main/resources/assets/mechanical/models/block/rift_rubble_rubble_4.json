@@ -1,0 +1,285 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "riftbrick_4": "mechanical:block/rift/riftbrick_4",
+    "cracked": "mechanical:block/rift/cracked",
+    "cracked_glow": "mechanical:block/rift/cracked_glow",
+    "particle": "mechanical:block/rift/riftbrick_4"
+  },
+  "elements": [
+    {
+      "from": [
+        2.0,
+        0.0,
+        6.0
+      ],
+      "to": [
+        9.0,
+        5.0,
+        13.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            2.0,
+            3.0,
+            9.0,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            2.0,
+            6.0,
+            9.0,
+            13.0
+          ]
+        },
+        "north": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            7.0,
+            11.0,
+            14.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            2.0,
+            11.0,
+            9.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            3.0,
+            11.0,
+            10.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            6.0,
+            11.0,
+            13.0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9.0,
+        0.0,
+        2.0
+      ],
+      "to": [
+        14.0,
+        3.0,
+        8.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#cracked",
+          "uv": [
+            9.0,
+            8.0,
+            14.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#cracked",
+          "uv": [
+            9.0,
+            2.0,
+            14.0,
+            8.0
+          ]
+        },
+        "north": {
+          "texture": "#cracked",
+          "uv": [
+            2.0,
+            13.0,
+            7.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cracked",
+          "uv": [
+            9.0,
+            13.0,
+            14.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#cracked",
+          "uv": [
+            8.0,
+            13.0,
+            14.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#cracked",
+          "uv": [
+            2.0,
+            13.0,
+            8.0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8.99,
+        -0.01,
+        1.99
+      ],
+      "to": [
+        14.01,
+        3.01,
+        8.01
+      ],
+      "faces": {
+        "down": {
+          "texture": "#cracked_glow",
+          "uv": [
+            9.0,
+            8.0,
+            14.0,
+            14.0
+          ]
+        },
+        "up": {
+          "texture": "#cracked_glow",
+          "uv": [
+            9.0,
+            2.0,
+            14.0,
+            8.0
+          ]
+        },
+        "north": {
+          "texture": "#cracked_glow",
+          "uv": [
+            2.0,
+            13.0,
+            7.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cracked_glow",
+          "uv": [
+            9.0,
+            13.0,
+            14.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#cracked_glow",
+          "uv": [
+            8.0,
+            13.0,
+            14.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#cracked_glow",
+          "uv": [
+            2.0,
+            13.0,
+            8.0,
+            16
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    },
+    {
+      "from": [
+        10.0,
+        0.0,
+        10.0
+      ],
+      "to": [
+        14.0,
+        2.0,
+        15.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            10.0,
+            10.0,
+            14.0,
+            15.0
+          ]
+        },
+        "north": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            2.0,
+            14.0,
+            6.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            10.0,
+            14.0,
+            14.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            1.0,
+            14.0,
+            6.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#riftbrick_4",
+          "uv": [
+            10.0,
+            14.0,
+            15.0,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -707,7 +707,7 @@ Ancient Oak-block ...), även de som inte går att få i survival.
 
 ### Stockar och trädfällning
 - **Logs kan inte brytas utan yxa** (minst Flint Axe).
-- Stammen på ett **naturligt träd** (logs med naturliga löv) **hugger eller sågar man igenom**: håll in höger- eller
+- Stammen på ett **naturligt träd** (se *Vad som räknas som ett träd* nedan) **hugger eller sågar man igenom**: håll in höger- eller
   vänsterklick på stammen med en **yxa** (ett vågrätt tvåhandshugg från sidan, ett var 20:e tick) eller en **såg** (drag
   fram och tillbaka; även sågen ur en buren väska med tom högerhand, då med högerklick). Då fälls hela trädet ovanför:
   - Ett **jack går in vågrätt i stammen** från den sida man står på: yxan en bred trappstegsformad V-skåra, sågen en tunn
@@ -729,20 +729,35 @@ Ancient Oak-block ...), även de som inte går att få i survival.
     (eller hugger av den) tippar den vidare runt rotänden. En lutande stock kan inte lyftas eller dras ("cut it free
     first"), man hugger eller sågar den.
   - Den går **rakt igenom löv, bambu, sockerrör, rankor, buskar och alla växter**, som går sönder (och släpper sina
-    vanliga drops) i hela fallbanan. Den kan inte heller bli liggande ovanpå dem.
+    vanliga drops) i hela fallbanan. Den kan inte heller bli liggande ovanpå dem. **Utplacerade löv** (häckar, lövtak)
+    går den inte igenom: de står kvar och stocken kan bli liggande mot dem.
   - **Mindre träd i vägen fälls också:** ett naturligt träd med högst hälften så många logs som det fallande stoppar det
-    inte, utan går omkull åt samma håll. Större träd står kvar och tar emot stammen.
+    inte, utan går omkull åt samma håll. Större träd står kvar och tar emot stammen. Byggen är inga träd och fälls aldrig.
   - En grov stam på **2x2** (Dark Oak, jättegran, jättedjungelträd) fälls och ligger som **en enda stock**, 2 bred och
     2 hög, även om stammen kröker sig uppåt. Alla 4 block i snittet blir stubbar. Grenar blir egna stockar. Löven
     släpper saplings, sticks och äpplen som innan och blir **Leaf Litter** på marken där de landar (flera löv på samma
     ställe ger tjockare lager). Varje lövsort har sin egen **färska leaf litter** i lövens färg (18 sorter, även
     poppelns gula/orange/röda och azalea); den **torkar** med tiden till vanlig brun Leaf Litter. Bryter man den får
     man vanlig Leaf Litter (tändmaterial).
-  - Bara löven som hör till just det trädet tas med (grannträd lämnas).
-  - En Stump blir kvar.
+  - Bara det fällda trädet går omkull. Står en annan stam på marken intill (även när kronorna eller grenarna går ihop)
+    står den kvar, och varje log följer med den stam den sitter närmast längs veden.
+  - En Stump blir kvar. Har snittet inget under sig (strax ovanför en krök i stammen) blir det ingen stubbe.
+  - Ett fall som avbryts av att servern stängs eller området laddas ur sparas, och trädet faller klart när det laddas igen.
 - **Planks och Crafting Table kräver också yxa:** bryts de utan yxa splittras de till 1–2 Sticks (ingen genväg via
   byarnas hus).
-- **Smyg** för att bryta en enda log på vanligt sätt (ger 2 Firewood). Hus av logs fälls aldrig (placerade löv räknas inte som naturliga).
+- **Smyg** för att bryta en enda log på vanligt sätt (ger 2 Firewood).
+- **Vad som räknas som ett träd:** snittet måste gå i en **stående stam** som når ner till marken (rakt eller längs en
+  krök). En **gren** (liggande log, eller en log utan något under sig) fäller inget: den bryts som en enda log. Bara logs
+  och naturliga löv av **samma träslag** räknas (azalealöv hör till ek, ympade äppellöv till Wild Apple). Hänger en stam i luften (någon har huggit bort foten) får den tas ner log för log.
+- **Byggen fälls aldrig**, varken av yxa, såg, NPC:er, djur, stormar eller träd som faller förbi:
+  - logs som **någon placerat** (spelare, NPC-läger, pistonger) sparas som byggda och räknas aldrig till ett träd,
+  - en stam som rör vid **byggblock** (plank, trappor, dörrar, staket, grindar, glas, facklor, stegar, skyltar, kistor och
+    andra block med innehåll, barktak, slipade pålar, tegel, murar ...) går inte att fälla; sitter blocket på en gren
+    står den biten kvar,
+  - **flera stolpar i rad** (stockvägg, palissad) och **väggar av liggande logs**, även en stugas hörnstolpe.
+  - Byggen som fanns innan placerade logs började sparas, och worldgen-strukturer, känns igen enbart på formen. En
+    **ensam stolpe** (eller två i bredd, eller en massiv 2x2) tätt intill löv av samma träslag kan då
+    fortfarande tas för ett träd.
 
 ### Akaciaträd (paraplyakacia)
 Vanillas Acacia har ny form, i nyskapad terräng och från Acacia Sapling (träd som redan står är orörda). Tre sorter:
@@ -2402,6 +2417,25 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   Tribe!"; högerklicka för samma ruta med Trade), eller ett besök hos ett av de andra lägren inom 300 block. Handlare
   kommer bara om spelaren vid lägret inte är fientlig och stammen handlar med hen. På vägen **nöter de marken tre gånger
   så hårt** som en spelare, så det växer fram **Worn Grass och Trodden Paths** mellan lägren.
+- **Steg 4, den större byn (sedan v0.268.0):** när palissaden står, lägret har mat (5 dagar för alla) och minst 20 trä och 10
+  sten i lagret börjar ett **nytt läger** bygga ut till en by. Det tar ungefär **40 speldagar**: en dags andel block per dag, i
+  den takt lagret räcker till (stenblock kostar sten, facklor trä). Byn får en **Fire Pit** i stället för lägerelden (NPC:erna
+  håller den tänd; en spelarstam kan inte göra den till sitt centrum), en **yttre mur** (radie 22) med port och två torn,
+  facklor längs muren och vid porten (en slocknad tänds igen av en stamfrände), **två hus** (hem för familjer före tälten), ett
+  **förråd** (lagret rymmer dubbelt så mycket), en plats för hudarbete, en för flintslagning och upptrampade stigar. Stammens
+  mark (även på webbsidans karta) följer muren, och vägar till byn börjar utanför den. Spelares block lämnas, den platsen byggs
+  inte. Meddelande när bygget börjar och när byn står. Framsteget *A Village of Their Own*.
+- **Byar och läger från världsgeneratorn (sedan v0.269.0):** **nygenererade** Tribe Villages och Tribe Camps går in i samma
+  system (lager med kista, mat, familjer och barn) första gången de laddas. En **Tribe Camp** börjar som steg 1 och växer som
+  ett grannläger; familjerna bor i lägrets egna tält. En **Tribe Village** räknas som steg 3 (palissaden står) med sina egna
+  sju hem, och dess steg 4 är en **Fire Pit** och en **yttre mur (radie 29)** utanför palissaden, med porten åt samma
+  väderstreck som byns egen. Byar och läger som redan fanns i världen påverkas inte. Hunting Bands och Fishing Camps växer inte.
+- **Relationer mellan NPC-stammar (sedan v0.272.0):** två växande stammar inom **400 block** har en relation, -100..100.
+  Två fredliga eller handlande stammar börjar på **20**, en krigisk mot en icke-krigisk på **-10**, övriga par på **0**.
+  Varje besök mellan lägren ger **+2** (är målet för långt bort för att vara laddat räknas besöket utan att någon går).
+  Från **30** är de vänner: spelare nära något av lägren får ett meddelande och framsteget *Friends Among Themselves*.
+  Inget sänker relationen än, och det finns inga krig. Webbsidans flik **NPC Tribes** visar den. Byar och läger från
+  världsgeneratorn besöker nu också sina grannar (men handlar inte hos spelare). Läger från före de växande stammarna har inga relationer.
 - **Stammarnas inriktning (sedan v0.258.0):** varje stam är bäst på något, fast för stammen: **Woodworkers** (Rough Logs,
   Firewood, bark, Sticks, Bark Basket), **Stoneworkers** (flint, Stone/Granite/Diorite/Andesite Chunks, stenverktyg),
   **Hunters** (kött, hudar, sena, Flint Spear, Crude Bow, Fur Hood, jerky, Bone Arrows), **Fishers** (Whole Cod/Salmon,
@@ -2432,7 +2466,7 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   stänga åsens bakre ände. Ett tält: sluttningar längs båda sidorna, åsar ovanpå i mitten, en Hide Canvas längst in.
 - **Avancemang** (Wilderness & Hunting): *Guests at the Fire* (första besöket), *A Night by the Fire* (låta dem sova
   över), *Neighbours* (en stam slår sig ner), *Walls of Their Own* (ett grannläger bygger palissad), *Stores of Their Own* (ett nytt grannläger ställer
-  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *A New Generation* (ett barn föds i ett grannläger), *Every Craft* (stammarnas egna varor från alla sex inriktningar), *Best of Friends*
+  upp sin förrådskista), *Hewn by Hand* (se en av deras woodcutters hugga upp en fälld stock), *Room to Build* (se dem röja byggmark), *Well Fed* (ett nytt grannläger växer med 5 dagars mat i förråd), *A New Generation* (ett barn föds i ett grannläger), *A Village of Their Own* (ett grannläger blir en by), *Every Craft* (stammarnas egna varor från alla sex inriktningar), *Best of Friends*
   (rykte 80 hos en stam), *Meat for the Pot* (en carcass som gåva till ett läger), *Peoples of the World* (gå in i en Tribe Village i vart och ett av de fyra klimaten: kallt,
   tempererat, varmt och djungel; efter *Palisade*).
 - Op: `/tribes visit` skickar ett band mot lägret där du står, `/tribes info` visar besök, lägrens nästa besök och
@@ -2584,6 +2618,30 @@ En sällsynt ensam vandrare i grottorna **under y 30** (`people/Miners.java`, wo
 - **Flyr från monster** (en pickaxe är inget vapen, se FleeThreatGoal): mot elden om det leder bort, annars bara bort. Trängd
   slår han tillbaka en stund.
 - **Avancemang** (Wilderness, efter *The Cold Deep*): *Deep Trade*, handla med en gruvarbetare.
+
+### Grottor att utforska (byggt, fas 3 av [grottplanen](../caves-upgrade-plan.md))
+Allt i detalj i [caves.md](../caves.md), "Grottor att utforska". Kort:
+- **Landmärken** (formade av terrängens density functions, `scripts/gen_cave_landmarks.py`): sällsynta **stora salar**
+  med stenpelare (ibland en sjö med vattenfall från taket), djupa smala **klyftor** och lodräta **schakt**. Alltid torra.
+- **Rope Bridge** över klyftorna (världen lägger dem; ibland med en huggen gång till nästa grotta). Craftas själv:
+
+  | | | |
+  |---|---|---|
+  | Cordage | | Cordage |
+  | trähalvsten | trähalvsten | trähalvsten |
+
+  ger **3 Rope Bridge**. Placeras i den riktning du tittar, går att gå på, behöver inget under sig.
+- **Speleothems** (Limestone, Rock Salt, Chalk, Soapstone, Shale, Basalt Speleothem): stalaktiter och stalagmiter av
+  grottans sten. Plockas med pickaxe och kan placeras igen (mot tak eller golv); utan sitt fäste går de sönder.
+- **Limestone Fossil / Shale Fossil** i väggarna: pickaxe ger 1–3 Bone, 0–2 Bone Meal och ibland en **Ammonite Fossil**.
+- **Grottsvamp:** **Cave Oyster** (bleka hyllor på grottväggar, ätbar rå), **Pale Inkcap** (rå gör dig illamående, rostad bra), **Ghost Cap** (lyser
+  svagt, giftig). Cave Oyster och Pale Inkcap rostas på Campfire till Roasted Mushrooms (som skogens svampar) och kan
+  torkas.
+- **Spår av folk:** gamla gruvgångar med ruttna Deadwood-stöttor, rasade gruvläger (kista med Minerns loot) och
+  offerplatser djupt ned (offerkruka).
+- **Ljud:** dropp med eko, rasslande småsten, långt bort muller; mer ju djupare.
+- **Advancements** (Wilderness, efter *Limestone Caverns*): *Hall of the Mountain* (stå i en stor sal), *Over the Chasm*
+  (gå på en Rope Bridge), *Cave Forager* (plocka en grottsvamp), *Older Than Bones* (få en Ammonite Fossil).
 
 ### Strukturernas loot (vanilla)
 Alla vanilla-kistor och liknande (Mineshaft, Ruined Portal, Shipwreck, Buried Treasure, Desert/Jungle Temple, Dungeon,
@@ -3225,18 +3283,18 @@ Drops: malm → 1 Rough (Fortune), blocket självt med Silk Touch. Small Crystal
 
 ### Prövningar (en gemensam kedja för alla väktare, +4 relation per klar)
 
-| # | Namn | Uppgift | Belöning (preliminär) |
-|---|---|---|---|
-| 1 | Walk Both Roads | Res med 2 olika Waystone-par | 2 Homeward Rune |
-| 2 | Eyes of the Stone | Lämna in 4 Flawless Amethyst | Wayfinder's Eye |
-| 3 | The Great Hunt | Slakta 10 större vilda djur | 5 Gold Coin |
-| 4 | Lights that Lead Astray | Lämna in 8 Wisp Ember | 3 Homeward Rune |
-| 5 | The Song Between | Lämna in 1 Näcken's String | 5 Homeward Rune |
-| 6 | The Old King's Crown | Lämna in 4 Giant Antler | Ancient Amber |
-| 7 | What Gnaws Below | Lämna in 2 Lindworm Heart | 10 Gold Coin |
-| 8 | Light Made Hard | Lämna in 4 Flawless Diamond | 8 Homeward Rune + 8 Gold Coin |
-| 9 | The Burnt Hall | Lämna in 1 Elkwight Hide | Watcher's Heart |
-| 10 | Beyond the Wound | Döda bossen i dimensionen bakom Corrupt Waystone. **Går inte att klara än**, dimensionen är inte byggd | 2 stable waystones (kommer med dimensionen) |
+| # | Uppgift | Belöning |
+|---|---|---|
+| 1 | Res med 2 olika Waystone-par | 2 Homeward Rune |
+| 2 | Lämna in 4 Flawless Amethyst | Wayfinder's Eye |
+| 3 | Slakta 10 större vilda djur | 5 Gold Coin |
+| 4 | Lämna in 8 Wisp Ember | 3 Homeward Rune |
+| 5 | Lämna in 1 Näcken's String | Waystone Amulet + 5 Homeward Rune |
+| 6 | I The Rift: lämna in 12 Ember Shard | 1 Ancient Amber + 3 Rough Bleedstone |
+| 7 | I The Rift: tänd 4 Watch Beacons | 2 Rough Duskglass + 4 Umbrite Nugget |
+| 8 | I The Rift: lämna in 3 Seal Fragments | 1 Umbrite Ingot + 3 Runed Shard + 8 Gold Coin |
+| 9 | I The Rift: lämna in The Warden's Lost Sigil | Watcher's Heart |
+| 10 | Döda The Sunless One | 2 Stable Waystones (en gång per stam) |
 
 - **Waystone-paren** räknas per spelare, från den här versionen. Fram och tillbaka mellan samma två stenar är ett par.
 - **Jakten:** djuret ska vara minst 1,4 block långt eller högt och vilt (inga gårdsdjur, fåglar eller odöda), och slaktas klart innan det ruttnar. Bara slakter medan prövningen pågår räknas; hela spelartriben samlar tillsammans.
@@ -3270,14 +3328,27 @@ En inspiration från Oblivion-portarna: en svart, sprucken monolit (**Corrupt Wa
 **Warden:**
 - Inom 25 block säger han åt dig att backa. Går du inom ca 8 block från stenens mitt, eller högerklickar på stenen, kastar han magi på dig: du kan inte röra dig, svävar upp, ditt HP dras ner till **1** och du kastas iväg (**ingen fallskada** vid den landningen).
 - **Nästa gång drar han tills du dör.** Totem och rustning hjälper inte. Det gäller även om du dött eller loggat ut emellan.
-- **Efter Watchers-quest 5** (The Song Between) är han lugn: du kan gå nära, och högerklick på honom ger hans berättelse, en bit i taget (5 bitar). Högerklick på stenen säger att den inte är stabil än (i framtiden ska den leda till en annan dimension).
-- Creative och spectator påverkas aldrig.
+- **Efter Watchers-quest 5** (The Song Between) är han lugn: du kan gå nära, och högerklick på honom ger hans berättelse, en bit i taget (5 bitar). Högerklick på stenen leder in i **Rift** (se nedan).
+- Warden angriper aldrig creative eller spectator.
+
+**Rift (v0.261.0 reglerna, v0.265.0 Ichor-havet; ön är en tillfällig rund plattform):**
+- **In:** efter Watchers-quest 5, högerklicka på stenen **två gånger** (inom 10 s). Den första varnar att bara döden tar dig ut.
+- Varje stam (eller ensam spelare) har en egen ö, långt från de andras.
+- Inget går att bryta eller sätta ut, varken med hinkar, explosioner eller pistonger. Går du för långt från ön dras du tillbaka och skadas.
+- Det går inte att teleportera ut, och ingen kan gå med i, lämna eller sparkas ur en stam så länge hen är därinne. Loggar du ut är du kvar.
+- **Död:** Downed gäller. Dör du på riktigt samlas allt du bar i en **Rift Grave** framför stenen. Bara du kan hämta sakerna (högerklick). Graven går inte att bryta, och innehållet sparas även om blocket försvinner.
+- **Nödutgång (op):** `/rift leave <spelare>`.
+- **Ichor (v0.265.0):** hela världen är ett hav av svart blod, åtta block djupt. Det flödar aldrig, går inte att bryta, sikta på eller hämta med hink. I det sjunker du långsamt och bränns (3 skada var halva sekund, rustning hjälper inte). Når det över huvudet dras du tillbaka till ön (4 skada till). Ett fall från full hälsa kostar ungefär 9 HP. Med huvudet i Ichor ser du bara rött mörker. Ytan bubblar, ryker och släpper röda och svarta gnistor, och två lager röd dimma driver över den.
+- **Ljus och ljud (v0.265.0):** svagt rött grundljus (inte kolmörkt), Ichor lyser själv, aska i luften och dova ljud och musik. Kylan och värmen (temperaturen) räknas inte därinne.
+- Creative och spectator kan alltid bygga och lämna.
+- **Himlen (v0.262.0, prototyp):** inspirerad av Oblivion-världarna. Brinnande horisont, två lager svarta rökmoln, svarta torn runt om, röda blixtar med åska och **Ögat** i en virvel i norr. Pupillen följer dig, rycker till och ibland smalnar ögat ihop. Från v0.265.2 hänger Ögat över platsen där borgen ska stå och stiger när du kommer närmare. Kalendern visas inte därinne. Op i creative: `/rift sky` och `/rift sky back`.
+- **Shaders (v0.264.0):** Iris-shaders stängs av i Rift och slås på igen när du kommer ut, även om spelet stängdes därinne. Ett shaderpaket skulle annars göra allt mörkt i himlen osynligt. Slår du på dem för hand därinne får de vara på.
 
 **Väktarna mot monster:** alla dödar monster som kommer inom 28 block från stenen. De vanliga Stone Watchers gör samma sak inom 16 block från sin sten. De måste kunna se monstret. Bossar (80 HP eller mer) och namngivna mobbar lämnas i fred. Monstren släpper sin vanliga loot.
 
 **Rift Wretches:** ibland (var 15–40 s när någon är inom 64 block) kryper 1–4 flygande monster ur sprickorna. Warden fångar dem direkt, flera samtidigt, och drar ur deras liv tills de sprängs i magi. De kan inte skadas av spelare och ger ingen loot.
 
-**Advancements:** Where the Light Goes Out → Keeper of the Rift.
+**Advancements:** Where the Light Goes Out → Keeper of the Rift → No Way Back → Black Blood.
 
 ## Bergarter och byggsten (byggt, fas 1 av världsmaterialplanen)
 
@@ -3759,3 +3830,143 @@ M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M
 - **Hover:** marken eller platsen under muspekaren lyser upp, och en ruta uppe till höger visar koordinater och vad som finns där.
 - **Legend** (knappen **Legend**): tribes, tribe-byar, byar och antal platser. Håll över en rad för att markera marken, klicka för att hoppa dit, scrolla om listan är lång.
 - **All tribes** visar alla kända tribes marker på en gång; **+** och **−** zoomar. Rutnätet visar regioner, och chunks när du är nära.
+
+## The Rift: blocken (v0.273.0, fas 3 av TODO #19)
+
+65 nya block som bara hör till The Rift. De går inte att tillverka eller hitta i overworld, men finns i creative.
+Inne i dimensionen går ingenting att bryta. Texturer och former kommer från samma ritkod som de godkända
+konceptbilderna (`scripts/gen_rift_blocks.py`).
+
+- **Mark:** Rift Ashstone, Rift Ash, Ember Fissure, Rift Strata, Charred Deadwood, Rift Limb, Rift Branch.
+- **Tegel och sten:** Riftbrick (även Cracked, Bleeding, Sooted, Damp, Ashen, Banded, Chiseled, Rune, Arcade, Tiles,
+  Pillar), Riftstone Ashlar, Rift Trimstone, Bloodslate Shingles, Bloodstone Brick, Watcher Stone, Rift Cobbles,
+  Eye Mosaic, Eyevein Stone, Old Gilt, Rift Bone, Rift Void.
+- **Former:** trappor, plattor och murar av Riftbrick och Rift Trimstone; trappor och plattor av Bloodslate; Rift Grate,
+  Rift Chain.
+- **Ljus och glas:** Blood Lantern, Eye Sconce, Watch Beacon, Rift Candles, Blood Glass, Ember Glass, Eye Core, Eye
+  Flame, Eye Rim, Blood Crystal, Ember Cap.
+- **Dekor:** Eye Banner och Rift Drape (smyg när du sätter ut dem för ögat), Gore Vine, Ash Thorn, Hanging Gibbet,
+  Bone Fang, Rift Skull, Rift Skull Pile, Rift Rubble, Rune Steel, Rift Iron, Rift Steel, Tarnished Bronze.
+- **Rift Reliquary:** loot-skrinet. Går inte att bryta. Looten och öppnandet kommer i en senare fas.
+
+Allt blockljus i Rift tonas rödorange.
+
+## The Rift: ön (v0.274.0, fas 4 av TODO #19)
+
+Varje stam får nu en riktig ö, ungefär 600 × 240 block, i stället för den runda plattformen.
+
+- **Vägen:** Ashen Shore (ankomsten, Fallen Colossus, benvägen, Ash Gate), Chain Bridges (stenbroar mellan klippor,
+  fyra sidobroar till Watch Beacon-platser, Hanging Stone i kedjor), Outer Ward (ruinstad, trasigt klocktorn, tre
+  platser med Rift Reliquary) och gångbron in genom Keep Gate. Portarna A till C står öppna tills questen byggs.
+- **Borgen** står i full storlek. Dess insida byggs i fas 5.
+- **Bygget:** första gången någon går in läggs marken vid ankomsten direkt och resten 4000 block per tick
+  (cirka 10 sekunder). Framstegen sparas, så en omstart fortsätter där den var.
+- **På håll** syns borgen som en målad siluett i himlen, och riktiga block tar över när man närmar sig. De stora
+  kedjorna ritas länk för länk och går inte att gå på.
+- **Regler:** faller du i Ichor eller kommer utanför ön dras du tillbaka till där du senast stod säkert.
+- **Ichor** ligger nu på y 32 och världen går till 320. En värld där någon redan varit i Rift har kvar det gamla
+  havet: ta bort dimensionens mapp `dimensions/mechanical/rift` så skapas den på nytt.
+- Nya advancements: Over the Black Blood och Under the Black Keep.
+
+## The Rift: borgen inifrån (v0.277.0, fas 5 av TODO #19)
+
+Vägen fortsätter in genom Keep Gate: en yttre gård, **Great Hall** med pelare, banér och lyktor i kedjor,
+**skattkammaren** i väster (där The Warden's Lost Sigil ska ligga), ramper upp till **East Tower**, en trappa inne i
+tornet, **High Bridge**, en avsats runt **The Great Tower** och till sist **Throne of the Eye**: en öppen arena med
+åtta pelare att gömma sig bakom och tronen i norr. Bossen kommer i fas 7.
+
+- Generatorn kontrollerar att alla portar, questplatser och tronen går att nå **och gå hem ifrån**.
+- **Fickor:** platser man kan hoppa ned till utan väg tillbaka (cirka 10 000 rutor) sparas i öfilen. Landar du på en
+  dras du tillbaka till där du senast stod säkert, med lite skada.
+- Nytt advancement: Before the Throne.
+
+## The Rift: väktarna, uppdragen och looten (v0.280.0, fas 6 av TODO #19)
+
+- **Monster** (står på sina poster, kommer tillbaka när ön har varit tom):
+  - **Ash Husk** (26 hp): närstrid. Lämnar alltid en Ember Shard.
+  - **Chain Wraith** (24 hp): drar dig mot sig med en kedja, alltså mot kanten.
+  - **Eye Acolyte** (28 hp): bränner med blicken på håll.
+  - **Bloodbound Knight** (50 hp, rustning 12): tung närstrid.
+  - **The Gatewarden** (260 hp, bossmätare): minibossen vid borgens port. Slår i marken så att man kastas.
+    Fälld en gång är den borta för den ön.
+- **The Lost Watcher** knäböjer vid ankomsten, säger hur man kommer ut och tar emot inlämningarna.
+- **Quest 6 till 9** ersätter de gamla (crowns, wyrm, diamonds, wight), med samma belöningar:
+  6. Embers of the Lost: 12 Ember Shard. Öppnar Ash Gate.
+  7. The Four Beacons: tänd fyra Watch Beacons ute på klipporna (högerklick). Öppnar Chain Gate.
+  8. The Broken Seal: 3 Seal Fragment ur skrinen i ruinstaden. Öppnar Keep Gate.
+  9. The Warden's Sigil: ur skrinet i skattkammaren. Öppnar dörren till tronen.
+- **Rift Reliquary:** högerklicka. Varje spelare får egen loot en gång per skrin, bättre längre in (tabellerna
+  `chests/rift/zone1` till `zone5`, efter `docs/rift-items.md`).
+- Advancements: What the Eye Keeps, The Gate Is Unkept.
+
+## The Rift: bossen och slutet (v0.281.0, fas 7 till 10 av TODO #19)
+
+**The Sunless One** väntar på tronen. Han vaknar när någon går upp i arenan och får mer liv för varje utmanare
+(500, plus 60 % per extra spelare).
+1. **Blicken:** en stråle sveper över arenan. Bara en pelare emellan skyddar.
+2. **Pelarna faller:** han kallar på vakter och river pelare, tills tre står kvar.
+3. **Ögat öppnat:** han går bara att skada medan ögat laddar. Skadar du honom tillräckligt då uteblir smällen.
+Dör alla är han tillbaka med hela arenan nästa gång.
+
+**Vinsten:** en väg hem reser sig i bossrummet. Går du igenom kommer du ut vid stenen du gick in genom. Den blir
+**stabil** (ljust grönvit, utan mörker, ingen kommer in mer), quest 10 klaras, och stammen får **2 Stable Waystones**,
+en gång per stam och en gång per spelare. Marken runt stenen läker sakta.
+- **Stable Waystone:** sätts var som helst i overworld. De två leder till varandra (högerklick). Smyg och högerklicka
+  för att plocka upp. Bara stammen som klarat bossen kan använda dem. De går inte att bryta eller spränga.
+- Förlorad sten: **stamledaren** högerklickar på en Warden (smygande om båda redan står ute, så glöms den äldsta).
+
+**Spridningen:** varje riktig död inne i Rift ger stenen man gick in genom **+1 corrupt-nivå** (max 10). Marken runt
+förvandlas ringvis till Corrupted Earth och Corrupted Stone, upp till 120 block, även i land som laddas senare.
+Växter och löv dör. Stammars land och det spelare byggt lämnas.
+
+**Stenens fall (nivå 10):** alla som gick in genom stenen dras ut. Warden säger att de inte kan hålla den längre och
+skickar iväg dem som står nära. Stenen skakar och **sprängs**: en krater med Ichor, den spruckna stenen i tre delar,
+och Rifts monster fortsätter krypa upp runt den (aldrig fler än sex).
+
+Nya advancements: The Eye Is Blind, A Stone Made Steady.
+
+## Skills och Total Level (v0.249.0)
+
+Vanillas Level är borta. XP-mätaren visar **Total Level** (summan av alla skills egna levels, utan smyckesbonus),
+och stapeln visar vägen till nästa level i den skill du tränade senast. **K** öppnar skill-sidan (två kolumner,
+pilar eller mushjul byter skill). XP-orbs finns inte, så **Mending** gör inget. **Enchanting Table** går inte att
+använda förrän Magic finns, och vanillas Anvil är redan låst. Förtrollningar som redan finns på saker verkar som förut.
+
+| Ny skill | XP | Förmåner (upplåsning, effekt per level) |
+|---|---|---|
+| Magic | ingen än | inga än |
+| Monster Hunting | döda ett monster: dess max-HP (1–500) | L10 skada mot monster +0,2 %; L40 extra drop 0,3 % (inte bossar eller mobs som plockar upp items) |
+| Trading | 10 per affär (villager, tribe, caravan) | L10 dubbel standing 0,4 %; L40 affären förbrukar inget lager 0,2 % (båda bara tribes/caravans) |
+| Husbandry | mata hungrigt djur för hand 5; matning mot tämjning 5, sista 40; vanilla-tämjning 40; naturlig födsel inom 24 block 25 | L10 maten sparas 0,4 %; L40 tvillingar 0,1 % |
+| Herblore | skära/plocka vild ört 8; salva, poultice eller potion i crafting 20; te från matlagning 10 | L10 +1 ört 0,4 %; L40 extra salva/poultice 0,2 % |
+| Faith | gåva vid Glimmering Stump 40; nytt väsen 100; offergåva på Offering Altar 150 | L10 +0,1 sikt (+10 vid 100); L40 dubbelt svar på en gåva 0,3 % |
+| Archery | kill med båge/crossbow: offrets max-HP | L10 skada +0,2 %; L50 kritisk träff (×1,5) 0,2 % |
+| Melee | kill med något i handen: offrets max-HP | L10 skada +0,2 %; L50 kritiskt slag (×1,5) 0,2 % |
+| Defense | 2 per skadepoäng (max 50 per träff) från mobs, med rustning eller blockat med sköld | L10 mindre skada från mobs 0,1 %; L40 skölden slits inte 0,3 % |
+
+Det gamla Faith-värdet (0–100, styr vad du ser) är separat från Faith-skillen. Inga smycken ger levels i de nya
+skillsen än. Advancement: **Jack of All Trades** (Total Level 100; alla börjar på 21).
+
+## Waystone Amulet
+Belöning för Stone Watchers femte uppdrag (tillsammans med 5 Homeward Rune). Bärs i halsplatsen. Med den på visar kartan
+(M) alla waystones och Corrupt Waystones inom två regioner (cirka 8000 till 12000 block) åt varje håll, även sådana man
+aldrig varit vid. Bara den som bär amuletten får se dem. Advancement: "Every Stone Remembered".
+
+## Ankomsten till The Rift
+När man går in genom en Corrupt Waystone spelas en scen på cirka 10 sekunder: svart skärm med hjärtslag, mörkret lyfter
+mellan två svarta lister, Ögat öppnas med ett vrål medan blicken dras upp mot det och marken skakar, och namnet
+"THE RIFT" visas. Man kan röra sig hela tiden. Scenen spelas vid varje inträde, inte vid inloggning.
+
+## Musiken i The Rift
+En egen låt spelas i loop så länge man är i The Rift, under reglaget Jukebox/Note Blocks. Spelets bakgrundsmusik är
+tyst där inne. Låten tonas in på cirka fem sekunder och tonas ut när man lämnar.
+
+## Kedjehissen i The Rift
+En **Chain Winch** står bredvid ankomsten och en på passagen före borgporten. Den nedre gör ingenting förrän någon har
+gått hela vägen och slagit ur sprinten på den övre. Därefter går hissen för öns stam för alltid, även efter döden.
+Högerklicka på en vinsch för att åka: en järnkorg lyfter, går tvärs över ön under den stora kedjan och sätter ner en i
+andra änden (cirka 25 sekunder). Man kan inte kliva ur på vägen. Loggar man ut under färden hamnar man vid målet.
+Advancement: "The Chain Runs Free".
+
+## Testa The Rift
+Testkommando (operatör): `/rift ready` räknar de fem första Watcher-uppdragen som klara för ens stam.

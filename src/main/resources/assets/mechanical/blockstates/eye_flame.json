@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/eye_flame_0"
+      },
+      {
+        "model": "mechanical:block/eye_flame_1"
+      },
+      {
+        "model": "mechanical:block/eye_flame_2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pointed_dripstone",
+  "textures": {
+    "cross": "mechanical:block/chalk_speleothem_down_frustum"
+  }
+}

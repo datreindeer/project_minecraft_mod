@@ -2,6 +2,7 @@
   "values": [
     "mechanical:flint_shovel",
     "mechanical:bronze_shovel",
-    "mechanical:steel_shovel"
+    "mechanical:steel_shovel",
+    "mechanical:umbrite_shovel"
   ]
 }

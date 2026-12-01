@@ -1,0 +1,81 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/riftbrick_tiles_0"
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_1"
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_2"
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_3"
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_3",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_4"
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_4",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_4",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/riftbrick_tiles_4",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -27,7 +27,7 @@ import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
  * A felled tree tipping over. Sits at the bottom-centre of the cut log; blocks are stored as offsets from it.
  * It tips as far as it can ({@link #stop}); after FALL_TICKS the logs come to rest there as a FelledLogEntity, whatever
  * gave way in its path is broken and the leaves drop their loot and litter.
- * shortcut: not saved (noSave), so a tree mid-fall when the server stops loses its drops; persist offsets if that ever matters.
+ * It is saved with its blocks: a fall cut short by the server stopping or the chunk unloading starts over when it is back.
  */
 public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn {
     public static final int FALL_TICKS = 25;
@@ -190,8 +190,33 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {}
+    protected void readAdditionalSaveData(ValueInput input) {
+        List<BlockPos> o = input.read("offsets", BlockPos.CODEC.listOf()).orElse(List.of());
+        List<BlockState> s = input.read("states", BlockState.CODEC.listOf()).orElse(List.of());
+        offsets.clear();
+        states.clear();
+        if (o.size() == s.size()) {
+            offsets.addAll(o);
+            states.addAll(s);
+        }
+        direction = input.read("direction", Direction.CODEC).orElse(Direction.NORTH);
+        stop = input.getFloatOr("stop", 0);
+        end = new FelledLogEntity.FallEnd(input.getFloatOr("edge", 0.5F), input.getFloatOr("along", 0.5F), input.getFloatOr("up", 0), input.getFloatOr("degrees", 0));
+        windfall = input.getBooleanOr("windfall", false);
+        tool = input.read("tool", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY); // the feller isn't kept: only loot asks for it
+    }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {}
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.store("offsets", BlockPos.CODEC.listOf(), offsets);
+        output.store("states", BlockState.CODEC.listOf(), states);
+        output.store("direction", Direction.CODEC, direction);
+        output.putFloat("stop", stop);
+        output.putFloat("edge", end.edge());
+        output.putFloat("along", end.along());
+        output.putFloat("up", end.up());
+        output.putFloat("degrees", end.degrees());
+        output.putBoolean("windfall", windfall);
+        output.store("tool", ItemStack.OPTIONAL_CODEC, tool);
+    }
 }

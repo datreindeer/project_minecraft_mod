@@ -2,6 +2,8 @@
   "values": [
     "mechanical:flint_spear",
     "mechanical:bronze_spear",
-    "mechanical:steel_spear"
+    "mechanical:steel_spear",
+    "mechanical:eyepiercer",
+    "mechanical:umbrite_spear"
   ]
 }

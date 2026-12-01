@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/rift_trimstone_0"
+      },
+      {
+        "model": "mechanical:block/rift_trimstone_1"
+      },
+      {
+        "model": "mechanical:block/rift_trimstone_2"
+      }
+    ]
+  }
+}

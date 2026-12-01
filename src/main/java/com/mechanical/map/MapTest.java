@@ -137,7 +137,20 @@ public final class MapTest {
         h.assertTrue(MapNetwork.masked(new BufferedImage(512, 512, BufferedImage.TYPE_INT_ARGB), mask) == null, "nothing drawn there is no picture");
     }
 
+    /** The Waystone Amulet: only round the neck does it count, and then the map gets stones nobody has been to. */
+    private static void amulet(GameTestHelper h) {
+        MinecraftServer server = h.getLevel().getServer();
+        ServerPlayer wearer = player(h, "map_amulet");
+        h.assertTrue(!MapNetwork.wearsAmulet(wearer), "nothing worn yet");
+        com.mechanical.equipment.Equipment.of(wearer).set(com.mechanical.equipment.Accessory.NECK,
+                new net.minecraft.world.item.ItemStack(com.mechanical.people.StoneWatchers.WAYSTONE_AMULET.get()));
+        h.assertTrue(MapNetwork.wearsAmulet(wearer), "worn round the neck");
+        String marked = MapNetwork.withStones(server, wearer, "{\"landmarks\":[]}");
+        h.assertTrue(marked.contains("\"corrupt_waystone\"") || marked.contains("\"waystone\""), "stones far away are marked: " + marked);
+    }
+
     private static void validation(GameTestHelper h) {
+        amulet(h);
         List<MapNetwork.Want> many = new ArrayList<>();
         many.add(new MapNetwork.Want(Integer.MAX_VALUE, 0, 0));
         many.add(new MapNetwork.Want(0, Integer.MIN_VALUE, 0));

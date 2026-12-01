@@ -103,6 +103,15 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     long bornDay = -1;
     /** The family's home in a camp with families (looked up now and then), or null. */
     private BlockPos familyHome;
+    /**
+     * Growing tribes phase 9: set by worldgen on the folk of a new Tribe Village (empty) or Tribe Camp (its tents), until
+     * their village or camp has joined the system ({@link Settlements#join}); null otherwise, and on all from before.
+     */
+    private java.util.List<BlockPos> founding;
+
+    public void setFounding(java.util.List<BlockPos> tents) {
+        founding = java.util.List.copyOf(tents);
+    }
     java.util.UUID parent;
 
     static final long ANGER_TICKS = Calendar.DAY, FOREVER = Long.MAX_VALUE;
@@ -504,7 +513,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         boolean guarding = fire != null && t.distanceToSqr(Vec3.atCenterOf(fire)) < com.mechanical.CampAge.RADIUS * com.mechanical.CampAge.RADIUS;
         if (!guarding && t.distanceToSqr(this) >= 12 * 12) return false;
         if (guarding && t instanceof Tribesperson other && other.raid != null && !inGroup(other)) return true;
-        return t instanceof Monster && !(t instanceof NeutralMob) || MonstersHuntPeople.huntsPeople(t) || !(t instanceof Tribesperson) && t instanceof Mob m && m.getTarget() instanceof Tribesperson;
+        return FleeThreatGoal.isHostile(t) || !(t instanceof Tribesperson) && t instanceof Mob m && m.getTarget() instanceof Tribesperson;
     }
 
     /** The player camp fire a visiting band gathered at (Neighbours.Visit#fire), or null when not visiting. */
@@ -783,6 +792,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     @Override
     public void aiStep() {
         super.aiStep();
+        if (founding != null && !level().isClientSide() && (tickCount + getId()) % 100 == 0 && Settlements.join(this, founding)) founding = null;
         if (level().isClientSide() && role() == TribeRole.OAK_LIGHTBEARER && getRandom().nextInt(3) == 0) {
             float yaw = yBodyRot * ((float) Math.PI / 180F);
             double fx = -Math.sin(yaw) * 0.55, fz = Math.cos(yaw) * 0.55, side = getRandom().nextBoolean() ? 0.3 : -0.3;
@@ -838,12 +848,15 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     /** The wall round home: a tribe village's palisade, or a settled camp's once it goes up; null if none. Looked up per home. */
     Wall wall() {
         if (home == null || !(level() instanceof ServerLevel level)) return null;
-        if (!home.equals(wallFor) || wall == null && tickCount % 200 == 0) {
+        // looked up again now and then while there is none, or only the palisade (an outer wall may have gone up)
+        if (!home.equals(wallFor) || (wall == null || wall.radius() == Settlements.PALISADE_R || wall.radius() == com.mechanical.worldgen.TribeVillageStructure.WALL_R) && tickCount % 200 == 0) {
             wallFor = home;
             var village = com.mechanical.worldgen.TribeVillageStructure.villageAt(level, home);
             Neighbours.Settlement s = village == null ? Settlements.of(this) : null;
-            wall = village != null ? new Wall(com.mechanical.worldgen.TribeVillageStructure.WALL_R, village.trailEnd(-1))
-                    : s != null && s.stage >= 2 && s.centre.equals(home) ? new Wall(Settlements.PALISADE_R, s.centre.relative(s.gate, Settlements.PALISADE_R + 2))
+            Neighbours.Settlement joined = village != null ? Neighbours.get(level).settlement(group()) : null;
+            wall = joined != null && joined.stage >= 4 ? new Wall(Settlements.radius(joined), joined.centre.relative(joined.gate, Settlements.radius(joined) + 2))
+                    : village != null ? new Wall(com.mechanical.worldgen.TribeVillageStructure.WALL_R, village.trailEnd(-1))
+                    : s != null && s.stage >= 2 && s.centre.equals(home) ? new Wall(Settlements.radius(s), s.centre.relative(s.gate, Settlements.radius(s) + 2))
                     : null;
         }
         return wall;
@@ -967,6 +980,14 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     private void tendFire(ServerLevel level, long now) {
         if (distanceToSqr(Vec3.atCenterOf(home)) > 4 * 4) return;
         BlockState state = level.getBlockState(home);
+        if (state.getBlock() instanceof com.mechanical.FirePitBlock) { // stage 4: the Fire Pit only needs keeping alight
+            if (state.getValue(com.mechanical.FirePitBlock.LIT) || now < nextFireTend
+                    || !(level.getBlockEntity(com.mechanical.FirePitBlock.controller(state, home)) instanceof com.mechanical.FirePitBlockEntity pit)) return;
+            nextFireTend = now + FIRE_TEND_TICKS;
+            swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT);
+            pit.light();
+            return;
+        }
         if (!state.is(Blocks.CAMPFIRE) || !(level.getBlockEntity(home) instanceof CampfireAccess fire)) return; // fire taken away
         boolean lit = state.getValue(CampfireBlock.LIT);
         if (!carryingWood && (now < nextFireTend || (role() != TribeRole.ELDER && lit))) return;
@@ -1138,8 +1159,8 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
 
     /** {@code player} took {@code offer} once (CaravanTrade): used up once, standing and advancements. */
     void traded(Player player, MerchantOffer offer) {
-        offer.increaseUses();
-        if (tribe() != null) tribe().addReputation(player, Tribe.TRADE);
+        if (!com.mechanical.skills.SkillPerks.TRADE_STOCK.roll(player)) offer.increaseUses();
+        CaravanTrade.traded(player, tribe());
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && Caravans.isGem(offer.getBaseCostA())) TribeVisits.award(sp, "caravan_gem");
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && role() == TribeRole.MINER) TribeVisits.award(sp, "miner_trade");
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && tribe() != null && role() == TribeRole.ELDER
@@ -1243,6 +1264,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("role", entityData.get(ROLE));
+        if (founding != null) output.store("founding", BlockPos.CODEC.listOf(), founding);
         if (!pack.isEmpty()) pack.storeAsItemList(output.list("pack", ItemStack.CODEC));
         if (isBaby()) {
             output.putBoolean("child", true);
@@ -1272,6 +1294,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         entityData.set(ROLE, input.getIntOr("role", 0));
+        founding = input.read("founding", BlockPos.CODEC.listOf()).orElse(null);
         pack.fromItemList(input.listOrEmpty("pack", ItemStack.CODEC));
         entityData.set(CHILD, input.getBooleanOr("child", false));
         bornDay = input.getLongOr("born_day", -1);

@@ -184,7 +184,8 @@
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
       "mechanical:magma_vents_magma",
-      "mechanical:magma_vents_basalt_columns"
+      "mechanical:magma_vents_basalt_columns",
+      "mechanical:magma_vents_speleothems"
     ],
     [
       "minecraft:freeze_top_layer"

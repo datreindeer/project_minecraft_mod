@@ -2,6 +2,7 @@
   "values": [
     "mechanical:gold_necklace",
     "mechanical:silver_necklace",
-    "mechanical:electrum_necklace"
+    "mechanical:electrum_necklace",
+    "mechanical:waystone_amulet"
   ]
 }

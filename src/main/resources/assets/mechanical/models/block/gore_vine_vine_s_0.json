@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "vine": "mechanical:block/rift/vine",
+    "particle": "mechanical:block/rift/vine"
+  },
+  "elements": [
+    {
+      "from": [
+        0.0,
+        0.0,
+        0.6
+      ],
+      "to": [
+        16.0,
+        16.0,
+        1.4
+      ],
+      "faces": {
+        "down": {
+          "texture": "#vine",
+          "uv": [
+            0,
+            14.6,
+            16,
+            15.4
+          ]
+        },
+        "up": {
+          "texture": "#vine",
+          "uv": [
+            0,
+            0.6,
+            16,
+            1.4
+          ]
+        },
+        "north": {
+          "texture": "#vine",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#vine",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#vine",
+          "uv": [
+            14.6,
+            0,
+            15.4,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#vine",
+          "uv": [
+            0.6,
+            0,
+            1.4,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

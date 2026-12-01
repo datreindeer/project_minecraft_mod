@@ -193,5 +193,13 @@
         "attenuation_distance": 20
       }
     ]
+  },
+  "rift.music": {
+    "sounds": [
+      {
+        "name": "mechanical:rift/theme",
+        "stream": true
+      }
+    ]
   }
 }

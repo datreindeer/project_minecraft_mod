@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/eye_core_0"
+      },
+      {
+        "model": "mechanical:block/eye_core_1"
+      },
+      {
+        "model": "mechanical:block/eye_core_2"
+      }
+    ]
+  }
+}

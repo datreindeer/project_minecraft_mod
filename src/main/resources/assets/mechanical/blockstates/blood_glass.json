@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "arched=false": [
+      {
+        "model": "mechanical:block/blood_glass_0"
+      },
+      {
+        "model": "mechanical:block/blood_glass_1"
+      },
+      {
+        "model": "mechanical:block/blood_glass_2"
+      }
+    ],
+    "arched=true": [
+      {
+        "model": "mechanical:block/blood_glass_top_0"
+      }
+    ]
+  }
+}

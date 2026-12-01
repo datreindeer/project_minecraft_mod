@@ -1,0 +1,700 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "crystal": "mechanical:block/rift/crystal",
+    "crystal_glow": "mechanical:block/rift/crystal_glow",
+    "particle": "mechanical:block/rift/crystal"
+  },
+  "elements": [
+    {
+      "from": [
+        6.0,
+        0.0,
+        6.0
+      ],
+      "to": [
+        10.0,
+        15.0,
+        10.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5.99,
+        -0.01,
+        5.99
+      ],
+      "to": [
+        10.01,
+        15.01,
+        10.01
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal_glow",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal_glow",
+          "uv": [
+            6.0,
+            6.0,
+            10.0,
+            10.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal_glow",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal_glow",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal_glow",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal_glow",
+          "uv": [
+            6.0,
+            1.0,
+            10.0,
+            16
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    },
+    {
+      "from": [
+        2.0,
+        0.0,
+        5.0
+      ],
+      "to": [
+        5.0,
+        9.0,
+        8.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal",
+          "uv": [
+            2.0,
+            8.0,
+            5.0,
+            11.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            2.0,
+            5.0,
+            5.0,
+            8.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            11.0,
+            7.0,
+            14.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            2.0,
+            7.0,
+            5.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            8.0,
+            7.0,
+            11.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            7.0,
+            8.0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.99,
+        -0.01,
+        4.99
+      ],
+      "to": [
+        5.01,
+        9.01,
+        8.01
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal_glow",
+          "uv": [
+            2.0,
+            8.0,
+            5.0,
+            11.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal_glow",
+          "uv": [
+            2.0,
+            5.0,
+            5.0,
+            8.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal_glow",
+          "uv": [
+            11.0,
+            7.0,
+            14.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal_glow",
+          "uv": [
+            2.0,
+            7.0,
+            5.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal_glow",
+          "uv": [
+            8.0,
+            7.0,
+            11.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal_glow",
+          "uv": [
+            5.0,
+            7.0,
+            8.0,
+            16
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    },
+    {
+      "from": [
+        10.0,
+        0.0,
+        10.0
+      ],
+      "to": [
+        13.0,
+        11.0,
+        13.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal",
+          "uv": [
+            10.0,
+            3.0,
+            13.0,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            10.0,
+            10.0,
+            13.0,
+            13.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            3.0,
+            5.0,
+            6.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            10.0,
+            5.0,
+            13.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            3.0,
+            5.0,
+            6.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            10.0,
+            5.0,
+            13.0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9.99,
+        -0.01,
+        9.99
+      ],
+      "to": [
+        13.01,
+        11.01,
+        13.01
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal_glow",
+          "uv": [
+            10.0,
+            3.0,
+            13.0,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal_glow",
+          "uv": [
+            10.0,
+            10.0,
+            13.0,
+            13.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal_glow",
+          "uv": [
+            3.0,
+            5.0,
+            6.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal_glow",
+          "uv": [
+            10.0,
+            5.0,
+            13.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal_glow",
+          "uv": [
+            3.0,
+            5.0,
+            6.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal_glow",
+          "uv": [
+            10.0,
+            5.0,
+            13.0,
+            16
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    },
+    {
+      "from": [
+        9.0,
+        0.0,
+        3.0
+      ],
+      "to": [
+        11.0,
+        6.0,
+        5.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal",
+          "uv": [
+            9.0,
+            11.0,
+            11.0,
+            13.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            9.0,
+            3.0,
+            11.0,
+            5.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            5.0,
+            10.0,
+            7.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            9.0,
+            10.0,
+            11.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            11.0,
+            10.0,
+            13.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            3.0,
+            10.0,
+            5.0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8.99,
+        -0.01,
+        2.99
+      ],
+      "to": [
+        11.01,
+        6.01,
+        5.01
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal_glow",
+          "uv": [
+            9.0,
+            11.0,
+            11.0,
+            13.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal_glow",
+          "uv": [
+            9.0,
+            3.0,
+            11.0,
+            5.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal_glow",
+          "uv": [
+            5.0,
+            10.0,
+            7.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal_glow",
+          "uv": [
+            9.0,
+            10.0,
+            11.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal_glow",
+          "uv": [
+            11.0,
+            10.0,
+            13.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal_glow",
+          "uv": [
+            3.0,
+            10.0,
+            5.0,
+            16
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    },
+    {
+      "from": [
+        3.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        5.0,
+        5.0,
+        14.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal",
+          "uv": [
+            3.0,
+            2.0,
+            5.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal",
+          "uv": [
+            3.0,
+            12.0,
+            5.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal",
+          "uv": [
+            11.0,
+            11.0,
+            13.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal",
+          "uv": [
+            3.0,
+            11.0,
+            5.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal",
+          "uv": [
+            2.0,
+            11.0,
+            4.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal",
+          "uv": [
+            12.0,
+            11.0,
+            14.0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.99,
+        -0.01,
+        11.99
+      ],
+      "to": [
+        5.01,
+        5.01,
+        14.01
+      ],
+      "faces": {
+        "down": {
+          "texture": "#crystal_glow",
+          "uv": [
+            3.0,
+            2.0,
+            5.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#crystal_glow",
+          "uv": [
+            3.0,
+            12.0,
+            5.0,
+            14.0
+          ]
+        },
+        "north": {
+          "texture": "#crystal_glow",
+          "uv": [
+            11.0,
+            11.0,
+            13.0,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#crystal_glow",
+          "uv": [
+            3.0,
+            11.0,
+            5.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#crystal_glow",
+          "uv": [
+            2.0,
+            11.0,
+            4.0,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#crystal_glow",
+          "uv": [
+            12.0,
+            11.0,
+            14.0,
+            16
+          ]
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ]
+}

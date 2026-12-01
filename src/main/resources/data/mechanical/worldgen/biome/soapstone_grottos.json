@@ -158,7 +158,8 @@
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
       "mechanical:soapstone_grottos_glow_lichen",
-      "mechanical:soapstone_grottos_tool_cache"
+      "mechanical:soapstone_grottos_tool_cache",
+      "mechanical:soapstone_grottos_speleothems"
     ],
     [
       "minecraft:freeze_top_layer"

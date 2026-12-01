@@ -1,0 +1,66 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/rift_ashstone_0"
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_1"
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_2"
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_3"
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/rift_ashstone_3",
+        "y": 270
+      }
+    ]
+  }
+}
