@@ -433,7 +433,7 @@ def surt_colour(m, q):
             lx, ly = abs(q.x), q.y
             if -5 < ly < -3.5 and 0.8 < lx < 3.2:
                 c = P["stone_dk"]  # deep sockets
-                if 1.3 < lx < 2.7 and -4.6 < ly < -3.8:
+                if 1.0 < lx < 3.0 and -4.9 < ly < -3.6:
                     c = P["eye"]
             elif -1.5 < ly < 0 and lx < 2.5:
                 c = lerp(P["crack"], P["crack_hot"], 0.5)  # the mouth, a glowing slot
@@ -505,7 +505,7 @@ def surt_glow(m, q):
         return flame(q)
     if m == "head" and f == "front":
         lx, ly = abs(q.x), q.y
-        if 1.3 < lx < 2.7 and -4.6 < ly < -3.8:
+        if 1.0 < lx < 3.0 and -4.9 < ly < -3.6:
             return P["eye"]
         if -1.5 < ly < 0 and lx < 2.5:
             return P["crack_hot"]

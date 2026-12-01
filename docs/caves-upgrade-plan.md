@@ -182,6 +182,7 @@ modeller/skinn/ikoner: `scripts/gen_deep_folk_textures.py` (fristående, box_pai
 - Advancements (Iron Age): *Under the Mountain* (efter *Into the Deep Rock*), *Sons of Muspel* (efter *The Underworld*),
   *Twilight of the Fire Giant* (efter *Sons of Muspel*). Ålderdok: 03-iron-age.md *12. Djupets folk*. Registry notes sv+en,
   progression.json.
+- Bilder (riktig världsgenerering, frö 20261201): `docs/shots/deepfolk/` (dvärgsalen, dvärgen, lyan, Surt på tronen, stående, Eldringens och vrålets poser, Muspels). Lyan rensas från svampträd som grannchunkarna växer in (`SurtLair.clearGrowth`, när Surt tickar första gången).
 - Öppet/förenklat: Surt skalar inte med antalet spelare (Elkwight gör det); lyan kan saknas i en region där den utvalda
   chunken inte har något golv; dvärgarna tänder inte släckta facklor (de använder lyktor, som inte slocknar).
 

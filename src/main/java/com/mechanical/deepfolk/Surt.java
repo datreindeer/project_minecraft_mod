@@ -200,6 +200,12 @@ public class Surt extends Monster {
                 Player near = level.getNearestPlayer(this, WAKE_RANGE);
                 if (near != null && fair(near) && hasLineOfSight(near)) wake();
                 else if (distanceToSqr(Vec3.atBottomCenterOf(throne)) > 2.5) getNavigation().moveTo(throne.getX() + 0.5, throne.getY(), throne.getZ() + 0.5, 0.8);
+                else if (lair != null) { // seated: facing down the aisle to the gate
+                    float yaw = (float) (Mth.atan2(lair.getZ() - throne.getZ(), lair.getX() - throne.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+                    setYRot(yaw);
+                    setYBodyRot(yaw);
+                    setYHeadRot(yaw);
+                }
             }
             return;
         }

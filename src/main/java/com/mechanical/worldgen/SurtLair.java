@@ -189,7 +189,7 @@ public final class SurtLair extends StoneAgeFeature {
     }
 
     private static boolean growth(BlockState s) {
-        return s.is(net.minecraft.tags.BlockTags.WART_BLOCKS) || s.is(net.minecraft.tags.BlockTags.CRIMSON_STEMS) || s.is(net.minecraft.tags.BlockTags.WARPED_STEMS)
+        return s.is(net.minecraft.tags.BlockTags.WART_BLOCKS) || s.is(Blocks.CRIMSON_STEM) || s.is(Blocks.WARPED_STEM) || s.is(Blocks.CRIMSON_HYPHAE) || s.is(Blocks.WARPED_HYPHAE)
                 || s.is(Blocks.SHROOMLIGHT) || s.is(Blocks.WEEPING_VINES) || s.is(Blocks.WEEPING_VINES_PLANT) || s.is(Blocks.TWISTING_VINES)
                 || s.is(Blocks.TWISTING_VINES_PLANT) || s.is(Blocks.NETHER_SPROUTS) || s.is(Blocks.CRIMSON_ROOTS) || s.is(Blocks.WARPED_ROOTS)
                 || s.is(Blocks.CRIMSON_FUNGUS) || s.is(Blocks.WARPED_FUNGUS) || s.is(Blocks.GLOWSTONE);
