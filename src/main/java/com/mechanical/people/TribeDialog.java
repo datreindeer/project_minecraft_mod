@@ -25,9 +25,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class TribeDialog {
     /** Button bits. Farewell is always there. */
-    public static final int TRADE = 1, YES_NO = 2, ROAD = 4, UPGRADE = 8;
+    public static final int TRADE = 1, YES_NO = 2, ROAD = 4, UPGRADE = 8, HIRE = 16, PAY = 32, HOME = 64;
     /** Answers. */
-    public static final int CHOOSE_TRADE = 0, CHOOSE_YES = 1, CHOOSE_NO = 2, CHOOSE_ROAD = 3, CHOOSE_UPGRADE = 4;
+    public static final int CHOOSE_TRADE = 0, CHOOSE_YES = 1, CHOOSE_NO = 2, CHOOSE_ROAD = 3, CHOOSE_UPGRADE = 4, CHOOSE_HIRE = 5, CHOOSE_PAY = 6, CHOOSE_HOME = 7;
     static final double REACH = 10;
 
     public record Open(int entity, Component name, Component text, int buttons) implements CustomPacketPayload {
@@ -76,6 +76,9 @@ public final class TribeDialog {
             case CHOOSE_YES, CHOOSE_NO -> (o.buttons() & YES_NO) != 0;
             case CHOOSE_ROAD -> (o.buttons() & ROAD) != 0;
             case CHOOSE_UPGRADE -> (o.buttons() & UPGRADE) != 0;
+            case CHOOSE_HIRE -> (o.buttons() & HIRE) != 0;
+            case CHOOSE_PAY -> (o.buttons() & PAY) != 0;
+            case CHOOSE_HOME -> (o.buttons() & HOME) != 0;
             default -> false;
         };
     }
@@ -96,6 +99,11 @@ public final class TribeDialog {
             case CHOOSE_YES, CHOOSE_NO -> TribeVisits.answerStay(player, envoy, choice == CHOOSE_YES);
             case CHOOSE_ROAD -> RoadBuilding.askRoad(player, envoy);
             case CHOOSE_UPGRADE -> RoadBuilding.askUpgrade(player, envoy);
+            case CHOOSE_HIRE -> HiredHunter.hire(player, envoy);
+            case CHOOSE_PAY -> HiredHunter.extend(player, envoy);
+            case CHOOSE_HOME -> {
+                if (player.getUUID().equals(envoy.employer)) HiredHunter.dismiss(envoy, player);
+            }
             default -> {}
         }
     }

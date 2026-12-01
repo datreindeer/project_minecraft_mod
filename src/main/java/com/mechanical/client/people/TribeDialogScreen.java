@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * night, and Farewell. A click goes to the server (TribeDialog.Answer) and closes the screen; the server decides.
  */
 public class TribeDialogScreen extends Screen {
-    private static final int W = 280, PAD = 10, BUTTON_H = 20;
+    private static final int W = 340, PAD = 10, BUTTON_H = 20;
     private final TribeDialog.Open open;
     private int top, textHeight;
 
@@ -37,6 +37,9 @@ public class TribeDialogScreen extends Screen {
         }
         if ((open.buttons() & TribeDialog.ROAD) != 0) buttons.add(button("gui.mechanical.tribe_dialog.road", TribeDialog.CHOOSE_ROAD));
         if ((open.buttons() & TribeDialog.UPGRADE) != 0) buttons.add(button("gui.mechanical.tribe_dialog.upgrade", TribeDialog.CHOOSE_UPGRADE));
+        if ((open.buttons() & TribeDialog.HIRE) != 0) buttons.add(button("gui.mechanical.tribe_dialog.hire", TribeDialog.CHOOSE_HIRE));
+        if ((open.buttons() & TribeDialog.PAY) != 0) buttons.add(button("gui.mechanical.tribe_dialog.pay", TribeDialog.CHOOSE_PAY));
+        if ((open.buttons() & TribeDialog.HOME) != 0) buttons.add(button("gui.mechanical.tribe_dialog.home", TribeDialog.CHOOSE_HOME));
         buttons.add(Button.builder(Component.translatable("gui.mechanical.tribe_dialog.farewell"), b -> onClose()).build());
         int bw = Math.min(80, (W - PAD * 2 - 4 * (buttons.size() - 1)) / buttons.size());
         int x = (this.width - (bw * buttons.size() + 4 * (buttons.size() - 1))) / 2;

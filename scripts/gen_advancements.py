@@ -1322,6 +1322,8 @@ TABS["wilderness"][1].extend([
      "Trade with a trader of a growing camp: a camp has one for every six of its people", by_code()),
     ("tribe_own_caravan", "tribe_npc_friends", "hide_tent_slope", G, "Their Own Caravan",
      "A tribe that thinks well of you sends a caravan from its own stores to your camp", by_code()),
+    ("tribe_hire", "tribe_neighbours", "flint_spear", G, "A Hunter at Your Side",
+     "When a growing camp thinks very highly of you, hire one of its Hunters from the Elder", by_code()),
     ("tribe_warehouse", "tribe_neighbours", "minecraft:chest", T, "Stores of Their Own",
      "A neighbouring camp puts a chest of stores by its fire. Its people carry in the logs, stones and hides they gather, and build with what is in it", by_code()),
     ("tribe_woodcutter", "tribe_warehouse", "flint_axe", T, "Hewn by Hand",

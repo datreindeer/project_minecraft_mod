@@ -438,6 +438,10 @@ public final class TribeVisits {
         Component text = Component.translatable("dialog.mechanical.tribe." + key, arg)
                 .append("\n\n").append(Component.translatable("dialog.mechanical.tribe.standing", tribe.name(), Tribe.standing(tribe.reputation(player))));
         if (!trades) text = text.copy().append("\n").append(Component.translatable("dialog.mechanical.tribe.no_trade"));
+        if (v == null && HiredHunter.offered(player, t)) {
+            buttons |= TribeDialog.HIRE;
+            text = text.copy().append("\n").append(Component.translatable("dialog.mechanical.tribe.hire"));
+        }
         TribeDialog.open(player, t, text, buttons);
     }
 

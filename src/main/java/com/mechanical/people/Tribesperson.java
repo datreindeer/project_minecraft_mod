@@ -166,6 +166,12 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     CaravanTrade.Stock stock;
     /** One of a growing camp's traders (Settlements.nameTraders), saved: barters like an elder. */
     boolean campTrader;
+    /** The player who hired this Hunter (HiredHunter), until when, and his own weapon while he carries the bow; saved. */
+    UUID employer;
+    long hiredUntil;
+    ItemStack ownWeapon = ItemStack.EMPTY;
+    /** When he asked about another day; -1 not asked. Not saved. */
+    long askedAt = -1;
     /** A walk to another camp and back (ErrandGoal), not saved; walking it wears paths. */
     ErrandGoal.Errand errand;
     boolean travelling;
@@ -461,6 +467,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         goalSelector.addGoal(3, new RaidGoal(this));
         goalSelector.addGoal(3, new NightHomeGoal(this));
         goalSelector.addGoal(3, new ButcherCarcassGoal(this));
+        goalSelector.addGoal(3, new HiredHunter.FollowGoal(this));
         goalSelector.addGoal(3, new VisitGoal(this));
         goalSelector.addGoal(3, new RoadBuildGoal(this));
         goalSelector.addGoal(3, new RoadClearGoal(this));
@@ -502,7 +509,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         // armed folk take on monsters near camp, and anything that goes for one of their own
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false, (t, l) -> defends(t)));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Animal.class, 20, true, false,
-                (t, l) -> role() == TribeRole.HUNTER && !level().isDarkOutside() && visit == null && errand == null && Settlements.wantsGame(this) && isPrey(t) && !FleeThreatGoal.dreads(this, t)));
+                (t, l) -> role() == TribeRole.HUNTER && !level().isDarkOutside() && employer == null && visit == null && errand == null && Settlements.wantsGame(this) && isPrey(t) && !FleeThreatGoal.dreads(this, t)));
     }
 
     /**
@@ -603,6 +610,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
 
     @Override
     public void die(DamageSource source) {
+        if (employer != null) HiredHunter.died(this);
         if (source.getEntity() instanceof Player player && level() instanceof ServerLevel && raid == null) angerGroup(player, FOREVER, Tribe.KILL);
         if (raid != null && level() instanceof ServerLevel level) {
             raid.loot.forEach(s -> spawnAtLocation(level, s)); // the stolen food back
@@ -689,7 +697,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     /** Evening or night for camp folk, who belong at home then (NightHomeGoal). Not raiders, visitors, travellers, caravans or the Miner. */
     boolean curfew() {
         int phase = life.phase();
-        return home != null && raid == null && visit == null && leaveAt < 0 && newCamp == null && role() != TribeRole.MINER && !role().oak()
+        return home != null && employer == null && raid == null && visit == null && leaveAt < 0 && newCamp == null && role() != TribeRole.MINER && !role().oak()
                 && (phase == CampLife.EVENING || phase == CampLife.NIGHT);
     }
 
@@ -705,7 +713,10 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         boolean night = level.isDarkOutside();
         // keep near home: wide by day, close to the fire at night, further while fighting
         if ((tickCount + getId()) % 100 == 0) familyHome = home != null ? Families.homeOf(this) : null;
-        if (home != null && errand == null && night && familyHome != null && getTarget() == null) setHomeTo(familyHome, 5); // the night by the family's home
+        if (employer != null) {
+            clearHome(); // he goes where they go
+            if (tickCount % 20 == 0) HiredHunter.tick(this, level.getPlayerByUUID(employer), now);
+        } else if (home != null && errand == null && night && familyHome != null && getTarget() == null) setHomeTo(familyHome, 5); // the night by the family's home
         else if (home != null && errand == null) setHomeTo(home, getTarget() != null ? 32 : night ? 5 : Math.max(role().roam, 4));
         else if (oakFoot != null) setHomeTo(oakFoot, getTarget() != null ? 32 : role().roam + 4); // the Oak Folk keep to the clearing
         else clearHome();
@@ -713,7 +724,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
 
         if (getTarget() instanceof Player p && !isAngryAt(p) && getLastHurtByMob() != p) setTarget(null);
         if (getTarget() != null && !isArmed() && !isCornered() && FleeThreatGoal.isThreat(this, getTarget())) setTarget(null);
-        if (getTarget() instanceof Animal a) prey = a;
+        if (getTarget() instanceof Animal a && employer == null) prey = a; // what a hired hunter kills lies for his employer
         if (prey != null && !prey.isAlive()) {
             killPos = prey.position();
             killTime = now;
@@ -731,9 +742,9 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         }
         if (tickCount % 20 == 0) greetNearby(level, now);
         if (tickCount % 20 == 0 && raid != null) RaidGoal.update(this, level);
-        if (tickCount % 20 == 0 && raid == null && visit == null && errand == null && tribe() != null && tribe().temperament.territorial) guardLand(level, now);
+        if (tickCount % 20 == 0 && raid == null && employer == null && visit == null && errand == null && tribe() != null && tribe().temperament.territorial) guardLand(level, now);
         if (home != null) tendFire(level, now);
-        if (tickCount % 100 == 0 && raid == null && leaveAt < 0 && role() != TribeRole.MINER && !role().oak()) SetUpCampGoal.check(this, level, now);
+        if (tickCount % 100 == 0 && raid == null && employer == null && leaveAt < 0 && role() != TribeRole.MINER && !role().oak()) SetUpCampGoal.check(this, level, now);
         if (leaveAt >= 0 && now > leaveAt && tradingPlayer == null && tickCount % 20 == 0) {
             // a caravan walks away (its handler leads it off); one from before roads, or long overdue, just goes
             if (caravanCamp == null || now > leaveAt + 6000) Caravans.leave(this);
@@ -1036,6 +1047,10 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
             OakQuests.open(sp, this);
             return InteractionResult.SUCCESS_SERVER;
         }
+        if (player.getUUID().equals(employer)) {
+            if (hand == InteractionHand.MAIN_HAND && player instanceof net.minecraft.server.level.ServerPlayer sp) HiredHunter.openDialog(sp, this);
+            return InteractionResult.SUCCESS;
+        }
         if (isEnvoy() && hand == InteractionHand.MAIN_HAND && getTarget() == null && player instanceof net.minecraft.server.level.ServerPlayer sp) {
             getNavigation().stop();
             getLookControl().setLookAt(player);
@@ -1295,6 +1310,11 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         if (visit != null) output.store("visit", UUIDUtil.CODEC, visit);
         if (leaveAt >= 0) output.putLong("leave_at", leaveAt);
         if (campTrader) output.putBoolean("camp_trader", true);
+        if (employer != null) {
+            output.store("employer", UUIDUtil.CODEC, employer);
+            output.putLong("hired_until", hiredUntil);
+            if (!ownWeapon.isEmpty()) output.store("own_weapon", ItemStack.CODEC, ownWeapon);
+        }
         if (caravanCamp != null) output.store("caravan_camp", BlockPos.CODEC, caravanCamp);
         if (caravanPhase != 0) output.putInt("caravan_phase", caravanPhase);
         if (stock != null) output.store("caravan_stock", CaravanTrade.Stock.CODEC, stock);
@@ -1327,6 +1347,9 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
         visit = input.read("visit", UUIDUtil.CODEC).orElse(null);
         leaveAt = input.getLongOr("leave_at", -1);
         campTrader = input.getBooleanOr("camp_trader", false);
+        employer = input.read("employer", UUIDUtil.CODEC).orElse(null);
+        hiredUntil = input.getLongOr("hired_until", 0);
+        ownWeapon = input.read("own_weapon", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         caravanCamp = input.read("caravan_camp", BlockPos.CODEC).orElse(null);
         caravanPhase = input.getIntOr("caravan_phase", 0);
         stock = input.read("caravan_stock", CaravanTrade.Stock.CODEC).orElse(null);

@@ -953,7 +953,7 @@ public final class RoadBuilding extends SavedData {
         for (BlockPos around : List.of(r.base, r.frontier())) {
             for (Tribesperson t : level.getEntitiesOfClass(Tribesperson.class, new AABB(around).inflate(48))) {
                 if (r.walkers.size() >= BUILDERS) return;
-                if (!r.tribe.equals(t.group()) || !t.isAlive() || r.walkers.contains(t.getUUID()) || t.errand != null || t.visit != null
+                if (!r.tribe.equals(t.group()) || !t.isAlive() || r.walkers.contains(t.getUUID()) || t.errand != null || t.visit != null || t.employer != null
                         || t.role() == TribeRole.ELDER || t.role().travels() || roadOf(t.getUUID()) != null) continue;
                 r.walkers.add(t.getUUID());
                 setDirty();

@@ -1065,7 +1065,7 @@ public final class Settlements {
 
     /** Too long hungry: one of them (never the Elder, never the last) moves away for good. */
     private static void leave(ServerLevel level, Settlement s, List<Tribesperson> members) {
-        Tribesperson who = members.stream().filter(t -> t.role() != TribeRole.ELDER && !t.isBaby()).findFirst().orElse(null);
+        Tribesperson who = members.stream().filter(t -> t.role() != TribeRole.ELDER && !t.isBaby() && t.employer == null).findFirst().orElse(null);
         if (who == null || members.size() <= 1) return;
         Families.gone(who);
         who.discard();
@@ -1112,7 +1112,7 @@ public final class Settlements {
             return;
         }
         boolean asTrader = trade;
-        List<Tribesperson> free = members.stream().filter(t -> t.home() != null && !t.isBaby() && t.errand == null && t.visit == null && t.getTarget() == null
+        List<Tribesperson> free = members.stream().filter(t -> t.home() != null && !t.isBaby() && t.employer == null && t.errand == null && t.visit == null && t.getTarget() == null
                 && (!asTrader || t.role() != TribeRole.HUNTER)).toList();
         if (free.isEmpty()) return;
         Tribesperson who = free.stream().filter(t -> asTrader && (t.campTrader || t.role() == TribeRole.ELDER))

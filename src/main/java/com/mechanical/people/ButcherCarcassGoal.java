@@ -40,7 +40,7 @@ class ButcherCarcassGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (mob.getTarget() != null || (mob.tickCount + mob.getId()) % 10 != 0) return false;
+        if (mob.getTarget() != null || mob.employer != null || (mob.tickCount + mob.getId()) % 10 != 0) return false;
         rack = null;
         Settlement camp = mob.home() != null ? Settlements.of(mob) : null;
         BlockPos campRack = camp != null ? camp.rack.filter(r -> mob.level().isLoaded(r) && mob.level().getBlockState(r).getBlock() instanceof HangingRackBlock).orElse(null) : null;

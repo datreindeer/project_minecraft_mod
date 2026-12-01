@@ -1,5 +1,7 @@
 package com.mechanical.people;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import static com.mechanical.Mechanical.MODID;
 
 import java.util.List;
@@ -85,6 +87,7 @@ public final class TribeTest {
     private static final ResourceKey<Consumer<GameTestHelper>> JOIN = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_join"));
     private static final ResourceKey<Consumer<GameTestHelper>> RELATIONS = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_relations"));
     private static final ResourceKey<Consumer<GameTestHelper>> CARAVANS = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_own_caravans"));
+    private static final ResourceKey<Consumer<GameTestHelper>> HIRE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_hire"));
     private static final ResourceKey<Consumer<GameTestHelper>> SWIM = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_swim"));
     private static final int C = 20, WALL = 6; // the ring's centre (relative x, z) and radius in tribe_gate
 
@@ -102,6 +105,7 @@ public final class TribeTest {
         TEST_FUNCTIONS.register("tribe_join", () -> TribeTest::join);
         TEST_FUNCTIONS.register("tribe_relations", () -> TribeTest::relations);
         TEST_FUNCTIONS.register("tribe_own_caravans", () -> TribeTest::ownCaravans);
+        TEST_FUNCTIONS.register("tribe_hire", () -> TribeTest::hire);
     }
 
     static void init(IEventBus modEventBus) {
@@ -132,6 +136,7 @@ public final class TribeTest {
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_join"), new FunctionGameTestInstance(JOIN, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_relations"), new FunctionGameTestInstance(RELATIONS, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_own_caravans"), new FunctionGameTestInstance(CARAVANS, com.mechanical.TestArea.of(env, 40, true)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_hire"), new FunctionGameTestInstance(HIRE, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_swim"), new FunctionGameTestInstance(SWIM,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 600, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
     }
@@ -759,6 +764,68 @@ public final class TribeTest {
                 folk.forEach(Tribesperson::discard);
                 Relations.forget(data, a);
                 data.settlements.removeAll(List.of(a, b));
+            }
+        });
+    }
+
+    /** Growing tribes phase 12: a good friend hires a camp's Hunter by the day; he follows, hunts for them and goes home. */
+    private static void hire(GameTestHelper h) {
+        guarded(h, () -> {
+            ServerLevel level = h.getLevel();
+            for (int x = -4; x <= 20; x++)
+                for (int z = -4; z <= 20; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
+            Neighbours data = Neighbours.get(level);
+            BlockPos c = h.absolutePos(new BlockPos(8, 1, 8));
+            UUID id = keenTribe("hunter hire");
+            Neighbours.Settlement s = camp(id, c, true);
+            List<Tribesperson> folk = new java.util.ArrayList<>();
+            try {
+                data.settlements.add(s);
+                for (TribeRole role : new TribeRole[] {TribeRole.ELDER, TribeRole.HUNTER}) {
+                    Tribesperson t = h.spawn(People.TRIBESPERSON.get(), new BlockPos(8 + folk.size() * 2, 1, 8));
+                    t.setup(role, c, id, false);
+                    t.setNoAi(true);
+                    folk.add(t);
+                }
+                Tribesperson elder = folk.get(0), hunter = folk.get(1);
+                net.minecraft.world.entity.player.Player p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+                p.setPos(elder.position());
+                ItemStack own = hunter.getMainHandItem().copy();
+                h.assertTrue(!HiredHunter.offered(p, elder) && HiredHunter.hire(p, elder) == null, "not to a stranger");
+                Tribe.of(id).addReputation(p, HiredHunter.REP - Tribe.of(id).reputation(p));
+                h.assertTrue(HiredHunter.offered(p, elder) && HiredHunter.hire(p, elder) == null, "not without coins");
+                p.getInventory().add(new ItemStack(com.mechanical.Coins.SILVER_COIN.get(), 6));
+                h.assertTrue(HiredHunter.hire(p, elder) == hunter && p.getUUID().equals(hunter.employer), "hired");
+                h.assertTrue(com.mechanical.Coins.worth(p) == 4 * com.mechanical.Coins.SILVER
+                        && hunter.getMainHandItem().is(com.mechanical.Mechanical.CRUDE_BOW.get()), "for two silver, bow in hand");
+                h.assertTrue(HiredHunter.hire(p, elder) == null, "one at a time");
+                h.assertTrue(!HiredHunter.extend(p, hunter), "no second day before the first is out");
+                h.assertTrue(!hunter.curfew(), "no curfew while hired");
+
+                p.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(18, 1, 18))));
+                h.assertTrue(HiredHunter.catchUp(hunter, p) && hunter.distanceToSqr(p) < 6 * 6, "he catches up");
+                var out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
+                hunter.saveWithoutId(out);
+                Tribesperson back = People.TRIBESPERSON.get().create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+                back.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+                h.assertTrue(p.getUUID().equals(back.employer) && back.hiredUntil == hunter.hiredUntil && back.ownWeapon.is(own.getItem()), "the hire survives saving");
+
+                long late = hunter.hiredUntil + 1;
+                HiredHunter.tick(hunter, p, late);
+                h.assertTrue(hunter.askedAt == late && hunter.employer != null, "he asks when the day is out");
+                hunter.hiredUntil = level.getGameTime(); // the day really is out
+                h.assertTrue(HiredHunter.extend(p, hunter) && hunter.askedAt < 0, "another day for two more");
+                hunter.hiredUntil = level.getGameTime();
+                HiredHunter.tick(hunter, p, level.getGameTime() + 1);
+                HiredHunter.tick(hunter, p, level.getGameTime() + 2 + HiredHunter.ASK_WAIT);
+                h.assertTrue(hunter.employer == null && hunter.errand != null && hunter.getMainHandItem().is(own.getItem()), "unanswered, he goes home with his own weapon");
+                h.assertTrue(com.mechanical.Coins.worth(p) == 2 * com.mechanical.Coins.SILVER, "and nothing more is taken");
+                hunter.errand = null;
+                h.assertTrue(HiredHunter.hire(p, elder) == hunter, "he can be hired again");
+                h.succeed();
+            } finally {
+                folk.forEach(Tribesperson::discard);
+                data.settlements.remove(s);
             }
         });
     }

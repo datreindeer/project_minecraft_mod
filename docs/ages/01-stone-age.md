@@ -2443,6 +2443,12 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   hudar, högst fyra partier av varje). Till ett **spelarläger** inom 400 block, där en spelare med rykte **30+** är i närheten,
   säljer den partierna (osålt följer inte med hem). Till en **vänlig NPC-stam** (relation 30+) byts varor så att båda
   lagren ändras, och relationen går upp **+3**. Framsteg: *More Hands to Barter* och *Their Own Caravan*.
+- **Hyra en Hunter (sedan v0.297.0):** vid rykte **75+** hos ett **växande läger** kan man be **Elder** om en Hunter för
+  **2 Silver Coins per dag** (24000 ticks), en åt gången. Hon eller han får en **Crude Bow**, följer med, slåss mot det som
+  angriper spelaren eller det spelaren angriper, jagar vilt nära spelaren om dagen och hoppar ikapp som ett husdjur om
+  avståndet blir över 24 block. Fällt vilt rör Huntern inte: det är ditt. Högerklick ger **Go home**. När dagen är slut
+  frågar Huntern om en dag till (**One more day**); utan svar inom en minut går Huntern hem och inget mer dras. Att Huntern
+  dör kostar inget rykte om det inte var du. Framsteget *A Hunter at Your Side*.
 - **Stammarnas inriktning (sedan v0.258.0):** varje stam är bäst på något, fast för stammen: **Woodworkers** (Rough Logs,
   Firewood, bark, Sticks, Bark Basket), **Stoneworkers** (flint, Stone/Granite/Diorite/Andesite Chunks, stenverktyg),
   **Hunters** (kött, hudar, sena, Flint Spear, Crude Bow, Fur Hood, jerky, Bone Arrows), **Fishers** (Whole Cod/Salmon,
