@@ -86,7 +86,7 @@ public final class OakQuests extends SavedData {
             new Quest("amethysts", rare("flawless_amethyst"), 4, List.of(give(StoneWatchers.WAYFINDER_EYE, 1))),
             new Quest("hunt", Task.BUTCHER, () -> Mechanical.FLINT_KNIFE.get(), 10, List.of(give(Coins.GOLD_COIN, 5))),
             new Quest("embers", rare("wisp_ember"), 8, List.of(give(StoneWatchers.HOMEWARD_RUNE, 3))),
-            new Quest("string", rare("nacken_string"), 1, List.of(give(StoneWatchers.HOMEWARD_RUNE, 5))), // one a year per player (Nacken#gift)
+            new Quest("string", rare("nacken_string"), 1, List.of(give(StoneWatchers.WAYSTONE_AMULET, 1), give(StoneWatchers.HOMEWARD_RUNE, 5))), // one a year per player (Nacken#gift)
             // trials 6 to 9 lie inside the Rift: each opens the gate after it (rift/RiftQuests)
             new Quest("rift_embers", () -> com.mechanical.rift.RiftQuests.EMBER_SHARD.get(), 12,
                     List.of(give(() -> AncientOak.ANCIENT_AMBER.get().asItem(), 1))),

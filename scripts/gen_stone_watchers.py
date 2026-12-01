@@ -506,6 +506,10 @@ ICONS = {
         "................", "......kkkk......", "....kkWWYYkk....", "...kWYkkkkYyk...", "..kWkkGGGGkkyk..", "..kYkGGwwGGgkk..",
         ".kWkGGwoowGGgyk.", ".kYkGGooooGggyk.", ".kYkGGooooGggyk.", ".kykgGwoowgggkk.", "..kykgGwwgggkk..", "..kykkggggkkyk..",
         "...kyykkkkyyk...", "....kkyyyykk....", "......kkkk......", "................"],
+    "waystone_amulet": [
+        "................", "....kk....kk....", "...k..k..k..k...", "...k...kk...k...", "....k......k....", ".....k....k.....",
+        "......kYYk......", ".....oooooo.....", "....ollGGsso....", "....olGwwGdo....", "....olGwwGdo....", "....olsGGsdo....",
+        ".....osGsdo.....", "......odso......", ".......oo.......", "................"],
     "watchers_heart": [
         "................", "................", "...kk......kk...", "..kWYkvvvvkYWk..", "..kYvPPvvPPvYk..", ".kkvPwwPPPPpvkk.",
         ".kYvPwPPGGPpvYk.", "..kvPPPGwGPpvk..", "..kkvPPGGPpvkk..", "...kYvPPPppvYk..", "....kvPPppvk....", ".....kvPpvk.....",
@@ -739,6 +743,8 @@ LANG = {
     "item.mechanical.homeward_rune": "Homeward Rune",
     "item.mechanical.wayfinder_eye": "Wayfinder's Eye",
     "item.mechanical.watchers_heart": "Watcher's Heart",
+    "item.mechanical.waystone_amulet": "Waystone Amulet",
+    "gui.mechanical.map.places.corrupt_waystone": "Corrupt Waystones",
     "item.mechanical.stone_watcher_spawn_egg": "Stone Watcher Spawn Egg",
     "entity.mechanical.stone_watcher": "Stone Watcher",
     "entity.mechanical.stone_watcher.named": "%s of the %s",

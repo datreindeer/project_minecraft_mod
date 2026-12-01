@@ -11136,5 +11136,8 @@
   },
   "entity:free_wretch": {
     "text": "Rift Wretch, fri: flyger i flockar över The Rift och ur kratern efter en fallen sten, där ingen Warden fångar dem. Cirklar över dig och störtdyker en i taget. Lämnar Wretch Fang."
+  },
+  "waystone_amulet": {
+    "text": "Waystone Amulet: Watcher-uppdrag 5. Bärs i halsplatsen; kartan (M) visar då alla waystones och Corrupt Waystones inom cirka 8000 block, även outforskade."
   }
 }

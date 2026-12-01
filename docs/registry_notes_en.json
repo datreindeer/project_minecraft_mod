@@ -11142,5 +11142,8 @@
   },
   "entity:free_wretch": {
     "text": "Rift Wretch, loose: flies in flocks over the Rift and out of a fallen stone's crater, where no Warden catches them. Wheels over you and stoops one at a time. Leaves Wretch Fang."
+  },
+  "waystone_amulet": {
+    "text": "Waystone Amulet: Watcher trial 5. Worn round the neck, the map (M) shows every waystone and Corrupt Waystone within about 8000 blocks, explored or not."
   }
 }

@@ -3922,3 +3922,8 @@ använda förrän Magic finns, och vanillas Anvil är redan låst. Förtrollning
 
 Det gamla Faith-värdet (0–100, styr vad du ser) är separat från Faith-skillen. Inga smycken ger levels i de nya
 skillsen än. Advancement: **Jack of All Trades** (Total Level 100; alla börjar på 21).
+
+## Waystone Amulet
+Belöning för Stone Watchers femte uppdrag (tillsammans med 5 Homeward Rune). Bärs i halsplatsen. Med den på visar kartan
+(M) alla waystones och Corrupt Waystones inom två regioner (cirka 8000 till 12000 block) åt varje håll, även sådana man
+aldrig varit vid. Bara den som bär amuletten får se dem. Advancement: "Every Stone Remembered".

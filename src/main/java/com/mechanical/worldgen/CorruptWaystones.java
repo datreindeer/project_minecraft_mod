@@ -153,6 +153,18 @@ public final class CorruptWaystones {
         return best;
     }
 
+    /** The columns (y 0) of the world's own corrupt stones within {@code reach} regions of (px, pz). */
+    public static java.util.List<BlockPos> all(ServerLevel level, int px, int pz, int reach) {
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        int rx0 = Math.floorDiv(px, REGION), rz0 = Math.floorDiv(pz, REGION);
+        for (int rx = rx0 - reach; rx <= rx0 + reach; rx++)
+            for (int rz = rz0 - reach; rz <= rz0 + reach; rz++) {
+                int[] s = site(level, rx, rz);
+                if (s.length > 0) out.add(new BlockPos(s[0] * 16 + 8, 0, s[1] * 16 + 8));
+            }
+        return out;
+    }
+
     // ------------------------------------------------------------------ building
 
     /**

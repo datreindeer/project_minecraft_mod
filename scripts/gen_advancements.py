@@ -2017,6 +2017,9 @@ TABS["wilderness"][1].extend([
      "Strike one and the whole Watch thinks less of you", by_code()),
     ("watcher_quest", "stone_watcher", "homeward_rune", G, "First Trial",
      "Pass a trial of the Stone Watchers. One line of trials for all Watchers, shared by your tribe", by_code()),
+    ("waystone_amulet", "watcher_quest", "waystone_amulet", G, "Every Stone Remembered",
+     "Pass the fifth trial for the Waystone Amulet: wear it round your neck and your map (M) shows every waystone and "
+     "corrupt stone within a long way, whether you have been there or not", has("waystone_amulet")),
     ("watchers_heart", "watcher_quest", "watchers_heart", C, "One of the Watch",
      "Pass the ninth trial for the Watcher's Heart: right-click it to return to the last Waystone you used, again and again",
      has("watchers_heart")),

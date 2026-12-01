@@ -277,7 +277,7 @@ Alla Stone Watcher-items ses över tillsammans senare. Ett önskemål redan nu:
   kartan (M), även utanför det man har sett eller har laddat.
 - Förslag: servern räknar ut platserna (världens par från seeden och de handsatta länkarna) och skickar bara
   dem till den som bär amuletten.
-- **Beslut:** den är en quest-belöning. Vilket quest bestäms när belöningarna gås igenom.
+- **Beslut:** den är en quest-belöning. **Byggd i v0.289.0** som belöning för quest 5.
 - **Beslut:** Corrupt Waystones syns också, med en egen röd markör.
 
 ## Att gå igenom
