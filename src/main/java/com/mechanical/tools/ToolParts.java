@@ -11,6 +11,7 @@ import com.mechanical.Casting;
 import com.mechanical.Kettle;
 import com.mechanical.Mechanical;
 import com.mechanical.Smithing;
+import com.mechanical.rift.UmbriteGear;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -133,7 +134,8 @@ public final class ToolParts {
             Smithing.COPPER_TOOL_ROD.get(), new Part(1, 1.2F, 0.98F, 0),
             Smithing.BRONZE_TOOL_ROD.get(), new Part(2, 1.35F, 0.98F, 0.5F),
             Smithing.IRON_TOOL_ROD.get(), new Part(3, 1.5F, 0.96F, 0.5F),
-            Smithing.STEEL_TOOL_ROD.get(), new Part(4, 1.75F, 0.96F, 1.0F)));
+            Smithing.STEEL_TOOL_ROD.get(), new Part(4, 1.75F, 0.96F, 1.0F),
+            UmbriteGear.TOOL_ROD.get(), new Part(5, 2.0F, 0.95F, 1.5F)));
     private static final Supplier<Map<Item, Part>> BINDINGS = Suppliers.memoize(() -> Map.of(
             Mechanical.TWINE.get(), new Part(0, 0.85F, 1.0F, 0),
             Mechanical.CORDAGE.get(), new Part(0, 1.0F, 1.0F, 0),
@@ -143,6 +145,7 @@ public final class ToolParts {
             Bronze.BRONZE_PLATE.get(), new Part(2, 1.25F, 0.95F, 0),
             Smithing.IRON_PLATE.get(), new Part(3, 1.25F, 0.95F, 0),
             Smithing.STEEL_PLATE.get(), new Part(4, 1.25F, 0.95F, 0),
+            UmbriteGear.PLATE.get(), new Part(5, 1.3F, 0.96F, 0),
             Smithing.IRON_TOOL_ROD.get(), new Part(3, 1.3F, 1.0F, 0)));
     // bows (spec addendum; Claude): a light string draws quick and shoots soft, sinew is the strong one
     private static final Supplier<Map<Item, Part>> STRINGS = Suppliers.memoize(() -> Map.of(
@@ -216,10 +219,10 @@ public final class ToolParts {
         return true;
     }
 
-    /** Head tier from its material, the registry path's first word: flint, stone and tusk 0, copper 1, bronze 2, iron 3, steel 4. */
+    /** Head tier from its material, the registry path's first word: flint, stone and tusk 0, copper 1, bronze 2, iron 3, steel 4, Umbrite 5. */
     public static int tier(Item head) {
         String path = BuiltInRegistries.ITEM.getKey(head).getPath();
-        return path.startsWith("steel") ? 4 : path.startsWith("iron") ? 3 : path.startsWith("bronze") ? 2 : path.startsWith("copper") ? 1 : 0;
+        return path.startsWith("umbrite") ? 5 : path.startsWith("steel") ? 4 : path.startsWith("iron") ? 3 : path.startsWith("bronze") ? 2 : path.startsWith("copper") ? 1 : 0;
     }
 
     /** Known parts, neither above the head's tier, and a Leather rod only in place of a Leather grip ({@link #rods}). */

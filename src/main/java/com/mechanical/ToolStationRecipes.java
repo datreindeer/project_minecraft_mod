@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+import com.mechanical.rift.UmbriteGear;
 import com.mechanical.tools.ToolParts;
 
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -221,7 +222,15 @@ public final class ToolStationRecipes {
             new Recipe(() -> com.mechanical.wildlife.mountain.MountainFauna.HORN_BOW.get(), () -> com.mechanical.wildlife.Wildlife.SINEW.get(),
                     () -> com.mechanical.wildlife.mountain.MountainFauna.IBEX_HORN.get(), () -> Mechanical.SINEW_BOW.get(),
                     s -> s.is(com.mechanical.wildlife.mountain.MountainFauna.IBEX_HORN.get()) || s.is(com.mechanical.wildlife.desert.DesertFauna.BIGHORN_HORN.get()),
-                    ToolParts.Kind.FIXED));
+                    ToolParts.Kind.FIXED),
+            // the Rift's metal (rift.UmbriteGear): forged heads, put together as the steel tools
+            new Recipe(UmbriteGear.PICKAXE, UmbriteGear.PICKAXE_HEAD, Smithing.IRON_TOOL_ROD, Mechanical.TOOL_ROD, s -> s.is(UmbriteGear.PICKAXE_HEAD.get())),
+            new Recipe(UmbriteGear.AXE, UmbriteGear.AXE_HEAD, Smithing.IRON_TOOL_ROD, Mechanical.TOOL_ROD, s -> s.is(UmbriteGear.AXE_HEAD.get())),
+            new Recipe(UmbriteGear.SHOVEL, UmbriteGear.SHOVEL_HEAD, Smithing.IRON_TOOL_ROD, Mechanical.TOOL_ROD, s -> s.is(UmbriteGear.SHOVEL_HEAD.get())),
+            new Recipe(UmbriteGear.HOE, UmbriteGear.HOE_HEAD, Smithing.IRON_TOOL_ROD, Mechanical.TOOL_ROD, s -> s.is(UmbriteGear.HOE_HEAD.get())),
+            new Recipe(() -> UmbriteGear.KNIFE.get(), UmbriteGear.KNIFE_BLADE, () -> Items.LEATHER, () -> Items.STICK, s -> s.is(UmbriteGear.KNIFE_BLADE.get())),
+            new Recipe(UmbriteGear.SWORD, UmbriteGear.SWORD_BLADE, Smithing.IRON_TOOL_ROD, () -> Items.LEATHER, s -> s.is(UmbriteGear.SWORD_BLADE.get())),
+            new Recipe(UmbriteGear.SPEAR, UmbriteGear.SPEAR_HEAD, Smithing.IRON_TOOL_ROD, Mechanical.TOOL_ROD, s -> s.is(UmbriteGear.SPEAR_HEAD.get())));
 
     public static boolean isUnlocked(Player player, Recipe recipe) {
         return player.getData(Mechanical.UNLOCKED_TOOLS).contains(recipe.id());

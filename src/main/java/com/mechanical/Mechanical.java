@@ -442,7 +442,7 @@ public class Mechanical {
         com.mechanical.worldgen.ScorchedBarrens.init(); com.mechanical.worldgen.Waystones.init(); com.mechanical.worldgen.CorruptWaystones.init(); com.mechanical.worldgen.WaystoneTest.init(modEventBus); com.mechanical.worldgen.ElkwightWorldTest.init(modEventBus); com.mechanical.wildlife.cold.ColdFauna.init(); com.mechanical.wildlife.cold.ColdTest.init(modEventBus); com.mechanical.wildlife.desert.DesertFauna.init(); com.mechanical.wildlife.desert.DesertFaunaTest.init(modEventBus); Vineyard.init(); Maize.init(); VinesTest.init(modEventBus);
         com.mechanical.wildlife.elkwight.Elkwights.init(modEventBus); com.mechanical.wildlife.temperate.TemperateFauna.init(); com.mechanical.wildlife.temperate.TemperateTest.init(modEventBus); Deadwood.init();
         Chemistry.init(modEventBus);
-        com.mechanical.rift.RiftItems.init(); com.mechanical.rift.RiftItemsTest.init(modEventBus);
+        com.mechanical.rift.RiftItems.init(); com.mechanical.rift.UmbriteGear.init(); com.mechanical.rift.RiftItemsTest.init(modEventBus);
         StoneCrafts.init(modEventBus);
         AirTest.init(modEventBus);
         Masonry.init(modEventBus);

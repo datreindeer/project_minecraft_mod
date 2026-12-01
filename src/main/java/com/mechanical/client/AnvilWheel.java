@@ -48,13 +48,14 @@ public class AnvilWheel extends Screen {
         ItemStack metal = anvil.item();
         boolean steel = metal.is(Smithing.HOT_STEEL_INGOT.get()) || metal.is(Smithing.STEEL_INGOT.get());
         // an empty anvil (or a cold ingot) shows the iron parts
-        ItemStack sample = new ItemStack(steel ? Smithing.HOT_STEEL_INGOT.get() : Smithing.HOT_WROUGHT_IRON_INGOT.get());
-        ItemStack other = new ItemStack(steel ? Smithing.HOT_WROUGHT_IRON_INGOT.get() : Smithing.HOT_STEEL_INGOT.get());
+        ItemStack sample = new ItemStack(Smithing.isUmbrite(metal) ? com.mechanical.rift.UmbriteGear.HOT_UMBRITE_INGOT.get()
+                : steel ? Smithing.HOT_STEEL_INGOT.get() : Smithing.HOT_WROUGHT_IRON_INGOT.get());
+        List<ItemStack> others = List.of(new ItemStack(Smithing.HOT_WROUGHT_IRON_INGOT.get()), new ItemStack(Smithing.HOT_STEEL_INGOT.get()));
         // every pattern is listed so they can be found; the ones this metal can't make are dimmed and refuse a pick
         for (Smithing.Pattern p : Smithing.Pattern.values()) {
             choices.add(p);
             ItemStack icon = p.result(sample);
-            icons.add(icon.isEmpty() ? p.result(other) : icon);
+            icons.add(!icon.isEmpty() ? icon : others.stream().map(p::result).filter(i -> !i.isEmpty()).findFirst().orElse(icon));
             usable.add(p.allowedFor(metal));
         }
     }

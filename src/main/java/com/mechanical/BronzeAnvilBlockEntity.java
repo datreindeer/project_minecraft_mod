@@ -219,6 +219,11 @@ public class BronzeAnvilBlockEntity extends StoneAnvilBlockEntity {
             player.sendOverlayMessage(Component.translatable("message.mechanical.forge.steel_hammer"));
             return;
         }
+        if (Smithing.tooHardFor(item, hammer)) {
+            level.playSound(null, worldPosition, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.4F, 1.6F);
+            player.sendOverlayMessage(Component.translatable("message.mechanical.forge.umbrite_hammer"));
+            return;
+        }
         boolean blister = item.is(Smithing.HOT_BLISTER_STEEL.get());
         ItemStack result = blister ? new ItemStack(Smithing.STEEL_INGOT.get()) : pattern.result(item);
         if (result.isEmpty()) {
