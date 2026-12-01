@@ -11148,5 +11148,21 @@
   },
   "rift_chain_winch": {
     "text": "Chain Winch: works the Rift's chain lift. One by the arrival, one before the Keep Gate. Loosed from above, then runs for the tribe for good. Unbreakable."
+  },
+  "trodden_earth": {
+    "text": "Coarse earth trodden hard by feet, hooves and wheels: the old roads between the towns are laid in it, with pebbles, hoof prints and roots in its face. Drops itself.",
+    "category": "blocks"
+  },
+  "trodden_earth_slab": {
+    "text": "3 [[trodden_earth]] in a row → 6. Lies on the roads' half steps. Drops itself.",
+    "category": "blocks"
+  },
+  "trodden_mud": {
+    "text": "Packed mud trodden hard, with dry cracks and prints: lies in long patches in the old roads between the towns. Drops itself.",
+    "category": "blocks"
+  },
+  "trodden_mud_slab": {
+    "text": "3 [[trodden_mud]] in a row → 6. Lies on the roads' half steps. Drops itself.",
+    "category": "blocks"
   }
 }

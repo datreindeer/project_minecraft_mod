@@ -11142,5 +11142,21 @@
   },
   "rift_chain_winch": {
     "text": "Chain Winch: driver kedjehissen i The Rift. En vid ankomsten och en före borgporten. Lossas uppifrån och går sedan för stammen för alltid. Kan inte brytas."
+  },
+  "trodden_earth": {
+    "text": "Grov jord nedtrampad hård av fötter, hovar och hjul: de gamla vägarna mellan städerna ligger i den, med småsten, hovavtryck och rötter i ytan. Släpper sig själv.",
+    "category": "blocks"
+  },
+  "trodden_earth_slab": {
+    "text": "3 [[trodden_earth]] i rad → 6. Ligger på vägarnas halva steg. Släpper sig själv.",
+    "category": "blocks"
+  },
+  "trodden_mud": {
+    "text": "Packad lera trampad hård, med torrsprickor och avtryck: ligger i långa fläckar i de gamla vägarna mellan städerna. Släpper sig själv.",
+    "category": "blocks"
+  },
+  "trodden_mud_slab": {
+    "text": "3 [[trodden_mud]] i rad → 6. Ligger på vägarnas halva steg. Släpper sig själv.",
+    "category": "blocks"
   }
 }

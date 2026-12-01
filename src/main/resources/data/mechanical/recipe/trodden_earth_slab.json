@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "mechanical:trodden_earth"
+  },
+  "result": {
+    "id": "mechanical:trodden_earth_slab",
+    "count": 6
+  }
+}

@@ -809,21 +809,22 @@ final class Trails extends StoneAgeFeature {
                     : Paving.of(EarthBlocks.PACKED_RED_SAND.get(), EarthBlocks.PACKED_RED_SAND_SLAB.get());
         if (under.is(BlockTags.SAND) || under.is(Blocks.SANDSTONE) || under.is(EarthBlocks.PACKED_SAND))
             return edge && m < 0.4 ? Paving.of(Blocks.SAND, EarthBlocks.SAND_SLAB.get())
-                    : patch > 0.72 ? Paving.of(Blocks.COARSE_DIRT, EarthBlocks.COARSE_DIRT_SLAB.get())
+                    : patch > 0.72 ? Paving.of(EarthBlocks.TRODDEN_EARTH.get(), EarthBlocks.TRODDEN_EARTH_SLAB.get())
                     : Paving.of(EarthBlocks.PACKED_SAND.get(), EarthBlocks.PACKED_SAND_SLAB.get());
         // in snow: trodden down to dark earth along the middle, packed snow at the sides
         if (under.is(Blocks.SNOW_BLOCK) || under.is(EarthBlocks.PACKED_SNOW) || under.is(Blocks.GRASS_BLOCK) && under.getValue(SnowyBlock.SNOWY))
             return away > halfWidth(r, i) - 1.1 && m < 0.7 ? Paving.of(EarthBlocks.PACKED_SNOW.get(), EarthBlocks.PACKED_SNOW_SLAB.get())
-                    : patch > 0.6 ? Paving.of(Blocks.PACKED_MUD, EarthBlocks.COARSE_DIRT_SLAB.get())
-                    : Paving.of(Blocks.COARSE_DIRT, EarthBlocks.COARSE_DIRT_SLAB.get());
+                    : patch > 0.6 ? Paving.of(EarthBlocks.TRODDEN_MUD.get(), EarthBlocks.TRODDEN_MUD_SLAB.get())
+                    : Paving.of(EarthBlocks.TRODDEN_EARTH.get(), EarthBlocks.TRODDEN_EARTH_SLAB.get());
         // Worn Grass along the ragged edges, full-height earth down the middle (no Trodden Path: its fringe takes the season
         // tint and goes dark; no Dirt Path: lower than its neighbours, it gets dark edge shading)
         if (edge && m < 0.4)
             return new Paving(TrampledPaths.WORN_GRASS.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true),
-                    EarthBlocks.COARSE_DIRT_SLAB.get().defaultBlockState());
+                    EarthBlocks.TRODDEN_EARTH_SLAB.get().defaultBlockState());
         double stones = clumps(x, z, 7, 3);
-        return Paving.of(stones > 0.94 ? Blocks.GRAVEL : patch > 0.6 ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT,
-                stones > 0.94 ? EarthBlocks.GRAVEL_SLAB.get() : EarthBlocks.COARSE_DIRT_SLAB.get());
+        if (stones > 0.94) return Paving.of(Blocks.GRAVEL, EarthBlocks.GRAVEL_SLAB.get());
+        return patch > 0.6 ? Paving.of(EarthBlocks.TRODDEN_MUD.get(), EarthBlocks.TRODDEN_MUD_SLAB.get())
+                : Paving.of(EarthBlocks.TRODDEN_EARTH.get(), EarthBlocks.TRODDEN_EARTH_SLAB.get());
     }
 
     /** A town's own street stones (Medieval.paving), without the dressed squares. */
@@ -855,7 +856,7 @@ final class Trails extends StoneAgeFeature {
                 BlockState s = cobble ? cobbles(style, x, z).block
                         : Math.abs(across) > w - 0.8 || fade > 0.6
                                 ? TrampledPaths.WORN_GRASS.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true)
-                                : Blocks.COARSE_DIRT.defaultBlockState();
+                                : EarthBlocks.TRODDEN_EARTH.get().defaultBlockState();
                 BlockState above = level.getBlockState(g.above());
                 if (!above.isAir() && above.canBeReplaced() && above.getFluidState().isEmpty()) set(level, g.above(), AIR);
                 set(level, g, s);
