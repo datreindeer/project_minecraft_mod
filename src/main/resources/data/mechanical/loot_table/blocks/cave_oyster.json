@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "mechanical:blocks/cave_oyster",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "mechanical:cave_oyster",
+              "condition": {
+                "type": "minecraft:match_tool",
+                "predicate": {
+                  "items": "#mechanical:knives"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "mechanical:cave_oyster",
+              "condition": {
+                "type": "minecraft:random_chance",
+                "chance": 0.5
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

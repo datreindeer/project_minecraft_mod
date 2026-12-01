@@ -158,7 +158,8 @@
       "minecraft:red_mushroom_normal",
       "minecraft:patch_pumpkin",
       "mechanical:bone_caves_bone_piles",
-      "mechanical:bone_caves_stalactites"
+      "mechanical:bone_caves_speleothems",
+      "mechanical:bone_caves_fossils"
     ],
     [
       "minecraft:freeze_top_layer"

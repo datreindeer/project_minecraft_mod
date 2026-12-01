@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:add",
+  "left": "minecraft:overworld/depth",
+  "right": {
+    "type": "minecraft:gradient",
+    "axis": "y",
+    "from_coordinate": -90,
+    "from_value": 10.0,
+    "to_coordinate": -72,
+    "to_value": 0.0
+  }
+}

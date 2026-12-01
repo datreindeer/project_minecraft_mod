@@ -63,10 +63,11 @@ public final class RiftTest {
         event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 200, true)));
     }
 
-    /** All in one tick, so the stand-in and the opened Nether touch no other test. */
+    /** All in one tick, so the stand-in and the opened End touch no other test. (The End, not the Nether: the Underworld
+     * replaced the Nether, so DimensionLock shuts the way there whatever the config says.) */
     private static void run(GameTestHelper h) {
         boolean closed = ServerConfig.NETHER_AND_END_CLOSED.get();
-        Rift.dimension = Level.NETHER;
+        Rift.dimension = Level.END;
         ServerConfig.NETHER_AND_END_CLOSED.set(false);
         List<ServerPlayer> players = new java.util.ArrayList<>();
         try {

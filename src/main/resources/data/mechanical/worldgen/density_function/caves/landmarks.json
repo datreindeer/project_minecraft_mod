@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:min",
+  "left": {
+    "type": "minecraft:min",
+    "left": "mechanical:caves/hall",
+    "right": "mechanical:caves/chasm"
+  },
+  "right": "mechanical:caves/shaft"
+}

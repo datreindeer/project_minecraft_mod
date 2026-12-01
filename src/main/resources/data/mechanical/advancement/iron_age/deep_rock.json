@@ -1,0 +1,46 @@
+{
+  "parent": "mechanical:iron_age/iron_tools",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:cobbled_deep_rock"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:deep_rock"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:deep_rock"
+    },
+    "title": {
+      "translate": "advancements.mechanical.iron_age.deep_rock.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.iron_age.deep_rock.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

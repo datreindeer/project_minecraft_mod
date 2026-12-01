@@ -85,8 +85,38 @@ det var rent (två rader i sekvensen, och 26.3:s noise settings har ingen `ore_v
   Alltså ungefär en ådersfläck per metall på 300–500 block. Chunkgenerering: 256 chunks på 4,4 s mot 3,75 s utan
   (vanillas ådror på), cirka +17 %.
 
-## Fas 3: Grottor som är roliga att utforska
+## Fas 3: Grottor som är roliga att utforska (klart)
 Varje sak får en egen kvalitetsgranskning med bild ([[quality-bar]]). Hellre få och snygga än många och fula.
+
+**Byggt (branch feat/caves-content), spelartext i [caves.md](caves.md) "Grottor att utforska":**
+- **Landmärken i terrängen:** `scripts/gen_cave_landmarks.py` skriver egna brus och density functions
+  (`mechanical:caves/hall`, `chasm`, `shaft`, `landmarks`) som `gen_terrain.py` lägger in med `min()` i final_density,
+  bara i den underjordiska grenen (sloped_cheese ≥ 1.5625), så vanliga grottor är orörda. **Stora salar** (form-brus
+  ~128 block innanför en sällsynt grind ~1024; kupol upp till ~40 block, pelare som vidgar sig mot golv och tak),
+  **klyftor** (smal slits längs nollinjen av ett 2D-brus, smalnar mot botten och i ändarna) och **schakt** (runda, från
+  y −50 och upp, ibland öppna mot ytan). `mechanical:caves/dry` läggs i akviferens `exclusion` (override av
+  `noise_settings/overworld.json`), så landmärkena aldrig dränks. Utvecklingsverktyget `worldgen.CaveMap` (BiomeMap-läget
+  `caves`) mäter hur vanliga de är: seed 1234 gav ~0,4 salar över 2000 m² per km², ~1 schakt per km² och klyftor på
+  ~0,3 % av ytan. Kontrollerat i en riktig testvärld.
+- **Features** (Java `worldgen.CaveLandmarks`): sjö i salens lägsta svacka (fylls lager för lager bara så högt som
+  berget håller, grus/lerbotten) med en källa i taket som ger ett vattenfall; **Rope Bridge** (nytt block, `RopeBridgeBlock`,
+  sjunker mot mitten, stolpar vid fästena) över klyftor 2–9 block breda och minst 10 djupa, med avsats och gång huggen
+  till närmaste grotta, eller en kort gång som rasat igen. Craftbar: 2 Cordage + 3 trähalvstenar = 3.
+- **Smått** (`worldgen.CaveClutter`): **Speleothems** av sex stenar (Limestone, Rock Salt, Chalk, Soapstone, Shale, Basalt;
+  `SpeleothemBlock`, form som droppsten, växer/faller inte) i grottbiomerna i stället för de gamla väggblock-stalaktiterna,
+  med droppande spetsar och droppvattenpölar; rasmassor; **Limestone/Shale Fossil** (ben, sällsynt **Ammonite Fossil**);
+  tre grottsvampar (**Cave Oyster** ätbar, växer som halvrunda hyllor ut ur väggen, **Pale Inkcap** rostas, **Ghost Cap**
+  giftig och lyser svagt); rötter i grunda tak. Limestone Caverns travertinpölar är egna små sänkor i golvet
+  (`CaveLandmarks.POOL`, oregelbunden kant) i stället för vanillas pölfält, som gjorde ett rutmönster av vatten i salarna.
+- **Spår av folk** (`worldgen.CaveTraces`): gamla stenåldersgångar med ruttna Deadwood-stöttor, ras och igenrasad ände
+  (egen, sällsyntare struktur; vanillas mineshafts finns kvar), rasat gruvläger (kista `chests/miner_camp`, hans ben),
+  offerplatser under y −10 (`chests/cave_offering`).
+- **Ljud** (`client.CaveAmbience`, när `CaveDarkness` säger under jord): dropp med eko, småsten, långt borta ras; tätare
+  och mer muller ju djupare.
+- Advancements (Wilderness): *Hall of the Mountain*, *Over the Chasm*, *Cave Forager*, *Older Than Bones*. Gametest
+  `mechanical:cave_content`.
+- Inte gjort: vanillas mineshafts är inte utbytta; inga egna ljudfiler (bara vanillas); offerplatser och gruvläger är
+  sällsynta och syntes inte i varje testområde.
 - **Landmärkesgrottor:** sällsynta stora salar (stora hålrum, pelare, underjordisk sjö med vattenfall), raviner med
   hängbroar av rep och djupa schakt. Görs genom att justera grottornas density functions, inte bara med features.
 - **Smått skräp och fynd:** stalagmiter av modens stenar, rasmassor med lösa stenar, fossiler i väggarna (ger ben och
@@ -125,14 +155,14 @@ magiska väsen.
 - **Underjorden (under −80):** eldväsen ur nordisk myt, **Muspelsväsen** (eldjättarnas småfolk). Längre fram eventuellt
   en boss, **Surt**.
 
-## Fas 5: Deep rock-bandet (−60 till −80)
+## Fas 5: Deep rock-bandet (−60 till −80) (klart, se "Bygget fas 5–7")
 - Nytt block **Deep Rock** (svart, mycket hårt, inte bedrock): kräver en Iron-pickaxe och är långsamt att hacka. Det
   finns Cobbled, Polished, Bricks, stairs/slab/wall som för andra stenar.
 - Bedrock-golvet vid −64 tas bort. Deep Rock tar över gradvis från −56 (blandat med deepslate) och är helt fast från
   −64 till −80, med få och trånga grottor. Det ska kännas som att borra sig igenom.
 - Här finns de sällsyntaste ådrorna och dvärgarnas gångar.
 
-## Fas 6: Underjorden, nether under världen (under −80)
+## Fas 6: Underjorden, nether under världen (under −80) (klart, se "Bygget fas 5–7")
 Det största steget. Kräver att världen blir djupare.
 
 **Världen nedåt:** override av `minecraft:dimension_type/overworld` och `noise_settings/overworld`. Förslag:
@@ -161,13 +191,90 @@ Det största steget. Kräver att världen blir djupare.
 - **Prestanda:** 36 sektioner per chunk i stället för 24. Det mesta är massiv sten, som lagras billigt, men det tar
   längre tid att generera. Det mäts i spiken.
 
-## Fas 7: Klienten ritar bara den värld man är i
+## Fas 7: Klienten ritar bara den värld man är i (mätt, inte byggd: ingen vinst, se "Bygget fas 5–7")
 - När man är i Underjorden (under −96) ritar klienten inga sektioner ovanför −64, och när man är ovanför −40 ritar den
   inget under −96. Deep Rock-bandet är massivt, så det syns aldrig att något saknas.
 - Det görs med en mixin där klienten samlar ihop vilka sektioner den ska rita (section occlusion graph). Sektionerna som
   hoppas över kompileras inte heller, vilket sparar både GPU och CPU.
 - Himlen ritas inte i Underjorden (biomdimman tar över).
 - Servern skickar fortfarande hela chunken. Att hoppa över sektioner i nätverket går, men väntar tills det behövs.
+
+## Spike fas 5–7 (klart 2026-11-30, branch feat/caves-deep)
+En prototyp som visar att allt tekniskt går. Data: `scripts/gen_deep.py` (körs efter gen_terrain och gen_ore_veins).
+Java: `worldgen/Deep.java` och mixinerna `DeepFluidPickerMixin`, `DeepRetrogenMixin`, `BelowZeroRetrogenMixin`,
+`ProtoChunkRetrogenMixin`, `FeaturePlacerRetrogenMixin` och (klient) `DeepSectionCullMixin` (borttagen i bygget).
+- **Höjden:** `dimension_type/overworld` och `noise_settings/overworld` med `min_y −256`, höjd 576 (vanillas gräns är
+  4064). En ny värld laddar och genererar ned till −256. Bedrock-golvet hamnar av sig själv vid −256 (vanillas regel räknar
+  från botten).
+- **Lavan:** den hårdkodade lavan under −54 sitter i `NoiseBasedChunkGenerator.createFluidPicker`. En mixin byter den:
+  under −80 är den globala vätskan lava upp till −220, ovanför havets vatten. Inget vatten i Underjorden.
+- **Terrängen:** under botten-sliden i `final_density` (y < −64) ligger nu vanillas nether-densitet (`nether/base_3d_noise`
+  med tak-slide −104..−80 och golv-slide −256..−224). Ovanför −64 är värdet exakt det gamla, så terrängen där är
+  oförändrad (gamla och nya chunks passar ihop).
+- **Biomerna:** ingen mixin behövs. Routerns `depth` (används bara för biomval) får ett hopp på +10 mellan −72 och −90
+  (`mechanical:deep/biome_depth`), och fem nya rader i `ModBiomes.CAVES` lägger nether-biomerna på depth 6..30. Netherns
+  surface rules ligger under −80 med flyttade höjder, och netherns placerade features flyttas till Underjordens höjder.
+  Biomerna får netherns täta dimma och en himmel i dimmans färg (annars syns overworldens blå himmel längst bort).
+- **Placeringar mot botten:** 61 vanilla-placeringar använder `above_bottom` och skulle följa med ned 192 block
+  (diamanterna skulle försvinna, grottorna glesna). De låses till de gamla absoluta höjderna.
+- **Gamla chunks (retrogen):** fungerar. En chunk sparad med botten −64 får vanillas `below_zero_retrogen`-märkning när
+  den laddas (samma som 1.18:s datafixare gjorde), genereras om men får bara skriva under −64, och det gamla bedrock-golvet
+  blir Deep Rock. Provat i en egen kopia: en kista vid −62, en guldpelare och alla block ovanför −64 är kvar, och under
+  finns Deep Rock, tak, salar och bedrock-golv.
+- **Prestanda:** samma 3 × 256 chunks: 6,8 s → 8,6 s (ungefär +25 %). Heap efter GC med ~300 chunks: 342 → 377 MB.
+- **Klienten (fas 7):** en liten mixin i `SectionOcclusionGraph.getRelativeFrom` klipper grannsökningen vid Deep Rock-bandet.
+
+Kvar efter spiken (byggt nedan): Deep Rock-textur och familj, trånga grottor i bandet, ojämn gräns mot taket, mindre
+nether-biomer, Fortress och Bastion nedflyttade, mineshafts och strongholds över −64, portaler av, sken i Underjorden och
+nether-vegetation på salarnas golv.
+
+## Bygget fas 5–7 (klart 2026-12-01, branch feat/caves-deep)
+Data: `scripts/gen_deep.py` (efter `gen_stone_families`, `gen_terrain`, `gen_caves` och `gen_ore_veins`; före
+`gen_block_items`), textur: `scripts/gen_deep_textures.py` (fristående). Java: `worldgen/Deep.java`, mixinerna ovan plus
+`NetherFortressDepthMixin`, `StructureDepthMixin`, `FlatLevelSourceDepthMixin`; dev-verktyg `/deepslice` (`DeepSlice`) och
+klientens `DeepShots`. Gametest `deep_world` (i `MagmaTest`), `dimension_lock` utökad.
+- **Deep Rock (fas 5):** eget block, styrka 12 (deepslate 3), kräver **Iron Pickaxe** (hela familjen i `needs_iron_tool`),
+  ger Cobbled Deep Rock (Silk Touch: sig själv). Familjen är en rad i `gen_stone_families.py` / `StoneFamilies.java`
+  (deepslate-mallen: Cobbled, Polished, Bricks, Tiles, Chiseled, Cracked, Mossy, slab/stairs/wall, murbruksrecept).
+  Handgjord textur: liggande, kantiga plattor i nästan svart med kall violett ton och några glimmerprickar.
+- **Bandet:** vertikal gradient deepslate → Deep Rock −56..−64 (ytregel efter malmådrorna), massivt under. Några trånga
+  gångar: vanillas noodle-grottor som en gles tvilling mellan −79 och −61 (`mechanical:deep/band_tunnels`). Undre kanten är
+  ojämn: en bred brus sätter den i steg mellan ca −94 och −76, och ytdjupet lägger 3–6 block till per kolumn
+  (`mechanical:deep/edge`), så netherracken buktar upp i det svarta och ned igen.
+- **Salarna (fas 6):** egen densitet `mechanical:deep/caverns` i stället för netherns 3D-brus: tak (ca −142..−96) och golv
+  (ca −235..−185, under −220 blir det lavasjöar, och där en bred brus är hög sjunker golvet till ett lavahav) som höjer och
+  sänker sig, väggar längs nollinjerna av en stor brus (med portar) som delar Underjorden i salar, pelare där en fin brus
+  toppar, mycket få svävande öar mitt i de högsta salarna, och grov 3D-brus över allt. Ingen aquifer-lava under −80 (bara
+  lavahavet). Lavafall ur taket och de övre väggarna (`spring_open`, 8 per chunk).
+- **Biomerna:** under −76 är routerns temperature/vegetation netherns egna brus (skala 0,25), så biomerna får Netherns
+  storlek (några hundra block) och ligger på vanillas nether-punkter i `ModBiomes.CAVES`.
+- **Ljus och dimma:** netherbiomerna får en dämpad dimfärg (40 % av vanillas mot en mörk varm grå), dimma 28–80 block, en
+  himmel i dimmans färg, inga moln/stjärnor, och en svag varm `ambient_light_color` per biom. `CaveDarkness` tonar in
+  Underjorden och `DarkNightsMixin` låter biomens sken vara kvar där (i stället för grottmörkret): salarna är mörka men
+  aldrig svarta, och väggarna längre bort syns. `Air` ger god luft under −80 (verifierat i gametest).
+- **Vegetation:** netherns features flyttas till Underjordens höjder (`nether_y`: lavahavet 32 → −220, taket 128 → −96).
+  Svampar, rötter, deltan och basaltpelare (`count_on_every_layer`, som räknar lager uppifrån och aldrig når salarnas golv)
+  placeras i stället på slumpade punkter i de nedre salarna och släpps ned till golvet. Glowstone hänger i taken.
+- **Strukturer:** Nether-portaler tänds aldrig utanför Nether (oavsett config; meddelandet säger att Nether ligger under
+  världen, `DimensionLock`). **Nether Fortress** (`NetherFortressDepthMixin`: biomen kollas nere i salarna, delarna på
+  −204..−182, lika högt över lavahavet som i Nether) och **Bastion Remnant** (start vid −216, lavahavets strand) genereras
+  i Underjorden. Mineshafts och strongholds håller sig ovanför −64 (`StructureDepthMixin`). Superflata världar lägger sina
+  lager från −64 som förut (`FlatLevelSourceDepthMixin`), och retrogen hoppar över dem.
+- **Mätt i en testvärld (128×128 runt en fästning):** fästningen på y −215..−175 (13 700 Nether Bricks i det tätaste
+  5-blockslagret), 1 spawner, 4 kistor, 40 Nether Wart, 106 Glowstone, svampar i Crimson/Warped Forest.
+- **Fas 7, render-cull: mätt och borttagen.** Med `DeepSectionCullMixin` på och av (samma plats, `levelExtractor.countRenderedSections`):
+  i en sal på −160: 855 / 832 sektioner, i salen med blicken uppåt: 536 / 533, på ytan (y 120): 716 / 703, i en grotta på
+  −20: 39 / 39. Ingen skillnad: vanillas occlusion-graf stannar redan vid det massiva bandet. Bara med kameran **inne i**
+  berget (spectator på −100) blev det 993 / 2002. Mixinen gjorde dessutom fel när spelaren grävt ett schakt genom bandet: då
+  syntes himlen (och solen) i stället för världen ovanför. Därför togs den bort; FPS var låst och gick inte att jämföra.
+
+Bilder: `deep3shots/r1` och `r2` i sessionens scratchpad (bandet, salarna, fästningen, bastionen, lavahavet), snitt med
+`/deepslice` i `deep2/slices_e.png`.
+
+Öppet: dvärgarnas gångar och de sällsyntaste ådrorna i bandet (fas 4/2), Muspelsväsen och Surt, musik, ghasts i de låga
+salarna (vanillas spawns följer med biomerna, inte provat i lek). Sammanslagning med fas 3: `gen_deep.py` läser
+`noise_settings/overworld.json` och `final_density.json` som `gen_terrain.py` skrivit och lappar bara det djupet behöver
+(höjd, router depth/temperature/vegetation, aquifer, botten-sliden som söks upp i trädet), så landmärkestermer behålls.
 
 ---
 

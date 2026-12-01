@@ -200,6 +200,17 @@ def above_y(y):
         "predicate": {"minecraft:location": {"position": {"y": {"min": y}}}}}}}}
 
 
+def in_hall():
+    """The player in a great cave hall (gen_cave_landmarks.py): under ground (no sky, below y 30), with open air 6, 10 and
+    14 blocks over the head and 8 blocks off to all four sides, which ordinary caves don't have."""
+    air = lambda x, y, z: {"type": "minecraft:location_check", "offsetX": x, "offsetY": y, "offsetZ": z,
+                           "predicate": {"block": {"blocks": "minecraft:air"}}}
+    return {"in_hall": {"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:all_of", "terms": [
+        {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:location": {"position": {"y": {"max": 30}}}}},
+        {"type": "minecraft:location_check", "predicate": {"can_see_sky": False}},
+        air(0, 6, 0), air(0, 10, 0), air(0, 14, 0), air(8, 3, 0), air(-8, 3, 0), air(0, 3, 8), air(0, 3, -8)]}}}}
+
+
 def killed(predicate):
     """The player kills an entity matching the predicate."""
     return {"killed": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {
@@ -1411,6 +1422,20 @@ TABS["wilderness"][1].extend([
      "The Magma Vents' air overheats you: you tire, and above 19 on the thermometer you burn. Cool off in water there",
      by_code()),
 ])
+# cave content (docs/caves-upgrade-plan.md phase 3; Caves.java, worldgen.CaveClutter/CaveLandmarks/CaveTraces)
+TABS["wilderness"][1].extend([
+    ("great_hall", "cave_limestone_caverns", "limestone_speleothem", G, "Hall of the Mountain",
+     "Find one of the rare great cave halls deep under ground: open dark all round you, stone pillars holding up the roof, "
+     "sometimes a lake with a waterfall from the ceiling. Bring light", in_hall()),
+    ("rope_bridge", "cave_limestone_caverns", "rope_bridge", T, "Over the Chasm",
+     "Cross an old Rope Bridge over a chasm, or build your own: 2 Cordage over 3 wooden slabs makes 3", stood_on("rope_bridge")),
+    ("cave_mushrooms", "cave_limestone_caverns", "cave_oyster", T, "Cave Forager",
+     "Pick a cave mushroom: Cave Oyster is good raw, Pale Inkcap only roasted on a campfire, and the faintly glowing Ghost Cap is poison",
+     has("cave_oyster", "pale_inkcap", "ghost_cap")),
+    ("ammonite_fossil", "cave_limestone_caverns", "ammonite_fossil", G, "Older Than Bones",
+     "Break Fossil blocks in limestone or shale cave walls: mostly bones, but now and then a whole Ammonite Fossil",
+     has("ammonite_fossil")),
+])
 TABS["food"][1].extend([
     ("peat_smoke", "smoked", "dried_peat", T, "Peat Smoke",
      "Feed a burning Campfire Peat or Dried Peat and smoke meat or fish over it: the thick peat smoke cures twice as fast as wood",
@@ -2162,6 +2187,22 @@ TABS["bronze_age"][1].extend([
     ("kaolin_tiles", "bellows", "kaolin_tiles", T, "White Tiles",
      "Dig rare white Kaolin with a shovel in forests, plains and jungles (it crumbles into 4 Kaolin Clay) and fire the block in the Clay Kiln "
      "at 1000°: Charcoal and a bellows. Kaolin Tiles", has("kaolin_tiles")),
+])
+
+# the deep world (caves phases 5-6; gen_deep.py, worldgen.Deep): Deep Rock needs an Iron Pickaxe, the Underworld is under it
+TABS["iron_age"][1].extend([
+    ("deep_rock", "iron_tools", "deep_rock", G, "Into the Deep Rock",
+     "Dig below y -60 and mine the black Deep Rock with an Iron Pickaxe: anything less won't scratch it", has("cobbled_deep_rock", "deep_rock")),
+    ("deep_rock_bricks", "deep_rock", "deep_rock_bricks", T, "Black Mason",
+     "Craft 4 Cobbled Deep Rock into Polished Deep Rock and that into Deep Rock Bricks, Tiles or Chiseled Deep Rock",
+     has("deep_rock_bricks", "deep_rock_tiles", "chiseled_deep_rock")),
+    ("underworld", "deep_rock", "minecraft:netherrack", C, "The Underworld",
+     "Break through the bottom of the Deep Rock, below y -80: the Nether lies under the world now. Torches burn and the air is good again",
+     below_y(-82)),
+    ("underworld_fortress", "underworld", "minecraft:nether_bricks", G, "Fortress Below",
+     "Find a Nether Fortress in the halls of the Underworld, above its lava sea", visit("minecraft:fortress")),
+    ("underworld_bastion", "underworld", "minecraft:gilded_blackstone", G, "Bastion of the Deep",
+     "Find a Bastion Remnant standing at the shore of the Underworld's lava sea", visit("minecraft:bastion_remnant")),
 ])
 
 # the Iron Age's new ores (IronOres.java; gen_iron_ores.py)

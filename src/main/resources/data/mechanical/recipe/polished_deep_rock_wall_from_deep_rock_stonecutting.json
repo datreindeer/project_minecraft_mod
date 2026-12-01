@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mechanical:deep_rock",
+  "result": {
+    "id": "mechanical:polished_deep_rock_wall"
+  }
+}

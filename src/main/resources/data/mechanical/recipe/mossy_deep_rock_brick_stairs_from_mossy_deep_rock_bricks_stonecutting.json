@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mechanical:mossy_deep_rock_bricks",
+  "result": {
+    "id": "mechanical:mossy_deep_rock_brick_stairs"
+  }
+}

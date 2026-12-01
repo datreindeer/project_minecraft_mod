@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "axis=x,end=0,sag=0": {
+      "model": "mechanical:block/rope_bridge_sag0"
+    },
+    "axis=z,end=0,sag=0": {
+      "model": "mechanical:block/rope_bridge_sag0",
+      "y": 90
+    },
+    "axis=x,end=1,sag=0": {
+      "model": "mechanical:block/rope_bridge_sag0_end1"
+    },
+    "axis=z,end=1,sag=0": {
+      "model": "mechanical:block/rope_bridge_sag0_end1",
+      "y": 90
+    },
+    "axis=x,end=2,sag=0": {
+      "model": "mechanical:block/rope_bridge_sag0_end2"
+    },
+    "axis=z,end=2,sag=0": {
+      "model": "mechanical:block/rope_bridge_sag0_end2",
+      "y": 90
+    },
+    "axis=x,end=0,sag=1": {
+      "model": "mechanical:block/rope_bridge_sag1"
+    },
+    "axis=z,end=0,sag=1": {
+      "model": "mechanical:block/rope_bridge_sag1",
+      "y": 90
+    },
+    "axis=x,end=1,sag=1": {
+      "model": "mechanical:block/rope_bridge_sag1_end1"
+    },
+    "axis=z,end=1,sag=1": {
+      "model": "mechanical:block/rope_bridge_sag1_end1",
+      "y": 90
+    },
+    "axis=x,end=2,sag=1": {
+      "model": "mechanical:block/rope_bridge_sag1_end2"
+    },
+    "axis=z,end=2,sag=1": {
+      "model": "mechanical:block/rope_bridge_sag1_end2",
+      "y": 90
+    },
+    "axis=x,end=0,sag=2": {
+      "model": "mechanical:block/rope_bridge_sag2"
+    },
+    "axis=z,end=0,sag=2": {
+      "model": "mechanical:block/rope_bridge_sag2",
+      "y": 90
+    },
+    "axis=x,end=1,sag=2": {
+      "model": "mechanical:block/rope_bridge_sag2_end1"
+    },
+    "axis=z,end=1,sag=2": {
+      "model": "mechanical:block/rope_bridge_sag2_end1",
+      "y": 90
+    },
+    "axis=x,end=2,sag=2": {
+      "model": "mechanical:block/rope_bridge_sag2_end2"
+    },
+    "axis=z,end=2,sag=2": {
+      "model": "mechanical:block/rope_bridge_sag2_end2",
+      "y": 90
+    },
+    "axis=x,end=0,sag=3": {
+      "model": "mechanical:block/rope_bridge_sag3"
+    },
+    "axis=z,end=0,sag=3": {
+      "model": "mechanical:block/rope_bridge_sag3",
+      "y": 90
+    },
+    "axis=x,end=1,sag=3": {
+      "model": "mechanical:block/rope_bridge_sag3_end1"
+    },
+    "axis=z,end=1,sag=3": {
+      "model": "mechanical:block/rope_bridge_sag3_end1",
+      "y": 90
+    },
+    "axis=x,end=2,sag=3": {
+      "model": "mechanical:block/rope_bridge_sag3_end2"
+    },
+    "axis=z,end=2,sag=3": {
+      "model": "mechanical:block/rope_bridge_sag3_end2",
+      "y": 90
+    }
+  }
+}

@@ -131,6 +131,7 @@ public final class Temperature {
     public static float cave(Holder<Biome> biome, int y) {
         if (biome.is(ModBiomes.ICE_CAVES)) return ICE_CAVE_AIR;
         if (biome.is(ModBiomes.MAGMA_VENTS)) return MAGMA_VENT_AIR;
+        if (y < com.mechanical.worldgen.Deep.UNDERWORLD_TOP) return MAX; // the Underworld: as hot as the Nether
         return cave(y);
     }
 

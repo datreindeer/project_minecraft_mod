@@ -147,22 +147,26 @@ LAVA_LAKE = [{"type": M + "rarity_filter", "chance": 3}, {"type": M + "in_square
              {"type": M + "environment_scan", "direction_of_search": "down", "max_steps": 32, "target_condition": {"type": M + "all_of", "predicates": [
                  {"type": M + "not", "predicate": air}, {"type": M + "inside_world_bounds", "offset": [0, -5, 0]}]}},
              {"type": M + "surface_relative_threshold_filter", "heightmap": "OCEAN_FLOOR_WG", "max_inclusive": -5}, {"type": M + "biome"}]
+# phase 3 of docs/caves-upgrade-plan.md (Java: worldgen.CaveClutter; blocks: gen_cave_content.py): stalactites of the
+# ceiling's own stone, some over a stalagmite or a drip puddle; Fossil blocks in limestone and shale walls
+SPELEOTHEMS, FOSSILS = {"type": MOD + "cave_speleothems"}, {"type": MOD + "cave_fossils"}
 GEMS = ["clear_quartz", "rose_quartz", "smoky_quartz", "citrine", "fluorite"]
 
 # biome: {feature suffix: (generation step, configured feature (dict) or id, placement)}. Steps: 1 lakes,
 # 2 local_modifications, 6 underground_ores, 9 vegetal_decoration.
 FEATURES = {
     "limestone_caverns": {
-        "travertine_pools": (9, pool(MOD + "travertine"), on_floor(40, -20, 60)),
-        "stalactites": (9, decor("ceiling", LIMESTONE, column(LIMESTONE_WALL, 1, 4, "down"), 0.2), on_ceiling(20, -20, 60)),
-        "stalagmites": (9, decor("floor", MOD + "travertine", column(LIMESTONE_WALL, 1, 3, "up"), 0.1), on_floor(15, -20, 60)),
+        # clean, coherent pools sunk into the floor (CaveLandmarks.POOL); vanilla's patch pools made a mesh of 1-block
+        # puddles on the big hall floors
+        "travertine_pools": (9, {"type": MOD + "cave_pool"}, in_rock(5, -20, 60)),
+        "speleothems": (9, SPELEOTHEMS, in_rock(10, -20, 60)),
+        "fossils": (9, FOSSILS, in_rock(3, -20, 60)),
         "travertine": (6, ore(MOD + "travertine", 32), in_rock(4, -20, 60)),
     },
     "salt_caves": {
         "rock_salt": (6, ore(MOD + "rock_salt", 32), in_rock(6, -20, 60)),
         "alabaster": (6, ore(MOD + "alabaster", 20), in_rock(2, -20, 60)),
-        "salt_stalactites": (9, decor("ceiling", MOD + "rock_salt", column(MOD + "rock_salt", 1, 3, "down"), 0.2), on_ceiling(20, -20, 60)),
-        "salt_stalagmites": (9, decor("floor", MOD + "rock_salt", column(MOD + "rock_salt", 1, 2, "up"), 0.12), on_floor(15, -20, 60)),
+        "speleothems": (9, SPELEOTHEMS, in_rock(10, -20, 60)),
         "gypsum_needles": (9, decor("ceiling", MOD + "rock_salt", column(MOD + "gypsum_wall", 1, 3, "down"), 0.15), on_ceiling(10, -20, 60)),
     },
     "ochre_caves": {
@@ -171,11 +175,13 @@ FEATURES = {
         "loose_red_ochre": (9, decor("floor", MOD + "red_ochre_block", single(provider_of("loose_red_ochre")), 0.1), on_floor(8, 0, 80)),
         "loose_yellow_ochre": (9, decor("floor", MOD + "red_ochre_block", single(provider_of("loose_yellow_ochre")), 0.1), on_floor(8, 0, 80)),
         "paintings": (9, {"type": MOD + "cave_paintings"}, in_rock(8, 10, 70)),
+        "speleothems": (9, SPELEOTHEMS, in_rock(6, 0, 80)),
     },
     "soapstone_grottos": {
         "slate": (6, ore(MOD + "slate", 32), in_rock(4, -30, 40)),
         "glow_lichen": (9, M + "glow_lichen", in_rock(40, -30, 40)),
         "tool_cache": (9, {"type": MOD + "tool_cache"}, rare(5, -20, 30)),
+        "speleothems": (9, SPELEOTHEMS, in_rock(6, -30, 40)),
     },
     "glowworm_caves": {
         "glowworms": (9, decor("ceiling", M + "rooted_dirt", single(MOD + "glowworm", down=True), 0.5, 3, 6), on_ceiling(40, 0, 80)),
@@ -198,11 +204,14 @@ FEATURES = {
     "bone_caves": {
         "bone_blocks": (6, ore(M + "bone_block", 6), in_rock(6, 0, 80)),
         "bone_piles": (9, decor("floor", M + "coarse_dirt", single(MOD + "bone_pile"), 0.25, 2, 5), on_floor(20, 0, 80)),
-        "stalactites": (9, decor("ceiling", LIMESTONE, column(LIMESTONE_WALL, 1, 3, "down"), 0.12), on_ceiling(10, 0, 80)),
+        "speleothems": (9, SPELEOTHEMS, in_rock(6, 0, 80)),
+        "fossils": (9, FOSSILS, in_rock(3, 0, 80)),
     },
     "galena_seams": {
         "alum_shale": (6, ore(MOD + "alum_shale", 40), in_rock(4, -64, 0)),
         "galena": (6, MOD + "ore_galena", in_rock(24, -64, 0)),
+        "speleothems": (9, SPELEOTHEMS, in_rock(6, -64, 0)),
+        "fossils": (9, FOSSILS, in_rock(3, -64, 0)),
     },
     "magma_vents": {
         "lava_lakes": (1, M + "lake_lava", LAVA_LAKE),
@@ -211,6 +220,7 @@ FEATURES = {
         "obsidian": (6, ore(M + "obsidian", 8), in_rock(4, -64, -10)),
         "magma": (9, patch(M + "magma_block", 1, 3), on_floor(30, -64, -10)),
         "basalt_columns": (9, decor("floor", MOD + "scoria", column(MOD + "coastal_basalt", 2, 5, "up"), 0.08), on_floor(15, -64, -10)),
+        "speleothems": (9, SPELEOTHEMS, in_rock(4, -64, -10)),
     },
     "crystal_geodes": {
         **{f"{g}_geode": (2, geode(g), rare(4, -60, -10)) for g in GEMS[:3]},

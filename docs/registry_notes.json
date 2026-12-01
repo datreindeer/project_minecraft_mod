@@ -11143,6 +11143,80 @@
   "rift_chain_winch": {
     "text": "Chain Winch: driver kedjehissen i The Rift. En vid ankomsten och en före borgporten. Lossas uppifrån och går sedan för stammen för alltid. Kan inte brytas."
   },
+  "limestone_speleothem": {
+    "text": "Stalaktit/stalagmit av kalksten (Limestone Caverns, Bone Caves; se `docs/caves.md`). Formad som droppsten (bas, mitt, spets), men **växer inte och faller inte**: utan sitt fäste går den sönder. Spetsen droppar vatten. Pickaxe, kan placeras mot tak eller golv.",
+    "category": "blocks"
+  },
+  "rock_salt_speleothem": {
+    "text": "Stalaktit/stalagmit av stensalt (Salt Caves). Som [[limestone_speleothem]].",
+    "category": "blocks"
+  },
+  "chalk_speleothem": {
+    "text": "Stalaktit/stalagmit av krita (Ochre Caves). Som [[limestone_speleothem]].",
+    "category": "blocks"
+  },
+  "soapstone_speleothem": {
+    "text": "Stalaktit/stalagmit av täljsten (Soapstone Grottos). Som [[limestone_speleothem]].",
+    "category": "blocks"
+  },
+  "shale_speleothem": {
+    "text": "Stalaktit/stalagmit av skiffer (Galena Seams). Som [[limestone_speleothem]].",
+    "category": "blocks"
+  },
+  "basalt_speleothem": {
+    "text": "Stalaktit/stalagmit av basalt (Magma Vents). Som [[limestone_speleothem]], men droppar inte.",
+    "category": "blocks"
+  },
+  "limestone_fossil": {
+    "text": "En ammonit eller fisk i kalkstenen, i väggarna i Limestone Caverns och Bone Caves. Pickaxe: 1–3 Bone, 0–2 Bone Meal och 8 % chans till en [[ammonite_fossil]]. Silk Touch ger blocket.",
+    "category": "blocks"
+  },
+  "shale_fossil": {
+    "text": "Fossil i skiffer (Galena Seams). Som [[limestone_fossil]].",
+    "category": "blocks"
+  },
+  "ammonite_fossil": {
+    "text": "En hel ammonit ur ett Fossil-block (8 % per block), ibland i en offerkruka djupt i grottorna. En trofé, staplas till 16. Advancement *Older Than Bones*.",
+    "category": "materials"
+  },
+  "rope_bridge": {
+    "text": "Hängbro av plankor på två rep, med ledrep och stolpar vid fästena. Världen lägger dem över klyftor (2–9 block breda, minst 10 djupa) och hugger ibland en gång till nästa grotta; bron sjunker mot mitten. Recept: `[Cordage][ ][Cordage]` / `[slab][slab][slab]` (trähalvstenar) ger 3. Placeras längs blickriktningen, behöver inget under sig. Axe.",
+    "category": "blocks"
+  },
+  "cave_oyster": {
+    "text": "Grottsvamp i grunda grottor: bleka, halvrunda hyllor som växer ut ur grottväggen i grupper (som tickor). **Ätbar rå** (2 hunger); rostas på Campfire till [[roasted_mushrooms]], kan torkas. Plockas som skogens svampar (kniv alltid, för hand hälften av gångerna).",
+    "category": "food"
+  },
+  "pale_inkcap": {
+    "text": "Grottsvamp på mellandjup: vita fjälliga klockor med svart bläckkant. **Rå ger illamående och hunger**, rostad är den bra ([[roasted_mushrooms]]).",
+    "category": "food"
+  },
+  "ghost_cap": {
+    "text": "Grottsvamp djupt ned (under y −15): små genomskinliga blågröna hattar som **lyser svagt** (ljus 3). **Giftig** (Poison, Blindness), går inte att rosta.",
+    "category": "food"
+  },
+  "deep_rock": {
+    "text": "Deep Rock (järnåldern, grottplanen fas 5). Svart, mycket hårt berg i bandet y −56 till −80, mellan grottorna och Underjorden: tar över från deepslate vid −56 och är massivt från −64, med få trånga gångar och en ojämn underkant. Kräver en **Iron Pickaxe** och bryts långsamt. Ger [[cobbled_deep_rock]] (Silk Touch: sig själv). Familjen är vanilla-deepslates."
+  },
+  "cobbled_deep_rock": {
+    "text": "Cobbled Deep Rock. Det [[deep_rock]] ger när den bryts (Iron Pickaxe). Smälts tillbaka till [[deep_rock]], 2×2 → 4 [[polished_deep_rock]]."
+  },
+  "polished_deep_rock": {
+    "text": "Polished Deep Rock. 2×2 [[cobbled_deep_rock]] → 4. 2×2 → 4 [[deep_rock_bricks]]."
+  },
+  "deep_rock_bricks": {
+    "text": "Deep Rock Bricks. 2×2 [[polished_deep_rock]] → 4, eller 4 + [[lime_mortar]] → 8. Smält: Cracked; med Moss Block eller Vine: Mossy."
+  },
+  "deep_rock_tiles": {
+    "text": "Deep Rock Tiles. 2×2 [[deep_rock_bricks]] → 4. Smält: Cracked Deep Rock Tiles."
+  },
+  "chiseled_deep_rock": {
+    "text": "Chiseled Deep Rock. 2 Cobbled Deep Rock Slab ovanpå varandra → 1."
+  },
+  "minecraft:netherrack": {
+    "text": "Underjorden (grottplanen fas 6): under Deep Rock-bandet, från ca y −80 ned till −256, ligger Netherns biomer i stora salar med tak och golv, ett lavahav vid −220 och bedrock vid −256. Den ersätter Nether-dimensionen: portalerna tänds inte. Facklor, eldar och andning fungerar som vanligt igen, och salarna har ett svagt rött sken. Nether Fortress och Bastion Remnant ligger här.",
+    "vanilla": true
+  },
   "trodden_earth": {
     "text": "Grov jord nedtrampad hård av fötter, hovar och hjul: de gamla vägarna mellan städerna ligger i den, med småsten, hovavtryck och rötter i ytan. Släpper sig själv.",
     "category": "blocks"
