@@ -121,6 +121,59 @@ public class WildHorse extends WildAnimal {
         player.sendOverlayMessage(Component.translatable("message.mechanical.horse.tamed"));
     }
 
+    /** Same taming for an untamed vanilla horse (trust kept in its persistent data); it can't be made calm, so it must be fed crouching. */
+    public static InteractionResult feedVanilla(net.minecraft.world.entity.animal.equine.Horse horse, Player player, ItemStack stack) {
+        if (horse.level().isClientSide()) return InteractionResult.SUCCESS;
+        var data = horse.getPersistentData();
+        int trust = data.getIntOr("MechTrust", 0);
+        if (!player.isCrouching() && trust < HALTER_TRUST) {
+            com.mechanical.AnimalFear.panic(horse, player.position());
+            player.sendOverlayMessage(Component.translatable("message.mechanical.horse.shies"));
+        } else if (data.getLongOr("MechFeedUntil", 0L) > horse.level().getGameTime()) {
+            player.sendOverlayMessage(Component.translatable("message.mechanical.horse.chewing"));
+        } else if (trust >= HALTER_TRUST && !horse.isLeashed()) {
+            player.sendOverlayMessage(Component.translatable("message.mechanical.horse.needs_halter"));
+        } else {
+            stack.consume(1, player);
+            com.mechanical.Blood.stanch(horse, (ServerLevel) horse.level());
+            data.putLong("MechFeedUntil", horse.level().getGameTime() + FEED_COOLDOWN);
+            data.putInt("MechTrust", ++trust);
+            horse.getNavigation().stop();
+            horse.playSound(SoundEvents.HORSE_EAT, 1.0F, 1.0F);
+            ((ServerLevel) horse.level()).sendParticles(ParticleTypes.HEART, horse.getX(), horse.getY() + horse.getBbHeight() + 0.2, horse.getZ(), 2, 0.3, 0.2, 0.3, 0);
+            if (trust >= TAME_TRUST) {
+                TameHorse tame = horse.convertTo(Wildlife.TAME_HORSE.get(), ConversionParams.single(horse, false, false), h -> {
+                    h.setTamed(true);
+                    h.setOwner(player);
+                    h.randomizeAttributes(h.getRandom());
+                    h.setHealth(Math.min(horse.getHealth(), h.getMaxHealth()));
+                });
+                if (tame == null) return InteractionResult.SUCCESS_SERVER;
+                horse.level().broadcastEntityEvent(tame, (byte) 7);
+                if (player instanceof net.minecraft.server.level.ServerPlayer sp) net.minecraft.advancements.triggers.CriteriaTriggers.TAME_ANIMAL.trigger(sp, tame);
+                player.sendOverlayMessage(Component.translatable("message.mechanical.horse.tamed"));
+            } else player.sendOverlayMessage(Component.translatable(trust >= HALTER_TRUST && !horse.isLeashed()
+                    ? "message.mechanical.horse.ready_for_halter" : "message.mechanical.horse.trust", trust, TAME_TRUST));
+        }
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    public static InteractionResult halterVanilla(net.minecraft.world.entity.animal.equine.Horse horse, Player player, ItemStack stack) {
+        if (horse.level().isClientSide()) return InteractionResult.SUCCESS;
+        if (horse.isLeashed()) return InteractionResult.PASS;
+        int trust = horse.getPersistentData().getIntOr("MechTrust", 0);
+        if (trust < HALTER_TRUST) {
+            com.mechanical.AnimalFear.panic(horse, player.position());
+            player.sendOverlayMessage(Component.translatable("message.mechanical.horse.refuses_halter"));
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        horse.setLeashedTo(player, true);
+        stack.consume(1, player);
+        horse.playSound(SoundEvents.LEAD_TIED, 1.0F, 1.0F);
+        player.sendOverlayMessage(Component.translatable("message.mechanical.horse.haltered", trust, TAME_TRUST));
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
     @Override
     public void aiStep() {
         if (feedCooldown > 0) feedCooldown--;

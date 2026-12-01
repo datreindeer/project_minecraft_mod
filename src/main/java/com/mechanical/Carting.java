@@ -62,6 +62,21 @@ public final class Carting {
 
     public static void init() {
         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Carting::untieLivestock);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(Carting::feedVanillaHorse);
+    }
+
+    /** Plain vanilla horse (not our tame one, nor a donkey etc.) that nobody has tamed yet. */
+    static boolean isUntamedVanillaHorse(LivingEntity e) {
+        return e.getClass() == net.minecraft.world.entity.animal.equine.Horse.class && !((net.minecraft.world.entity.animal.equine.Horse) e).isTamed() && !e.isBaby();
+    }
+
+    /** Horse feed in hand on an untamed vanilla horse starts the same taming as on a Wild Horse. */
+    private static void feedVanillaHorse(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        ItemStack stack = event.getItemStack();
+        if (event.getTarget() instanceof LivingEntity target && stack.is(HORSE_FEED) && isUntamedVanillaHorse(target)) {
+            event.setCancellationResult(WildHorse.feedVanilla((net.minecraft.world.entity.animal.equine.Horse) target, event.getEntity(), stack));
+            event.setCanceled(true);
+        }
     }
 
     /** Sneak + right-click a farm animal on a cart or wagon with an empty hand: untie it and lead it off. */
@@ -82,6 +97,7 @@ public final class Carting {
 
         @Override
         public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
+            if (isUntamedVanillaHorse(target)) return WildHorse.halterVanilla((net.minecraft.world.entity.animal.equine.Horse) target, player, stack);
             return target instanceof WildHorse horse && !horse.isBaby() ? horse.halter(player, stack) : InteractionResult.PASS;
         }
     }
