@@ -480,6 +480,23 @@ Små växter på rutan där ett halvsteg läggs flyttas till närmaste lediga he
 en slab). Får de inte plats, eller är de höga (Tall Grass, Sunflower, Rose Bush), tas de bort: en växt som fick stå kvar
 lämnade ett hål i sluttningen. Branta gräsbackar där varje ruta får en slab blir därför något kalare.
 
+## Berg i branterna (worldgen/RockySlopes, terrängplan v2 fas 2, v0.296.0)
+
+Körs först bland features (`raw_generation`) i alla överjordsbiomer. Lutningen mäts lika åt alla håll (stigning per
+block, över 2 block åt varje håll). **Den översta marken tas aldrig bort**, så sluttningarna är lika gröna som förut.
+
+- **Från lutning 1,35:** jorden i väggen under den översta rutan (så djupt som fallet till en lägre granne, högst 12) blir
+  berg i lager: Stone, Andesite och Tuff, eller biomens egen sten (Slate, Chalk, Limestone, Soapstone, Marble, Coastal
+  Basalt). Sandig mark får Sandstone.
+- **Redan kal Stone** där, även överst, får samma lager. Malm och annan sten lämnas.
+- **Vid foten av stup** (en granne inom 2 block står minst 4 högre): rasmassor av Gravel och Cobblestone.
+- **Orörda biomer:** badlands, Ochre Badlands, Scorched Barrens, Gypsum Flats, Mammoth Steppe, Glacial Moraine, Shingle
+  Beach, Reed Delta, Peat Bog och träsken.
+
+Bara nya chunks (ingen `Retrogen`). Gametest `rocky_slopes`. Före-bilder: starta med miljövariabeln `MECHANICAL_NOROCK`.
+Bild (seed 2, före till vänster): `docs/shots/terrain/rocky_slopes.png`. Prövat och förkastat: hela branten som berg
+(tog bort grönskan, även med nytt gräs på hyllorna).
+
 ## Packad mark (gen_road_ground.py)
 Tre nya markblock som både ligger naturligt och är ytan på stammarnas vägar (`people/RoadBuilding`):
 - **Packed Sand**: sand som vind, fötter och hjul packat hårt, lite mörkare och tätare än Sand med enstaka småsten (rinner
