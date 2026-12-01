@@ -11,6 +11,7 @@ import com.mechanical.Mechanical;
 import com.mechanical.Smithing;
 import com.mechanical.ToolStationRecipes;
 import com.mechanical.tools.ToolParts;
+import com.mechanical.tools.ToolStats;
 import com.mechanical.TestArea;
 
 import net.minecraft.core.BlockPos;
@@ -77,6 +78,14 @@ public final class RiftItemsTest {
         h.assertTrue(pick.getMaxDamage() > UmbriteGear.MATERIAL.durability(), "an Umbrite rod and plate make it last longer");
         h.assertTrue(!ToolParts.allowed(Smithing.STEEL_PICKAXE_HEAD.get(), Mechanical.TOOL_ROD.get(), UmbriteGear.PLATE.get(),
                 Mechanical.TOOL_ROD.get()), "Umbrite parts do not go on a steel head");
+        // hard to come by, so forged Umbrite beats netherite, and a unique still beats the best forged sword
+        ItemStack netherite = new ItemStack(net.minecraft.world.item.Items.NETHERITE_SWORD), forged = new ItemStack(UmbriteGear.SWORD.get());
+        ToolParts.apply(forged, Smithing.IRON_TOOL_ROD.get(), net.minecraft.world.item.Items.LEATHER,
+                new ToolParts.Parts(UmbriteGear.PLATE.get(), UmbriteGear.TOOL_ROD.get(), 0));
+        h.assertTrue(ToolStats.of(forged).damage() > ToolStats.of(netherite).damage() && forged.getMaxDamage() > netherite.getMaxDamage(),
+                "a forged Umbrite Sword beats netherite");
+        h.assertTrue(ToolStats.of(new ItemStack(RiftItems.THIRSTING_BLADE.get())).damage() > ToolStats.of(forged).damage(),
+                "the Thirsting Blade hits harder still");
         for (String made : List.of("thirsting_blade", "sunless_staff", "sunless_hood"))
             h.assertTrue(h.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MODID, made)))
                     .isEmpty() && ArmorStationRecipes.ALL.stream().noneMatch(r -> r.id().equals(MODID + ":" + made)), made + " is only found");

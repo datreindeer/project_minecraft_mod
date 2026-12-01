@@ -10656,15 +10656,15 @@
     "category": "materials"
   },
   "thirsting_blade": {
-    "text": "A **unique** sword (8 damage). Heals you by a quarter of the damage it deals. Durability 3200, repaired with [[umbrite_ingot]].",
+    "text": "A **unique** sword (11 damage). Heals you by a quarter of the damage it deals. Durability 4500, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "gaolbreaker": {
-    "text": "A **unique** axe (11 damage). Every hit drags the enemy toward you. Durability 3200, repaired with [[umbrite_ingot]].",
+    "text": "A **unique** axe (14 damage). Every hit drags the enemy toward you. Durability 4500, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "eyepiercer": {
-    "text": "A **unique** spear. Those it hits glow through walls and are weakened for 8 s. Durability 3200, repaired with [[umbrite_ingot]].",
+    "text": "A **unique** spear. Those it hits glow through walls and are weakened for 8 s. Durability 4500, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "cinder_staff": {
@@ -10680,19 +10680,19 @@
     "category": "tools"
   },
   "sunless_hood": {
-    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (3 armour, toughness 4). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_cuirass": {
-    "text": "A **unique** armour piece (8 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (8 armour, toughness 4). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_greaves": {
-    "text": "A **unique** armour piece (6 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (6 armour, toughness 4). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_sabatons": {
-    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "text": "A **unique** armour piece (3 armour, toughness 4). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
     "category": "armor"
   },
   "bleedstone": {
@@ -11051,47 +11051,47 @@
     "category": "materials"
   },
   "umbrite_pickaxe": {
-    "text": "A dynamic tool: [[umbrite_pickaxe_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_pickaxe_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_axe": {
-    "text": "A dynamic tool: [[umbrite_axe_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_axe_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_shovel": {
-    "text": "A dynamic tool: [[umbrite_shovel_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_shovel_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_hoe": {
-    "text": "A dynamic tool: [[umbrite_hoe_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_hoe_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_sword": {
-    "text": "A dynamic tool: [[umbrite_sword_blade]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_sword_blade]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_knife": {
-    "text": "A dynamic tool: [[umbrite_knife_blade]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_knife_blade]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_spear": {
-    "text": "A dynamic tool: [[umbrite_spear_head]] with a binding and rod of your choice (Tool Station). A tier above steel, repaired with [[umbrite_ingot]].",
+    "text": "A dynamic tool: [[umbrite_spear_head]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, repaired with [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_helmet": {
-    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 2.",
+    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "umbrite_chestplate": {
-    "text": "4 [[umbrite_plate]] riveted onto 4 [[ashen_hide]] at the Armor Station. 8 armour, toughness 2.",
+    "text": "4 [[umbrite_plate]] riveted onto 4 [[ashen_hide]] at the Armor Station. 8 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "umbrite_leggings": {
-    "text": "3 [[umbrite_plate]] riveted onto 3 [[ashen_hide]] at the Armor Station. 6 armour, toughness 2.",
+    "text": "3 [[umbrite_plate]] riveted onto 3 [[ashen_hide]] at the Armor Station. 6 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   },
   "umbrite_boots": {
-    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 2.",
+    "text": "2 [[umbrite_plate]] riveted onto 2 [[ashen_hide]] at the Armor Station. 3 armour, toughness 3 and a little knockback resistance. Lava does not burn it.",
     "category": "armor"
   }
 }

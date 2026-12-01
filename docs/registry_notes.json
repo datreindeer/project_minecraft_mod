@@ -10650,15 +10650,15 @@
     "category": "materials"
   },
   "thirsting_blade": {
-    "text": "**Unikt** svärd (8 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
+    "text": "**Unikt** svärd (11 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "gaolbreaker": {
-    "text": "**Unik** yxa (11 skada). Varje träff drar fienden mot dig. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
+    "text": "**Unik** yxa (14 skada). Varje träff drar fienden mot dig. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "eyepiercer": {
-    "text": "**Unikt** spjut. Träffade lyser genom väggar och blir försvagade i 8 s. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
+    "text": "**Unikt** spjut. Träffade lyser genom väggar och blir försvagade i 8 s. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "cinder_staff": {
@@ -10674,19 +10674,19 @@
     "category": "tools"
   },
   "sunless_hood": {
-    "text": "**Unik** rustningsdel (3 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (3 rustning, seghet 4). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_cuirass": {
-    "text": "**Unik** rustningsdel (8 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (8 rustning, seghet 4). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_greaves": {
-    "text": "**Unik** rustningsdel (6 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (6 rustning, seghet 4). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_sabatons": {
-    "text": "**Unik** rustningsdel (3 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (3 rustning, seghet 4). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
     "category": "armor"
   },
   "bleedstone": {
@@ -11045,47 +11045,47 @@
     "category": "materials"
   },
   "umbrite_pickaxe": {
-    "text": "Dynamiskt verktyg ur [[umbrite_pickaxe_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_pickaxe_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_axe": {
-    "text": "Dynamiskt verktyg ur [[umbrite_axe_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_axe_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_shovel": {
-    "text": "Dynamiskt verktyg ur [[umbrite_shovel_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_shovel_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_hoe": {
-    "text": "Dynamiskt verktyg ur [[umbrite_hoe_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_hoe_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_sword": {
-    "text": "Dynamiskt verktyg ur [[umbrite_sword_blade]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_sword_blade]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_knife": {
-    "text": "Dynamiskt verktyg ur [[umbrite_knife_blade]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_knife_blade]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_spear": {
-    "text": "Dynamiskt verktyg ur [[umbrite_spear_head]] med valfri binding och skaft (Tool Station). En nivå över stål, lagas med [[umbrite_ingot]].",
+    "text": "Dynamiskt verktyg ur [[umbrite_spear_head]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, lagas med [[umbrite_ingot]].",
     "category": "tools"
   },
   "umbrite_helmet": {
-    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 2.",
+    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "umbrite_chestplate": {
-    "text": "4 [[umbrite_plate]] nitade på 4 [[ashen_hide]] i Armor Station. 8 rustning, seghet 2.",
+    "text": "4 [[umbrite_plate]] nitade på 4 [[ashen_hide]] i Armor Station. 8 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "umbrite_leggings": {
-    "text": "3 [[umbrite_plate]] nitade på 3 [[ashen_hide]] i Armor Station. 6 rustning, seghet 2.",
+    "text": "3 [[umbrite_plate]] nitade på 3 [[ashen_hide]] i Armor Station. 6 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   },
   "umbrite_boots": {
-    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 2.",
+    "text": "2 [[umbrite_plate]] nitade på 2 [[ashen_hide]] i Armor Station. 3 rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
     "category": "armor"
   }
 }

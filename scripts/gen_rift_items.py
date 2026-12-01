@@ -316,12 +316,12 @@ SV = {  # id: (Swedish, English)
                       "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and "
                       "the Sunless armour on an anvil. Heated into a [[hot_umbrite_ingot]], it is forged into tool parts and [[umbrite_plate]]. It cannot be melted. 9 [[umbrite_nugget]] ↔ 1."),
     "umbrite_nugget": ("En nionde del av en [[umbrite_ingot]].", "A ninth of an [[umbrite_ingot]]."),
-    "thirsting_blade": ("**Unikt** svärd (8 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
-                        "A **unique** sword (8 damage). Heals you by a quarter of the damage it deals. Durability 3200, repaired with [[umbrite_ingot]]."),
-    "gaolbreaker": ("**Unik** yxa (11 skada). Varje träff drar fienden mot dig. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
-                    "A **unique** axe (11 damage). Every hit drags the enemy toward you. Durability 3200, repaired with [[umbrite_ingot]]."),
-    "eyepiercer": ("**Unikt** spjut. Träffade lyser genom väggar och blir försvagade i 8 s. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
-                   "A **unique** spear. Those it hits glow through walls and are weakened for 8 s. Durability 3200, repaired with [[umbrite_ingot]]."),
+    "thirsting_blade": ("**Unikt** svärd (11 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
+                        "A **unique** sword (11 damage). Heals you by a quarter of the damage it deals. Durability 4500, repaired with [[umbrite_ingot]]."),
+    "gaolbreaker": ("**Unik** yxa (14 skada). Varje träff drar fienden mot dig. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
+                    "A **unique** axe (14 damage). Every hit drags the enemy toward you. Durability 4500, repaired with [[umbrite_ingot]]."),
+    "eyepiercer": ("**Unikt** spjut. Träffade lyser genom väggar och blir försvagade i 8 s. Hållbarhet 4500, lagas med [[umbrite_ingot]].",
+                   "A **unique** spear. Those it hits glow through walls and are weakened for 8 s. Durability 4500, repaired with [[umbrite_ingot]]."),
     "cinder_staff": ("**Unik** magistav. Högerklick: sätter eld på varelsen du siktar på (16 block), 5 magisk skada och 6 s eld. "
                      "Väntetid 3 s, 250 laddningar, lagas med [[umbrite_ingot]].",
                      "A **unique** magic staff. Right-click: sets the creature you look at (16 blocks) ablaze, 5 magic damage and 6 s of fire. "
@@ -337,9 +337,9 @@ SV = {  # id: (Swedish, English)
 }
 PIECES = {"sunless_hood": 3, "sunless_cuirass": 8, "sunless_greaves": 6, "sunless_sabatons": 3}
 for piece, armor in PIECES.items():
-    SV[piece] = (f"**Unik** rustningsdel ({armor} rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller "
+    SV[piece] = (f"**Unik** rustningsdel ({armor} rustning, seghet 4). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller "
                  f"Wither. Lagas med [[umbrite_ingot]].",
-                 f"A **unique** armour piece ({armor} armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither "
+                 f"A **unique** armour piece ({armor} armour, toughness 4). With all four Sunless pieces worn, Darkness, Blindness and Wither "
                  f"take no hold. Repaired with [[umbrite_ingot]].")
 GEM_BONUS = {"bleedstone": ("attackskada", "attack damage", 2, "sand", "Sand"),
              "duskglass": ("rörelsehastighet", "movement speed", 3, "[[garnet_grit]]", "[[garnet_grit]]"),

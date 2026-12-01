@@ -146,14 +146,14 @@ for part in PARTS:
         SV["umbrite_" + part] = (f"{FORGE_SV} Blir [[{tool}]] i Tool Station.", f"{FORGE_EN} Becomes the [[{tool}]] at the Tool Station.")
 for tool in TOOLS:
     head = "umbrite_" + tool + {"sword": "_blade", "knife": "_blade"}.get(tool, "_head")
-    SV["umbrite_" + tool] = (f"Dynamiskt verktyg ur [[{head}]] med valfri binding och skaft (Tool Station). En nivå över stål, "
+    SV["umbrite_" + tool] = (f"Dynamiskt verktyg ur [[{head}]] med valfri binding och skaft (Tool Station). Bättre än netherite och brinner inte, "
                              f"lagas med [[umbrite_ingot]].",
-                             f"A dynamic tool: [[{head}]] with a binding and rod of your choice (Tool Station). A tier above steel, "
+                             f"A dynamic tool: [[{head}]] with a binding and rod of your choice (Tool Station). Better than netherite and unburnt by lava, "
                              f"repaired with [[umbrite_ingot]].")
 for piece, (plates, armor) in {"helmet": (2, 3), "chestplate": (4, 8), "leggings": (3, 6), "boots": (2, 3)}.items():
-    SV["umbrite_" + piece] = (f"{plates} [[umbrite_plate]] nitade på {plates} [[ashen_hide]] i Armor Station. {armor} rustning, seghet 2.",
+    SV["umbrite_" + piece] = (f"{plates} [[umbrite_plate]] nitade på {plates} [[ashen_hide]] i Armor Station. {armor} rustning, seghet 3 och lite knockback-motstånd. Brinner inte.",
                               f"{plates} [[umbrite_plate]] riveted onto {plates} [[ashen_hide]] at the Armor Station. {armor} armour, "
-                              f"toughness 2.")
+                              f"toughness 3 and a little knockback resistance. Lava does not burn it.")
 assert set(SV) == set(NAMES), set(SV) ^ set(NAMES)
 CATEGORY = {n: "materials" for n in NAMES} | {"umbrite_" + n: "tools" for n in TOOLS} | {"umbrite_" + n: "armor" for n in ARMOR}
 for file, i in (("registry_notes.json", 0), ("registry_notes_en.json", 1)):
