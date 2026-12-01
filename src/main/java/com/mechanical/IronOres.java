@@ -225,18 +225,23 @@ public final class IronOres {
         ItemStack flintPick = new ItemStack(Mechanical.FLINT_PICKAXE.get());
         for (StoneFamilies.Stone stone : StoneFamilies.STONES) {
             BlockState base = StoneFamilies.block(stone.base()).defaultBlockState();
-            if (base.requiresCorrectToolForDrops()) { // Loess is soft, dug with a shovel (checked below)
+            // Deep Rock (caves phase 5) needs an Iron Pickaxe: neither flint nor bronze
+            boolean deep = stone.name().equals("deep_rock");
+            ItemStack pick = deep ? new ItemStack(Items.IRON_PICKAXE) : bronzePick;
+            if (deep) h.assertTrue(!flintPick.isCorrectToolForDrops(base) && !bronzePick.isCorrectToolForDrops(base) && pick.isCorrectToolForDrops(base),
+                    "only an Iron Pickaxe mines deep_rock");
+            else if (base.requiresCorrectToolForDrops()) { // Loess is soft, dug with a shovel (checked below)
                 h.assertTrue(flintPick.isCorrectToolForDrops(base) != stone.hard(), "a Flint Pickaxe " + (stone.hard() ? "can't mine " : "mines ") + stone.base());
                 h.assertTrue(bronzePick.isCorrectToolForDrops(base), "a Bronze Pickaxe mines " + stone.base());
             }
-            List<ItemStack> got = drops(h, base, miner, bronzePick);
+            List<ItemStack> got = drops(h, base, miner, pick);
             if (stone.name().equals("chalk"))
                 h.assertTrue(dropsOnly(got, Pigments.CHALK.get()) && got.get(0).getCount() == 4, "Chalk Block drops 4 Chalk (got " + got + ")");
             else if (stone.name().endsWith("_ochre")) {
                 Item ochre = stone.name().startsWith("red") ? Pigments.RED_OCHRE.get() : Pigments.YELLOW_OCHRE.get();
                 h.assertTrue(dropsOnly(got, ochre) && got.get(0).getCount() == 4, stone.base() + " drops 4 ochre (got " + got + ")");
-            } else if (stone.name().equals("slate"))
-                h.assertTrue(dropsOnly(got, StoneFamilies.block("cobbled_slate").asItem()), "Slate drops Cobbled Slate like deepslate (got " + got + ")");
+            } else if (stone.name().equals("slate") || deep)
+                h.assertTrue(dropsOnly(got, StoneFamilies.block("cobbled_" + stone.name()).asItem()), stone.base() + " drops its cobbled form like deepslate (got " + got + ")");
             else h.assertTrue(dropsOnly(got, base.getBlock().asItem()), stone.base() + " drops itself (got " + got + ")");
             for (List<String> chain : stone.chains())
                 for (int i = 0; i + 1 < chain.size(); i++)

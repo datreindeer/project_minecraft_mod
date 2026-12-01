@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mechanical:polished_deep_rock",
+  "result": {
+    "id": "mechanical:deep_rock_bricks"
+  }
+}

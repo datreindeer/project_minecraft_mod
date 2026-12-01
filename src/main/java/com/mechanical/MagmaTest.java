@@ -43,18 +43,20 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Electrum ({@code electrum}: the 1:1 alloy, pure Gold and Silver stay pure on their own, its jewelry), the Magma Block
  * ({@code magma_heat}: warmth and snow; {@code magma_stations}: Baking Stone, Clay Kiln, Smelting Furnace, Crushed Magma
- * and the High Furnace) and the closed Nether and End ({@code dimension_lock}).
+ * and the High Furnace), the closed Nether and End ({@code dimension_lock}) and the deep world ({@code deep_world}: Deep Rock,
+ * the Underworld's good air, flat worlds kept at the old bottom).
  */
 @EventBusSubscriber(modid = MODID)
 public final class MagmaTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"electrum", "magma_heat", "magma_stations", "dimension_lock"};
+    private static final String[] TESTS = {"electrum", "magma_heat", "magma_stations", "dimension_lock", "deep_world"};
 
     static {
         TEST_FUNCTIONS.register("electrum", () -> MagmaTest::electrum);
         TEST_FUNCTIONS.register("magma_heat", () -> MagmaTest::heat);
         TEST_FUNCTIONS.register("magma_stations", () -> MagmaTest::stations);
         TEST_FUNCTIONS.register("dimension_lock", () -> MagmaTest::lock);
+        TEST_FUNCTIONS.register("deep_world", () -> MagmaTest::deep);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -249,12 +251,12 @@ public final class MagmaTest {
         for (var portal : new net.minecraft.world.level.block.Block[] {Blocks.NETHER_PORTAL, Blocks.END_PORTAL})
             h.assertTrue(new PortalProcessor((Portal) portal, at).getPortalDestination(level, pig) == null, portal + " leads nowhere");
 
-        // a frame lit with fire stays fire; with the switch off it becomes a portal
+        // a frame lit with fire stays fire; the switch opens the End, never the Nether (the Underworld replaced it)
         h.assertTrue(!lightFrame(h), "no portal in a closed world");
         ServerConfig.NETHER_AND_END_CLOSED.set(false);
         try {
-            h.assertTrue(lightFrame(h), "the switch opens it again");
-            h.assertTrue(CommonHooks.onTravelToDimension(pig, Level.NETHER), "and travel");
+            h.assertTrue(!lightFrame(h), "the Nether stays shut with the switch off");
+            h.assertTrue(CommonHooks.onTravelToDimension(pig, Level.END) && !CommonHooks.onTravelToDimension(pig, Level.NETHER), "the switch opens the End only");
         } finally {
             ServerConfig.NETHER_AND_END_CLOSED.set(true);
         }
@@ -268,6 +270,30 @@ public final class MagmaTest {
                 new BlockHitResult(Vec3.atCenterOf(frameAbs), Direction.UP, frameAbs, false));
         NeoForge.EVENT_BUS.post(event);
         h.assertTrue(event.isCanceled(), "the eye stays out");
+        h.succeed();
+    }
+
+    private static void deep(GameTestHelper h) {
+        floor(h);
+        ServerLevel level = h.getLevel();
+        // the overworld goes down to -256; the test world is superflat, so its ground stays at the old bottom
+        h.assertTrue(com.mechanical.worldgen.Deep.deep(level) && level.getMinY() == com.mechanical.worldgen.Deep.BOTTOM, "the world goes down to -256");
+        var layers = List.of(Blocks.BEDROCK.defaultBlockState(), Blocks.STONE.defaultBlockState());
+        var lifted = com.mechanical.worldgen.Deep.flatLayers(layers, level);
+        h.assertTrue(lifted.size() == 194 && lifted.get(191) == null && lifted.get(192) == layers.get(0), "flat layers start at -64");
+        // the Underworld: below -80, where the air is good again
+        h.assertTrue(com.mechanical.worldgen.Deep.inUnderworld(level, -81) && !com.mechanical.worldgen.Deep.inUnderworld(level, -79)
+                && Air.zone(-81) == Air.Quality.GOOD && Air.zone(-79) == Air.Quality.BAD, "good air below -80");
+        // Deep Rock: an Iron Pickaxe, nothing less; it drops Cobbled Deep Rock
+        BlockState rock = com.mechanical.worldgen.Deep.DEEP_ROCK.get().defaultBlockState();
+        h.assertTrue(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(rock) && !new ItemStack(Items.STONE_PICKAXE).isCorrectToolForDrops(rock),
+                "Deep Rock needs an Iron Pickaxe");
+        BlockPos at = h.absolutePos(new BlockPos(4, 1, 4));
+        h.setBlock(new BlockPos(4, 1, 4), rock);
+        var drops = net.minecraft.world.level.block.Block.getDrops(rock, level, at, null, null, new ItemStack(Items.IRON_PICKAXE));
+        h.assertTrue(drops.size() == 1 && drops.get(0).is(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MODID, "cobbled_deep_rock"))),
+                "drops Cobbled Deep Rock, got " + drops);
+        h.assertTrue(rock.getDestroySpeed(level, at) > Blocks.DEEPSLATE.defaultBlockState().getDestroySpeed(level, at), "harder than deepslate");
         h.succeed();
     }
 

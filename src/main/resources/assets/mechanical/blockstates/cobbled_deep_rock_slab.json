@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/cobbled_deep_rock_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/cobbled_deep_rock"
+    },
+    "type=top": {
+      "model": "mechanical:block/cobbled_deep_rock_slab_top"
+    }
+  }
+}

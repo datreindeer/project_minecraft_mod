@@ -1,0 +1,43 @@
+{
+  "parent": "mechanical:iron_age/deep_rock",
+  "criteria": {
+    "below": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "position": {
+                "y": {
+                  "max": -82
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "below"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:netherrack"
+    },
+    "title": {
+      "translate": "advancements.mechanical.iron_age.underworld.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.iron_age.underworld.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

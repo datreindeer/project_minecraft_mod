@@ -2,21 +2,7 @@
   "type": "minecraft:sequence",
   "sequence": [
     "minecraft:bedrock_floor",
-    {
-      "type": "minecraft:condition",
-      "if_true": {
-        "type": "minecraft:not",
-        "invert": {
-          "type": "minecraft:y_above",
-          "anchor": {
-            "absolute": -80
-          },
-          "surface_depth_multiplier": 0,
-          "add_stone_depth": false
-        }
-      },
-      "then_run": "mechanical:deep/underworld"
-    },
+    "mechanical:deep/edge",
     "mechanical:ore_veins",
     "mechanical:deep/deep_rock",
     "mechanical:overworld",

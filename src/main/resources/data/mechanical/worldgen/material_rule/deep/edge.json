@@ -1,0 +1,197 @@
+{
+  "type": "minecraft:sequence",
+  "sequence": [
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:noise_threshold",
+        "noise": "mechanical:deep/edge",
+        "min_threshold": -10.0,
+        "max_threshold": -0.5
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:not",
+          "invert": {
+            "type": "minecraft:y_above",
+            "anchor": {
+              "absolute": -94
+            },
+            "surface_depth_multiplier": 2,
+            "add_stone_depth": false
+          }
+        },
+        "then_run": "mechanical:deep/underworld"
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:noise_threshold",
+        "noise": "mechanical:deep/edge",
+        "min_threshold": -0.49999999999999994,
+        "max_threshold": -0.3
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:not",
+          "invert": {
+            "type": "minecraft:y_above",
+            "anchor": {
+              "absolute": -92
+            },
+            "surface_depth_multiplier": 2,
+            "add_stone_depth": false
+          }
+        },
+        "then_run": "mechanical:deep/underworld"
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:noise_threshold",
+        "noise": "mechanical:deep/edge",
+        "min_threshold": -0.29999999999999993,
+        "max_threshold": -0.09999999999999998
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:not",
+          "invert": {
+            "type": "minecraft:y_above",
+            "anchor": {
+              "absolute": -89
+            },
+            "surface_depth_multiplier": 2,
+            "add_stone_depth": false
+          }
+        },
+        "then_run": "mechanical:deep/underworld"
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:noise_threshold",
+        "noise": "mechanical:deep/edge",
+        "min_threshold": -0.09999999999999987,
+        "max_threshold": 0.10000000000000009
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:not",
+          "invert": {
+            "type": "minecraft:y_above",
+            "anchor": {
+              "absolute": -86
+            },
+            "surface_depth_multiplier": 2,
+            "add_stone_depth": false
+          }
+        },
+        "then_run": "mechanical:deep/underworld"
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:noise_threshold",
+        "noise": "mechanical:deep/edge",
+        "min_threshold": 0.10000000000000009,
+        "max_threshold": 0.30000000000000004
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:not",
+          "invert": {
+            "type": "minecraft:y_above",
+            "anchor": {
+              "absolute": -84
+            },
+            "surface_depth_multiplier": 2,
+            "add_stone_depth": false
+          }
+        },
+        "then_run": "mechanical:deep/underworld"
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:noise_threshold",
+        "noise": "mechanical:deep/edge",
+        "min_threshold": 0.30000000000000004,
+        "max_threshold": 0.5
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:not",
+          "invert": {
+            "type": "minecraft:y_above",
+            "anchor": {
+              "absolute": -82
+            },
+            "surface_depth_multiplier": 2,
+            "add_stone_depth": false
+          }
+        },
+        "then_run": "mechanical:deep/underworld"
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:noise_threshold",
+        "noise": "mechanical:deep/edge",
+        "min_threshold": 0.5000000000000002,
+        "max_threshold": 0.7000000000000002
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:not",
+          "invert": {
+            "type": "minecraft:y_above",
+            "anchor": {
+              "absolute": -79
+            },
+            "surface_depth_multiplier": 2,
+            "add_stone_depth": false
+          }
+        },
+        "then_run": "mechanical:deep/underworld"
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:noise_threshold",
+        "noise": "mechanical:deep/edge",
+        "min_threshold": 0.7000000000000002,
+        "max_threshold": 10.0
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:not",
+          "invert": {
+            "type": "minecraft:y_above",
+            "anchor": {
+              "absolute": -76
+            },
+            "surface_depth_multiplier": 2,
+            "add_stone_depth": false
+          }
+        },
+        "then_run": "mechanical:deep/underworld"
+      }
+    }
+  ]
+}

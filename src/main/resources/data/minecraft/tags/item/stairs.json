@@ -96,6 +96,11 @@
     "mechanical:coarse_dirt_stairs",
     "mechanical:sand_stairs",
     "mechanical:red_sand_stairs",
-    "mechanical:packed_ice_stairs"
+    "mechanical:packed_ice_stairs",
+    "mechanical:cobbled_deep_rock_stairs",
+    "mechanical:deep_rock_brick_stairs",
+    "mechanical:deep_rock_tile_stairs",
+    "mechanical:polished_deep_rock_stairs",
+    "mechanical:mossy_deep_rock_brick_stairs"
   ]
 }

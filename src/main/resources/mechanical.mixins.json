@@ -4,7 +4,6 @@
   "package": "com.mechanical.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "DeepSectionCullMixin",
     "AbstractContainerScreenAccessor",
     "AdultChickenModelMixin",
     "BloodMoonMoonMixin",
@@ -37,6 +36,8 @@
     "StructureDepthMixin",
     "FeaturePlacerRetrogenMixin",
     "DeepFluidPickerMixin",
+    "FlatLevelSourceDepthMixin",
+    "NetherFortressDepthMixin",
     "DeepRetrogenMixin",
     "BelowZeroRetrogenMixin",
     "ProtoChunkRetrogenMixin",

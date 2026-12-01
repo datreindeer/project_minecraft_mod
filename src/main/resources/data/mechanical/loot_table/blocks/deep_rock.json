@@ -9,8 +9,18 @@
       },
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "mechanical:deep_rock"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "condition": "minecraft:tool/can_silk_touch",
+              "name": "mechanical:deep_rock"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "mechanical:cobbled_deep_rock"
+            }
+          ]
         }
       ]
     }

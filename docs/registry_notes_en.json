@@ -1,4 +1,11 @@
 {
+  "deep_rock": {"text": "Deep Rock (Iron Age, caves plan phase 5). Black, very hard rock in the band y −56 to −80 between the caves and the Underworld: it takes over from deepslate at −56 and is solid from −64, with a few tight tunnels and a ragged lower edge. Needs an **Iron Pickaxe** and mines slowly. Drops [[cobbled_deep_rock]] (Silk Touch: itself). The family is vanilla deepslate's."},
+  "cobbled_deep_rock": {"text": "Cobbled Deep Rock. What [[deep_rock]] drops when mined (Iron Pickaxe). Smelts back into [[deep_rock]]; 2×2 → 4 [[polished_deep_rock]]."},
+  "polished_deep_rock": {"text": "Polished Deep Rock. 2×2 [[cobbled_deep_rock]] → 4. 2×2 → 4 [[deep_rock_bricks]]."},
+  "deep_rock_bricks": {"text": "Deep Rock Bricks. 2×2 [[polished_deep_rock]] → 4, or 4 + [[lime_mortar]] → 8. Smelted: Cracked; with a Moss Block or Vine: Mossy."},
+  "deep_rock_tiles": {"text": "Deep Rock Tiles. 2×2 [[deep_rock_bricks]] → 4. Smelted: Cracked Deep Rock Tiles."},
+  "chiseled_deep_rock": {"text": "Chiseled Deep Rock. 2 Cobbled Deep Rock Slabs stacked → 1."},
+  "minecraft:netherrack": {"text": "The Underworld (caves plan phase 6): under the Deep Rock band, from about y −80 down to −256, the Nether's biomes lie in great halls with a roof and a floor, a lava sea at −220 and bedrock at −256. It replaces the Nether dimension: portals no longer light. Torches, fires and breathing work normally again, and the halls have a faint red glow. Nether Fortresses and Bastion Remnants stand here.", "vanilla": true},
   "minecraft:bamboo": {"text": "A light arrow shaft at the [[minecraft:fletching_table]]: a bit faster, drops less, breaks a bit more easily.", "vanilla": true},
   "_comment": "Notes for docs/registry.html (scripts/gen_registry.py). Key = id (no namespace = mechanical). text: English, [[id]] becomes a link, **bold**. Optional: category (tools/materials/food/blocks/wildlife/foraging), vanilla: true, name.",
   "plant_fibre": {"text": "Break Short Grass, Tall Grass, Fern or Large Fern: 20 % chance, **60 % with a knife** (the knife loses 1 durability per grass). Also 2 from bark of any wood ([[oak_bark]]) + knife (bast), and 1–2 when you chop down a berry bush.\nUsed for [[twine]]."},

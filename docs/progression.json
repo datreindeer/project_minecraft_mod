@@ -1115,6 +1115,21 @@
    },
    {
     "title": {
+     "sv": "Ned genom Deep Rock till Underjorden",
+     "en": "Down through the Deep Rock to the Underworld"
+    },
+    "items": [
+     "deep_rock",
+     "deep_rock_bricks",
+     "minecraft:netherrack"
+    ],
+    "text": {
+     "sv": "Under y −60 blir berget svart: [[deep_rock]] bryts bara med en Iron Pickaxe och ger [[cobbled_deep_rock]], en egen stenfamilj ([[deep_rock_bricks]], Tiles, Chiseled, slab/stairs/wall). Bandet har få och trånga gångar.\n\nUnder ca −80 bryter du igenom till **Underjorden**: Netherns biomer i stora salar med ett svagt rött sken, Nether Fortresses och Bastions, ett lavahav vid −220. Luften är god igen, facklor och eldar brinner. Nether-portaler tänds inte längre: Nether ligger under världen nu.",
+     "en": "Below y −60 the rock turns black: [[deep_rock]] only breaks to an Iron Pickaxe and drops [[cobbled_deep_rock]], a stone family of its own ([[deep_rock_bricks]], Tiles, Chiseled, slab/stairs/wall). The band has few, tight tunnels.\n\nBelow about −80 you break through into the **Underworld**: the Nether's biomes in great halls with a faint red glow, Nether Fortresses and Bastions, a lava sea at −220. The air is good again, torches and fires burn. Nether portals no longer light: the Nether lies under the world now."
+    }
+   },
+   {
+    "title": {
      "sv": "Armborst och smidda sågar",
      "en": "Crossbow and forged saws"
     },

@@ -79,14 +79,21 @@
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#330303",
-    "minecraft:visual/sky_color": "#330303",
-    "minecraft:visual/fog_start_distance": 10.0,
-    "minecraft:visual/fog_end_distance": 96.0,
+    "minecraft:visual/fog_color": "#2b1513",
+    "minecraft:visual/sky_color": "#2b1513",
+    "minecraft:visual/fog_start_distance": 28.0,
+    "minecraft:visual/fog_end_distance": 80.0,
     "minecraft:visual/sky_fog_end_distance": 0.0,
     "minecraft:visual/cloud_color": "#00000000",
     "minecraft:visual/sunrise_sunset_color": "#00000000",
-    "minecraft:visual/star_brightness": 0.0
+    "minecraft:visual/star_brightness": 0.0,
+    "minecraft:visual/ambient_light_color": "#3c1e16",
+    "minecraft:visual/default_dripstone_particle": {
+      "type": "minecraft:dripping_dripstone_lava"
+    },
+    "minecraft:gameplay/water_evaporates": true,
+    "minecraft:gameplay/piglins_zombify": false,
+    "minecraft:gameplay/respawn_anchor_works": true
   },
   "carvers": "minecraft:nether_cave",
   "downfall": 0.0,

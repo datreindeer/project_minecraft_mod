@@ -16,8 +16,9 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
- * The Nether and the End are closed for now (config {@code netherAndEndClosed} in mechanical-local.toml, ServerConfig):
- * nothing travels there (portals: mixin.PortalProcessorMixin, which also stops the Nether from building an exit portal;
+ * The Nether is gone for good: the Underworld under the deep overworld replaced it (worldgen.Deep), so no Nether portal is
+ * lit or used outside the Nether whatever the config says, and the player is told kindly where the Nether went. The End
+ * is closed for now (config {@code netherAndEndClosed} in mechanical-local.toml, ServerConfig). Nothing travels there (portals: mixin.PortalProcessorMixin, which also stops the Nether from building an exit portal;
  * anything else, commands included: {@link EntityTravelToDimensionEvent}), no Nether portal is lit outside the Nether and no
  * Eye of Ender goes into an End Portal Frame. The way home stays open: portals can still be lit and used in the Nether, the
  * End's exit portal works, and respawning is not travel.
@@ -28,9 +29,14 @@ public final class DimensionLock {
         return ServerConfig.NETHER_AND_END_CLOSED.get();
     }
 
-    /** May something in {@code from} not go to {@code to}? Only the way into the Nether and the End is shut. */
+    /** May something in {@code from} not go to {@code to}? Only the way into the Nether (always) and the End is shut. */
     public static boolean blocks(ResourceKey<Level> from, ResourceKey<Level> to) {
-        return closed() && from != to && (to == Level.NETHER || to == Level.END);
+        return from != to && (to == Level.NETHER || to == Level.END && closed());
+    }
+
+    /** The message for a way that is shut: the Nether's says where it went, the End's that it is closed for now. */
+    public static String why(ResourceKey<Level> to) {
+        return to == Level.NETHER ? "underworld" : "closed";
     }
 
     public static void tell(Entity entity, String message) {
@@ -42,12 +48,17 @@ public final class DimensionLock {
     static void onTravel(EntityTravelToDimensionEvent event) {
         if (!blocks(event.getEntity().level().dimension(), event.getDimension())) return;
         event.setCanceled(true);
-        tell(event.getEntity(), "closed");
+        tell(event.getEntity(), why(event.getDimension()));
     }
 
     @SubscribeEvent
     static void onPortalLit(BlockEvent.PortalSpawnEvent event) {
-        if (closed() && event.getLevel() instanceof Level level && level.dimension() != Level.NETHER) event.setCanceled(true);
+        if (!(event.getLevel() instanceof Level level) || level.dimension() == Level.NETHER) return;
+        event.setCanceled(true);
+        // whoever lit it (or stands by): the fire stays fire, and they learn why
+        var pos = event.getPos();
+        for (var player : level.players())
+            if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < 16 * 16) tell(player, "underworld");
     }
 
     @SubscribeEvent

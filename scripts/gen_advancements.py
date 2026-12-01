@@ -2111,6 +2111,22 @@ TABS["bronze_age"][1].extend([
      "at 1000°: Charcoal and a bellows. Kaolin Tiles", has("kaolin_tiles")),
 ])
 
+# the deep world (caves phases 5-6; gen_deep.py, worldgen.Deep): Deep Rock needs an Iron Pickaxe, the Underworld is under it
+TABS["iron_age"][1].extend([
+    ("deep_rock", "iron_tools", "deep_rock", G, "Into the Deep Rock",
+     "Dig below y -60 and mine the black Deep Rock with an Iron Pickaxe: anything less won't scratch it", has("cobbled_deep_rock", "deep_rock")),
+    ("deep_rock_bricks", "deep_rock", "deep_rock_bricks", T, "Black Mason",
+     "Craft 4 Cobbled Deep Rock into Polished Deep Rock and that into Deep Rock Bricks, Tiles or Chiseled Deep Rock",
+     has("deep_rock_bricks", "deep_rock_tiles", "chiseled_deep_rock")),
+    ("underworld", "deep_rock", "minecraft:netherrack", C, "The Underworld",
+     "Break through the bottom of the Deep Rock, below y -80: the Nether lies under the world now. Torches burn and the air is good again",
+     below_y(-82)),
+    ("underworld_fortress", "underworld", "minecraft:nether_bricks", G, "Fortress Below",
+     "Find a Nether Fortress in the halls of the Underworld, above its lava sea", visit("minecraft:fortress")),
+    ("underworld_bastion", "underworld", "minecraft:gilded_blackstone", G, "Bastion of the Deep",
+     "Find a Bastion Remnant standing at the shore of the Underworld's lava sea", visit("minecraft:bastion_remnant")),
+])
+
 # the Iron Age's new ores (IronOres.java; gen_iron_ores.py)
 TABS["iron_age"][1].extend([
     ("galena", "root", "raw_galena", T, "Galena",

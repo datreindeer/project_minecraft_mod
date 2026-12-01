@@ -369,6 +369,49 @@ garvsalt. Kod: `Chemistry` (gametest `chemistry`), kilnreceptet i `KilnBlockEnti
 
 **Advancements** (Iron Age): *Alum* → *Mordant* och *Tawed*.
 
+### 11. Deep Rock och Underjorden (byggd, grottplanen fas 5–7)
+
+Världen går nu ned till **y −256** (`docs/caves-upgrade-plan.md`). Under grottorna ligger ett band av svart, mycket hårt
+berg, och under det **Underjorden**, som ersätter Nether-dimensionen. Kod: `worldgen/Deep.java` och dess mixiner; data:
+`scripts/gen_deep.py` (efter `gen_terrain.py` och `gen_ore_veins.py`), textur `scripts/gen_deep_textures.py`, familjen är
+en rad i `gen_stone_families.py` / `StoneFamilies.java`.
+
+| y | Lager |
+|---|---|
+| 0 till −56 | Sten och deepslate med grottor, som förut |
+| −56 till −64 | Deep Rock tar över från deepslate, blandat |
+| −64 till ca −80 | Massiv **Deep Rock** med några få trånga gångar. Undre kanten är ojämn (ca −72 till −92), inte ett platt golv |
+| −80 till ca −115 | Underjordens tak: netherrack, lava som droppar och rinner ur taket |
+| ca −115 till −205 | Stora salar med tak och golv, väggar och pelare mellan dem, mycket få svävande öar. Nether-biomerna (Nether Wastes, Crimson och Warped Forest, Soul Sand Valley, Basalt Deltas) i Netherns egna storlekar |
+| −220 | Lavahav, där golvet går under det |
+| −256 | Bedrock |
+
+**Deep Rock** kräver en **Iron Pickaxe** (taggen `needs_iron_tool`, hela familjen) och är långsamt att bryta. Det ger
+**Cobbled Deep Rock** (Silk Touch: sig själv). Familjen är vanilla-deepslates:
+
+| Vad | Hur |
+|---|---|
+| **Deep Rock** | Cobbled Deep Rock smälts → Deep Rock |
+| **Polished Deep Rock** | 2×2 Cobbled Deep Rock → 4 |
+| **Deep Rock Bricks** | 2×2 Polished Deep Rock → 4, eller 4 Polished Deep Rock + Lime Mortar → 8. Smält → **Cracked Deep Rock Bricks**; med Moss Block eller Vine → **Mossy Deep Rock Bricks** |
+| **Deep Rock Tiles** | 2×2 Deep Rock Bricks → 4. Smält → **Cracked Deep Rock Tiles** |
+| **Chiseled Deep Rock** | 2 Cobbled Deep Rock Slab ovanpå varandra → 1 |
+| Slab, stairs, wall | För Cobbled, Polished, Bricks, Tiles och Mossy Bricks, som andra stenar; allt går också i Stonecutter |
+
+```
+[C][C]      C = Cobbled Deep Rock          [P][P]      P = Polished Deep Rock
+[C][C]  ->  4 Polished Deep Rock           [P][P]  ->  4 Deep Rock Bricks
+```
+
+**Underjorden:** den dåliga luften slutar vid Deep Rock-bandets botten, så under −80 brinner facklor och eldar och
+andningen är som vanligt igen. Salarna är inte beckmörka: de har ett svagt rött sken (biomens egen ljusfärg) och en
+mildare dimma än Netherns. **Nether-portaler tänds inte längre** (spelaren får veta att Nether ligger under världen), och
+**Nether Fortress** och **Bastion Remnant** genereras i Underjorden i stället (fästningen strax ovanför lavahavet,
+bastionerna vid dess strand). Glowstone, svampar, rötter, Nether Wart i fästningarna och Ancient Debris finns som i Nether.
+
+**Advancements** (Iron Age, under *Ironsmith*): *Into the Deep Rock* → *Black Mason* och *The Underworld* →
+*Fortress Below* och *Bastion of the Deep*.
+
 ## Vänta med
 
 - **Zinc** (mässing), **Nickel**, **Redstone**, **Sulfur**: ång- och elåldern.
@@ -428,6 +471,7 @@ Inga öppna beslut just nu: rostning (sämre, inte oanvändbar), malmerna (alla 
 | Polished Limestone, Limestone Bricks, Chiseled Limestone (Bricks), slabs/stairs/walls | Block | **Byggd.** Vanilla Tuff-recept, Bronze Chisel |
 | Rock Salt, Salt | Block/Item | **Byggd.** Bronze Pickaxe, 2–3 Salt |
 | Salted Meat, Salted Fish | Items | **Byggd.** Ruttnar aldrig |
+| Deep Rock, Cobbled/Polished Deep Rock, Deep Rock Bricks/Tiles, Chiseled, Cracked, Mossy, slabs/stairs/walls | Block | **Byggd.** Iron Pickaxe, bandet −56 till −80 över Underjorden |
 
 ## Borttaget eller spärrat från vanilla
 
@@ -436,6 +480,7 @@ Vanillas guldverktyg (Golden Pickaxe, Axe, Shovel, Hoe, Sword, Spear) är spärr
 (F8, se `docs/vanilla-recipe-review.md`).
 Spärrat sedan tidigare: järnverktyg, järnrustning, vanillas järnugnsrecept (Raw Iron smälts bara i
 Bloomery), Gold/Redstone/Diamond/Emerald Ore (kräver järnhacka).
+Nether-dimensionen: portalerna tänds inte, Underjorden under världen har tagit dess plats.
 
 ## NPC-byar i järnåldern (byggd)
 

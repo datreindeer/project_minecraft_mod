@@ -32,7 +32,7 @@ public class PortalProcessorMixin {
         boolean shut = portal instanceof NetherPortalBlock && DimensionLock.blocks(level.dimension(), Level.NETHER)
                 || portal instanceof EndPortalBlock && DimensionLock.blocks(level.dimension(), Level.END);
         if (!shut) return;
-        DimensionLock.tell(entity, "closed");
+        DimensionLock.tell(entity, DimensionLock.why(portal instanceof NetherPortalBlock ? Level.NETHER : Level.END));
         cir.setReturnValue(null);
     }
 }

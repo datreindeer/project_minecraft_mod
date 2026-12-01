@@ -21,7 +21,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * Dev only (deep-world spike): with {@code deepshots.flag} in the game directory the client opens the world named on its
  * first line and runs the rest as a script, one step per line: {@code out <folder>}, {@code cmd <command>} (as the server),
  * {@code tp x y z yaw pitch}, {@code wait <ticks>}, {@code dark on|off} (CaveDarkness), {@code shot <name>} (deep_<name>.png),
- * then quits and writes deep_result.txt.
+ * {@code stats <label>} (sections drawn and FPS into the result), then quits
+ * and writes deep_result.txt.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class DeepShots {
@@ -83,6 +84,8 @@ public final class DeepShots {
                     case "wait" -> { wait = Integer.parseInt(arg); return; }
                     case "dark" -> CaveDarkness.harnessOff = arg.equals("off");
                     case "shot" -> { shot(mc, arg); wait = 5; return; }
+                    case "stats" -> result.add("stats " + arg + ": sections " + mc.levelExtractor.countRenderedSections() + ", fps " + mc.getFps()
+                            + ", at " + mc.player.blockPosition());
                     default -> result.add("unknown step: " + a[0]);
                 }
             }

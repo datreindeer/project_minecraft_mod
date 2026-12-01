@@ -76,6 +76,10 @@ public final class StoneFamilies {
                     List.of(List.of("limestone", "polished_limestone", "limestone_bricks", "chiseled_limestone_bricks"))),
             Stone.of("slate", "slate", Template.DEEPSLATE, false, MapColor.COLOR_GRAY, 2.0F, SoundType.DEEPSLATE,
                     List.of(List.of("slate", "polished_slate", "slate_bricks", "slate_tiles", "chiseled_slate"), List.of("cobbled_slate", "polished_slate"))),
+            // caves phase 5: the black rock between the caves and the Underworld (base block in worldgen.Deep, needs an Iron Pickaxe)
+            new Stone("deep_rock", "deep_rock", Template.DEEPSLATE, false, null, 0, null, com.mechanical.worldgen.Deep.DEEP_ROCK,
+                    List.of(List.of("deep_rock", "polished_deep_rock", "deep_rock_bricks", "deep_rock_tiles", "chiseled_deep_rock"),
+                            List.of("cobbled_deep_rock", "polished_deep_rock"))),
             Stone.of("gneiss", "gneiss", Template.STONE, true, MapColor.STONE, 3.0F, SoundType.STONE,
                     List.of(List.of("gneiss", "smooth_gneiss", "gneiss_bricks", "chiseled_gneiss_bricks"))),
             Stone.of("chalk", "chalk_block", Template.SANDSTONE, false, MapColor.QUARTZ, 0.8F, SoundType.CALCITE,
