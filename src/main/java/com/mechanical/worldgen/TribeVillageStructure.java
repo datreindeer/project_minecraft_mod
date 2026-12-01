@@ -187,6 +187,11 @@ public final class TribeVillageStructure extends Structure {
             return centre;
         }
 
+        /** The middle (floor) of each of its homes: the longhouse and the huts and tents round the fire. */
+        public List<BlockPos> homes() {
+            return new Layout(seed, centre, climate, com.mechanical.WorldAge.STONE).homes;
+        }
+
         /** Where a trail from outside should end: on the gate's line, {@code beyond} blocks past the start of the village path. */
         public BlockPos trailEnd(int beyond) {
             double a = gateAngle(seed), r = WALL_R + 3 + beyond;
@@ -271,7 +276,7 @@ public final class TribeVillageStructure extends Structure {
      */
     static final class Layout {
         final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
-        final List<BlockPos> banners = new ArrayList<>(), storage = new ArrayList<>();
+        final List<BlockPos> banners = new ArrayList<>(), storage = new ArrayList<>(), homes = new ArrayList<>();
         final Tribe tribe;
         final ClimateZone zone;
         /** The age it is built in (WorldAge): Stone Age as generated, Bronze and Iron Age as its tribe rebuilds it. */
@@ -316,6 +321,7 @@ public final class TribeVillageStructure extends Structure {
             centre();
             // the longhouse faces the gate across the fire; huts and tents around the rest of the ring
             BlockPos hall = at(gate + Math.PI, 12);
+            homes.add(hall);
             switch (zone) {
                 case TEMPERATE, COLD -> longhouse(hall);
                 case WARM -> mudLonghouse(hall);
@@ -324,6 +330,7 @@ public final class TribeVillageStructure extends Structure {
             double[] slots = {60, 100, 140, 220, 260, 300};
             for (int i = 0; i < slots.length; i++) {
                 BlockPos p = at(gate + Math.toRadians(slots[i] + rnd.nextInt(11) - 5), 14);
+                homes.add(p);
                 if (i % 2 == 0 || rnd.nextInt(3) == 0) hut(p, facing(p), hides[i % hides.length], i);
                 else shelter(p, facing(p), hides[(i + 1) % hides.length]);
             }
@@ -928,7 +935,10 @@ public final class TribeVillageStructure extends Structure {
                 }
                 if (p == null) p = c.offset(1, 0, 2);
                 boolean chief = i == 0;
-                StoneAgeFeature.spawn(level, random, People.TRIBESPERSON.get(), p, t -> t.setup(role, c, group, chief, zone));
+                StoneAgeFeature.spawn(level, random, People.TRIBESPERSON.get(), p, t -> {
+                    t.setup(role, c, group, chief, zone);
+                    t.setFounding(List.of());
+                });
             }
         }
     }

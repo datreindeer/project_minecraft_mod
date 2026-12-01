@@ -56,9 +56,11 @@ final class TribeCamp extends StoneAgeFeature {
 
         int tents = 2 + random.nextInt(2);
         double base = random.nextDouble() * Math.PI * 2;
+        List<BlockPos> homes = new ArrayList<>();
         for (int i = 0; i < tents; i++) {
             double a = base + i * Math.PI * 2 / tents + (random.nextDouble() - 0.5) * 0.5;
             BlockPos t = c.offset((int) Math.round(Math.cos(a) * TENT_DIST), 0, (int) Math.round(Math.sin(a) * TENT_DIST));
+            homes.add(t);
             tent(level, random, t, Direction.getApproximateNearest((double) (c.getX() - t.getX()), 0.0, (double) (c.getZ() - t.getZ())), zone, taiga);
         }
         // between the first two tents: the drying rack; opposite: a log seat
@@ -93,7 +95,10 @@ final class TribeCamp extends StoneAgeFeature {
             BlockPos p = c.offset((int) Math.round(Math.cos(a) * 3), 0, (int) Math.round(Math.sin(a) * 3));
             if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir()) p = c.offset(i % 2 == 0 ? 2 : -2, 0, i < 2 ? 2 : -2);
             TribeRole role = roles.get(i);
-            spawn(level, random, People.TRIBESPERSON.get(), p, t -> t.setup(role, c, group, false, zone));
+            spawn(level, random, People.TRIBESPERSON.get(), p, t -> {
+                t.setup(role, c, group, false, zone);
+                t.setFounding(homes);
+            });
         }
         return true;
     }

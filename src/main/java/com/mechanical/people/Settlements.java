@@ -1,5 +1,6 @@
 package com.mechanical.people;
 
+import com.mechanical.worldgen.TribeVillageStructure;
 import com.mechanical.Calendar;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -79,10 +80,77 @@ public final class Settlements {
         return CAP[kind] * (s.ware != null && s.stage >= 4 ? 2 : 1);
     }
 
-    /** How far the camp's own land reaches: its palisade, from stage 4 its outer wall. */
+    /** How far the camp's own land reaches: its palisade, from stage 4 its outer wall (a Tribe Village's are wider). */
     public static int radius(Settlement s) {
+        if (isVillage(s)) return s.stage >= 4 ? StageFour.VILLAGE_R : TribeVillageStructure.WALL_R;
         return s.stage >= 4 ? StageFour.WALL_R : PALISADE_R;
     }
+
+    /** A worldgen Tribe Village that joined the system. */
+    public static boolean isVillage(Settlement s) {
+        return s.ware != null && s.ware.village;
+    }
+
+    /** Founded from worldgen (phase 9): no player camp to walk to or to count against. */
+    static boolean wild(Settlement s) {
+        return s.anchor.equals(s.centre);
+    }
+
+    /**
+     * Growing tribes phase 9: the folk of a village or camp generated since then bring it into the system the first time one
+     * of them is loaded ({@link Tribesperson#founding}). A Tribe Village joins as a camp whose palisade stands (stage 3), a
+     * Tribe Camp as one at stage 1. False while its ground is not all loaded yet (try again later).
+     */
+    static boolean join(Tribesperson t, List<BlockPos> tents) {
+        ServerLevel level = (ServerLevel) t.level();
+        BlockPos c = t.home();
+        if (c == null || t.group() == null) return true;
+        Neighbours data = Neighbours.get(level);
+        if (data.settlement(t.group()) != null) return true;
+        int r = TribeVillageStructure.HALF;
+        if (!level.hasChunksAt(c.offset(-r, 0, -r), c.offset(r, 0, r))) return false;
+        TribeVillageStructure.Piece village = TribeVillageStructure.villageAt(level, c);
+        if (village != null && village.centre().equals(c)) {
+            double a = TribeVillageStructure.gateAngle(village.seed());
+            join(level, data, t.group(), c, Direction.getApproximateNearest(Math.cos(a), 0, Math.sin(a)), village.homes(), true);
+        } else if (level.getBlockState(c).is(Blocks.CAMPFIRE)) {
+            join(level, data, t.group(), c, Direction.from2DDataValue(Math.floorMod(t.group().hashCode(), 4)), tents, false);
+        }
+        return true;
+    }
+
+    static Settlement join(ServerLevel level, Neighbours data, UUID tribe, BlockPos centre, Direction gate, List<BlockPos> homes, boolean village) {
+        Warehouse ware = Warehouse.fresh(ClimateZone.of(level.getBiome(centre)).log(level.getBiome(centre).is(BiomeTags.IS_TAIGA)).getBlock().asItem());
+        ware.village = village;
+        ware.homes.addAll(homes);
+        ware.lastMeal = Families.day(level);
+        long now = level.getGameTime();
+        Settlement s = new Settlement(tribe, centre, centre, gate, village ? 3 : 1, 0, false, List.of(), List.of(), now, Long.MAX_VALUE, List.of(),
+                Optional.empty(), WorldAge.npcAge(level.getServer(), tribe), List.of(), Optional.of(ware));
+        data.settlements.add(s);
+        // the fire and the loose stones round it are the camp's own (stage 4 puts its Fire Pit there)
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-2, 0, -2), centre.offset(2, 0, 2)))
+            if (p.equals(centre) || level.getBlockState(p).getBlock() instanceof RockBlock) s.built.add(p.asLong());
+        for (int[] spot : CHEST_SPOTS) { // it stands built already, so its chest does too
+            BlockPos at = ground(level, at(s, spot[0], spot[1]));
+            if (!level.getBlockState(at).canBeReplaced() || !level.getFluidState(at).isEmpty() || !level.getBlockState(at.below()).isSolid()) continue;
+            level.setBlock(at, storeChest(s), Block.UPDATE_ALL);
+            s.built.add(at.asLong());
+            ware.chest = Optional.of(at.immutable());
+            break;
+        }
+        int people = village ? 12 : 5;
+        for (int k = 0; k < 3; k++) ware.add(level, s, ware.item(k, JOIN_STOCK[k]));
+        ware.add(level, s, new ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get(), Math.min(64, 2 * FOOD_DAYS * people)));
+        ware.people = people;
+        if (!village) s.plan = plan(level, s, 2);
+        data.setDirty();
+        return s;
+    }
+
+    /** Where a joining village or camp stands its stores' chest (camp-local; the first free one), and the stores it starts with. */
+    private static final int[][] CHEST_SPOTS = {{-4, -2}, {-4, 2}, {4, -3}, {4, 3}, {-5, 0}, {-3, -4}, {3, 4}, {5, -1}, {-6, -3}, {6, 3}};
+    private static final int[] JOIN_STOCK = {40, 20, 10};
 
     /** Whether the stage-4 village is going up. */
     static boolean building(Settlement s) {
@@ -98,7 +166,8 @@ public final class Settlements {
 
     /** The palisade stands and the stores allow: the camp plans its bigger village (stage 4). */
     static void startBig(ServerLevel level, Neighbours data, Settlement s) {
-        s.plan = StageFour.village(level, s.centre, s.gate, s.tribeInfo().baseColour());
+        s.plan = isVillage(s) ? StageFour.aroundVillage(level, s.centre, s.gate, s.tribeInfo().baseColour())
+                : StageFour.village(level, s.centre, s.gate, s.tribeInfo().baseColour());
         s.step = 0;
         s.started = true;
         s.ware.bigStart = Families.day(level) + 1;
@@ -133,7 +202,8 @@ public final class Settlements {
         List<BlockPos> clear = new ArrayList<>();
         for (long key : s.built) {
             BlockPos b = BlockPos.of(key);
-            if (StageFour.ringSpot(s.centre, s.gate, b) && level.getBlockState(b).getBlock() instanceof RockBlock) clear.add(b);
+            if (Math.abs(b.getX() - s.centre.getX()) <= 2 && Math.abs(b.getZ() - s.centre.getZ()) <= 2 && level.getBlockState(b).getBlock() instanceof RockBlock)
+                clear.add(b);
         }
         if (!pitRoom(level, s, p.pos(), clear) || !s.ware.take(level, s, cost(p.state()))) return false;
         for (BlockPos b : clear) {
@@ -171,7 +241,7 @@ public final class Settlements {
     }
 
     static boolean canSettleNear(Neighbours data, CampInfo info, long now) {
-        return data.settlementsNear(info.camp, AREA).size() < MAX_NEAR && (info.lastSettled < 0 || now - info.lastSettled > SETTLE_GAP)
+        return data.settlementsNear(info.camp, AREA).stream().filter(s -> !wild(s)).count() < MAX_NEAR && (info.lastSettled < 0 || now - info.lastSettled > SETTLE_GAP)
                 && data.visits.stream().noneMatch(v -> v.state == Neighbours.Visit.SEEKING && v.camp.equals(info.camp)); // one band looking for land at a time
     }
 
@@ -415,16 +485,33 @@ public final class Settlements {
 
     /** Homes a new camp has: the shelters of the stages it finished, and the extra ones it put up. */
     static int homeCount(Settlement s) {
-        return (s.stage >= 2 ? 4 : s.stage >= 1 ? 2 : 0) + (s.stage >= 4 ? StageFour.HOUSES.length : 0) + (s.ware == null ? 0 : s.ware.extraHomes);
+        return homes(s).size() + (s.ware == null ? 0 : s.ware.extraHomes);
     }
 
-    /** The middle (floor) of home {@code i}: a stage shelter, then the extra ones. */
+    /**
+     * The homes that are not extras, in order: those that stood when a worldgen camp or village joined, else the stage-1
+     * shelters; then (not a village) the stage-2 shelters and the stage-4 houses. Camp-local spots are given as null-height
+     * positions in the camp's plane.
+     */
+    private static List<BlockPos> homes(Settlement s) {
+        List<BlockPos> out = new ArrayList<>(s.ware == null ? List.of() : s.ware.homes);
+        if (isVillage(s)) return out;
+        if (out.isEmpty() && s.stage >= 1) for (int i = 0; i < 2; i++) out.add(at(s, SHELTERS[i][0], SHELTERS[i][1]));
+        if (s.stage >= 2) for (int i = 2; i < SHELTERS.length; i++) out.add(at(s, SHELTERS[i][0], SHELTERS[i][1]));
+        if (s.stage >= 4) for (int[] h : StageFour.HOUSES) out.add(at(s, h[0], h[1]));
+        return out;
+    }
+
+    /** The middle (floor) of home {@code i}: one of {@link #homes}, then the extra ones. */
     static BlockPos homePos(ServerLevel level, Settlement s, int i) {
-        if (s.stage >= 4 && i >= SHELTERS.length) { // the houses come before the extra shelters (under a roof: no heightmap)
-            if (i < SHELTERS.length + StageFour.HOUSES.length) return at(s, StageFour.HOUSES[i - SHELTERS.length][0], StageFour.HOUSES[i - SHELTERS.length][1]);
-            i -= StageFour.HOUSES.length;
+        List<BlockPos> homes = homes(s);
+        if (i < homes.size()) {
+            BlockPos h = homes.get(i);
+            // the houses are roofed over: their floor is the camp's own height, not what the heightmap sees
+            boolean house = !isVillage(s) && s.stage >= 4 && i >= homes.size() - StageFour.HOUSES.length;
+            return house || s.ware != null && i < s.ware.homes.size() ? h : ground(level, s, h);
         }
-        int[] spot = i < SHELTERS.length ? SHELTERS[i] : EXTRA_HOMES[Math.min(i - SHELTERS.length, EXTRA_HOMES.length - 1)];
+        int[] spot = EXTRA_HOMES[Math.min(i - homes.size(), EXTRA_HOMES.length - 1)];
         return ground(level, s, at(s, spot[0], spot[1]));
     }
 
@@ -915,7 +1002,7 @@ public final class Settlements {
                     income(level, s, 1, 1);
                     income(level, s, 2, 1);
                     if (s.ware != null && s.ware.food < FOOD_CAP) // what the hunters, fishers and gatherers bring in, a little at a time
-                        s.ware.add(level, s, new ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get()));
+                        s.ware.add(level, s, new ItemStack(com.mechanical.wildlife.Wildlife.COOKED_VENISON_SCRAPS.get(), isVillage(s) ? 2 : 1));
                 }
                 data.setDirty();
             }
@@ -936,7 +1023,7 @@ public final class Settlements {
                 s.step = 0;
                 data.setDirty();
             }
-            int out = StageFour.WALL_R + 6;
+            int out = (isVillage(s) ? StageFour.VILLAGE_R : StageFour.WALL_R) + 6;
             if (s.ware != null && s.stage == 3 && s.ware.bigStart == 0 && s.plan.isEmpty() && fed(s) && s.stock[0] >= BIG_WOOD && s.stock[1] >= BIG_STONE
                     && level.hasChunksAt(s.centre.offset(-out, 0, -out), s.centre.offset(out, 0, out)))
                 startBig(level, data, s);
@@ -951,7 +1038,7 @@ public final class Settlements {
                 if (s.ware.hungry >= LEAVE_AFTER) leave(level, s, members);
                 Families.tick(level, data, s, members);
             }
-            if (s.hasFire() && now >= s.nextErrand && dayTime >= 2000 && dayTime < 7000) errand(level, data, s, members, now);
+            if (s.hasFire() && !wild(s) && now >= s.nextErrand && dayTime >= 2000 && dayTime < 7000) errand(level, data, s, members, now);
         }
     }
 

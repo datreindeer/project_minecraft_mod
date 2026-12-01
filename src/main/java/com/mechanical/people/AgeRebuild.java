@@ -151,6 +151,7 @@ public final class AgeRebuild {
 
     /** The same for a camp a tribe built (once its first stage stands and it is not halfway through a stage). */
     public static boolean update(ServerLevel level, Settlement s) {
+        if (Settlements.isVillage(s)) return false; // the village's own record rebuilds it; what its tribe built stays
         int r = Settlements.PALISADE_R + 2, x = s.centre.getX(), z = s.centre.getZ();
         if (!s.hasFire() || !level.hasChunksAt(x - r, z - r, x + r, z + r)) return false;
         boolean changed = false;

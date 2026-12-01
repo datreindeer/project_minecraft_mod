@@ -41,6 +41,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class StageFour {
     /** The outer wall's radius (the palisade is at Settlements.PALISADE_R = 10) and half its gate's width (3 wide). */
     public static final int WALL_R = 22, GATE_HALF = 1;
+    /** The outer wall of a worldgen Tribe Village, outside its palisade (TribeVillageStructure.WALL_R = 21). */
+    public static final int VILLAGE_R = 29;
     /** Wall torches on the inside face, by angle from the gate (degrees, toward the right); the one at {@link #UNLIT_AT} has burnt out. */
     static final int[] TORCHES = {32, 60, 125, 155, 205, 245, 300, 330};
     static final int UNLIT_AT = 60;
@@ -113,32 +115,39 @@ public final class StageFour {
      * go in together, Settlements.place), the outer wall, the houses, the storehouse, the craft spots and the paths.
      */
     static List<Placement> village(ServerLevel level, BlockPos c, Direction gate, DyeColor banner) {
-        List<Placement> out = new ArrayList<>(), pit = firePit(c, gate);
-        pit.removeIf(p -> p.state().isAir() || p.state().getBlock() instanceof FirePitBlock && p.state().getValue(FirePitBlock.PART) != 0);
-        pit.sort((a, b) -> Boolean.compare(!(a.state().getBlock() instanceof FirePitBlock), !(b.state().getBlock() instanceof FirePitBlock)));
-        out.addAll(pit);
-        out.addAll(outerWall(level, c, gate, banner));
+        List<Placement> out = fireFirst(c, gate);
+        out.addAll(outerWall(level, c, gate, banner, WALL_R));
         Direction front = gate.getCounterClockWise();
         for (int i = 0; i < HOUSES.length; i++) out.addAll(house(level, at(c, gate, HOUSES[i][0], HOUSES[i][1]), front, i == 1));
         out.addAll(storehouse(level, at(c, gate, -16, 0), gate));
         out.addAll(hideWorks(level, at(c, gate, -11, 11), Direction.EAST));
         out.addAll(knapping(level, at(c, gate, -11, -11), Direction.SOUTH));
-        out.addAll(path(level, c, gate));
+        out.addAll(path(level, c, gate, 2, WALL_R + 7));
         return out;
+    }
+
+    /**
+     * Stage 4 of a worldgen Tribe Village (it has its houses and stores already): the Fire Pit, and an outer wall outside its
+     * palisade, its gate on the side nearest the village's own, with a path out through it.
+     */
+    static List<Placement> aroundVillage(ServerLevel level, BlockPos c, Direction gate, DyeColor banner) {
+        List<Placement> out = fireFirst(c, gate);
+        out.addAll(outerWall(level, c, gate, banner, VILLAGE_R));
+        out.addAll(path(level, c, gate, VILLAGE_R - 4, VILLAGE_R + 7));
+        return out;
+    }
+
+    /** The Fire Pit's pieces, its north-west part first (it stands for all four), without the air and the other parts. */
+    private static List<Placement> fireFirst(BlockPos c, Direction gate) {
+        List<Placement> pit = firePit(c, gate);
+        pit.removeIf(p -> p.state().isAir() || p.state().getBlock() instanceof FirePitBlock && p.state().getValue(FirePitBlock.PART) != 0);
+        pit.sort((x, y) -> Boolean.compare(!(x.state().getBlock() instanceof FirePitBlock), !(y.state().getBlock() instanceof FirePitBlock)));
+        return pit;
     }
 
     /** Part {@code part} of the Fire Pit whose north-west part is at {@code corner}. */
     static BlockPos pitPart(BlockPos corner, int part) {
         return corner.offset(part & 1, 0, part >> 1);
-    }
-
-    /** Whether {@code p} is one of the spots of the loose stones round the stage-1 campfire. */
-    static boolean ringSpot(BlockPos c, Direction gate, BlockPos p) {
-        for (int[] o : RING) {
-            BlockPos r = at(c, gate, o[0], o[1]);
-            if (r.getX() == p.getX() && r.getZ() == p.getZ()) return true;
-        }
-        return false;
     }
 
     // ---- 1. the Fire Pit in place of the campfire ----
@@ -172,25 +181,24 @@ public final class StageFour {
         return x > 0 && Math.abs(z) <= GATE_HALF;
     }
 
-    private static boolean tower(int x, int z) {
-        return (x == WALL_R || x == WALL_R - 1) && Math.abs(z) >= 2 && Math.abs(z) <= 3;
+    private static boolean tower(int x, int z, int R) {
+        return (x == R || x == R - 1) && Math.abs(z) >= 2 && Math.abs(z) <= 3;
     }
 
-    static boolean wallCell(int x, int z) {
-        return Math.abs(Math.sqrt(x * x + z * z) - WALL_R) < 0.7 && !gateGap(x, z) && !tower(x, z);
+    private static boolean wallCell(int x, int z, int R) {
+        return Math.abs(Math.sqrt(x * x + z * z) - R) < 0.7 && !gateGap(x, z) && !tower(x, z, R);
     }
 
     /**
-     * The outer wall (radius {@link #WALL_R}): two courses of field stone laid on the ground of each column (so it steps up
+     * The outer wall (radius {@code R}): two courses of field stone laid on the ground of each column (so it steps up
      * and down with the land), then heavy upright logs 3-4 high (oak, every few a darker spruce) with sharpened tops. Field
      * stones bedded in the turf along its outer foot, stone buttresses here and there inside. A 3-wide gate between two
      * log towers (2x2, taller than the wall) joined by a double lintel and a breastwork, a bark roof over it, the tribe's
      * banner on the lintel. Torches on the towers and on posts outside the gate, and along the inside face; one burnt out.
      */
-    static List<Placement> outerWall(ServerLevel level, BlockPos c, Direction gate, DyeColor banner) {
+    static List<Placement> outerWall(ServerLevel level, BlockPos c, Direction gate, DyeColor banner, int R) {
         List<Placement> out = new ArrayList<>();
         Direction right = gate.getClockWise();
-        int R = WALL_R;
         // torches first, so the buttresses keep clear of them
         List<Placement> torches = new ArrayList<>();
         Set<Long> torchCols = new HashSet<>();
@@ -199,7 +207,7 @@ public final class StageFour {
             int ox = Math.abs(cx) >= Math.abs(cz) ? (int) Math.signum(cx) : 0, oz = ox == 0 ? (int) Math.signum(cz) : 0;
             for (double r = R - 0.6; r > R - 2.5; r -= 0.25) {
                 int x = (int) Math.round(r * cx), z = (int) Math.round(r * cz);
-                if (wallCell(x, z) || !wallCell(x + ox, z + oz)) continue;
+                if (wallCell(x, z, R) || !wallCell(x + ox, z + oz, R)) continue;
                 BlockPos w = ground(level, at(c, gate, x + ox, z + oz));
                 Direction in = ox != 0 ? (ox > 0 ? gate.getOpposite() : gate) : (oz > 0 ? right.getOpposite() : right);
                 BlockPos p = at(c, gate, x, z).atY(w.getY() + 3);
@@ -215,7 +223,7 @@ public final class StageFour {
                 double d = Math.sqrt(x * x + z * z);
                 BlockPos col = at(c, gate, x, z), g = ground(level, col);
                 int h = hash(col);
-                if (wallCell(x, z)) {
+                if (wallCell(x, z, R)) {
                     put(out, g, stone(g));
                     put(out, g.above(), stone(g.above()));
                     boolean spruce = h % 5 == 0;
@@ -238,7 +246,7 @@ public final class StageFour {
         for (int x = R - 1; x <= R; x++) {
             for (int z = -3; z <= 3; z++) {
                 BlockPos g = ground(level, at(c, gate, x, z));
-                if (tower(x, z)) {
+                if (tower(x, z, R)) {
                     put(out, g, stone(g));
                     put(out, g.above(), stone(g.above()));
                     for (int y = g.getY() + 2; y <= G + 8; y++) put(out, g.atY(y), log(hash(g) % 3 == 0, Direction.Axis.Y));
@@ -277,9 +285,9 @@ public final class StageFour {
     }
 
     /** A trodden path 3 wide from outside the outer gate to the Fire Pit (only over turf, never under a build). */
-    static List<Placement> path(ServerLevel level, BlockPos c, Direction gate) {
+    static List<Placement> path(ServerLevel level, BlockPos c, Direction gate, int from, int to) {
         List<Placement> out = new ArrayList<>();
-        for (int x = 2; x <= WALL_R + 7; x++) {
+        for (int x = from; x <= to; x++) {
             for (int z = -1; z <= 1; z++) {
                 BlockPos g = ground(level, at(c, gate, x, z)).below();
                 if (!level.getBlockState(g).is(Blocks.GRASS_BLOCK)) continue;
@@ -288,7 +296,7 @@ public final class StageFour {
             }
         }
         // worn ground round the Fire Pit
-        for (int x = -3; x <= 4; x++) {
+        for (int x = -3; x <= 4 && from <= 2; x++) {
             for (int z = -3; z <= 4; z++) {
                 BlockPos g = ground(level, at(c, gate, x, z)).below();
                 if (level.getBlockState(g).is(Blocks.GRASS_BLOCK) && hash(g) % 3 != 0)

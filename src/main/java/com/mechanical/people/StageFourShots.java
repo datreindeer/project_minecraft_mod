@@ -225,7 +225,7 @@ public final class StageFourShots {
         // stage 4
         List<Placement> four = new ArrayList<>();
         four.addAll(StageFour.firePit(c, GATE));
-        four.addAll(StageFour.outerWall(level, c, GATE, s.tribeInfo().baseColour()));
+        four.addAll(StageFour.outerWall(level, c, GATE, s.tribeInfo().baseColour(), StageFour.WALL_R));
         four.addAll(StageFour.house(level, StageFour.at(c, GATE, 0, 16), GATE.getCounterClockWise(), false));
         four.addAll(StageFour.house(level, StageFour.at(c, GATE, 0, -16), GATE.getCounterClockWise(), true));
         four.addAll(StageFour.storehouse(level, StageFour.at(c, GATE, -16, 0), GATE));
@@ -248,7 +248,7 @@ public final class StageFourShots {
             unlit = new double[] {l.getX() + in.getStepX() * 2.8 + side.getStepX() * 1.2, l.getY(), l.getZ() + in.getStepZ() * 2.8 + side.getStepZ() * 1.2, l.getX(), l.getY() + 0.3, l.getZ()};
             result.add("unlit torch at camp-local " + l);
         }
-        place(level, StageFour.path(level, c, GATE));
+        place(level, StageFour.path(level, c, GATE, 2, StageFour.WALL_R + 7));
         for (var p : BlockPos.betweenClosed(c.offset(-R, -2, -R), c.offset(R, 20, R)))
             if (level.getBlockEntity(p) instanceof BannerBlockEntity b) b.applyComponentsFromItemStack(s.tribeInfo().banner(level.registryAccess()));
         nature(level, R);

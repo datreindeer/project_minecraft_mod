@@ -103,6 +103,15 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     long bornDay = -1;
     /** The family's home in a camp with families (looked up now and then), or null. */
     private BlockPos familyHome;
+    /**
+     * Growing tribes phase 9: set by worldgen on the folk of a new Tribe Village (empty) or Tribe Camp (its tents), until
+     * their village or camp has joined the system ({@link Settlements#join}); null otherwise, and on all from before.
+     */
+    private java.util.List<BlockPos> founding;
+
+    public void setFounding(java.util.List<BlockPos> tents) {
+        founding = java.util.List.copyOf(tents);
+    }
     java.util.UUID parent;
 
     static final long ANGER_TICKS = Calendar.DAY, FOREVER = Long.MAX_VALUE;
@@ -783,6 +792,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     @Override
     public void aiStep() {
         super.aiStep();
+        if (founding != null && !level().isClientSide() && (tickCount + getId()) % 100 == 0 && Settlements.join(this, founding)) founding = null;
         if (level().isClientSide() && role() == TribeRole.OAK_LIGHTBEARER && getRandom().nextInt(3) == 0) {
             float yaw = yBodyRot * ((float) Math.PI / 180F);
             double fx = -Math.sin(yaw) * 0.55, fz = Math.cos(yaw) * 0.55, side = getRandom().nextBoolean() ? 0.3 : -0.3;
@@ -839,11 +849,13 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     Wall wall() {
         if (home == null || !(level() instanceof ServerLevel level)) return null;
         // looked up again now and then while there is none, or only the palisade (an outer wall may have gone up)
-        if (!home.equals(wallFor) || (wall == null || wall.radius() == Settlements.PALISADE_R) && tickCount % 200 == 0) {
+        if (!home.equals(wallFor) || (wall == null || wall.radius() == Settlements.PALISADE_R || wall.radius() == com.mechanical.worldgen.TribeVillageStructure.WALL_R) && tickCount % 200 == 0) {
             wallFor = home;
             var village = com.mechanical.worldgen.TribeVillageStructure.villageAt(level, home);
             Neighbours.Settlement s = village == null ? Settlements.of(this) : null;
-            wall = village != null ? new Wall(com.mechanical.worldgen.TribeVillageStructure.WALL_R, village.trailEnd(-1))
+            Neighbours.Settlement joined = village != null ? Neighbours.get(level).settlement(group()) : null;
+            wall = joined != null && joined.stage >= 4 ? new Wall(Settlements.radius(joined), joined.centre.relative(joined.gate, Settlements.radius(joined) + 2))
+                    : village != null ? new Wall(com.mechanical.worldgen.TribeVillageStructure.WALL_R, village.trailEnd(-1))
                     : s != null && s.stage >= 2 && s.centre.equals(home) ? new Wall(Settlements.radius(s), s.centre.relative(s.gate, Settlements.radius(s) + 2))
                     : null;
         }
@@ -1252,6 +1264,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("role", entityData.get(ROLE));
+        if (founding != null) output.store("founding", BlockPos.CODEC.listOf(), founding);
         if (!pack.isEmpty()) pack.storeAsItemList(output.list("pack", ItemStack.CODEC));
         if (isBaby()) {
             output.putBoolean("child", true);
@@ -1281,6 +1294,7 @@ public class Tribesperson extends PathfinderMob implements Merchant, RangedAttac
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         entityData.set(ROLE, input.getIntOr("role", 0));
+        founding = input.read("founding", BlockPos.CODEC.listOf()).orElse(null);
         pack.fromItemList(input.listOrEmpty("pack", ItemStack.CODEC));
         entityData.set(CHILD, input.getBooleanOr("child", false));
         bornDay = input.getLongOr("born_day", -1);

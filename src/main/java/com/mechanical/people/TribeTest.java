@@ -82,6 +82,7 @@ public final class TribeTest {
     private static final ResourceKey<Consumer<GameTestHelper>> MINER = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_miner"));
     private static final ResourceKey<Consumer<GameTestHelper>> WAREHOUSE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_warehouse"));
     private static final ResourceKey<Consumer<GameTestHelper>> BIG_VILLAGE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_big_village"));
+    private static final ResourceKey<Consumer<GameTestHelper>> JOIN = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_join"));
     private static final ResourceKey<Consumer<GameTestHelper>> SWIM = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_swim"));
     private static final int C = 20, WALL = 6; // the ring's centre (relative x, z) and radius in tribe_gate
 
@@ -96,6 +97,7 @@ public final class TribeTest {
         TEST_FUNCTIONS.register("tribe_miner", () -> TribeTest::miner);
         TEST_FUNCTIONS.register("tribe_warehouse", () -> TribeTest::warehouse);
         TEST_FUNCTIONS.register("tribe_big_village", () -> TribeTest::bigVillage);
+        TEST_FUNCTIONS.register("tribe_join", () -> TribeTest::join);
     }
 
     static void init(IEventBus modEventBus) {
@@ -123,6 +125,7 @@ public final class TribeTest {
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 40, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_warehouse"), new FunctionGameTestInstance(WAREHOUSE, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_big_village"), new FunctionGameTestInstance(BIG_VILLAGE, com.mechanical.TestArea.of(env, 40, true)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_join"), new FunctionGameTestInstance(JOIN, com.mechanical.TestArea.of(env, 40, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_swim"), new FunctionGameTestInstance(SWIM,
                 new TestData<>(env, Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 600, 0, true, Rotation.NONE, false, 1, 1, false, 24)));
     }
@@ -612,6 +615,51 @@ public final class TribeTest {
                 h.succeed();
             } finally {
                 data.settlements.remove(s);
+            }
+        });
+    }
+
+    /** Growing tribes phase 9: a worldgen Tribe Camp and Tribe Village join the system, once, with their own homes. */
+    private static void join(GameTestHelper h) {
+        guarded(h, () -> {
+            ServerLevel level = h.getLevel();
+            for (int x = -16; x <= 32; x++)
+                for (int z = -16; z <= 32; z++) h.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK.defaultBlockState());
+            BlockPos c = h.absolutePos(new BlockPos(8, 1, 8));
+            Neighbours data = Neighbours.get(level);
+            UUID camp = keenTribe("joining camp"), town = keenTribe("joining village");
+            try {
+                level.setBlock(c, Blocks.CAMPFIRE.defaultBlockState(), 3);
+                level.setBlock(c.east(2), com.mechanical.Mechanical.LOOSE_STONE.get().defaultBlockState(), 3);
+                List<BlockPos> tents = List.of(c.north(5), c.south(5), c.west(5));
+                Tribesperson t = h.spawn(People.TRIBESPERSON.get(), new BlockPos(9, 1, 9));
+                t.setup(TribeRole.ELDER, c, camp, false);
+                h.assertTrue(Settlements.join(t, tents), "the camp joins where its ground is loaded");
+                Neighbours.Settlement s = data.settlement(camp);
+                h.assertTrue(s != null && s.stage == 1 && s.ware != null && !Settlements.isVillage(s) && !s.plan.isEmpty(), "a Tribe Camp joins at stage 1");
+                h.assertTrue(s.ware.chest.isPresent() && s.stock[0] > 0 && s.ware.food > 0, "with a chest of stores and food");
+                h.assertTrue(Settlements.homeCount(s) == 3 && Settlements.homePos(level, s, 2).equals(c.west(5)), "its tents are its homes");
+                h.assertTrue(s.built.contains(c.asLong()) && s.built.contains(c.east(2).asLong()), "the fire and its stones are its own");
+                Settlements.join(t, tents);
+                h.assertTrue(data.settlements.stream().filter(o -> o.tribe.equals(camp)).count() == 1, "only once");
+
+                List<BlockPos> huts = List.of(c.north(12), c.south(12), c.west(12), c.east(12));
+                Neighbours.Settlement v = Settlements.join(level, data, town, c, Direction.EAST, huts, true);
+                h.assertTrue(v.stage == 3 && Settlements.isVillage(v) && Settlements.radius(v) == com.mechanical.worldgen.TribeVillageStructure.WALL_R,
+                        "a Tribe Village joins as if its palisade were done");
+                h.assertTrue(Settlements.homeCount(v) == 4, "its huts are its homes");
+                Settlements.startBig(level, data, v);
+                double far = v.plan.stream().mapToDouble(p -> Math.hypot(p.pos().getX() - c.getX(), p.pos().getZ() - c.getZ())).filter(d -> d > 3).min().orElse(0);
+                h.assertTrue(far > com.mechanical.worldgen.TribeVillageStructure.WALL_R + 2 && v.plan.size() > 500
+                                && v.plan.stream().noneMatch(p -> p.state().is(com.mechanical.Mechanical.FURRED_STRAW_BED.get())),
+                        "stage 4 of a village is the Fire Pit and a wall outside its palisade: nearest " + far + ", " + v.plan.size() + " blocks");
+                var ops = level.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+                Neighbours.Settlement saved = Neighbours.Settlement.CODEC.parse(ops, Neighbours.Settlement.CODEC.encodeStart(ops, v).getOrThrow()).getOrThrow();
+                h.assertTrue(saved.ware.village && saved.ware.homes.equals(huts), "village and homes survive saving");
+                t.discard();
+                h.succeed();
+            } finally {
+                data.settlements.removeIf(o -> o.tribe.equals(camp) || o.tribe.equals(town));
             }
         });
     }

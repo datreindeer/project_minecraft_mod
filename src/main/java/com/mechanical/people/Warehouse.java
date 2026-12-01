@@ -52,6 +52,9 @@ public final class Warehouse {
     public int extraHomes;
     /** Phase 8: the day the stage-4 build began, plus one; 0 before it. */
     long bigStart;
+    /** Phase 9: a worldgen Tribe Village that joined (its own palisade and huts), and the homes that stood when it did. */
+    boolean village;
+    final List<BlockPos> homes = new ArrayList<>();
     public final List<Neighbours.Placement> extra;
     /** What the chest held when last read, by kind. Not saved: rebuilt from the saved count. */
     private int[] inChest;
@@ -89,9 +92,13 @@ public final class Warehouse {
             Families.Family.CODEC.listOf().optionalFieldOf("families", List.of()).forGetter(w -> w.families),
             Codec.INT.optionalFieldOf("extra_homes", 0).forGetter(w -> w.extraHomes),
             Neighbours.Placement.CODEC.listOf().optionalFieldOf("extra", List.of()).forGetter(w -> w.extra),
-            Codec.LONG.optionalFieldOf("big_start", 0L).forGetter(w -> w.bigStart)).apply(i, (v, c, b, wo, g, f, p, m, h, fa, eh, ex, big) -> {
+            Codec.LONG.optionalFieldOf("big_start", 0L).forGetter(w -> w.bigStart),
+            Codec.BOOL.optionalFieldOf("village", false).forGetter(w -> w.village),
+            BlockPos.CODEC.listOf().optionalFieldOf("homes", List.of()).forGetter(w -> w.homes)).apply(i, (v, c, b, wo, g, f, p, m, h, fa, eh, ex, big, village, homes) -> {
                 Warehouse w = new Warehouse(v, c, b, wo, g, f, p, m, h, fa, eh, ex);
                 w.bigStart = big;
+                w.village = village;
+                w.homes.addAll(homes);
                 return w;
             }));
 

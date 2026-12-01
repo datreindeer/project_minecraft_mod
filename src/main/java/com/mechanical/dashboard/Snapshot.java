@@ -174,7 +174,8 @@ public final class Snapshot {
     }
 
     /** /api/npc-tribes: every NPC tribe village the mod tracks (worldgen Tribe Villages and the camps tribes build by player camps), with each player tribe's standing.
-     * People are counted only where the village is loaded (null otherwise); stage and stock exist only for camps. Worldgen Tribe Camps are not tracked yet.
+     * People are counted only where the village is loaded (null otherwise); stage and stock exist for camps and for villages that joined the growing tribes.
+     * Worldgen Tribe Camps from before that are not tracked.
      * {@code mapId} is the village's id in /api/map's tribeVillages.
      */
     public static String npcTribes(MinecraftServer server) {
@@ -182,17 +183,34 @@ public final class Snapshot {
         List<Clans.Clan> clans = List.copyOf(Clans.get(server).all());
         List<? extends com.mechanical.people.Tribesperson> people = overworld.getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(com.mechanical.people.Tribesperson.class), e -> e.isAlive() && e.group() != null);
         JsonArray out = new JsonArray();
-        for (AgeRebuild.Village v : AgeRebuild.Villages.get(overworld).villages)
-            out.add(npcTribe(overworld, clans, people, v.tribe, v.centre, TribeVillageStructure.WALL_R + 2, "village", v.age, null, null, "npc:" + v.centre.asLong()));
-        for (Neighbours.Settlement s : Neighbours.get(overworld).settlements) {
+        Neighbours neighbours = Neighbours.get(overworld);
+        for (AgeRebuild.Village v : AgeRebuild.Villages.get(overworld).villages) {
+            Neighbours.Settlement s = neighbours.settlement(v.tribe); // a village that joined the growing tribes
+            JsonObject o = npcTribe(overworld, clans, people, v.tribe, v.centre, villageRadius(neighbours, v) + 2, "village", v.age,
+                    s == null ? null : s.stage, s == null ? null : s.stock, "npc:" + v.centre.asLong());
+            if (s != null) addFood(o, s);
+            out.add(o);
+        }
+        for (Neighbours.Settlement s : neighbours.settlements) {
+            if (Settlements.isVillage(s)) continue; // listed with the villages
             JsonObject o = npcTribe(overworld, clans, people, s.tribe, s.centre, Settlements.radius(s) + 2, "camp", s.age, s.stage, s.stock, "camp:" + s.centre.asLong());
-            if (s.ware != null) { // growing tribes: food in store and what growing needs
-                o.addProperty("food", s.ware.food);
-                o.addProperty("foodNeed", Settlements.FOOD_DAYS * Math.max(1, s.ware.people));
-            }
+            addFood(o, s);
             out.add(o);
         }
         return out.toString();
+    }
+
+    /** Growing tribes: food in store and what growing needs. */
+    private static void addFood(JsonObject o, Neighbours.Settlement s) {
+        if (s.ware == null) return;
+        o.addProperty("food", s.ware.food);
+        o.addProperty("foodNeed", Settlements.FOOD_DAYS * Math.max(1, s.ware.people));
+    }
+
+    /** A village's land: its palisade, or the outer wall it has raised. */
+    private static int villageRadius(Neighbours neighbours, AgeRebuild.Village v) {
+        Neighbours.Settlement s = neighbours.settlement(v.tribe);
+        return s == null ? TribeVillageStructure.WALL_R : Settlements.radius(s);
     }
 
     private static JsonObject npcTribe(ServerLevel level, List<Clans.Clan> clans, List<? extends com.mechanical.people.Tribesperson> people, UUID id, BlockPos centre, int r,
@@ -404,19 +422,21 @@ public final class Snapshot {
         // NPC tribe villages, from the record AgeRebuild keeps of them: their land is what clan.Lands announces, in whole chunks
         JsonArray npc = new JsonArray();
         for (AgeRebuild.Village v : AgeRebuild.Villages.get(overworld).villages) {
-            Set<Long> land = seen == null ? null : seen.of(circle(v.centre, TribeVillageStructure.WALL_R + 2));
+            int vr = villageRadius(Neighbours.get(overworld), v) + 2;
+            Set<Long> land = seen == null ? null : seen.of(circle(v.centre, vr));
             if (land != null && land.isEmpty()) continue;
             Tribe t = Tribe.of(v.tribe);
             JsonObject j = new JsonObject();
             j.addProperty("id", "npc:" + (seen == null ? v.centre.asLong() : npc.size())); // the centre may be unexplored: never in a player's id
             j.addProperty("name", tribeName(t));
             j.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
-            j.add("rings", json(land == null ? NPC_OUTLINES.computeIfAbsent(v.centre, c -> Outline.of(circle(c, TribeVillageStructure.WALL_R + 2))) : Outline.of(land)));
+            j.add("rings", json(land == null ? NPC_OUTLINES.computeIfAbsent(v.centre.atY(vr), c -> Outline.of(circle(v.centre, vr))) : Outline.of(land)));
             j.add("label", point(land == null || seen.at(v.centre.getX(), v.centre.getZ()) ? new int[] {v.centre.getX(), v.centre.getZ()} : label(land)));
             npc.add(j);
         }
         // a tribe's camp built by a player camp (Neighbours.Settlement): its palisade ring, in its tribe's colour
         for (Neighbours.Settlement s : Neighbours.get(overworld).settlements) {
+            if (Settlements.isVillage(s)) continue; // drawn with the villages
             int r = Settlements.radius(s) + 2;
             Set<Long> land = seen == null ? null : seen.of(circle(s.centre, r));
             if (land != null && land.isEmpty()) continue;
@@ -425,7 +445,7 @@ public final class Snapshot {
             j.addProperty("id", "camp:" + (seen == null ? s.centre.asLong() : npc.size())); // the centre may be unexplored: never in a player's id
             j.addProperty("name", tribeName(t));
             j.addProperty("colour", String.format("#%06x", t.baseColour().getTextureDiffuseColor() & 0xFFFFFF));
-            j.add("rings", json(land == null ? CAMP_OUTLINES.computeIfAbsent(s.centre.atY(r), c -> Outline.of(circle(c, r))) : Outline.of(land)));
+            j.add("rings", json(land == null ? CAMP_OUTLINES.computeIfAbsent(s.centre.atY(r), c -> Outline.of(circle(s.centre, r))) : Outline.of(land)));
             j.add("label", point(land == null || seen.at(s.centre.getX(), s.centre.getZ()) ? new int[] {s.centre.getX(), s.centre.getZ()} : label(land)));
             npc.add(j);
         }

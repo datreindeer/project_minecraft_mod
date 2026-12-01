@@ -2425,6 +2425,11 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   **förråd** (lagret rymmer dubbelt så mycket), en plats för hudarbete, en för flintslagning och upptrampade stigar. Stammens
   mark (även på webbsidans karta) följer muren, och vägar till byn börjar utanför den. Spelares block lämnas, den platsen byggs
   inte. Meddelande när bygget börjar och när byn står. Framsteget *A Village of Their Own*.
+- **Byar och läger från världsgeneratorn (sedan v0.269.0):** **nygenererade** Tribe Villages och Tribe Camps går in i samma
+  system (lager med kista, mat, familjer och barn) första gången de laddas. En **Tribe Camp** börjar som steg 1 och växer som
+  ett grannläger; familjerna bor i lägrets egna tält. En **Tribe Village** räknas som steg 3 (palissaden står) med sina egna
+  sju hem, och dess steg 4 är en **Fire Pit** och en **yttre mur (radie 29)** utanför palissaden, med porten åt samma
+  väderstreck som byns egen. Byar och läger som redan fanns i världen påverkas inte. Hunting Bands och Fishing Camps växer inte.
 - **Stammarnas inriktning (sedan v0.258.0):** varje stam är bäst på något, fast för stammen: **Woodworkers** (Rough Logs,
   Firewood, bark, Sticks, Bark Basket), **Stoneworkers** (flint, Stone/Granite/Diorite/Andesite Chunks, stenverktyg),
   **Hunters** (kött, hudar, sena, Flint Spear, Crude Bow, Fur Hood, jerky, Bone Arrows), **Fishers** (Whole Cod/Salmon,
