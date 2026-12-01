@@ -10622,5 +10622,141 @@
   "enchanting_table": {
     "text": "Cannot be used: vanilla XP is gone (see the **Skills** screen, K). Enchanting will come with the Magic skill.",
     "vanilla": true
+  },
+  "husk_marrow": {
+    "text": "Marrow from the dead of the Rift. A magic material (uses come later). Only found in the Rift.",
+    "category": "materials"
+  },
+  "sunless_ash": {
+    "text": "Ash that never quite cools. A magic material (uses come later). Only found in the Rift.",
+    "category": "materials"
+  },
+  "ichor_clot": {
+    "text": "Clotted Ichor. A magic material (uses come later). Only found in the Rift.",
+    "category": "materials"
+  },
+  "wraith_thread": {
+    "text": "Pale thread left by the chain wraiths. For magic and armour (uses come later). Only in the Rift.",
+    "category": "materials"
+  },
+  "shackle_iron": {
+    "text": "A burst link of black iron. A weapon material (uses come later). Only found in the Rift.",
+    "category": "materials"
+  },
+  "runed_shard": {
+    "text": "A stone shard with a glowing rune. For magic and staffs (uses come later). Only in the Rift.",
+    "category": "materials"
+  },
+  "umbrite_ingot": {
+    "text": "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and the Sunless armour on an anvil. It cannot be melted or forged yet. 9 [[umbrite_nugget]] ↔ 1.",
+    "category": "materials"
+  },
+  "umbrite_nugget": {
+    "text": "A ninth of an [[umbrite_ingot]].",
+    "category": "materials"
+  },
+  "thirsting_blade": {
+    "text": "A **unique** sword (8 damage). Heals you by a quarter of the damage it deals. Durability 3200, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "gaolbreaker": {
+    "text": "A **unique** axe (11 damage). Every hit drags the enemy toward you. Durability 3200, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "eyepiercer": {
+    "text": "A **unique** spear. Those it hits glow through walls and are weakened for 8 s. Durability 3200, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "cinder_staff": {
+    "text": "A **unique** magic staff. Right-click: sets the creature you look at (16 blocks) ablaze, 5 magic damage and 6 s of fire. 3 s cooldown, 250 uses, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "chain_staff": {
+    "text": "A **unique** magic staff. Right-click: drags the creature you look at (20 blocks) to you and slows it, 2 magic damage. 5 s cooldown, 250 uses, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "sunless_staff": {
+    "text": "A **unique** magic staff. Right-click: the Eye's gaze burns the creature you look at (32 blocks), 12 magic damage, glowing and blinded. 8 s cooldown, 150 uses, repaired with [[umbrite_ingot]].",
+    "category": "tools"
+  },
+  "sunless_hood": {
+    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "category": "armor"
+  },
+  "sunless_cuirass": {
+    "text": "A **unique** armour piece (8 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "category": "armor"
+  },
+  "sunless_greaves": {
+    "text": "A **unique** armour piece (6 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "category": "armor"
+  },
+  "sunless_sabatons": {
+    "text": "A **unique** armour piece (3 armour, toughness 3). With all four Sunless pieces worn, Darkness, Blindness and Wither take no hold. Repaired with [[umbrite_ingot]].",
+    "category": "armor"
+  },
+  "bleedstone": {
+    "text": "A gem only found in the Rift. Cut from [[rough_bleedstone]] and set in a ring or necklace: attack damage (stronger than ordinary gems).",
+    "category": "materials"
+  },
+  "rough_bleedstone": {
+    "text": "An uncut stone from the Rift. Cut on the [[lapidary_wheel]] into [[bleedstone]], at least Sand (tier 2).",
+    "category": "materials"
+  },
+  "flawed_bleedstone": {
+    "text": "A [[bleedstone]] that cracked on the [[lapidary_wheel]].",
+    "category": "materials"
+  },
+  "flawless_bleedstone": {
+    "text": "A flawless [[bleedstone]]. Gives a far larger bonus in jewellery.",
+    "category": "materials"
+  },
+  "duskglass": {
+    "text": "A gem only found in the Rift. Cut from [[rough_duskglass]] and set in a ring or necklace: movement speed (stronger than ordinary gems).",
+    "category": "materials"
+  },
+  "rough_duskglass": {
+    "text": "An uncut stone from the Rift. Cut on the [[lapidary_wheel]] into [[duskglass]], at least [[garnet_grit]] (tier 3).",
+    "category": "materials"
+  },
+  "flawed_duskglass": {
+    "text": "A [[duskglass]] that cracked on the [[lapidary_wheel]].",
+    "category": "materials"
+  },
+  "flawless_duskglass": {
+    "text": "A flawless [[duskglass]]. Gives a far larger bonus in jewellery.",
+    "category": "materials"
+  },
+  "grave_onyx": {
+    "text": "A gem only found in the Rift. Cut from [[rough_grave_onyx]] and set in a ring or necklace: armour toughness (stronger than ordinary gems).",
+    "category": "materials"
+  },
+  "rough_grave_onyx": {
+    "text": "An uncut stone from the Rift. Cut on the [[lapidary_wheel]] into [[grave_onyx]], at least [[corundum_grit]] (tier 4).",
+    "category": "materials"
+  },
+  "flawed_grave_onyx": {
+    "text": "A [[grave_onyx]] that cracked on the [[lapidary_wheel]].",
+    "category": "materials"
+  },
+  "flawless_grave_onyx": {
+    "text": "A flawless [[grave_onyx]]. Gives a far larger bonus in jewellery.",
+    "category": "materials"
+  },
+  "eyestone": {
+    "text": "A gem only found in the Rift. Cut from [[rough_eyestone]] and set in a ring or necklace: max health (stronger than ordinary gems).",
+    "category": "materials"
+  },
+  "rough_eyestone": {
+    "text": "An uncut stone from the Rift. Cut on the [[lapidary_wheel]] into [[eyestone]], at least [[diamond_dust]] (tier 5).",
+    "category": "materials"
+  },
+  "flawed_eyestone": {
+    "text": "A [[eyestone]] that cracked on the [[lapidary_wheel]].",
+    "category": "materials"
+  },
+  "flawless_eyestone": {
+    "text": "A flawless [[eyestone]]. Gives a far larger bonus in jewellery.",
+    "category": "materials"
   }
 }

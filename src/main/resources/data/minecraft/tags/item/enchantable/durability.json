@@ -28,6 +28,9 @@
     "mechanical:iron_needle",
     "mechanical:iron_quarry_hammer",
     "mechanical:steel_smithing_hammer",
-    "mechanical:steel_crossbow"
+    "mechanical:steel_crossbow",
+    "mechanical:cinder_staff",
+    "mechanical:chain_staff",
+    "mechanical:sunless_staff"
   ]
 }

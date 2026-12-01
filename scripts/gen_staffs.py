@@ -128,28 +128,29 @@ DISPLAY = {
     "firstperson_righthand": {"rotation": [0, -90, 8], "translation": [1.5, -2, 0], "scale": [0.6, 0.6, 0.6]},
     "firstperson_lefthand": {"rotation": [0, 90, -8], "translation": [1.5, -2, 0], "scale": [0.6, 0.6, 0.6]},
 }
-NAMES = {"walking_staff": "Walking Staff", "elders_staff": "Elder's Staff"}
+if __name__ == "__main__":
+    NAMES = {"walking_staff": "Walking Staff", "elders_staff": "Elder's Staff"}
 
-tex = A / "textures/item"
-tex.mkdir(parents=True, exist_ok=True)
-icon(False).save(tex / "walking_staff.png")
-icon(True).save(tex / "elders_staff.png")
-parts().save(tex / "staff_parts.png")
+    tex = A / "textures/item"
+    tex.mkdir(parents=True, exist_ok=True)
+    icon(False).save(tex / "walking_staff.png")
+    icon(True).save(tex / "elders_staff.png")
+    parts().save(tex / "staff_parts.png")
 
-lang_path = A / "lang/en_us.json"
-lang = json.loads(lang_path.read_text(encoding="utf-8"))
-for item, elements in MODELS.items():
-    write(A / f"models/item/{item}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": M + "item/" + item}})
-    write(A / f"models/item/{item}_in_hand.json", {"textures": {"parts": M + "item/staff_parts", "particle": M + "item/" + item},
-                                                   "elements": elements, "display": DISPLAY})
-    write(A / f"items/{item}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
-        "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": M + "item/" + item}}],
-        "fallback": {"type": "minecraft:model", "model": M + "item/" + item + "_in_hand"}}})
-    lang[f"item.mechanical.{item}"] = NAMES[item]
-lang_path.write_text(json.dumps(lang, indent=2) + "\n", encoding="utf-8")
+    lang_path = A / "lang/en_us.json"
+    lang = json.loads(lang_path.read_text(encoding="utf-8"))
+    for item, elements in MODELS.items():
+        write(A / f"models/item/{item}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": M + "item/" + item}})
+        write(A / f"models/item/{item}_in_hand.json", {"textures": {"parts": M + "item/staff_parts", "particle": M + "item/" + item},
+                                                       "elements": elements, "display": DISPLAY})
+        write(A / f"items/{item}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+            "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": {"type": "minecraft:model", "model": M + "item/" + item}}],
+            "fallback": {"type": "minecraft:model", "model": M + "item/" + item + "_in_hand"}}})
+        lang[f"item.mechanical.{item}"] = NAMES[item]
+    lang_path.write_text(json.dumps(lang, indent=2) + "\n", encoding="utf-8")
 
-write(D / "mechanical/recipe/walking_staff.json", {"type": "minecraft:crafting_shaped", "category": "equipment",
-    "pattern": ["R", "T", "R"], "key": {"R": M + "tool_rod", "T": M + "twine"}, "result": {"id": M + "walking_staff", "count": 1}})
-write(D / "mechanical/recipe/elders_staff.json", {"type": "minecraft:crafting_shaped", "category": "equipment",
-    "pattern": ["FBF", " S "], "key": {"F": "minecraft:feather", "B": "minecraft:bone", "S": M + "walking_staff"},
-    "result": {"id": M + "elders_staff", "count": 1}})
+    write(D / "mechanical/recipe/walking_staff.json", {"type": "minecraft:crafting_shaped", "category": "equipment",
+        "pattern": ["R", "T", "R"], "key": {"R": M + "tool_rod", "T": M + "twine"}, "result": {"id": M + "walking_staff", "count": 1}})
+    write(D / "mechanical/recipe/elders_staff.json", {"type": "minecraft:crafting_shaped", "category": "equipment",
+        "pattern": ["FBF", " S "], "key": {"F": "minecraft:feather", "B": "minecraft:bone", "S": M + "walking_staff"},
+        "result": {"id": M + "elders_staff", "count": 1}})

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mechanical:umbrite_ingot"
+  ],
+  "result": {
+    "id": "mechanical:umbrite_nugget",
+    "count": 9
+  }
+}

@@ -2721,6 +2721,32 @@ def criterion_spec(tab, aid, name, c):
     return "@quests.mechanical.criterion." + name
 
 
+# ---------------------------------------------------------------- The Rift tab (TODO #19): the items found only there
+TABS["rift"] = ("minecraft:block/blackstone", [
+    ("root", None, "runed_shard", T, "The Rift",
+     "Whatever you carry out of the Rift is found nowhere else. Bring home any of its materials", has("#rift_materials")),
+    ("all_materials", "root", "wraith_thread", G, "Spoils of the Rift",
+     "Gather all six Rift materials: Husk Marrow, Sunless Ash, Ichor Clot, Wraith Thread, Shackle Iron and a Runed Shard",
+     has_all("husk_marrow", "sunless_ash", "ichor_clot", "wraith_thread", "shackle_iron", "runed_shard")),
+    ("rough_gem", "root", "rough_bleedstone", T, "Stones That Bleed",
+     "Find a rough gem in the Rift: Bleedstone, Duskglass, Grave Onyx or Eyestone", has("#rift_rough_gems")),
+    ("cut_gem", "rough_gem", "duskglass", G, "Dark Facets",
+     "Cut a Rift gem on the Lapidary Wheel: the further in it was found, the harder the abrasive. Set it in jewellery",
+     has("#rift_gems")),
+    ("eyestone", "cut_gem", "eyestone", C, "It Looks Back", "Cut an Eyestone with Diamond Dust", has("eyestone")),
+    ("umbrite", "root", "umbrite_ingot", G, "Umbrite", "Find the Rift's own metal: rare. It mends what else you may find there",
+     has("umbrite_ingot", "umbrite_nugget")),
+    ("weapon", "umbrite", "thirsting_blade", C, "Armed by the Dark",
+     "Find one of the unique weapons: the Thirsting Blade, Gaolbreaker or Eyepiercer. Very rare",
+     has("thirsting_blade", "gaolbreaker", "eyepiercer")),
+    ("staff", "umbrite", "sunless_staff", C, "Borrowed Power",
+     "Find a magic staff of the Rift and right-click while looking at a foe. Very rare", has("#rift_staffs")),
+    ("sunless_set", "umbrite", "sunless_hood", C, "Sunless",
+     "Gather the whole Sunless armour. Worn together, no darkness, blindness or withering takes hold",
+     has_all("sunless_hood", "sunless_cuirass", "sunless_greaves", "sunless_sabatons")),
+])
+
+
 def build():
     chapters = []
     out_root = D / "mechanical/advancement"
