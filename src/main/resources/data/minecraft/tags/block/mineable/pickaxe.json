@@ -654,6 +654,14 @@
     "mechanical:watch_beacon",
     "mechanical:watcher_stone",
     "mechanical:eyevein_stone",
-    "mechanical:corrupted_stone"
+    "mechanical:corrupted_stone",
+    "mechanical:limestone_speleothem",
+    "mechanical:rock_salt_speleothem",
+    "mechanical:chalk_speleothem",
+    "mechanical:soapstone_speleothem",
+    "mechanical:shale_speleothem",
+    "mechanical:basalt_speleothem",
+    "mechanical:limestone_fossil",
+    "mechanical:shale_fossil"
   ]
 }

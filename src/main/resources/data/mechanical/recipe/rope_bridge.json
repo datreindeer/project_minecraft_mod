@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "C C",
+    "SSS"
+  ],
+  "key": {
+    "C": "mechanical:cordage",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "result": {
+    "id": "mechanical:rope_bridge",
+    "count": 3
+  }
+}

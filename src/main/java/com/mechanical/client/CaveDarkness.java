@@ -21,6 +21,11 @@ public final class CaveDarkness {
     /** Dev only: CaveShots turns the effect off for before/after pictures. */
     public static boolean harnessOff;
 
+    /** Under ground by CaveDark's rule (the ambience follows it, whether or not the darkness is shown). */
+    public static boolean underground() {
+        return underground;
+    }
+
     public static float strength() {
         return harnessOff ? 0 : CaveDark.strength(fade);
     }

@@ -11148,5 +11148,57 @@
   },
   "rift_chain_winch": {
     "text": "Chain Winch: works the Rift's chain lift. One by the arrival, one before the Keep Gate. Loosed from above, then runs for the tribe for good. Unbreakable."
+  },
+  "limestone_speleothem": {
+    "text": "A limestone stalactite/stalagmite (Limestone Caverns, Bone Caves; see `docs/caves.md`). Shaped like dripstone (base, middle, tip) but it **never grows or falls**: without its rock it breaks. The tip drips water. Pickaxe; place it against a ceiling or a floor.",
+    "category": "blocks"
+  },
+  "rock_salt_speleothem": {
+    "text": "A rock salt stalactite/stalagmite (Salt Caves). Like [[limestone_speleothem]].",
+    "category": "blocks"
+  },
+  "chalk_speleothem": {
+    "text": "A chalk stalactite/stalagmite (Ochre Caves). Like [[limestone_speleothem]].",
+    "category": "blocks"
+  },
+  "soapstone_speleothem": {
+    "text": "A soapstone stalactite/stalagmite (Soapstone Grottos). Like [[limestone_speleothem]].",
+    "category": "blocks"
+  },
+  "shale_speleothem": {
+    "text": "A shale stalactite/stalagmite (Galena Seams). Like [[limestone_speleothem]].",
+    "category": "blocks"
+  },
+  "basalt_speleothem": {
+    "text": "A basalt stalactite/stalagmite (Magma Vents). Like [[limestone_speleothem]], but dry.",
+    "category": "blocks"
+  },
+  "limestone_fossil": {
+    "text": "An ammonite or a fish in the limestone, in the walls of the Limestone Caverns and Bone Caves. Pickaxe: 1-3 Bone, 0-2 Bone Meal and an 8 % chance of an [[ammonite_fossil]]. Silk Touch gives the block.",
+    "category": "blocks"
+  },
+  "shale_fossil": {
+    "text": "A fossil in shale (Galena Seams). Like [[limestone_fossil]].",
+    "category": "blocks"
+  },
+  "ammonite_fossil": {
+    "text": "A whole ammonite from a Fossil block (8 % per block), sometimes in an offering pot deep in the caves. A trophy, stacks to 16. Advancement *Older Than Bones*.",
+    "category": "materials"
+  },
+  "rope_bridge": {
+    "text": "A bridge of planks on two ropes, with hand lines and posts at the ends. The world spans them over chasms (2-9 blocks wide, 10+ deep), sometimes cutting a passage on to the next cave; it sags toward the middle. Recipe: `[Cordage][ ][Cordage]` / `[slab][slab][slab]` (wooden slabs) makes 3. Placed along your view, needs nothing under it. Axe.",
+    "category": "blocks"
+  },
+  "cave_oyster": {
+    "text": "A cave mushroom of the shallow caves: pale, semicircular shelves growing out of the cave wall in clusters (like bracket fungi). **Edible raw** (2 hunger); roasts on a Campfire into [[roasted_mushrooms]], can be dried. Picked like the forest mushrooms (always with a knife, half the time by hand).",
+    "category": "food"
+  },
+  "pale_inkcap": {
+    "text": "A cave mushroom at middle depth: white shaggy bells with black inky rims. **Raw it makes you sick and hungry**, roasted it is fine ([[roasted_mushrooms]]).",
+    "category": "food"
+  },
+  "ghost_cap": {
+    "text": "A cave mushroom deep down (below y -15): small translucent blue-green caps that **glow faintly** (light 3). **Poisonous** (Poison, Blindness); can't be roasted.",
+    "category": "food"
   }
 }

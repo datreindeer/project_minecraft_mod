@@ -1,0 +1,131 @@
+{
+  "parent": "mechanical:wilderness/cave_limestone_caverns",
+  "criteria": {
+    "in_hall": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:all_of",
+          "terms": [
+            {
+              "type": "minecraft:entity_properties",
+              "entity": "this",
+              "predicate": {
+                "minecraft:location": {
+                  "position": {
+                    "y": {
+                      "max": 30
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "predicate": {
+                "can_see_sky": false
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "offsetX": 0,
+              "offsetY": 6,
+              "offsetZ": 0,
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:air"
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "offsetX": 0,
+              "offsetY": 10,
+              "offsetZ": 0,
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:air"
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "offsetX": 0,
+              "offsetY": 14,
+              "offsetZ": 0,
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:air"
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "offsetX": 8,
+              "offsetY": 3,
+              "offsetZ": 0,
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:air"
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "offsetX": -8,
+              "offsetY": 3,
+              "offsetZ": 0,
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:air"
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "offsetX": 0,
+              "offsetY": 3,
+              "offsetZ": 8,
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:air"
+                }
+              }
+            },
+            {
+              "type": "minecraft:location_check",
+              "offsetX": 0,
+              "offsetY": 3,
+              "offsetZ": -8,
+              "predicate": {
+                "block": {
+                  "blocks": "minecraft:air"
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "in_hall"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:limestone_speleothem"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.great_hall.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.great_hall.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

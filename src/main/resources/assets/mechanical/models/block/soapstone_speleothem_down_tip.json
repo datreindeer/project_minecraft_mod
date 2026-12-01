@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pointed_dripstone",
+  "textures": {
+    "cross": "mechanical:block/soapstone_speleothem_down_tip"
+  }
+}

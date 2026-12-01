@@ -459,6 +459,7 @@ public class Mechanical {
         com.mechanical.rift.RiftItems.init(); com.mechanical.rift.UmbriteGear.init(); com.mechanical.rift.RiftItemsTest.init(modEventBus);
         StoneCrafts.init(modEventBus);
         AirTest.init(modEventBus);
+        Caves.init(); com.mechanical.worldgen.CaveContentTest.init(modEventBus);
         Masonry.init(modEventBus);
         WaterPower.init(); Sawmill.init(); WaterPowerTest.init(modEventBus); HighFurnace.init(); HighFurnaceTest.init(modEventBus); MetalsTest.init(modEventBus); Magma.init(); MagmaTest.init(modEventBus); com.mechanical.viewer.SeenItems.init(); com.mechanical.viewer.ViewerTest.init(modEventBus); com.mechanical.map.MapTest.init(modEventBus); com.mechanical.skills.Skills.init(); com.mechanical.skills.SkillsTest.init(modEventBus); com.mechanical.tools.ToolsTest.init(modEventBus); com.mechanical.tools.ToolParts.init(); ArrowParts.init(); ArrowPartsTest.init(modEventBus);
         com.mechanical.rift.RiftBlocks.init();

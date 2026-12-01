@@ -85,8 +85,38 @@ det var rent (två rader i sekvensen, och 26.3:s noise settings har ingen `ore_v
   Alltså ungefär en ådersfläck per metall på 300–500 block. Chunkgenerering: 256 chunks på 4,4 s mot 3,75 s utan
   (vanillas ådror på), cirka +17 %.
 
-## Fas 3: Grottor som är roliga att utforska
+## Fas 3: Grottor som är roliga att utforska (klart)
 Varje sak får en egen kvalitetsgranskning med bild ([[quality-bar]]). Hellre få och snygga än många och fula.
+
+**Byggt (branch feat/caves-content), spelartext i [caves.md](caves.md) "Grottor att utforska":**
+- **Landmärken i terrängen:** `scripts/gen_cave_landmarks.py` skriver egna brus och density functions
+  (`mechanical:caves/hall`, `chasm`, `shaft`, `landmarks`) som `gen_terrain.py` lägger in med `min()` i final_density,
+  bara i den underjordiska grenen (sloped_cheese ≥ 1.5625), så vanliga grottor är orörda. **Stora salar** (form-brus
+  ~128 block innanför en sällsynt grind ~1024; kupol upp till ~40 block, pelare som vidgar sig mot golv och tak),
+  **klyftor** (smal slits längs nollinjen av ett 2D-brus, smalnar mot botten och i ändarna) och **schakt** (runda, från
+  y −50 och upp, ibland öppna mot ytan). `mechanical:caves/dry` läggs i akviferens `exclusion` (override av
+  `noise_settings/overworld.json`), så landmärkena aldrig dränks. Utvecklingsverktyget `worldgen.CaveMap` (BiomeMap-läget
+  `caves`) mäter hur vanliga de är: seed 1234 gav ~0,4 salar över 2000 m² per km², ~1 schakt per km² och klyftor på
+  ~0,3 % av ytan. Kontrollerat i en riktig testvärld.
+- **Features** (Java `worldgen.CaveLandmarks`): sjö i salens lägsta svacka (fylls lager för lager bara så högt som
+  berget håller, grus/lerbotten) med en källa i taket som ger ett vattenfall; **Rope Bridge** (nytt block, `RopeBridgeBlock`,
+  sjunker mot mitten, stolpar vid fästena) över klyftor 2–9 block breda och minst 10 djupa, med avsats och gång huggen
+  till närmaste grotta, eller en kort gång som rasat igen. Craftbar: 2 Cordage + 3 trähalvstenar = 3.
+- **Smått** (`worldgen.CaveClutter`): **Speleothems** av sex stenar (Limestone, Rock Salt, Chalk, Soapstone, Shale, Basalt;
+  `SpeleothemBlock`, form som droppsten, växer/faller inte) i grottbiomerna i stället för de gamla väggblock-stalaktiterna,
+  med droppande spetsar och droppvattenpölar; rasmassor; **Limestone/Shale Fossil** (ben, sällsynt **Ammonite Fossil**);
+  tre grottsvampar (**Cave Oyster** ätbar, växer som halvrunda hyllor ut ur väggen, **Pale Inkcap** rostas, **Ghost Cap**
+  giftig och lyser svagt); rötter i grunda tak. Limestone Caverns travertinpölar är egna små sänkor i golvet
+  (`CaveLandmarks.POOL`, oregelbunden kant) i stället för vanillas pölfält, som gjorde ett rutmönster av vatten i salarna.
+- **Spår av folk** (`worldgen.CaveTraces`): gamla stenåldersgångar med ruttna Deadwood-stöttor, ras och igenrasad ände
+  (egen, sällsyntare struktur; vanillas mineshafts finns kvar), rasat gruvläger (kista `chests/miner_camp`, hans ben),
+  offerplatser under y −10 (`chests/cave_offering`).
+- **Ljud** (`client.CaveAmbience`, när `CaveDarkness` säger under jord): dropp med eko, småsten, långt borta ras; tätare
+  och mer muller ju djupare.
+- Advancements (Wilderness): *Hall of the Mountain*, *Over the Chasm*, *Cave Forager*, *Older Than Bones*. Gametest
+  `mechanical:cave_content`.
+- Inte gjort: vanillas mineshafts är inte utbytta; inga egna ljudfiler (bara vanillas); offerplatser och gruvläger är
+  sällsynta och syntes inte i varje testområde.
 - **Landmärkesgrottor:** sällsynta stora salar (stora hålrum, pelare, underjordisk sjö med vattenfall), raviner med
   hängbroar av rep och djupa schakt. Görs genom att justera grottornas density functions, inte bara med features.
 - **Smått skräp och fynd:** stalagmiter av modens stenar, rasmassor med lösa stenar, fossiler i väggarna (ger ben och

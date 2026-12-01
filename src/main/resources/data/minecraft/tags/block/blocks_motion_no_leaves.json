@@ -1190,6 +1190,15 @@
     "mechanical:yew_stairs",
     "mechanical:yew_stump",
     "mechanical:yew_trapdoor",
-    "mechanical:yew_wood"
+    "mechanical:yew_wood",
+    "mechanical:basalt_speleothem",
+    "mechanical:chalk_speleothem",
+    "mechanical:limestone_fossil",
+    "mechanical:limestone_speleothem",
+    "mechanical:rock_salt_speleothem",
+    "mechanical:rope_bridge",
+    "mechanical:shale_fossil",
+    "mechanical:shale_speleothem",
+    "mechanical:soapstone_speleothem"
   ]
 }

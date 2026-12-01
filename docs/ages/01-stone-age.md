@@ -2619,6 +2619,30 @@ En sällsynt ensam vandrare i grottorna **under y 30** (`people/Miners.java`, wo
   slår han tillbaka en stund.
 - **Avancemang** (Wilderness, efter *The Cold Deep*): *Deep Trade*, handla med en gruvarbetare.
 
+### Grottor att utforska (byggt, fas 3 av [grottplanen](../caves-upgrade-plan.md))
+Allt i detalj i [caves.md](../caves.md), "Grottor att utforska". Kort:
+- **Landmärken** (formade av terrängens density functions, `scripts/gen_cave_landmarks.py`): sällsynta **stora salar**
+  med stenpelare (ibland en sjö med vattenfall från taket), djupa smala **klyftor** och lodräta **schakt**. Alltid torra.
+- **Rope Bridge** över klyftorna (världen lägger dem; ibland med en huggen gång till nästa grotta). Craftas själv:
+
+  | | | |
+  |---|---|---|
+  | Cordage | | Cordage |
+  | trähalvsten | trähalvsten | trähalvsten |
+
+  ger **3 Rope Bridge**. Placeras i den riktning du tittar, går att gå på, behöver inget under sig.
+- **Speleothems** (Limestone, Rock Salt, Chalk, Soapstone, Shale, Basalt Speleothem): stalaktiter och stalagmiter av
+  grottans sten. Plockas med pickaxe och kan placeras igen (mot tak eller golv); utan sitt fäste går de sönder.
+- **Limestone Fossil / Shale Fossil** i väggarna: pickaxe ger 1–3 Bone, 0–2 Bone Meal och ibland en **Ammonite Fossil**.
+- **Grottsvamp:** **Cave Oyster** (bleka hyllor på grottväggar, ätbar rå), **Pale Inkcap** (rå gör dig illamående, rostad bra), **Ghost Cap** (lyser
+  svagt, giftig). Cave Oyster och Pale Inkcap rostas på Campfire till Roasted Mushrooms (som skogens svampar) och kan
+  torkas.
+- **Spår av folk:** gamla gruvgångar med ruttna Deadwood-stöttor, rasade gruvläger (kista med Minerns loot) och
+  offerplatser djupt ned (offerkruka).
+- **Ljud:** dropp med eko, rasslande småsten, långt bort muller; mer ju djupare.
+- **Advancements** (Wilderness, efter *Limestone Caverns*): *Hall of the Mountain* (stå i en stor sal), *Over the Chasm*
+  (gå på en Rope Bridge), *Cave Forager* (plocka en grottsvamp), *Older Than Bones* (få en Ammonite Fossil).
+
 ### Strukturernas loot (vanilla)
 Alla vanilla-kistor och liknande (Mineshaft, Ruined Portal, Shipwreck, Buried Treasure, Desert/Jungle Temple, Dungeon,
 Stronghold, Outpost, Mansion, Igloo, Ancient City, Trial Chambers, Nether- och End-strukturer), arkeologi, krukor,

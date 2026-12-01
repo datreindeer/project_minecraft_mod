@@ -200,6 +200,17 @@ def above_y(y):
         "predicate": {"minecraft:location": {"position": {"y": {"min": y}}}}}}}}
 
 
+def in_hall():
+    """The player in a great cave hall (gen_cave_landmarks.py): under ground (no sky, below y 30), with open air 6, 10 and
+    14 blocks over the head and 8 blocks off to all four sides, which ordinary caves don't have."""
+    air = lambda x, y, z: {"type": "minecraft:location_check", "offsetX": x, "offsetY": y, "offsetZ": z,
+                           "predicate": {"block": {"blocks": "minecraft:air"}}}
+    return {"in_hall": {"trigger": "minecraft:location", "conditions": {"player": {"type": "minecraft:all_of", "terms": [
+        {"type": "minecraft:entity_properties", "entity": "this", "predicate": {"minecraft:location": {"position": {"y": {"max": 30}}}}},
+        {"type": "minecraft:location_check", "predicate": {"can_see_sky": False}},
+        air(0, 6, 0), air(0, 10, 0), air(0, 14, 0), air(8, 3, 0), air(-8, 3, 0), air(0, 3, 8), air(0, 3, -8)]}}}}
+
+
 def killed(predicate):
     """The player kills an entity matching the predicate."""
     return {"killed": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {
@@ -1410,6 +1421,20 @@ TABS["wilderness"][1].extend([
     ("magma_vents_cool_off", "cave_magma_vents", "minecraft:water_bucket", G, "Hot Spring",
      "The Magma Vents' air overheats you: you tire, and above 19 on the thermometer you burn. Cool off in water there",
      by_code()),
+])
+# cave content (docs/caves-upgrade-plan.md phase 3; Caves.java, worldgen.CaveClutter/CaveLandmarks/CaveTraces)
+TABS["wilderness"][1].extend([
+    ("great_hall", "cave_limestone_caverns", "limestone_speleothem", G, "Hall of the Mountain",
+     "Find one of the rare great cave halls deep under ground: open dark all round you, stone pillars holding up the roof, "
+     "sometimes a lake with a waterfall from the ceiling. Bring light", in_hall()),
+    ("rope_bridge", "cave_limestone_caverns", "rope_bridge", T, "Over the Chasm",
+     "Cross an old Rope Bridge over a chasm, or build your own: 2 Cordage over 3 wooden slabs makes 3", stood_on("rope_bridge")),
+    ("cave_mushrooms", "cave_limestone_caverns", "cave_oyster", T, "Cave Forager",
+     "Pick a cave mushroom: Cave Oyster is good raw, Pale Inkcap only roasted on a campfire, and the faintly glowing Ghost Cap is poison",
+     has("cave_oyster", "pale_inkcap", "ghost_cap")),
+    ("ammonite_fossil", "cave_limestone_caverns", "ammonite_fossil", G, "Older Than Bones",
+     "Break Fossil blocks in limestone or shale cave walls: mostly bones, but now and then a whole Ammonite Fossil",
+     has("ammonite_fossil")),
 ])
 TABS["food"][1].extend([
     ("peat_smoke", "smoked", "dried_peat", T, "Peat Smoke",
