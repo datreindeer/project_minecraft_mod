@@ -13,6 +13,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 
 /**
  * The Steel-Frame Pack worn in the Back slot: a big rucksack on a steel frame, a bedroll under it, shoulder straps and a hip
@@ -71,5 +72,15 @@ public class WornPackModel extends HumanoidModel<AvatarRenderState> {
         float armor = EquipmentClient.chestArmored(state) ? 1.0F : 0.0F;
         front.z = -armor;
         back.z = armor + (EquipmentClient.cloak(state) != null ? 1.0F : 0.0F);
+        back.y = back.xRot = back.yRot = back.zRot = 0.0F;
+        if (HoldPoses.packInFront(state)) {
+            // swung off the back round to the front: turned about, held at the belly with its mouth tipped up towards the face,
+            // the frame against the chest, rocking a little as the hands dig
+            float t = state.ageInTicks;
+            back.yRot = Mth.PI;
+            back.y = 3.0F + 0.25F * Mth.sin(t * 0.35F);
+            back.z = armor + 0.5F;
+            back.xRot = -0.55F + 0.05F * Mth.sin(t * 0.35F + 1.0F);
+            back.zRot = 0.04F * Mth.sin(t * 0.35F);        }
     }
 }

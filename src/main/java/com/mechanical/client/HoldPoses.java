@@ -105,6 +105,7 @@ public final class HoldPoses {
     private static final ContextKey<Grip> GRIP = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "tongs_grip"));
     private static final ContextKey<Byte> RUMMAGE = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "rummaging"));
     /** Where the worn bag is that the hands go to (model x): the satchel hangs on the left, the pouch on the right. */
+    private static final ContextKey<Boolean> PACK_FRONT = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "pack_front"));
     private static final ContextKey<Float> BAG_X = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "bag_x"));
     /** Progress (0..1) of the swing that uses a stroke item, taken off vanilla's attack swing so only the stroke shows. */
     private static final ContextKey<Float> STROKE = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "stroke"));
@@ -319,7 +320,12 @@ public final class HoldPoses {
         if (how == 0) return;
         state.setRenderData(RUMMAGE, how);
         state.xRot = Math.max(state.xRot, 45.0F); // looking down into it
-        if (how == PackMenu.WORN) {
+        if (how == PackMenu.WORN && EquipmentClient.pack(state)) {
+            // the backpack is swung round to the front (WornPackModel): both hands dig in
+            state.setRenderData(PACK_FRONT, true);
+            state.rightArmPose = RUMMAGE_POSE.getValue();
+            state.leftArmPose = RUMMAGE_POSE.getValue();
+        } else if (how == PackMenu.WORN) {
             state.setRenderData(BAG_X, EquipmentClient.satchel(state) ? 2.5F : -2.3F);
             if (state.mainArm == HumanoidArm.RIGHT) state.rightArmPose = RUMMAGE_POSE.getValue();
             else state.leftArmPose = RUMMAGE_POSE.getValue();
@@ -336,6 +342,10 @@ public final class HoldPoses {
     }
 
     /** Rummaging in the satchel or pouch they wear (WornSatchelModel / WornPouchModel pull it forward). */
+    static boolean packInFront(HumanoidRenderState state) {
+        return state.getRenderData(PACK_FRONT) != null;
+    }
+
     static boolean rummagingWorn(HumanoidRenderState state) {
         Byte how = state.getRenderData(RUMMAGE);
         return how != null && how == PackMenu.WORN;
@@ -403,7 +413,12 @@ public final class HoldPoses {
             ModelPart part = arm(model, a);
             int side = side(a);
             float wiggleX = 0.12F * Mth.sin(t * 0.8F + side), wiggleY = 0.1F * Mth.cos(t * 0.6F + side * 2);
-            if (bagX != null) {
+            if (packInFront(state)) {
+                // both hands in the big bag held at the belly: they take turns digging, shoulders working, one then the other
+                float dig = Mth.sin(t * 0.35F + (side > 0 ? 0.0F : Mth.PI));
+                part.xRot = -1.05F + 0.28F * Math.max(0.0F, dig) + 0.05F * Mth.sin(t * 0.9F + side);
+                part.yRot = side * -0.3F + 0.08F * Mth.cos(t * 0.35F + side) ;
+            } else if (bagX != null) {
                 // reach down-forward to the bag: yRot turns the forward arm across towards it (7 px horizontal reach)
                 float shoulder = -5.0F * side;
                 part.xRot = -0.8F + wiggleX;
