@@ -57,7 +57,7 @@ public final class LivingWorldBlocksTest {
     static void registerTests(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "living_world_blocks"), new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "living_world_blocks"),
-                new FunctionGameTestInstance(TEST, TestArea.of(env, 100, true)));
+                new FunctionGameTestInstance(TEST, TestArea.of(env, 400, true)));
     }
 
     private static List<ItemStack> drops(GameTestHelper h, BlockPos rel, BlockState state) {

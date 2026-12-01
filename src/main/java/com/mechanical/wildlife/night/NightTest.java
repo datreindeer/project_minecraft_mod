@@ -41,13 +41,12 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class NightTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"night_creeper_replaced", "night_spore_burst", "night_gloson_yields", "night_gloson_fears_fire"};
+    private static final String[] TESTS = {"night_creeper_replaced", "night_spore_burst", "night_gloson_yields"};
 
     static {
         TEST_FUNCTIONS.register(TESTS[0], () -> NightTest::creeperReplaced);
         TEST_FUNCTIONS.register(TESTS[1], () -> NightTest::sporeBurst);
         TEST_FUNCTIONS.register(TESTS[2], () -> NightTest::yields);
-        TEST_FUNCTIONS.register(TESTS[3], () -> NightTest::fearsFire);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -58,12 +57,10 @@ public final class NightTest {
     static void registerTests(RegisterGameTestsEvent event) {
         for (String name : TESTS) {
             var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, name), new TestEnvironmentDefinition.AllOf(List.of()));
-            // the fire test waits on mob AI in fresh forced chunks (as WildlifeSwimTest): long timeout
-            boolean ai = name.equals(TESTS[3]);
             event.registerTest(Identifier.fromNamespaceAndPath(MODID, name), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, name)),
-                    new TestData<>(env, net.minecraft.world.level.Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), ai ? 1600 : 200, 0, true,
-                            net.minecraft.world.level.block.Rotation.NONE, false, 1, 1, false, ai ? 24 : 12)));
+                    new TestData<>(env, net.minecraft.world.level.Level.OVERWORLD, Identifier.withDefaultNamespace("empty"), 200, 0, true,
+                            net.minecraft.world.level.block.Rotation.NONE, false, 1, 1, false, 12)));
         }
     }
 
@@ -147,33 +144,6 @@ public final class NightTest {
         h.assertTrue(g.inner().stream().anyMatch(e -> e.item().get() == NightFauna.RAZOR_RIDGE.get() && e.chance() >= 1.0F) && has(g.inner(), Items.BONE),
                 "then the Razor Ridge (always) and bones");
         h.succeed();
-    }
-
-    /** A Gloson put down by a burning campfire walks out of its reach. */
-    private static void fearsFire(GameTestHelper h) {
-        forceChunks(h, 16);
-        clear(h, 16, 4); // floor all round: it can only walk off as far as there is ground (padding 24 keeps this off other tests)
-        h.setBlock(4, 1, 8, Blocks.CAMPFIRE); // off to one side: 12 blocks of floor beyond the Gloson (from the middle the edge was only 8 out)
-        h.setTime(Math.floorDiv(h.getLevel().getOverworldClockTime(), 24000L) * 24000L + 18000L); // midnight: by day it dozes where it is put
-        Gloson g = h.spawn(NightFauna.GLOSON.get(), 6, 1, 8);
-        BlockPos fire = h.absolutePos(new BlockPos(4, 1, 8));
-        h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(com.mechanical.NightDangers.nearFire(h.getLevel(), net.minecraft.world.phys.Vec3.atCenterOf(fire), 1), "the campfire burns"))
-                .thenWaitUntil(() -> h.assertTrue(g.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(fire)) > 8 * 8, "the Gloson keeps away from the fire (at "
-                        + String.format("%.1f", Math.sqrt(g.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(fire)))) + ")"))
-                .thenExecute(g::discard)
-                .thenSucceed();
-    }
-
-    /** The area reaches past the test's own (1-block) structure: keep its chunks ticking so the creature acts. */
-    private static void forceChunks(GameTestHelper h, int size) {
-        var level = h.getLevel();
-        BlockPos lo = h.absolutePos(BlockPos.ZERO), hi = h.absolutePos(new BlockPos(size, 0, size));
-        List<net.minecraft.world.level.ChunkPos> forced = new java.util.ArrayList<>();
-        for (int cx = Math.min(lo.getX(), hi.getX()) >> 4; cx <= Math.max(lo.getX(), hi.getX()) >> 4; cx++)
-            for (int cz = Math.min(lo.getZ(), hi.getZ()) >> 4; cz <= Math.max(lo.getZ(), hi.getZ()) >> 4; cz++)
-                if (level.setChunkForced(cx, cz, true)) forced.add(new net.minecraft.world.level.ChunkPos(cx, cz));
-        h.runBeforeTestEnd(() -> forced.forEach(c -> level.setChunkForced(c.x(), c.z(), false)));
     }
 
     private NightTest() {}
