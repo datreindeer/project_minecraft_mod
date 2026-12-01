@@ -125,7 +125,7 @@ shapeless("salted_meat", ["#mechanical:smokable_meat", M + "salt"], M + "salted_
 shapeless("salted_fish", ["#mechanical:smokable_fish", M + "salt"], M + "salted_fish")
 shapeless("leather_from_salt", [M + "scraped_hide", M + "salt"], V + "leather")
 
-# gold is melted in the Clay Kiln (1100°), not in vanilla furnaces, and nuggets don't craft into an ingot
+# gold is melted in the High Furnace (1100°), not in vanilla furnaces or the kiln, and nuggets don't craft into an ingot
 for name in [f"gold_ingot_from_{k}_{o}" for k in ("smelting", "blasting") for o in ("raw_gold", "gold_ore", "deepslate_gold_ore", "nether_gold_ore")] \
         + ["gold_ingot_from_nuggets"]:
     w(D / f"minecraft/recipe/{name}.json", NEVER)

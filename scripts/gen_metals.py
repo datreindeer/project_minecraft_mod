@@ -37,15 +37,14 @@ COPPER_CASTS = {"ingot": V + "copper_ingot", **{s: M + f"rough_cast_copper_{s}" 
 # (copper, gold, the shared iron nugget) keep vanilla's recipes, or none where an age generator takes them away.
 METALS = [
     dict(id="gold", name="Gold", melt=1100, real_melt="1064", density=19.3, color=0xFFC21E,
-         ingot=V + "gold_ingot", nugget=V + "gold_nugget", block=V + "gold_block", ores={V + "raw_gold": 300}, coin=M + "gold_coin",
-         also="Clay Kiln 1100° (Raw Gold, 9 Gold Nugget)"),
+         ingot=V + "gold_ingot", nugget=V + "gold_nugget", block=V + "gold_block", ores={V + "raw_gold": 300}, coin=M + "gold_coin"),
     # gold and silver, 1:1 (ALLOYS), High Furnace only; real electrum is 12.5-15.5
     dict(id="electrum", name="Electrum", melt=1100, real_melt="≈1000–1060", density=14.9, color=0xFFE478,
          ingot=M + "electrum_ingot", nugget=M + "electrum_nugget", block=M + "electrum_block", solid=0xDCC46A),
     dict(id="lead", name="Lead", melt=330, real_melt="327", density=11.34, color=0x8C93A8,
-         ingot=M + "lead_ingot", nugget=M + "lead_nugget", block=M + "lead_block", solid=0x5E6474, dents=3, ores={M + "raw_galena": 300}, also="Clay Kiln 800° (Raw Galena)"),
+         ingot=M + "lead_ingot", nugget=M + "lead_nugget", block=M + "lead_block", solid=0x5E6474, dents=3, ores={M + "raw_galena": 300}),
     dict(id="silver", name="Silver", melt=1000, real_melt="962", density=10.49, color=0xF4F6FF,
-         ingot=M + "silver_ingot", nugget=M + "silver_nugget", block=M + "silver_block", solid=0xD4D8E0, coin=M + "silver_coin", also="Clay Kiln 1000° (Leaded Cupel)"),
+         ingot=M + "silver_ingot", nugget=M + "silver_nugget", block=M + "silver_block", solid=0xD4D8E0, coin=M + "silver_coin", ores={M + "leaded_cupel": 22}),
     dict(id="copper", name="Copper", melt=1085, real_melt="1085", density=8.96, color=0xFF7A2A,
          ingot=V + "copper_ingot", nugget=V + "copper_nugget", block=V + "copper_block", coin=M + "copper_coin",
          ores={M + "crushed_copper_ore": 200, M + "copper_concentrate": 400, M + "native_copper": 400, V + "raw_copper": 400},

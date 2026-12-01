@@ -4681,15 +4681,15 @@
     "text": "Galena in deepslate (Iron Age). Like [[galena_ore]] but harder. **Needs a Bronze Pickaxe**. Gives 1 [[raw_galena]]."
   },
   "raw_galena": {
-    "text": "Raw galena from [[galena_ore]]. Smelts in the [[kiln]] at **800°** (Charcoal alone is enough, no Bellows) → 1 [[lead_ingot]] (20 s).",
+    "text": "Raw galena from [[galena_ore]]. Melts in the [[high_furnace_front]] (300 mB Lead) and is cast into [[lead_ingot]]s; the kiln doesn't bake it.",
     "category": "materials"
   },
   "lead_ingot": {
-    "text": "Lead from [[raw_galena]] (Clay Kiln, 800°). + Bone Meal (shapeless) → [[leaded_cupel]], which gives silver. Lead is needed later for pipes and batteries (Steam and Electric Ages).",
+    "text": "Lead from [[raw_galena]] (High Furnace). + Bone Meal (shapeless) → [[leaded_cupel]], which gives silver. Lead is needed later for pipes and batteries (Steam and Electric Ages).",
     "category": "materials"
   },
   "leaded_cupel": {
-    "text": "[[lead_ingot]] + Bone Meal (shapeless): a bone-ash cupel with lead in it. Fired in the [[kiln]] at **1000°** (Charcoal + Bellows): the bone ash soaks up the lead and 1 [[silver_nugget]] is left (30 s). **Cupellation**: the lead is used up.",
+    "text": "[[lead_ingot]] + Bone Meal (shapeless): a bone-ash cupel with lead in it. Melted in the [[high_furnace_front]] at **1000°**: the bone ash soaks up the lead and 22 mB Silver (one [[silver_nugget]]) is left. **Cupellation**: the lead is used up.",
     "category": "materials"
   },
   "silver_nugget": {
@@ -4723,15 +4723,15 @@
     "category": "food"
   },
   "minecraft:raw_gold": {
-    "text": "From Gold Ore (needs an iron pickaxe). Melted in the [[kiln]] at **1100°** (Charcoal + Bellows) → 1 Gold Ingot. Vanilla's furnace recipes are off.",
+    "text": "From Gold Ore (needs an iron pickaxe). Melted in the [[high_furnace_front]] at **1100°** (300 mB Gold) and cast into Gold Ingots; the kiln and vanilla furnaces don't bake gold.",
     "vanilla": true
   },
   "minecraft:gold_nugget": {
-    "text": "Panned now and then from gravel and sand with a [[pan]] (about 1 in 85, more often by rivers and shores). **9 are melted** in the [[kiln]] at **1100°** → 1 Gold Ingot; vanilla's 9 Nuggets → Ingot recipe is off.",
+    "text": "Panned now and then from gravel and sand with a [[pan]] (about 1 in 85, more often by rivers and shores). Melted in the [[high_furnace_front]] at **1100°**; vanilla's 9 Nuggets → Ingot recipe is off.",
     "vanilla": true
   },
   "minecraft:gold_ingot": {
-    "text": "From [[minecraft:raw_gold]] or 9 [[minecraft:gold_nugget]]s in the [[kiln]] at 1100°. Minted on a [[bronze_anvil]]: 4 blows → **4 [[gold_coin]]s**.",
+    "text": "From [[minecraft:raw_gold]] or [[minecraft:gold_nugget]]s melted in the [[high_furnace_front]] at 1100°. Minted on a [[bronze_anvil]]: 4 blows → **4 [[gold_coin]]s**.",
     "vanilla": true
   },
   "minecraft:emerald": {

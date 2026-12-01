@@ -41,8 +41,8 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * Gold and jewellery (docs/living-world-plan.md F10, end of the Iron Age). The Clay Kiln still melts gold (Raw Gold or 9
- * Gold Nuggets -> Gold Ingot at 1100°). The <b>Steel Casting Table</b> is the casting multiblock: a steel table that must
+ * Gold and jewellery (docs/living-world-plan.md F10, end of the Iron Age). Gold is smelted in the High Furnace (Raw Gold or
+ * Gold Nuggets -> Gold Ingot, never the kiln). The <b>Steel Casting Table</b> is the casting multiblock: a steel table that must
  * stand beside a Clay Kiln at {@link IronOres#GOLD_TEMP}° or more; a Gold Ingot laid on it melts from the kiln's heat into
  * its mould and sets as two Gold Ring Blanks or one Gold Chain (empty hand switches the mould). The <b>Jeweler's Bench</b>
  * sets a cut gemstone in a blank with a chisel: Gold Ring (ring slots) or Gold Necklace (neck slot). Each gem gives a

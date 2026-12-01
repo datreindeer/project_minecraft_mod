@@ -83,9 +83,9 @@ Enheter: degeln räknar *units* (1 unit = 1 Crushed Copper Ore, 2 units = 1 tack
 | Native Copper | lösa fynd, vaskning | 2 units | 10 quarters | 400 mB | – |
 | Cassiterite (tin_ore 1–2 st) | krossas 1:1 till Crushed Tin Ore | – | – | – | – |
 | Crushed Tin Ore / Tin Concentrate | | 1 / 2 units | 5 / 10 quarters | 200 / 400 mB Tin | – |
-| Raw Galena | | Clay Kiln: 1 Lead Ingot vid 800° | – | 300 mB Lead (1,5 tackor) | – |
-| Leaded Cupel (Lead Ingot + Bone Meal) | | Clay Kiln: 1 Silver Nugget vid 1000° | – | – | – |
-| Raw Gold | | Clay Kiln: 1 Gold Ingot vid 1100° | – | 300 mB Gold | – |
+| Raw Galena | | – | – | 300 mB Lead (1,5 tackor) | – |
+| Leaded Cupel (Lead Ingot + Bone Meal) | | – | – | 22 mB Silver (1 nugget) vid 1000° | – |
+| Raw Gold | | – | – | 300 mB Gold (High Furnace, 1100°) | – |
 | Raw Iron | | – | – | 100 mB Pig Iron (200 med flux) vid 1450° | 4 per bloom → 1 Wrought Iron Ingot (+1 med flux) |
 | Roasted Iron Ore (campfire) | | – | – | 200 (300 med flux) | 4 per bloom → 2 (+1) |
 | Raw Bog Iron | grävs med spade | – | – | 65 (130) | 6 per bloom → 1 (+1) |
@@ -242,10 +242,10 @@ Tabellen nedan skrivs av `gen_metals.py` (ändra inte för hand):
 <!-- metals:start -->
 | Smälta | Smälter | Verklig | Densitet | Färg | Ingot / Nugget / Block | Ugnar |
 |---|---|---|---|---|---|---|
-| Gold | 1100° | 1064° | 19,3 | `FFC21E` | gold_ingot / gold_nugget / gold_block | HF, Clay Kiln 1100° (Raw Gold, 9 Gold Nugget) |
+| Gold | 1100° | 1064° | 19,3 | `FFC21E` | gold_ingot / gold_nugget / gold_block | HF |
 | Electrum | 1100° | ≈1000–1060° | 14,9 | `FFE478` | electrum_ingot / electrum_nugget / electrum_block | HF |
-| Lead | 330° | 327° | 11,34 | `8C93A8` | lead_ingot / lead_nugget / lead_block | HF, Clay Kiln 800° (Raw Galena) |
-| Silver | 1000° | 962° | 10,49 | `F4F6FF` | silver_ingot / silver_nugget / silver_block | HF, Clay Kiln 1000° (Leaded Cupel) |
+| Lead | 330° | 327° | 11,34 | `8C93A8` | lead_ingot / lead_nugget / lead_block | HF |
+| Silver | 1000° | 962° | 10,49 | `F4F6FF` | silver_ingot / silver_nugget / silver_block | HF |
 | Copper | 1085° | 1085° | 8,96 | `FF7A2A` | copper_ingot / copper_nugget / copper_block | Crucible, Smelting Furnace, HF |
 | Bronze | 950° | ≈950° (10 % tenn) | 8,8 | `FFB13B` | bronze_ingot / bronze_nugget / bronze_block | Crucible, Smelting Furnace, HF |
 | Poor Bronze | 950° | 900–1000° | 8,8 | `E09A44` | bronze_ingot / bronze_nugget / – | Crucible, Smelting Furnace, HF |

@@ -54,15 +54,13 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * The Iron Age's new ores (docs/ages/03-iron-age.md): Galena (Raw Galena -> Lead Ingot in the Clay Kiln, Lead Ingot +
- * Bone Meal -> Leaded Cupel -> Silver Nugget by cupellation), gold (Raw Gold or 9 panned Gold Nuggets -> Gold Ingot in the
- * kiln), Limestone (crushed on the Stone Anvil into Flux, item tag {@link #FLUX}) and Rock Salt (Salt: salted meat and fish
- * that keep, salt-cured leather). Silver and Gold Ingots mint coins on the Bronze Anvil ({@link Coins}). The kiln recipes
- * live in {@link KilnBlockEntity#RECIPES}. Data: scripts/gen_iron_ores.py, textures: scripts/gen_iron_ores_textures.py.
+ * The Iron Age's new ores (docs/ages/03-iron-age.md): Galena (Raw Galena -> Lead in the High Furnace, Lead Ingot +
+ * Bone Meal -> Leaded Cupel -> Silver in the High Furnace by cupellation), gold (High Furnace only, like iron), Limestone (crushed on the Stone Anvil into Flux, item tag {@link #FLUX}) and Rock Salt (Salt: salted meat and fish
+ * that keep, salt-cured leather). Silver and Gold Ingots mint coins on the Bronze Anvil ({@link Coins}).  Data: scripts/gen_iron_ores.py, textures: scripts/gen_iron_ores_textures.py.
  */
 @EventBusSubscriber(modid = MODID)
 public final class IronOres {
-    /** Kiln heat: lead smelts on Charcoal alone (800° is its natural max); cupellation and gold need the bellows. */
+    /** Lead's old kiln heat (nothing bakes lead in the kiln any more). */
     public static final int LEAD_TEMP = 800;
     /** Cupellation runs at silver's melting point, gold melts at its own (the metal table). */
     public static final int CUPEL_TEMP = Molten.SILVER.melt, GOLD_TEMP = Molten.GOLD.melt;
@@ -93,7 +91,7 @@ public final class IronOres {
     public static final DeferredItem<Item> RAW_GALENA = ITEMS.registerSimpleItem("raw_galena");
     public static final DeferredItem<Item> LEAD_INGOT = ITEMS.registerSimpleItem("lead_ingot");
     public static final DeferredItem<Item> LEAD_NUGGET = ITEMS.registerSimpleItem("lead_nugget");
-    /** Lead Ingot pressed into a bone-ash cupel (crafted with Bone Meal); fired at {@link #CUPEL_TEMP}° it leaves a Silver Nugget. */
+    /** Lead Ingot pressed into a bone-ash cupel (crafted with Bone Meal); melted in the High Furnace it leaves 22 mB Silver. */
     public static final DeferredItem<Item> LEADED_CUPEL = ITEMS.registerSimpleItem("leaded_cupel");
     public static final DeferredItem<Item> SILVER_NUGGET = ITEMS.registerSimpleItem("silver_nugget");
     public static final DeferredItem<Item> SILVER_INGOT = ITEMS.registerSimpleItem("silver_ingot");
@@ -322,17 +320,14 @@ public final class IronOres {
         h.assertTrue(!glow.canSurvive(h.getLevel(), h.absolutePos(worm)), "a Glowworm needs a ceiling");
         h.setBlock(worm, Blocks.AIR);
 
-        // the kiln: lead at 800°, cupellation at 1000°, gold at 1100° (9 nuggets per ingot)
-        KilnBlockEntity.Bake lead = KilnBlockEntity.bakeFor(new ItemStack(RAW_GALENA.get()));
-        h.assertTrue(lead != null && lead.result.is(LEAD_INGOT.get()) && lead.temp == LEAD_TEMP && lead.count == 1, "Raw Galena -> Lead Ingot at 800°");
-        KilnBlockEntity.Bake cupel = KilnBlockEntity.bakeFor(new ItemStack(LEADED_CUPEL.get()));
-        h.assertTrue(cupel != null && cupel.result.is(SILVER_NUGGET.get()) && cupel.temp == CUPEL_TEMP, "Leaded Cupel -> Silver Nugget at 1000°");
-        h.assertTrue(CUPEL_TEMP > KilnBlockEntity.FUELS.getLast().maxTemp() && GOLD_TEMP > KilnBlockEntity.FUELS.getLast().maxTemp(),
-                "cupellation and gold need the bellows");
-        KilnBlockEntity.Bake gold = KilnBlockEntity.bakeFor(new ItemStack(Items.RAW_GOLD));
-        h.assertTrue(gold != null && gold.result.is(Items.GOLD_INGOT) && gold.temp == GOLD_TEMP, "Raw Gold -> Gold Ingot at 1100°");
-        KilnBlockEntity.Bake nuggets = KilnBlockEntity.bakeFor(new ItemStack(Items.GOLD_NUGGET, 9));
-        h.assertTrue(nuggets != null && nuggets.result.is(Items.GOLD_INGOT) && nuggets.count == 9, "9 Gold Nuggets -> Gold Ingot");
+        // lead, silver and gold ores melt in the High Furnace only: the kiln bakes none of them into an ingot
+        for (ItemStack s : new ItemStack[] {new ItemStack(RAW_GALENA.get()), new ItemStack(LEADED_CUPEL.get()), new ItemStack(Items.RAW_GOLD),
+                new ItemStack(Items.GOLD_NUGGET, 9)})
+            h.assertTrue(KilnBlockEntity.bakeFor(s) == null, "the kiln doesn't bake " + s);
+        HighFurnaceMelting.Melt lead = HighFurnaceMelting.of(new ItemStack(RAW_GALENA.get()));
+        h.assertTrue(lead != null && lead.molten() == Molten.LEAD && lead.mb() == 300, "Raw Galena melts into 300 mB Lead in the High Furnace");
+        HighFurnaceMelting.Melt cupel = HighFurnaceMelting.of(new ItemStack(LEADED_CUPEL.get()));
+        h.assertTrue(cupel != null && cupel.molten() == Molten.SILVER && cupel.mb() == 22, "a Leaded Cupel melts into 22 mB Silver in the High Furnace");
         // and nowhere else: no vanilla furnace recipe for Raw Gold, no crafting 9 nuggets into an ingot
         ItemStack rawGold = new ItemStack(Items.RAW_GOLD);
         for (RecipeType<?> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {

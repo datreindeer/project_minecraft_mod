@@ -4681,15 +4681,15 @@
     "text": "Blyglans i deepslate (järnåldern). Som [[galena_ore]] men hårdare. **Kräver Bronze Pickaxe**. Ger 1 [[raw_galena]]."
   },
   "raw_galena": {
-    "text": "Rå blyglans från [[galena_ore]]. Smälts i [[kiln]] vid **800°** (Charcoal räcker, inga Bellows) → 1 [[lead_ingot]] (20 s).",
+    "text": "Rå blyglans från [[galena_ore]]. Smälts i [[high_furnace_front]] (300 mB Lead) och gjuts till [[lead_ingot]]; kilnen bakar den inte.",
     "category": "materials"
   },
   "lead_ingot": {
-    "text": "Bly ur [[raw_galena]] (Clay Kiln, 800°). + Bone Meal (formlöst) → [[leaded_cupel]], som ger silver. Blyet behövs senare till rör och batterier (ång- och elåldern).",
+    "text": "Bly ur [[raw_galena]] (High Furnace). + Bone Meal (formlöst) → [[leaded_cupel]], som ger silver. Blyet behövs senare till rör och batterier (ång- och elåldern).",
     "category": "materials"
   },
   "leaded_cupel": {
-    "text": "[[lead_ingot]] + Bone Meal (formlöst): en kupell av benaska med bly i. Bränns i [[kiln]] vid **1000°** (Charcoal + Bellows): benaskan suger upp blyet och kvar blir 1 [[silver_nugget]] (30 s). **Kupellering**: blyet går åt.",
+    "text": "[[lead_ingot]] + Bone Meal (formlöst): en kupell av benaska med bly i. Smälts i [[high_furnace_front]] vid **1000°**: benaskan suger upp blyet och kvar blir 22 mB Silver (en [[silver_nugget]]). **Kupellering**: blyet går åt.",
     "category": "materials"
   },
   "silver_nugget": {
@@ -4723,15 +4723,15 @@
     "category": "food"
   },
   "minecraft:raw_gold": {
-    "text": "Från Gold Ore (kräver järnhacka). Smälts i [[kiln]] vid **1100°** (Charcoal + Bellows) → 1 Gold Ingot. Vanillas ugnsrecept är avstängda.",
+    "text": "Från Gold Ore (kräver järnhacka). Smälts i [[high_furnace_front]] vid **1100°** (300 mB Gold) och gjuts till Gold Ingots; kilnen och vanillas ugnar bakar inte guld.",
     "vanilla": true
   },
   "minecraft:gold_nugget": {
-    "text": "Vaskas ibland ur grus och sand med [[pan]] (ungefär 1 på 85, oftare vid åar och stränder). **9 st smälts** i [[kiln]] vid **1100°** → 1 Gold Ingot; vanillas recept 9 Nugget → Ingot är avstängt.",
+    "text": "Vaskas ibland ur grus och sand med [[pan]] (ungefär 1 på 85, oftare vid åar och stränder). Smälts i [[high_furnace_front]] vid **1100°**; vanillas recept 9 Nugget → Ingot är avstängt.",
     "vanilla": true
   },
   "minecraft:gold_ingot": {
-    "text": "Ur [[minecraft:raw_gold]] eller 9 [[minecraft:gold_nugget]] i [[kiln]] vid 1100°. Präglas på [[bronze_anvil]]: 4 slag → **4 [[gold_coin]]**.",
+    "text": "Ur [[minecraft:raw_gold]] eller [[minecraft:gold_nugget]] smälta i [[high_furnace_front]] vid 1100°. Präglas på [[bronze_anvil]]: 4 slag → **4 [[gold_coin]]**.",
     "vanilla": true
   },
   "minecraft:emerald": {

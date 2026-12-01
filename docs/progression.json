@@ -1269,8 +1269,8 @@
           "silver_coin"
         ],
         "text": {
-          "sv": "Bryt [[galena_ore]] med Bronze Pickaxe (vanlig under jord, mest kring y 16). Smält [[raw_galena]] i kilnen vid **800°** (Charcoal räcker) till [[lead_ingot]].\n\nSilvret tas ut genom **kupellering**: Lead Ingot + Bone Meal → [[leaded_cupel]], som bränns vid **1000°** (Charcoal + Bellows) till 1 [[silver_nugget]]. 9 Silver Nugget → [[silver_ingot]], och på [[bronze_anvil]] blir en Silver Ingot **4 [[silver_coin]]** (4 slag).",
-          "en": "Mine [[galena_ore]] with a Bronze Pickaxe (common underground, most around y 16). Smelt [[raw_galena]] in the kiln at **800°** (Charcoal is enough) into a [[lead_ingot]].\n\nSilver comes out by **cupellation**: Lead Ingot + Bone Meal → [[leaded_cupel]], fired at **1000°** (Charcoal + Bellows) into 1 [[silver_nugget]]. 9 Silver Nuggets → [[silver_ingot]], and on the [[bronze_anvil]] a Silver Ingot becomes **4 [[silver_coin]]s** (4 blows)."
+          "sv": "Bryt [[galena_ore]] med Bronze Pickaxe (vanlig under jord, mest kring y 16). Smält [[raw_galena]] i en [[high_furnace_front]] (300 mB Lead) och gjut en [[lead_ingot]].\n\nSilvret tas ut genom **kupellering**: Lead Ingot + Bone Meal → [[leaded_cupel]], som smälts i High Furnace vid **1000°** till 22 mB Silver (1 [[silver_nugget]]). 9 Silver Nugget → [[silver_ingot]], och på [[bronze_anvil]] blir en Silver Ingot **4 [[silver_coin]]** (4 slag).",
+          "en": "Mine [[galena_ore]] with a Bronze Pickaxe (common underground, most around y 16). Smelt [[raw_galena]] in a [[high_furnace_front]] (300 mB Lead) and cast a [[lead_ingot]].\n\nSilver comes out by **cupellation**: Lead Ingot + Bone Meal → [[leaded_cupel]], melted in the High Furnace at **1000°** into 22 mB Silver (1 [[silver_nugget]]). 9 Silver Nuggets → [[silver_ingot]], and on the [[bronze_anvil]] a Silver Ingot becomes **4 [[silver_coin]]s** (4 blows)."
         }
       },
       {
@@ -1285,8 +1285,8 @@
           "gold_coin"
         ],
         "text": {
-          "sv": "Vaska grus och sand med [[pan]]: ibland ett [[minecraft:gold_nugget]], oftare vid åar och stränder. Gold Ore kräver fortfarande järnhacka. 9 Gold Nugget eller 1 [[minecraft:raw_gold]] smälts i kilnen vid **1100°** till en Gold Ingot (inte i vanillaugnar). På städet blir den **4 [[gold_coin]]**.",
-          "en": "Pan gravel and sand with a [[pan]]: now and then a [[minecraft:gold_nugget]], more often by rivers and shores. Gold Ore still needs an iron pickaxe. 9 Gold Nuggets or 1 [[minecraft:raw_gold]] melt in the kiln at **1100°** into a Gold Ingot (not in vanilla furnaces). On the anvil it becomes **4 [[gold_coin]]s**."
+          "sv": "Vaska grus och sand med [[pan]]: ibland ett [[minecraft:gold_nugget]], oftare vid åar och stränder. Gold Ore kräver fortfarande järnhacka. Gold Nugget och [[minecraft:raw_gold]] smälts i en [[high_furnace_front]] vid **1100°** och gjuts till en Gold Ingot (inte i kilnen eller vanillaugnar). På städet blir den **4 [[gold_coin]]**.",
+          "en": "Pan gravel and sand with a [[pan]]: now and then a [[minecraft:gold_nugget]], more often by rivers and shores. Gold Ore still needs an iron pickaxe. Gold Nuggets and [[minecraft:raw_gold]] melt in a [[high_furnace_front]] at **1100°** and are cast into a Gold Ingot (not in the kiln or vanilla furnaces). On the anvil it becomes **4 [[gold_coin]]s**."
         }
       },
       {
