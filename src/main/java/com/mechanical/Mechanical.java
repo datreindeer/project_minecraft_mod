@@ -450,6 +450,7 @@ public class Mechanical {
         com.mechanical.rift.RiftBlocks.init();
         com.mechanical.rift.RiftQuests.init();
         com.mechanical.rift.RiftVictory.init();
+        com.mechanical.rift.RiftLift.init();
         com.mechanical.rift.RiftStones.init();
         com.mechanical.rift.RiftCreatures.init(modEventBus);
         registerMissingBlockItems();

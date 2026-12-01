@@ -107,7 +107,7 @@ sprickor, lyktor, kristaller och svampar. Ögat ska fungera med Iris-shaders.
 - **Beslut: Ögat hänger över borgen.** Borgen byggs norr om ankomsten, med The Great Tower rakt under Ögat.
   I spelet siktar Ögat på tornets plats och stiger när man närmar sig, så att borgen aldrig skymmer det
   (v0.265.2, `RiftSky`: `KEEP_NORTH` och `KEEP_SPIRES` ska stämma med bygget i fas 4–5).
-- **Beslut: kedjehiss** från ankomsten upp till foten av borgen. Låses upp uppifrån och består mellan försöken.
+- **Byggd i v0.292.0** (`rift/RiftLift`, bild `docs/shots/rift_lift.png`). **Beslut: kedjehiss** från ankomsten upp till foten av borgen. Låses upp uppifrån och består mellan försöken.
 
 | Zon | Innehåll | Nya monster |
 |---|---|---|

@@ -2046,6 +2046,9 @@ TABS["wilderness"][1].extend([
     ("rift_wretch", "rift_enter", "mechanical:wretch_fang", T, "Clipped Wings",
      "Bring down a Rift Wretch. At a standing stone the Warden catches them; in the Rift, and round a fallen stone, "
      "nothing does", by_code()),
+    ("rift_lift", "rift_bridges", "mechanical:rift_chain", G, "The Chain Runs Free",
+     "Walk to the foot of the Black Keep and knock the pin out of the Chain Winch there: from then on the chain lift carries "
+     "your tribe from the arrival to the Keep and back", by_code()),
     ("rift_gatewarden", "rift_bridges", "mechanical:rift_iron", G, "The Gate Is Unkept",
      "Bring down the Gatewarden on the causeway before the Black Keep. It does not rise again", by_code()),
     ("rift_keep", "rift_bridges", "mechanical:old_gilt", G, "Under the Black Keep",

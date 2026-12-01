@@ -11139,5 +11139,8 @@
   },
   "waystone_amulet": {
     "text": "Waystone Amulet: Watcher-uppdrag 5. Bärs i halsplatsen; kartan (M) visar då alla waystones och Corrupt Waystones inom cirka 8000 block, även outforskade."
+  },
+  "rift_chain_winch": {
+    "text": "Chain Winch: driver kedjehissen i The Rift. En vid ankomsten och en före borgporten. Lossas uppifrån och går sedan för stammen för alltid. Kan inte brytas."
   }
 }

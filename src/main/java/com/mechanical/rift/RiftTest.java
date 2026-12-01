@@ -13,6 +13,7 @@ import com.mechanical.ServerConfig;
 import com.mechanical.TestArea;
 
 import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
@@ -72,6 +73,7 @@ public final class RiftTest {
             shaders(h);
             shapes(h);
             island(h);
+        lift(h);
             rules(h, players);
         } finally {
             players.forEach(RiftTest::remove);
@@ -256,6 +258,34 @@ public final class RiftTest {
         h.assertTrue(wretch.isAlive() && wretch.getY() > at.getY() + 8 && wretch.position().distanceTo(net.minecraft.world.phys.Vec3.atCenterOf(at).add(0, 12, 0)) < 14,
                 "the wretch wheels in the air: " + wretch.position());
         wretch.discard();
+    }
+
+    /** The chain lift: both its ends stand on solid ground, and the cage with its rider meets nothing on the way. */
+    private static void lift(GameTestHelper h) {
+        RiftIsland.Plan plan = RiftIsland.plan(h.getLevel().getServer());
+        var solid = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+        short[] b = plan.blocks();
+        for (int i = 0; i < plan.size(); i++) {
+            var state = plan.palette()[b[i * 4 + 3]];
+            long at = BlockPos.asLong(b[i * 4], b[i * 4 + 1], b[i * 4 + 2]);
+            if (state.getCollisionShape(h.getLevel(), BlockPos.ZERO).isEmpty()) solid.remove(at);
+            else solid.add(at);
+        }
+        for (BlockPos winch : new BlockPos[] {RiftLift.LOWER_WINCH, RiftLift.UPPER_WINCH})
+            h.assertTrue(solid.contains(winch.below().asLong()) && !solid.contains(winch.asLong()), "a winch on open ground at " + winch);
+        var from = RiftLift.LOWER;
+        var to = RiftLift.UPPER;
+        for (var end : new net.minecraft.world.phys.Vec3[] {from, to})
+            h.assertTrue(solid.contains(BlockPos.containing(end.x, end.y - 1, end.z).asLong()), "ground under the cage at " + end);
+        double whole = RiftLift.length(from, to);
+        for (double gone = 0; gone <= whole; gone += 0.25) {
+            var at = RiftLift.along(from, to, gone);
+            for (int x = Mth.floor(at.x - 0.75); x <= Mth.floor(at.x + 0.749); x++)
+                for (int y = Mth.floor(at.y + 0.01); y <= Mth.floor(at.y + 3.0); y++)
+                    for (int z = Mth.floor(at.z - 0.75); z <= Mth.floor(at.z + 0.749); z++)
+                        h.assertTrue(!solid.contains(BlockPos.asLong(x, y, z)), "the cage at " + at + " runs into " + x + " " + y + " " + z);
+        }
+        h.assertTrue(RiftLift.along(from, to, 0).equals(from) && RiftLift.along(from, to, whole).distanceTo(to) < 0.001, "it ends where it should");
     }
 
     /** The island's own data: every state it names exists, and there is ground under the arrival. */

@@ -63,11 +63,12 @@ public final class RiftData extends SavedData {
             Codec.unboundedMap(Codec.STRING, Fate.CODEC).optionalFieldOf("fates", Map.of()).forGetter(d -> d.fates),
             Codec.INT.listOf().optionalFieldOf("slain", List.of()).forGetter(d -> List.copyOf(d.slain)),
             UUIDUtil.STRING_CODEC.listOf().optionalFieldOf("rewarded", List.of()).forGetter(d -> List.copyOf(d.rewarded)),
-            Codec.unboundedMap(UUIDUtil.STRING_CODEC, GlobalPos.CODEC.listOf()).optionalFieldOf("stones", Map.of()).forGetter(d -> d.stones))
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, GlobalPos.CODEC.listOf()).optionalFieldOf("stones", Map.of()).forGetter(d -> d.stones),
+            Codec.INT.listOf().optionalFieldOf("lifts", List.of()).forGetter(d -> List.copyOf(d.lifts)))
             .apply(i, RiftData::new));
     private static final SavedDataType<RiftData> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift"),
             () -> new RiftData(Map.of(), Map.of(), List.of(), Map.of(), Map.of(), List.of(), List.of(), Map.of(), List.of(), List.of(),
-                    Map.of()), CODEC);
+                    Map.of(), List.of()), CODEC);
 
     private final Map<UUID, Integer> islands;
     private final Map<UUID, Visit> inside;
@@ -84,7 +85,8 @@ public final class RiftData extends SavedData {
 
     private RiftData(Map<UUID, Integer> islands, Map<UUID, Visit> inside, List<Grave> graves, Map<String, Integer> built,
             Map<UUID, Integer> beacons, List<String> taken, List<Integer> fallen, Map<String, Fate> fates, List<Integer> slain,
-            List<UUID> rewarded, Map<UUID, List<GlobalPos>> stones) {
+            List<UUID> rewarded, Map<UUID, List<GlobalPos>> stones, List<Integer> lifts) {
+        this.lifts = new HashSet<>(lifts);
         this.fates = new HashMap<>(fates);
         this.slain = new HashSet<>(slain);
         this.rewarded = new HashSet<>(rewarded);
@@ -160,6 +162,17 @@ public final class RiftData extends SavedData {
 
     void fell(int island) {
         if (fallen.add(island)) setDirty();
+    }
+
+    /** Islands whose chain lift has been loosed from above (RiftLift). */
+    private final Set<Integer> lifts;
+
+    boolean lift(int island) {
+        return lifts.contains(island);
+    }
+
+    void looseLift(int island) {
+        if (lifts.add(island)) setDirty();
     }
 
     private final Map<String, Fate> fates;

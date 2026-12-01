@@ -120,6 +120,7 @@ public final class RiftCreatures {
     /** Now and then a few wretches come down out of the red sky on whoever is under it, away from the arrival. */
     private static void flock(ServerLevel level, ServerPlayer player, int n) {
         var random = level.getRandom();
+        if (player.getVehicle() instanceof RiftLift.Car) return; // a rider in the cage cannot fight them off
         if (random.nextInt(25) != 0 || !level.canSeeSky(player.blockPosition().above())) return;
         if (player.position().distanceTo(Rift.arrival(n)) < SAFE) return;
         BlockPos middle = Rift.centre(n);

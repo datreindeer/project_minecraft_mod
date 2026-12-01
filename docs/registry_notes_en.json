@@ -11145,5 +11145,8 @@
   },
   "waystone_amulet": {
     "text": "Waystone Amulet: Watcher trial 5. Worn round the neck, the map (M) shows every waystone and Corrupt Waystone within about 8000 blocks, explored or not."
+  },
+  "rift_chain_winch": {
+    "text": "Chain Winch: works the Rift's chain lift. One by the arrival, one before the Keep Gate. Loosed from above, then runs for the tribe for good. Unbreakable."
   }
 }

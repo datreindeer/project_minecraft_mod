@@ -227,6 +227,7 @@ public final class Rift {
             if (player.tickCount % 20 == 0) {
                 RiftQuests.gates(level, island, com.mechanical.people.OakQuests.of(com.mechanical.people.OakQuests.Line.WATCHERS, player).stage());
                 RiftCreatures.keeper(level, island);
+                RiftLift.keep(level, island);
                 RiftCreatures.wake(level, player, island);
             }
             if (player.onGround() && player.tickCount % 20 == 0 && !level.getBlockState(player.getOnPos()).is(ICHOR.get()))

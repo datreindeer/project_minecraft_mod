@@ -3936,3 +3936,10 @@ mellan två svarta lister, Ögat öppnas med ett vrål medan blicken dras upp mo
 ## Musiken i The Rift
 En egen låt spelas i loop så länge man är i The Rift, under reglaget Jukebox/Note Blocks. Spelets bakgrundsmusik är
 tyst där inne. Låten tonas in på cirka fem sekunder och tonas ut när man lämnar.
+
+## Kedjehissen i The Rift
+En **Chain Winch** står bredvid ankomsten och en på passagen före borgporten. Den nedre gör ingenting förrän någon har
+gått hela vägen och slagit ur sprinten på den övre. Därefter går hissen för öns stam för alltid, även efter döden.
+Högerklicka på en vinsch för att åka: en järnkorg lyfter, går tvärs över ön under den stora kedjan och sätter ner en i
+andra änden (cirka 25 sekunder). Man kan inte kliva ur på vägen. Loggar man ut under färden hamnar man vid målet.
+Advancement: "The Chain Runs Free".
