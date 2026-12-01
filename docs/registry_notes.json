@@ -11258,5 +11258,21 @@
   },
   "surt_spawn_egg": {
     "text": "Creative: spawnar [[entity:surt]]."
+  },
+  "structure:world_spawn_monument": {
+    "text": "World Spawn-monumentet: en vittrad, delvis igenvuxen ruin av Dolomite-tegel där nya spelare kommer till världen. En upphöjd plattform med trappor på alla fyra sidor, en [[spirit_sigil]] i mitten, fyra pelare och en portbåge krönta av lysande [[spirit_orb]], en raserad båge i söder, rankor och mossa. [[entity:spawn_spirit]] vakar över den. Byggs en gång när en ny värld skapas, på torr mark nära vanillas spawn; världens spawn flyttas till plattformen (respawn_radius 2, så alla landar på den). Gamla världar: en op kör /structure world_spawn [x z]. Märkt World Spawn på båda kartorna.",
+    "icon": "mechanical:spirit_orb"
+  },
+  "entity:spawn_spirit": {
+    "text": "Spawn Spirit: en ljusblå skepnad som svävar över World Spawn-monumentet ([[structure:world_spawn_monument]]). Den kan inte skadas och skadar ingen, kan inte knuffas, och drar då och då ljuset från monumentets klot in i sina händer. Högerklicka: den hälsar dig välkommen (advancement A Light at the Start). Försvinner den kommer den tillbaka när en spelare kommer nära."
+  },
+  "spirit_orb": {
+    "text": "Spirit Orb: ett ljusblått ljusklot som svävar i en huggen stenvagga, på World Spawn-monumentets pelare. Fullt ljus (15) och mjuka ljusprickar. Kan inte förstöras."
+  },
+  "spirit_sigil": {
+    "text": "Spirit Sigil: den huggna runstjärnan i mitten av World Spawn-monumentets plattform, med linjer som pulserar ljusblått (ljus 10). Kan inte förstöras."
+  },
+  "spirit_rune": {
+    "text": "Spirit Rune: en liten glödande runa i ljusblått, åtta stycken i en ring runt [[spirit_sigil]] på spawnplattformen. Lyser (ljusnivå 11) så att plattformen syns och känns trygg på natten. Kan inte brytas."
   }
 }

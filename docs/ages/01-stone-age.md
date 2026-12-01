@@ -3992,3 +3992,7 @@ Advancement: "The Chain Runs Free".
 
 ## Testa The Rift
 Testkommando (operatör): `/rift ready` räknar de fem första Watcher-uppdragen som klara för ens stam.
+
+## World Spawn Monument (v0.301.0)
+
+Nya världar börjar vid en **ruin av Dolomite** på en upphöjd plattform med trappor åt alla håll: fyra pelare och en portbåge med lysande **Spirit Orb** (ljus 15), en **Spirit Sigil** (runstjärna, ljus 10) i mitten, en raserad båge i söder, rankor och mossa. Över plattformen svävar **Spawn Spirit**, en ljusblå skepnad som inte kan skadas och inte anfaller; högerklicka så hälsar den dig välkommen (advancement **A Light at the Start**). Världens spawn ligger mitt på plattformen (respawn_radius 2). Gamla världar får den bara med op-kommandot `/structure world_spawn [x z]`. Märkt **World Spawn** på kartan (M) och på webbkartan. Se docs/spawn-monument.md.

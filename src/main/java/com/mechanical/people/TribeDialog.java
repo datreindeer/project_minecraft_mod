@@ -77,6 +77,12 @@ public final class TribeDialog {
         PacketDistributor.sendToPlayer(player, new Open(speaker.getId(), speaker.getDisplayName(), text, buttons));
     }
 
+    /** The speaker of the dialog last opened for this player, or -1 (tests). */
+    static int lastSpeaker(ServerPlayer player) {
+        Offered o = OFFERED.get(player);
+        return o == null ? -1 : o.entity();
+    }
+
     /** Was this choice on the screen the server last opened for this player, for this envoy? */
     static boolean wasOffered(ServerPlayer player, int entity, int choice) {
         Offered o = OFFERED.get(player);

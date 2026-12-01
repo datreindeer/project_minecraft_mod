@@ -525,8 +525,14 @@ const map = (() => {
     ctx.restore();
   }
 
-  /* Landmarks: an old oak, a waystone with its glowing rune, a tribe's hide tent. Each is drawn in a 24x24 box round its spot. */
+  /* Landmarks: the world spawn's ruin, an old oak, a waystone with its glowing rune, a tribe's hide tent. Each is drawn in a 24x24 box round its spot. */
   const MARKS = {
+    world_spawn: { name: "World Spawn", plural: "World Spawn", parts: [
+      ["M-11 12 L-11 9 L-8 9 L-8 6 L8 6 L8 9 L11 9 L11 12 Z", "#a9a294"],
+      ["M-7 6 L-7 -4 L-4 -4 L-4 6 Z M4 6 L4 -4 L7 -4 L7 6 Z", "#d6cfbf"],
+      ["M-8 -4 L-8 -6 L-3 -6 L-3 -4 Z M3 -4 L3 -6 L8 -6 L8 -4 Z", "#8f887a"],
+      ["M-7.7 -8.6 C-7.7 -11.5 -3.3 -11.5 -3.3 -8.6 C-3.3 -5.7 -7.7 -5.7 -7.7 -8.6 Z M3.3 -8.6 C3.3 -11.5 7.7 -11.5 7.7 -8.6 C7.7 -5.7 3.3 -5.7 3.3 -8.6 Z M-3.5 0 C-3.5 -4.7 3.5 -4.7 3.5 0 C3.5 4.7 -3.5 4.7 -3.5 0 Z", "#9fe8ff"],
+      ["M-1.6 -1 C-1.6 -3.1 1.6 -3.1 1.6 -1 C1.6 1.1 -1.6 1.1 -1.6 -1 Z", "#f2feff"]] },
     ancient_oak: { name: "Ancient Oak", plural: "Ancient Oaks", parts: [
       ["M-2.5 11 L-1.8 2 L-6 -1 L-4 -2 L-1 0 L1 0 L4 -2 L6 -1 L1.8 2 L2.5 11 L6 12 L-6 12 Z", "#8a6238"],
       ["M-5 3 C-10 4 -13 -1 -10 -4 C-12 -8 -7 -11 -4 -9 C-3 -13 4 -13 5 -9 C9 -11 13 -7 10 -4 C13 0 9 4 5 2 C3 4 -3 4 -5 3 Z", "#5f9a48"],

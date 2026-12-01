@@ -233,6 +233,8 @@ TABS = {
     "stone_age": ("minecraft:gui/advancements/backgrounds/stone", [
         ("root", None, "minecraft:flint", T, "Stone Age",
          "Bare hands. Pick up Loose Rocks and Loose Flint lying on the ground", has("minecraft:flint", "#rock_chunks")),
+        ("light_at_the_start", "root", "spirit_orb", T, "A Light at the Start",
+         "Right-click the Spawn Spirit, the pale blue spirit on the ruined platform where the world begins", by_code()),
         ("plant_fibre", "root", "plant_fibre", T, "Grass Roots",
          "Break grass and ferns for Plant Fibre (a knife triples the yield)", has("plant_fibre")),
         ("twine", "plant_fibre", "twine", T, "Twisted", "Craft 3 Plant Fibre into Twine", has("twine")),

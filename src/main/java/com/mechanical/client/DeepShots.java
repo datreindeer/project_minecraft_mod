@@ -20,8 +20,10 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /**
  * Dev only (deep-world spike): with {@code deepshots.flag} in the game directory the client opens the world named on its
  * first line and runs the rest as a script, one step per line: {@code out <folder>}, {@code cmd <command>} (as the server),
- * {@code tp x y z yaw pitch}, {@code wait <ticks>}, {@code dark on|off} (CaveDarkness), {@code shot <name>} (deep_<name>.png),
- * {@code stats <label>} (sections drawn and FPS into the result), then quits
+ * {@code tp x y z yaw pitch}, {@code tpspawn dx dy dz yaw pitch} (from the world spawn, flying), {@code wait <ticks>}, {@code dark on|off} (CaveDarkness), {@code shot <name>} (deep_<name>.png),
+ * {@code stats <label>} (sections drawn and FPS into the result), {@code map} / {@code close} (open the map, close any
+ * screen), {@code talk} (right-click the nearest mob), then quits. A first line {@code new <name> <seed>} makes a fresh
+ * normal world instead of opening one
  * and writes deep_result.txt.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
@@ -46,8 +48,11 @@ public final class DeepShots {
                 script = Files.readAllLines(flag.toPath());
             }
             if (!opened) {
+                if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
-                    mc.createWorldOpenFlows().openWorld(script.get(0).trim(), () -> {});
+                    String[] first = script.get(0).trim().split(" ");
+                    if (first[0].equals("new")) fresh(mc, first[1], Long.parseLong(first[2]));
+                    else mc.createWorldOpenFlows().openWorld(script.get(0).trim(), () -> {});
                     opened = true;
                 }
                 return;
@@ -85,9 +90,28 @@ public final class DeepShots {
                                     Float.parseFloat(p[3]), Float.parseFloat(p[4]), true);
                         });
                     }
+                    case "tpspawn" -> { // tp relative to the world spawn, flying
+                        String[] p = arg.split(" ");
+                        mc.getSingleplayerServer().execute(() -> {
+                            ServerPlayer pl = player();
+                            var at = pl.level().getServer().overworld().getRespawnData().pos();
+                            pl.getAbilities().flying = true;
+                            pl.onUpdateAbilities();
+                            pl.teleportTo(pl.level().getServer().overworld(), at.getX() + 0.5 + Double.parseDouble(p[0]), at.getY() + Double.parseDouble(p[1]),
+                                    at.getZ() + 0.5 + Double.parseDouble(p[2]), java.util.Set.of(), Float.parseFloat(p[3]), Float.parseFloat(p[4]), true);
+                        });
+                    }
                     case "wait" -> { wait = Integer.parseInt(arg); return; }
                     case "dark" -> CaveDarkness.harnessOff = arg.equals("off");
                     case "shot" -> { shot(mc, arg); wait = 5; return; }
+                    case "map" -> mc.gui.setScreen(new com.mechanical.client.map.MapScreen());
+                    case "close" -> mc.gui.setScreen(null);
+                    case "talk" -> mc.getSingleplayerServer().execute(() -> { // right-click the nearest mob
+                        ServerPlayer pl = player();
+                        pl.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, pl.getBoundingBox().inflate(8)).stream()
+                                .min(java.util.Comparator.comparingDouble(pl::distanceToSqr))
+                                .ifPresent(m -> m.interact(pl, net.minecraft.world.InteractionHand.MAIN_HAND, m.position()));
+                    });
                     case "stats" -> result.add("stats " + arg + ": sections " + mc.levelExtractor.countRenderedSections() + ", fps " + mc.getFps()
                             + ", at " + mc.player.blockPosition());
                     default -> result.add("unknown step: " + a[0]);
@@ -98,6 +122,23 @@ public final class DeepShots {
             result.add("error: " + e);
             finish(mc);
         }
+    }
+
+    /** A new normal world (its save deleted first), for scripts that start with {@code new <name> <seed>}. */
+    private static void fresh(Minecraft mc, String name, long seed) throws java.io.IOException {
+        File dir = new File(mc.gameDirectory, "saves/" + name);
+        if (dir.exists()) try (var walk = Files.walk(dir.toPath())) {
+            walk.sorted(java.util.Comparator.reverseOrder()).map(java.nio.file.Path::toFile).forEach(File::delete);
+        }
+        mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
+        mc.getWindow().setWindowed(1600, 900);
+        mc.createWorldOpenFlows().createFreshLevel(name,
+                new net.minecraft.world.level.LevelSettings(name, net.minecraft.world.level.GameType.CREATIVE, net.minecraft.world.level.LevelSettings.DifficultySettings.DEFAULT,
+                        true, net.minecraft.world.level.WorldDataConfiguration.DEFAULT),
+                new net.minecraft.world.level.levelgen.WorldOptions(seed, true, false),
+                reg -> reg.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET)
+                        .getOrThrow(net.minecraft.world.level.levelgen.presets.WorldPresets.NORMAL).value().createWorldDimensions(),
+                new TitleScreen());
     }
 
     /** "Worlds using Experimental Settings are not supported": press "I Know What I'm Doing!" (nobody is there to). */

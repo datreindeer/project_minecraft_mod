@@ -58,6 +58,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * /place it saves the structure start and its references in the chunks, so the game knows it stands there (land title,
  * tribe visits, age rebuilds). Vanilla /locate still does not find it: that only searches worldgen's own placement spots.
  * The biome is not checked; buildings and other villages or oaks are refused.
+ * /structure world_spawn [x z]: the World Spawn Monument, and the world spawn moved onto it (SpawnMonument).
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class PlaceStructure {
@@ -345,6 +346,7 @@ public final class PlaceStructure {
                 .then(coordinate("x2").then(coordinate("z2")
                         .executes(ctx -> runWaystones(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "x1"), IntegerArgumentType.getInteger(ctx, "z1"),
                                 IntegerArgumentType.getInteger(ctx, "x2"), IntegerArgumentType.getInteger(ctx, "z2"))))))));
+        root.then(SpawnMonument.command());
         event.getDispatcher().register(root);
     }
 
