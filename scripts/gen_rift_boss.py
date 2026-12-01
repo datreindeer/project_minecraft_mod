@@ -74,8 +74,14 @@ def sunless(m):
     m.part("neck", "body", (0, -19, 0))
     m.box("neck", "sunflesh", -2, -4, -2, 4, 4, 4)
     m.part("head", "neck", (0, -13, 0))
-    m.box("head", "eye", -9, -9, -3, 18, 18, 5)
-    m.part("corona", "head", (0, 0, 1))
+    m.box("head", "eye", -9, -9, -3, 18, 18, 4)
+    # the eye is a ball: rings of burning flesh stepping in behind its face
+    m.box("head", "sunflesh", -8, -8, 1, 16, 16, 3)
+    m.box("head", "sunflesh", -6, -6, 4, 12, 12, 3)
+    m.box("head", "sunflesh", -3, -3, 7, 6, 6, 2)
+    for x, y, w, hh in ((-10, -6, 1, 12), (9, -6, 1, 12), (-6, -10, 12, 1), (-6, 9, 12, 1)):
+        m.box("head", "sunflesh", x, y, -2, w, hh, 4)
+    m.part("corona", "head", (0, 0, 3))
     for k in range(16):
         m.part(f"ray{k}", "corona", (0, 0, 0), (0, 0, k / 16 * math.tau))
         long = (13, 7, 10, 7)[k % 4]

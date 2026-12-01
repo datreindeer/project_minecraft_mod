@@ -290,33 +290,34 @@ def gatewarden(m):
         m.box("ball", "horn", x, y, z, w, hh, d)
 
 
-CREATURES = {"ash_husk": ("Ash Husk", ash_husk), "chain_wraith": ("Chain Wraith", chain_wraith),
+CREATURES_OLD = {"ash_husk": ("Ash Husk", ash_husk), "chain_wraith": ("Chain Wraith", chain_wraith),
              "bloodbound_knight": ("Bloodbound Knight", bloodbound_knight),
              "eye_acolyte": ("Eye Acolyte", eye_acolyte), "gatewarden": ("The Gatewarden", gatewarden)}
 
 
 def creatures():
+    import rift_creature_art as art
     methods = []
     tex = A / "textures/entity/rift"
     tex.mkdir(parents=True, exist_ok=True)
-    for cid, (_name, shape) in CREATURES.items():
+    for cid, (_name, shape, size) in art.CREATURES.items():
         uv = None
         for suffix in ("", "_glow"):
             def colour(m, q, glow=suffix):
-                c, shines = material(m, q)
+                c, shines = art.material(m, q)
                 if c is None:
                     return None
                 if glow:
                     return tuple(c) if shines else None
                 return tuple(c) if shines else lit(tuple(c), q, -12.0, 24.0)
 
-            model = Model(cid, SIZE, 1, colour)
+            model = Model(cid, size, 1, colour)
             shape(model)
             if uv is None:
-                uv = pack(model.parts, *SIZE)
+                uv = pack(model.parts, *size)
                 java = "".join(w.capitalize() for w in cid.split("_"))
-                methods.append(java_method(java[0].lower() + java[1:], model.parts, uv, SIZE))
-            paint(model.parts, uv, SIZE).save(tex / f"{cid}{suffix}.png")
+                methods.append(java_method(java[0].lower() + java[1:], model.parts, uv, size))
+            paint(model.parts, uv, size).save(tex / f"{cid}{suffix}.png")
     write_java(ROOT / "src/main/java/com/mechanical/client/people/RiftMonsterGeometry.java", "com.mechanical.client.people",
                "RiftMonsterGeometry", "scripts/gen_rift_monsters.py", methods)
 
@@ -417,7 +418,7 @@ def loot():
 
 
 LANG = {
-    **{f"entity.mechanical.{k}": v[0] for k, v in CREATURES.items()},
+    **{f"entity.mechanical.{k}": v[0] for k, v in __import__("rift_creature_art").CREATURES.items()},
     **{f"item.mechanical.{k}": v[0] for k, v in ITEMS.items()},
     "entity.mechanical.lost_watcher": "The Lost Watcher",
     "chat.mechanical.lost_watcher.way": "...another one. Listen. There is no way back through the stone. The only way "

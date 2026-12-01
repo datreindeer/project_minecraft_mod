@@ -17,6 +17,10 @@ Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är 
 | 9. Spridningen | Klar, v0.281.0 (`rift/RiftStones`) |
 | 10. Stenens fall | Klar, v0.281.0 (`rift/RiftStones`). Fallscenen inte sedd i spelet |
 
+**Varelserna omgjorda (v0.284.0):** efter användarens varning om Elkwight (första versionen fick göras om) har alla
+fem fått nya modeller och handmålade material (`scripts/rift_creature_art.py`), och bossens huvud har djup.
+Granskade från fem håll med `scripts/model_preview.py` och i spelet (`docs/shots/rift_creatures.png`).
+
 **Kvar efter fas 10:** musiken (väntar på mp3-filen), idén om en ankomstscen (inte beslutad), Waystone Amulet och
 genomgången av Watcher-belöningarna, genvägen med kedjehiss, och trappor/portar att finslipa efter provspelning.
 
