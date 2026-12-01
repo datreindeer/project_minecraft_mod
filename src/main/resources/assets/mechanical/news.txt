@@ -1,3 +1,4 @@
+Fixed: crash when hewing or sawing a felled log with shaders on
 Caves go deep: torches gutter in bad air below y 0, ore veins with raw ore blocks, cave halls, finds and old mines
-Below y -56 lies black Deep Rock with Dwarf halls, and below -80 the Underworld replaces the Nether: fortresses, bastions and Muspels
+Surt the fire giant waits on his throne by the lava sea, and it grows warm as you dig down through the Deep Rock
 Surt the fire giant waits on his throne by the lava sea

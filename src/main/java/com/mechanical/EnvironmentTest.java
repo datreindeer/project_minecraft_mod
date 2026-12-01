@@ -55,6 +55,8 @@ public final class EnvironmentTest {
         check(h, ice < Temperature.FREEZING_BELOW && ice == Temperature.cave(biomes.getOrThrow(ModBiomes.ICE_CAVES), 0), "Ice Caves near freezing, got " + ice);
         check(h, magma > Temperature.MAX, "Magma Vents hotter than MAX, got " + magma);
         check(h, Temperature.cave(biomes.getOrThrow(ModBiomes.LIMESTONE_CAVERNS), 0) == Temperature.cave(0), "other caves by depth");
+        var stone = biomes.getOrThrow(ModBiomes.LIMESTONE_CAVERNS);
+        check(h, Temperature.cave(stone, -70) > Temperature.cave(stone, -56) && Temperature.cave(stone, -150) == Temperature.MAX, "Deep Rock warms down to the Underworld's heat");
 
         // overheating: only the vents scorch; desert sun, Nether, fires and being wet stop at OVERHEAT; the cold is untouched
         check(h, Temperature.COMFORT < Temperature.OVERHEAT && Temperature.OVERHEAT < Temperature.SCORCHING && Temperature.SCORCHING < Temperature.MAX, "heat thresholds in order");
