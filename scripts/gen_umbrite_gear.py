@@ -121,15 +121,7 @@ for piece in ARMOR:
     simple("umbrite_" + piece)
     definition("umbrite_" + piece)
 
-# worn: plain black plate with ember light in the visor and down the breast (the Sunless set is the one with gold)
-ENT = A / "textures/entity/equipment"
-for layer in ("humanoid", "humanoid_leggings"):
-    out = umbrite(Image.open(ENT / layer / "steel.png"), seam=False)
-    if layer == "humanoid":
-        for x, y, c in [(x, 10, "V" if x in (10, 13) else "v") for x in (9, 10, 13, 14)] + [(x, y, "V" if y in (24, 26) else "v") for y, x in enumerate((23, 23, 24, 24, 23, 23, 24), 22)]:
-            if out.getpixel((x, y))[3]:
-                out.putpixel((x, y), UMBRITE[c])
-    out.save(ENT / layer / "umbrite.png")
+# worn: skins and models by gen_umbrite_armor_model.py
 w(A / "equipment/umbrite.json", {"layers": {k: [{"texture": M + "umbrite"}] for k in ("humanoid", "humanoid_leggings")}})
 
 
