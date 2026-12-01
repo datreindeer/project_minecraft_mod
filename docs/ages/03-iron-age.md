@@ -283,7 +283,7 @@ för silver. Inte i Bloomery (den kod-delen lämnades orörd).
 |---|---|
 | **Gold Ore** | Oförändrad: kräver fortfarande järnhacka (`#minecraft:needs_iron_tool`). Ger vanillas Raw Gold. |
 | **Vaskning** | Gold Nugget i Pan-tabellerna (`gameplay/panning/gravel` och `sand`): vikt 1 i grundpoolen (ungefär 1 på 85 vaskningar i grus, 1 på 75 i sand) och vikt 1 i extrapoolen vid River, Beach, Stony Shore m.fl. (ungefär 1 på 13 där). |
-| **Gold Ingot** | **Raw Gold** eller **9 Gold Nugget** i **Clay Kiln vid 1100°** (Charcoal + Bellows), 20 s. |
+| **Gold Ingot** | **Raw Gold** (300 mB) eller Gold Nugget smälts i **High Furnace vid 1100°** och gjuts i Iron Ingot Mold (inte i Clay Kiln). |
 | **Avstängt** | Vanillas guldsmältning i ugn och masugn (Raw Gold, Gold Ore, Deepslate och Nether Gold Ore) och receptet 9 Gold Nugget → Gold Ingot. Gold Ingot → 9 Nugget finns kvar. |
 
 ### 7. Limestone (kalksten) och Flux
@@ -545,7 +545,7 @@ Inga öppna beslut just nu: rostning (sämre, inte oanvändbar), malmerna (alla 
 
 ## Borttaget eller spärrat från vanilla
 
-Vanillas guldsmältning i ugn och masugn och receptet 9 Gold Nugget → Gold Ingot (guld smälts i Clay Kiln vid 1100°).
+Vanillas guldsmältning i ugn och masugn och receptet 9 Gold Nugget → Gold Ingot (guld smälts i High Furnace vid 1100°, inte i Clay Kiln).
 Vanillas guldverktyg (Golden Pickaxe, Axe, Shovel, Hoe, Sword, Spear) är spärrade för alltid, som alla andra vanilla-verktyg
 (F8, se `docs/vanilla-recipe-review.md`).
 Spärrat sedan tidigare: järnverktyg, järnrustning, vanillas järnugnsrecept (Raw Iron smälts bara i

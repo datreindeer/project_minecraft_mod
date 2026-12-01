@@ -234,7 +234,7 @@ public final class MetalsTest {
         h.assertTrue(craft(level, 3, mixed).isEmpty(), "poor and good nuggets don't mix into one ingot");
         h.assertTrue(craft(level, 3, nine(poor(Bronze.BRONZE_INGOT.get()))).isEmpty()
                 && craft(level, 3, nine(new ItemStack(Bronze.BRONZE_INGOT.get()))).is(HighFurnace.BRONZE_BLOCK_ITEM.get()), "poor ingots make no block, good ones do");
-        h.assertTrue(craft(level, 3, nine(new ItemStack(Items.GOLD_NUGGET))).isEmpty(), "gold nuggets still melt into an ingot in the kiln, not crafted");
+        h.assertTrue(craft(level, 3, nine(new ItemStack(Items.GOLD_NUGGET))).isEmpty(), "gold nuggets are not crafted into an ingot");
 
         // blocks: 9 ingots <-> 1 block, the basin casts it from 1800 mB, it remelts into 1800 mB, a stone pickaxe mines it
         Object[][] blocks = {{Molten.SILVER, HighFurnace.SILVER_BLOCK_ITEM.get()}, {Molten.PIG_IRON, HighFurnace.PIG_IRON_BLOCK_ITEM.get()},

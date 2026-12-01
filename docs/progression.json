@@ -1285,8 +1285,8 @@
           "gold_coin"
         ],
         "text": {
-          "sv": "Vaska grus och sand med [[pan]]: ibland ett [[minecraft:gold_nugget]], oftare vid åar och stränder. Gold Ore kräver fortfarande järnhacka. 9 Gold Nugget eller 1 [[minecraft:raw_gold]] smälts i kilnen vid **1100°** till en Gold Ingot (inte i vanillaugnar). På städet blir den **4 [[gold_coin]]**.",
-          "en": "Pan gravel and sand with a [[pan]]: now and then a [[minecraft:gold_nugget]], more often by rivers and shores. Gold Ore still needs an iron pickaxe. 9 Gold Nuggets or 1 [[minecraft:raw_gold]] melt in the kiln at **1100°** into a Gold Ingot (not in vanilla furnaces). On the anvil it becomes **4 [[gold_coin]]s**."
+          "sv": "Vaska grus och sand med [[pan]]: ibland ett [[minecraft:gold_nugget]], oftare vid åar och stränder. Gold Ore kräver fortfarande järnhacka. Gold Nugget och [[minecraft:raw_gold]] smälts i en [[high_furnace_front]] vid **1100°** och gjuts till en Gold Ingot (inte i kilnen eller vanillaugnar). På städet blir den **4 [[gold_coin]]**.",
+          "en": "Pan gravel and sand with a [[pan]]: now and then a [[minecraft:gold_nugget]], more often by rivers and shores. Gold Ore still needs an iron pickaxe. Gold Nuggets and [[minecraft:raw_gold]] melt in a [[high_furnace_front]] at **1100°** and are cast into a Gold Ingot (not in the kiln or vanilla furnaces). On the anvil it becomes **4 [[gold_coin]]s**."
         }
       },
       {

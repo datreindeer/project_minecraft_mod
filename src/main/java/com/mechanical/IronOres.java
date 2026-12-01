@@ -55,8 +55,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * The Iron Age's new ores (docs/ages/03-iron-age.md): Galena (Raw Galena -> Lead Ingot in the Clay Kiln, Lead Ingot +
- * Bone Meal -> Leaded Cupel -> Silver Nugget by cupellation), gold (Raw Gold or 9 panned Gold Nuggets -> Gold Ingot in the
- * kiln), Limestone (crushed on the Stone Anvil into Flux, item tag {@link #FLUX}) and Rock Salt (Salt: salted meat and fish
+ * Bone Meal -> Leaded Cupel -> Silver Nugget by cupellation), gold (High Furnace only, like iron), Limestone (crushed on the Stone Anvil into Flux, item tag {@link #FLUX}) and Rock Salt (Salt: salted meat and fish
  * that keep, salt-cured leather). Silver and Gold Ingots mint coins on the Bronze Anvil ({@link Coins}). The kiln recipes
  * live in {@link KilnBlockEntity#RECIPES}. Data: scripts/gen_iron_ores.py, textures: scripts/gen_iron_ores_textures.py.
  */
@@ -322,17 +321,15 @@ public final class IronOres {
         h.assertTrue(!glow.canSurvive(h.getLevel(), h.absolutePos(worm)), "a Glowworm needs a ceiling");
         h.setBlock(worm, Blocks.AIR);
 
-        // the kiln: lead at 800°, cupellation at 1000°, gold at 1100° (9 nuggets per ingot)
+        // the kiln: lead at 800°, cupellation at 1000°; gold is not baked here (High Furnace only)
         KilnBlockEntity.Bake lead = KilnBlockEntity.bakeFor(new ItemStack(RAW_GALENA.get()));
         h.assertTrue(lead != null && lead.result.is(LEAD_INGOT.get()) && lead.temp == LEAD_TEMP && lead.count == 1, "Raw Galena -> Lead Ingot at 800°");
         KilnBlockEntity.Bake cupel = KilnBlockEntity.bakeFor(new ItemStack(LEADED_CUPEL.get()));
         h.assertTrue(cupel != null && cupel.result.is(SILVER_NUGGET.get()) && cupel.temp == CUPEL_TEMP, "Leaded Cupel -> Silver Nugget at 1000°");
         h.assertTrue(CUPEL_TEMP > KilnBlockEntity.FUELS.getLast().maxTemp() && GOLD_TEMP > KilnBlockEntity.FUELS.getLast().maxTemp(),
-                "cupellation and gold need the bellows");
-        KilnBlockEntity.Bake gold = KilnBlockEntity.bakeFor(new ItemStack(Items.RAW_GOLD));
-        h.assertTrue(gold != null && gold.result.is(Items.GOLD_INGOT) && gold.temp == GOLD_TEMP, "Raw Gold -> Gold Ingot at 1100°");
-        KilnBlockEntity.Bake nuggets = KilnBlockEntity.bakeFor(new ItemStack(Items.GOLD_NUGGET, 9));
-        h.assertTrue(nuggets != null && nuggets.result.is(Items.GOLD_INGOT) && nuggets.count == 9, "9 Gold Nuggets -> Gold Ingot");
+                "cupellation needs the bellows");
+        h.assertTrue(KilnBlockEntity.bakeFor(new ItemStack(Items.RAW_GOLD)) == null && KilnBlockEntity.bakeFor(new ItemStack(Items.GOLD_NUGGET, 9)) == null,
+                "the kiln no longer bakes gold into an ingot");
         // and nowhere else: no vanilla furnace recipe for Raw Gold, no crafting 9 nuggets into an ingot
         ItemStack rawGold = new ItemStack(Items.RAW_GOLD);
         for (RecipeType<?> type : List.of(RecipeType.SMELTING, RecipeType.BLASTING)) {

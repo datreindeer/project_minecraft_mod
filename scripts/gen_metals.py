@@ -37,8 +37,7 @@ COPPER_CASTS = {"ingot": V + "copper_ingot", **{s: M + f"rough_cast_copper_{s}" 
 # (copper, gold, the shared iron nugget) keep vanilla's recipes, or none where an age generator takes them away.
 METALS = [
     dict(id="gold", name="Gold", melt=1100, real_melt="1064", density=19.3, color=0xFFC21E,
-         ingot=V + "gold_ingot", nugget=V + "gold_nugget", block=V + "gold_block", ores={V + "raw_gold": 300}, coin=M + "gold_coin",
-         also="Clay Kiln 1100° (Raw Gold, 9 Gold Nugget)"),
+         ingot=V + "gold_ingot", nugget=V + "gold_nugget", block=V + "gold_block", ores={V + "raw_gold": 300}, coin=M + "gold_coin"),
     # gold and silver, 1:1 (ALLOYS), High Furnace only; real electrum is 12.5-15.5
     dict(id="electrum", name="Electrum", melt=1100, real_melt="≈1000–1060", density=14.9, color=0xFFE478,
          ingot=M + "electrum_ingot", nugget=M + "electrum_nugget", block=M + "electrum_block", solid=0xDCC46A),

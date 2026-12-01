@@ -79,7 +79,7 @@ p8_satchel, p8_jewelry).
 
 | Vad | Hur |
 |---|---|
-| **Smälta** | Som förut: Raw Gold eller 9 Gold Nugget i Clay Kiln vid 1100° → Gold Ingot |
+| **Smälta** | Raw Gold smälts i High Furnace vid 1100° → Gold Ingot (Iron Ingot Mold) |
 | **Steel Casting Table** | 3 Steel Plate över Fire Brick och en Cementation Pot (`PPP`/`BCB`/`B B`). Gjut-multiblocket: bordet **intill en Clay Kiln** (någon halva) på **minst 1100°**. Lägg Gold Ingots på bordet (högst 8). En i taget smälter av ugnens hetta och stelnar på 10 s: **2 Gold Ring Blank** eller **1 Gold Chain**. Tom hand tar det gjutna, annars byter den form; smyg + tom hand tar tillbaka tackorna. Utan het ugn: inget händer (meddelande när man lägger på guld) |
 | **Jeweler's Bench** | Steel Plate + nål över plankor (`SC `/`WWW`/`W W`). Lägg ett ämne och en **slipad eller Flawless** gemsten på bänken (inte Rough eller Flawed), högerklicka med en mejsel (Bronze/Iron/Steel Chisel, slits 1) |
 | **Gold Ring** | Ring Blank + sten. Bärs i de två ringplatserna |

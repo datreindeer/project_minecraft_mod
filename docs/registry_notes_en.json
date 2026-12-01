@@ -4723,15 +4723,15 @@
     "category": "food"
   },
   "minecraft:raw_gold": {
-    "text": "From Gold Ore (needs an iron pickaxe). Melted in the [[kiln]] at **1100°** (Charcoal + Bellows) → 1 Gold Ingot. Vanilla's furnace recipes are off.",
+    "text": "From Gold Ore (needs an iron pickaxe). Melted in the [[high_furnace_front]] at **1100°** (300 mB Gold) and cast into Gold Ingots; the kiln and vanilla furnaces don't bake gold.",
     "vanilla": true
   },
   "minecraft:gold_nugget": {
-    "text": "Panned now and then from gravel and sand with a [[pan]] (about 1 in 85, more often by rivers and shores). **9 are melted** in the [[kiln]] at **1100°** → 1 Gold Ingot; vanilla's 9 Nuggets → Ingot recipe is off.",
+    "text": "Panned now and then from gravel and sand with a [[pan]] (about 1 in 85, more often by rivers and shores). Melted in the [[high_furnace_front]] at **1100°**; vanilla's 9 Nuggets → Ingot recipe is off.",
     "vanilla": true
   },
   "minecraft:gold_ingot": {
-    "text": "From [[minecraft:raw_gold]] or 9 [[minecraft:gold_nugget]]s in the [[kiln]] at 1100°. Minted on a [[bronze_anvil]]: 4 blows → **4 [[gold_coin]]s**.",
+    "text": "From [[minecraft:raw_gold]] or [[minecraft:gold_nugget]]s melted in the [[high_furnace_front]] at 1100°. Minted on a [[bronze_anvil]]: 4 blows → **4 [[gold_coin]]s**.",
     "vanilla": true
   },
   "minecraft:emerald": {

@@ -2233,7 +2233,7 @@ TABS["iron_age"][1].extend([
     ("silver_coin", "cupellation", "silver_coin", T, "Sterling",
      "Strike a Silver Ingot (9 Silver Nuggets) 4 times on a Bronze Anvil: 4 Silver Coins, each worth 10 Copper", has("silver_coin")),
     ("gold", "root", "minecraft:gold_ingot", T, "Gold",
-     "Melt Raw Gold, or 9 Gold Nuggets panned from gravel and sand, into a Gold Ingot in the Clay Kiln at 1100°",
+     "Melt Raw Gold, or Gold Nuggets panned from gravel and sand, in a High Furnace at 1100° and cast a Gold Ingot",
      has("minecraft:gold_ingot")),
     ("gold_coin", "gold", "gold_coin", G, "Treasury",
      "Strike a Gold Ingot 4 times on a Bronze Anvil: 4 Gold Coins, each worth 10 Silver", has("gold_coin")),

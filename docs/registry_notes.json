@@ -4723,15 +4723,15 @@
     "category": "food"
   },
   "minecraft:raw_gold": {
-    "text": "Från Gold Ore (kräver järnhacka). Smälts i [[kiln]] vid **1100°** (Charcoal + Bellows) → 1 Gold Ingot. Vanillas ugnsrecept är avstängda.",
+    "text": "Från Gold Ore (kräver järnhacka). Smälts i [[high_furnace_front]] vid **1100°** (300 mB Gold) och gjuts till Gold Ingots; kilnen och vanillas ugnar bakar inte guld.",
     "vanilla": true
   },
   "minecraft:gold_nugget": {
-    "text": "Vaskas ibland ur grus och sand med [[pan]] (ungefär 1 på 85, oftare vid åar och stränder). **9 st smälts** i [[kiln]] vid **1100°** → 1 Gold Ingot; vanillas recept 9 Nugget → Ingot är avstängt.",
+    "text": "Vaskas ibland ur grus och sand med [[pan]] (ungefär 1 på 85, oftare vid åar och stränder). Smälts i [[high_furnace_front]] vid **1100°**; vanillas recept 9 Nugget → Ingot är avstängt.",
     "vanilla": true
   },
   "minecraft:gold_ingot": {
-    "text": "Ur [[minecraft:raw_gold]] eller 9 [[minecraft:gold_nugget]] i [[kiln]] vid 1100°. Präglas på [[bronze_anvil]]: 4 slag → **4 [[gold_coin]]**.",
+    "text": "Ur [[minecraft:raw_gold]] eller [[minecraft:gold_nugget]] smälta i [[high_furnace_front]] vid 1100°. Präglas på [[bronze_anvil]]: 4 slag → **4 [[gold_coin]]**.",
     "vanilla": true
   },
   "minecraft:emerald": {
