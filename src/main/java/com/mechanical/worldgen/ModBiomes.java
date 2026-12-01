@@ -1,5 +1,6 @@
 package com.mechanical.worldgen;
 
+import static net.minecraft.world.level.biome.Climate.Parameter.point;
 import static net.minecraft.world.level.biome.Climate.Parameter.span;
 
 import java.util.List;
@@ -113,6 +114,7 @@ public final class ModBiomes {
     private static final Climate.Parameter SHALLOW = span(0.3F, 0.45F), MID = span(0.5F, 0.75F), DEEP = span(0.8F, 0.92F), BOTTOM = span(1.06F, 1.5F);
     /** Every row but the coast's: equal offsets let the boxes alone split the space; 0.1 still beats the surface's depth-1 points down to depth ~0.9. */
     static final float OFFSET = 0.1F;
+    private static final Climate.Parameter WIDE = span(-2.0F, 2.0F), UNDERWORLD = span(6.0F, 30.0F);
 
     public static final List<CaveSlot> CAVES = List.of(
             // shallow: under cold, cool-wet, temperate-humid, dry temperate and hot dry land
@@ -134,8 +136,15 @@ public final class ModBiomes {
             new CaveSlot(MAGMA_VENTS, span(0.35F, 1.0F), span(-0.6F, 0.3F), span(-0.11F, 0.45F), NOT_DEEP_DARK, ALL, DEEP, OFFSET),
             new CaveSlot(MAGMA_VENTS, span(0.35F, 1.0F), span(-0.6F, 0.3F), span(-0.11F, 0.45F), NOT_DEEP_DARK, ALL, BOTTOM, OFFSET),
             new CaveSlot(CRYSTAL_GEODES, span(-0.2F, 0.35F), NOT_LUSH, span(0.03F, 0.45F), NOT_DEEP_DARK, span(0.6F, 1.0F), DEEP, OFFSET + 0.02F),
-            new CaveSlot(CRYSTAL_GEODES, span(-0.2F, 0.35F), NOT_LUSH, span(0.03F, 0.45F), NOT_DEEP_DARK, span(0.6F, 1.0F), BOTTOM, OFFSET + 0.02F));
-
+            new CaveSlot(CRYSTAL_GEODES, span(-0.2F, 0.35F), NOT_LUSH, span(0.03F, 0.45F), NOT_DEEP_DARK, span(0.6F, 1.0F), BOTTOM, OFFSET + 0.02F),
+            // the Underworld (Deep): the router's depth jumps by 10 between y -72 and -90 (mechanical:deep/biome_depth), far past
+            // every other row, so these five own everything below. Below -76 the router's temperature and humidity are the
+            // Nether's own noises (gen_deep.py), so these are vanilla's Nether points and the biomes come in Nether sizes
+            new CaveSlot(Biomes.NETHER_WASTES, point(0.0F), point(0.0F), WIDE, WIDE, WIDE, UNDERWORLD, 0.0F),
+            new CaveSlot(Biomes.SOUL_SAND_VALLEY, point(0.0F), point(-0.5F), WIDE, WIDE, WIDE, UNDERWORLD, 0.0F),
+            new CaveSlot(Biomes.CRIMSON_FOREST, point(0.4F), point(0.0F), WIDE, WIDE, WIDE, UNDERWORLD, 0.0F),
+            new CaveSlot(Biomes.WARPED_FOREST, point(0.0F), point(0.5F), WIDE, WIDE, WIDE, UNDERWORLD, 0.375F),
+            new CaveSlot(Biomes.BASALT_DELTAS, point(-0.5F), point(0.0F), WIDE, WIDE, WIDE, UNDERWORLD, 0.175F));
     /**
      * True while vanilla's built-in registries are bootstrapped (dev-time command validation, datagen): those only know
      * vanilla biomes, so the overworld preset must stay vanilla there. Real worlds resolve it against the datapack biomes.

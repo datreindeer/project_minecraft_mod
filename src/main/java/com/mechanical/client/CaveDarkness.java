@@ -13,11 +13,15 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Tracks whether the local player is underground ({@link CaveDark}) and fades it; DarkNightsMixin reads {@link #strength}. */
+/**
+ * Tracks whether the local player is underground ({@link CaveDark}) and fades it; DarkNightsMixin reads {@link #strength}.
+ * Also whether the player is in the Underworld (below y -80 of the deep overworld, worldgen.Deep), where the caverns' own
+ * faint red glow (the nether biomes' ambient light colour, gen_deep.py) is left on: {@link #underworld}.
+ */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class CaveDarkness {
     private static boolean underground;
-    private static float fade;
+    private static float fade, underworldFade;
     /** Dev only: CaveShots turns the effect off for before/after pictures. */
     public static boolean harnessOff;
 
@@ -30,12 +34,17 @@ public final class CaveDarkness {
         return harnessOff ? 0 : CaveDark.strength(fade);
     }
 
+    /** 0 .. 1 (eased): how far the Underworld's glow has faded in. */
+    public static float underworld() {
+        return harnessOff ? 0 : CaveDark.strength(underworldFade);
+    }
+
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || !mc.level.dimensionType().hasSkyLight()) {
             underground = false;
-            fade = 0;
+            fade = underworldFade = 0;
             return;
         }
         BlockPos eye = BlockPos.containing(mc.player.getEyePosition());
@@ -44,6 +53,7 @@ public final class CaveDarkness {
         boolean wet = mc.player.isEyeInFluid(FluidTags.WATER);
         underground = !wet && CaveDark.underground(underground, mc.level.getBrightness(LightLayer.SKY, eye), depth);
         fade = CaveDark.step(fade, underground);
+        underworldFade = CaveDark.step(underworldFade, com.mechanical.worldgen.Deep.inUnderworld(mc.level, mc.player.getEyeY()));
     }
 
     private CaveDarkness() {}

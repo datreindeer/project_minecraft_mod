@@ -118,6 +118,11 @@
     "mechanical:packed_ice_slab",
     "mechanical:riftbrick_slab",
     "mechanical:rift_trimstone_slab",
-    "mechanical:bloodslate_slab"
+    "mechanical:bloodslate_slab",
+    "mechanical:cobbled_deep_rock_slab",
+    "mechanical:deep_rock_brick_slab",
+    "mechanical:deep_rock_tile_slab",
+    "mechanical:polished_deep_rock_slab",
+    "mechanical:mossy_deep_rock_brick_slab"
   ]
 }

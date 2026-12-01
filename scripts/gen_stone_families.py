@@ -148,6 +148,12 @@ STONES = [
     Stone("alum_shale", "tuff", [(20, 20, 22), (30, 30, 33), (42, 42, 46), (54, 54, 58), (68, 68, 72)], False,
           [["alum_shale", "polished_alum_shale", "alum_shale_bricks", "chiseled_alum_shale_bricks"]],
           Ore(48, 8, -30, 40, 1, -30, 40, ["#minecraft:is_taiga", "snowy_plains", "ice_spikes", "grove", "snowy_slopes", "frozen_river"])),
+    # caves phase 5 (gen_deep.py): Deep Rock, the black band at y -56..-80 over the Underworld. Its base block, loot, worldgen,
+    # texture (gen_deep_textures.py) and the Iron Pickaxe tag for the whole family are in gen_deep.py; near-black, a cold
+    # violet cast and sparse glints, so it reads as neither deepslate nor bedrock
+    Stone("deep_rock", "deepslate", [(10, 9, 13), (26, 25, 33), (44, 42, 56), (68, 64, 84), (100, 95, 120)], False,
+          [["deep_rock", "polished_deep_rock", "deep_rock_bricks", "deep_rock_tiles", "chiseled_deep_rock"],
+           ["cobbled_deep_rock", "polished_deep_rock"]], None, own_base=False),
     # phase 3 (earth): worldgen, Peat/Loess/Kaolin and the texture of Rammed Earth are in gen_earth.py (runs after this)
     # mud: base = packed mud, "{}_bricks" + brick slab/stairs/wall; bricks: base (given) + "{}_slab/_stairs/_wall"
     Stone("peat_brick", "bricks", [(30, 22, 16), (44, 33, 24), (58, 44, 32), (74, 57, 42), (92, 72, 54)], False, [], None, base="peat_bricks"),
@@ -223,6 +229,7 @@ ACCENTS = {
     "pumice": _dots((118, 116, 110), 9, 0.5),
     "scoria": _dots((14, 8, 8), 9, 0.6),
     "serpentine": _dots((150, 182, 122), 4, 1.2),
+    "deep_rock": _dots((132, 126, 160), 2, 0.4),
 }
 # painted by their own script instead of recoloured from the template (the weathered bricks are still made here)
 PAINTED = {"marble": "gen_marble_textures.py"}

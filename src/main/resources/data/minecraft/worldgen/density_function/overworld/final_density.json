@@ -22,7 +22,19 @@
                 "to_coordinate": -40,
                 "to_value": 1.0
               },
-              "first": 0.1171875,
+              "first": {
+                "type": "minecraft:lerp",
+                "alpha": {
+                  "type": "minecraft:gradient",
+                  "axis": "y",
+                  "from_coordinate": -72,
+                  "from_value": 0.0,
+                  "to_coordinate": -64,
+                  "to_value": 1.0
+                },
+                "first": "mechanical:deep/caverns",
+                "second": 0.1171875
+              },
               "second": {
                 "type": "minecraft:lerp",
                 "alpha": {
@@ -131,7 +143,11 @@
         }
       }
     },
-    "right": "minecraft:overworld/caves/noodle"
+    "right": {
+      "type": "minecraft:min",
+      "left": "minecraft:overworld/caves/noodle",
+      "right": "mechanical:deep/band_tunnels"
+    }
   },
   "right": {
     "type": "minecraft:beardifier"

@@ -99,6 +99,11 @@
     "mechanical:packed_ice_stairs",
     "mechanical:riftbrick_stairs",
     "mechanical:rift_trimstone_stairs",
-    "mechanical:bloodslate_stairs"
+    "mechanical:bloodslate_stairs",
+    "mechanical:cobbled_deep_rock_stairs",
+    "mechanical:deep_rock_brick_stairs",
+    "mechanical:deep_rock_tile_stairs",
+    "mechanical:polished_deep_rock_stairs",
+    "mechanical:mossy_deep_rock_brick_stairs"
   ]
 }

@@ -11194,5 +11194,27 @@
   "ghost_cap": {
     "text": "Grottsvamp djupt ned (under y −15): små genomskinliga blågröna hattar som **lyser svagt** (ljus 3). **Giftig** (Poison, Blindness), går inte att rosta.",
     "category": "food"
+  },
+  "deep_rock": {
+    "text": "Deep Rock (järnåldern, grottplanen fas 5). Svart, mycket hårt berg i bandet y −56 till −80, mellan grottorna och Underjorden: tar över från deepslate vid −56 och är massivt från −64, med få trånga gångar och en ojämn underkant. Kräver en **Iron Pickaxe** och bryts långsamt. Ger [[cobbled_deep_rock]] (Silk Touch: sig själv). Familjen är vanilla-deepslates."
+  },
+  "cobbled_deep_rock": {
+    "text": "Cobbled Deep Rock. Det [[deep_rock]] ger när den bryts (Iron Pickaxe). Smälts tillbaka till [[deep_rock]], 2×2 → 4 [[polished_deep_rock]]."
+  },
+  "polished_deep_rock": {
+    "text": "Polished Deep Rock. 2×2 [[cobbled_deep_rock]] → 4. 2×2 → 4 [[deep_rock_bricks]]."
+  },
+  "deep_rock_bricks": {
+    "text": "Deep Rock Bricks. 2×2 [[polished_deep_rock]] → 4, eller 4 + [[lime_mortar]] → 8. Smält: Cracked; med Moss Block eller Vine: Mossy."
+  },
+  "deep_rock_tiles": {
+    "text": "Deep Rock Tiles. 2×2 [[deep_rock_bricks]] → 4. Smält: Cracked Deep Rock Tiles."
+  },
+  "chiseled_deep_rock": {
+    "text": "Chiseled Deep Rock. 2 Cobbled Deep Rock Slab ovanpå varandra → 1."
+  },
+  "minecraft:netherrack": {
+    "text": "Underjorden (grottplanen fas 6): under Deep Rock-bandet, från ca y −80 ned till −256, ligger Netherns biomer i stora salar med tak och golv, ett lavahav vid −220 och bedrock vid −256. Den ersätter Nether-dimensionen: portalerna tänds inte. Facklor, eldar och andning fungerar som vanligt igen, och salarna har ett svagt rött sken. Nether Fortress och Bastion Remnant ligger här.",
+    "vanilla": true
   }
 }

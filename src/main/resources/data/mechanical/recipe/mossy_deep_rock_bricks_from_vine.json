@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "mossy_stone_bricks",
+  "ingredients": [
+    "mechanical:deep_rock_bricks",
+    "minecraft:vine"
+  ],
+  "result": {
+    "id": "mechanical:mossy_deep_rock_bricks"
+  }
+}

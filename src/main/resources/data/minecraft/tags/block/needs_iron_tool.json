@@ -1,0 +1,28 @@
+{
+  "values": [
+    "mechanical:deep_rock",
+    "mechanical:chiseled_deep_rock",
+    "mechanical:cobbled_deep_rock",
+    "mechanical:cobbled_deep_rock_slab",
+    "mechanical:cobbled_deep_rock_stairs",
+    "mechanical:cobbled_deep_rock_wall",
+    "mechanical:cracked_deep_rock_bricks",
+    "mechanical:cracked_deep_rock_tiles",
+    "mechanical:deep_rock_brick_slab",
+    "mechanical:deep_rock_brick_stairs",
+    "mechanical:deep_rock_brick_wall",
+    "mechanical:deep_rock_bricks",
+    "mechanical:deep_rock_tile_slab",
+    "mechanical:deep_rock_tile_stairs",
+    "mechanical:deep_rock_tile_wall",
+    "mechanical:deep_rock_tiles",
+    "mechanical:mossy_deep_rock_brick_slab",
+    "mechanical:mossy_deep_rock_brick_stairs",
+    "mechanical:mossy_deep_rock_brick_wall",
+    "mechanical:mossy_deep_rock_bricks",
+    "mechanical:polished_deep_rock",
+    "mechanical:polished_deep_rock_slab",
+    "mechanical:polished_deep_rock_stairs",
+    "mechanical:polished_deep_rock_wall"
+  ]
+}

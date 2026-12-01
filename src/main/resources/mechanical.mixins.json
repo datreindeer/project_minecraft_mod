@@ -33,6 +33,14 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "StructureDepthMixin",
+    "FeaturePlacerRetrogenMixin",
+    "DeepFluidPickerMixin",
+    "FlatLevelSourceDepthMixin",
+    "NetherFortressDepthMixin",
+    "DeepRetrogenMixin",
+    "BelowZeroRetrogenMixin",
+    "ProtoChunkRetrogenMixin",
     "AbstractHorseMixin",
     "PlayerAdvancementsQuestMixin",
     "MultiNoiseBiomeSourceMixin",
