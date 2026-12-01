@@ -2032,6 +2032,11 @@ TABS["wilderness"][1].extend([
     ("rift_ichor", "rift_enter", "minecraft:redstone", T, "Black Blood",
      "Feel the Ichor that the Rift's islands stand in. It burns, it drags you down, and it never gives back what sinks",
      by_code()),
+    ("rift_bridges", "rift_enter", "mechanical:rift_chain", T, "Over the Black Blood",
+     "Pass the Ash Gate and set foot on the Chain Bridges of the Rift", by_code()),
+    ("rift_keep", "rift_bridges", "mechanical:old_gilt", G, "Under the Black Keep",
+     "Walk the whole of the Rift's one road: the shore, the bridges and the ruined ward, in at the gate under the Eye",
+     by_code()),
 ])
 # nature that changes with time (docs/terrain-plan.md phases 5-7, worldgen/NatureClock and friends)
 TABS["wilderness"][1].extend([

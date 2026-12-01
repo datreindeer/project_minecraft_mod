@@ -36,15 +36,20 @@ public final class RiftData extends SavedData {
     private static final Codec<RiftData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT).fieldOf("islands").forGetter(d -> d.islands),
             Codec.unboundedMap(UUIDUtil.STRING_CODEC, Visit.CODEC).fieldOf("inside").forGetter(d -> d.inside),
-            Grave.CODEC.listOf().fieldOf("graves").forGetter(d -> d.graves)).apply(i, RiftData::new));
+            Grave.CODEC.listOf().fieldOf("graves").forGetter(d -> d.graves),
+            Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("built", Map.of()).forGetter(d -> d.built))
+            .apply(i, RiftData::new));
     private static final SavedDataType<RiftData> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift"),
-            () -> new RiftData(Map.of(), Map.of(), List.of()), CODEC);
+            () -> new RiftData(Map.of(), Map.of(), List.of(), Map.of()), CODEC);
 
     private final Map<UUID, Integer> islands;
     private final Map<UUID, Visit> inside;
     private final List<Grave> graves;
+    /** Island number -> how many of its blocks stand (RiftIsland). */
+    private final Map<String, Integer> built;
 
-    private RiftData(Map<UUID, Integer> islands, Map<UUID, Visit> inside, List<Grave> graves) {
+    private RiftData(Map<UUID, Integer> islands, Map<UUID, Visit> inside, List<Grave> graves, Map<String, Integer> built) {
+        this.built = new HashMap<>(built);
         this.islands = new HashMap<>(islands);
         this.inside = new HashMap<>(inside);
         this.graves = new ArrayList<>(graves);
@@ -62,6 +67,28 @@ public final class RiftData extends SavedData {
         islands.put(sharer, n);
         setDirty();
         return n;
+    }
+
+    /** How many of island {@code n}'s blocks stand; -1 if it has never been begun. */
+    public int built(int n) {
+        return built.getOrDefault(Integer.toString(n), -1);
+    }
+
+    void built(int n, int blocks) {
+        built.put(Integer.toString(n), blocks);
+        if (pending == -1) pending = -2;
+        setDirty();
+    }
+
+    private int pending = -2; // an island still rising, -1 none, -2 not looked yet
+
+    /** An island begun and not yet whole, or -1. */
+    int unfinished() {
+        int whole = RiftIsland.size();
+        if (pending == -1 || pending >= 0 && built(pending) < whole) return pending;
+        pending = built.entrySet().stream().filter(e -> e.getValue() < whole).map(e -> Integer.parseInt(e.getKey()))
+                .findFirst().orElse(-1);
+        return pending;
     }
 
     public Visit visit(UUID player) {

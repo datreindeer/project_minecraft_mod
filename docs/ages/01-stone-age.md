@@ -3827,6 +3827,23 @@ konceptbilderna (`scripts/gen_rift_blocks.py`).
 
 Allt blockljus i Rift tonas rödorange.
 
+## The Rift: ön (v0.274.0, fas 4 av TODO #19)
+
+Varje stam får nu en riktig ö, ungefär 600 × 240 block, i stället för den runda plattformen.
+
+- **Vägen:** Ashen Shore (ankomsten, Fallen Colossus, benvägen, Ash Gate), Chain Bridges (stenbroar mellan klippor,
+  fyra sidobroar till Watch Beacon-platser, Hanging Stone i kedjor), Outer Ward (ruinstad, trasigt klocktorn, tre
+  platser med Rift Reliquary) och gångbron in genom Keep Gate. Portarna A till C står öppna tills questen byggs.
+- **Borgen** står i full storlek. Dess insida byggs i fas 5.
+- **Bygget:** första gången någon går in läggs marken vid ankomsten direkt och resten 4000 block per tick
+  (cirka 10 sekunder). Framstegen sparas, så en omstart fortsätter där den var.
+- **På håll** syns borgen som en målad siluett i himlen, och riktiga block tar över när man närmar sig. De stora
+  kedjorna ritas länk för länk och går inte att gå på.
+- **Regler:** faller du i Ichor eller kommer utanför ön dras du tillbaka till där du senast stod säkert.
+- **Ichor** ligger nu på y 32 och världen går till 320. En värld där någon redan varit i Rift har kvar det gamla
+  havet: ta bort dimensionens mapp `dimensions/mechanical/rift` så skapas den på nytt.
+- Nya advancements: Over the Black Blood och Under the Black Keep.
+
 ## Skills och Total Level (v0.249.0)
 
 Vanillas Level är borta. XP-mätaren visar **Total Level** (summan av alla skills egna levels, utan smyckesbonus),

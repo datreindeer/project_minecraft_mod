@@ -1,0 +1,119 @@
+package com.mechanical.rift;
+
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.GZIPInputStream;
+
+import com.google.gson.JsonParser;
+import com.mechanical.Mechanical;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * The island itself (data/mechanical/rift/island.bin, composed and checked for walkability by
+ * scripts/gen_rift_island.py). Every tribe's is the same, set down round its own middle: the ground at the arrival at
+ * once, the rest a few thousand blocks a tick, nearest first. How far each island has come is saved
+ * ({@link RiftData#built}), so a restart carries on where it stopped.
+ */
+@EventBusSubscriber(modid = Mechanical.MODID)
+public final class RiftIsland {
+    /** Blocks laid before anyone arrives (the arrival and all round it), and then in each tick. */
+    public static final int FIRST = 24000, PER_TICK = 4000;
+    /** The island's reach from its middle (blocks), north being negative z: beyond it the island takes you back. */
+    public static final int WEST = -135, EAST = 135, NORTH = -640, SOUTH = 30;
+
+    /** @param blocks four values to a block: x and z from the island's middle, y from the world's floor, state */
+    public record Plan(BlockState[] palette, short[] blocks) {
+        public int size() {
+            return blocks.length / 4;
+        }
+    }
+
+    private static Plan plan;
+
+    public static Plan plan(MinecraftServer server) {
+        if (plan != null) return plan;
+        var id = Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift/island.bin");
+        try (var in = new DataInputStream(new GZIPInputStream(server.getResourceManager().getResourceOrThrow(id).open()))) {
+            byte[] head = new byte[in.readInt()];
+            in.readFully(head);
+            var states = JsonParser.parseString(new String(head, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonArray("palette");
+            var lookup = server.registryAccess().lookupOrThrow(Registries.BLOCK);
+            BlockState[] palette = new BlockState[states.size()];
+            for (int i = 0; i < palette.length; i++) {
+                try {
+                    palette[i] = BlockStateParser.parseForBlock(lookup, states.get(i).getAsString(), false).blockState();
+                } catch (CommandSyntaxException e) {
+                    throw new IllegalStateException("island.bin names a block state there is none of: " + states.get(i), e);
+                }
+            }
+            short[] blocks = new short[in.readInt() * 4];
+            for (int i = 0; i < blocks.length; i++) blocks[i] = in.readShort();
+            return plan = new Plan(palette, blocks);
+        } catch (IOException e) {
+            throw new UncheckedIOException("The Rift's island is missing: " + id, e);
+        }
+    }
+
+    /** The island's size once it has been read; until then any begun island counts as unfinished. */
+    static int size() {
+        return plan == null ? Integer.MAX_VALUE : plan.size();
+    }
+
+    /** Whether a place this far from an island's middle is still the island's. */
+    public static boolean holds(double dx, double dz) {
+        return dx >= WEST && dx <= EAST && dz >= NORTH && dz <= SOUTH;
+    }
+
+    /** Sees to it that island {@code n} is begun: its first blocks stand when this returns. */
+    static void begin(ServerLevel level, int n) {
+        RiftData data = RiftData.get(level.getServer());
+        if (data.built(n) < 0) lay(level, data, n, FIRST);
+    }
+
+    /** Lays up to {@code count} more blocks of island {@code n}; true once it is whole. */
+    static boolean lay(ServerLevel level, RiftData data, int n, int count) {
+        Plan p = plan(level.getServer());
+        int from = Math.max(0, data.built(n)), to = Math.min(p.size(), from + count);
+        BlockPos middle = Rift.centre(n);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        short[] b = p.blocks();
+        for (int i = from; i < to; i++) {
+            pos.set(middle.getX() + b[i * 4], b[i * 4 + 1], middle.getZ() + b[i * 4 + 2]);
+            level.setBlock(pos, p.palette()[b[i * 4 + 3]], Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        data.built(n, to);
+        return to == p.size();
+    }
+
+    @SubscribeEvent
+    static void onTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        ServerLevel rift = server.getLevel(Rift.dimension);
+        if (rift == null) return;
+        RiftData data = RiftData.get(server);
+        int unfinished = data.unfinished();
+        if (unfinished >= 0) lay(rift, data, unfinished, PER_TICK);
+    }
+
+    @SubscribeEvent
+    static void onStopped(ServerStoppedEvent event) {
+        plan = null; // the next world reads its own data packs
+    }
+
+    private RiftIsland() {}
+}

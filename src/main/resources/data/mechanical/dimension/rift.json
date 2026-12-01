@@ -10,7 +10,7 @@
       "layers": [
         {
           "block": "minecraft:air",
-          "height": 88
+          "height": 24
         },
         {
           "block": "mechanical:ichor",

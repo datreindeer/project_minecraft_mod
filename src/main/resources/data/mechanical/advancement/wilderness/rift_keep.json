@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/rift_bridges",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:old_gilt"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.rift_keep.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.rift_keep.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

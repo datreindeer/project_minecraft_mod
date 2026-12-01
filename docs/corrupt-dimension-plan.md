@@ -9,7 +9,8 @@ Kravtexten står i `docs/TODO BIG` (#19). Namn på block, items och monster är 
 | 1. Dimensionen och reglerna | Klar i v0.261.0. Himlen klar i v0.264.0, shaders stängs av därinne |
 | 2. Ichor, himmel, ljus, dimma, ljud | Klar, v0.265.0 (bilder utan shaders: `docs/shots/rift_ichor.png`) |
 | 3. Blocken | Klar, v0.273.0 (65 block, rödorange blockljus; ljustest i spelet: `docs/shots/rift_blocks_game_*.png`) |
-| 4 till 10 | Inte påbörjade |
+| 4. Ön, zon 1 till 3 och vägen | Klar, v0.274.0. `scripts/gen_rift_island.py` bygger ön och kontrollerar att hela vägen går att gå. Bilder: `docs/shots/rift_island_*.png` |
+| 5 till 10 | Inte påbörjade |
 
 Fas 1: kod i `rift/` (`Rift`, `RiftData`, `RiftTest`), data i `scripts/gen_rift.py`. Dimensionen är provad i en
 värld som skapades innan den fanns. Gametestservern har inga datapack-dimensioner, så `RiftTest` kör reglerna i

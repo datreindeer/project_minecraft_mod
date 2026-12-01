@@ -44,9 +44,9 @@ def dimension():
         "has_ender_dragon_fight": False,
         "has_fixed_time": True,
         "has_skylight": True,
-        "height": 256,
+        "height": 320,
         "infiniburn": "#minecraft:infiniburn_overworld",
-        "logical_height": 256,
+        "logical_height": 320,
         "min_y": 0,
         "monster_spawn_block_light_limit": 0,
         "monster_spawn_light_level": 0,
@@ -55,8 +55,8 @@ def dimension():
     # an empty world: every island is built by code
     write(D / "mechanical/dimension/rift.json", {"type": S + "rift", "generator": {"type": "minecraft:flat", "settings": {
         "biome": S + "rift", "features": False, "lakes": False, "structure_overrides": [],
-        # the Ichor sea, its surface at y 96 (Rift.SEA)
-        "layers": [{"block": "minecraft:air", "height": 88}, {"block": S + "ichor", "height": 8}]}}})
+        # the Ichor sea, its surface at y 32 (Rift.SEA)
+        "layers": [{"block": "minecraft:air", "height": 24}, {"block": S + "ichor", "height": 8}]}}})
     write(D / "mechanical/worldgen/biome/rift.json", {
         "attributes": {
             "minecraft:gameplay/natural_mob_spawns": {"argument": {"spawn_costs": {}, "spawns_by_category": {}}, "modifier": "overlay"},

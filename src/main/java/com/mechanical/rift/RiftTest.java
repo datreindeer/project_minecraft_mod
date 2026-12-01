@@ -71,6 +71,7 @@ public final class RiftTest {
         try {
             shaders(h);
             shapes(h);
+            island(h);
             rules(h, players);
         } finally {
             players.forEach(RiftTest::remove);
@@ -107,6 +108,21 @@ public final class RiftTest {
 
     private static RiftShapes.Part part(GameTestHelper h, int y) {
         return h.getBlockState(new BlockPos(2, y, 2)).getValue(RiftShapes.BannerBlock.PART);
+    }
+
+    /** The island's own data: every state it names exists, and there is ground under the arrival. */
+    private static void island(GameTestHelper h) {
+        RiftIsland.Plan plan = RiftIsland.plan(h.getLevel().getServer());
+        h.assertTrue(plan.size() > 300_000, "the whole island: " + plan.size());
+        BlockPos under = BlockPos.containing(Rift.arrival(0)).below().subtract(Rift.centre(0).atY(0));
+        short[] b = plan.blocks();
+        boolean floor = false;
+        for (int i = 0; i < plan.size(); i++) {
+            h.assertTrue(RiftIsland.holds(b[i * 4], b[i * 4 + 2]), "no block beyond the island's own bounds");
+            floor |= b[i * 4] == under.getX() && b[i * 4 + 1] == under.getY() && b[i * 4 + 2] == under.getZ()
+                    && !plan.palette()[b[i * 4 + 3]].isAir();
+        }
+        h.assertTrue(floor, "ground under the arrival");
     }
 
     /** ShaderHold: off on the way in, back outside (also after a restart), and never on for who had them off. */
@@ -165,8 +181,9 @@ public final class RiftTest {
                 "an island of its own, the same every time");
         h.assertTrue(Rift.centre(0).distSqr(Rift.centre(1)) >= (double) Rift.SPACING * Rift.SPACING
                 && Rift.centre(0).distSqr(Rift.centre(Rift.PER_ROW)) >= (double) Rift.SPACING * Rift.SPACING, "islands far apart");
-        BlockPos c = Rift.centre(island);
-        h.assertTrue(!rift.getBlockState(c).isAir(), "a floor to stand on");
+        BlockPos c = BlockPos.containing(Rift.arrival(island)).below();
+        h.assertTrue(!rift.getBlockState(c).isAir(), "a floor to stand on at the arrival: " + c);
+        h.assertTrue(data.built(island) >= RiftIsland.FIRST && data.unfinished() == island, "the island rises: " + data.built(island));
         h.assertTrue(Rift.locked(server, player.getUUID()), "the tribe is locked while he is inside");
 
         BlockPos dirt = c.offset(2, 1, 2);
@@ -178,7 +195,7 @@ public final class RiftTest {
         h.assertTrue(player.teleport(new TeleportTransition(overworld, Vec3.atCenterOf(stone), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING)) == null
                 && player.level() == rift, "no way out");
 
-        player.snapTo(c.getX() + Rift.LEASH + 20, c.getY() + 1, c.getZ(), 0, 0);
+        player.snapTo(Rift.centre(island).getX() + RiftIsland.EAST + 20, c.getY() + 1, c.getZ(), 0, 0);
         float health = player.getHealth();
         Rift.onTick(new PlayerTickEvent.Post(player));
         h.assertTrue(player.position().distanceTo(Rift.arrival(island)) < 1, "pulled back from beyond the island: " + player.position());

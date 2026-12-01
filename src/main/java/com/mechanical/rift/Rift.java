@@ -73,11 +73,15 @@ public final class Rift {
     public static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift"));
     /** The dimension the rules are about: {@link #LEVEL}, but for the game test, whose server has no datapack dimensions. */
     static ResourceKey<Level> dimension = LEVEL;
-    public static final int SPACING = 4096, PER_ROW = 64, HEIGHT = 100;
-    /** Phase 1's stand-in island: a round platform. */
-    public static final int PLATFORM = 12;
-    /** How far from the island's middle, and how far under its floor, before the island takes you back. */
-    public static final double LEASH = 24, DEPTH = 10;
+    public static final int SPACING = 4096, PER_ROW = 64;
+    /** How far under the Ichor's surface before the island takes you back. */
+    public static final double DEPTH = 3;
+    /** The arrival ring, from the island's middle (scripts/gen_rift_island.py): north is negative z. */
+    private static final int ARRIVAL_UP = 6, ARRIVAL_NORTH = 14;
+    /** Where each one last stood firmly, to be set back there: the way is long, the arrival far behind. */
+    private static final Map<UUID, Vec3> FOOTING = new HashMap<>();
+    /** How far north of the island's middle the Chain Bridges and the Keep Gate lie. */
+    private static final int BRIDGES_NORTH = 118, KEEP_GATE_NORTH = 386;
     public static final float PULL_DAMAGE = 4.0F;
     /** A second touch this soon (in ticks) after the first takes you through. */
     private static final int CONFIRM_MIN = 10, CONFIRM_MAX = 200;
@@ -90,7 +94,7 @@ public final class Rift {
     public static final DeferredBlock<IchorBlock> ICHOR = Mechanical.BLOCKS.registerBlock("ichor", IchorBlock::new,
             p -> p.mapColor(MapColor.COLOR_RED).strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.IMMOVEABLE)
                     .sound(SoundType.HONEY_BLOCK).lightLevel(s -> 7).noCollision().isValidSpawn((s, l, pos, e) -> false));
-    public static final int SEA = 96;
+    public static final int SEA = 32;
 
     /** Players the mod itself is taking out right now: everything else is held in. */
     private static final Set<UUID> LEAVING = new HashSet<>();
@@ -100,31 +104,13 @@ public final class Rift {
 
     // ------------------------------------------------------------------ islands
 
-    /** The middle of island {@code n}, at its floor. */
+    /** The middle of island {@code n}, at the Ichor's surface: the southern end of its map. */
     public static BlockPos centre(int n) {
-        return new BlockPos((n % PER_ROW) * SPACING, HEIGHT, (n / PER_ROW) * SPACING);
+        return new BlockPos((n % PER_ROW) * SPACING, SEA, (n / PER_ROW) * SPACING);
     }
 
     public static Vec3 arrival(int n) {
-        return Vec3.atBottomCenterOf(centre(n).offset(0, 1, PLATFORM - 4));
-    }
-
-    private static void build(ServerLevel level, BlockPos c) {
-        if (!level.getBlockState(c).isAir()) return;
-        // its foot: black rock going down into the sea, narrowing and broken
-        for (int depth = 1; c.getY() - depth >= SEA - 3; depth++)
-            for (int dx = -PLATFORM; dx <= PLATFORM; dx++)
-                for (int dz = -PLATFORM; dz <= PLATFORM; dz++)
-                    if (Math.hypot(dx, dz) <= PLATFORM - depth * 0.7 - Math.floorMod(dx * 7 + dz * 13 + depth * 5, 3) * 0.6)
-                        level.setBlock(c.offset(dx, -depth, dz), (Math.floorMod(dx * 31 + dz * 17 + depth * 11, 9) == 0 ? CorruptWaystones.SCAR.get()
-                                : net.minecraft.world.level.block.Blocks.BLACKSTONE).defaultBlockState(), Block.UPDATE_CLIENTS);
-        for (int dx = -PLATFORM; dx <= PLATFORM; dx++)
-            for (int dz = -PLATFORM; dz <= PLATFORM; dz++) {
-                double d = Math.hypot(dx, dz);
-                if (d > PLATFORM + 0.4) continue;
-                boolean rune = d > PLATFORM - 1.2 && Math.floorMod(dx + dz, 3) == 0 || dx == 0 && dz == 0;
-                level.setBlock(c.offset(dx, 0, dz), (rune ? CorruptWaystones.RUNE : CorruptWaystones.TILE).get().defaultBlockState(), Block.UPDATE_CLIENTS);
-            }
+        return Vec3.atBottomCenterOf(centre(n).offset(0, ARRIVAL_UP, -ARRIVAL_NORTH));
     }
 
     // ------------------------------------------------------------------ in and out
@@ -154,9 +140,8 @@ public final class Rift {
         RiftData data = RiftData.get(server);
         UUID sharer = Clans.sharerOf(player);
         int island = data.island(sharer);
-        BlockPos c = centre(island);
-        rift.getChunk(c);
-        build(rift, c);
+        RiftIsland.begin(rift, island);
+        FOOTING.remove(player.getUUID());
         player.stopRiding();
         if (player.teleport(new TeleportTransition(rift, arrival(island), Vec3.ZERO, 180, 0, TeleportTransition.DO_NOTHING)) == null) return false;
         data.enter(player.getUUID(), new RiftData.Visit(stone.immutable(), sharer));
@@ -232,8 +217,16 @@ public final class Rift {
         BlockPos c = centre(island);
         ServerLevel level = (ServerLevel) player.level();
         boolean under = level.getBlockState(BlockPos.containing(player.getEyePosition())).is(ICHOR.get());
-        if (!under && player.getY() >= c.getY() - DEPTH && Math.hypot(player.getX() - c.getX() - 0.5, player.getZ() - c.getZ() - 0.5) <= LEASH) return;
-        Vec3 back = arrival(island);
+        if (!under && player.getY() >= c.getY() - DEPTH && RiftIsland.holds(player.getX() - c.getX(), player.getZ() - c.getZ())) {
+            if (player.onGround() && player.tickCount % 20 == 0 && !level.getBlockState(player.getOnPos()).is(ICHOR.get()))
+            {
+                FOOTING.put(player.getUUID(), player.position());
+                if (c.getZ() - player.getZ() > BRIDGES_NORTH) FirePit.award(player, "wilderness/rift_bridges");
+                if (c.getZ() - player.getZ() > KEEP_GATE_NORTH) FirePit.award(player, "wilderness/rift_keep");
+            }
+            return;
+        }
+        Vec3 back = FOOTING.getOrDefault(player.getUUID(), arrival(island));
         player.stopRiding();
         player.teleportTo(level, back.x, back.y, back.z, Set.of(), player.getYRot(), player.getXRot(), true);
         player.setDeltaMovement(Vec3.ZERO);
@@ -387,9 +380,7 @@ public final class Rift {
             ctx.getSource().sendFailure(Component.literal(level == null ? "This world has no Rift" : "Creative or spectator only"));
             return 0;
         }
-        BlockPos c = centre(0);
-        level.getChunk(c);
-        build(level, c);
+        RiftIsland.begin(level, 0);
         Vec3 at = arrival(0);
         player.teleport(new TeleportTransition(level, at, Vec3.ZERO, 180, -20, TeleportTransition.DO_NOTHING));
         ctx.getSource().sendSuccess(() -> Component.literal("Looking at the Rift's sky. /rift sky back returns you"), false);

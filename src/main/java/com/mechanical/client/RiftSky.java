@@ -34,7 +34,11 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class RiftSky {
     private static final Identifier DOME = art("dome"), LOW = art("clouds_low"), HIGH = art("clouds_high"), SPIRES = art("spires"),
-            VORTEX = art("vortex"), HALO = art("halo"), EYE = art("eye"), PUPIL = art("pupil"), MIST = art("mist");
+            VORTEX = art("vortex"), HALO = art("halo"), EYE = art("eye"), PUPIL = art("pupil"), MIST = art("mist"), KEEP = art("keep");
+    private static final Identifier IRON = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/block/rift/iron.png");
+    /** The painted Keep (scripts/gen_rift_island.py): its size in blocks, its middle's height and its place north. */
+    private static final int CARD_BLOCKS = 300, CARD_MIDDLE = 125, CARD_NORTH = 490;
+    private static float[][] chains;
 
     /**
      * The Eye hangs over the Black Keep (docs/corrupt-dimension-plan.md): where its Great Tower stands, blocks north of the
@@ -90,8 +94,95 @@ public final class RiftSky {
         if (time - (strikeAt % 240000) < 7) lightning(pose, out, far * 0.96F, time);
         spires(pose, out, 6, far * 0.93F, time * 0.00001F); // nearest of all: solid against the low smoke
         layer(pose, out, 5, LOW, -time * 0.00045F, far * 0.94F, Mth.HALF_PI - 0.62F, Mth.HALF_PI + 0.02F, 235);
+        keep(pose, out, camera, far * 0.9F);
+        chains(pose, out, camera, far);
         mist(pose, out, 7, camera, Rift.SEA + 0.35F, time * 0.0009F, 0.031F, 150);
         mist(pose, out, 8, camera, Rift.SEA + 1.6F, -time * 0.0006F, 0.019F, 90);
+    }
+
+    /**
+     * The Black Keep from afar, painted into the sky where it stands: sized as the real one would look from here. Whatever
+     * real blocks are nearer than the painting are drawn over it, so walking up to it the stone takes over of itself.
+     */
+    private static void keep(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float r) {
+        double dx = island(camera.x) - camera.x, dz = island(camera.z) - CARD_NORTH - camera.z;
+        double away = Math.hypot(dx, dz);
+        if (away < r + 70) return; // under its walls: only the real one
+        float scale = (float) (r / away), half = CARD_BLOCKS / 2F * scale;
+        pose.pushPose();
+        pose.translate((float) (dx * scale), (float) ((Rift.SEA + CARD_MIDDLE - camera.y) * scale), (float) (dz * scale));
+        pose.rotate(new Quaternionf().rotationY((float) Mth.atan2(-dx, -dz))); // its face to the camera
+        card(pose, out, 6, KEEP, half, half, 0, 0, -1); // over the low smoke, or the crag would seem to float
+        pose.popPose();
+    }
+
+    /** The ends of the great chains round an island, from its middle: x, y, z, x, y, z, sag, link length. */
+    private static float[][] chainList() {
+        if (chains != null) return chains;
+        var id = Identifier.fromNamespaceAndPath(Mechanical.MODID, "rift_chains.json");
+        try (var in = Minecraft.getInstance().getResourceManager().getResourceOrThrow(id).openAsReader()) {
+            var list = com.google.gson.JsonParser.parseReader(in).getAsJsonArray();
+            float[][] read = new float[list.size()][8];
+            for (int i = 0; i < read.length; i++) {
+                var chain = list.get(i).getAsJsonObject();
+                for (int k = 0; k < 3; k++) {
+                    read[i][k] = chain.getAsJsonArray("from").get(k).getAsFloat();
+                    read[i][3 + k] = chain.getAsJsonArray("to").get(k).getAsFloat();
+                }
+                read[i][6] = chain.get("sag").getAsFloat();
+                read[i][7] = chain.get("link").getAsFloat();
+            }
+            return chains = read;
+        } catch (java.io.IOException e) {
+            Mechanical.LOGGER.error("The Rift's great chains are missing", e);
+            return chains = new float[0][];
+        }
+    }
+
+    /**
+     * The great chains: blocks cannot lie aslant, so they are drawn as what they are, link gripping link. Each link is a
+     * ring of four iron bars, turned a quarter from the next. Those beyond the sky are left out; they would not show.
+     */
+    private static void chains(PoseStack pose, SubmitNodeCollector out, Vec3 camera, float far) {
+        double ox = island(camera.x), oz = island(camera.z);
+        float[][] all = chainList();
+        out.order(9).submitCustomGeometry(pose, RenderTypes.entitySolid(IRON), (last, buffer) -> {
+            for (float[] c : all) {
+                Vec3 a = new Vec3(ox + c[0], c[1], oz + c[2]).subtract(camera), b = new Vec3(ox + c[3], c[4], oz + c[5]).subtract(camera);
+                float sag = c[6], length = c[7], pitch = length * 0.68F;
+                int links = (int) (a.distanceTo(b) / pitch) + 1;
+                for (int n = 0; n < links; n++) {
+                    double t = (n + 0.5) / links;
+                    Vec3 centre = a.lerp(b, t).add(0, -sag * 4 * t * (1 - t), 0);
+                    if (centre.lengthSqr() > far * far) continue;
+                    Vec3 along = b.subtract(a).add(0, -sag * 4 * (1 - 2 * t), 0).normalize();
+                    Vec3 u = along.cross(Math.abs(along.y) < 0.92 ? new Vec3(0, 1, 0) : new Vec3(1, 0, 0)).normalize();
+                    Vec3 v = along.cross(u);
+                    Vec3 side = n % 2 == 0 ? u : v, flat = n % 2 == 0 ? v : u;
+                    float wide = length * 0.31F, bar = length * 0.11F, reach = length / 2 - bar;
+                    for (int s = -1; s <= 1; s += 2) {
+                        box(buffer, last, centre.add(side.scale(s * wide)), along.scale(reach), side.scale(bar), flat.scale(bar));
+                        box(buffer, last, centre.add(along.scale(s * reach)), along.scale(bar), side.scale(wide + bar), flat.scale(bar));
+                    }
+                }
+            }
+        });
+    }
+
+    /** A box given by its middle and its three half edges, in the red gloom: darker below than above. */
+    private static void box(VertexConsumer buffer, PoseStack.Pose last, Vec3 m, Vec3 x, Vec3 y, Vec3 z) {
+        Vec3[][] faces = {{x, y, z}, {x.reverse(), z, y}, {y, z, x}, {y.reverse(), x, z}, {z, x, y}, {z.reverse(), y, x}};
+        for (Vec3[] f : faces) {
+            Vec3 normal = f[0].normalize();
+            int shade = (int) (120 + 55 * normal.y);
+            int colour = ARGB.color(255, shade, (int) (shade * 0.78), (int) (shade * 0.8));
+            float[][] corners = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}};
+            for (float[] k : corners) {
+                Vec3 p = m.add(f[0]).add(f[1].scale(k[0])).add(f[2].scale(k[1]));
+                buffer.addVertex(last, (float) p.x, (float) p.y, (float) p.z).setColor(colour).setUv((k[0] + 1) / 2, (k[1] + 1) / 2)
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(0x00B000B0).setNormal(last, (float) normal.x, (float) normal.y, (float) normal.z);
+            }
+        }
     }
 
     /** A sheet of red mist lying over the sea round the camera, drifting, thinning to nothing at its rim. */
