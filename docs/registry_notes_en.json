@@ -10758,5 +10758,61 @@
   "flawless_eyestone": {
     "text": "A flawless [[eyestone]]. Gives a far larger bonus in jewellery.",
     "category": "materials"
+  },
+  "wretch_fang": {
+    "text": "A fang from a Rift Wretch. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "ashen_hide": {
+    "text": "A cracked, ash-grey hide. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "hollow_skull": {
+    "text": "A horned skull with a glow left in its sockets. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "gallows_feather": {
+    "text": "A black, oil-sheened feather. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "weeping_eye": {
+    "text": "An eye that still looks around. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "ichor_vial": {
+    "text": "Ichor in a sealed vial. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "bottled_whisper": {
+    "text": "A whisper shut in a jar. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "mourning_wax": {
+    "text": "A black candle whose flame never dies. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "torn_litany": {
+    "text": "A page torn from a prayer book. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "tattered_banner": {
+    "text": "A torn banner bearing the Keep's eye. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "gaol_key": {
+    "text": "A rusted gaol key. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "sunless_coin": {
+    "text": "An old gold coin struck with a shut eye. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "acolyte_mask": {
+    "text": "A pale, split mask left by a servant of the Eye. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
+  },
+  "cracked_bell": {
+    "text": "A cracked bell from the Bell Tower. A miscellaneous item with no use yet. Only found in the Rift.",
+    "category": "materials"
   }
 }

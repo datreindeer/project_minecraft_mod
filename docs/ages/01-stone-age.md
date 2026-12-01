@@ -2430,7 +2430,7 @@ ibland slår de sig ner i närheten och bygger egna läger som växer. (`people/
   ett grannläger; familjerna bor i lägrets egna tält. En **Tribe Village** räknas som steg 3 (palissaden står) med sina egna
   sju hem, och dess steg 4 är en **Fire Pit** och en **yttre mur (radie 29)** utanför palissaden, med porten åt samma
   väderstreck som byns egen. Byar och läger som redan fanns i världen påverkas inte. Hunting Bands och Fishing Camps växer inte.
-- **Relationer mellan NPC-stammar (sedan v0.271.0):** två växande stammar inom **400 block** har en relation, -100..100.
+- **Relationer mellan NPC-stammar (sedan v0.272.0):** två växande stammar inom **400 block** har en relation, -100..100.
   Två fredliga eller handlande stammar börjar på **20**, en krigisk mot en icke-krigisk på **-10**, övriga par på **0**.
   Varje besök mellan lägren ger **+2** (är målet för långt bort för att vara laddat räknas besöket utan att någon går).
   Från **30** är de vänner: spelare nära något av lägren får ett meddelande och framsteget *Friends Among Themselves*.
