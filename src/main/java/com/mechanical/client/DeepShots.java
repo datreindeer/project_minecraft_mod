@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class DeepShots {
     private static List<String> script;
-    private static int line = 1, wait, startTicks;
+    private static int line = 1, wait, startTicks, openTicks;
     private static boolean opened, done;
     private static File out;
     private static final List<String> result = new ArrayList<>();
@@ -52,7 +52,11 @@ public final class DeepShots {
                 }
                 return;
             }
-            if (mc.player == null || mc.getSingleplayerServer() == null) return;
+            if (mc.player == null || mc.getSingleplayerServer() == null) {
+                skipExperimentalWarning(mc);
+                if (++openTicks > 20 * 180) finish(mc); // never hang on a screen nobody will click
+                return;
+            }
             if (startTicks++ < 100) {
                 mc.options.pauseOnLostFocus = false;
                 if (mc.gui.screen() != null) mc.gui.setScreen(null);
@@ -94,6 +98,18 @@ public final class DeepShots {
             result.add("error: " + e);
             finish(mc);
         }
+    }
+
+    /** "Worlds using Experimental Settings are not supported": press "I Know What I'm Doing!" (nobody is there to). */
+    private static void skipExperimentalWarning(Minecraft mc) {
+        if (mc.gui.screen() == null) return;
+        for (var c : mc.gui.screen().children())
+            if (c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                    && t.getKey().equals("selectWorld.backupJoinSkipButton")) {
+                result.add("pressed: " + t.getKey());
+                b.onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0));
+                return;
+            }
     }
 
     private static void finish(Minecraft mc) {

@@ -21,6 +21,8 @@ public final class PeopleFeatures {
         FEATURE_TYPES.register("tribe_camp", () -> TribeCamp.CODEC);
         FEATURE_TYPES.register("hunting_band", () -> HuntingBand.CODEC);
         FEATURE_TYPES.register("miner_camp", () -> MinerCamp.CODEC);
+        FEATURE_TYPES.register("dwarf_hall", () -> DwarfHall.CODEC); // the deep folk (deepfolk.DeepFolk)
+        FEATURE_TYPES.register("surt_lair", () -> SurtLair.CODEC);
     }
 
     /** True if a village or tribe village (structure start reference) covers this chunk or one next to it: people don't camp in villages. */

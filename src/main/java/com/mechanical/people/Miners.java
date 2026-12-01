@@ -127,7 +127,7 @@ public final class Miners {
     }
 
     /** An explorer-style map centred on the vein, marked with a red X. */
-    static ItemStack veinMap(ServerLevel level, BlockPos vein, OreVeins.Metal metal) {
+    public static ItemStack veinMap(ServerLevel level, BlockPos vein, OreVeins.Metal metal) {
         ItemStack map = MapItem.create(level, vein.getX(), vein.getZ(), (byte) 1, true, true);
         MapItem.renderBiomePreviewMap(level, map);
         MapItemSavedData.addTargetDecoration(map, vein, "+", MapDecorationTypes.RED_X);

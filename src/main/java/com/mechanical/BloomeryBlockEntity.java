@@ -58,7 +58,8 @@ public class BloomeryBlockEntity extends BaseContainerBlockEntity {
             new Recipe(s -> s.is(Smithing.PACKED_CEMENTATION_POT.get()), 1, () -> Smithing.CEMENTED_POT.get(), Smithing.CEMENT_TICKS, Smithing.CEMENT_TEMP, 0));
     // a bloomery eats charcoal: half as long a burn as in the kiln
     public static final List<Fuel> FUELS = List.of(
-            new Fuel(s -> s.is(Items.CHARCOAL) || s.is(Items.COAL), 2400, NATURAL_MAX, CEILING));
+            new Fuel(s -> s.is(Items.CHARCOAL) || s.is(Items.COAL), 2400, NATURAL_MAX, CEILING),
+            new Fuel(s -> s.is(com.mechanical.deepfolk.DeepFolk.MUSPEL_EMBER.get()), 1800, FORGE_TEMP, CEILING)); // a Muspel's cinder
 
     private NonNullList<ItemStack> items = NonNullList.withSize(3, ItemStack.EMPTY);
     private int progress, total, burn, burnTotal, needTemp;

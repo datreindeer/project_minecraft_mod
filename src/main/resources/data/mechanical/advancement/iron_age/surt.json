@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:iron_age/muspel",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:surt_sword_shard"
+    },
+    "title": {
+      "translate": "advancements.mechanical.iron_age.surt.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.iron_age.surt.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}
