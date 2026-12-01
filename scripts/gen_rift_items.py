@@ -278,6 +278,42 @@ w(D / "mechanical/recipe/umbrite_nugget.json", {"type": "minecraft:crafting_shap
 w(D / "mechanical/recipe/umbrite_ingot_from_nuggets.json", {"type": "minecraft:crafting_shaped", "category": "misc",
     "pattern": ["NNN", "NNN", "NNN"], "key": {"N": M + "umbrite_nugget"}, "result": {"id": M + "umbrite_ingot"}})
 
+# ---------------------------------------------------------------- recipes: the uniques, on the Crafting Table
+# U is always the Umbrite Ingot; staffs grow from a Walking Staff, the Sunless pieces from the Steel piece in the middle.
+CRAFT = {
+    "thirsting_blade": (["FUF", "CUC", "VBM"], {"F": "wretch_fang", "C": "ichor_clot", "V": "ichor_vial", "B": "bleedstone", "M": "husk_marrow"}),
+    "gaolbreaker": (["UUK", "USH", " S "], {"K": "gaol_key", "S": "shackle_iron", "H": "hollow_skull"}),
+    "eyepiercer": (["WEU", " UW", "S  "], {"W": "weeping_eye", "E": "eyestone", "S": "shackle_iron"}),
+    "cinder_staff": (["ARA", "WUW", " P "], {"A": "sunless_ash", "R": "runed_shard", "W": "mourning_wax", "P": "walking_staff"}),
+    "chain_staff": (["SRS", "TUT", "BPD"], {"S": "shackle_iron", "R": "runed_shard", "T": "wraith_thread", "B": "bottled_whisper",
+                                          "P": "walking_staff", "D": "duskglass"}),
+    "sunless_staff": (["CEC", "LUL", "UPU"], {"C": "sunless_coin", "E": "eyestone", "L": "torn_litany", "P": "walking_staff"}),
+    "sunless_hood": (["UMU", "TXT", " G "], {"M": "acolyte_mask", "T": "wraith_thread", "X": "steel_helmet", "G": "grave_onyx"}),
+    "sunless_cuirass": (["UBU", "HXH", "UGU"], {"B": "tattered_banner", "H": "ashen_hide", "X": "steel_chestplate", "G": "grave_onyx"}),
+    "sunless_greaves": (["UYU", "TXT", "HUH"], {"Y": "cracked_bell", "T": "wraith_thread", "X": "steel_leggings", "H": "ashen_hide"}),
+    "sunless_sabatons": (["FXF", "UHU"], {"F": "gallows_feather", "X": "steel_boots", "H": "ashen_hide"}),
+}
+USED = {}  # ingredient -> what it goes into
+for result, (pattern, key) in CRAFT.items():
+    key = key | {"U": "umbrite_ingot"}
+    assert set("".join(pattern)) - {" "} == set(key), result
+    for item in key.values():
+        USED.setdefault(item, []).append(result)
+    w(D / f"mechanical/recipe/{result}.json", {"type": "minecraft:crafting_shaped", "category": "equipment",
+        "pattern": pattern, "key": {k: M + v for k, v in key.items()}, "result": {"id": M + result, "count": 1}})
+    # the recipe book shows it once Umbrite is carried, not as soon as a Steel Helmet or a Walking Staff is
+    w(D / f"mechanical/advancement/recipes/rift/{result}.json", {"parent": "minecraft:recipes/root", "criteria": {
+        "has_umbrite": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": M + "umbrite_ingot"}]}},
+        "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": M + result}}},
+        "requirements": [["has_umbrite", "has_the_recipe"]], "rewards": {"recipes": [M + result]}})
+unused = set(MATERIALS) | set(CURIOS) | set(GEMS)
+assert unused <= set(USED), unused - set(USED)
+
+
+def used_in(item, word):
+    return word + ": " + ", ".join(f"[[{r}]]" for r in USED[item]) + "."
+
+
 # ---------------------------------------------------------------- lang and registry notes
 NAMES = {"husk_marrow": "Husk Marrow", "sunless_ash": "Sunless Ash", "ichor_clot": "Ichor Clot", "wraith_thread": "Wraith Thread",
          "shackle_iron": "Shackle Iron", "runed_shard": "Runed Shard", "umbrite_ingot": "Umbrite Ingot", "umbrite_nugget": "Umbrite Nugget",
@@ -312,9 +348,9 @@ SV = {  # id: (Swedish, English)
     "runed_shard": ("En stenskärva med en glödande runa. Råvara till magi och stavar (användning kommer senare). Bara i The Rift.",
                     "A stone shard with a glowing rune. For magic and staffs (uses come later). Only in the Rift."),
     "umbrite_ingot": ("**Sällsynt** metall som bara finns i The Rift. Lagar [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], stavarna "
-                      "och Sunless-rustningen på smidesstädet (Anvil). Kan inte smältas eller smidas än. 9 [[umbrite_nugget]] ↔ 1.",
+                      "och Sunless-rustningen på smidesstädet (Anvil). Går in i alla unika recept. Kan inte smältas än. 9 [[umbrite_nugget]] ↔ 1.",
                       "A **rare** metal only found in the Rift. Repairs [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], the staffs and "
-                      "the Sunless armour on an anvil. It cannot be melted or forged yet. 9 [[umbrite_nugget]] ↔ 1."),
+                      "the Sunless armour on an anvil. It goes into every unique recipe. It cannot be melted yet. 9 [[umbrite_nugget]] ↔ 1."),
     "umbrite_nugget": ("En nionde del av en [[umbrite_ingot]].", "A ninth of an [[umbrite_ingot]]."),
     "thirsting_blade": ("**Unikt** svärd (8 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
                         "A **unique** sword (8 damage). Heals you by a quarter of the damage it deals. Durability 3200, repaired with [[umbrite_ingot]]."),
@@ -354,8 +390,15 @@ for gem, (sv_bonus, en_bonus, tier, sv_grit, en_grit) in GEM_BONUS.items():
     SV["flawless_" + gem] = (f"En felfri [[{gem}]]. Ger mycket större bonus i smycken.", f"A flawless [[{gem}]]. Gives a far larger bonus in jewellery.")
 for curio, (title, lore_line, sv, en) in CURIOS.items():
     NAMES[curio], LORE[curio] = title, lore_line
-    SV[curio] = (f"{sv} Misc-föremål, ingen användning än. Finns bara i The Rift.",
-                 f"{en} A miscellaneous item with no use yet. Only found in the Rift.")
+    SV[curio] = (f"{sv} Finns bara i The Rift.", f"{en} Only found in the Rift.")
+for item in (*MATERIALS, *CURIOS, *GEMS):
+    SV[item] = (SV[item][0].replace(" (användning kommer senare)", "") + " " + used_in(item, "Används i"),
+                SV[item][1].replace(" (uses come later)", "") + " " + used_in(item, "Used in"))
+for result, (pattern, key) in CRAFT.items():
+    names = key | {"U": "umbrite_ingot"}
+    cells = {k: "".join(pattern).count(k) for k in names}
+    parts = ", ".join(f"{cells[k]} [[{names[k]}]]" for k in names)
+    SV[result] = (f"{SV[result][0]} Crafting Table: {parts}.", f"{SV[result][1]} Crafting Table: {parts}.")
 assert set(SV) == set(NAMES), set(SV) ^ set(NAMES)
 
 lang_path = A / "lang/en_us.json"

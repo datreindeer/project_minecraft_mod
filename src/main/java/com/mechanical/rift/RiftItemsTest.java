@@ -29,7 +29,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** {@code rift_items}: the Rift's gems go into jewellery, a staff strikes what is looked at and wears, the Sunless set wards. */
+/** {@code rift_items}: the uniques have recipes, the Rift's gems go into jewellery, a staff strikes what is looked at and wears, the Sunless set wards. */
 @EventBusSubscriber(modid = MODID)
 public final class RiftItemsTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
@@ -55,6 +55,17 @@ public final class RiftItemsTest {
                 ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MODID, form + gem)));
                 h.assertTrue(!stack.isEmpty() && Jewelry.gemOf(stack) != null, form + gem + " can be set in jewellery");
             }
+
+        for (String made : List.of("thirsting_blade", "gaolbreaker", "eyepiercer", "cinder_staff", "chain_staff", "sunless_staff",
+                "sunless_hood", "sunless_cuirass", "sunless_greaves", "sunless_sabatons"))
+            h.assertTrue(h.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(MODID, made)))
+                    .isPresent(), made + " has a recipe that loads");
+        var grid = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, java.util.stream.Stream.of("umbrite_ingot", "acolyte_mask",
+                "umbrite_ingot", "wraith_thread", "steel_helmet", "wraith_thread", "", "grave_onyx", "")
+                .map(n -> n.isEmpty() ? ItemStack.EMPTY
+                        : new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MODID, n)))).toList());
+        h.assertTrue(h.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, h.getLevel())
+                .map(r -> r.value().assemble(grid).is(RiftItems.SUNLESS_HOOD.get())).orElse(false), "a Steel Helmet becomes a Sunless Hood");
 
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         var zombie = h.spawnWithNoFreeWill(net.minecraft.world.entity.EntityTypes.ZOMBIE, new BlockPos(2, 2, 6));

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SRS",
+    "TUT",
+    "BPD"
+  ],
+  "key": {
+    "S": "mechanical:shackle_iron",
+    "R": "mechanical:runed_shard",
+    "T": "mechanical:wraith_thread",
+    "B": "mechanical:bottled_whisper",
+    "P": "mechanical:walking_staff",
+    "D": "mechanical:duskglass",
+    "U": "mechanical:umbrite_ingot"
+  },
+  "result": {
+    "id": "mechanical:chain_staff",
+    "count": 1
+  }
+}

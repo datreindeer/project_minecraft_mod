@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CEC",
+    "LUL",
+    "UPU"
+  ],
+  "key": {
+    "C": "mechanical:sunless_coin",
+    "E": "mechanical:eyestone",
+    "L": "mechanical:torn_litany",
+    "P": "mechanical:walking_staff",
+    "U": "mechanical:umbrite_ingot"
+  },
+  "result": {
+    "id": "mechanical:sunless_staff",
+    "count": 1
+  }
+}

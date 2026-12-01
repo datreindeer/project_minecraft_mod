@@ -22,10 +22,10 @@ körs efter `gen_gemstones.py` och `gen_metals.py` och före `gen_unlocks.py`. T
 | `wraith_thread` | Wraith Thread | 2–3 | 35 %, 1–3 | magi, rustning |
 | `runed_shard` | Runed Shard | 3–5 | 30 %, 1–3 | magi, stavar |
 
-Råvarorna har inga recept ännu.
+Råvarorna går in i recepten på de unika föremålen (se "Recept").
 
-## Vanliga: misc (ingen användning än)
-Sparade till framtida recept, quests och byten. Förslag: varje skrin har 35 % chans att ge 1–2 misc-föremål, dragna
+## Vanliga: misc
+Går in i recepten, och är också sparade till framtida quests och byten. Förslag: varje skrin har 35 % chans att ge 1–2 misc-föremål, dragna
 ur de som passar zonen. Taggen `mechanical:rift_curios` innehåller alla.
 
 | Id | Namn | Zoner |
@@ -62,7 +62,7 @@ Lägg bara råstenen i looten. Spelaren slipar den själv på Lapidary Wheel til
 | `umbrite_ingot` | Umbrite Ingot | 3–5 | zon 3: 4 %, zon 4: 8 %, zon 5: 15 %, 1 |
 
 9 nuggets blir 1 ingot och tvärtom. Umbrite lagar alla unika föremål nedan på ett vanligt Anvil. Det går inte att
-smälta eller smida än, och det finns inget block.
+smälta än, och det finns inget block.
 
 ## Ultra rare: unika föremål
 Förslag: högst ett per skrin, ungefär 1 % i zon 3, 2–3 % i zon 4 och garanterat ett ur skrinen i zon 5.
@@ -83,6 +83,29 @@ Alla tål eld och har Hållbarhet 3200 (vapnen), 150–250 (stavarna) eller neth
 
 **Hela Sunless-setet:** Darkness, Blindness och Wither får inget fäste. Tänk på det om bossen eller monstren
 bygger på de effekterna. Blicken i fas 1 bör till exempel vara skada, inte bara blindhet.
+
+## Recept
+Alla görs på det vanliga Crafting Table. Receptet dyker upp i receptboken först när spelaren bär en Umbrite Ingot.
+Rustningen byggs på motsvarande Steel-del (förtrollningar på den följer inte med), stavarna på en Walking Staff.
+
+| Föremål | Umbrite | Övrigt |
+|---|---|---|
+| Thirsting Blade | 2 | 2 Wretch Fang, 2 Ichor Clot, Ichor Vial, Bleedstone, Husk Marrow |
+| Gaolbreaker | 3 | 3 Shackle Iron, Rusted Gaol Key, Hollow Skull |
+| Eyepiercer | 2 | 2 Weeping Eye, Eyestone, Shackle Iron |
+| Cinder Staff | 1 | 2 Sunless Ash, Runed Shard, 2 Mourning Wax, Walking Staff |
+| Staff of Chains | 1 | 2 Shackle Iron, Runed Shard, 2 Wraith Thread, Bottled Whisper, Duskglass, Walking Staff |
+| Sunless Staff | 3 | 2 Sunless Coin, Eyestone, 2 Torn Litany, Walking Staff |
+| Sunless Hood | 2 | Acolyte's Mask, 2 Wraith Thread, Grave Onyx, Steel Helmet |
+| Sunless Cuirass | 4 | Tattered Banner, 2 Ashen Hide, Grave Onyx, Steel Chestplate |
+| Sunless Greaves | 3 | Cracked Bell, 2 Wraith Thread, 2 Ashen Hide, Steel Leggings |
+| Sunless Sabatons | 2 | 2 Gallows Feather, Ashen Hide, Steel Boots |
+
+Hela rustningen tar 11 Umbrite Ingots, och allt tillsammans 23.
+
+**Till Rift-sessionen:** de unika föremålen kan nu både hittas och tillverkas. Då kan chansen att hitta dem färdiga
+i ett skrin gärna sänkas. Varje råvara, misc-föremål och gem måste finnas i looten, annars går vissa recept inte att göra.
+Cracked Bell (bara zon 3) krävs till Sunless Greaves.
 
 ## Taggar
 `mechanical:rift_materials`, `rift_rough_gems`, `rift_gems`, `rift_staffs`, `umbrite_repair`.

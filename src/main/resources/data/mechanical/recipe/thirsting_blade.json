@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "FUF",
+    "CUC",
+    "VBM"
+  ],
+  "key": {
+    "F": "mechanical:wretch_fang",
+    "C": "mechanical:ichor_clot",
+    "V": "mechanical:ichor_vial",
+    "B": "mechanical:bleedstone",
+    "M": "mechanical:husk_marrow",
+    "U": "mechanical:umbrite_ingot"
+  },
+  "result": {
+    "id": "mechanical:thirsting_blade",
+    "count": 1
+  }
+}

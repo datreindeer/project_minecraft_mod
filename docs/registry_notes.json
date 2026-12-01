@@ -10618,31 +10618,31 @@
     "vanilla": true
   },
   "husk_marrow": {
-    "text": "Märg ur de döda i Rift. Magisk råvara (användning kommer senare). Finns bara i The Rift.",
+    "text": "Märg ur de döda i Rift. Magisk råvara. Finns bara i The Rift. Används i: [[thirsting_blade]].",
     "category": "materials"
   },
   "sunless_ash": {
-    "text": "Aska som aldrig svalnar helt. Magisk råvara (användning kommer senare). Finns bara i The Rift.",
+    "text": "Aska som aldrig svalnar helt. Magisk råvara. Finns bara i The Rift. Används i: [[cinder_staff]].",
     "category": "materials"
   },
   "ichor_clot": {
-    "text": "Levrad Ichor. Magisk råvara (användning kommer senare). Finns bara i The Rift.",
+    "text": "Levrad Ichor. Magisk råvara. Finns bara i The Rift. Används i: [[thirsting_blade]].",
     "category": "materials"
   },
   "wraith_thread": {
-    "text": "Blek tråd efter kedjevålnaderna. Råvara till magi och rustning (användning kommer senare). Bara i The Rift.",
+    "text": "Blek tråd efter kedjevålnaderna. Råvara till magi och rustning. Bara i The Rift. Används i: [[chain_staff]], [[sunless_hood]], [[sunless_greaves]].",
     "category": "materials"
   },
   "shackle_iron": {
-    "text": "En sprängd länk av svart järn. Vapenråvara (användning kommer senare). Finns bara i The Rift.",
+    "text": "En sprängd länk av svart järn. Vapenråvara. Finns bara i The Rift. Används i: [[gaolbreaker]], [[eyepiercer]], [[chain_staff]].",
     "category": "materials"
   },
   "runed_shard": {
-    "text": "En stenskärva med en glödande runa. Råvara till magi och stavar (användning kommer senare). Bara i The Rift.",
+    "text": "En stenskärva med en glödande runa. Råvara till magi och stavar. Bara i The Rift. Används i: [[cinder_staff]], [[chain_staff]].",
     "category": "materials"
   },
   "umbrite_ingot": {
-    "text": "**Sällsynt** metall som bara finns i The Rift. Lagar [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], stavarna och Sunless-rustningen på smidesstädet (Anvil). Kan inte smältas eller smidas än. 9 [[umbrite_nugget]] ↔ 1.",
+    "text": "**Sällsynt** metall som bara finns i The Rift. Lagar [[thirsting_blade]], [[gaolbreaker]], [[eyepiercer]], stavarna och Sunless-rustningen på smidesstädet (Anvil). Går in i alla unika recept. Kan inte smältas än. 9 [[umbrite_nugget]] ↔ 1.",
     "category": "materials"
   },
   "umbrite_nugget": {
@@ -10650,47 +10650,47 @@
     "category": "materials"
   },
   "thirsting_blade": {
-    "text": "**Unikt** svärd (8 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
+    "text": "**Unikt** svärd (8 skada). Läker dig med en fjärdedel av skadan det gör. Hållbarhet 3200, lagas med [[umbrite_ingot]]. Crafting Table: 2 [[wretch_fang]], 2 [[ichor_clot]], 1 [[ichor_vial]], 1 [[bleedstone]], 1 [[husk_marrow]], 2 [[umbrite_ingot]].",
     "category": "tools"
   },
   "gaolbreaker": {
-    "text": "**Unik** yxa (11 skada). Varje träff drar fienden mot dig. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
+    "text": "**Unik** yxa (11 skada). Varje träff drar fienden mot dig. Hållbarhet 3200, lagas med [[umbrite_ingot]]. Crafting Table: 1 [[gaol_key]], 2 [[shackle_iron]], 1 [[hollow_skull]], 3 [[umbrite_ingot]].",
     "category": "tools"
   },
   "eyepiercer": {
-    "text": "**Unikt** spjut. Träffade lyser genom väggar och blir försvagade i 8 s. Hållbarhet 3200, lagas med [[umbrite_ingot]].",
+    "text": "**Unikt** spjut. Träffade lyser genom väggar och blir försvagade i 8 s. Hållbarhet 3200, lagas med [[umbrite_ingot]]. Crafting Table: 2 [[weeping_eye]], 1 [[eyestone]], 1 [[shackle_iron]], 2 [[umbrite_ingot]].",
     "category": "tools"
   },
   "cinder_staff": {
-    "text": "**Unik** magistav. Högerklick: sätter eld på varelsen du siktar på (16 block), 5 magisk skada och 6 s eld. Väntetid 3 s, 250 laddningar, lagas med [[umbrite_ingot]].",
+    "text": "**Unik** magistav. Högerklick: sätter eld på varelsen du siktar på (16 block), 5 magisk skada och 6 s eld. Väntetid 3 s, 250 laddningar, lagas med [[umbrite_ingot]]. Crafting Table: 2 [[sunless_ash]], 1 [[runed_shard]], 2 [[mourning_wax]], 1 [[walking_staff]], 1 [[umbrite_ingot]].",
     "category": "tools"
   },
   "chain_staff": {
-    "text": "**Unik** magistav. Högerklick: drar varelsen du siktar på (20 block) till dig och saktar ner den, 2 magisk skada. Väntetid 5 s, 250 laddningar, lagas med [[umbrite_ingot]].",
+    "text": "**Unik** magistav. Högerklick: drar varelsen du siktar på (20 block) till dig och saktar ner den, 2 magisk skada. Väntetid 5 s, 250 laddningar, lagas med [[umbrite_ingot]]. Crafting Table: 2 [[shackle_iron]], 1 [[runed_shard]], 2 [[wraith_thread]], 1 [[bottled_whisper]], 1 [[walking_staff]], 1 [[duskglass]], 1 [[umbrite_ingot]].",
     "category": "tools"
   },
   "sunless_staff": {
-    "text": "**Unik** magistav. Högerklick: Ögats blick bränner varelsen du siktar på (32 block), 12 magisk skada, lyser och förblindar. Väntetid 8 s, 150 laddningar, lagas med [[umbrite_ingot]].",
+    "text": "**Unik** magistav. Högerklick: Ögats blick bränner varelsen du siktar på (32 block), 12 magisk skada, lyser och förblindar. Väntetid 8 s, 150 laddningar, lagas med [[umbrite_ingot]]. Crafting Table: 2 [[sunless_coin]], 1 [[eyestone]], 2 [[torn_litany]], 1 [[walking_staff]], 3 [[umbrite_ingot]].",
     "category": "tools"
   },
   "sunless_hood": {
-    "text": "**Unik** rustningsdel (3 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (3 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]]. Crafting Table: 1 [[acolyte_mask]], 2 [[wraith_thread]], 1 [[steel_helmet]], 1 [[grave_onyx]], 2 [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_cuirass": {
-    "text": "**Unik** rustningsdel (8 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (8 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]]. Crafting Table: 1 [[tattered_banner]], 2 [[ashen_hide]], 1 [[steel_chestplate]], 1 [[grave_onyx]], 4 [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_greaves": {
-    "text": "**Unik** rustningsdel (6 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (6 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]]. Crafting Table: 1 [[cracked_bell]], 2 [[wraith_thread]], 1 [[steel_leggings]], 2 [[ashen_hide]], 3 [[umbrite_ingot]].",
     "category": "armor"
   },
   "sunless_sabatons": {
-    "text": "**Unik** rustningsdel (3 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]].",
+    "text": "**Unik** rustningsdel (3 rustning, seghet 3). Med alla fyra Sunless-delar på biter inte Darkness, Blindness eller Wither. Lagas med [[umbrite_ingot]]. Crafting Table: 2 [[gallows_feather]], 1 [[steel_boots]], 1 [[ashen_hide]], 2 [[umbrite_ingot]].",
     "category": "armor"
   },
   "bleedstone": {
-    "text": "Gem som bara finns i The Rift. Slipas ur [[rough_bleedstone]] och sätts i ring eller halsband: attackskada (starkare än vanliga gems).",
+    "text": "Gem som bara finns i The Rift. Slipas ur [[rough_bleedstone]] och sätts i ring eller halsband: attackskada (starkare än vanliga gems). Används i: [[thirsting_blade]].",
     "category": "materials"
   },
   "rough_bleedstone": {
@@ -10706,7 +10706,7 @@
     "category": "materials"
   },
   "duskglass": {
-    "text": "Gem som bara finns i The Rift. Slipas ur [[rough_duskglass]] och sätts i ring eller halsband: rörelsehastighet (starkare än vanliga gems).",
+    "text": "Gem som bara finns i The Rift. Slipas ur [[rough_duskglass]] och sätts i ring eller halsband: rörelsehastighet (starkare än vanliga gems). Används i: [[chain_staff]].",
     "category": "materials"
   },
   "rough_duskglass": {
@@ -10722,7 +10722,7 @@
     "category": "materials"
   },
   "grave_onyx": {
-    "text": "Gem som bara finns i The Rift. Slipas ur [[rough_grave_onyx]] och sätts i ring eller halsband: rustningsseghet (starkare än vanliga gems).",
+    "text": "Gem som bara finns i The Rift. Slipas ur [[rough_grave_onyx]] och sätts i ring eller halsband: rustningsseghet (starkare än vanliga gems). Används i: [[sunless_hood]], [[sunless_cuirass]].",
     "category": "materials"
   },
   "rough_grave_onyx": {
@@ -10738,7 +10738,7 @@
     "category": "materials"
   },
   "eyestone": {
-    "text": "Gem som bara finns i The Rift. Slipas ur [[rough_eyestone]] och sätts i ring eller halsband: max-hälsa (starkare än vanliga gems).",
+    "text": "Gem som bara finns i The Rift. Slipas ur [[rough_eyestone]] och sätts i ring eller halsband: max-hälsa (starkare än vanliga gems). Används i: [[eyepiercer]], [[sunless_staff]].",
     "category": "materials"
   },
   "rough_eyestone": {
@@ -10754,59 +10754,59 @@
     "category": "materials"
   },
   "wretch_fang": {
-    "text": "En huggtand från en Rift Wretch. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "En huggtand från en Rift Wretch. Finns bara i The Rift. Används i: [[thirsting_blade]].",
     "category": "materials"
   },
   "ashen_hide": {
-    "text": "Sprucken, askgrå hud. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "Sprucken, askgrå hud. Finns bara i The Rift. Används i: [[sunless_cuirass]], [[sunless_greaves]], [[sunless_sabatons]].",
     "category": "materials"
   },
   "hollow_skull": {
-    "text": "En behornad skalle med en glöd kvar i ögonhålorna. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "En behornad skalle med en glöd kvar i ögonhålorna. Finns bara i The Rift. Används i: [[gaolbreaker]].",
     "category": "materials"
   },
   "gallows_feather": {
-    "text": "En svart, oljeglänsande fjäder. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "En svart, oljeglänsande fjäder. Finns bara i The Rift. Används i: [[sunless_sabatons]].",
     "category": "materials"
   },
   "weeping_eye": {
-    "text": "Ett öga som fortfarande ser sig omkring. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "Ett öga som fortfarande ser sig omkring. Finns bara i The Rift. Används i: [[eyepiercer]].",
     "category": "materials"
   },
   "ichor_vial": {
-    "text": "Ichor i en förseglad flaska. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "Ichor i en förseglad flaska. Finns bara i The Rift. Används i: [[thirsting_blade]].",
     "category": "materials"
   },
   "bottled_whisper": {
-    "text": "En instängd viskning i en burk. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "En instängd viskning i en burk. Finns bara i The Rift. Används i: [[chain_staff]].",
     "category": "materials"
   },
   "mourning_wax": {
-    "text": "Ett svart ljus vars låga aldrig slocknar. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "Ett svart ljus vars låga aldrig slocknar. Finns bara i The Rift. Används i: [[cinder_staff]].",
     "category": "materials"
   },
   "torn_litany": {
-    "text": "En utriven sida ur en bönbok. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "En utriven sida ur en bönbok. Finns bara i The Rift. Används i: [[sunless_staff]].",
     "category": "materials"
   },
   "tattered_banner": {
-    "text": "En trasig fana med borgens öga. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "En trasig fana med borgens öga. Finns bara i The Rift. Används i: [[sunless_cuirass]].",
     "category": "materials"
   },
   "gaol_key": {
-    "text": "En rostig fängelsenyckel. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "En rostig fängelsenyckel. Finns bara i The Rift. Används i: [[gaolbreaker]].",
     "category": "materials"
   },
   "sunless_coin": {
-    "text": "Ett gammalt guldmynt präglat med ett slutet öga. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "Ett gammalt guldmynt präglat med ett slutet öga. Finns bara i The Rift. Används i: [[sunless_staff]].",
     "category": "materials"
   },
   "acolyte_mask": {
-    "text": "En blek, sprucken mask efter en av Ögats tjänare. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "En blek, sprucken mask efter en av Ögats tjänare. Finns bara i The Rift. Används i: [[sunless_hood]].",
     "category": "materials"
   },
   "cracked_bell": {
-    "text": "En sprucken klocka från Bell Tower. Misc-föremål, ingen användning än. Finns bara i The Rift.",
+    "text": "En sprucken klocka från Bell Tower. Finns bara i The Rift. Används i: [[sunless_greaves]].",
     "category": "materials"
   },
   "ash_thorn": {
