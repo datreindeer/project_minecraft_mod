@@ -310,6 +310,7 @@ const map = (() => {
   const hit = document.createElement("canvas").getContext("2d"); // identity transform, for point-in-territory tests in block space
   const REGION = 512, MIN = .25, MAX = 8, RELOAD = 10e3, RETRY = 30e3, FORGET = 180e3;
   const HALO = "rgba(18, 13, 9, .9)";
+  const SPAWN_BLUE = "#9fe8ff"; // the Spawn Spirit's light
   const SAND = "#e8dcc0"; // every village in one neutral colour, so villages never read as a tribe
   /** The tribe colour mixed toward white: the kept-loaded heart of a territory, lighter than the land round it. */
   const light = (c, f) => "#" + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - f) + 255 * f).toString(16).padStart(2, "0")).join("");
@@ -452,6 +453,7 @@ const map = (() => {
     for (const [url, t] of tiles) if (now - t.used > FORGET && !t.loading) tiles.delete(url); // regions not in view for 3 min, 404s too
 
     grid(bx0, bz0, bx1, bz1);
+    spawnGround();
     villages();
     territories();
     landmarks();
@@ -521,6 +523,22 @@ const map = (() => {
       ctx.globalAlpha = 1; ctx.lineJoin = "miter";
       ctx.setLineDash([]); ctx.strokeStyle = HALO; ctx.lineWidth = 4.5 / s; ctx.stroke(p);
       ctx.setLineDash([7 / s, 5 / s]); ctx.strokeStyle = SAND; ctx.lineWidth = 2 / s; ctx.stroke(p);
+    }
+    ctx.restore();
+  }
+
+  /* World Spawn ground: the 3 x 3 chunks round the monument's chunk, a light blue wash (the spirit's colour) with a bright edge just inside. */
+  function spawnGround() {
+    ctx.save();
+    blockSpace();
+    for (const l of (mapData.landmarks || []).filter(m => m.kind === "world_spawn")) {
+      const x = ((l.x >> 4) - 1) * 16, z = ((l.z >> 4) - 1) * 16, p = new Path2D();
+      p.rect(x, z, 48, 48);
+      ctx.globalAlpha = .22; ctx.fillStyle = SPAWN_BLUE; ctx.fill(p);
+      ctx.globalAlpha = 1; ctx.save(); ctx.clip(p);
+      ctx.strokeStyle = HALO; ctx.lineWidth = 8 / s; ctx.stroke(p);
+      ctx.strokeStyle = SPAWN_BLUE; ctx.lineWidth = 4 / s; ctx.stroke(p);
+      ctx.restore();
     }
     ctx.restore();
   }

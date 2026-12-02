@@ -22,7 +22,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * first line and runs the rest as a script, one step per line: {@code out <folder>}, {@code cmd <command>} (as the server),
  * {@code tp x y z yaw pitch}, {@code tpspawn dx dy dz yaw pitch} (from the world spawn, flying), {@code wait <ticks>}, {@code dark on|off} (CaveDarkness), {@code shot <name>} (deep_<name>.png),
  * {@code stats <label>} (sections drawn and FPS into the result), {@code map} / {@code close} (open the map, close any
- * screen), {@code talk} (right-click the nearest mob), then quits. A first line {@code new <name> <seed>} makes a fresh
+ * screen), {@code intro next|pts A=1,B=2|confirm} (the first-arrival screen), {@code talk} (right-click the nearest mob), then quits. A first line {@code new <name> <seed>} makes a fresh
  * normal world instead of opening one
  * and writes deep_result.txt.
  */
@@ -106,6 +106,10 @@ public final class DeepShots {
                     case "shot" -> { shot(mc, arg); wait = 5; return; }
                     case "map" -> mc.gui.setScreen(new com.mechanical.client.map.MapScreen());
                     case "close" -> mc.gui.setScreen(null);
+                    case "intro" -> { // drive the first-arrival screen: next | pts MINING=3,COOKING=7 | confirm
+                        if (mc.gui.screen() instanceof com.mechanical.client.people.SpawnIntroScreen s) s.harness(arg);
+                        else result.add("no intro screen for: " + arg);
+                    }
                     case "talk" -> mc.getSingleplayerServer().execute(() -> { // right-click the nearest mob
                         ServerPlayer pl = player();
                         pl.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, pl.getBoundingBox().inflate(8)).stream()

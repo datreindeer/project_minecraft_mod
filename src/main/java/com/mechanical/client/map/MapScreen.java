@@ -492,11 +492,11 @@ public final class MapScreen extends Screen {
         pose.scale(1 / gui, 1 / gui);
         int px = Math.max(1, Math.round(gui / 2));
         for (MapMarks.Land l : marks.lands()) {
-            boolean village = l.kind() == MapMarks.Kind.VILLAGE, lit = l == hoverLand;
-            wash(g, l.shape(), (lit ? 0x70 : village ? 0x2C : 0x48) << 24 | l.colour(), gui);
+            boolean spawn = l.kind() == MapMarks.Kind.SPAWN, village = l.kind() == MapMarks.Kind.VILLAGE || spawn, lit = l == hoverLand;
+            wash(g, l.shape(), (lit ? 0x70 : spawn ? 0x38 : village ? 0x2C : 0x48) << 24 | l.colour(), gui);
             // every edge is drawn inwards, so two lands side by side each keep their own band
             edges(g, l.shape(), gui, (lit ? 7 : village ? 3 : 5) * px, lit ? 0xFF000000 | HideUi.GOLD : 0xE0120D09, 0);
-            edges(g, l.shape(), gui, (village ? 2 : lit ? 5 : 3) * px, 0xFF000000 | l.colour(), village ? 7 * px : 0);
+            edges(g, l.shape(), gui, (village ? 2 : lit ? 5 : 3) * px, 0xFF000000 | l.colour(), village && !spawn ? 7 * px : 0);
             if (l.loaded() != null) {
                 wash(g, l.loaded(), 0x30FFFFFF, gui);
                 edges(g, l.loaded(), gui, px, 0xC0000000 | paler(l.colour()), 5 * px);
@@ -581,6 +581,7 @@ public final class MapScreen extends Screen {
         for (MapMarks.Land l : marks.lands().reversed()) {
             double x = screenX(l.labelX()), y = screenY(l.labelZ());
             if (!inMap(x, y)) continue;
+            if (l.kind() == MapMarks.Kind.SPAWN) continue; // its icon and the readout name it
             boolean village = l.kind() == MapMarks.Kind.VILLAGE;
             Component name = village ? Component.literal(l.name()).withStyle(ChatFormatting.ITALIC) : Component.literal(l.name());
             int flag = village ? 0 : 9, w = font.width(name) + flag + 8;
@@ -718,6 +719,7 @@ public final class MapScreen extends Screen {
                 case TRIBE_VILLAGE -> Component.translatable("gui.mechanical.map.tribe_village");
                 case TRIBE_CAMP -> Component.translatable("gui.mechanical.map.tribe_camp");
                 case VILLAGE -> Component.translatable("gui.mechanical.map.village");
+                case SPAWN -> Component.translatable("gui.mechanical.map.spawn_ground");
             };
         } else what = Component.translatable("gui.mechanical.map.unclaimed");
         int flag = swatch < 0 ? 0 : 9;

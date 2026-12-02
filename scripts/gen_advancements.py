@@ -235,6 +235,8 @@ TABS = {
          "Bare hands. Pick up Loose Rocks and Loose Flint lying on the ground", has("minecraft:flint", "#rock_chunks")),
         ("light_at_the_start", "root", "spirit_orb", T, "A Light at the Start",
          "Right-click the Spawn Spirit, the pale blue spirit on the ruined platform where the world begins", by_code()),
+        ("first_strengths", "light_at_the_start", "gold_ring", T, "First Strengths",
+         "Choose where your strength begins: when the Spawn Spirit welcomes you to a new world, spend your 10 first skill points", by_code()),
         ("plant_fibre", "root", "plant_fibre", T, "Grass Roots",
          "Break grass and ferns for Plant Fibre (a knife triples the yield)", has("plant_fibre")),
         ("twine", "plant_fibre", "twine", T, "Twisted", "Craft 3 Plant Fibre into Twine", has("twine")),

@@ -362,6 +362,21 @@ LANG = {
     "entity.mechanical.spawn_spirit": "Spawn Spirit",
     "gui.mechanical.map.place.world_spawn": "World Spawn",
     "gui.mechanical.map.places.world_spawn": "World Spawn",
+    "gui.mechanical.map.spawn_ground": "World Spawn ground",
+    "gui.mechanical.spawn_protected": "The ground here is bound by old magic",
+    "gui.mechanical.spawn_intro.title": "Welcome",
+    "gui.mechanical.spawn_intro.speaks": "Keeper of the first light",
+    "gui.mechanical.spawn_intro.road": "The road is long.",
+    "gui.mechanical.spawn_intro.welcome": "Welcome to %s",
+    "gui.mechanical.spawn_intro.body_1": "You have come to the old platform where the world's first light still burns. I keep it. This land is called %s, and it has waited a long time for someone to walk it.",
+    "gui.mechanical.spawn_intro.body_2": "The road is long, and it asks more than bare hands. Before you take it, choose where your strength begins.",
+    "gui.mechanical.spawn_intro.continue": "Continue",
+    "gui.mechanical.spawn_intro.choose": "Choose where your strength begins",
+    "gui.mechanical.spawn_intro.left": "%s points left",
+    "gui.mechanical.spawn_intro.confirm": "Confirm",
+    "gui.mechanical.spawn_intro.reset": "Reset",
+    "gui.mechanical.spawn_intro.ready": "All points given",
+    "gui.mechanical.spawn_intro.spend": "Give all your points",
 }
 
 

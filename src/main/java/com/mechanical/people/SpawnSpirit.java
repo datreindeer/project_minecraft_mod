@@ -148,6 +148,7 @@ public class SpawnSpirit extends PathfinderMob {
                     getY() + 0.15 + getRandom().nextDouble() * 0.3, getZ() + (getRandom().nextDouble() - 0.5) * 0.3, 1, 0.08, 0.05, 0.08, 0.004);
         if (tickCount % 17 == 0)
             level.sendParticles(StoneWatchers.mote(GLOW), getX(), getY() + 1.2, getZ(), 0, (getRandom().nextDouble() - 0.5) * 0.4, 1.0, (getRandom().nextDouble() - 0.5) * 0.4, 0.02);
+        if (tickCount % SWEEP_EVERY == 3 && post != null) sweep(level);
         int cast = casting();
         if (cast > 0) {
             entityData.set(CASTING, cast - 1);
@@ -160,6 +161,36 @@ public class SpawnSpirit extends PathfinderMob {
                 level.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 0.9F, 1.4F);
             }
         }
+    }
+
+    /** How often it looks for hostile mobs on its ground, and how many it deals with each look. */
+    static final int SWEEP_EVERY = 10, SWEEP_MAX = 3;
+
+    /**
+     * Its magic: a hostile mob on the World Spawn ground (walked in, lured, loaded from disk) is hit by a beam of light from
+     * the spirit and turns to light-blue dust. It is discarded, not killed: no drops, no XP, no carcass, no death event.
+     * Only monsters and Enemies (SpawnGround#hostile): never people, animals, pets or watchers. Returns how many it dusted.
+     */
+    public int sweep(ServerLevel level) {
+        if (post == null || !SpawnMonument.isProtected(level, post)) return 0;
+        int n = 0;
+        for (net.minecraft.world.entity.Mob mob : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, SpawnMonument.ground(post),
+                m -> m.isAlive() && com.mechanical.worldgen.SpawnGround.hostile(m))) {
+            if (n++ >= SWEEP_MAX) break;
+            Vec3 from = position().add(0, 2.2, 0), to = mob.position().add(0, mob.getBbHeight() / 2, 0);
+            int steps = Math.max(4, (int) from.distanceTo(to) * 2);
+            for (int i = 0; i <= steps; i++) {
+                Vec3 p = from.lerp(to, i / (double) steps);
+                level.sendParticles(StoneWatchers.mote(i % 3 == 0 ? PALE : GLOW), p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.0);
+            }
+            for (int i = 0; i < 24; i++)
+                level.sendParticles(StoneWatchers.mote(i % 4 == 0 ? PALE : GLOW), to.x, to.y, to.z, 0,
+                        getRandom().nextGaussian(), getRandom().nextGaussian() * 0.6 + 0.3, getRandom().nextGaussian(), 0.06);
+            level.playSound(null, mob.blockPosition(), SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.NEUTRAL, 0.9F, 1.3F);
+            getLookControl().setLookAt(mob);
+            mob.discard();
+        }
+        return n;
     }
 
     /** Streams of light from each orb, arcing into its raised hands; at the end a soft ring shed from its heart. */
@@ -198,11 +229,16 @@ public class SpawnSpirit extends PathfinderMob {
         if (!isAlive()) return super.mobInteract(player, hand);
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         FirePit.award(sp, "stone_age/light_at_the_start");
+        greet(sp);
+        TribeDialog.open(sp, this, Component.translatable("talk.mechanical.spawn_spirit.welcome"), 0);
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Turns to the player, sheds a ring of light and chimes (right-click, and the first arrival). */
+    public void greet(ServerPlayer player) {
         getLookControl().setLookAt(player);
         ring((ServerLevel) level(), 1.3, 20);
         level().playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.0F, 0.8F);
-        TribeDialog.open(sp, this, Component.translatable("talk.mechanical.spawn_spirit.welcome"), 0);
-        return InteractionResult.SUCCESS;
     }
 
     // ---- its voice ----
