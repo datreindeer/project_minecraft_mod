@@ -8614,6 +8614,10 @@
     "text": "2 [[elkwight_hide]] + 2 [[sinew]] + [[cordage]]. Bärs i **Cloak-platsen**: **4 rustning och 1 seghet** (förtrollningar verkar som på bröstet) och **varm som päls** (25 %). Lagas med Elkwight Hide.",
     "category": "tools"
   },
+  "atlas_charm": {
+    "text": "Atlas Charm: en kompassros av mässing på en guldögla, bärs i **Charm-platsen**. Med den på visas en **minikarta** uppe till höger (samma karta som M: utforskad mark, fog, markeringar och du själv med pilen dit du tittar, norr uppåt), och kartan utforskas **12 chunks** runt dig i stället för 6. Går inte att tillverka: blir belöning för trollkarlarnas fjärde uppdrag (lämna en [[runed_core]]); tills vidare bara i creative.",
+    "category": "tools"
+  },
   "bone_charm": {
     "text": "3 [[elkwight_bone]] runt en guldklimp ([[minecraft:gold_nugget]]) under [[cordage]]. Det första föremålet för **Charm-platsen**: **+2 hjärtan** (4 maxliv) och 10 % knockback-motstånd medan den bärs.",
     "category": "tools"

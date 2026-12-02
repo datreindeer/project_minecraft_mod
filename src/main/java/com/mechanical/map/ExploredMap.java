@@ -13,6 +13,9 @@ import java.util.function.LongPredicate;
 
 import com.mechanical.Mechanical;
 import com.mechanical.clan.Clans;
+import com.mechanical.equipment.Accessory;
+import com.mechanical.equipment.Equipment;
+import com.mechanical.people.MagicGoods;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -20,6 +23,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -30,13 +34,13 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * The overworld chunks each player has explored (within {@link #RADIUS} chunks of them), saved in the world by player id,
- * so it survives death and restarts and an offline tribe mate's knowledge still counts. A player sees the union over
+ * ({@link #ATLAS_RADIUS} with the Atlas Charm worn), so it survives death and restarts and an offline tribe mate's knowledge still counts. A player sees the union over
  * their {@link #group}, worked out when asked: knowledge follows the player into and out of tribes. One bit per chunk,
  * 16 longs per 32x32 chunk map region. Starts empty: nothing explored before this existed is filled in.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class ExploredMap extends SavedData {
-    public static final int RADIUS = 6;
+    public static final int RADIUS = 6, ATLAS_RADIUS = 12;
     private static final int WORDS = 16, EVERY_TICKS = 10;
 
     private record Region(long pos, long[] bits) {
@@ -52,6 +56,10 @@ public final class ExploredMap extends SavedData {
 
     /** Player -> packed region position -> bits. */
     private final Map<UUID, Map<Long, long[]>> players = new HashMap<>();
+    /** Not saved: each player's chunk and radius when last marked, so standing still (or walking within a chunk) costs nothing. */
+    private final Map<UUID, Marked> marked = new HashMap<>();
+
+    private record Marked(long chunk, int radius) {}
 
     ExploredMap() {}
 
@@ -78,12 +86,22 @@ public final class ExploredMap extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
+    /** How far round the player the map is explored: farther with the Atlas Charm in the Charm slot. */
+    public static int radius(Player player) {
+        return Equipment.get(player, Accessory.CHARM).is(MagicGoods.ATLAS_CHARM.get()) ? ATLAS_RADIUS : RADIUS;
+    }
+
     /** Marks every chunk within {@link #RADIUS} of this one as explored by the player. */
     public void explore(UUID player, int cx, int cz) {
+        explore(player, cx, cz, RADIUS);
+    }
+
+    /** Marks every chunk within {@code radius} of this one as explored by the player. */
+    public void explore(UUID player, int cx, int cz, int radius) {
         Map<Long, long[]> regions = players.computeIfAbsent(player, k -> new HashMap<>());
-        for (int dx = -RADIUS; dx <= RADIUS; dx++)
-            for (int dz = -RADIUS; dz <= RADIUS; dz++) {
-                if (dx * dx + dz * dz > RADIUS * RADIUS) continue;
+        for (int dx = -radius; dx <= radius; dx++)
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz > radius * radius) continue;
                 int x = cx + dx, z = cz + dz;
                 long[] bits = regions.computeIfAbsent(ChunkPos.pack(x >> 5, z >> 5), k -> new long[WORDS]);
                 int i = (z & 31) * 32 + (x & 31);
@@ -137,7 +155,10 @@ public final class ExploredMap extends SavedData {
         if (server.getTickCount() % EVERY_TICKS != 0) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             if (p.level().dimension() != Level.OVERWORLD || p.isSpectator()) continue;
-            get(server).explore(p.getUUID(), p.chunkPosition().x(), p.chunkPosition().z());
+            ExploredMap map = get(server);
+            Marked now = new Marked(p.chunkPosition().pack(), radius(p));
+            if (now.equals(map.marked.put(p.getUUID(), now))) continue;
+            map.explore(p.getUUID(), p.chunkPosition().x(), p.chunkPosition().z(), now.radius);
         }
     }
 }

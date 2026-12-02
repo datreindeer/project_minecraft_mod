@@ -1,5 +1,5 @@
 """The magic goods (people/MagicGoods.java): arcane dust (and its ember Superior kind), starfall shard, four gems, four runes,
-the Runed Core. Writes the 16x16
+the Runed Core, the Atlas Charm. Writes the 16x16
 textures (hand-drawn pixel grids below), item models and item definitions, and lang. Any time before gen_block_items / gen_advancements.
 Run: python scripts/gen_magic_goods.py
 """
@@ -15,7 +15,10 @@ M = "mechanical:"
 NAMES = {"arcane_dust": "Arcane Dust", "starfall_shard": "Starfall Shard", "seers_eye": "Seer's Eye", "emberheart": "Emberheart",
          "dawnstone": "Dawnstone", "nightglass": "Nightglass", "rune_of_flame": "Rune of Flame", "rune_of_frost": "Rune of Frost",
          "rune_of_light": "Rune of Light", "rune_of_ward": "Rune of Ward",
-         "superior_arcane_dust": "Superior Arcane Dust", "runed_core": "Runed Core"}
+         "superior_arcane_dust": "Superior Arcane Dust", "runed_core": "Runed Core",
+         "atlas_charm": "Atlas Charm"}
+TOOLTIPS = {"tooltip.mechanical.atlas_charm.minimap": "Worn as a charm: a minimap of the land you have explored",
+            "tooltip.mechanical.atlas_charm.reach": "Your map fills in twice as far round you"}
 
 # Hand-drawn 16x16 sprites: one char per pixel, '.' is transparent, every other char is looked up in the item's palette.
 SPRITES = {}
@@ -83,6 +86,29 @@ SPRITES["runed_core"] = ({
     ".....oooooo.EyE.",
     ".............E..",
     "................"])
+
+# Atlas Charm (charm slot, the Order's fourth reward): a brass compass rose on a gold loop like the other charms, a blue
+# enamel face with the north point in red, a faint sky-blue glow (g, half clear) at its sides and one spark
+SPRITES["atlas_charm"] = ({
+    "o": (54, 32, 12), "h": (246, 214, 120), "B": (210, 160, 60), "b": (150, 98, 34), "c": (214, 170, 72), "C": (140, 96, 36),
+    "e": (26, 40, 84), "E": (50, 76, 138), "d": (112, 134, 190), "R": (236, 76, 52), "r": (150, 34, 26),
+    "Y": (255, 228, 122), "y": (198, 148, 52), "w": (255, 252, 232), "g": (120, 220, 255, 90), "s": (232, 252, 255)}, [
+    ".....ccccc......",
+    "....C.....C..g..",
+    "....C.....C.gsg.",
+    ".....C...C...g..",
+    "......cBc.......",
+    ".....ooooo......",
+    "...oohhhhboo....",
+    "..ohhEeReebbo...",
+    "..ohEdeRedebo...",
+    ".gohEeRRreebog..",
+    ".gohyYYwYyybog..",
+    ".gohEeYYyeebog..",
+    "..ohEdeYedebo...",
+    "..ohEeeyeebbo...",
+    "...oobbbbboo....",
+    ".....ooooo......"])
 
 SPRITES["starfall_shard"] = ({
     "O": (48, 78, 150), "o": (24, 40, 96), "d": (70, 104, 182), "m": (122, 162, 226), "l": (182, 212, 248),
@@ -285,5 +311,6 @@ if __name__ == "__main__":
     path = A / "lang/en_us.json"
     lang = json.loads(path.read_text(encoding="utf-8"))
     lang.update({f"item.mechanical.{k}": v for k, v in NAMES.items()})
+    lang.update(TOOLTIPS)
     path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print("magic goods ok")

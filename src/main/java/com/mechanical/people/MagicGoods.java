@@ -3,6 +3,13 @@ package com.mechanical.people;
 import static com.mechanical.Mechanical.ITEMS;
 
 import java.util.List;
+import java.util.function.Consumer;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -10,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * The magic goods (docs/caplings-and-wizards-plan.md phase 5, docs/wizard-quest-plan.md): raw dusts and shards, four gems,
- * four runes and the Runed Core. Plain items
+ * four runes, the Runed Core and the Atlas Charm. Plain items
  * for now, sold by the Wizards (Wizard.sells) and kept for the magic to come. Art, models and lang: scripts/gen_magic_goods.py.
  */
 public final class MagicGoods {
@@ -31,6 +38,15 @@ public final class MagicGoods {
 
     /** A Runed Shard bound with both dusts (crafting table): the Order's fourth task, and later magic. */
     public static final DeferredItem<Item> RUNED_CORE = ITEMS.registerSimpleItem("runed_core", p -> p.rarity(Rarity.EPIC));
+
+    /** Worn in the Charm slot: a minimap (client.map.Minimap) and twice the map's exploring reach (map.ExploredMap). The Order's fourth reward. */
+    public static final DeferredItem<Item> ATLAS_CHARM = ITEMS.registerItem("atlas_charm", p -> new Item(p) {
+        @Override
+        public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+            builder.accept(Component.translatable("tooltip.mechanical.atlas_charm.minimap").withStyle(ChatFormatting.GRAY));
+            builder.accept(Component.translatable("tooltip.mechanical.atlas_charm.reach").withStyle(ChatFormatting.GRAY));
+        }
+    }, p -> p.stacksTo(1).rarity(Rarity.EPIC));
 
     public static final List<DeferredItem<Item>> GEMS = List.of(SEERS_EYE, EMBERHEART, DAWNSTONE, NIGHTGLASS);
     public static final List<DeferredItem<Item>> RUNES = List.of(RUNE_OF_FLAME, RUNE_OF_FROST, RUNE_OF_LIGHT, RUNE_OF_WARD);

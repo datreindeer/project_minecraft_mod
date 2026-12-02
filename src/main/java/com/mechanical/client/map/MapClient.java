@@ -28,14 +28,22 @@ public final class MapClient {
     @SubscribeEvent
     static void registerHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(MapNetwork.People.TYPE, (people, context) -> {
-            if (Minecraft.getInstance().gui.screen() instanceof MapScreen map) map.people(people);
+            MapScreen map = target();
+            if (map != null) map.people(people);
         });
         event.register(MapNetwork.Features.TYPE, (features, context) -> {
-            if (Minecraft.getInstance().gui.screen() instanceof MapScreen map) map.features(features.json());
+            MapScreen map = target();
+            if (map != null) map.features(features.json());
         });
         event.register(MapNetwork.Tile.TYPE, (tile, context) -> {
-            if (Minecraft.getInstance().gui.screen() instanceof MapScreen map) map.tile(tile);
+            MapScreen map = target();
+            if (map != null) map.tile(tile);
         });
+    }
+
+    /** The open map, else the Atlas Charm's minimap, else nobody. */
+    private static MapScreen target() {
+        return Minecraft.getInstance().gui.screen() instanceof MapScreen map ? map : Minimap.map();
     }
 
     @SubscribeEvent
