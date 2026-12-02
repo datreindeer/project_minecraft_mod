@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:folklore/runed_core",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:atlas_charm"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.atlas_charm.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.atlas_charm.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

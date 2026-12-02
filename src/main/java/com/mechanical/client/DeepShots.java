@@ -23,7 +23,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * {@code tp x y z yaw pitch}, {@code tpspawn dx dy dz yaw pitch} (from the world spawn, flying), {@code wait <ticks>}, {@code dark on|off} (CaveDarkness), {@code shot <name>} (deep_<name>.png),
  * {@code stats <label>} (sections drawn and FPS into the result), {@code map} / {@code close} (open the map, close any
  * screen), {@code intro next|pts A=1,B=2|confirm} (the first-arrival screen), {@code talk} (right-click the nearest mob), {@code hud on|off}, {@code camera first|back|front}, {@code select <slot>},
- * {@code inv} (the inventory screen), {@code walk <tag> x y z [speed]} (mobs with that tag walk there), then quits. A first line {@code new <name> <seed>} makes a fresh
+ * {@code inv} (the inventory screen), {@code wear <SLOT> <item>} (an accessory slot), {@code walk <tag> x y z [speed]} (mobs with that tag walk there), then quits. A first line {@code new <name> <seed>} makes a fresh
  * normal world instead of opening one
  * and writes deep_result.txt.
  */
@@ -117,6 +117,11 @@ public final class DeepShots {
                                 .min(java.util.Comparator.comparingDouble(pl::distanceToSqr))
                                 .ifPresent(m -> m.interact(pl, net.minecraft.world.InteractionHand.MAIN_HAND, m.position()));
                     });
+                    case "wear" -> { // wear <SLOT> <item id>: that accessory slot holds the item (minecraft:air empties it)
+                        String[] p = arg.split(" ");
+                        mc.getSingleplayerServer().execute(() -> com.mechanical.equipment.Equipment.of(player()).set(com.mechanical.equipment.Accessory.valueOf(p[0]),
+                                new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(p[1])))));
+                    }
                     case "hud" -> { if (mc.gui.hud.isHidden() == arg.equals("on")) mc.gui.hud.toggle(); }
                     case "camera" -> mc.options.setCameraType(arg.equals("front") ? CameraType.THIRD_PERSON_FRONT : arg.equals("back") ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
                     case "select" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(arg));

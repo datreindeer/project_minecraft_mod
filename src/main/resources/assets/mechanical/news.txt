@@ -8,3 +8,4 @@ Wizards redrawn: walk, idle and casting animations, a proper staff grip; magic g
 Gem Bench: every Flawless gem now fits every tool and gives its own bonus, rarer gems better (Diamond mines a tier higher, Ruby steals life, Moonstone glows, Sapphire spares durability); magic gems wait for a magic chisel
 Relations has its own screen on J (the tribe page stays on G): every people you have dealt with, Factions (Stone Watchers, Wizard Order, Oak Folk, Caplings), Towns by name and Tribes, each with a standing bar; scroll with the mouse wheel
 Endermen now leave Arcane Dust when butchered; new magic goods: Superior Arcane Dust and the Runed Core (Runed Shard, 2 Arcane Dust, 2 Superior Arcane Dust), both bought by Wizards
+New Atlas Charm (creative for now, later a Wizard reward): worn in the Charm slot it shows a minimap top right and your map fills in twice as far round you

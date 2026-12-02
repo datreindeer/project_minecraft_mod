@@ -37,15 +37,20 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
  * mates on it, and over the land what the dashboard map shows of what you have explored: tribe lands, villages, fires, Ancient
  * Oaks and waystones ({@link MapMarks}), with a legend that jumps to them and a readout of what the cursor is on. Drag to pan, scroll to zoom towards the cursor, Space or the button to follow yourself again. While open
  * it asks the server for the regions in view every second (sooner when new ones come into view); the server decides
- * what may be seen ({@link MapNetwork}). The pictures are dropped when the screen closes.
+ * what may be seen ({@link MapNetwork}). The pictures are dropped when the screen closes. The Atlas Charm's minimap
+ * ({@link Minimap}) is one of these never opened: a small box at a fixed zoom, drawn by {@link #extractMini}.
  */
 public final class MapScreen extends Screen {
     private static final int MARGIN = 6, PAD = 8, HEADER = 24, FOOTER = 18, REGION = 512;
     private static final int REFRESH_TICKS = 20, SOONEST_TICKS = MapNetwork.MIN_TICKS + 2;
     private static final int INK = 0xFF3A2A18, INK_SOFT = 0x803A2A18, PLATE = 0xD0201509, CARD = 0xC8E8D6AC;
     private static final float MAX_ZOOM = 8;
-    /** GUI pixels per block, kept between openings. */
-    private static float zoom = 1;
+    /** GUI pixels per block, kept between openings of the full map. */
+    private static float savedZoom = 1;
+    private float zoom = savedZoom;
+    /** Set for the minimap: its box on the HUD, else the map fills the screen. */
+    private final boolean mini;
+    private int miniX, miniY, miniSize;
 
     private record Picture(Identifier id, int stamp) {}
 
@@ -76,6 +81,15 @@ public final class MapScreen extends Screen {
 
     public MapScreen() {
         super(Component.translatable("gui.mechanical.map.title"));
+        mini = false;
+    }
+
+    /** A minimap at a fixed zoom, never opened as a screen. */
+    MapScreen(float fixedZoom) {
+        super(Component.translatable("gui.mechanical.map.title"));
+        mini = true;
+        zoom = fixedZoom;
+        MapArt.make();
     }
 
     // ------------------------------------------------------------------ data
@@ -108,7 +122,8 @@ public final class MapScreen extends Screen {
         try {
             NativeImage image = NativeImage.read(tile.png());
             MapArt.ink(image, tile.x() * REGION, tile.z() * REGION);
-            Identifier id = Identifier.fromNamespaceAndPath(Mechanical.MODID, "map_region/" + tile.x() + "_" + tile.z());
+            // the minimap's own ids: the full map releases its pictures when it closes
+            Identifier id = Identifier.fromNamespaceAndPath(Mechanical.MODID, (mini ? "minimap_region/" : "map_region/") + tile.x() + "_" + tile.z());
             MapArt.register(id, image); // replaces and closes an older picture under the same id
             pictures.put(key, new Picture(id, tile.stamp()));
         } catch (IOException e) {
@@ -139,7 +154,7 @@ public final class MapScreen extends Screen {
         if (sinceRequest < SOONEST_TICKS) return;
         List<int[]> view = visible();
         boolean fresh = view.stream().anyMatch(r -> !asked.contains(ChunkPos.pack(r[0], r[1])));
-        if (!fresh && sinceRequest < REFRESH_TICKS) return;
+        if (!fresh && sinceRequest < (mini ? Minimap.REFRESH_TICKS : REFRESH_TICKS)) return;
         sinceRequest = 0;
         asked.clear();
         List<MapNetwork.Want> wants = new ArrayList<>();
@@ -153,6 +168,7 @@ public final class MapScreen extends Screen {
 
     @Override
     public void removed() {
+        if (!mini) savedZoom = zoom;
         pictures.values().forEach(p -> minecraft.getTextureManager().release(p.id));
         pictures.clear();
         stamps.clear();
@@ -167,19 +183,19 @@ public final class MapScreen extends Screen {
     // ------------------------------------------------------------------ layout and input
 
     private int mapX() {
-        return MARGIN + PAD;
+        return mini ? miniX : MARGIN + PAD;
     }
 
     private int mapY() {
-        return MARGIN + HEADER;
+        return mini ? miniY : MARGIN + HEADER;
     }
 
     private int mapW() {
-        return width - 2 * (MARGIN + PAD);
+        return mini ? miniSize : width - 2 * (MARGIN + PAD);
     }
 
     private int mapH() {
-        return height - mapY() - MARGIN - FOOTER - 4;
+        return mini ? miniSize : height - mapY() - MARGIN - FOOTER - 4;
     }
 
     private boolean inMap(double x, double y) {
@@ -368,6 +384,27 @@ public final class MapScreen extends Screen {
         }
         g.disableScissor();
         super.extractRenderState(g, mouseX, mouseY, a);
+    }
+
+    /** The minimap: the full map's sheet, land, marks and people (no names) in a square box at (x, y), north up, you in the middle. */
+    void extractMini(GuiGraphicsExtractor g, int x, int y, int size, float a) {
+        miniX = x;
+        miniY = y;
+        miniSize = size;
+        followPlayer(a);
+        g.fill(x - 2, y - 2, x + size + 2, y + size + 2, INK);
+        g.enableScissor(x, y, x + size, y + size);
+        paper(g, true);
+        land(g);
+        lands(g);
+        places(g);
+        frame(g);
+        markers(g, a, new ArrayList<>());
+        Component north = Component.translatable("gui.mechanical.map.north");
+        int tw = font.width(north), cx = x + size / 2;
+        g.fill(cx - tw / 2 - 2, y + 3, cx - tw / 2 + tw + 2, y + 13, CARD);
+        g.text(font, north, cx - tw / 2, y + 4, INK, false);
+        g.disableScissor();
     }
 
     /** The sheet itself, sliding with the land when you pan. */
@@ -748,7 +785,7 @@ public final class MapScreen extends Screen {
             // a mate outside the sheet waits at its edge, towards them, with how far they are
             double cx = Math.clamp(px, mapX() + 12, mapX() + mapW() - 12), cy = Math.clamp(py, mapY() + 12, mapY() + mapH() - 12);
             // and no pin hides the compass or the scale in the bottom corners
-            if (cx < mapX() + 120 || cx > mapX() + mapW() - 48) cy = Math.min(cy, mapY() + mapH() - 64);
+            if (!mini && (cx < mapX() + 120 || cx > mapX() + mapW() - 48)) cy = Math.min(cy, mapY() + mapH() - 64);
             shown.add(new Mark(p, cx, cy, !inMap(px, py)));
             taken.add(new Box((int) cx - 7, (int) cy - 7, 14, 14));
         }
@@ -772,6 +809,7 @@ public final class MapScreen extends Screen {
             face(g, sx, sy, player.getSkin(), player.isModelPartShown(PlayerModelPart.HAT), HideUi.GOLD);
             sprite(g, sx - Math.sin(yaw) * 13, sy + Math.cos(yaw) * 13, 11, yaw + (float) Math.PI, MapArt.ARROW, 0xFFFFFFFF);
         }
+        if (mini) return; // no room for names
         if (selfShown) label(g, taken, Component.translatable("gui.mechanical.map.you"), sx, sy, HideUi.GOLD, HideUi.GOLD);
         for (Mark m : shown) {
             Component name = m.off ? Component.translatable("gui.mechanical.map.far", m.who.name(), (int) Math.hypot(m.who.x() - me.x, m.who.z() - me.z))

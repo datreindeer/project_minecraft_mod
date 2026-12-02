@@ -243,6 +243,7 @@ public final class Equipment {
         Accessory other = otherHip(slot);
         if (other != null && !get(player, other).isEmpty()) award(player, "wilderness/two_hip_bags");
         if (slot == Accessory.CLOAK && stack.getItem() instanceof CloakItem) award(player, "wilderness/worn_cloak");
+        if (slot == Accessory.CHARM && stack.is(com.mechanical.people.MagicGoods.ATLAS_CHARM.get())) award(player, "folklore/atlas_charm");
     }
 
     private static void award(ServerPlayer player, String path) {

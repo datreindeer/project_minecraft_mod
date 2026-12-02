@@ -103,6 +103,7 @@ public final class MapTest {
 
         masking(h);
         validation(h);
+        atlasCharm(h, map, far + 5);
         h.succeed();
     }
 
@@ -147,6 +148,25 @@ public final class MapTest {
         h.assertTrue(MapNetwork.wearsAmulet(wearer), "worn round the neck");
         String marked = MapNetwork.withStones(server, wearer, "{\"landmarks\":[]}");
         h.assertTrue(marked.contains("\"corrupt_waystone\"") || marked.contains("\"waystone\""), "stones far away are marked: " + marked);
+    }
+
+    /** The Atlas Charm doubles the explored radius while it is in the Charm slot, and only there. */
+    private static void atlasCharm(GameTestHelper h, ExploredMap map, int region) {
+        ServerPlayer wearer = player(h, "map_atlas");
+        var charm = new net.minecraft.world.item.ItemStack(com.mechanical.people.MagicGoods.ATLAS_CHARM.get());
+        h.assertTrue(ExploredMap.radius(wearer) == ExploredMap.RADIUS && ExploredMap.RADIUS == 6, "6 chunks without the charm");
+        com.mechanical.equipment.Equipment.of(wearer).set(com.mechanical.equipment.Accessory.NECK, charm.copy());
+        h.assertTrue(ExploredMap.radius(wearer) == 6, "round the neck it does nothing");
+        com.mechanical.equipment.Equipment.of(wearer).set(com.mechanical.equipment.Accessory.NECK, net.minecraft.world.item.ItemStack.EMPTY);
+        com.mechanical.equipment.Equipment.of(wearer).set(com.mechanical.equipment.Accessory.CHARM, charm.copy());
+        h.assertTrue(ExploredMap.radius(wearer) == ExploredMap.ATLAS_RADIUS && ExploredMap.ATLAS_RADIUS == 12, "12 chunks with the charm worn");
+        int c = region * 32 + 16;
+        map.explore(wearer.getUUID(), c, 16, ExploredMap.radius(wearer));
+        long[] seen = map.mask(List.of(wearer.getUUID()), region, 0);
+        h.assertTrue(ExploredMap.has(seen, 16 + 12, 16) && ExploredMap.has(seen, 16, 16 - 12) && ExploredMap.has(seen, 16 + 8, 16 + 8)
+                && !ExploredMap.has(seen, 16 + 13, 16) && !ExploredMap.has(seen, 16 + 9, 16 + 9), "the charm explores 12 chunks round you, no farther");
+        com.mechanical.equipment.Equipment.of(wearer).set(com.mechanical.equipment.Accessory.CHARM, net.minecraft.world.item.ItemStack.EMPTY);
+        h.assertTrue(ExploredMap.radius(wearer) == ExploredMap.RADIUS, "taken off: back to 6 chunks");
     }
 
     private static void validation(GameTestHelper h) {

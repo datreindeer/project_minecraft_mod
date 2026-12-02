@@ -2671,6 +2671,8 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "Hold Superior Arcane Dust, the ember-orange dust of a rarer Enderman", has("superior_arcane_dust")),
     ("runed_core", "superior_arcane_dust", "runed_core", C, "Heart of Runes",
      "Craft a Runed Core: a Runed Shard from the Rift in the middle, Arcane Dust above and below, Superior Arcane Dust left and right", has("runed_core")),
+    ("atlas_charm", "runed_core", "atlas_charm", G, "The Whole Map in Your Pocket",
+     "Wear the Atlas Charm in the Charm slot: a minimap in the corner of your eye, and your map (M) fills in twice as far round you", by_code()),
     ("magic_gem", "arcane_dust", "seers_eye", G, "Eye of the Seer",
      "Hold a magic gem: Seer's Eye, Emberheart, Dawnstone or Nightglass", has("seers_eye", "emberheart", "dawnstone", "nightglass")),
     ("magic_rune", "arcane_dust", "rune_of_flame", G, "Written in Stone",

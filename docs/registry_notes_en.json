@@ -8614,6 +8614,10 @@
     "text": "2 [[elkwight_hide]] + 2 [[sinew]] + [[cordage]]. Worn in the **Cloak slot**: **4 armour and 1 toughness** (enchantments work as on the chest) and **as warm as fur** (25 %). Repaired with Elkwight Hide.",
     "category": "tools"
   },
+  "atlas_charm": {
+    "text": "Atlas Charm: a brass compass rose on a gold loop, worn in the **Charm slot**. While worn a **minimap** shows top right (the same map as M: explored land, fog, marks and you with the arrow where you look, north up), and the map is explored **12 chunks** round you instead of 6. Not craftable: it will be the reward of the Wizard Order's fourth task (hand in a [[runed_core]]); creative only for now.",
+    "category": "tools"
+  },
   "bone_charm": {
     "text": "3 [[elkwight_bone]] round a [[minecraft:gold_nugget]] under [[cordage]]. The first item for the **Charm slot**: **+2 hearts** (4 max health) and 10 % knockback resistance while worn.",
     "category": "tools"

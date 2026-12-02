@@ -315,7 +315,7 @@ till vänster om off hand. Bärbara saker har tooltipraden "Worn in the X slot".
 | Cloak | Otter Fur Cape, Ermine Mantle, Glider Cloak, Tiger Pelt Mantle |
 | Back | Leather Satchel |
 | Hip (två) | Quiver (högst ett), Leather Pouch |
-| Neck / Ring / Charm | inga än (kommer i senare åldrar) |
+| Neck / Ring / Charm | se respektive föremål (t.ex. Waystone Amulet, Fern Flower Charm, Bone Charm, Atlas Charm) |
 
 - **Verktyg ur burna väskor:** ligger ett verktyg i en buren väska (Leather Satchel eller Steel-Frame Pack i Back-platsen,
   Leather Pouch i en Hip-plats) används det när man högerklickar med **tom hand**, utan att man tar fram det. Det slits
@@ -3848,7 +3848,7 @@ M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M
 
 - **Styrning:** dra för att panorera, scrolla för att zooma mot muspekaren, Space eller knappen **Centre on me** för att följa dig själv igen.
 - **Du** visas med ditt skins ansikte i en guldram, och en röd pil runt det pekar dit du tittar. **Din tribes medlemmar** visas med ansikte och namn i tribens färg (en prick om skinet inte är känt; webbkartan visar också ansikten); är de utanför kartan ligger de vid kanten med avstånd. Inga andra spelare visas. Medlemmar som är offline eller i en annan dimension syns inte.
-- **Fog:** du ser bara det som du eller din tribe har utforskat. Utforskat = chunks inom 6 chunks från spelaren i Overworld (inte i spectator). Det sparas per spelare i världen och finns kvar efter död och omstart. Din vy är summan av ditt eget och alla nuvarande tribemedlemmars (även offline): går någon med följer deras kunskap med, lämnar någon försvinner den.
+- **Fog:** du ser bara det som du eller din tribe har utforskat. Utforskat = chunks inom 6 chunks från spelaren i Overworld (inte i spectator), **12 chunks** med **Atlas Charm** i Charm-platsen (se nedan). Servern märker bara om när du går in i en ny chunk eller byter radie. Det sparas per spelare i världen och finns kvar efter död och omstart. Din vy är summan av ditt eget och alla nuvarande tribemedlemmars (även offline): går någon med följer deras kunskap med, lämnar någon försvinner den.
 - Kartan börjar tom; inget som utforskats före version 0.236.0 fylls i.
 - Terrängen ritas om när chunks laddas, sparas eller laddas ur, så ändringar långt bort syns först då.
 - Bara Overworld. I Nether och End står det att kartan bara visar Overworld.
@@ -3856,6 +3856,13 @@ M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M
 - **Hover:** marken eller platsen under muspekaren lyser upp, och en ruta uppe till höger visar koordinater och vad som finns där.
 - **Legend** (knappen **Legend**): tribes, tribe-byar, byar och antal platser. Håll över en rad för att markera marken, klicka för att hoppa dit, scrolla om listan är lång.
 - **All tribes** visar alla kända tribes marker på en gång; **+** och **−** zoomar. Rutnätet visar regioner, och chunks när du är nära.
+
+### Atlas Charm (v0.319.0, fas 4 av docs/wizard-quest-plan.md)
+
+- **Atlas Charm** (EPIC): en kompassros av mässing på en guldögla, med blå emalj, röd nordspets och ett svagt blått sken. Bärs i **Charm**-platsen. Går inte att tillverka: blir belöningen för trollkarlarnas fjärde uppdrag (Runed Core, fas 5). Tills dess bara i creative.
+- **Minikarta** uppe till höger medan den bärs: samma karta som M (samma pergament, utforskad mark, fog, markeringar, ditt ansikte och pilen som pekar dit du tittar), fast zoom (cirka 208 block tvärs över), norr uppåt. Flyttas ner under ikonerna för effekter när du har några. Döljs med F1, i debug-skärmen, i andra dimensioner och när charmen tas av.
+- **Utforskar dubbelt så långt:** kartan fylls i inom 12 chunks från dig i stället för 6.
+- Advancement (fliken Folklore, efter **Heart of Runes**): **The Whole Map in Your Pocket** (bär Atlas Charm i Charm-platsen).
 
 ## The Rift: blocken (v0.273.0, fas 3 av TODO #19)
 
