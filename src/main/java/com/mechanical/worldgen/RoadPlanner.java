@@ -141,7 +141,7 @@ final class RoadPlanner {
                                 / (2 * len);
                         double price = len * (1 + 3 * grade + 200 * Math.max(0, grade - AIM) + 4 * Math.max(0, cross - 0.15)
                                 + 0.012 * Math.max(0, nh - 100) + toll.at(key(nx + gx0, nz + gz0)));
-                        if (reuse.contains(leg(cx + gx0, cz + gz0, nx + gx0, nz + gz0))) price *= 0.5;
+                        price *= shared(reuse, cx + gx0, cz + gz0, nx + gx0, nz + gz0, 0.3);
                         relax(queue, cost, from, jumped, done, at, nx + nz * w, price, false, floor, nx - tgx, nz - tgz);
                     }
                 }
@@ -155,7 +155,7 @@ final class RoadPlanner {
                     if (eh < WET || Math.abs(eh - h) > k * STEP * GRADE || blocked.test(key(ex + gx0, ez + gz0))) continue;
                     if (!crossing(ground, height, w, gx0, gz0, cx, cz, dir, k, h, eh)) continue;
                     double price = k * STEP * (main ? 2.0 : 2.5) + (main ? 40 : 60);
-                    if (reuse.contains(leg(cx + gx0, cz + gz0, ex + gx0, ez + gz0))) price *= 0.4;
+                    price *= shared(reuse, cx + gx0, cz + gz0, ex + gx0, ez + gz0, 0.2);
                     relax(queue, cost, from, jumped, done, at, ex + ez * w, price, true, floor, ex - tgx, ez - tgz);
                 }
             }
@@ -212,6 +212,19 @@ final class RoadPlanner {
     }
 
     /** The key of the leg between two grid points, the same both ways. */
+    /**
+     * Price factor for a leg: {@code exact} on a leg another road walked, a little less of a discount on the lanes
+     * right beside it, so a road drawn to an old one joins its lane instead of running next to it.
+     */
+    private static double shared(Set<Long> reuse, int ax, int az, int bx, int bz, double exact) {
+        if (reuse.isEmpty()) return 1;
+        if (reuse.contains(leg(ax, az, bx, bz))) return exact;
+        int px = -Integer.signum(bz - az), pz = Integer.signum(bx - ax);
+        for (int s = -1; s <= 1; s += 2)
+            if (reuse.contains(leg(ax + s * px, az + s * pz, bx + s * px, bz + s * pz))) return 0.75;
+        return 1;
+    }
+
     static long leg(int ax, int az, int bx, int bz) {
         long a = key(ax, az), b = key(bx, bz);
         return Trails.mix(Math.min(a, b)) * 31 + Math.max(a, b);
