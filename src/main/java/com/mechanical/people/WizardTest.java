@@ -111,13 +111,18 @@ public final class WizardTest {
         order.addReputation(p, 200);
         BlockPos pit = h.absolutePos(new BlockPos(20, 1, 20));
         Runnable remove = Clans.testTribeAt(level.getServer(), GlobalPos.of(Level.OVERWORLD, pit), p.getUUID());
-        w.home(p);
-        h.assertTrue(p.position().distanceTo(Vec3.atCenterOf(pit)) < 12 && p.position().distanceTo(start) > 5, "taken to the tribe's land: " + p.position());
-        h.assertTrue(p.getData(Wizards.HOME_READY) > level.getGameTime(), "and the way home rests");
-        p.snapTo(start.x, start.y, start.z, 0, 0);
-        w.home(p);
-        h.assertTrue(p.position().distanceTo(start) < 0.01, "not again before the cooldown");
-        remove.run();
+        try {
+            w.home(p);
+            // (a player without a connection does not move, so look for the stone and the rest it set)
+            h.assertTrue(com.mechanical.worldgen.Waystones.findStone(level, pit.getX() + 4, pit.getZ() + 4) != null, "a waystone stands by the tribe's pit");
+            h.assertTrue(p.getData(Wizards.HOME_READY) == level.getGameTime() + Wizard.HOME_COOLDOWN, "and the way home rests");
+            long soon = level.getGameTime() + 500;
+            p.setData(Wizards.HOME_READY, soon);
+            w.home(p);
+            h.assertTrue(p.getData(Wizards.HOME_READY) == soon, "not again before the cooldown");
+        } finally {
+            remove.run();
+        }
         h.succeed();
     }
 
