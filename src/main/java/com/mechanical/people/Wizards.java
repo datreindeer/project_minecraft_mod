@@ -27,6 +27,9 @@ import net.neoforged.neoforge.registries.DeferredItem;
 public final class Wizards {
     public static final DeferredHolder<EntityType<?>, EntityType<Wizard>> WIZARD = ENTITY_TYPES.registerEntityType(
             "wizard", Wizard::new, MobCategory.CREATURE, b -> b.sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(10));
+    /** A town's resident Wizard: the same Wizard, drawn as a villager (TownWizard). */
+    public static final DeferredHolder<EntityType<?>, EntityType<TownWizard>> TOWN_WIZARD = ENTITY_TYPES.registerEntityType(
+            "town_wizard", TownWizard::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10));
     public static final DeferredItem<SpawnEggItem> WIZARD_SPAWN_EGG = ITEMS.registerItem("wizard_spawn_egg", SpawnEggItem::new,
             p -> p.spawnEgg(WIZARD.get()));
 
@@ -43,6 +46,7 @@ public final class Wizards {
     @SubscribeEvent
     static void attributes(EntityAttributeCreationEvent event) {
         event.put(WIZARD.get(), Wizard.createAttributes().build());
+        event.put(TOWN_WIZARD.get(), Wizard.createAttributes().build());
     }
 
     @SubscribeEvent
@@ -98,7 +102,7 @@ public final class Wizards {
 
         /** A new resident Wizard of {@code town}, standing at {@code hall}. */
         static Wizard arrive(net.minecraft.server.level.ServerLevel level, java.util.UUID town, net.minecraft.core.BlockPos hall) {
-            Wizard w = WIZARD.get().create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            Wizard w = TOWN_WIZARD.get().create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
             if (w == null) return null;
             w.snapTo(hall.getX() + 0.5, hall.getY(), hall.getZ() + 0.5, 0, 0);
             w.finalizeSpawn(level, level.getCurrentDifficultyAt(hall), net.minecraft.world.entity.EntitySpawnReason.EVENT, null);

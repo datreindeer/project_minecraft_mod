@@ -4,3 +4,4 @@ Wizards wander the land alone in grey, white, blue, brown, red and green robes, 
 The first magic goods: Arcane Dust, Starfall Shards, four gems and four runes, for the Wizards to sell
 Wizards trade magic goods for gold and carry you home to your tribe land, with a rest between rides; the Wizard Order keeps its own standing
 Every medieval town now has its own Wizard on the square, who trades and offers the Mage Guild (it will not have you yet)
+The town Wizard now looks like the town folk: a villager in a long robe, pointed hat and beard, with a glowing staff

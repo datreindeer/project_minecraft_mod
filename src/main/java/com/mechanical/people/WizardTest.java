@@ -140,7 +140,7 @@ public final class WizardTest {
         h.assertFalse(TribeDialog.wasOffered(p, wanderer.getId(), TribeDialog.CHOOSE_GUILD), "no Mage Guild for a wanderer");
         BlockPos hall = h.absolutePos(new BlockPos(8, 1, 8));
         UUID town = UUID.randomUUID();
-        Wizard w = h.spawn(Wizards.WIZARD.get(), new BlockPos(8, 1, 8));
+        Wizard w = h.spawn(Wizards.TOWN_WIZARD.get(), new BlockPos(8, 1, 8));
         w.settle(hall);
         w.setTown(town);
         h.assertTrue(w.isTownWizard() && w.hall().equals(hall), "a resident");
@@ -152,7 +152,7 @@ public final class WizardTest {
         w.die(level.damageSources().generic());
         h.assertTrue(Wizards.Seat.get(level).empty.containsKey(town), "the seat is empty");
         Wizard back = Wizards.Seat.arrive(level, town, hall);
-        h.assertTrue(back != null && back.isTownWizard() && back.hall().equals(hall) && back.townId().equals(town), "a new Wizard takes the seat");
+        h.assertTrue(back != null && back.isTownWizard() && back.hall().equals(hall) && back.townId().equals(town) && back instanceof TownWizard, "a new Wizard takes the seat, a town one");
         Wizards.Seat.get(level).empty.remove(town);
         h.succeed();
     }

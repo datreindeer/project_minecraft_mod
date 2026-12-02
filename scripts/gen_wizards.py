@@ -209,6 +209,123 @@ def wizards(preview_dir=None):
             preview(build_model(skin_paint), uv, (128, 128), images[""], images["_glow"], Path(preview_dir) / f"wizard_{name}.png", title=f"Wizard {name}")
 
 
+# ---------------------------------------------------------------- the town Wizard: a villager in wizard's clothes
+# (people/TownWizard.java, client/village/TownWizardRenderer.java). The villager model draws the body, long robe, sleeves and a
+# round brim from overlays painted to the villager layout (OVERLAY below); what the villager has no box for, the pointed hat's
+# cone, the beard and the staff with its orb, is a small model of its own (EXTRAS), the staff held in the right hand.
+OUT = TEX / "entity/town"
+
+
+def faces(u, v, w, hh, d):
+    return [("top", u + d, v, w, d), ("bottom", u + d + w, v, w, d), ("right", u, v + d, d, hh), ("front", u + d, v + d, w, hh),
+            ("left", u + d + w, v + d, d, hh), ("back", u + d + w + d, v + d, w, hh)]
+
+
+def overlay(v):
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    px = img.load()
+    robe, mantle, hair, trim = v["robe"], v["mantle"], v["hair"], v["trim"]
+
+    def paint(u, vv, w, hh, d, f):
+        for name, x0, y0, fw, fh in faces(u, vv, w, hh, d):
+            for x in range(fw):
+                for y in range(fh):
+                    c = f(name, x, y, fw, fh)
+                    if c is not None:
+                        px[x0 + x, y0 + y] = (*c, 255)
+
+    def cloth(c, x, y):
+        t = h(x, y, 21)
+        return shade(c, 0.86 if (x * 3 + y * 5) % 11 == 0 else (1.08 if (x * 5 + y * 7) % 13 == 0 else 1.0) * (0.97 + 0.06 * t))
+
+    paint(44, 22, 4, 8, 4, lambda n, x, y, fw, fh: cloth(robe, x, y))                                   # upper arms
+    paint(40, 38, 8, 4, 4, lambda n, x, y, fw, fh: cloth(mantle, x, y) if n != "bottom" else shade(mantle, 0.8))   # forearms and cuffs
+    for x in range(48, 52):
+        for y in range(38, 42):
+            px[x, y] = (*shade(mantle, 0.8), 255)
+    paint(0, 22, 4, 12, 4, lambda n, x, y, fw, fh: shade(WOOD_DARK, 0.9) if n == "bottom" or (n != "top" and y >= 9) else cloth(robe, x, y))
+    paint(16, 20, 8, 12, 6, lambda n, x, y, fw, fh: cloth(robe, x, y))
+
+    def long_robe(n, x, y, fw, fh):
+        if n == "top":
+            return cloth(mantle, x, y)  # the shoulder cape
+        if n == "bottom":
+            return shade(robe, 0.7)
+        if y <= 2 and n != "bottom":
+            return cloth(mantle, x, y)
+        if y == 11 or y == 12 and n == "front":
+            return WOOD_DARK if not (n == "front" and x in (3, 4)) else GOLD  # the belt and its buckle
+        if y >= fh - 1:
+            return trim
+        if y == fh - 3 and x % 2 == 0:
+            return trim
+        return cloth(shade(robe, 0.95), x, y)
+    paint(0, 38, 8, 20, 6, long_robe)
+    # the crown under the pointed hat, and the round brim
+    paint(32, 0, 8, 10, 8, lambda n, x, y, fw, fh: cloth(robe, x, y) if n != "bottom" else None if y else None)
+    for i in range(16):
+        for j in range(16):
+            dx, dy = i - 7.5, j - 7.5
+            if dx * dx + dy * dy > 64:
+                continue
+            edge = dx * dx + dy * dy > 49
+            px[31 + i, 48 + j] = (*shade(robe, 0.8 if edge else 1.0), 255)
+            if 48 + i < 64:
+                px[48 + i, 48 + j] = (*shade(robe, 0.7), 255)
+    # an old man's face: bushy brows (the unibrow row is 13), and hair low round the back and sides of the head
+    for x in range(9, 15):
+        px[x, 13] = (*shade(hair, 0.9 if x % 2 else 0.75), 255)
+    for x in (9, 10, 13, 14):
+        px[x, 12] = (*shade(hair, 0.8), 255)
+    for u0, skip in ((0, (6, 7)), (16, (0, 1)), (24, ())):
+        for x in range(8):
+            if x in skip:
+                continue
+            for y in range(1, 10):
+                if y < 3 and (x * 5 + y) % 3 == 0:
+                    continue
+                px[u0 + x, 8 + y] = (*shade(hair, 0.85 + 0.15 * ((x * 3 + y) % 3) / 2), 255)
+    return img
+
+
+def town_extras(colour):
+    m = Model("town_wizard", (128, 128), 1, colour)
+    m.part("head", None, (0, 0, 0))
+    m.part("hat", "head", (0, -10.5, 0))
+    m.part("hat2", "hat", (0, 0, 0), (-0.12, 0, 0))
+    m.box("hat2", "hat", -3, -4, -3, 6, 4, 6)
+    m.part("hat3", "hat2", (0, -4, 0), (-0.3, 0, 0))
+    m.box("hat3", "hat", -2, -4, -2, 4, 4, 4)
+    m.part("hat4", "hat3", (0, -4, 0), (-0.55, 0, 0))
+    m.box("hat4", "hat", -1, -4, -1, 2, 4, 2)
+    m.box("hat", "hatstar", -0.5, 0.5, -4.6, 1, 1, 1)
+    m.box("head", "beard", -3, 1, -5, 6, 5, 2)            # under the nose, in three tiers
+    m.box("head", "beard", -2, 6, -4.5, 4, 5, 1)
+    m.box("head", "beard", -1, 11, -4.5, 2, 3, 1)
+    m.part("staff", None, (-1, 10.5, 0))                  # moved to the right hand by the renderer
+    m.box("staff", "pole", -0.5, -26, -0.5, 1, 37, 1)
+    m.box("staff", "knot", -1, -27, -1, 2, 3, 2)
+    m.box("staff", "orb", -1.5, -31, -1.5, 3, 3, 3)
+    for k, (x, z) in {"r": (-2.5, -0.5), "l": (1.5, -0.5), "f": (-0.5, -2.5), "b": (-0.5, 1.5)}.items():
+        m.box("staff", "knot", x, -30, z, 1, 3, 1, key="claw." + k)
+    return m
+
+
+def town_wizards():
+    uv = None
+    for name, v in VARIANTS.items():
+        OUT.mkdir(parents=True, exist_ok=True)
+        overlay(v).save(OUT / f"wizard_{name}.png")
+        skin_paint, glow_paint = painter(v)
+        for suffix, colour in (("", skin_paint), ("_glow", glow_paint)):
+            m = town_extras(colour)
+            if uv is None:
+                uv = pack(m.parts, 128, 128)
+                write_java(ROOT / "src/main/java/com/mechanical/client/village/TownWizardGeometry.java", "com.mechanical.client.village",
+                           "TownWizardGeometry", "scripts/gen_wizards.py", [java_method("extras", m.parts, uv, m.size)])
+            paint(m.parts, uv, m.size).save(OUT / f"wizard_{name}_extras{suffix}.png")
+
+
 def egg():
     """The Tomte egg recoloured: indigo shell, silver-blue light, gold stars."""
     src = Image.open(TEX / "item/tomte_spawn_egg.png").convert("RGBA")
@@ -244,6 +361,7 @@ def data():
     lang = json.loads(path.read_text(encoding="utf-8"))
     lang.update({
         "entity.mechanical.wizard": "Wizard",
+        "entity.mechanical.town_wizard": "Town Wizard",
         "item.mechanical.wizard_spawn_egg": "Wizard Spawn Egg",
         "tribe.mechanical.wizards": "Wizard Order",
         "talk.mechanical.wizard.greet.0": "Well met, traveller. The road is long and the stars are patient. Is there something you need?",
@@ -261,6 +379,7 @@ def data():
 
 if __name__ == "__main__":
     wizards(sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None)
+    town_wizards()
     egg()
     data()
     print("wizards ok")

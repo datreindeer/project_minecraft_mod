@@ -379,7 +379,7 @@ public final class MedievalTownStructure extends Structure {
             }
             // the town's Wizard, on the square: he keeps to it and sells magic goods
             BlockPos wizardSpot = freeSpot(level, random, here, town);
-            if (wizardSpot != null) StoneAgeFeature.spawn(level, random, com.mechanical.people.Wizards.WIZARD.get(), wizardSpot, wz -> wz.settle(wizardSpot));
+            if (wizardSpot != null) StoneAgeFeature.spawn(level, random, com.mechanical.people.Wizards.TOWN_WIZARD.get(), wizardSpot, wz -> wz.settle(wizardSpot));
             // the workers, who sell nothing: they sleep in the storehouse, bring their goods there and keep the town going
             BlockPos store = town.storehouse();
             if (store == null) return;
