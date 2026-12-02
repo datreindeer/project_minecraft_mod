@@ -78,7 +78,7 @@ public final class HpBarsClient {
         if (mc.level == null) return;
         var boss = event.getBossEvent();
         float t = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        BossBarArt.draw(event.getGuiGraphics(), mc.font, event.getGuiGraphics().guiWidth() / 2, event.getY(), boss.getName(), boss.getColor(), boss.getProgress(), t);
+        BossBarArt.draw(event.getGuiGraphics(), mc.font, event.getGuiGraphics().guiWidth() / 2, event.getY(), boss.getId(), boss.getName(), boss.getColor(), boss.getProgress(), t);
         event.setCanceled(true);
         event.setIncrement(BossBarArt.LINE);
     }
