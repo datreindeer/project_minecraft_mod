@@ -430,6 +430,7 @@ public final class SpawnMonument {
             double a = r.nextDouble() * Math.PI * 2, d = TERRACE + 2 + r.nextDouble() * 4;
             Decor.flower(level, r, Waystones.ground(level, x + (int) Math.round(Math.cos(a) * d), z + (int) Math.round(Math.sin(a) * d)));
         }
+        Signposts.place(level, null, x + 3, z + TERRACE + 2); // beside the south stairs
         return c;
     }
 

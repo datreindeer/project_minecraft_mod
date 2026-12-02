@@ -166,6 +166,10 @@ public final class AncientOakStructure extends Structure {
                     if (ok) level.setBlock(p, e.getValue(), 2);
                 }
             }
+            // a small signpost at the foot of the way in, past the end of the roots
+            double[] roots = Shape.rootAngles(RandomSource.create(seed));
+            double a = (roots[0] + roots[1]) / 2 + 0.12;
+            Signposts.place(level, box, foot.getX() + (int) Math.round(Math.cos(a) * 24), foot.getZ() + (int) Math.round(Math.sin(a) * 24));
             if (box.isInside(foot) && level.getBlockEntity(foot) instanceof OfferingAltarBlockEntity altar) {
                 altar.setEntrance(shape.entrance);
                 if (random.nextBoolean()) StoneAgeFeature.spawn(level, random, EntityTypes.BAT, foot.above(6), bat -> bat.setResting(true));

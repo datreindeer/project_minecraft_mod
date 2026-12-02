@@ -1,0 +1,281 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "mechanical:block/signpost_board",
+    "board": "mechanical:block/signpost_board"
+  },
+  "elements": [
+    {
+      "from": [
+        -2,
+        0,
+        7
+      ],
+      "to": [
+        23,
+        8,
+        9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#board",
+          "uv": [
+            0,
+            0,
+            25,
+            8
+          ]
+        },
+        "north": {
+          "texture": "#board",
+          "uv": [
+            25,
+            0,
+            0,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#board",
+          "uv": [
+            0,
+            8,
+            25,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#board",
+          "uv": [
+            0,
+            10,
+            25,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#board",
+          "uv": [
+            34,
+            8,
+            36,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#board",
+          "uv": [
+            34,
+            8,
+            36,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        23,
+        1,
+        7
+      ],
+      "to": [
+        24,
+        7,
+        9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#board",
+          "uv": [
+            25,
+            1,
+            26,
+            7
+          ]
+        },
+        "north": {
+          "texture": "#board",
+          "uv": [
+            26,
+            1,
+            25,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#board",
+          "uv": [
+            25,
+            8,
+            26,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#board",
+          "uv": [
+            25,
+            10,
+            26,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#board",
+          "uv": [
+            34,
+            8,
+            36,
+            14
+          ]
+        },
+        "west": {
+          "texture": "#board",
+          "uv": [
+            34,
+            8,
+            36,
+            14
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        24,
+        2,
+        7
+      ],
+      "to": [
+        25,
+        6,
+        9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#board",
+          "uv": [
+            26,
+            2,
+            27,
+            6
+          ]
+        },
+        "north": {
+          "texture": "#board",
+          "uv": [
+            27,
+            2,
+            26,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#board",
+          "uv": [
+            26,
+            8,
+            27,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#board",
+          "uv": [
+            26,
+            10,
+            27,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#board",
+          "uv": [
+            34,
+            8,
+            36,
+            12
+          ]
+        },
+        "west": {
+          "texture": "#board",
+          "uv": [
+            34,
+            8,
+            36,
+            12
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        25,
+        3,
+        7
+      ],
+      "to": [
+        26,
+        5,
+        9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#board",
+          "uv": [
+            27,
+            3,
+            28,
+            5
+          ]
+        },
+        "north": {
+          "texture": "#board",
+          "uv": [
+            28,
+            3,
+            27,
+            5
+          ]
+        },
+        "up": {
+          "texture": "#board",
+          "uv": [
+            27,
+            8,
+            28,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#board",
+          "uv": [
+            27,
+            10,
+            28,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#board",
+          "uv": [
+            34,
+            8,
+            36,
+            10
+          ]
+        },
+        "west": {
+          "texture": "#board",
+          "uv": [
+            34,
+            8,
+            36,
+            10
+          ]
+        }
+      }
+    }
+  ]
+}

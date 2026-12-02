@@ -3297,6 +3297,10 @@ Drops: malm → 1 Rough (Fortune), blocket självt med Silk Touch. Small Crystal
 
 **`/regen <radie 0–16>`** (op): lägger in det som kommit senare i chunkar runt dig som skapades innan det fanns: White Currant, Gooseberry, Cranberry, Grape Vine, Wild Maize och fruktträdgårdens 13 träd, plus en Waystone om en ska stå där. Fungerar även på land där spelare har varit, men hoppar över chunkar med byggen intill (de kan få det vid en senare körning). Varje chunk får det bara en gång. **`/regen waystones <block 0–20000>`** bygger alla Waystones inom så många block.
 
+## Signposts
+
+**Signpost** (docs/signposts.md): en vittrad stolpe, två block hög, med upp till tre pilformade plankarmar som pekar åt rätt håll mot närmaste Town, Village, Tribe Camp, Ancient Oak, Waystone och World Spawn (ljusblå) med namn och avstånd. Står vid varje Medieval Town, Tribe Village, Ancient Oak, Waystone och World Spawn-monumentet; kan brytas med yxa och placeras själv (inget recept, bara creative-fliken). Armarna söks först när stolpen laddats. Advancement: **Which Way?** (Wilderness, högerklicka på en).
+
 ## Waystones och Stone Watchers (v0.245.0)
 
 **Stenen** har en magisk ädelsten infattad i guld på båda runsidorna. Den pulserar och slänger ut runpartiklar i stenens färg. **Plattformen** (7×7) är en animerad runcirkel över 5×5 block (**Waystone Rune Circle**) med guldringar, omgiven av **Waystone Step** med lysande runor. I varje hörn står en **Waystone Pylon** (svävande kristall) på en **Waystone Plinth**, och varje kristall skjuter en stråle in i stenens ädelsten. Inget går att bryta. Stenar byggda tidigare uppgraderas av sig själva när spelare är i närheten: bara de gamla plattformsblocken byts, och yttersta stegen och pylonerna ställs bara där det är tomt på fast mark, så spelarbyggen rörs inte.
