@@ -46,6 +46,7 @@ public final class WizardTest {
     static {
         TEST_FUNCTIONS.register("wizard", () -> WizardTest::wizard);
         TEST_FUNCTIONS.register("wizard_order", () -> WizardTest::order);
+        TEST_FUNCTIONS.register("wizard_town", () -> WizardTest::town);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -54,7 +55,7 @@ public final class WizardTest {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        for (String name : List.of("wizard", "wizard_order")) {
+        for (String name : List.of("wizard", "wizard_order", "wizard_town")) {
             var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, name), new TestEnvironmentDefinition.AllOf(List.of()));
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, name));
             event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 300, true)));
@@ -117,6 +118,37 @@ public final class WizardTest {
         w.home(p);
         h.assertTrue(p.position().distanceTo(start) < 0.01, "not again before the cooldown");
         remove.run();
+        h.succeed();
+    }
+
+    /** A town's Wizard: Mage Guild button and its answer, and a new one takes the seat when he dies. */
+    private static void town(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        for (int x = 0; x <= 20; x++)
+            for (int z = 0; z <= 20; z++) h.setBlock(x, 0, z, Blocks.STONE);
+        ServerPlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "wizard-town-test"));
+        Vec3 start = h.absoluteVec(new Vec3(2.5, 1, 2.5));
+        p.snapTo(start.x, start.y, start.z, 0, 0);
+        Wizard wanderer = h.spawn(Wizards.WIZARD.get(), new BlockPos(4, 1, 4));
+        h.assertFalse(wanderer.isTownWizard(), "a wanderer");
+        wanderer.interact(p, InteractionHand.MAIN_HAND, wanderer.position());
+        h.assertFalse(TribeDialog.wasOffered(p, wanderer.getId(), TribeDialog.CHOOSE_GUILD), "no Mage Guild for a wanderer");
+        BlockPos hall = h.absolutePos(new BlockPos(8, 1, 8));
+        UUID town = UUID.randomUUID();
+        Wizard w = h.spawn(Wizards.WIZARD.get(), new BlockPos(8, 1, 8));
+        w.settle(hall);
+        w.setTown(town);
+        h.assertTrue(w.isTownWizard() && w.hall().equals(hall), "a resident");
+        w.interact(p, InteractionHand.MAIN_HAND, w.position());
+        h.assertTrue(TribeDialog.wasOffered(p, w.getId(), TribeDialog.CHOOSE_GUILD) && TribeDialog.wasOffered(p, w.getId(), TribeDialog.CHOOSE_TRADE),
+                "the Mage Guild beside trade");
+        w.answer(p, TribeDialog.CHOOSE_GUILD);
+        h.assertTrue(TribeDialog.lastSpeaker(p) == w.getId() && !TribeDialog.wasOffered(p, w.getId(), TribeDialog.CHOOSE_GUILD), "he answers, with no buttons");
+        w.die(level.damageSources().generic());
+        h.assertTrue(Wizards.Seat.get(level).empty.containsKey(town), "the seat is empty");
+        Wizard back = Wizards.Seat.arrive(level, town, hall);
+        h.assertTrue(back != null && back.isTownWizard() && back.hall().equals(hall) && back.townId().equals(town), "a new Wizard takes the seat");
+        Wizards.Seat.get(level).empty.remove(town);
         h.succeed();
     }
 

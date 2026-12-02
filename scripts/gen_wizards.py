@@ -252,6 +252,7 @@ def data():
         "talk.mechanical.wizard.refuse": "Not now. I have enemies to deal with, or you have wronged the Order. Either way, go.",
         "gui.mechanical.tribe_dialog.teleport": "Take me home",
         "gui.mechanical.tribe_dialog.guild": "Mage Guild",
+        "talk.mechanical.wizard.not_worthy": "You are not worthy.",
         "message.mechanical.wizard.cooldown": "The wizard cannot carry you again for %s more minutes",
         "message.mechanical.wizard.no_home": "You have no tribe land to be carried to",
     })

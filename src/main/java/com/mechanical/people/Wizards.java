@@ -51,5 +51,69 @@ public final class Wizards {
                 (t, l, r, pos, rnd) -> l.canSeeSky(pos) && l.getRawBrightness(pos, 0) > 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
+    /** Towns whose Wizard died: where he kept to and the day he died, until a new one takes the seat (like TownMayor.Seat). */
+    public static final class Seat extends net.minecraft.world.level.saveddata.SavedData {
+        public static final int DAYS_TO_REPLACE = 3;
+
+        record Empty(net.minecraft.core.BlockPos hall, long since) {
+            static final com.mojang.serialization.Codec<Empty> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+                    net.minecraft.core.BlockPos.CODEC.fieldOf("hall").forGetter(Empty::hall),
+                    com.mojang.serialization.Codec.LONG.fieldOf("since").forGetter(Empty::since)).apply(i, Empty::new));
+        }
+
+        static final com.mojang.serialization.Codec<Seat> CODEC = com.mojang.serialization.Codec.unboundedMap(
+                net.minecraft.core.UUIDUtil.STRING_CODEC, Empty.CODEC).xmap(Seat::new, s -> s.empty);
+        static final net.minecraft.world.level.saveddata.SavedDataType<Seat> TYPE = new net.minecraft.world.level.saveddata.SavedDataType<>(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "town_wizards"), () -> new Seat(java.util.Map.of()), CODEC);
+        final java.util.Map<java.util.UUID, Empty> empty;
+
+        Seat(java.util.Map<java.util.UUID, Empty> empty) {
+            this.empty = new java.util.HashMap<>(empty);
+        }
+
+        public static Seat get(net.minecraft.server.level.ServerLevel level) {
+            return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
+        }
+
+        void vacate(java.util.UUID town, net.minecraft.core.BlockPos hall, net.minecraft.server.level.ServerLevel level) {
+            empty.put(town, new Empty(hall, com.mechanical.Calendar.day(level.getOverworldClockTime())));
+            setDirty();
+        }
+
+        /** Seats empty long enough get a new Wizard, once someone is near enough for the spot to be loaded. */
+        public void fill(net.minecraft.server.level.ServerLevel level) {
+            long today = com.mechanical.Calendar.day(level.getOverworldClockTime());
+            var it = empty.entrySet().iterator();
+            while (it.hasNext()) {
+                var e = it.next();
+                net.minecraft.core.BlockPos hall = e.getValue().hall();
+                if (today < e.getValue().since() + DAYS_TO_REPLACE || !level.isLoaded(hall) || level.getNearestPlayer(hall.getX(), hall.getY(), hall.getZ(), 96, false) == null)
+                    continue;
+                if (arrive(level, e.getKey(), hall) != null) {
+                    it.remove();
+                    setDirty();
+                }
+            }
+        }
+
+        /** A new resident Wizard of {@code town}, standing at {@code hall}. */
+        static Wizard arrive(net.minecraft.server.level.ServerLevel level, java.util.UUID town, net.minecraft.core.BlockPos hall) {
+            Wizard w = WIZARD.get().create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            if (w == null) return null;
+            w.snapTo(hall.getX() + 0.5, hall.getY(), hall.getZ() + 0.5, 0, 0);
+            w.finalizeSpawn(level, level.getCurrentDifficultyAt(hall), net.minecraft.world.entity.EntitySpawnReason.EVENT, null);
+            w.setPersistenceRequired();
+            w.settle(hall);
+            w.setTown(town);
+            level.addFreshEntity(w);
+            return w;
+        }
+    }
+
+    /** Empty seats are filled now and then (TownFolk.onLevelTick calls this). */
+    public static void fillSeats(net.minecraft.server.level.ServerLevel level) {
+        Seat.get(level).fill(level);
+    }
+
     private Wizards() {}
 }

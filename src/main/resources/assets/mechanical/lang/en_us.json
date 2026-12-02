@@ -5182,6 +5182,7 @@
   "gui.mechanical.tribe_dialog.guild": "Mage Guild",
   "message.mechanical.wizard.cooldown": "The wizard cannot carry you again for %s more minutes",
   "message.mechanical.wizard.no_home": "You have no tribe land to be carried to",
+  "talk.mechanical.wizard.not_worthy": "You are not worthy.",
   "advancements.mechanical.stone_age.root.title": "Stone Age",
   "advancements.mechanical.stone_age.root.description": "Bare hands. Pick up Loose Rocks and Loose Flint lying on the ground",
   "advancements.mechanical.stone_age.light_at_the_start.title": "A Light at the Start",

@@ -36,6 +36,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -61,13 +63,17 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
     /** Robe colours, in the order of scripts/gen_wizards.py VARIANTS. */
     public static final String[] VARIANTS = {"grey", "white", "blue", "brown", "red", "green"};
     /** Ticks of the casting pose; the fireball leaves the staff when this many are left. */
-    public static final int CAST_TICKS = 22, FIRE_AT = 8, RANGE = 20, MIN_RANGE = 4;
+    public static final int CAST_TICKS = 22, FIRE_AT = 8, RANGE = 20, MIN_RANGE = 4, REACH = 12;
 
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Wizard.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CASTING = SynchedEntityData.defineId(Wizard.class, EntityDataSerializers.INT);
 
     /** Ticks between two rides home for one player. */
     public static final long HOME_COOLDOWN = 12000;
+
+    /** A town's resident Wizard: the spot he keeps to and the town he serves (null for a wanderer). */
+    private BlockPos hall;
+    private UUID town;
 
     private int cooldown;
     private MerchantOffers offers;
@@ -113,18 +119,50 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("Variant", variant());
+        if (hall != null) output.putLong("hall", hall.asLong());
+        if (town != null) output.putString("town", town.toString());
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         setVariant(input.getIntOr("Variant", 0));
+        input.getLong("hall").ifPresent(p -> settle(BlockPos.of(p)));
+        input.getString("town").ifPresent(t -> town = UUID.fromString(t));
+    }
+
+    /** Makes him a town's resident: he keeps within {@link #REACH} of {@code hall}. */
+    public void settle(BlockPos hall) {
+        this.hall = hall.immutable();
+        setHomeTo(this.hall, REACH);
+    }
+
+    public boolean isTownWizard() {
+        return hall != null;
+    }
+
+    /** The town he serves: the one he stands in, found once and kept. */
+    UUID townId() {
+        if (town == null && hall != null && level() instanceof ServerLevel level) {
+            Tribe t = com.mechanical.village.Towns.tribeAt(level, hall);
+            if (t != null) town = t.id;
+        }
+        return town;
+    }
+
+    void setTown(UUID id) {
+        town = id;
+    }
+
+    BlockPos hall() {
+        return hall;
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new FireGoal());
+        goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 0.6));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6) {
             @Override
             public boolean canUse() {
@@ -263,7 +301,7 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
         boolean refuse = getTarget() != null || order().hostileTo(player);
         if (refuse) playSound(SoundEvents.VILLAGER_NO, 1.0F, getVoicePitch());
         TribeDialog.open(sp, this, Component.translatable("talk.mechanical.wizard." + (refuse ? "refuse" : "greet." + getRandom().nextInt(3))),
-                refuse ? 0 : TribeDialog.TRADE | TribeDialog.TELEPORT);
+                refuse ? 0 : TribeDialog.TRADE | TribeDialog.TELEPORT | (isTownWizard() ? TribeDialog.GUILD : 0));
         return InteractionResult.SUCCESS_SERVER;
     }
 
@@ -276,6 +314,8 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
             getNavigation().stop();
             openTradingScreen(player, getDisplayName(), 1);
         } else if (choice == TribeDialog.CHOOSE_TELEPORT) home(player);
+        else if (choice == TribeDialog.CHOOSE_GUILD) // the Mage Guild: not for the likes of you, not yet
+            TribeDialog.open(player, this, Component.translatable("talk.mechanical.wizard.not_worthy"), 0);
     }
 
     /** Takes {@code player} to his tribe's land (a waystone by its Fire Pit), once in {@link #HOME_COOLDOWN} ticks. */
@@ -387,6 +427,7 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
     public void die(DamageSource source) {
         super.die(source);
         if (source.getEntity() instanceof Player p && !p.isCreative()) order().addReputation(p, Tribe.KILL);
+        if (hall != null && townId() != null && level() instanceof ServerLevel level) Wizards.Seat.get(level).vacate(town, hall, level);
     }
 
     // ---- his voice: low and grumbling
