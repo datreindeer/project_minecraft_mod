@@ -447,6 +447,6 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
 
     @Override
     public float getVoicePitch() {
-        return 0.7F;
+        return 0.55F; // an old man's deep voice; 0.7 still sounded like a witch
     }
 }
