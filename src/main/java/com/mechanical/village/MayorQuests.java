@@ -284,6 +284,20 @@ public final class MayorQuests extends SavedData {
         return p;
     }
 
+    /** For the quest screen: where the player's tribe stands in each town it has begun the line with. */
+    public static List<OakQuests.Open> towns(ServerPlayer player) {
+        String mine = com.mechanical.clan.Clans.sharerOf(player) + "/";
+        List<OakQuests.Open> out = new java.util.ArrayList<>();
+        for (var e : get(player.level().getServer()).progress.entrySet()) {
+            if (!e.getKey().startsWith(mine)) continue;
+            Tribe town = Tribe.of(java.util.UUID.fromString(e.getKey().substring(mine.length())));
+            Progress p = e.getValue();
+            out.add(new OakQuests.Open(-1, town.name(), p.stage(), p.stage() < QUESTS.size() ? done(QUESTS.get(p.stage()), p, player) : 0,
+                    closed(player, town), town.reputation(player), false));
+        }
+        return out;
+    }
+
     /** The mayor's quest screen. */
     static void open(ServerPlayer player, TownMayor mayor) {
         Tribe town = mayor.town();

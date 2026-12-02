@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.mechanical.Mechanical;
+import com.mechanical.client.people.NpcQuestLines;
+import com.mechanical.client.people.OakQuestScreen;
 import com.mechanical.client.ui.HideUi;
 import com.mechanical.quests.QuestLayout;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -156,6 +158,7 @@ public class QuestScreen extends Screen implements ClientAdvancements.Listener {
 
     @Override
     protected void init() {
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.mechanical.people.QuestSync.Ask());
         if (advancements == null) {
             advancements = minecraft.player.connection.getAdvancements();
             advancements.setListener(this);
@@ -561,7 +564,8 @@ public class QuestScreen extends Screen implements ClientAdvancements.Listener {
     }
 
     private void sidebar(GuiGraphicsExtractor g) {
-        int n = book.chapters.size(), footer = wide ? 26 : 0;
+        List<NpcQuestLines.Line> npcs = NpcQuestLines.all();
+        int n = book.chapters.size() + npcs.size(), footer = wide ? 26 : 0;
         int step = Math.min(30, (bottom - top - footer) / Math.max(1, n));
         int h = step - 2;
         for (int i = 0; i < n; i++) {
@@ -595,6 +599,30 @@ public class QuestScreen extends Screen implements ClientAdvancements.Listener {
                 bar(g, sideX + 4, y + h - 3, sideW - 8, 1, c.done, c.quests.size(), complete ? GOOD : GOLD);
             }
             if (complete) blit(g, "check", sideX + sideW - (wide ? 9 : 8), y - 1, 9, 9);
+        }
+        for (int i = 0; i < npcs.size(); i++) {
+            NpcQuestLines.Line line = npcs.get(i);
+            int y = top + (book.chapters.size() + i) * step, done = Math.min(line.open().stage(), line.quests().size()), total = line.quests().size();
+            Component title = line.kind().equals("mayor") ? line.open().name() : Component.translatable("gui.mechanical.quests.npc." + line.kind());
+            Hit hit = new Hit(sideX, y, sideW, h, () -> minecraft.gui.setScreen(new OakQuestScreen(line.open(), line.style(), null, this)),
+                    wide ? null : List.of(title.copy().withColor(NAME), Component.translatable("gui.mechanical.quests.chapter_count", done, total).withColor(DIM)), null);
+            hits.add(hit);
+            HideUi.row(g, sideX, y, sideW, h, hit.has(mouseX(), mouseY()), true);
+            g.item(line.icon().get(), sideX + (wide ? 3 : 6), y + (h - 16) / 2 - (wide ? 0 : 1));
+            boolean complete = done == total;
+            if (wide) {
+                int tx = sideX + 22, tw = sideW - 26;
+                boolean two = h >= 20;
+                g.text(font, cut(title, two ? tw : tw - 30), tx, two ? y + (h - 17) / 2 : y + (h - 8) / 2, TEXT, true);
+                if (two) {
+                    String count = done + "/" + total;
+                    int cw = font.width(count), by = y + (h - 17) / 2 + 11;
+                    bar(g, tx + 1, by + 2, tw - cw - 6, 3, done, total, complete ? GOOD : GOLD);
+                    g.text(font, count, tx + tw - cw, by, complete ? GOOD : DIM, false);
+                }
+            } else if (h >= 14) {
+                bar(g, sideX + 4, y + h - 3, sideW - 8, 1, done, total, complete ? GOOD : GOLD);
+            }
         }
         if (wide) {
             int y = bottom - 22;

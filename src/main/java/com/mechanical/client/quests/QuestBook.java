@@ -148,8 +148,9 @@ final class QuestBook {
         }
     }
 
-    /** Quest lines not to be given away: each, with all that follows it, is left out until something in it is done. */
-    private static final Set<Identifier> SECRET = Stream.of("rift/root", "folklore/root", "wilderness/corrupt_waystone")
+    /** Quest lines not to be given away: each, with all that follows it, is left out until something in it is done (an age's or the gems' first item held). */
+    private static final Set<Identifier> SECRET = Stream.of("rift/root", "folklore/root", "wilderness/corrupt_waystone",
+            "bronze_age/root", "iron_age/root", "steel_age/root", "gemstones/root")
             .map(path -> Identifier.fromNamespaceAndPath(Mechanical.MODID, path)).collect(Collectors.toSet());
 
     final List<Chapter> chapters = new ArrayList<>();

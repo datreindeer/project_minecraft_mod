@@ -340,6 +340,13 @@ public final class OakQuests extends SavedData {
         return NpcTalk.quest(who, NpcTalk.state(q, p.stage(), done(q, p, player), player), "quest.mechanical." + line.key + "." + q.id());
     }
 
+    /** Where {@code player} stands in {@code line}, for the quest screen (no giver, no name). */
+    static Open summary(Line line, ServerPlayer player) {
+        Progress p = of(line, player);
+        int delivered = p.finished(line) ? 0 : done(line.quests().get(p.stage()), p, player);
+        return new Open(-1, Component.empty(), p.stage(), delivered, p.closed(), Tribe.of(line.tribe).reputation(player), line == Line.WATCHERS);
+    }
+
     /** The keeper's quest screen. */
     static void open(ServerPlayer player, Tribesperson keeper) {
         if (closed(player)) close(player);

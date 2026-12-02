@@ -52,13 +52,20 @@ public class OakQuestScreen extends Screen {
     private static final java.util.Set<String> WORDS = java.util.Set.of("line", "done_title", "all_done", "closed_title", "closed", "standing");
     private final Style style;
     private final Runnable handIn;
+    /** The quest screen this was opened from (read only: no hand in, "Back" returns), or null at the keeper. */
+    private final net.minecraft.client.gui.screens.Screen parent;
 
     public OakQuestScreen(OakQuests.Open open) {
         this(open, null, null);
     }
 
     public OakQuestScreen(OakQuests.Open open, Style style, Runnable handIn) {
+        this(open, style, handIn, null);
+    }
+
+    public OakQuestScreen(OakQuests.Open open, Style style, Runnable handIn, net.minecraft.client.gui.screens.Screen parent) {
         super(open.name());
+        this.parent = parent;
         this.open = open;
         this.style = style;
         this.handIn = handIn != null ? handIn : () -> ClientPacketDistributor.sendToServer(new OakQuests.HandIn(open.entity()));
@@ -115,9 +122,9 @@ public class OakQuestScreen extends Screen {
         top = Math.max(2, (height - H) / 2);
         int y = top + H - PAD - BUTTON_H, cx = width / 2;
         List<Button.Builder> buttons = new ArrayList<>();
-        if (!open.closed() && !finished())
+        if (!open.closed() && !finished() && parent == null)
             buttons.add(Button.builder(Component.translatable(gui("hand_in")), x -> handIn.run()));
-        buttons.add(Button.builder(Component.translatable("gui.mechanical.tribe_dialog.farewell"), x -> onClose()));
+        buttons.add(Button.builder(Component.translatable(parent == null ? "gui.mechanical.tribe_dialog.farewell" : "gui.mechanical.quests.back"), x -> onClose()));
         int bx = cx - (buttons.size() * 104 - 4) / 2;
         for (Button.Builder button : buttons) {
             addRenderableWidget(button.bounds(bx, y, 100, BUTTON_H).build());
@@ -342,6 +349,12 @@ public class OakQuestScreen extends Screen {
         int g = (int) (((from >> 8) & 255) + (((to >> 8) & 255) - ((from >> 8) & 255)) * t);
         int b = (int) ((from & 255) + ((to & 255) - (from & 255)) * t);
         return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    @Override
+    public void onClose() {
+        if (parent == null) super.onClose();
+        else minecraft.gui.setScreen(parent);
     }
 
     @Override

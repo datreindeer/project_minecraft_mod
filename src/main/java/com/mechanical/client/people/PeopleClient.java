@@ -54,10 +54,24 @@ public final class PeopleClient {
             if (Minecraft.getInstance().gui.screen() instanceof CaravanTradeScreen s && s.entity() == payload.entity()) s.update(payload);
             else Minecraft.getInstance().gui.setScreen(new CaravanTradeScreen(payload));
         });
-        event.register(com.mechanical.people.OakQuests.Open.TYPE, (payload, context) -> Minecraft.getInstance().gui.setScreen(new OakQuestScreen(payload)));
+        event.register(com.mechanical.people.OakQuests.Open.TYPE, (payload, context) -> {
+            Minecraft.getInstance().gui.setScreen(new OakQuestScreen(payload));
+        });
         // the mayor's line, in the same screen dressed in the town's burgundy and gold
-        event.register(com.mechanical.village.MayorQuests.Open.TYPE, (payload, context) -> Minecraft.getInstance().gui.setScreen(new OakQuestScreen(payload.open(),
-                MAYOR, () -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.mechanical.village.MayorQuests.HandIn(payload.open().entity())))));
+        event.register(com.mechanical.village.MayorQuests.Open.TYPE, (payload, context) -> {
+            Minecraft.getInstance().gui.setScreen(new OakQuestScreen(payload.open(),
+                    MAYOR, () -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new com.mechanical.village.MayorQuests.HandIn(payload.open().entity()))));
+        });
+    }
+
+    @SubscribeEvent
+    static void registerQuestSync(RegisterClientPayloadHandlersEvent event) {
+        event.register(com.mechanical.people.QuestSync.Lines.TYPE, (payload, context) -> NpcQuestLines.set(payload.lines(), MAYOR));
+    }
+
+    @SubscribeEvent
+    static void onLogout(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+        NpcQuestLines.clear();
     }
 
     private PeopleClient() {}
