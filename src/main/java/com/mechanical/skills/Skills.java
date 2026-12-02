@@ -80,6 +80,7 @@ public final class Skills {
 
     public static void addXp(ServerPlayer p, Skill s, int amount) {
         if (amount <= 0) return;
+        amount = com.mechanical.GemBench.xp(p, amount); // a tool set with Amber
         int before = level(p, s);
         Map<String, Integer> map = new HashMap<>(p.getData(XP.get()));
         map.merge(s.key(), amount, (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));

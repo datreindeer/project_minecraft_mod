@@ -231,6 +231,7 @@ public final class Temperature {
         if (t < COMFORT) {
             float insulation = shelter * SHELTER_MAX;
             for (ItemStack worn : wornForWarmth(player)) insulation += insulation(worn);
+            insulation += GemBench.warmth(player.getMainHandItem()); // a tool set with Garnet or Citrine
             if (warmBedrollUntil(player) > level.getGameTime()) insulation += FURRED_BED_WARMTH;
             if (player.hasEffect(Kitchen.TIPSY)) insulation += Kitchen.TIPSY_WARMTH; // a warm belly
             if (player.hasEffect(Kitchen.FROST_WARD)) insulation += Kitchen.FROST_WARD_WARMTH;

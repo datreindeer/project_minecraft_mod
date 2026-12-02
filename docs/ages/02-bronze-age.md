@@ -1890,22 +1890,40 @@ Advancements: **Horn and Bronze** (craftad, efter Bronze!) och **Steady Flame** 
 
 Block med tre inputs: **verktyg**, **Flawless gem**, **mejsel** (slits 1), och resultatet; under dem en stats-ruta med verktygets stats och i gult vad gemmen lägger till, innan man tar ut det. Recept: 2 Bronze Plate + Bronze Chisel över Planks. Advancements **Gem Bench** och **Set in Stone**.
 
-- Bara Flawless gems, bara verktyg ur taggen `mechanical:gem_tools` (alla Tool Station-verktyg, ej bågar/spön). Gemmen ger samma bonus som i smycke (Flawless-värdet) men i huvudhanden, och bara om den hjälper verktyget: mining-bonusar (topaz, amethyst, fluorite, clear quartz) kräver ett verktyg med mining-regler, attack-bonusar (jasper, tourmaline, bleedstone, opal) ett med attackskada. Diamond, ruby, warmth-gems m.fl. passar inget verktyg.
-- Vad varje Flawless gem ger i ett verktyg (står också i gemmens tooltip):
+- Bara Flawless gems, bara verktyg ur taggen `mechanical:gem_tools` (alla Tool Station-verktyg, ej bågar/spön). **Alla gems passar alla verktyg** (v0.314.0) och ger sin effekt medan verktyget hålls i huvudhanden. Ju sällsyntare gem, desto bättre (tier från worldgen, `docs/gem-tools-plan.md`).
+- Vad varje Flawless gem ger i ett verktyg (står också i gemmens tooltip och på verktygets lore-rad):
 
-  | Gem | Passar | Ger i huvudhanden |
+  | Gem | Tier | Ger i huvudhanden |
   |---|---|---|
-  | Topaz | verktyg med mining-regler | +4 Mining Efficiency |
-  | Amethyst | verktyg med mining-regler | +20 % Block Break Speed |
-  | Fluorite | verktyg med mining-regler | +0,8 Submerged Mining Speed |
-  | Clear Quartz | verktyg med mining-regler | +1 Block Interaction Range |
-  | Jasper | verktyg med attackskada | +1 Attack Damage |
-  | Bleedstone (Rift) | verktyg med attackskada | +1,5 Attack Damage |
-  | Tourmaline | verktyg med attackskada | +0,4 Attack Speed |
-  | Opal | verktyg med attackskada | +1 Entity Interaction Range |
-  | Övriga (Diamond, Emerald, Ruby, Sapphire, Garnet, Amber, Citrine, Jade, Turquoise, Peridot, Rose/Smoky Quartz, Aquamarine, Celestine, Moonstone, Agate, Carnelian, Chalcedony, Bloodstone, Duskglass, Grave Onyx, Eyestone) | inget verktyg | (bara smycken) |
+  | Garnet | 1 | Varmt grepp: värme 0,10 (som ett klädesplagg) |
+  | Agate | 1 | +15 % durability |
+  | Clear Quartz | 1 | +0,5 Block Interaction Range |
+  | Amber | 1 | +10 % skill-XP (all XP medan den hålls) |
+  | Jasper | 1 | +0,5 Attack Damage |
+  | Carnelian | 1 | +5 % Movement Speed |
+  | Chalcedony | 1 | +10 % Block Break Speed |
+  | Topaz | 2 | +25 % Block Break Speed |
+  | Jade | 2 | +30 % durability |
+  | Opal | 2 | +1 Block och +1 Entity Interaction Range |
+  | Turquoise | 2 | 10 % chans på en extra drop från block |
+  | Rose Quartz | 2 | 10 % av träffarna läker ett halvt hjärta |
+  | Citrine | 2 | Varmt grepp: värme 0,20 |
+  | Smoky Quartz | 2 | -50 % Burning Time |
+  | Aquamarine | 2 | +0,8 Submerged Mining Speed (full fart under vatten) |
+  | Celestine | 2 | +0,4 Attack Speed |
+  | Amethyst | 2 | +1 Attack Damage, +10 % Block Break Speed |
+  | Sapphire | 3 | 30 % chans att en användning inte kostar durability |
+  | Peridot | 3 | 25 % dubbla drops från grödor och löv |
+  | Fluorite | 3 | Malmkänsla: malm inom 6 block glimmar var 2:a sekund (bara för den som håller) |
+  | Tourmaline | 3 | +0,6 Attack Speed, +1 Attack Damage |
+  | Bloodstone | 3 | Ett dödande läker 1 hjärta |
+  | Emerald | 3 | 20 % chans på en extra malm-drop (`mechanical:mining_xp_ores`) |
+  | Ruby | 4 | Life steal: 15 % av skadan man gör läker en |
+  | Diamond | 4 | Bryter som ett verktyg en tier högre (deny-taggen flyttas ett steg), +50 % durability |
+  | Moonstone | 4 | Lyser (ljus 10) i handen som en lykta |
+  | Magiska: Bleedstone, Duskglass, Grave Onyx, Eyestone (Riften), Seer's Eye, Emberheart, Dawnstone, Nightglass, Starfall Shard (Wizard) | magisk | Går in i facket men kräver en magisk mejsel, som inte finns än (`mechanical:magic_gems`) |
 
-  Värdena är smyckenas Flawless-värden (`Jewelry.BONUSES`). Svärd har både mining-regler (spindelväv) och attackskada, så de tar alla åtta.
+  Effekterna: `GemBench.EFFECTS` plus händelserna i slutet av `GemBench.java`; värme i `Temperature`, XP i `Skills.addXp`, ljus i `client/DynamicLights`, Sapphire i `mixin/EnchantmentHelperMixin`.
 - Ett verktyg tar en gem, för alltid. Mejseln måste vara minst verktygets tier: Bronze Chisel upp till tier 2, Iron för järn, Steel för stål och Umbrite.
 - Verktyget får en rad "Set with Flawless X" och gemmen syns på verktyget i gemmens färg (`custom_model_data` flagga 0 + färg 0). Gemmens pixlar per verktyg är handmålade (`scripts/gem_spots.json`), lagret görs i `gen_tool_parts.py`.
 - Kod: `GemBench.java`, `client/GemBenchScreen.java`; data, modell och texturer: `scripts/gen_gembench.py`.

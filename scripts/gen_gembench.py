@@ -139,23 +139,36 @@ w(D / "mechanical/recipe/gem_bench.json", {"type": "minecraft:crafting_shaped", 
 flawless = sorted(q.stem for q in (TEX / "item").glob("flawless_*.png"))
 w(D / "mechanical/tags/item/gem_tools.json", {"values": [f"{ns}:{n}" for ns, n, *_ in TOOLS]})
 w(D / "mechanical/tags/item/flawless_gems.json", {"values": [M + n for n in flawless]})
+# magic gems fit the gem pocket but need a chisel that can work magic (none yet): the Rift's four and the Wizards' stones
+MAGIC = ["flawless_bleedstone", "flawless_duskglass", "flawless_grave_onyx", "flawless_eyestone",
+         "seers_eye", "emberheart", "dawnstone", "nightglass", "starfall_shard"]
+w(D / "mechanical/tags/item/magic_gems.json", {"values": [M + n for n in MAGIC]})
 w(D / "mechanical/tags/item/chisels.json", {"values": [M + "bronze_chisel", M + "iron_chisel", M + "steel_chisel"]})
 
 lang_path = A / "lang/en_us.json"
 lang = json.loads(lang_path.read_text(encoding="utf-8"))
-for gone in ("gui.mechanical.gem_bench.recipe", "gui.mechanical.gem_bench.gives"):
+for gone in ("gui.mechanical.gem_bench.recipe", "gui.mechanical.gem_bench.gives", "gui.mechanical.gem_bench.no_use",
+             "tooltip.mechanical.tool_gem.mining", "tooltip.mechanical.tool_gem.weapon", "tooltip.mechanical.tool_gem.none"):
     lang.pop(gone, None)
 lang.update({
     "block.mechanical.gem_bench": "Gem Bench", "container.mechanical.gem_bench": "Gem Bench",
     "gui.mechanical.gem_bench.hint": "Put in a tool, a Flawless gem and a chisel. The tool's stats show here, with what the gem adds.",
     "gui.mechanical.gem_bench.mining_speed": "Mining Speed", "gui.mechanical.gem_bench.durability": "Durability",
     "gui.mechanical.gem_bench.set_already": "This tool already holds a gem.",
-    "gui.mechanical.gem_bench.no_use": "That gem does nothing for this tool.",
+    "gui.mechanical.gem_bench.magic": "A magic gem: it needs a chisel that can work magic.",
     "gui.mechanical.gem_bench.chisel": "Needs a %s Chisel or better.",
     "gui.mechanical.gem_bench.chisel.2": "Bronze", "gui.mechanical.gem_bench.chisel.3": "Iron", "gui.mechanical.gem_bench.chisel.4": "Steel",
     "item.mechanical.tool_gem": "Set with %s",
-    "tooltip.mechanical.tool_gem.mining": "In a mining tool: %s %s", "tooltip.mechanical.tool_gem.weapon": "In a weapon: %s %s",
-    "tooltip.mechanical.tool_gem.none": "Fits no tool at the Gem Bench",
-    "tag.item.mechanical.gem_tools": "Tool", "tag.item.mechanical.flawless_gems": "Flawless Gem", "tag.item.mechanical.chisels": "Chisel"})
+    "tooltip.mechanical.tool_gem": "In a tool: %s", "tooltip.mechanical.tool_gem.magic": "In a tool: magic, needs a magic chisel",
+    # what a gem does in a tool beyond its stats (GemBench.EFFECTS)
+    **{"gui.mechanical.gem_bench.effect." + k: v for k, v in {
+        "garnet": "Warm grip: keeps you a little warmer", "amber": "+10% skill XP while held",
+        "turquoise": "Lucky: 10% chance of an extra drop", "rose_quartz": "Hits heal you half a heart now and then",
+        "citrine": "Warm grip: keeps you warmer", "sapphire": "30% chance a use costs no durability",
+        "peridot": "Harvest: 25% double drops from crops and leaves", "fluorite": "Ore sense: nearby ore glimmers",
+        "bloodstone": "Kills heal you 1 heart", "emerald": "20% chance of one more ore drop",
+        "ruby": "Life steal: 15% of the damage you deal heals you", "diamond": "Mines as a tool one tier higher",
+        "moonstone": "Glows in your hand like a lantern"}.items()},
+    "tag.item.mechanical.gem_tools": "Tool", "tag.item.mechanical.flawless_gems": "Flawless Gem", "tag.item.mechanical.chisels": "Chisel", "tag.item.mechanical.magic_gems": "Magic Gem"})
 lang_path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 print("gem bench written,", len(TOOLS), "tools,", len(flawless), "flawless gems")

@@ -280,19 +280,29 @@ public final class Gemstones {
         h.assertTrue(amber.getCount() == 1, "four passes use up one Rough Amber (left " + amber.getCount() + ")");
         h.assertTrue(player.getInventory().contains(s -> s.is(item("amber")) || s.is(item("flawed_amber"))), "the cut Amber goes to the player");
         h.assertTrue(h.getLevel().getBlockState(pos).getValue(LapidaryWheelBlock.CHARGES) == LapidaryWheelBlock.PER_GRIT - 1, "one charge of sand used");
-        // the Gem Bench: a Flawless gem into a tool, the chisel as good as the tool, one gem each
+        // the Gem Bench: every Flawless gem into any tool, the chisel as good as the tool, one gem each; magic gems wait for a magic chisel
         ItemStack topaz = new ItemStack(item("flawless_topaz")), ruby2 = new ItemStack(item("flawless_ruby")), jasper = new ItemStack(item("flawless_jasper"));
         ItemStack bronzeChisel = new ItemStack(BronzeTools.BRONZE_CHISEL.get()), ironChisel = new ItemStack(Smithing.IRON_CHISEL.get());
         ItemStack pick = new ItemStack(item("bronze_pickaxe")), ironPick = new ItemStack(Items.IRON_PICKAXE);
         ItemStack set = GemBench.set(pick, topaz, bronzeChisel);
-        h.assertTrue(!set.isEmpty() && set.has(Jewelry.JEWEL.get()) && set.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA).flags().equals(List.of(true))
-                && GemBench.bonusFor(pick, topaz) != null && GemBench.bonusFor(pick, jasper) != null && GemBench.bonusFor(pick, ruby2) == null,
+        h.assertTrue(!set.isEmpty() && set.has(Jewelry.JEWEL.get()) && set.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA).flags().equals(List.of(true)),
                 "a Flawless Topaz sets into a Bronze Pickaxe with a Bronze Chisel");
+        for (String gem : Jewelry.BONUSES.keySet())
+            h.assertTrue(new ItemStack(item("flawless_" + gem)).is(GemBench.MAGIC) || !GemBench.set(pick, new ItemStack(item("flawless_" + gem)), bronzeChisel).isEmpty(),
+                    "every Flawless gem fits any tool: " + gem);
         h.assertTrue(GemBench.set(set, topaz, bronzeChisel).isEmpty(), "a tool takes one gem");
-        h.assertTrue(GemBench.set(pick, ruby2, bronzeChisel).isEmpty() && GemBench.set(pick, new ItemStack(item("topaz")), bronzeChisel).isEmpty(), "only a gem that helps the tool, only Flawless");
+        h.assertTrue(GemBench.set(pick, new ItemStack(item("topaz")), bronzeChisel).isEmpty(), "only Flawless");
+        h.assertTrue(GemBench.set(pick, new ItemStack(item("flawless_bleedstone")), bronzeChisel).isEmpty()
+                && GemBench.set(pick, new ItemStack(com.mechanical.people.MagicGoods.SEERS_EYE.get()), bronzeChisel).isEmpty(), "magic gems need a magic chisel");
         h.assertTrue(GemBench.set(ironPick, topaz, bronzeChisel).isEmpty() && !GemBench.set(ironPick, topaz, ironChisel).isEmpty(), "an Iron tool needs an Iron Chisel");
-        h.assertTrue(!GemBench.set(new ItemStack(Smithing.STEEL_SWORD.get()), jasper, new ItemStack(Smithing.STEEL_CHISEL.get())).isEmpty()
-                && GemBench.set(pick, jasper, bronzeChisel).has(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS), "an attack gem sets into a sword");
+        h.assertTrue(!GemBench.set(new ItemStack(Smithing.STEEL_SWORD.get()), jasper, new ItemStack(Smithing.STEEL_CHISEL.get())).isEmpty(), "a gem sets into a sword");
+        ItemStack agate = GemBench.set(pick, new ItemStack(item("flawless_agate")), bronzeChisel);
+        h.assertTrue(agate.getMaxDamage() == Math.round(pick.getMaxDamage() * 1.15), "Agate: +15% durability, got " + agate.getMaxDamage());
+        ItemStack diamondPick = GemBench.set(pick, new ItemStack(item("flawless_diamond")), bronzeChisel);
+        h.assertTrue(diamondPick.get(net.minecraft.core.component.DataComponents.TOOL).rules().stream()
+                .anyMatch(r -> r.blocks().unwrapKey().filter(net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL::equals).isPresent()), "Diamond: a Bronze Pickaxe mines as Iron");
+        h.assertTrue(GemBench.warmth(GemBench.set(pick, new ItemStack(item("flawless_garnet")), bronzeChisel)) > 0 && GemBench.light(GemBench.set(pick, new ItemStack(item("flawless_moonstone")), bronzeChisel)) == 10
+                && GemBench.set(pick, ruby2, bronzeChisel).get(net.minecraft.core.component.DataComponents.LORE).lines().size() == 2, "Garnet warms, Moonstone lights, Ruby's effect in the lore");
         h.succeed();
     }
 

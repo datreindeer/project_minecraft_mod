@@ -14,13 +14,14 @@ import static com.mechanical.client.ui.HideUi.NAME;
 import static com.mechanical.client.ui.HideUi.SLOT_FILL;
 import static com.mechanical.client.ui.HideUi.TEXT;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import org.jspecify.annotations.Nullable;
 
 import com.mechanical.BronzeTools;
 import com.mechanical.GemBench;
-import com.mechanical.Jewelry;
 import com.mechanical.Mechanical;
 import com.mechanical.client.ui.HideUi;
 
@@ -46,7 +47,7 @@ import net.minecraft.world.item.component.Tool;
 /**
  * The Gem Bench: three typed pockets (tool, Flawless gem, chisel; a ghost shows what goes in each), the arrow and the result. Below,
  * a box with the tool drawn large (the result once there is one) and its stats, the gem's gain in gold beside the stat it raises;
- * a gain that is none of those stats gets a line of its own; under them what stops the setting. Slot positions are GemBench.Menu's.
+ * a gain that is none of those stats gets a line of its own, then the gem's effect in gold; under them what stops the setting. Slot positions are GemBench.Menu's.
  */
 public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
     private static final int W = 240, H = 258, BOX_X = 7, BOX_Y = 54, BOX_W = W - 14, BOX_H = 106;
@@ -112,37 +113,43 @@ public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
         int x = bx + COL, y = by + 6;
         g.text(font, cut(tool.getHoverName().copy().withStyle(ChatFormatting.BOLD), BOX_W - COL - 6), x, y, NAME, true);
         y += 14;
-        Jewelry.Bonus bonus = GemBench.bonusFor(tool, gem);
-        Holder<Attribute> raised = bonus == null ? null : bonus.attribute();
-        boolean shown = false;
+        GemBench.Effect effect = GemBench.effectOf(gem);
+        List<GemBench.Stat> left = effect == null ? new ArrayList<>() : new ArrayList<>(effect.stats()); // stats not yet on a row
         if (GemBench.hasAttack(tool)) {
-            y = line(g, y, Component.translatable(Attributes.ATTACK_DAMAGE.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_DAMAGE) + 1),
-                    raised == Attributes.ATTACK_DAMAGE ? bonus : null);
-            y = line(g, y, Component.translatable(Attributes.ATTACK_SPEED.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_SPEED) + 4),
-                    raised == Attributes.ATTACK_SPEED ? bonus : null);
-            shown |= raised == Attributes.ATTACK_DAMAGE || raised == Attributes.ATTACK_SPEED;
+            y = line(g, y, Component.translatable(Attributes.ATTACK_DAMAGE.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_DAMAGE) + 1), take(left, Attributes.ATTACK_DAMAGE));
+            y = line(g, y, Component.translatable(Attributes.ATTACK_SPEED.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_SPEED) + 4), take(left, Attributes.ATTACK_SPEED));
         }
         Tool miner = tool.get(DataComponents.TOOL);
         if (miner != null) {
             float speed = miner.defaultMiningSpeed();
             for (Tool.Rule r : miner.rules()) speed = Math.max(speed, r.speed().orElse(speed));
-            boolean mines = raised == Attributes.MINING_EFFICIENCY || raised == Attributes.BLOCK_BREAK_SPEED;
-            y = line(g, y, Component.translatable("gui.mechanical.gem_bench.mining_speed"), num(speed), mines ? bonus : null);
-            shown |= mines;
+            y = line(g, y, Component.translatable("gui.mechanical.gem_bench.mining_speed"), num(speed), take(left, Attributes.BLOCK_BREAK_SPEED));
         }
         if (tool.isDamageableItem())
-            y = line(g, y, Component.translatable("gui.mechanical.gem_bench.durability"), (tool.getMaxDamage() - tool.getDamageValue()) + "/" + tool.getMaxDamage(), null);
-        if (bonus != null && !shown) y = line(g, y, Component.translatable(raised.value().getDescriptionId()), "", bonus); // a gain that is none of the stats above
+            y = line(g, y, Component.translatable("gui.mechanical.gem_bench.durability"), (tool.getMaxDamage() - tool.getDamageValue()) + "/" + tool.getMaxDamage(),
+                    effect != null && effect.durability() > 0 ? GemBench.plus(effect.durability(), true) : null);
+        for (GemBench.Stat st : left) y = line(g, y, Component.translatable(st.attribute().value().getDescriptionId()), "", st.plus()); // gains none of the rows above show
+        Component unique = GemBench.uniqueLine(gem);
+        if (unique != null) y = wrapped(g, unique, x, y + 1, BOX_W - COL - 6, GOLD);
         Component why = GemBench.problem(tool, gem, in(CHISEL));
         if (why != null) wrapped(g, why, bx + 8, Math.max(y, by + PIC + 10) + 2, BOX_W - 16, BAD);
     }
 
+    /** The gain the gem's stats give this attribute ("+1", "+25%"), taken off the list; null when none. */
+    private static @Nullable String take(List<GemBench.Stat> stats, Holder<Attribute> attribute) {
+        for (GemBench.Stat st : stats) if (st.attribute() == attribute) {
+            stats.remove(st);
+            return st.plus();
+        }
+        return null;
+    }
+
     /** One stat row in the column; returns the next row's y. */
-    private int line(GuiGraphicsExtractor g, int y, Component label, String value, Jewelry.@Nullable Bonus bonus) {
+    private int line(GuiGraphicsExtractor g, int y, Component label, String value, @Nullable String gain) {
         int x = leftPos + BOX_X + COL;
         g.text(font, cut(label, VALUE - COL - font.width(value) - 6), x, y, TEXT, false);
         g.text(font, value, leftPos + BOX_X + VALUE - font.width(value), y, TEXT, false);
-        if (bonus != null) g.text(font, GemBench.plus(bonus), leftPos + BOX_X + PLUS, y, GOLD, true);
+        if (gain != null) g.text(font, gain, leftPos + BOX_X + PLUS, y, GOLD, true);
         return y + 10;
     }
 
@@ -157,11 +164,13 @@ public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
         return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.1f", v);
     }
 
-    private void wrapped(GuiGraphicsExtractor g, Component text, int x, int y, int w, int colour) {
+    /** Returns the y under the last line. */
+    private int wrapped(GuiGraphicsExtractor g, Component text, int x, int y, int w, int colour) {
         for (FormattedCharSequence line : font.split(text, w)) {
             g.text(font, line, x, y, colour, false);
             y += 10;
         }
+        return y;
     }
 
     /** One line no wider than {@code w}, cut with an ellipsis. */

@@ -5,3 +5,4 @@ Caplings, knee-high forest scouts in toadstool caps, roam the woods in bands; gi
 Wizards now set tasks for the Wizard Order (collect Arcane Dust, Starfall Shards, a Seer's Eye, runes) for standing and small gifts, and buy magic goods, flawless gems and Rift finds for coins
 Hit a Capling, or let a monster hit one, and the whole flock nearby runs away together, sowing Spore Caps on the way; they never fight back
 Wizards redrawn: walk, idle and casting animations, a proper staff grip; magic goods repainted
+Gem Bench: every Flawless gem now fits every tool and gives its own bonus, rarer gems better (Diamond mines a tier higher, Ruby steals life, Moonstone glows, Sapphire spares durability); magic gems wait for a magic chisel

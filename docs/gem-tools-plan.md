@@ -1,10 +1,10 @@
-# Gems in tools: plan (draft, 2026-12-02)
+# Gems in tools: plan (built v0.314.0, 2026-12-02)
 
 Rule from the user: **every Flawless gem fits every tool** at the Gem Bench and gives a bonus, a stat or something unique.
 The rarer the gem, the better. **Magic gems** need a chisel that can work magic (it does not exist yet), so until then they
 cannot be set.
 
-Today (v0.310.0) the bench only takes 8 gems, and only on tools they help. This plan replaces that.
+Built in v0.314.0 as proposed below (table with exact values in docs/ages/02-bronze-age.md). Citrine has no "never freezes" part: tools do not freeze. Still open: the magic chisel and what the magic gems do.
 
 ## Rarity (from worldgen, scripts/gem_table.py)
 
