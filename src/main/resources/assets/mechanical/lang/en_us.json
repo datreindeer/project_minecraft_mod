@@ -7396,6 +7396,7 @@
   "gui.mechanical.quests.zoom_in": "Zoom in",
   "gui.mechanical.quests.zoom_out": "Zoom out",
   "gui.mechanical.quests.close": "Close",
+  "gui.mechanical.quests.back": "Back",
   "gui.mechanical.quests.any_tag": "Any %s",
   "gui.mechanical.quests.frame.task": "Task",
   "gui.mechanical.quests.frame.goal": "Goal",

@@ -176,6 +176,12 @@ public final class EdgeBlend {
         return dy > -1E-4F && dy < STEP;
     }
 
+    /** Whether a slab or block sits on the block at p: its top is hidden, so it frays over nothing (sand under a road slab). */
+    private static boolean covered(BlockAndTintGetter level, BlockPos p) {
+        BlockPos up = p.above();
+        return level.getBlockState(up).isFaceSturdy(level, up, Direction.DOWN);
+    }
+
     private record Overlay(Top over, int tile, BlockState state, BlockPos pos) {}
 
     static final class Blended extends DelegateBlockStateModel {
@@ -209,7 +215,7 @@ public final class EdgeBlend {
             BlockState[] edgeState = new BlockState[4];
             for (int d = 0; d < 4; d++) {
                 BlockState ns = level.getBlockState(n.set(x + DX[d], y, z + DZ[d]));
-                Top t = map.get(ns);
+                Top t = covered(level, n) ? null : map.get(ns);
                 if (frays(t, self)) {
                     edge[d] = t;
                     edgeState[d] = ns;
@@ -237,7 +243,7 @@ public final class EdgeBlend {
             }
             for (int c = 0; c < 4; c++) {
                 BlockState ns = level.getBlockState(n.set(x + CX[c], y, z + CZ[c]));
-                Top t = map.get(ns);
+                Top t = covered(level, n) ? null : map.get(ns);
                 // the two edges beside this corner already cover it when either is the same block
                 if (!frays(t, self) || !t.entry.corners || edge[c] != null && edge[c].entry == t.entry || edge[(c + 1) % 4] != null && edge[(c + 1) % 4].entry == t.entry) continue;
                 Entry e = t.entry;

@@ -718,6 +718,8 @@ final class RoadNetwork {
             }
         }
 
+        singleSlabs(h, onBridge, at);
+
         int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
         for (int k = 0; k < n; k++) {
             minX = Math.min(minX, (int) x[k]);
@@ -778,6 +780,35 @@ final class RoadNetwork {
             way = again.apply(corrected, k -> Math.min(20, tolls.getOrDefault(k, 0F)));
         }
         return best;
+    }
+
+    /**
+     * Heights are in half blocks, odd = a slab. A slope would lay a run of several slab rows per block climbed: here a run of
+     * odd samples keeps only its middle one, so a block of rise is one slab row between two full-block rows (a flat odd bump
+     * becomes plain blocks). Runs touching a bridge, an end or a pin (gates, shared lanes) are left alone.
+     */
+    private static void singleSlabs(int[] h, boolean[] onBridge, int[] pins) {
+        int n = h.length;
+        boolean[] pinned = new boolean[n];
+        for (int p : pins) if (p >= 0 && p < n) pinned[p] = true;
+        for (int a = 1; a < n - 1; ) {
+            if ((h[a] & 1) == 0) {
+                a++;
+                continue;
+            }
+            int b = a;
+            boolean fixed = onBridge[a] || pinned[a];
+            while (b + 1 < n && (h[b + 1] & 1) != 0) {
+                b++;
+                fixed |= onBridge[b] || pinned[b];
+            }
+            if (b + 1 >= n || onBridge[a - 1] || onBridge[b + 1]) fixed = true;
+            if (!fixed && b > a) {
+                int v = h[a], mid = (a + b) / 2, lo = h[a - 1], hi = h[b + 1];
+                for (int k = a; k <= b; k++) h[k] = lo == hi ? lo : k < mid ? lo : k == mid ? v : hi;
+            } else if (!fixed && h[a - 1] == h[b + 1]) h[a] = h[a - 1];
+            a = b + 1;
+        }
     }
 
     /** The deepest cut or highest fill off the bridges. */

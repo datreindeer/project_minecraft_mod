@@ -413,6 +413,8 @@ final class Trails extends StoneAgeFeature {
         BlockPos g = ground(level, x, z);
         BlockState gs = level.getBlockState(g);
         boolean water = wet(level, g);
+        // bridge columns never get here (draw skips them): open water with no bridge is left as sea, never a causeway
+        if (water) return;
         // somebody's floor or wall: the road gives way. Nothing at all (a cave mouth, a ravine the coarse map cannot see) is
         // not that: the road is carried over it
         if (!water && !gs.isAir() && !earthen(gs) && g.getY() >= deck - 2) return; // a block far below is no floor of anyone's
@@ -552,7 +554,8 @@ final class Trails extends StoneAgeFeature {
 
     private static void shape(WorldGenLevel level, int x, int z, RoadNetwork.Road r, int i, int out, int deck, BlockPos g, BlockState gs) {
         boolean water = wet(level, g);
-        if (!water && !earthen(gs)) return; // beside the road a built block is kept
+        if (water) return; // no stone banks in the sea
+        if (!earthen(gs)) return; // beside the road a built block is kept
         if (tunnel(r, i) && g.getY() - deck > 6) {
             if (out > 1) return;
             for (int y = deck; y <= deck + 5; y++)
