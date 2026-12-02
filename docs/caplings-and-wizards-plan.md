@@ -8,7 +8,7 @@ Code paths are under `src/main/java/com/mechanical/`.
 Small, cute forest folk that live and move in groups. Scouts. Own faction `Tribe.CAPLINGS` (future use).
 
 - Look: tiny (about 0.6 block), mushroom-cap hat, big eyes, saturated colour, glow on cap edge ([[entity-style]]). Several cap colours.
-- Lives in forests (biome modifier spawn, groups of 3-5, `FollowBandLeaderGoal`).
+- Lives in forests (biome modifier spawn, groups of 3-4 (one spawn brings its band), `FollowBandLeaderGoal`).
 - Picks and eats mushrooms (`GatherGoal`/`OakFolkGoal` already pick `WildMushroomBlock`), plants a new mushroom.
 - **Spore Cap** (new block, subclass of `WildMushroomBlock`): walking on it or hitting it bursts a poison cloud
   (`NightFauna.sporeBurst`, `AreaEffectCloud`) that hurts every mob except Caplings. Planted by Caplings only for now.

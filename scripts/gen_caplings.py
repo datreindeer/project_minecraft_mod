@@ -226,7 +226,7 @@ def data():
     write(D / "mechanical/loot_table/blocks/spore_cap.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
         {"type": "minecraft:item", "name": f"{M}spore_cap"}]}], "random_sequence": f"{M}blocks/spore_cap"})
     write(D / "mechanical/neoforge/biome_modifier/add_capling.json", {"type": "neoforge:add_spawns", "biomes": "#minecraft:is_forest",
-        "spawners": [{"type": f"{M}capling", "weight": 6, "count": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 5}}]})
+        "spawners": [{"type": f"{M}capling", "weight": 6, "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 1}}]})
 
 
 LANG = {

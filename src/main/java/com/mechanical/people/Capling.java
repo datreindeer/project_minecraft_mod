@@ -58,7 +58,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Capling: a knee-high forest scout with a toadstool cap (six cap colours) that lives in bands of three to five.
+ * The Capling: a knee-high forest scout with a toadstool cap (six cap colours) that lives in bands of three or four.
  * A band follows its leader (the member with the lowest id); the Caplings pick and eat wild mushrooms and sow Spore Caps ({@link Caplings.SporeCapBlock}),
  * run from monsters, are immune to Poison (the spores), and cheer up when handed a flower. Boxes and skins:
  * scripts/gen_caplings.py. Faction, trading: later phases of docs/caplings-and-wizards-plan.md.
@@ -122,8 +122,28 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
         setVariant(getRandom().nextInt(VARIANTS));
-        return super.finalizeSpawn(level, difficulty, reason, data);
+        boolean wild = reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION;
+        if (wild && data != BAND) {
+            // the spawner places one Capling; it brings its band of 3-4 itself, so no Capling is ever met alone
+            int mates = 2 + getRandom().nextInt(2);
+            for (int i = 0, tries = 0; i < mates && tries < 16; tries++) {
+                int x = getBlockX() + getRandom().nextInt(7) - 3, z = getBlockZ() + getRandom().nextInt(7) - 3;
+                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                if (Math.abs(y - getBlockY()) > 3) continue;
+                Capling mate = Caplings.CAPLING.get().create(level.getLevel(), reason);
+                if (mate == null) break;
+                mate.snapTo(x + 0.5, y, z + 0.5, getRandom().nextFloat() * 360, 0);
+                if (!level.noCollision(mate) || !level.getFluidState(mate.blockPosition()).isEmpty()) continue;
+                mate.finalizeSpawn(level, difficulty, reason, BAND);
+                level.addFreshEntityWithPassengers(mate);
+                i++;
+            }
+        }
+        return super.finalizeSpawn(level, difficulty, reason, wild ? BAND : data);
     }
+
+    /** Marks a Capling spawned as part of a band, so it does not bring a band of its own. */
+    static final SpawnGroupData BAND = new SpawnGroupData() {};
 
     @Override
     protected void registerGoals() {
