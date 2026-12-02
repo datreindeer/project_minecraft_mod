@@ -164,22 +164,18 @@ def entity(preview_dir=None):
 
 PAL = {"P": (150, 70, 212), "p": (200, 124, 246), "d": (92, 38, 140), "Y": (255, 226, 110), "s": (240, 228, 200), "S": (196, 180, 150),
        "g": (232, 184, 232), "G": (170, 120, 190), "t": (86, 150, 70)}
-SPORE_CAP = [
-    "......dddd......",
-    "....dPPpppPd....",
-    "...dPPYYpPPPd...",
-    "..dPPpYYPPPYYd..",
-    ".dPPPPPPPPPYYPd.",
-    ".dPPYYPPpPPPPPd.",
-    ".dPPYYPPPPPPPPd.",
-    "..ddgGgGgGgGdd..",
-    "......sss.......",
-    "......ssS.......",
-    ".....tssS.t.....",
-    "......ssS.......",
-    "....t.ssS.......",
-    "......ssS..t....",
-    "....tt.sS.tt....",
+SPORE_CAP = [  # about vanilla mushroom size, standing on the bottom row (the first one filled the whole block)
+    ".....dddddd.....",
+    "....dPPYpPPd....",
+    "...dPYYPPPYPd...",
+    "...dPYPPpPPPd...",
+    "...dPPPPPYYPd...",
+    "...dgGgGgGgGd...",
+    ".......sS.......",
+    ".......sS.......",
+    "......tsS.t.....",
+    ".......sS.......",
+    "....t..sS..t....",
 ]
 
 
@@ -189,7 +185,7 @@ def spore_cap_texture():
         assert len(row) == 16, row
         for x, ch in enumerate(row):
             if ch != ".":
-                img.putpixel((x, y + 1), (*PAL[ch], 255))
+                img.putpixel((x, y + 16 - len(SPORE_CAP)), (*PAL[ch], 255))
     img.save(TEX / "block/spore_cap.png")
     img.save(TEX / "item/spore_cap.png")
 
