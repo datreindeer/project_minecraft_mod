@@ -1,0 +1,46 @@
+{
+  "parent": "mechanical:folklore/wizard",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:arcane_dust"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:starfall_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:arcane_dust"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.arcane_dust.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.arcane_dust.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

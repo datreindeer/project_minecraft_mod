@@ -34,9 +34,10 @@ public final class MonstersHuntPeople {
     @SubscribeEvent
     static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide()) return;
-        if (event.getEntity() instanceof Monster monster && !(monster instanceof NeutralMob))
+        if (event.getEntity() instanceof Monster monster && !(monster instanceof NeutralMob)) {
             monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, Tribesperson.class, true));
-        else if (huntsPeople(event.getEntity()) && event.getEntity() instanceof WildAnimal animal)
+            monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, Wizard.class, true));
+        } else if (huntsPeople(event.getEntity()) && event.getEntity() instanceof WildAnimal animal)
             animal.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(animal, Tribesperson.class, 10, true, false,
                     (t, l) -> !animal.isBaby() && !animal.isDozing() && !(animal instanceof GiantDeer d && d.isBroken()) && t.distanceToSqr(animal) < RANGE * RANGE));
     }

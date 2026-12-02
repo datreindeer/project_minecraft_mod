@@ -178,7 +178,8 @@ public final class Towns {
     // ---- its folk ----
 
     private static boolean townsfolk(net.minecraft.world.entity.Entity e) {
-        return e instanceof AbstractVillager && !(e instanceof WanderingTrader) || e instanceof TownGuard || e instanceof TownMayor;
+        return e instanceof AbstractVillager && !(e instanceof WanderingTrader) || e instanceof TownGuard || e instanceof TownMayor
+                || e instanceof com.mechanical.people.Wizard w && w.isTownWizard();
     }
 
     @SubscribeEvent

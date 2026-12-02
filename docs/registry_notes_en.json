@@ -11284,5 +11284,41 @@
   "signpost": {
     "text": "Signpost: a weathered post two blocks high with up to three plank arms cut to an arrowhead. Each arm points the true compass way to the nearest place of its kind and has its name and distance burned in: Town, Village, Tribe Camp, Ancient Oak, Waystone or World Spawn (light blue, so the way home is always there to find). The arms are chosen only once the post has loaded and ticks, never during world generation, and search up to 3000 blocks round about, also in unexplored land; the search is repeated after three days. Right-click prints the list with directions and coordinates. Breaks with an axe and can be placed by hand. Stands at every [[structure:waystone]], [[structure:tribe_village]], [[structure:ancient_oak]], Medieval Town and [[structure:world_spawn_monument]].",
     "icon": "mechanical:signpost"
+  },
+  "entity:wizard": {
+    "text": "Wizard: a lone wanderer of the Wizard Order (faction Wizard Order), in a long robe, pointed hat and long beard, a staff with a glowing orb in his hand. Six robe colours (grey, white, blue, brown, red, green), chosen at spawn. Rare: spawns alone at world generation on open ground in every land but the desert. Walks where he likes and, when he sees a monster within 20 blocks (not closer than 4), raises the staff and throws a fireball (short wind-up, then a rest of 2.5-4 seconds); the fire burns what it hits but never sets blocks alight. He can be hurt (30 health) and monsters hunt him. No trading, teleporting or quests yet. Advancement A Wanderer in Grey. Trade: sells magic goods for gold (Arcane Dust, Starfall Shards, gems, runes). Button Take me home: carries you to your tribe land (a waystone by its Fire Pit), resting 10 minutes between rides. The Wizard Order has its own standing (no trade when it is hostile; hitting or killing a wizard lowers it). Its quest line is empty for now. Town Wizard (its own entity type town_wizard, drawn as a villager: the villager body, head and nose in wizard clothes with a long robe, pointed hat, beard and staff): every medieval town has one resident Wizard on its square (a new one arrives three days after he dies). He has a Mage Guild button that, for now, only answers \"You are not worthy.\""
+  },
+  "wizard_spawn_egg": {
+    "text": "Creative: spawns a [[entity:wizard]]."
+  },
+  "arcane_dust": {
+    "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Sold by Wizards."
+  },
+  "starfall_shard": {
+    "text": "Starfall Shard: a splinter of pale blue stone said to have fallen from the sky. Sold by Wizards."
+  },
+  "seers_eye": {
+    "text": "Seer's Eye: a blue magic gem. Sold by Wizards; no use yet."
+  },
+  "emberheart": {
+    "text": "Emberheart: a red magic gem that is always warm. Sold by Wizards; no use yet."
+  },
+  "dawnstone": {
+    "text": "Dawnstone: a golden magic gem. Sold by Wizards; no use yet."
+  },
+  "nightglass": {
+    "text": "Nightglass: a violet-black magic gem. Sold by Wizards; no use yet."
+  },
+  "rune_of_flame": {
+    "text": "Rune of Flame: a stone tablet with a glowing glyph. Sold by Wizards; its magic is still to be learned."
+  },
+  "rune_of_frost": {
+    "text": "Rune of Frost: a stone tablet with a glowing glyph. Sold by Wizards; its magic is still to be learned."
+  },
+  "rune_of_light": {
+    "text": "Rune of Light: a stone tablet with a glowing glyph. Sold by Wizards; its magic is still to be learned."
+  },
+  "rune_of_ward": {
+    "text": "Rune of Ward: a stone tablet with a glowing glyph. Sold by Wizards; its magic is still to be learned."
   }
 }
