@@ -201,7 +201,7 @@ public final class Signposts {
     static Dest dest(long seed, ChunkPos start, RoadNetwork.Place p) {
         return switch (p.kind()) {
             case TOWN -> new Dest("town", Villages.name(seed, start, "plains"), p.x(), p.z());
-            case CAMP -> new Dest(p.name().contains("oak") ? "oak" : "tribe", "", p.x(), p.z());
+            case CAMP -> p.name().contains("oak") ? new Dest("oak", "", p.x(), p.z()) : null;
             case SITE -> p.name().startsWith("village") ? new Dest("village", Villages.name(seed, start, Villages.kind(p.name())), p.x(), p.z()) : null;
             default -> null;
         };

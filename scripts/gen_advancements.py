@@ -2840,6 +2840,7 @@ QUEST_UI = {
     "total": "All chapters", "fit": "Show whole chapter", "zoom_in": "Zoom in", "zoom_out": "Zoom out", "close": "Close",
     "any_tag": "Any %s", "frame.task": "Task", "frame.goal": "Goal", "frame.challenge": "Challenge",
     "hint": "Drag to move, scroll to zoom, click a quest",
+    "npc.oak": "Oak Folk", "npc.watcher": "Stone Watchers", "npc.wizard": "Wizard Order",
 }
 
 
