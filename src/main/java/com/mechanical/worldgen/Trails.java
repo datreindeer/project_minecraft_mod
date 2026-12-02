@@ -413,8 +413,9 @@ final class Trails extends StoneAgeFeature {
         BlockPos g = ground(level, x, z);
         BlockState gs = level.getBlockState(g);
         boolean water = wet(level, g);
-        // bridge columns never get here (draw skips them): open water with no bridge is left as sea, never a causeway
-        if (water) return;
+        // bridge columns never get here (draw skips them): deep open water with no bridge is left as sea, but a shoal the coarse
+        // map took for land between two bridges is carried over, or the bridges end in the sea
+        if (water && g.getY() < deck - 4) return;
         // somebody's floor or wall: the road gives way. Nothing at all (a cave mouth, a ravine the coarse map cannot see) is
         // not that: the road is carried over it
         if (!water && !gs.isAir() && !earthen(gs) && g.getY() >= deck - 2) return; // a block far below is no floor of anyone's
