@@ -220,8 +220,9 @@ final class RoadPlanner {
         if (reuse.isEmpty()) return 1;
         if (reuse.contains(leg(ax, az, bx, bz))) return exact;
         int px = -Integer.signum(bz - az), pz = Integer.signum(bx - ax);
-        for (int s = -1; s <= 1; s += 2)
-            if (reuse.contains(leg(ax + s * px, az + s * pz, bx + s * px, bz + s * pz))) return 0.75;
+        for (int m = 1; m <= 2; m++) // the lane beside and the one past it: two roads side by side read as one broad mistake
+            for (int s = -m; s <= m; s += 2 * m)
+                if (reuse.contains(leg(ax + s * px, az + s * pz, bx + s * px, bz + s * pz))) return m == 1 ? 0.6 : 0.8;
         return 1;
     }
 

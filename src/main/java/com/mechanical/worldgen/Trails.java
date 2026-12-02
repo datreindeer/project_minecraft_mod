@@ -198,7 +198,7 @@ final class Trails extends StoneAgeFeature {
     static double halfWidth(RoadNetwork.Road r, int sample) {
         double t = sample + (r.id() & 1023) * 7.3;
         if (!r.main()) return 1.5 + 0.35 * Math.sin(sample / 23.0 + (r.id() & 63)) + 0.2 * Math.sin(t / 9.0);
-        double free = Math.min(1, Math.max(0, fromTown(r, sample) - PAVED_END) / 24.0);
+        double free = Math.min(1, Math.max(0, fromTown(r, sample) - SILL - 6) / 20.0);
         for (int k = 0; k <= 20 && free > 0; k++)
             if (sample - k >= 0 && r.onBridge()[sample - k] || sample + k < r.size() && r.onBridge()[sample + k]) free = Math.min(free, k / 20.0);
         double swing = 0.55 * Math.sin(t / 37.0) + 0.3 * Math.sin(t / 14.0 + 1.3) + 0.15 * Math.sin(t / 6.0 + 2.1);

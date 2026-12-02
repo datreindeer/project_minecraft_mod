@@ -839,7 +839,7 @@ final class RoadNetwork {
 
     /** One pass of corner cutting; pinned points stay, so gate approaches and bridge legs stay straight. */
     /** Samples from either end, and from a bridge, over which a road stays on its planned line before it starts to wander. */
-    static final int WANDER_CALM = 40, WANDER_BRIDGE = 16, WANDER_RAMP = 24;
+    static final int WANDER_CALM = 24, WANDER_BRIDGE = 16, WANDER_RAMP = 20;
 
     /**
      * Lets the line wander a few blocks to either side, so a road is not ruled straight between the planner's corners. The
