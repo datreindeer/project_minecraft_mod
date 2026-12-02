@@ -686,6 +686,8 @@
     "mechanical:mossy_deep_rock_brick_slab",
     "mechanical:mossy_deep_rock_brick_stairs",
     "mechanical:mossy_deep_rock_brick_wall",
-    "mechanical:mossy_deep_rock_bricks"
+    "mechanical:mossy_deep_rock_bricks",
+    "mechanical:meteorite",
+    "mechanical:impactite"
   ]
 }

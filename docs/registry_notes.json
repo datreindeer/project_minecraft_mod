@@ -11196,7 +11196,7 @@
     "category": "food"
   },
   "ghost_cap": {
-    "text": "Grottsvamp djupt ned (under y −15): små genomskinliga blågröna hattar som **lyser svagt** (ljus 3). **Giftig** (Poison, Blindness), går inte att rosta.",
+    "text": "Grottsvamp djupt ned (under y −15): små genomskinliga blågröna hattar som **lyser svagt** (ljus 4). **Giftig** (Poison, Blindness), går inte att rosta.",
     "category": "food"
   },
   "deep_rock": {
@@ -11293,7 +11293,7 @@
     "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Styckas ur **Enderman** (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Säljs och köps av trollkarlar; deras första uppdrag vill ha 12."
   },
   "starfall_shard": {
-    "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Säljs av trollkarlar."
+    "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Bryts ur [[meteorite]] i en [[structure:meteor_crater]] med Steel Pickaxe; säljs också av trollkarlar."
   },
   "seers_eye": {
     "text": "Seer's Eye: en ögonformad blå magisk ädelsten med iris och pupill som tycks titta tillbaka. Säljs av trollkarlar; ingen användning än."
@@ -11333,5 +11333,15 @@
   },
   "runed_core": {
     "text": "Runed Core: en [[runed_shard]] bunden med båda stofttyperna. Crafting Table: Runed Shard i mitten, **Arcane Dust** över och under, **Superior Arcane Dust** till vänster och höger. Inlämning i trollkarlarnas fjärde uppdrag (kommer) och används senare till magi. Trollkarlar köper den för 2 Gold Coin."
+  },
+  "meteorite": {
+    "text": "Meteorite: en nedfallen stjärna av mörk, smält sten med järnblänk, tumavtrycksgropar och svagt lysande blå stjärnstänk (ljus 4). Ligger halvt begravd mitt i en [[structure:meteor_crater]]. Kräver **Steel Pickaxe** eller bättre (järn och sämre bryter den utan att något faller ut). Ger 1–2 [[starfall_shard]], fler med Fortune; Silk Touch ger blocket."
+  },
+  "impactite": {
+    "text": "Impactite: sten som nedslaget smälte till svartgrönt glas, med flytband och gasblåsor. Täcker botten och den upphöjda kanten i en [[structure:meteor_crater]]. Bryts med hacka och ger sig själv."
+  },
+  "structure:meteor_crater": {
+    "text": "Meteor Crater: en skål sprängd ner i öppet land (radie 7–12, djup 4–6), med en smält ring och strimmor av [[impactite]] på innerväggen, en låg vall av uppriven jord och grå sten, fläckar och strålar av grus och bränd jord som glesnar ut i gräset, kringströdda block och lösa stenar, nedbränd mark och en halvt begravd [[meteorite]] i mitten. Sällsynt: ett försök per 44×44 chunks, bara på öppen, plan och torr mark (slätter, stäpp, öken, savann, badlands, tundra), aldrig nära byar, städer, stambyar, Ancient Oaks eller Elkwight-ruiner, och inte inom 400 block från 0,0. Syns på kartan (M) och webbkartan när man varit nära. Advancements Where a Star Fell och Starfall.",
+    "icon": "mechanical:meteorite"
   }
 }

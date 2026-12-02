@@ -1782,6 +1782,15 @@ TABS["steel_age"] = ("minecraft:block/blast_furnace_top", [
      has("steel_ingot")),
 ])
 # High Furnace rows (HighFurnace.java, gen_high_furnace.py) go here: TABS["steel_age"][1].extend([...])
+TABS["steel_age"][1].extend([
+    # Meteor Craters (worldgen/MeteorCrater, gen_meteor_crater.py): the Wizard Order's second task wants Starfall Shards
+    ("meteor_crater", "steel_tools", "meteorite", G, "Where a Star Fell",
+     "Find a Meteor Crater: a scorched bowl with a rim of fused black glass and a glowing Meteorite in the middle. "
+     "They are rare, out on open plains, steppe, desert and tundra, far from villages", visit("meteor_crater")),
+    ("starfall_shard", "meteor_crater", "starfall_shard", C, "Starfall",
+     "Break a Meteorite with a Steel Pickaxe (anything less breaks it for nothing): 1-2 Starfall Shards, more with Fortune",
+     has("starfall_shard")),
+])
 # the Steel Crossbow and its bolts (Smithing.java, gen_crossbows.py)
 TABS["steel_age"][1].extend([
     ("steel_crossbow", "root", "steel_crossbow", G, "Windlass",

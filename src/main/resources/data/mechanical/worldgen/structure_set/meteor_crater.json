@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "mechanical:meteor_crater",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1873205411,
+    "spacing": 44,
+    "separation": 18,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 12
+    }
+  }
+}

@@ -11202,7 +11202,7 @@
     "category": "food"
   },
   "ghost_cap": {
-    "text": "A cave mushroom deep down (below y -15): small translucent blue-green caps that **glow faintly** (light 3). **Poisonous** (Poison, Blindness); can't be roasted.",
+    "text": "A cave mushroom deep down (below y -15): small translucent blue-green caps that **glow faintly** (light 4). **Poisonous** (Poison, Blindness); can't be roasted.",
     "category": "food"
   },
   "deep_rock": {
@@ -11299,7 +11299,7 @@
     "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Butchered from the **Enderman** (75% chance of 1-2 per body with a flint knife, better knives more). Wizards sell and buy it; their first task asks for 12."
   },
   "starfall_shard": {
-    "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Sold by Wizards."
+    "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Mined from a [[meteorite]] in a [[structure:meteor_crater]] with a Steel Pickaxe; also sold by Wizards."
   },
   "seers_eye": {
     "text": "Seer's Eye: an eye-shaped blue magic gem with an iris and pupil that seems to look back. Sold by Wizards; no use yet."
@@ -11339,5 +11339,15 @@
   },
   "runed_core": {
     "text": "Runed Core: a [[runed_shard]] bound with both dusts. Crafting Table: Runed Shard in the middle, **Arcane Dust** above and below, **Superior Arcane Dust** left and right. Hand-in for the Wizard Order's fourth task (coming) and later magic. Wizards buy it for 2 Gold Coins."
+  },
+  "meteorite": {
+    "text": "Meteorite: a fallen star of dark fused iron-flecked stone with thumbprint pits and faint glowing blue starfall specks (light 4). Lies half buried in the middle of a [[structure:meteor_crater]]. Needs a **Steel Pickaxe** or better (iron and lower break it for nothing). Drops 1-2 [[starfall_shard]], more with Fortune; Silk Touch gives the block."
+  },
+  "impactite": {
+    "text": "Impactite: rock the impact melted to black-green glass, with flow bands and gas bubbles. Covers the floor and the raised rim of a [[structure:meteor_crater]]. Mined with a pickaxe, drops itself."
+  },
+  "structure:meteor_crater": {
+    "text": "Meteor Crater: a bowl blasted into open land (radius 7-12, 4-6 deep), with a fused ring and streaks of [[impactite]] on its inner wall, a low lip of torn earth and grey rock, patches and rays of gravel and burnt soil feathering out into the grass, scattered boulders and loose stones, scorched ground and a half-buried [[meteorite]] in the middle. Rare: one try per 44x44 chunks, only on open, level, dry land (plains, steppe, desert, savanna, badlands, tundra), never near villages, towns, tribe villages, Ancient Oaks or Elkwight ruins, and not within 400 blocks of 0,0. Shows on the map (M) and the web map once you have been near. Advancements Where a Star Fell and Starfall.",
+    "icon": "mechanical:meteorite"
   }
 }

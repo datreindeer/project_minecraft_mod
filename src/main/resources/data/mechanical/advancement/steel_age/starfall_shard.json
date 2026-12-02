@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:steel_age/meteor_crater",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:starfall_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:starfall_shard"
+    },
+    "title": {
+      "translate": "advancements.mechanical.steel_age.starfall_shard.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.steel_age.starfall_shard.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}
