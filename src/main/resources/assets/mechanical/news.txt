@@ -1,2 +1,3 @@
 New worlds begin on a ruined monument lit by blue orbs and glowing runes, where a pale spirit welcomes you
 The World Spawn is marked on the map; ops can raise the monument in an old world with /structure world_spawn
+Wizards wander the land alone in grey, white, blue, brown, red and green robes, and burn monsters with fireballs from their glowing staffs

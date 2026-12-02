@@ -89,6 +89,9 @@ public final class Tribe {
     /** The Stone Watchers (StoneWatchers): the faction that guards the waystones; one standing for all of them. */
     public static final UUID WATCHERS = UUID.fromString("57a7c4e5-0000-4000-8000-00000057a7c4");
 
+    /** The Wizard Order (Wizards): the faction of the wandering Wizards; no standing or quests yet. */
+    public static final UUID WIZARDS = UUID.fromString("a11ce5c0-0000-4000-8000-0000000b17a2");
+
     /**
      * What a tribe is best at (fixed by its id): its elders' barter leans on it (TribeSpecialties) and more of its people
      * take up that work (Settlements, Families). Toolmakers have no work role of their own: their gatherers knap.
@@ -123,7 +126,7 @@ public final class Tribe {
                 : Specialty.values()[(int) Math.floorMod(id.getLeastSignificantBits() * 31 + (id.getMostSignificantBits() >>> 17), (long) Specialty.values().length)];
         java.util.SplittableRandom r = new java.util.SplittableRandom(id.getMostSignificantBits() ^ Long.rotateLeft(id.getLeastSignificantBits(), 32));
         int t = r.nextInt(10);
-        temperament = com.mechanical.village.Towns.isTown(id) ? Temperament.TOWN : OAK.equals(id) || WATCHERS.equals(id) ? Temperament.PEACEFUL
+        temperament = com.mechanical.village.Towns.isTown(id) ? Temperament.TOWN : OAK.equals(id) || WATCHERS.equals(id) || WIZARDS.equals(id) ? Temperament.PEACEFUL
                 : t < 3 ? Temperament.PEACEFUL : t < 6 ? Temperament.WARY : t < 8 ? Temperament.TRADERS : Temperament.RAIDERS;
         totem = TOTEMS[r.nextInt(TOTEMS.length)];
         DyeColor[] palette = COLOURS[temperament.ordinal()];
@@ -168,6 +171,7 @@ public final class Tribe {
     public Component name() {
         if (oak()) return Component.translatable("tribe.mechanical.oak_folk");
         if (WATCHERS.equals(id)) return Component.translatable("tribe.mechanical.stone_watchers");
+        if (WIZARDS.equals(id)) return Component.translatable("tribe.mechanical.wizards");
         if (temperament == Temperament.TOWN) return com.mechanical.village.Towns.name(id);
         return Component.translatable("tribe.mechanical.name", Component.translatable("tribe.mechanical.totem." + totem));
     }

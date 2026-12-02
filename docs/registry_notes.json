@@ -11274,5 +11274,11 @@
   },
   "spirit_rune": {
     "text": "Spirit Rune: en liten glödande runa i ljusblått, åtta stycken i en ring runt [[spirit_sigil]] på spawnplattformen. Lyser (ljusnivå 11) så att plattformen syns och känns trygg på natten. Kan inte brytas."
+  },
+  "entity:wizard": {
+    "text": "Trollkarl (Wizard): en ensam vandrare ur Wizard Order (fraktion), i lång mantel, spetsig hatt och långt skägg, med en stav med lysande klot i handen. Sex mantelfärger (grå, vit, blå, brun, röd, grön), valda vid spawn. Sällsynt: spawnar ensam när världen skapas, på öppen mark i alla marker utom öknen. Går vart han vill och när han ser ett monster inom 20 block (inte närmare än 4) lyfter han staven och kastar ett eldklot (kort upptakt, sedan 2,5-4 sekunders vila); elden bränner det den träffar men sätter aldrig block i brand. Han kan skadas (30 hälsa) och monster jagar honom. Ingen handel, teleport eller uppdrag än. Advancement A Wanderer in Grey."
+  },
+  "wizard_spawn_egg": {
+    "text": "Skapar en [[entity:wizard]] (kreativt)."
   }
 }

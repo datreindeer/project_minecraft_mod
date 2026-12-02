@@ -1,0 +1,257 @@
+"""The Wizard (people/Wizard.java, people/Wizards.java): a wandering robed mage, six robe colours. Writes:
+- client/people/WizardGeometry.java: the boxes (long robe in two flared pieces, pointed hat bent back in four pieces,
+  long beard, big nose, staff with a glowing orb held in the right hand)
+- textures/entity/wizard/<variant>.png and <variant>_glow.png (the orb, the runes on the hem and the star on the hat)
+- spawn egg texture and models, spawn modifier, lang
+Run after gen_folklore_textures (needs its tomte egg), any time before gen_block_items / gen_advancements.
+Run: python scripts/gen_wizards.py            (add --preview <dir> for five-side pictures of each variant)
+"""
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+from box_paint import Model, h, java_method, lerp, lit, pack, paint, shade, write_java
+
+ROOT = Path(__file__).resolve().parent.parent
+RES = ROOT / "src/main/resources"
+A, D = RES / "assets/mechanical", RES / "data"
+TEX = A / "textures"
+M = "mechanical:"
+
+# keep in step with people/Wizard.java VARIANTS
+# robe, mantle (shoulder cape), hair and beard, skin, glow (orb, runes)
+VARIANTS = {
+    "grey":  dict(robe=(120, 124, 132), mantle=(92, 96, 106), hair=(176, 178, 182), skin=(226, 186, 156), glow=(140, 220, 255), trim=(70, 72, 82)),
+    "white": dict(robe=(226, 228, 232), mantle=(190, 196, 208), hair=(246, 246, 248), skin=(232, 194, 164), glow=(255, 226, 130), trim=(196, 160, 70)),
+    "blue":  dict(robe=(52, 84, 170), mantle=(34, 54, 124), hair=(70, 70, 82), skin=(206, 160, 124), glow=(120, 190, 255), trim=(214, 190, 96)),
+    "brown": dict(robe=(120, 88, 56), mantle=(86, 110, 58), hair=(138, 96, 56), skin=(224, 178, 146), glow=(170, 255, 120), trim=(70, 52, 34)),
+    "red":   dict(robe=(168, 44, 40), mantle=(110, 26, 30), hair=(186, 84, 44), skin=(190, 142, 110), glow=(255, 160, 60), trim=(230, 190, 80)),
+    "green": dict(robe=(52, 120, 72), mantle=(34, 82, 52), hair=(186, 188, 176), skin=(228, 190, 160), glow=(190, 255, 130), trim=(190, 170, 90)),
+}
+WOOD, WOOD_DARK, GOLD = (112, 80, 48), (74, 52, 32), (222, 184, 70)
+
+
+def save(img, path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
+def painter(v):
+    robe, mantle, hair, skin, glow, trim = (v[k] for k in ("robe", "mantle", "hair", "skin", "glow", "trim"))
+
+    def noise(q, salt, amt=0.08):
+        return 1.0 + (h(q.tx, q.ty, salt) - 0.5) * 2 * amt
+
+    def fold(q):
+        return 0.88 if q.i % 3 == 0 and q.face not in ("top", "bottom") else 1.0
+
+    def cloth(c, q, salt=1):
+        return tuple(round(x) for x in shade(c, fold(q) * noise(q, salt)))
+
+    def material(m, q):
+        """(rgba or None, glows)."""
+        side = q.face not in ("top", "bottom")
+        if m == "robe":
+            return cloth(robe, q), False
+        if m == "hem":
+            if side and q.j == q.fh - 1:
+                return trim, False
+            if side and q.j == q.fh - 3 and q.i % 2 == 0:
+                return trim, False
+            # a glowing rune on every other fold of the hem's front and sides
+            if side and q.fh - 6 <= q.j <= q.fh - 4 and q.i % 3 == 1 and q.face in ("front", "left", "right"):
+                return glow, True
+            return cloth(shade(robe, 0.9), q, 2), False
+        if m == "mantle":
+            if side and q.j == q.fh - 1:
+                return trim, False
+            return cloth(mantle, q, 3), False
+        if m == "sleeve":
+            return cloth(robe, q, 4), False
+        if m == "cuff":
+            if side and q.j == q.fh - 1:
+                return trim, False
+            return cloth(mantle, q, 5), False
+        if m == "hand":
+            return tuple(round(x) for x in shade(skin, noise(q, 6, 0.04))), False
+        if m == "belt":
+            if q.face == "front" and abs(q.i - (q.fw - 1) / 2) < 1.1:
+                return (GOLD if q.j == 0 or q.j == q.fh - 1 or abs(q.i - (q.fw - 1) / 2) > 0.6 else WOOD_DARK), False  # the buckle
+            return tuple(round(x) for x in shade(WOOD_DARK, noise(q, 7))), False
+        if m == "boot":
+            return tuple(round(x) for x in shade(WOOD_DARK, noise(q, 8) * (0.8 if q.face == "bottom" else 1.0))), False
+        if m == "hat":
+            c = cloth(robe, q, 9)
+            if side and q.j == q.fh - 1:
+                return tuple(round(x) for x in shade(mantle, 0.9)), False  # a band round the crown
+            return c, False
+        if m == "hatstar":
+            return glow, True
+        if m == "brim":
+            c = shade(robe, 0.85 if q.face == "bottom" else 1.0)
+            if side and q.j == 0:
+                c = shade(c, 0.88)
+            return tuple(round(x) for x in shade(c, noise(q, 10))), False
+        if m == "face":
+            if q.face == "front":
+                brow, eyes = shade(hair, 0.85), (46, 70, 110)
+                if q.j == 3 and (1 <= q.i <= 2 or 5 <= q.i <= 6):
+                    return brow, False  # bushy brows
+                if q.j == 4 and q.i in (1, 6):
+                    return (240, 240, 240), False
+                if q.j == 4 and q.i in (2, 5):
+                    return eyes, False
+                if q.j == 5 and q.i in (2, 5):
+                    return shade(skin, 0.86), False  # bags under the eyes
+                if q.j >= 5 and q.i in (0, 7):
+                    return hair, False  # sideburns
+                return tuple(round(x) for x in shade(skin, noise(q, 11, 0.04))), False
+            if side:
+                return hair if q.j >= 2 and q.i in (0, q.fw - 1) else tuple(round(x) for x in shade(skin, noise(q, 12, 0.04))), False
+            return tuple(round(x) for x in shade(hair, noise(q, 13))), False
+        if m == "nose":
+            return tuple(round(x) for x in shade(skin, 0.94 if q.face == "front" else 0.82)), False
+        if m == "hair":
+            return tuple(round(x) for x in shade(hair, noise(q, 14, 0.07) * (0.9 if q.i % 2 else 1.0))), False
+        if m == "beard":
+            c = shade(hair, noise(q, 15, 0.07) * (0.88 if q.i % 2 else 1.0))
+            if q.face == "front" and q.j == 0:
+                c = shade(hair, 0.78)  # the moustache
+            return tuple(round(x) for x in c), False
+        if m == "pole":
+            return tuple(round(x) for x in shade(WOOD, noise(q, 16, 0.1) * (0.85 if q.i % 2 else 1.0))), False
+        if m == "knot":
+            return tuple(round(x) for x in shade(WOOD_DARK, noise(q, 17))), False
+        if m == "orb":
+            d = abs(q.i - (q.fw - 1) / 2) + abs(q.j - (q.fh - 1) / 2)
+            return (tuple(round(x) for x in lerp(glow, (255, 255, 255), 0.7 if d < 1 else 0.25))), True
+        raise KeyError(m)
+
+    def skin_paint(m, q):
+        c, _ = material(m, q)
+        return lit(c, q, -20.0, 24.0, 0.18) if m not in ("orb", "hatstar") else c
+
+    def glow_paint(m, q):
+        c, glows = material(m, q)
+        return tuple(c[:3]) + (255,) if glows else None
+
+    return skin_paint, glow_paint
+
+
+def build_model(colour):
+    m = Model("wizard", (128, 128), 1, colour)
+    m.part("body", None, (0, 0, 0))
+    m.box("body", "robe", -4, 0, -2, 8, 12, 4)
+    m.box("body", "belt", -4.5, 8, -2.5, 9, 2, 5)
+    m.box("body", "mantle", -5, -0.5, -3, 10, 3, 6)
+    # the robe flares to the ground in two pieces that sway
+    m.part("skirt1", "body", (0, 10, 0))
+    m.box("skirt1", "robe", -5, 0, -3, 10, 7, 6)
+    m.part("skirt2", "skirt1", (0, 7, 0))
+    m.box("skirt2", "hem", -5.5, 0, -3.5, 11, 7, 7)
+    for name, x in (("right_leg", -2), ("left_leg", 2)):
+        m.part(name, "body", (x, 21, 0))
+        m.box(name, "boot", -1.5, 0, -5, 3, 3, 4, key="boot")
+
+    m.part("head", "body", (0, 0, 0))
+    m.box("head", "face", -4, -8, -4, 8, 8, 8)
+    m.box("head", "nose", -1, -4, -5, 2, 3, 1)
+    m.box("head", "hair", -5, -6, -3, 1, 9, 8)        # long hair down both sides and behind
+    m.box("head", "hair", 4, -6, -3, 1, 9, 8)
+    m.box("head", "hair", -4, -6, 4, 8, 10, 1)
+    m.box("head", "beard", -3, -3, -5, 6, 6, 2)       # the long beard in three tiers
+    m.box("head", "beard", -2, 3, -4.5, 4, 5, 1)
+    m.box("head", "beard", -1, 8, -4.5, 2, 3, 1)
+    m.part("hat", "head", (0, -8, 0))
+    m.box("hat", "brim", -6, -1, -6, 12, 1, 12)
+    m.box("hat", "hat", -4.5, -4, -4.5, 9, 3, 9)
+    m.box("hat", "hatstar", -0.5, -3, -4.6, 1, 1, 1)
+    m.part("hat2", "hat", (0, -4, 0), (-0.12, 0, 0))
+    m.box("hat2", "hat", -3, -4, -3, 6, 4, 6)
+    m.part("hat3", "hat2", (0, -4, 0), (-0.3, 0, 0))
+    m.box("hat3", "hat", -2, -4, -2, 4, 4, 4)
+    m.part("hat4", "hat3", (0, -4, 0), (-0.55, 0, 0))
+    m.box("hat4", "hat", -1, -4, -1, 2, 4, 2)
+
+    for name, side in (("right_arm", -1), ("left_arm", 1)):
+        m.part(name, "body", (5.5 * side, 2, 0))
+        m.limb(name, side, (-3, -2, -2, 4, 8, 4), (-3.5, 6, -2.5, 5, 4, 5), (-2.5, 10, -1.5, 3, 2, 3), mat=["sleeve", "cuff", "hand"])
+    # the staff, held upright in the right hand (pivot in the hand); the orb glows
+    m.part("staff", "right_arm", (-1, 11, 0))
+    m.box("staff", "pole", -0.5, -26, -0.5, 1, 37, 1)
+    m.box("staff", "knot", -1, -27, -1, 2, 3, 2)
+    m.box("staff", "orb", -1.5, -31, -1.5, 3, 3, 3)
+    m.box("staff", "knot", -2.5, -30, -0.5, 1, 3, 1, key="claw.r")
+    m.box("staff", "knot", 1.5, -30, -0.5, 1, 3, 1, key="claw.l")
+    m.box("staff", "knot", -0.5, -30, -2.5, 1, 3, 1, key="claw.f")
+    m.box("staff", "knot", -0.5, -30, 1.5, 1, 3, 1, key="claw.b")
+    return m
+
+
+def wizards(preview_dir=None):
+    uv = None
+    for name, v in VARIANTS.items():
+        skin_paint, glow_paint = painter(v)
+        images = {}
+        for suffix, colour in (("", skin_paint), ("_glow", glow_paint)):
+            m = build_model(colour)
+            if uv is None:
+                uv = pack(m.parts, 128, 128)
+                write_java(ROOT / "src/main/java/com/mechanical/client/people/WizardGeometry.java", "com.mechanical.client.people",
+                           "WizardGeometry", "scripts/gen_wizards.py", [java_method("wizard", m.parts, uv, m.size)])
+            img = paint(m.parts, uv, m.size)
+            images[suffix] = img
+            save(img, TEX / f"entity/wizard/{name}{suffix}.png")
+        if preview_dir:
+            from model_preview import preview
+            preview(build_model(skin_paint), uv, (128, 128), images[""], images["_glow"], Path(preview_dir) / f"wizard_{name}.png", title=f"Wizard {name}")
+
+
+def egg():
+    """The Tomte egg recoloured: indigo shell, silver-blue light, gold stars."""
+    src = Image.open(TEX / "item/tomte_spawn_egg.png").convert("RGBA")
+    out = src.copy()
+    for y in range(src.height):
+        for x in range(src.width):
+            r, g, b, a = src.getpixel((x, y))
+            if a == 0:
+                continue
+            t = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+            c = lerp((28, 30, 84), (150, 190, 255), t)
+            if h(x, y, 77) > 0.9:
+                c = (255, 230, 120)
+            out.putpixel((x, y), (*c, a))
+    save(out, TEX / "item/wizard_spawn_egg.png")
+
+
+def write(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+
+
+def data():
+    write(A / "models/item/wizard_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": M + "item/wizard_spawn_egg"}})
+    write(A / "items/wizard_spawn_egg.json", {"model": {"type": "minecraft:model", "model": M + "item/wizard_spawn_egg"}})
+    # rare, alone: one at a time, at chunk generation (creature spawns), in every kind of land but the desert
+    write(D / "mechanical/neoforge/biome_modifier/add_wizard.json", {"type": "neoforge:add_spawns", "biomes": [
+        "minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest",
+        "minecraft:birch_forest", "minecraft:dark_forest", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:snowy_plains",
+        "minecraft:windswept_hills", "minecraft:savanna", "minecraft:cherry_grove", "minecraft:swamp", "minecraft:grove", M + "deciduous_forest"],
+        "spawners": [{"type": M + "wizard", "weight": 1, "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 1}}]})
+    path = A / "lang/en_us.json"
+    lang = json.loads(path.read_text(encoding="utf-8"))
+    lang.update({
+        "entity.mechanical.wizard": "Wizard",
+        "item.mechanical.wizard_spawn_egg": "Wizard Spawn Egg",
+        "tribe.mechanical.wizards": "Wizard Order",
+    })
+    path.write_text(json.dumps(lang, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    wizards(sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None)
+    egg()
+    data()
+    print("wizards ok")

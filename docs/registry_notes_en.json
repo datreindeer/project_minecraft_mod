@@ -11280,5 +11280,11 @@
   },
   "spirit_rune": {
     "text": "Spirit Rune: a small light-blue glowing rune, eight of them in a ring round the [[spirit_sigil]] on the spawn platform. Gives light (level 11) so the platform glows and feels safe at night. Unbreakable."
+  },
+  "entity:wizard": {
+    "text": "Wizard: a lone wanderer of the Wizard Order (faction Wizard Order), in a long robe, pointed hat and long beard, a staff with a glowing orb in his hand. Six robe colours (grey, white, blue, brown, red, green), chosen at spawn. Rare: spawns alone at world generation on open ground in every land but the desert. Walks where he likes and, when he sees a monster within 20 blocks (not closer than 4), raises the staff and throws a fireball (short wind-up, then a rest of 2.5-4 seconds); the fire burns what it hits but never sets blocks alight. He can be hurt (30 health) and monsters hunt him. No trading, teleporting or quests yet. Advancement A Wanderer in Grey."
+  },
+  "wizard_spawn_egg": {
+    "text": "Creative: spawns a [[entity:wizard]]."
   }
 }

@@ -2643,6 +2643,8 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "See a Mountain Watcher circling the peaks above height 150 on a clear day. Only believers (or Second Sight) see it", by_code()),
     ("gift_of_the_peaks", "above_the_clouds", "watcher_feather", C, "Gift of the Peaks",
      "Come close to a Mountain Watcher you can see: once a year it lets a Watcher Feather fall", has("watcher_feather")),
+    ("wizard", "root", "wizard_spawn_egg", G, "A Wanderer in Grey",
+     "See a Wizard of the Wizard Order, a lone robed wanderer with a glowing staff who burns monsters with fireballs. They are rare, in every land but the desert", by_code()),
     # the folklore beings (folklore.Beings, docs/fauna/folklore.md); "seen" rows are granted from Java (Spirit, Faith.seen)
     ("huldra", "root", "huldra_spawn_egg", T, "Fair Is the Forest",
      "See a Huldra at the forest edge at night. Only believers see her, and her back is hollow like a rotten tree", by_code()),
