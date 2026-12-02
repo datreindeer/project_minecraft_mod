@@ -4709,7 +4709,7 @@
   "quest.mechanical.watcher.rift": "Beyond the Wound",
   "quest.mechanical.watcher.rift.story": "One trial is left, and none of us can take it. Something rules the far side of the corrupt stones. Until we can open the way, grow strong. When it opens, end it.",
   "mechanical.configuration.blendEdges": "Blend Block Edges",
-  "mechanical.configuration.blendEdges.tooltip": "Related neighbouring blocks (ground, stone, planks) fray into each other on their top faces instead of meeting in a straight seam",
+  "mechanical.configuration.blendEdges.tooltip": "Related neighbouring blocks (ground, stone, planks) fray into each other on their top faces (stone also on walls) instead of meeting in a straight seam",
   "tribe.mechanical.town": "Town",
   "tribe.mechanical.temperament.town": "Townsfolk",
   "message.mechanical.town.no_trade": "The folk of %s will not trade with you",
