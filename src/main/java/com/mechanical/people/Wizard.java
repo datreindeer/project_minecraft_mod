@@ -36,6 +36,19 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.Merchant;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
+import com.mechanical.Coins;
+import com.mechanical.clan.Clans;
+import com.mechanical.worldgen.Waystones;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -44,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
  * raised, then a cooldown); the fire does not catch on blocks. He can be hurt, and monsters hunt him (MonstersHuntPeople).
  * Six robe colours, chosen at spawn and saved. Boxes and skins: scripts/gen_wizards.py. No trading, teleport or quests yet.
  */
-public class Wizard extends PathfinderMob {
+public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchant {
     /** Robe colours, in the order of scripts/gen_wizards.py VARIANTS. */
     public static final String[] VARIANTS = {"grey", "white", "blue", "brown", "red", "green"};
     /** Ticks of the casting pose; the fireball leaves the staff when this many are left. */
@@ -53,7 +66,13 @@ public class Wizard extends PathfinderMob {
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Wizard.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CASTING = SynchedEntityData.defineId(Wizard.class, EntityDataSerializers.INT);
 
+    /** Ticks between two rides home for one player. */
+    public static final long HOME_COOLDOWN = 12000;
+
     private int cooldown;
+    private MerchantOffers offers;
+    private Player tradingPlayer;
+    private long tradeUntil, restockDay = -1;
     private int metTick = -1000;
 
     public Wizard(EntityType<? extends Wizard> type, Level level) {
@@ -106,7 +125,12 @@ public class Wizard extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new FireGoal());
-        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6));
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6) {
+            @Override
+            public boolean canUse() {
+                return tradingPlayer == null && super.canUse();
+            }
+        });
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
@@ -128,6 +152,18 @@ public class Wizard extends PathfinderMob {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (cooldown > 0) cooldown--;
+        if (tradingPlayer != null) {
+            if (!stillValid(tradingPlayer) || level.getGameTime() > tradeUntil || !(tradingPlayer.containerMenu instanceof net.minecraft.world.inventory.MerchantMenu)) tradingPlayer = null;
+            else {
+                getNavigation().stop();
+                getLookControl().setLookAt(tradingPlayer);
+            }
+        }
+        long day = level.getOverworldClockTime() / 24000;
+        if (day != restockDay) {
+            restockDay = day;
+            if (offers != null) offers.forEach(MerchantOffer::resetUses);
+        }
         int cast = casting();
         if (cast > 0) entityData.set(CASTING, cast - 1);
         // a player who sees him: advancement
@@ -208,6 +244,149 @@ public class Wizard extends PathfinderMob {
         public void stop() {
             entityData.set(CASTING, 0);
         }
+    }
+
+    // ---- talk, trade and the way home
+
+    private Tribe order() {
+        return Tribe.of(Tribe.WIZARDS);
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!isAlive() || player.getItemInHand(hand).is(Wizards.WIZARD_SPAWN_EGG.get())) return super.mobInteract(player, hand);
+        if (level().isClientSide()) return InteractionResult.SUCCESS;
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.CONSUME;
+        if (!(player instanceof ServerPlayer sp)) return InteractionResult.CONSUME;
+        getNavigation().stop();
+        getLookControl().setLookAt(player);
+        boolean refuse = getTarget() != null || order().hostileTo(player);
+        if (refuse) playSound(SoundEvents.VILLAGER_NO, 1.0F, getVoicePitch());
+        TribeDialog.open(sp, this, Component.translatable("talk.mechanical.wizard." + (refuse ? "refuse" : "greet." + getRandom().nextInt(3))),
+                refuse ? 0 : TribeDialog.TRADE | TribeDialog.TELEPORT);
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (getTarget() != null || order().hostileTo(player)) return;
+        if (choice == TribeDialog.CHOOSE_TRADE) {
+            if (tradingPlayer != null && tradingPlayer != player) return;
+            setTradingPlayer(player);
+            getNavigation().stop();
+            openTradingScreen(player, getDisplayName(), 1);
+        } else if (choice == TribeDialog.CHOOSE_TELEPORT) home(player);
+    }
+
+    /** Takes {@code player} to his tribe's land (a waystone by its Fire Pit), once in {@link #HOME_COOLDOWN} ticks. */
+    void home(ServerPlayer player) {
+        long now = level().getGameTime(), ready = player.getData(Wizards.HOME_READY);
+        if (now < ready) {
+            player.sendOverlayMessage(Component.translatable("message.mechanical.wizard.cooldown", (ready - now + 1199) / 1200));
+            return;
+        }
+        GlobalPos home = Clans.homeOf(player);
+        ServerLevel there = home == null ? null : player.level().getServer().getLevel(home.dimension());
+        if (there == null) {
+            player.sendOverlayMessage(Component.translatable("message.mechanical.wizard.no_home"));
+            return;
+        }
+        if (Waystones.teleport(player, there, home.pos().getX() + 4, home.pos().getZ() + 4, Direction.SOUTH) == null) {
+            player.sendOverlayMessage(Component.translatable("block.mechanical.waystone.no_room"));
+            return;
+        }
+        player.setData(Wizards.HOME_READY, now + HOME_COOLDOWN);
+        order().addReputation(player, Tribe.TRADE);
+        com.mechanical.FirePit.award(player, "folklore/wizard_home");
+    }
+
+    @Override
+    public void setTradingPlayer(Player player) {
+        tradingPlayer = player;
+        tradeUntil = level().getGameTime() + 1200;
+    }
+
+    @Override
+    public Player getTradingPlayer() {
+        return tradingPlayer;
+    }
+
+    @Override
+    public MerchantOffers getOffers() {
+        if (offers == null) offers = sells();
+        return offers;
+    }
+
+    /** What he sells, in gold: the first magic goods (MagicGoods). */
+    static MerchantOffers sells() {
+        MerchantOffers out = new MerchantOffers();
+        out.add(deal(1, new ItemStack(MagicGoods.ARCANE_DUST.get(), 3), 8));
+        out.add(deal(1, new ItemStack(MagicGoods.STARFALL_SHARD.get(), 2), 8));
+        for (var gem : MagicGoods.GEMS) out.add(deal(3, new ItemStack(gem.get()), 4));
+        for (var rune : MagicGoods.RUNES) out.add(deal(5, new ItemStack(rune.get()), 3));
+        return out;
+    }
+
+    private static MerchantOffer deal(int gold, ItemStack goods, int uses) {
+        return new MerchantOffer(new ItemCost(Coins.GOLD_COIN.get(), gold), goods, uses, 0, 0);
+    }
+
+    @Override
+    public void overrideOffers(MerchantOffers offers) {}
+
+    @Override
+    public void notifyTrade(MerchantOffer offer) {
+        offer.increaseUses();
+        ambientSoundTime = -getAmbientSoundInterval();
+        playSound(SoundEvents.VILLAGER_YES, 1.0F, getVoicePitch());
+        if (tradingPlayer != null) order().addReputation(tradingPlayer, Tribe.TRADE);
+    }
+
+    @Override
+    public void notifyTradeUpdated(ItemStack stack) {}
+
+    @Override
+    public int getVillagerXp() {
+        return 0;
+    }
+
+    @Override
+    public void overrideXp(int xp) {}
+
+    @Override
+    public boolean showProgressBar() {
+        return false;
+    }
+
+    @Override
+    public SoundEvent getNotifyTradeSound() {
+        return SoundEvents.VILLAGER_YES;
+    }
+
+    @Override
+    public boolean isClientSide() {
+        return level().isClientSide();
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return tradingPlayer == player && isAlive() && distanceToSqr(player) < 8 * 8;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (source.getEntity() instanceof Player p && !p.isCreative()) order().addReputation(p, Tribe.HIT);
+        if (tradingPlayer != null && source.getEntity() == tradingPlayer) {
+            tradingPlayer.closeContainer();
+            tradingPlayer = null;
+        }
+        return super.hurtServer(level, source, amount);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (source.getEntity() instanceof Player p && !p.isCreative()) order().addReputation(p, Tribe.KILL);
     }
 
     // ---- his voice: low and grumbling

@@ -41,6 +41,8 @@ public class TribeDialogScreen extends Screen {
         if ((open.buttons() & TribeDialog.HIRE) != 0) buttons.add(button("gui.mechanical.tribe_dialog.hire", TribeDialog.CHOOSE_HIRE));
         if ((open.buttons() & TribeDialog.PAY) != 0) buttons.add(button("gui.mechanical.tribe_dialog.pay", TribeDialog.CHOOSE_PAY));
         if ((open.buttons() & TribeDialog.HOME) != 0) buttons.add(button("gui.mechanical.tribe_dialog.home", TribeDialog.CHOOSE_HOME));
+        if ((open.buttons() & TribeDialog.TELEPORT) != 0) buttons.add(button("gui.mechanical.tribe_dialog.teleport", TribeDialog.CHOOSE_TELEPORT));
+        if ((open.buttons() & TribeDialog.GUILD) != 0) buttons.add(button("gui.mechanical.tribe_dialog.guild", TribeDialog.CHOOSE_GUILD));
         buttons.add(Button.builder(Component.translatable("gui.mechanical.tribe_dialog.farewell"), b -> onClose()).build());
         int bw = Math.min(80, (W - PAD * 2 - 4 * (buttons.size() - 1)) / buttons.size());
         int x = (this.width - (bw * buttons.size() + 4 * (buttons.size() - 1))) / 2;

@@ -246,6 +246,14 @@ def data():
         "entity.mechanical.wizard": "Wizard",
         "item.mechanical.wizard_spawn_egg": "Wizard Spawn Egg",
         "tribe.mechanical.wizards": "Wizard Order",
+        "talk.mechanical.wizard.greet.0": "Well met, traveller. The road is long and the stars are patient. Is there something you need?",
+        "talk.mechanical.wizard.greet.1": "Hm? Oh. You. Do not stand so near the staff, it has opinions. What is it?",
+        "talk.mechanical.wizard.greet.2": "A wise wanderer asks before he walks into the dark. I sell what little magic the world has left.",
+        "talk.mechanical.wizard.refuse": "Not now. I have enemies to deal with, or you have wronged the Order. Either way, go.",
+        "gui.mechanical.tribe_dialog.teleport": "Take me home",
+        "gui.mechanical.tribe_dialog.guild": "Mage Guild",
+        "message.mechanical.wizard.cooldown": "The wizard cannot carry you again for %s more minutes",
+        "message.mechanical.wizard.no_home": "You have no tribe land to be carried to",
     })
     path.write_text(json.dumps(lang, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
 

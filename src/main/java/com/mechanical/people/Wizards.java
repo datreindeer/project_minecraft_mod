@@ -30,6 +30,11 @@ public final class Wizards {
     public static final DeferredItem<SpawnEggItem> WIZARD_SPAWN_EGG = ITEMS.registerItem("wizard_spawn_egg", SpawnEggItem::new,
             p -> p.spawnEgg(WIZARD.get()));
 
+    /** Game time at which this player may be taken home by a Wizard again. */
+    public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<Long>> HOME_READY = Mechanical.ATTACHMENTS.register(
+            "wizard_home_ready", () -> net.neoforged.neoforge.attachment.AttachmentType.<Long>builder(() -> 0L)
+                    .serialize(com.mojang.serialization.Codec.LONG.fieldOf("t")).build());
+
     public static void init(IEventBus modEventBus) {
         MagicGoods.init();
         WizardTest.init(modEventBus);

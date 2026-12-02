@@ -81,6 +81,9 @@ public final class OakQuests extends SavedData {
             new Quest("steel", com.mechanical.Smithing.STEEL_INGOT, 4, List.of(give(OakFolk.ANCIENT_RITUAL_KNIFE, 1))));
 
     /** The Stone Watchers' line, hard: travel and the hunt between flawless gems and the rarest magic. One line for every Watcher. */
+    /** The Wizard Order's line: empty until there is magic to ask for (phase 6 of docs/caplings-and-wizards-plan.md). */
+    public static final List<Quest> WIZARD_QUESTS = List.of();
+
     public static final List<Quest> WATCHER_QUESTS = List.of(
             new Quest("paths", Task.PAIRS, () -> com.mechanical.worldgen.Waystones.WAYSTONE.get().asItem(), 2, List.of(give(StoneWatchers.HOMEWARD_RUNE, 2))),
             new Quest("amethysts", rare("flawless_amethyst"), 4, List.of(give(StoneWatchers.WAYFINDER_EYE, 1))),
@@ -105,7 +108,7 @@ public final class OakQuests extends SavedData {
 
     /** Whose quest line: its tribe and its lang prefix ({@code quest.mechanical.<key>.<id>}). */
     public enum Line {
-        OAK(Tribe.OAK, "oak"), WATCHERS(Tribe.WATCHERS, "watcher");
+        OAK(Tribe.OAK, "oak"), WATCHERS(Tribe.WATCHERS, "watcher"), WIZARDS(Tribe.WIZARDS, "wizard");
 
         public final UUID tribe;
         public final String key;
@@ -116,7 +119,7 @@ public final class OakQuests extends SavedData {
         }
 
         public List<Quest> quests() {
-            return this == OAK ? QUESTS : WATCHER_QUESTS;
+            return this == OAK ? QUESTS : this == WATCHERS ? WATCHER_QUESTS : WIZARD_QUESTS;
         }
     }
 
@@ -143,6 +146,9 @@ public final class OakQuests extends SavedData {
     private static final SavedDataType<OakQuests> WATCHER_TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "watcher_quests"),
             () -> new OakQuests(Map.of()), CODEC);
 
+    private static final SavedDataType<OakQuests> WIZARD_TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "wizard_quests"),
+            () -> new OakQuests(Map.of()), CODEC);
+
     private final Map<UUID, Progress> progress;
 
     private OakQuests(Map<UUID, Progress> progress) {
@@ -150,7 +156,7 @@ public final class OakQuests extends SavedData {
     }
 
     static OakQuests get(Line line, MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(line == Line.OAK ? TYPE : WATCHER_TYPE);
+        return server.overworld().getDataStorage().computeIfAbsent(line == Line.OAK ? TYPE : line == Line.WATCHERS ? WATCHER_TYPE : WIZARD_TYPE);
     }
 
     /** The progress {@code player} shares with their tribe. */
@@ -332,7 +338,7 @@ public final class OakQuests extends SavedData {
 
     /** What the giver of {@code line} says of where this player stands in it. */
     static Component questWords(Line line, Player player) {
-        String who = line == Line.OAK ? "oak" : "watcher";
+        String who = line == Line.OAK ? "oak" : line == Line.WATCHERS ? "watcher" : "wizard";
         Progress p = of(line, player);
         if (p.closed()) return Component.translatable("talk.mechanical." + who + ".quest.closed");
         if (p.finished(line)) return Component.translatable("talk.mechanical." + who + ".quest.finished");

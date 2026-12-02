@@ -2645,6 +2645,8 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "Come close to a Mountain Watcher you can see: once a year it lets a Watcher Feather fall", has("watcher_feather")),
     ("wizard", "root", "wizard_spawn_egg", G, "A Wanderer in Grey",
      "See a Wizard of the Wizard Order, a lone robed wanderer with a glowing staff who burns monsters with fireballs. They are rare, in every land but the desert", by_code()),
+    ("wizard_home", "wizard", "minecraft:compass", G, "Carried by Magic",
+     "Ask a Wizard to take you home: he carries you to a waystone by your tribe's Fire Pit. He needs a rest between rides", by_code()),
     ("arcane_dust", "wizard", "arcane_dust", G, "A Pinch of Magic",
      "Hold Arcane Dust or a Starfall Shard, the first raw stuff of magic. Wizards sell it", has("arcane_dust", "starfall_shard")),
     ("magic_gem", "arcane_dust", "seers_eye", G, "Eye of the Seer",
