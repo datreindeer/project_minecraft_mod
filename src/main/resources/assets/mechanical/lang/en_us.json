@@ -7400,5 +7400,8 @@
   "gui.mechanical.quests.frame.task": "Task",
   "gui.mechanical.quests.frame.goal": "Goal",
   "gui.mechanical.quests.frame.challenge": "Challenge",
-  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest"
+  "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest",
+  "gui.mechanical.quests.npc.oak": "Oak Folk",
+  "gui.mechanical.quests.npc.watcher": "Stone Watchers",
+  "gui.mechanical.quests.npc.wizard": "Wizard Order"
 }
