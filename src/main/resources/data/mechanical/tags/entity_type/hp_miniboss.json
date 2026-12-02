@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "mechanical:troll", "required": false},
+    {"id": "mechanical:vittra", "required": false},
+    {"id": "mechanical:giant_centipede", "required": false},
+    {"id": "mechanical:cave_bear", "required": false},
+    {"id": "mechanical:cave_lion", "required": false},
+    {"id": "mechanical:polar_bear", "required": false},
+    {"id": "mechanical:brown_bear", "required": false},
+    {"id": "mechanical:woolly_rhino", "required": false},
+    {"id": "mechanical:saltwater_crocodile", "required": false},
+    {"id": "mechanical:siberian_tiger", "required": false},
+    {"id": "mechanical:tiger", "required": false},
+    {"id": "mechanical:bloodbound_knight", "required": false},
+    {"id": "mechanical:muspel", "required": false},
+    {"id": "mechanical:bog_body", "required": false},
+    {"id": "mechanical:dune_wraith", "required": false},
+    {"id": "mechanical:stone_watcher", "required": false},
+    {"id": "mechanical:corrupt_watcher", "required": false},
+    {"id": "mechanical:lost_watcher", "required": false},
+    {"id": "minecraft:warden", "required": false},
+    {"id": "minecraft:ravager", "required": false},
+    {"id": "minecraft:iron_golem", "required": false},
+    {"id": "minecraft:elder_guardian", "required": false},
+    {"id": "minecraft:evoker", "required": false},
+    {"id": "minecraft:piglin_brute", "required": false},
+    {"id": "minecraft:hoglin", "required": false},
+    {"id": "minecraft:zoglin", "required": false}
+  ]
+}
