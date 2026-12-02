@@ -4007,3 +4007,18 @@ Nya världar börjar vid en **ruin av Dolomite** på en upphöjd plattform med t
 Nya världar börjar i en skog: World Spawn Monument byggs vid närmaste skogsbiom (`#minecraft:is_forest`, med Deciduous Forest) och världen får ett namn från sitt seed (t.ex. Eldmark). De 3x3 chunkarna runt monumentet är markerade som **World Spawn ground** i ljusblått på båda kartorna. En ny spelare står stilla och oskadd medan Spawn Spirit hälsar välkommen till världen vid dess namn; sedan fördelar spelaren **10 poäng** på färdigheterna (1 poäng = 1 nivå i färdigheten) och trycker Confirm (advancement **First Strengths**). Bara spelare som aldrig spelat där får det (`/spawnintro <spelare>` kör om det för en op); utan svar efter 5 minuter delas poängen jämnt.
 
 Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Spawn Spirit förvandlar de som ändå är där till ljusblått stoft utan drop), inget kan brytas eller byggas över av annat än creative-spelare och ops.
+
+## Arcane Dust från Endermen och Runed Core (v0.317.0, fas 1 av docs/wizard-quest-plan.md)
+
+- **Arcane Dust**: vanliga **Endermen** lämnar den när kroppen styckas (som alla monster blir de en kropp, se Butchery). 75 % chans till 1–2 Arcane Dust per kropp med flintkniv (i snitt cirka 1,1), bättre knivar ger högre chans. Ender Pearl som förut (60 %). Trollkarlarnas första uppdrag vill ha 12.
+- **Superior Arcane Dust** (sällsynt, RARE): ember-orange Arcane Dust. Ska släppas av den sällsynta **Ember Enderman** (fas 3, inte byggd än); tills dess bara i creative. Trollkarlar köper 1 för 3 Silver Coin.
+- **Runed Core** (EPIC): en Runed Shard bunden med båda stofttyperna. Görs i vanligt Crafting Table:
+
+  ```
+  .  A  .      A = Arcane Dust
+  S  R  S      R = Runed Shard (The Rift)
+  .  A  .      S = Superior Arcane Dust
+  ```
+
+  Ger 1 Runed Core. Blir inlämning i trollkarlarnas fjärde uppdrag (fas 5) och används senare till magi. Trollkarlar köper den för 2 Gold Coin.
+- Advancements (fliken Folklore): **A Pinch of Magic** (beskrivningen nämner nu Endermen) → **Embers of Magic** (håll Superior Arcane Dust) → **Heart of Runes** (håll en Runed Core).

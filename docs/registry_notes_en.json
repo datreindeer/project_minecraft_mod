@@ -11292,7 +11292,7 @@
     "text": "Creative: spawns a [[entity:wizard]]."
   },
   "arcane_dust": {
-    "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Sold by Wizards."
+    "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Butchered from the **Enderman** (75% chance of 1-2 per body with a flint knife, better knives more). Wizards sell and buy it; their first task asks for 12."
   },
   "starfall_shard": {
     "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Sold by Wizards."
@@ -11329,5 +11329,11 @@
   },
   "spore_cap": {
     "text": "Spore Cap: a violet toadstool with yellow spots that Caplings sow. Stepped on, struck or broken it bursts into a poison cloud (Poison for 5 s, radius 2.5 thinning over 6 s) that hits every creature except Caplings. Does not spread by itself. Drops itself when broken (advancement Mind the Toadstool)."
+  },
+  "superior_arcane_dust": {
+    "text": "Superior Arcane Dust: ember-orange [[arcane_dust]], rare. To be dropped by the rare Ember Enderman (coming later); creative only for now. Ingredient of the [[runed_core]]. Wizards buy it."
+  },
+  "runed_core": {
+    "text": "Runed Core: a [[runed_shard]] bound with both dusts. Crafting Table: Runed Shard in the middle, **Arcane Dust** above and below, **Superior Arcane Dust** left and right. Hand-in for the Wizard Order's fourth task (coming) and later magic. Wizards buy it for 2 Gold Coins."
   }
 }

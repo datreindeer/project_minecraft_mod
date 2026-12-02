@@ -48,6 +48,7 @@ public final class WizardTest {
         TEST_FUNCTIONS.register("wizard", () -> WizardTest::wizard);
         TEST_FUNCTIONS.register("wizard_order", () -> WizardTest::order);
         TEST_FUNCTIONS.register("wizard_town", () -> WizardTest::town);
+        TEST_FUNCTIONS.register("magic_goods", () -> WizardTest::magicGoods);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -56,7 +57,7 @@ public final class WizardTest {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        for (String name : List.of("wizard", "wizard_order", "wizard_town")) {
+        for (String name : List.of("wizard", "wizard_order", "wizard_town", "magic_goods")) {
             var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, name), new TestEnvironmentDefinition.AllOf(List.of()));
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, name));
             event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 300, true)));
@@ -84,6 +85,17 @@ public final class WizardTest {
                 for (int z = 0; z <= 16; z++)
                     h.assertFalse(h.getBlockState(new BlockPos(x, 1, z)).is(Blocks.FIRE), "no block is set alight at " + x + "," + z);
         });
+    }
+
+    /** The Runed Core recipe: a Runed Shard, Arcane Dust above and below, Superior Arcane Dust left and right, gives one core. */
+    private static void magicGoods(GameTestHelper h) {
+        ItemStack e = ItemStack.EMPTY, a = new ItemStack(MagicGoods.ARCANE_DUST.get()), s = new ItemStack(MagicGoods.SUPERIOR_ARCANE_DUST.get());
+        var grid = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, List.of(e, a, e, s, new ItemStack(StoneWatchers.item("runed_shard")), s, e, a, e));
+        ItemStack out = h.getLevel().recipeAccess().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, h.getLevel())
+                .orElseThrow(() -> h.assertionException("no Runed Core recipe")).value().assemble(grid);
+        h.assertTrue(out.is(MagicGoods.RUNED_CORE.get()) && out.getCount() == 1, "one Runed Core: " + out);
+        h.assertTrue(WizardGoods.BUY.stream().anyMatch(b -> b.goods().get() == MagicGoods.RUNED_CORE.get()), "Wizards buy the Runed Core");
+        h.succeed();
     }
 
     /** The Wizard's shop (sales and purchases), talk, quest line, standing and ride home. */

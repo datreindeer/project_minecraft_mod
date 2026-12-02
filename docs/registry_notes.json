@@ -11286,7 +11286,7 @@
     "text": "Skapar en [[entity:wizard]] (kreativt)."
   },
   "arcane_dust": {
-    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Säljs av trollkarlar."
+    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Styckas ur **Enderman** (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Säljs och köps av trollkarlar; deras första uppdrag vill ha 12."
   },
   "starfall_shard": {
     "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Säljs av trollkarlar."
@@ -11323,5 +11323,11 @@
   },
   "spore_cap": {
     "text": "Spore Cap: en violett giftsvamp med gula prickar som Caplings sår. Går man på den, slår på den eller bryter den brister den i ett giftmoln (Poison i 5 s, radie 2,5 som krymper under 6 s) som drabbar alla varelser utom Caplings. Sprider sig inte själv. Ger sig själv när den bryts (advancement Mind the Toadstool)."
+  },
+  "superior_arcane_dust": {
+    "text": "Superior Arcane Dust: ember-orange [[arcane_dust]], sällsynt. Ska släppas av den sällsynta Ember Enderman (kommer senare); tills vidare bara i creative. Ingrediens i [[runed_core]]. Trollkarlar köper den."
+  },
+  "runed_core": {
+    "text": "Runed Core: en [[runed_shard]] bunden med båda stofttyperna. Crafting Table: Runed Shard i mitten, **Arcane Dust** över och under, **Superior Arcane Dust** till vänster och höger. Inlämning i trollkarlarnas fjärde uppdrag (kommer) och används senare till magi. Trollkarlar köper den för 2 Gold Coin."
   }
 }

@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:folklore/arcane_dust",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:superior_arcane_dust"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:superior_arcane_dust"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.superior_arcane_dust.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.superior_arcane_dust.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

@@ -122,7 +122,9 @@ public final class Butchery {
             Map.entry(EntityTypes.CREEPER, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.GUNPOWDER, 0.9F, 1, 2)))),
             Map.entry(EntityTypes.SPIDER, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.STRING, 0.9F, 1, 2), new Extra(() -> Items.SPIDER_EYE, 0.4F, 1, 1)))),
             Map.entry(EntityTypes.CAVE_SPIDER, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.STRING, 0.9F, 1, 2), new Extra(() -> Items.SPIDER_EYE, 0.4F, 1, 1)))),
-            Map.entry(EntityTypes.ENDERMAN, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.ENDER_PEARL, 0.6F, 1, 1)))),
+            // enderman: Arcane Dust for the Wizard Order (12 for its first task: about 1.1 a body with a flint knife, better knives more)
+            Map.entry(EntityTypes.ENDERMAN, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(),
+                    List.of(new Extra(() -> Items.ENDER_PEARL, 0.6F, 1, 1), new Extra(com.mechanical.people.MagicGoods.ARCANE_DUST, 0.75F, 1, 2)))),
             Map.entry(EntityTypes.BLAZE, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.BLAZE_ROD, 0.6F, 1, 1)))),
             Map.entry(EntityTypes.GHAST, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.GHAST_TEAR, 0.4F, 1, 1), new Extra(() -> Items.GUNPOWDER, 0.8F, 1, 2)))),
             Map.entry(EntityTypes.WITCH, new Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(new Extra(() -> Items.GLOWSTONE_DUST, 0.5F, 1, 2), new Extra(() -> Items.STICK, 0.5F, 1, 2)))),

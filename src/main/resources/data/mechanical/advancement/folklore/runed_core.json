@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:folklore/superior_arcane_dust",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:runed_core"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:runed_core"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.runed_core.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.runed_core.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}
