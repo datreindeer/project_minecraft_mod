@@ -165,7 +165,7 @@ public final class GemBench {
     public static class Menu extends AbstractContainerMenu {
         public static final int TOOL = 0, GEM = 1, CHISEL = 2, RESULT = 3, INV = 4;
         /** Where the screen draws the pockets (GemBenchScreen): the three inputs in a row, the result after the arrow. */
-        public static final int INPUT_X = 27, INPUT_Y = 27, INPUT_STEP = 22, RESULT_X = 128, RESULT_Y = 27, INVENTORY_Y = 138;
+        public static final int INPUT_X = 52, INPUT_Y = 30, INPUT_STEP = 24, RESULT_X = 168, RESULT_Y = 30, INVENTORY_X = 40, INVENTORY_Y = 176;
 
         private final ContainerLevelAccess access;
         private final ResultContainer result = new ResultContainer();
@@ -197,13 +197,14 @@ public final class GemBench {
                 public void onTake(Player player, ItemStack carried) {
                     ItemStack chisel = inputs.getItem(CHISEL);
                     if (player.level() instanceof ServerLevel level) chisel.hurtAndBreak(1, level, player instanceof ServerPlayer sp ? sp : null, item -> {});
+                    inputs.setItem(CHISEL, chisel); // the worn (or broken) chisel shows at once
                     if (player instanceof ServerPlayer sp) crafted(sp, carried);
                     inputs.removeItem(GEM, 1);
                     inputs.removeItem(TOOL, 1);
                     super.onTake(player, carried);
                 }
             });
-            addStandardInventorySlots(inventory, 8, INVENTORY_Y);
+            addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
         }
 
         private void input(int index, Predicate<ItemStack> takes) {
@@ -264,9 +265,10 @@ public final class GemBench {
         }
     }
 
-    /** Called when a socketed tool is taken: Smithing XP and the advancement. */
+    /** Called when a socketed tool is taken: Smithing and Gold Smithing XP (more for better tools) and the advancement. */
     static void crafted(ServerPlayer player, ItemStack tool) {
         Skills.addXp(player, Skill.SMITHING, 40 + 20 * chiselTier(tool));
+        Skills.addXp(player, Skill.GOLD_SMITHING, 60 + 30 * chiselTier(tool));
         Skills.award(player, "bronze_age/gem_set");
     }
 

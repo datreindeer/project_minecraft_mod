@@ -2,6 +2,7 @@ package com.mechanical.client;
 
 import static com.mechanical.GemBench.Menu.CHISEL;
 import static com.mechanical.GemBench.Menu.GEM;
+import static com.mechanical.GemBench.Menu.RESULT;
 import static com.mechanical.GemBench.Menu.RESULT_X;
 import static com.mechanical.GemBench.Menu.RESULT_Y;
 import static com.mechanical.GemBench.Menu.TOOL;
@@ -44,15 +45,18 @@ import net.minecraft.world.item.component.Tool;
 
 /**
  * The Gem Bench: three typed pockets (tool, Flawless gem, chisel; a ghost shows what goes in each), the arrow and the result. Below,
- * the tool's stats, and in gold what the gem adds to them; a gem bonus that is none of those stats gets a line of its own. Slot
- * positions are GemBench.Menu's.
+ * a box with the tool drawn large (the result once there is one) and its stats, the gem's gain in gold beside the stat it raises;
+ * a gain that is none of those stats gets a line of its own; under them what stops the setting. Slot positions are GemBench.Menu's.
  */
 public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
-    private static final int W = 176, H = 222, BOX_X = 7, BOX_Y = 50, BOX_W = W - 14, BOX_H = 72, VALUE_X = 120, PLUS_X = 126;
+    private static final int W = 240, H = 258, BOX_X = 7, BOX_Y = 54, BOX_W = W - 14, BOX_H = 106;
+    /** In the box: the big picture's pocket, the stats column (label, value right-aligned at VALUE, gain from PLUS). */
+    private static final int PIC = 52, COL = PIC + 16, VALUE = COL + 120, PLUS = VALUE + 6;
     private static final int GHOST = (0xA8 << 24) | (SLOT_FILL & 0xFFFFFF);
 
     public GemBenchScreen(GemBench.Menu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, W, H);
+        inventoryLabelX = GemBench.Menu.INVENTORY_X;
         inventoryLabelY = GemBench.Menu.INVENTORY_Y - 11;
     }
 
@@ -64,20 +68,20 @@ public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(g, mouseX, mouseY, partialTick);
         HideUi.panel(g, leftPos, topPos, W, H);
-        HideUi.seam(g, leftPos + 7, topPos + 19, W - 14);
-        for (Slot s : menu.slots) if (s.index != GemBench.Menu.RESULT) HideUi.slot(g, leftPos + s.x - 1, topPos + s.y - 1);
+        HideUi.seam(g, leftPos + 7, topPos + 20, W - 14);
+        for (Slot s : menu.slots) if (s.index != RESULT) HideUi.slot(g, leftPos + s.x - 1, topPos + s.y - 1);
         ItemStack[] ghosts = {new ItemStack(Items.IRON_PICKAXE), new ItemStack(gem("flawless_ruby")), new ItemStack(BronzeTools.BRONZE_CHISEL.get())};
         for (int i = 0; i < 3; i++) {
             Slot s = menu.getSlot(i);
             if (!s.hasItem()) ghost(g, ghosts[i], leftPos + s.x, topPos + s.y);
         }
-        boolean made = menu.getSlot(GemBench.Menu.RESULT).hasItem();
+        boolean made = menu.getSlot(RESULT).hasItem();
         int ax = leftPos + RESULT_X - 34, mid = topPos + RESULT_Y + 8;
         HideUi.arrow(g, ax, mid - 7);
         if (made) g.fill(ax, mid, ax + 12, mid + 1, GOLD);
         HideUi.pocket(g, leftPos + RESULT_X - 5, topPos + RESULT_Y - 5, 26, 26);
         if (made) g.outline(leftPos + RESULT_X - 6, topPos + RESULT_Y - 6, 28, 28, GOLD);
-        stats(g);
+        box(g);
     }
 
     private static Item gem(String name) {
@@ -89,55 +93,57 @@ public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
         g.fill(x, y, x + 16, y + 16, GHOST);
     }
 
-    /** The box: the tool's name and stats, the gem's gain in gold beside the stat it raises, then what stops the setting. */
-    private void stats(GuiGraphicsExtractor g) {
+    private void box(GuiGraphicsExtractor g) {
         int bx = leftPos + BOX_X, by = topPos + BOX_Y;
         HideUi.inset(g, bx, by, BOX_W, BOX_H);
-        int x = bx + 6, y = by + 6;
-        ItemStack tool = in(TOOL), gem = in(GEM);
+        ItemStack tool = in(TOOL), gem = in(GEM), made = in(RESULT);
         if (tool.isEmpty()) {
-            wrapped(g, Component.translatable("gui.mechanical.gem_bench.hint"), x, y + 2, BOX_W - 12, DIM);
+            wrapped(g, Component.translatable("gui.mechanical.gem_bench.hint"), bx + 10, by + 40, BOX_W - 20, DIM);
             return;
         }
-        g.text(font, tool.getHoverName().copy().withStyle(ChatFormatting.BOLD), x, y, NAME, true);
-        y += 12;
+        // the tool drawn three times its size: the finished one (gem showing) once it can be made
+        HideUi.pocket(g, bx + 6, by + 6, PIC, PIC);
+        g.pose().pushMatrix();
+        g.pose().translate(bx + 8, by + 8);
+        g.pose().scale(3.0F, 3.0F);
+        g.item(made.isEmpty() ? tool : made, 0, 0);
+        g.pose().popMatrix();
+
+        int x = bx + COL, y = by + 6;
+        g.text(font, cut(tool.getHoverName().copy().withStyle(ChatFormatting.BOLD), BOX_W - COL - 6), x, y, NAME, true);
+        y += 14;
         Jewelry.Bonus bonus = GemBench.bonusFor(tool, gem);
         Holder<Attribute> raised = bonus == null ? null : bonus.attribute();
         boolean shown = false;
         if (GemBench.hasAttack(tool)) {
-            line(g, y, Component.translatable(Attributes.ATTACK_DAMAGE.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_DAMAGE) + 1),
+            y = line(g, y, Component.translatable(Attributes.ATTACK_DAMAGE.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_DAMAGE) + 1),
                     raised == Attributes.ATTACK_DAMAGE ? bonus : null);
-            y += 10;
-            line(g, y, Component.translatable(Attributes.ATTACK_SPEED.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_SPEED) + 4),
+            y = line(g, y, Component.translatable(Attributes.ATTACK_SPEED.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_SPEED) + 4),
                     raised == Attributes.ATTACK_SPEED ? bonus : null);
-            y += 10;
             shown |= raised == Attributes.ATTACK_DAMAGE || raised == Attributes.ATTACK_SPEED;
         }
         Tool miner = tool.get(DataComponents.TOOL);
         if (miner != null) {
-            float speed = miner.rules().stream().map(r -> r.speed().orElse(miner.defaultMiningSpeed())).max(Float::compare).orElse(miner.defaultMiningSpeed());
+            float speed = miner.defaultMiningSpeed();
+            for (Tool.Rule r : miner.rules()) speed = Math.max(speed, r.speed().orElse(speed));
             boolean mines = raised == Attributes.MINING_EFFICIENCY || raised == Attributes.BLOCK_BREAK_SPEED;
-            line(g, y, Component.translatable("gui.mechanical.gem_bench.mining_speed"), num(speed), mines ? bonus : null);
-            y += 10;
+            y = line(g, y, Component.translatable("gui.mechanical.gem_bench.mining_speed"), num(speed), mines ? bonus : null);
             shown |= mines;
         }
-        if (tool.isDamageableItem()) {
-            line(g, y, Component.translatable("gui.mechanical.gem_bench.durability"), (tool.getMaxDamage() - tool.getDamageValue()) + " / " + tool.getMaxDamage(), null);
-            y += 10;
-        }
-        if (bonus != null && !shown) { // a gain that is none of the stats above: its own line
-            line(g, y, Component.translatable(raised.value().getDescriptionId()), "", bonus);
-            y += 10;
-        }
+        if (tool.isDamageableItem())
+            y = line(g, y, Component.translatable("gui.mechanical.gem_bench.durability"), (tool.getMaxDamage() - tool.getDamageValue()) + "/" + tool.getMaxDamage(), null);
+        if (bonus != null && !shown) y = line(g, y, Component.translatable(raised.value().getDescriptionId()), "", bonus); // a gain that is none of the stats above
         Component why = GemBench.problem(tool, gem, in(CHISEL));
-        if (why != null) wrapped(g, why, x, y + 2, BOX_W - 12, BAD);
+        if (why != null) wrapped(g, why, bx + 8, Math.max(y, by + PIC + 10) + 2, BOX_W - 16, BAD);
     }
 
-    private void line(GuiGraphicsExtractor g, int y, Component label, String value, Jewelry.@Nullable Bonus bonus) {
-        int x = leftPos + BOX_X + 6;
-        g.text(font, label, x, y, TEXT, false);
-        g.text(font, value, leftPos + BOX_X + VALUE_X - font.width(value), y, TEXT, false);
-        if (bonus != null) g.text(font, GemBench.plus(bonus), leftPos + BOX_X + PLUS_X, y, GOLD, true);
+    /** One stat row in the column; returns the next row's y. */
+    private int line(GuiGraphicsExtractor g, int y, Component label, String value, Jewelry.@Nullable Bonus bonus) {
+        int x = leftPos + BOX_X + COL;
+        g.text(font, cut(label, VALUE - COL - font.width(value) - 6), x, y, TEXT, false);
+        g.text(font, value, leftPos + BOX_X + VALUE - font.width(value), y, TEXT, false);
+        if (bonus != null) g.text(font, GemBench.plus(bonus), leftPos + BOX_X + PLUS, y, GOLD, true);
+        return y + 10;
     }
 
     /** The item's own base modifier of this attribute (vanilla's tooltip adds the player's base to it). */
@@ -158,9 +164,16 @@ public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
         }
     }
 
+    /** One line no wider than {@code w}, cut with an ellipsis. */
+    private FormattedCharSequence cut(Component text, int w) {
+        if (font.width(text) <= w) return text.getVisualOrderText();
+        return net.minecraft.locale.Language.getInstance().getVisualOrder(net.minecraft.network.chat.FormattedText.composite(
+                font.substrByWidth(text, w - font.width("...")), net.minecraft.network.chat.FormattedText.of("...")));
+    }
+
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
-        g.text(font, title.copy().withStyle(ChatFormatting.BOLD), 8, 7, NAME, true);
+        g.text(font, title.copy().withStyle(ChatFormatting.BOLD), 8, 8, NAME, true);
         g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL, false);
     }
 
