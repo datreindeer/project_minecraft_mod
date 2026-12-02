@@ -129,9 +129,9 @@ def build_model(colour):
     m.box("head", "ear", -5, -4, -1, 1, 2, 2)
     m.box("head", "ear", 4, -4, -1, 1, 2, 2)
     m.part("cap", "head", (0, -5, 0))
-    m.box("cap", "cap_brim", -5.5, -2, -5.5, 11, 2, 11)
-    m.box("cap", "cap_dome", -4.5, -4, -4.5, 9, 2, 9)
-    m.box("cap", "cap_top", -2.5, -6, -2.5, 5, 2, 5)
+    m.box("cap", "cap_brim", -5, -2, -5, 10, 2, 10)  # a little over the head's width; the first cap (11 wide, 6 tall) was huge
+    m.box("cap", "cap_dome", -4, -3, -4, 8, 1, 8)
+    m.box("cap", "cap_top", -2, -4, -2, 4, 1, 4)
     for name, side in (("right_arm", -1), ("left_arm", 1)):
         m.part(name, None, (4 * side, 15, 0))
         m.limb(name, side, (-1, -1, -1, 2, 5, 2), mat=["sleeve"])

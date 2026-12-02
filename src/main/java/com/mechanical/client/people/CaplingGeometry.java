@@ -16,29 +16,29 @@ final class CaplingGeometry {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
-                .texOffs(36, 27).addBox(-3.0F, -6.0F, -2.0F, 6.0F, 6.0F, 4.0F),
+                .texOffs(40, 14).addBox(-3.0F, -6.0F, -2.0F, 6.0F, 6.0F, 4.0F),
                 PartPose.offset(0.0F, 20.0F, 0.0F));
         PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -6.0F, -4.0F, 8.0F, 6.0F, 8.0F)
-                .texOffs(40, 38).addBox(-5.0F, -4.0F, -1.0F, 1.0F, 2.0F, 2.0F)
-                .texOffs(46, 38).addBox(4.0F, -4.0F, -1.0F, 1.0F, 2.0F, 2.0F),
+                .texOffs(16, 35).addBox(-5.0F, -4.0F, -1.0F, 1.0F, 2.0F, 2.0F)
+                .texOffs(22, 35).addBox(4.0F, -4.0F, -1.0F, 1.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 14.0F, 0.0F));
         PartDefinition cap = head.addOrReplaceChild("cap", CubeListBuilder.create()
-                .texOffs(0, 14).addBox(-5.5F, -2.0F, -5.5F, 11.0F, 2.0F, 11.0F)
-                .texOffs(0, 27).addBox(-4.5F, -4.0F, -4.5F, 9.0F, 2.0F, 9.0F)
-                .texOffs(0, 38).addBox(-2.5F, -6.0F, -2.5F, 5.0F, 2.0F, 5.0F),
+                .texOffs(0, 14).addBox(-5.0F, -2.0F, -5.0F, 10.0F, 2.0F, 10.0F)
+                .texOffs(0, 26).addBox(-4.0F, -3.0F, -4.0F, 8.0F, 1.0F, 8.0F)
+                .texOffs(0, 35).addBox(-2.0F, -4.0F, -2.0F, 4.0F, 1.0F, 4.0F),
                 PartPose.offset(0.0F, -5.0F, 0.0F));
         PartDefinition right_arm = root.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(32, 38).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 5.0F, 2.0F),
+                .texOffs(44, 26).addBox(-1.0F, -1.0F, -1.0F, 2.0F, 5.0F, 2.0F),
                 PartPose.offset(-4.0F, 15.0F, 0.0F));
         PartDefinition left_arm = root.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(32, 38).mirror().addBox(-1.0F, -1.0F, -1.0F, 2.0F, 5.0F, 2.0F).mirror(false),
+                .texOffs(44, 26).mirror().addBox(-1.0F, -1.0F, -1.0F, 2.0F, 5.0F, 2.0F).mirror(false),
                 PartPose.offset(4.0F, 15.0F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(20, 38).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F),
+                .texOffs(32, 26).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F),
                 PartPose.offset(-1.5F, 20.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(20, 38).mirror().addBox(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F).mirror(false),
+                .texOffs(32, 26).mirror().addBox(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F).mirror(false),
                 PartPose.offset(1.5F, 20.0F, 0.0F));
         return LayerDefinition.create(mesh, 64, 64);
     }
