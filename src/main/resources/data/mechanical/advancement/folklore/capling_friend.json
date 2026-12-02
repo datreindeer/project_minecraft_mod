@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:folklore/capling",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:poppy"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.capling_friend.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.capling_friend.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

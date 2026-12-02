@@ -93,6 +93,12 @@ public final class Tribe {
     public static final UUID WIZARDS = UUID.fromString("a11ce5c0-0000-4000-8000-0000000b17a2");
 
     /**
+     * The Caplings (Capling): one small people for all of them. This id happens to hash to gatherers and a peaceful
+     * temperament (checked in CaplingTest), so the constructor needs no special case.
+     */
+    public static final UUID CAPLINGS = UUID.fromString("ca9110c0-0000-4000-8000-00000ca90032");
+
+    /**
      * What a tribe is best at (fixed by its id): its elders' barter leans on it (TribeSpecialties) and more of its people
      * take up that work (Settlements, Families). Toolmakers have no work role of their own: their gatherers knap.
      */
@@ -172,6 +178,7 @@ public final class Tribe {
         if (oak()) return Component.translatable("tribe.mechanical.oak_folk");
         if (WATCHERS.equals(id)) return Component.translatable("tribe.mechanical.stone_watchers");
         if (WIZARDS.equals(id)) return Component.translatable("tribe.mechanical.wizards");
+        if (CAPLINGS.equals(id)) return Component.translatable("tribe.mechanical.caplings");
         if (temperament == Temperament.TOWN) return com.mechanical.village.Towns.name(id);
         return Component.translatable("tribe.mechanical.name", Component.translatable("tribe.mechanical.totem." + totem));
     }

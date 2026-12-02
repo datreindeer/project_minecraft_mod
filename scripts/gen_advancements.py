@@ -2705,6 +2705,21 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
 ])
 
 
+# Caplings (people.Capling, docs/caplings-and-wizards-plan.md); "seen", "friend" and "spore" rows are granted from Java
+TABS["folklore"][1].extend([
+    ("capling", "root", "capling_spawn_egg", T, "Little Folk Under Caps",
+     "Meet a Capling: a knee-high forest scout in a toadstool cap. They live in bands of three to five in the woods", by_code()),
+    ("capling_friend", "capling", "minecraft:poppy", T, "A Flower for a Friend",
+     "Right-click a Capling with a flower. It hops for joy and hearts rise from its cap", by_code()),
+    ("spore_cap", "capling", "spore_cap", G, "Mind the Toadstool",
+     "Step on, poke or break a violet Spore Cap that a Capling sowed. It bursts into a cloud of Poison (Caplings are immune)", by_code()),
+    ("capling_eat", "capling", "chanterelle", T, "Fungus Feast",
+     "Watch a Capling walk to a wild mushroom, pick it and eat it. Then it sows a Spore Cap nearby", by_code()),
+    ("capling_trade", "capling_friend", "copper_coin", G, "Berries for Coins",
+     "Trade with a Capling: they buy berries, mushrooms and fruit for copper and sell their own. Hit them and they will not talk to you", by_code()),
+])
+
+
 # the magic flowers (Flora.java): only picked in bloom do they give themselves
 TABS["folklore"][1].extend([
     ("fern_flower", "root", "fern_flower", C, "Midsummer Night",

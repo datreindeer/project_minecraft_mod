@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:folklore/capling_friend",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:copper_coin"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.capling_trade.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.capling_trade.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}
