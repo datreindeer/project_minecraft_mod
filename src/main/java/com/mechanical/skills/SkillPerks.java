@@ -51,7 +51,7 @@ public final class SkillPerks {
             SLAUGHTER_BONE = perk(Skill.SLAUGHTER, "bone", 0, 100, 0.10),
             HUNT_DAMAGE = perk(Skill.HUNTING, "damage", 0.01), HUNT_ARROW = perk(Skill.HUNTING, "arrow", 0, 10, 0.20, 50, 0.40),
             HUNT_STEALTH = perk(Skill.HUNTING, "stealth", 0, 30, 0.20), HUNT_TRACKS = perk(Skill.HUNTING, "tracks", 0, 75, 1),
-            HUNT_SPOILS = perk(Skill.HUNTING, "spoils", 0, 100, 0.10),
+            HUNT_SPOILS = perk(Skill.HUNTING, "spoils", 0, 100, 0.10), HUNT_WOUNDS = perk(Skill.HUNTING, "wounds", 0.002),
             SMITH_HAMMER = perk(Skill.SMITHING, "hammer", 0.005), SMITH_INGOT = perk(Skill.SMITHING, "ingot", 0, 10, 0.10, 30, 0.20, 75, 0.30),
             SMITH_STURDY = perk(Skill.SMITHING, "sturdy", 0, 50, 0.10), SMITH_MASTER = perk(Skill.SMITHING, "master", 0, 100, 0.10),
             GOLD_FLAWLESS = perk(Skill.GOLD_SMITHING, "flawless", 0.005), GOLD_CRACK = perk(Skill.GOLD_SMITHING, "crack", 0, 10, 0.50, 75, 1),
@@ -67,7 +67,7 @@ public final class SkillPerks {
             FLETCH_DOUBLE = perk(Skill.FLETCHING, "double", 0, 100, 0.10),
             ARCHERY_DAMAGE = perk(Skill.ARCHERY, "damage", 0.005), ARCHERY_CRIT = perk(Skill.ARCHERY, "crit", 0, 10, 0.10, 50, 0.20),
             ARCHERY_RANGE = perk(Skill.ARCHERY, "range", 0, 30, 0.10), ARCHERY_KEEP = perk(Skill.ARCHERY, "keep", 0, 75, 0.25),
-            ARCHERY_PIERCE = perk(Skill.ARCHERY, "pierce", 0, 100, 0.10),
+            ARCHERY_PIERCE = perk(Skill.ARCHERY, "pierce", 0, 100, 0.10), ARCHERY_DEADEYE = perk(Skill.ARCHERY, "deadeye", 0.0005),
             MELEE_DAMAGE = perk(Skill.MELEE, "damage", 0.005), MELEE_CRIT = perk(Skill.MELEE, "crit", 0, 10, 0.10, 50, 0.20),
             MELEE_KEEP = perk(Skill.MELEE, "keep", 0, 30, 0.20), MELEE_KNOCK = perk(Skill.MELEE, "knock", 0, 75, 0.50),
             MELEE_COMBO = perk(Skill.MELEE, "combo", 0, 100, 1),
@@ -90,7 +90,7 @@ public final class SkillPerks {
             SLAUGHTER_BONE, HUNT_DAMAGE, HUNT_ARROW, HUNT_STEALTH, HUNT_TRACKS, HUNT_SPOILS, SMITH_HAMMER, SMITH_INGOT, SMITH_STURDY, SMITH_MASTER,
             GOLD_FLAWLESS, GOLD_CRACK, GOLD_CHISEL, GOLD_FINE, GOLD_MASTER, COOK_EXTRA, COOK_FILL, COOK_PERFECT, MASON_EXTRA, MASON_KEEP, MASON_DOUBLE,
             LEATHER_SAVE, LEATHER_STURDY, LEATHER_MASTER, FLETCH_EXTRA, FLETCH_POWER, FLETCH_DOUBLE, ARCHERY_DAMAGE, ARCHERY_CRIT, ARCHERY_RANGE,
-            ARCHERY_KEEP, ARCHERY_PIERCE, MELEE_DAMAGE, MELEE_CRIT, MELEE_KEEP, MELEE_KNOCK, MELEE_COMBO, DEFENSE_TOUGH, DEFENSE_SHIELD, DEFENSE_MOBS,
+            ARCHERY_KEEP, ARCHERY_PIERCE, ARCHERY_DEADEYE, HUNT_WOUNDS, MELEE_DAMAGE, MELEE_CRIT, MELEE_KEEP, MELEE_KNOCK, MELEE_COMBO, DEFENSE_TOUGH, DEFENSE_SHIELD, DEFENSE_MOBS,
             DEFENSE_ARMOR, DEFENSE_DODGE, MONSTER_DAMAGE, MONSTER_DROP, MONSTER_XP, MONSTER_RARE, MONSTER_BOSS, TRADE_STANDING, TRADE_STOCK, TRADE_GIFT,
             FAITH_GIFT, FAITH_SIGHT, FAITH_BLESS, HUSBAND_FEED, HUSBAND_TWINS, HUSBAND_GROW, HUSBAND_STRONG, HERB_EXTRA, HERB_REMEDY, HERB_STRONG);
 
