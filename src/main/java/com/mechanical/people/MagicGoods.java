@@ -26,6 +26,8 @@ public final class MagicGoods {
     public static final DeferredItem<Item> SUPERIOR_ARCANE_DUST = ITEMS.registerSimpleItem("superior_arcane_dust", p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<Item> STARFALL_SHARD = ITEMS.registerSimpleItem("starfall_shard", p -> p.rarity(Rarity.UNCOMMON));
 
+    /** Butchered from the Ember Enderman (folklore.EmberEnderman); cut on the Lapidary Wheel, with no grit, into the Seer's Eye. */
+    public static final DeferredItem<Item> UNCUT_SEERS_EYE = gem("uncut_seers_eye");
     public static final DeferredItem<Item> SEERS_EYE = gem("seers_eye");
     public static final DeferredItem<Item> EMBERHEART = gem("emberheart");
     public static final DeferredItem<Item> DAWNSTONE = gem("dawnstone");

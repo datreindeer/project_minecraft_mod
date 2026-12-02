@@ -50,6 +50,13 @@ public final class MonsterCarcassTest {
         int dust = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zombie.getBoundingBox().inflate(4)).stream()
                 .filter(i -> i.getItem().is(com.mechanical.people.MagicGoods.ARCANE_DUST.get())).mapToInt(i -> i.getItem().getCount()).sum();
         h.assertTrue(dust >= 12, "butchered Endermen give Arcane Dust: " + dust);
+        // the Ember Enderman's body: an Uncut Seer's Eye 50% and 1-2 Superior Arcane Dust 75% a body, so 40 bodies give plenty
+        var ember = com.mechanical.folklore.Beings.EMBER_ENDERMAN.get();
+        for (int i = 0; i < 40; i++) Butchery.dropInner(h.getLevel(), zombie, ember, 1.0F, false, false, false, false);
+        var dropped = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zombie.getBoundingBox().inflate(4));
+        int eyes = dropped.stream().filter(i -> i.getItem().is(com.mechanical.people.MagicGoods.UNCUT_SEERS_EYE.get())).mapToInt(i -> i.getItem().getCount()).sum();
+        int superior = dropped.stream().filter(i -> i.getItem().is(com.mechanical.people.MagicGoods.SUPERIOR_ARCANE_DUST.get())).mapToInt(i -> i.getItem().getCount()).sum();
+        h.assertTrue(eyes >= 8 && eyes <= 32 && superior >= 20, "butchered Ember Endermen give Uncut Seer's Eyes and Superior Arcane Dust: " + eyes + ", " + superior);
         zombie.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(player), 1000);
         h.runAfterDelay(60, () -> {
             h.assertTrue(!h.getLevel().getEntitiesOfClass(CarcassEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2))).inflate(4)).isEmpty(), "a zombie killed by a player leaves a carcass");

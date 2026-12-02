@@ -82,6 +82,7 @@ public final class BeingsTest {
         TESTS.put("folklore_dune_wraith", BeingsTest::duneWraith);
         TESTS.put("folklore_wisp", BeingsTest::wisp);
         TESTS.put("folklore_bergsra", BeingsTest::bergsra);
+        TESTS.put("folklore_ember_enderman", BeingsTest::emberEnderman);
         TESTS.forEach((name, fn) -> TEST_FUNCTIONS.register(name, () -> fn));
     }
 
@@ -337,6 +338,33 @@ public final class BeingsTest {
             h.assertFalse(com.mechanical.Thaw.storm(level), "no storm in the test world");
             h.succeedWhen(() -> h.assertTrue(g2.isRemoved(), "the giant leaves with the storm"));
         });
+    }
+
+    /**
+     * The Ember Enderman: three times an Enderman's health and harder blows, spawns only on Overworld nights under open sky
+     * (in every Overworld biome's spawn list), and its body is butchered for the Uncut Seer's Eye and Superior Arcane Dust
+     * (the counts are checked in MonsterCarcassTest).
+     */
+    private static void emberEnderman(GameTestHelper h) {
+        floor(h);
+        ServerLevel level = h.getLevel();
+        EmberEnderman ember = spawn(h, Beings.EMBER_ENDERMAN.get(), new Vec3(8.5, 1, 8.5));
+        var enderman = net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(net.minecraft.world.entity.EntityTypes.ENDERMAN);
+        var hp = net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH;
+        h.assertTrue(ember.getMaxHealth() == 3 * enderman.getValue(hp) && ember.getHealth() == ember.getMaxHealth(),
+                "three times an Enderman's health: " + ember.getMaxHealth());
+        h.assertTrue(ember.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)
+                > enderman.getValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE), "it hits harder than an Enderman");
+        h.assertTrue(EmberEnderman.rule(true, true, true) && !EmberEnderman.rule(false, true, true) && !EmberEnderman.rule(true, false, true)
+                && !EmberEnderman.rule(true, true, false), "only Overworld nights under open sky");
+        h.assertTrue(spawnsIn(level, Biomes.PLAINS, Beings.EMBER_ENDERMAN.get()) && spawnsIn(level, Biomes.TAIGA, Beings.EMBER_ENDERMAN.get())
+                && !spawnsIn(level, Biomes.NETHER_WASTES, Beings.EMBER_ENDERMAN.get()), "in the Overworld biomes, not the Nether");
+        var drops = com.mechanical.Butchery.yieldFor(Beings.EMBER_ENDERMAN.get()).inner().stream().map(e -> e.item().get()).toList();
+        h.assertTrue(com.mechanical.Butchery.leavesCarcass(ember) && drops.contains(com.mechanical.people.MagicGoods.UNCUT_SEERS_EYE.get())
+                && drops.contains(com.mechanical.people.MagicGoods.SUPERIOR_ARCANE_DUST.get()), "its body gives the eye and the superior dust");
+        ember.kill(level);
+        h.succeedWhen(() -> h.assertTrue(!level.getEntitiesOfClass(com.mechanical.CarcassEntity.class,
+                new AABB(h.absolutePos(new BlockPos(8, 1, 8))).inflate(6)).isEmpty(), "a killed Ember Enderman leaves a body"));
     }
 
     // ---------------------------------------------------------------- Bergtagen

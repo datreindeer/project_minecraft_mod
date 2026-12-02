@@ -4,6 +4,7 @@ textures (hand-drawn pixel grids below), item models and item definitions, and l
 Run: python scripts/gen_magic_goods.py
 """
 import json
+import math
 from pathlib import Path
 
 from PIL import Image
@@ -15,7 +16,7 @@ M = "mechanical:"
 NAMES = {"arcane_dust": "Arcane Dust", "starfall_shard": "Starfall Shard", "seers_eye": "Seer's Eye", "emberheart": "Emberheart",
          "dawnstone": "Dawnstone", "nightglass": "Nightglass", "rune_of_flame": "Rune of Flame", "rune_of_frost": "Rune of Frost",
          "rune_of_light": "Rune of Light", "rune_of_ward": "Rune of Ward",
-         "superior_arcane_dust": "Superior Arcane Dust", "runed_core": "Runed Core",
+         "superior_arcane_dust": "Superior Arcane Dust", "runed_core": "Runed Core", "uncut_seers_eye": "Uncut Seer's Eye",
          "atlas_charm": "Atlas Charm"}
 TOOLTIPS = {"tooltip.mechanical.atlas_charm.minimap": "Worn as a charm: a minimap of the land you have explored",
             "tooltip.mechanical.atlas_charm.reach": "Your map fills in twice as far round you"}
@@ -148,6 +149,28 @@ SPRITES["seers_eye"] = ({
     "...oomdddddoo...",
     ".....oooooo.....",
     "................",
+    "................",
+    "................"])
+
+# the Ember Enderman's eye before the Lapidary Wheel: a rough, lumpy stone, milky clouds over the blue, the iris only a
+# dim shape deep inside (the cut Seer's Eye above shows it clear)
+SPRITES["uncut_seers_eye"] = ({
+    "o": (14, 20, 44), "O": (34, 48, 84), "d": (56, 74, 116), "m": (88, 108, 150), "l": (132, 150, 186),
+    "c": (170, 182, 208), "C": (208, 216, 232), "i": (48, 74, 128), "k": (78, 118, 168), "p": (30, 42, 78)}, [
+    "................",
+    "................",
+    "......ooo.......",
+    "....ooOdOoo.....",
+    "...oOdmlcmOo....",
+    "..oOmlCcmmdOo...",
+    "..oOlcmiikmdOo..",
+    ".oOdmikppimddo..",
+    ".oOmcikppkmddOo.",
+    ".oOdmlmiikmdOo..",
+    "..oOmmcCmmdOo...",
+    "..ooOddmmdOoo...",
+    "....oOOddOo.....",
+    ".....oooooo.....",
     "................",
     "................"])
 
@@ -297,6 +320,49 @@ def pictures():
     return {n: draw(*v) for n, v in SPRITES.items()}
 
 
+# the Runed Core is animated (user request): its purple and ember glow breathe on their own rhythms (purple once a loop,
+# ember twice) and the two sparks twinkle out and back, half a loop apart. Frame 0 is the static sprite above.
+CORE_FRAMES, CORE_FRAMETIME = 8, 6  # 48 ticks a loop, frames blended (interpolate)
+PURPLE, EMBER, HALO = set("pPq"), set("eEy"), set("ab")
+SPARK_ARMS = {"q": [(1, 2), (3, 2), (2, 1), (2, 3)], "y": [(12, 13), (14, 13), (13, 12), (13, 14)]}  # round each spark's centre
+
+
+def core_frames():
+    palette, rows = SPRITES["runed_core"]
+    stone = palette["m"]
+    frames = []
+    for t in range(CORE_FRAMES):
+        purple = 1 - 0.45 * math.sin(math.pi * t / CORE_FRAMES) ** 2
+        ember = 1 - 0.45 * math.sin(2 * math.pi * t / CORE_FRAMES) ** 2
+        im = draw(palette, rows)
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                hue = palette.get(ch)
+                if ch in PURPLE or ch in EMBER:
+                    f = purple if ch in PURPLE else ember
+                    im.putpixel((x, y), tuple(round(s + (c - s) * f) for s, c in zip(stone, hue[:3])) + (255,))
+                elif ch in HALO:
+                    f = purple if ch == "a" else ember
+                    im.putpixel((x, y), (*hue[:3], round(hue[3] * f)))
+        # the sparks twinkle out in turn: the purple one (top left) mid-loop, the ember one (bottom right) at a quarter and three
+        for spark, turns in (("q", 1), ("y", 2)):
+            w = math.cos(2 * math.pi * turns * t / CORE_FRAMES)
+            arms = SPARK_ARMS[spark]
+            if w < -0.2:  # out: arms gone, the centre a faint glint
+                for x, y in arms:
+                    im.putpixel((x, y), (0, 0, 0, 0))
+            elif w < 0.5:  # waning: arms half-clear
+                for x, y in arms:
+                    r, g, b, a = im.getpixel((x, y))
+                    im.putpixel((x, y), (r, g, b, a // 2))
+        frames.append(im)
+    assert frames[0].tobytes() == draw(palette, rows).tobytes(), "frame 0 must be the static Runed Core"
+    strip = Image.new("RGBA", (16, 16 * CORE_FRAMES))
+    for i, f in enumerate(frames):
+        strip.paste(f, (0, 16 * i))
+    return strip
+
+
 def write(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
@@ -305,7 +371,11 @@ def write(path, obj):
 if __name__ == "__main__":
     for name, im in pictures().items():
         (A / "textures/item").mkdir(parents=True, exist_ok=True)
-        im.save(A / f"textures/item/{name}.png")
+        if name == "runed_core":
+            core_frames().save(A / f"textures/item/{name}.png")
+            write(A / f"textures/item/{name}.png.mcmeta", {"animation": {"frametime": CORE_FRAMETIME, "interpolate": True}})
+        else:
+            im.save(A / f"textures/item/{name}.png")
         write(A / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": M + "item/" + name}})
         write(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": M + "item/" + name}})
     path = A / "lang/en_us.json"

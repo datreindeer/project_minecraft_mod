@@ -43,6 +43,12 @@ class ReviveMateGoal extends Goal {
         return target != null;
     }
 
+    // tick() counts mob.tickCount; ticked every other tick, a mob with an odd id never hit "% 10 == 0" and never walked over
+    @Override
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
+
     @Override
     public void start() {
         held = 0;

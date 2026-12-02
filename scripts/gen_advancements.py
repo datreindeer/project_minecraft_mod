@@ -2483,7 +2483,7 @@ GROUP_INFO = {  # id -> (icon, title, description)
     "birds": ("minecraft:feather", "Fowl", "Pluck and butcher game birds"),
     "more_game": ("game_meat_scraps", "More Game", "Butcher the rest of the wild"),
 }
-CHALLENGE = {"elkwight", "tiger", "saltwater_crocodile", "giant_deer", "cave_lion", "brown_bear", "polar_bear", "snow_leopard", "siberian_tiger", "woolly_mammoth", "woolly_rhino", "walrus", "cave_bear", "troll", "lindworm", "wisent"}
+CHALLENGE = {"ember_enderman", "elkwight", "tiger", "saltwater_crocodile", "giant_deer", "cave_lion", "brown_bear", "polar_bear", "snow_leopard", "siberian_tiger", "woolly_mammoth", "woolly_rhino", "walrus", "cave_bear", "troll", "lindworm", "wisent"}
 
 
 def _args(src, start):
@@ -2676,8 +2676,13 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "Sell something to a Wizard: he buys magic goods, flawless gems and finds from the Rift", by_code()),
     ("arcane_dust", "wizard", "arcane_dust", G, "A Pinch of Magic",
      "Hold Arcane Dust or a Starfall Shard, the first raw stuff of magic. Butcher an Enderman for the dust, or buy it from a Wizard", has("arcane_dust", "starfall_shard")),
-    ("superior_arcane_dust", "arcane_dust", "superior_arcane_dust", G, "Embers of Magic",
-     "Hold Superior Arcane Dust, the ember-orange dust of a rarer Enderman", has("superior_arcane_dust")),
+    ("ember_enderman", "arcane_dust", "ember_enderman_spawn_egg", C, "Embers in the Dark",
+     "Kill an Ember Enderman: a rare horned Enderman with burning eyes that walks the Overworld on open ground at night. It growls before it strikes",
+     killed({"minecraft:entity_type": "mechanical:ember_enderman"})),
+    ("superior_arcane_dust", "ember_enderman", "superior_arcane_dust", G, "Embers of Magic",
+     "Hold Superior Arcane Dust, the ember-orange dust you butcher from an Ember Enderman's body", has("superior_arcane_dust")),
+    ("seers_eye_cut", "ember_enderman", "seers_eye", G, "The Eye Opens",
+     "Butcher an Uncut Seer's Eye from an Ember Enderman and cut it on a Lapidary Wheel: four passes, no grit needed", has("seers_eye")),
     ("runed_core", "superior_arcane_dust", "runed_core", C, "Heart of Runes",
      "Craft a Runed Core: a Runed Shard from the Rift in the middle, Arcane Dust above and below, Superior Arcane Dust left and right", has("runed_core")),
     ("atlas_charm", "runed_core", "atlas_charm", G, "The Whole Map in Your Pocket",

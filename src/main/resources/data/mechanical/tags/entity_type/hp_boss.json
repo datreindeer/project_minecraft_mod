@@ -3,6 +3,7 @@
   "values": [
     {"id": "mechanical:surt", "required": false},
     {"id": "mechanical:frost_giant", "required": false},
+    {"id": "mechanical:ember_enderman", "required": false},
     {"id": "mechanical:sunless_one", "required": false},
     {"id": "mechanical:gatewarden", "required": false},
     {"id": "mechanical:giant_deer", "required": false},

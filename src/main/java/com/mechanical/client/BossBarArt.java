@@ -64,6 +64,7 @@ final class BossBarArt {
         String key = name.getContents() instanceof TranslatableContents t ? t.getKey() : "";
         return switch (key.substring(key.lastIndexOf('.') + 1)) {
             case "surt" -> Look.SURT;
+            case "ember_enderman" -> Look.SURT; // shortcut: shares Surt's fire bar, give it its own art in gen_boss_bars.py later
             case "frost_giant" -> Look.FROST;
             case "sunless_one" -> Look.SUNLESS;
             case "gatewarden" -> Look.GATE;

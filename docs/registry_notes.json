@@ -11296,7 +11296,7 @@
     "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Bryts ur [[meteorite]] i en [[structure:meteor_crater]] med Steel Pickaxe; säljs också av trollkarlar."
   },
   "seers_eye": {
-    "text": "Seer's Eye: en ögonformad blå magisk ädelsten med iris och pupill som tycks titta tillbaka. Säljs av trollkarlar; ingen användning än."
+    "text": "Seer's Eye: det slipade siarögat, en magisk ädelsten. Slipas av ett [[uncut_seers_eye]] på **Lapidary Wheel** (ingen grit). Trollkarlarnas tredje uppdrag vill ha det. Säljs och köps än så länge av trollkarlar."
   },
   "emberheart": {
     "text": "Emberheart: en hjärtformad rödorange magisk ädelsten med en glödande kärna, alltid varm. Säljs av trollkarlar; ingen användning än."
@@ -11329,10 +11329,19 @@
     "text": "Spore Cap: en violett giftsvamp med gula prickar som Caplings sår. Går man på den, slår på den eller bryter den brister den i ett giftmoln (Poison i 5 s, radie 2,5 som krymper under 6 s) som drabbar alla varelser utom Caplings. Sprider sig inte själv. Ger sig själv när den bryts (advancement Mind the Toadstool)."
   },
   "superior_arcane_dust": {
-    "text": "Superior Arcane Dust: ember-orange [[arcane_dust]], sällsynt. Ska släppas av den sällsynta Ember Enderman (kommer senare); tills vidare bara i creative. Ingrediens i [[runed_core]]. Trollkarlar köper den."
+    "text": "Superior Arcane Dust: ember-orange [[arcane_dust]], sällsynt. Styckas ur [[entity:ember_enderman]] (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Ingrediens i [[runed_core]]. Trollkarlar köper den."
   },
   "runed_core": {
-    "text": "Runed Core: en [[runed_shard]] bunden med båda stofttyperna. Crafting Table: Runed Shard i mitten, **Arcane Dust** över och under, **Superior Arcane Dust** till vänster och höger. Inlämning i trollkarlarnas fjärde uppdrag (kommer) och används senare till magi. Trollkarlar köper den för 2 Gold Coin."
+    "text": "Runed Core: en [[runed_shard]] bunden med båda stofttyperna; det lila och orange skenet pulserar. Crafting Table: Runed Shard i mitten, **Arcane Dust** över och under, **Superior Arcane Dust** till vänster och höger. Inlämning i trollkarlarnas fjärde uppdrag (kommer) och används senare till magi. Trollkarlar köper den för 2 Gold Coin."
+  },
+  "uncut_seers_eye": {
+    "text": "Uncut Seer's Eye: ett grovt, grumligt blått stenöga. Styckas ur [[entity:ember_enderman]] (50 % per kropp). Skärs på **Lapidary Wheel** utan grit: högerklicka 4 gånger med det, så blir det en [[seers_eye]]."
+  },
+  "entity:ember_enderman": {
+    "text": "Ember Enderman: en sällsynt miniboss (boss bar), en förkolnad Enderman med glödande horn, orange ögon och lavasprickor. Bara i Overworld, på natten under öppen himmel, aldrig två inom 128 block. 120 hp (3x Enderman), 12 i skada, sätter eld på den den slår, teleporterar med orange glöd. Morrar och sprakar en stund innan den anfaller en spelare inom 20 block. Kroppen styckas: 50 % [[uncut_seers_eye]], 75 % 1–2 [[superior_arcane_dust]], 80 % 1–2 Ender Pearl."
+  },
+  "ember_enderman_spawn_egg": {
+    "text": "Skapar en [[entity:ember_enderman]] (kreativt)."
   },
   "meteorite": {
     "text": "Meteorite: en nedfallen stjärna av mörk, smält sten med järnblänk, tumavtrycksgropar och svagt lysande blå stjärnstänk (ljus 4). Ligger halvt begravd mitt i en [[structure:meteor_crater]]. Kräver **Steel Pickaxe** eller bättre (järn och sämre bryter den utan att något faller ut). Ger 1–2 [[starfall_shard]], fler med Fortune; Silk Touch ger blocket."

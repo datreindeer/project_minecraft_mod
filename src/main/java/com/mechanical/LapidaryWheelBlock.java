@@ -33,7 +33,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Hand-cranked grinding wheel for cutting Rough gems ({@link Gemstones}). Right-click with an abrasive loads it (one item
  * = {@link #PER_GRIT} gems, a different grit replaces the old); right-click with a Rough gem {@link #PASSES} times cuts it.
  * The grit must be at least as hard as the gem; only just hard enough, it may crack it into a Flawed gem. An empty hand
- * shows what is loaded. Everything lives in the block state, so no block entity.
+ * shows what is loaded. Magic stones ({@link #magicCut}) need no grit: the passes alone cut them. Everything lives in the
+ * block state, so no block entity.
  */
 public class LapidaryWheelBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -80,7 +81,7 @@ public class LapidaryWheelBlock extends Block {
             if (level instanceof ServerLevel server) addGrit(server, pos, state, player, stack);
             return InteractionResult.SUCCESS;
         }
-        if (Gemstones.hardness(stack) > 0) {
+        if (Gemstones.hardness(stack) > 0 || !magicCut(stack).isEmpty()) {
             if (level instanceof ServerLevel server) grind(server, pos, state, player, stack);
             return InteractionResult.SUCCESS;
         }
@@ -115,13 +116,19 @@ public class LapidaryWheelBlock extends Block {
         player.sendOverlayMessage(Component.translatable("message.mechanical.lapidary.loaded", gritName(tier), charges));
     }
 
+    /** A magic stone cut without grit (docs/wizard-quest-plan.md): the Uncut Seer's Eye becomes the Seer's Eye; else empty. */
+    static ItemStack magicCut(ItemStack rough) {
+        return rough.is(com.mechanical.people.MagicGoods.UNCUT_SEERS_EYE.get()) ? new ItemStack(com.mechanical.people.MagicGoods.SEERS_EYE.get()) : ItemStack.EMPTY;
+    }
+
     static void grind(ServerLevel level, BlockPos pos, BlockState state, Player player, ItemStack rough) {
         int grit = state.getValue(GRIT), hard = Gemstones.hardness(rough);
-        if (grit == 0 || state.getValue(CHARGES) == 0) {
+        ItemStack magic = magicCut(rough);
+        if (magic.isEmpty() && (grit == 0 || state.getValue(CHARGES) == 0)) {
             player.sendOverlayMessage(Component.translatable("message.mechanical.lapidary.empty"));
             return;
         }
-        if (grit < hard) {
+        if (magic.isEmpty() && grit < hard) {
             player.sendOverlayMessage(Component.translatable("message.mechanical.lapidary.too_hard", rough.getHoverName(), gritName(hard)));
             return;
         }
@@ -131,6 +138,16 @@ public class LapidaryWheelBlock extends Block {
         if (progress < PASSES) {
             level.setBlockAndUpdate(pos, state.setValue(PROGRESS, progress));
             player.sendOverlayMessage(Component.translatable("message.mechanical.lapidary.grinding", progress, PASSES));
+            return;
+        }
+        if (!magic.isEmpty()) { // no grit used: the loaded grit, if any, is left as it was
+            rough.consume(1, player);
+            level.setBlockAndUpdate(pos, state.setValue(PROGRESS, 0));
+            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.2F, 1.2F);
+            level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 12, 0.3, 0.3, 0.3, 0.02);
+            player.sendOverlayMessage(Component.translatable("message.mechanical.lapidary.cut", magic.getHoverName()));
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) Skills.addXp(sp, Skill.GOLD_SMITHING, 100);
+            player.getInventory().placeItemBackInInventory(magic, net.minecraft.util.Prediction.SERVER_ONLY);
             return;
         }
         ItemStack out = Gemstones.cut(rough, grit, level.getRandom(), SkillPerks.GOLD_FLAWLESS.value(player) + SkillPerks.GOLD_FINE.value(player), SkillPerks.GOLD_CRACK.value(player));
