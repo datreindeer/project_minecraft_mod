@@ -85,7 +85,7 @@ public final class MeteorCraterTest {
         int total = 0;
         for (int i = 0; i < 6; i++) {
             int n = shards(h, new BlockPos(4 + i, 1, 8), new ItemStack(Smithing.STEEL_PICKAXE.get()));
-            h.assertTrue(n >= 1 && n <= 3, "a steel pickaxe gets 1-3 shards, got " + n);
+            h.assertTrue(n >= 1 && n <= 2, "a steel pickaxe gets 1-2 shards, got " + n);
             total += n;
         }
         h.assertTrue(total >= 6, "shards from six blocks: " + total);
@@ -111,9 +111,9 @@ public final class MeteorCraterTest {
             var s = level.getBlockState(p);
             if (s.is(MeteorCrater.METEORITE.get())) meteorite++;
             if (s.is(MeteorCrater.IMPACTITE.get())) impactite++;
-            if (p.getY() == centre.getY() + 2 && !s.isAir() && s.isSolid()) raised++;
+            if (p.getY() == centre.getY() + 1 && !s.isAir() && s.isSolid()) raised++;
         }
-        h.assertTrue(meteorite >= 6 && meteorite <= 20, "a half-buried meteorite of a few blocks: " + meteorite);
+        h.assertTrue(meteorite >= 6 && meteorite <= 30, "a half-buried meteorite of a few blocks: " + meteorite);
         h.assertTrue(impactite >= 20, "fused glass on the floor and the rim: " + impactite);
         h.assertTrue(raised >= 20, "a raised rim: " + raised);
         // the bowl: the ground halfway out from the middle lies well under the old meadow

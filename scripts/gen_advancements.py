@@ -1788,7 +1788,7 @@ TABS["steel_age"][1].extend([
      "Find a Meteor Crater: a scorched bowl with a rim of fused black glass and a glowing Meteorite in the middle. "
      "They are rare, out on open plains, steppe, desert and tundra, far from villages", visit("meteor_crater")),
     ("starfall_shard", "meteor_crater", "starfall_shard", C, "Starfall",
-     "Break a Meteorite with a Steel Pickaxe (anything less breaks it for nothing): 1-3 Starfall Shards, more with Fortune",
+     "Break a Meteorite with a Steel Pickaxe (anything less breaks it for nothing): 1-2 Starfall Shards, more with Fortune",
      has("starfall_shard")),
 ])
 # the Steel Crossbow and its bolts (Smithing.java, gen_crossbows.py)

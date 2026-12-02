@@ -385,11 +385,13 @@ blåst), **White Heat** (1450°). Test: `high_furnace_shape`, `high_furnace_heat
 - **Meteor Crater** (struktur `mechanical:meteor_crater`, `worldgen/MeteorCrater.java`, `scripts/gen_meteor_crater.py`):
   en skål sprängd ner i marken, radie 7–12 och 4–6 djup, kanten vinglar runt så den aldrig blir en ren cirkel.
   Materialen ligger i fläckar, aldrig block för block: en grå botten av krossad sten (Tuff, Gravel, lite Smooth
-  Basalt), en svedd ring av Impactite och Blackstone runt stenen, glasstrimmor av Impactite längs nedslagsstrålarna,
-  bränd jord och grus högre upp på väggarna, och en upphöjd kant (2–3 block, här och där en uppstående häll) av
-  Impactite med grå sten emellan. Utanför ett täcke av grus och bränd jord som glesnar, 5–8 strålar som når längre,
-  enstaka block av kantsten (ibland två höga) och lösa stenar (Loose Stone / Coastal Basalt); gräs närmast blir Coarse
-  Dirt, träd och växter i skålen är bortblåsta. Snö lägger sig på den som på annan mark i kalla trakter.
+  Basalt), en smält ring av Impactite och Blackstone runt stenen, glasstrimmor och fläckar av Impactite på innerväggen
+  (längs nedslagsstrålarna och där smältan samlats), bränd jord och grus högre upp. Kanten är en låg, jämn vall (1–2
+  block) av uppriven jord, grus och grå sten som planar ut till noll; utanför bara ytbyte: fläckar av grus och bränd
+  jord som glesnar ut i gräset, 5–8 strålar som når längre, enstaka block och lösa stenar (Loose Stone / Coastal
+  Basalt). Inga jordtrappor: upphöjda kolumner byggs av jord med markens eget ytblock överst. Grottor som öppnar sig i
+  skålen eller under kanten fylls igen (luft upp till 6 block under ytan packas med Tuff/Dirt, och en grottmynning
+  fylls upp till kraterns nivå). Träd och växter i skålen är bortblåsta; snö lägger sig på den i kalla trakter.
 - **Placering:** random_spread, spacing 44 chunks / separation 18, och bara på torr, plan mark (±4 block under skålen,
   ±6 under täcket) över havsnivå + 5: i testvärlden låg närmaste krater 300–3600 block bort (snitt runt 1800) från en slumpad punkt. Biomer: plains, sunflower plains, snowy
   plains, ice spikes, desert, savanna (+ plateau), badlands, Mammoth Steppe, Chalk Downs, Gypsum Flats, Hazel Meadow,
@@ -399,12 +401,12 @@ blåst), **White Heat** (1450°). Test: `high_furnace_shape`, `high_furnace_heat
 - **Kartan:** kratern blir en plats (`meteor_crater`) när dess chunk laddas och syns på kartan (M) och webbkartan när
   den ligger i utforskad mark (spelarens 6-chunks-radie, alltså inom ungefär 100 block). Egen ikon: en skål med kant, en
   lysande sten och ett stjärnspår; egen rad i förklaringen ("Meteor Craters").
-- **Meteorite** (block): mörk smält järnsten med lysande blå stjärnstänk (ljus 3, stänken lyser i mörker). Kräver
+- **Meteorite** (block): mörk smält järnsten med lysande blå stjärnstänk (ljus 4, stänken lyser i mörker). Kräver
   **Steel Pickaxe** eller bättre (`#minecraft:needs_diamond_tool`, stålverktygens nivå; järn och sämre bryter den utan
-  att något faller ut). Ger **1–3 Starfall Shard** (Fortune: ore_drops), Silk Touch ger blocket. En krater har en
-  halvt begravd klump på 8–9 Meteorite (uppmätt i tre kratrar), alltså runt 16–18 skärvor: nog för trollkarlsordens uppgift (8) med marginal.
+  att något faller ut). Ger **1–2 Starfall Shard** (Fortune: ore_drops), Silk Touch ger blocket. En krater har en
+  halvt begravd klump på 13–19 Meteorite (uppmätt i fyra kratrar; nedre halvan är smält till Impactite), alltså runt 20–28 skärvor: nog för trollkarlsordens uppgift (8) med marginal.
 - **Impactite** (block): svartgrönt nedslagsglas med flytband och gasblåsor. Hacka, ger sig själv.
 - Advancements (Stålålderns flik, efter Steelsmith): **Where a Star Fell** (gå in i en Meteor Crater), **Starfall**
   (challenge: få en Starfall Shard).
-- Test `meteorite_mining` (järnhacka: inget; stålhacka: 1–3 skärvor) och `meteor_crater` (skål, kant, Impactite och
+- Test `meteorite_mining` (järnhacka: inget; stålhacka: 1–2 skärvor) och `meteor_crater` (skål, kant, Impactite och
   meteorit byggs).

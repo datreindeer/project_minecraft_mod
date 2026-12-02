@@ -3,7 +3,7 @@ blockstates, models, loot tables, tags, the structure + structure set + biome ta
 
 Meteorite: dark fused iron-flecked stone with thumbprint pits and faint glowing starfall specks (an emissive overlay,
 like the Rift's glowing blocks); needs a steel pickaxe (#minecraft:needs_diamond_tool, the steel tools' tier) and drops
-1-3 Starfall Shards (Fortune helps, Silk Touch gives the block). Impactite: rock melted to black-green glass by the blast.
+1-2 Starfall Shards (Fortune helps, Silk Touch gives the block). Impactite: rock melted to black-green glass by the blast.
 
 Generator order: any time before gen_block_items.py, gen_heightmap.py, gen_advancements.py, gen_loot_format.py.
 Run: python scripts/gen_meteor_crater.py [contact_sheet.png]"""
@@ -192,7 +192,7 @@ def main():
         "pools": [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
             {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": M + "meteorite"},
             {"type": "minecraft:item", "name": M + "starfall_shard", "modifier": [
-                {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}},
+                {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}},
                 {"type": "minecraft:apply_bonus", "enchantment": "minecraft:fortune", "formula": "minecraft:ore_drops"},
                 {"type": "minecraft:explosion_decay"}]}]}]}],
         "random_sequence": M + "blocks/meteorite"})

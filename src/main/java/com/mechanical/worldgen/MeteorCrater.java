@@ -57,10 +57,10 @@ public final class MeteorCrater extends Structure {
     private static final int KEEP_AWAY = 10;
     private static final List<String> OTHERS = List.of("tribe_village", "ancient_oak", "elkwight_ruin");
 
-    /** The fallen star: dark fused iron-flecked stone with faint glowing specks. Needs a steel pickaxe; drops 1-3 Starfall Shards. */
+    /** The fallen star: dark fused iron-flecked stone with faint glowing specks. Needs a steel pickaxe; drops 1-2 Starfall Shards. */
     public static final DeferredBlock<Block> METEORITE = Mechanical.BLOCKS.registerSimpleBlock("meteorite", p -> p
             .mapColor(MapColor.COLOR_BLACK).strength(6.0F, 12.0F).requiresCorrectToolForDrops().sound(SoundType.ANCIENT_DEBRIS)
-            .lightLevel(s -> 3));
+            .lightLevel(s -> 4));
     /** Rock the impact melted to a black-green glass: the crater floor's streaks and the rim. */
     public static final DeferredBlock<Block> IMPACTITE = Mechanical.BLOCKS.registerSimpleBlock("impactite", p -> p
             .mapColor(MapColor.TERRACOTTA_BLACK).strength(2.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.TUFF));
@@ -200,15 +200,15 @@ public final class MeteorCrater extends Structure {
             this.radius = radius;
             RandomSource r = RandomSource.create(seed);
             depth = Math.round(radius * 0.42F) + 1;
-            rim = 1.7 + radius * 0.11;
+            rim = 1.0 + radius * 0.05;
             for (int i = 0; i < 3; i++) phase[i] = r.nextDouble() * Math.PI * 2;
             rays = new double[5 + r.nextInt(4)];
             for (int i = 0; i < rays.length; i++) rays[i] = (i + r.nextDouble() * 0.6) * Math.PI * 2 / rays.length;
             mx = (r.nextDouble() - 0.5) * 1.2;
             mz = (r.nextDouble() - 0.5) * 1.2;
-            rx = 1.6 + r.nextDouble() * 0.35;
-            rz = 1.6 + r.nextDouble() * 0.35;
-            ry = 1.35 + r.nextDouble() * 0.2;
+            rx = 1.55 + r.nextDouble() * 0.25;
+            rz = 1.55 + r.nextDouble() * 0.25;
+            ry = 1.3 + r.nextDouble() * 0.15;
         }
 
         /** Distance from the centre in crater radii, the rim wobbling round so it is never a clean circle. */
@@ -228,10 +228,11 @@ public final class MeteorCrater extends Structure {
             return best;
         }
 
-        /** The new surface height relative to the ground, by crater radii: bowl, rim crest, the blanket falling away. */
+        /** The new surface height relative to the ground, by crater radii: the bowl, a low lip, falling smoothly to nothing. */
         double profile(double t) {
             if (t < 1) return -depth + (depth + rim) * Math.pow(t, 2.3);
-            return t < 2 ? rim * Math.pow(2 - t, 2.6) : 0;
+            double f = Mth.clamp((t - 1) / 0.45, 0, 1);
+            return rim * (1 - f * f * (3 - 2 * f));
         }
 
         /** 0..1, the same for the same column and salt. */
@@ -305,15 +306,21 @@ public final class MeteorCrater extends Structure {
             int cy = c.getY();
             if (t < 1.9) {
                 double h = profile(t);
-                if (t >= 0.95 && t < 1.12 && patch(x, z, 2, 3) > 0.78) h += 1; // a torn crest: here and there a slab of rock stands up
-                // the bowl is cut level from the centre's height; out from the rim it piles onto the land as it is
+                // the bowl is cut level from the centre's height; out from the rim it follows the land as it is, except
+                // where the land drops into a hole (a cave mouth): that is filled up to the crater's level and closed
+                int base = ground < cy - 5 && t < 1.6 ? cy : ground; // the ground under the crater varies by 4-6 at most, so lower is a hole
                 double blend = Mth.clamp((t - 0.75) / 0.25, 0, 1);
-                int target = (int) Math.floor(Mth.lerp(blend, cy + h, ground + h) + 0.5 + (hash(x, z, 4) - 0.5) * 0.6);
-                if (t >= 1 && target < ground) target = ground;
+                int target = (int) Math.floor(Mth.lerp(blend, cy + h, base + h) + 0.5);
+                if (t >= 1 && target < base) target = base;
                 for (int y = target + 1; y <= Math.max(ground, target) + 1; y++) set(level, p.set(x, y, z), Blocks.AIR.defaultBlockState());
                 for (int y = ground + 1; y <= target; y++) set(level, p.set(x, y, z), fill(x, y, z, t));
-                // the surface and two blocks under it: scorched, fused and broken
-                for (int d = 0; d < 3; d++) {
+                // no cave opens into the bowl or under its lip: hollows just under the new surface are packed shut
+                for (int y = target - 1; y >= target - 6; y--) {
+                    BlockState below = level.getBlockState(p.set(x, y, z));
+                    if (below.isAir() || !below.getFluidState().isEmpty()) set(level, p, t < 0.95 ? Blocks.TUFF.defaultBlockState() : Blocks.DIRT.defaultBlockState());
+                }
+                // the surface and the blocks under it, deep enough inside the bowl that no step of its walls shows bare old stone
+                for (int d = 0, deep = t < 1 ? 5 : 3; d < deep; d++) {
                     BlockState under = level.getBlockState(p.set(x, target - d, z));
                     if (d > 0 && !natural(under) && !under.isAir()) break;
                     BlockState s = surface(x, target - d, z, t, ray, d, native_);
@@ -323,8 +330,8 @@ public final class MeteorCrater extends Structure {
                 if (t < 0.45)
                     for (int y = target - 3; y <= target + 3; y++) {
                         double m = meteorite(x, y, z);
-                        // its deep underside is fused into the glass crust: about a dozen blocks of star, not two dozen
-                        if (m < 1 && y >= c.getY() - depth - 1) set(level, p.set(x, y, z), METEORITE.get().defaultBlockState());
+                        // what lies under the floor is fused into the glass crust: a dozen or so blocks of star, not two dozen
+                        if (m < 1 && y >= c.getY() - depth) set(level, p.set(x, y, z), METEORITE.get().defaultBlockState());
                         else if (m < 1.45 && y <= target) set(level, p.set(x, y, z), IMPACTITE.get().defaultBlockState());
                     }
                 if (t > 0.15) rubble(level, p, x, z, t, ray, target);
@@ -336,8 +343,9 @@ public final class MeteorCrater extends Structure {
             }
         }
 
-        /** What a raised column is built of: grey broken rock, the same under the rim and the blanket. */
+        /** What a raised column is built of: broken grey rock inside the bowl, earth under the lip (its sides look like any bank). */
         private BlockState fill(int x, int y, int z, double t) {
+            if (t >= 0.95) return Blocks.DIRT.defaultBlockState();
             return patch(x * 3 + y, z, 2, 8) < 0.7 ? Blocks.TUFF.defaultBlockState() : Blocks.GRAVEL.defaultBlockState();
         }
 
@@ -348,20 +356,21 @@ public final class MeteorCrater extends Structure {
          */
         private BlockState surface(int x, int y, int z, double t, double ray, int d, BlockState native_) {
             double n = hash(x, z, 10 + d), big = patch(x, z, 3, 11), small = patch(x, z, 2, 12);
-            if (d > 0) return t < 1.22 ? fill(x, y, z, t) : null;
-            if (t < 0.24) // the scorched ring the stone lies in
-                return small < 0.62 ? IMPACTITE.get().defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
-            if (t < 0.9 && ray > 0.6 && n < 0.85) return IMPACTITE.get().defaultBlockState(); // glass streaks down the walls
+            if (d > 0) return t < 0.95 ? fill(x, y, z, t) : null;
+            if (t < 0.26) // the fused ring the stone lies in
+                return small < 0.72 ? IMPACTITE.get().defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
+            // glass down the inner wall: streaks along the rays, and patches where the melt pooled
+            if (t < 0.92 && (ray > 0.62 && n < 0.85 || t > 0.4 && small < 0.2)) return IMPACTITE.get().defaultBlockState();
             if (t < 0.62) // the floor and lower walls: shattered grey rock
                 return big < 0.28 ? Blocks.GRAVEL.defaultBlockState() : small > 0.82 ? Blocks.SMOOTH_BASALT.defaultBlockState() : Blocks.TUFF.defaultBlockState();
-            if (t < 0.88) // the upper walls: torn earth and gravel
-                return big < 0.45 ? Blocks.COARSE_DIRT.defaultBlockState() : big < 0.7 ? Blocks.GRAVEL.defaultBlockState() : Blocks.TUFF.defaultBlockState();
-            if (t < 1.22) // the rim: fused glass with grey rock showing through
-                return small < 0.58 ? IMPACTITE.get().defaultBlockState() : big < 0.5 ? Blocks.TUFF.defaultBlockState() : Blocks.SMOOTH_BASALT.defaultBlockState();
-            // the blanket: patches of gravel and burnt soil over the old ground, thinning out (further on the rays)
-            double cover = (1.9 - t) / 0.68 + ray * 0.45;
-            if (big < cover * 0.7) return big < cover * 0.35 ? Blocks.GRAVEL.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
-            if (native_.is(Blocks.GRASS_BLOCK) && small < cover * 0.9) return Blocks.COARSE_DIRT.defaultBlockState(); // scorched turf
+            if (t < 0.95) // the upper walls: torn earth, gravel and rock
+                return big < 0.45 ? Blocks.COARSE_DIRT.defaultBlockState() : big < 0.72 ? Blocks.GRAVEL.defaultBlockState() : Blocks.TUFF.defaultBlockState();
+            if (t < 1.08) // the lip: torn-up earth with grey rock in it
+                return big < 0.55 ? Blocks.COARSE_DIRT.defaultBlockState() : big < 0.8 ? Blocks.GRAVEL.defaultBlockState() : Blocks.TUFF.defaultBlockState();
+            // outside: patches of burnt soil and gravel feathering out into the old ground (further along the rays)
+            double cover = Mth.clamp((1.85 - t) / 0.77, 0, 1) + ray * 0.4;
+            if (big < cover * 0.5) return big < cover * 0.25 ? Blocks.GRAVEL.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
+            if (native_.is(Blocks.GRASS_BLOCK) && small < cover * 0.45) return Blocks.COARSE_DIRT.defaultBlockState(); // scorched turf
             return natural(native_) ? native_ : null;
         }
 
@@ -369,10 +378,10 @@ public final class MeteorCrater extends Structure {
         private void rubble(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int z, double t, double ray, int y) {
             if (!level.getBlockState(p.set(x, y + 1, z)).isAir() || !level.getBlockState(p.set(x, y, z)).isSolid()) return;
             double n = hash(x, z, 20), chance = t < 1 ? 0.03 : 0.06 * (REACH - t) / (REACH - 1) + ray * 0.04;
-            if (t > 1.1 && n < chance * 0.2) { // a boulder, now and then two high
+            if (t > 1.1 && n < chance * 0.12) { // a boulder, now and then two high
                 BlockState rock = pick(hash(x, z, 21), IMPACTITE.get(), Blocks.TUFF, IMPACTITE.get(), Blocks.SMOOTH_BASALT);
                 set(level, p.set(x, y + 1, z), rock);
-                if (hash(x, z, 22) < 0.25 && t < 1.7) set(level, p.set(x, y + 2, z), rock);
+                if (hash(x, z, 22) < 0.15 && t < 1.6) set(level, p.set(x, y + 2, z), rock);
             } else if (n < chance) {
                 Block loose = pick(hash(x, z, 23), "loose_stone", "loose_coastal_basalt", "loose_stone");
                 if (loose != Blocks.AIR) {
