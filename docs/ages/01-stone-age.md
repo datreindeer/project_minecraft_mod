@@ -4011,7 +4011,7 @@ Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Sp
 ## Arcane Dust från Endermen och Runed Core (v0.317.0, fas 1 av docs/wizard-quest-plan.md)
 
 - **Arcane Dust**: vanliga **Endermen** lämnar den när kroppen styckas (som alla monster blir de en kropp, se Butchery). 75 % chans till 1–2 Arcane Dust per kropp med flintkniv (i snitt cirka 1,1), bättre knivar ger högre chans. Ender Pearl som förut (60 %). Trollkarlarnas första uppdrag vill ha 12.
-- **Superior Arcane Dust** (sällsynt, RARE): ember-orange Arcane Dust. Ska släppas av den sällsynta **Ember Enderman** (fas 3, inte byggd än); tills dess bara i creative. Trollkarlar köper 1 för 3 Silver Coin.
+- **Superior Arcane Dust** (sällsynt, RARE): ember-orange Arcane Dust. Styckas ur den sällsynta **Ember Enderman** (se fas 3 nedan). Trollkarlar köper 1 för 3 Silver Coin.
 - **Runed Core** (EPIC): en Runed Shard bunden med båda stofttyperna. Görs i vanligt Crafting Table:
 
   ```
@@ -4022,3 +4022,13 @@ Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Sp
 
   Ger 1 Runed Core. Blir inlämning i trollkarlarnas fjärde uppdrag (fas 5) och används senare till magi. Trollkarlar köper den för 2 Gold Coin.
 - Advancements (fliken Folklore): **A Pinch of Magic** (beskrivningen nämner nu Endermen) → **Embers of Magic** (håll Superior Arcane Dust) → **Heart of Runes** (håll en Runed Core).
+
+## Ember Enderman och Seer's Eye (v0.318.0, fas 3 av docs/wizard-quest-plan.md)
+
+- **Ember Enderman** (miniboss, boss bar): en förkolnad Enderman med två bakåtböjda glödande horn, orange ögon och sprickor som glöder som lava (huvud, bröst, rygg, händer och fötter). Orange gnistor och glöd i stället för de lila partiklarna, även när den teleporterar. 120 hp (3x Enderman), 12 i skada (Enderman 7), Armor 6, halv knockback-tålighet, lite större (scale 1,15), immun mot eld; slagen sätter eld på målet i 3 s. Teleporterar som en Enderman och tål inte vatten.
+- **Var:** bara i Overworld, på natten, under öppen himmel. Mycket sällsynt: vikt 1 i alla Overworld-biomer, sedan bara 1 på 10 av de försöken, och aldrig två inom 128 block. Kan despawna som andra monster.
+- **Varning:** den väntar inte på att man stirrar på den. En spelare (inte creative) inom 20 block som den ser får först en varning i 2 sekunder: ett lågt morrande och en ström av glöd, sedan anfaller den.
+- **Kroppen** styckas som alla monster (Butchery, flintkniv räcker; bättre knivar ger högre chans): 50 % **Uncut Seer's Eye**, 75 % 1–2 **Superior Arcane Dust**, 80 % 1–2 Ender Pearl, 0–1 Rotten Flesh.
+- **Uncut Seer's Eye** (RARE): ett grovt, grumligt blått stenöga. Skärs på **Lapidary Wheel** utan grit: högerklicka 4 gånger med ögat, så blir det en **Seer's Eye** (det slipade ögat, samma id som förut). Laddad grit lämnas orörd. Ger 100 Goldsmithing-XP. Trollkarlarnas tredje uppdrag ska vilja ha det slipade ögat (fas 5).
+- **Runed Core** är nu animerad: det lila och det orange skenet pulserar i olika takt och gnistorna tindrar.
+- Advancements (fliken Folklore): **A Pinch of Magic** → **Embers in the Dark** (döda en Ember Enderman, utmaning) → **Embers of Magic** (Superior Arcane Dust) → **Heart of Runes**, och **Embers in the Dark** → **The Eye Opens** (slipa en Seer's Eye). Fliken Hunting får **Ember Enderman** (stycka alla dess delar).

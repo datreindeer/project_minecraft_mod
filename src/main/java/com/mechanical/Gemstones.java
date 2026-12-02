@@ -280,6 +280,14 @@ public final class Gemstones {
         h.assertTrue(amber.getCount() == 1, "four passes use up one Rough Amber (left " + amber.getCount() + ")");
         h.assertTrue(player.getInventory().contains(s -> s.is(item("amber")) || s.is(item("flawed_amber"))), "the cut Amber goes to the player");
         h.assertTrue(h.getLevel().getBlockState(pos).getValue(LapidaryWheelBlock.CHARGES) == LapidaryWheelBlock.PER_GRIT - 1, "one charge of sand used");
+        // the Uncut Seer's Eye needs no grit: four passes on a bare wheel cut it into the Seer's Eye
+        BlockPos bare = h.absolutePos(new BlockPos(3, 1, 1));
+        h.setBlock(new BlockPos(3, 1, 1), LAPIDARY_WHEEL.get());
+        ItemStack uncut = new ItemStack(com.mechanical.people.MagicGoods.UNCUT_SEERS_EYE.get());
+        for (int i = 0; i < LapidaryWheelBlock.PASSES; i++)
+            LapidaryWheelBlock.grind(h.getLevel(), bare, h.getLevel().getBlockState(bare), player, uncut);
+        h.assertTrue(uncut.isEmpty() && player.getInventory().contains(s -> s.is(com.mechanical.people.MagicGoods.SEERS_EYE.get()))
+                && h.getLevel().getBlockState(bare).getValue(LapidaryWheelBlock.GRIT) == 0, "the Uncut Seer's Eye is cut with no grit");
         // the Gem Bench: every Flawless gem into any tool, the chisel as good as the tool, one gem each; magic gems wait for a magic chisel
         ItemStack topaz = new ItemStack(item("flawless_topaz")), ruby2 = new ItemStack(item("flawless_ruby")), jasper = new ItemStack(item("flawless_jasper"));
         ItemStack bronzeChisel = new ItemStack(BronzeTools.BRONZE_CHISEL.get()), ironChisel = new ItemStack(Smithing.IRON_CHISEL.get());

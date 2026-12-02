@@ -77,6 +77,7 @@
     "GameTestRunnerMixin",
     "MinecraftServerStatusMixin",
     "ClientboundStatusResponsePacketMixin",
-    "PortalProcessorMixin"
+    "PortalProcessorMixin",
+    "EndermanParticlesMixin"
   ]
 }

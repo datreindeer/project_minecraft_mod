@@ -4,7 +4,11 @@ import static com.mechanical.Mechanical.BLOCKS;
 import static com.mechanical.Mechanical.ENTITY_TYPES;
 import static com.mechanical.Mechanical.ITEMS;
 
+import java.util.List;
 import java.util.Set;
+
+import com.mechanical.Butchery;
+import com.mechanical.people.MagicGoods;
 
 import com.mechanical.Mechanical;
 
@@ -23,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
@@ -78,6 +83,9 @@ public final class Beings {
             "dune_wraith", DuneWraith::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.9F).clientTrackingRange(10));
     public static final DeferredHolder<EntityType<?>, EntityType<Bergsra>> BERGSRA = ENTITY_TYPES.registerEntityType(
             "bergsra", Bergsra::new, MobCategory.MONSTER, b -> b.sized(0.6F, 1.9F).clientTrackingRange(10));
+    /** The Wizard Order's mini boss (docs/wizard-quest-plan.md): a rare ember Enderman of the Overworld night. */
+    public static final DeferredHolder<EntityType<?>, EntityType<EmberEnderman>> EMBER_ENDERMAN = ENTITY_TYPES.registerEntityType(
+            "ember_enderman", EmberEnderman::new, MobCategory.MONSTER, b -> b.sized(0.6F, 2.9F).eyeHeight(2.55F).fireImmune().clientTrackingRange(10));
     /** Her song from deeper in the cave (sounds.json, gen_folklore.py). */
     public static final net.minecraft.sounds.SoundEvent BERGSRA_SONG = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(
             Identifier.fromNamespaceAndPath(Mechanical.MODID, "entity.bergsra.song"));
@@ -91,6 +99,7 @@ public final class Beings {
     public static final DeferredItem<SpawnEggItem> FROST_GIANT_SPAWN_EGG = egg("frost_giant", FROST_GIANT);
     public static final DeferredItem<SpawnEggItem> DUNE_WRAITH_SPAWN_EGG = egg("dune_wraith", DUNE_WRAITH);
     public static final DeferredItem<SpawnEggItem> BERGSRA_SPAWN_EGG = egg("bergsra", BERGSRA);
+    public static final DeferredItem<SpawnEggItem> EMBER_ENDERMAN_SPAWN_EGG = egg("ember_enderman", EMBER_ENDERMAN);
 
     // ---- gifts and trophies
     /** Huldra's gift, taken from her hand: a trophy (the luck is the effect). */
@@ -152,6 +161,11 @@ public final class Beings {
         Tomte.selfCheck();
         // the Bergsrå: Underground's darkness rule, Y 0 to -60, one at a time, and rare (Bergsra.stays)
         com.mechanical.wildlife.underground.Underground.addBand(BERGSRA, -60, 0, 1, 1, 1);
+        // the Ember Enderman's body: the Wizard Order's Seer's Eye (uncut) and the Superior Arcane Dust, and its pearls
+        Butchery.alwaysCarcass(EMBER_ENDERMAN);
+        Butchery.register(EMBER_ENDERMAN::get, new Butchery.Yield(() -> Items.ROTTEN_FLESH, 0, 1, List.of(), List.of(
+                new Butchery.Extra(MagicGoods.UNCUT_SEERS_EYE, 0.5F, 1, 1), new Butchery.Extra(MagicGoods.SUPERIOR_ARCANE_DUST, 0.75F, 1, 2),
+                new Butchery.Extra(() -> Items.ENDER_PEARL, 0.8F, 1, 2))));
     }
 
     @SubscribeEvent
@@ -161,10 +175,11 @@ public final class Beings {
 
     @SubscribeEvent
     static void attributes(EntityAttributeCreationEvent event) {
-        for (var t : java.util.List.of(HULDRA, WILL_O_WISP, JUNGLE_SPIRIT_MASK, TOMTE, NACKEN, DUNE_WRAITH, BERGSRA))
+        for (var t : List.of(HULDRA, WILL_O_WISP, JUNGLE_SPIRIT_MASK, TOMTE, NACKEN, DUNE_WRAITH, BERGSRA))
             event.put(t.get(), Spirit.createAttributes().build());
         event.put(BOG_BODY.get(), BogBody.createAttributes().build());
         event.put(FROST_GIANT.get(), FrostGiant.createAttributes().build());
+        event.put(EMBER_ENDERMAN.get(), EmberEnderman.createAttributes().build());
     }
 
     @SubscribeEvent
@@ -178,6 +193,7 @@ public final class Beings {
         event.register(BOG_BODY.get(), SpawnPlacementTypes.ON_GROUND, ground, (t, l, r, pos, rnd) -> BogBody.canSpawn(l, pos, rnd), replace);
         event.register(FROST_GIANT.get(), SpawnPlacementTypes.ON_GROUND, ground, (t, l, r, pos, rnd) -> FrostGiant.canSpawn(l, pos, rnd), replace);
         event.register(DUNE_WRAITH.get(), SpawnPlacementTypes.ON_GROUND, ground, (t, l, r, pos, rnd) -> DuneWraith.canSpawn(l, pos, rnd), replace);
+        event.register(EMBER_ENDERMAN.get(), SpawnPlacementTypes.ON_GROUND, ground, EmberEnderman::canSpawn, replace);
         event.register(BERGSRA.get(), SpawnPlacementTypes.ON_GROUND, ground,
                 (t, l, r, pos, rnd) -> com.mechanical.wildlife.underground.Underground.canSpawn(l, pos, -60, 0), replace);
     }

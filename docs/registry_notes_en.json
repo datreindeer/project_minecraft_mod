@@ -11298,7 +11298,7 @@
     "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Sold by Wizards."
   },
   "seers_eye": {
-    "text": "Seer's Eye: an eye-shaped blue magic gem with an iris and pupil that seems to look back. Sold by Wizards; no use yet."
+    "text": "Seer's Eye: the cut seer's eye, a magic gem. Cut from an [[uncut_seers_eye]] on the **Lapidary Wheel** (no grit). The Wizard Order's third task asks for it. Wizards still sell and buy it for now."
   },
   "emberheart": {
     "text": "Emberheart: a heart-shaped red-orange magic gem with a hot glowing core, always warm. Sold by Wizards; no use yet."
@@ -11331,9 +11331,18 @@
     "text": "Spore Cap: a violet toadstool with yellow spots that Caplings sow. Stepped on, struck or broken it bursts into a poison cloud (Poison for 5 s, radius 2.5 thinning over 6 s) that hits every creature except Caplings. Does not spread by itself. Drops itself when broken (advancement Mind the Toadstool)."
   },
   "superior_arcane_dust": {
-    "text": "Superior Arcane Dust: ember-orange [[arcane_dust]], rare. To be dropped by the rare Ember Enderman (coming later); creative only for now. Ingredient of the [[runed_core]]. Wizards buy it."
+    "text": "Superior Arcane Dust: ember-orange [[arcane_dust]], rare. Butchered from the [[entity:ember_enderman]] (75% chance of 1-2 per body with a flint knife, better knives more). Ingredient of the [[runed_core]]. Wizards buy it."
   },
   "runed_core": {
-    "text": "Runed Core: a [[runed_shard]] bound with both dusts. Crafting Table: Runed Shard in the middle, **Arcane Dust** above and below, **Superior Arcane Dust** left and right. Hand-in for the Wizard Order's fourth task (coming) and later magic. Wizards buy it for 2 Gold Coins."
+    "text": "Runed Core: a [[runed_shard]] bound with both dusts; its purple and ember glow pulses. Crafting Table: Runed Shard in the middle, **Arcane Dust** above and below, **Superior Arcane Dust** left and right. Hand-in for the Wizard Order's fourth task (coming) and later magic. Wizards buy it for 2 Gold Coins."
+  },
+  "uncut_seers_eye": {
+    "text": "Uncut Seer's Eye: a rough, clouded blue stone eye. Butchered from the [[entity:ember_enderman]] (50% a body). Cut on the **Lapidary Wheel** with no grit: right-click it 4 times and it becomes a [[seers_eye]]."
+  },
+  "entity:ember_enderman": {
+    "text": "Ember Enderman: a rare mini boss (boss bar), a charred Enderman with glowing horns, ember eyes and lava cracks. Overworld only, at night under open sky, never two within 128 blocks. 120 health (3x an Enderman), 12 damage, sets what it hits on fire, teleports in a flash of embers. Growls and flares for a moment before it attacks a player within 20 blocks. Its body is butchered: 50% [[uncut_seers_eye]], 75% 1-2 [[superior_arcane_dust]], 80% 1-2 Ender Pearls."
+  },
+  "ember_enderman_spawn_egg": {
+    "text": "Creative: spawns an [[entity:ember_enderman]]."
   }
 }

@@ -16,12 +16,13 @@ import net.minecraft.world.BossEvent;
 final class BossBarArt {
     static final int WIDTH = 200, HEIGHT = 9, LINE = 30;
 
-    private enum Look { FIRE, FROST, VOID, GATE, ANTLER, DEER, MAMMOTH, WORM, PLAIN }
+    private enum Look { FIRE, EMBER, FROST, VOID, GATE, ANTLER, DEER, MAMMOTH, WORM, PLAIN }
 
     /** Colours (ARGB, opaque) of one boss's bar. */
     private record Style(Look look, int back, int frame, int frameHi, int top, int bottom, int name, int glow, int notches) {}
 
     private static final Style SURT = new Style(Look.FIRE, 0xFF1A0500, 0xFF5A1400, 0xFFFF7A18, 0xFFFFB020, 0xFFC01800, 0xFFFFB347, 0xFF601000, 10);
+    private static final Style EMBER = new Style(Look.EMBER, 0xFF0C0608, 0xFF3A1A14, 0xFFFF8A2A, 0xFFFFA834, 0xFFB0300A, 0xFFFFB866, 0xFF3A0C00, 10);
     private static final Style FROST = new Style(Look.FROST, 0xFF06182A, 0xFF5FB4E6, 0xFFE8FAFF, 0xFFE8FAFF, 0xFF3FA9E8, 0xFFCFF3FF, 0xFF0A3A66, 10);
     private static final Style SUNLESS = new Style(Look.VOID, 0xFF05000A, 0xFF4A1580, 0xFFC36BFF, 0xFF8A33E0, 0xFF1B0638, 0xFFD9A8FF, 0xFF2A0050, 6);
     private static final Style GATE = new Style(Look.GATE, 0xFF101012, 0xFF4A4A52, 0xFF9A9AA6, 0xFFE0602F, 0xFF5A1A10, 0xFFD8D8E0, 0xFF202028, 0);
@@ -35,6 +36,7 @@ final class BossBarArt {
         return switch (key.substring(key.lastIndexOf('.') + 1)) {
             case "surt" -> SURT;
             case "frost_giant" -> FROST;
+            case "ember_enderman" -> EMBER;
             case "sunless_one" -> SUNLESS;
             case "gatewarden" -> GATE;
             case "elkwight" -> ELK;
@@ -115,6 +117,15 @@ final class BossBarArt {
                 }
                 for (int x = x0 + 2; x < x1; x += 6) g.fill(x, y1 - 1, x + 1, y1, 0x44000000); // scale seams
             }
+            case EMBER -> {
+                for (int x = x0 + 5; x < x1 - 1; x += 13) { // charred crust over the glow, its cracks shifting
+                    int w = 3 + Mth.abs(x * 17) % 4;
+                    g.fill(x, y0, Math.min(x1, x + w), y0 + 1, 0x66200800);
+                    g.fill(x + 1, y1 - 1, Math.min(x1, x + w + 2), y1, 0x55200800);
+                }
+                float pulse = 0.5F + 0.5F * Mth.sin(t * 0.08F);
+                g.fill(x0, y0 + 1, x1, y1 - 1, withAlpha(0xFFFFE0A0, 0.12F * pulse)); // the core breathing
+            }
             case GATE -> {
                 for (int x = x0 + 4; x < x1; x += 24) { // glowing cracks in hot iron
                     g.fill(x, y0, x + 1, y1, 0x55FFC060);
@@ -150,6 +161,17 @@ final class BossBarArt {
                 }
                 tongue(g, l - 3, b + 1, 15, 3, t0, 0);
                 tongue(g, r + 2, b + 1, 15, 3, t0, 5);
+            }
+            case EMBER -> {
+                for (int i = 0; i < 9; i++) { // sparks drifting up off the bar
+                    float age = t0 * 0.35F + i * 4.1F;
+                    float life = age % 14;
+                    int ex = l + 4 + (int) ((i * 41 + (int) (age / 14) * 29) % Math.max(1, fillEnd - l - 6));
+                    int sway = Math.round(Mth.sin(age * 0.6F) * 1.2F);
+                    g.fill(ex + sway, t - 1 - (int) life, ex + sway + 1, t - (int) life, withAlpha(life < 5 ? 0xFFFFD27A : 0xFFFF6A1A, 1 - life / 14));
+                }
+                emberEye(g, l - 9, mid, t0);
+                emberEye(g, r + 9, mid, t0);
             }
             case FROST -> {
                 for (int x = l + 6; x < r - 6; x += 9) { // icicles under the bar
@@ -291,6 +313,19 @@ final class BossBarArt {
             g.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, 0xFFE8D030);
         }
         if (open > 0) g.fill(cx, cy - 2, cx + 1, cy + 3, 0xFF101000);
+    }
+
+    /** The Ember Enderman's eye: a long slit, white-hot core, orange round it, blinking now and then. */
+    private static void emberEye(GuiGraphicsExtractor g, int cx, int cy, float t) {
+        boolean shut = (t % 160) > 154;
+        g.fill(cx - 6, cy - 2, cx + 7, cy + 3, 0xFF140806); // the charred socket
+        if (shut) {
+            g.fill(cx - 5, cy, cx + 6, cy + 1, 0xFF7A2A08);
+            return;
+        }
+        g.fill(cx - 5, cy - 1, cx + 6, cy + 2, 0xFFE0520E);
+        g.fill(cx - 3, cy, cx + 4, cy + 1, 0xFFFFC060);
+        g.fill(cx - 1, cy, cx + 2, cy + 1, 0xFFFFF6D8);
     }
 
     private static void disc(GuiGraphicsExtractor g, int cx, int cy, int radius, int col) {
