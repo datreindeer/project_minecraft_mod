@@ -31,6 +31,7 @@ public final class Wizards {
             p -> p.spawnEgg(WIZARD.get()));
 
     public static void init(IEventBus modEventBus) {
+        MagicGoods.init();
         WizardTest.init(modEventBus);
     }
 

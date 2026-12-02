@@ -11280,5 +11280,35 @@
   },
   "wizard_spawn_egg": {
     "text": "Skapar en [[entity:wizard]] (kreativt)."
+  },
+  "arcane_dust": {
+    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Säljs av trollkarlar."
+  },
+  "starfall_shard": {
+    "text": "Starfall Shard: en flisa blekblå sten som sägs ha fallit från himlen. Säljs av trollkarlar."
+  },
+  "seers_eye": {
+    "text": "Seer's Eye: en blå magisk ädelsten. Säljs av trollkarlar; ingen användning än."
+  },
+  "emberheart": {
+    "text": "Emberheart: en röd magisk ädelsten som alltid är varm. Säljs av trollkarlar; ingen användning än."
+  },
+  "dawnstone": {
+    "text": "Dawnstone: en gyllene magisk ädelsten. Säljs av trollkarlar; ingen användning än."
+  },
+  "nightglass": {
+    "text": "Nightglass: en violettsvart magisk ädelsten. Säljs av trollkarlar; ingen användning än."
+  },
+  "rune_of_flame": {
+    "text": "Rune of Flame: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+  },
+  "rune_of_frost": {
+    "text": "Rune of Frost: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+  },
+  "rune_of_light": {
+    "text": "Rune of Light: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+  },
+  "rune_of_ward": {
+    "text": "Rune of Ward: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
   }
 }
