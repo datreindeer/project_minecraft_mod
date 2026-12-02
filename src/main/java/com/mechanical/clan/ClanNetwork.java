@@ -60,8 +60,11 @@ public final class ClanNetwork {
 
     public record Entry(UUID id, String name) {}
 
-    /** The standing (their player tribe's, A4: people.Tribe#standings) with one NPC tribe, for the Relations tab. */
-    public record Relation(UUID tribe, int rep) {}
+    /**
+     * The standing (their player tribe's, A4: people.Tribe#standings) with one NPC people (tribe, town or faction), for the
+     * Relations screen (J). {@code name} comes from the server: a town's name is only known there.
+     */
+    public record Relation(UUID tribe, net.minecraft.network.chat.Component name, int rep) {}
 
     /**
      * What one player sees. {@code voteKind} -1 when no vote runs; {@code myBallot} -1 not voted, 0 no, 1 yes.
@@ -96,6 +99,7 @@ public final class ClanNetwork {
             b.writeVarInt(v.relations.size());
             for (Relation r : v.relations) {
                 b.writeUUID(r.tribe);
+                net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, r.name);
                 b.writeVarInt(r.rep);
             }
         }
@@ -109,7 +113,7 @@ public final class ClanNetwork {
 
         private static List<Relation> readRelations(RegistryFriendlyByteBuf b) {
             List<Relation> out = new ArrayList<>();
-            for (int n = b.readVarInt(); n > 0; n--) out.add(new Relation(b.readUUID(), b.readVarInt()));
+            for (int n = b.readVarInt(); n > 0; n--) out.add(new Relation(b.readUUID(), net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b), b.readVarInt()));
             return out;
         }
 
@@ -308,12 +312,13 @@ public final class ClanNetwork {
                 ballot, data.canCallLeaderVote(server, clan), invites, invitable, relations(player));
     }
 
-    /** Every NPC tribe the player has a standing with, best first. */
+    /** Every NPC people the player has a standing with (stored only once it moved off the default), best first. */
     static List<Relation> relations(ServerPlayer player) {
         List<Relation> out = new ArrayList<>();
         com.mechanical.people.Tribe.standings(player).forEach((id, rep) -> {
             try {
-                out.add(new Relation(UUID.fromString(id), rep));
+                UUID uuid = UUID.fromString(id);
+                out.add(new Relation(uuid, com.mechanical.people.Tribe.of(uuid).name(), rep));
             } catch (IllegalArgumentException ignored) {
                 // not a tribe id: skip
             }

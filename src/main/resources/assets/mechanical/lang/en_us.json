@@ -1831,10 +1831,6 @@
   "calendar.mechanical.month.snowmelt": "Snowmelt",
   "key.mechanical.tribe": "Tribe",
   "gui.mechanical.clan.title": "Tribe",
-  "gui.mechanical.clan.tab.tribe": "Tribe",
-  "gui.mechanical.clan.tab.relations": "Relations",
-  "gui.mechanical.clan.relations": "Your standing with the tribes",
-  "gui.mechanical.clan.no_relations": "You haven't dealt with any tribe yet",
   "gui.mechanical.land.entering": "You are now entering %s's land",
   "gui.mechanical.land.entering_place": "You are now entering %s",
   "gui.mechanical.land.village": "Village",
@@ -7438,5 +7434,14 @@
   "gui.mechanical.gem_bench.effect.ruby": "Life steal: 15% of the damage you deal heals you",
   "gui.mechanical.gem_bench.effect.diamond": "Mines as a tool one tier higher",
   "gui.mechanical.gem_bench.effect.moonstone": "Glows in your hand like a lantern",
-  "tag.item.mechanical.magic_gems": "Magic Gem"
+  "tag.item.mechanical.magic_gems": "Magic Gem",
+  "key.mechanical.relations": "Relations",
+  "gui.mechanical.relations.title": "Relations",
+  "gui.mechanical.relations.count": "%s known",
+  "gui.mechanical.relations.none": "You haven't dealt with anyone yet",
+  "gui.mechanical.relations.group.factions": "Factions",
+  "gui.mechanical.relations.group.towns": "Towns",
+  "gui.mechanical.relations.group.tribes": "Tribes",
+  "gui.mechanical.relations.faction": "Faction",
+  "gui.mechanical.relations.key_hint": "[%s] %s"
 }

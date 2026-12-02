@@ -17,6 +17,15 @@ G = "gui.mechanical.clan."
 M = "message.mechanical.clan."
 LANG = {
     "key.mechanical.tribe": "Tribe",
+    "key.mechanical.relations": "Relations",
+    "gui.mechanical.relations.title": "Relations",
+    "gui.mechanical.relations.count": "%s known",
+    "gui.mechanical.relations.none": "You haven't dealt with anyone yet",
+    "gui.mechanical.relations.group.factions": "Factions",
+    "gui.mechanical.relations.group.towns": "Towns",
+    "gui.mechanical.relations.group.tribes": "Tribes",
+    "gui.mechanical.relations.faction": "Faction",
+    "gui.mechanical.relations.key_hint": "[%s] %s",
     G + "title": "Tribe",
     G + "none": "You belong to no tribe",
     G + "name": "Name your tribe:",
