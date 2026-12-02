@@ -224,7 +224,7 @@ public class SkillsScreen extends Screen {
 
         for (Skills.Perk perk : Skills.perks(s)) {
             boolean on = eff >= perk.unlockLevel();
-            double value = on ? perk.value(p) : perk.flat() > 0 ? perk.flat() : perk.unlockLevel() * perk.perLevel();
+            double value = perk.valueAt(on ? eff : perk.unlockLevel());
             Component text = Component.translatable(perk.langKey(), Component.literal(percent(value)).withColor(on ? GOLD : LOCKED));
             if (on) g.blitSprite(RenderPipelines.GUI_TEXTURED, CHECK, x, y, 9, 9);
             else g.blitSprite(RenderPipelines.GUI_TEXTURED, LOCK, x, y - 1, 9, 11);
@@ -233,8 +233,11 @@ public class SkillsScreen extends Screen {
                 g.text(font, line, x + 13, y, on ? TEXT : LOCKED, on);
                 y += 10;
             }
-            if (!on) {
-                g.text(font, Component.translatable("gui.mechanical.skills.unlocks", perk.unlockLevel()), x + 13, y, DIM, false);
+            int next = on ? perk.nextLevel(eff) : 0;
+            if (!on || next > 0) {
+                Component note = on ? Component.translatable("gui.mechanical.skills.next", percent(perk.valueAt(next)), next)
+                        : Component.translatable("gui.mechanical.skills.unlocks", perk.unlockLevel());
+                g.text(font, note, x + 13, y, DIM, false);
                 y += 10;
             }
             y += 5;

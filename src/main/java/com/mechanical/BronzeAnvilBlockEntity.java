@@ -70,7 +70,7 @@ public class BronzeAnvilBlockEntity extends StoneAnvilBlockEntity {
         item = ItemStack.EMPTY;
         level.playSound(null, worldPosition, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 4, 0.1, 0.05, 0.1, 0.01);
-        if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.SMITHING, 20);
+        if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.SMITHING, 50);
         Block.popResource(level, worldPosition.above(), new ItemStack(Ironworking.WROUGHT_IRON_INGOT.get(), ingots));
         if (ingots < Ironworking.BLOOM_PARTS) Block.popResource(level, worldPosition.above(), new ItemStack(Ironworking.SLAG.get(), Ironworking.BLOOM_PARTS - ingots));
         sync();
@@ -88,9 +88,14 @@ public class BronzeAnvilBlockEntity extends StoneAnvilBlockEntity {
         ItemStack coins = Coins.minted(item);
         item = ItemStack.EMPTY;
         hits = 0;
-        if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.SMITHING, 20);
+        if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.SMITHING, 40);
         Block.popResource(level, worldPosition.above(), coins);
         sync();
+    }
+
+    /** Forging pays 10 per ingot in the part times the metal: iron 2, steel (blister too) 3, Umbrite 4. */
+    private static int forgeXp(ItemStack metal, int ingots) {
+        return 10 * ingots * (Smithing.isUmbrite(metal) ? 4 : metal.is(Smithing.HOT_STEEL_INGOT.get()) || metal.is(Smithing.HOT_BLISTER_STEEL.get()) ? 3 : 2);
     }
 
     /** Another Bronze Ingot onto the pile (any quality: the grate keeps none). */
@@ -119,7 +124,7 @@ public class BronzeAnvilBlockEntity extends StoneAnvilBlockEntity {
         item = ItemStack.EMPTY;
         hits = 0;
         level.playSound(null, worldPosition, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
-        if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.SMITHING, 20);
+        if (player instanceof ServerPlayer sp) Skills.addXp(sp, Skill.SMITHING, 50);
         Block.popResource(level, worldPosition.above(), new ItemStack(FirePit.FIRE_GRATE.get()));
         sync();
     }
@@ -251,7 +256,8 @@ public class BronzeAnvilBlockEntity extends StoneAnvilBlockEntity {
             sync();
             return;
         }
-        // Smithing L50: one ingot comes back cold; not from Blister Steel, whose result is the ingot
+        int xp = forgeXp(item, ingots);
+        // Smithing: an ingot may come back cold; not from Blister Steel, whose result is the ingot
         if (!blister && item.getItem() instanceof HotMetalItem metal && SkillPerks.SMITH_INGOT.roll(player)) Block.popResource(level, worldPosition.above(), new ItemStack(metal.cold()));
         int left = 1 + extra - ingots; // ingots the part didn't take stay on the anvil, hot, unworked
         if (left > 0) {
@@ -266,7 +272,7 @@ public class BronzeAnvilBlockEntity extends StoneAnvilBlockEntity {
         Block.popResource(level, worldPosition.above(), result);
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
             Kettle.award(sp, Smithing.FORGE_ADVANCEMENT);
-            Skills.addXp(sp, Skill.SMITHING, 20);
+            Skills.addXp(sp, Skill.SMITHING, xp);
         }
         sync();
     }

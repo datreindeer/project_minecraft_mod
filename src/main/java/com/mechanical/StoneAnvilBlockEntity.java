@@ -125,6 +125,7 @@ public class StoneAnvilBlockEntity extends BlockEntity {
             ItemStack more = SkillPerks.extra(java.util.List.of(out));
             if (!more.isEmpty()) Block.popResource(level, worldPosition.above(), more);
         }
+        if (SkillPerks.MASON_DOUBLE.roll(player)) Block.popResource(level, worldPosition.above(), out.copy()); // Masonry L100
         sync();
     }
 

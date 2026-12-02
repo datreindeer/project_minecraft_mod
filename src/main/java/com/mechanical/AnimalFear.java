@@ -104,7 +104,7 @@ public final class AnimalFear {
     }
 
     private static double noticeRange(Player player) {
-        return player.isCrouching() ? NOTICE_SNEAK : player.isSprinting() ? NOTICE_SPRINT : NOTICE_WALK;
+        return (player.isCrouching() ? NOTICE_SNEAK : player.isSprinting() ? NOTICE_SPRINT : NOTICE_WALK) * (1 - com.mechanical.skills.SkillPerks.HUNT_STEALTH.value(player)); // Hunting L30
     }
 
     /** Runs away from noticed players, faster and further when panicking; spreads panic to animals that see it. */

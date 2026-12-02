@@ -450,7 +450,7 @@ public final class BronzeTools {
                 server.levelEvent(2001, pos, Block.getId(state)); // stone chips fly
                 server.setBlock(pos, to.withPropertiesOf(state), Block.UPDATE_ALL);
                 server.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 1.0F, 1.3F + server.getRandom().nextFloat() * 0.2F);
-                if (context.getPlayer() != null) context.getItemInHand().hurtAndBreak(1, context.getPlayer(), context.getHand());
+                if (context.getPlayer() != null && !com.mechanical.skills.SkillPerks.MASON_KEEP.roll(context.getPlayer())) context.getItemInHand().hurtAndBreak(1, context.getPlayer(), context.getHand());
             }
             return InteractionResult.SUCCESS;
         }

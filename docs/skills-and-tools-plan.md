@@ -36,3 +36,20 @@ egen design innan det byggs. Här står det användaren redan bestämt.
   så `UNLOCKED_TOOLS`-id:n och `SeenItems.backfill` behövde inte ändra form.
 - **Tool Station-skärmen:** vänster verktygslista, mitten tre slots med spökbild, höger färdigt verktyg med stats och
   vad varje del bidrar med. Quest: A Better Haft (metallskaft).
+
+## Skills v3 (#25, v0.302.0): varje level ger något
+- **Perk-modellen:** varje effekt har en *passiv* per level (gäller från level 1; 1 %/level för Mining/Woodcutting/Hunting, 0,5 % för
+  de flesta andra, 0,25 % för Defense) och fasta *milestones* på level 10/30/50/75/100. Effekten är det högsta av de två
+  (`Skills.Perk.valueAt`). Smyckenas bonus-levels räknas med som förut. Magic är fortfarande tom.
+- **Tabell** (passiv / milestones) finns i `SkillPerks`; texterna i `skill.mechanical.perk.<skill>.<namn>`. Skill-skärmen visar
+  nuvarande värde och nästa milestone.
+- **Nya effekter:** Mining/Woodcutting L100 (två extra), Farming frö sparas, Fishing skatt (fiske-loot) och dubbel fångst, Slaughter extra
+  ben/fett, Hunting syn-avstånd (`AnimalFear.noticeRange`) + spår (aska-partiklar, bara för spelaren) + extra skinn,
+  Smithing/Leatherworking sturdy (+durability på verktyg/läderutrustning) och masterwork (+25 %), Gold Smithing chisel håller, extra
+  flawless, sprickor halveras/försvinner, +1 skill-level på smycket (L100), Cooking mättar mer/perfekt rätt, Masonry meisel håller och
+  dubbel krossning, Fletching +damage och dubbla pilar, Archery räckvidd/båge slits mindre/pierce, Melee vapen slits mindre/knuff/combo
+  efter kill, Defense extra skademinskning/rustning slits mindre/10 % undvik, Monster Hunting +XP/ny drop-chans/boss-drop, Trading silver
+  på köpet, Faith altarets välsignelse (Luck + Regeneration), Husbandry snabbare uppväxt/starkare ungar, Herblore starkare brygd.
+- **XP:** Smithing = 10 × ingots i delen × metall (iron 2, steel 3, Umbrite 4); bloom/grate 50, mynt 40, verktygsmontering 30/60/100
+  efter huvudets metall. Gold Smithing: juvel 150, lapidary flawless 100 / vanlig 40. Fletching = max(8, 4 × material), Leatherworking =
+  max(15, 8 × material).

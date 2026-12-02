@@ -416,6 +416,7 @@ public final class TreeFelling {
         }
         fell(level, cut, tree, direction, player, tool);
         if (SkillPerks.WOOD_LOG.roll(player)) Block.popResource(level, cut, new ItemStack(log));
+        if (SkillPerks.WOOD_TIMBER.roll(player)) Block.popResource(level, cut, new ItemStack(log, 2)); // Woodcutting L100
         // one durability per log; breaks the tool if it runs out, the tree still falls
         if (!SkillPerks.keepsTool(player, tool)) wear.accept(tree.logs().size());
     }

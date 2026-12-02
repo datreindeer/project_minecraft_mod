@@ -345,6 +345,8 @@ public final class Farming {
         if (event.getBreaker() instanceof ServerPlayer sp) {
             Skills.addXp(sp, Skill.FARMING, 7);
             if (SkillPerks.FARM_HARVEST.roll(sp)) SkillPerks.addExtra(event);
+            if (SkillPerks.FARM_DOUBLE.roll(sp)) SkillPerks.addExtra(event);
+            if (SkillPerks.FARM_SEED.roll(sp)) SkillPerks.addExtra(event, savedSeed(event.getDrops().stream().map(ItemEntity::getItem).toList()));
         }
         addSickleBonus(event.getDrops().stream().map(ItemEntity::getItem).toList(), event.getTool(), event.getLevel().getRandom());
         if (!harvestSoil(event.getLevel(), event.getPos().below(), crop, event.getDrops().stream().map(ItemEntity::getItem).toList())) return;
@@ -485,6 +487,8 @@ public final class Farming {
                 else tool.hurtAndBreak(1, event.getEntity(), EquipmentSlot.MAINHAND);
             }
             if (SkillPerks.FARM_HARVEST.roll(event.getEntity())) drops.add(SkillPerks.extra(drops));
+            if (SkillPerks.FARM_DOUBLE.roll(event.getEntity())) drops.add(SkillPerks.extra(drops));
+            if (SkillPerks.FARM_SEED.roll(event.getEntity())) drops.add(savedSeed(drops));
             for (ItemStack s : drops) if (!s.isEmpty()) Block.popResource(server, pos, s);
             server.setBlock(pos, crop.getStateForAge(0), Block.UPDATE_ALL);
             if (event.getEntity() instanceof ServerPlayer sp) Skills.addXp(sp, Skill.FARMING, 7);
@@ -497,6 +501,15 @@ public final class Farming {
     /** The grain a wild stand of this kind gives: its crop's grain (oats: Oat Grain, rice: Rice). */
     public static Item wildGrainItem(String kind) {
         return kind.equals("rice") ? Herbs.ITEMS_BY_NAME.get("rice").get() : GRAIN_ITEMS.get(kind.equals("oats") ? "oat" : kind).get();
+    }
+
+    /** Farming L30: the grain of a sheaf in the harvest, else one more of the first drop (a crop that is its own seed). */
+    static ItemStack savedSeed(List<ItemStack> drops) {
+        for (ItemStack s : drops) {
+            ItemStack grain = grainOf(s);
+            if (!grain.isEmpty()) return grain;
+        }
+        return SkillPerks.extra(drops);
     }
 
     /** Sheaf -> its grain (threshing); empty if the stack isn't a sheaf. */

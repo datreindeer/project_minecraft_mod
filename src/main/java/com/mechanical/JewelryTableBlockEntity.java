@@ -1,6 +1,7 @@
 package com.mechanical;
 
 import com.mechanical.skills.Skill;
+import com.mechanical.skills.SkillPerks;
 import com.mechanical.skills.Skills;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -142,14 +143,16 @@ public class JewelryTableBlockEntity extends BlockEntity {
                 player.sendOverlayMessage(Component.translatable("message.mechanical.jewelers_bench.needs"));
                 return;
             }
-            player.getInventory().placeItemBackInInventory(Jewelry.make(piece, jewel), Prediction.SERVER_ONLY);
+            ItemStack made = Jewelry.make(piece, jewel);
+            if (SkillPerks.GOLD_MASTER.unlocked(player)) Jewelry.master(made); // Gold Smithing L100: +1 level to its skill
+            player.getInventory().placeItemBackInInventory(made, Prediction.SERVER_ONLY);
             items.set(0, ItemStack.EMPTY);
             items.set(1, ItemStack.EMPTY);
-            stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
+            if (!SkillPerks.GOLD_CHISEL.roll(player)) stack.hurtAndBreak(1, player, hand.asEquipmentSlot());
             level.playSound(null, worldPosition, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.3F, 1.8F);
             if (player instanceof ServerPlayer sp) {
                 FirePit.award(sp, "iron_age/jeweler");
-                Skills.addXp(sp, Skill.GOLD_SMITHING, 40);
+                Skills.addXp(sp, Skill.GOLD_SMITHING, 150);
                 if (jewel.flawless()) FirePit.award(sp, "iron_age/flawless_jewel");
             }
             sync();

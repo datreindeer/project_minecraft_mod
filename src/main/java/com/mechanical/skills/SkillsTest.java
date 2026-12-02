@@ -250,12 +250,16 @@ public final class SkillsTest {
     private static void perkUnlock(GameTestHelper h) {
         ServerPlayer q = fresh(h, "novice");
         Skills.addXp(q, Skill.MINING, Skills.xpForLevel(9));
-        Skills.Perk ore = Skills.perks(Skill.MINING).get(0);
-        h.assertTrue(ore.unlockLevel() == 10 && ore.langKey().equals("skill.mechanical.perk.mining.1"), "first Mining perk: " + ore);
+        Skills.Perk ore = SkillPerks.MINING_ORE;
+        h.assertTrue(ore.unlockLevel() == 10 && ore.langKey().equals("skill.mechanical.perk.mining.ore"), "first Mining perk: " + ore);
         h.assertTrue(!ore.unlocked(q) && ore.value(q) == 0, "locked at level 9");
         for (int i = 0; i < 300; i++) h.assertTrue(!ore.roll(q), "level 9 never rolls the level 10 perk");
         Skills.addXp(q, Skill.MINING, Skills.xpForLevel(10) - Skills.xpForLevel(9));
-        h.assertTrue(ore.unlocked(q) && Math.abs(ore.value(q) - 0.04) < 1e-9, "unlocked at level 10 with 4 %");
+        h.assertTrue(ore.unlocked(q) && Math.abs(ore.value(q) - 0.15) < 1e-9, "unlocked at level 10 with a fixed 15 %");
+        h.assertTrue(Math.abs(SkillPerks.MINING_SPEED.value(q) - 0.10) < 1e-9, "the speed passive is 1 % a level: 10 % at level 10");
+        h.assertTrue(Math.abs(SkillPerks.MINING_ORE.valueAt(49) - 0.15) < 1e-9 && Math.abs(SkillPerks.MINING_ORE.valueAt(50) - 0.30) < 1e-9, "milestone steps are fixed");
+        h.assertTrue(SkillPerks.FARM_HARVEST.unlockLevel() == 1 && Math.abs(SkillPerks.FARM_HARVEST.valueAt(100) - 0.5) < 1e-9, "a passive works from level 1");
+        h.assertTrue(SkillPerks.MINING_ORE.nextLevel(10) == 50 && SkillPerks.MINING_ORE.nextLevel(50) == 0, "next milestone");
         for (Skill s : Skill.values()) h.assertTrue(Skills.perks(s).isEmpty() == (s == Skill.MAGIC), "perks for every skill but Magic: " + s);
     }
 

@@ -21,6 +21,10 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.neoforged.neoforge.event.entity.living.AnimalTameEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
@@ -105,6 +109,10 @@ public final class SkillHooks {
         if (ore && event.getDrops().stream().anyMatch(d -> d.getItem().getItem() == event.getState().getBlock().asItem())) return;
         Skills.addXp(p, Skill.MINING, ore ? 10 : 1);
         if (ore && SkillPerks.MINING_ORE.roll(p)) SkillPerks.addExtra(event);
+        if (ore && SkillPerks.MINING_LODE.roll(p)) {
+            SkillPerks.addExtra(event);
+            SkillPerks.addExtra(event);
+        }
     }
 
     /** Stone and cobble made by lava meeting water pay nothing either. */
@@ -134,6 +142,12 @@ public final class SkillHooks {
         Skills.addXp(p, Skill.FISHING, 15);
         // the event's drop list is a copy, so the extra fish goes straight to the player
         if (SkillPerks.FISH_EXTRA.roll(p)) SkillPerks.give(p, SkillPerks.extra(event.getDrops()));
+        if (SkillPerks.FISH_DOUBLE.roll(p)) SkillPerks.give(p, SkillPerks.extra(event.getDrops()));
+        if (SkillPerks.FISH_TREASURE.roll(p) && p.level() instanceof ServerLevel level) {
+            LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, p.position())
+                    .withParameter(LootContextParams.TOOL, p.getMainHandItem()).withParameter(LootContextParams.THIS_ENTITY, p).create(LootContextParamSets.FISHING);
+            level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING_TREASURE).getRandomItems(params).forEach(s -> SkillPerks.give(p, s));
+        }
     }
 
     /** An arrow or bolt out of a bow or crossbow (thrown spears are not). */
@@ -158,8 +172,13 @@ public final class SkillHooks {
     static void onDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(event.getSource().getEntity() instanceof ServerPlayer p) || victim instanceof Player) return;
-        if (Butchery.leavesCarcass(victim)) Skills.addXp(p, Skill.HUNTING, 25);
-        if (victim instanceof Enemy) Skills.addXp(p, Skill.MONSTER_HUNTING, killXp(victim));
+        if (Butchery.leavesCarcass(victim)) {
+            Skills.addXp(p, Skill.HUNTING, 25);
+            var outer = Butchery.yieldFor(victim.getType()).outer();
+            if (!outer.isEmpty() && SkillPerks.HUNT_SPOILS.roll(p)) SkillPerks.give(p, new ItemStack(outer.getFirst().item().get()));
+        }
+        if (victim instanceof Enemy) Skills.addXp(p, Skill.MONSTER_HUNTING, (int) Math.round(killXp(victim) * (1 + SkillPerks.MONSTER_XP.value(p))));
+        if (isMelee(event.getSource())) SkillPerks.armCombo(p);
         if (isBowShot(event.getSource())) Skills.addXp(p, Skill.ARCHERY, killXp(victim));
         if (isMelee(event.getSource())) Skills.addXp(p, Skill.MELEE, killXp(victim));
     }
@@ -199,6 +218,7 @@ public final class SkillHooks {
         if (!(event.getEntity() instanceof ServerPlayer p) || !isRemedy(event.getCrafting())) return;
         Skills.addXp(p, Skill.HERBLORE, 20);
         if (SkillPerks.HERB_REMEDY.roll(p)) SkillPerks.give(p, SkillPerks.extra(List.of(event.getCrafting())));
+        if (SkillPerks.HERB_STRONG.roll(p)) SkillPerks.give(p, SkillPerks.extra(List.of(event.getCrafting()))); // Herblore L100: a strong brew, two more
     }
 
     private static String path(ItemStack s) {

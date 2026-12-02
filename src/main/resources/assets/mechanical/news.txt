@@ -1,2 +1,2 @@
-New worlds begin on a ruined monument lit by blue orbs and glowing runes, where a pale spirit welcomes you
-The World Spawn is marked on the map; ops can raise the monument in an old world with /structure world_spawn
+Every skill level now gives something: Mining and Woodcutting speed up by 1% a level, and the other skills grow a bonus too
+Skill milestones at levels 10, 30, 50, 75 and 100 give bigger, fixed rewards; Smithing and Gold Smithing pay much more XP for bigger pieces
