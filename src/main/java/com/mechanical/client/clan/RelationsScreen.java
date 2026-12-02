@@ -125,9 +125,9 @@ public class RelationsScreen extends Screen {
         Tribe tribe = Tribe.of(r.tribe());
         int tier = LandTitle.tier(r.rep()), standing = LandTitle.STANDING[tier];
         HideUi.row(graphics, x - 2, y, w + 4, ROW - 1, hover, true);
-        net.minecraft.world.item.ItemStack emblem = emblem(r);
-        if (emblem.isEmpty()) TribeTabList.pennant(graphics, x + 5, y + 4, 0xFF000000 | TribeTabList.dye(tribe.baseColour().getId()));
-        else graphics.item(emblem, x + 1, y + 2);
+        net.minecraft.resources.Identifier emblem = emblem(r);
+        if (emblem == null) TribeTabList.pennant(graphics, x + 5, y + 4, 0xFF000000 | TribeTabList.dye(tribe.baseColour().getId()));
+        else graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, emblem, x + 1, y + 2, 16, 16);
         graphics.text(font, font.substrByWidth(r.name(), BAR_X - 26).getString(), x + 20, y + 2, TITLE);
         Component kind = faction(r) ? Component.translatable("gui.mechanical.relations.faction")
                 : Component.translatable("tribe.mechanical.temperament." + tribe.temperament.id());
@@ -146,13 +146,11 @@ public class RelationsScreen extends Screen {
         graphics.text(font, Component.literal((r.rep() > 0 ? "+" : "") + r.rep()), x + WORD_X, y + 12, hover ? TEXT : DIM);
     }
 
-    /** A faction's own sign instead of a tribe pennant; empty for towns and tribes. */
-    private static net.minecraft.world.item.ItemStack emblem(Relation r) {
-        net.minecraft.world.level.ItemLike item = r.tribe().equals(Tribe.WIZARDS) ? com.mechanical.people.MagicGoods.ARCANE_DUST.get()
-                : r.tribe().equals(Tribe.WATCHERS) ? com.mechanical.people.StoneWatchers.WAYSTONE_AMULET.get()
-                : r.tribe().equals(Tribe.OAK) ? com.mechanical.people.OakFolk.VERDANT_STAFF.get()
-                : r.tribe().equals(Tribe.CAPLINGS) ? com.mechanical.people.Caplings.SPORE_CAP_ITEM.get() : null;
-        return item == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(item);
+    /** A faction's own emblem (scripts/gen_faction_emblems.py) instead of a tribe pennant; null for towns and tribes. */
+    private static net.minecraft.resources.Identifier emblem(Relation r) {
+        String name = r.tribe().equals(Tribe.WIZARDS) ? "wizards" : r.tribe().equals(Tribe.WATCHERS) ? "watchers"
+                : r.tribe().equals(Tribe.OAK) ? "oak" : r.tribe().equals(Tribe.CAPLINGS) ? "caplings" : null;
+        return name == null ? null : net.minecraft.resources.Identifier.fromNamespaceAndPath(com.mechanical.Mechanical.MODID, "relations/" + name);
     }
 
     /** "[J] Relations" under a panel's right edge: the key that opens the other screen. */
