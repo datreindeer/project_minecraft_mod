@@ -325,6 +325,17 @@ public final class Husbandry {
             Skills.addXp(player, Skill.HUSBANDRY, 25);
             twins |= SkillPerks.HUSBAND_TWINS.roll(player);
         }
+        for (ServerPlayer player : a.level().getEntitiesOfClass(ServerPlayer.class, a.getBoundingBox().inflate(24))) {
+            // Husbandry L100: the young is born stronger
+            if (event.getChild() != null && SkillPerks.HUSBAND_STRONG.roll(player)) {
+                var health = event.getChild().getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                health.addOrReplacePermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(com.mechanical.Mechanical.MODID, "strong_young"), 0.5,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+                event.getChild().setHealth(event.getChild().getMaxHealth());
+                break;
+            }
+        }
         if (twins && a.level() instanceof ServerLevel level) {
             var second = a.getBreedOffspring(level, b);
             if (second != null) {

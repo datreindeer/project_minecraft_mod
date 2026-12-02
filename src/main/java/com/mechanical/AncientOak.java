@@ -423,8 +423,14 @@ public final class AncientOak {
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (!(level.getBlockEntity(pos) instanceof OfferingAltarBlockEntity altar) || !altar.item().isEmpty()) return InteractionResult.TRY_WITH_EMPTY_HAND;
             if (level instanceof ServerLevel server) {
-                if (stack.is(ALTAR_OFFERINGS) && player instanceof net.minecraft.server.level.ServerPlayer sp)
+                if (stack.is(ALTAR_OFFERINGS) && player instanceof net.minecraft.server.level.ServerPlayer sp) {
                     com.mechanical.skills.Skills.addXp(sp, com.mechanical.skills.Skill.FAITH, 150);
+                    // Faith L100: the altar blesses the giver with Luck and Regeneration
+                    if (com.mechanical.skills.SkillPerks.FAITH_BLESS.unlocked(sp)) {
+                        sp.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.LUCK, 6000, 1));
+                        sp.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 600, 0));
+                    }
+                }
                 altar.place(server, stack.consumeAndReturn(1, player));
             }
             return InteractionResult.SUCCESS;

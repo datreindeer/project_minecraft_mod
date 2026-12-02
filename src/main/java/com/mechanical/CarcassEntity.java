@@ -536,6 +536,8 @@ public class CarcassEntity extends HeavyLoad implements IEntityWithComplexSpawn 
         Butchery.dropInner(level, this, animal, knife.yieldMultiplier(), trophy, hung, aged(), spoiled());
         if (!spoiled()) com.mechanical.people.OakQuests.butchered(player, animal); // the Stone Watchers' hunt
         if (!spoiled() && SkillPerks.SLAUGHTER_MEAT.roll(player)) spawnAtLocation(level, new ItemStack(Butchery.yieldFor(animal).meat().get()));
+        if (!spoiled() && !Butchery.yieldFor(animal).inner().isEmpty() && SkillPerks.SLAUGHTER_BONE.roll(player))
+            spawnAtLocation(level, new ItemStack(Butchery.yieldFor(animal).inner().getFirst().item().get())); // Slaughter L100: a bone or some fat more
         if (knife.tier() >= KnifeItem.RITUAL && !spoiled()) Butchery.dropRitual(level, this, animal); // the fine parts (F4)
         spill(level, 2, 10); // a pool around the remains
         player.stopUsingItem();

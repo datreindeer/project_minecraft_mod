@@ -253,6 +253,7 @@ public final class CaravanTrade {
             tribe.addReputation(player, Tribe.TRADE);
             if (com.mechanical.skills.SkillPerks.TRADE_STANDING.roll(player)) tribe.addReputation(player, Tribe.TRADE);
         }
+        if (com.mechanical.skills.SkillPerks.TRADE_GIFT.roll(player)) com.mechanical.Coins.give(player, com.mechanical.Coins.SILVER); // Trading L100: a gift on top
         if (player instanceof ServerPlayer sp)
             com.mechanical.skills.Skills.addXp(sp, com.mechanical.skills.Skill.TRADING, com.mechanical.skills.SkillHooks.TRADE_XP);
     }

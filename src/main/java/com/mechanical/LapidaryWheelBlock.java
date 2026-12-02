@@ -133,7 +133,7 @@ public class LapidaryWheelBlock extends Block {
             player.sendOverlayMessage(Component.translatable("message.mechanical.lapidary.grinding", progress, PASSES));
             return;
         }
-        ItemStack out = Gemstones.cut(rough, grit, level.getRandom(), SkillPerks.GOLD_FLAWLESS.value(player), SkillPerks.GOLD_CRACK.value(player));
+        ItemStack out = Gemstones.cut(rough, grit, level.getRandom(), SkillPerks.GOLD_FLAWLESS.value(player) + SkillPerks.GOLD_FINE.value(player), SkillPerks.GOLD_CRACK.value(player));
         rough.consume(1, player);
         int charges = state.getValue(CHARGES) - 1;
         level.setBlockAndUpdate(pos, state.setValue(PROGRESS, 0).setValue(CHARGES, charges).setValue(GRIT, charges == 0 ? 0 : grit));
@@ -150,7 +150,7 @@ public class LapidaryWheelBlock extends Block {
         }
         player.sendOverlayMessage(Component.translatable("message.mechanical.lapidary." + result, out.getHoverName()));
         if (player instanceof net.minecraft.server.level.ServerPlayer sp && !result.equals("cracked"))
-            Skills.addXp(sp, Skill.GOLD_SMITHING, result.equals("flawless") ? 30 : 10);
+            Skills.addXp(sp, Skill.GOLD_SMITHING, result.equals("flawless") ? 100 : 40);
         player.getInventory().placeItemBackInInventory(out, net.minecraft.util.Prediction.SERVER_ONLY);
     }
 }

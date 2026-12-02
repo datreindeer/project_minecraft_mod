@@ -133,7 +133,17 @@ public final class Jewelry {
         Jewel jewel = stack.get(JEWEL.get());
         if (jewel == null) return 0;
         double s = strength(stack.getItem());
-        return (s == 1.0 ? 3 : s == ELECTRUM_STRENGTH ? 2 : 1) * (jewel.flawless() ? 2 : 1);
+        return (s == 1.0 ? 3 : s == ELECTRUM_STRENGTH ? 2 : 1) * (jewel.flawless() ? 2 : 1) + (isMaster(stack) ? 1 : 0);
+    }
+
+    /** Cut by a Gold Smithing level 100 hand: one more level to the skill. */
+    public static void master(ItemStack stack) {
+        stack.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY.update(t -> t.putBoolean("master", true)));
+    }
+
+    static boolean isMaster(ItemStack stack) {
+        var data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null && data.copyTag().getBooleanOr("master", false);
     }
 
     private static void b(String gem, Holder<Attribute> attribute, AttributeModifier.Operation op, double normal, double flawless, int colour) {

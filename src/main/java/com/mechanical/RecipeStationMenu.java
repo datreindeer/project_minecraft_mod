@@ -87,18 +87,27 @@ public class RecipeStationMenu extends AbstractContainerMenu {
                 carried.onCraftedBy(player, carried.getCount());
                 if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
                     if (RecipeStationMenu.this instanceof FletchingMenu) {
-                        Skills.addXp(sp, Skill.FLETCHING, 8);
+                        Skills.addXp(sp, Skill.FLETCHING, Math.max(8, 4 * materials()));
                         if (carried.has(ArrowParts.BUILD.get())) Skills.award(sp, "wilderness/custom_arrow");
                         if (SkillPerks.FLETCH_EXTRA.roll(sp)) SkillPerks.give(sp, SkillPerks.extra(List.of(carried)));
+                        if (SkillPerks.FLETCH_DOUBLE.roll(sp)) SkillPerks.give(sp, carried.copy());
                     }
                     else if (RecipeStationMenu.this instanceof LeatherworkingMenu || RecipeStationMenu.this instanceof ArmorStationMenu)
-                        Skills.addXp(sp, Skill.LEATHERWORKING, 15);
+                    {
+                        Skills.addXp(sp, Skill.LEATHERWORKING, Math.max(15, 8 * materials()));
+                        SkillPerks.sturdy(carried, SkillPerks.LEATHER_STURDY.value(sp), SkillPerks.LEATHER_MASTER.roll(sp));
+                    }
                 }
                 current().ifPresent(RecipeStationMenu.this::consume);
                 super.onTake(player, carried);
             }
         });
         addStandardInventorySlots(inventory, 8, inventoryY());
+    }
+
+    /** Items the current recipe takes, tools not counted: the XP of a piece follows what went into it. */
+    private int materials() {
+        return current().map(r -> r.parts().stream().filter(part -> !part.tool()).mapToInt(StationRecipe.Part::count).sum()).orElse(0);
     }
 
     public List<StationRecipe> recipes() {

@@ -60,7 +60,10 @@ public class ToolStationMenu extends AbstractContainerMenu {
             public void onTake(Player player, ItemStack carried) {
                 carried.onCraftedBy(player, carried.getCount());
                 if (player instanceof ServerPlayer sp) {
-                    Skills.addXp(sp, Skill.SMITHING, 10);
+                    String head = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(inputs.getItem(HEAD).getItem()).getPath();
+                    // assembling a tool pays by the metal of its head: copper and bronze 30, iron 60, steel and better 100
+                    Skills.addXp(sp, Skill.SMITHING, head.contains("steel") || head.contains("umbrite") ? 100 : head.contains("iron") ? 60 : 30);
+                    com.mechanical.skills.SkillPerks.sturdy(carried, com.mechanical.skills.SkillPerks.SMITH_STURDY.value(sp), com.mechanical.skills.SkillPerks.SMITH_MASTER.roll(sp));
                     if (METAL_RODS.contains(inputs.getItem(ROD).getItem())) Skills.award(sp, "bronze_age/better_haft");
                 }
                 current().ifPresent(r -> {

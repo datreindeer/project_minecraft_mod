@@ -105,6 +105,9 @@ public final class Skills {
         if (!(p instanceof ServerPlayer sp) || !food.has(DataComponents.FOOD) || food.is(Mechanical.BURNT_FOOD.get()) || food.is(Items.ROTTEN_FLESH)) return;
         addXp(sp, Skill.COOKING, 5 * food.getCount());
         if (SkillHooks.isTea(food)) addXp(sp, Skill.HERBLORE, 10 * food.getCount()); // teas are brewed as food
+        var fp = food.get(DataComponents.FOOD);
+        double boost = SkillPerks.COOK_FILL.value(sp) + (SkillPerks.COOK_PERFECT.roll(sp) ? 0.5 : 0); // the food fills more
+        if (fp != null && boost > 0) food.set(DataComponents.FOOD, new net.minecraft.world.food.FoodProperties((int) Math.ceil(fp.nutrition() * (1 + boost)), (float) (fp.saturation() * (1 + boost)), fp.canAlwaysEat()));
         if (SkillPerks.COOK_EXTRA.roll(sp)) SkillPerks.give(sp, SkillPerks.extra(List.of(food)));
     }
 
@@ -114,18 +117,34 @@ public final class Skills {
     }
 
     /**
-     * Unlocks at {@code unlockLevel}; its chance (or bonus fraction) is effective level x {@code perLevel}, or {@code flat}
-     * when that is set. Text {@code langKey} takes the current percent.
+     * One effect of a skill: a passive worth {@code perLevel} x level from level 1, and fixed milestone values from the levels
+     * in {@code levels}; the effect is whichever of the two is higher. Text {@code langKey} takes the current percent.
      */
-    public record Perk(Skill skill, int unlockLevel, String langKey, double perLevel, double flat) {
+    public record Perk(Skill skill, String langKey, double perLevel, int[] levels, double[] values) {
+        /** The first level it does anything. */
+        public int unlockLevel() {
+            return perLevel > 0 ? 1 : levels[0];
+        }
+
         public boolean unlocked(Player p) {
-            return effectiveLevel(p, skill) >= unlockLevel;
+            return effectiveLevel(p, skill) >= unlockLevel();
+        }
+
+        public double valueAt(int level) {
+            double v = level * perLevel;
+            for (int i = 0; i < levels.length; i++) if (level >= levels[i]) v = Math.max(v, values[i]);
+            return v;
+        }
+
+        /** The next milestone above {@code level} that raises the effect, or 0. */
+        public int nextLevel(int level) {
+            for (int l : levels) if (l > level && valueAt(l) > valueAt(level)) return l;
+            return 0;
         }
 
         /** The chance or bonus now, 0 while locked. */
         public double value(Player p) {
-            int lvl = effectiveLevel(p, skill);
-            return lvl < unlockLevel ? 0 : flat > 0 ? flat : lvl * perLevel;
+            return valueAt(effectiveLevel(p, skill));
         }
 
         /** Rolls on the server with the level's random; never on the client. */
