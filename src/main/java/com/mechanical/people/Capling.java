@@ -475,9 +475,9 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
         }
     }
 
-    /** Walks to a wild mushroom nearby, picks it and eats it. */
+    /** Walks to a wild mushroom nearby, picks it and eats it; every other meal it sows the same kind again a few steps away. */
     static final class EatMushroomGoal extends Goal {
-        private static final int RANGE = 10;
+        private static final int RANGE = 10, REPLANT_ONE_IN = 2;
         private final Capling mob;
         private BlockPos target;
         private int ticks;
@@ -522,13 +522,26 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
                 return;
             }
             ServerLevel level = (ServerLevel) mob.level();
+            BlockState eaten = level.getBlockState(target).getBlock().defaultBlockState();
             level.removeBlock(target, false);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX() + 0.5, target.getY() + 0.4, target.getZ() + 0.5, 4, 0.15, 0.1, 0.15, 0);
+            if (mob.getRandom().nextInt(REPLANT_ONE_IN) == 0) replant(level, eaten);
             mob.playSound(SoundEvents.GENERIC_EAT.value(), 0.8F, 1.6F);
             mob.heal(2.0F);
             mob.ate = true;
             if (level.getNearestPlayer(mob, 10.0) instanceof ServerPlayer sp) FirePit.award(sp, "folklore/capling_eat");
             target = null;
+        }
+
+        /** Sows the same kind of mushroom a few steps away, so a band never picks a wood clean. */
+        private void replant(ServerLevel level, BlockState mushroom) {
+            for (int i = 0; i < 12; i++) {
+                BlockPos p = target.offset(mob.getRandom().nextInt(7) - 3, mob.getRandom().nextInt(3) - 1, mob.getRandom().nextInt(7) - 3);
+                if (p.equals(target) || !level.isEmptyBlock(p) || !mushroom.canSurvive(level, p)) continue;
+                level.setBlock(p, mushroom, Block.UPDATE_ALL);
+                level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, p.getX() + 0.5, p.getY() + 0.3, p.getZ() + 0.5, 6, 0.2, 0.1, 0.2, 0);
+                return;
+            }
         }
 
         @Override
