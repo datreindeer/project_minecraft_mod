@@ -12,7 +12,7 @@ import net.minecraft.util.Mth;
 
 /**
  * The Capling: a short-legged scout under a toadstool cap. Boxes and skins: scripts/gen_caplings.py (CaplingGeometry); the
- * motion here: a quick toddle, a cap that bobs behind the head, arms thrown up (and hops) when it is happy.
+ * motion here: a quick toddle (the walking-stick arm swings less), a cap that bobs behind the head, arms thrown up (and hops) when it is happy.
  */
 public class CaplingModel extends EntityModel<CaplingModel.State> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Mechanical.MODID, "capling"), "main");
@@ -60,7 +60,7 @@ public class CaplingModel extends EntityModel<CaplingModel.State> {
             leftArm.zRot = -0.3F;
             cap.zRot += Mth.sin(t * 0.7F) * 0.12F;
         } else {
-            rightArm.xRot = -Mth.cos(gait) * 0.9F * spd;
+            rightArm.xRot = -Mth.cos(gait) * 0.3F * spd; // the stick arm swings less, so the stick keeps near the ground
             leftArm.xRot = Mth.cos(gait) * 0.9F * spd;
             rightArm.zRot = 0.06F + Mth.sin(t * 0.09F) * 0.03F;
             leftArm.zRot = -0.06F - Mth.sin(t * 0.09F) * 0.03F;

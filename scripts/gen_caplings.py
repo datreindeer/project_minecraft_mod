@@ -32,6 +32,11 @@ CAPS = [
 SKIN, SKIN_D, BLUSH = (248, 216, 178), (214, 170, 130), (240, 140, 140)
 TUNIC, TUNIC_D, TROUSERS, BOOT, BELT, GOLD = (92, 134, 70), (62, 98, 52), (104, 72, 46), (62, 42, 30), (84, 56, 32), (240, 200, 70)
 DARK = (34, 24, 44)
+PACK, PACK_D, PACK_L = (150, 98, 56), (104, 64, 36), (186, 130, 80)  # the little leather backpack
+STICK, STICK_D = (132, 96, 58), (88, 60, 36)
+# foraged mushrooms poking out of the pack: (cap, cap dark, stem)
+SHROOMS = {"porcini": ((150, 92, 52), (106, 62, 34), (236, 222, 190)), "chanterelle": ((246, 170, 46), (206, 124, 26), (250, 206, 110)),
+           "agaric": ((214, 46, 40), (150, 24, 30), (244, 234, 214))}
 
 
 def write(path, obj):
@@ -97,7 +102,34 @@ def painter(cap):
                 return (*lerp(base, light, 0.3), 255), 90  # a collar in the cap colour
             if q.j == q.fh - 2:
                 return ((*GOLD, 255), 50) if q.face == "front" and q.i in (2, 3) else ((*BELT, 255), False)
+            if q.face in ("front", "top") and q.i in (1, q.fw - 2):
+                return (*PACK_D, 255), False  # the backpack straps over the shoulders
             return (*lerp(TUNIC, TUNIC_D, 0.5 * hsh(q.tx, q.ty, 8) + (0.3 if q.i % 3 == 0 else 0)), 255), False
+        if m == "pack":
+            if q.face == "top" or q.j == 0:
+                return (*PACK_L, 255), False  # the flap
+            if q.face == "back" and q.i in (1, q.fw - 2) and q.j >= 1:
+                return (*PACK_D, 255), False  # the two flap straps
+            if q.face == "back" and q.i == q.fw // 2 and q.j == 2:
+                return (*GOLD, 255), 40  # the buckle
+            c = lerp(PACK, PACK_D, 0.45 * hsh(q.tx, q.ty, 11) + (0.25 if q.j == q.fh - 1 else 0))
+            return (*c, 255), False
+        if m == "stick":
+            if q.face in ("top", "bottom"):
+                return (*lerp(STICK, (200, 170, 120), 0.4), 255), False
+            return (*(STICK_D if hsh(q.tx, q.ty, 12) < 0.22 else STICK), 255), False
+        if m == "stick_knob":
+            return (*lerp(STICK, STICK_D, 0.3 + 0.4 * hsh(q.tx, q.ty, 13)), 255), False
+        if m.startswith("shroom_"):
+            kind, part = m.split("_")[1], m.split("_")[2]
+            cap_c, cap_d, stem = SHROOMS[kind]
+            if part == "stem":
+                return (*lerp(stem, (180, 160, 130), 0.25 * (q.j > 0)), 255), False
+            if q.face == "bottom":
+                return (*lerp(stem, cap_d, 0.4), 255), False
+            if kind == "agaric" and q.face == "top" and (q.i + q.j) % 2 == 0 and q.i % 2 == 0:
+                return (255, 248, 230, 255), False  # white flecks
+            return (*(cap_c if q.face == "top" else cap_d), 255), False
         if m == "sleeve":
             if q.j == q.fh - 1:
                 return (*SKIN, 255), False
@@ -132,9 +164,20 @@ def build_model(colour):
     m.box("cap", "cap_brim", -5, -2, -5, 10, 2, 10)  # a little over the head's width; the first cap (11 wide, 6 tall) was huge
     m.box("cap", "cap_dome", -4, -3, -4, 8, 1, 8)
     m.box("cap", "cap_top", -2, -4, -2, 4, 1, 4)
+    # a little backpack with foraged mushrooms sticking out of it
+    m.box("body", "pack", -2.5, -5.5, 2, 5, 4, 3)
+    for name, pivot, rot, (sw, sh, cw) in (("shroom_porcini", (-1.3, -5.5, 4), (-0.55, 0, -0.35), (1, 3, 3)),
+                                           ("shroom_chanterelle", (1.4, -5.5, 4.1), (-0.45, 0, 0.45), (1, 2, 2)),
+                                           ("shroom_agaric", (0.1, -5.5, 3.8), (-0.8, 0, 0.05), (1, 4, 3))):
+        m.part(name, "body", pivot, rot)
+        m.box(name, name + "_stem", -sw / 2, -sh, -sw / 2, sw, sh, sw)
+        m.box(name, name + "_cap", -cw / 2, -sh - 1, -cw / 2, cw, 1, cw)
     for name, side in (("right_arm", -1), ("left_arm", 1)):
         m.part(name, None, (4 * side, 15, 0))
         m.limb(name, side, (-1, -1, -1, 2, 5, 2), mat=["sleeve"])
+    # a waist-high walking stick held in front of the right fist, its foot on the ground (9 below the shoulder pivot)
+    m.box("right_arm", "stick", -0.5, 2, -2, 1, 7, 1, key="stick")
+    m.box("right_arm", "stick_knob", -1, 0, -2.5, 2, 2, 2, key="stick_knob")
     for name, side in (("right_leg", -1), ("left_leg", 1)):
         m.part(name, None, (1.5 * side, 20, 0))
         m.limb(name, side, (-1.5, 0, -1.5, 3, 4, 3), mat=["leg"])
