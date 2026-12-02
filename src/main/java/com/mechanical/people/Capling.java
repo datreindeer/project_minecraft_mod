@@ -72,6 +72,9 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
     private static final EntityDataAccessor<Boolean> HAPPY = SynchedEntityData.defineId(Capling.class, EntityDataSerializers.BOOLEAN);
 
     boolean follower, ate;
+    /** Where the flock's trouble came from, and until when it keeps running (game time). */
+    private Vec3 scare;
+    private long scareUntil;
     private int happyTicks;
     private Player tradingPlayer;
     private long tradeUntil;
@@ -125,7 +128,8 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new FleeMonstersGoal(this));
+        goalSelector.addGoal(1, new FlockFlightGoal(this));
+        goalSelector.addGoal(2, new FleeMonstersGoal(this));
         goalSelector.addGoal(3, new EatMushroomGoal(this));
         goalSelector.addGoal(4, new PlantSporeCapGoal(this));
         goalSelector.addGoal(5, new FollowBandGoal(this));
@@ -285,14 +289,31 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt) { // whoever did it, the flock runs away together (nobody turns hostile)
+            Vec3 from = source.getEntity() != null ? source.getEntity().position() : source.getSourcePosition() != null ? source.getSourcePosition() : position();
+            scare(level, from);
+            for (Capling c : band(FLOCK_RANGE)) if (distanceToSqr(c) <= FLOCK_RANGE * FLOCK_RANGE) c.scare(level, from);
+        }
         if (hurt && source.getEntity() instanceof Player p && !p.isCreative()) {
             tribe().addReputation(p, Tribe.HIT);
-            if (tradingPlayer == p) {
-                p.closeContainer();
-                tradingPlayer = null;
-            }
         }
         return hurt;
+    }
+
+    static final double FLOCK_RANGE = 16;
+    static final int FLIGHT_TICKS = 160;
+
+    void scare(ServerLevel level, Vec3 from) {
+        scare = from;
+        scareUntil = level.getGameTime() + FLIGHT_TICKS;
+        stopTrading();
+    }
+
+    private void stopTrading() {
+        if (tradingPlayer != null) {
+            tradingPlayer.closeContainer();
+            tradingPlayer = null;
+        }
     }
 
     @Override
@@ -355,6 +376,50 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
 
     // ---- goals
 
+    /** After a blow to the flock: runs away from where it came from, sowing a Spore Cap now and then on the way. */
+    static final class FlockFlightGoal extends Goal {
+        private final Capling mob;
+
+        FlockFlightGoal(Capling mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return mob.scare != null && mob.level().getGameTime() < mob.scareUntil && run();
+        }
+
+        private boolean run() {
+            Vec3 to = DefaultRandomPos.getPosAway(mob, 16, 7, mob.scare);
+            return to != null && mob.getNavigation().moveTo(to.x, to.y, to.z, 1.5);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return mob.level().getGameTime() < mob.scareUntil;
+        }
+
+        @Override
+        public void tick() {
+            if (mob.getNavigation().isDone()) run();
+            ServerLevel level = (ServerLevel) mob.level();
+            if (mob.getRandom().nextInt(30) != 0 || Caplings.sporeCapsNear(level, mob.blockPosition()) >= Caplings.PLANT_MAX) return;
+            BlockPos p = mob.blockPosition();
+            BlockState cap = Caplings.SPORE_CAP.get().defaultBlockState();
+            if (level.isEmptyBlock(p) && cap.canSurvive(level, p)) {
+                level.setBlock(p, cap, Block.UPDATE_ALL);
+                mob.playSound(SoundEvents.GRASS_PLACE, 0.8F, 1.3F);
+            }
+        }
+
+        @Override
+        public void stop() {
+            mob.scare = null;
+            mob.getNavigation().stop();
+        }
+    }
+
     /** Keeps away from monsters (its own small version: runs straight away from the nearest one). */
     static final class FleeMonstersGoal extends Goal {
         private static final double RANGE = 8;
@@ -368,7 +433,7 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
 
         @Override
         public boolean canUse() {
-            if (mob.tickCount % 4 != 0) return false;
+            if (mob.getRandom().nextInt(2) != 0) return false; // not tickCount % n: the goal selector only asks on every second tick, so a fixed parity could never match
             threat = mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(RANGE), e -> e.isAlive() && FleeThreatGoal.isHostile(e))
                     .stream().min((a, b) -> Double.compare(a.distanceToSqr(mob), b.distanceToSqr(mob))).orElse(null);
             return threat != null && run();
