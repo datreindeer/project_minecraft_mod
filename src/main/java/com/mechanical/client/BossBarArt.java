@@ -38,19 +38,24 @@ final class BossBarArt {
     }
 
     private static final Identifier TRAIL = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/gui/bossbar/trail.png");
-    private static final Style SURT = new Style("surt", 0xFFFFB347, 0xFF3A0800, 0.35F, 0xFFFFD8B0, 0xFFFFE0A0);
-    private static final Style FROST = new Style("frost", 0xFFE8FAFF, 0xFF0A3A66, 0.12F, 0xFFD8F4FF, 0xFFFFFFFF);
-    private static final Style SUNLESS = new Style("sunless", 0xFFE0B8FF, 0xFF2A0050, 0.3F, 0xFFC890FF, 0xFFC898FF);
-    private static final Style GATE = new Style("gate", 0xFFE8E8F0, 0xFF202028, 0, 0xFFFFD0A0, 0xFFFFD890);
-    private static final Style ELK = new Style("elkwight", 0xFFD8FFB0, 0xFF0C2008, 0.1F, 0xFFE0FFC0, 0xFFE0FFC0);
-    private static final Style DEER = new Style("deer", 0xFFFFE9A8, 0xFF3A2008, 0, 0xFFFFF0C0, 0xFFFFF0B8);
-    private static final Style MAMMOTH = new Style("mammoth", 0xFFF5EEDF, 0xFF2A1C10, 0.08F, 0xFFFFF4E0, 0xFFFFFFFF);
-    private static final Style WORM = new Style("lindworm", 0xFFD0F890, 0xFF04200A, 0, 0xFFE0FFB0, 0xFFE8FFB0);
+    private static final Identifier SHEEN = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/gui/bossbar/sheen.png");
+    private static final int GHOST_LIFE = 28;
+    private static final Style SURT = new Style("surt", 0xFFFFB347, 0xFF3A0800, 0.35F, 0xFFFFD890, 0xFFFFE0A0);
+    private static final Style FROST = new Style("frost", 0xFFE8FAFF, 0xFF0A3A66, 0.12F, 0xFF9CE4FF, 0xFFFFFFFF);
+    private static final Style SUNLESS = new Style("sunless", 0xFFE0B8FF, 0xFF2A0050, 0.3F, 0xFFD09CFF, 0xFFC898FF);
+    private static final Style GATE = new Style("gate", 0xFFE8E8F0, 0xFF202028, 0, 0xFFFFC080, 0xFFFFD890);
+    private static final Style ELK = new Style("elkwight", 0xFFD8FFB0, 0xFF0C2008, 0.1F, 0xFFC8FF90, 0xFFE0FFC0);
+    private static final Style DEER = new Style("deer", 0xFFFFE9A8, 0xFF3A2008, 0, 0xFFFFE078, 0xFFFFF0B8);
+    private static final Style MAMMOTH = new Style("mammoth", 0xFFF5EEDF, 0xFF2A1C10, 0.08F, 0xFFFFE8C8, 0xFFFFFFFF);
+    private static final Style WORM = new Style("lindworm", 0xFFD0F890, 0xFF04200A, 0, 0xFFD0FF80, 0xFFE8FFB0);
     private static final Style PLAIN = new Style("plain", 0xFFFFFFFF, 0xFF101010, 0, 0xFFFFFFFF, 0xFFFFFFFF);
 
     /** What the client remembers of one bar: when it appeared, the trail of lost health and when it was last hit. */
     private static final class State {
-        float first, hit = -1000, seen, trail, last;
+        float first, hit = -1000, seen, trail, last, scale = 1;
+        Component name;
+        BossEvent.BossBarColor color = BossEvent.BossBarColor.WHITE;
+        int cx, y;
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -97,12 +102,29 @@ final class BossBarArt {
         };
     }
 
+    private static UUID firstId;
+    private static float frameT = -1, yAcc;
+    private static int idx, lastCount;
+
+    /**
+     * Bar scale: 1 up to GUI scale 2, at most 40% of the GUI width above that, and smaller when more than three bars are up.
+     * Always a whole number of screen pixels per art pixel so the pixel art stays crisp.
+     */
+    private static float scaleFor(GuiGraphicsExtractor g, boolean crowded) {
+        double gs = net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale();
+        int px = Math.max(1, (int) Math.floor(Math.min(1F, 0.4F * g.guiWidth() / W) * gs));
+        if (crowded) px = Math.max(1, (int) Math.floor(px * 0.67));
+        return (float) (px / gs);
+    }
+
+    /** Zero: this class stacks the bars itself (so vanilla's "only the top third of the screen" cut-off does not apply). */
+    static int increment() {
+        return 0;
+    }
+
     /** Draws one boss bar centred over cx; y is vanilla's row for it. {@code t} is game time in ticks with the partial tick. */
     static void draw(GuiGraphicsExtractor g, Font font, int cx, int y, UUID id, Component name, BossEvent.BossBarColor color, float progress, float t) {
-        Look look = lookOf(name);
-        Style s = styleOf(look);
         float prog = Mth.clamp(progress, 0, 1);
-
         State st = STATES.computeIfAbsent(id, k -> {
             State fresh = new State();
             fresh.first = fresh.seen = t;
@@ -115,13 +137,29 @@ final class BossBarArt {
         st.last = prog;
         if (st.trail < prog) st.trail = prog;
         else if (t - st.hit > 14) st.trail = Math.max(prog, st.trail - 0.014F * dt);
-        if (STATES.size() > 24) STATES.values().removeIf(o -> t - o.seen > 40 || o.seen > t + 40);
+        if (STATES.size() > 24) STATES.values().removeIf(o -> t - o.seen > 60 || o.seen > t + 40);
+        if (firstId == null || id.equals(firstId) || t != frameT) { // the first bar of a new frame
+            lastCount = idx;
+            idx = 0;
+            yAcc = 0;
+            firstId = id;
+            frameT = t;
+        }
+        idx++;
+        float scale = scaleFor(g, lastCount > 3);
+        y += Math.round(yAcc);
+        yAcc += LINE * scale;
+        st.name = name;
+        st.color = color;
+        st.cx = cx;
+        st.y = y;
+        st.scale = scale;
+        if (y > g.guiHeight() * 0.65F) return; // no room left
 
         // slide in from above while fading in
         float in = Mth.clamp((t - st.first) / 18F, 0, 1);
         float ease = 1 - (1 - in) * (1 - in) * (1 - in);
         float alpha = Math.min(1, ease * 1.4F);
-        int tint = Mth.clamp(Math.round(alpha * 255), 0, 255) << 24 | 0xFFFFFF;
 
         // shake: a jolt when hit, a nervous tremble when low
         boolean low = prog < 0.25F && prog > 0;
@@ -129,48 +167,106 @@ final class BossBarArt {
         int dx = Math.round(Mth.sin(t * 3.7F) * amp), dy = Math.round(Mth.cos(t * 5.1F) * amp * 0.6F);
         if (low && (int) t % 36 < 3) dx += (int) t % 2 == 0 ? 1 : -1;
 
-        int left = cx - W / 2 + dx, top = y - 6 + Math.round(-(1 - ease) * 40) + dy;
+        g.pose().pushMatrix();
+        g.pose().translate(cx, y);
+        g.pose().scale(scale, scale);
+        paint(g, font, lookOf(name), name, color, prog, st.trail, t, alpha, dx, dy + Math.round(-(1 - ease) * 40), low);
+        g.pose().popMatrix();
+    }
+
+    /** Bars whose boss just died stay a moment longer: the trail collapses, the frame sinks and fades and the window bursts into shards. */
+    static void drawGhosts(GuiGraphicsExtractor g, Font font, float t) {
+        for (var it = STATES.values().iterator(); it.hasNext();) {
+            State st = it.next();
+            if (t < st.seen - 5) {
+                it.remove(); // the world changed under us
+                continue;
+            }
+            float age = t - st.seen - 3; // not drawn for three ticks: gone
+            if (age < 0) continue;
+            if (st.name == null || st.last > 0.2F || age > GHOST_LIFE) {
+                if (age > 60 || st.name == null || st.last > 0.2F && age > 3) it.remove();
+                continue;
+            }
+            float p = age / GHOST_LIFE;
+            float alpha = 1 - p * p;
+            int dx = age < 8 ? Math.round(Mth.sin(age * 3.1F) * 2.5F * (1 - age / 8)) : 0;
+            g.pose().pushMatrix();
+            g.pose().translate(st.cx, st.y);
+            g.pose().scale(st.scale, st.scale);
+            Look look = lookOf(st.name);
+            paint(g, font, look, st.name, st.color, 0, st.trail * (1 - Math.min(1, age / 10)), t, alpha, dx, Math.round(p * p * 12), false);
+            Style s = styleOf(look);
+            for (int i = 0; i < 44; i++) { // shards of the window
+                float x0 = WX + rnd(i * 3) * WW, y0 = WY + rnd(i * 5) * WH;
+                float vx = (x0 - W / 2F) / W * 5 + (rnd(i * 11) - 0.5F) * 2, vy = -(0.6F + rnd(i * 13) * 2.6F);
+                float px = x0 + vx * age * 0.8F, py = y0 + vy * age + 0.14F * age * age;
+                int col = i % 3 == 0 ? s.name : i % 3 == 1 ? s.sheen : s.trail;
+                int size = i % 4 == 0 ? 2 : 1;
+                int sx = -W / 2 + Math.round(px), sy = -6 + Math.round(py);
+                g.fill(sx, sy, sx + size, sy + size, withAlpha(col, Math.min(1, (1 - p) * 1.6F)));
+            }
+            g.pose().popMatrix();
+        }
+    }
+
+    /** One bar at the origin (cx 0, y 0): back, trail, fill, frame, life and name. */
+    private static void paint(GuiGraphicsExtractor g, Font font, Look look, Component name, BossEvent.BossBarColor color, float prog, float trail, float t, float alpha,
+            int dx, int dy, boolean low) {
+        Style s = styleOf(look);
+        int tint = Mth.clamp(Math.round(alpha * 255), 0, 255) << 24 | 0xFFFFFF;
+        int left = -W / 2 + dx, top = -6 + dy;
         int wx = left + WX, wy = top + WY;
-        int fillW = Math.round(WW * prog), trailW = Math.round(WW * Mth.clamp(st.trail, 0, 1));
+        int fillW = Math.round(WW * prog), trailW = Math.round(WW * Mth.clamp(trail, 0, 1));
+        float throb = 0.5F + 0.5F * Mth.sin(t * 0.6F);
 
         g.blit(RenderPipelines.GUI_TEXTURED, s.back(), wx, wy, 0, 0, WW, WH, WW, WH, tint);
         if (trailW > fillW) {
-            int pulse = Mth.clamp(Math.round(alpha * (170 + 50 * Mth.sin(t * 0.5F))), 0, 255);
-            g.blit(RenderPipelines.GUI_TEXTURED, TRAIL, wx + fillW, wy, fillW, 0, trailW - fillW, WH, WW, WH, pulse << 24 | s.trail & 0xFFFFFF);
+            int pulse = Mth.clamp(Math.round(alpha * (205 + 50 * Mth.sin(t * 0.5F))), 0, 255);
+            g.blit(RenderPipelines.GUI_TEXTURED, TRAIL, wx + fillW, wy, fillW, 0, trailW - fillW, WH, WW, WH, pulse << 24 | mix(s.trail, 0xFFFFFFFF, 0.4F) & 0xFFFFFF);
         }
         if (fillW > 0) {
             int u = s.scroll == 0 ? 0 : (int) (t * s.scroll) % WW;
             int fillTint = look == Look.PLAIN ? withAlpha(vanillaTint(color), alpha) : tint;
             g.blit(RenderPipelines.GUI_TEXTURED, s.fill(), wx, wy, u, 0, fillW, WH, WW * 2, WH, fillTint);
             fillLife(g, look, s, wx, wy, fillW, t, alpha);
-            if (low) g.fill(wx, wy, wx + fillW, wy + WH, withAlpha(0xFFFF2020, alpha * 0.2F * (0.5F + 0.5F * Mth.sin(t * 0.55F))));
+            if (low) g.fill(wx, wy, wx + fillW, wy + WH, withAlpha(0xFFFF1818, alpha * (0.12F + 0.38F * throb)));
             g.fill(wx + fillW - 1, wy, wx + fillW, wy + WH, withAlpha(0xFFFFFFFF, alpha * 0.55F)); // bright tip of the fill
             if (fillW < WW) g.fill(wx + fillW, wy, wx + fillW + 1, wy + WH, withAlpha(0xFF000000, alpha * 0.45F));
         }
 
         g.blit(RenderPipelines.GUI_TEXTURED, s.frame(), left, top, 0, 0, W, H, W, H, tint);
-        frameLife(g, look, left, top, wx, wy, t, alpha, low);
+        frameLife(g, look, left, top, t, alpha);
+        if (low) { // a red throb: round the window, a wider glow outside it, and a faint line round the whole body
+            ring(g, wx - 1, wy - 1, wx + WW + 1, wy + WH + 1, withAlpha(0xFFFF3A2A, alpha * (0.25F + 0.6F * throb)));
+            ring(g, wx - 2, wy - 2, wx + WW + 2, wy + WH + 2, withAlpha(0xFFFF2020, alpha * 0.55F * throb));
+            ring(g, left + 14, top + 16, left + 242, top + 38, withAlpha(0xFFFF3030, alpha * 0.4F * throb));
+            ring(g, left + 13, top + 15, left + 243, top + 39, withAlpha(0xFFFF3030, alpha * 0.2F * throb));
+        }
 
         Component bold = name.copy().withStyle(ChatFormatting.BOLD);
         int tw = font.width(bold);
         float scale = tw > 104 ? 104F / tw : 1;
         g.pose().pushMatrix();
-        g.pose().translate(cx + dx, top + 12 + 0.5F);
+        g.pose().translate(dx, top + 12 + 0.5F);
         g.pose().scale(scale, scale);
         g.centeredText(font, bold, 1, -3, withAlpha(s.shadow, alpha));
         g.centeredText(font, bold, 0, -4, withAlpha(s.name, alpha));
         g.pose().popMatrix();
     }
 
+    private static void ring(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int col) {
+        g.fill(x0, y0, x1, y0 + 1, col);
+        g.fill(x0, y1 - 1, x1, y1, col);
+        g.fill(x0, y0 + 1, x0 + 1, y1 - 1, col);
+        g.fill(x1 - 1, y0 + 1, x1, y1 - 1, col);
+    }
+
     /** Life inside the fill: a sheen sweeping over it and what moves in this boss's material. */
     private static void fillLife(GuiGraphicsExtractor g, Look look, Style s, int wx, int wy, int fillW, float t, float alpha) {
         int band = (int) ((t * 1.7F) % (WW + 90)) - 45;
-        for (int row = 0; row < WH; row++) { // a slanted soft band
-            int x = band + row;
-            fillClipped(g, wx, fillW, wy + row, x, x + 3, withAlpha(s.sheen, alpha * 0.12F));
-            fillClipped(g, wx, fillW, wy + row, x + 3, x + 8, withAlpha(s.sheen, alpha * 0.26F));
-            fillClipped(g, wx, fillW, wy + row, x + 8, x + 11, withAlpha(s.sheen, alpha * 0.12F));
-        }
+        int x0 = Math.max(0, band), x1 = Math.min(fillW, band + 40);
+        if (x1 > x0) g.blit(RenderPipelines.GUI_TEXTURED, SHEEN, wx + x0, wy, x0 - band, 0, x1 - x0, WH, 40, WH, Mth.clamp(Math.round(alpha * 255), 0, 255) << 24 | s.sheen & 0xFFFFFF);
         switch (look) {
             case SURT -> motes(g, t, 7, 30, 1F, wx, wx + fillW, wy + WH - 3, 6, 0, 0xFFFFC040, alpha * 0.9F, 1, 11);
             case FROST, DEER -> {
@@ -196,7 +292,7 @@ final class BossBarArt {
     }
 
     /** Life over the frame: glowing horn tips, pulsing eyes, embers and snow outside the bar. */
-    private static void frameLife(GuiGraphicsExtractor g, Look look, int left, int top, int wx, int wy, float t, float alpha, boolean low) {
+    private static void frameLife(GuiGraphicsExtractor g, Look look, int left, int top, float t, float alpha) {
         float pulse = 0.5F + 0.5F * Mth.sin(t * 0.14F);
         float flick = 0.6F + 0.4F * Mth.sin(t * 0.7F) * Mth.sin(t * 0.31F + 1);
         int right = left + W - 1;
@@ -220,8 +316,8 @@ final class BossBarArt {
             case SUNLESS -> {
                 for (int side = 0; side < 2; side++) {
                     int sx = side == 0 ? left + CAP : right - CAP, sy = top + 27;
-                    ring(g, sx, sy, 11, withAlpha(0xFFC070FF, alpha * (0.25F + 0.4F * pulse)));
-                    ring(g, sx, sy, 12, withAlpha(0xFF9040FF, alpha * (0.1F + 0.2F * pulse)));
+                    circle(g, sx, sy, 11, withAlpha(0xFFC070FF, alpha * (0.25F + 0.4F * pulse)));
+                    circle(g, sx, sy, 12, withAlpha(0xFF9040FF, alpha * (0.1F + 0.2F * pulse)));
                     for (int k = 0; k < 4; k++) { // sparks circling the dead sun
                         float ang = t * (side == 0 ? 0.07F : -0.07F) + k * Mth.HALF_PI;
                         int px = sx + Math.round(Mth.cos(ang) * 14), py = sy + Math.round(Mth.sin(ang) * 14);
@@ -253,18 +349,6 @@ final class BossBarArt {
             }
             default -> {}
         }
-        if (low) { // a red throb round the window
-            int c = withAlpha(0xFFFF2828, alpha * 0.55F * (0.5F + 0.5F * Mth.sin(t * 0.55F)));
-            g.fill(wx - 1, wy - 1, wx + WW + 1, wy, c);
-            g.fill(wx - 1, wy + WH, wx + WW + 1, wy + WH + 1, c);
-            g.fill(wx - 1, wy, wx, wy + WH, c);
-            g.fill(wx + WW, wy, wx + WW + 1, wy + WH, c);
-        }
-    }
-
-    private static void fillClipped(GuiGraphicsExtractor g, int wx, int fillW, int y, int x0, int x1, int col) {
-        int a = Math.max(0, x0), b = Math.min(fillW, x1);
-        if (b > a) g.fill(wx + a, y, wx + b, y + 1, col);
     }
 
     /** Deterministic noise in 0..1 from a number. */
@@ -315,7 +399,7 @@ final class BossBarArt {
     }
 
     /** A circle outline about one pixel thick. */
-    private static void ring(GuiGraphicsExtractor g, int cx, int cy, int r, int col) {
+    private static void circle(GuiGraphicsExtractor g, int cx, int cy, int r, int col) {
         for (int dy = -r; dy <= r; dy++) {
             int half = (int) Math.round(Math.sqrt(r * r - dy * dy));
             int next = (int) Math.round(Math.sqrt(Math.max(0, r * r - (Math.abs(dy) + 1) * (Math.abs(dy) + 1))));

@@ -80,7 +80,7 @@ public final class HpBarsClient {
         float t = mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false);
         BossBarArt.draw(event.getGuiGraphics(), mc.font, event.getGuiGraphics().guiWidth() / 2, event.getY(), boss.getId(), boss.getName(), boss.getColor(), boss.getProgress(), t);
         event.setCanceled(true);
-        event.setIncrement(BossBarArt.LINE);
+        event.setIncrement(BossBarArt.increment());
     }
 
     private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
@@ -92,6 +92,7 @@ public final class HpBarsClient {
         }
         float t = mc.level.getGameTime() + delta.getGameTimeDeltaPartialTick(false);
         float pt = delta.getGameTimeDeltaPartialTick(false);
+        BossBarArt.drawGhosts(g, mc.font, t);
         Vec3 cam = mc.gameRenderer.mainCamera().position();
         Vector3f fwd = new Vector3f(0, 0, -1).rotate(mc.gameRenderer.mainCamera().rotation());
 
