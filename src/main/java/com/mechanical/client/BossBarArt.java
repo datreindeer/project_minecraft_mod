@@ -1,319 +1,327 @@
 package com.mechanical.client;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import com.mechanical.Mechanical;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 
 /**
- * The boss bars at the top of the screen, drawn by hand (HpBarsClient cancels vanilla's): each boss has its own frame,
- * fill, name colours and a decoration that moves. The style comes from the bar's name (the boss's translation key);
- * other bosses (vanilla's) get {@link #plain} from the vanilla bar colour. Everything is plain fills, no textures.
+ * The boss bars at the top of the screen (HpBarsClient cancels vanilla's). The substance is pixel art made by
+ * scripts/gen_boss_bars.py (textures/gui/bossbar: per boss a frame with ornaments, a back and a scrolling fill strip, plus a shared
+ * trail strip); this class only crops the fill by health and adds the life on top: glints, embers, pulsing eyes, a damage trail,
+ * shaking when hurt or low, and a slide-in. The style comes from the bar's name (the boss's translation key); other bosses
+ * (vanilla's) get the plain steel frame tinted with the vanilla bar colour.
  */
 final class BossBarArt {
-    static final int WIDTH = 200, HEIGHT = 9, LINE = 30;
+    static final int LINE = 48;
+    private static final int W = 256, H = 44, WX = 22, WY = 21, WW = 212, WH = 12, CAP = 19;
 
-    private enum Look { FIRE, FROST, VOID, GATE, ANTLER, DEER, MAMMOTH, WORM, PLAIN }
+    private enum Look { SURT, FROST, SUNLESS, GATE, ELKWIGHT, DEER, MAMMOTH, LINDWORM, PLAIN }
 
-    /** Colours (ARGB, opaque) of one boss's bar. */
-    private record Style(Look look, int back, int frame, int frameHi, int top, int bottom, int name, int glow, int notches) {}
+    /** Per boss: texture prefix, name colour and shadow, fill scroll speed (px per tick), trail tint, sheen colour. */
+    private record Style(String tex, int name, int shadow, float scroll, int trail, int sheen) {
+        Identifier frame() { return part("frame"); }
+        Identifier back() { return part("back"); }
+        Identifier fill() { return part("fill"); }
+        private Identifier part(String part) { return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/gui/bossbar/" + tex + "_" + part + ".png"); }
+    }
 
-    private static final Style SURT = new Style(Look.FIRE, 0xFF1A0500, 0xFF5A1400, 0xFFFF7A18, 0xFFFFB020, 0xFFC01800, 0xFFFFB347, 0xFF601000, 10);
-    private static final Style FROST = new Style(Look.FROST, 0xFF06182A, 0xFF5FB4E6, 0xFFE8FAFF, 0xFFE8FAFF, 0xFF3FA9E8, 0xFFCFF3FF, 0xFF0A3A66, 10);
-    private static final Style SUNLESS = new Style(Look.VOID, 0xFF05000A, 0xFF4A1580, 0xFFC36BFF, 0xFF8A33E0, 0xFF1B0638, 0xFFD9A8FF, 0xFF2A0050, 6);
-    private static final Style GATE = new Style(Look.GATE, 0xFF101012, 0xFF4A4A52, 0xFF9A9AA6, 0xFFE0602F, 0xFF5A1A10, 0xFFD8D8E0, 0xFF202028, 0);
-    private static final Style ELK = new Style(Look.ANTLER, 0xFF0C1408, 0xFFB8AE90, 0xFFF4EEDA, 0xFF9BE070, 0xFF2F6B2A, 0xFFC6F0A0, 0xFF14300F, 10);
-    private static final Style DEER = new Style(Look.DEER, 0xFF140E04, 0xFF9A6E28, 0xFFFFE08A, 0xFFF0C050, 0xFF9A5A18, 0xFFFFE9A8, 0xFF4A2C08, 0);
-    private static final Style MAMMOTH = new Style(Look.MAMMOTH, 0xFF150F0A, 0xFF6B4A32, 0xFFE8D8C0, 0xFFF5EEDF, 0xFFA88C6A, 0xFFF5EEDF, 0xFF3A2A1C, 10);
-    private static final Style WORM = new Style(Look.WORM, 0xFF04120A, 0xFF3E6B2A, 0xFFA8E05A, 0xFF9BE04A, 0xFF1F5A18, 0xFFC8F090, 0xFF0E2A08, 10);
+    private static final Identifier TRAIL = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/gui/bossbar/trail.png");
+    private static final Style SURT = new Style("surt", 0xFFFFB347, 0xFF3A0800, 0.35F, 0xFFFFD8B0, 0xFFFFE0A0);
+    private static final Style FROST = new Style("frost", 0xFFE8FAFF, 0xFF0A3A66, 0.12F, 0xFFD8F4FF, 0xFFFFFFFF);
+    private static final Style SUNLESS = new Style("sunless", 0xFFE0B8FF, 0xFF2A0050, 0.3F, 0xFFC890FF, 0xFFC898FF);
+    private static final Style GATE = new Style("gate", 0xFFE8E8F0, 0xFF202028, 0, 0xFFFFD0A0, 0xFFFFD890);
+    private static final Style ELK = new Style("elkwight", 0xFFD8FFB0, 0xFF0C2008, 0.1F, 0xFFE0FFC0, 0xFFE0FFC0);
+    private static final Style DEER = new Style("deer", 0xFFFFE9A8, 0xFF3A2008, 0, 0xFFFFF0C0, 0xFFFFF0B8);
+    private static final Style MAMMOTH = new Style("mammoth", 0xFFF5EEDF, 0xFF2A1C10, 0.08F, 0xFFFFF4E0, 0xFFFFFFFF);
+    private static final Style WORM = new Style("lindworm", 0xFFD0F890, 0xFF04200A, 0, 0xFFE0FFB0, 0xFFE8FFB0);
+    private static final Style PLAIN = new Style("plain", 0xFFFFFFFF, 0xFF101010, 0, 0xFFFFFFFF, 0xFFFFFFFF);
 
-    private static Style styleOf(Component name, BossEvent.BossBarColor color) {
+    /** What the client remembers of one bar: when it appeared, the trail of lost health and when it was last hit. */
+    private static final class State {
+        float first, hit = -1000, seen, trail, last;
+    }
+
+    private static final Map<UUID, State> STATES = new HashMap<>();
+
+    private static Look lookOf(Component name) {
         String key = name.getContents() instanceof TranslatableContents t ? t.getKey() : "";
         return switch (key.substring(key.lastIndexOf('.') + 1)) {
-            case "surt" -> SURT;
-            case "frost_giant" -> FROST;
-            case "sunless_one" -> SUNLESS;
-            case "gatewarden" -> GATE;
-            case "elkwight" -> ELK;
-            case "giant_deer" -> DEER;
-            case "woolly_mammoth" -> MAMMOTH;
-            case "lindworm" -> WORM;
-            default -> plain(color);
+            case "surt" -> Look.SURT;
+            case "frost_giant" -> Look.FROST;
+            case "sunless_one" -> Look.SUNLESS;
+            case "gatewarden" -> Look.GATE;
+            case "elkwight" -> Look.ELKWIGHT;
+            case "giant_deer" -> Look.DEER;
+            case "woolly_mammoth" -> Look.MAMMOTH;
+            case "lindworm" -> Look.LINDWORM;
+            default -> Look.PLAIN;
         };
     }
 
-    private static Style plain(BossEvent.BossBarColor color) {
-        int c = switch (color) {
-            case PINK -> 0xFFE060A0;
-            case BLUE -> 0xFF4080E0;
-            case RED -> 0xFFD03030;
-            case GREEN -> 0xFF40B040;
-            case YELLOW -> 0xFFE0C030;
-            case PURPLE -> 0xFF9040D0;
-            case WHITE -> 0xFFE0E0E0;
+    private static Style styleOf(Look look) {
+        return switch (look) {
+            case SURT -> SURT;
+            case FROST -> FROST;
+            case SUNLESS -> SUNLESS;
+            case GATE -> GATE;
+            case ELKWIGHT -> ELK;
+            case DEER -> DEER;
+            case MAMMOTH -> MAMMOTH;
+            case LINDWORM -> WORM;
+            case PLAIN -> PLAIN;
         };
-        return new Style(Look.PLAIN, 0xFF101010, mix(c, 0xFF000000, 0.5F), mix(c, 0xFFFFFFFF, 0.5F), mix(c, 0xFFFFFFFF, 0.3F), mix(c, 0xFF000000, 0.35F), 0xFFFFFFFF, 0xFF202020, 10);
     }
 
-    /** Draws one boss bar with its name centred over cx; y is vanilla's row for the name. */
-    static void draw(GuiGraphicsExtractor g, Font font, int cx, int y, Component name, BossEvent.BossBarColor color, float progress, float t) {
-        Style s = styleOf(name, color);
-        int left = cx - WIDTH / 2, top = y + 3, right = left + WIDTH, bottom = top + HEIGHT;
-        int fillEnd = left + 2 + Math.round((WIDTH - 4) * Mth.clamp(progress, 0, 1));
+    /** Vanilla's bar colour as the tint of the plain fill. */
+    private static int vanillaTint(BossEvent.BossBarColor color) {
+        return switch (color) {
+            case PINK -> 0xFFFF70B0;
+            case BLUE -> 0xFF5090FF;
+            case RED -> 0xFFE03838;
+            case GREEN -> 0xFF50D050;
+            case YELLOW -> 0xFFF0D040;
+            case PURPLE -> 0xFFA050E8;
+            case WHITE -> 0xFFF0F0F0;
+        };
+    }
 
-        g.fill(left, top, right, bottom, s.back);
-        if (fillEnd > left + 2) {
-            g.fillGradient(left + 2, top + 2, fillEnd, bottom - 2, s.top, s.bottom);
-            g.fill(left + 2, top + 2, fillEnd, top + 3, mix(s.top, 0xFFFFFFFF, 0.45F)); // lit upper edge
-            texture(g, s, left + 2, top + 2, fillEnd, bottom - 2, t);
-            float band = left + (t * 1.6F) % (WIDTH + 60) - 30;
-            g.fill(Math.max(left + 2, (int) band), top + 2, Math.min(fillEnd, (int) band + 10), bottom - 2, 0x2CFFFFFF); // moving sheen
+    /** Draws one boss bar centred over cx; y is vanilla's row for it. {@code t} is game time in ticks with the partial tick. */
+    static void draw(GuiGraphicsExtractor g, Font font, int cx, int y, UUID id, Component name, BossEvent.BossBarColor color, float progress, float t) {
+        Look look = lookOf(name);
+        Style s = styleOf(look);
+        float prog = Mth.clamp(progress, 0, 1);
+
+        State st = STATES.computeIfAbsent(id, k -> {
+            State fresh = new State();
+            fresh.first = fresh.seen = t;
+            fresh.trail = fresh.last = prog;
+            return fresh;
+        });
+        float dt = Mth.clamp(t - st.seen, 0, 5);
+        st.seen = t;
+        if (prog < st.last - 0.001F) st.hit = t;
+        st.last = prog;
+        if (st.trail < prog) st.trail = prog;
+        else if (t - st.hit > 14) st.trail = Math.max(prog, st.trail - 0.014F * dt);
+        if (STATES.size() > 24) STATES.values().removeIf(o -> t - o.seen > 40 || o.seen > t + 40);
+
+        // slide in from above while fading in
+        float in = Mth.clamp((t - st.first) / 18F, 0, 1);
+        float ease = 1 - (1 - in) * (1 - in) * (1 - in);
+        float alpha = Math.min(1, ease * 1.4F);
+        int tint = Mth.clamp(Math.round(alpha * 255), 0, 255) << 24 | 0xFFFFFF;
+
+        // shake: a jolt when hit, a nervous tremble when low
+        boolean low = prog < 0.25F && prog > 0;
+        float hitAge = t - st.hit, amp = hitAge < 9 ? 2.2F * (1 - hitAge / 9) : 0;
+        int dx = Math.round(Mth.sin(t * 3.7F) * amp), dy = Math.round(Mth.cos(t * 5.1F) * amp * 0.6F);
+        if (low && (int) t % 36 < 3) dx += (int) t % 2 == 0 ? 1 : -1;
+
+        int left = cx - W / 2 + dx, top = y - 6 + Math.round(-(1 - ease) * 40) + dy;
+        int wx = left + WX, wy = top + WY;
+        int fillW = Math.round(WW * prog), trailW = Math.round(WW * Mth.clamp(st.trail, 0, 1));
+
+        g.blit(RenderPipelines.GUI_TEXTURED, s.back(), wx, wy, 0, 0, WW, WH, WW, WH, tint);
+        if (trailW > fillW) {
+            int pulse = Mth.clamp(Math.round(alpha * (170 + 50 * Mth.sin(t * 0.5F))), 0, 255);
+            g.blit(RenderPipelines.GUI_TEXTURED, TRAIL, wx + fillW, wy, fillW, 0, trailW - fillW, WH, WW, WH, pulse << 24 | s.trail & 0xFFFFFF);
         }
-        for (int i = 1; i < s.notches; i++) {
-            int nx = left + 2 + (WIDTH - 4) * i / s.notches;
-            g.fill(nx, top + 2, nx + 1, bottom - 2, 0x66000000);
+        if (fillW > 0) {
+            int u = s.scroll == 0 ? 0 : (int) (t * s.scroll) % WW;
+            int fillTint = look == Look.PLAIN ? withAlpha(vanillaTint(color), alpha) : tint;
+            g.blit(RenderPipelines.GUI_TEXTURED, s.fill(), wx, wy, u, 0, fillW, WH, WW * 2, WH, fillTint);
+            fillLife(g, look, s, wx, wy, fillW, t, alpha);
+            if (low) g.fill(wx, wy, wx + fillW, wy + WH, withAlpha(0xFFFF2020, alpha * 0.2F * (0.5F + 0.5F * Mth.sin(t * 0.55F))));
+            g.fill(wx + fillW - 1, wy, wx + fillW, wy + WH, withAlpha(0xFFFFFFFF, alpha * 0.55F)); // bright tip of the fill
+            if (fillW < WW) g.fill(wx + fillW, wy, wx + fillW + 1, wy + WH, withAlpha(0xFF000000, alpha * 0.45F));
         }
-        frame(g, left, top, right, bottom, s);
-        decorate(g, s, left, top, right, bottom, fillEnd, t);
+
+        g.blit(RenderPipelines.GUI_TEXTURED, s.frame(), left, top, 0, 0, W, H, W, H, tint);
+        frameLife(g, look, left, top, wx, wy, t, alpha, low);
 
         Component bold = name.copy().withStyle(ChatFormatting.BOLD);
-        g.centeredText(font, bold, cx + 1, y - 8, s.glow);
-        g.centeredText(font, bold, cx, y - 9, s.name);
+        int tw = font.width(bold);
+        float scale = tw > 104 ? 104F / tw : 1;
+        g.pose().pushMatrix();
+        g.pose().translate(cx + dx, top + 12 + 0.5F);
+        g.pose().scale(scale, scale);
+        g.centeredText(font, bold, 1, -3, withAlpha(s.shadow, alpha));
+        g.centeredText(font, bold, 0, -4, withAlpha(s.name, alpha));
+        g.pose().popMatrix();
     }
 
-    /** Frame: dark outer line, bright highlight along the top edge. */
-    private static void frame(GuiGraphicsExtractor g, int l, int t, int r, int b, Style s) {
-        g.outline(l, t, r - l, b - t, s.frame);
-        g.fill(l + 1, t + 1, r - 1, t + 2, withAlpha(s.frameHi, 0.55F));
-        g.fill(l, t, r, t + 1, mix(s.frame, s.frameHi, 0.4F));
-        g.fill(l, b - 1, r, b, mix(s.frame, 0xFF000000, 0.4F));
-    }
-
-    /** Pattern drawn on the filled part, per boss. */
-    private static void texture(GuiGraphicsExtractor g, Style s, int x0, int y0, int x1, int y1, float t) {
-        switch (s.look) {
-            case VOID -> {
-                for (int k = 0; k < 9; k++) { // dark bands drifting through the void
-                    int bx = x0 + (int) ((k * 23 + t * 0.7F) % WIDTH);
-                    g.fill(Math.max(x0, bx), y0, Math.min(x1, bx + 3), y1, 0x55000000);
+    /** Life inside the fill: a sheen sweeping over it and what moves in this boss's material. */
+    private static void fillLife(GuiGraphicsExtractor g, Look look, Style s, int wx, int wy, int fillW, float t, float alpha) {
+        int band = (int) ((t * 1.7F) % (WW + 90)) - 45;
+        for (int row = 0; row < WH; row++) { // a slanted soft band
+            int x = band + row;
+            fillClipped(g, wx, fillW, wy + row, x, x + 3, withAlpha(s.sheen, alpha * 0.12F));
+            fillClipped(g, wx, fillW, wy + row, x + 3, x + 8, withAlpha(s.sheen, alpha * 0.26F));
+            fillClipped(g, wx, fillW, wy + row, x + 8, x + 11, withAlpha(s.sheen, alpha * 0.12F));
+        }
+        switch (look) {
+            case SURT -> motes(g, t, 7, 30, 1F, wx, wx + fillW, wy + WH - 3, 6, 0, 0xFFFFC040, alpha * 0.9F, 1, 11);
+            case FROST, DEER -> {
+                float rate = look == Look.FROST ? 0.03F : 0.045F;
+                for (int i = 0; i < 4; i++) { // glints
+                    float cyc = t * rate + i * 0.27F;
+                    float k = Mth.sin((cyc % 1) * Mth.PI);
+                    int x = (int) (rnd(i * 7 + (int) cyc * 13) * fillW);
+                    if (k > 0.2F) star(g, wx + x, wy + 2 + (i * 3) % 7, withAlpha(look == Look.FROST ? 0xFFFFFFFF : 0xFFFFF4C0, alpha * k), k > 0.7F);
                 }
             }
-            case FROST -> {
-                for (int x = x0 + 3; x < x1 - 2; x += 11) { // crystal facets: slanted white strokes
-                    line(g, x, y1 - 1, x + 3, y0, 0x55FFFFFF);
+            case SUNLESS -> motes(g, t, 9, 60, 1F, wx, wx + fillW, wy + WH - 2, 9, -14, 0xFFD8A0FF, alpha * 0.8F, 1, 3);
+            case GATE -> motes(g, t, 5, 26, 1F, wx, wx + fillW, wy + WH - 2, 9, 0, 0xFFFFE090, alpha * 0.9F, 1, 5);
+            case ELKWIGHT -> motes(g, t, 8, 70, 1F, wx, wx + fillW, wy + WH - 1, 8, 0, 0xFFE8FFC0, alpha * 0.8F, 1, 17);
+            case LINDWORM -> {
+                for (int x = 0; x < fillW; x += 2) { // a slithering highlight
+                    int yy = wy + 1 + Math.round(4 + 3.5F * Mth.sin(x * 0.12F - t * 0.22F));
+                    g.fill(wx + x, yy, wx + x + 2, yy + 1, withAlpha(0xFFE8FFB0, alpha * 0.35F));
                 }
-                int sx = x0 + (int) ((t * 0.9F) % Math.max(1, x1 - x0));
-                if (sx < x1) g.fill(sx, y0 + 1, sx + 1, y0 + 2, 0xFFFFFFFF); // glint
-            }
-            case WORM -> {
-                for (int x = x0; x < x1; x++) { // a slithering highlight
-                    int yy = y0 + 2 + Math.round(1.5F + 1.5F * Mth.sin(x * 0.35F - t * 0.25F));
-                    g.fill(x, yy, x + 1, yy + 1, 0x55E8FFB0);
-                }
-                for (int x = x0 + 2; x < x1; x += 6) g.fill(x, y1 - 1, x + 1, y1, 0x44000000); // scale seams
-            }
-            case GATE -> {
-                for (int x = x0 + 4; x < x1; x += 24) { // glowing cracks in hot iron
-                    g.fill(x, y0, x + 1, y1, 0x55FFC060);
-                    g.fill(x + 1, y0 + 2, x + 2, y0 + 3, 0x55FFC060);
-                }
-            }
-            case MAMMOTH -> {
-                for (int x = x0; x < x1; x += 2) { // fur: shaggy tufts over the top edge
-                    int h = 1 + (Mth.abs(x * 31 + 7) % 3);
-                    g.fill(x, y0 - h + 1, x + 1, y0 + 1, 0xFFE9DFC8);
-                }
-            }
-            case ANTLER, DEER -> {
-                for (int x = x0 + 5; x < x1 - 2; x += 9) g.fill(x, y0 + 2, x + 1, y1 - 1, 0x22000000); // wood grain
             }
             default -> {}
         }
     }
 
-    /** What sticks out of the bar: flames, ice, void suns, towers, antlers, tusks, fangs. */
-    private static void decorate(GuiGraphicsExtractor g, Style s, int l, int t, int r, int b, int fillEnd, float t0) {
-        int mid = (t + b) / 2;
-        switch (s.look) {
-            case FIRE -> {
-                for (int x = l + 4; x < fillEnd - 2; x += 4) {
-                    tongue(g, x, t, 2 + Math.round(2.4F + 2 * Mth.sin(t0 * 0.3F + x * 0.9F)), 1, t0, x);
+    /** Life over the frame: glowing horn tips, pulsing eyes, embers and snow outside the bar. */
+    private static void frameLife(GuiGraphicsExtractor g, Look look, int left, int top, int wx, int wy, float t, float alpha, boolean low) {
+        float pulse = 0.5F + 0.5F * Mth.sin(t * 0.14F);
+        float flick = 0.6F + 0.4F * Mth.sin(t * 0.7F) * Mth.sin(t * 0.31F + 1);
+        int right = left + W - 1;
+        switch (look) {
+            case SURT -> {
+                for (int[] tip : new int[][] {{14, 1}, {32, 3}}) {
+                    glowDot(g, left + tip[0], top + tip[1], 0xFFFFA030, alpha * flick);
+                    glowDot(g, right - tip[0], top + tip[1], 0xFFFFA030, alpha * (1.2F - flick * 0.6F));
                 }
-                for (int i = 0; i < 7; i++) { // embers lifting off
-                    float age = t0 * 0.45F + i * 5.3F;
-                    float life = age % 16;
-                    int ex = l + 6 + (int) ((i * 53 + (int) (age / 16) * 37) % (WIDTH - 12));
-                    g.fill(ex, t - 1 - (int) life, ex + 1, t - (int) life, withAlpha(0xFFFFB347, 1 - life / 16));
-                }
-                tongue(g, l - 3, b + 1, 15, 3, t0, 0);
-                tongue(g, r + 2, b + 1, 15, 3, t0, 5);
+                motes(g, t, 8, 36, 1F, left + 6, left + W - 6, top + 16, 20, 6, 0xFFFFB347, alpha, 1, 21);
+                glowDot(g, left + CAP, top + 27, 0xFFFF7020, alpha * flick * 0.6F);
+                glowDot(g, right - CAP, top + 27, 0xFFFF7020, alpha * (1.2F - flick * 0.6F) * 0.6F);
             }
             case FROST -> {
-                for (int x = l + 6; x < r - 6; x += 9) { // icicles under the bar
-                    int h = 2 + (x * 7 % 3);
-                    for (int i = 0; i < h; i++) g.fill(x + i / 2, b + i, x + 3 - i / 2, b + i + 1, i < h - 1 ? 0xCCBFEFFF : 0xFFFFFFFF);
-                }
-                crystal(g, l - 4, t - 4, 9, 18, s);
-                crystal(g, r + 4, t - 4, 9, 18, s);
-                crystal(g, l - 9, t + 2, 5, 11, s);
-                crystal(g, r + 9, t + 2, 5, 11, s);
+                motes(g, t, 10, 50, 1F, left + 24, left + W - 24, top + 14, -26, 5, 0xFFE8FAFF, alpha * 0.9F, 1, 9);
+                star(g, left + 6, top + 9, withAlpha(0xFFFFFFFF, alpha * pulse), true);
+                star(g, right - 6, top + 9, withAlpha(0xFFFFFFFF, alpha * (1 - pulse)), true);
+                star(g, left + 27, top + 4, withAlpha(0xFFFFFFFF, alpha * (1 - pulse)), true);
+                star(g, right - 27, top + 4, withAlpha(0xFFFFFFFF, alpha * pulse), true);
             }
-            case VOID -> {
-                sun(g, l - 7, mid, t0, s);
-                sun(g, r + 7, mid, -t0, s);
+            case SUNLESS -> {
+                for (int side = 0; side < 2; side++) {
+                    int sx = side == 0 ? left + CAP : right - CAP, sy = top + 27;
+                    ring(g, sx, sy, 11, withAlpha(0xFFC070FF, alpha * (0.25F + 0.4F * pulse)));
+                    ring(g, sx, sy, 12, withAlpha(0xFF9040FF, alpha * (0.1F + 0.2F * pulse)));
+                    for (int k = 0; k < 4; k++) { // sparks circling the dead sun
+                        float ang = t * (side == 0 ? 0.07F : -0.07F) + k * Mth.HALF_PI;
+                        int px = sx + Math.round(Mth.cos(ang) * 14), py = sy + Math.round(Mth.sin(ang) * 14);
+                        g.fill(px, py, px + 2, py + 2, withAlpha(0xFFE0B0FF, alpha * 0.85F));
+                    }
+                }
             }
             case GATE -> {
-                for (int x = l + 10; x < r - 8; x += 20) { // rivets
-                    g.fill(x, t + 1, x + 2, t + 3, s.frameHi);
-                    g.fill(x, b - 3, x + 2, b - 1, s.frameHi);
+                for (int cx : new int[] {left + CAP, right - CAP}) {
+                    g.fill(cx - 1, top + 17, cx + 1, top + 30, withAlpha(0xFFFFB048, alpha * (0.15F + 0.4F * flick)));
+                    glowDot(g, cx, top + 23, 0xFFFF5020, alpha * flick * 0.7F);
                 }
-                tower(g, l - 10, t - 5, s, t0);
-                tower(g, r, t - 5, s, t0);
             }
-            case ANTLER -> {
-                antler(g, l, mid, -1, 3, s.frameHi, s.frame);
-                antler(g, r, mid, 1, 3, s.frameHi, s.frame);
-                int eye = withAlpha(0xFFB6FF80, 0.5F + 0.5F * Mth.sin(t0 * 0.12F)); // lights pulsing in the beam bases
-                g.fill(l - 2, mid - 1, l, mid + 1, eye);
-                g.fill(r, mid - 1, r + 2, mid + 1, eye);
+            case ELKWIGHT, DEER -> {
+                boolean boss = look == Look.ELKWIGHT;
+                for (int cx : new int[] {left + CAP, right - CAP}) {
+                    glowDot(g, cx, top + 27, boss ? 0xFFA8FF70 : 0xFFFFE070, alpha * (0.35F + 0.65F * pulse));
+                    g.fill(cx - 1, top + 27, cx + 1, top + 28, withAlpha(boss ? 0xFFE0FFC0 : 0xFFFFF8D8, alpha * (0.5F + 0.5F * pulse)));
+                }
+                motes(g, t, boss ? 6 : 7, 60, 1F, left + 6, left + W - 6, top + 17, 15, 0, boss ? 0xFFB8FF80 : 0xFFFFE890, alpha * 0.85F, 1, 4);
             }
-            case DEER -> {
-                antler(g, l, mid, -1, 5, s.frameHi, s.frame);
-                antler(g, r, mid, 1, 5, s.frameHi, s.frame);
-                int cx = (l + r) / 2;
-                g.fill(cx - 1, t - 3, cx + 2, t, s.frameHi); // a golden crest stud in the middle
-                g.fill(cx, t - 4, cx + 1, t - 3, 0xFFFFFFFF);
-            }
-            case MAMMOTH -> {
-                tusk(g, l, b - 1, -1, s);
-                tusk(g, r, b - 1, 1, s);
-            }
-            case WORM -> {
-                fangs(g, l - 1, t, -1, s);
-                fangs(g, r + 1, t, 1, s);
-                eye(g, l - 12, mid, t0);
-                eye(g, r + 12, mid, t0);
+            case MAMMOTH -> motes(g, t, 12, 70, 1F, left + 4, left + W - 4, top + 8, -34, 7, 0xFFFFFFFF, alpha * 0.9F, 1, 12);
+            case LINDWORM -> {
+                boolean shut = t % 130 > 122;
+                for (int cx : new int[] {left + CAP - 3, right - CAP + 3}) {
+                    if (shut) g.fill(cx - 4, top + 22, cx + 5, top + 27, withAlpha(0xFF1C6A28, alpha));
+                    else glowDot(g, cx, top + 24, 0xFFFFF060, alpha * (0.3F + 0.4F * pulse));
+                }
             }
             default -> {}
         }
-    }
-
-    /** A flame tongue: width tapers, tip sways, yellow at the base to red at the tip, hot core. */
-    private static void tongue(GuiGraphicsExtractor g, int bx, int by, int height, int half, float t, int seed) {
-        for (int row = 0; row < height; row++) {
-            float f = row / (float) height;
-            int w = Math.max(0, Math.round(half * (1 - f * f)));
-            int sway = Math.round(Mth.sin(t * 0.25F + row * 0.4F + seed) * f * 1.6F);
-            int c = mix(0xFFFFD84A, 0xFFD02000, f);
-            g.fill(bx + sway - w, by - row - 1, bx + sway + w + 1, by - row, withAlpha(c, 1 - f * 0.35F));
-            if (w > 1 && f < 0.6F) g.fill(bx + sway, by - row - 1, bx + sway + 1, by - row, 0xFFFFF4B0);
+        if (low) { // a red throb round the window
+            int c = withAlpha(0xFFFF2828, alpha * 0.55F * (0.5F + 0.5F * Mth.sin(t * 0.55F)));
+            g.fill(wx - 1, wy - 1, wx + WW + 1, wy, c);
+            g.fill(wx - 1, wy + WH, wx + WW + 1, wy + WH + 1, c);
+            g.fill(wx - 1, wy, wx, wy + WH, c);
+            g.fill(wx + WW, wy, wx + WW + 1, wy + WH, c);
         }
     }
 
-    /** A vertical ice crystal (lens shape), left half lit, right half shaded. */
-    private static void crystal(GuiGraphicsExtractor g, int cx, int top, int width, int height, Style s) {
-        for (int row = 0; row < height; row++) {
-            float f = Math.abs((row + 0.5F) / height * 2 - 1);
-            int half = Math.max(0, Math.round(width / 2F * (1 - f * f)));
-            g.fill(cx - half, top + row, cx, top + row + 1, mix(s.top, 0xFFFFFFFF, 0.3F));
-            g.fill(cx, top + row, cx + half + 1, top + row + 1, mix(s.bottom, 0xFFFFFFFF, 0.1F));
-        }
-        g.fill(cx, top + 1, cx + 1, top + height - 1, 0xFFFFFFFF); // central ridge
+    private static void fillClipped(GuiGraphicsExtractor g, int wx, int fillW, int y, int x0, int x1, int col) {
+        int a = Math.max(0, x0), b = Math.min(fillW, x1);
+        if (b > a) g.fill(wx + a, y, wx + b, y + 1, col);
     }
 
-    /** A black sun with a violet rim and rotating corona. */
-    private static void sun(GuiGraphicsExtractor g, int cx, int cy, float t, Style s) {
-        for (int i = 0; i < 8; i++) {
-            float a = i * Mth.PI / 4 + t * 0.04F;
-            int len = (i & 1) == 0 ? 6 : 4;
-            line(g, cx + Math.round(Mth.cos(a) * 5), cy + Math.round(Mth.sin(a) * 5), cx + Math.round(Mth.cos(a) * (5 + len)), cy + Math.round(Mth.sin(a) * (5 + len)), withAlpha(s.frameHi, 0.75F));
-        }
-        disc(g, cx, cy, 6, s.frameHi);
-        disc(g, cx, cy, 5, s.frame);
-        disc(g, cx, cy, 4, 0xFF000000);
+    /** Deterministic noise in 0..1 from a number. */
+    private static float rnd(int seed) {
+        float f = Mth.sin(seed * 12.9898F + 1.3F) * 43758.547F;
+        return f - Mth.floor(f);
     }
 
-    /** A crenellated iron tower with a glowing slit. */
-    private static void tower(GuiGraphicsExtractor g, int x, int y, Style s, float t) {
-        g.fill(x, y + 3, x + 10, y + 21, s.frame);
-        for (int m = 0; m < 3; m++) g.fill(x + m * 4, y, x + m * 4 + 2, y + 4, s.frame); // merlons
-        g.fill(x + 1, y + 4, x + 9, y + 5, s.frameHi);
-        g.outline(x, y + 3, 10, 18, 0xFF000000);
-        g.fill(x + 4, y + 8, x + 6, y + 17, withAlpha(0xFFFF4020, 0.55F + 0.45F * Mth.sin(t * 0.15F)));
-    }
-
-    /** Antler: beam rising outward from the bar end with tines tines. */
-    private static void antler(GuiGraphicsExtractor g, int bx, int by, int dir, int tines, int light, int dark) {
-        int px = bx, py = by;
-        for (int i = 0; i < tines + 1; i++) {
-            int nx = px + dir * 3, ny = py - 5 - (i == tines ? 1 : 0);
-            line(g, px, py, nx, ny, light);
-            line(g, px + dir, py, nx + dir, ny, dark); // shaded edge
-            line(g, nx, ny, nx + dir * (i % 2 == 0 ? 5 : 4), ny - 3 - i % 2 * 2, light);
-            px = nx;
-            py = ny;
+    /**
+     * Specks that live for {@code life} ticks: born at row y0, travelling {@code rise} pixels up (negative: down) and {@code drift} sideways,
+     * fading in and out. They stay between x0 and x1.
+     */
+    private static void motes(GuiGraphicsExtractor g, float t, int count, float life, float speed, int x0, int x1, int y0, float rise, float drift, int col, float alpha, int size, int seed) {
+        for (int i = 0; i < count; i++) {
+            float age = t * speed + rnd(i + seed) * life + i * life / count;
+            int cycle = (int) Math.floor(age / life);
+            float p = (age - cycle * life) / life;
+            int x = x0 + (int) (rnd(i * 31 + cycle * 17 + seed) * (x1 - x0) + drift * p);
+            if (x < x0 || x >= x1) continue;
+            int y = y0 - Math.round(rise * p);
+            g.fill(x, y, x + size, y + size, withAlpha(col, alpha * Mth.sin(p * Mth.PI)));
         }
     }
 
-    /** Curving ivory tusk sweeping out from the bar end and up, tapering to a point. */
-    private static void tusk(GuiGraphicsExtractor g, int bx, int by, int dir, Style s) {
-        g.fill(Math.min(bx, bx + dir * 3), by - 3, Math.max(bx, bx + dir * 3), by + 2, s.frame); // socket
-        for (int i = 0; i < 18; i++) {
-            float u = i / 17F;
-            int x = bx + dir * Math.round(2 + 11 * Mth.sin(u * 1.35F));
-            int y = by - Math.round(15 * u * u) + (int) (3 * (1 - u));
-            int th = i < 6 ? 3 : i < 12 ? 2 : 1;
-            g.fill(x, y, x + 1, y + th, 0xFFF7F0DC);
-            g.fill(x + dir, y + 1, x + dir + 1, y + th + 1, 0xFFB8A888); // shaded side
+    /** A soft light: bright core, dimmer squares round it. */
+    private static void glowDot(GuiGraphicsExtractor g, int x, int y, int col, float alpha) {
+        alpha = Mth.clamp(alpha, 0, 1);
+        g.fill(x - 2, y - 2, x + 3, y + 3, withAlpha(col, alpha * 0.14F));
+        g.fill(x - 1, y - 1, x + 2, y + 2, withAlpha(col, alpha * 0.35F));
+        g.fill(x, y, x + 1, y + 1, withAlpha(mix(col, 0xFFFFFFFF, 0.7F), alpha));
+    }
+
+    /** A 4-point glint. */
+    private static void star(GuiGraphicsExtractor g, int x, int y, int col, boolean big) {
+        g.fill(x, y, x + 1, y + 1, col);
+        int soft = withAlpha(col, 0.55F);
+        g.fill(x - 1, y, x, y + 1, soft);
+        g.fill(x + 1, y, x + 2, y + 1, soft);
+        g.fill(x, y - 1, x + 1, y, soft);
+        g.fill(x, y + 1, x + 1, y + 2, soft);
+        if (big) {
+            int far = withAlpha(col, 0.3F);
+            g.fill(x - 2, y, x - 1, y + 1, far);
+            g.fill(x + 2, y, x + 3, y + 1, far);
+            g.fill(x, y - 2, x + 1, y - 1, far);
+            g.fill(x, y + 2, x + 1, y + 3, far);
         }
     }
 
-    /** Two curved fangs hanging from the top corner. */
-    private static void fangs(GuiGraphicsExtractor g, int bx, int top, int dir, Style s) {
-        g.fill(Math.min(bx, bx + dir * 8), top, Math.max(bx, bx + dir * 8) + 1, top + 3, s.frame);
-        for (int k = 0; k < 2; k++) {
-            int x = bx + dir * (2 + k * 5);
-            for (int i = 0; i < 9 - k * 2; i++) {
-                int fx = x + dir * i / 4;
-                g.fill(fx, top + 3 + i, fx + (i < 6 ? 2 : 1), top + 4 + i, i < 7 ? 0xFFF0F0D0 : 0xFFFFFFFF);
-            }
-        }
-    }
-
-    /** A slit-pupil serpent eye that now and then narrows. */
-    private static void eye(GuiGraphicsExtractor g, int cx, int cy, float t) {
-        int open = (t % 120) > 112 ? 0 : 2;
-        for (int dy = -open; dy <= open; dy++) {
-            int half = 4 - Math.abs(dy);
-            g.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, 0xFFE8D030);
-        }
-        if (open > 0) g.fill(cx, cy - 2, cx + 1, cy + 3, 0xFF101000);
-    }
-
-    private static void disc(GuiGraphicsExtractor g, int cx, int cy, int radius, int col) {
-        for (int dy = -radius; dy <= radius; dy++) {
-            int half = (int) Math.round(Math.sqrt(radius * radius - dy * dy + 0.5));
-            g.fill(cx - half, cy + dy, cx + half + 1, cy + dy + 1, col);
-        }
-    }
-
-    static void line(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int col) {
-        int dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
-        while (true) {
-            g.fill(x0, y0, x0 + 1, y0 + 1, col);
-            if (x0 == x1 && y0 == y1) return;
-            int e2 = 2 * err;
-            if (e2 >= dy) {
-                err += dy;
-                x0 += sx;
-            }
-            if (e2 <= dx) {
-                err += dx;
-                y0 += sy;
-            }
+    /** A circle outline about one pixel thick. */
+    private static void ring(GuiGraphicsExtractor g, int cx, int cy, int r, int col) {
+        for (int dy = -r; dy <= r; dy++) {
+            int half = (int) Math.round(Math.sqrt(r * r - dy * dy));
+            int next = (int) Math.round(Math.sqrt(Math.max(0, r * r - (Math.abs(dy) + 1) * (Math.abs(dy) + 1))));
+            int run = Math.abs(dy) == r ? half : Math.max(1, half - next);
+            g.fill(cx - half, cy + dy, cx - half + run, cy + dy + 1, col);
+            g.fill(cx + half - run + 1, cy + dy, cx + half + 1, cy + dy + 1, col);
         }
     }
 
