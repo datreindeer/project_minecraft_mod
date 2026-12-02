@@ -11295,7 +11295,7 @@
     "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Sold by Wizards."
   },
   "starfall_shard": {
-    "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Sold by Wizards."
+    "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Mined from a [[meteorite]] in a [[structure:meteor_crater]] with a Steel Pickaxe; also sold by Wizards."
   },
   "seers_eye": {
     "text": "Seer's Eye: an eye-shaped blue magic gem with an iris and pupil that seems to look back. Sold by Wizards; no use yet."
@@ -11329,5 +11329,15 @@
   },
   "spore_cap": {
     "text": "Spore Cap: a violet toadstool with yellow spots that Caplings sow. Stepped on, struck or broken it bursts into a poison cloud (Poison for 5 s, radius 2.5 thinning over 6 s) that hits every creature except Caplings. Does not spread by itself. Drops itself when broken (advancement Mind the Toadstool)."
+  },
+  "meteorite": {
+    "text": "Meteorite: a fallen star of dark fused iron-flecked stone with thumbprint pits and faint glowing blue starfall specks (light 3). Lies half buried in the middle of a [[structure:meteor_crater]]. Needs a **Steel Pickaxe** or better (iron and lower break it for nothing). Drops 1-3 [[starfall_shard]], more with Fortune; Silk Touch gives the block."
+  },
+  "impactite": {
+    "text": "Impactite: rock the impact melted to black-green glass, with flow bands and gas bubbles. Covers the floor and the raised rim of a [[structure:meteor_crater]]. Mined with a pickaxe, drops itself."
+  },
+  "structure:meteor_crater": {
+    "text": "Meteor Crater: a bowl blasted into open land (radius 7-12, 4-6 deep), with streaks of [[impactite]] on its floor, a raised jagged glassy rim, a blanket and rays of thrown rock, scattered boulders and loose stones, scorched ground and a half-buried [[meteorite]] in the middle. Rare: one try per 44x44 chunks, only on open, level, dry land (plains, steppe, desert, savanna, badlands, tundra), never near villages, towns, tribe villages, Ancient Oaks or Elkwight ruins, and not within 400 blocks of 0,0. Shows on the map (M) and the web map once you have been near. Advancements Where a Star Fell and Starfall.",
+    "icon": "mechanical:meteorite"
   }
 }

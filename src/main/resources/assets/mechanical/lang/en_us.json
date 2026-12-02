@@ -1,4 +1,12 @@
 {
+  "gui.mechanical.map.places.meteor_crater": "Meteor Craters",
+  "gui.mechanical.map.place.meteor_crater": "Meteor Crater",
+  "block.mechanical.impactite": "Impactite",
+  "block.mechanical.meteorite": "Meteorite",
+  "advancements.mechanical.steel_age.meteor_crater.title": "Where a Star Fell",
+  "advancements.mechanical.steel_age.meteor_crater.description": "Find a Meteor Crater: a scorched bowl with a rim of fused black glass and a glowing Meteorite in the middle. They are rare, out on open plains, steppe, desert and tundra, far from villages",
+  "advancements.mechanical.steel_age.starfall_shard.title": "Starfall",
+  "advancements.mechanical.steel_age.starfall_shard.description": "Break a Meteorite with a Steel Pickaxe (anything less breaks it for nothing): 1-3 Starfall Shards, more with Fortune",
   "block.mechanical.mossy_deep_rock_bricks": "Mossy Deep Rock Bricks",
   "block.mechanical.mossy_deep_rock_brick_wall": "Mossy Deep Rock Brick Wall",
   "block.mechanical.mossy_deep_rock_brick_stairs": "Mossy Deep Rock Brick Stairs",

@@ -1,0 +1,6 @@
+{
+  "type": "mechanical:meteor_crater",
+  "biomes": "#mechanical:has_structure/meteor_crater",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

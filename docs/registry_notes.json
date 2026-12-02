@@ -11289,7 +11289,7 @@
     "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Säljs av trollkarlar."
   },
   "starfall_shard": {
-    "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Säljs av trollkarlar."
+    "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Bryts ur [[meteorite]] i en [[structure:meteor_crater]] med Steel Pickaxe; säljs också av trollkarlar."
   },
   "seers_eye": {
     "text": "Seer's Eye: en ögonformad blå magisk ädelsten med iris och pupill som tycks titta tillbaka. Säljs av trollkarlar; ingen användning än."
@@ -11323,5 +11323,15 @@
   },
   "spore_cap": {
     "text": "Spore Cap: en violett giftsvamp med gula prickar som Caplings sår. Går man på den, slår på den eller bryter den brister den i ett giftmoln (Poison i 5 s, radie 2,5 som krymper under 6 s) som drabbar alla varelser utom Caplings. Sprider sig inte själv. Ger sig själv när den bryts (advancement Mind the Toadstool)."
+  },
+  "meteorite": {
+    "text": "Meteorite: en nedfallen stjärna av mörk, smält sten med järnblänk, tumavtrycksgropar och svagt lysande blå stjärnstänk (ljus 3). Ligger halvt begravd mitt i en [[structure:meteor_crater]]. Kräver **Steel Pickaxe** eller bättre (järn och sämre bryter den utan att något faller ut). Ger 1–3 [[starfall_shard]], fler med Fortune; Silk Touch ger blocket."
+  },
+  "impactite": {
+    "text": "Impactite: sten som nedslaget smälte till svartgrönt glas, med flytband och gasblåsor. Täcker botten och den upphöjda kanten i en [[structure:meteor_crater]]. Bryts med hacka och ger sig själv."
+  },
+  "structure:meteor_crater": {
+    "text": "Meteor Crater: en skål sprängd ner i öppet land (radie 7–12, djup 4–6), med strimmor av [[impactite]] i botten, en upphöjd, taggig glasig kant, ett täcke och strålar av utkastad sten, kringströdda block och lösa stenar, nedbränd mark och en halvt begravd [[meteorite]] i mitten. Sällsynt: ett försök per 44×44 chunks, bara på öppen, plan och torr mark (slätter, stäpp, öken, savann, badlands, tundra), aldrig nära byar, städer, stambyar, Ancient Oaks eller Elkwight-ruiner, och inte inom 400 block från 0,0. Syns på kartan (M) och webbkartan när man varit nära. Advancements Where a Star Fell och Starfall.",
+    "icon": "mechanical:meteorite"
   }
 }

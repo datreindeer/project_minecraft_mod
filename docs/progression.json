@@ -1503,6 +1503,21 @@
           "sv": "Kasta [[silver_ingot]] och Raw Gold i en High Furnace vid **1100°**: de blandar sig 1:1 till [[electrum_ingot]]. Smycken i electrum ger tre fjärdedelar av guldets gembonus. Ett **Magma Block** (ruinerade portaler, havsbotten) värmer dig och är en 600° värme som aldrig tar slut under Baking Stone, Clay Kiln och Smelting Furnace; krossat till [[crushed_magma]] tänder det High Furnace utan att misslyckas och går i eldfast lera och silikategel. **Nether och End är stängda tills vidare.**",
           "en": "Throw [[silver_ingot]]s and Raw Gold into a High Furnace at **1100°**: they mix 1:1 into [[electrum_ingot]]. Electrum jewellery gives three quarters of gold's gem bonus. A **Magma Block** (ruined portals, the sea floor) warms you and is a 600° heat that never runs out under a Baking Stone, Clay Kiln or Smelting Furnace; crushed into [[crushed_magma]] it lights a High Furnace without fail and goes into Fire Clay and Silica Bricks. **The Nether and the End are closed for now.**"
         }
+      },
+      {
+        "title": {
+          "sv": "Meteor Crater och Starfall Shards",
+          "en": "Meteor Craters and Starfall Shards"
+        },
+        "items": [
+          "meteorite",
+          "impactite",
+          "starfall_shard"
+        ],
+        "text": {
+          "sv": "Ute på öppen, plan mark (slätter, stäpp, öken, savann, tundra), långt från byar, ligger sällsynta **Meteor Craters**: en nedbränd skål med en upphöjd kant av glasig [[impactite]] och strålar av utkastad sten. De syns på kartan när du varit nära. Mitt i ligger en halvt begravd [[meteorite]]: bryt den med en **Steel Pickaxe** (järn räcker inte, då faller inget ut) för 1–3 [[starfall_shard]] per block, fler med Fortune. Trollkarlsorden vill ha 8 Starfall Shards för sin andra uppgift.",
+          "en": "Out on open, level land (plains, steppe, desert, savanna, tundra), far from villages, lie rare **Meteor Craters**: a scorched bowl with a raised rim of glassy [[impactite]] and rays of thrown rock. They show on the map once you have been near. A half-buried [[meteorite]] lies in the middle: break it with a **Steel Pickaxe** (iron is not enough: nothing drops) for 1-3 [[starfall_shard]]s a block, more with Fortune. The Wizard Order wants 8 Starfall Shards for its second task."
+        }
       }
     ]
   },

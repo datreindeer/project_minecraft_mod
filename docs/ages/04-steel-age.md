@@ -379,3 +379,32 @@ blåst), **White Heat** (1450°). Test: `high_furnace_shape`, `high_furnace_heat
 - **Crushed Magma** (1 Magma Block på Stone Anvil → 4): tänder en bränslad High Furnace-eldstad varje gång (en går åt).
   Nya recept: 2 Clay Ball + 2 Crushed Magma → 4 Fire Clay; 2 Crushed Quartzite + Fire Clay + Crushed Magma → 4 Unfired
   Silica Brick. Advancement **Born of Fire**.
+
+## 8. Meteor Crater och Starfall Shard (byggt v0.317.0, wizard-quest-plan steg 2)
+
+- **Meteor Crater** (struktur `mechanical:meteor_crater`, `worldgen/MeteorCrater.java`, `scripts/gen_meteor_crater.py`):
+  en skål sprängd ner i marken, radie 7–12 och 4–6 djup, kanten vinglar runt så den aldrig blir en ren cirkel.
+  Materialen ligger i fläckar, aldrig block för block: en grå botten av krossad sten (Tuff, Gravel, lite Smooth
+  Basalt), en svedd ring av Impactite och Blackstone runt stenen, glasstrimmor av Impactite längs nedslagsstrålarna,
+  bränd jord och grus högre upp på väggarna, och en upphöjd kant (2–3 block, här och där en uppstående häll) av
+  Impactite med grå sten emellan. Utanför ett täcke av grus och bränd jord som glesnar, 5–8 strålar som når längre,
+  enstaka block av kantsten (ibland två höga) och lösa stenar (Loose Stone / Coastal Basalt); gräs närmast blir Coarse
+  Dirt, träd och växter i skålen är bortblåsta. Snö lägger sig på den som på annan mark i kalla trakter.
+- **Placering:** random_spread, spacing 44 chunks / separation 18, och bara på torr, plan mark (±4 block under skålen,
+  ±6 under täcket) över havsnivå + 5: i testvärlden låg närmaste krater 300–3600 block bort (snitt runt 1800) från en slumpad punkt. Biomer: plains, sunflower plains, snowy
+  plains, ice spikes, desert, savanna (+ plateau), badlands, Mammoth Steppe, Chalk Downs, Gypsum Flats, Hazel Meadow,
+  Pine Heath, Glacial Moraine, Ochre Badlands. Aldrig inom 12 chunks från byar/städer (exclusion zone mot
+  `minecraft:villages`), inom 10 chunks från stambyar, Ancient Oaks och Elkwight-ruiner, eller inom 400 block från 0,0.
+  `/locate structure mechanical:meteor_crater`.
+- **Kartan:** kratern blir en plats (`meteor_crater`) när dess chunk laddas och syns på kartan (M) och webbkartan när
+  den ligger i utforskad mark (spelarens 6-chunks-radie, alltså inom ungefär 100 block). Egen ikon: en skål med kant, en
+  lysande sten och ett stjärnspår; egen rad i förklaringen ("Meteor Craters").
+- **Meteorite** (block): mörk smält järnsten med lysande blå stjärnstänk (ljus 3, stänken lyser i mörker). Kräver
+  **Steel Pickaxe** eller bättre (`#minecraft:needs_diamond_tool`, stålverktygens nivå; järn och sämre bryter den utan
+  att något faller ut). Ger **1–3 Starfall Shard** (Fortune: ore_drops), Silk Touch ger blocket. En krater har en
+  halvt begravd klump på 8–9 Meteorite (uppmätt i tre kratrar), alltså runt 16–18 skärvor: nog för trollkarlsordens uppgift (8) med marginal.
+- **Impactite** (block): svartgrönt nedslagsglas med flytband och gasblåsor. Hacka, ger sig själv.
+- Advancements (Stålålderns flik, efter Steelsmith): **Where a Star Fell** (gå in i en Meteor Crater), **Starfall**
+  (challenge: få en Starfall Shard).
+- Test `meteorite_mining` (järnhacka: inget; stålhacka: 1–3 skärvor) och `meteor_crater` (skål, kant, Impactite och
+  meteorit byggs).

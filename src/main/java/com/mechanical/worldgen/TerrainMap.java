@@ -50,7 +50,7 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStruct
 final class TerrainMap {
     static final int BLOCKS = 8, SEA = 63;
     /** Structure sets counted (the count area is twice the map side). */
-    private static final String[] SETS = {"minecraft:villages", "mechanical:tribe_village", "mechanical:ancient_oak", "mechanical:elkwight_ruin"};
+    private static final String[] SETS = {"minecraft:villages", "mechanical:tribe_village", "mechanical:ancient_oak", "mechanical:elkwight_ruin", "mechanical:meteor_crater"};
     /** Biomes that should be flat (docs/terrain-plan.md): their flat share is summed up, and the calmest spot is picked among them. */
     static final Set<String> FLAT = Set.of("plains", "sunflower_plains", "savanna", "desert", "snowy_plains", "mammoth_steppe", "peat_bog", "chalk_downs",
             "gypsum_flats", "hazel_meadow", "pine_heath");
