@@ -19,7 +19,8 @@
   ],
   "rewards": {
     "recipes": [
-      "mechanical:armor_station"
+      "mechanical:armor_station",
+      "mechanical:gem_bench"
     ]
   }
 }

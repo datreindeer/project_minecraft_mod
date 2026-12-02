@@ -125,7 +125,7 @@ public final class Jewelry {
     /** The skill a worn piece raises, or null. */
     public static Skill skillOf(ItemStack stack) {
         Jewel jewel = stack.get(JEWEL.get());
-        return jewel == null ? null : SKILLS.get(jewel.gem());
+        return jewel == null || stack.is(GemBench.TOOLS) ? null : SKILLS.get(jewel.gem()); // a gem set in a tool gives its bonus, no skill
     }
 
     /** Levels a piece gives its skill: gold 3, electrum 2, silver 1, doubled when Flawless; 0 for other items. */

@@ -1885,3 +1885,27 @@ genom att högerklicka i luften med fett eller tändare i andra handen).
 | `[ ][N][ ]` / `[B][Plant Fibre][B]` / `[ ][B][ ]` | B = Bronze Ingot, N = Bronze Nugget → 1 Bronze Lantern |
 
 Advancements: **Horn and Bronze** (craftad, efter Bronze!) och **Steady Flame** (håll en tänd lampa under y −30).
+
+## Gem Bench (v0.310.0)
+
+Block med tre inputs: **verktyg**, **Flawless gem**, **mejsel** (slits 1), och resultatet; under dem en stats-ruta med verktygets stats och i gult vad gemmen lägger till, innan man tar ut det. Recept: 2 Bronze Plate + Bronze Chisel över Planks. Advancements **Gem Bench** och **Set in Stone**.
+
+- Bara Flawless gems, bara verktyg ur taggen `mechanical:gem_tools` (alla Tool Station-verktyg, ej bågar/spön). Gemmen ger samma bonus som i smycke (Flawless-värdet) men i huvudhanden, och bara om den hjälper verktyget: mining-bonusar (topaz, amethyst, fluorite, clear quartz) kräver ett verktyg med mining-regler, attack-bonusar (jasper, tourmaline, bleedstone, opal) ett med attackskada. Diamond, ruby, warmth-gems m.fl. passar inget verktyg.
+- Vad varje Flawless gem ger i ett verktyg (står också i gemmens tooltip):
+
+  | Gem | Passar | Ger i huvudhanden |
+  |---|---|---|
+  | Topaz | verktyg med mining-regler | +4 Mining Efficiency |
+  | Amethyst | verktyg med mining-regler | +20 % Block Break Speed |
+  | Fluorite | verktyg med mining-regler | +0,8 Submerged Mining Speed |
+  | Clear Quartz | verktyg med mining-regler | +1 Block Interaction Range |
+  | Jasper | verktyg med attackskada | +1 Attack Damage |
+  | Bleedstone (Rift) | verktyg med attackskada | +1,5 Attack Damage |
+  | Tourmaline | verktyg med attackskada | +0,4 Attack Speed |
+  | Opal | verktyg med attackskada | +1 Entity Interaction Range |
+  | Övriga (Diamond, Emerald, Ruby, Sapphire, Garnet, Amber, Citrine, Jade, Turquoise, Peridot, Rose/Smoky Quartz, Aquamarine, Celestine, Moonstone, Agate, Carnelian, Chalcedony, Bloodstone, Duskglass, Grave Onyx, Eyestone) | inget verktyg | (bara smycken) |
+
+  Värdena är smyckenas Flawless-värden (`Jewelry.BONUSES`). Svärd har både mining-regler (spindelväv) och attackskada, så de tar alla åtta.
+- Ett verktyg tar en gem, för alltid. Mejseln måste vara minst verktygets tier: Bronze Chisel upp till tier 2, Iron för järn, Steel för stål och Umbrite.
+- Verktyget får en rad "Set with Flawless X" och gemmen syns på verktyget i gemmens färg (`custom_model_data` flagga 0 + färg 0). Gemmens pixlar per verktyg är handmålade (`scripts/gem_spots.json`), lagret görs i `gen_tool_parts.py`.
+- Kod: `GemBench.java`, `client/GemBenchScreen.java`; data, modell och texturer: `scripts/gen_gembench.py`.

@@ -675,7 +675,7 @@ UNLOCKS = {
     "bark": ("#mechanical:barks", ["plant_fibre_from_bark", "bark_basket"]),
     "bear_pelt": ("mechanical:bear_pelt", ["bear_rug"]),
     "leather": ("minecraft:leather", ["leatherworking_bench"]),
-    "bronze_plate": ("mechanical:bronze_plate", ["armor_station"]),
+    "bronze_plate": ("mechanical:bronze_plate", ["armor_station", "gem_bench"]),
     "bone": ("minecraft:bone", ["bone_needle_from_bone"]),
     "horn": ("mechanical:horn", ["bone_needle_from_horn"]),
     "tallow": ("mechanical:tallow", ["candle_from_tallow"]),

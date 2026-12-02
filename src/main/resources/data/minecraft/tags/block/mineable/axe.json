@@ -599,6 +599,7 @@
     "mechanical:music_stand",
     "mechanical:storage_barrel",
     "mechanical:rope_bridge",
-    "mechanical:signpost"
+    "mechanical:signpost",
+    "mechanical:gem_bench"
   ]
 }

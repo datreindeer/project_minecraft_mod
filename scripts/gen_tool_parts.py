@@ -318,6 +318,77 @@ def template_model(ns, name, spear):
     return m
 
 
+# ---- socketed gems (GemBench): an overlay layer shown when custom_model_data flag 0 is set, tinted by its colour 0.
+# The user's own gem pixels per tool are painted on a sheet and read into scripts/gem_spots.json; a tool not in it takes a painted
+# tool of the same kind (bronze_pickaxe for iron_pickaxe) when every pixel lands on its sprite, else a 5-pixel diamond on its binding
+# (blades: on the guard).
+GEM_SPOTS = json.loads((ROOT / "scripts/gem_spots.json").read_text(encoding="utf-8"))
+GEM_SHAPE = {(0, -1): 255, (-1, 0): 235, (0, 0): 200, (1, 0): 160, (0, 1): 115}
+
+
+def tool_kind(name):
+    """pickaxe, smithing_hammer, sword ...: the name without its material."""
+    for prefix in ("crude_stone_", "bronze_", "copper_", "iron_", "steel_", "umbrite_", "stone_", "flint_", "tusk_"):
+        if name.startswith(prefix):
+            return name[len(prefix):]
+    return name
+
+
+def painted_spot(name, opaque):
+    if GEM_SPOTS.get(name):
+        return {tuple(q) for q in GEM_SPOTS[name]}
+    for other, px in GEM_SPOTS.items():
+        if px and tool_kind(other) == tool_kind(name) and {tuple(q) for q in px} <= opaque:
+            return {tuple(q) for q in px}
+    return None
+
+
+def shade_spot(pixels):
+    """A painted gem of any shape, lit from the top left: edges facing the light bright, facing away dark, the inside mid."""
+    out = Image.new("RGBA", (16, 16))
+    for x, y in pixels:
+        up, left, down, right = ((x + dx, y + dy) in pixels for dx, dy in ((0, -1), (-1, 0), (0, 1), (1, 0)))
+        if not (up or left or down or right):
+            v = 225  # a lone pixel: a bright chip
+        elif not up and not left:
+            v = 255
+        elif not down and not right:
+            v = 115
+        elif not up or not left:
+            v = 230
+        elif not down or not right:
+            v = 160
+        else:
+            v = 200
+        out.putpixel((x, y), (v, v, v, 255))
+    return out
+
+
+def gem_layer(name, opaque, zone):
+    spot = painted_spot(name, opaque)
+    if spot:
+        return shade_spot(spot)
+    if any(k in name for k in ("sword", "knife", "dagger")):  # on the guard: one step past the grip's top end
+        top = max(zone, key=lambda q: (q[0] - q[1], q[0]))
+        at = (top[0] + 1, top[1] - 1)
+    else:  # on the binding, where the head is lashed on
+        at = (round(sum(q[0] for q in zone) / len(zone)), round(sum(q[1] for q in zone) / len(zone)))
+    img = Image.new("RGBA", (16, 16))
+    for (dx, dy), v in GEM_SHAPE.items():
+        q = (at[0] + dx, at[1] + dy)
+        if q in opaque:
+            img.putpixel(q, (v, v, v, 255))
+    assert img.getbbox(), f"{name}: gem outside the sprite"
+    return img
+
+
+def gem_ref(name):
+    return {"type": "minecraft:condition", "property": "minecraft:custom_model_data", "index": 0,
+            "on_true": {"type": "minecraft:model", "model": f"mechanical:item/tool_parts/{name}/gem",
+                        "tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 16777215}]},
+            "on_false": {"type": "minecraft:empty"}}
+
+
 def ref(path):
     return {"type": "minecraft:model", "model": f"mechanical:item/tool_parts/{path}"}
 
@@ -367,6 +438,7 @@ def build(ns, name, dbind, drod, opts, sheets):
     assert rebuilt.tobytes() == im.tobytes(), f"{name}: default layers differ from the sprite"
 
     model = template_model(ns, name, opts.get("spear"))
+    layers["gem"] = gem_layer(name, opaque, zone)
     for k, img in layers.items():
         write_png(ITEM_TEX / "tool_parts" / name / f"{k}.png", img)
         write_json(ASSETS / "mechanical/models/item/tool_parts" / name / f"{k}.json",
@@ -375,7 +447,7 @@ def build(ns, name, dbind, drod, opts, sheets):
     zone_default = ref(f"{name}/zone") if wrapped else select(0, {r: ref(f"{name}/zone_{r}") for r in made_rods}, ref(f"{name}/zone"))
     bind_cases = {b: ref(f"{name}/binding_{b}") for b in binds if b != dbind or not wrapped}
     composite = {"type": "minecraft:composite", "models": [ref(f"{name}/head"), select(0, rod_cases, ref(f"{name}/rod")),
-                                                            select(1, bind_cases, zone_default)]}
+                                                            select(1, bind_cases, zone_default), gem_ref(name)]}
     if opts.get("spear"):
         # shortcut: the 3D in-hand spear keeps its fixed model; only the gui / ground sprite follows the parts. Upgrade by splitting *_in_hand too.
         item = {"model": {"type": "minecraft:select", "property": "minecraft:display_context",

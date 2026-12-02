@@ -220,6 +220,7 @@ public final class EquipmentClient {
     @SubscribeEvent
     static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        if (stack.is(com.mechanical.GemBench.GEMS)) event.getToolTip().add(com.mechanical.GemBench.toolTip(stack));
         var skill = com.mechanical.Jewelry.skillOf(stack);
         if (skill != null) event.getToolTip().add(Component.literal("+" + com.mechanical.Jewelry.skillLevels(stack) + " ").append(Component.translatable(skill.langKey())).withStyle(ChatFormatting.GOLD));
         for (Accessory slot : Accessory.values()) {

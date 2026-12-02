@@ -280,6 +280,19 @@ public final class Gemstones {
         h.assertTrue(amber.getCount() == 1, "four passes use up one Rough Amber (left " + amber.getCount() + ")");
         h.assertTrue(player.getInventory().contains(s -> s.is(item("amber")) || s.is(item("flawed_amber"))), "the cut Amber goes to the player");
         h.assertTrue(h.getLevel().getBlockState(pos).getValue(LapidaryWheelBlock.CHARGES) == LapidaryWheelBlock.PER_GRIT - 1, "one charge of sand used");
+        // the Gem Bench: a Flawless gem into a tool, the chisel as good as the tool, one gem each
+        ItemStack topaz = new ItemStack(item("flawless_topaz")), ruby2 = new ItemStack(item("flawless_ruby")), jasper = new ItemStack(item("flawless_jasper"));
+        ItemStack bronzeChisel = new ItemStack(BronzeTools.BRONZE_CHISEL.get()), ironChisel = new ItemStack(Smithing.IRON_CHISEL.get());
+        ItemStack pick = new ItemStack(item("bronze_pickaxe")), ironPick = new ItemStack(Items.IRON_PICKAXE);
+        ItemStack set = GemBench.set(pick, topaz, bronzeChisel);
+        h.assertTrue(!set.isEmpty() && set.has(Jewelry.JEWEL.get()) && set.get(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA).flags().equals(List.of(true))
+                && GemBench.bonusFor(pick, topaz) != null && GemBench.bonusFor(pick, jasper) != null && GemBench.bonusFor(pick, ruby2) == null,
+                "a Flawless Topaz sets into a Bronze Pickaxe with a Bronze Chisel");
+        h.assertTrue(GemBench.set(set, topaz, bronzeChisel).isEmpty(), "a tool takes one gem");
+        h.assertTrue(GemBench.set(pick, ruby2, bronzeChisel).isEmpty() && GemBench.set(pick, new ItemStack(item("topaz")), bronzeChisel).isEmpty(), "only a gem that helps the tool, only Flawless");
+        h.assertTrue(GemBench.set(ironPick, topaz, bronzeChisel).isEmpty() && !GemBench.set(ironPick, topaz, ironChisel).isEmpty(), "an Iron tool needs an Iron Chisel");
+        h.assertTrue(!GemBench.set(new ItemStack(Smithing.STEEL_SWORD.get()), jasper, new ItemStack(Smithing.STEEL_CHISEL.get())).isEmpty()
+                && GemBench.set(pick, jasper, bronzeChisel).has(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS), "an attack gem sets into a sword");
         h.succeed();
     }
 

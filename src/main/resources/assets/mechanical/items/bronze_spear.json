@@ -157,6 +157,25 @@
                   "model": "mechanical:item/tool_parts/bronze_spear/zone"
                 }
               }
+            },
+            {
+              "type": "minecraft:condition",
+              "property": "minecraft:custom_model_data",
+              "index": 0,
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "mechanical:item/tool_parts/bronze_spear/gem",
+                "tints": [
+                  {
+                    "type": "minecraft:custom_model_data",
+                    "index": 0,
+                    "default": 16777215
+                  }
+                ]
+              },
+              "on_false": {
+                "type": "minecraft:empty"
+              }
             }
           ]
         }

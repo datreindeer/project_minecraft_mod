@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    "PPP"
+  ],
+  "key": {
+    "B": "mechanical:bronze_plate",
+    "C": "mechanical:bronze_chisel",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "mechanical:gem_bench"
+  }
+}
