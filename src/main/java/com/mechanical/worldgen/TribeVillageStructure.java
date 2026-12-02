@@ -318,6 +318,10 @@ public final class TribeVillageStructure extends Structure {
 
             palisade();
             path();
+            // a signpost beside the path just outside the gate
+            BlockPos sign = at(gate + 6.0 / WALL_R, WALL_R + 3);
+            put(sign, Signposts.lower());
+            put(sign.above(), Signposts.upper());
             centre();
             // the longhouse faces the gate across the fire; huts and tents around the rest of the ring
             BlockPos hall = at(gate + Math.PI, 12);

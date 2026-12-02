@@ -2060,6 +2060,10 @@ TABS["wilderness"][1].extend([
     ("waystone", "chalk_downs", "waystone", G, "The Old Ways",
      "Find a Waystone, a carved standing stone with glowing runes, rare in every land, and right-click it: you stand at once "
      "beside its twin, 1000 to 10000 blocks away. Right-click that one to go back", by_code()),
+    # Signposts (worldgen/Signposts, gen_signpost.py): at towns, tribe villages, oaks, waystones and the world spawn
+    ("signpost", "chalk_downs", "signpost", G, "Which Way?",
+     "Right-click a Signpost, the weathered post with arrow-ended arms at every town, tribe village, Ancient Oak, Waystone and the "
+     "World Spawn. Each arm points the true way to the nearest place of its kind and says how far; the light blue one is home", by_code()),
     ("stone_watcher", "waystone", "wayfinder_eye", G, "The Watch",
      "Speak with a Stone Watcher, the hooded keeper at every Waystone. The Watchers set very hard trials. "
      "Strike one and the whole Watch thinks less of you", by_code()),

@@ -223,6 +223,11 @@ final class RoadNetwork {
 
     /** The places whose start lies in the box (blocks): towns, or every other connected structure (trails lead to those). */
     List<Place> places(int x0, int z0, int x1, int z1, boolean towns) {
+        return found(x0, z0, x1, z1, towns).stream().map(Map.Entry::getValue).toList();
+    }
+
+    /** {@link #places}, each with the chunk its structure starts in (a town's name comes from it: signposts). */
+    List<Map.Entry<ChunkPos, Place>> found(int x0, int z0, int x1, int z1, boolean towns) {
         List<Map.Entry<Integer, ChunkPos>> wanted = new ArrayList<>();
         for (int s = 0; s < spreads.size(); s++) {
             Spread sp = spreads.get(s);
@@ -237,7 +242,7 @@ final class RoadNetwork {
         }
         ahead(wanted.stream().filter(w -> !spreads.get(w.getKey()).found.containsKey(w.getValue().pack())).toList(),
                 w -> place(w.getKey(), w.getValue()));
-        return wanted.stream().map(w -> place(w.getKey(), w.getValue())).flatMap(Optional::stream).toList();
+        return wanted.stream().flatMap(w -> place(w.getKey(), w.getValue()).map(p -> Map.entry(w.getValue(), p)).stream()).toList();
     }
 
     private Optional<Place> place(int index, ChunkPos p) {

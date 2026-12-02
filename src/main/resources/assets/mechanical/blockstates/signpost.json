@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "part=lower": {
+      "model": "mechanical:block/signpost_lower"
+    },
+    "part=upper": {
+      "model": "mechanical:block/signpost_upper"
+    },
+    "part=arm_0": {
+      "model": "mechanical:block/signpost_arm_0"
+    },
+    "part=arm_1": {
+      "model": "mechanical:block/signpost_arm_1"
+    },
+    "part=arm_2": {
+      "model": "mechanical:block/signpost_arm_2"
+    }
+  }
+}

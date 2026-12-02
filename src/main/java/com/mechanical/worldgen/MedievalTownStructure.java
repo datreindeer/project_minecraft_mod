@@ -321,6 +321,8 @@ public final class MedievalTownStructure extends Structure {
                     boolean small = c.is(Blocks.SNOW) || c.is(Blocks.SHORT_GRASS) || c.is(Blocks.FERN) || c.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS);
                     if (small && level.getBlockState(above).isAir() && c.canSurvive(level, above)) level.setBlock(above, c, flags);
                 }
+            // a signpost beside the road outside the main gate (the road leaves it dead straight: the post stands well clear of it)
+            Signposts.place(level, box, gate.getX() + 7, gate.getZ() - 9);
             // the mayor, in his hall, whichever chunk holds it
             BlockPos hall = town.mayorHall();
             if (hall != null && box.isInside(gate.offset(hall))) {

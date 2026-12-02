@@ -315,6 +315,12 @@ public final class Waystones {
         level.setBlock(c.above(), stone.setValue(PART, Part.LOWER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         level.setBlock(c.above(2), stone.setValue(PART, Part.MIDDLE), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         level.setBlock(c.above(3), stone.setValue(PART, Part.UPPER), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        // a signpost just past the steps, at a corner of the dais (the first of the four that has room), before the loose rocks
+        int turn = random.nextInt(4);
+        for (int i = 0; i < 4; i++) {
+            int k = (turn + i) % 4;
+            if (Signposts.place(level, null, x + ((k & 1) == 0 ? PLATFORM + 1 : -PLATFORM - 1), z + ((k & 2) == 0 ? PLATFORM + 1 : -PLATFORM - 1))) break;
+        }
         Decor.rocks(level, random, c.above(), 2 + random.nextInt(3), 5, 6.5, Decor.looseFor(look.fill.defaultBlockState()));
         return c.above();
     }

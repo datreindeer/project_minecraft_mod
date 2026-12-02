@@ -91,7 +91,7 @@ public final class Villages extends SavedData {
     }
 
     /** The kind from the structure's id (village_desert, ...), plains for anything else (a datapack village). */
-    static String kind(String path) {
+    public static String kind(String path) {
         for (String k : KINDS) if (path.contains(k)) return k;
         return "plains";
     }
@@ -117,7 +117,7 @@ public final class Villages extends SavedData {
      * A village-like English name, the same every time for this world seed and start chunk (no lang file: a dedicated server has none of
      * the mod's). Two parts, leaning on the kind (Dunewell, Frostholm, Millbrook); a repeat now and then is fine.
      */
-    static String name(long seed, ChunkPos start, String kind) {
+    public static String name(long seed, ChunkPos start, String kind) {
         Random r = new Random(seed ^ start.pack() * 0x9E3779B97F4A7C15L);
         String[] kf = KIND_FIRST.getOrDefault(kind, FIRST), kl = KIND_LAST.getOrDefault(kind, LAST);
         String a = r.nextInt(3) < 2 ? kf[r.nextInt(kf.length)] : FIRST[r.nextInt(FIRST.length)];
