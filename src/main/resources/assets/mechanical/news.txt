@@ -1,2 +1,2 @@
-Every skill level now gives something: Mining and Woodcutting speed up by 1% a level, and the other skills grow a bonus too
-Skill milestones at levels 10, 30, 50, 75 and 100 give bigger, fixed rewards; Smithing and Gold Smithing pay much more XP for bigger pieces
+New worlds begin in a forest at a ruined monument where a pale spirit welcomes you and lets you spend 10 starting skill points; the ground round it is protected
+Signposts with arrows and distances stand at towns, tribe camps, waystones, Ancient Oaks and the World Spawn
