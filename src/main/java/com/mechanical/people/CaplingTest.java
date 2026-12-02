@@ -39,17 +39,18 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * capling_basics: a Capling takes a flower (hearts, happy, one flower used), is immune to Poison, and a Spore Cap bursts
  * under a cow into a poison cloud that spares it. capling_life: it eats a wild mushroom and sows a Spore Cap.
- * capling_flee: it runs from a zombie.
+ * capling_flee: it runs from a zombie. capling_flock: hit one (by a mob), the whole flock runs away, nobody turns on the attacker.
  */
 @EventBusSubscriber(modid = MODID)
 public final class CaplingTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"capling_basics", "capling_life", "capling_flee"};
+    private static final String[] TESTS = {"capling_basics", "capling_life", "capling_flee", "capling_flock"};
 
     static {
         TEST_FUNCTIONS.register(TESTS[0], () -> CaplingTest::basics);
         TEST_FUNCTIONS.register(TESTS[1], () -> CaplingTest::life);
         TEST_FUNCTIONS.register(TESTS[2], () -> CaplingTest::flee);
+        TEST_FUNCTIONS.register(TESTS[3], () -> CaplingTest::flock);
     }
 
     static void init(IEventBus modEventBus) {
@@ -61,7 +62,7 @@ public final class CaplingTest {
         for (String name : TESTS) {
             var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, name), new TestEnvironmentDefinition.AllOf(List.of()));
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, name));
-            event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, name.equals(TESTS[1]) ? 1500 : 600, true)));
+            event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, name.equals(TESTS[1]) ? 3000 : 1200, true)));
         }
     }
 
@@ -78,6 +79,7 @@ public final class CaplingTest {
         BlockPos at = h.absolutePos(new BlockPos(x, 2, z));
         c.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
         c.setNoAi(!ai);
+        c.setPersistenceRequired();
         h.getLevel().addFreshEntity(c);
         return c;
     }
@@ -149,6 +151,27 @@ public final class CaplingTest {
         level.addFreshEntity(z);
         Vec3 start = c.position();
         h.succeedWhen(() -> h.assertTrue(c.distanceTo(z) > 7.0F || c.position().distanceTo(start) > 4.0, "it ran from the zombie: " + c.distanceTo(z)));
+    }
+
+    private static void flock(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        floor(h);
+        Capling hit = capling(h, 8, 8, true), a = capling(h, 10, 8, true), b = capling(h, 8, 11, true);
+        Capling far = capling(h, 8, 27, false); // out of the flock's reach
+        Zombie z = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
+        z.snapTo(hit.getX() - 3, hit.getY(), hit.getZ(), 0, 0);
+        z.setNoAi(true);
+        z.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100000));
+        z.setPersistenceRequired();
+        level.addFreshEntity(z);
+        Vec3 sa = a.position(), sb = b.position(), sf = far.position();
+        h.runAfterDelay(2, () -> hit.hurtServer(level, level.damageSources().mobAttack(z), 1.0F));
+        h.succeedWhen(() -> {
+            h.assertTrue(a.position().distanceTo(sa) > 4.0 && b.position().distanceTo(sb) > 4.0, "the flock ran");
+            h.assertTrue(a.distanceTo(z) > 7.0F && b.distanceTo(z) > 7.0F, "away from the attacker");
+            h.assertTrue(hit.getTarget() == null && a.getTarget() == null, "nobody turned hostile");
+            h.assertTrue(far.position().distanceTo(sf) < 0.5, "a Capling far off was not scared");
+        });
     }
 
     private CaplingTest() {}
