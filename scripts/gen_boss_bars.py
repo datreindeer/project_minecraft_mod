@@ -255,15 +255,20 @@ def body(cv, style):
 
 
 def gloss(cv):
-    """Glass sheen over the window: bright top rows, a shaded bottom row."""
+    """Glass over the window: a soft gradient of light from the top, shade at the bottom, a faint slanted glare."""
     for x in range(WX0, WX1):
-        cv.blend_px(x, WY0, "ffffff", 70)
-        cv.blend_px(x, WY0 + 1, "ffffff", 26)
-        cv.blend_px(x, WY1 - 1, "000000", 70)
-        cv.blend_px(x, WY1 - 2, "000000", 26)
+        for k, al in enumerate((64, 40, 22, 10)):
+            cv.blend_px(x, WY0 + k, "ffffff", al)
+        for k, al in enumerate((60, 34, 14)):
+            cv.blend_px(x, WY1 - 1 - k, "000000", al)
     for y in range(WY0, WY1):
-        cv.blend_px(WX0, y, "000000", 70)
-        cv.blend_px(WX1 - 1, y, "000000", 50)
+        for k, al in enumerate((60, 26, 10)):
+            cv.blend_px(WX0 + k, y, "000000", al)
+            cv.blend_px(WX1 - 1 - k, y, "000000", al * 0.8)
+        for x in range(WX0, WX1):  # glare: soft diagonal band, a few repeats
+            ph = ((x - WX0) - (y - WY0) * 1.3) % 70
+            if ph < 14:
+                cv.blend_px(x, y, "ffffff", 16 * np.sin(ph / 14 * np.pi) ** 2)
 
 
 def plate(cv, style):
@@ -502,18 +507,30 @@ def orn_gate(cv):
     glow(cv, CX, 23, 7, "ff6020", 70)
 
 
-def orn_elk(cv, tines=3):
-    boss = tines == 3
+def stroke(cv, r, ctrl, w0, w1, seed=1):
+    """A tapering lit stroke; thin ones get no outline (it would eat them)."""
+    bevel(cv, curve(ctrl, w0, w1), r, noise=0.0, seed=seed, outline=w0 >= 4, thick=1)
+
+
+def antler(cv, r, beam, w0, w1, tines, seed):
+    """A beam with straight tines growing from it; tines are (position on the beam 0..1, tip x, tip y)."""
+    stroke(cv, r, beam, w0, w1, seed)
+    c = bezier(beam, 40)
+    for k, (t, tx, ty) in enumerate(tines):
+        px, py = c[int(t * 39)]
+        stroke(cv, r, [(px, py), ((px + tx) / 2, (py + ty) / 2 + 1.5), (tx, ty)], 3.4, 1, seed + k)
+
+
+def orn_elk(cv, boss=True):
     r = STYLES["elkwight" if boss else "deer"]["frame"]
     disc = ellipse(CX, 27, 10, 10.5)
     bevel(cv, disc, r, noise=0.2, seed=6, thick=2)
-    main = [(CX + 2, 21), (7, 23), (3, 11), (11, 3)] if boss else [(CX + 2, 21), (6, 22), (2, 9), (12, 2)]
-    bevel(cv, curve(main, 8, 2), r, noise=0.2, seed=7)
-    c = bezier(main, 20)
-    specs = [(0.28, -5, -12), (0.5, 8, -14), (0.72, -6, -11)] if boss else [(0.2, -6, -13), (0.38, 9, -15), (0.55, -7, -12), (0.72, 9, -10)]
-    for k, (t, dx, dy) in enumerate(specs):
-        px, py = c[int(t * 19)]
-        bevel(cv, curve([(px, py), (px + dx * 0.2, py + dy * 0.5), (px + dx * 0.7, py + dy * 0.9), (px + dx, py + dy)], 5, 1.4), r, noise=0.1, seed=20 + k)
+    if boss:  # a wide bone rack reaching in over the plate
+        antler(cv, r, [(21, 19), (4, 16), (7, 1)], 5, 2, [(0.4, 19, 8), (0.62, 17, 1), (0.85, 0, 2)], 20)
+        antler(cv, r, [(26, 17), (40, 15), (48, 2)], 4, 2, [(0.4, 32, 5), (0.7, 41, 1)], 30)
+    else:  # the stag: finer, taller, more tines
+        antler(cv, r, [(21, 19), (5, 15), (9, 0)], 5, 2, [(0.33, 19, 9), (0.52, 19, 3), (0.72, 1, 6)], 20)
+        antler(cv, r, [(26, 17), (38, 12), (42, 0)], 4, 2, [(0.4, 29, 6), (0.7, 49, 5)], 30)
     eye = "c8ff90" if boss else "fff0b8"
     glow(cv, CX, 27, 7, "9aff60" if boss else "ffd860", 70)
     xs, ys = grid(W, H)
@@ -524,7 +541,7 @@ def orn_elk(cv, tines=3):
 
 
 def orn_deer(cv):
-    orn_elk(cv, tines=4)
+    orn_elk(cv, boss=False)
 
 
 def orn_mammoth(cv):
@@ -676,14 +693,20 @@ def fill_array(name):
         r = Ramp("05000a", "1a0636", "3a0f6e", "6a22b8", "a855f0", "e0b0ff")
         return r.at(v, xs, ys)
     if name == "gate":
-        local = (xs * 6) % w  # six plates
-        seam = (local < 12) | (local > w - 13)
-        v = 0.45 + 0.35 * (big - 0.5) + 0.2 * vprof(h, 1, 0)
-        v = np.where(seam, 0.92 - 0.1 * fine, v)
-        v = np.where(((local >= 12) & (local < 18)) | ((local > w - 18) & (local <= w - 13)), 0.12, v)
-        v = np.where(np.abs(fine - 0.5) < 0.02, v - 0.4, v)  # cracks
-        v = np.where((ys == 0) | (ys == h - 1), v * 0.7, v)
-        r = Ramp("200800", "501000", "902400", "d05010", "f09030", "ffd070")
+        local = (xs * 6) % w  # six plates, 'u' runs 0..1 across one
+        u = local / w
+        seam = (local < 18) | (local > w - 19)
+        d = np.hypot((u - 0.5) * 2.2, (ys / (h - 1) - 0.45) * 1.4)
+        heat = 0.95 - 0.55 * d + 0.3 * (big - 0.5) + 0.12 * (fine - 0.5)  # hottest in the middle of each plate
+        v = np.clip(heat, 0.08, 1)
+        crack = np.abs(fbm(w, h, 14, 3, 77) - 0.5) < 0.022  # white-hot cracks
+        v = np.where(crack, 1.0, v)
+        v = np.where(seam, 0.03 + 0.05 * fine, v)  # cold dark iron between the plates
+        edge = (((local >= 18) & (local < 30)) | ((local > w - 31) & (local <= w - 19))) & ~crack
+        v = np.where(edge, np.minimum(v, 0.2), v)  # glowing rim fades into the seam
+        v = np.where(ys == 0, v * 0.6, v)
+        v = np.where(ys == h - 1, v * 0.5, v)
+        r = Ramp("0e0c0c", "34140a", "6c2208", "b84408", "ee7c1c", "ffc050", "fff4c0")
         return r.at(v, xs, ys)
     if name == "elkwight":
         grain = fbm(w, h, 6, 22, 7)
@@ -737,8 +760,20 @@ def back_array(name):
 def trail_array():
     w, h = WW, WH
     xs, ys = grid(w, h)
-    v = 0.78 + 0.22 * vprof(h, 1, -0.4) + np.where(((xs + ys) % 4) == 0, -0.12, 0)
-    return Ramp("a09888", "c8c0b0", "e8e0d0", "fffaf0").at(v, xs, ys)
+    v = 0.8 + 0.2 * vprof(h, 1, -0.5) + np.where(((xs + ys) % 4) == 0, -0.1, 0)
+    v = np.where(ys == 0, 1.0, v)
+    return Ramp("b8b8b8", "d8d8d8", "f0f0f0", "ffffff").at(v, xs, ys)
+
+
+def sheen_image():
+    """40 x 12 white band, slanted, soft on both sides; the alpha does the work."""
+    xs, ys = grid(40, 12)
+    d = np.abs(xs - 20 - (ys - 5.5) * 1.0)
+    a = np.exp(-(d / 5.5) ** 2) * 255 * 0.55
+    im = np.zeros((12, 40, 4), np.uint8)
+    im[..., :3] = 255
+    im[..., 3] = np.clip(a, 0, 255)
+    return Image.fromarray(im, "RGBA")
 
 
 def save_rgb(arr, path):
@@ -752,6 +787,7 @@ def main():
         save_rgb(np.tile(fill_array(name), (1, 2, 1)), OUT / f"{name}_fill.png")
         save_rgb(back_array(name), OUT / f"{name}_back.png")
     save_rgb(trail_array(), OUT / "trail.png")
+    sheen_image().save(OUT / "sheen.png")
     print("wrote", len(list(OUT.glob("*.png"))), "textures to", OUT)
 
 
