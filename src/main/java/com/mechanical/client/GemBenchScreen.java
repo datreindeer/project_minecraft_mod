@@ -32,6 +32,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -41,18 +42,18 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.Tool;
 
 /**
  * The Gem Bench: three typed pockets (tool, Flawless gem, chisel; a ghost shows what goes in each), the arrow and the result. Below,
- * a box with the tool drawn large (the result once there is one) and its stats, the gem's gain in gold beside the stat it raises;
- * a gain that is none of those stats gets a line of its own, then the gem's effect in gold; under them what stops the setting. Slot positions are GemBench.Menu's.
+ * a box with the tool drawn large (the result once there is one) and the tool's own tooltip lines, the gem's gain in gold at the
+ * end of the line it raises; a gain no line shows gets a line of its own, then the gem's effect in gold and what stops the setting. Slot positions are GemBench.Menu's.
  */
 public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
-    private static final int W = 240, H = 258, BOX_X = 7, BOX_Y = 54, BOX_W = W - 14, BOX_H = 106;
-    /** In the box: the big picture's pocket, the stats column (label, value right-aligned at VALUE, gain from PLUS). */
-    private static final int PIC = 52, COL = PIC + 16, VALUE = COL + 120, PLUS = VALUE + 6;
+    private static final int W = 240, H = 302, BOX_X = 7, BOX_Y = 54, BOX_W = W - 14, BOX_H = 150;
+    /** In the box: the big picture's pocket and the text column beside it (text runs the full width below the picture). */
+    private static final int PIC = 52, COL = PIC + 16;
     private static final int GHOST = (0xA8 << 24) | (SLOT_FILL & 0xFFFFFF);
 
     public GemBenchScreen(GemBench.Menu menu, Inventory inventory, Component title) {
@@ -110,58 +111,49 @@ public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
         g.item(made.isEmpty() ? tool : made, 0, 0);
         g.pose().popMatrix();
 
-        int x = bx + COL, y = by + 6;
-        g.text(font, cut(tool.getHoverName().copy().withStyle(ChatFormatting.BOLD), BOX_W - COL - 6), x, y, NAME, true);
-        y += 14;
+        // the tool's own tooltip lines (as when hovering it), each gem gain in gold at the end of the line it raises
+        List<Component> lines = new ArrayList<>();
+        lines.add(tool.getHoverName().copy().withStyle(ChatFormatting.BOLD));
+        List<Component> tip = tool.getTooltipLines(Item.TooltipContext.of(minecraft.level, minecraft.player), minecraft.player, TooltipFlag.Default.NORMAL);
         GemBench.Effect effect = GemBench.effectOf(gem);
-        List<GemBench.Stat> left = effect == null ? new ArrayList<>() : new ArrayList<>(effect.stats()); // stats not yet on a row
-        if (GemBench.hasAttack(tool)) {
-            y = line(g, y, Component.translatable(Attributes.ATTACK_DAMAGE.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_DAMAGE) + 1), take(left, Attributes.ATTACK_DAMAGE));
-            y = line(g, y, Component.translatable(Attributes.ATTACK_SPEED.value().getDescriptionId()), num(base(tool, Attributes.ATTACK_SPEED) + 4), take(left, Attributes.ATTACK_SPEED));
+        List<String[]> gains = new ArrayList<>(); // {what the line says, lower case; the gain}
+        if (effect != null) {
+            for (GemBench.Stat st : effect.stats()) gains.add(new String[] {st.attribute() == Attributes.BLOCK_BREAK_SPEED
+                    ? Component.translatable("gui.mechanical.gem_bench.mining_speed").getString() : Component.translatable(st.attribute().value().getDescriptionId()).getString(), st.plus()});
+            if (effect.durability() > 0) gains.add(new String[] {Component.translatable("gui.mechanical.gem_bench.durability").getString(), GemBench.plus(effect.durability(), true)});
         }
-        Tool miner = tool.get(DataComponents.TOOL);
-        if (miner != null) {
-            float speed = miner.defaultMiningSpeed();
-            for (Tool.Rule r : miner.rules()) speed = Math.max(speed, r.speed().orElse(speed));
-            y = line(g, y, Component.translatable("gui.mechanical.gem_bench.mining_speed"), num(speed), take(left, Attributes.BLOCK_BREAK_SPEED));
+        for (Component line : tip.subList(Math.min(1, tip.size()), tip.size())) {
+            if (line.getString().isBlank()) continue;
+            MutableComponent shown = line.copy();
+            String text = line.getString().toLowerCase(Locale.ROOT);
+            for (var it = gains.iterator(); it.hasNext(); ) {
+                String[] gain = it.next();
+                if (!text.contains(gain[0].toLowerCase(Locale.ROOT))) continue;
+                shown.append(Component.literal("  " + gain[1]).withColor(GOLD));
+                it.remove();
+            }
+            lines.add(shown);
         }
-        if (tool.isDamageableItem())
-            y = line(g, y, Component.translatable("gui.mechanical.gem_bench.durability"), (tool.getMaxDamage() - tool.getDamageValue()) + "/" + tool.getMaxDamage(),
-                    effect != null && effect.durability() > 0 ? GemBench.plus(effect.durability(), true) : null);
-        for (GemBench.Stat st : left) y = line(g, y, Component.translatable(st.attribute().value().getDescriptionId()), "", st.plus()); // gains none of the rows above show
+        for (String[] gain : gains) lines.add(Component.literal(gain[1] + " " + gain[0]).withColor(GOLD)); // gains no line shows
         Component unique = GemBench.uniqueLine(gem);
-        if (unique != null) y = wrapped(g, unique, x, y + 1, BOX_W - COL - 6, GOLD);
+        if (unique != null) lines.add(unique.copy().withColor(GOLD));
         Component why = GemBench.problem(tool, gem, in(CHISEL));
-        if (why != null) wrapped(g, why, bx + 8, Math.max(y, by + PIC + 10) + 2, BOX_W - 16, BAD);
-    }
+        if (why != null) lines.add(why.copy().withColor(BAD));
 
-    /** The gain the gem's stats give this attribute ("+1", "+25%"), taken off the list; null when none. */
-    private static @Nullable String take(List<GemBench.Stat> stats, Holder<Attribute> attribute) {
-        for (GemBench.Stat st : stats) if (st.attribute() == attribute) {
-            stats.remove(st);
-            return st.plus();
+        // beside the picture, then the full width under it; cut at the box's bottom
+        int y = by + 6, bottom = by + BOX_H - 4;
+        boolean first = true;
+        for (Component line : lines) {
+            boolean beside = y < by + PIC + 8;
+            int x = beside ? bx + COL : bx + 8, w = beside ? BOX_W - COL - 6 : BOX_W - 16;
+            for (FormattedCharSequence part : font.split(line, w)) {
+                if (y + 9 > bottom) return;
+                g.text(font, part, x, y, first ? NAME : TEXT, first);
+                y += 10;
+            }
+            if (first) y += 4;
+            first = false;
         }
-        return null;
-    }
-
-    /** One stat row in the column; returns the next row's y. */
-    private int line(GuiGraphicsExtractor g, int y, Component label, String value, @Nullable String gain) {
-        int x = leftPos + BOX_X + COL;
-        g.text(font, cut(label, VALUE - COL - font.width(value) - 6), x, y, TEXT, false);
-        g.text(font, value, leftPos + BOX_X + VALUE - font.width(value), y, TEXT, false);
-        if (gain != null) g.text(font, gain, leftPos + BOX_X + PLUS, y, GOLD, true);
-        return y + 10;
-    }
-
-    /** The item's own base modifier of this attribute (vanilla's tooltip adds the player's base to it). */
-    private static double base(ItemStack tool, Holder<Attribute> attribute) {
-        var id = attribute == Attributes.ATTACK_DAMAGE ? Item.BASE_ATTACK_DAMAGE_ID : Item.BASE_ATTACK_SPEED_ID;
-        return tool.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers().stream()
-                .filter(e -> e.matches(attribute, id)).mapToDouble(e -> e.modifier().amount()).sum();
-    }
-
-    private static String num(double v) {
-        return v == Math.rint(v) ? String.valueOf((long) v) : String.format(Locale.ROOT, "%.1f", v);
     }
 
     /** Returns the y under the last line. */
@@ -171,13 +163,6 @@ public class GemBenchScreen extends AbstractContainerScreen<GemBench.Menu> {
             y += 10;
         }
         return y;
-    }
-
-    /** One line no wider than {@code w}, cut with an ellipsis. */
-    private FormattedCharSequence cut(Component text, int w) {
-        if (font.width(text) <= w) return text.getVisualOrderText();
-        return net.minecraft.locale.Language.getInstance().getVisualOrder(net.minecraft.network.chat.FormattedText.composite(
-                font.substrByWidth(text, w - font.width("...")), net.minecraft.network.chat.FormattedText.of("...")));
     }
 
     @Override

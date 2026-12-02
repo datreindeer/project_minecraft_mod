@@ -361,7 +361,7 @@ public final class GemBench {
     public static class Menu extends AbstractContainerMenu {
         public static final int TOOL = 0, GEM = 1, CHISEL = 2, RESULT = 3, INV = 4;
         /** Where the screen draws the pockets (GemBenchScreen): the three inputs in a row, the result after the arrow. */
-        public static final int INPUT_X = 52, INPUT_Y = 30, INPUT_STEP = 24, RESULT_X = 168, RESULT_Y = 30, INVENTORY_X = 40, INVENTORY_Y = 176;
+        public static final int INPUT_X = 52, INPUT_Y = 30, INPUT_STEP = 24, RESULT_X = 168, RESULT_Y = 30, INVENTORY_X = 40, INVENTORY_Y = 220;
 
         private final ContainerLevelAccess access;
         private final ResultContainer result = new ResultContainer();
