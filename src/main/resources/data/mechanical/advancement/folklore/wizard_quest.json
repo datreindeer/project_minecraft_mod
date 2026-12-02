@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:folklore/wizard_talk",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:rune_of_light"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.wizard_quest.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.wizard_quest.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

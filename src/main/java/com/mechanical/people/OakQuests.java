@@ -80,10 +80,10 @@ public final class OakQuests extends SavedData {
             new Quest("giant_antler", Wildlife.GIANT_ANTLER, 1, List.of(give(Coins.GOLD_COIN, 3))),
             new Quest("steel", com.mechanical.Smithing.STEEL_INGOT, 4, List.of(give(OakFolk.ANCIENT_RITUAL_KNIFE, 1))));
 
-    /** The Stone Watchers' line, hard: travel and the hunt between flawless gems and the rarest magic. One line for every Watcher. */
-    /** The Wizard Order's line: empty until there is magic to ask for (phase 6 of docs/caplings-and-wizards-plan.md). */
-    public static final List<Quest> WIZARD_QUESTS = List.of();
+    /** The Wizard Order's line: collect magic goods (rewards and prices: {@link WizardGoods}). */
+    public static final List<Quest> WIZARD_QUESTS = WizardGoods.QUESTS;
 
+    /** The Stone Watchers' line, hard: travel and the hunt between flawless gems and the rarest magic. One line for every Watcher. */
     public static final List<Quest> WATCHER_QUESTS = List.of(
             new Quest("paths", Task.PAIRS, () -> com.mechanical.worldgen.Waystones.WAYSTONE.get().asItem(), 2, List.of(give(StoneWatchers.HOMEWARD_RUNE, 2))),
             new Quest("amethysts", rare("flawless_amethyst"), 4, List.of(give(StoneWatchers.WAYFINDER_EYE, 1))),
@@ -241,6 +241,7 @@ public final class OakQuests extends SavedData {
                 Component.translatable("quest.mechanical." + line.key + "." + q.id())));
         if (player instanceof ServerPlayer sp) {
             if (line == Line.OAK) TribeVisits.award(sp, "oak_quest");
+            else if (line == Line.WIZARDS) com.mechanical.FirePit.award(sp, "folklore/wizard_quest");
             else com.mechanical.FirePit.award(sp, "wilderness/watcher_quest");
         }
         return q.task() == Task.BRING ? taken : q.count();
@@ -290,20 +291,17 @@ public final class OakQuests extends SavedData {
     // ---- the screen ----
 
     /** Server -> client: open (or refresh) the quest screen for the keeper or Stone Watcher {@code entity}. */
-    public record Open(int entity, Component name, int stage, int delivered, boolean closed, int standing, boolean watcher) implements CustomPacketPayload {
+    public record Open(int entity, Component name, int stage, int delivered, boolean closed, int standing, Line line) implements CustomPacketPayload {
         public Open(int entity, Component name, int stage, int delivered, boolean closed, int standing) {
-            this(entity, name, stage, delivered, closed, standing, false);
-        }
-
-        public Line line() {
-            return watcher ? Line.WATCHERS : Line.OAK;
+            this(entity, name, stage, delivered, closed, standing, Line.OAK);
         }
 
         public static final Type<Open> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "oak_quests"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Open::entity, net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC, Open::name,
                 ByteBufCodecs.VAR_INT, Open::stage, ByteBufCodecs.VAR_INT, Open::delivered, ByteBufCodecs.BOOL, Open::closed,
-                ByteBufCodecs.VAR_INT, Open::standing, ByteBufCodecs.BOOL, Open::watcher, Open::new);
+                ByteBufCodecs.VAR_INT, Open::standing,
+                ByteBufCodecs.idMapper(i -> Line.values()[i], Line::ordinal), Open::line, Open::new);
 
         @Override
         public Type<Open> type() {
@@ -350,7 +348,7 @@ public final class OakQuests extends SavedData {
     static Open summary(Line line, ServerPlayer player) {
         Progress p = of(line, player);
         int delivered = p.finished(line) ? 0 : done(line.quests().get(p.stage()), p, player);
-        return new Open(-1, Component.empty(), p.stage(), delivered, p.closed(), Tribe.of(line.tribe).reputation(player), line == Line.WATCHERS);
+        return new Open(-1, Component.empty(), p.stage(), delivered, p.closed(), Tribe.of(line.tribe).reputation(player), line);
     }
 
     /** The keeper's quest screen. */
@@ -366,11 +364,25 @@ public final class OakQuests extends SavedData {
         Progress p = of(Line.WATCHERS, player);
         int delivered = p.finished(Line.WATCHERS) ? 0 : done(WATCHER_QUESTS.get(p.stage()), p, player);
         PacketDistributor.sendToPlayer(player, new Open(watcher.getId(), watcher.getDisplayName(), p.stage(), delivered, p.closed(),
-                Tribe.of(Tribe.WATCHERS).reputation(player), true));
+                Tribe.of(Tribe.WATCHERS).reputation(player), Line.WATCHERS));
+    }
+
+    /** A Wizard's quests (his talk screen's Quest button). */
+    static void open(ServerPlayer player, Wizard wizard) {
+        Progress p = of(Line.WIZARDS, player);
+        int delivered = p.finished(Line.WIZARDS) ? 0 : done(WIZARD_QUESTS.get(p.stage()), p, player);
+        PacketDistributor.sendToPlayer(player, new Open(wizard.getId(), wizard.getDisplayName(), p.stage(), delivered, p.closed(),
+                Tribe.of(Tribe.WIZARDS).reputation(player), Line.WIZARDS));
     }
 
     private static void onHandIn(HandIn msg, IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player) || player.isSpectator()) return;
+        if (player.level().getEntity(msg.entity()) instanceof Wizard wizard) {
+            if (!wizard.isAlive() || wizard.distanceToSqr(player) > TribeDialog.REACH * TribeDialog.REACH) return;
+            handIn(Line.WIZARDS, player);
+            open(player, wizard);
+            return;
+        }
         if (player.level().getEntity(msg.entity()) instanceof StoneWatcher watcher) {
             if (!watcher.isAlive() || watcher.distanceToSqr(player) > TribeDialog.REACH * TribeDialog.REACH) return;
             handIn(Line.WATCHERS, player);

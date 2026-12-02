@@ -293,7 +293,7 @@ public final class MayorQuests extends SavedData {
             Tribe town = Tribe.of(java.util.UUID.fromString(e.getKey().substring(mine.length())));
             Progress p = e.getValue();
             out.add(new OakQuests.Open(-1, town.name(), p.stage(), p.stage() < QUESTS.size() ? done(QUESTS.get(p.stage()), p, player) : 0,
-                    closed(player, town), town.reputation(player), false));
+                    closed(player, town), town.reputation(player), OakQuests.Line.OAK));
         }
         return out;
     }
@@ -310,7 +310,7 @@ public final class MayorQuests extends SavedData {
         Progress p = known(player, town);
         int delivered = p.stage() < QUESTS.size() ? done(QUESTS.get(p.stage()), p, player) : 0;
         PacketDistributor.sendToPlayer(player, new Open(new OakQuests.Open(mayor.getId(), mayor.getDisplayName(), p.stage(), delivered, false,
-                town.reputation(player), false)));
+                town.reputation(player), OakQuests.Line.OAK)));
     }
 
     private static void onHandIn(HandIn msg, IPayloadContext context) {

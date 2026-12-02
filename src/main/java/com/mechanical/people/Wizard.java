@@ -57,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
  * A Wizard of the Wizard Order ({@link Tribe#WIZARDS}): a lone wanderer in a long robe, pointed hat and beard, a staff with a
  * glowing orb in his hand. He goes where he likes and burns monsters he sees with fireballs (a short wind-up with the staff
  * raised, then a cooldown); the fire does not catch on blocks. He can be hurt, and monsters hunt him (MonstersHuntPeople).
- * Six robe colours, chosen at spawn and saved. Boxes and skins: scripts/gen_wizards.py. No trading, teleport or quests yet.
+ * Six robe colours, chosen at spawn and saved. Boxes and skins: scripts/gen_wizards.py. Trade, home teleport and the Order's quest line (WizardGoods).
  */
 public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchant {
     /** Robe colours, in the order of scripts/gen_wizards.py VARIANTS. */
@@ -300,8 +300,11 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
         getLookControl().setLookAt(player);
         boolean refuse = getTarget() != null || order().hostileTo(player);
         if (refuse) playSound(SoundEvents.VILLAGER_NO, 1.0F, getVoicePitch());
-        TribeDialog.open(sp, this, Component.translatable("talk.mechanical.wizard." + (refuse ? "refuse" : "greet." + getRandom().nextInt(3))),
-                refuse ? 0 : TribeDialog.TRADE | TribeDialog.TELEPORT | (isTownWizard() ? TribeDialog.GUILD : 0));
+        if (!refuse) com.mechanical.FirePit.award(sp, "folklore/wizard_talk");
+        TribeDialog.open(sp, this, refuse ? Component.translatable("talk.mechanical.wizard.refuse")
+                : NpcTalk.join(NpcTalk.mood("wizard", order().reputation(sp)), Component.translatable("talk.mechanical.wizard.greet." + getRandom().nextInt(3)),
+                        OakQuests.questWords(OakQuests.Line.WIZARDS, sp)),
+                refuse ? 0 : TribeDialog.TRADE | TribeDialog.QUEST | TribeDialog.TELEPORT | (isTownWizard() ? TribeDialog.GUILD : 0));
         return InteractionResult.SUCCESS_SERVER;
     }
 
@@ -313,7 +316,8 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
             setTradingPlayer(player);
             getNavigation().stop();
             openTradingScreen(player, getDisplayName(), 1);
-        } else if (choice == TribeDialog.CHOOSE_TELEPORT) home(player);
+        } else if (choice == TribeDialog.CHOOSE_QUEST) OakQuests.open(player, this);
+        else if (choice == TribeDialog.CHOOSE_TELEPORT) home(player);
         else if (choice == TribeDialog.CHOOSE_GUILD) // the Mage Guild: not for the likes of you, not yet
             TribeDialog.open(player, this, Component.translatable("talk.mechanical.wizard.not_worthy"), 0);
     }
@@ -357,18 +361,9 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
         return offers;
     }
 
-    /** What he sells, in gold: the first magic goods (MagicGoods). */
+    /** What he sells and buys (prices: WizardGoods). */
     static MerchantOffers sells() {
-        MerchantOffers out = new MerchantOffers();
-        out.add(deal(1, new ItemStack(MagicGoods.ARCANE_DUST.get(), 3), 8));
-        out.add(deal(1, new ItemStack(MagicGoods.STARFALL_SHARD.get(), 2), 8));
-        for (var gem : MagicGoods.GEMS) out.add(deal(3, new ItemStack(gem.get()), 4));
-        for (var rune : MagicGoods.RUNES) out.add(deal(5, new ItemStack(rune.get()), 3));
-        return out;
-    }
-
-    private static MerchantOffer deal(int gold, ItemStack goods, int uses) {
-        return new MerchantOffer(new ItemCost(Coins.GOLD_COIN.get(), gold), goods, uses, 0, 0);
+        return WizardGoods.offers();
     }
 
     @Override
@@ -380,6 +375,7 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
         ambientSoundTime = -getAmbientSoundInterval();
         playSound(SoundEvents.VILLAGER_YES, 1.0F, getVoicePitch());
         if (tradingPlayer != null) order().addReputation(tradingPlayer, Tribe.TRADE);
+        if (tradingPlayer instanceof ServerPlayer sp && !offer.getCostA().is(Coins.GOLD_COIN.get())) com.mechanical.FirePit.award(sp, "folklore/wizard_sale");
     }
 
     @Override
