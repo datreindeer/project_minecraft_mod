@@ -568,7 +568,7 @@ public class QuestScreen extends Screen implements ClientAdvancements.Listener {
         int n = book.chapters.size() + npcs.size(), footer = wide ? 26 : 0;
         int step = Math.min(30, (bottom - top - footer) / Math.max(1, n));
         int h = step - 2;
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < book.chapters.size(); i++) {
             QuestBook.Chapter c = book.chapters.get(i);
             int y = top + i * step;
             boolean selected = c == chapter, complete = c.done == c.quests.size();
