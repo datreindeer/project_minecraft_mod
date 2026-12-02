@@ -95,13 +95,13 @@ public class OakQuestScreen extends Screen {
             for (int i = 0; i < BASE.length; i++) if (BASE[i] == argb) return style.colours()[i];
             return argb & 0xFF0000FF | (argb & 0xFF00) << 8 | (argb & 0xFF0000) >> 8; // red and green swapped
         }
-        return open.watcher() ? argb & 0xFFFF0000 | (argb & 0xFF) << 8 | argb >> 8 & 0xFF : argb;
+        return open.line() != OakQuests.Line.OAK ? argb & 0xFFFF0000 | (argb & 0xFF) << 8 | argb >> 8 & 0xFF : argb;
     }
 
     /** A screen text: the Watchers have their own, another giver ({@link Style}) his own words. */
     private String gui(String name) {
         if (style != null && WORDS.contains(name)) return style.wordsKey() + name;
-        return "gui.mechanical." + (open.watcher() ? "watcher_quests." : "oak_quests.") + name;
+        return "gui.mechanical." + (open.line().key + "_quests.") + name;
     }
 
     private String quest(OakQuests.Quest q) {
@@ -286,7 +286,7 @@ public class OakQuestScreen extends Screen {
     private void lastWords(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         boolean closed = open.closed();
         int accent = closed ? CLOSED : DONE;
-        medallion(graphics, style != null ? style.medal().get() : new ItemStack(open.watcher() ? StoneWatchers.WATCHERS_HEART.get() : OakFolk.VERDANT_STAFF.get()),
+        medallion(graphics, style != null ? style.medal().get() : new ItemStack(open.line() == OakQuests.Line.WATCHERS ? StoneWatchers.WATCHERS_HEART.get() : open.line() == OakQuests.Line.WIZARDS ? com.mechanical.people.MagicGoods.SEERS_EYE.get() : OakFolk.VERDANT_STAFF.get()),
                 left + PAD + 6, top + BOX_TOP + 6, accent);
         heading(graphics, Component.translatable(gui("line")), Component.literal(Math.min(open.stage(), count) + " / " + count), accent,
                 Component.translatable(gui(closed ? "closed_title" : "done_title")),

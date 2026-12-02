@@ -23,7 +23,7 @@ public final class NpcQuestLines {
     static void set(List<QuestSync.Entry> entries, OakQuestScreen.Style mayor) {
         lines = entries.stream().map(e -> new Line(e.kind(), e.open(), e.kind().equals("mayor") ? mayor : null,
                 e.kind().equals("mayor") ? mayor.medal() : () -> new ItemStack(e.kind().equals("watcher") ? StoneWatchers.WATCHERS_HEART.get()
-                        : com.mechanical.people.OakFolk.VERDANT_STAFF.get()))).toList();
+                        : e.kind().equals("wizard") ? com.mechanical.people.MagicGoods.SEERS_EYE.get() : com.mechanical.people.OakFolk.VERDANT_STAFF.get()))).toList();
     }
 
     static void clear() {

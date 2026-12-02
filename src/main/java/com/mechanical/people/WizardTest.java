@@ -24,6 +24,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import com.mechanical.Coins;
+import net.minecraft.world.item.ItemStack;
 import com.mechanical.clan.Clans;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
@@ -85,7 +86,7 @@ public final class WizardTest {
         });
     }
 
-    /** The Wizard's shop, talk, standing and ride home; the Order's quest line is empty. */
+    /** The Wizard's shop (sales and purchases), talk, quest line, standing and ride home. */
     private static void order(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         for (int x = 0; x <= 30; x++)
@@ -94,13 +95,39 @@ public final class WizardTest {
         ServerPlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "wizard-test"));
         Vec3 start = h.absoluteVec(new Vec3(2.5, 1, 2.5));
         p.snapTo(start.x, start.y, start.z, 0, 0);
-        h.assertTrue(OakQuests.Line.WIZARDS.quests().isEmpty(), "the Order's quest line is empty for now");
         var offers = w.getOffers();
-        h.assertTrue(offers.size() == 10, "ten offers: " + offers.size());
-        h.assertTrue(offers.stream().allMatch(o -> o.getCostA().is(Coins.GOLD_COIN.get())), "all sold for gold");
+        h.assertTrue(offers.size() == WizardGoods.SELL.size() + WizardGoods.BUY.size(), "sales and purchases: " + offers.size());
+        h.assertTrue(offers.stream().limit(WizardGoods.SELL.size()).allMatch(o -> o.getCostA().is(Coins.GOLD_COIN.get())), "all sold for gold");
+        // buying pays clearly less than selling: no item can be bought back at a profit
+        for (var b : WizardGoods.BUY) {
+            int paid = b.coins() * (b.coin().get() == Coins.GOLD_COIN.get() ? Coins.GOLD : Coins.SILVER) / b.count();
+            for (var sell : WizardGoods.SELL)
+                if (sell.goods().get() == b.goods().get()) h.assertTrue(paid * 2 <= sell.gold() * Coins.GOLD / sell.count(), "a Wizard pays well under his price for " + b.goods().get());
+        }
+        h.assertTrue(offers.stream().anyMatch(o -> o.getCostA().is(MagicGoods.ARCANE_DUST.get()) && o.getResult().is(Coins.SILVER_COIN.get())), "he buys dust for coins");
+        h.assertTrue(offers.stream().anyMatch(o -> o.getCostA().is(StoneWatchers.item("flawless_diamond"))), "he buys a flawless diamond");
         h.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(MagicGoods.ARCANE_DUST.get())) && offers.stream().anyMatch(o -> o.getResult().is(MagicGoods.RUNE_OF_WARD.get())),
                 "dust and runes for sale");
         h.assertTrue(w.interact(p, InteractionHand.MAIN_HAND, w.position()).consumesAction() && TribeDialog.lastSpeaker(p) == w.getId(), "right-click opens the talk");
+        h.assertTrue(TribeDialog.wasOffered(p, w.getId(), TribeDialog.CHOOSE_QUEST), "a quest button");
+        // the quest line: five tasks, each done by bringing what it asks, rewards given, standing raised
+        OakQuests.Line line = OakQuests.Line.WIZARDS;
+        h.assertTrue(line.quests().size() == 5 && OakQuests.of(line, p).stage() == 0, "five tasks, at the first");
+        int standing = Tribe.of(Tribe.WIZARDS).reputation(p);
+        p.getInventory().add(new ItemStack(MagicGoods.ARCANE_DUST.get(), 5));
+        h.assertTrue(OakQuests.handIn(line, p) == 5 && OakQuests.of(line, p).delivered() == 5, "a part hand-in is kept");
+        p.getInventory().add(new ItemStack(MagicGoods.ARCANE_DUST.get(), 9));
+        h.assertTrue(OakQuests.handIn(line, p) == 7 && OakQuests.of(line, p).stage() == 1, "the first task is done");
+        h.assertTrue(p.getInventory().countItem(MagicGoods.RUNE_OF_LIGHT.get()) == 1 && p.getInventory().countItem(MagicGoods.ARCANE_DUST.get()) == 2, "the rune is the reward");
+        h.assertTrue(Tribe.of(Tribe.WIZARDS).reputation(p) == standing + OakQuests.STANDING_PER_QUEST, "standing with the Order rose");
+        OakQuests.set(line, p, null);
+        // a sale: he buys the dust (the trade is counted for the Order)
+        w.setTradingPlayer(p);
+        var buy = w.getOffers().stream().filter(o -> o.getCostA().is(MagicGoods.ARCANE_DUST.get())).findFirst().orElseThrow();
+        int before = Tribe.of(Tribe.WIZARDS).reputation(p);
+        w.notifyTrade(buy);
+        h.assertTrue(buy.getUses() == 1 && Tribe.of(Tribe.WIZARDS).reputation(p) == before + Tribe.TRADE, "the sale counts");
+        w.setTradingPlayer(null);
         w.home(p);
         h.assertTrue(p.getData(Wizards.HOME_READY) == 0 && p.position().distanceTo(start) < 0.01, "no tribe, no ride home");
         Tribe order = Tribe.of(Tribe.WIZARDS);

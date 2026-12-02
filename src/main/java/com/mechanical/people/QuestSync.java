@@ -55,7 +55,7 @@ public final class QuestSync {
 
     /** Whether the player has the advancement mechanical:wilderness/{@code id}: they have met that giver. */
     private static boolean met(ServerPlayer player, String id) {
-        var holder = player.level().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath(Mechanical.MODID, "wilderness/" + id));
+        var holder = player.level().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath(Mechanical.MODID, id.contains("/") ? id : "wilderness/" + id));
         return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
@@ -65,6 +65,7 @@ public final class QuestSync {
         if (met(player, "oak_folk")) out.add(new Entry("oak", OakQuests.summary(OakQuests.Line.OAK, player)));
         for (var town : com.mechanical.village.MayorQuests.towns(player)) out.add(new Entry("mayor", town));
         if (met(player, "stone_watcher")) out.add(new Entry("watcher", OakQuests.summary(OakQuests.Line.WATCHERS, player)));
+        if (met(player, "folklore/wizard_talk")) out.add(new Entry("wizard", OakQuests.summary(OakQuests.Line.WIZARDS, player)));
         PacketDistributor.sendToPlayer(player, new Lines(out));
     }
 
