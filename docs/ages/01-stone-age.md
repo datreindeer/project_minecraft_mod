@@ -3996,3 +3996,10 @@ Testkommando (operatör): `/rift ready` räknar de fem första Watcher-uppdragen
 ## World Spawn Monument (v0.301.0)
 
 Nya världar börjar vid en **ruin av Dolomite** på en upphöjd plattform med trappor åt alla håll: fyra pelare och en portbåge med lysande **Spirit Orb** (ljus 15), en **Spirit Sigil** (runstjärna, ljus 10) i mitten, en raserad båge i söder, rankor och mossa. Över plattformen svävar **Spawn Spirit**, en ljusblå skepnad som inte kan skadas och inte anfaller; högerklicka så hälsar den dig välkommen (advancement **A Light at the Start**). Världens spawn ligger mitt på plattformen (respawn_radius 2). Gamla världar får den bara med op-kommandot `/structure world_spawn [x z]`. Märkt **World Spawn** på kartan (M) och på webbkartan. Se docs/spawn-monument.md.
+
+
+## Världens början: skog, namn och första ankomsten (docs/spawn-monument.md)
+
+Nya världar börjar i en skog: World Spawn Monument byggs vid närmaste skogsbiom (`#minecraft:is_forest`, med Deciduous Forest) och världen får ett namn från sitt seed (t.ex. Eldmark). De 3x3 chunkarna runt monumentet är markerade som **World Spawn ground** i ljusblått på båda kartorna. En ny spelare står stilla och oskadd medan Spawn Spirit hälsar välkommen till världen vid dess namn; sedan fördelar spelaren **10 poäng** på färdigheterna (1 poäng = 1 nivå i färdigheten) och trycker Confirm (advancement **First Strengths**). Bara spelare som aldrig spelat där får det (`/spawnintro <spelare>` kör om det för en op); utan svar efter 5 minuter delas poängen jämnt.
+
+Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Spawn Spirit förvandlar de som ändå är där till ljusblått stoft utan drop), inget kan brytas eller byggas över av annat än creative-spelare och ops.

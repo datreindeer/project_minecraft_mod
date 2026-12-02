@@ -5,6 +5,7 @@ import static com.mechanical.Mechanical.ENTITY_TYPES;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
 
@@ -21,11 +22,13 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -34,6 +37,8 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
@@ -95,6 +100,8 @@ public final class SpawnMonument {
 
     public static void init(IEventBus modEventBus) {
         com.mechanical.people.SpawnSpiritTest.init(modEventBus);
+        com.mechanical.people.SpawnIntro.init();
+        com.mechanical.people.SpawnIntroTest.init(modEventBus);
     }
 
     @SubscribeEvent
@@ -104,20 +111,24 @@ public final class SpawnMonument {
 
     // ------------------------------------------------------------------ the record
 
-    /** Whether a new world still owes its monument, and where the last one built stands (its centre, at the feet of whoever spawns). */
+    /** Whether a new world still owes its monument, where the last one built stands (its centre, at the feet of whoever spawns) and the world's name. */
     static final class Data extends SavedData {
         private static final Codec<Data> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("pending", false).forGetter(d -> d.pending),
-                BlockPos.CODEC.optionalFieldOf("centre").forGetter(d -> Optional.ofNullable(d.centre))).apply(i, (p, c) -> new Data(p, c.orElse(null))));
+                BlockPos.CODEC.optionalFieldOf("centre").forGetter(d -> Optional.ofNullable(d.centre)),
+                Codec.STRING.optionalFieldOf("name").forGetter(d -> Optional.ofNullable(d.name)))
+                .apply(i, (p, c, n) -> new Data(p, c.orElse(null), n.orElse(null))));
         private static final SavedDataType<Data> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "spawn_monument"),
-                () -> new Data(false, null), CODEC);
+                () -> new Data(false, null, null), CODEC);
 
         boolean pending;
         @Nullable BlockPos centre;
+        @Nullable String name;
 
-        private Data(boolean pending, @Nullable BlockPos centre) {
+        private Data(boolean pending, @Nullable BlockPos centre, @Nullable String name) {
             this.pending = pending;
             this.centre = centre;
+            this.name = name;
         }
 
         static Data get(ServerLevel level) {
@@ -125,8 +136,58 @@ public final class SpawnMonument {
         }
     }
 
+    private static final String[] NAME_HEADS = {"Eld", "Ash", "Hollow", "Wyrd", "Mist", "Thorn", "Raven", "Gloam", "Moss", "Frost", "Oak", "Dawn",
+            "Barrow", "Heron", "Brack", "Elm", "Sorrow", "Wolf", "Ember", "Cinder", "Lark", "Fern", "Dusk", "Hearth"};
+    private static final String[] NAME_TAILS = {"mark", "wold", "fell", "moor", "reach", "holt", "dale", "garth", "ward", "hame", "ley", "stead",
+            "wick", "mere", "vale", "thorpe"};
+
+    /** The name a world seed gives its land: a head and a tail from the old tongue, e.g. Eldmark, Ravenwold. */
+    public static String nameFor(long seed) {
+        RandomSource r = RandomSource.create(seed ^ 0x574F524C444EL);
+        return NAME_HEADS[r.nextInt(NAME_HEADS.length)] + NAME_TAILS[r.nextInt(NAME_TAILS.length)];
+    }
+
+    /** The world's name, made from the seed the first time it is asked for and kept in the monument's record after that. */
+    public static String worldName(ServerLevel level) {
+        Data data = Data.get(level);
+        if (data.name == null) {
+            data.name = nameFor(level.getSeed());
+            data.setDirty();
+        }
+        return data.name;
+    }
+
     public static @Nullable BlockPos centre(ServerLevel level) {
         return Data.get(level).centre;
+    }
+
+    // ------------------------------------------------------------------ the protected ground
+
+    /** Whether the overworld column x, z lies in the World Spawn ground: the monument's chunk and the eight round it. Two integer compares. */
+    public static boolean isProtected(@Nullable LevelAccessor level, int x, int z) {
+        if (!(level instanceof ServerLevel sl) || sl.dimension() != Level.OVERWORLD) return false;
+        BlockPos c = Data.get(sl).centre;
+        return c != null && Math.abs((x >> 4) - (c.getX() >> 4)) <= 1 && Math.abs((z >> 4) - (c.getZ() >> 4)) <= 1;
+    }
+
+    public static boolean isProtected(@Nullable LevelAccessor level, BlockPos pos) {
+        return isProtected(level, pos.getX(), pos.getZ());
+    }
+
+    /** The protected ground as a box round the monument at {@code centre}, from the world floor to the build limit. */
+    public static AABB ground(BlockPos centre) {
+        int x0 = ((centre.getX() >> 4) - 1) * 16, z0 = ((centre.getZ() >> 4) - 1) * 16;
+        return new AABB(x0, -64, z0, x0 + 48, 330, z0 + 48);
+    }
+
+    /** Creative players and ops (level 2) may build and break there, to repair the monument. */
+    public static boolean canBuild(net.minecraft.world.entity.player.Player player) {
+        return player.isCreative() || player instanceof ServerPlayer sp && Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(sp.createCommandSourceStack());
+    }
+
+    /** Game tests: pretends the monument stands at {@code centre} (null: not at all) without building it. */
+    public static void setCentreForTest(ServerLevel level, @Nullable BlockPos centre) {
+        Data.get(level).centre = centre;
     }
 
     // ------------------------------------------------------------------ new worlds
@@ -150,13 +211,53 @@ public final class SpawnMonument {
     static void onStarted(ServerStartedEvent event) {
         ServerLevel level = event.getServer().overworld();
         if (!Data.get(level).pending) return;
-        BlockPos at = site(level, level.getRespawnData().pos());
+        BlockPos forest = forestNear(level, BlockPos.ZERO, FOREST_RADIUS);
+        Mechanical.LOGGER.info("World spawn forest: {}", forest == null ? "none within " + FOREST_RADIUS + ", keeping vanilla's spawn" : forest);
+        // forest all round the ruin if there is such ground, else forest at its middle, else vanilla's spawn
+        BlockPos at = forest == null ? null : site(level, forest, p -> forestAround(level, p, true));
+        if (at == null && forest != null) at = site(level, forest, p -> forestAround(level, p, false));
+        if (at == null) at = site(level, level.getRespawnData().pos());
         BlockPos c = establish(level, at.getX(), at.getZ());
         Mechanical.LOGGER.info("World spawn monument built at {}", c);
     }
 
+    /** How far from the origin a new world looks for the forest its players first stand in. */
+    static final int FOREST_RADIUS = 3200;
+
+    /** Forest-type biomes: vanilla's is_forest (forest, flower forest, birch, old growth birch, dark forest) and the mod's Deciduous Forest. */
+    public static boolean isForest(Holder<Biome> biome) {
+        return biome.is(BiomeTags.IS_FOREST);
+    }
+
+    /** Forest at column p, and when {@code all} also 20 blocks north, south, east and west of it (the ruin sits in the forest, not on its edge). */
+    static boolean forestAround(ServerLevel level, BlockPos p, boolean all) {
+        int y = level.getSeaLevel();
+        if (!isForest(level.getBiome(p.atY(y)))) return false;
+        if (!all) return true;
+        for (Direction d : Direction.Plane.HORIZONTAL)
+            if (!isForest(level.getBiome(p.relative(d, 20).atY(y)))) return false;
+        return true;
+    }
+
+    /** A block of the nearest forest-type biome to {@code origin} within {@code radius}, or null. */
+    public static @Nullable BlockPos forestNear(ServerLevel level, BlockPos origin, int radius) {
+        return biomeNear(level, origin, radius, SpawnMonument::isForest);
+    }
+
+    /** The nearest block (sampled 32 apart) of a biome the test accepts, or null. */
+    public static @Nullable BlockPos biomeNear(ServerLevel level, BlockPos origin, int radius, Predicate<Holder<Biome>> test) {
+        var found = level.findClosestBiome3d(test, origin.atY(level.getSeaLevel()), radius, 32, 64);
+        return found == null ? null : found.getFirst();
+    }
+
     /** Near {@code near}: the first column (spiralling out, 8 apart) whose ground is dry and even under the whole ruin. */
     static BlockPos site(ServerLevel level, BlockPos near) {
+        BlockPos at = site(level, near, p -> true);
+        return at != null ? at : near;
+    }
+
+    /** As {@link #site(ServerLevel, BlockPos)}, only on columns {@code ok} accepts; null when there is none. */
+    static @Nullable BlockPos site(ServerLevel level, BlockPos near, Predicate<BlockPos> ok) {
         BlockPos best = null;
         int bestSpread = Integer.MAX_VALUE;
         for (int ring = 0; ring <= 8; ring++)
@@ -164,6 +265,7 @@ public final class SpawnMonument {
                 for (int dz = -ring; dz <= ring; dz++) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) continue;
                     int x = near.getX() + dx * 8, z = near.getZ() + dz * 8, lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+                    if (!ok.test(new BlockPos(x, 0, z))) continue;
                     boolean dry = true;
                     for (int sx = -8; sx <= 8 && dry; sx += 4)
                         for (int sz = -8; sz <= 8 && dry; sz += 4) {
@@ -179,7 +281,7 @@ public final class SpawnMonument {
                         best = new BlockPos(x, 0, z);
                     }
                 }
-        return best != null ? best : near;
+        return best;
     }
 
     /**

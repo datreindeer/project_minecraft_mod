@@ -37,8 +37,61 @@ New players arrive on a ruined platform with a pale blue spirit waiting for them
 ## Maps
 Landmark kind `world_spawn` (dashboard/Landmarks): its own icon on the in-game map (client/map/MapArt) and the web
 dashboard (dashboard/app.js): a stepped platform between two pillars with orbs. Listed under Places as "World Spawn".
+**World Spawn ground**: the 3 x 3 chunks round the monument's chunk (the monument in the middle one) are washed in the
+spirit's light blue (159,232,255) with a thin bright edge, under every other land: in-game as `MapMarks.Kind.SPAWN` (made
+from the landmark in `MapMarks.parse`, hover readout "World Spawn ground") and on the dashboard by `spawnGround()` in app.js.
+
+## The protected ground (`worldgen/SpawnGround`)
+The World Spawn ground (the same 3 x 3 chunks the maps mark; `SpawnMonument.isProtected(level, pos)` is two integer compares
+against the stored monument chunk, overworld only) is held by old magic:
+- **No hostile mob appears**: anything that is a Monster by category or an Enemy (the mod's Rift, deep folk and folklore
+  monsters, night dangers, hordes) is refused by `EntityJoinLevelEvent` whatever spawned it (natural, spawner, event, the
+  mod's own spawners that bypass FinalizeSpawn, NightDangers included). Mobs loaded from disk are left to the spirit.
+- **The spirit's magic**: every 10 ticks the Spawn Spirit looks over the ground (at most 3 mobs a look); a hostile mob in it is hit by
+  a beam of light from the spirit, turns to light-blue dust (particles, a soft crystal sound) and is `discard()`ed, never killed:
+  no drops, no XP, no carcass or butchery item, no death event. Never people, animals, pets, players, Stone Watchers or other NPCs.
+  The spirit itself stays invulnerable and passive.
+- **Nothing can be broken or placed over** by anyone but creative players and ops (level 2, to repair the ruin): block breaking
+  (cancelled, and mining speed 0 so nothing cracks), block placing, flint and steel, fire charges and buckets. A survivor
+  who tries sees "The ground here is bound by old magic" in the action bar.
+- **Explosions** (creeper, TNT, wither) lose every block in the ground from their list; **mob griefing** (enderman pickup etc.)
+  is off there; **lightning** is stopped; **pistons** whose 13 blocks of reach touch the ground do not move.
+- **Not covered** (no event to hook): fire that spreads by itself (only vines, moss carpet and leaves burn; lightning, flint
+  and fire charges are refused) and fluid flowing over loose blocks such as carpets.
+- Gametest `spawn_ground`.
+
+## New worlds begin in a forest
+`SpawnMonument.onStarted` first looks for the nearest forest-type biome to the origin (`forestNear`, `ServerLevel#findClosestBiome3d`,
+32 blocks apart, radius 3200): `isForest` = the tag `minecraft:is_forest` (vanilla forest, flower forest, birch, old growth
+birch, dark forest, and the mod's Deciduous Forest, data/minecraft/tags/worldgen/biome/is_forest.json). The usual site search
+(`site`, dry and even ground, spiralling out 8 apart, up to 64) then only accepts columns whose biome is a forest, so the
+glade clearing leaves the monument in a clearing of the forest. Nothing found (or no even forest ground): the old behaviour,
+near vanilla's spawn.
+
+## The world's name
+`SpawnMonument.nameFor(seed)`: a head and a tail from two word lists (Eld, Ash, Hollow ... + mark, wold, fell, moor ...):
+Eldmark, Ravenwold, Mistvale. Made from the seed the first time it is asked for and then kept in the `mechanical:spawn_monument`
+record, so it never changes. Shown in the welcome.
+
+## The first arrival (`people/SpawnIntro`, client `SpawnIntroScreen`)
+- **Who**: per player, saved on the player (attachment `spawn_intro`: 0 never seen, 1 pending, 2 done). On join a player with
+  state 0 gets it only if the monument stands within 32 blocks, they have under a minute of play time and not a single skill XP;
+  every other state-0 player is marked done silently, so everyone already in an old world (AmandaTest) never gets it.
+  State 1 (left mid-intro) restarts it on the next join. `/spawnintro <player>` (op) replays it.
+- **Frozen**: while the session lasts the player is put back at their anchor every tick, movement zeroed, all incoming
+  damage and attacks cancelled. The screen cannot be closed (Escape does nothing); the server re-sends it every 2 s, so a
+  closed screen comes straight back. Disconnecting ends the session; state stays pending.
+- **Screen**: page one, the Spawn Spirit's portrait and "Welcome to <world name>" with its words; page two, "Choose where your
+  strength begins": 10 points, + and - on each of the 21 skills (also the mouse wheel), a row of glowing pips for the points left,
+  Reset, and Confirm when all 10 are given. Light-blue pixel-art frame with a halo.
+- **A point** is one level in that skill (XP up to the next level, so +3 is level 4; max 10 on one skill, level 11). Toasts and the
+  skill-level advancements fire as usual.
+- **Server checks** (never trusts the packet): the player is in the intro, the list is exactly one number per skill, none
+  negative, none above 10, sum at most 10. A refused answer asks again.
+- **Timeout**: after 5 minutes without an answer every skill gets an even share (47 XP, a bit under half a level each) and the player is freed.
+- Advancement **First Strengths** (Stone Age tab, under A Light at the Start) when the points are given.
 
 ## Files
 worldgen/SpawnMonument.java (blocks, build, record, command), people/SpawnSpirit.java, people/SpawnSpiritTest.java
-(gametest `spawn_monument`), client/people/SpawnSpiritModel/Client/Geometry, scripts/gen_spawn_monument.py (orb and sigil
-textures/models, spirit skins + geometry, lang). Shots: client/DeepShots.java script (`new <world> <seed>`, `tpspawn`, `talk`, `map`).
+(gametest `spawn_monument`), people/SpawnIntro.java and SpawnIntroTest.java (gametests `spawn_intro`, `spawn_forest`), client/people/SpawnIntroScreen, SpawnSpiritModel/Client/Geometry, scripts/gen_spawn_monument.py (orb and sigil
+textures/models, spirit skins + geometry, lang). Shots: client/DeepShots.java script (`new <world> <seed>`, `tpspawn`, `talk`, `map`, `intro next|pts A=1,B=2|confirm`).

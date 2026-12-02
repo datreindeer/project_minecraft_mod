@@ -13,7 +13,9 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places) {
     static final MapMarks NONE = new MapMarks(List.of(), List.of(), List.of());
     private static final int SAND = 0xE8DCC0;
 
-    enum Kind { TRIBE, TRIBE_VILLAGE, TRIBE_CAMP, VILLAGE }
+    enum Kind { TRIBE, TRIBE_VILLAGE, TRIBE_CAMP, VILLAGE, SPAWN }
+    /** The spirit/orb light blue of the World Spawn ground. */
+    static final int SPAWN_BLUE = 0x9FE8FF;
 
     /** A rectangle in blocks, from (x0, z0) up to (x1, z1). */
     record Rect(int x0, int z0, int x1, int z1) {}
@@ -102,6 +104,13 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places) {
             JsonObject p = e.getAsJsonObject();
             places.add(new Place(p.get("kind").getAsString(), p.get("x").getAsInt(), p.get("z").getAsInt()));
         }
+        // the World Spawn ground: the 3 x 3 chunks round the monument's chunk, drawn under every other land
+        for (Place p : places)
+            if (p.kind().equals("world_spawn")) {
+                int x0 = ((p.x() >> 4) - 1) * 16, z0 = ((p.z() >> 4) - 1) * 16, x1 = x0 + 48, z1 = z0 + 48;
+                lands.add(0, new Land(Kind.SPAWN, "world_spawn", net.minecraft.network.chat.Component.translatable("gui.mechanical.map.place.world_spawn").getString(),
+                        SPAWN_BLUE, 9, Shape.of(List.of(new int[] {x0, z0, x1, z0, x1, z1, x0, z1})), null, p.x(), p.z()));
+            }
         return new MapMarks(lands, fires, places);
     }
 
