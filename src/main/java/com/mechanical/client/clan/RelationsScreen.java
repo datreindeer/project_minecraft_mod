@@ -125,11 +125,13 @@ public class RelationsScreen extends Screen {
         Tribe tribe = Tribe.of(r.tribe());
         int tier = LandTitle.tier(r.rep()), standing = LandTitle.STANDING[tier];
         HideUi.row(graphics, x - 2, y, w + 4, ROW - 1, hover, true);
-        TribeTabList.pennant(graphics, x + 2, y + 4, 0xFF000000 | TribeTabList.dye(tribe.baseColour().getId()));
-        graphics.text(font, font.substrByWidth(r.name(), BAR_X - 22).getString(), x + 16, y + 2, TITLE);
+        net.minecraft.world.item.ItemStack emblem = emblem(r);
+        if (emblem.isEmpty()) TribeTabList.pennant(graphics, x + 5, y + 4, 0xFF000000 | TribeTabList.dye(tribe.baseColour().getId()));
+        else graphics.item(emblem, x + 1, y + 2);
+        graphics.text(font, font.substrByWidth(r.name(), BAR_X - 26).getString(), x + 20, y + 2, TITLE);
         Component kind = faction(r) ? Component.translatable("gui.mechanical.relations.faction")
                 : Component.translatable("tribe.mechanical.temperament." + tribe.temperament.id());
-        graphics.text(font, kind, x + 16, y + 12, DIM);
+        graphics.text(font, kind, x + 20, y + 12, DIM);
         // the bar: dark well, filled from the middle toward the standing, ticks where the tier changes
         int bx = x + BAR_X, mid = bx + BAR_W / 2, fillTo = mid + Math.round(Math.clamp(r.rep(), Tribe.MIN, Tribe.MAX) * BAR_W / 200.0F);
         graphics.fill(bx - 1, y + 6, bx + BAR_W + 1, y + 14, HideUi.EDGE);
@@ -142,6 +144,15 @@ public class RelationsScreen extends Screen {
         graphics.fill(mid, y + 5, mid + 1, y + 15, TITLE);
         graphics.text(font, Tribe.standing(r.rep()), x + WORD_X, y + 2, standing);
         graphics.text(font, Component.literal((r.rep() > 0 ? "+" : "") + r.rep()), x + WORD_X, y + 12, hover ? TEXT : DIM);
+    }
+
+    /** A faction's own sign instead of a tribe pennant; empty for towns and tribes. */
+    private static net.minecraft.world.item.ItemStack emblem(Relation r) {
+        net.minecraft.world.level.ItemLike item = r.tribe().equals(Tribe.WIZARDS) ? com.mechanical.people.MagicGoods.ARCANE_DUST.get()
+                : r.tribe().equals(Tribe.WATCHERS) ? com.mechanical.people.StoneWatchers.WAYSTONE_AMULET.get()
+                : r.tribe().equals(Tribe.OAK) ? com.mechanical.people.OakFolk.VERDANT_STAFF.get()
+                : r.tribe().equals(Tribe.CAPLINGS) ? com.mechanical.people.Caplings.SPORE_CAP_ITEM.get() : null;
+        return item == null ? net.minecraft.world.item.ItemStack.EMPTY : new net.minecraft.world.item.ItemStack(item);
     }
 
     /** "[J] Relations" under a panel's right edge: the key that opens the other screen. */
