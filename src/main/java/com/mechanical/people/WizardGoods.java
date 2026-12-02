@@ -46,6 +46,8 @@ public final class WizardGoods {
     static final List<Buy> BUY = List.of(
             // magic goods (sold at 33 / 50 / 300 / 500 copper each)
             new Buy(MagicGoods.ARCANE_DUST, 6, Coins.SILVER_COIN, 2, 8), new Buy(MagicGoods.STARFALL_SHARD, 4, Coins.SILVER_COIN, 2, 8),
+            // the Ember Enderman's dust (9x the plain dust) and the Runed Core (over three Runed Shards)
+            new Buy(MagicGoods.SUPERIOR_ARCANE_DUST, 1, Coins.SILVER_COIN, 3, 6), new Buy(MagicGoods.RUNED_CORE, 1, Coins.GOLD_COIN, 2, 2),
             new Buy(MagicGoods.SEERS_EYE, 1, Coins.GOLD_COIN, 1, 4), new Buy(MagicGoods.EMBERHEART, 1, Coins.GOLD_COIN, 1, 4),
             new Buy(MagicGoods.DAWNSTONE, 1, Coins.GOLD_COIN, 1, 4), new Buy(MagicGoods.NIGHTGLASS, 1, Coins.GOLD_COIN, 1, 4),
             new Buy(MagicGoods.RUNE_OF_FLAME, 1, Coins.GOLD_COIN, 2, 3), new Buy(MagicGoods.RUNE_OF_FROST, 1, Coins.GOLD_COIN, 2, 3),

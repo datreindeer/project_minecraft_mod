@@ -18,7 +18,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-/** A zombie killed by a player leaves a carcass of rotten flesh with no Slaughter; skeletons give bones; hoglins count as food. */
+/**
+ * A zombie killed by a player leaves a carcass of rotten flesh with no Slaughter; skeletons give bones; hoglins count as food;
+ * butchered Endermen give Arcane Dust.
+ */
 @EventBusSubscriber(modid = MODID)
 public final class MonsterCarcassTest {
     private static final Identifier ID = Identifier.fromNamespaceAndPath(MODID, "monster_carcass");
@@ -42,6 +45,11 @@ public final class MonsterCarcassTest {
         for (int x = 0; x <= 4; x++) for (int z = 0; z <= 4; z++) h.setBlock(new net.minecraft.core.BlockPos(x, 0, z), Blocks.STONE);
         var player = h.makeMockPlayer(GameType.SURVIVAL);
         Zombie zombie = h.spawn(EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(2, 1, 2));
+        // butchering Endermen gives Arcane Dust (75% a body): 40 bodies cannot all come up empty
+        for (int i = 0; i < 40; i++) Butchery.dropInner(h.getLevel(), zombie, EntityTypes.ENDERMAN, 1.0F, false, false, false, false);
+        int dust = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zombie.getBoundingBox().inflate(4)).stream()
+                .filter(i -> i.getItem().is(com.mechanical.people.MagicGoods.ARCANE_DUST.get())).mapToInt(i -> i.getItem().getCount()).sum();
+        h.assertTrue(dust >= 12, "butchered Endermen give Arcane Dust: " + dust);
         zombie.hurtServer(h.getLevel(), h.getLevel().damageSources().playerAttack(player), 1000);
         h.runAfterDelay(60, () -> {
             h.assertTrue(!h.getLevel().getEntitiesOfClass(CarcassEntity.class, new net.minecraft.world.phys.AABB(h.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2))).inflate(4)).isEmpty(), "a zombie killed by a player leaves a carcass");

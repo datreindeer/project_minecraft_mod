@@ -9,11 +9,14 @@ import net.minecraft.world.item.Rarity;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * The first magic goods (docs/caplings-and-wizards-plan.md phase 5): two raw materials, four gems and four runes. Plain items
+ * The magic goods (docs/caplings-and-wizards-plan.md phase 5, docs/wizard-quest-plan.md): raw dusts and shards, four gems,
+ * four runes and the Runed Core. Plain items
  * for now, sold by the Wizards (Wizard.sells) and kept for the magic to come. Art, models and lang: scripts/gen_magic_goods.py.
  */
 public final class MagicGoods {
+    /** Butchered from Endermen (Butchery); the Superior kind comes from the Ember Enderman (docs/wizard-quest-plan.md, phase 3). */
     public static final DeferredItem<Item> ARCANE_DUST = ITEMS.registerSimpleItem("arcane_dust", p -> p.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> SUPERIOR_ARCANE_DUST = ITEMS.registerSimpleItem("superior_arcane_dust", p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<Item> STARFALL_SHARD = ITEMS.registerSimpleItem("starfall_shard", p -> p.rarity(Rarity.UNCOMMON));
 
     public static final DeferredItem<Item> SEERS_EYE = gem("seers_eye");
@@ -25,6 +28,9 @@ public final class MagicGoods {
     public static final DeferredItem<Item> RUNE_OF_FROST = rune("rune_of_frost");
     public static final DeferredItem<Item> RUNE_OF_LIGHT = rune("rune_of_light");
     public static final DeferredItem<Item> RUNE_OF_WARD = rune("rune_of_ward");
+
+    /** A Runed Shard bound with both dusts (crafting table): the Order's fourth task, and later magic. */
+    public static final DeferredItem<Item> RUNED_CORE = ITEMS.registerSimpleItem("runed_core", p -> p.rarity(Rarity.EPIC));
 
     public static final List<DeferredItem<Item>> GEMS = List.of(SEERS_EYE, EMBERHEART, DAWNSTONE, NIGHTGLASS);
     public static final List<DeferredItem<Item>> RUNES = List.of(RUNE_OF_FLAME, RUNE_OF_FROST, RUNE_OF_LIGHT, RUNE_OF_WARD);

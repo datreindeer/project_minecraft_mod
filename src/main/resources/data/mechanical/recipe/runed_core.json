@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "SRS",
+    " A "
+  ],
+  "key": {
+    "A": "mechanical:arcane_dust",
+    "R": "mechanical:runed_shard",
+    "S": "mechanical:superior_arcane_dust"
+  },
+  "result": {
+    "id": "mechanical:runed_core"
+  }
+}

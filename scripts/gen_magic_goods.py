@@ -1,4 +1,5 @@
-"""The first magic goods (people/MagicGoods.java): arcane dust, starfall shard, four gems, four runes. Writes the 16x16
+"""The magic goods (people/MagicGoods.java): arcane dust (and its ember Superior kind), starfall shard, four gems, four runes,
+the Runed Core. Writes the 16x16
 textures (hand-drawn pixel grids below), item models and item definitions, and lang. Any time before gen_block_items / gen_advancements.
 Run: python scripts/gen_magic_goods.py
 """
@@ -13,7 +14,8 @@ M = "mechanical:"
 
 NAMES = {"arcane_dust": "Arcane Dust", "starfall_shard": "Starfall Shard", "seers_eye": "Seer's Eye", "emberheart": "Emberheart",
          "dawnstone": "Dawnstone", "nightglass": "Nightglass", "rune_of_flame": "Rune of Flame", "rune_of_frost": "Rune of Frost",
-         "rune_of_light": "Rune of Light", "rune_of_ward": "Rune of Ward"}
+         "rune_of_light": "Rune of Light", "rune_of_ward": "Rune of Ward",
+         "superior_arcane_dust": "Superior Arcane Dust", "runed_core": "Runed Core"}
 
 # Hand-drawn 16x16 sprites: one char per pixel, '.' is transparent, every other char is looked up in the item's palette.
 SPRITES = {}
@@ -36,6 +38,50 @@ SPRITES["arcane_dust"] = ({
     "...odmlmddmdo...",
     "....oodmdddoo...",
     "......oooo......",
+    "................"])
+
+# the Ember Enderman's dust (docs/wizard-quest-plan.md): the same heap in ember orange, with a second spark
+SPRITES["superior_arcane_dust"] = ({
+    "o": (74, 18, 6), "O": (116, 36, 10), "d": (166, 60, 14), "m": (218, 100, 24), "l": (248, 150, 44),
+    "h": (255, 206, 112), "s": (255, 250, 222)}, [
+    "................",
+    "...h............",
+    "..hsh.......h...",
+    "...h.......hsh..",
+    ".......OO...h...",
+    "......Olmo......",
+    ".....Olhmdo.....",
+    "....Olsldmdo....",
+    "...Omlmlhmddo...",
+    "..Omhlmdmlmddo..",
+    "..Olmlmmdsmmdo..",
+    "..Odlhmdmmdmdo..",
+    "...odmlmddmdo...",
+    "....oodmdddoo...",
+    "......oooo......",
+    "................"])
+
+# Runed Core: a Runed Shard ground into a faceted core, its rune lit by both dusts (purple left, ember right), a purple and an
+# ember spark; a and b are half-clear glow beside the rims
+SPRITES["runed_core"] = ({
+    "o": (20, 12, 24), "d": (44, 34, 50), "m": (66, 54, 74), "l": (92, 78, 102), "h": (122, 108, 134),
+    "p": (150, 60, 210), "P": (190, 100, 240), "q": (240, 200, 255), "a": (170, 90, 230, 120),
+    "e": (230, 110, 30), "E": (250, 150, 50), "y": (255, 226, 150), "b": (250, 140, 40, 120), "w": (255, 250, 236)}, [
+    "................",
+    "..P.............",
+    ".PqP.oooooo.....",
+    "..P.ohhhlllo....",
+    "...ohPhPlEmmo...",
+    "...phhqwymmme...",
+    "..aphllwmmmmeb..",
+    "..apllPwEmmdeb..",
+    "..apllmwmmddeb..",
+    "..aplmmymdddeb..",
+    "...pmmmEdddde...",
+    "...ommeEedddo...",
+    "....omdddddo.E..",
+    ".....oooooo.EyE.",
+    ".............E..",
     "................"])
 
 SPRITES["starfall_shard"] = ({
@@ -217,7 +263,7 @@ def draw(palette, rows):
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch != ".":
-                im.putpixel((x, y), (*palette[ch], 255))
+                im.putpixel((x, y), (*palette[ch], 255)[:4])  # a 4th palette value is alpha
     return im
 
 
