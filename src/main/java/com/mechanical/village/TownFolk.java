@@ -60,8 +60,10 @@ public final class TownFolk {
     /** Empty mayors' seats are filled now and then. */
     @SubscribeEvent
     static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == net.minecraft.world.level.Level.OVERWORLD && level.getGameTime() % 400 == 0)
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == net.minecraft.world.level.Level.OVERWORLD && level.getGameTime() % 400 == 0) {
             TownMayor.Seat.get(level).fill(level);
+            com.mechanical.people.Wizards.fillSeats(level);
+        }
     }
 
     static boolean wears(net.minecraft.world.entity.player.Player player, net.minecraft.world.item.Item item, com.mechanical.equipment.Accessory... slots) {

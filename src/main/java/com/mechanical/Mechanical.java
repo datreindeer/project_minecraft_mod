@@ -470,6 +470,8 @@ public class Mechanical {
         com.mechanical.rift.RiftCreatures.init(modEventBus);
         com.mechanical.worldgen.SpawnMonument.init(modEventBus);
         com.mechanical.worldgen.Signposts.init(modEventBus);
+        com.mechanical.people.Wizards.init(modEventBus);
+        com.mechanical.people.Caplings.init(modEventBus);
         registerMissingBlockItems();
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);

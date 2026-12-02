@@ -328,6 +328,12 @@ public final class Clans extends SavedData {
         return java.util.Collections.unmodifiableList(clans);
     }
 
+    /** Where this player's tribe keeps its Fire Pit (its land), or null for a player with no tribe or no pit. */
+    public static net.minecraft.core.GlobalPos homeOf(ServerPlayer player) {
+        Clan clan = get(player.level().getServer()).clanOf(player.getUUID());
+        return clan == null ? null : clan.pit.orElse(null);
+    }
+
     public Clan clanOf(UUID player) {
         for (Clan c : clans) if (c.member(player) != null) return c;
         return null;

@@ -114,11 +114,13 @@ public final class TownFolkRenderers {
         static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerEntityRenderer(TownFolk.MAYOR.get(), Mayor::new);
             event.registerEntityRenderer(TownFolk.WORKER.get(), Worker::new);
+            event.registerEntityRenderer(com.mechanical.people.Wizards.TOWN_WIZARD.get(), TownWizardRenderer.Renderer::new);
         }
 
         @SubscribeEvent
         static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(MayorCapeLayer.LAYER, MayorCapeLayer::createLayer);
+            event.registerLayerDefinition(TownWizardRenderer.LAYER, TownWizardGeometry::extras);
         }
     }
 

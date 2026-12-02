@@ -2649,6 +2649,16 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "See a Mountain Watcher circling the peaks above height 150 on a clear day. Only believers (or Second Sight) see it", by_code()),
     ("gift_of_the_peaks", "above_the_clouds", "watcher_feather", C, "Gift of the Peaks",
      "Come close to a Mountain Watcher you can see: once a year it lets a Watcher Feather fall", has("watcher_feather")),
+    ("wizard", "root", "wizard_spawn_egg", G, "A Wanderer in Grey",
+     "See a Wizard of the Wizard Order, a lone robed wanderer with a glowing staff who burns monsters with fireballs. They are rare, in every land but the desert", by_code()),
+    ("wizard_home", "wizard", "minecraft:compass", G, "Carried by Magic",
+     "Ask a Wizard to take you home: he carries you to a waystone by your tribe's Fire Pit. He needs a rest between rides", by_code()),
+    ("arcane_dust", "wizard", "arcane_dust", G, "A Pinch of Magic",
+     "Hold Arcane Dust or a Starfall Shard, the first raw stuff of magic. Wizards sell it", has("arcane_dust", "starfall_shard")),
+    ("magic_gem", "arcane_dust", "seers_eye", G, "Eye of the Seer",
+     "Hold a magic gem: Seer's Eye, Emberheart, Dawnstone or Nightglass", has("seers_eye", "emberheart", "dawnstone", "nightglass")),
+    ("magic_rune", "arcane_dust", "rune_of_flame", G, "Written in Stone",
+     "Hold a rune: Flame, Frost, Light or Ward. Their magic is still to be learned", has("rune_of_flame", "rune_of_frost", "rune_of_light", "rune_of_ward")),
     # the folklore beings (folklore.Beings, docs/fauna/folklore.md); "seen" rows are granted from Java (Spirit, Faith.seen)
     ("huldra", "root", "huldra_spawn_egg", T, "Fair Is the Forest",
      "See a Huldra at the forest edge at night. Only believers see her, and her back is hollow like a rotten tree", by_code()),
@@ -2692,6 +2702,21 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "See a Dune Wraith in a desert sandstorm. It is after your water", by_code()),
     ("dune_glass", "dune_wraith", "dune_glass", G, "Glass from the Storm",
      "Strike a Dune Wraith before it steals your water: it scatters into Dune Glass", has("dune_glass")),
+])
+
+
+# Caplings (people.Capling, docs/caplings-and-wizards-plan.md); "seen", "friend" and "spore" rows are granted from Java
+TABS["folklore"][1].extend([
+    ("capling", "root", "capling_spawn_egg", T, "Little Folk Under Caps",
+     "Meet a Capling: a knee-high forest scout in a toadstool cap. They live in bands of three to five in the woods", by_code()),
+    ("capling_friend", "capling", "minecraft:poppy", T, "A Flower for a Friend",
+     "Right-click a Capling with a flower. It hops for joy and hearts rise from its cap", by_code()),
+    ("spore_cap", "capling", "spore_cap", G, "Mind the Toadstool",
+     "Step on, poke or break a violet Spore Cap that a Capling sowed. It bursts into a cloud of Poison (Caplings are immune)", by_code()),
+    ("capling_eat", "capling", "chanterelle", T, "Fungus Feast",
+     "Watch a Capling walk to a wild mushroom, pick it and eat it. Then it sows a Spore Cap nearby", by_code()),
+    ("capling_trade", "capling_friend", "copper_coin", G, "Berries for Coins",
+     "Trade with a Capling: they buy berries, mushrooms and fruit for copper and sell their own. Hit them and they will not talk to you", by_code()),
 ])
 
 

@@ -11278,5 +11278,50 @@
   "signpost": {
     "text": "Signpost: en vittrad stolpe, två block hög, med upp till tre plankarmar som slutar i en pilspets. Varje arm pekar åt rätt håll (sann kompassriktning) mot närmaste plats av sitt slag och har namn och avstånd inbränt: Town, Village, Tribe Camp, Ancient Oak, Waystone eller World Spawn (ljusblå, så att hemvägen alltid går att hitta). Armarna väljs först när stolpen laddats och sedan tickar, aldrig under världsgenereringen, och söker upp till 3000 block runt omkring även i outforskad mark; sökningen görs om efter tre dagar. Högerklick skriver ut listan med riktning och koordinater. Går att bryta med yxa och placera själv. Står vid varje [[structure:waystone]], [[structure:tribe_village]], [[structure:ancient_oak]], Medieval Town och [[structure:world_spawn_monument]].",
     "icon": "mechanical:signpost"
+  },
+  "entity:wizard": {
+    "text": "Trollkarl (Wizard): en ensam vandrare ur Wizard Order (fraktion), i lång mantel, spetsig hatt och långt skägg, med en stav med lysande klot i handen. Sex mantelfärger (grå, vit, blå, brun, röd, grön), valda vid spawn. Sällsynt: spawnar ensam när världen skapas, på öppen mark i alla marker utom öknen. Går vart han vill och när han ser ett monster inom 20 block (inte närmare än 4) lyfter han staven och kastar ett eldklot (kort upptakt, sedan 2,5-4 sekunders vila); elden bränner det den träffar men sätter aldrig block i brand. Han kan skadas (30 hälsa) och monster jagar honom. Ingen handel, teleport eller uppdrag än. Advancement A Wanderer in Grey. Handel: säljer magiska varor mot guld (Arcane Dust, Starfall Shard, ädelstenar, runor). Knapp Take me home: bär dig till din stams mark (en waystone vid Fire Pit), vila 10 minuter mellan resorna. Tribe Wizard Order har egen ställning (handel nekas vid fientlighet; slag och dråp sänker den). Uppdragslinjen är tom än. Stadstrollkarl (egen entitet town_wizard, ritad som en by-invånare: villagers kropp, huvud och näsa i trollkarlskläder med lång mantel, spetsig hatt, skägg och stav): varje medeltida stad har en bosatt trollkarl på torget (en ny kommer tre dagar efter att han dött). Han har en knapp Mage Guild som än så länge bara svarar \"You are not worthy.\""
+  },
+  "wizard_spawn_egg": {
+    "text": "Skapar en [[entity:wizard]] (kreativt)."
+  },
+  "arcane_dust": {
+    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Säljs av trollkarlar."
+  },
+  "starfall_shard": {
+    "text": "Starfall Shard: en flisa blekblå sten som sägs ha fallit från himlen. Säljs av trollkarlar."
+  },
+  "seers_eye": {
+    "text": "Seer's Eye: en blå magisk ädelsten. Säljs av trollkarlar; ingen användning än."
+  },
+  "emberheart": {
+    "text": "Emberheart: en röd magisk ädelsten som alltid är varm. Säljs av trollkarlar; ingen användning än."
+  },
+  "dawnstone": {
+    "text": "Dawnstone: en gyllene magisk ädelsten. Säljs av trollkarlar; ingen användning än."
+  },
+  "nightglass": {
+    "text": "Nightglass: en violettsvart magisk ädelsten. Säljs av trollkarlar; ingen användning än."
+  },
+  "rune_of_flame": {
+    "text": "Rune of Flame: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+  },
+  "rune_of_frost": {
+    "text": "Rune of Frost: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+  },
+  "rune_of_light": {
+    "text": "Rune of Light: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+  },
+  "rune_of_ward": {
+    "text": "Rune of Ward: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+  },
+  "capling_spawn_egg": {
+    "text": "Creative: spawnar en [[entity:capling]]."
+  },
+  "entity:capling": {
+    "text": "Capling: en knähög skogsspejare i en svampmössa, sex mösspfärger med glöd på mössans kant och i ögonen. Lever i grupper om 3 till 5 i skogsbiom; gruppen följer sin ledare (den med lägst id). Plockar och äter vilda svampar i närheten, sår [[spore_cap]] på bar mark (högst tre inom 8 block), flyr från monster och är immun mot Poison. Högerklicka med en blomma: den blir glad (hjärtan, hopp, armarna i luften; advancement A Flower for a Friend). Folket Caplings är en egen fraktion (Tribe.CAPLINGS, fredlig, start 15): en blomma ger +2 i anseende, ett slag -8, ett dråp -60, en handel +2. Högerklicka utan blomma: de pratar och handlar (vanilla-handelsfönstret, priser i kopparmynt). De köper bär, svamp och frukt för 1 koppar per 3-4 och säljer svamp, bär, plommon och Spore Cap. Misshandlade vill de inte handla (advancements Berries for Coins, Fungus Feast)."
+  },
+  "spore_cap": {
+    "text": "Spore Cap: en violett giftsvamp med gula prickar som Caplings sår. Går man på den, slår på den eller bryter den brister den i ett giftmoln (Poison i 5 s, radie 2,5 som krymper under 6 s) som drabbar alla varelser utom Caplings. Sprider sig inte själv. Ger sig själv när den bryts (advancement Mind the Toadstool)."
   }
 }
