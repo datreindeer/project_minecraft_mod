@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:spore_cap"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical:blocks/spore_cap"
+}

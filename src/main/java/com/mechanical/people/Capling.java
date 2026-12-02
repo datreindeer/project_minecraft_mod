@@ -1,0 +1,398 @@
+package com.mechanical.people;
+
+import java.util.EnumSet;
+import java.util.List;
+
+import org.jspecify.annotations.Nullable;
+
+import com.mechanical.FirePit;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The Capling: a knee-high forest scout with a toadstool cap (six cap colours) that lives in bands of three to five.
+ * A band follows its leader (the member with the lowest id); the Caplings pick and eat wild mushrooms and sow Spore Caps ({@link Caplings.SporeCapBlock}),
+ * run from monsters, are immune to Poison (the spores), and cheer up when handed a flower. Boxes and skins:
+ * scripts/gen_caplings.py. Faction, trading: later phases of docs/caplings-and-wizards-plan.md.
+ */
+public class Capling extends PathfinderMob {
+    public static final int VARIANTS = 6, HAPPY_TICKS = 100;
+    /** Any flower (vanilla's #minecraft:flowers). */
+    static final TagKey<net.minecraft.world.item.Item> FLOWERS = TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("flowers"));
+    /** Cap colour, 0 to {@link #VARIANTS} - 1 (gen_caplings.py paints one skin and glow per colour). */
+    private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Capling.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> HAPPY = SynchedEntityData.defineId(Capling.class, EntityDataSerializers.BOOLEAN);
+
+    boolean follower, ate;
+    private int happyTicks;
+
+    public Capling(EntityType<? extends Capling> type, Level level) {
+        super(type, level);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 8.0).add(Attributes.MOVEMENT_SPEED, 0.27)
+                .add(Attributes.FOLLOW_RANGE, 16.0);
+    }
+
+    public int variant() {
+        return entityData.get(VARIANT);
+    }
+
+    public void setVariant(int v) {
+        entityData.set(VARIANT, Math.floorMod(v, VARIANTS));
+    }
+
+    public boolean happy() {
+        return entityData.get(HAPPY);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(VARIANT, 0).define(HAPPY, false);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("variant", variant());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        setVariant(input.getIntOr("variant", 0));
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
+        setVariant(getRandom().nextInt(VARIANTS));
+        return super.finalizeSpawn(level, difficulty, reason, data);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new FleeMonstersGoal(this));
+        goalSelector.addGoal(3, new EatMushroomGoal(this));
+        goalSelector.addGoal(4, new PlantSporeCapGoal(this));
+        goalSelector.addGoal(5, new FollowBandGoal(this));
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7) {
+            @Override
+            public boolean canUse() {
+                return !follower && super.canUse();
+            }
+        });
+        goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        goalSelector.addGoal(8, new RandomLookAroundGoal(this));
+    }
+
+    List<Capling> band(double range) {
+        return level().getEntitiesOfClass(Capling.class, getBoundingBox().inflate(range), c -> c != this && c.isAlive());
+    }
+
+    /** The spores are theirs: Poison does nothing to a Capling. */
+    @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        return !effect.getEffect().is(MobEffects.POISON) && super.canBeAffected(effect);
+    }
+
+    // ---- gifts
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!stack.is(FLOWERS)) return super.mobInteract(player, hand);
+        if (level() instanceof ServerLevel level) {
+            stack.consume(1, player);
+            cheer(level);
+            if (player instanceof ServerPlayer sp) FirePit.award(sp, "folklore/capling_friend");
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    /** Hearts, a hop and arms in the air for a few seconds. */
+    void cheer(ServerLevel level) {
+        happyTicks = HAPPY_TICKS;
+        entityData.set(HAPPY, true);
+        level.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight() + 0.1, getZ(), 5, 0.2, 0.1, 0.2, 0);
+        playSound(SoundEvents.ALLAY_ITEM_GIVEN, 1.0F, 1.6F);
+        getJumpControl().jump();
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (happyTicks > 0) {
+            if (--happyTicks == 0) entityData.set(HAPPY, false);
+            else if (happyTicks % 20 == 0) {
+                getJumpControl().jump();
+                level.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight() + 0.1, getZ(), 1, 0.2, 0.1, 0.2, 0);
+            }
+        }
+        if (tickCount % 40 == 0 && level.getNearestPlayer(this, 6.0) instanceof ServerPlayer sp && sp.hasLineOfSight(this)) FirePit.award(sp, "folklore/capling");
+    }
+
+    // ---- voice
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return SoundEvents.ALLAY_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ALLAY_DEATH;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return super.getVoicePitch() + 0.5F;
+    }
+
+    // ---- goals
+
+    /** Keeps away from monsters (its own small version: runs straight away from the nearest one). */
+    static final class FleeMonstersGoal extends Goal {
+        private static final double RANGE = 8;
+        private final Capling mob;
+        private LivingEntity threat;
+
+        FleeMonstersGoal(Capling mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.tickCount % 4 != 0) return false;
+            threat = mob.level().getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(RANGE), e -> e.isAlive() && FleeThreatGoal.isHostile(e))
+                    .stream().min((a, b) -> Double.compare(a.distanceToSqr(mob), b.distanceToSqr(mob))).orElse(null);
+            return threat != null && run();
+        }
+
+        private boolean run() {
+            Vec3 to = DefaultRandomPos.getPosAway(mob, 14, 7, threat.position());
+            return to != null && mob.getNavigation().moveTo(to.x, to.y, to.z, 1.5);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !mob.getNavigation().isDone() && threat != null && threat.isAlive() && mob.distanceToSqr(threat) < (RANGE + 4) * (RANGE + 4);
+        }
+
+        @Override
+        public void stop() {
+            threat = null;
+        }
+    }
+
+    /** Walks to a wild mushroom nearby, picks it and eats it. */
+    static final class EatMushroomGoal extends Goal {
+        private static final int RANGE = 10;
+        private final Capling mob;
+        private BlockPos target;
+        private int ticks;
+
+        EatMushroomGoal(Capling mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.getRandom().nextInt(60) != 0 || mob.happy()) return false;
+            double best = Double.MAX_VALUE;
+            target = null;
+            for (BlockPos p : BlockPos.betweenClosed(mob.blockPosition().offset(-RANGE, -3, -RANGE), mob.blockPosition().offset(RANGE, 3, RANGE))) {
+                double d = p.distSqr(mob.blockPosition());
+                if (d < best && Caplings.edible(mob.level().getBlockState(p))) {
+                    best = d;
+                    target = p.immutable();
+                }
+            }
+            return target != null;
+        }
+
+        @Override
+        public void start() {
+            ticks = 0;
+            mob.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return target != null && ticks < 200 && Caplings.edible(mob.level().getBlockState(target));
+        }
+
+        @Override
+        public void tick() {
+            ticks++;
+            mob.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.2, target.getZ() + 0.5);
+            if (mob.distanceToSqr(Vec3.atCenterOf(target)) > 2.25) {
+                if (mob.getNavigation().isDone()) mob.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
+                return;
+            }
+            ServerLevel level = (ServerLevel) mob.level();
+            level.removeBlock(target, false);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX() + 0.5, target.getY() + 0.4, target.getZ() + 0.5, 4, 0.15, 0.1, 0.15, 0);
+            mob.playSound(SoundEvents.GENERIC_EAT.value(), 0.8F, 1.6F);
+            mob.heal(2.0F);
+            mob.ate = true;
+            target = null;
+        }
+
+        @Override
+        public void stop() {
+            mob.getNavigation().stop();
+        }
+    }
+
+    /** Sows a Spore Cap on bare ground nearby, after a meal or now and then, if few grow round here already. */
+    static final class PlantSporeCapGoal extends Goal {
+        private final Capling mob;
+        private BlockPos spot;
+        private int ticks;
+
+        PlantSporeCapGoal(Capling mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!(mob.ate || mob.getRandom().nextInt(600) == 0) || mob.happy()) return false;
+            ServerLevel level = (ServerLevel) mob.level();
+            if (Caplings.sporeCapsNear(level, mob.blockPosition()) >= Caplings.PLANT_MAX) {
+                mob.ate = false;
+                return false;
+            }
+            BlockState cap = Caplings.SPORE_CAP.get().defaultBlockState();
+            for (int i = 0; i < 10; i++) {
+                BlockPos p = mob.blockPosition().offset(mob.getRandom().nextInt(9) - 4, mob.getRandom().nextInt(3) - 1, mob.getRandom().nextInt(9) - 4);
+                if (level.isEmptyBlock(p) && cap.canSurvive(level, p)) {
+                    spot = p;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        @Override
+        public void start() {
+            ticks = 0;
+            mob.getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.9);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return spot != null && ticks < 160 && mob.level().isEmptyBlock(spot);
+        }
+
+        @Override
+        public void tick() {
+            ticks++;
+            mob.getLookControl().setLookAt(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+            if (mob.distanceToSqr(Vec3.atCenterOf(spot)) > 2.25) {
+                if (mob.getNavigation().isDone()) mob.getNavigation().moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.9);
+                return;
+            }
+            ServerLevel level = (ServerLevel) mob.level();
+            level.setBlock(spot, Caplings.SPORE_CAP.get().defaultBlockState(), Block.UPDATE_ALL);
+            level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, spot.getX() + 0.5, spot.getY() + 0.3, spot.getZ() + 0.5, 8, 0.2, 0.1, 0.2, 0);
+            mob.playSound(SoundEvents.GRASS_PLACE, 0.8F, 1.3F);
+            mob.ate = false;
+            spot = null;
+        }
+
+        @Override
+        public void stop() {
+            mob.ate = false;
+            spot = null;
+            mob.getNavigation().stop();
+        }
+    }
+
+    /** A band keeps together: the leader roams (the lowest id among those near takes over), the rest follow. */
+    static final class FollowBandGoal extends Goal {
+        private static final double FAR = 6, NEAR = 3, SEARCH = 32;
+        private final Capling mob;
+        private Capling leader;
+
+        FollowBandGoal(Capling mob) {
+            this.mob = mob;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (mob.getRandom().nextInt(10) != 0) return false;
+            // the lowest id among those near leads; alone, a Capling leads itself
+            leader = mob.band(SEARCH).stream().min(java.util.Comparator.comparingInt(Capling::getId)).filter(c -> c.getId() < mob.getId()).orElse(null);
+            mob.follower = leader != null;
+            return leader != null && mob.distanceTo(leader) > FAR;
+        }
+
+        @Override
+        public void start() {
+            mob.getNavigation().moveTo(leader, 0.9);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return leader.isAlive() && mob.distanceTo(leader) > NEAR && !mob.getNavigation().isDone();
+        }
+
+        @Override
+        public void stop() {
+            mob.getNavigation().stop();
+            leader = null;
+        }
+    }
+}

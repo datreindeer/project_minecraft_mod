@@ -11274,5 +11274,14 @@
   },
   "spirit_rune": {
     "text": "Spirit Rune: en liten glödande runa i ljusblått, åtta stycken i en ring runt [[spirit_sigil]] på spawnplattformen. Lyser (ljusnivå 11) så att plattformen syns och känns trygg på natten. Kan inte brytas."
+  },
+  "capling_spawn_egg": {
+    "text": "Creative: spawnar en [[entity:capling]]."
+  },
+  "entity:capling": {
+    "text": "Capling: en knähög skogsspejare i en svampmössa, sex mösspfärger med glöd på mössans kant och i ögonen. Lever i grupper om 3 till 5 i skogsbiom; gruppen följer sin ledare (den med lägst id). Plockar och äter vilda svampar i närheten, sår [[spore_cap]] på bar mark (högst tre inom 8 block), flyr från monster och är immun mot Poison. Högerklicka med en blomma: den blir glad (hjärtan, hopp, armarna i luften; advancement A Flower for a Friend). Handel och fraktion kommer i senare faser (docs/caplings-and-wizards-plan.md)."
+  },
+  "spore_cap": {
+    "text": "Spore Cap: en violett giftsvamp med gula prickar som Caplings sår. Går man på den, slår på den eller bryter den brister den i ett giftmoln (Poison i 5 s, radie 2,5 som krymper under 6 s) som drabbar alla varelser utom Caplings. Sprider sig inte själv. Ger sig själv när den bryts (advancement Mind the Toadstool)."
   }
 }

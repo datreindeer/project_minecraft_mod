@@ -11280,5 +11280,14 @@
   },
   "spirit_rune": {
     "text": "Spirit Rune: a small light-blue glowing rune, eight of them in a ring round the [[spirit_sigil]] on the spawn platform. Gives light (level 11) so the platform glows and feels safe at night. Unbreakable."
+  },
+  "capling_spawn_egg": {
+    "text": "Creative: spawns a [[entity:capling]]."
+  },
+  "entity:capling": {
+    "text": "Capling: a knee-high forest scout in a toadstool cap, six cap colours with a glow on the cap edge and in the eyes. Lives in bands of 3 to 5 in forest biomes; a band follows its leader (the member with the lowest id). Picks and eats wild mushrooms nearby, sows [[spore_cap]]s on bare ground (at most three within 8 blocks), runs from monsters and is immune to Poison. Right-click with a flower: it gets happy (hearts, a hop, arms in the air; advancement A Flower for a Friend). Trading and a faction come in later phases of the caplings-and-wizards plan."
+  },
+  "spore_cap": {
+    "text": "Spore Cap: a violet toadstool with yellow spots that Caplings sow. Stepped on, struck or broken it bursts into a poison cloud (Poison for 5 s, radius 2.5 thinning over 6 s) that hits every creature except Caplings. Does not spread by itself. Drops itself when broken (advancement Mind the Toadstool)."
   }
 }

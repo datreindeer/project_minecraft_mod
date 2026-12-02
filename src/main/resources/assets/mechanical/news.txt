@@ -1,2 +1,2 @@
-New worlds begin on a ruined monument lit by blue orbs and glowing runes, where a pale spirit welcomes you
-The World Spawn is marked on the map; ops can raise the monument in an old world with /structure world_spawn
+Caplings, knee-high forest scouts in toadstool caps, roam the woods in bands of three to five; they pick mushrooms, sow Spore Caps and run from monsters
+Give a Capling a flower and it cheers up; step on a Spore Cap and it bursts into a poison cloud that spares Caplings
