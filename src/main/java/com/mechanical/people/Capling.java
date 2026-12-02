@@ -5,14 +5,17 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.mechanical.Coins;
 import com.mechanical.FirePit;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -40,7 +43,12 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.Merchant;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -55,7 +63,7 @@ import net.minecraft.world.phys.Vec3;
  * run from monsters, are immune to Poison (the spores), and cheer up when handed a flower. Boxes and skins:
  * scripts/gen_caplings.py. Faction, trading: later phases of docs/caplings-and-wizards-plan.md.
  */
-public class Capling extends PathfinderMob {
+public class Capling extends PathfinderMob implements TribeDialog.Talker, Merchant {
     public static final int VARIANTS = 6, HAPPY_TICKS = 100;
     /** Any flower (vanilla's #minecraft:flowers). */
     static final TagKey<net.minecraft.world.item.Item> FLOWERS = TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("flowers"));
@@ -65,6 +73,9 @@ public class Capling extends PathfinderMob {
 
     boolean follower, ate;
     private int happyTicks;
+    private Player tradingPlayer;
+    private long tradeUntil;
+    private MerchantOffers offers;
 
     public Capling(EntityType<? extends Capling> type, Level level) {
         super(type, level);
@@ -140,16 +151,154 @@ public class Capling extends PathfinderMob {
 
     // ---- gifts
 
+    public static Tribe tribe() {
+        return Tribe.of(Tribe.CAPLINGS);
+    }
+
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!stack.is(FLOWERS)) return super.mobInteract(player, hand);
-        if (level() instanceof ServerLevel level) {
-            stack.consume(1, player);
-            cheer(level);
-            if (player instanceof ServerPlayer sp) FirePit.award(sp, "folklore/capling_friend");
+        if (!isAlive() || stack.is(Caplings.CAPLING_SPAWN_EGG.get())) return super.mobInteract(player, hand);
+        if (stack.is(FLOWERS)) {
+            if (level() instanceof ServerLevel level) {
+                stack.consume(1, player);
+                cheer(level);
+                tribe().addReputation(player, Tribe.GIFT);
+                if (player instanceof ServerPlayer sp) FirePit.award(sp, "folklore/capling_friend");
+            }
+            return InteractionResult.SUCCESS;
         }
-        return InteractionResult.SUCCESS;
+        if (level().isClientSide()) return InteractionResult.SUCCESS;
+        if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) return InteractionResult.CONSUME;
+        getNavigation().stop();
+        getLookControl().setLookAt(player);
+        boolean refuse = tribe().hostileTo(player) || !tribe().trades(player);
+        if (refuse) playSound(SoundEvents.ALLAY_HURT, 1.0F, getVoicePitch());
+        TribeDialog.open(sp, this, Component.translatable("talk.mechanical.capling." + (refuse ? "refuse" : "greet." + getRandom().nextInt(3))),
+                refuse ? 0 : TribeDialog.TRADE);
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    // ---- trading: the Merchant path (as the dwarves), prices in coins
+
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (choice != TribeDialog.CHOOSE_TRADE || tribe().hostileTo(player) || !tribe().trades(player) || getTarget() != null
+                || tradingPlayer != null && tradingPlayer != player) return;
+        for (MerchantOffer o : getOffers()) { // a friend pays less for what they sell
+            o.setSpecialPriceDiff(0);
+            if (o.getBaseCostA().is(Coins.COPPER_COIN.get())) o.addToSpecialPriceDiff(tribe().priceDiff(player, o.getBaseCostA().getCount()));
+        }
+        setTradingPlayer(player);
+        getNavigation().stop();
+        openTradingScreen(player, getDisplayName(), 1);
+    }
+
+    private static Item item(String id) {
+        return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(com.mechanical.Mechanical.MODID, id));
+    }
+
+    /** Only adds the offer when the item exists (an unknown id gives air). */
+    private static void add(MerchantOffers out, ItemCost cost, ItemStack result, int uses) {
+        if (!result.isEmpty()) out.add(new MerchantOffer(cost, result, uses, 0, 0));
+    }
+
+    /** They buy berries, mushrooms and fruit for copper, and sell mushrooms, berries and fruit (and the odd Spore Cap) for it. */
+    static MerchantOffers makeOffers() {
+        MerchantOffers out = new MerchantOffers();
+        for (String berry : List.of("raspberries", "blueberries", "wild_strawberries", "blackberries", "cloudberries", "lingonberries"))
+            add(out, new ItemCost(item(berry), 4), new ItemStack(Coins.COPPER_COIN.get()), 12);
+        for (String mushroom : List.of("chanterelle", "porcini", "morel", "oyster_mushroom", "puffball"))
+            add(out, new ItemCost(item(mushroom), 3), new ItemStack(Coins.COPPER_COIN.get()), 12);
+        for (String fruit : List.of("crab_apple", "wild_plums", "apricots"))
+            add(out, new ItemCost(item(fruit), 3), new ItemStack(Coins.COPPER_COIN.get()), 12);
+        add(out, new ItemCost(Coins.COPPER_COIN.get(), 2), new ItemStack(item("chanterelle"), 4), 8);
+        add(out, new ItemCost(Coins.COPPER_COIN.get(), 2), new ItemStack(item("porcini"), 4), 8);
+        add(out, new ItemCost(Coins.COPPER_COIN.get(), 2), new ItemStack(item("raspberries"), 6), 8);
+        add(out, new ItemCost(Coins.COPPER_COIN.get(), 2), new ItemStack(item("wild_plums"), 5), 8);
+        add(out, new ItemCost(Coins.COPPER_COIN.get(), 4), new ItemStack(Caplings.SPORE_CAP_ITEM.get()), 3);
+        return out;
+    }
+
+    @Override
+    public void setTradingPlayer(Player player) {
+        tradingPlayer = player;
+        tradeUntil = level().getGameTime() + 1200;
+    }
+
+    @Override
+    public Player getTradingPlayer() {
+        return tradingPlayer;
+    }
+
+    @Override
+    public MerchantOffers getOffers() {
+        if (offers == null) offers = makeOffers();
+        return offers;
+    }
+
+    @Override
+    public void overrideOffers(MerchantOffers offers) {}
+
+    @Override
+    public void notifyTrade(MerchantOffer offer) {
+        offer.increaseUses();
+        playSound(SoundEvents.ALLAY_ITEM_GIVEN, 1.0F, 1.5F);
+        if (tradingPlayer != null) {
+            tribe().addReputation(tradingPlayer, Tribe.TRADE);
+            if (tradingPlayer instanceof ServerPlayer sp) FirePit.award(sp, "folklore/capling_trade");
+        }
+    }
+
+    @Override
+    public void notifyTradeUpdated(ItemStack stack) {}
+
+    @Override
+    public int getVillagerXp() {
+        return 0;
+    }
+
+    @Override
+    public void overrideXp(int xp) {}
+
+    @Override
+    public boolean showProgressBar() {
+        return false;
+    }
+
+    @Override
+    public SoundEvent getNotifyTradeSound() {
+        return SoundEvents.ALLAY_ITEM_GIVEN;
+    }
+
+    @Override
+    public boolean isClientSide() {
+        return level().isClientSide();
+    }
+
+    public boolean stillValid(Player player) {
+        return tradingPlayer == player && isAlive() && distanceToSqr(player) < 8 * 8;
+    }
+
+    // ---- standing: a blow or a death costs the whole people their goodwill
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && source.getEntity() instanceof Player p && !p.isCreative()) {
+            tribe().addReputation(p, Tribe.HIT);
+            if (tradingPlayer == p) {
+                p.closeContainer();
+                tradingPlayer = null;
+            }
+        }
+        return hurt;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (source.getEntity() instanceof Player p && !p.isCreative()) tribe().addReputation(p, Tribe.KILL);
+        super.die(source);
     }
 
     /** Hearts, a hop and arms in the air for a few seconds. */
@@ -164,6 +313,14 @@ public class Capling extends PathfinderMob {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (tradingPlayer != null) {
+            if (!stillValid(tradingPlayer) || level.getGameTime() > tradeUntil || !(tradingPlayer.containerMenu instanceof net.minecraft.world.inventory.MerchantMenu)) tradingPlayer = null;
+            else {
+                getNavigation().stop();
+                getLookControl().setLookAt(tradingPlayer);
+            }
+        }
+        if (tickCount % 6000 == 0 && offers != null) offers.forEach(MerchantOffer::resetUses);
         if (happyTicks > 0) {
             if (--happyTicks == 0) entityData.set(HAPPY, false);
             else if (happyTicks % 20 == 0) {
@@ -247,7 +404,7 @@ public class Capling extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (mob.getRandom().nextInt(60) != 0 || mob.happy()) return false;
+            if (mob.getRandom().nextInt(30) != 0 || mob.happy()) return false;
             double best = Double.MAX_VALUE;
             target = null;
             for (BlockPos p : BlockPos.betweenClosed(mob.blockPosition().offset(-RANGE, -3, -RANGE), mob.blockPosition().offset(RANGE, 3, RANGE))) {
@@ -285,6 +442,7 @@ public class Capling extends PathfinderMob {
             mob.playSound(SoundEvents.GENERIC_EAT.value(), 0.8F, 1.6F);
             mob.heal(2.0F);
             mob.ate = true;
+            if (level.getNearestPlayer(mob, 10.0) instanceof ServerPlayer sp) FirePit.award(sp, "folklore/capling_eat");
             target = null;
         }
 

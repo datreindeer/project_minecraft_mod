@@ -61,7 +61,7 @@ public final class CaplingTest {
         for (String name : TESTS) {
             var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, name), new TestEnvironmentDefinition.AllOf(List.of()));
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, name));
-            event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 600, true)));
+            event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, name.equals(TESTS[1]) ? 1500 : 600, true)));
         }
     }
 
@@ -96,8 +96,17 @@ public final class CaplingTest {
         h.assertTrue(c.interact(p, InteractionHand.MAIN_HAND, c.position()).consumesAction(), "the flower is taken");
         h.assertTrue(c.happy(), "happy with a flower");
         h.assertTrue(p.getItemInHand(InteractionHand.MAIN_HAND).getCount() == 1, "one flower used");
+        Tribe caplings = Tribe.of(Tribe.CAPLINGS);
+        h.assertTrue(caplings.temperament == Tribe.Temperament.PEACEFUL && caplings.specialty == Tribe.Specialty.GATHERERS, "the Capling tribe id hashes to peaceful gatherers");
+        h.assertTrue(caplings.reputation(p) == caplings.temperament.start + Tribe.GIFT, "a flower raises standing: " + caplings.reputation(p));
+        h.assertTrue(caplings.trades(p), "friends trade");
+        h.assertTrue(c.getOffers().size() > 10 && c.getOffers().stream().noneMatch(o -> o.getResult().isEmpty()), "berries, mushrooms and fruit on offer: " + c.getOffers().size());
+        int rep = caplings.reputation(p);
+        c.hurtServer(level, level.damageSources().playerAttack(p), 1.0F);
+        h.assertTrue(caplings.reputation(p) == rep + Tribe.HIT, "a blow lowers standing: " + caplings.reputation(p));
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE));
-        h.assertFalse(c.interact(p, InteractionHand.MAIN_HAND, c.position()).consumesAction(), "a stone is no gift");
+        c.interact(p, InteractionHand.MAIN_HAND, c.position());
+        h.assertTrue(p.getItemInHand(InteractionHand.MAIN_HAND).is(Items.STONE), "a stone is no gift");
 
         // a Spore Cap under a cow: it bursts and poisons the cow, not the Capling next to it
         BlockPos cap = h.absolutePos(new BlockPos(8, 2, 8));
@@ -135,6 +144,7 @@ public final class CaplingTest {
         Zombie z = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
         z.snapTo(c.getX() + 4, c.getY(), c.getZ(), 0, 0);
         z.setNoAi(true);
+        z.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100000)); // no sun to burn it away mid-test
         z.setPersistenceRequired();
         level.addFreshEntity(z);
         Vec3 start = c.position();

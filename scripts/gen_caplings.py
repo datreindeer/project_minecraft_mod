@@ -234,6 +234,11 @@ LANG = {
     "item.mechanical.capling_spawn_egg": "Capling Spawn Egg",
     "block.mechanical.spore_cap": "Spore Cap",
     "item.mechanical.spore_cap": "Spore Cap",
+    "tribe.mechanical.caplings": "Caplings",
+    "talk.mechanical.capling.greet.0": "Hello, tall one! Careful where you step, we have planted things. Have you berries? Mushrooms? Anything round and sweet?",
+    "talk.mechanical.capling.greet.1": "The forest is ours to watch and yours to walk through. We buy berries and fruit, and sell what grows under the trees.",
+    "talk.mechanical.capling.greet.2": "Psst. Do not step on the purple ones. Do you want to trade?",
+    "talk.mechanical.capling.refuse": "No. You hurt us. We will not trade with you. A flower would be a start.",
 }
 
 

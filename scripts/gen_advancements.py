@@ -2697,6 +2697,10 @@ TABS["folklore"][1].extend([
      "Right-click a Capling with a flower. It hops for joy and hearts rise from its cap", by_code()),
     ("spore_cap", "capling", "spore_cap", G, "Mind the Toadstool",
      "Step on, poke or break a violet Spore Cap that a Capling sowed. It bursts into a cloud of Poison (Caplings are immune)", by_code()),
+    ("capling_eat", "capling", "chanterelle", T, "Fungus Feast",
+     "Watch a Capling walk to a wild mushroom, pick it and eat it. Then it sows a Spore Cap nearby", by_code()),
+    ("capling_trade", "capling_friend", "copper_coin", G, "Berries for Coins",
+     "Trade with a Capling: they buy berries, mushrooms and fruit for copper and sell their own. Hit them and they will not talk to you", by_code()),
 ])
 
 
