@@ -15,33 +15,48 @@ final class TownWizardGeometry {
     static LayerDefinition extras() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create()
-                .texOffs(44, 0).addBox(-3.0F, 1.0F, -5.0F, 6.0F, 5.0F, 2.0F)
-                .texOffs(72, 0).addBox(-2.0F, 6.0F, -4.5F, 4.0F, 5.0F, 1.0F)
-                .texOffs(98, 0).addBox(-1.0F, 11.0F, -4.5F, 2.0F, 3.0F, 1.0F),
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition beard = head.addOrReplaceChild("beard", CubeListBuilder.create()
+                .texOffs(64, 33).addBox(-3.0F, 0.0F, -1.0F, 6.0F, 5.0F, 2.0F),
+                PartPose.offset(0.0F, -1.0F, -4.0F));
+        PartDefinition beard2 = beard.addOrReplaceChild("beard2", CubeListBuilder.create()
+                .texOffs(80, 33).addBox(-2.0F, 0.0F, -1.0F, 4.0F, 5.0F, 2.0F),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
+        PartDefinition beard3 = beard2.addOrReplaceChild("beard3", CubeListBuilder.create()
+                .texOffs(116, 33).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 1.0F),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition hat = head.addOrReplaceChild("hat", CubeListBuilder.create()
-                .texOffs(120, 0).addBox(-0.5F, 0.5F, -4.6F, 1.0F, 1.0F, 1.0F),
-                PartPose.offset(0.0F, -10.5F, 0.0F));
+                .texOffs(8, 0).addBox(-6.0F, -1.0F, -6.0F, 12.0F, 1.0F, 12.0F)
+                .texOffs(56, 0).addBox(-4.5F, -4.0F, -4.5F, 9.0F, 3.0F, 9.0F),
+                PartPose.offset(0.0F, -10.0F, 0.0F));
         PartDefinition hat2 = hat.addOrReplaceChild("hat2", CubeListBuilder.create()
-                .texOffs(4, 0).addBox(-3.0F, -4.0F, -3.0F, 6.0F, 4.0F, 6.0F),
-                PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, -0.12F, 0.0F, 0.0F));
+                .texOffs(0, 33).addBox(-3.5F, -4.0F, -3.5F, 7.0F, 4.0F, 7.0F),
+                PartPose.offsetAndRotation(0.0F, -4.0F, 0.0F, -0.1F, 0.0F, 0.0F));
         PartDefinition hat3 = hat2.addOrReplaceChild("hat3", CubeListBuilder.create()
-                .texOffs(28, 0).addBox(-2.0F, -4.0F, -2.0F, 4.0F, 4.0F, 4.0F),
-                PartPose.offsetAndRotation(0.0F, -4.0F, 0.0F, -0.3F, 0.0F, 0.0F));
+                .texOffs(28, 33).addBox(-2.5F, -3.0F, -2.5F, 5.0F, 3.0F, 5.0F),
+                PartPose.offsetAndRotation(0.0F, -4.0F, 0.0F, -0.24F, 0.0F, 0.0F));
         PartDefinition hat4 = hat3.addOrReplaceChild("hat4", CubeListBuilder.create()
-                .texOffs(82, 0).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
-                PartPose.offsetAndRotation(0.0F, -4.0F, 0.0F, -0.55F, 0.0F, 0.0F));
+                .texOffs(92, 33).addBox(-1.5F, -3.0F, -1.5F, 3.0F, 3.0F, 3.0F),
+                PartPose.offsetAndRotation(0.0F, -3.0F, 0.0F, -0.38F, 0.0F, 0.0F));
+        PartDefinition hat5 = hat4.addOrReplaceChild("hat5", CubeListBuilder.create()
+                .texOffs(12, 44).addBox(-0.5F, -2.0F, -0.5F, 1.0F, 2.0F, 1.0F),
+                PartPose.offsetAndRotation(0.0F, -3.0F, 0.0F, -0.55F, 0.0F, 0.0F));
         PartDefinition staff = root.addOrReplaceChild("staff", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-0.5F, -26.0F, -0.5F, 1.0F, 37.0F, 1.0F)
-                .texOffs(90, 0).addBox(-1.0F, -27.0F, -1.0F, 2.0F, 3.0F, 2.0F)
-                .texOffs(60, 0).addBox(-1.5F, -31.0F, -1.5F, 3.0F, 3.0F, 3.0F)
-                .texOffs(116, 0).addBox(-2.5F, -30.0F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(112, 0).addBox(1.5F, -30.0F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(108, 0).addBox(-0.5F, -30.0F, -2.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(104, 0).addBox(-0.5F, -30.0F, 1.5F, 1.0F, 3.0F, 1.0F),
-                PartPose.offset(-1.0F, 10.5F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+                .texOffs(0, 0).addBox(-1.0F, -16.5167F, -1.0F, 2.0F, 31.0F, 2.0F)
+                .texOffs(104, 33).addBox(-1.5F, -17.5167F, -1.5F, 3.0F, 2.0F, 3.0F)
+                .texOffs(8, 44).addBox(-3.0F, -20.0F, -0.5F, 1.0F, 4.0F, 1.0F)
+                .texOffs(4, 44).addBox(2.0F, -20.0F, -0.5F, 1.0F, 4.0F, 1.0F)
+                .texOffs(0, 44).addBox(-0.5F, -20.0F, -3.0F, 1.0F, 4.0F, 1.0F)
+                .texOffs(122, 33).addBox(-0.5F, -20.0F, 2.0F, 1.0F, 4.0F, 1.0F),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition orb = staff.addOrReplaceChild("orb", CubeListBuilder.create()
+                .texOffs(48, 33).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F),
+                PartPose.offset(0.0F, -20.0F, 0.0F));
+        PartDefinition halo = orb.addOrReplaceChild("halo", CubeListBuilder.create()
+                .texOffs(92, 0).addBox(-3.0F, -3.0F, -3.0F, 6.0F, 6.0F, 6.0F),
+                PartPose.offset(0.0F, 0.0F, 0.0F));
+        return LayerDefinition.create(mesh, 128, 64);
     }
 
     private TownWizardGeometry() {}

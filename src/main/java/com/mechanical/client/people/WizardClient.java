@@ -71,16 +71,34 @@ public final class WizardClient {
         public void extractRenderState(Wizard wizard, WizardModel.State state, float partialTicks) {
             super.extractRenderState(wizard, state, partialTicks);
             state.variant = wizard.variant();
-            // up over the first 8 ticks, down over the last 6
-            int left = wizard.casting();
-            float up = left <= 0 ? 0 : Math.min(1.0F, Math.min((Wizard.CAST_TICKS - left + partialTicks) / 8.0F, (left - partialTicks) / 6.0F));
-            state.cast = Mth.clamp(up * up * (3 - 2 * up), 0.0F, 1.0F);
+            float[] c = castState(wizard, partialTicks);
+            state.cast = c[0];
+            state.flare = c[1];
+            state.recoil = c[2];
+            state.hurt = c[3];
+            state.seed = c[4];
         }
 
         @Override
         public Identifier getTextureLocation(WizardModel.State state) {
             return SKINS[state.variant];
         }
+    }
+
+    /**
+     * {cast, flare, recoil, hurt, seed} from the synced countdown (Wizard.casting()): the staff rises over the wind-up to the
+     * throw (FIRE_AT ticks left), the orb flares round the throw, a recoil follows and the arms come down over the last ticks;
+     * then the hurt flinch and a per-wizard idle offset. Shared with the town Wizard's renderer.
+     */
+    public static float[] castState(Wizard wizard, float partialTicks) {
+        int left = wizard.casting();
+        float wind = Wizard.CAST_TICKS - Wizard.FIRE_AT, e = left <= 0 ? -1 : Wizard.CAST_TICKS - left + partialTicks;
+        float up = Mth.clamp(e < 0 ? 0 : e < wind ? e / wind : 1.0F - (e - wind) / Wizard.FIRE_AT, 0.0F, 1.0F);
+        return new float[] {up * up * (3 - 2 * up),
+                e < 0 ? 0 : Mth.clamp(1.0F - Math.abs(e - wind) / 4.0F, 0.0F, 1.0F),
+                e < wind ? 0 : Mth.sin(Mth.clamp((e - wind) / 5.0F, 0.0F, 1.0F) * Mth.PI),
+                wizard.hurtTime > 0 ? Math.max(0.0F, (wizard.hurtTime - partialTicks) / 10.0F) : 0.0F,
+                Math.floorMod(wizard.getId() * 37, 150)};
     }
 
     private WizardClient() {}

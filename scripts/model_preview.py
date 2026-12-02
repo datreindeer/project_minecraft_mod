@@ -16,11 +16,13 @@ SHADE = {"top": 1.0, "bottom": 0.5, "front": 0.8, "back": 0.8, "left": 0.62, "ri
 MIRROR_FACE = {"left": "right", "right": "left"}
 
 
-def texels(model, uv, k, skin, glow, pose):
+def texels(model, uv, k, skin, glow, pose, grow=None):
+    """grow: {cube key: g}, a CubeDeformation g (the box drawn g bigger each way, its texels spread over it)."""
     sk, gl = np.asarray(skin.convert("RGBA")), np.asarray(glow.convert("RGBA")) if glow else None
     pos, nrm, col, two = [], [], [], []
-    for p in model.parts:
-        R, t = world(model.parts, p["name"], pose)
+    parts = model if isinstance(model, list) else model.parts
+    for p in parts:
+        R, t = world(parts, p["name"], pose)
         for c in p["cubes"]:
             u, v = uv[c["key"]]
             x0, y0, z0, w, hh, d = c["box"]
@@ -29,8 +31,11 @@ def texels(model, uv, k, skin, glow, pose):
                 rgba = sk[ty, tx]
                 if rgba[3] < 128:
                     continue
+                g = (grow or {}).get(c["key"], 0)
+                if g:
+                    x, y, z = (a0 + aw / 2 + (a - a0 - aw / 2) * (aw + 2 * g) / aw for a, a0, aw in ((x, x0, w), (y, y0, hh), (z, z0, d)))
                 if c["mirror"]:  # vanilla flips a mirrored box's texels across its own width
-                    x = x0 + x0 + w - x
+                    x = 2 * x0 + w - x
                     face = MIRROR_FACE.get(face, face)
                 shine = gl is not None and gl[ty, tx][3] > 0
                 f = 1.0 if shine else SHADE[face]
@@ -79,6 +84,23 @@ def preview(model, uv, size, skin, glow, path, pose=None, k=1, px=None, cell=(36
     d = ImageDraw.Draw(out)
     for i, (name, yaw, pitch) in enumerate(views):
         out.paste(view(pos, nrm, col, two, yaw, pitch, px, cell, k, centre), (i * cell[0], 26))
+        d.text((i * cell[0] + 8, 6), f"{title}  {name}", fill=(230, 210, 200))
+    out.save(path)
+    return out
+
+
+def multi_preview(models, path, pose=None, cell=(360, 460), title=""):
+    """Several models drawn together, each (parts, uv, skin, glow, grow) in the same model space (layers of one creature)."""
+    arrs = [texels(parts, uv, 1, skin, glow, pose, grow) for parts, uv, skin, glow, grow in models]
+    pos, nrm, col, two = (np.concatenate([a[i] for a in arrs]) for i in range(4))
+    centre = (pos.min(0) + pos.max(0)) / 2
+    px = min(cell) * 0.86 / max(1e-3, 2 * np.linalg.norm(pos - centre, axis=1).max())
+    views = [("front", 0.0, 0.12), ("three-quarter", 0.75, 0.25), ("side", 1.5708, 0.05), ("back", 3.1416, 0.15),
+             ("from above", 0.5, 0.75)]
+    out = Image.new("RGB", (cell[0] * len(views), cell[1] + 26), (20, 10, 12))
+    d = ImageDraw.Draw(out)
+    for i, (name, yaw, pitch) in enumerate(views):
+        out.paste(view(pos, nrm, col, two, yaw, pitch, px, cell, 1, centre), (i * cell[0], 26))
         d.text((i * cell[0] + 8, 6), f"{title}  {name}", fill=(230, 210, 200))
     out.save(path)
     return out

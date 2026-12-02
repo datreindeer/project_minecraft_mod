@@ -11280,7 +11280,7 @@
     "icon": "mechanical:signpost"
   },
   "entity:wizard": {
-    "text": "Trollkarl (Wizard): en ensam vandrare ur Wizard Order (fraktion), i lång mantel, spetsig hatt och långt skägg, med en stav med lysande klot i handen. Sex mantelfärger (grå, vit, blå, brun, röd, grön), valda vid spawn. Sällsynt: spawnar ensam när världen skapas, på öppen mark i alla marker utom öknen. Går vart han vill och när han ser ett monster inom 20 block (inte närmare än 4) lyfter han staven och kastar ett eldklot (kort upptakt, sedan 2,5-4 sekunders vila); elden bränner det den träffar men sätter aldrig block i brand. Han kan skadas (30 hälsa) och monster jagar honom. Advancement A Wanderer in Grey. Handel: säljer magiska varor mot guld (Arcane Dust, Starfall Shard, ädelstenar, runor). Knapp Take me home: bär dig till din stams mark (en waystone vid Fire Pit), vila 10 minuter mellan resorna. Tribe Wizard Order har egen ställning (handel nekas vid fientlighet; slag och dråp sänker den). Knapp Quest: Ordens linje med fem uppdrag, samla magiska varor (12 Arcane Dust, 8 Starfall Shards, ett Seer's Eye, 2 Runes of Flame, 3 Runed Shards från Rift) för ställning och små runor och ädelstenar, syns i uppdragsboken. Han KÖPER också av dig, för ungefär en tredjedel av försäljningspriset: magiska varor, felfria ädelstenar och Rift-fynd, betalt i silver- och guldmynt. Alla priser och belöningar ligger i en tabell, WizardGoods.java. Advancements Words with a Wizard, A Task for the Order, Fair Price, Fair Dealing. Stadstrollkarl (egen entitet town_wizard, ritad som en by-invånare: villagers kropp, huvud och näsa i trollkarlskläder med lång mantel, spetsig hatt, skägg och stav): varje medeltida stad har en bosatt trollkarl på torget (en ny kommer tre dagar efter att han dött). Han har en knapp Mage Guild som än så länge bara svarar \"You are not worthy.\""
+    "text": "Trollkarl (Wizard): en ensam vandrare ur Wizard Order (fraktion), i lång mantel, spetsig hatt och långt skägg, med en vandringsstav i högra näven, ett lysande klot i ett klogrepp i toppen. Han går med staven (lyfter den framåt och sätter ner den i takt med stegen, manteln öppnar sig över benen), andas, knackar staven och låter skägg och hattspets svaja när han står still, och lyfter staven mot monstret när han kastar: klotet flammar upp vid kastet, sedan rycker han till. Sex mantelfärger (grå, vit, blå, brun, röd, grön), valda vid spawn. Sällsynt: spawnar ensam när världen skapas, på öppen mark i alla marker utom öknen. Går vart han vill och när han ser ett monster inom 20 block (inte närmare än 4) lyfter han staven och kastar ett eldklot (kort upptakt, sedan 2,5-4 sekunders vila); elden bränner det den träffar men sätter aldrig block i brand. Han kan skadas (30 hälsa) och monster jagar honom. Advancement A Wanderer in Grey. Handel: säljer magiska varor mot guld (Arcane Dust, Starfall Shard, ädelstenar, runor). Knapp Take me home: bär dig till din stams mark (en waystone vid Fire Pit), vila 10 minuter mellan resorna. Tribe Wizard Order har egen ställning (handel nekas vid fientlighet; slag och dråp sänker den). Knapp Quest: Ordens linje med fem uppdrag, samla magiska varor (12 Arcane Dust, 8 Starfall Shards, ett Seer's Eye, 2 Runes of Flame, 3 Runed Shards från Rift) för ställning och små runor och ädelstenar, syns i uppdragsboken. Han KÖPER också av dig, för ungefär en tredjedel av försäljningspriset: magiska varor, felfria ädelstenar och Rift-fynd, betalt i silver- och guldmynt. Alla priser och belöningar ligger i en tabell, WizardGoods.java. Advancements Words with a Wizard, A Task for the Order, Fair Price, Fair Dealing. Stadstrollkarl (egen entitet town_wizard, ritad som en by-invånare: villagers kropp, huvud och näsa i trollkarlskläder med lång mantel, spetsig hatt, skägg och stav): varje medeltida stad har en bosatt trollkarl på torget (en ny kommer tre dagar efter att han dött). Han har en knapp Mage Guild som än så länge bara svarar \"You are not worthy.\""
   },
   "wizard_spawn_egg": {
     "text": "Skapar en [[entity:wizard]] (kreativt)."
@@ -11289,31 +11289,31 @@
     "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Säljs av trollkarlar."
   },
   "starfall_shard": {
-    "text": "Starfall Shard: en flisa blekblå sten som sägs ha fallit från himlen. Säljs av trollkarlar."
+    "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Säljs av trollkarlar."
   },
   "seers_eye": {
-    "text": "Seer's Eye: en blå magisk ädelsten. Säljs av trollkarlar; ingen användning än."
+    "text": "Seer's Eye: en ögonformad blå magisk ädelsten med iris och pupill som tycks titta tillbaka. Säljs av trollkarlar; ingen användning än."
   },
   "emberheart": {
-    "text": "Emberheart: en röd magisk ädelsten som alltid är varm. Säljs av trollkarlar; ingen användning än."
+    "text": "Emberheart: en hjärtformad rödorange magisk ädelsten med en glödande kärna, alltid varm. Säljs av trollkarlar; ingen användning än."
   },
   "dawnstone": {
-    "text": "Dawnstone: en gyllene magisk ädelsten. Säljs av trollkarlar; ingen användning än."
+    "text": "Dawnstone: en klunga kristallspetsar, rosa vid foten och blekt gyllene i topparna som gryningen. Säljs av trollkarlar; ingen användning än."
   },
   "nightglass": {
-    "text": "Nightglass: en violettsvart magisk ädelsten. Säljs av trollkarlar; ingen användning än."
+    "text": "Nightglass: en slipad violettsvart skärva med stjärnblänk i. Säljs av trollkarlar; ingen användning än."
   },
   "rune_of_flame": {
-    "text": "Rune of Flame: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+    "text": "Rune of Flame: en rundad stenplatta med en lysande låga inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
   },
   "rune_of_frost": {
-    "text": "Rune of Frost: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+    "text": "Rune of Frost: en rundad stenplatta med en lysande snöflinga inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
   },
   "rune_of_light": {
-    "text": "Rune of Light: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+    "text": "Rune of Light: en rundad stenplatta med en lysande sol inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
   },
   "rune_of_ward": {
-    "text": "Rune of Ward: en stentavla med ett lysande tecken. Säljs av trollkarlar; dess magi är ännu inte lärd."
+    "text": "Rune of Ward: en rundad stenplatta med en lysande sköld inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
   },
   "capling_spawn_egg": {
     "text": "Creative: spawnar en [[entity:capling]]."

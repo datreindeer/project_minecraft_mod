@@ -35,6 +35,13 @@ public abstract class VillagerArmsRenderer<T extends Mob, S extends VillagerArms
         addLayer(new VillagerItemLayer<>(this));
     }
 
+    /** With models of a subclass of VillagerArmsModel (own poses), baked from the same layers. */
+    protected VillagerArmsRenderer(EntityRendererProvider.Context context, VillagerArmsModel<S> adult, VillagerArmsModel<S> baby) {
+        super(context, adult, baby, 0.5F);
+        addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache(), VillagerRenderer.CUSTOM_HEAD_TRANSFORMS));
+        addLayer(new VillagerItemLayer<>(this));
+    }
+
     /** The tool of the trade, shown in the main hand when that is empty (never for babies or sleepers); EMPTY for none. */
     protected ItemStack tool(T entity) {
         return ItemStack.EMPTY;

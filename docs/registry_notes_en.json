@@ -11286,7 +11286,7 @@
     "icon": "mechanical:signpost"
   },
   "entity:wizard": {
-    "text": "Wizard: a lone wanderer of the Wizard Order (faction Wizard Order), in a long robe, pointed hat and long beard, a staff with a glowing orb in his hand. Six robe colours (grey, white, blue, brown, red, green), chosen at spawn. Rare: spawns alone at world generation on open ground in every land but the desert. Walks where he likes and, when he sees a monster within 20 blocks (not closer than 4), raises the staff and throws a fireball (short wind-up, then a rest of 2.5-4 seconds); the fire burns what it hits but never sets blocks alight. He can be hurt (30 health) and monsters hunt him. Advancement A Wanderer in Grey. Trade: sells magic goods for gold (Arcane Dust, Starfall Shards, gems, runes). Button Take me home: carries you to your tribe land (a waystone by its Fire Pit), resting 10 minutes between rides. The Wizard Order has its own standing (no trade when it is hostile; hitting or killing a wizard lowers it). Quest button: the Order's line of five tasks, collect magic goods (12 Arcane Dust, 8 Starfall Shards, a Seer's Eye, 2 Runes of Flame, 3 Runed Shards from the Rift) for standing and small runes and gems, shown in the quest book. He also BUYS from you, at about a third of what he sells for: magic goods, flawless gems and Rift finds, paid in silver and gold coins. All prices and rewards are in one table, WizardGoods.java. Advancements Words with a Wizard, A Task for the Order, Fair Price, Fair Dealing. Town Wizard (its own entity type town_wizard, drawn as a villager: the villager body, head and nose in wizard clothes with a long robe, pointed hat, beard and staff): every medieval town has one resident Wizard on its square (a new one arrives three days after he dies). He has a Mage Guild button that, for now, only answers \"You are not worthy.\""
+    "text": "Wizard: a lone wanderer of the Wizard Order (faction Wizard Order), in a long robe, pointed hat and long beard, a walking staff with a glowing orb in a clawed head held upright through his right fist. He walks with it (the staff lifted forward and planted as he steps, the robe opening over his legs), breathes, taps the staff and lets beard and hat tip sway when he stands, and raises the staff toward the monster to cast: the orb flares at the throw, then he recoils. Six robe colours (grey, white, blue, brown, red, green), chosen at spawn. Rare: spawns alone at world generation on open ground in every land but the desert. Walks where he likes and, when he sees a monster within 20 blocks (not closer than 4), raises the staff and throws a fireball (short wind-up, then a rest of 2.5-4 seconds); the fire burns what it hits but never sets blocks alight. He can be hurt (30 health) and monsters hunt him. Advancement A Wanderer in Grey. Trade: sells magic goods for gold (Arcane Dust, Starfall Shards, gems, runes). Button Take me home: carries you to your tribe land (a waystone by its Fire Pit), resting 10 minutes between rides. The Wizard Order has its own standing (no trade when it is hostile; hitting or killing a wizard lowers it). Quest button: the Order's line of five tasks, collect magic goods (12 Arcane Dust, 8 Starfall Shards, a Seer's Eye, 2 Runes of Flame, 3 Runed Shards from the Rift) for standing and small runes and gems, shown in the quest book. He also BUYS from you, at about a third of what he sells for: magic goods, flawless gems and Rift finds, paid in silver and gold coins. All prices and rewards are in one table, WizardGoods.java. Advancements Words with a Wizard, A Task for the Order, Fair Price, Fair Dealing. Town Wizard (its own entity type town_wizard, drawn as a villager: the villager body, head and nose in wizard clothes with a long robe, pointed hat, beard and staff): every medieval town has one resident Wizard on its square (a new one arrives three days after he dies). He has a Mage Guild button that, for now, only answers \"You are not worthy.\""
   },
   "wizard_spawn_egg": {
     "text": "Creative: spawns a [[entity:wizard]]."
@@ -11295,31 +11295,31 @@
     "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Sold by Wizards."
   },
   "starfall_shard": {
-    "text": "Starfall Shard: a splinter of pale blue stone said to have fallen from the sky. Sold by Wizards."
+    "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Sold by Wizards."
   },
   "seers_eye": {
-    "text": "Seer's Eye: a blue magic gem. Sold by Wizards; no use yet."
+    "text": "Seer's Eye: an eye-shaped blue magic gem with an iris and pupil that seems to look back. Sold by Wizards; no use yet."
   },
   "emberheart": {
-    "text": "Emberheart: a red magic gem that is always warm. Sold by Wizards; no use yet."
+    "text": "Emberheart: a heart-shaped red-orange magic gem with a hot glowing core, always warm. Sold by Wizards; no use yet."
   },
   "dawnstone": {
-    "text": "Dawnstone: a golden magic gem. Sold by Wizards; no use yet."
+    "text": "Dawnstone: a cluster of crystal points, rose at the base and pale gold at the tips like the dawn. Sold by Wizards; no use yet."
   },
   "nightglass": {
-    "text": "Nightglass: a violet-black magic gem. Sold by Wizards; no use yet."
+    "text": "Nightglass: a faceted violet-black shard with star glints in it. Sold by Wizards; no use yet."
   },
   "rune_of_flame": {
-    "text": "Rune of Flame: a stone tablet with a glowing glyph. Sold by Wizards; its magic is still to be learned."
+    "text": "Rune of Flame: a rounded stone slab with a glowing flame carved into it. Sold by Wizards; its magic is still to be learned."
   },
   "rune_of_frost": {
-    "text": "Rune of Frost: a stone tablet with a glowing glyph. Sold by Wizards; its magic is still to be learned."
+    "text": "Rune of Frost: a rounded stone slab with a glowing snowflake carved into it. Sold by Wizards; its magic is still to be learned."
   },
   "rune_of_light": {
-    "text": "Rune of Light: a stone tablet with a glowing glyph. Sold by Wizards; its magic is still to be learned."
+    "text": "Rune of Light: a rounded stone slab with a glowing sun carved into it. Sold by Wizards; its magic is still to be learned."
   },
   "rune_of_ward": {
-    "text": "Rune of Ward: a stone tablet with a glowing glyph. Sold by Wizards; its magic is still to be learned."
+    "text": "Rune of Ward: a rounded stone slab with a glowing shield carved into it. Sold by Wizards; its magic is still to be learned."
   },
   "capling_spawn_egg": {
     "text": "Creative: spawns a [[entity:capling]]."

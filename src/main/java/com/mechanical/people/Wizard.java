@@ -180,10 +180,12 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
         return false;
     }
 
-    /** Where the orb on the staff is: out on his right hand side. */
+    /** Where the orb on the staff is: in front of his right hand, or far out ahead with the staff raised to cast (gen_wizards.py). */
     public Vec3 orbPos() {
         double yaw = yBodyRot * Mth.DEG_TO_RAD;
-        return position().add(-Math.cos(yaw) * 0.35 - Math.sin(yaw) * 0.2, 2.3, -Math.sin(yaw) * 0.35 + Math.cos(yaw) * 0.2);
+        boolean cast = casting() > 0;
+        double right = cast ? 0.15 : 0.33, ahead = cast ? 1.7 : 0.46, up = cast ? 2.17 : 2.22;
+        return position().add(-Math.cos(yaw) * right - Math.sin(yaw) * ahead, up, -Math.sin(yaw) * right + Math.cos(yaw) * ahead);
     }
 
     @Override
