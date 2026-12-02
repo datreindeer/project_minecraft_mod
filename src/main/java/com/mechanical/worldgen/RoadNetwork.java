@@ -665,6 +665,8 @@ final class RoadNetwork {
                 for (int dx = -2; dx <= 2 && !near; dx++) for (int dz = -2; dz <= 2 && !near; dz++) near = shared.containsKey(BlockPos.asLong(cx + dx, 0, cz + dz));
                 if (near) along++;
             }
+            // a harbour road ends at its jetty on the coast: a bridge out over the sea would end in nothing
+            if (jetty != null && leg[1] >= n - 4) continue;
             if (along * 2 < leg[1] - leg[0]) bridge(id, main, x, z, floor, water, leg[0], Math.min(n - 1, leg[1]), bridges, spans);
         }
         for (int[] s : spans) {

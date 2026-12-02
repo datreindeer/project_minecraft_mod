@@ -703,7 +703,13 @@ final class Trails extends StoneAgeFeature {
                 if (gone.contains(q) || !writable(level, q)) continue;
                 BlockState qs = level.getBlockState(q);
                 if (qs.isAir() || !qs.getFluidState().isEmpty() || qs.is(BlockTags.LOGS) || qs.hasProperty(LeavesBlock.DISTANCE)) continue;
-                if (qs.is(BlockTags.BEEHIVES) || qs.getBlock() instanceof com.mechanical.BirdNestBlock || !qs.canSurvive(level, q)) set(level, q, AIR);
+                if (qs.is(BlockTags.BEEHIVES) || qs.getBlock() instanceof com.mechanical.BirdNestBlock || !qs.canSurvive(level, q)) {
+                    set(level, q, AIR);
+                    // a vine's strand hangs from the vine above it: the ones below lose their hold too
+                    if (qs.is(Blocks.VINE))
+                        for (BlockPos v = q.below(); writable(level, v) && level.getBlockState(v).is(Blocks.VINE) && !level.getBlockState(v).canSurvive(level, v); v = v.below())
+                            set(level, v, AIR);
+                }
             }
     }
 
