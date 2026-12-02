@@ -61,7 +61,7 @@ public final class EdgeBlend {
     private static final Identifier TABLE = Identifier.fromNamespaceAndPath(Mechanical.MODID, "blend/edges.json");
     private static final int[] DX = {0, 1, 0, -1}, DZ = {-1, 0, 1, 0}; // N E S W, in the face's own frame: x right (u), z down (v)
     private static final int[] CX = {1, 1, -1, -1}, CZ = {-1, 1, 1, -1}; // NE SE SW NW
-    private static final int STONE = 2; // table group of stones: the only blocks that also blend on their side faces
+    private static final int GROUND = 1, STONE = 2; // table group of stones: the only blocks that also blend on their side faces
     /** A face's frame in the world: the way u (right) and v (down) run on it. Top: east and south; sides: right-hand along the wall and down. */
     private record Frame(int rx, int ry, int rz, int vx, int vy, int vz) {}
     private static final Frame[] FRAMES = new Frame[6];
@@ -201,12 +201,13 @@ public final class EdgeBlend {
         return k == 1 ? 0 : hash(x, z, 1) % k;
     }
 
-    /** Can {@code over} fray over {@code base}: stronger, shares a group, its top level with ours or a step (1/16) higher. */
+    /** Can {@code over} fray over {@code base}: stronger, shares a group, its top level with ours or a step (1/16) higher; ground up to half a block higher. */
     private static boolean frays(@Nullable Top over, Top base) {
         if (over == null || over.snowy || over.entry.sheet == null || over.entry.strength <= base.entry.strength
                 || (over.entry.groups & base.entry.groups) == 0) return false;
         float dy = over.depth() - base.depth();
-        return dy > -1E-4F && dy < STEP;
+        // ground also spills down onto a slab half a block lower (sand over a road's slab), stones and planks keep the step clean
+        return dy > -1E-4F && (dy < STEP || (over.entry.groups & base.entry.groups & GROUND) != 0 && dy < 0.5F + 1E-4F);
     }
 
     /** Whether a slab or block sits on the block at p: its top is hidden, so it frays over nothing (sand under a road slab). */
