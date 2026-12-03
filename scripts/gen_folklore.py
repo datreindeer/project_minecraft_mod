@@ -123,7 +123,8 @@ loot("entities/frost_giant", "minecraft:entity", [one(entry(M + "frost_heart")),
 loot("entities/bog_body", "minecraft:entity", [one(entry(M + "peat_tanned_hide", 1, 1, 2)), one(entry("minecraft:rotten_flesh", 1, 0, 2)),
                                               one(entry(M + "bog_torc", chance=0.1))])
 loot("chests/bog_grave", "minecraft:chest", [one(entry(M + "wisp_ember")), one(entry("minecraft:bone", 4, 1, 3), entry(M + "copper_coin", 4, 2, 6),
-    entry(M + "silver_coin", 2, 1, 3), entry(M + "rough_amber", 2, 1, 2), entry(M + "raw_bog_iron", 3, 1, 4), entry(M + "bog_torc", 1), rolls=3)])
+    entry(M + "silver_coin", 2, 1, 3), entry(M + "rough_amber", 2, 1, 2), entry(M + "raw_bog_iron", 3, 1, 4), entry(M + "bog_torc", 1), rolls=3),
+    one(entry(M + "sunken_idol", chance=0.35))])  # the Oak Folk's second task (people/OakGifts, gen_oak_gifts.py): about one grave in three
 loot("chests/bergtagen", "minecraft:chest", [one(entry(M + "vittra_silver", 1, 1, 3)), one(entry(M + "vittra_hide", 3, 1, 2),
     entry(M + "cooked_vittra_meat", 3, 1, 3), entry("minecraft:brown_mushroom", 2, 1, 3), entry(M + "silver_coin", 2, 1, 4), rolls=3)])
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HPK",
+    "P P",
+    "RPC"
+  ],
+  "key": {
+    "H": "mechanical:harebell",
+    "K": "mechanical:cats_foot",
+    "P": "mechanical:plant_fibre",
+    "R": "mechanical:raspberries",
+    "C": "mechanical:chanterelle"
+  },
+  "result": {
+    "id": "mechanical:harvest_wreath"
+  }
+}

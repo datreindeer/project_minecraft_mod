@@ -7521,5 +7521,15 @@
   "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest",
   "gui.mechanical.quests.npc.oak": "Oak Folk",
   "gui.mechanical.quests.npc.watcher": "Stone Watchers",
-  "gui.mechanical.quests.npc.wizard": "Wizard Order"
+  "gui.mechanical.quests.npc.wizard": "Wizard Order",
+  "item.mechanical.harvest_wreath": "Harvest Wreath",
+  "item.mechanical.sunken_idol": "Sunken Idol",
+  "item.mechanical.keepers_salve": "Keeper's Salve",
+  "item.mechanical.light_bearers_candle": "Light-Bearer's Candle",
+  "item.mechanical.sprite_glass": "Sprite Glass",
+  "tooltip.mechanical.harvest_wreath": "A summer gift for the Keeper of the Oak",
+  "tooltip.mechanical.sunken_idol": "Carved in bog oak, long ago, and given to the bog",
+  "tooltip.mechanical.keepers_salve": "Rub on: stops bleeding and draws out arrows at once",
+  "tooltip.mechanical.light_bearers_candle": "Never burns down; lights the way in either hand",
+  "tooltip.mechanical.sprite_glass": "Worn as a charm: +10 Sight, the hidden folk show sooner"
 }
