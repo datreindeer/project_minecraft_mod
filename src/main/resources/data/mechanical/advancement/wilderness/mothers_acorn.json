@@ -1,12 +1,12 @@
 {
-  "parent": "mechanical:wilderness/verdant_staff",
+  "parent": "mechanical:wilderness/oak_stag",
   "criteria": {
     "has_0": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "mechanical:ancient_ritual_knife"
+            "items": "mechanical:mothers_acorn"
           }
         ]
       }
@@ -19,15 +19,15 @@
   ],
   "display": {
     "icon": {
-      "id": "mechanical:ancient_ritual_knife"
+      "id": "mechanical:mothers_acorn"
     },
     "title": {
-      "translate": "advancements.mechanical.wilderness.ancient_ritual_knife.title"
+      "translate": "advancements.mechanical.wilderness.mothers_acorn.title"
     },
     "description": {
-      "translate": "advancements.mechanical.wilderness.ancient_ritual_knife.description"
+      "translate": "advancements.mechanical.wilderness.mothers_acorn.description"
     },
-    "frame": "challenge",
+    "frame": "goal",
     "show_toast": true,
     "announce_to_chat": false,
     "hidden": false

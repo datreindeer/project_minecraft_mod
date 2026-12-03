@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/mothers_acorn",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:mothers_acorn"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.oak_acorn.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.oak_acorn.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

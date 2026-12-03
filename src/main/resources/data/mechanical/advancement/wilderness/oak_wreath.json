@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/harvest_wreath",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:keepers_salve"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.oak_wreath.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.oak_wreath.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

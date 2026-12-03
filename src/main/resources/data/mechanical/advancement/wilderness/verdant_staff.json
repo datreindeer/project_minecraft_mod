@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:wilderness/oak_quest",
+  "parent": "mechanical:wilderness/oak_grove",
   "criteria": {
     "has_0": {
       "trigger": "minecraft:inventory_changed",

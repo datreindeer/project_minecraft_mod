@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:wilderness/oak_folk",
+  "parent": "mechanical:wilderness/oak_wreath",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"
@@ -12,15 +12,15 @@
   ],
   "display": {
     "icon": {
-      "id": "mechanical:glowcap"
+      "id": "mechanical:sunken_idol"
     },
     "title": {
-      "translate": "advancements.mechanical.wilderness.oak_quest.title"
+      "translate": "advancements.mechanical.wilderness.oak_idol.title"
     },
     "description": {
-      "translate": "advancements.mechanical.wilderness.oak_quest.description"
+      "translate": "advancements.mechanical.wilderness.oak_idol.description"
     },
-    "frame": "task",
+    "frame": "goal",
     "show_toast": true,
     "announce_to_chat": false,
     "hidden": false

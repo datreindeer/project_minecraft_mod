@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/oak_idol",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:huldra_comb"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.oak_comb.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.oak_comb.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

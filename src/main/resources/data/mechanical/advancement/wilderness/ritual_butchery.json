@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:wilderness/ancient_ritual_knife",
+  "parent": "mechanical:wilderness/oak_stag",
   "criteria": {
     "has_0": {
       "trigger": "minecraft:inventory_changed",

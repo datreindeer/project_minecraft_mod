@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/oak_comb",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:ancient_ritual_knife"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.oak_stag.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.oak_stag.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

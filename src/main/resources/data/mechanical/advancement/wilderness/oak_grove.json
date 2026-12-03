@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/oak_acorn",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:spirit_bloom"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.oak_grove.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.oak_grove.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}
