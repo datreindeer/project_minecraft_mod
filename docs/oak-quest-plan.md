@@ -1,7 +1,6 @@
 # Children of the Oak quest line, rework (plan, 2026-12-03)
 
-Status: BUILDING. Phase 3 (quest line, `oak_quests_v2`, Friend of the Oak, texts, advancements, docs) built on
-feat/oak-line; phase 1 (items) and phase 2 (grove, `PLANT`, staff) on their own branches. Replaces the 12-step line in `OakQuests.QUESTS` (current table: *Ekens folk* in
+Status: BUILT, all three phases merged in main as v0.326.0 (2026-12-03). Replaces the 12-step line in `OakQuests.QUESTS` (current table: *Ekens folk* in
 `docs/ages/01-stone-age.md`). Built like the Wizard Order rework (`docs/wizard-quest-plan.md`).
 
 ## Why
