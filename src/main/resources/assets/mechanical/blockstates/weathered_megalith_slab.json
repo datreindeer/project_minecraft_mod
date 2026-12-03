@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/weathered_megalith_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/weathered_megalith"
+    },
+    "type=top": {
+      "model": "mechanical:block/weathered_megalith_slab_top"
+    }
+  }
+}

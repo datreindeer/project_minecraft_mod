@@ -11308,7 +11308,7 @@
     "text": "Emberheart: a heart-shaped red-orange magic gem with a hot glowing core, always warm. Wizards buy it but no longer sell it; no source and no use yet (creative only)."
   },
   "dawnstone": {
-    "text": "Dawnstone: a cluster of crystal points, rose at the base and pale gold at the tips like the dawn. Wizards buy it but no longer sell it; no source and no use yet (creative only)."
+    "text": "Dawnstone: a cluster of crystal points, rose at the base and pale gold at the tips like the dawn. Chipped with a Bronze Chisel from the [[dawnheart_stone]] in the [[structure:dawn_stones]], only at sunrise (05:00-07:00), one per three dawns. Wizards buy it but no longer sell it; no use yet (a magic gem: waits for the magic chisel)."
   },
   "nightglass": {
     "text": "Nightglass: a faceted violet-black shard with star glints in it. Wizards buy it but no longer sell it; no source and no use yet (creative only)."
@@ -11364,5 +11364,24 @@
   },
   "guild_master_spawn_egg": {
     "text": "Creative: spawns a [[entity:guild_master]]."
+  },
+  "weathered_megalith": {
+    "text": "Weathered Megalith: old grey standing stone, rain-runnelled and pitted, crusted with map lichen (black-rimmed yellow-green rosettes), orange wall lichen and grey crust. The lichen dulls and greys through the winter. The stones of the [[structure:dawn_stones]] are built of it; mine it with a pickaxe for a building stone. 3 in a row make 6 [[weathered_megalith_slab]]s, a stair pattern 4 [[weathered_megalith_stairs]]."
+  },
+  "weathered_megalith_slab": {
+    "text": "Weathered Megalith Slab: half a [[weathered_megalith]]. Worn tops of the [[structure:dawn_stones]]; 3 Weathered Megalith in a row make 6."
+  },
+  "weathered_megalith_stairs": {
+    "text": "Weathered Megalith Stairs: the broken, slanting tops and the elbows of leaning stones in the [[structure:dawn_stones]]; 6 [[weathered_megalith]] in a stair pattern make 4."
+  },
+  "sun_carved_megalith": {
+    "text": "Sun-Carved Megalith: a [[weathered_megalith]] with a worn sun cut into one face (a ring round a cup and eight rays). Found at eye height on the inner faces of the [[structure:dawn_stones]]; placed, the sun faces you. Mine it with a pickaxe."
+  },
+  "dawnheart_stone": {
+    "text": "Dawnheart Stone: the centre of the [[structure:dawn_stones]], set on a low stone. Grey, with a sleeping vein of smoky amber crystal. At sunrise, **05:00-07:00** (clock 23000-1000, about 3-5 real minutes), it wakes: the crystal blazes gold, the carved rays round it glow, it gives light 13 and gold motes rise off it. Only then does right-clicking it with a **Bronze Chisel** free one [[dawnstone]] (1 chisel durability). Then it is spent (a raw chipped hollow) until the third dawn after; the count runs even while nobody is near. Unbreakable and drops nothing."
+  },
+  "structure:dawn_stones": {
+    "text": "Dawn Stones: a ring of 7-8 [[weathered_megalith]] standing stones (radius 5-6) on a high mountain summit (y 160 and up, land falling away on every side), open to the east where the sun comes up: two tall gate stones flank the gap and a lone heel stone stands out beyond it. Some stones carry a faint carved sun ([[sun_carved_megalith]]), one leans outward, one has broken with its top lying beside it, one lies fallen. Nothing is levelled: each stone is planted in the summit as it is; snow settles on them in the cold. In the middle a [[dawnheart_stone]] on a low stone gives a [[dawnstone]] at sunrise. Rare: one try per 36x36 chunks in peaks, slopes, highlands and mountain meadows, and not within 400 blocks of 0,0. Shows on the map (M) and the web map once you have been near. Advancements Where the Sun Wakes and First Light.",
+    "icon": "mechanical:sun_carved_megalith"
   }
 }

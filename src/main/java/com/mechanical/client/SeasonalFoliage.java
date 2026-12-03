@@ -183,6 +183,9 @@ public final class SeasonalFoliage {
         event.register(List.of(tint(-1, FROST, false)), WINTER_PLANTS.stream()
                 .map(id -> BuiltInRegistries.BLOCK.getValue(Identifier.parse(id))).toArray(Block[]::new));
         event.register(List.of(BlockTintSources.constant(-1), grass), Blocks.PINK_PETALS, Blocks.WILDFLOWERS);
+        // the Dawn Stones' lichen overlay dulls and greys through the winter like the shrubs
+        event.register(List.of(tint(-1, FROST, true)), com.mechanical.worldgen.DawnStones.MEGALITH.get(), com.mechanical.worldgen.DawnStones.MEGALITH_SLAB.get(),
+                com.mechanical.worldgen.DawnStones.MEGALITH_STAIRS.get(), com.mechanical.worldgen.DawnStones.SUN_CARVED.get());
         event.register(List.of(tint(FoliageColor.FOLIAGE_DEFAULT, FOLIAGE, false)), Blocks.OAK_LEAVES, Blocks.DARK_OAK_LEAVES, Blocks.VINE);
         event.register(List.of(tint(FoliageColor.FOLIAGE_BIRCH, BIRCH, false)), Blocks.BIRCH_LEAVES);
         for (String leaves : AUTUMN_MODEL) {

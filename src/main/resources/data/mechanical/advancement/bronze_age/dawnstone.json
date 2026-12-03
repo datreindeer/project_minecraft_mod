@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:bronze_age/dawn_stones",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:dawnstone"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:dawnstone"
+    },
+    "title": {
+      "translate": "advancements.mechanical.bronze_age.dawnstone.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.bronze_age.dawnstone.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

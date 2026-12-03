@@ -824,6 +824,22 @@
       },
       {
         "title": {
+          "sv": "Dawn Stones och Dawnstone",
+          "en": "The Dawn Stones and Dawnstone"
+        },
+        "items": [
+          "dawnheart_stone",
+          "sun_carved_megalith",
+          "weathered_megalith",
+          "dawnstone"
+        ],
+        "text": {
+          "sv": "Högt uppe på bergstoppar (y 160 och uppåt) står sällsynta **Dawn Stones**: en ring av lavtäckta resta stenar, öppen mot öster, med en [[dawnheart_stone]] i mitten. De syns på kartan när du varit nära. Var där vid soluppgången, **05:00–07:00**: då vaknar stenen och lyser guld, och en **Bronze Chisel** (högerklick) frigör en [[dawnstone]]. Sedan behöver stenen tre gryningar för att samla sitt ljus igen. Stenen kan inte brytas.",
+          "en": "High on mountain summits (y 160 and up) stand rare **Dawn Stones**: a ring of lichened standing stones, open to the east, with a [[dawnheart_stone]] in the middle. They show on the map once you have been near. Be there at sunrise, **05:00-07:00**: the stone wakes and glows gold, and a **Bronze Chisel** (right-click) frees a [[dawnstone]]. Then the stone needs three dawns to gather its light again. It cannot be broken."
+        }
+      },
+      {
+        "title": {
           "sv": "Bröd, gödsel och lin",
           "en": "Bread, manure and flax"
         },

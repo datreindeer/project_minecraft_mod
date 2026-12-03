@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mechanical:dawn_stones",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 610392847,
+    "spacing": 36,
+    "separation": 14
+  }
+}

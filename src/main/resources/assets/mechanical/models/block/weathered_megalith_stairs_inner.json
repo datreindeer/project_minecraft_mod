@@ -1,0 +1,11 @@
+{
+  "parent": "mechanical:block/lichened_inner_stairs",
+  "textures": {
+    "side": "mechanical:block/weathered_megalith",
+    "top": "mechanical:block/weathered_megalith_top",
+    "bottom": "mechanical:block/weathered_megalith_top",
+    "lichen": "mechanical:block/weathered_megalith_lichen",
+    "lichen_top": "mechanical:block/weathered_megalith_lichen_top",
+    "particle": "mechanical:block/weathered_megalith"
+  }
+}

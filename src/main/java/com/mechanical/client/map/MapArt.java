@@ -112,6 +112,13 @@ final class MapArt {
                 {"M-3.4 5.6 L-2.6 2.4 L0.4 1.4 L3.2 2.8 L3 5.8 L-0.4 6.8 Z", "4a4038"},
                 {"M1.2 1.8 L9.6 -10.6 L11.8 -9.2 L3 2.6 Z", "7aa2e2"},
                 {"M-1.2 3.6 L0 2.8 L1.2 3.6 L0 4.4 Z M9.6 -12.6 L10.6 -10.6 L12.6 -9.6 L10.6 -8.6 L9.6 -6.6 L8.6 -8.6 L6.6 -9.6 L8.6 -10.6 Z", "e2f0ff"}});
+        // the dawn stones: a ring of standing stones on a summit, open in the middle where the sun rises behind the glowing heart
+        shapes("dawn_stones", new String[][] {
+                {"M-7 2 C-7 -7.3 7 -7.3 7 2 Z", "f2b84a"},
+                {"M0 -10.5 L1.1 -7.6 L-1.1 -7.6 Z M-7.6 -6.6 L-5 -5.6 L-6 -4.3 Z M7.6 -6.6 L6 -4.3 L5 -5.6 Z M-10.5 -1 L-7.8 -0.6 L-7.8 0.8 Z M10.5 -1 L7.8 0.8 L7.8 -0.6 Z", "f7d27a"},
+                {"M-12 11 L-12 5 C-7 1.5 7 1.5 12 5 L12 11 Z", "7d776c"},
+                {"M-10.4 5.4 L-10.4 -3 L-7 -3.8 L-7 4.2 Z M-5.4 3.6 L-5.4 -0.8 L-2.8 -1.2 L-2.8 3.2 Z M2.8 3.2 L2.8 -1.2 L5.4 -0.8 L5.4 3.6 Z M7 4.2 L7 -3.8 L10.4 -3 L10.4 5.4 Z", "57524a"},
+                {"M-1.4 3 L-1.4 0.6 L0 -0.4 L1.4 0.6 L1.4 3 Z", "ffd76a"}});
         shapes("tribe_village", new String[][] {
                 {"M-11 10 L0 -9 L11 10 Z", "c9955c"},
                 {"M-4 10 L0 1 L4 10 Z", "3b2a1c"},

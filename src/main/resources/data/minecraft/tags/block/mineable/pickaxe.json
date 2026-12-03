@@ -688,6 +688,10 @@
     "mechanical:mossy_deep_rock_brick_wall",
     "mechanical:mossy_deep_rock_bricks",
     "mechanical:meteorite",
-    "mechanical:impactite"
+    "mechanical:impactite",
+    "mechanical:weathered_megalith",
+    "mechanical:weathered_megalith_slab",
+    "mechanical:weathered_megalith_stairs",
+    "mechanical:sun_carved_megalith"
   ]
 }

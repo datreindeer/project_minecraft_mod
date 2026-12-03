@@ -1,0 +1,14 @@
+{
+  "parent": "mechanical:block/lichened_cube",
+  "textures": {
+    "down": "mechanical:block/weathered_megalith_top",
+    "up": "mechanical:block/weathered_megalith_top",
+    "north": "mechanical:block/weathered_megalith",
+    "south": "mechanical:block/weathered_megalith",
+    "west": "mechanical:block/weathered_megalith",
+    "east": "mechanical:block/weathered_megalith",
+    "particle": "mechanical:block/weathered_megalith",
+    "lichen": "mechanical:block/weathered_megalith_lichen",
+    "lichen_top": "mechanical:block/weathered_megalith_lichen_top"
+  }
+}

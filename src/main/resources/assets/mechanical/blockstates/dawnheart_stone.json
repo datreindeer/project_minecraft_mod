@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "phase=dormant": {
+      "model": "mechanical:block/dawnheart_stone"
+    },
+    "phase=lit": {
+      "model": "mechanical:block/dawnheart_stone_lit"
+    },
+    "phase=spent": {
+      "model": "mechanical:block/dawnheart_stone_spent"
+    }
+  }
+}

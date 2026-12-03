@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/weathered_megalith",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/weathered_megalith",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/weathered_megalith",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/weathered_megalith",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/weathered_megalith_b",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/weathered_megalith_b",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/weathered_megalith_b",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/weathered_megalith_b",
+        "y": 270
+      }
+    ]
+  }
+}

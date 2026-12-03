@@ -55,7 +55,7 @@ tier 4 a strong unique effect.
 | Eyestone | Magic | (with the magic chisel) |
 | Seer's Eye | Magic (Wizard) | (with the magic chisel) e.g. shows ores / hidden things near the tool |
 | Emberheart | Magic (Wizard) | (with the magic chisel) e.g. sets mobs alight on hit, smelts mined ore |
-| Dawnstone | Magic (Wizard) | (with the magic chisel) e.g. strong light, harms undead and darkness beings |
+| Dawnstone | Magic (Wizard) | (with the magic chisel) e.g. strong light, harms undead and darkness beings. Source: chipped with a Bronze Chisel from the Dawnheart Stone in the Dawn Stones (mountain summits), only at sunrise 05:00-07:00, one per three dawns |
 | Nightglass | Magic (Wizard) | (with the magic chisel) e.g. night vision in caves while held |
 | Starfall Shard | Magic (Wizard) | (with the magic chisel) e.g. small chance of a falling-star strike on hit |
 

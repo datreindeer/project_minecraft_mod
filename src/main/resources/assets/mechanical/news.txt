@@ -12,3 +12,4 @@ New Atlas Charm (creative for now, later a Wizard reward): worn in the Charm slo
 Meteor Craters: rare scorched bowls with a glassy Impactite rim out on open land, shown on the map once you come near; break the glowing Meteorite in the middle with a Steel Pickaxe for Starfall Shards
 Ember Enderman: a rare horned mini boss on Overworld nights; butcher it for an Uncut Seer's Eye (cut it on a Lapidary Wheel, no grit) and Superior Arcane Dust; the Runed Core now shimmers
 The Wizard Order's tasks reworked: Arcane Dust, Starfall Shards, a cut Seer's Eye and a Runed Core (rewards incl. the Atlas Charm), then join the Mage Guild for 20 gold; Wizards now sell only runes
+Dawn Stones: rare rings of lichened standing stones on high mountain summits, open to the sunrise and shown on the map once you come near; at dawn (05:00-07:00) the Dawnheart Stone in the middle glows gold and a Bronze Chisel frees a Dawnstone, once every three dawns

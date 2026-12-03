@@ -1,0 +1,16 @@
+{
+  "category": "building",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "mechanical:weathered_megalith"
+  },
+  "result": {
+    "id": "mechanical:weathered_megalith_stairs",
+    "count": 4
+  }
+}
