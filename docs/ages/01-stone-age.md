@@ -1199,10 +1199,10 @@ Har en spelare en kropp inom 16 block är chansen **dubbelt så stor** att en fl
 
 ### Viltet kommer tillbaka
 Djur placeras när en chunk skapas, så ett område man jagat tomt skulle annars förbli tomt. Var **15:e sekund** tittar
-spelet på en plats 48–96 block från varje spelare. Om platsens område (128×128 block) inte har fyllts på på **3 dagar**
-(eller aldrig, så att en gammal världs utforskade land också fylls på inom några minuter) och det finns färre än 3 djur
+spelet på en plats 48–96 block från varje spelare. Om platsens område (128×128 block) inte har fyllts på på **1 dag**
+(eller aldrig, så att en gammal världs utforskade land också fylls på inom några minuter) och det finns färre än 8 djur
 inom 48 block där, vandrar **en flock** in där, utom synhåll (aldrig närmare än 32 block från en spelare) och inte nära en
-brinnande eld. Högst en flock per spelare och 15 sekunder (4 i minuten), och aldrig där det redan finns djur.
+brinnande eld. Högst en flock per spelare och 15 sekunder (4 i minuten), och aldrig där det redan finns 8 djur eller fler.
 
 - **Vilken art:** väljs ur biomens spawnlista (samma som när världen skapas): landdjuren, plus våra egna vattendjur
   (gädda, stör). **Arter som saknas** i området (ingen levande inom 64 block) går först, så nya arter från en nyare
@@ -1213,6 +1213,11 @@ brinnande eld. Högst en flock per spelare och 15 sekunder (4 i minuten), och al
   till.
 
 Tiderna sparas med världen (`WildlifeRestock.java`).
+
+Minecrafts mobtak är höjt för landdjur (10 → 50) och monster (70 → 140) (`MobCategoryMixin.java`).
+
+På en dedikerad server kan värdena ändras i `server.properties` (kräver omstart): `mechanical-creature-cap=50`,
+`mechanical-monster-cap=140`, `mechanical-restock-days=1`, `mechanical-restock-min-animals=8`.
 
 ### Vilda djur (skog)
 Spawnar i skogsbiomer (`#minecraft:is_forest`). Vilda förökar sig inte (tämjda gör det, se *Tämja vilda djur*). Alla har egna modeller och texturer, flådda
@@ -3895,6 +3900,11 @@ Mycket små skär har inget namn. Namnet räknas ur världens seed, så det gäl
   *Region* under. Inte inne i en stams, bys eller eremits mark, och samma område högst en gång var tionde minut.
 - Kartan (M) visar namnet när någon i ens stam har varit där. Regioner skrivs med versaler.
 - Advancement *A Land With a Name* (Wilderness). Kod: `map/Areas.java`, `map/Landmass.java`.
+
+## Namn i stammens färg
+
+En stammedlems namn, ovanför huvudet och i chatten (även i servermeddelanden som dödsfall), visas i stammens färg,
+ljusad så att mörka färger går att läsa. Spelare utan stam är vita som vanligt.
 
 ## World Map (tangent M)
 

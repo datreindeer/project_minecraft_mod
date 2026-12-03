@@ -94,6 +94,12 @@ public final class ColdTest {
     }
 
     private static void spawns(GameTestHelper h) {
+        h.assertTrue(MobCategory.CREATURE.getMaxInstancesPerChunk() == 50 && MobCategory.MONSTER.getMaxInstancesPerChunk() == 140, "mob caps not raised");
+        var props = new java.util.Properties();
+        props.setProperty("mechanical-creature-cap", "33");
+        new net.minecraft.server.dedicated.DedicatedServerProperties(props);
+        h.assertTrue(MobCategory.CREATURE.getMaxInstancesPerChunk() == 33 && "140".equals(props.getProperty("mechanical-monster-cap")), "server.properties not read");
+        new net.minecraft.server.dedicated.DedicatedServerProperties(new java.util.Properties()); // back to defaults
         String bear = "mechanical:polar_bear", fox = "mechanical:arctic_fox", leopard = "mechanical:snow_leopard", vanilla = "minecraft:polar_bear";
         for (var b : List.of(Biomes.SNOWY_PLAINS, Biomes.ICE_SPIKES)) {
             Set<String> c = creatures(h, b);

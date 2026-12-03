@@ -164,6 +164,15 @@ public final class ClanTest {
         net.minecraft.world.phys.Vec3 pitC = net.minecraft.world.phys.Vec3.atCenterOf(fire);
         land = Lands.landAt(lands, level, me, pitC.add(32, 0, 32));
         check(h, land != null && land.kind() == Lands.HOME && land.colour() == 3, "your own tribe's land is home, 2 chunks out each way (5x5)");
+        var named = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(me, "me"));
+        Clans.get(server).clans.add(mine); // the name event reads the server's tribes, not this test's own
+        named.refreshDisplayName();
+        // NeoForge wraps the formatted name in an empty literal: the colour sits on a part, not the whole
+        boolean coloured = named.getDisplayName().toFlatList().stream()
+                .anyMatch(part -> part.getStyle().getColor() != null && part.getStyle().getColor().getValue() == ClanNetwork.readable(3));
+        Clans.get(server).clans.remove(mine);
+        named.refreshDisplayName();
+        check(h, coloured, "a member's name wears the tribe's colour");
         land = Lands.landAt(lands, level, UUID.randomUUID(), pitC.add(16, 0, 16));
         check(h, land != null && land.kind() == Lands.CLAN && land.name().equals("Hearth"), "another player tribe's land, a chunk out");
         check(h, Lands.landAt(lands, level, me, pitC.add(48, 0, 0)) == null, "3 chunks out is the wild");

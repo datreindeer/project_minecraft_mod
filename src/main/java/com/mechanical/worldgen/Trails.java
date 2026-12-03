@@ -811,29 +811,30 @@ final class Trails extends StoneAgeFeature {
             Medieval.Style style = r.startTown() != null && (r.endTown() == null || i < r.size() / 2) ? r.startTown() : r.endTown();
             return cobbles(style, x, z);
         }
-        // one trodden surface, its shades in long patches (single speckled blocks read as broken ground); the frayed edge
-        // too comes in runs of a few blocks
-        double patch = clumps(x, z, 10, 2), m = clumps(x, z, 3, 5);
+        // the trodden surface is a block-by-block mix of 3-4 grounds (mostly random, a little clumped so it reads as
+        // texture, not noise); the frayed edge comes in runs of a few blocks
+        double mix = 0.65 * hash(x, z, 21) + 0.35 * clumps(x, z, 4, 6), m = clumps(x, z, 3, 5);
         if (under.is(Blocks.RED_SAND) || under.is(BlockTags.TERRACOTTA) || under.is(EarthBlocks.PACKED_RED_SAND))
-            return edge && m < 0.4 ? Paving.of(Blocks.RED_SAND, EarthBlocks.RED_SAND_SLAB.get())
+            return edge && m < 0.4 || mix > 0.78 ? Paving.of(Blocks.RED_SAND, EarthBlocks.RED_SAND_SLAB.get())
+                    : mix < 0.22 ? Paving.of(Blocks.COARSE_DIRT, EarthBlocks.COARSE_DIRT_SLAB.get())
                     : Paving.of(EarthBlocks.PACKED_RED_SAND.get(), EarthBlocks.PACKED_RED_SAND_SLAB.get());
         if (under.is(BlockTags.SAND) || under.is(Blocks.SANDSTONE) || under.is(EarthBlocks.PACKED_SAND))
-            return edge && m < 0.4 ? Paving.of(Blocks.SAND, EarthBlocks.SAND_SLAB.get())
-                    : patch > 0.72 ? Paving.of(EarthBlocks.TRODDEN_EARTH.get(), EarthBlocks.TRODDEN_EARTH_SLAB.get())
+            return edge && m < 0.4 || mix > 0.8 ? Paving.of(Blocks.SAND, EarthBlocks.SAND_SLAB.get())
+                    : mix < 0.25 ? Paving.of(EarthBlocks.TRODDEN_EARTH.get(), EarthBlocks.TRODDEN_EARTH_SLAB.get())
                     : Paving.of(EarthBlocks.PACKED_SAND.get(), EarthBlocks.PACKED_SAND_SLAB.get());
-        // in snow: trodden down to dark earth along the middle, packed snow at the sides
+        // in snow: trodden down to dark earth along the middle, packed snow at the sides and flecked through it
         if (under.is(Blocks.SNOW_BLOCK) || under.is(EarthBlocks.PACKED_SNOW) || under.is(Blocks.GRASS_BLOCK) && under.getValue(SnowyBlock.SNOWY))
-            return away > halfWidth(r, i) - 1.1 && m < 0.7 ? Paving.of(EarthBlocks.PACKED_SNOW.get(), EarthBlocks.PACKED_SNOW_SLAB.get())
-                    : patch > 0.6 ? Paving.of(EarthBlocks.TRODDEN_MUD.get(), EarthBlocks.TRODDEN_MUD_SLAB.get())
+            return away > halfWidth(r, i) - 1.1 && m < 0.7 || mix > 0.75 ? Paving.of(EarthBlocks.PACKED_SNOW.get(), EarthBlocks.PACKED_SNOW_SLAB.get())
+                    : mix < 0.35 ? Paving.of(EarthBlocks.TRODDEN_MUD.get(), EarthBlocks.TRODDEN_MUD_SLAB.get())
                     : Paving.of(EarthBlocks.TRODDEN_EARTH.get(), EarthBlocks.TRODDEN_EARTH_SLAB.get());
         // Worn Grass along the ragged edges, full-height earth down the middle (no Trodden Path: its fringe takes the season
         // tint and goes dark; no Dirt Path: lower than its neighbours, it gets dark edge shading)
         if (edge && m < 0.4)
             return new Paving(TrampledPaths.WORN_GRASS.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true),
                     EarthBlocks.TRODDEN_EARTH_SLAB.get().defaultBlockState());
-        double stones = clumps(x, z, 7, 3);
-        if (stones > 0.94) return Paving.of(Blocks.GRAVEL, EarthBlocks.GRAVEL_SLAB.get());
-        return patch > 0.6 ? Paving.of(EarthBlocks.TRODDEN_MUD.get(), EarthBlocks.TRODDEN_MUD_SLAB.get())
+        return mix > 0.82 ? Paving.of(Blocks.GRAVEL, EarthBlocks.GRAVEL_SLAB.get())
+                : mix > 0.62 ? Paving.of(Blocks.COARSE_DIRT, EarthBlocks.COARSE_DIRT_SLAB.get())
+                : mix < 0.3 ? Paving.of(EarthBlocks.TRODDEN_MUD.get(), EarthBlocks.TRODDEN_MUD_SLAB.get())
                 : Paving.of(EarthBlocks.TRODDEN_EARTH.get(), EarthBlocks.TRODDEN_EARTH_SLAB.get());
     }
 
