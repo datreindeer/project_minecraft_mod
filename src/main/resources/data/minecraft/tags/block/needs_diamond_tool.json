@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mechanical:meteorite"
+    "mechanical:meteorite",
+    "mechanical:emberheart_ore"
   ]
 }

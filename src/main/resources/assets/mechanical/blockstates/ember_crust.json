@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/ember_crust",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/ember_crust",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/ember_crust",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/ember_crust",
+        "y": 270
+      }
+    ]
+  }
+}

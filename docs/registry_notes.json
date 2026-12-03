@@ -11299,7 +11299,7 @@
     "text": "Seer's Eye: det slipade siarögat, en magisk ädelsten. Slipas av ett [[uncut_seers_eye]] på **Lapidary Wheel** (ingen grit). Trollkarlarnas tredje uppdrag vill ha det. Belöning: 2 Rune of Frost och 2 Gold Coin. Trollkarlar köper den (1 Gold Coin) men säljer den inte."
   },
   "emberheart": {
-    "text": "Emberheart: en hjärtformad rödorange magisk ädelsten med en glödande kärna, alltid varm. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
+    "text": "Emberheart: en hjärtformad rödorange magisk ädelsten med en glödande kärna, alltid varm. Bryts ur [[emberheart_ore]] i väggarna på en [[structure:ember_vent]] (kräver **Steel Pickaxe**, en per malm). Trollkarlar köper den men säljer den inte längre; ingen användning än."
   },
   "dawnstone": {
     "text": "Dawnstone: en klunga kristallspetsar, rosa vid foten och blekt gyllene i topparna som gryningen. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
@@ -11358,5 +11358,15 @@
   },
   "guild_master_spawn_egg": {
     "text": "Skapar en [[entity:guild_master]] (kreativt)."
+  },
+  "emberheart_ore": {
+    "text": "Emberheart Ore: mörk ventilsten med fasetterade, glödheta orange Emberheart-kristaller i en värmefläckad ring och tunna glödande sprickor (kristallerna lyser, ljus 6). Sitter i väggarna på en [[structure:ember_vent]], oftast 2 eller fler block ner. Kräver **Steel Pickaxe** eller bättre (järn och sämre bryter den utan att något faller ut). Ger 1 [[emberheart]] (Fortune hjälper inte); Silk Touch ger blocket."
+  },
+  "ember_crust": {
+    "text": "Ember Crust: svalnade basaltflak över glödande sprickor som andas (ljus 7). Kanten runt öppningen på en [[structure:ember_vent]]: rök stiger ur sprickan bredvid den. Den som står på den börjar brinna, utom när man smyger. Hacka, ger sig själv; en eld tänd ovanpå slocknar aldrig."
+  },
+  "structure:ember_vent": {
+    "text": "Ember Vent: en vulkanisk spricka i varm, torr mark: 14–22 block lång, högst ett par block bred, 10–13 block djup med väggar av Blackstone och Basalt, ådror av Magma Block och lite lava längst ner. Kanten är [[ember_crust]] som glöder, ryker och tänder eld på den som står på den; runt den svärtad mark av Basalt, Smooth Basalt och Tuff som glesnar ut i sanden, låga stänkkammar och lösa basaltstenar. I väggarna sitter [[emberheart_ore]] (oftast 4–10). Biomer: Scorched Barrens, desert, badlands (alla tre), savanna (alla tre), Ochre Badlands och Gypsum Flats; ett försök per 32×32 chunks, bara på torr, plan mark, aldrig nära byar, städer, stambyar, Ancient Oaks, Elkwight-ruiner eller Meteor Craters, och inte inom 400 block från 0,0. Syns på kartan (M) och webbkartan när man varit nära. Advancements Where the Earth Smoulders och Heart of the Fire.",
+    "icon": "mechanical:emberheart_ore"
   }
 }

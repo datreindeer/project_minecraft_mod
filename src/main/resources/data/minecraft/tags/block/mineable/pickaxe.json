@@ -688,6 +688,8 @@
     "mechanical:mossy_deep_rock_brick_wall",
     "mechanical:mossy_deep_rock_bricks",
     "mechanical:meteorite",
-    "mechanical:impactite"
+    "mechanical:impactite",
+    "mechanical:emberheart_ore",
+    "mechanical:ember_crust"
   ]
 }

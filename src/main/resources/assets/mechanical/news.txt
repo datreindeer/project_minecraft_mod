@@ -12,3 +12,4 @@ New Atlas Charm (creative for now, later a Wizard reward): worn in the Charm slo
 Meteor Craters: rare scorched bowls with a glassy Impactite rim out on open land, shown on the map once you come near; break the glowing Meteorite in the middle with a Steel Pickaxe for Starfall Shards
 Ember Enderman: a rare horned mini boss on Overworld nights; butcher it for an Uncut Seer's Eye (cut it on a Lapidary Wheel, no grit) and Superior Arcane Dust; the Runed Core now shimmers
 The Wizard Order's tasks reworked: Arcane Dust, Starfall Shards, a cut Seer's Eye and a Runed Core (rewards incl. the Atlas Charm), then join the Mage Guild for 20 gold; Wizards now sell only runes
+Ember Vents: smoking volcanic cracks in deserts, badlands, savannas and the Scorched Barrens, their glowing Ember Crust lip sets you alight unless you sneak; mine Emberheart Ore in their walls with a Steel Pickaxe for the Emberheart

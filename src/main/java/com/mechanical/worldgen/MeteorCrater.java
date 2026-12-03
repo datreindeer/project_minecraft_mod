@@ -123,7 +123,9 @@ public final class MeteorCrater extends Structure {
                     ChunkPos q = p.getPotentialStructureChunk(context.seed(), gx * s, gz * s);
                     if (Math.abs(q.x() - at.x()) > KEEP_AWAY || Math.abs(q.z() - at.z()) > KEEP_AWAY) continue;
                     // only a spot whose biome could take it counts (an Ancient Oak spot out on the steppe never grows one)
-                    var biome = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(q.getMiddleBlockX()), QuartPos.fromBlock(64),
+                    int y = context.chunkGenerator().getBaseHeight(q.getMiddleBlockX(), q.getMiddleBlockZ(), Heightmap.Types.WORLD_SURFACE_WG,
+                            context.heightAccessor(), context.randomState()); // the surface biome: at y 64 a cave biome under higher land hid it
+                    var biome = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(q.getMiddleBlockX()), QuartPos.fromBlock(y),
                             QuartPos.fromBlock(q.getMiddleBlockZ()));
                     if (set.structures().stream().anyMatch(e -> e.structure().value().biomes().contains(biome))) return true;
                 }

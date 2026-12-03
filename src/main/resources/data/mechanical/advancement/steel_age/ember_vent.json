@@ -1,0 +1,39 @@
+{
+  "parent": "mechanical:iron_age/steel_tools",
+  "criteria": {
+    "visit": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "mechanical:ember_vent"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "visit"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:emberheart_ore"
+    },
+    "title": {
+      "translate": "advancements.mechanical.steel_age.ember_vent.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.steel_age.ember_vent.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}
