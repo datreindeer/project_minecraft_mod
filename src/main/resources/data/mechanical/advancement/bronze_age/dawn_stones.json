@@ -1,0 +1,39 @@
+{
+  "parent": "mechanical:bronze_age/bronze_chisel",
+  "criteria": {
+    "visit": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "mechanical:dawn_stones"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "visit"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:sun_carved_megalith"
+    },
+    "title": {
+      "translate": "advancements.mechanical.bronze_age.dawn_stones.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.bronze_age.dawn_stones.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

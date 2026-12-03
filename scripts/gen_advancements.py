@@ -1670,6 +1670,14 @@ TABS["bronze_age"][1].extend([
      "Assemble a Bronze Chisel and right-click Stone, Stone Bricks or Sandstone with it to carve it one step further",
      has("bronze_chisel")),
 ])
+# the Dawn Stones (worldgen/DawnStones, DawnheartStone; gen_dawn_stones.py): a ring on a high summit, a Dawnstone at sunrise
+TABS["bronze_age"][1].extend([
+    ("dawn_stones", "bronze_chisel", "sun_carved_megalith", G, "Where the Sun Wakes",
+     "Find the Dawn Stones: a ring of weathered standing stones on a high mountain summit, open to the east", visit("dawn_stones")),
+    ("dawnstone", "dawn_stones", "dawnstone", C, "First Light",
+     "Be at the Dawn Stones at sunrise (05:00-07:00), when the Dawnheart Stone glows gold, and chip a Dawnstone from it with a Bronze Chisel",
+     has("dawnstone")),
+])
 
 # the Bloomery and wrought iron (Ironworking.java; gen_bloomery.py)
 TABS["bronze_age"][1].extend([

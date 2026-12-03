@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/weathered_megalith"
+      },
+      {
+        "model": "mechanical:block/weathered_megalith_b"
+      }
+    ]
+  }
+}

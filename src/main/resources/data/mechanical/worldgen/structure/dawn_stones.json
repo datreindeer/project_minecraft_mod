@@ -1,0 +1,6 @@
+{
+  "type": "mechanical:dawn_stones",
+  "biomes": "#mechanical:has_structure/dawn_stones",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

@@ -1232,6 +1232,42 @@ texturer: `scripts/gen_bronzetools_textures.py`.
   Chiseled Polished Blackstone; Nether Bricks, Quartz Block, Resin Bricks → Chiseled.
 - **Rensa gjutningar:** med mejseln i andra handen vid Whetstone slår man av gjutskägget först: en gjutning slipas på
   **2 drag** i stället för 4 (mejseln slits 1 per drag). Utan mejsel fungerar slipstenen som förut.
+- **Dawnstone:** mejseln frigör en [Dawnstone](#dawn-stones-och-dawnstone) ur Dawnheart Stone vid soluppgången.
+
+### Dawn Stones och Dawnstone
+
+Byggt v0.324.0 (`worldgen/DawnStones.java`, `worldgen/DawnheartStone.java`, `scripts/gen_dawn_stones.py`, test
+`DawnStonesTest`: `dawn_stones`, `dawnheart_harvest`).
+
+- **Strukturen `mechanical:dawn_stones`:** en ring av 7–8 megaliter (radie 6–7) på en bred, hög bergstopp. Platsen söks
+  fram i `findGenerationPoint`: tio försök (chunkens mitt och nio punkter inom ±48 block), varje klättrar till högsta punkten
+  inom ±24 block, minst **y 140**, torr; vid ringen högst 6 (i snitt 5) block under toppen, 4 block utanför högst 12, och
+  marken 20 block ut lägre åt nästan alla håll (högst tre riktningar plana, i snitt 4). Den högsta toppen som håller vinner.
+  Biomer: stony/jagged/frozen peaks, snowy slopes, meadow, windswept hills, Slate Highlands. En plats per 16×16 chunks, minst 6 isär
+  (salt 610392847; ungefär en ring inom 2–3 000 block i bergsland), inte inom 400 block från 0,0. Steg `surface_structures`, så bergsdekor och SmoothGround lämnar ringen.
+- **Toppen tillrättas, planas inte:** ringens nivå är medianen av stenarnas fötter; innanför hålls marken inom ett block
+  från den (två över i mitten), i en kant 3 block ut tillåts ett block mer per block, och kvarvarande 1-blockssteg får
+  halvsteg av toppens egen mark (slab via `SmoothGround.slab`, snölager på snö). Allt ritas av chunken där mitten ligger
+  (når som mest radie + 8 block, in i grannchunken som en trädkrona).
+- **Stenarna:** två block breda, 3–6 höga, alla fötter inom ett block från ringens nivå. Andra halvan står 1–2 lägre med
+  en sned axel (trappa); större stenar har en 2×2-fot som smalnar av (trappor). Öppen mot öster: två 6 höga portstenar
+  och en hälsten 4–5 block utanför gluggen. En lutar utåt (trappor i armbågarna), en är avbruten med toppen liggande
+  utanför, en ligger omkullfallen. Toppar raka, nötta (slab) eller snett avbrutna (stairs). De flesta har en
+  **Sun-Carved Megalith** i ögonhöjd med solen inåt. Några lösa stenar.
+- **Block:** Weathered Megalith (+ Slab, Stairs; recept 3 → 6 och trappa 6 → 4), Sun-Carved Megalith (riktad), Dawnheart
+  Stone. Megalitherna är vittrade till rundade bucklor och har ett lavlager (några stora mjuka grågröna fläckar, mest på
+  toppen och vädersidan norr/väster; blocket vrids inte) som tonas med vinterns frostfilter (`SeasonalFoliage`,
+  `SeasonLook.frost`): mattare och gråare i kyla. Bryts med hacka och ger sig själva.
+- **Dawnheart Stone:** överst på en låg sten i mitten. Blockstate `phase` = `dormant` / `lit` / `spent`; en block entity
+  sparar vilken gryning den är redo igen (`ready`) och sätter fasen var 20:e tick efter klockan
+  (`getOverworldClockTime()`). **Gryningsfönster: 05:00–07:00, klocka 23000–1000** (ungefär 3–5 riktiga minuter med årstidernas
+  dagslängd). Varje gryning har ett nummer, `floorDiv(klocka + 1000, 24000)`. Lit: ljus 13, guldstoft och gnistor, ett
+  självlysande lager: ljuset kommer inifrån, ur kristallen insatt i toppen, den huggna solen och strålarna på sidorna och
+  fogen under toppen (mörka när den sover). Gryningsljuset smälter snö av toppen. **Högerklick med Bronze Chisel** när den lyser: 1 Dawnstone,
+  1 hållbarhet, stenen blir `spent` till den **tredje gryningen** efter (`RECHARGE_DAWNS` = 3). Utan mejsel, utanför
+  gryningen eller förbrukad: ett meddelande. Kan inte brytas (hårdhet −1) och har ingen loot.
+- **Karta:** landmärket `dawn_stones` (ikon, rad i förklaringen) på kartan (M) och webbkartan när man varit nära.
+- **Advancements:** *Where the Sun Wakes* (hitta ringen) och *First Light* (få en Dawnstone), efter Stonemason.
 
 ### Vanilla
 
@@ -1242,7 +1278,8 @@ texturer: `scripts/gen_bronzetools_textures.py`.
 ### Advancements (Bronze Age-fliken, efter Bronze!)
 
 *Bronze Bucket*, *Reaper* (Bronze Sickle), *Shearer* (Bronze Shears), *Bronze
-Hook* (Bronze Hook Fishing Rod), *Fine Needlework* (Bronze Needle), *Tongs* (Bronze Tongs), *Stonemason* (Bronze Chisel).
+Hook* (Bronze Hook Fishing Rod), *Fine Needlework* (Bronze Needle), *Tongs* (Bronze Tongs), *Stonemason* (Bronze Chisel),
+*Where the Sun Wakes* (Dawn Stones), *First Light* (Dawnstone).
 
 ### Test
 

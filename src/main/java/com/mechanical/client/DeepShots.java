@@ -108,6 +108,31 @@ public final class DeepShots {
                         nearBusy = true;
                         mc.getSingleplayerServer().execute(() -> near(p[0], Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), p.length > 4 ? Float.parseFloat(p[4]) : Float.NaN));
                     }
+                    case "tpstructure" -> { // tpstructure <id> dx dy dz yaw pitch: from the middle of the nearest such structure, dy over its ground
+                        String[] p = arg.split(" ");
+                        mc.getSingleplayerServer().execute(() -> {
+                            ServerPlayer pl = player();
+                            var level = pl.level();
+                            var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, net.minecraft.resources.Identifier.parse(p[0]));
+                            var set = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(key)
+                                    .map(net.minecraft.core.HolderSet::direct).orElse(null);
+                            var found = set == null ? null : level.getChunkSource().getGenerator().findNearestMapStructure(level, set, pl.blockPosition(), 150, false);
+                            if (found == null) {
+                                result.add("no structure " + p[0] + " near " + pl.blockPosition());
+                                return;
+                            }
+                            var start = level.structureManager().getStartForStructure(found.getSecond().value(),
+                                    level.getChunk(found.getFirst()));
+                            var c = start != null && start.isValid() ? start.getBoundingBox().getCenter() : found.getFirst();
+                            level.getChunk(c);
+                            int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, c.getX(), c.getZ());
+                            result.add("structure " + p[0] + " at " + c.getX() + " " + ground + " " + c.getZ());
+                            pl.getAbilities().flying = true;
+                            pl.onUpdateAbilities();
+                            pl.teleportTo(level, c.getX() + 0.5 + Double.parseDouble(p[1]), ground + Double.parseDouble(p[2]), c.getZ() + 0.5 + Double.parseDouble(p[3]),
+                                    java.util.Set.of(), Float.parseFloat(p[4]), Float.parseFloat(p[5]), true);
+                        });
+                    }
                     case "wait" -> { wait = Integer.parseInt(arg); return; }
                     case "dark" -> CaveDarkness.harnessOff = arg.equals("off");
                     case "shot" -> { shot(mc, arg); wait = 5; return; }

@@ -11302,7 +11302,7 @@
     "text": "Emberheart: en hjärtformad rödorange magisk ädelsten med en glödande kärna, alltid varm. Bryts ur [[emberheart_ore]] i väggarna på en [[structure:ember_vent]] (kräver **Steel Pickaxe**, en per malm). Trollkarlar köper den men säljer den inte längre; ingen användning än."
   },
   "dawnstone": {
-    "text": "Dawnstone: en klunga kristallspetsar, rosa vid foten och blekt gyllene i topparna som gryningen. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
+    "text": "Dawnstone: en klunga kristallspetsar, rosa vid foten och blekt gyllene i topparna som gryningen. Huggs med Bronze Chisel ur [[dawnheart_stone]] i [[structure:dawn_stones]], bara vid soluppgången (05:00–07:00), en per tre gryningar. Trollkarlar köper den men säljer den inte längre; ingen användning än (en magisk ädelsten: väntar på den magiska mejseln)."
   },
   "nightglass": {
     "text": "Nightglass: en slipad violettsvart skärva med stjärnblänk i. Hittas i [[fulgurite]]: varje block som bryts utan Silk Touch ger 10 % chans (Fortune höjer till 14/18/25 %). Trollkarlar köper den men säljer den inte. Ingen användning än (magisk mejsel kommer)."
@@ -11380,5 +11380,24 @@
   },
   "scorched_gravel": {
     "text": "Scorched Gravel: grus med sotfläckar, runt en [[fulgurite]] i grus. Faller som grus och ger vanligt Gravel (Silk Touch ger blocket)."
+  },
+  "weathered_megalith": {
+    "text": "Weathered Megalith: gammal grå resten, vittrad till rundade bucklor, fårad av regn och full av gropar, med några stora mjuka fläckar av grågrön lav, mest på toppen och vädersidan (norr och väster). Laven blir mattare och gråare under vintern. Stenarna i [[structure:dawn_stones]] är byggda av den; bryt den med hacka för en byggsten. 3 i rad ger 6 [[weathered_megalith_slab]], trappmönster ger 4 [[weathered_megalith_stairs]]."
+  },
+  "weathered_megalith_slab": {
+    "text": "Weathered Megalith Slab: en halv [[weathered_megalith]]. Nötta toppar i [[structure:dawn_stones]]; 3 Weathered Megalith i rad ger 6."
+  },
+  "weathered_megalith_stairs": {
+    "text": "Weathered Megalith Stairs: de avbrutna, sneda topparna och armbågarna på lutande stenar i [[structure:dawn_stones]]; 6 [[weathered_megalith]] i trappmönster ger 4."
+  },
+  "sun_carved_megalith": {
+    "text": "Sun-Carved Megalith: en [[weathered_megalith]] med en nött sol huggen i ena sidan (en ring runt en skål och åtta strålar). Sitter i ögonhöjd på insidan av stenarna i [[structure:dawn_stones]]; när man ställer ut den vänder solen sig mot en. Bryts med hacka."
+  },
+  "dawnheart_stone": {
+    "text": "Dawnheart Stone: mitten av [[structure:dawn_stones]], på en låg sten. Grå, med en rökig bärnstenskristall insatt i toppen och en halv sol med strålar huggen nedför sidorna, allt mörkt medan den sover. Vid soluppgången, **05:00–07:00** (klocka 23000–1000, ungefär 3–5 riktiga minuter), vaknar den: ljuset väller upp inifrån, kristallen flammar guld och de huggna rännorna och fogarna lyser (ljuset smälter snö av toppen), den ger ljus 13 och guldstoft stiger från den. Bara då kan man högerklicka med en **Bronze Chisel** och frigöra en [[dawnstone]] (1 hållbarhet på mejseln). Sedan är den förbrukad (en rå uthuggen grop) till den tredje gryningen efter; räkningen går även när ingen är i närheten. Kan inte förstöras och ger inget."
+  },
+  "structure:dawn_stones": {
+    "text": "Dawn Stones: en ring av 7–8 två block breda stenar av [[weathered_megalith]], 3–6 höga (radie 6–7), på en bred, hög bergstopp (y 140 och uppåt, marken sluttar bort åt alla håll), öppen mot öster där solen går upp: två 6 höga portstenar på var sida om gluggen och en hälsten längre ut. De större stenarna har en förtjockad 2×2-fot som smalnar av; varje stens andra halva står ett steg lägre med en sned axel. De flesta bär en svag huggen sol ([[sun_carved_megalith]]) inåt; en lutar utåt, en har brustit med toppen liggande utanför, en ligger omkullfallen. Toppen innanför är tillrättad, inte planad: inom ett block från ringens nivå, stegen mjukade med halvsteg av toppens egen mark. I mitten ger en [[dawnheart_stone]] på en låg sten en [[dawnstone]] vid soluppgången. Ungefär en inom 2–3 000 block i bergsland: tio toppförsök per 16×16 chunks (den högsta toppen som håller vinner) i bergstoppar, sluttningar, högland och bergsängar, och inte inom 400 block från 0,0. Syns på kartan (M) och webbkartan när man varit nära. Advancements Where the Sun Wakes och First Light.",
+    "icon": "mechanical:sun_carved_megalith"
   }
 }

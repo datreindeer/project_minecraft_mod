@@ -11308,7 +11308,7 @@
     "text": "Emberheart: a heart-shaped red-orange magic gem with a hot glowing core, always warm. Mined from [[emberheart_ore]] in the walls of an [[structure:ember_vent]] (needs a **Steel Pickaxe**, one per ore). Wizards buy it but no longer sell it; no use yet."
   },
   "dawnstone": {
-    "text": "Dawnstone: a cluster of crystal points, rose at the base and pale gold at the tips like the dawn. Wizards buy it but no longer sell it; no source and no use yet (creative only)."
+    "text": "Dawnstone: a cluster of crystal points, rose at the base and pale gold at the tips like the dawn. Chipped with a Bronze Chisel from the [[dawnheart_stone]] in the [[structure:dawn_stones]], only at sunrise (05:00-07:00), one per three dawns. Wizards buy it but no longer sell it; no use yet (a magic gem: waits for the magic chisel)."
   },
   "nightglass": {
     "text": "Nightglass: a faceted violet-black shard with star glints in it. Found in [[fulgurite]]: each block broken without Silk Touch has a 10 % chance (Fortune raises it to 14/18/25 %). Wizards buy it but do not sell it. No use yet (the magic chisel is to come)."
@@ -11386,5 +11386,24 @@
   },
   "scorched_gravel": {
     "text": "Scorched Gravel: gravel with soot specks, round a [[fulgurite]] in gravel. Falls like gravel and drops plain Gravel (Silk Touch gives the block)."
+  },
+  "weathered_megalith": {
+    "text": "Weathered Megalith: old grey standing stone weathered into rounded bosses, rain-runnelled and pitted, with a few large soft crusts of grey-green lichen, most on the top and the weather side (north and west). The lichen dulls and greys through the winter. The stones of the [[structure:dawn_stones]] are built of it; mine it with a pickaxe for a building stone. 3 in a row make 6 [[weathered_megalith_slab]]s, a stair pattern 4 [[weathered_megalith_stairs]]."
+  },
+  "weathered_megalith_slab": {
+    "text": "Weathered Megalith Slab: half a [[weathered_megalith]]. Worn tops of the [[structure:dawn_stones]]; 3 Weathered Megalith in a row make 6."
+  },
+  "weathered_megalith_stairs": {
+    "text": "Weathered Megalith Stairs: the broken, slanting tops and the elbows of leaning stones in the [[structure:dawn_stones]]; 6 [[weathered_megalith]] in a stair pattern make 4."
+  },
+  "sun_carved_megalith": {
+    "text": "Sun-Carved Megalith: a [[weathered_megalith]] with a worn sun cut into one face (a ring round a cup and eight rays). Found at eye height on the inner faces of the [[structure:dawn_stones]]; placed, the sun faces you. Mine it with a pickaxe."
+  },
+  "dawnheart_stone": {
+    "text": "Dawnheart Stone: the centre of the [[structure:dawn_stones]], set on a low stone. Grey, a smoky amber crystal set into its top, a half sun and rays carved down its sides, all dark while it sleeps. At sunrise, **05:00-07:00** (clock 23000-1000, about 3-5 real minutes), it wakes: light wells up from inside, the crystal blazes gold and the carved channels and seams glow (the light melts snow off its top), it gives light 13 and gold motes rise off it. Only then does right-clicking it with a **Bronze Chisel** free one [[dawnstone]] (1 chisel durability). Then it is spent (a raw chipped hollow) until the third dawn after; the count runs even while nobody is near. Unbreakable and drops nothing."
+  },
+  "structure:dawn_stones": {
+    "text": "Dawn Stones: a ring of 7-8 two-wide [[weathered_megalith]] stones, 3-6 tall (radius 6-7), on a broad high mountain summit (y 140 and up, land falling away on every side), open to the east where the sun comes up: two 6-tall gate stones flank the gap and a heel stone stands out beyond it. The bigger stones have a thickened 2x2 foot that tapers; each slab's second half is a step lower with a slanting shoulder. Most carry a faint carved sun ([[sun_carved_megalith]]) facing in; one leans outward, one has snapped with its top lying outside it, one lies fallen. The summit inside is eased, not levelled: kept within a block of the ring's level, its steps given half steps of its own ground. In the middle a [[dawnheart_stone]] on a low stone gives a [[dawnstone]] at sunrise. About one within 2-3k blocks on mountainous land: ten summit tries per 16x16 chunks (the highest summit that passes wins) in peaks, slopes, highlands and mountain meadows, and not within 400 blocks of 0,0. Shows on the map (M) and the web map once you have been near. Advancements Where the Sun Wakes and First Light.",
+    "icon": "mechanical:sun_carved_megalith"
   }
 }

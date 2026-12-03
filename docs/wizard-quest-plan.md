@@ -5,7 +5,7 @@ is the table below; step 5 has task type FEE (paid to the Guild Master, never ha
 moved once from `wizard_quests` to `wizard_quests_v2` (`OakQuests.fromOldWizardLine`: steps 1-3 kept, anything further -> step 4).
 Membership: player attachment `mechanical:mage_guild` (`Wizards.guildMember(player)`), kept through death. Step 2's gem: Flawless
 Sapphire; step 3's gold: 2 Gold Coins. The Guild Master (`people.GuildMaster`) exists with a spawn egg only: place him in the
-capital's guild hall when the capital is built. Emberheart and Dawnstone are no longer sold and have no source now; Nightglass comes from Fulgurite (lightning on sand at night, v0.324.0).
+capital's guild hall when the capital is built. Emberheart, Dawnstone and Nightglass are no longer sold; each has its own source since v0.324.0: Emberheart Ore in Ember Vents, the Dawnheart Stone in the Dawn Stones at sunrise, Fulgurite from night lightning on sand.
 
 ## Decisions (user)
 - Wizards sell **only runes** (drop Arcane Dust, Starfall Shard, gems from `WizardGoods.SELL`); turn-in goods must be obtainable in the world.

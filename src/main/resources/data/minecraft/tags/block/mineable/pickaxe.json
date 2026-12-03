@@ -691,6 +691,10 @@
     "mechanical:impactite",
     "mechanical:emberheart_ore",
     "mechanical:ember_crust",
-    "mechanical:fulgurite"
+    "mechanical:fulgurite",
+    "mechanical:weathered_megalith",
+    "mechanical:weathered_megalith_slab",
+    "mechanical:weathered_megalith_stairs",
+    "mechanical:sun_carved_megalith"
   ]
 }

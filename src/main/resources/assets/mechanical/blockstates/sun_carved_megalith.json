@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/sun_carved_megalith"
+    },
+    "facing=east": {
+      "model": "mechanical:block/sun_carved_megalith",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/sun_carved_megalith",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/sun_carved_megalith",
+      "y": 270
+    }
+  }
+}
