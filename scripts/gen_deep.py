@@ -131,6 +131,7 @@ for k in ("temperature", "vegetation"):
 # no aquifer flooding below -80: Aquifer.computeSurfaceLevel then gives no local fluid, so only the lava sea is left
 ns["aquifers"]["fluid_level_floodedness"] = under_once(UNDERWORLD_TOP, -1.0, ns["aquifers"]["fluid_level_floodedness"])
 w(ns_path, ns)
+w(ns_path.with_name("large_biomes.json"), ns)  # Large Biomes gets the same world (docs/region-engine-plan.md decision 13)
 w(D / "mechanical/worldgen/density_function/deep/biome_depth.json",
   add(V + "overworld/depth", grad(UNDERWORLD_TOP - 10, UNDERWORLD_TOP + 8, 10.0, 0.0)))
 

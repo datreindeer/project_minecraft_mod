@@ -12,6 +12,8 @@ final class RegionMap {
     static final int BAND = 16, KEEP = BAND + 1, W = N + 2 * KEEP;
     /** Erosion margin (cells) on each side: more than a droplet's life past the kept band, so the band erodes the same
      *  in this region and in its neighbour, and the cross-fade has nothing to hide. */
+    /** Rain shadow grid step (cells). */
+    static final int RAIN = 8;
     static final int ERODE = 64, EW = N + 2 * ERODE;
     /** Droplets per cell of the eroded area. */
     static double dropsPerCell = Double.parseDouble(System.getProperty("drops", "1.5"));
@@ -52,6 +54,24 @@ final class RegionMap {
                 }
             }
         }
+        // rain shadow on a coarse grid (every RAIN cells), bilinear in between: it changes over kilometres
+        int rn = W / RAIN + 2;
+        float[] rain = new float[rn * rn];
+        for (int z = 0; z < rn; z++)
+            for (int x = 0; x < rn; x++) {
+                double bx = originX + x * RAIN * CELL, bz = originZ + z * RAIN * CELL;
+                shape.sample(bx, bz, s);
+                rain[z * rn + x] = (float) shape.rain(bx, bz, s.height);
+            }
+        for (int z = 0; z < W; z++)
+            for (int x = 0; x < W; x++) {
+                double gx = (double) x / RAIN, gz = (double) z / RAIN;
+                int ix = (int) gx, iz = (int) gz;
+                double fx = gx - ix, fz = gz - iz;
+                int i = iz * rn + ix;
+                humidity[z * W + x] += (float) ((rain[i] * (1 - fx) + rain[i + 1] * fx) * (1 - fz)
+                        + (rain[i + rn] * (1 - fx) + rain[i + rn + 1] * fx) * fz);
+            }
         long regionSeed = Simplex.mix(seed ^ Simplex.mix(rx * 0x632BE59BD9B4E019L + rz * 0x9E3779B97F4A7C15L));
         float[] pre = h.clone();
         Erosion.run(h, EW, (int) (EW * EW * drops), regionSeed);

@@ -15,7 +15,7 @@ final class WorldShape {
     static double landBias = -0.08;
 
     private final Simplex continent, warpX, warpZ, chainNoise, chainMask, chainPass, chainWarpX, chainWarpZ, peaks,
-            hills, hillDetail, plateau, temperature, humidity, variation, oceans;
+            hills, hillDetail, plateau, temperature, humidity, variation, oceans, wind;
 
     WorldShape(long seed) {
         continent = new Simplex(Simplex.mix(seed + 1));
@@ -34,6 +34,7 @@ final class WorldShape {
         humidity = new Simplex(Simplex.mix(seed + 14));
         variation = new Simplex(Simplex.mix(seed + 15));
         oceans = new Simplex(Simplex.mix(seed + 16));
+        wind = new Simplex(Simplex.mix(seed + 17));
     }
 
     /** All world-scale values at one spot. */
@@ -57,8 +58,9 @@ final class WorldShape {
         double wz = z + 3000 * warpZ.fbm(x, z, 1 / 7000.0, 3);
         // continents, plus a very large term so some parts of the world are open ocean between continents
         double c = continent.fbm(wx, wz, 1 / 18000.0, 6) + 0.22 * oceans.fbm(x, z, 1 / 80000.0, 2) - landBias;
-        double r2 = (x * x + z * z) / (3500.0 * 3500.0);
-        if (r2 < 1) c += 0.35 * (1 - r2) * (1 - r2); // always land round the spawn (plan section 5)
+        // always land round the spawn (plan section 5): at least 0.06 (well inland) out to 2.5 km, fading by 4.5 km
+        double near = 1 - smooth(2500, 4500, Math.sqrt(x * x + z * z));
+        if (near > 0) c = Math.max(c, c + (0.06 - c) * near);
         return c;
     }
 
@@ -107,8 +109,37 @@ final class WorldShape {
         if (height > SOFT_TOP) height = SOFT_TOP + TOP_ROOM * Math.tanh((height - SOFT_TOP) / TOP_ROOM);
         s.height = height;
 
-        s.temperature = 1.6 * temperature.fbm(x, z, 1 / 26000.0, 4) + 0.12 * variation.fbm(x, z, 1 / 600.0, 3);
+        s.temperature = 0.08 + 1.9 * temperature.fbm(x, z, 1 / 26000.0, 4) + 0.12 * variation.fbm(x, z, 1 / 600.0, 3);
         s.humidity = 1.6 * humidity.fbm(x + 777, z, 1 / 14000.0, 4) + 0.12 * variation.fbm(x - 5000, z, 1 / 500.0, 3);
+    }
+
+    /**
+     * Rain shadow and windward rain (plan section 4): looks upwind for ground well above this spot. Behind a chain the
+     * air has rained out (negative, down to -0.55); where the ground climbs ahead into the wind it rains more (up to
+     * +0.15). The wind turns slowly across the world.
+     */
+    double rain(double x, double z, double here) {
+        double angle = Math.PI * 2 * wind.fbm(x, z, 1 / 60000.0, 2);
+        double dx = Math.cos(angle), dz = Math.sin(angle);
+        Sample s = new Sample();
+        double shadow = 0, lift = 0;
+        for (double d : new double[] {500, 1100, 1900, 3000}) {
+            sample(x - dx * d, z - dz * d, s);
+            shadow = Math.max(shadow, (s.height - Math.max(here, SEA) - 30) / 140 * (1 - d / 4200));
+        }
+        sample(x + dx * 600, z + dz * 600, s);
+        lift = (s.height - Math.max(here, SEA)) / 120;
+        return -0.55 * Math.max(0, Math.min(1, shadow)) + 0.15 * Math.max(0, Math.min(1, lift));
+    }
+
+    /** The sign of vanilla's weirdness (it picks the variant biomes) in patches of a few kilometres. */
+    double weirdSign(double x, double z) {
+        return variation.fbm(x + 91300, z, 1 / 7000.0, 3) >= 0 ? 1 : -1;
+    }
+
+    /** Noise about -1..1 over a kilometre or so, for wandering edges. */
+    double edgeNoise(double x, double z) {
+        return variation.fbm(x - 40000, z + 12000, 1 / 1400.0, 3) * 1.6;
     }
 
     static double smooth(double a, double b, double v) {

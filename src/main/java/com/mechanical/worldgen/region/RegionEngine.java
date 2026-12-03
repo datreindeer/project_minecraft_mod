@@ -73,6 +73,20 @@ public final class RegionEngine {
 
     /** The value of a field at a block position, blended across region borders. */
     public float get(Field field, double x, double z) {
+        RouterValues.Column c = new RouterValues.Column();
+        column(x, z, c);
+        return switch (field) {
+            case HEIGHT -> c.height;
+            case MOUNTAIN -> c.mountain;
+            case COAST -> c.coast;
+            case HILLS -> c.hills;
+            case TEMPERATURE -> c.temperature;
+            case HUMIDITY -> c.humidity;
+        };
+    }
+
+    /** Every field of one column at once, blended across region borders: up to four regions near a corner. */
+    void column(double x, double z, RouterValues.Column out) {
         double band = RegionMap.BAND * RegionMap.CELL;
         int rx = Math.floorDiv((int) Math.floor(x), RegionMap.SIZE), rz = Math.floorDiv((int) Math.floor(z), RegionMap.SIZE);
         double ux = x - rx * (double) RegionMap.SIZE, uz = z - rz * (double) RegionMap.SIZE;
@@ -84,25 +98,25 @@ public final class RegionEngine {
         if (uz < band) { nz = -1; wz = blend(0.5 + uz / (2 * band)); }
         else if (uz > RegionMap.SIZE - band) { nz = 1; wz = blend(0.5 + (RegionMap.SIZE - uz) / (2 * band)); }
 
-        double v = wx * wz * value(region(rx, rz), field, x, z);
-        if (nx != 0) v += (1 - wx) * wz * value(region(rx + nx, rz), field, x, z);
-        if (nz != 0) v += wx * (1 - wz) * value(region(rx, rz + nz), field, x, z);
-        if (nx != 0 && nz != 0) v += (1 - wx) * (1 - wz) * value(region(rx + nx, rz + nz), field, x, z);
-        return (float) v;
+        out.height = out.mountain = out.coast = out.hills = out.temperature = out.humidity = 0;
+        add(out, region(rx, rz), x, z, wx * wz);
+        if (nx != 0) add(out, region(rx + nx, rz), x, z, (1 - wx) * wz);
+        if (nz != 0) add(out, region(rx, rz + nz), x, z, wx * (1 - wz));
+        if (nx != 0 && nz != 0) add(out, region(rx + nx, rz + nz), x, z, (1 - wx) * (1 - wz));
+        out.x = x;
+        out.z = z;
+    }
+
+    private static void add(RouterValues.Column out, RegionMap m, double x, double z, double w) {
+        out.height += (float) (w * m.at(m.height, x, z));
+        out.mountain += (float) (w * m.at(m.mountain, x, z));
+        out.coast += (float) (w * m.at(m.coast, x, z));
+        out.hills += (float) (w * m.at(m.hills, x, z));
+        out.temperature += (float) (w * m.at(m.temperature, x, z));
+        out.humidity += (float) (w * m.at(m.humidity, x, z));
     }
 
     private static double blend(double t) {
         return t * t * (3 - 2 * t);
-    }
-
-    private static float value(RegionMap m, Field f, double x, double z) {
-        return m.at(switch (f) {
-            case HEIGHT -> m.height;
-            case MOUNTAIN -> m.mountain;
-            case COAST -> m.coast;
-            case HILLS -> m.hills;
-            case TEMPERATURE -> m.temperature;
-            case HUMIDITY -> m.humidity;
-        }, x, z);
     }
 }
