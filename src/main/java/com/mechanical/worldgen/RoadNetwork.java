@@ -909,9 +909,12 @@ final class RoadNetwork {
             if (columns.size() > 200_000) columns.clear(); // shortcut: crude bound, a column is measured the same again
             columns.put(column, known = walk(bx, bz) - 1);
         }
-        int ground = known, sea = world.gen.getSeaLevel() - 1; // the terrain's only open water is the sea's
+        int ground = known, sea = world.gen.getSeaLevel() - 1;
         floor[k] = ground;
         water[k] = ground < sea ? sea : StoneBridge.DRY;
+        // the noise leaves river channels dry (RiverWater fills them later): ask the engine where their water will stand
+        int[] w = new int[2];
+        if (water[k] == StoneBridge.DRY && rivers.water(bx, bz, w)) water[k] = w[0];
         measured[k] = true;
     }
 
@@ -970,7 +973,7 @@ final class RoadNetwork {
             int[] profile = new int[m];
             for (int k = 0; k < m; k++) profile[k] = floor[reversed ? u1 - k : u0 + k];
             // an abutment the coarse map took for dry land may stand in the water: its deck still starts above it
-            int dry = world.gen.getSeaLevel();
+            int dry = Math.max(world.gen.getSeaLevel(), level == StoneBridge.DRY ? 0 : level + 1);
             profile[0] = Math.max(profile[0], dry);
             profile[m - 1] = Math.max(profile[m - 1], dry);
             if (Math.abs(profile[0] - profile[m - 1]) > (m - 1) / 2) continue;
