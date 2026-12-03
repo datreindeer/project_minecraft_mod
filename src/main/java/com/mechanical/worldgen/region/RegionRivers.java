@@ -123,6 +123,7 @@ final class RegionRivers {
             double bed = hit.level - hit.depth * (1 - (1 - inner) * (1 - inner));
             return Math.min(h, bed - 0.5);
         }
+        if (hit.level <= WorldShape.SEA) return h; // the sea holds it: no banks out on the sea floor
         double bank = 4 + hit.width * 0.5;
         if (hit.dist < bank) return Math.max(hit.level + 1, Math.min(h, hit.level + 1 + hit.dist * 0.9));
         return h;

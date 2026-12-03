@@ -21,6 +21,8 @@ public final class RouterValues {
         double x = Double.NaN, z = Double.NaN;
         RegionEngine engine;
         float height, mountain, coast, hills, temperature, humidity;
+        /** The height before the river channel and its banks were carved. */
+        float ground;
         final RegionRivers.Hit river = new RegionRivers.Hit();
     }
 

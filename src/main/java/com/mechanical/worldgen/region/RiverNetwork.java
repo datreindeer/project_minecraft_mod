@@ -11,8 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * -block cells over the smooth drainage height ({@link WorldShape#drainHeight}): each cell drains to its lowest
  * neighbour, or over a low pass out of a sink (a lake). That rule is local, so the network is seamless and paths that
  * meet merge by themselves. Sources sit on a jittered grid in wet, raised land; each is traced downhill for at most
- * {@link #MAX_STEPS} cells. A cell's river size is the number of sources whose paths pass it; its water level is fixed
- * from the sea upstream (never rising downstream, in whole blocks), so rivers are flat stretches with rapids and falls.
+ * {@link #MAX_STEPS} cells. A cell's river size is the number of sources whose paths pass it; its water level is the
+ * lowest ground passed since the source (never rising downstream, in whole blocks), so rivers are flat stretches with
+ * rapids and falls, and bumps on the way are cut through as gorges rather than damming the water up.
  */
 final class RiverNetwork {
     static final int CELL = 64, TILE = 128, MAX_STEPS = 400, SOURCE_STEP = 6;
@@ -27,6 +28,7 @@ final class RiverNetwork {
     private final Simplex meander;
     private final Map<Long, float[]> heightTiles = new ConcurrentHashMap<>();
     private final Map<Long, long[][]> pathTiles = new ConcurrentHashMap<>();
+    private final Map<Long, Integer> groundLevels = new ConcurrentHashMap<>();
 
     RiverNetwork(WorldShape shape, long seed) {
         this.shape = shape;
@@ -148,23 +150,35 @@ final class RiverNetwork {
         int c0x = Math.floorDiv(minX - margin, CELL) - 1, c1x = Math.floorDiv(maxX + margin, CELL) + 1;
         int c0z = Math.floorDiv(minZ - margin, CELL) - 1, c1z = Math.floorDiv(maxZ + margin, CELL) + 1;
         Map<Long, Integer> count = new HashMap<>();
+        // water level: the lowest ground the river has passed since its source (never rising downstream; the valley
+        // cut digs through bumps below it), the lowest over every path through a cell
+        Map<Long, Integer> levels = new HashMap<>();
         for (int tz = t0z; tz <= t1z; tz++)
             for (int tx = t0x; tx <= t1x; tx++)
-                for (long[] path : pathsCapped(tx, tz))
+                for (long[] path : pathsCapped(tx, tz)) {
+                    int last = -1;
                     for (int i = 0; i < path.length; i++) {
                         int x = kx(path[i]), z = kz(path[i]);
                         // the step into the box counts too, so segments crossing its edge are kept
                         boolean in = x >= c0x && x <= c1x && z >= c0z && z <= c1z;
                         boolean nextIn = i + 1 < path.length && kx(path[i + 1]) >= c0x && kx(path[i + 1]) <= c1x
                                 && kz(path[i + 1]) >= c0z && kz(path[i + 1]) <= c1z;
-                        if (in || nextIn) count.merge(path[i], 1, Integer::sum);
+                        if (in || nextIn) {
+                            count.merge(path[i], 1, Integer::sum);
+                            last = i;
+                        }
                     }
-        Map<Long, Integer> levels = new HashMap<>();
+                    int run = Integer.MAX_VALUE;
+                    for (int i = 0; i <= Math.min(last + 1, path.length - 1) && last >= 0; i++) {
+                        run = Math.min(run, groundLevel(path[i]));
+                        levels.merge(path[i], run, Math::min);
+                    }
+                }
         RegionRivers r = new RegionRivers(meander);
         for (Map.Entry<Long, Integer> e : count.entrySet()) {
             long c = e.getKey();
             long d = down(kx(c), kz(c));
-            int lc = level(c, levels);
+            int lc = levels.get(c);
             boolean sea = kx(d) == SEA_CELL;
             double x1, z1;
             int ld;
@@ -183,7 +197,8 @@ final class RiverNetwork {
             } else {
                 x1 = centreX(kx(d), kz(d));
                 z1 = centreZ(kx(d), kz(d));
-                ld = level(d, levels);
+                // a pass out of a lake, or a cell past the box's paths: never above this one
+                ld = Math.min(lc, levels.getOrDefault(d, lc));
             }
             boolean sink = d == c || Math.abs(kx(d) - kx(c)) > 1 || Math.abs(kz(d) - kz(c)) > 1;
             r.add(centreX(kx(c), kz(c)), centreZ(kx(c), kz(c)), x1, z1, lc, ld, e.getValue(), sink);
@@ -206,33 +221,27 @@ final class RiverNetwork {
         return best;
     }
 
-    /** Water level of a river cell: from the sea upstream, never lower than downstream, BANK below the full ground. */
-    int level(long c, Map<Long, Integer> memo) {
-        Integer known = memo.get(c);
+    /** BANK below the lowest ground along the stretch from this cell's centre to the next one's, so a dip on the way
+     *  never leaves the water standing above the land (the valley cut handles the bumps). */
+    private int groundLevel(long c) {
+        Integer known = groundLevels.get(c);
         if (known != null) return known;
-        List<Long> chain = new ArrayList<>();
-        java.util.HashSet<Long> seen = new java.util.HashSet<>();
-        long cur = c;
-        int base;
-        while (true) {
-            Integer m = memo.get(cur);
-            if (m != null) { base = m; break; }
-            if (!seen.add(cur) || chain.size() > 4000) { base = groundLevel(cur); break; }
-            chain.add(cur);
-            long d = down(kx(cur), kz(cur));
-            if (kx(d) == SEA_CELL) { base = WorldShape.SEA; break; }
-            if (d == cur) { base = groundLevel(cur); break; }
-            cur = d;
-        }
-        for (int i = chain.size() - 1; i >= 0; i--) {
-            base = Math.max(base, groundLevel(chain.get(i)));
-            memo.put(chain.get(i), base);
-        }
-        return memo.get(c);
+        if (groundLevels.size() > 400_000) groundLevels.clear(); // shortcut: crude cap, recomputed on demand
+        int v = computeGroundLevel(c);
+        groundLevels.put(c, v);
+        return v;
     }
 
-    private int groundLevel(long c) {
+    private int computeGroundLevel(long c) {
         double x = centreX(kx(c), kz(c)), z = centreZ(kx(c), kz(c));
-        return (int) Math.floor(Math.max(WorldShape.SEA, shape.groundHeight(x, z) - BANK));
+        long d = down(kx(c), kz(c));
+        double tx = x, tz = z;
+        if (kx(d) != SEA_CELL && d != c && Math.abs(kx(d) - kx(c)) <= 1 && Math.abs(kz(d) - kz(c)) <= 1) {
+            tx = centreX(kx(d), kz(d));
+            tz = centreZ(kx(d), kz(d));
+        }
+        double low = Double.MAX_VALUE;
+        for (int i = 0; i <= 4; i++) low = Math.min(low, shape.groundHeight(x + (tx - x) * i / 4, z + (tz - z) * i / 4));
+        return (int) Math.floor(Math.max(WorldShape.SEA, low - BANK));
     }
 }

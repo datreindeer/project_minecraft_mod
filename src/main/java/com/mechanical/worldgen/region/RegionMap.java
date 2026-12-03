@@ -40,7 +40,7 @@ final class RegionMap {
         int reach = (int) RegionRivers.REACH + ERODE * CELL;
         rivers = network.near(rx * SIZE, rz * SIZE, rx * SIZE + SIZE, rz * SIZE + SIZE, reach);
         RegionRivers.Hit hit = new RegionRivers.Hit();
-        float[] h = new float[EW * EW], cut = new float[EW * EW];
+        float[] h = new float[EW * EW], cut = new float[EW * EW], riverFloor = new float[EW * EW];
         WorldShape.Sample s = new WorldShape.Sample();
         int off = ERODE - KEEP;
         for (int z = 0; z < EW; z++) {
@@ -51,6 +51,9 @@ final class RegionMap {
                     rivers.nearest(ex0 + x * CELL, ez0 + z * CELL, hit);
                     ground = RegionRivers.valley(ground, hit, s.mountain);
                 }
+                // erosion may not dig the valley floor below the river's water, or the water would hang in the air
+                riverFloor[z * EW + x] = rivers.isEmpty() || hit.dist == Double.MAX_VALUE ? Float.NEGATIVE_INFINITY
+                        : (float) ((hit.level + 1 - Math.max(0, hit.dist - 12) * 0.8) / CELL);
                 h[z * EW + x] = (float) (ground / CELL);
                 // how deep erosion may cut here (blocks): a little in the lowland, deep gullies in the mountains
                 cut[z * EW + x] = (float) ((1 + 5 * s.hills * s.hills + 45 * s.mountain) / CELL);
@@ -90,6 +93,7 @@ final class RegionMap {
         for (int i = 0; i < h.length; i++) {
             float floor = pre[i] - cut[i];
             if (pre[i] > sea) floor = Math.max(floor, Math.min(pre[i], sea)); // no puddles dug below the sea in dry land
+            floor = Math.max(floor, Math.min(pre[i], riverFloor[i]));
             h[i] = Math.max(h[i], floor);
             h[i] = Math.min(h[i], pre[i] + 6f / CELL + cut[i] * 0.5f); // sediment fans, not mounds
         }

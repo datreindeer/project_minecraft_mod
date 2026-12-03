@@ -108,6 +108,7 @@ public final class RegionEngine {
         if (nx != 0 && nz != 0) add(out, region(rx + nx, rz + nz), x, z, (1 - wx) * (1 - wz));
         // the river channel at full resolution, from this region's rivers (they cover its kept band too)
         own.rivers.nearest(x, z, out.river);
+        out.ground = out.height;
         out.height = (float) RegionRivers.channel(out.height, out.river);
         out.x = x;
         out.z = z;
