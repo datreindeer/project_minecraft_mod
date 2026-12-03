@@ -115,6 +115,10 @@ def fulgurite(seed, forks=None, ground="sand"):
                 c = sorted(CRUST, key=sum)[min(4, max(0, int(v * 5)))]
                 if near(x, y, 1):
                     c = tuple(int(q * 0.78) for q in c)  # browned by the heat
+                edge = min(x, y, N - 1 - x, N - 1 - y)
+                if edge < 3:  # sooted toward the border, to meet the heavy scorch ring round the glass
+                    f = 1 - (0.2 - 0.065 * edge) * r.uniform(0.7, 1.0)
+                    c = tuple(int(q * f) for q in c)
             img.putpixel((x, y), c + (255,))
 
     # a few gas bubbles in the crust (dark pit, lit lower rim) and star glints in the glass
@@ -169,7 +173,7 @@ def scorched(base, seed, heavy=False):
                 fall = 0.08 + 0.92 * min(1.0, edge / 4.5) ** 1.3  # fades out at the border, so the tile never shows its square
             v = (0.55 + 0.45 * smooth(x, y) if heavy else min(1.0, max(0.0, smooth(x, y) - 0.3) / 0.45)) * fall  # only the upper part of the field burns: open patches
             heat[x, y] = v
-            k = (0.42 if heavy else 0.55) * v
+            k = (0.33 if heavy else 0.55) * v  # the heavy ring's peak kept below the glass crust's sooted border
             px = img.getpixel((x, y))
             c = tuple(int(px[i] * (1 - k) + soot[i] * k) for i in range(3))
             if v > 0.45 and r.random() < 0.10:
