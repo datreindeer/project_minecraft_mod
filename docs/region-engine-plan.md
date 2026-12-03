@@ -94,6 +94,7 @@ förväg på en egen tråd när en spelare närmar sig (som `RoadPrewarm`), elle
 
 - **Temperatur:** ett mycket storskaligt brus (zoner på tiotals km) minus en sänkning med höjden. Därför blir det snö
   på höga berg även i tempererat land.
+- **Inga breddgrader:** zonerna är slumpade, så det är lika långt till snö och öken åt alla håll.
 - **Fukt:** avtar med avståndet till havet, ökar längs floder och sjöar och sjunker kraftigt bakom bergskedjor
   (regnskugga, med vinden från ett håll per region). Öknar, Gypsum Flats och Mammoth Steppe hamnar i inlandet bakom
   bergen. Willow Fen, Reed Delta och Peat Bog hamnar vid mynningar och i sänkor.
@@ -153,8 +154,21 @@ världen skapas en gång med den färdiga motorn.
 2. **Biomstorlek:** 4× Large Biomes (regioner på 5–10 km).
 3. **Omfattning:** hela regionmotorn: kontinenter, klimat, bergskedjor, erosion och floder.
 4. **Gamla världar** behöver inte fungera.
+5. **Världen är oändlig**, utan kant och utan ring av hav.
+6. **Klimatet** kommer i slumpade zoner utan riktning (inga breddgrader).
+7. **Mest land:** ungefär 35 % hav. Kontinenter på tiotals km med inlandshav, sjöar och skärgårdar.
+8. **Berg:** få men enorma. Kedjor på 10–30 km med toppar på y 280–295, pass och dalar, och stora slätter och kullar
+   mellan kedjorna.
+9. **Vatten på land:** ett rikt nät. En flod, bäckar och sjöar inom ett par km nästan överallt utom i ökenland.
+10. **Variation inuti biomerna:** gläntor i skogen, dungar på slätten, kärr i sänkor och kala toppar. Det görs med ett
+    klimatbrus i mellanskala (några hundra block) ovanpå de stora zonerna och med dekoration som läser kartan (sänka,
+    flodnära, topp).
+11. **Strukturer** ska vara lika täta per km² som i dag, men placeras naturligt: i dalar, vid floder och på kusten.
+12. **Hastighet:** kvaliteten går först. Erosionen behålls, och regioner räknas i förväg på en egen tråd när spelare
+    närmar sig. Den första chunken i en ny region får dröja lite.
+13. **Världstyp:** en ny värld skapas som **Default**. Large Biomes pekas om till samma motor
+    (`noise_settings/large_biomes.json` får samma router), så att valet inte spelar någon roll.
 
 ## Öppna frågor
 
-- Ska världen ha en gräns (till exempel en ring av hav) eller fortsätta oändligt? Regionmotorn fungerar med båda.
-- Var går vindriktningen för regnskugga: samma i hela världen, eller olika per region?
+- Vindriktning för regnskugga: Claude väljer en riktning per region ur världskartan, som går att ändra efter bilderna.
