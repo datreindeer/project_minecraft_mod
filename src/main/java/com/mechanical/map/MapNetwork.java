@@ -205,7 +205,9 @@ public final class MapNetwork {
 
     static String features(MinecraftServer server, UUID viewer) {
         Clans.Clan clan = Clans.get(server).clanOf(viewer);
-        String json = Snapshot.map(server, new Snapshot.Seen(ExploredMap.get(server).seen(ExploredMap.group(server, viewer)), clan == null ? null : clan.id()));
+        var group = ExploredMap.group(server, viewer);
+        String json = Snapshot.map(server, new Snapshot.Seen(ExploredMap.get(server).seen(group), ExploredMap.walked(server).seen(group),
+                clan == null ? null : clan.id()));
         ServerPlayer player = server.getPlayerList().getPlayer(viewer);
         json = Areas.withAreas(server, viewer, json);
         return player != null && wearsAmulet(player) ? withStones(server, player, json) : json;

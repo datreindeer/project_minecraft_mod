@@ -17,7 +17,7 @@ public class CalendarHud implements GuiLayer {
     @Override
     public void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.gui.hud.isHidden() || mc.getDebugOverlay().showDebugScreen() || !mc.level.dimensionType().hasSkyLight()
+        if (mc.level == null || mc.gui.hud.isHidden() || mc.debugEntries.isOverlayVisible() || !mc.level.dimensionType().hasSkyLight()
                 || mc.level.dimension() == com.mechanical.rift.Rift.LEVEL) return; // no days pass in the Rift
         long clock = mc.level.getOverworldClockTime();
         graphics.text(mc.font, Calendar.describe(clock), 4, 4, SEASON_COLOURS[Calendar.season(clock)], true);

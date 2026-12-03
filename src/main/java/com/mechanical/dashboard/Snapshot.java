@@ -350,8 +350,13 @@ public final class Snapshot {
         return f;
     }
 
-    /** What a player may see on the in-game map: the chunks their group explored, and their own tribe (null without one), shown whole. */
-    public record Seen(LongPredicate chunk, UUID clan) {
+    /** What a player may see on the in-game map: the chunks their group explored, other tribes only once the group has walked
+     * on their land ({@code walked}), and their own tribe (null without one), shown whole. */
+    public record Seen(LongPredicate chunk, LongPredicate walked, UUID clan) {
+        boolean been(Set<Long> land) {
+            return land.stream().anyMatch(walked::test);
+        }
+
         boolean at(int x, int z) {
             return chunk.test(ChunkPos.pack(x >> 4, z >> 4));
         }
@@ -392,6 +397,7 @@ public final class Snapshot {
         OUTLINES.keySet().removeIf(id -> clans.all().stream().noneMatch(c -> c.id().equals(id)));
         for (Clans.Clan c : clans.all()) {
             boolean own = seen == null || c.id().equals(seen.clan);
+            if (!own && !seen.been(c.territory())) continue;
             c.pit().filter(g -> g.dimension().equals(overworld.dimension()) && (own || seen.at(g.pos().getX(), g.pos().getZ()))).ifPresent(g -> {
                 pits.add(g.pos());
                 fires.add(fire(g.pos().getX(), g.pos().getZ(), c.isBigPit(server) ? "big_fire_pit" : "fire_pit", c.id()));
@@ -436,7 +442,7 @@ public final class Snapshot {
         for (AgeRebuild.Village v : AgeRebuild.Villages.get(overworld).villages) {
             int vr = villageRadius(Neighbours.get(overworld), v) + 2;
             Set<Long> land = seen == null ? null : seen.of(circle(v.centre, vr));
-            if (land != null && land.isEmpty()) continue;
+            if (land != null && (land.isEmpty() || !seen.been(circle(v.centre, vr)))) continue;
             Tribe t = Tribe.of(v.tribe);
             JsonObject j = new JsonObject();
             j.addProperty("id", "npc:" + (seen == null ? v.centre.asLong() : npc.size())); // the centre may be unexplored: never in a player's id
@@ -451,7 +457,7 @@ public final class Snapshot {
             if (Settlements.isVillage(s)) continue; // drawn with the villages
             int r = Settlements.radius(s) + 2;
             Set<Long> land = seen == null ? null : seen.of(circle(s.centre, r));
-            if (land != null && land.isEmpty()) continue;
+            if (land != null && (land.isEmpty() || !seen.been(circle(s.centre, r)))) continue;
             Tribe t = Tribe.of(s.tribe);
             JsonObject j = new JsonObject();
             j.addProperty("id", "camp:" + (seen == null ? s.centre.asLong() : npc.size())); // the centre may be unexplored: never in a player's id
@@ -465,6 +471,7 @@ public final class Snapshot {
         JsonArray landmarks = new JsonArray();
         for (Landmarks.Mark m : Landmarks.get(overworld).all()) {
             if (seen != null && !seen.at(m.x(), m.z())) continue;
+            if (seen != null && m.kind().equals("tribe_village") && !seen.been(circle(new BlockPos(m.x(), 0, m.z()), TribeVillageStructure.WALL_R + 2))) continue;
             JsonObject j = new JsonObject();
             j.addProperty("kind", m.kind());
             j.addProperty("x", m.x());

@@ -61,7 +61,7 @@ public final class Minimap {
 
     private static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (map == null || mc.gui.hud.isHidden() || mc.getDebugOverlay().showDebugScreen()) return;
+        if (map == null || mc.gui.hud.isHidden() || mc.debugEntries.isOverlayVisible()) return;
         map.extractMini(g, g.guiWidth() - SIZE - EDGE, top(mc), SIZE, delta.getGameTimeDeltaPartialTick(false));
     }
 
