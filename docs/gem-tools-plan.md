@@ -14,7 +14,7 @@ Built in v0.314.0 as proposed below (table with exact values in docs/ages/02-bro
 | 2 Uncommon | Topaz, Jade, Opal, Turquoise, Rose Quartz, Citrine, Smoky Quartz, Aquamarine, Celestine, Amethyst | one biome or cave type |
 | 3 Rare | Sapphire, Peridot, Fluorite, Tourmaline, Bloodstone, Emerald | narrow biome or deep (y < 0), Bronze Pickaxe |
 | 4 Very rare | Ruby, Diamond, Moonstone | deep deepslate / deep dark |
-| Magic | Bleedstone, Duskglass, Grave Onyx, Eyestone (the Rift); the Wizards' stones Seer's Eye, Emberheart, Dawnstone, Nightglass, Starfall Shard (MagicGoods) | need the magic chisel |
+| Magic | Bleedstone, Duskglass, Grave Onyx, Eyestone (the Rift); the Wizards' stones Seer's Eye, Emberheart, Dawnstone, Nightglass, Starfall Shard (MagicGoods) | need the magic chisel; Starfall Shards come from Meteor Craters, Emberhearts from Ember Vents (both steel pickaxe) |
 
 Strength by tier: tier 1 a small stat, tier 2 a bigger stat, tier 3 a stat plus a small effect or a clear unique effect,
 tier 4 a strong unique effect.
@@ -54,7 +54,7 @@ tier 4 a strong unique effect.
 | Grave Onyx | Magic | (with the magic chisel) |
 | Eyestone | Magic | (with the magic chisel) |
 | Seer's Eye | Magic (Wizard) | (with the magic chisel) e.g. shows ores / hidden things near the tool |
-| Emberheart | Magic (Wizard) | (with the magic chisel) e.g. sets mobs alight on hit, smelts mined ore |
+| Emberheart | Magic (Wizard; source: Emberheart Ore in Ember Vents, steel pickaxe, v0.324.0) | (with the magic chisel) e.g. sets mobs alight on hit, smelts mined ore |
 | Dawnstone | Magic (Wizard) | (with the magic chisel) e.g. strong light, harms undead and darkness beings |
 | Nightglass | Magic (Wizard) | (with the magic chisel) e.g. night vision in caves while held |
 | Starfall Shard | Magic (Wizard) | (with the magic chisel) e.g. small chance of a falling-star strike on hit |

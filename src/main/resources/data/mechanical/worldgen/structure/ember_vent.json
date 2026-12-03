@@ -1,0 +1,6 @@
+{
+  "type": "mechanical:ember_vent",
+  "biomes": "#mechanical:has_structure/ember_vent",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

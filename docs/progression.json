@@ -1518,6 +1518,21 @@
           "sv": "Ute på öppen, plan mark (slätter, stäpp, öken, savann, tundra), långt från byar, ligger sällsynta **Meteor Craters**: en nedbränd skål med en upphöjd kant av glasig [[impactite]] och strålar av utkastad sten. De syns på kartan när du varit nära. Mitt i ligger en halvt begravd [[meteorite]]: bryt den med en **Steel Pickaxe** (järn räcker inte, då faller inget ut) för 1–2 [[starfall_shard]] per block, fler med Fortune. Trollkarlsorden vill ha 8 Starfall Shards för sin andra uppgift.",
           "en": "Out on open, level land (plains, steppe, desert, savanna, tundra), far from villages, lie rare **Meteor Craters**: a scorched bowl with a raised rim of glassy [[impactite]] and rays of thrown rock. They show on the map once you have been near. A half-buried [[meteorite]] lies in the middle: break it with a **Steel Pickaxe** (iron is not enough: nothing drops) for 1-2 [[starfall_shard]]s a block, more with Fortune. The Wizard Order wants 8 Starfall Shards for its second task."
         }
+      },
+      {
+        "title": {
+          "sv": "Ember Vent och Emberheart",
+          "en": "Ember Vents and the Emberheart"
+        },
+        "items": [
+          "emberheart_ore",
+          "ember_crust",
+          "emberheart"
+        ],
+        "text": {
+          "sv": "I varm, torr mark (öken, badlands, savann, Scorched Barrens), långt från byar, öppnar sig ibland en **Ember Vent**: en rykande spricka med svärtad basaltmark runt omkring och lava längst ner. Kanten är glödande [[ember_crust]] som tänder eld på dig om du inte smyger. Ventilerna syns på kartan när du varit nära. I sprickans väggar sitter [[emberheart_ore]]: bryt den med en **Steel Pickaxe** (järn räcker inte, då faller inget ut) för en [[emberheart]], den enda källan till trollkarlarnas eldsten.",
+          "en": "In hot, dry land (desert, badlands, savanna, the Scorched Barrens), far from villages, an **Ember Vent** now and then splits the ground: a smoking crack with blackened basalt round it and lava at the bottom. Its lip is glowing [[ember_crust]] that sets you alight unless you sneak. Vents show on the map once you have been near. [[emberheart_ore]] sits in the crack's walls: break it with a **Steel Pickaxe** (iron is not enough: nothing drops) for an [[emberheart]], the only source of the Wizards' fire stone."
+        }
       }
     ]
   },

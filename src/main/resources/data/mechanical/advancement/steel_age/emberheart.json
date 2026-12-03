@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:steel_age/ember_vent",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:emberheart"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:emberheart"
+    },
+    "title": {
+      "translate": "advancements.mechanical.steel_age.emberheart.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.steel_age.emberheart.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

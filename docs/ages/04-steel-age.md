@@ -410,3 +410,35 @@ blåst), **White Heat** (1450°). Test: `high_furnace_shape`, `high_furnace_heat
   (challenge: få en Starfall Shard).
 - Test `meteorite_mining` (järnhacka: inget; stålhacka: 1–2 skärvor) och `meteor_crater` (skål, kant, Impactite och
   meteorit byggs).
+
+## 9. Ember Vent och Emberheart (byggt v0.324.0)
+
+- **Ember Vent** (struktur `mechanical:ember_vent`, `worldgen/EmberVent.java`, `scripts/gen_ember_vent.py`): en vulkanisk
+  spricka i varm, torr mark, 14–22 block lång och högst ett par block bred, som slingrar sig och smalnar av mot ändarna.
+  Den går 10–13 block ner; väggarna (Blackstone, Basalt, Smooth Basalt i fläckar, ådror av Magma Block som blir fler
+  ju djupare man kommer) drar ihop sig och blir taggiga mot botten, där det ligger Magma Block och lite lava (lavan är
+  innesluten: två block bergfoder runt hela sprickan, så den aldrig rinner ut i en grotta). Kanten runt öppningen är
+  **Ember Crust**, två block djupt så den syns från insidan också. Runt sprickan: svärtad mark av Basalt, Smooth Basalt
+  och Blackstone närmast, sedan Tuff, Smooth Basalt och Gravel i fläckar som glesnar ut i markens eget ytblock, låga
+  stänkkammar (1–2 block Basalt/Blackstone) här och där längs sprickan, lösa basaltstenar och enstaka block. Kaktusar,
+  döda buskar och gräs på förklädet är bortbrända; hålrum under den svärtade marken packas med Tuff.
+- **Placering:** random_spread, spacing 32 / separation 12, bara på torr, plan mark (±3 längs sprickan, ±5 under
+  förklädet), marknivå 66 eller högre. Biomer: Scorched Barrens, desert, badlands, eroded badlands, wooded badlands,
+  savanna, savanna plateau, windswept savanna, Ochre Badlands, Gypsum Flats. Aldrig inom 10 chunks från byar/städer
+  (exclusion zone mot `minecraft:villages`), inom 10 chunks från stambyar, Ancient Oaks, Elkwight-ruiner och Meteor
+  Craters, eller inom 400 block från 0,0. `/locate structure mechanical:ember_vent`.
+- **Kartan:** en plats (`ember_vent`) som Meteor Crater: syns på kartan (M) och webbkartan när den ligger i utforskad
+  mark. Ikon: svärtad mark med en glödande sicksackspricka och rök som stiger; egen rad i förklaringen ("Ember Vents").
+- **Emberheart Ore** (block): mörk ventilsten med fasetterade glödheta Emberheart-kristaller (de lyser, ljus 5). Sitter
+  i sprickans väggar, 2 block eller mer under kanten och ovanför lavan, oftast 4–10 per spricka. Kräver **Steel
+  Pickaxe** eller bättre (`#minecraft:needs_diamond_tool`); järn och sämre bryter den utan att något faller ut. Ger
+  **1 Emberheart** (ingen Fortune: en magisk sten), Silk Touch ger blocket. Det är Emberheartens enda källa.
+- **Ember Crust** (block): svalnade basaltflak över glödande sprickor som andas (animerad glöd, ljus 7). Rök (stora
+  rökmoln och lägerseldsrök) stiger ur sprickan bredvid, ibland en gnista. Den som står på den börjar brinna (4 s,
+  förnyas så länge man står kvar), **utom när man smyger**: så kan man försiktigt ta sig fram till malmen. Bara
+  kanten bränner; den svärtade marken runt omkring är ofarlig. Hacka, ger sig själv; `infiniburn` (en eld på den
+  slocknar aldrig).
+- Advancements (Stålålderns flik, efter Steelsmith): **Where the Earth Smoulders** (gå in i en Ember Vent), **Heart of
+  the Fire** (challenge: få en Emberheart).
+- Test `emberheart_mining` (järnhacka: inget; stålhacka: exakt 1), `ember_vent` (spricka, kant, malm, innesluten lava)
+  och `ember_crust_burns` (en gris på Ember Crust börjar brinna).

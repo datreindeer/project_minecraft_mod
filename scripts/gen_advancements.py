@@ -1792,6 +1792,15 @@ TABS["steel_age"][1].extend([
      "The Wizard Order's second task wants eight; Wizards do not sell them",
      has("starfall_shard")),
 ])
+TABS["steel_age"][1].extend([
+    # Ember Vents (worldgen/EmberVent, gen_ember_vent.py): the only source of the Wizards' Emberheart
+    ("ember_vent", "steel_tools", "emberheart_ore", G, "Where the Earth Smoulders",
+     "Find an Ember Vent: a smoking crack in hot, dry land (desert, badlands, savanna, the Scorched Barrens), its lip glowing "
+     "Ember Crust that sets you alight unless you sneak", visit("ember_vent")),
+    ("emberheart", "ember_vent", "emberheart", C, "Heart of the Fire",
+     "Break Emberheart Ore in the wall of an Ember Vent with a Steel Pickaxe (anything less breaks it for nothing) for an Emberheart",
+     has("emberheart")),
+])
 # the Steel Crossbow and its bolts (Smithing.java, gen_crossbows.py)
 TABS["steel_age"][1].extend([
     ("steel_crossbow", "root", "steel_crossbow", G, "Windlass",

@@ -11305,7 +11305,7 @@
     "text": "Seer's Eye: the cut seer's eye, a magic gem. Cut from an [[uncut_seers_eye]] on the **Lapidary Wheel** (no grit). The Wizard Order's third task asks for it. Reward: 2 Runes of Frost and 2 Gold Coins. Wizards buy it (1 Gold Coin) but do not sell it."
   },
   "emberheart": {
-    "text": "Emberheart: a heart-shaped red-orange magic gem with a hot glowing core, always warm. Wizards buy it but no longer sell it; no source and no use yet (creative only)."
+    "text": "Emberheart: a heart-shaped red-orange magic gem with a hot glowing core, always warm. Mined from [[emberheart_ore]] in the walls of an [[structure:ember_vent]] (needs a **Steel Pickaxe**, one per ore). Wizards buy it but no longer sell it; no use yet."
   },
   "dawnstone": {
     "text": "Dawnstone: a cluster of crystal points, rose at the base and pale gold at the tips like the dawn. Wizards buy it but no longer sell it; no source and no use yet (creative only)."
@@ -11364,5 +11364,15 @@
   },
   "guild_master_spawn_egg": {
     "text": "Creative: spawns a [[entity:guild_master]]."
+  },
+  "emberheart_ore": {
+    "text": "Emberheart Ore: dark vent rock with faceted, red-hot orange Emberheart crystals in a heat-stained halo and thin glowing cracks (the crystals glow, light 5). Set into the walls of an [[structure:ember_vent]], mostly 2 or more blocks down. Needs a **Steel Pickaxe** or better (iron and lower break it for nothing). Drops 1 [[emberheart]] (Fortune does not help); Silk Touch gives the block."
+  },
+  "ember_crust": {
+    "text": "Ember Crust: cooled basalt plates over glowing cracks that breathe (light 7). The lip round the opening of an [[structure:ember_vent]]: smoke rises out of the crack beside it. Whoever stands on it catches fire, unless sneaking. Pickaxe, drops itself; a fire lit on top never goes out."
+  },
+  "structure:ember_vent": {
+    "text": "Ember Vent: a volcanic fissure in hot, dry land: 14-22 blocks long, a couple of blocks wide at most, 10-13 deep, with walls of Blackstone and Basalt, veins of Magma Block and a little lava at the bottom. Its lip is [[ember_crust]] that glows, smokes and sets alight whoever stands on it; round it blackened ground of Basalt, Smooth Basalt and Tuff feathering out into the sand, low spatter ridges and loose basalt stones. [[emberheart_ore]] sits in the walls (usually 4-10). Biomes: Scorched Barrens, desert, badlands (all three), savanna (all three), Ochre Badlands and Gypsum Flats; one try per 32x32 chunks, only on dry, level ground, never near villages, towns, tribe villages, Ancient Oaks, Elkwight ruins or Meteor Craters, and not within 400 blocks of 0,0. Shows on the map (M) and the web map once you have been near. Advancements Where the Earth Smoulders and Heart of the Fire.",
+    "icon": "mechanical:emberheart_ore"
   }
 }
