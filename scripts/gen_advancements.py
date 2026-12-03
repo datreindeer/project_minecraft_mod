@@ -2695,6 +2695,10 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "You are a member of the Mage Guild", by_code()),
     ("magic_gem", "arcane_dust", "seers_eye", G, "Eye of the Seer",
      "Hold a magic gem: Seer's Eye, Emberheart, Dawnstone or Nightglass", has("seers_eye", "emberheart", "dawnstone", "nightglass")),
+    # Fulgurite (worldgen/Fulgurite): lightning on sand at night, or the old ones in desert, badlands and beach sand
+    ("nightglass", "magic_gem", "nightglass", C, "Glass of the Night Storm",
+     "Find Nightglass in a Fulgurite: sand fused to black glass where lightning struck it at night (a lightning rod on sand works too). "
+     "Old ones lie in deserts, badlands and beaches. Each block you break has a small chance", has("nightglass")),
     ("magic_rune", "arcane_dust", "rune_of_flame", G, "Written in Stone",
      "Hold a rune: Flame, Frost, Light or Ward. Their magic is still to be learned", has("rune_of_flame", "rune_of_frost", "rune_of_light", "rune_of_ward")),
     # the folklore beings (folklore.Beings, docs/fauna/folklore.md); "seen" rows are granted from Java (Spirit, Faith.seen)

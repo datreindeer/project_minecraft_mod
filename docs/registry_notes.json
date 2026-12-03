@@ -11305,7 +11305,7 @@
     "text": "Dawnstone: en klunga kristallspetsar, rosa vid foten och blekt gyllene i topparna som gryningen. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
   },
   "nightglass": {
-    "text": "Nightglass: en slipad violettsvart skärva med stjärnblänk i. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
+    "text": "Nightglass: en slipad violettsvart skärva med stjärnblänk i. Hittas i [[fulgurite]]: varje block som bryts utan Silk Touch ger 10 % chans (Fortune höjer till 14/18/25 %). Trollkarlar köper den men säljer den inte. Ingen användning än (magisk mejsel kommer)."
   },
   "rune_of_flame": {
     "text": "Rune of Flame: en rundad stenplatta med en lysande låga inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
@@ -11358,5 +11358,8 @@
   },
   "guild_master_spawn_egg": {
     "text": "Skapar en [[entity:guild_master]] (kreativt)."
+  },
+  "fulgurite": {
+    "text": "Fulgurite: sand som blixten smält till grenigt svart glas med violett skimmer, i en skorpa av sintrade korn. Bildas när blixten slår ner i sand, röd sand eller grus **på natten** (klockan 13000–23000, inte bara mörk himmel): själva nedslaget, en rot 2–4 block ner med korta grenar och en stjärna av grenar i ytan, plus lite rök. En åskledare som står på sand leder ner blixten i sanden under. Naturlig blixt kräver regn, så öknar och badlands får den aldrig; där och på stränder ligger i stället gamla fulguriter (ungefär en per 32 chunks). Bryts med hacka (sköra, går med handen). Ger 1–2 sand och 10 % chans till [[nightglass]] (Fortune 14/18/25 %); Silk Touch ger blocket. Advancement Glass of the Night Storm."
   }
 }

@@ -11311,7 +11311,7 @@
     "text": "Dawnstone: a cluster of crystal points, rose at the base and pale gold at the tips like the dawn. Wizards buy it but no longer sell it; no source and no use yet (creative only)."
   },
   "nightglass": {
-    "text": "Nightglass: a faceted violet-black shard with star glints in it. Wizards buy it but no longer sell it; no source and no use yet (creative only)."
+    "text": "Nightglass: a faceted violet-black shard with star glints in it. Found in [[fulgurite]]: each block broken without Silk Touch has a 10 % chance (Fortune raises it to 14/18/25 %). Wizards buy it but do not sell it. No use yet (the magic chisel is to come)."
   },
   "rune_of_flame": {
     "text": "Rune of Flame: a rounded stone slab with a glowing flame carved into it. Sold by Wizards; its magic is still to be learned."
@@ -11364,5 +11364,8 @@
   },
   "guild_master_spawn_egg": {
     "text": "Creative: spawns a [[entity:guild_master]]."
+  },
+  "fulgurite": {
+    "text": "Fulgurite: sand the lightning fused to branching black glass with a violet sheen, in a crust of sintered grains. Forms when lightning strikes sand, red sand or gravel **at night** (clock 13000-23000, not just a dark sky): the strike point, a root 2-4 blocks down with short forks and a star of forks in the surface, and a puff of smoke. A lightning rod standing on sand leads its bolt into the sand under it. Natural lightning needs rain, so deserts and badlands never get it; there and on beaches old fulgurites lie in the sand instead (about one per 32 chunks). Mined with a pickaxe (brittle, the hand works too). Drops 1-2 sand and a 10 % chance of [[nightglass]] (Fortune 14/18/25 %); Silk Touch gives the block. Advancement Glass of the Night Storm."
   }
 }

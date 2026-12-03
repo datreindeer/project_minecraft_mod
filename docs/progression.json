@@ -1518,6 +1518,20 @@
           "sv": "Ute på öppen, plan mark (slätter, stäpp, öken, savann, tundra), långt från byar, ligger sällsynta **Meteor Craters**: en nedbränd skål med en upphöjd kant av glasig [[impactite]] och strålar av utkastad sten. De syns på kartan när du varit nära. Mitt i ligger en halvt begravd [[meteorite]]: bryt den med en **Steel Pickaxe** (järn räcker inte, då faller inget ut) för 1–2 [[starfall_shard]] per block, fler med Fortune. Trollkarlsorden vill ha 8 Starfall Shards för sin andra uppgift.",
           "en": "Out on open, level land (plains, steppe, desert, savanna, tundra), far from villages, lie rare **Meteor Craters**: a scorched bowl with a raised rim of glassy [[impactite]] and rays of thrown rock. They show on the map once you have been near. A half-buried [[meteorite]] lies in the middle: break it with a **Steel Pickaxe** (iron is not enough: nothing drops) for 1-2 [[starfall_shard]]s a block, more with Fortune. The Wizard Order wants 8 Starfall Shards for its second task."
         }
+      },
+      {
+        "title": {
+          "sv": "Fulgurite och Nightglass",
+          "en": "Fulgurite and Nightglass"
+        },
+        "items": [
+          "fulgurite",
+          "nightglass"
+        ],
+        "text": {
+          "sv": "Slår blixten ner i sand, röd sand eller grus **på natten** smälter den till [[fulgurite]]: grenigt svart glas med en rot ner i marken. En åskledare som står på sand leder ner blixten i sanden under. I öknar, badlands och på stränder ligger gamla fulguriter färdiga; leta efter en svart stjärna i sanden. Varje block ger sand och 10 % chans till [[nightglass]], mer med Fortune.",
+          "en": "When lightning strikes sand, red sand or gravel **at night** it fuses into [[fulgurite]]: branching black glass with a root down into the ground. A lightning rod standing on sand leads the bolt into the sand under it. In deserts, badlands and on beaches old fulgurites already lie in the sand; look for a black star in it. Each block gives sand and a 10 % chance of [[nightglass]], more with Fortune."
+        }
       }
     ]
   },
