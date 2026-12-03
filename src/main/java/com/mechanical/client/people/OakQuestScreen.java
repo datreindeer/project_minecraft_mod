@@ -285,12 +285,14 @@ public class OakQuestScreen extends Screen {
     /** The line closed or finished: the keeper's staff, what they say, and the gifts the line has given. */
     private void lastWords(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         boolean closed = open.closed();
+        // a Friend of the Oak (planted the grove: OakFolk#friend) is named so by the keeper
+        boolean friend = !closed && style == null && open.line() == OakQuests.Line.OAK && minecraft.player != null && OakFolk.friend(minecraft.player);
         int accent = closed ? CLOSED : DONE;
         medallion(graphics, style != null ? style.medal().get() : new ItemStack(open.line() == OakQuests.Line.WATCHERS ? StoneWatchers.WATCHERS_HEART.get() : open.line() == OakQuests.Line.WIZARDS ? com.mechanical.people.MagicGoods.SEERS_EYE.get() : OakFolk.VERDANT_STAFF.get()),
                 left + PAD + 6, top + BOX_TOP + 6, accent);
         heading(graphics, Component.translatable(gui("line")), Component.literal(Math.min(open.stage(), count) + " / " + count), accent,
-                Component.translatable(gui(closed ? "closed_title" : "done_title")),
-                Component.translatable(gui(closed ? "closed" : "all_done")).withStyle(ChatFormatting.ITALIC),
+                Component.translatable(gui(closed ? "closed_title" : friend ? "friend_title" : "done_title")),
+                Component.translatable(gui(closed ? "closed" : friend ? "friend" : "all_done")).withStyle(ChatFormatting.ITALIC),
                 closed ? 0xFFE8B8A4 : STORY);
         // what the line has given so far
         int x = left + PAD + 6, y = top + CARD_TOP, w = W - PAD * 2 - 12, done = Math.min(open.stage(), count), sx = x + 5;

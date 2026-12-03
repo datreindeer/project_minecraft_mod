@@ -8,9 +8,7 @@ import java.util.function.Supplier;
 
 import com.mechanical.AncientOak;
 import com.mechanical.Coins;
-import com.mechanical.Foraging;
 import com.mechanical.Mechanical;
-import com.mechanical.wildlife.Wildlife;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -50,8 +48,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class OakQuests extends SavedData {
     /** What a quest asks: items handed in, waystone pairs travelled, large wild game butchered, monsters slain, a skill level (the mayor's)
-     * or a fee paid to someone else (the Mage Guild's, GuildMaster): never handed in to the giver. */
-    public enum Task { BRING, PAIRS, BUTCHER, BOSS, SLAY, SKILL, BEACONS, FEE }
+     * a fee paid to someone else (the Mage Guild's, GuildMaster): never handed in to the giver, or something planted (the Oak's
+     * last step: the Mother's Acorn grown into a grove, OakGrove). */
+    public enum Task { BRING, PAIRS, BUTCHER, BOSS, SLAY, SKILL, BEACONS, FEE, PLANT }
 
     /** One quest: {@code count} of its task (for {@link Task#BRING} of {@code item}, else that is just its icon); get {@code rewards}. */
     public record Quest(String id, Task task, Supplier<? extends Item> item, int count, List<Supplier<ItemStack>> rewards) {
@@ -66,20 +65,23 @@ public final class OakQuests extends SavedData {
         return () -> new ItemStack(item.get(), n);
     }
 
-    /** The line, easy to hard: Stone Age gathering, hides and antlers, then bronze, a bear, iron, the Giant Antler and steel. */
+    /**
+     * The line (docs/oak-quest-plan.md): the Mother Oak is failing, the Elkwight is her enemy, and the line ends in a new grove.
+     * Each step sends the player somewhere else in the world. Step 5 takes the Mother's Acorn and gives it back blessed (the
+     * same item), to be planted in step 6. harvest_wreath ... mothers_acorn come from OakGifts / OakGrove, looked up by id.
+     */
     public static final List<Quest> QUESTS = List.of(
-            new Quest("berries", () -> Foraging.BERRIES.get("raspberry").get(), 16, List.of(give(() -> AncientOak.GLOWCAP.get().asItem(), 4))),
-            new Quest("mushrooms", () -> Foraging.MUSHROOM_ITEMS.get("chanterelle").get(), 8, List.of(give(() -> AncientOak.SPIRIT_BLOOM.get().asItem(), 2))),
-            new Quest("fibre", Mechanical.PLANT_FIBRE, 32, List.of(give(Mechanical.BARK_BASKET, 1))),
-            new Quest("bark", () -> Mechanical.BARKS.get("oak").get(), 16, List.of(give(() -> AncientOak.GLOW_MOSS.get().asItem(), 8))),
-            new Quest("hides", Mechanical.RAW_HIDE, 6, List.of(give(Mechanical.TUSK_DAGGER, 1))),
-            new Quest("sinew", Wildlife.SINEW, 8, List.of(give(Coins.SILVER_COIN, 2))),
-            new Quest("antlers", Wildlife.ANTLER, 4, List.of(give(OakFolk.VERDANT_STAFF, 1))),
-            new Quest("bronze", com.mechanical.Bronze.BRONZE_INGOT, 6, List.of(give(Coins.SILVER_COIN, 4), give(() -> AncientOak.SPIRIT_BLOOM.get().asItem(), 4))),
-            new Quest("bear", Wildlife.RAW_BEAR_PELT, 1, List.of(give(AncientOak.MISTLETOE_CHARM, 1))),
-            new Quest("iron", com.mechanical.Ironworking.WROUGHT_IRON_INGOT, 8, List.of(give(Coins.GOLD_COIN, 1))),
-            new Quest("giant_antler", Wildlife.GIANT_ANTLER, 1, List.of(give(Coins.GOLD_COIN, 3))),
-            new Quest("steel", com.mechanical.Smithing.STEEL_INGOT, 4, List.of(give(OakFolk.ANCIENT_RITUAL_KNIFE, 1))));
+            new Quest("wreath", oak("harvest_wreath"), 1, List.of(give(oak("keepers_salve"), 4))),
+            new Quest("idol", oak("sunken_idol"), 1, List.of(give(oak("light_bearers_candle"), 1))),
+            new Quest("comb", com.mechanical.folklore.Beings.HULDRA_COMB, 1, List.of(give(oak("sprite_glass"), 1))),
+            new Quest("stag", com.mechanical.wildlife.elkwight.Elkwights.ANTLER_CROWN_ITEM, 1, List.of(give(OakFolk.ANCIENT_RITUAL_KNIFE, 1))),
+            new Quest("acorn", oak("mothers_acorn"), 1, List.of(give(oak("mothers_acorn"), 1))), // handed back, blessed
+            new Quest("grove", Task.PLANT, oak("mothers_acorn"), 1, List.of(give(OakFolk.VERDANT_STAFF, 1)))); // + Friend of the Oak
+
+    /** An item of the Oak Folk's own by id (mechanical:{@code id}), looked up when needed. */
+    private static Supplier<Item> oak(String id) {
+        return () -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mechanical.MODID, id));
+    }
 
     /** The Wizard Order's line: collect magic goods (rewards and prices: {@link WizardGoods}). */
     public static final List<Quest> WIZARD_QUESTS = WizardGoods.QUESTS;
@@ -140,8 +142,9 @@ public final class OakQuests extends SavedData {
         }
     }
 
-    private static final Codec<OakQuests> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Progress.CODEC).xmap(OakQuests::new, q -> q.progress);
-    private static final SavedDataType<OakQuests> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "oak_quests"),
+    static final Codec<OakQuests> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Progress.CODEC).xmap(OakQuests::new, q -> q.progress);
+    /** The line as reworked in 2026-12 (six steps): everyone starts over; the old file (oak_quests) is left as it was. */
+    private static final SavedDataType<OakQuests> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "oak_quests_v2"),
             () -> new OakQuests(Map.of()), CODEC);
 
     private static final SavedDataType<OakQuests> WATCHER_TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "watcher_quests"),
@@ -261,8 +264,9 @@ public final class OakQuests extends SavedData {
         player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.0F);
         player.sendSystemMessage(Component.translatable("message.mechanical." + line.key + "_quest.done",
                 Component.translatable("quest.mechanical." + line.key + "." + q.id())));
+        if (line == Line.OAK && p.stage() + 1 == QUESTS.size()) OakFolk.befriend(player); // the new grove planted
         if (player instanceof ServerPlayer sp) {
-            if (line == Line.OAK) TribeVisits.award(sp, "oak_quest");
+            if (line == Line.OAK) TribeVisits.award(sp, "oak_" + q.id());
             else if (line == Line.WIZARDS) com.mechanical.FirePit.award(sp, "folklore/wizard_quest");
             else com.mechanical.FirePit.award(sp, "wilderness/watcher_quest");
         }
@@ -352,7 +356,8 @@ public final class OakQuests extends SavedData {
         TribeVisits.award(player, "oak_folk");
         if (closed(player)) close(player);
         TribeDialog.open(player, keeper, NpcTalk.join(NpcTalk.mood("oak", Tribe.of(Tribe.OAK).reputation(player)),
-                Component.translatable("chat.mechanical.tribesperson.greet.oak_keeper." + keeper.getRandom().nextInt(TribeRole.GREETINGS)),
+                Component.translatable(OakFolk.friend(player) ? keeper.oakFriendGreeting()
+                        : "chat.mechanical.tribesperson.greet.oak_keeper." + keeper.getRandom().nextInt(TribeRole.GREETINGS)),
                 questWords(Line.OAK, player)), of(player).closed() ? 0 : TribeDialog.QUEST);
     }
 

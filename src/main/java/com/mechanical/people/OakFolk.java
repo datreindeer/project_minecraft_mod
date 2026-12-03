@@ -72,6 +72,21 @@ public final class OakFolk {
     public static final DeferredItem<Item> FINE_SINEW = ITEMS.registerSimpleItem("fine_sinew");
     public static final DeferredItem<Item> TROPHY_SKULL = ITEMS.registerSimpleItem("trophy_skull", p -> p.rarity(Rarity.UNCOMMON));
 
+    /** Friend of the Oak: planted a new grove, the line's last step (OakQuests). The player's own, kept through death; the
+     * client knows it for the quest screen. Oak Folk at every oak greet a friend with their own words. */
+    public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<Boolean>> FRIEND = Mechanical.ATTACHMENTS.register(
+            "friend_of_the_oak", () -> net.neoforged.neoforge.attachment.AttachmentType.<Boolean>builder(() -> false)
+                    .serialize(com.mojang.serialization.Codec.BOOL.fieldOf("friend"))
+                    .sync((holder, to) -> holder == to, net.minecraft.network.codec.ByteBufCodecs.BOOL).copyOnDeath().build());
+
+    public static boolean friend(Player player) {
+        return player.getData(FRIEND);
+    }
+
+    static void befriend(Player player) {
+        player.setData(FRIEND, true);
+    }
+
     public static void init() {
         // the giant deer and the bear give everything to the ritual knife; the rest go by body size (Butchery#ritualParts)
         for (var big : List.of(com.mechanical.wildlife.Wildlife.GIANT_DEER, com.mechanical.wildlife.Wildlife.BROWN_BEAR))

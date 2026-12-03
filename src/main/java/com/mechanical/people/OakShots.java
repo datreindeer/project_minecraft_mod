@@ -174,14 +174,14 @@ public final class OakShots {
                         Component name = Component.literal("Ealdwyn, Keeper of the Oak");
                         int id = mc.player.getId();
                         mc.gui.setScreen(new com.mechanical.client.people.OakQuestScreen(switch (QUEST_SHOTS[n]) {
-                            case "first" -> new OakQuests.Open(id, name, 0, 5, false, 6);
-                            case "two_rewards" -> new OakQuests.Open(id, name, 7, 2, false, 41);
-                            case "finished" -> new OakQuests.Open(id, name, 12, 0, false, 80);
+                            case "first" -> new OakQuests.Open(id, name, 0, 0, false, 6);
+                            case "two_rewards" -> new OakQuests.Open(id, name, 5, 0, false, 41); // the grove (PLANT) step
+                            case "finished" -> new OakQuests.Open(id, name, 6, 0, false, 80);
                             case "closed" -> new OakQuests.Open(id, name, 4, 0, true, -45);
-                            default -> new OakQuests.Open(id, name, 6, 1, false, 34);
+                            default -> new OakQuests.Open(id, name, 4, 0, false, 34);
                         }));
-                        if (QUEST_SHOTS[n].equals("focus_done")) { // click the third token (the screen's layout: 12 tokens 18 wide, 4 apart)
-                            int left = (mc.getWindow().getGuiScaledWidth() - 340) / 2 + 40, top = Math.max(2, (mc.getWindow().getGuiScaledHeight() - 208) / 2);
+                        if (QUEST_SHOTS[n].equals("focus_done")) { // click the third token (the screen's layout: 6 tokens 18 wide, 4 apart)
+                            int left = (mc.getWindow().getGuiScaledWidth() - 340) / 2 + 106, top = Math.max(2, (mc.getWindow().getGuiScaledHeight() - 208) / 2);
                             mc.gui.screen().mouseClicked(new net.minecraft.client.input.MouseButtonEvent(left + 2 * 22 + 9, top + 158 + 9,
                                     new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
                         }
