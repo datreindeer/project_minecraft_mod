@@ -3842,6 +3842,17 @@ Config `netherAndEndClosed = true` i `config/mechanical-local.toml` (false öppn
   Cream, Soul Sand/Soil, Ghast Tear, Crimson/Warped-trä (modens Sawn Crimson/Warped Planks), Chorus, Shulker, Elytra,
   drakägget. Moden har inga egna advancements eller andra recept som kräver Nether/End.
 
+## Öar och regioner (namn)
+
+Landet i Overworld har namn. En landmassa upp till cirka 16 km² (4000 rutor om 64×64 block) är en ö med ett eget namn
+(t.ex. *Isle of Varnholm*). Större land delas i regioner om ungefär 4000 block med oregelbundna gränser (t.ex. *THE ELDMARK*).
+Mycket små skär har inget namn. Namnet räknas ur världens seed, så det gäller även i ogenererad terräng och i gamla världar.
+
+- Går man in i ett namngivet område (och stannar några sekunder) visas "You are now entering ..." med *Island* eller
+  *Region* under. Inte inne i en stams, bys eller eremits mark, och samma område högst en gång var tionde minut.
+- Kartan (M) visar namnet när någon i ens stam har varit där. Regioner skrivs med versaler.
+- Advancement *A Land With a Name* (Wilderness). Kod: `map/Areas.java`, `map/Landmass.java`.
+
 ## World Map (tangent M)
 
 M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M eller Esc stänger. Första gången du öppnar den får du advancement **Lay of the Land**.

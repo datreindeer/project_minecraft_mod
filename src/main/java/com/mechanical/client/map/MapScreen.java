@@ -374,6 +374,7 @@ public final class MapScreen extends Screen {
             if (legendShown()) taken.add(legendBox());
             markers(g, a, taken);
             landNames(g, taken);
+            areaNames(g, taken);
             legend(g, mouseX, mouseY);
             readout(g, mouseX, mouseY);
             if (pictures.isEmpty()) note(g, Component.translatable(answered && age > 60 ? "gui.mechanical.map.empty" : "gui.mechanical.map.drawing"), y + h / 4);
@@ -637,6 +638,20 @@ public final class MapScreen extends Screen {
             if (l == hoverLand) g.outline(box.x - 1, box.y - 1, box.w + 2, box.h + 2, 0xFF000000 | HideUi.GOLD);
             if (!village) pennant(g, box.x + 4, box.y + 2, l.colour());
             g.text(font, name, box.x + 4 + flag, box.y + 2, village ? 0xFFE8DCC0 : HideUi.TEXT);
+        }
+    }
+
+    /** Island and region names, written straight on the map; the land labels are placed first and win the room. */
+    private void areaNames(GuiGraphicsExtractor g, List<Box> taken) {
+        for (MapMarks.Area a : marks.areas()) {
+            double x = screenX(a.x()), y = screenY(a.z());
+            if (!inMap(x, y)) continue;
+            Component name = Component.literal(a.island() ? a.name() : a.name().toUpperCase(java.util.Locale.ROOT)).withStyle(ChatFormatting.ITALIC);
+            int w = font.width(name) + 4;
+            Box box = new Box((int) x - w / 2, (int) y - 5, w, 11);
+            if (taken.stream().anyMatch(box::overlaps)) continue;
+            taken.add(box);
+            g.text(font, name, box.x + 2, box.y + 1, a.island() ? 0xFFE8F4FF : 0xFFFFF0C8);
         }
     }
 

@@ -1301,6 +1301,8 @@ TABS["wilderness"][1].extend([
      by_code()),
     ("village_land", "root", "minecraft:bell", T, "Strangers in the Square",
      "Walk into a village. Every village has a name of its own, shown on screen as you arrive", by_code()),
+    ("named_land", "root", "minecraft:filled_map", T, "A Land With a Name",
+     "Set foot on an island or in a region and learn its name. Your tribe sees it on the map (M)", by_code()),
     ("hermit_land", "village_land", "minecraft:cauldron", T, "Far From Anyone",
      "Find a Hermit's Hut deep in the woods and learn who lives there", by_code()),
     # walled towns (village/Towns.java, TownGuard, TownMayor, MayorQuests; granted from Java)

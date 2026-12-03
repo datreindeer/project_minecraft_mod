@@ -35,7 +35,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Lands {
-    public static final int HOME = 0, CLAN = 1, TRIBE = 2, VILLAGE = 3, HERMIT = 4;
+    public static final int HOME = 0, CLAN = 1, TRIBE = 2, VILLAGE = 3, HERMIT = 4, AREA = 5;
     /** A vanilla village reaches this far past its houses and streets, a Hermit's Hut this far from its middle. */
     static final int VILLAGE_MARGIN = 8, HUT_LAND = 12;
     /** A camp without a wall still reaches this far from its fire. */
@@ -45,7 +45,7 @@ public final class Lands {
     /** {@code key} tells lands apart ("clan:id", "tribe:id"); {@code name} a tribe name, an NPC tribe's id, a village's or a hermit's name; {@code colour} a DyeColor id. */
     public record Land(int kind, String key, String name, int colour, UUID tribe) {}
 
-    /** {@code rep} the player's standing with an NPC tribe (unused for the other kinds). */
+    /** {@code rep} the player's standing with an NPC tribe; for an {@link #AREA} (map.Areas) 1 for an island, 0 for a region. */
     public record Entered(int kind, String name, int colour, int rep) implements CustomPacketPayload {
         public static final Type<Entered> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "land_entered"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Entered> CODEC = StreamCodec.composite(

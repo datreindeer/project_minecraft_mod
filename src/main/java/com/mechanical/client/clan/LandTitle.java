@@ -40,7 +40,7 @@ public final class LandTitle {
 
     /** A named place (vanilla village, Hermit's Hut) rather than somebody's tribe land. */
     private static boolean place(Lands.Entered land) {
-        return land.kind() == Lands.VILLAGE || land.kind() == Lands.HERMIT;
+        return land.kind() == Lands.VILLAGE || land.kind() == Lands.HERMIT || land.kind() == Lands.AREA;
     }
 
     /** The land's name: a player tribe's, village's or hermit's own, an NPC tribe's from its id. */
@@ -57,6 +57,7 @@ public final class LandTitle {
     static Component standing(Lands.Entered land) {
         if (land.kind() == Lands.HOME) return Component.translatable("gui.mechanical.land.home");
         if (land.kind() == Lands.CLAN) return null;
+        if (land.kind() == Lands.AREA) return Component.translatable(land.rep() == 1 ? "gui.mechanical.land.island" : "gui.mechanical.land.region");
         if (land.kind() == Lands.VILLAGE) // a town is a people too (village.Towns): how it sees you
             return Component.translatable("gui.mechanical.land.town_standing", Tribe.standing(land.rep()), land.rep());
         if (land.kind() == Lands.HERMIT) return Component.translatable("gui.mechanical.land.hermit");
@@ -96,7 +97,7 @@ public final class LandTitle {
         TribeTabList.pennant(g, x + PAD, y + PAD - 2, alpha(colour, a));
         g.text(font, title, x + PAD + 14, y + PAD, alpha(TITLE, a));
         if (sub != null) {
-            int subColour = shown.kind() == Lands.HOME || shown.kind() == Lands.HERMIT ? TEXT : STANDING[tier(shown.rep())];
+            int subColour = shown.kind() == Lands.HOME || shown.kind() == Lands.HERMIT || shown.kind() == Lands.AREA ? TEXT : STANDING[tier(shown.rep())];
             g.centeredText(font, sub, x + w / 2, y + PAD + 12, alpha(subColour, a));
         }
     }
