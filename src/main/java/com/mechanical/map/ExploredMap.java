@@ -53,6 +53,9 @@ public final class ExploredMap extends SavedData {
     static final Codec<ExploredMap> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Region.CODEC.listOf()).xmap(ExploredMap::load, ExploredMap::save);
     private static final SavedDataType<ExploredMap> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "explored_map"),
             ExploredMap::new, CODEC);
+    /** The same bits for the chunks each player has stood in: a tribe is only marked for those who have been on its land. */
+    private static final SavedDataType<ExploredMap> WALKED = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "walked_map"),
+            ExploredMap::new, CODEC);
 
     /** Player -> packed region position -> bits. */
     private final Map<UUID, Map<Long, long[]>> players = new HashMap<>();
@@ -84,6 +87,10 @@ public final class ExploredMap extends SavedData {
 
     public static ExploredMap get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+    }
+
+    static ExploredMap walked(MinecraftServer server) {
+        return server.overworld().getDataStorage().computeIfAbsent(WALKED);
     }
 
     /** How far round the player the map is explored: farther with the Atlas Charm in the Charm slot. */
@@ -159,6 +166,7 @@ public final class ExploredMap extends SavedData {
             Marked now = new Marked(p.chunkPosition().pack(), radius(p));
             if (now.equals(map.marked.put(p.getUUID(), now))) continue;
             map.explore(p.getUUID(), p.chunkPosition().x(), p.chunkPosition().z(), now.radius);
+            walked(server).explore(p.getUUID(), p.chunkPosition().x(), p.chunkPosition().z(), 0);
         }
     }
 }

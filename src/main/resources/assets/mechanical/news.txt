@@ -1,3 +1,4 @@
+Other tribes show on the map only once you or a tribe mate has been on their land; the Atlas Charm minimap and the calendar no longer vanish when a single F3 line is set to always show
 New world generation: whole continents with seas, great mountain chains with snowy peaks, eroded valleys, biomes four times as large and rich river networks with lakes, falls and rapids; new worlds start in a deciduous forest
 Roads follow the land more closely: they climb in half steps up to one block in two, and are dug less deeply into slopes (new chunks only)
 More wildlife and monsters: game returns faster and in greater numbers, and much higher mob caps for animals and monsters
