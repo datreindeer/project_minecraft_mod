@@ -489,10 +489,10 @@ def main():
     w(D / "mechanical/worldgen/structure/dawn_stones.json", {
         "type": M + "dawn_stones", "biomes": "#mechanical:has_structure/dawn_stones",
         "spawn_overrides": {}, "step": "surface_structures"})
-    # one try per 36x36 chunks, and only where a summit over y 160 falls away on every side: a few per big mountain range
+    # ten summit tries per 16x16 chunks, and only where a summit over y 140 falls away on every side: a few per big mountain range
     w(D / "mechanical/worldgen/structure_set/dawn_stones.json", {
         "structures": [{"structure": M + "dawn_stones", "weight": 1}],
-        "placement": {"type": "minecraft:random_spread", "salt": 610392847, "spacing": 36, "separation": 14}})
+        "placement": {"type": "minecraft:random_spread", "salt": 610392847, "spacing": 16, "separation": 6}})
     w(D / "mechanical/tags/worldgen/biome/has_structure/dawn_stones.json", {"values": [
         "minecraft:stony_peaks", "minecraft:jagged_peaks", "minecraft:frozen_peaks", "minecraft:snowy_slopes", "minecraft:meadow",
         "minecraft:windswept_hills", M + "slate_highlands"]})

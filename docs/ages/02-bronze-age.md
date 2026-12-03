@@ -1240,10 +1240,11 @@ Byggt v0.324.0 (`worldgen/DawnStones.java`, `worldgen/DawnheartStone.java`, `scr
 `DawnStonesTest`: `dawn_stones`, `dawnheart_harvest`).
 
 - **Strukturen `mechanical:dawn_stones`:** en ring av 7–8 megaliter (radie 6–7) på en bred, hög bergstopp. Platsen söks
-  fram i `findGenerationPoint`: högsta punkten inom ±24 block från chunkens mitt, minst **y 160**, torr; vid ringen högst
-  6 (i snitt 4) block under toppen, 4 block utanför högst 10, och marken 20 block ut lägre åt alla håll (i snitt 6).
-  Biomer: stony/jagged/frozen peaks, snowy slopes, meadow, windswept hills, Slate Highlands. Ett försök per 36×36 chunks
-  (salt 610392847), inte inom 400 block från 0,0. Steg `surface_structures`, så bergsdekor och SmoothGround lämnar ringen.
+  fram i `findGenerationPoint`: tio försök (chunkens mitt och nio punkter inom ±48 block), varje klättrar till högsta punkten
+  inom ±24 block, minst **y 140**, torr; vid ringen högst 6 (i snitt 5) block under toppen, 4 block utanför högst 12, och
+  marken 20 block ut lägre åt nästan alla håll (högst tre riktningar plana, i snitt 4). Den högsta toppen som håller vinner.
+  Biomer: stony/jagged/frozen peaks, snowy slopes, meadow, windswept hills, Slate Highlands. En plats per 16×16 chunks, minst 6 isär
+  (salt 610392847; ungefär en ring inom 2–3 000 block i bergsland), inte inom 400 block från 0,0. Steg `surface_structures`, så bergsdekor och SmoothGround lämnar ringen.
 - **Toppen tillrättas, planas inte:** ringens nivå är medianen av stenarnas fötter; innanför hålls marken inom ett block
   från den (två över i mitten), i en kant 3 block ut tillåts ett block mer per block, och kvarvarande 1-blockssteg får
   halvsteg av toppens egen mark (slab via `SmoothGround.slab`, snölager på snö). Allt ritas av chunken där mitten ligger

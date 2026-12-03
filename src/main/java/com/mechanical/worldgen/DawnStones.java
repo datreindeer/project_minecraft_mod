@@ -59,7 +59,7 @@ public final class DawnStones extends Structure {
     public static final StructurePieceType.ContextlessType PIECE = Piece::new;
     public static final ResourceKey<Structure> KEY = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(Mechanical.MODID, "dawn_stones"));
     /** The summit must reach this high. */
-    static final int MIN_HEIGHT = 160;
+    static final int MIN_HEIGHT = 140;
 
     private static BlockBehaviour.Properties megalith(BlockBehaviour.Properties p) {
         return p.mapColor(MapColor.STONE).strength(3.0F, 9.0F).requiresCorrectToolForDrops().sound(SoundType.STONE);
@@ -119,10 +119,28 @@ public final class DawnStones extends Structure {
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         ChunkPos chunk = context.chunkPos();
-        int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
-        if (Math.abs(x) < 400 && Math.abs(z) < 400) return Optional.empty(); // clear of the world spawn monument
-        if (height(context, x, z) < MIN_HEIGHT - 40) return Optional.empty(); // lowland: not worth searching
-        // climb to the highest point near the chunk: coarse, then finer
+        RandomSource random = context.random();
+        int radius = 6 + random.nextInt(2);
+        long seed = random.nextLong();
+        // several tries across the region; the highest summit that passes wins
+        int[] best = null;
+        for (int i = 0; i < TRIES; i++) {
+            int x = chunk.getMiddleBlockX() + (i == 0 ? 0 : random.nextInt(97) - 48);
+            int z = chunk.getMiddleBlockZ() + (i == 0 ? 0 : random.nextInt(97) - 48);
+            int[] c = summit(context, x, z, radius);
+            if (c != null && (best == null || c[2] > best[2])) best = c;
+        }
+        if (best == null) return Optional.empty();
+        BlockPos centre = new BlockPos(best[0], best[2] - 1, best[1]);
+        return Optional.of(new GenerationStub(centre, builder -> builder.addPiece(new Piece(seed, centre, radius))));
+    }
+
+    static final int TRIES = 10;
+
+    /** {x, z, top} of a ring-worthy summit climbed to from (x, z), or null. */
+    private int[] summit(GenerationContext context, int x, int z, int radius) {
+        if (height(context, x, z) < MIN_HEIGHT - 40) return null; // lowland: not worth searching
+        // climb to the highest point nearby: coarse, then finer
         int bx = x, bz = z, top = Integer.MIN_VALUE;
         for (int step : new int[] {6, 2, 1}) {
             int reach = step == 6 ? 24 : step * 2, cx = bx, cz = bz;
@@ -136,35 +154,31 @@ public final class DawnStones extends Structure {
                     }
                 }
         }
-        if (top < MIN_HEIGHT || !dry(context, bx, bz)) return Optional.empty();
-        RandomSource random = context.random();
-        int radius = 6 + random.nextInt(2);
-        // a broad, gentle top: every stone's foot dry, none more than 6 under the top and on average within 4; just outside, 10
+        if (Math.abs(bx) < 400 && Math.abs(bz) < 400) return null; // clear of the world spawn monument
+        if (top < MIN_HEIGHT || !dry(context, bx, bz)) return null;
+        // a broad, gentle top: every stone's foot dry, none more than 6 under the top and on average within 5; just outside, 12
         int sum = 0;
         for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8;
             int px = bx + (int) Math.round(Math.cos(a) * (radius + 1)), pz = bz + (int) Math.round(Math.sin(a) * (radius + 1));
             int d = top - height(context, px, pz);
-            if (d > 6 || !dry(context, px, pz)) return Optional.empty();
+            if (d > 6 || !dry(context, px, pz)) return null;
             sum += d;
             int qx = bx + (int) Math.round(Math.cos(a) * (radius + 4)), qz = bz + (int) Math.round(Math.sin(a) * (radius + 4));
-            if (top - height(context, qx, qz) > 10) return Optional.empty();
+            if (top - height(context, qx, qz) > 12) return null;
         }
-        if (sum > 16 * 4) return Optional.empty();
-        // and the top is a summit: the land falls away on every side
-        int drop = 0;
+        if (sum > 16 * 5) return null;
+        // and the top is a summit: the land falls away on nearly every side (a shoulder may run level)
+        int drop = 0, level = 0;
         for (int i = 0; i < 12; i++) {
             double a = i * Math.PI / 6;
             int d = top - height(context, bx + (int) Math.round(Math.cos(a) * 20), bz + (int) Math.round(Math.sin(a) * 20));
-            if (d < 1) return Optional.empty();
-            drop += d;
+            if (d < 1 && ++level > 3) return null;
+            drop += Math.max(d, 0);
         }
-        if (drop < 12 * 6) return Optional.empty();
+        if (drop < 12 * 4) return null;
         var biome = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(bx), QuartPos.fromBlock(top), QuartPos.fromBlock(bz));
-        if (!biomes().contains(biome)) return Optional.empty();
-        long seed = random.nextLong();
-        BlockPos centre = new BlockPos(bx, top - 1, bz);
-        return Optional.of(new GenerationStub(centre, builder -> builder.addPiece(new Piece(seed, centre, radius))));
+        return biomes().contains(biome) ? new int[] {bx, bz, top} : null;
     }
 
     /** Top solid block + 1 (OCEAN_FLOOR_WG), as worldgen sees it before anything is built. */
