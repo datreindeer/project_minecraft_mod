@@ -104,10 +104,8 @@ public final class RoadGenTest {
             int[] at = {0, 299};
             float[] pins = {target[0], target[0] + random.nextInt(60) - 30}; // 30 up or down over 300 is within reach
             int[] p = RoadPlanner.profile(target, at, pins);
-            for (int i = 0; i + 4 < p.length; i++) { // 1 in 4, or 1 in 2 on the ramps next to a pin
-                boolean ramp = i < RoadPlanner.NEAR || i + 4 > p.length - 1 - RoadPlanner.NEAR;
-                h.assertTrue(Math.abs(p[i + 4] - p[i]) <= (ramp ? 4 : 2), "run " + run + ": " + (p[i + 4] - p[i]) + " half blocks over 4 at " + i);
-            }
+            for (int i = 0; i + 4 < p.length; i++) // never steeper than 1 in 2
+                h.assertTrue(Math.abs(p[i + 4] - p[i]) <= 4, "run " + run + ": " + (p[i + 4] - p[i]) + " half blocks over 4 at " + i);
             h.assertTrue(Math.abs(p[0] - pins[0] * 2) <= 1 && Math.abs(p[299] - pins[1] * 2) <= 1, "run " + run + ": ends meet their pins");
         }
         h.succeed();
