@@ -21,6 +21,7 @@ public final class RouterValues {
         double x = Double.NaN, z = Double.NaN;
         RegionEngine engine;
         float height, mountain, coast, hills, temperature, humidity;
+        final RegionRivers.Hit river = new RegionRivers.Hit();
     }
 
     private static final ThreadLocal<Column> LAST = ThreadLocal.withInitial(Column::new);
@@ -49,8 +50,13 @@ public final class RouterValues {
             // lifts the real ground by about 2.5 blocks on average (RegionCheck), taken off here
             case OFFSET -> (h - 2.5 - 128.0) / 128.0;
             // higher = calmer 3D noise: calm lowland, broken cliffs on the crests
-            case FACTOR -> Math.max(2.2, 7.0 - 2.0 * hills - 4.8 * m);
-            case JAGGEDNESS -> 0.16 * m * m;
+            case FACTOR -> {
+                double f = Math.max(2.2, 7.0 - 2.0 * hills - 4.8 * m);
+                // calm 3D noise along rivers, so it never breaks the banks
+                double near = col.river.dist == Double.MAX_VALUE ? 1 : WorldShape.smooth(6, 30, col.river.dist);
+                yield f + (9.0 - f) * (1 - near);
+            }
+            case JAGGEDNESS -> col.river.dist < 30 ? 0 : 0.16 * m * m;
             // dry land is never ocean to the biome table, whatever the continent noise says (mountain islands, raised coasts)
             case CONTINENTS -> lerp(h > WorldShape.SEA + 2 ? Math.max(continentalness(c), -0.11 + 0.002 * (h - 65)) : continentalness(c), SPAWN_C, spawn);
             case EROSION -> lerp(erosion(h, mb, hills, c, col.humidity), SPAWN_E, spawn);
@@ -58,6 +64,7 @@ public final class RouterValues {
                 double pv = lerp(-0.2 + 0.15 * hills + 1.05 * mb, SPAWN_PV, spawn);
                 pv = Math.max(-0.95, Math.min(0.99, pv));
                 double mag = (1 + pv) / 3; // the lower branch of vanilla's fold: pv = 1 - |3|w| - 2|... at |w| <= 2/3
+                if (col.river.dist < 1 && !col.river.lake) mag = 0.02; // vanilla's river biome in the channel
                 yield shape.weirdSign(col.x, col.z) * mag;
             }
             case TEMPERATURE -> lerp(temperature(col.temperature, h), SPAWN_T, spawn);

@@ -65,6 +65,28 @@ final class WorldShape {
     }
 
     void sample(double x, double z, Sample s) {
+        sample(x, z, s, false);
+    }
+
+    /** Smooth ground for the river network: no small hills or crags, so water finds the big valleys, not every dip. */
+    double drainHeight(double x, double z) {
+        Sample s = new Sample();
+        sample(x, z, s, true);
+        return s.height;
+    }
+
+    /** Ground height before erosion and rivers. */
+    double groundHeight(double x, double z) {
+        Sample s = new Sample();
+        sample(x, z, s, false);
+        return s.height;
+    }
+
+    double humidityAt(double x, double z) {
+        return 1.6 * humidity.fbm(x + 777, z, 1 / 14000.0, 4);
+    }
+
+    void sample(double x, double z, Sample s, boolean coarse) {
         double c = continent(x, z);
         s.continent = c;
         // a rough distance to the coast for climate and fading, straight from the noise value (no creases): the
@@ -94,7 +116,7 @@ final class WorldShape {
         s.hills = h;
         double inland = smooth(0, 700, coast);
         double hillAmp = (3 + 38 * h) * (0.35 + 0.65 * inland);
-        double detail = hillDetail.fbm(x, z, 1 / 750.0, 5);
+        double detail = coarse ? 0 : hillDetail.fbm(x, z, 1 / 750.0, 5);
         double lowland = hillAmp * (detail + 0.15);
         double pl = plateau.fbm(x, z, 1 / 7000.0, 4);
         double plateauRise = 34 * smooth(0.40, 0.44, pl) + 22 * smooth(0.55, 0.58, pl);
@@ -102,12 +124,13 @@ final class WorldShape {
 
         // the crest along the centre line, and spurs (ridged multifractal) running off it with valleys between,
         // so erosion has real valleys to deepen
-        double rugged = peaks.ridged(x, z, 1 / 1900.0, 6);
+        double rugged = coarse ? 0.3 : peaks.ridged(x, z, 1 / 1900.0, 6);
         double crest = Math.pow(tent, 1.6);
         double mountainH = mask * land * spawn * pass * (25 * band + 150 * crest + 120 * rugged * Math.sqrt(tent) - 30 * tent);
         double height = base + lowland * (1 - core) + mountainH;
         if (height > SOFT_TOP) height = SOFT_TOP + TOP_ROOM * Math.tanh((height - SOFT_TOP) / TOP_ROOM);
         s.height = height;
+        if (coarse) return;
 
         s.temperature = 0.08 + 1.9 * temperature.fbm(x, z, 1 / 26000.0, 4) + 0.12 * variation.fbm(x, z, 1 / 600.0, 3);
         s.humidity = 1.6 * humidity.fbm(x + 777, z, 1 / 14000.0, 4) + 0.12 * variation.fbm(x - 5000, z, 1 / 500.0, 3);

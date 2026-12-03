@@ -24,23 +24,34 @@ final class RegionMap {
             hills = new float[W * W], temperature = new float[W * W], humidity = new float[W * W];
     final int originX, originZ;
 
-    RegionMap(WorldShape shape, long seed, int rx, int rz) {
-        this(shape, seed, rx, rz, dropsPerCell);
+    /** The rivers near this region (its kept area plus their reach). */
+    final RegionRivers rivers;
+
+    RegionMap(WorldShape shape, RiverNetwork network, long seed, int rx, int rz) {
+        this(shape, network, seed, rx, rz, dropsPerCell);
     }
 
-    RegionMap(WorldShape shape, long seed, int rx, int rz, double drops) {
+    RegionMap(WorldShape shape, RiverNetwork network, long seed, int rx, int rz, double drops) {
         this.rx = rx;
         this.rz = rz;
         originX = rx * SIZE - KEEP * CELL;
         originZ = rz * SIZE - KEEP * CELL;
         int ex0 = rx * SIZE - ERODE * CELL, ez0 = rz * SIZE - ERODE * CELL;
+        int reach = (int) RegionRivers.REACH + ERODE * CELL;
+        rivers = network.near(rx * SIZE, rz * SIZE, rx * SIZE + SIZE, rz * SIZE + SIZE, reach);
+        RegionRivers.Hit hit = new RegionRivers.Hit();
         float[] h = new float[EW * EW], cut = new float[EW * EW];
         WorldShape.Sample s = new WorldShape.Sample();
         int off = ERODE - KEEP;
         for (int z = 0; z < EW; z++) {
             for (int x = 0; x < EW; x++) {
                 shape.sample(ex0 + x * CELL, ez0 + z * CELL, s);
-                h[z * EW + x] = (float) (s.height / CELL);
+                double ground = s.height;
+                if (!rivers.isEmpty()) {
+                    rivers.nearest(ex0 + x * CELL, ez0 + z * CELL, hit);
+                    ground = RegionRivers.valley(ground, hit, s.mountain);
+                }
+                h[z * EW + x] = (float) (ground / CELL);
                 // how deep erosion may cut here (blocks): a little in the lowland, deep gullies in the mountains
                 cut[z * EW + x] = (float) ((1 + 5 * s.hills * s.hills + 45 * s.mountain) / CELL);
                 int kx = x - off, kz = z - off;

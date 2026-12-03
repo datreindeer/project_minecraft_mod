@@ -20,6 +20,7 @@ public final class RegionEngine {
 
     final long seed;
     final WorldShape shape;
+    final RiverNetwork rivers;
     private final ConcurrentHashMap<Long, Entry> regions = new ConcurrentHashMap<>();
     private final AtomicLong clock = new AtomicLong();
 
@@ -28,6 +29,7 @@ public final class RegionEngine {
     private RegionEngine(long seed) {
         this.seed = seed;
         this.shape = new WorldShape(seed);
+        this.rivers = new RiverNetwork(shape, seed);
     }
 
     public static RegionEngine of(long seed) {
@@ -44,7 +46,7 @@ public final class RegionEngine {
             if (e == null) {
                 e = fresh;
                 try {
-                    fresh.map.complete(new RegionMap(shape, seed, rx, rz));
+                    fresh.map.complete(new RegionMap(shape, rivers, seed, rx, rz));
                 } catch (Throwable t) {
                     regions.remove(key);
                     fresh.map.completeExceptionally(t);
@@ -99,12 +101,29 @@ public final class RegionEngine {
         else if (uz > RegionMap.SIZE - band) { nz = 1; wz = blend(0.5 + (RegionMap.SIZE - uz) / (2 * band)); }
 
         out.height = out.mountain = out.coast = out.hills = out.temperature = out.humidity = 0;
-        add(out, region(rx, rz), x, z, wx * wz);
+        RegionMap own = region(rx, rz);
+        add(out, own, x, z, wx * wz);
         if (nx != 0) add(out, region(rx + nx, rz), x, z, (1 - wx) * wz);
         if (nz != 0) add(out, region(rx, rz + nz), x, z, wx * (1 - wz));
         if (nx != 0 && nz != 0) add(out, region(rx + nx, rz + nz), x, z, (1 - wx) * (1 - wz));
+        // the river channel at full resolution, from this region's rivers (they cover its kept band too)
+        own.rivers.nearest(x, z, out.river);
+        out.height = (float) RegionRivers.channel(out.height, out.river);
         out.x = x;
         out.z = z;
+    }
+
+    /**
+     * Water the river feature should place in a column: {@code out[0]} the water level, {@code out[1]} the bed (the
+     * first block of water is bed + 1). False where no river or lake water is.
+     */
+    public boolean water(int x, int z, int[] out) {
+        RouterValues.Column c = new RouterValues.Column();
+        column(x, z, c);
+        if (c.river.dist >= 0 || c.river.dist == Double.MAX_VALUE) return false;
+        out[0] = c.river.level;
+        out[1] = (int) Math.floor(c.height);
+        return out[1] < out[0];
     }
 
     private static void add(RouterValues.Column out, RegionMap m, double x, double z, double w) {

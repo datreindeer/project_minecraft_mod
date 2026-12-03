@@ -21,14 +21,16 @@ public final class RegionPreview {
 
         // timing of one region alone first
         WorldShape shape = new WorldShape(seed);
+        RiverNetwork net = new RiverNetwork(shape, seed);
         long t0 = System.nanoTime();
-        new RegionMap(shape, seed, 7, 3);
+        new RegionMap(shape, net, seed, 7, 3);
         long t1 = System.nanoTime();
-        new RegionMap(shape, seed, 8, 3);
+        new RegionMap(shape, net, seed, 8, 3);
         long t2 = System.nanoTime();
-        System.out.printf(Locale.ROOT, "one region: %.0f ms (cold), %.0f ms (warm)%n", (t1 - t0) / 1e6, (t2 - t1) / 1e6);
+        System.out.printf(Locale.ROOT, "one region: %.0f ms (cold, river tiles too), %.0f ms (warm)%n", (t1 - t0) / 1e6, (t2 - t1) / 1e6);
 
         RegionEngine engine = RegionEngine.of(seed);
+        boolean[] wet = new boolean[size * size];
         float[] h = new float[size * size], m = new float[size * size], t = new float[size * size], w = new float[size * size];
         int x0 = cx - size * bpp / 2, z0 = cz - size * bpp / 2;
         long s0 = System.nanoTime();
@@ -38,6 +40,8 @@ public final class RegionPreview {
                 int i = py * size + px;
                 h[i] = engine.get(RegionEngine.Field.HEIGHT, x, z);
                 m[i] = engine.get(RegionEngine.Field.MOUNTAIN, x, z);
+                int[] wl = new int[2];
+                wet[i] = engine.water((int) x, (int) z, wl);
                 if (!layer.equals("relief")) {
                     t[i] = engine.get(RegionEngine.Field.TEMPERATURE, x, z);
                     w[i] = engine.get(RegionEngine.Field.HUMIDITY, x, z);
@@ -75,6 +79,7 @@ public final class RegionPreview {
                     double len = Math.sqrt(nx * nx + nz * nz + 1);
                     double light = Math.max(0, (nx * -0.6 + nz * -0.6 + 0.55) / len) * 1.25;
                     rgb = colour(v, light);
+                    if (wet[i]) rgb = rgb(40, 120, 220, 0.8 + 0.2 * light);
                     if (layer.equals("mountain") && m[i] > 0.02) rgb = mixRgb(rgb, 0xFF2020, Math.min(1, m[i]) * 0.6);
                 }
                 img.setRGB(px, py, rgb);

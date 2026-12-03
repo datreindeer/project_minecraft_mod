@@ -1,0 +1,138 @@
+package com.mechanical.worldgen.region;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The river stretches near one region (docs/region-engine-plan.md section 3), from {@link RiverNetwork#near}: segments
+ * between cell centres with their water levels and size, indexed in {@link #BUCKET}-block buckets. Carves the valley
+ * into the region grid before erosion ({@link #valley}) and the channel at full resolution when the world asks for a
+ * column ({@link #channel}); {@link #water} tells the water feature what to fill.
+ */
+final class RegionRivers {
+    static final int BUCKET = 64;
+    /** Furthest a river reaches sideways (its valley), in blocks. */
+    static final double REACH = 200;
+
+    /** Meanders: the query point is warped by up to MEANDER blocks, which bends the straight cell-to-cell stretches. */
+    static final double MEANDER = 22;
+    private final Simplex warp;
+    private final List<double[]> segs = new ArrayList<>();
+
+    RegionRivers(Simplex warp) {
+        this.warp = warp;
+    }
+    private final Map<Long, int[]> buckets = new HashMap<>();
+
+    /** One segment: x0 z0 x1 z1 level0 level1 count sink. */
+    void add(double x0, double z0, double x1, double z1, int level0, int level1, int count, boolean sink) {
+        segs.add(new double[] {x0, z0, x1, z1, level0, level1, count, sink ? 1 : 0});
+    }
+
+    void index() {
+        Map<Long, List<Integer>> tmp = new HashMap<>();
+        for (int i = 0; i < segs.size(); i++) {
+            double[] s = segs.get(i);
+            double r = REACH + lakeRadius(s[6]);
+            int bx0 = (int) Math.floor((Math.min(s[0], s[2]) - r) / BUCKET), bx1 = (int) Math.floor((Math.max(s[0], s[2]) + r) / BUCKET);
+            int bz0 = (int) Math.floor((Math.min(s[1], s[3]) - r) / BUCKET), bz1 = (int) Math.floor((Math.max(s[1], s[3]) + r) / BUCKET);
+            for (int bz = bz0; bz <= bz1; bz++)
+                for (int bx = bx0; bx <= bx1; bx++)
+                    tmp.computeIfAbsent(RiverNetwork.key(bx, bz), k -> new ArrayList<>()).add(i);
+        }
+        tmp.forEach((k, v) -> buckets.put(k, v.stream().mapToInt(Integer::intValue).toArray()));
+    }
+
+    static double width(double count) {
+        return 3 + 2.2 * Math.sqrt(count);
+    }
+
+    static double depth(double count) {
+        return 1.5 + 0.35 * Math.sqrt(count);
+    }
+
+    static double lakeRadius(double count) {
+        return 14 + 5 * Math.sqrt(count);
+    }
+
+    /** The nearest river to a spot. */
+    static final class Hit {
+        double dist = Double.MAX_VALUE, width, depth;
+        int level;
+        boolean lake;
+    }
+
+    /** Fills {@code hit} with the nearest stretch within REACH (or leaves dist at MAX_VALUE); lakes count from their rim. */
+    void nearest(double x, double z, Hit hit) {
+        hit.dist = Double.MAX_VALUE;
+        double wx = x + MEANDER * warp.fbm(x, z, 1 / 190.0, 2);
+        z = z + MEANDER * warp.fbm(x + 5000, z - 3000, 1 / 190.0, 2);
+        x = wx;
+        int[] list = buckets.get(RiverNetwork.key((int) Math.floor(x / BUCKET), (int) Math.floor(z / BUCKET)));
+        if (list == null) return;
+        for (int i : list) {
+            double[] s = segs.get(i);
+            double dx = s[2] - s[0], dz = s[3] - s[1];
+            double len2 = dx * dx + dz * dz;
+            double t = len2 == 0 ? 0 : Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / len2));
+            double px = s[0] + t * dx - x, pz = s[1] + t * dz - z;
+            double d = Math.sqrt(px * px + pz * pz);
+            boolean lake = s[7] != 0;
+            if (lake) {
+                // the lake sits on the sink cell; its rim wanders so it is no circle
+                double lx = s[0] - x, lz = s[1] - z;
+                double ld = Math.sqrt(lx * lx + lz * lz);
+                double rim = lakeRadius(s[6]) * (0.75 + 0.25 * Math.sin(Math.atan2(lz, lx) * 3 + s[0] * 0.01));
+                double inLake = ld - rim;
+                if (inLake < d - width(s[6]) / 2) {
+                    if (inLake < hit.dist) {
+                        hit.dist = inLake;
+                        hit.level = (int) s[4];
+                        hit.width = 0;
+                        hit.depth = 2 + Math.sqrt(s[6]) * 0.5;
+                        hit.lake = true;
+                    }
+                    continue;
+                }
+            }
+            double edge = d - width(s[6]) / 2;
+            if (edge < hit.dist) {
+                hit.dist = edge;
+                hit.level = (int) (t < 0.5 ? s[4] : s[5]);
+                hit.width = width(s[6]);
+                hit.depth = depth(s[6]);
+                hit.lake = false;
+            }
+        }
+    }
+
+    /** Valley cut for the region grid, before erosion: a V from the water up, steeper in the mountains. */
+    static double valley(double h, Hit hit, double mountain) {
+        if (hit.dist == Double.MAX_VALUE) return h;
+        double slope = 0.28 + 1.1 * mountain;
+        return Math.min(h, hit.level + 1.5 + Math.max(0, hit.dist) * slope);
+    }
+
+    /** Channel and banks at full resolution: the bed below the water, banks from level + 1 easing into the land. */
+    static double channel(double h, Hit hit) {
+        if (hit.dist == Double.MAX_VALUE) return h;
+        if (hit.dist < 0) {
+            double inner = hit.lake ? Math.min(1, -hit.dist / 20) : Math.min(1, -hit.dist / (hit.width / 2));
+            double bed = hit.level - hit.depth * (1 - (1 - inner) * (1 - inner));
+            return Math.min(h, bed - 0.5);
+        }
+        double bank = 4 + hit.width * 0.5;
+        if (hit.dist < bank) return Math.max(hit.level + 1, Math.min(h, hit.level + 1 + hit.dist * 0.9));
+        return h;
+    }
+
+    boolean isEmpty() {
+        return segs.isEmpty();
+    }
+
+    int size() {
+        return segs.size();
+    }
+}

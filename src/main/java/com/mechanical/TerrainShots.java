@@ -89,7 +89,16 @@ public final class TerrainShots {
                 }
                 return;
             }
-            if (mc.player == null || mc.getSingleplayerServer() == null) return;
+            if (mc.player == null || mc.getSingleplayerServer() == null) {
+                // the experimental-settings warning blocks the world from opening: press "I Know What I'm Doing!"
+                if (mc.gui.screen() != null) for (var c : mc.gui.screen().children())
+                    if (c instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                            && t.getKey().equals("selectWorld.backupJoinSkipButton")) {
+                        result.add("pressed: " + t.getKey());
+                        b.onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0));
+                    }
+                return;
+            }
             ticks++;
             var server = mc.getSingleplayerServer();
             if (stage == 1) {
