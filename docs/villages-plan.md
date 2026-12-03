@@ -126,3 +126,9 @@ Byggda 2026-11-30, **väntar på godkännande**. Kod: `village/Medieval.java` (b
 - **Öken- och savannstäder** (Medieval.Style): väljs av biomen i stadens mitt; alla vanilla-byar blir städer. Förrådshus, lyktstolpar längs gatorna, gatupunkter för gatsoparen.
 - **Borgmästare, quests, belöningar, arbetare, förråd** enligt ovan; borgmästare och arbetare spawnar i nya städer; egna kläder (scripts/gen_town_folk.py).
 - **Kvar:** commit/merge med main (main har gått vidare till v0.251+), versionshöjning, savannfasaderna kan behöva mer färgbalans (för mycket grå akaciabark/orange), ökenkyrkans kupol är trappig.
+
+## Defence and alarm (v0.330.0)
+
+- Guards and Wizards attack monsters, bosses of any class and anything going for people; whatever hurts a person is set on by those within 48 blocks.
+- A townsperson hurt by a mob raises the alarm: the nearest bell rings for 8 seconds and 4 reserve guards (2 with bows) turn out for 3 minutes. One alarm per town per 3 minutes. Advancement: To Arms!
+- Bowmen, crossbowmen (not on the wall walk) and Wizards back away from a foe closer than 7 blocks.

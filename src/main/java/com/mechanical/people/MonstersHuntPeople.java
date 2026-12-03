@@ -26,6 +26,11 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 public final class MonstersHuntPeople {
     private static final double RANGE = 16;
 
+    /** A monster or boss of any class ({@link FleeThreatGoal#isHostile}). */
+    public static boolean hostile(net.minecraft.world.entity.LivingEntity e) {
+        return FleeThreatGoal.isHostile(e);
+    }
+
     /** A mod creature that attacks players on sight, and so tribespeople too. */
     static boolean huntsPeople(Entity e) {
         return e instanceof Troll || e instanceof Vittra || e instanceof Lindworm || e instanceof GiantCentipede || e instanceof GiantDeer || e instanceof BrownBear;

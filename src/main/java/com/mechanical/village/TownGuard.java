@@ -26,7 +26,6 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -62,6 +61,8 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     private float facing;
     private java.util.UUID town;
     private int greeted = -100000;
+    /** A reserve called out by the alarm leaves at this game time; 0 for the standing watch. */
+    private long until;
 
     private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> ARMS =
             net.minecraft.network.syncher.SynchedEntityData.defineId(TownGuard.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
@@ -160,16 +161,21 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         return there != null && there.id.equals(t.id) && Towns.warnedOff(level, player, t);
     }
 
+    void reserve(long until) {
+        this.until = until;
+    }
+
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new RangedBowAttackGoal<>(this, 1.0, 20, 15.0F) {
+        goalSelector.addGoal(1, new com.mechanical.people.KeepAwayGoal(this, () -> (bowman() || crossbowman()) && duty != Duty.WALL));
+        goalSelector.addGoal(2, new RangedBowAttackGoal<>(this, 1.0, 20, 15.0F) {
             @Override
             public boolean canUse() {
                 return bowman() && super.canUse();
             }
         });
-        goalSelector.addGoal(1, new CrossbowGoal());
+        goalSelector.addGoal(2, new CrossbowGoal());
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.15, true) {
             @Override
             public boolean canUse() {
@@ -187,17 +193,22 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         });
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this, TownGuard.class).setAlertOthers());
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, TownGuard.class, com.mechanical.people.Wizard.class).setAlertOthers());
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true, (t, l) -> hostileTo((Player) t)));
         // monsters: sentries meet what comes near their gate, wall crossbowmen what they can see below
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, net.minecraft.world.entity.Mob.class, 5, true, false,
-                (t, l) -> t instanceof Enemy && (!(t instanceof Creeper) || bowman() || crossbowman())
+                (t, l) -> TownAlarm.isFoe(t) && (!(t instanceof Creeper) || bowman() || crossbowman())
                         && (duty != Duty.SENTRY || t.distanceToSqr(this) < 14 * 14)));
     }
 
     @Override
     public void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (getTarget() != null && (!getTarget().isAlive() || distanceToSqr(getTarget()) > 64 * 64)) setTarget(null);
+        if (until > 0 && level.getGameTime() > until && (getTarget() == null || level.getGameTime() > until + 1200)) {
+            discard();
+            return;
+        }
         if (entityData.get(ARMS) < 0 && tickCount % 40 == 7) { // wear the town's colours once its arms are known
             Tribe t = town();
             if (t != null) entityData.set(ARMS, Heraldry.of(t.id).pack());
@@ -368,6 +379,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         if (post != null) out.putLong("post", post.asLong());
         if (end != null) out.putLong("end", end.asLong());
         out.putString("duty", duty.name());
+        if (until > 0) out.putLong("until", until);
         out.putFloat("facing", facing);
         if (town != null) out.putString("town", town.toString());
     }
@@ -384,6 +396,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
             }
         }).orElse(Duty.WATCH);
         facing = in.getFloatOr("facing", 0);
+        until = in.getLongOr("until", 0);
         in.getLong("end").ifPresent(p -> end = BlockPos.of(p));
         in.getLong("post").ifPresent(p -> {
             post = BlockPos.of(p);

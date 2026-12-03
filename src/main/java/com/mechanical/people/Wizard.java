@@ -28,7 +28,6 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.level.Level;
@@ -63,7 +62,7 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
     /** Robe colours, in the order of scripts/gen_wizards.py VARIANTS. */
     public static final String[] VARIANTS = {"grey", "white", "blue", "brown", "red", "green"};
     /** Ticks of the casting pose; the fireball leaves the staff when this many are left. */
-    public static final int CAST_TICKS = 22, FIRE_AT = 8, RANGE = 20, MIN_RANGE = 4, REACH = 12;
+    public static final int CAST_TICKS = 22, FIRE_AT = 8, RANGE = 20, REACH = 12;
 
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Wizard.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CASTING = SynchedEntityData.defineId(Wizard.class, EntityDataSerializers.INT);
@@ -161,7 +160,9 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new FireGoal());
+        goalSelector.addGoal(1, new KeepAwayGoal(this, () -> casting() == 0 && tradingPlayer == null));
+        goalSelector.addGoal(2, new FireGoal());
+        goalSelector.addGoal(3, new CloseInGoal());
         goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, 0.6));
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6) {
             @Override
@@ -171,8 +172,8 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
         });
         goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false, (t, l) -> t instanceof Enemy));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, Wizard.class, com.mechanical.village.TownGuard.class));
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, 5, true, false, (t, l) -> com.mechanical.village.TownAlarm.isFoe(t)));
     }
 
     @Override
@@ -192,6 +193,7 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (cooldown > 0) cooldown--;
+        if (getTarget() != null && (!getTarget().isAlive() || distanceToSqr(getTarget()) > 64 * 64)) setTarget(null);
         if (tradingPlayer != null) {
             if (!stillValid(tradingPlayer) || level.getGameTime() > tradeUntil || !(tradingPlayer.containerMenu instanceof net.minecraft.world.inventory.MerchantMenu)) tradingPlayer = null;
             else {
@@ -229,13 +231,36 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
     }
 
     private void fire(ServerLevel level, LivingEntity target) {
-        Vec3 from = orbPos();
+        Vec3 from = distanceTo(target) < 4 ? getEyePosition() : orbPos(); // the raised orb would overshoot a close foe
         Vec3 d = target.position().add(0, target.getBbHeight() * 0.5, 0).subtract(from).normalize();
         Bolt bolt = new Bolt(level, this, d);
         bolt.setPos(from.add(d.scale(0.6)));
         level.addFreshEntity(bolt);
         playSound(SoundEvents.BLAZE_SHOOT, 1.0F, 1.2F);
         level.sendParticles(ParticleTypes.FLAME, from.x, from.y, from.z, 8, 0.15, 0.15, 0.15, 0.02);
+    }
+
+    /** Goes after a foe that is out of range or out of sight, home or no home. */
+    private final class CloseInGoal extends Goal {
+        CloseInGoal() {
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity t = getTarget();
+            return t != null && t.isAlive() && tradingPlayer == null && (distanceTo(t) > RANGE - 4 || !hasLineOfSight(t));
+        }
+
+        @Override
+        public void tick() {
+            if (getTarget() != null && getNavigation().isDone()) getNavigation().moveTo(getTarget(), 1.1);
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
     }
 
     /** Raises the staff, then throws a fireball at the nearest monster in sight, and rests a while. */
@@ -249,7 +274,7 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
             LivingEntity t = getTarget();
             if (t == null || !t.isAlive() || cooldown > 0) return false;
             double d = distanceTo(t);
-            return d >= MIN_RANGE && d <= RANGE && hasLineOfSight(t);
+            return d <= RANGE && hasLineOfSight(t);
         }
 
         @Override
