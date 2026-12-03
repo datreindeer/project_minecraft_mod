@@ -2134,6 +2134,29 @@ medlemmar; belöningen går till den som lämnar in det sista):
   **Trophy Skull** (alltid från stora djur och tjockhudade, 35 % från medelstora). Giant Deer och Brown Bear ger alltid
   alla tre (Fine Sinew 2–3). Aldrig från fåglar, fisk, odöda eller en förstörd kropp.
 
+#### Ekens gåvor (nya föremål för den omgjorda questlinjen, docs/oak-quest-plan.md)
+Två saker att lämna in och tre gåvor (`people/OakGifts.java`, bilder i `scripts/gen_oak_gifts.py`). Vilka uppdrag de hör
+till står i questtabellen ovan.
+- **Harvest Wreath** (Uncommon, staplas till 16): en krans av flätat gräs med blåklockor, kattfot, hallon och en
+  kantarell, knuten med en halmrosett. Görs i Crafting Table:
+
+  | | | |
+  |---|---|---|
+  | Harebell | Plant Fibre | Cat's Foot |
+  | Plant Fibre | | Plant Fibre |
+  | Raspberries | Plant Fibre | Chanterelle |
+
+- **Sunken Idol** (Rare): en liten gammal figur snidad i svart myrek, med djupa ögonhål och händerna samlade över magen.
+  Finns **bara** i kistan i en Bog Grave (dit en Will-o'-Wisp leder på höstnätter): **35 %** per grav, ungefär var
+  tredje grav. Kan inte tillverkas.
+- **Keeper's Salve** (Uncommon, staplas till 16): en näverask med grön balsam. Högerklicka och håll ca 1 s: stoppar
+  blödning (Bleeding från Gloson) och drar ut pilar som sitter i kroppen **direkt**, sedan Regeneration I i 5 s.
+- **Light-Bearer's Candle** (Rare): ett bivaxljus på ett fat av mörk ek, lågan guld med ett grönt hjärta. Brinner aldrig
+  ner. I endera handen ger den dynamiskt ljus **12** (Ancient Amber 10) och håller mörkrädslan borta som en fackla. Kan
+  inte ställas ut.
+- **Sprite Glass** (Rare): en lins av blekgrönt glas i en ekram, bärs i **Charm-platsen**: **+10 Sight**, så att
+  folktrons väsen syns tidigare (med glaset ensamt syns en Will-o'-Wisp redan utan tro).
+
 ### Stenåldersmänniskor (Tribesperson)
 Folk som lever i läger eller strövar i jaktlag. De **despawnar aldrig**, men nya kommer heller aldrig: dör de är de borta.
 Spelarmodell med egna skins (pälsar, hudar, flätor, halsband; män och kvinnor, 4 varianter per roll och klimat).

@@ -209,8 +209,9 @@ public final class AncientOak {
         return player.getInventory().contains(s -> s.is(HEART_OF_THE_OAK.get())) ? 2 : 1;
     }
 
-    /** DynamicLights: the amber glows when held. */
+    /** DynamicLights: the amber, the staff and the Light-Bearer's Candle glow when held. */
     public static int lightOf(ItemStack stack) {
+        if (stack.is(com.mechanical.people.OakGifts.LIGHT_BEARERS_CANDLE.get())) return com.mechanical.people.OakGifts.CANDLE_LIGHT;
         return stack.is(ANCIENT_AMBER.get()) ? 10 : stack.is(com.mechanical.people.OakFolk.VERDANT_STAFF.get()) ? 9 : 0;
     }
 
