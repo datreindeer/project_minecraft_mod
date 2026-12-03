@@ -1037,10 +1037,16 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
         LAST_GREETED.put(player, now);
         getLookControl().setLookAt(player);
         int standing = tribe() != null ? tribe().reputation(player) : 0;
-        String key = standing >= Tribe.FRIENDLY && getRandom().nextBoolean() ? "chat.mechanical.tribesperson.greet.friend"
+        String key = role().oak() && OakFolk.friend(player) ? oakFriendGreeting()
+                : standing >= Tribe.FRIENDLY && getRandom().nextBoolean() ? "chat.mechanical.tribesperson.greet.friend"
                 : level.isDarkOutside() && home != null ? "chat.mechanical.tribesperson.greet.night"
                 : "chat.mechanical.tribesperson.greet." + role().id() + "." + getRandom().nextInt(TribeRole.GREETINGS);
         say(player, Component.translatable(key));
+    }
+
+    /** How the Oak Folk greet a Friend of the Oak (OakFolk#friend). */
+    String oakFriendGreeting() {
+        return "chat.mechanical.tribesperson.greet.oak_friend." + getRandom().nextInt(TribeRole.GREETINGS);
     }
 
     /** A line in chat from this person: "&lt;Name&gt; text". */
@@ -1118,7 +1124,8 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
     /** The talk screen of anyone but an envoy or the Oak's keeper; elders and the Miner offer their barter. */
     private void talk(net.minecraft.server.level.ServerPlayer player) {
         Tribe tribe = tribe();
-        Component text = Component.translatable("chat.mechanical.tribesperson.greet." + role().id() + "." + getRandom().nextInt(TribeRole.GREETINGS));
+        Component text = Component.translatable(role().oak() && OakFolk.friend(player) ? oakFriendGreeting()
+                : "chat.mechanical.tribesperson.greet." + role().id() + "." + getRandom().nextInt(TribeRole.GREETINGS));
         if ((role() == TribeRole.ELDER || campTrader) && tribe != null) // what this tribe is known for
             text = NpcTalk.join(text, Component.translatable("chat.mechanical.tribesperson.specialty." + tribe.specialty.id()));
         if (tribe != null) text = NpcTalk.join(NpcTalk.mood("tribe", tribe.reputation(player)), text);

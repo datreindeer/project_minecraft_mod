@@ -252,11 +252,19 @@ def items():
         "fallback": {"type": "minecraft:model", "model": M + "item/verdant_staff_in_hand"}}})
 
 
-QUESTS = {  # OakQuests.QUESTS ids -> titles
-    "berries": "Berries for the Roots", "mushrooms": "Gifts of the Moss", "fibre": "Threads for the Wreaths",
-    "bark": "Shed Bark", "hides": "Warm Hides for Winter", "sinew": "Sinew for Bowstrings", "antlers": "Crowns of the Deer",
-    "bronze": "Bright Metal", "bear": "The Bear's Coat", "iron": "Iron from the Bog", "giant_antler": "The Great Stag's Crown",
-    "steel": "Steel for the Ritual Blade",
+QUESTS = {  # OakQuests.QUESTS ids -> (title, the Keeper's story, three lines at most); docs/oak-quest-plan.md
+    "wreath": ("The Summer Wreath",
+               "The Mother is tired, and she dreams of summers gone. Weave her a Harvest Wreath, so she may taste one more."),
+    "idol": ("What the Bog Keeps",
+             "Our dead were given to the bogs, and the bogs kept their gods. Follow a wisp on an autumn night. Bring the Sunken Idol."),
+    "comb": ("The Huldra's Comb",
+             "The Huldra was the Mother's daughter once, before she walked into the dusk. Win her comb, so the Mother knows she lives."),
+    "stag": ("The Wounded Stag",
+             "The Elkwight was the great stag, until fire twisted it. Now it gnaws at the Mother's roots. End it. Bring me its crown."),
+    "acorn": ("Seed of the Mother",
+              "The Mother will not live forever, but her seed can. Craft a Mother's Acorn and bring it. I will bless it for you."),
+    "grove": ("A New Grove",
+              "Carry the blessed acorn far from any Ancient Oak and plant it there. Let it grow, then come back to me."),
 }
 
 LANG = {
@@ -279,36 +287,46 @@ LANG = {
     "chat.mechanical.tribesperson.greet.oak_lightbearer.0": "No night falls on the Mother while we walk.",
     "chat.mechanical.tribesperson.greet.oak_lightbearer.1": "Keep your fire far from her roots.",
     "chat.mechanical.tribesperson.greet.oak_lightbearer.2": "Round and round, till the stars go out.",
-    "chat.mechanical.tribesperson.greet.oak_keeper.0": "Speak, traveller. The Oak has tasks for those who listen.",
-    "chat.mechanical.tribesperson.greet.oak_keeper.1": "Bring what the forest asks, and the forest gives back.",
-    "chat.mechanical.tribesperson.greet.oak_keeper.2": "Your tribe's deeds are remembered here, good and ill.",
+    "chat.mechanical.tribesperson.greet.oak_keeper.0": "The Mother is old, traveller. Her leaves fall earlier every year.",
+    "chat.mechanical.tribesperson.greet.oak_keeper.1": "Out in the ashes the twisted stag still walks. She feels every step of it.",
+    "chat.mechanical.tribesperson.greet.oak_keeper.2": "Every oak was an acorn once. Remember that, when her time comes.",
+    "chat.mechanical.tribesperson.greet.oak_friend.0": "Friend of the Oak! The Mother hums when you come.",
+    "chat.mechanical.tribesperson.greet.oak_friend.1": "Grove-planter, sit with us. Your young oak grows well, we hear.",
+    "chat.mechanical.tribesperson.greet.oak_friend.2": "Every oak knows your name now. Welcome home.",
     "chat.mechanical.oak_folk.harm": "Stay your hand! You wound the Mother Oak!",
     "message.mechanical.oak_quest.done": "The Keeper is pleased: %s is done.",
     "gui.mechanical.oak_quests.hand_in": "Hand in",
     "gui.mechanical.oak_quests.standing": "Children of the Oak: %s (%s)",
     "gui.mechanical.oak_quests.hidden": "A task yet to come",
     "gui.mechanical.oak_quests.closed": "The Keeper turns away. \"You have harmed the Mother and her children. There is nothing more for you here.\"",
-    "gui.mechanical.oak_quests.all_done": "\"Every task is done. The Mother remembers your tribe.\"",
+    "gui.mechanical.oak_quests.all_done": "\"Every task is done. The Mother remembers your tribe, and the grove waits for its planter.\"",
     "gui.mechanical.oak_quests.bring": "Bring",
     "gui.mechanical.oak_quests.reward": "Reward",
+    "gui.mechanical.oak_quests.reward_later": "The Keeper's blessing",
+    "gui.mechanical.oak_quests.task": "Task",
+    "gui.mechanical.oak_quests.number": "QUEST %s OF %s",
+    "gui.mechanical.oak_quests.in_progress": "In progress",
+    "gui.mechanical.oak_quests.completed": "Completed",
+    "gui.mechanical.oak_quests.received": "✔ Received",
+    "gui.mechanical.oak_quests.line": "THE KEEPER'S TASKS",
+    "gui.mechanical.oak_quests.done_title": "Every Task Done",
+    "gui.mechanical.oak_quests.friend_title": "Friend of the Oak",
+    "gui.mechanical.oak_quests.friend": "\"A new grove grows where you planted it. The Mother lives on, and every oak calls you friend.\"",
+    "gui.mechanical.oak_quests.closed_title": "The Oak Turns Away",
+    "gui.mechanical.oak_quests.gifts": "Gifts of the Oak",
+    "gui.mechanical.oak_quests.no_gifts": "None yet",
+    "quest.mechanical.oak.grove.task": "Plant the Mother's Acorn far from any Ancient Oak",
 }
-LANG.update({f"quest.mechanical.oak.{k}": v for k, v in QUESTS.items()})
+LANG.update({f"quest.mechanical.oak.{k}": v[0] for k, v in QUESTS.items()})
+LANG.update({f"quest.mechanical.oak.{k}.story": v[1] for k, v in QUESTS.items()})
 
 
 def lang():
+    """Owns quest.mechanical.oak.*: old quests' keys go, the rest of LANG is set (other keys untouched)."""
     path = A / "lang/en_us.json"
-    text = path.read_text(encoding="utf-8")
-    data = json.loads(text)
-    new = {k: v for k, v in LANG.items() if data.get(k) != v}
-    if not new:
-        return
-    # raw insertion before the closing brace keeps the file's formatting
-    body = text.rstrip().rstrip("}").rstrip()
-    for k, v in new.items():
-        if k in data:
-            raise SystemExit(f"{k} already set to something else; edit it by hand")
-        body += ",\n  " + json.dumps(k) + ": " + json.dumps(v, ensure_ascii=False)
-    path.write_text(body + "\n}\n", encoding="utf-8")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data = {k: v for k, v in data.items() if not k.startswith("quest.mechanical.oak.")} | LANG
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

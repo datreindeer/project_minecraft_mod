@@ -7,7 +7,6 @@ import java.util.function.Consumer;
 
 import com.mechanical.AncientOak;
 import com.mechanical.CarcassEntity;
-import com.mechanical.Foraging;
 import com.mechanical.KnifeItem;
 import com.mechanical.OfferingAltarBlockEntity;
 import com.mechanical.TestArea;
@@ -40,8 +39,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Game tests for the Oak Folk (F4, OakFolk / OakQuests).
  * <ul>
- * <li>oak_quest_shared: one tribe member's hand-in moves the line on for the other, and part hand-ins add up across members.</li>
- * <li>oak_quest_reward: finishing the last quest gives the Ancient Ritual Knife and ends the line.</li>
+ * <li>oak_quest_shared: one tribe member's hand-in (the Huldra Comb step) moves the line on for the other; a stranger has a line of their own.</li>
+ * <li>oak_quest_reward: the six-step line; the Elkwight's crown gives the Ancient Ritual Knife and raises the standing.</li>
+ * <li>oak_quest_reset: progress in the old line's file (oak_quests) is ignored: everyone starts at step 1.</li>
+ * <li>oak_friend: finishing the last step (the grove planted) gives the Verdant Staff and makes the finisher a Friend of the Oak;
+ * Oak Folk greet them with their own words.</li>
  * <li>oak_bad_relation: striking the tree lowers the standing; at hostile the line closes for good (no hand-ins, even after gifts).</li>
  * <li>oak_ritual_knife: the ritual knife (tier 4) cuts a giant deer's heart, fine sinew and trophy skull; an iron knife does not.</li>
  * <li>oak_group_spawn: a worldgen altar (entrance set) settles its group once: keeper (antler crown, Verdant Staff), gatherers,
@@ -51,7 +53,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class OakFolkTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] NAMES = {"oak_quest_shared", "oak_quest_reward", "oak_bad_relation", "oak_ritual_knife", "oak_group_spawn"};
+    private static final String[] NAMES = {"oak_quest_shared", "oak_quest_reward", "oak_bad_relation", "oak_ritual_knife", "oak_group_spawn",
+            "oak_quest_reset", "oak_friend"};
 
     static {
         TEST_FUNCTIONS.register(NAMES[0], () -> OakFolkTest::questShared);
@@ -59,6 +62,8 @@ public final class OakFolkTest {
         TEST_FUNCTIONS.register(NAMES[2], () -> OakFolkTest::badRelation);
         TEST_FUNCTIONS.register(NAMES[3], () -> OakFolkTest::ritualKnife);
         TEST_FUNCTIONS.register(NAMES[4], () -> OakFolkTest::groupSpawn);
+        TEST_FUNCTIONS.register(NAMES[5], () -> OakFolkTest::questReset);
+        TEST_FUNCTIONS.register(NAMES[6], () -> OakFolkTest::friend);
     }
 
     static void init(IEventBus modEventBus) {
@@ -68,7 +73,7 @@ public final class OakFolkTest {
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "oak_folk"), new TestEnvironmentDefinition.AllOf(List.of()));
-        int[] ticks = {40, 40, 40, 100, 400};
+        int[] ticks = {40, 40, 40, 100, 400, 40, 40};
         for (int i = 0; i < NAMES.length; i++) {
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, NAMES[i]));
             event.registerTest(Identifier.fromNamespaceAndPath(MODID, NAMES[i]), new FunctionGameTestInstance(key, TestArea.of(env, ticks[i], true)));
@@ -84,22 +89,24 @@ public final class OakFolkTest {
         return p.getInventory().contains(s -> s.is(item));
     }
 
+    /** The index of the Oak line's quest {@code id}. */
+    private static int step(String id) {
+        for (int i = 0; i < OakQuests.QUESTS.size(); i++) if (OakQuests.QUESTS.get(i).id().equals(id)) return i;
+        throw new IllegalArgumentException(id);
+    }
+
     private static void questShared(GameTestHelper h) {
         Player a = h.makeMockPlayer(GameType.SURVIVAL), b = h.makeMockPlayer(GameType.SURVIVAL);
         Runnable disband = com.mechanical.clan.Clans.testTribe(h.getLevel().getServer(), a.getUUID(), b.getUUID());
         try {
             h.assertTrue(OakQuests.of(a).stage() == 0 && OakQuests.of(b).stage() == 0, "a fresh tribe starts at the first quest");
-            a.getInventory().add(new ItemStack(Foraging.BERRIES.get("raspberry").get(), 16));
-            h.assertTrue(OakQuests.handIn(a) == 16, "a hands in the 16 raspberries");
-            h.assertTrue(OakQuests.of(b).stage() == 1, "the quest is done for b too (shared by the tribe)");
-            h.assertTrue(carries(a, AncientOak.GLOWCAP.get().asItem()), "the one who finished it got the reward");
-            b.getInventory().add(new ItemStack(Foraging.MUSHROOM_ITEMS.get("chanterelle").get(), 3));
-            OakQuests.handIn(b);
-            h.assertTrue(OakQuests.of(a).delivered() == 3, "b's 3 chanterelles count for a (" + OakQuests.of(a) + ")");
-            a.getInventory().add(new ItemStack(Foraging.MUSHROOM_ITEMS.get("chanterelle").get(), 10));
-            OakQuests.handIn(a);
-            h.assertTrue(OakQuests.of(b).stage() == 2 && carries(a, Foraging.MUSHROOM_ITEMS.get("chanterelle").get()),
-                    "a's 5 finish it, the 5 left over stay with a");
+            int comb = step("comb");
+            OakQuests.set(a, new OakQuests.Progress(comb, 0, false));
+            h.assertTrue(OakQuests.of(b).stage() == comb, "the tribe shares the line");
+            b.getInventory().add(new ItemStack(com.mechanical.folklore.Beings.HULDRA_COMB.get(), 2));
+            h.assertTrue(OakQuests.handIn(b) == 1, "b hands in one Huldra Comb (" + OakQuests.of(b) + ")");
+            h.assertTrue(OakQuests.of(a).stage() == comb + 1, "the quest is done for a too");
+            h.assertTrue(carries(b, com.mechanical.folklore.Beings.HULDRA_COMB.get()), "the second comb stays with b");
             Player stranger = h.makeMockPlayer(GameType.SURVIVAL);
             h.assertTrue(OakQuests.of(stranger).stage() == 0, "someone outside the tribe has a line of their own");
             OakQuests.set(a, null);
@@ -111,17 +118,55 @@ public final class OakFolkTest {
 
     private static void questReward(GameTestHelper h) {
         Player p = h.makeMockPlayer(GameType.SURVIVAL);
-        int last = OakQuests.QUESTS.size() - 1;
-        h.assertTrue(OakQuests.QUESTS.size() >= 10 && OakQuests.QUESTS.size() <= 15, "10-15 quests");
-        OakQuests.set(p, new OakQuests.Progress(last, 0, false));
+        h.assertTrue(OakQuests.QUESTS.size() == 6 && OakQuests.QUESTS.get(5).task() == OakQuests.Task.PLANT, "six quests, the last one planting");
+        for (var q : OakQuests.QUESTS) h.assertTrue(q.rewards().stream().noneMatch(r -> r.get().is(com.mechanical.Coins.GOLD_COIN.get())
+                || r.get().is(com.mechanical.Coins.SILVER_COIN.get())), "no coins (" + q.id() + ")");
+        OakQuests.set(p, new OakQuests.Progress(step("stag"), 0, false));
         int before = Tribe.of(Tribe.OAK).reputation(p);
-        p.getInventory().add(new ItemStack(com.mechanical.Smithing.STEEL_INGOT.get(), 4));
-        OakQuests.handIn(p);
-        h.assertTrue(carries(p, OakFolk.ANCIENT_RITUAL_KNIFE.get()), "the last quest gives the Ancient Ritual Knife");
-        h.assertTrue(OakQuests.of(p).finished(), "and the line is finished");
+        p.getInventory().add(new ItemStack(com.mechanical.wildlife.elkwight.Elkwights.ANTLER_CROWN_ITEM.get()));
+        h.assertTrue(OakQuests.handIn(p) == 1, "the Elkwight's crown is taken");
+        h.assertTrue(carries(p, OakFolk.ANCIENT_RITUAL_KNIFE.get()), "the Wounded Stag gives the Ancient Ritual Knife");
+        h.assertTrue(OakQuests.of(p).stage() == step("acorn"), "and the Mother's Acorn is next");
         h.assertTrue(Tribe.of(Tribe.OAK).reputation(p) == before + OakQuests.STANDING_PER_QUEST, "a finished quest raises the standing");
-        p.getInventory().add(new ItemStack(com.mechanical.Smithing.STEEL_INGOT.get(), 4));
-        h.assertTrue(OakQuests.handIn(p) == 0, "nothing more to hand in");
+        OakQuests.set(p, null);
+        h.succeed();
+    }
+
+    private static void questReset(GameTestHelper h) {
+        Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        var storage = h.getLevel().getServer().overworld().getDataStorage();
+        java.util.function.Supplier<OakQuests> empty = () -> OakQuests.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonObject()).getOrThrow();
+        var old = new net.minecraft.world.level.saveddata.SavedDataType<>(Identifier.fromNamespaceAndPath(MODID, "oak_quests"), empty, OakQuests.CODEC);
+        var json = new com.google.gson.JsonObject();
+        var far = new com.google.gson.JsonObject();
+        far.addProperty("stage", 11);
+        far.addProperty("delivered", 2);
+        far.addProperty("closed", false);
+        json.add(com.mechanical.clan.Clans.sharerOf(p).toString(), far);
+        storage.set(old, OakQuests.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow());
+        try {
+            h.assertTrue(OakQuests.of(p).stage() == 0 && OakQuests.of(p).delivered() == 0, "the old line's progress is not carried over: step 1");
+        } finally {
+            storage.set(old, empty.get());
+        }
+        h.succeed();
+    }
+
+    private static void friend(GameTestHelper h) {
+        Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        h.assertFalse(OakFolk.friend(p), "nobody starts as a Friend of the Oak");
+        int grove = step("grove");
+        OakQuests.set(p, new OakQuests.Progress(grove, 0, false));
+        h.assertTrue(OakQuests.handIn(p) == 0 && !OakFolk.friend(p), "nothing planted yet: no hand-in");
+        OakQuests.set(p, new OakQuests.Progress(grove, 1, false)); // the grove has grown (OakGrove)
+        h.assertTrue(OakQuests.handIn(p) == 1, "the planted grove completes the line");
+        h.assertTrue(OakQuests.of(p).finished() && OakFolk.friend(p), "a Friend of the Oak");
+        h.assertTrue(carries(p, OakFolk.VERDANT_STAFF.get()), "with the Verdant Staff");
+        Tribesperson keeper = h.spawn(People.TRIBESPERSON.get(), new BlockPos(3, 1, 3));
+        keeper.setup(TribeRole.OAK_KEEPER, null, Tribe.OAK, true, ClimateZone.TEMPERATE);
+        h.assertTrue(keeper.oakFriendGreeting().startsWith("chat.mechanical.tribesperson.greet.oak_friend."), "a friend's own greeting");
+        keeper.discard();
+        p.setData(OakFolk.FRIEND, false);
         OakQuests.set(p, null);
         h.succeed();
     }
@@ -145,7 +190,8 @@ public final class OakFolkTest {
         h.assertTrue(OakQuests.closed(p) && OakQuests.of(p).closed(), "a hostile standing closes the quest line");
         h.assertTrue(w.isAngryAt(p), "and they turn on the player");
         oak.addReputation(p, 60); // gifts afterwards
-        p.getInventory().add(new ItemStack(Foraging.BERRIES.get("raspberry").get(), 16));
+        OakQuests.set(p, new OakQuests.Progress(step("comb"), 0, true));
+        p.getInventory().add(new ItemStack(com.mechanical.folklore.Beings.HULDRA_COMB.get()));
         h.assertTrue(OakQuests.closed(p) && OakQuests.handIn(p) == 0, "closed for good: nothing is taken even when friendly again");
         OakQuests.set(p, null);
         w.discard();

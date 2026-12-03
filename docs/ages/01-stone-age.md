@@ -2108,26 +2108,27 @@ av dem är i närheten. Vid **fientlig** (−40) går de till anfall och Keepern
 magisk skada var 3:e sekund) och **questlinjen stängs för gott** för hela spelarstammen. Mat som gåva höjer relationen
 som hos andra stammar; varje klart uppdrag ger +4. De gör aldrig räder.
 
-**Questlinjen** (delas av hela spelarstammen, eller per spelare utan stam; lämna in i flera omgångar, även olika
-medlemmar; belöningen går till den som lämnar in det sista):
+**Questlinjen** (omgjord 2026-12, plan och beslut: `docs/oak-quest-plan.md`). Modern Eken är gammal och tynar, och
+Elkwight (den förvridna hjorten) är hennes fiende; linjen slutar med att spelaren planterar en ny helig lund. Sex steg,
+vart och ett skickar spelaren till en ny plats eller händelse i världen; inget går att köpa och inga mynt. Delas av hela
+spelarstammen (eller per spelare utan stam); belöningen går till den som lämnar in det sista. Den gamla linjens framsteg
+nollställdes (ny sparfil `oak_quests_v2`, alla börjar på steg 1; redan givna saker behålls).
 
-| # | Uppdrag | Lämna in | Belöning (bestämd av Claude, kan ändras) |
-|---|---|---|---|
-| 1 | Berries for the Roots | 16 Raspberries | 4 Glowcap |
-| 2 | Gifts of the Moss | 8 Chanterelle | 2 Spirit Bloom |
-| 3 | Threads for the Wreaths | 32 Plant Fibre | Bark Basket |
-| 4 | Shed Bark | 16 Oak Bark | 8 Glow Moss |
-| 5 | Warm Hides for Winter | 6 Raw Hide | Tusk Dagger |
-| 6 | Sinew for Bowstrings | 8 Sinew | 2 Silver Coin |
-| 7 | Crowns of the Deer | 4 Antler | **Verdant Staff** (unik) |
-| 8 | Bright Metal | 6 Bronze Ingot | 4 Silver Coin + 4 Spirit Bloom |
-| 9 | The Bear's Coat | 1 Raw Bear Pelt | **Mistletoe Charm** (mytisk) |
-| 10 | Iron from the Bog | 8 Wrought Iron Ingot | 1 Gold Coin |
-| 11 | The Great Stag's Crown | 1 Giant Antler | 3 Gold Coin |
-| 12 | Steel for the Ritual Blade | 4 Steel Ingot | **Ancient Ritual Knife** (unik) |
+| # | Uppdrag | Uppgift | Källa | Belöning |
+|---|---|---|---|---|
+| 1 | The Summer Wreath | Lämna 1 **Harvest Wreath** (craftas: Plant Fibre, raspberry, chanterelle, blommor) | Insamling | 4 **Keeper's Salve** |
+| 2 | What the Bog Keeps | Lämna 1 **Sunken Idol** (bara i Bog Graves) | Följ en Wisp till en Bog Grave (myr, höstnätter) | **Light-Bearer's Candle** |
+| 3 | The Huldra's Comb | Lämna 1 **Huldra Comb** | Huldran (sällsynt, skymning) | **Sprite Glass** (charm-platsen) |
+| 4 | The Wounded Stag | Lämna 1 **Elkwight Antler Crown** | Elkwight, ruiner i Scorched Barrens 2500+ block ut | **Ancient Ritual Knife** |
+| 5 | Seed of the Mother | Lämna 1 **Mother's Acorn** (craftas: Ancient Amber, Animal Heart, Elkwight Bone, Spirit Bloom) | Altaret, ritualkniven och Elkwight | Ekollonet tillbaka, **välsignat** |
+| 6 | A New Grove | Plantera Mother's Acorn långt från varje Ancient Oak; den växer till en liten helig lund (uppgift `PLANT`) | Resa + väntan | **Verdant Staff** + **Friend of the Oak** |
 
-- **Verdant Staff**: högerklicka en planta/gröda/sapling så växer den som med bone meal (5 s nedkylning), gröna
-  partiklar. Lyser (ljus 9) i handen. Hålls upprätt som Elder's Staff.
+- Steg 5 tar ekollonet och ger tillbaka samma föremål (Keepern välsignar det); det är det som planteras i steg 6.
+  Steg 6 blir klart när lunden har vuxit; lämna sedan in hos Keepern.
+- **Friend of the Oak**: status för den som lämnar in steg 6 (spelarens egen, följer med genom döden). Ekens folk vid
+  varje ek hälsar då med egna repliker, och questskärmens slutläge heter *Friend of the Oak*.
+- **Verdant Staff**: se `docs/oak-quest-plan.md` (32 laddningar, bara saplings och grödor, laddas en natt på ett
+  Offering Altar).
 - **Ancient Ritual Knife**: den bästa kniven, **knivnivå 4** (`KnifeItem.RITUAL`, över järn/stål 3): snabbast (3,0),
   dubbla utbytet (×2,0, även hud), 3000 hållbarhet. Bara den tar de **fina delarna** efter andra passet:
   **Animal Heart** (90 % från djur större än en hare; mat 5), **Fine Sinew** (80 %, 1–2, från hjortstora och större) och

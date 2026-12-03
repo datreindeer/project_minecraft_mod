@@ -8041,11 +8041,11 @@
     "category": "tools"
   },
   "verdant_staff": {
-    "text": "The Oak Folk Keeper's staff, reward for quest 7 (4 Antler). Right-click a plant to make it grow as with bone meal (5 s cooldown). Glows when held.",
+    "text": "The Oak Folk Keeper's staff, reward for the Keeper's last quest (a new sacred grove). Right-click a plant to make it grow as with bone meal (5 s cooldown). Glows when held.",
     "category": "tools"
   },
   "ancient_ritual_knife": {
-    "text": "The best knife, knife tier 4: reward for the Keeper's last quest (4 Steel Ingot). Fastest, double yield, and the only one that takes [[animal_heart]], [[fine_sinew]] and [[trophy_skull]].",
+    "text": "The best knife, knife tier 4: reward for the Keeper's fourth quest (Elkwight Antler Crown). Fastest, double yield, and the only one that takes [[animal_heart]], [[fine_sinew]] and [[trophy_skull]].",
     "category": "tools"
   },
   "animal_heart": {
