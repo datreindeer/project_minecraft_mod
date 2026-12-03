@@ -36,8 +36,22 @@ public final class ClanClient {
             else if (mc.gui.screen() instanceof ClanScreen screen) screen.update(view);
             else if (mc.gui.screen() instanceof RelationsScreen screen) screen.update(view.relations());
         });
-        event.register(ClanNetwork.Roster.TYPE, (roster, context) -> TribeTabList.roster = roster);
+        event.register(ClanNetwork.Roster.TYPE, (roster, context) -> {
+            TribeTabList.roster = roster;
+            var level = Minecraft.getInstance().level;
+            if (level != null) level.players().forEach(net.minecraft.world.entity.player.Player::refreshDisplayName);
+        });
         event.register(com.mechanical.clan.Lands.Entered.TYPE, (land, context) -> LandTitle.show(land));
+    }
+
+    /** The name tag over a tribe member's head, in the tribe's colour from the roster. */
+    @SubscribeEvent
+    static void onName(net.neoforged.neoforge.event.entity.player.PlayerEvent.NameFormat event) {
+        var player = event.getEntity();
+        if (!player.level().isClientSide() || TribeTabList.roster == null) return;
+        for (ClanNetwork.Group tribe : TribeTabList.roster.tribes())
+            if (tribe.members().stream().anyMatch(m -> m.id().equals(player.getUUID())))
+                event.setDisplayname(event.getDisplayname().copy().withColor(ClanNetwork.readable(tribe.colour())));
     }
 
     @SubscribeEvent
