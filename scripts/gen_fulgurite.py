@@ -16,15 +16,17 @@ TEX = Path("src/main/resources/assets/mechanical/textures/block")
 N = 16
 
 
-# crust (sintered grains, lightest close to the ground it came from) and the dark melt rim round the glass, per ground
-PALETTES = {
-    "sand": ([(190, 174, 134), (180, 164, 126), (199, 183, 141), (169, 154, 118), (207, 191, 148)],
-             [(86, 70, 55), (76, 62, 49), (96, 78, 60)]),
-    "red_sand": ([(178, 97, 50), (166, 90, 47), (188, 104, 55), (154, 83, 43), (198, 112, 60)],
-                 [(88, 48, 32), (76, 42, 29), (98, 55, 36)]),
-    "gravel": ([(128, 122, 118), (118, 113, 110), (138, 132, 127), (106, 101, 98), (148, 141, 136)],
-               [(62, 57, 55), (54, 50, 48), (72, 66, 63)]),
-}
+# crust and melt rim per ground, sampled from the vanilla texture: the crust is the ground's own colours a shade darker
+# (never lighter, so a strip of fulgurite does not read as a pale tile), the rim the same colours deep in soot
+def palette(ground):
+    px = sorted(vanilla(ground).get_flattened_data(), key=lambda c: c[0] + c[1] + c[2])
+    q = [px[int(len(px) * f)][:3] for f in (0.15, 0.35, 0.5, 0.65, 0.85)]
+    crust = [tuple(int(v * 0.9) for v in c) for c in q]
+    rim = [tuple(int(v * f) for v in q[2]) for f in (0.42, 0.37, 0.47)]
+    return crust, rim
+
+
+GROUNDS = ("sand", "red_sand", "gravel")
 
 
 def fulgurite(seed, forks=None, ground="sand"):
@@ -70,7 +72,7 @@ def fulgurite(seed, forks=None, ground="sand"):
                     put(tx, ty)
 
     # colours
-    CRUST, HALO = PALETTES[ground]
+    CRUST, HALO = palette(ground)
     GLASS = [(20, 16, 26), (26, 21, 33), (16, 13, 21), (31, 25, 39)]
     SHEEN, GLINT, STAR = (58, 47, 78), (104, 86, 142), (190, 174, 228)
     trunk = {(xs[y] % N, y) for y in range(N)} | {((xs[y] + 1) % N, y) for y in range(N)}
@@ -119,7 +121,7 @@ def fulgurite(seed, forks=None, ground="sand"):
     spots = [(x, y) for x in range(N) for y in range(N) if not near(x, y, 2) and not near(x, (y + 1) % N, 2)]
     for x, y in r.sample(spots, min(3, len(spots))):
         img.putpixel((x, y), tuple(int(v * 0.6) for v in CRUST[3]) + (255,))
-        img.putpixel((x, (y + 1) % N), tuple(min(255, int(v * 1.06)) for v in CRUST[4]) + (255,))
+        img.putpixel((x, (y + 1) % N), tuple(CRUST[4]) + (255,))
     glass = sorted(p for p in trunk if img.getpixel(p)[:3] in GLASS)
     for p in r.sample(glass, 2):
         img.putpixel(p, STAR + (255,))
@@ -133,7 +135,7 @@ def vanilla(name):
         return Image.open(io.BytesIO(z.read(f"assets/minecraft/textures/block/{name}.png"))).convert("RGBA")
 
 
-def scorched(base, seed):
+def scorched(base, seed, heavy=False):
     """The base texture under a light mottled scorch: a wrapped 4x4 value field darkens and greys it in soft clumps."""
     r = random.Random(seed)
     def noise(cell):  # a wrapped value field with cells this many pixels wide
@@ -161,10 +163,13 @@ def scorched(base, seed):
     for y in range(N):
         for x in range(N):
             edge = min(x, y, N - 1 - x, N - 1 - y)
-            fall = 0.08 + 0.92 * min(1.0, edge / 4.5) ** 1.3  # fades out at the border, so the tile never shows its square
-            v = min(1.0, max(0.0, smooth(x, y) - 0.3) / 0.45) * fall  # only the upper part of the field burns: open patches
+            if heavy:  # the inner ring, glass to the north (y 0): burnt to that edge, fading south, softer east and west
+                fall = (1 - y / (N - 1)) ** 1.2 * (0.7 + 0.3 * min(1.0, min(x, N - 1 - x) / 4.0))
+            else:
+                fall = 0.08 + 0.92 * min(1.0, edge / 4.5) ** 1.3  # fades out at the border, so the tile never shows its square
+            v = (0.55 + 0.45 * smooth(x, y) if heavy else min(1.0, max(0.0, smooth(x, y) - 0.3) / 0.45)) * fall  # only the upper part of the field burns: open patches
             heat[x, y] = v
-            k = 0.55 * v
+            k = (0.42 if heavy else 0.55) * v
             px = img.getpixel((x, y))
             c = tuple(int(px[i] * (1 - k) + soot[i] * k) for i in range(3))
             if v > 0.45 and r.random() < 0.10:
@@ -177,13 +182,13 @@ def scorched(base, seed):
 if __name__ == "__main__":
     TEX.mkdir(parents=True, exist_ok=True)
     first = ((2, -1, 6), (6, 1, 5), (9, -1, 4), (12, 1, 6), (14, -1, 3))
-    for ground in PALETTES:  # three vein patterns per ground, the same patterns on each
+    for ground in GROUNDS:  # three vein patterns per ground, the same patterns on each
         prefix = "fulgurite" if ground == "sand" else f"fulgurite_{ground}"
         for suffix, seed, forks in (("", 7031, first), ("_2", 7032, None), ("_3", 7033, None)):
             img, n = fulgurite(seed, forks, ground)
             img.save(TEX / f"{prefix}{suffix}.png")
             print("wrote", prefix + suffix, n, "glass pixels")
     for name, base, seed in (("scorched_sand", "sand", 81), ("scorched_red_sand", "red_sand", 82), ("scorched_gravel", "gravel", 83)):
-        for suffix, salt in (("", 0), ("_2", 100)):  # two patterns, so the halo's tiles do not stamp the same burn
-            scorched(vanilla(base), seed + salt).save(TEX / f"{name}{suffix}.png")
+        for suffix, salt, heavy in (("", 0, False), ("_2", 100, False), ("_heavy", 200, True), ("_heavy_2", 300, True)):
+            scorched(vanilla(base), seed + salt, heavy).save(TEX / f"{name}{suffix}.png")  # two patterns each, so tiles do not stamp
             print("wrote", name + suffix)

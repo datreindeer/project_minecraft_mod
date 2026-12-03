@@ -74,6 +74,16 @@ public final class FulguriteTest {
         h.assertTrue(night >= 3, "a root of glass, at least the strike point and 2 down: " + night);
         h.assertTrue(level.getBlockState(h.absolutePos(new BlockPos(3, 8, 3))).is(Fulgurite.FULGURITE.get()), "the strike point is glass");
         h.assertTrue(count(h, 3, 3, Fulgurite.SCORCHED_SAND.get()) >= 1, "a scorched halo round the glass");
+        // every sand block beside the glass on the surface is in the heavy ring, facing the glass
+        for (BlockPos p : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 8, 0)), h.absolutePos(new BlockPos(6, 8, 6)))) {
+            var st = level.getBlockState(p);
+            if (!st.is(Fulgurite.SCORCHED_SAND.get()) || !st.getValue(Fulgurite.ScorchedBlock.HEAVY)) continue;
+            h.assertTrue(level.getBlockState(p.relative(st.getValue(Fulgurite.ScorchedBlock.FACING))).is(Fulgurite.FULGURITE.get()), "a heavy scorch faces the glass at " + p);
+        }
+        for (BlockPos p : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 8, 0)), h.absolutePos(new BlockPos(6, 8, 6))))
+            if (level.getBlockState(p).is(Blocks.SAND))
+                for (var dir : net.minecraft.core.Direction.Plane.HORIZONTAL)
+                    h.assertTrue(!level.getBlockState(p.relative(dir)).is(Fulgurite.FULGURITE.get()), "no clean sand touches the glass at " + p);
         h.assertTrue(!Fulgurite.strike(level, h.absolutePos(new BlockPos(12, 8, 3)), false) && fused(h, 12, 3) == 0
                 && count(h, 12, 3, Fulgurite.SCORCHED_SAND.get()) == 0, "nothing by day");
         h.assertTrue(!Fulgurite.strike(level, h.absolutePos(new BlockPos(3, 8, 12)), true) && fused(h, 3, 12) == 0, "nothing on stone");

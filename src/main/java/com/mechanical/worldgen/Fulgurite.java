@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.material.MapColor;
@@ -38,6 +40,22 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 public final class Fulgurite {
     public static final DeferredBlock<FulguriteBlock> FULGURITE = Mechanical.BLOCKS.registerBlock("fulgurite", FulguriteBlock::new, p -> p
             .mapColor(MapColor.TERRACOTTA_BLACK).strength(0.9F, 1.5F).sound(SoundType.GLASS));
+
+    /** Scorched ground; HEAVY is the inner ring touching the glass: burnt to the edge on the FACING side (toward the glass), fading away from it. */
+    public static final class ScorchedBlock extends ColoredFallingBlock {
+        public static final BooleanProperty HEAVY = BooleanProperty.create("heavy");
+        public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+        public ScorchedBlock(ColorRGBA dust, Properties p) {
+            super(dust, p);
+            registerDefaultState(defaultBlockState().setValue(HEAVY, false).setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(HEAVY, FACING);
+        }
+    }
 
     /** What it was fused from: its crust takes that colour, and it crumbles back to it (loot table). */
     public enum Ground implements StringRepresentable {
@@ -63,12 +81,12 @@ public final class Fulgurite {
         }
     }
     /** The ragged scorched halo round the fused surface: sand, red sand and gravel that fall and drop as before. */
-    public static final DeferredBlock<ColoredFallingBlock> SCORCHED_SAND = scorched("scorched_sand", 0xFF9C8A6A, MapColor.SAND, SoundType.SAND);
-    public static final DeferredBlock<ColoredFallingBlock> SCORCHED_RED_SAND = scorched("scorched_red_sand", 0xFF8A5536, MapColor.COLOR_ORANGE, SoundType.SAND);
-    public static final DeferredBlock<ColoredFallingBlock> SCORCHED_GRAVEL = scorched("scorched_gravel", 0xFF6E6864, MapColor.STONE, SoundType.GRAVEL);
+    public static final DeferredBlock<ScorchedBlock> SCORCHED_SAND = scorched("scorched_sand", 0xFF9C8A6A, MapColor.SAND, SoundType.SAND);
+    public static final DeferredBlock<ScorchedBlock> SCORCHED_RED_SAND = scorched("scorched_red_sand", 0xFF8A5536, MapColor.COLOR_ORANGE, SoundType.SAND);
+    public static final DeferredBlock<ScorchedBlock> SCORCHED_GRAVEL = scorched("scorched_gravel", 0xFF6E6864, MapColor.STONE, SoundType.GRAVEL);
 
-    private static DeferredBlock<ColoredFallingBlock> scorched(String id, int dust, MapColor color, SoundType sound) {
-        return Mechanical.BLOCKS.registerBlock(id, p -> new ColoredFallingBlock(new ColorRGBA(dust), p),
+    private static DeferredBlock<ScorchedBlock> scorched(String id, int dust, MapColor color, SoundType sound) {
+        return Mechanical.BLOCKS.registerBlock(id, p -> new ScorchedBlock(new ColorRGBA(dust), p),
                 p -> p.mapColor(color).strength(sound == SoundType.GRAVEL ? 0.6F : 0.5F).sound(sound));
     }
 
@@ -132,9 +150,13 @@ public final class Fulgurite {
             BlockState s = level.getBlockState(q);
             if (!fusible(s)) continue;
             double d = fused.stream().mapToDouble(f -> Math.sqrt(f.distSqr(q))).min().orElse(99);
-            float chance = d <= 1.0 ? 0.85F : d <= 1.5 ? 0.6F : d <= 2.3 ? 0.3F : d <= 3.2 ? 0.08F : 0;
+            // every block touching the glass burns heavy, darkest on the side toward it; then light smudges thinning out
+            Direction toGlass = null;
+            for (Direction dir : Direction.Plane.HORIZONTAL) if (level.getBlockState(q.relative(dir)).is(FULGURITE.get())) toGlass = dir;
+            float chance = toGlass != null ? 1 : d <= 1.5 ? 0.85F : d <= 2.3 ? 0.4F : d <= 3.2 ? 0.1F : 0;
             if (r.nextFloat() < chance)
-                level.setBlock(q, (s.is(Blocks.SAND) ? SCORCHED_SAND : s.is(Blocks.RED_SAND) ? SCORCHED_RED_SAND : SCORCHED_GRAVEL).get().defaultBlockState(),
+                level.setBlock(q, (s.is(Blocks.SAND) ? SCORCHED_SAND : s.is(Blocks.RED_SAND) ? SCORCHED_RED_SAND : SCORCHED_GRAVEL).get().defaultBlockState()
+                        .setValue(ScorchedBlock.HEAVY, toGlass != null).setValue(ScorchedBlock.FACING, toGlass != null ? toGlass : Direction.NORTH),
                         Block.UPDATE_CLIENTS);
         }
     }
