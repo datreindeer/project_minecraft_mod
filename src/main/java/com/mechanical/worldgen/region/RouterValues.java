@@ -58,7 +58,9 @@ public final class RouterValues {
             }
             case JAGGEDNESS -> col.river.dist < 30 ? 0 : 0.16 * m * m;
             // dry land is never ocean to the biome table, whatever the continent noise says (mountain islands, raised coasts)
-            case CONTINENTS -> lerp(h > WorldShape.SEA + 2 ? Math.max(continentalness(c), -0.11 + 0.002 * (h - 65)) : continentalness(c), SPAWN_C, spawn);
+            // low ground right by the sea is vanilla's coast band (beach, stony shore on steep or mountain coasts)
+            case CONTINENTS -> lerp(c >= 0 && col.coast < SHORE && h <= WorldShape.SEA + 4 ? -0.15
+                    : h > WorldShape.SEA + 2 ? Math.max(continentalness(c), -0.11 + 0.002 * (h - 65)) : continentalness(c), SPAWN_C, spawn);
             case EROSION -> lerp(erosion(h, mb, hills, c, col.humidity), SPAWN_E, spawn);
             case RIDGES -> {
                 double pv = lerp(-0.2 + 0.15 * hills + 1.05 * mb, SPAWN_PV, spawn);
@@ -71,6 +73,9 @@ public final class RouterValues {
             case VEGETATION -> lerp(humidity(col.humidity, c), SPAWN_H, spawn);
         };
     }
+
+    /** How far inland (WorldShape's coast estimate, which runs up to ~4x the real distance on steep coasts) low ground still counts as shore. */
+    static final double SHORE = 400;
 
     /** Vanilla bands: deep ocean below -0.455, ocean to -0.19, coast to -0.11, near inland to 0.03, mid to 0.3, far. */
     static double continentalness(double c) {

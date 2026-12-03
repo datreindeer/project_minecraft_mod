@@ -148,6 +148,19 @@ Det som **inte** ändras: grottor, Deep, malmådror, akviferer, Rift och allt un
 Allt byggs i en worktree och testas i dess `run/` (aldrig i main `run/`). Det slås ihop när fas 0–5 är klara, så att
 världen skapas en gång med den färdiga motorn.
 
+### Status (worktree `mm_wt/region`)
+
+- **Fas 0–2 byggda:** `worldgen/region/` (`WorldShape`, `Erosion`, `RegionMap`, `RegionEngine`, `RouterValues`,
+  `RegionDensity`). `gen_terrain.py` låter routerns offset, factor, jaggedness och klimat läsa `mechanical:region`.
+  `gen_deep.py` kopierar `overworld.json` till `large_biomes.json`. Spawn hamnar i Deciduous Forest (seed 12345: 0,82,0).
+- **Fas 3 byggd:** kedjor med kam och utlöpare, droppar-erosion, platåer och kullar.
+- **Fas 4 byggd:** `RiverNetwork` (D8 på 64-blocksceller, källor i höjd och väta, storlek = antal källor uppströms,
+  vattennivå i hela block från havet och uppåt, sjöar där vattnet inte kommer vidare), `RegionRivers` (meandrar, dalen i
+  rutnätet före erosionen, fåran i full upplösning) och `worldgen/RiverWater` (fyller fåran i steget lakes, med botten av
+  sand, grus och lera och en tätad kant).
+- **Verktyg:** `RegionPreview` (fristående karta), `RegionCheck` (`regioncheck.flag`, runServer), BiomeMap-läget
+  `structures` (`StructureCount`).
+
 ## Beslut (användaren, 2026-12-03)
 
 1. **Spawnbiom:** Deciduous Forest.

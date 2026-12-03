@@ -353,12 +353,17 @@ final class RoadNetwork {
             Optional<Place> p = place(s.spread, s.chunk);
             if (p.isPresent() && p.get().kind == Kind.TOWN) return p;
         }
-        // no town: a crossroads on dry, fairly level ground, as near the middle as can be
+        // no town: a crossroads on dry, fairly level ground, as near a seeded spot in the square as can be (not its
+        // middle: on open land the crossroads would stand in a lattice and the roads between them run as a grid)
+        long jit = Trails.mix(ChunkPos.pack(i, j) * 31 + 1013);
+        int cx = mx + (int) ((((jit >>> 8) & 1023) / 1023.0 - 0.5) * HUB * 0.6);
+        int cz = mz + (int) ((((jit >>> 24) & 1023) / 1023.0 - 0.5) * HUB * 0.6);
         for (int r = 0; r <= 640; r += 128)
             for (int dx = -r; dx <= r; dx += 128)
                 for (int dz = -r; dz <= r; dz += 128) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
-                    int x = Math.floorDiv(mx + dx, 8) * 8, z = Math.floorDiv(mz + dz, 8) * 8;
+                    int x = Math.floorDiv(cx + dx, 8) * 8, z = Math.floorDiv(cz + dz, 8) * 8;
+                    if (x < i * HUB + 64 || x > (i + 1) * HUB - 64 || z < j * HUB + 64 || z > (j + 1) * HUB - 64) continue;
                     float h = coarse(x, z);
                     if (h < 64.5F || h > 105) continue;
                     boolean level = true;

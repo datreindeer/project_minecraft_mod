@@ -115,7 +115,7 @@ final class WorldShape {
         double h = smooth(-0.15, 0.55, hills.fbm(x, z, 1 / 5500.0, 3));
         s.hills = h;
         double inland = smooth(0, 700, coast);
-        double hillAmp = (3 + 38 * h) * (0.35 + 0.65 * inland);
+        double hillAmp = (3 + 38 * h) * (0.12 + 0.88 * inland); // flat by the sea, so shores get beaches
         double detail = coarse ? 0 : hillDetail.fbm(x, z, 1 / 750.0, 5);
         double lowland = hillAmp * (detail + 0.15);
         double pl = plateau.fbm(x, z, 1 / 7000.0, 4);

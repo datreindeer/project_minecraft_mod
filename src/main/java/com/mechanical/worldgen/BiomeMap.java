@@ -37,7 +37,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  * centred on 0,0 to {@code <prefix>_seed<seed>.png}, plus a close-up of the first Scorched Barrens found, and logs how
  * often a cold biome lies within 32 blocks of a warm one ({@link #COLD}, {@link #WARM}; marked red on the map).
  * Optional line 5: {@code terrain} also renders TerrainMap's relief and slope maps and terrain stats, {@code terrain-only}
- * only those, {@code roads} only RoadMap's road network map and numbers, {@code caves} only CaveMap's landmark caves; line 6 {@code exit} stops the server afterwards (no game tests). Does nothing without the flag file.
+ * only those, {@code roads} only RoadMap's road network map and numbers, {@code caves} only CaveMap's landmark caves, {@code structures} only StructureCount's in-biome structure candidates; line 6 {@code exit} stops the server afterwards (no game tests). Does nothing without the flag file.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class BiomeMap {
@@ -87,6 +87,10 @@ public final class BiomeMap {
             for (String s : lines.get(1).trim().split("\\s+")) {
                 if (mode.equals("roads")) {
                     RoadMap.render(event.getServer(), Long.parseLong(s), side, out, prefix);
+                    continue;
+                }
+                if (mode.equals("structures")) {
+                    StructureCount.count(event.getServer(), Long.parseLong(s), side, out, prefix);
                     continue;
                 }
                 if (mode.equals("caves")) {

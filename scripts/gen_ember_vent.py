@@ -311,7 +311,7 @@ def main():
     # one try per 32x32 chunks, hot dry biomes and level dry ground only: one now and then while crossing the desert
     w(D / "mechanical/worldgen/structure_set/ember_vent.json", {
         "structures": [{"structure": M + "ember_vent", "weight": 1}],
-        "placement": {"type": "minecraft:random_spread", "salt": 412977563, "spacing": 32, "separation": 12,
+        "placement": {"type": "minecraft:random_spread", "salt": 412977563, "spacing": 42, "separation": 16,
                       "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 10}}})
     w(D / "mechanical/tags/worldgen/biome/has_structure/ember_vent.json", {"values": [
         M + "scorched_barrens", "minecraft:desert", "minecraft:badlands", "minecraft:eroded_badlands", "minecraft:wooded_badlands",
