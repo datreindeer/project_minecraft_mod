@@ -66,10 +66,23 @@ final class RiverWater extends StoneAgeFeature {
                     int nx = dx + 1 + d.getStepX(), nz = dz + 1 + d.getStepZ();
                     int nTop = lvl[nx][nz];
                     if (nTop == Integer.MIN_VALUE) {
-                        for (int y = b + 1; y <= top; y++) {
-                            p.set(x + d.getStepX(), y, z + d.getStepZ());
+                        // a bank, not a wall: raise the dry neighbour to the water line with its own ground, its surface
+                        // block (grass, sand...) on top and the covered one turned to dirt below
+                        int nx0 = x + d.getStepX(), nz0 = z + d.getStepZ(), ground = top;
+                        while (ground > b) {
+                            p.set(nx0, ground, nz0);
                             BlockState s = level.getBlockState(p);
-                            if (!s.isSolid() && !s.getFluidState().is(Fluids.WATER)) set(level, p, Blocks.DIRT.defaultBlockState());
+                            if (s.isSolid() || s.getFluidState().is(Fluids.WATER)) break;
+                            ground--;
+                        }
+                        if (ground >= top) continue;
+                        p.set(nx0, ground, nz0);
+                        BlockState surface = level.getBlockState(p);
+                        if (!surface.isSolid() || surface.is(Blocks.STONE)) surface = Blocks.GRASS_BLOCK.defaultBlockState();
+                        if (surface.is(Blocks.GRASS_BLOCK)) set(level, p, Blocks.DIRT.defaultBlockState());
+                        for (int y = ground + 1; y <= top; y++) {
+                            p.set(nx0, y, nz0);
+                            set(level, p, y == top ? surface : Blocks.DIRT.defaultBlockState());
                         }
                     } else if (nTop < top) {
                         // the next stretch is lower: let this edge spill over as a fall or rapid

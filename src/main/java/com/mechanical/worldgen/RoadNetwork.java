@@ -120,6 +120,7 @@ final class RoadNetwork {
     final World world;
     private final List<Spread> spreads = new ArrayList<>();
     private final DensitySampler offset, jagged;
+    private final com.mechanical.worldgen.region.RegionEngine rivers;
     private final Map<Long, float[]> tiles = new ConcurrentHashMap<>();
     private final Map<Long, Integer> columns = new ConcurrentHashMap<>();
     private final Map<Long, FutureTask<Optional<Place>>> hubs = new ConcurrentHashMap<>();
@@ -127,6 +128,7 @@ final class RoadNetwork {
 
     RoadNetwork(World world) {
         this.world = world;
+        this.rivers = com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(world.state.getLevelSeed()));
         this.offset = world.rs.getSampler(world.access.lookupOrThrow(Registries.DENSITY_FUNCTION)
                 .getOrThrow(ResourceKey.create(Registries.DENSITY_FUNCTION, Identifier.withDefaultNamespace("overworld/offset"))).value());
         this.jagged = world.rs.getSampler(world.access.lookupOrThrow(Registries.DENSITY_FUNCTION)
@@ -200,8 +202,10 @@ final class RoadNetwork {
 
     // ---- ground ----
 
-    /** The coarse height (about the top solid block) straight from the terrain's offset; under 62.5 is water. */
+    /** The coarse height (about the top solid block) straight from the terrain's offset; under 62.5 is water, and so is
+     *  a river of the region engine within a few blocks (the grid is 8 blocks), so roads bridge it instead of damming it. */
     float coarse(int x, int z) {
+        if (rivers.riverNear(x, z, 3)) return 0;
         float base = 128 + 128 * offset.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z);
         // the spikes of the high ridges come on top: counting about their middle keeps roads off them
         return base < 90 ? base : base + 40 * Math.max(0, jagged.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z));

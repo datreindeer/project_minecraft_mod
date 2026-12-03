@@ -37,7 +37,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class TerrainShots {
     private static String world = "TerrainShots";
-    private static int stage = -1, ticks, spot;
+    private static int stage = -1, ticks, spot, here;
     private static File out;
     private static String prefix;
     private static long seed;
@@ -155,9 +155,21 @@ public final class TerrainShots {
                     result.add(s[0] + ": camera " + cx + " " + (int) cy + " " + cz + ", ground at target y " + (int) ty + ", yaw " + (int) yaw + " pitch "
                             + (int) pitch);
                 });
-                // wait for the chunks round the camera to generate and render
-                if (ticks < 400 || ticks < 1600 && !mc.levelRenderer.hasRenderedAllSections()) return;
-                if (ticks < 1800 && ticks % 200 != 0) return;
+                // the teleport runs on the server, which can be half a minute behind while it generates new regions:
+                // count only from when the camera is really there
+                int cx = Integer.parseInt(s[1]), cz = Integer.parseInt(s[2]);
+                if (mc.player == null || Math.abs(mc.player.getX() - cx - 0.5) > 2 || Math.abs(mc.player.getZ() - cz - 0.5) > 2) {
+                    here = 0;
+                    if (ticks < 12000) return;
+                }
+                here++;
+                // wait for the chunks round the camera to generate and render (after a long jump nothing has arrived
+                // yet and "all rendered" is true at once: wait for the target and the middle too)
+                int tx = Integer.parseInt(s[3]), tz = Integer.parseInt(s[4]), mx = (cx + tx) / 2, mz = (cz + tz) / 2;
+                boolean arrived = mc.level.hasChunk(tx >> 4, tz >> 4) && mc.level.hasChunk(mx >> 4, mz >> 4);
+                if (here < 400 || here < 2400 && (!arrived || !mc.levelRenderer.hasRenderedAllSections())) return;
+                if (here < 2600 && here % 200 != 0) return;
+                here = 0;
                 shot(mc, s[0]);
                 spot++;
                 ticks = 0;

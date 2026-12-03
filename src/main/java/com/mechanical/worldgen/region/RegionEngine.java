@@ -122,9 +122,18 @@ public final class RegionEngine {
         RouterValues.Column c = new RouterValues.Column();
         column(x, z, c);
         if (c.river.dist >= 0 || c.river.dist == Double.MAX_VALUE) return false;
-        out[0] = c.river.level;
+        // at sea level the water stops at y 62, Minecraft's sea surface (the aquifer fills the same): a block higher it
+        // would stand above the sea and need walls; the stretch above spills into it
+        out[0] = c.river.level <= WorldShape.SEA ? WorldShape.SEA - 1 : c.river.level;
         out[1] = (int) Math.floor(c.height);
         return out[1] < out[0];
+    }
+
+    /** Is a river or lake (its water, not its banks) within {@code within} blocks? Roads cross those by bridge. */
+    public boolean riverNear(int x, int z, double within) {
+        RouterValues.Column c = new RouterValues.Column();
+        column(x, z, c);
+        return c.river.dist < within;
     }
 
     private static void add(RouterValues.Column out, RegionMap m, double x, double z, double w) {

@@ -124,9 +124,10 @@ final class RegionRivers {
             return Math.min(h, bed - 0.5);
         }
         if (hit.level <= WorldShape.SEA) return h; // the sea holds it: no banks out on the sea floor
-        double bank = 4 + hit.width * 0.5;
-        if (hit.dist < bank) return Math.max(hit.level + 1, Math.min(h, hit.level + 1 + hit.dist * 0.9));
-        return h;
+        // the bank climbs from the water at most this steeply all the way up to the land (no cut-off, or a high valley
+        // floor would end in a dirt cliff); only near the water is low ground raised to hold it
+        double v = Math.min(h, hit.level + 1 + hit.dist * 0.9);
+        return hit.dist < 4 + hit.width * 0.5 ? Math.max(hit.level + 1, v) : v;
     }
 
     boolean isEmpty() {
