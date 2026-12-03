@@ -19,7 +19,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** The Wizard on the client: a skin per robe colour and a full-bright glow (the staff's orb, the runes on the hem, the hat's star) over it. */
+/** The Wizard on the client: a skin per robe colour and a full-bright glow (the staff's orb, the runes on the hem, the hat's star) over it.
+ * The Guild Master: the same, with his own boxes (cape, collar, stoles: GuildMasterModel) and one skin. */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class WizardClient {
     private static final Identifier[] SKINS = new Identifier[Wizard.VARIANTS.length];
@@ -32,23 +33,32 @@ public final class WizardClient {
         }
     }
 
+    private static final Identifier GUILD_SKIN = tex("guild_master");
+    private static final RenderType GUILD_GLOW = RenderTypes.eyes(tex("guild_master_glow"));
+
     private static Identifier tex(String name) {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/wizard/" + name + ".png");
     }
 
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(Wizards.WIZARD.get(), Renderer::new);
+        event.registerEntityRenderer(Wizards.WIZARD.get(), c -> new Renderer<>(c, new WizardModel(c.bakeLayer(WizardModel.LAYER)), null, null));
+        event.registerEntityRenderer(Wizards.GUILD_MASTER.get(), c -> new Renderer<>(c, new GuildMasterModel(c.bakeLayer(GuildMasterModel.LAYER)), GUILD_SKIN, GUILD_GLOW));
     }
 
     @SubscribeEvent
     static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(WizardModel.LAYER, WizardGeometry::wizard);
+        event.registerLayerDefinition(GuildMasterModel.LAYER, GuildMasterGeometry::guildMaster);
     }
 
-    private static final class Renderer extends MobRenderer<Wizard, WizardModel.State, WizardModel> {
-        Renderer(EntityRendererProvider.Context context) {
-            super(context, new WizardModel(context.bakeLayer(WizardModel.LAYER)), 0.45F);
+    /** {@code skin} and {@code glow} null: the robe colour's; else always these. */
+    private static final class Renderer<T extends Wizard> extends MobRenderer<T, WizardModel.State, WizardModel> {
+        private final Identifier skin;
+
+        Renderer(EntityRendererProvider.Context context, WizardModel model, Identifier skin, RenderType glow) {
+            super(context, model, 0.45F);
+            this.skin = skin;
             addLayer(new EyesLayer<WizardModel.State, WizardModel>(this) {
                 @Override
                 public RenderType renderType() {
@@ -57,7 +67,8 @@ public final class WizardClient {
 
                 @Override
                 public void submit(PoseStack pose, SubmitNodeCollector collector, int light, WizardModel.State state, float yRot, float xRot) {
-                    collector.order(1).submitModel(getParentModel(), state, pose, GLOWS[state.variant], light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+                    collector.order(1).submitModel(getParentModel(), state, pose, glow != null ? glow : GLOWS[state.variant], light, OverlayTexture.NO_OVERLAY,
+                            state.outlineColor);
                 }
             });
         }
@@ -68,7 +79,7 @@ public final class WizardClient {
         }
 
         @Override
-        public void extractRenderState(Wizard wizard, WizardModel.State state, float partialTicks) {
+        public void extractRenderState(T wizard, WizardModel.State state, float partialTicks) {
             super.extractRenderState(wizard, state, partialTicks);
             state.variant = wizard.variant();
             float[] c = castState(wizard, partialTicks);
@@ -81,7 +92,7 @@ public final class WizardClient {
 
         @Override
         public Identifier getTextureLocation(WizardModel.State state) {
-            return SKINS[state.variant];
+            return skin != null ? skin : SKINS[state.variant];
         }
     }
 

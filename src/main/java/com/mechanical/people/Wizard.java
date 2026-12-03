@@ -320,8 +320,15 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
             openTradingScreen(player, getDisplayName(), 1);
         } else if (choice == TribeDialog.CHOOSE_QUEST) OakQuests.open(player, this);
         else if (choice == TribeDialog.CHOOSE_TELEPORT) home(player);
-        else if (choice == TribeDialog.CHOOSE_GUILD) // the Mage Guild: not for the likes of you, not yet
-            TribeDialog.open(player, this, Component.translatable("talk.mechanical.wizard.not_worthy"), 0);
+        else if (choice == TribeDialog.CHOOSE_GUILD) TribeDialog.open(player, this, Component.translatable(guildWords(player)), 0);
+    }
+
+    /** The Mage Guild button: a member is welcome; the Order's last task (or a tribe that has done it) sends the player to the
+     * Guild Master in the capital; anyone else is not worthy. */
+    static String guildWords(Player player) {
+        if (Wizards.guildMember(player)) return "talk.mechanical.wizard.guild.member";
+        return OakQuests.of(OakQuests.Line.WIZARDS, player).stage() >= WizardGoods.QUESTS.size() - 1 ? "talk.mechanical.wizard.guild.capital"
+                : "talk.mechanical.wizard.not_worthy";
     }
 
     /** Takes {@code player} to his tribe's land (a waystone by its Fire Pit), once in {@link #HOME_COOLDOWN} ticks. */

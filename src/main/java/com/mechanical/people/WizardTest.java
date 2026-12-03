@@ -49,6 +49,7 @@ public final class WizardTest {
         TEST_FUNCTIONS.register("wizard_order", () -> WizardTest::order);
         TEST_FUNCTIONS.register("wizard_town", () -> WizardTest::town);
         TEST_FUNCTIONS.register("magic_goods", () -> WizardTest::magicGoods);
+        TEST_FUNCTIONS.register("wizard_guild", () -> WizardTest::guild);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -57,7 +58,7 @@ public final class WizardTest {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        for (String name : List.of("wizard", "wizard_order", "wizard_town", "magic_goods")) {
+        for (String name : List.of("wizard", "wizard_order", "wizard_town", "magic_goods", "wizard_guild")) {
             var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, name), new TestEnvironmentDefinition.AllOf(List.of()));
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, name));
             event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 300, true)));
@@ -118,11 +119,14 @@ public final class WizardTest {
         }
         h.assertTrue(offers.stream().anyMatch(o -> o.getCostA().is(MagicGoods.ARCANE_DUST.get()) && o.getResult().is(Coins.SILVER_COIN.get())), "he buys dust for coins");
         h.assertTrue(offers.stream().anyMatch(o -> o.getCostA().is(StoneWatchers.item("flawless_diamond"))), "he buys a flawless diamond");
-        h.assertTrue(offers.stream().anyMatch(o -> o.getResult().is(MagicGoods.ARCANE_DUST.get())) && offers.stream().anyMatch(o -> o.getResult().is(MagicGoods.RUNE_OF_WARD.get())),
-                "dust and runes for sale");
+        h.assertTrue(offers.stream().limit(WizardGoods.SELL.size()).allMatch(o -> MagicGoods.RUNES.stream().anyMatch(r -> o.getResult().is(r.get())))
+                && WizardGoods.SELL.size() == MagicGoods.RUNES.size(), "he sells the four runes and nothing else");
+        for (var magic : List.of(MagicGoods.ARCANE_DUST, MagicGoods.SUPERIOR_ARCANE_DUST, MagicGoods.STARFALL_SHARD, MagicGoods.UNCUT_SEERS_EYE,
+                MagicGoods.SEERS_EYE, MagicGoods.RUNED_CORE, MagicGoods.ATLAS_CHARM))
+            h.assertTrue(offers.stream().anyMatch(o -> o.getCostA().is(magic.get())), "he buys " + magic.getId());
         h.assertTrue(w.interact(p, InteractionHand.MAIN_HAND, w.position()).consumesAction() && TribeDialog.lastSpeaker(p) == w.getId(), "right-click opens the talk");
         h.assertTrue(TribeDialog.wasOffered(p, w.getId(), TribeDialog.CHOOSE_QUEST), "a quest button");
-        // the quest line: five tasks, each done by bringing what it asks, rewards given, standing raised
+        // the quest line: four tasks done by bringing what they ask, rewards given, standing raised; the fifth is the Mage Guild's fee
         OakQuests.Line line = OakQuests.Line.WIZARDS;
         h.assertTrue(line.quests().size() == 5 && OakQuests.of(line, p).stage() == 0, "five tasks, at the first");
         int standing = Tribe.of(Tribe.WIZARDS).reputation(p);
@@ -132,6 +136,25 @@ public final class WizardTest {
         h.assertTrue(OakQuests.handIn(line, p) == 7 && OakQuests.of(line, p).stage() == 1, "the first task is done");
         h.assertTrue(p.getInventory().countItem(MagicGoods.RUNE_OF_LIGHT.get()) == 1 && p.getInventory().countItem(MagicGoods.ARCANE_DUST.get()) == 2, "the rune is the reward");
         h.assertTrue(Tribe.of(Tribe.WIZARDS).reputation(p) == standing + OakQuests.STANDING_PER_QUEST, "standing with the Order rose");
+        p.getInventory().add(new ItemStack(MagicGoods.STARFALL_SHARD.get(), 8));
+        h.assertTrue(OakQuests.handIn(line, p) == 8 && OakQuests.of(line, p).stage() == 2, "the shards are done");
+        h.assertTrue(p.getInventory().countItem(MagicGoods.RUNE_OF_WARD.get()) == 1 && p.getInventory().countItem(StoneWatchers.item("flawless_sapphire")) == 1,
+                "a Rune of Ward and a flawless sapphire");
+        p.getInventory().add(new ItemStack(MagicGoods.UNCUT_SEERS_EYE.get()));
+        h.assertTrue(OakQuests.handIn(line, p) == 0, "the uncut eye will not do");
+        p.getInventory().add(new ItemStack(MagicGoods.SEERS_EYE.get()));
+        h.assertTrue(OakQuests.handIn(line, p) == 1 && OakQuests.of(line, p).stage() == 3, "the cut eye is done");
+        h.assertTrue(p.getInventory().countItem(MagicGoods.RUNE_OF_FROST.get()) == 2 && p.getInventory().countItem(Coins.GOLD_COIN.get()) == 2, "two Runes of Frost and gold");
+        p.getInventory().add(new ItemStack(MagicGoods.RUNED_CORE.get()));
+        h.assertTrue(OakQuests.handIn(line, p) == 1 && OakQuests.of(line, p).stage() == 4, "the Runed Core is done");
+        h.assertTrue(p.getInventory().countItem(MagicGoods.ATLAS_CHARM.get()) == 1, "the Atlas Charm is the reward");
+        p.getInventory().add(new ItemStack(Coins.GOLD_COIN.get(), 30));
+        h.assertTrue(OakQuests.handIn(line, p) == 0 && OakQuests.of(line, p).stage() == 4 && p.getInventory().countItem(Coins.GOLD_COIN.get()) == 32,
+                "the guild's fee is not handed to a Wizard");
+        // a line begun before the rework: the first three tasks carry over, anything past them stands at the Runed Core
+        h.assertTrue(OakQuests.fromOldWizardLine(new OakQuests.Progress(1, 5, false)).equals(new OakQuests.Progress(1, 5, false)), "old shards kept");
+        h.assertTrue(OakQuests.fromOldWizardLine(new OakQuests.Progress(4, 2, false)).equals(new OakQuests.Progress(3, 0, false)), "old Runed Shards: at the core");
+        h.assertTrue(OakQuests.fromOldWizardLine(new OakQuests.Progress(5, 0, false)).equals(new OakQuests.Progress(3, 0, false)), "the old line done: at the core");
         OakQuests.set(line, p, null);
         // a sale: he buys the dust (the trade is counted for the Order)
         w.setTradingPlayer(p);
@@ -188,11 +211,70 @@ public final class WizardTest {
                 "the Mage Guild beside trade");
         w.answer(p, TribeDialog.CHOOSE_GUILD);
         h.assertTrue(TribeDialog.lastSpeaker(p) == w.getId() && !TribeDialog.wasOffered(p, w.getId(), TribeDialog.CHOOSE_GUILD), "he answers, with no buttons");
+        // what he says: not worthy, then (on the Order's last task) go to the capital, then (a member) one of us
+        h.assertTrue(said(p, "talk.mechanical.wizard.not_worthy"), "not worthy before the last task");
+        OakQuests.set(OakQuests.Line.WIZARDS, p, new OakQuests.Progress(WizardGoods.QUESTS.size() - 1, 0, false));
+        w.answer(p, TribeDialog.CHOOSE_GUILD);
+        h.assertTrue(said(p, "talk.mechanical.wizard.guild.capital"), "on the last task: the Guild Master waits in the capital");
+        p.setData(Wizards.MAGE_GUILD, true);
+        w.answer(p, TribeDialog.CHOOSE_GUILD);
+        h.assertTrue(said(p, "talk.mechanical.wizard.guild.member"), "a member: one of us");
+        p.setData(Wizards.MAGE_GUILD, false);
+        OakQuests.set(OakQuests.Line.WIZARDS, p, null);
         w.die(level.damageSources().generic());
         h.assertTrue(Wizards.Seat.get(level).empty.containsKey(town), "the seat is empty");
         Wizard back = Wizards.Seat.arrive(level, town, hall);
         h.assertTrue(back != null && back.isTownWizard() && back.hall().equals(hall) && back.townId().equals(town) && back instanceof TownWizard, "a new Wizard takes the seat, a town one");
         Wizards.Seat.get(level).empty.remove(town);
+        h.succeed();
+    }
+
+    private static boolean said(ServerPlayer p, String key) {
+        return TribeDialog.lastText(p) != null && TribeDialog.lastText(p).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                && tc.getKey().equals(key);
+    }
+
+    /** The Guild Master: who he takes in, the fee (too little refused, nothing taken), and joining finishes the Order's line. */
+    private static void guild(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        for (int x = 0; x <= 16; x++)
+            for (int z = 0; z <= 16; z++) h.setBlock(x, 0, z, Blocks.STONE);
+        ServerPlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "wizard-guild-test"));
+        Vec3 start = h.absoluteVec(new Vec3(2.5, 1, 2.5));
+        p.snapTo(start.x, start.y, start.z, 0, 0);
+        GuildMaster gm = h.spawn(Wizards.GUILD_MASTER.get(), new BlockPos(4, 1, 4));
+        OakQuests.Line line = OakQuests.Line.WIZARDS;
+        int last = WizardGoods.QUESTS.size() - 1;
+        h.assertTrue(WizardGoods.QUESTS.get(last).task() == OakQuests.Task.FEE && WizardGoods.QUESTS.get(last).count() == WizardGoods.GUILD_FEE
+                && WizardGoods.GUILD_FEE == 20, "the last task: twenty gold to the Guild Master");
+        h.assertTrue(gm.getMaxHealth() > 30, "sturdier than a Wizard");
+        p.getInventory().add(new ItemStack(Coins.GOLD_COIN.get(), 25));
+        gm.interact(p, InteractionHand.MAIN_HAND, gm.position());
+        h.assertTrue(said(p, "talk.mechanical.guild_master.not_yet") && !TribeDialog.wasOffered(p, gm.getId(), TribeDialog.CHOOSE_JOIN), "not sent by the Order: no fee taken");
+        h.assertFalse(GuildMaster.join(p), "no joining before the last task");
+        OakQuests.set(line, p, new OakQuests.Progress(last, 0, false));
+        // too little gold: refused, nothing taken
+        p.getInventory().clearContent();
+        p.getInventory().add(new ItemStack(Coins.GOLD_COIN.get(), 19));
+        gm.interact(p, InteractionHand.MAIN_HAND, gm.position());
+        h.assertTrue(said(p, "talk.mechanical.guild_master.fee") && TribeDialog.wasOffered(p, gm.getId(), TribeDialog.CHOOSE_JOIN), "on the last task he asks the fee");
+        gm.answer(p, TribeDialog.CHOOSE_JOIN);
+        h.assertTrue(said(p, "talk.mechanical.guild_master.poor") && p.getInventory().countItem(Coins.GOLD_COIN.get()) == 19 && !Wizards.guildMember(p)
+                && OakQuests.of(line, p).stage() == last, "nineteen gold is not enough, and none is taken");
+        // twenty: a member, the line finished, standing gained
+        p.getInventory().add(new ItemStack(Coins.GOLD_COIN.get(), 3));
+        int standing = Tribe.of(Tribe.WIZARDS).reputation(p);
+        gm.interact(p, InteractionHand.MAIN_HAND, gm.position());
+        gm.answer(p, TribeDialog.CHOOSE_JOIN);
+        h.assertTrue(said(p, "talk.mechanical.guild_master.welcome") && Wizards.guildMember(p), "paid: a member of the Mage Guild");
+        h.assertTrue(p.getInventory().countItem(Coins.GOLD_COIN.get()) == 2, "twenty gold taken: " + p.getInventory().countItem(Coins.GOLD_COIN.get()));
+        h.assertTrue(OakQuests.of(line, p).finished(line), "the Order's line is finished");
+        h.assertTrue(Tribe.of(Tribe.WIZARDS).reputation(p) == standing + OakQuests.STANDING_PER_QUEST, "standing with the Order rose");
+        h.assertFalse(GuildMaster.join(p), "a member does not pay twice");
+        gm.interact(p, InteractionHand.MAIN_HAND, gm.position());
+        h.assertTrue(said(p, "talk.mechanical.guild_master.member") && !TribeDialog.wasOffered(p, gm.getId(), TribeDialog.CHOOSE_JOIN), "he greets a member");
+        p.setData(Wizards.MAGE_GUILD, false);
+        OakQuests.set(line, p, null);
         h.succeed();
     }
 

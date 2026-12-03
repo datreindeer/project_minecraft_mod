@@ -67,7 +67,9 @@ ORB_UP = 20           # orb centre above the hand
 POLE_UP = 16          # the shaft's top above the hand (the claws hold the orb above it)
 
 
-def painter(v):
+def painter(v, extra=None):
+    """skin_paint, glow_paint for one palette. extra(m, q) -> (rgb, glows) or None paints materials of its own (or
+    repaints ours) first: the Guild Master's cape, collar and stole."""
     robe, mantle, hair, skin, glow, trim = (v[k] for k in ("robe", "mantle", "hair", "skin", "glow", "trim"))
     R, Mn, H, S, T = ramp(robe), ramp(mantle), ramp(hair, (0.56, 0.72, 0.86, 1.0, 1.1)), ramp(skin, (0.66, 0.78, 0.9, 1.0, 1.07)), ramp(trim)
     G = [tone(glow, 0.7), glow, lerp(glow, (255, 255, 255), 0.45), lerp(glow, (255, 255, 255), 0.8)]
@@ -80,6 +82,10 @@ def painter(v):
 
     def mat(m, q):
         """(rgb or None, glows)."""
+        if extra:
+            r = extra(m, q)
+            if r is not None:
+                return r
         f, i, j, fw, fh = q.face, q.i, q.j, q.fw, q.fh
         side = f not in ("top", "bottom")
         if m == "torso":
@@ -503,6 +509,171 @@ def wizards(preview_dir=None):
     return uv
 
 
+# ---------------------------------------------------------------- the Guild Master of the Mage Guild
+# (people/GuildMaster.java, client/people/GuildMasterModel.java): the Wizard's boxes and motion, in a royal violet robe with
+# gold trim, plus what makes him the master: a high collar standing behind his head, a gold stole with glowing runes down
+# the front, and a long midnight cape from a yoke on his shoulders in three hinged lengths (each a little wider), starred in
+# gold, lined in bright violet, its hem a band of glowing runes that frays into motes of light (GuildMaster sends particles
+# from it too). Eyes, cuffs and the edges of collar and hem glow.
+GUILD = dict(robe=(84, 36, 156), mantle=(34, 22, 78), hair=(236, 236, 244), skin=(226, 184, 152), glow=(196, 120, 255), trim=(236, 190, 70))
+CAPE_OUT, CAPE_LINING = (50, 26, 110), (150, 70, 220)
+CAPE = (0.1, 0.04, 0.03)        # rest bend of the three lengths (GuildMasterModel adds the sway and the walk)
+
+
+def guild_extra():
+    v = GUILD
+    Cp, L, T = ramp(CAPE_OUT), ramp(CAPE_LINING), ramp(v["trim"])
+    Mn, R = ramp(v["mantle"]), ramp(v["robe"])
+    glow = v["glow"]
+    G = [tone(glow, 0.7), glow, lerp(glow, (255, 255, 255), 0.45), lerp(glow, (255, 255, 255), 0.8)]
+
+    def frayed(q):
+        """The last row of the hem: every third pixel gone, the ones beside it burning out as light (by model x, so the
+        front and back faces agree)."""
+        k = math.floor(q.X + 0.5) % 3
+        return (None, False) if k == 1 else (G[1], True) if k == 0 else (G[0], True)
+
+    def extra(m, q):
+        f, i, j, fw, fh = q.face, q.i, q.j, q.fw, q.fh
+        if m in ("cape1", "cape2", "cape3"):
+            last = m == "cape3"
+            if last and j == fh - 1 and f != "top":
+                return frayed(q)
+            if f in ("left", "right"):
+                return (T[2] if f == "right" else T[1]), False                   # a gold edge down both sides
+            if f == "top":
+                return Cp[3], False
+            if f == "bottom":
+                return L[1], False
+            if last and j == fh - 2:
+                return (T[3] if f == "back" else T[2]), False                    # the gold band above the frayed edge
+            if last and j == fh - 3 and f == "back":
+                # a band of runes, three lit, one dark, glyph by glyph
+                return (G[2] if i % 4 == 1 else G[1], True) if i % 4 in (0, 1, 2) and 0 < i < fw - 1 else (Cp[1], False)
+            if f == "front":                                                     # the lining, folds in a brighter violet
+                return [L[3], L[4], L[3], L[2]][i % 4], False
+            if i in (0, fw - 1):
+                return (T[3] if i == 0 else T[1]), False                         # the outer face: gold border, folds, stars
+            star = h(i, j + {"cape1": 0, "cape2": 20, "cape3": 40}[m], 913)
+            if star > 0.95:
+                return T[4], False
+            if star > 0.925:
+                return G[2], True
+            c = [Cp[3], Cp[4], Cp[3], Cp[2]][i % 4]
+            if m == "cape1" and j == 0:
+                c = tone(c, 0.82)                                                # in the collar's shadow
+            return c, False
+        if m in ("collar", "collar_wing"):
+            if f == "top":
+                return T[3], False
+            if f in ("left", "right"):
+                return T[2], False
+            if f == "bottom":
+                return Mn[1], False
+            if f == "front":                                                     # the inside, seen round his head
+                if j == 0:
+                    return T[3], False
+                if j == 1 and 0 < i < fw - 1:
+                    return (G[2] if i % 2 else G[1]), True                       # a lit edge of runes
+                return [L[2], L[3]][i % 2] if j < fh - 1 else L[1], False
+            if j == 0 or (m == "collar" and i in (0, fw - 1)) or (m == "collar_wing" and i == 0):
+                return T[1], False
+            if m == "collar" and (i, j) in ((3, 2), (4, 2), (3, 3), (4, 3)):
+                return (G[2] if (i + j) % 2 else G[1]), True                     # the guild's sigil, lit, between his shoulders
+            if m == "collar" and (i, j) in ((3, 1), (4, 4), (2, 2), (5, 3)):
+                return T[3], False
+            return [Mn[4], Mn[3]][i % 2] if j < 3 else [Mn[3], Mn[2]][i % 2], False
+        if m == "yoke":
+            if f == "top":
+                return (T[3] if j == fh - 1 else Mn[3]), False
+            return Mn[2], False
+        if m in ("stole", "stole_low"):
+            if f == "front":
+                if m == "stole_low" and j == fh - 1:
+                    return (T[1] if i % 2 else T[2]), False                      # the fringe
+                if j % 3 == 1 and i == (j // 3) % 2:
+                    return G[2], True                                            # runes stitched down the stole
+                return (T[3] if i == 0 else T[2]), False
+            return T[1], False
+        # no gold placket down his front: the two stoles are the gold there
+        if m == "torso" and f == "front" and i in (3, 4):
+            return R[3], False
+        if f == "front" and (m, i) in (("skirt_f", 4), ("skirt_f", 5), ("hem_f", 5), ("hem_f", 6)) and (m != "hem_f" or j < fh - 2):
+            return (R[3] if i % 2 == 0 else R[2]) if m == "skirt_f" else (R[3] if i == 5 else R[2]), False
+        if m == "face" and f == "front" and j == 3 and i in (2, 5):
+            return G[2], True                                                    # the eyes, lit
+        if m == "cuff" and f not in ("top", "bottom") and j == fh - 2 and i % 2 == 0:
+            return G[1], True                                                    # a ring of light round each cuff
+        return None
+
+    return extra
+
+
+def build_guild(colour):
+    m, hand = build_model(colour)
+    m.part("cape_yoke", "body", (0, 0, 0))
+    m.box("cape_yoke", "yoke", -5.5, -1, 3, 11, 2, 2)
+    # the high collar: a back panel leaning out behind the head and two wings turned forward round it, all reaching down
+    # over the yoke so no gap shows above the cape
+    m.part("collar", "body", (0, -1, 5), (-0.3, 0, 0))
+    m.box("collar", "collar", -4, -7, 0, 8, 8, 1)
+    m.part("collar_right", "collar", (-4, 0, 0), (0, -0.6, 0))
+    m.box("collar_right", "collar_wing", -4, -6, 0, 4, 7, 1, key="collar_wing")
+    m.part("collar_left", "collar", (4, 0, 0), (0, 0.6, 0))
+    m.box("collar_left", "collar_wing", 0, -6, 0, 4, 7, 1, mirror=True, key="collar_wing")
+    m.part("cape_top", "body", (0, 0, 5), (CAPE[0], 0, 0))
+    m.box("cape_top", "cape1", -5.5, 0, 0, 11, 9, 1)
+    m.part("cape_mid", "cape_top", (0, 9, 0), (CAPE[1], 0, 0))
+    m.box("cape_mid", "cape2", -6, 0, 0, 12, 8, 1)
+    m.part("cape_hem", "cape_mid", (0, 8, 0), (CAPE[2], 0, 0))
+    m.box("cape_hem", "cape3", -6.5, 0, 0, 13, 6, 1)
+    m.box("body", "stole", -3.5, 3.5, -3, 2, 7, 1, key="stole")
+    m.box("body", "stole", 1.5, 3.5, -3, 2, 7, 1, mirror=True, key="stole")
+    m.box("robe_front", "stole_low", -3.5, 0, -4, 2, 8, 1, key="stole_low")
+    m.box("robe_front", "stole_low", 1.5, 0, -4, 2, 8, 1, mirror=True, key="stole_low")
+    return m, hand
+
+
+def guild_pose(speed=0.0, phase=0.0, t=0.0, **kw):
+    """GuildMasterModel.setupAnim in Python: the Wizard's motion and the cape on top. Keep in step."""
+    p, sc = wizard_pose("guild", speed=speed, phase=phase, t=t, **kw)
+    walk = min(1.0, speed * 1.6)
+    sway = math.sin(t * 0.07) * 0.03
+    flutter = math.sin(phase) * 0.06 * walk
+    lean = kw.get("cast", 0) * 0.1 - kw.get("recoil", 0) * 0.06 - kw.get("hurt", 0) * 0.14
+    p["cape_top"] = ((0, 0, 0), (0.4 * walk + sway - lean, 0, 0))
+    p["cape_mid"] = ((0, 0, 0), (0.18 * walk + sway * 1.5 + flutter, 0, 0))
+    p["cape_hem"] = ((0, 0, 0), (0.14 * walk + sway * 2 + flutter * 1.5, 0, 0))
+    return p, sc
+
+
+GUILD_SIZE = (128, 128)
+
+
+def guild_master(preview_dir=None):
+    skin_paint, glow_paint = painter(GUILD, guild_extra())
+    images, uv = {}, None
+    for suffix, colour in (("", skin_paint), ("_glow", glow_paint)):
+        m, hand = build_guild(colour)
+        if uv is None:
+            uv = pack(m.parts, *GUILD_SIZE)
+            write_java(ROOT / "src/main/java/com/mechanical/client/people/GuildMasterGeometry.java", "com.mechanical.client.people",
+                       "GuildMasterGeometry", "scripts/gen_wizards.py", [java_method("guildMaster", m.parts, uv, GUILD_SIZE)])
+        images[suffix] = paint(m.parts, uv, GUILD_SIZE)
+        save(images[suffix], TEX / f"entity/wizard/guild_master{suffix}.png")
+    if preview_dir:
+        from model_preview import preview
+        for pn, kw in {"rest": dict(), "walk": dict(speed=1.0, phase=0.0), "walk_mid": dict(speed=1.0, phase=math.pi / 2),
+                       "cast_peak": dict(cast=1.0, flare=1.0)}.items():
+            pose, sc = guild_pose(**kw)
+            pm = build_guild(skin_paint)[0]
+            if kw.get("flare", 0) <= 0.05:
+                for p in pm.parts:
+                    p["cubes"] = [c for c in p["cubes"] if c["mname"] != "halo"]
+            preview(pm, uv, GUILD_SIZE, images[""], images["_glow"], Path(preview_dir) / f"guild_master_{pn}.png", pose=pose,
+                    title=f"Guild Master {pn}")
+
+
 # ---------------------------------------------------------------- the town Wizard: a villager in wizard's clothes
 # (people/TownWizard.java, client/village/TownWizardRenderer.java, TownWizardModel.java). The villager model (VillagerArmsModel:
 # free arms) draws the body, long robe, sleeves and a face with white brows and bright eyes from an overlay painted to the
@@ -720,20 +891,22 @@ def town_wizards(preview_dir=None):
 
 
 def egg():
-    """The Tomte egg recoloured: indigo shell, silver-blue light, gold stars."""
+    """The Tomte egg recoloured. Wizard: indigo shell, silver-blue light, gold stars. Guild Master: midnight violet, bright
+    violet light, more gold stars."""
     src = Image.open(TEX / "item/tomte_spawn_egg.png").convert("RGBA")
-    out = src.copy()
-    for y in range(src.height):
-        for x in range(src.width):
-            r, g, b, a = src.getpixel((x, y))
-            if a == 0:
-                continue
-            t = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-            c = lerp((28, 30, 84), (150, 190, 255), t)
-            if h(x, y, 77) > 0.9:
-                c = (255, 230, 120)
-            out.putpixel((x, y), (*c, a))
-    save(out, TEX / "item/wizard_spawn_egg.png")
+    for name, dark, light, stars in (("wizard", (28, 30, 84), (150, 190, 255), 0.9), ("guild_master", (36, 14, 70), (206, 140, 255), 0.84)):
+        out = src.copy()
+        for y in range(src.height):
+            for x in range(src.width):
+                r, g, b, a = src.getpixel((x, y))
+                if a == 0:
+                    continue
+                t = (0.299 * r + 0.587 * g + 0.114 * b) / 255
+                c = lerp(dark, light, t)
+                if h(x, y, 77) > stars:
+                    c = (255, 230, 120)
+                out.putpixel((x, y), (*c, a))
+        save(out, TEX / f"item/{name}_spawn_egg.png")
 
 
 def write(path, obj):
@@ -744,6 +917,8 @@ def write(path, obj):
 def data():
     write(A / "models/item/wizard_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": M + "item/wizard_spawn_egg"}})
     write(A / "items/wizard_spawn_egg.json", {"model": {"type": "minecraft:model", "model": M + "item/wizard_spawn_egg"}})
+    write(A / "models/item/guild_master_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": M + "item/guild_master_spawn_egg"}})
+    write(A / "items/guild_master_spawn_egg.json", {"model": {"type": "minecraft:model", "model": M + "item/guild_master_spawn_egg"}})
     # rare, alone: one at a time, at chunk generation (creature spawns), in every kind of land but the desert
     write(D / "mechanical/neoforge/biome_modifier/add_wizard.json", {"type": "neoforge:add_spawns", "biomes": [
         "minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest",
@@ -759,11 +934,23 @@ def data():
         "tribe.mechanical.wizards": "Wizard Order",
         "talk.mechanical.wizard.greet.0": "Well met, traveller. The road is long and the stars are patient. Is there something you need?",
         "talk.mechanical.wizard.greet.1": "Hm? Oh. You. Do not stand so near the staff, it has opinions. What is it?",
-        "talk.mechanical.wizard.greet.2": "A wise wanderer asks before he walks into the dark. I sell what little magic the world has left.",
+        "talk.mechanical.wizard.greet.2": "A wise wanderer asks before he walks into the dark. I sell runes, and I pay for what magic you find.",
         "talk.mechanical.wizard.refuse": "Not now. I have enemies to deal with, or you have wronged the Order. Either way, go.",
         "gui.mechanical.tribe_dialog.teleport": "Take me home",
         "gui.mechanical.tribe_dialog.guild": "Mage Guild",
         "talk.mechanical.wizard.not_worthy": "You are not worthy.",
+        "talk.mechanical.wizard.guild.capital": "So, the Order has sent you on. The Guild Master waits in the capital, far from here. Go to him, and bring twenty gold: the Mage Guild does not open its doors for nothing.",
+        "talk.mechanical.wizard.guild.member": "You are one of us now. The Guild remembers its own.",
+        "talk.mechanical.wizard.quest.fee": "The Order has asked all it can of you. Travel to the capital and speak to the Guild Master of the Mage Guild. Bring %s gold.",
+        "entity.mechanical.guild_master": "Guild Master",
+        "item.mechanical.guild_master_spawn_egg": "Guild Master Spawn Egg",
+        "talk.mechanical.guild_master.refuse": "The Guild does not speak to those who wrong the Order. Leave.",
+        "talk.mechanical.guild_master.not_yet": "The Mage Guild is no inn for wanderers. When the Order sends you, we shall talk.",
+        "talk.mechanical.guild_master.fee": "The Order speaks well of you. Twenty years I have kept this book, and a name goes in it for %s gold. Will you pay?",
+        "talk.mechanical.guild_master.poor": "%s gold, I said. The Guild does not haggle. Come back when your purse is heavier.",
+        "talk.mechanical.guild_master.welcome": "It is written. Welcome to the Mage Guild. Our own work will find you soon enough.",
+        "talk.mechanical.guild_master.member": "Ah, one of ours. The Guild remembers you.",
+        "gui.mechanical.tribe_dialog.join": "Pay 20 gold",
         "message.mechanical.wizard.cooldown": "The wizard cannot carry you again for %s more minutes",
         "message.mechanical.wizard.no_home": "You have no tribe land to be carried to",
         "message.mechanical.wizard_quest.done": "The Order is pleased: %s is done.",
@@ -785,7 +972,7 @@ def data():
         "gui.mechanical.wizard_quests.all_done": "\"Every task is done. The Order knows your name.\"",
         "gui.mechanical.wizard_quests.bring": "Bring",
         "gui.mechanical.wizard_quests.reward": "Reward",
-        "gui.mechanical.wizard_quests.reward_later": "Not yet known",
+        "gui.mechanical.wizard_quests.reward_later": "A place in the Mage Guild",
         "gui.mechanical.wizard_quests.task": "Task",
         "gui.mechanical.wizard_quests.number": "TASK %s OF %s",
         "gui.mechanical.wizard_quests.in_progress": "In progress",
@@ -799,15 +986,16 @@ def data():
     })
     lang.update({
         "quest.mechanical.wizard.dust": "Arcane Dust",
-        "quest.mechanical.wizard.dust.story": "The Order's work begins with dust. Sweep up twelve pinches of it, wherever it settles.",
+        "quest.mechanical.wizard.dust.story": "Every spell begins with dust. The Endermen carry it in their bodies: hunt them, butcher them, and bring the Order twelve pinches.",
         "quest.mechanical.wizard.shards": "Starfall Shards",
-        "quest.mechanical.wizard.shards.story": "Stars fall, and what they leave behind is ours. Bring eight shards.",
+        "quest.mechanical.wizard.shards.story": "Stars fall, and where they strike the ground lies a crater. Only steel bites the fallen stone. Bring eight shards of it.",
         "quest.mechanical.wizard.eye": "A Seer's Eye",
-        "quest.mechanical.wizard.eye.story": "A gem that looks back. Bring one, and you will see why we prize it.",
-        "quest.mechanical.wizard.flame": "Two Runes of Flame",
-        "quest.mechanical.wizard.flame.story": "Fire written in stone. Bring two Runes of Flame, and mind your fingers.",
-        "quest.mechanical.wizard.runed": "Runed Shards",
-        "quest.mechanical.wizard.runed.story": "The deep places keep the old runes. Bring three Runed Shards from the Rift.",
+        "quest.mechanical.wizard.eye.story": "The Ember Enderman burns in the night with an eye that sees too much. Take it, cut it at a Lapidary Wheel, and bring it to us.",
+        "quest.mechanical.wizard.core": "A Runed Core",
+        "quest.mechanical.wizard.core.story": "Bind a Runed Shard of the Rift with both kinds of dust, and a core of runes is born. Bring one, and the Order shows you the world.",
+        "quest.mechanical.wizard.guild": "The Mage Guild",
+        "quest.mechanical.wizard.guild.story": "You have done all the road can teach. Travel to the capital, speak to the Guild Master of the Mage Guild, and pay what he asks.",
+        "quest.mechanical.wizard.guild.task": "Pay the Guild Master of the Mage Guild 20 gold, in the capital",
     })
     path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
@@ -817,6 +1005,7 @@ if __name__ == "__main__":
     if prev:
         Path(prev).mkdir(parents=True, exist_ok=True)
     wizards(prev)
+    guild_master(prev)
     town_wizards(prev)
     egg()
     data()

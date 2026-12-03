@@ -30,6 +30,11 @@ public final class Wizards {
     /** A town's resident Wizard: the same Wizard, drawn as a villager (TownWizard). */
     public static final DeferredHolder<EntityType<?>, EntityType<TownWizard>> TOWN_WIZARD = ENTITY_TYPES.registerEntityType(
             "town_wizard", TownWizard::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10));
+    /** The Guild Master of the Mage Guild (GuildMaster): spawn egg only for now; he will keep the guild hall in the capital. */
+    public static final DeferredHolder<EntityType<?>, EntityType<GuildMaster>> GUILD_MASTER = ENTITY_TYPES.registerEntityType(
+            "guild_master", GuildMaster::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(10));
+    public static final DeferredItem<SpawnEggItem> GUILD_MASTER_SPAWN_EGG = ITEMS.registerItem("guild_master_spawn_egg", SpawnEggItem::new,
+            p -> p.spawnEgg(GUILD_MASTER.get()));
     public static final DeferredItem<SpawnEggItem> WIZARD_SPAWN_EGG = ITEMS.registerItem("wizard_spawn_egg", SpawnEggItem::new,
             p -> p.spawnEgg(WIZARD.get()));
 
@@ -37,6 +42,15 @@ public final class Wizards {
     public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<Long>> HOME_READY = Mechanical.ATTACHMENTS.register(
             "wizard_home_ready", () -> net.neoforged.neoforge.attachment.AttachmentType.<Long>builder(() -> 0L)
                     .serialize(com.mojang.serialization.Codec.LONG.fieldOf("t")).build());
+
+    /** A member of the Mage Guild (paid the Guild Master, GuildMaster#join): the player's own, kept through death. */
+    public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<Boolean>> MAGE_GUILD = Mechanical.ATTACHMENTS.register(
+            "mage_guild", () -> net.neoforged.neoforge.attachment.AttachmentType.<Boolean>builder(() -> false)
+                    .serialize(com.mojang.serialization.Codec.BOOL.fieldOf("member")).copyOnDeath().build());
+
+    public static boolean guildMember(net.minecraft.world.entity.player.Player player) {
+        return player.getData(MAGE_GUILD);
+    }
 
     public static void init(IEventBus modEventBus) {
         MagicGoods.init();
@@ -47,6 +61,7 @@ public final class Wizards {
     static void attributes(EntityAttributeCreationEvent event) {
         event.put(WIZARD.get(), Wizard.createAttributes().build());
         event.put(TOWN_WIZARD.get(), Wizard.createAttributes().build());
+        event.put(GUILD_MASTER.get(), GuildMaster.createAttributes().build());
     }
 
     @SubscribeEvent

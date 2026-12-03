@@ -49,8 +49,9 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class OakQuests extends SavedData {
-    /** What a quest asks: items handed in, waystone pairs travelled, large wild game butchered, monsters slain or a skill level (the mayor's). */
-    public enum Task { BRING, PAIRS, BUTCHER, BOSS, SLAY, SKILL, BEACONS }
+    /** What a quest asks: items handed in, waystone pairs travelled, large wild game butchered, monsters slain, a skill level (the mayor's)
+     * or a fee paid to someone else (the Mage Guild's, GuildMaster): never handed in to the giver. */
+    public enum Task { BRING, PAIRS, BUTCHER, BOSS, SLAY, SKILL, BEACONS, FEE }
 
     /** One quest: {@code count} of its task (for {@link Task#BRING} of {@code item}, else that is just its icon); get {@code rewards}. */
     public record Quest(String id, Task task, Supplier<? extends Item> item, int count, List<Supplier<ItemStack>> rewards) {
@@ -146,7 +147,10 @@ public final class OakQuests extends SavedData {
     private static final SavedDataType<OakQuests> WATCHER_TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "watcher_quests"),
             () -> new OakQuests(Map.of()), CODEC);
 
-    private static final SavedDataType<OakQuests> WIZARD_TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "wizard_quests"),
+    /** The Order's line as reworked in v0.323.0; the old one ({@link #OLD_WIZARD_TYPE}) is carried over once ({@link #fromOldWizardLine}). */
+    private static final SavedDataType<OakQuests> WIZARD_TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "wizard_quests_v2"),
+            () -> new OakQuests(Map.of()), CODEC);
+    private static final SavedDataType<OakQuests> OLD_WIZARD_TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "wizard_quests"),
             () -> new OakQuests(Map.of()), CODEC);
 
     private final Map<UUID, Progress> progress;
@@ -156,7 +160,25 @@ public final class OakQuests extends SavedData {
     }
 
     static OakQuests get(Line line, MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(line == Line.OAK ? TYPE : line == Line.WATCHERS ? WATCHER_TYPE : WIZARD_TYPE);
+        var storage = server.overworld().getDataStorage();
+        if (line != Line.WIZARDS) return storage.computeIfAbsent(line == Line.OAK ? TYPE : WATCHER_TYPE);
+        OakQuests data = storage.get(WIZARD_TYPE);
+        if (data == null) { // first load since the rework: carry the old line's progress over (the old file is left as it was)
+            OakQuests old = storage.get(OLD_WIZARD_TYPE);
+            Map<UUID, Progress> moved = new HashMap<>();
+            if (old != null) old.progress.forEach((who, p) -> moved.put(who, fromOldWizardLine(p)));
+            storage.set(WIZARD_TYPE, data = new OakQuests(moved));
+        }
+        return data;
+    }
+
+    /**
+     * Old Order line (dust, shards, eye, two Runes of Flame, three Runed Shards) to the new one (dust, shards, eye, Runed Core,
+     * Mage Guild): the first three tasks are the same and keep what was brought; anyone past them, finished included, stands
+     * at the Runed Core with nothing brought (old hand-ins were other items), so they still earn the Atlas Charm and the guild.
+     */
+    static Progress fromOldWizardLine(Progress old) {
+        return old.stage() < 3 ? old : new Progress(3, 0, old.closed());
     }
 
     /** The progress {@code player} shares with their tribe. */
@@ -341,6 +363,7 @@ public final class OakQuests extends SavedData {
         if (p.closed()) return Component.translatable("talk.mechanical." + who + ".quest.closed");
         if (p.finished(line)) return Component.translatable("talk.mechanical." + who + ".quest.finished");
         Quest q = line.quests().get(p.stage());
+        if (q.task() == Task.FEE) return Component.translatable("talk.mechanical." + who + ".quest.fee", q.count());
         return NpcTalk.quest(who, NpcTalk.state(q, p.stage(), done(q, p, player), player), "quest.mechanical." + line.key + "." + q.id());
     }
 

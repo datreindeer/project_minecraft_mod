@@ -3859,7 +3859,7 @@ M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M
 
 ### Atlas Charm (v0.319.0, fas 4 av docs/wizard-quest-plan.md)
 
-- **Atlas Charm** (EPIC): en kompassros av mässing på en guldögla, med blå emalj, röd nordspets och ett svagt blått sken. Bärs i **Charm**-platsen. Går inte att tillverka: blir belöningen för trollkarlarnas fjärde uppdrag (Runed Core, fas 5). Tills dess bara i creative.
+- **Atlas Charm** (EPIC): en kompassros av mässing på en guldögla, med blå emalj, röd nordspets och ett svagt blått sken. Bärs i **Charm**-platsen. Går inte att tillverka: belöningen för trollkarlarnas fjärde uppdrag (lämna in en Runed Core, se fas 5 nedan). Trollkarlar köper den för 3 Gold Coin.
 - **Minikarta** uppe till höger medan den bärs: samma karta som M (samma pergament, utforskad mark, fog, markeringar, ditt ansikte och pilen som pekar dit du tittar), fast zoom (cirka 208 block tvärs över), norr uppåt. Flyttas ner under ikonerna för effekter när du har några. Döljs med F1, i debug-skärmen, i andra dimensioner och när charmen tas av.
 - **Utforskar dubbelt så långt:** kartan fylls i inom 12 chunks från dig i stället för 6.
 - Advancement (fliken Folklore, efter **Heart of Runes**): **The Whole Map in Your Pocket** (bär Atlas Charm i Charm-platsen).
@@ -4027,7 +4027,7 @@ Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Sp
   .  A  .      S = Superior Arcane Dust
   ```
 
-  Ger 1 Runed Core. Blir inlämning i trollkarlarnas fjärde uppdrag (fas 5) och används senare till magi. Trollkarlar köper den för 2 Gold Coin.
+  Ger 1 Runed Core. Inlämning i trollkarlarnas fjärde uppdrag (ger Atlas Charm) och används senare till magi. Trollkarlar köper den för 2 Gold Coin.
 - Advancements (fliken Folklore): **A Pinch of Magic** (beskrivningen nämner nu Endermen) → **Embers of Magic** (håll Superior Arcane Dust) → **Heart of Runes** (håll en Runed Core).
 
 ## Ember Enderman och Seer's Eye (v0.318.0, fas 3 av docs/wizard-quest-plan.md)
@@ -4036,6 +4036,25 @@ Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Sp
 - **Var:** bara i Overworld, på natten, under öppen himmel. Mycket sällsynt: vikt 1 i alla Overworld-biomer, sedan bara 1 på 10 av de försöken, och aldrig två inom 128 block. Kan despawna som andra monster.
 - **Varning:** den väntar inte på att man stirrar på den. En spelare (inte creative) inom 20 block som den ser får först en varning i 2 sekunder: ett lågt morrande och en ström av glöd, sedan anfaller den.
 - **Kroppen** styckas som alla monster (Butchery, flintkniv räcker; bättre knivar ger högre chans): 50 % **Uncut Seer's Eye**, 75 % 1–2 **Superior Arcane Dust**, 80 % 1–2 Ender Pearl, 0–1 Rotten Flesh.
-- **Uncut Seer's Eye** (RARE): ett grovt, grumligt blått stenöga. Skärs på **Lapidary Wheel** utan grit: högerklicka 4 gånger med ögat, så blir det en **Seer's Eye** (det slipade ögat, samma id som förut). Laddad grit lämnas orörd. Ger 100 Goldsmithing-XP. Trollkarlarnas tredje uppdrag ska vilja ha det slipade ögat (fas 5).
+- **Uncut Seer's Eye** (RARE): ett grovt, grumligt blått stenöga. Skärs på **Lapidary Wheel** utan grit: högerklicka 4 gånger med ögat, så blir det en **Seer's Eye** (det slipade ögat, samma id som förut). Laddad grit lämnas orörd. Ger 100 Goldsmithing-XP. Trollkarlarnas tredje uppdrag vill ha det slipade ögat; det oslipade duger inte. Trollkarlar köper ett oslipat för 6 Silver Coin.
 - **Runed Core** är nu animerad: det lila och det orange skenet pulserar i olika takt och gnistorna tindrar.
 - Advancements (fliken Folklore): **A Pinch of Magic** → **Embers in the Dark** (döda en Ember Enderman, utmaning) → **Embers of Magic** (Superior Arcane Dust) → **Heart of Runes**, och **Embers in the Dark** → **The Eye Opens** (slipa en Seer's Eye). Fliken Hunting får **Ember Enderman** (stycka alla dess delar).
+
+## Wizard Order: nya uppdrag och Mage Guild (v0.323.0, fas 5 av docs/wizard-quest-plan.md)
+
+- **Trollkarlar säljer bara runor** (Rune of Flame, Frost, Light, Ward, 5 Gold Coin styck). Allt uppdragen vill ha måste hittas i världen. De **köper** fortfarande magiska saker av dig (Arcane Dust, Superior Arcane Dust, Starfall Shard, Uncut Seer's Eye, Seer's Eye och de andra magiska ädelstenarna, runorna, Runed Core, Atlas Charm, ett helt Meteorite-block från Silk Touch), felfria ädelstenar och Rift-fynd. Priserna står i `WizardGoods.java`.
+- **Ordens fem uppdrag** (knappen Quest hos en trollkarl; framsteget delas av stammen):
+
+  | # | Uppdrag | Var det finns | Belöning |
+  |---|---|---|---|
+  | 1 | 12 Arcane Dust | Styckade Endermen | Rune of Light |
+  | 2 | 8 Starfall Shard | Meteorite i en Meteor Crater, Steel Pickaxe | Rune of Ward + Flawless Sapphire |
+  | 3 | 1 Seer's Eye (slipad) | Ember Enderman, slipas på Lapidary Wheel | 2 Rune of Frost + 2 Gold Coin |
+  | 4 | 1 Runed Core | Tillverkas (Runed Shard + 2 Arcane Dust + 2 Superior Arcane Dust) | **Atlas Charm** |
+  | 5 | **Mage Guild:** res till huvudstaden och betala Guild Master 20 guld | Guild Master (huvudstaden är inte byggd än) | Medlem i Mage Guild |
+
+  Varje avklarat uppdrag ger också ställning hos Wizard Order. Uppdrag 5 lämnas inte in hos trollkarlen: guldet betalas till **Guild Master**.
+- **Gamla framsteg:** den gamla linjen (dust, shards, eye, 2 Runes of Flame, 3 Runed Shards) flyttas över första gången världen laddas: steg 1–3 behåller det som lämnats in, alla som var längre (även de som var klara) står på steg 4 (Runed Core) så att de också kan få Atlas Charm och gå med i gillet.
+- **Town Wizard, knappen Mage Guild:** före steg 5 "You are not worthy."; på steg 5 (eller om stammen redan klarat det) säger han att Guild Master väntar i huvudstaden och vill ha 20 guld; medlemmar får "You are one of us now."
+- **Guild Master** (ny entitet, bara spawn egg än så länge, placeras ingenstans): en gammal ärkemagiker i kunglig violett mantel med två guldstolor med lysande runor, en hög krage bakom huvudet och en lång midnattsblå cape i tre leder med guldkant och guldstjärnor, violett foder och en fåll av lysande runor som fransar ut i ljuspunkter (han lämnar lila gnistor bakom sig). Ögon, manschetter och kantar lyser. Rör sig och slåss som en trollkarl (eldklot mot monster), 60 hälsa. Pratar via talrutan: utan Ordens uppdrag "not yet", på steg 5 knappen **Pay 20 gold**: 20 guld (eller samma värde i silver och koppar, växel tillbaka) gör dig till **medlem i Mage Guild**, steg 5 klart och ställning hos Orden. För lite guld: han vägrar och tar ingenting. Medlemskapet är spelarens eget (följer med vid död), även om stammen delar uppdragen; en stamkamrat kan alltså betala och gå med efteråt.
+- Advancement (fliken Folklore, efter **The Whole Map in Your Pocket**): **One of Us** (gå med i Mage Guild, utmaning). **A Pinch of Magic** och **Words with a Wizard** nämner inte längre att trollkarlar säljer stoft; **Starfall** säger att Orden vill ha åtta skärvor.

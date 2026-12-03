@@ -1788,7 +1788,8 @@ TABS["steel_age"][1].extend([
      "Find a Meteor Crater: a scorched bowl with a rim of fused black glass and a glowing Meteorite in the middle. "
      "They are rare, out on open plains, steppe, desert and tundra, far from villages", visit("meteor_crater")),
     ("starfall_shard", "meteor_crater", "starfall_shard", C, "Starfall",
-     "Break a Meteorite with a Steel Pickaxe (anything less breaks it for nothing): 1-2 Starfall Shards, more with Fortune",
+     "Break a Meteorite with a Steel Pickaxe (anything less breaks it for nothing): 1-2 Starfall Shards, more with Fortune. "
+     "The Wizard Order's second task wants eight; Wizards do not sell them",
      has("starfall_shard")),
 ])
 # the Steel Crossbow and its bolts (Smithing.java, gen_crossbows.py)
@@ -2669,13 +2670,15 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
     ("wizard_home", "wizard", "minecraft:compass", G, "Carried by Magic",
      "Ask a Wizard to take you home: he carries you to a waystone by your tribe's Fire Pit. He needs a rest between rides", by_code()),
     ("wizard_talk", "wizard", "minecraft:book", G, "Words with a Wizard",
-     "Talk to a Wizard of the Wizard Order. He sets tasks (collect magic goods for standing and small gifts) and buys magic goods and rare finds for less than he sells them", by_code()),
+     "Talk to a Wizard of the Wizard Order. He sets the Order's five tasks (magic found in the world, ending in the Mage Guild), sells runes "
+     "and buys magic goods and rare finds", by_code()),
     ("wizard_quest", "wizard_talk", "rune_of_light", G, "A Task for the Order",
      "Finish a task for the Wizard Order: bring the magic goods he asks for", by_code()),
     ("wizard_sale", "wizard_talk", "minecraft:gold_nugget", G, "Fair Price, Fair Dealing",
      "Sell something to a Wizard: he buys magic goods, flawless gems and finds from the Rift", by_code()),
     ("arcane_dust", "wizard", "arcane_dust", G, "A Pinch of Magic",
-     "Hold Arcane Dust or a Starfall Shard, the first raw stuff of magic. Butcher an Enderman for the dust, or buy it from a Wizard", has("arcane_dust", "starfall_shard")),
+     "Hold Arcane Dust or a Starfall Shard, the first raw stuff of magic. Butcher an Enderman for the dust, or break a fallen "
+     "Meteorite with a Steel Pickaxe for the shards", has("arcane_dust", "starfall_shard")),
     ("ember_enderman", "arcane_dust", "ember_enderman_spawn_egg", C, "Embers in the Dark",
      "Kill an Ember Enderman: a rare horned Enderman with burning eyes that walks the Overworld on open ground at night. It growls before it strikes",
      killed({"minecraft:entity_type": "mechanical:ember_enderman"})),
@@ -2687,6 +2690,9 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
      "Craft a Runed Core: a Runed Shard from the Rift in the middle, Arcane Dust above and below, Superior Arcane Dust left and right", has("runed_core")),
     ("atlas_charm", "runed_core", "atlas_charm", G, "The Whole Map in Your Pocket",
      "Wear the Atlas Charm in the Charm slot: a minimap in the corner of your eye, and your map (M) fills in twice as far round you", by_code()),
+    ("mage_guild", "atlas_charm", "guild_master_spawn_egg", C, "One of Us",
+     "Finish the Wizard Order's last task: travel to the capital, speak to the Guild Master of the Mage Guild and pay him twenty gold. "
+     "You are a member of the Mage Guild", by_code()),
     ("magic_gem", "arcane_dust", "seers_eye", G, "Eye of the Seer",
      "Hold a magic gem: Seer's Eye, Emberheart, Dawnstone or Nightglass", has("seers_eye", "emberheart", "dawnstone", "nightglass")),
     ("magic_rune", "arcane_dust", "rune_of_flame", G, "Written in Stone",

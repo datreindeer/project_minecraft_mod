@@ -11,3 +11,4 @@ Endermen now leave Arcane Dust when butchered; new magic goods: Superior Arcane 
 New Atlas Charm (creative for now, later a Wizard reward): worn in the Charm slot it shows a minimap top right and your map fills in twice as far round you
 Meteor Craters: rare scorched bowls with a glassy Impactite rim out on open land, shown on the map once you come near; break the glowing Meteorite in the middle with a Steel Pickaxe for Starfall Shards
 Ember Enderman: a rare horned mini boss on Overworld nights; butcher it for an Uncut Seer's Eye (cut it on a Lapidary Wheel, no grit) and Superior Arcane Dust; the Runed Core now shimmers
+The Wizard Order's tasks reworked: Arcane Dust, Starfall Shards, a cut Seer's Eye and a Runed Core (rewards incl. the Atlas Charm), then join the Mage Guild for 20 gold; Wizards now sell only runes

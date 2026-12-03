@@ -14,8 +14,8 @@ import net.minecraft.world.item.trading.MerchantOffers;
 
 /**
  * Everything a Wizard charges, pays and gives, in ONE place so the numbers are easy to change: {@link #SELL} (what he sells
- * for gold coins), {@link #BUY} (what he buys, clearly cheaper than he sells) and {@link #QUESTS} (the Order's line:
- * collect magic goods; each finished quest also gives {@link OakQuests#STANDING_PER_QUEST} standing with the Wizard Order).
+ * for gold coins: only runes), {@link #BUY} (what he buys, clearly cheaper than he sells) and {@link #QUESTS} (the Order's line:
+ * collect magic goods, then join the Mage Guild; each finished quest also gives {@link OakQuests#STANDING_PER_QUEST} standing with the Wizard Order).
  * Items of other mods' files (gems, Rift) are looked up by id when the shop opens.
  */
 public final class WizardGoods {
@@ -34,24 +34,24 @@ public final class WizardGoods {
     record Buy(Supplier<? extends Item> goods, int count, Supplier<? extends Item> coin, int coins, int uses) {}
 
     // ---- PRICES: edit here ----
+    /** Only the runes: everything a task asks for is found in the world (docs/wizard-quest-plan.md). */
     static final List<Sell> SELL = List.of(
-            new Sell(MagicGoods.ARCANE_DUST, 3, 1, 8),
-            new Sell(MagicGoods.STARFALL_SHARD, 2, 1, 8),
-            new Sell(MagicGoods.SEERS_EYE, 1, 3, 4), new Sell(MagicGoods.EMBERHEART, 1, 3, 4),
-            new Sell(MagicGoods.DAWNSTONE, 1, 3, 4), new Sell(MagicGoods.NIGHTGLASS, 1, 3, 4),
             new Sell(MagicGoods.RUNE_OF_FLAME, 1, 5, 3), new Sell(MagicGoods.RUNE_OF_FROST, 1, 5, 3),
             new Sell(MagicGoods.RUNE_OF_LIGHT, 1, 5, 3), new Sell(MagicGoods.RUNE_OF_WARD, 1, 5, 3));
 
     /** About a third of the selling price for magic goods; rare finds are paid by how hard they are to come by. */
     static final List<Buy> BUY = List.of(
-            // magic goods (sold at 33 / 50 / 300 / 500 copper each)
+            // magic goods
             new Buy(MagicGoods.ARCANE_DUST, 6, Coins.SILVER_COIN, 2, 8), new Buy(MagicGoods.STARFALL_SHARD, 4, Coins.SILVER_COIN, 2, 8),
             // the Ember Enderman's dust (9x the plain dust) and the Runed Core (over three Runed Shards)
             new Buy(MagicGoods.SUPERIOR_ARCANE_DUST, 1, Coins.SILVER_COIN, 3, 6), new Buy(MagicGoods.RUNED_CORE, 1, Coins.GOLD_COIN, 2, 2),
+            new Buy(MagicGoods.UNCUT_SEERS_EYE, 1, Coins.SILVER_COIN, 6, 4), new Buy(MagicGoods.ATLAS_CHARM, 1, Coins.GOLD_COIN, 3, 1),
             new Buy(MagicGoods.SEERS_EYE, 1, Coins.GOLD_COIN, 1, 4), new Buy(MagicGoods.EMBERHEART, 1, Coins.GOLD_COIN, 1, 4),
             new Buy(MagicGoods.DAWNSTONE, 1, Coins.GOLD_COIN, 1, 4), new Buy(MagicGoods.NIGHTGLASS, 1, Coins.GOLD_COIN, 1, 4),
             new Buy(MagicGoods.RUNE_OF_FLAME, 1, Coins.GOLD_COIN, 2, 3), new Buy(MagicGoods.RUNE_OF_FROST, 1, Coins.GOLD_COIN, 2, 3),
             new Buy(MagicGoods.RUNE_OF_LIGHT, 1, Coins.GOLD_COIN, 2, 3), new Buy(MagicGoods.RUNE_OF_WARD, 1, Coins.GOLD_COIN, 2, 3),
+            // the fallen star itself, dug out whole with Silk Touch (MeteorCrater)
+            new Buy(() -> com.mechanical.worldgen.MeteorCrater.METEORITE.get().asItem(), 1, Coins.GOLD_COIN, 1, 2),
             // gemstones (Gemstones): flawless cuts
             new Buy(id("flawless_amethyst"), 1, Coins.GOLD_COIN, 1, 4), new Buy(id("flawless_emerald"), 1, Coins.GOLD_COIN, 2, 4),
             new Buy(id("flawless_diamond"), 1, Coins.GOLD_COIN, 3, 4),
@@ -63,13 +63,20 @@ public final class WizardGoods {
             new Buy(id("flawless_duskglass"), 1, Coins.GOLD_COIN, 5, 3), new Buy(id("flawless_grave_onyx"), 1, Coins.GOLD_COIN, 6, 3),
             new Buy(id("flawless_eyestone"), 1, Coins.GOLD_COIN, 8, 2));
 
-    /** The Order's quest line, easy to hard: bring magic goods. Rewards are small runes and gems (plus standing). */
+    /** What the Guild Master of the Mage Guild asks to take a member in (GuildMaster): the Order's last task. */
+    public static final int GUILD_FEE = 20;
+
+    /**
+     * The Order's quest line (docs/wizard-quest-plan.md): dust, star shards, the cut Seer's Eye and a Runed Core, each found
+     * further out in the world, then the journey to the capital. The last task is not handed in to a Wizard: paying
+     * {@link #GUILD_FEE} gold to the Guild Master finishes it and makes the player a member (GuildMaster#join).
+     */
     public static final List<Quest> QUESTS = List.of(
             new Quest("dust", MagicGoods.ARCANE_DUST, 12, List.of(give(MagicGoods.RUNE_OF_LIGHT, 1))),
-            new Quest("shards", MagicGoods.STARFALL_SHARD, 8, List.of(give(MagicGoods.RUNE_OF_WARD, 1))),
-            new Quest("eye", MagicGoods.SEERS_EYE, 1, List.of(give(MagicGoods.RUNE_OF_FROST, 2))),
-            new Quest("flame", MagicGoods.RUNE_OF_FLAME, 2, List.of(give(MagicGoods.DAWNSTONE, 1), give(Coins.GOLD_COIN, 1))),
-            new Quest("runed", id("runed_shard"), 3, List.of(give(MagicGoods.EMBERHEART, 1), give(MagicGoods.NIGHTGLASS, 1), give(MagicGoods.RUNE_OF_FLAME, 1))));
+            new Quest("shards", MagicGoods.STARFALL_SHARD, 8, List.of(give(MagicGoods.RUNE_OF_WARD, 1), give(id("flawless_sapphire"), 1))),
+            new Quest("eye", MagicGoods.SEERS_EYE, 1, List.of(give(MagicGoods.RUNE_OF_FROST, 2), give(Coins.GOLD_COIN, 2))),
+            new Quest("core", MagicGoods.RUNED_CORE, 1, List.of(give(MagicGoods.ATLAS_CHARM, 1))),
+            new Quest("guild", OakQuests.Task.FEE, Coins.GOLD_COIN, GUILD_FEE, List.of()));
 
     /** The shop: the sales first, then the purchases (coins for goods). */
     static MerchantOffers offers() {

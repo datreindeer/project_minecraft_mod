@@ -8615,7 +8615,7 @@
     "category": "tools"
   },
   "atlas_charm": {
-    "text": "Atlas Charm: en kompassros av mässing på en guldögla, bärs i **Charm-platsen**. Med den på visas en **minikarta** uppe till höger (samma karta som M: utforskad mark, fog, markeringar och du själv med pilen dit du tittar, norr uppåt), och kartan utforskas **12 chunks** runt dig i stället för 6. Går inte att tillverka: blir belöning för trollkarlarnas fjärde uppdrag (lämna en [[runed_core]]); tills vidare bara i creative.",
+    "text": "Atlas Charm: en kompassros av mässing på en guldögla, bärs i **Charm-platsen**. Med den på visas en **minikarta** uppe till höger (samma karta som M: utforskad mark, fog, markeringar och du själv med pilen dit du tittar, norr uppåt), och kartan utforskas **12 chunks** runt dig i stället för 6. Går inte att tillverka: belöning för trollkarlarnas fjärde uppdrag (lämna en [[runed_core]]). Trollkarlar köper den för 3 Gold Coin.",
     "category": "tools"
   },
   "bone_charm": {
@@ -11284,28 +11284,28 @@
     "icon": "mechanical:signpost"
   },
   "entity:wizard": {
-    "text": "Trollkarl (Wizard): en ensam vandrare ur Wizard Order (fraktion), i lång mantel, spetsig hatt och långt skägg, med en vandringsstav i högra näven, ett lysande klot i ett klogrepp i toppen. Han går med staven (lyfter den framåt och sätter ner den i takt med stegen, manteln öppnar sig över benen), andas, knackar staven och låter skägg och hattspets svaja när han står still, och lyfter staven mot monstret när han kastar: klotet flammar upp vid kastet, sedan rycker han till. Sex mantelfärger (grå, vit, blå, brun, röd, grön), valda vid spawn. Sällsynt: spawnar ensam när världen skapas, på öppen mark i alla marker utom öknen. Går vart han vill och när han ser ett monster inom 20 block (inte närmare än 4) lyfter han staven och kastar ett eldklot (kort upptakt, sedan 2,5-4 sekunders vila); elden bränner det den träffar men sätter aldrig block i brand. Han kan skadas (30 hälsa) och monster jagar honom. Advancement A Wanderer in Grey. Handel: säljer magiska varor mot guld (Arcane Dust, Starfall Shard, ädelstenar, runor). Knapp Take me home: bär dig till din stams mark (en waystone vid Fire Pit), vila 10 minuter mellan resorna. Tribe Wizard Order har egen ställning (handel nekas vid fientlighet; slag och dråp sänker den). Knapp Quest: Ordens linje med fem uppdrag, samla magiska varor (12 Arcane Dust, 8 Starfall Shards, ett Seer's Eye, 2 Runes of Flame, 3 Runed Shards från Rift) för ställning och små runor och ädelstenar, syns i uppdragsboken. Han KÖPER också av dig, för ungefär en tredjedel av försäljningspriset: magiska varor, felfria ädelstenar och Rift-fynd, betalt i silver- och guldmynt. Alla priser och belöningar ligger i en tabell, WizardGoods.java. Advancements Words with a Wizard, A Task for the Order, Fair Price, Fair Dealing. Stadstrollkarl (egen entitet town_wizard, ritad som en by-invånare: villagers kropp, huvud och näsa i trollkarlskläder med lång mantel, spetsig hatt, skägg och stav): varje medeltida stad har en bosatt trollkarl på torget (en ny kommer tre dagar efter att han dött). Han har en knapp Mage Guild som än så länge bara svarar \"You are not worthy.\""
+    "text": "Trollkarl (Wizard): en ensam vandrare ur Wizard Order (fraktion), i lång mantel, spetsig hatt och långt skägg, med en vandringsstav i högra näven, ett lysande klot i ett klogrepp i toppen. Han går med staven (lyfter den framåt och sätter ner den i takt med stegen, manteln öppnar sig över benen), andas, knackar staven och låter skägg och hattspets svaja när han står still, och lyfter staven mot monstret när han kastar: klotet flammar upp vid kastet, sedan rycker han till. Sex mantelfärger (grå, vit, blå, brun, röd, grön), valda vid spawn. Sällsynt: spawnar ensam när världen skapas, på öppen mark i alla marker utom öknen. Går vart han vill och när han ser ett monster inom 20 block (inte närmare än 4) lyfter han staven och kastar ett eldklot (kort upptakt, sedan 2,5-4 sekunders vila); elden bränner det den träffar men sätter aldrig block i brand. Han kan skadas (30 hälsa) och monster jagar honom. Advancement A Wanderer in Grey. Handel: säljer bara runor mot guld (Flame, Frost, Light, Ward). Knapp Take me home: bär dig till din stams mark (en waystone vid Fire Pit), vila 10 minuter mellan resorna. Tribe Wizard Order har egen ställning (handel nekas vid fientlighet; slag och dråp sänker den). Knapp Quest: Ordens linje med fem uppdrag (v0.323.0), syns i uppdragsboken: 12 [[arcane_dust]] → Rune of Light; 8 [[starfall_shard]] → Rune of Ward + Flawless Sapphire; ett slipat [[seers_eye]] → 2 Rune of Frost + 2 Gold Coin; en [[runed_core]] → [[atlas_charm]]; sist **Mage Guild**: res till huvudstaden och betala [[entity:guild_master]] 20 guld (lämnas inte in hos trollkarlen). Varje uppdrag ger ställning. Gamla framsteg flyttas över (steg 1–3 behålls, längre hamnar på Runed Core). Han KÖPER också av dig: magiska varor (även Uncut Seer's Eye, Runed Core, Atlas Charm, Meteorite-blocket), felfria ädelstenar och Rift-fynd, betalt i silver- och guldmynt. Alla priser och belöningar ligger i en tabell, WizardGoods.java. Advancements Words with a Wizard, A Task for the Order, Fair Price, Fair Dealing. Stadstrollkarl (egen entitet town_wizard, ritad som en by-invånare: villagers kropp, huvud och näsa i trollkarlskläder med lång mantel, spetsig hatt, skägg och stav): varje medeltida stad har en bosatt trollkarl på torget (en ny kommer tre dagar efter att han dött). Han har en knapp Mage Guild: före Ordens sista uppdrag \"You are not worthy.\", på det sista att Guild Master väntar i huvudstaden, och för medlemmar \"You are one of us now.\""
   },
   "wizard_spawn_egg": {
     "text": "Skapar en [[entity:wizard]] (kreativt)."
   },
   "arcane_dust": {
-    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Styckas ur **Enderman** (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Säljs och köps av trollkarlar; deras första uppdrag vill ha 12."
+    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Styckas ur **Enderman** (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Trollkarlar köper den (säljer den inte längre); deras första uppdrag vill ha 12."
   },
   "starfall_shard": {
-    "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Bryts ur [[meteorite]] i en [[structure:meteor_crater]] med Steel Pickaxe; säljs också av trollkarlar."
+    "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Bryts ur [[meteorite]] i en [[structure:meteor_crater]] med Steel Pickaxe. Trollkarlarnas andra uppdrag vill ha 8; de köper skärvor men säljer inga."
   },
   "seers_eye": {
-    "text": "Seer's Eye: det slipade siarögat, en magisk ädelsten. Slipas av ett [[uncut_seers_eye]] på **Lapidary Wheel** (ingen grit). Trollkarlarnas tredje uppdrag vill ha det. Säljs och köps än så länge av trollkarlar."
+    "text": "Seer's Eye: det slipade siarögat, en magisk ädelsten. Slipas av ett [[uncut_seers_eye]] på **Lapidary Wheel** (ingen grit). Trollkarlarnas tredje uppdrag vill ha det. Belöning: 2 Rune of Frost och 2 Gold Coin. Trollkarlar köper den (1 Gold Coin) men säljer den inte."
   },
   "emberheart": {
-    "text": "Emberheart: en hjärtformad rödorange magisk ädelsten med en glödande kärna, alltid varm. Säljs av trollkarlar; ingen användning än."
+    "text": "Emberheart: en hjärtformad rödorange magisk ädelsten med en glödande kärna, alltid varm. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
   },
   "dawnstone": {
-    "text": "Dawnstone: en klunga kristallspetsar, rosa vid foten och blekt gyllene i topparna som gryningen. Säljs av trollkarlar; ingen användning än."
+    "text": "Dawnstone: en klunga kristallspetsar, rosa vid foten och blekt gyllene i topparna som gryningen. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
   },
   "nightglass": {
-    "text": "Nightglass: en slipad violettsvart skärva med stjärnblänk i. Säljs av trollkarlar; ingen användning än."
+    "text": "Nightglass: en slipad violettsvart skärva med stjärnblänk i. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
   },
   "rune_of_flame": {
     "text": "Rune of Flame: en rundad stenplatta med en lysande låga inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
@@ -11332,10 +11332,10 @@
     "text": "Superior Arcane Dust: ember-orange [[arcane_dust]], sällsynt. Styckas ur [[entity:ember_enderman]] (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Ingrediens i [[runed_core]]. Trollkarlar köper den."
   },
   "runed_core": {
-    "text": "Runed Core: en [[runed_shard]] bunden med båda stofttyperna; det lila och orange skenet pulserar. Crafting Table: Runed Shard i mitten, **Arcane Dust** över och under, **Superior Arcane Dust** till vänster och höger. Inlämning i trollkarlarnas fjärde uppdrag (kommer) och används senare till magi. Trollkarlar köper den för 2 Gold Coin."
+    "text": "Runed Core: en [[runed_shard]] bunden med båda stofttyperna; det lila och orange skenet pulserar. Crafting Table: Runed Shard i mitten, **Arcane Dust** över och under, **Superior Arcane Dust** till vänster och höger. Inlämning i trollkarlarnas fjärde uppdrag (ger [[atlas_charm]]) och används senare till magi. Trollkarlar köper den för 2 Gold Coin."
   },
   "uncut_seers_eye": {
-    "text": "Uncut Seer's Eye: ett grovt, grumligt blått stenöga. Styckas ur [[entity:ember_enderman]] (50 % per kropp). Skärs på **Lapidary Wheel** utan grit: högerklicka 4 gånger med det, så blir det en [[seers_eye]]."
+    "text": "Uncut Seer's Eye: ett grovt, grumligt blått stenöga. Styckas ur [[entity:ember_enderman]] (50 % per kropp). Skärs på **Lapidary Wheel** utan grit: högerklicka 4 gånger med det, så blir det en [[seers_eye]]. Trollkarlar köper ett oslipat för 6 Silver Coin; deras uppdrag vill ha det slipade."
   },
   "entity:ember_enderman": {
     "text": "Ember Enderman: en sällsynt miniboss (boss bar), en förkolnad Enderman med glödande horn, orange ögon och lavasprickor. Bara i Overworld, på natten under öppen himmel, aldrig två inom 128 block. 120 hp (3x Enderman), 12 i skada, sätter eld på den den slår, teleporterar med orange glöd. Morrar och sprakar en stund innan den anfaller en spelare inom 20 block. Kroppen styckas: 50 % [[uncut_seers_eye]], 75 % 1–2 [[superior_arcane_dust]], 80 % 1–2 Ender Pearl."
@@ -11352,5 +11352,11 @@
   "structure:meteor_crater": {
     "text": "Meteor Crater: en skål sprängd ner i öppet land (radie 7–12, djup 4–6), med en smält ring och strimmor av [[impactite]] på innerväggen, en låg vall av uppriven jord och grå sten, fläckar och strålar av grus och bränd jord som glesnar ut i gräset, kringströdda block och lösa stenar, nedbränd mark och en halvt begravd [[meteorite]] i mitten. Sällsynt: ett försök per 44×44 chunks, bara på öppen, plan och torr mark (slätter, stäpp, öken, savann, badlands, tundra), aldrig nära byar, städer, stambyar, Ancient Oaks eller Elkwight-ruiner, och inte inom 400 block från 0,0. Syns på kartan (M) och webbkartan när man varit nära. Advancements Where a Star Fell och Starfall.",
     "icon": "mechanical:meteorite"
+  },
+  "entity:guild_master": {
+    "text": "Guild Master: mästaren för **Mage Guild**, en gammal ärkemagiker i kunglig violett mantel med två guldstolor broderade med lysande runor, en hög krage som reser sig bakom huvudet och en lång midnattsblå cape i tre leder: guldkant, guldstjärnor, ljust violett foder och en fåll av lysande runor som fransar ut i ljuspunkter (han lämnar lila gnistor efter sig). Ögon, manschetter och kantar lyser. Går och slåss som en [[entity:wizard]] (eldklot mot monster), 60 hälsa. **Placeras ingenstans än**: han ska hålla till i gillets hus i huvudstaden, som inte är byggd; bara spawn egg. Talrutan: utan Ordens uppdrag säger han att Orden inte skickat dig; på Ordens sista uppdrag (eller om din stam redan klarat det) knappen **Pay 20 gold**: 20 guld (eller samma värde i silver/koppar, växel tillbaka) gör dig till **medlem i Mage Guild**, Ordens sista uppdrag klart och ställning hos Orden. För lite guld: han vägrar och tar ingenting. Medlemskapet är ditt eget och följer med vid död. Advancement One of Us."
+  },
+  "guild_master_spawn_egg": {
+    "text": "Skapar en [[entity:guild_master]] (kreativt)."
   }
 }

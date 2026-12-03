@@ -31,7 +31,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * Dev only: with a file {@code deepshots.flag} in the game directory (its first line: an output folder), the client opens
+ * Dev only: with a file {@code deepmobshots.flag} in the game directory (its first line: an output folder; not deepshots.flag, which is client.DeepShots'), the client opens
  * the world "DeepShots", builds a grass platform at y 200 and photographs each deep creature from three quarters, the front
  * and the side (deep_<name>[_front|_side].png; the olm and the fish in a pool, the front and side views under water; the
  * spider beside its web in a passage), then finds a Mammoth Steppe and photographs it
@@ -68,7 +68,7 @@ public final class DeepShots {
         Minecraft mc = Minecraft.getInstance();
         try {
             if (stage == -1) {
-                File flag = new File(mc.gameDirectory, "deepshots.flag");
+                File flag = new File(mc.gameDirectory, "deepmobshots.flag");
                 if (!flag.exists()) {
                     stage = -2;
                     return;
