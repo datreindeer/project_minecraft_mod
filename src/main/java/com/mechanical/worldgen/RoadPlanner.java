@@ -140,7 +140,8 @@ final class RoadPlanner {
                         double cross = Math.abs(height(ground, height, w, gx0, gz0, lx, lz) - height(ground, height, w, gx0, gz0, rx, rz))
                                 / (2 * len);
                         double price = len * (1 + 3 * grade + 200 * Math.max(0, grade - AIM) + 4 * Math.max(0, cross - 0.15)
-                                + 0.012 * Math.max(0, nh - 100) + toll.at(key(nx + gx0, nz + gz0)));
+                                + 0.012 * Math.max(0, nh - 100) + BRUSH * brush((nx + gx0) * STEP, (nz + gz0) * STEP)
+                                + toll.at(key(nx + gx0, nz + gz0)));
                         price *= shared(reuse, cx + gx0, cz + gz0, nx + gx0, nz + gz0, 0.3);
                         relax(queue, cost, from, jumped, done, at, nx + nz * w, price, false, floor, nx - tgx, nz - tgz);
                     }
@@ -216,6 +217,30 @@ final class RoadPlanner {
      * Price factor for a leg: {@code exact} on a leg another road walked, a little less of a discount on the lanes
      * right beside it, so a road drawn to an old one joins its lane instead of running next to it.
      */
+    /** Extra price per block in the worst brush: on open flat land roads bend round thickets and soft ground instead of
+     *  running ruler-straight between towns. */
+    static final double BRUSH = 0.6;
+    private static final int BRUSH_CELL = 160;
+
+    /** 0..1 patches of brush about BRUSH_CELL blocks across, fixed to the world (smoothed value noise, two octaves). */
+    static double brush(int x, int z) {
+        double v = 0.65 * value(x, z, BRUSH_CELL, 0) + 0.35 * value(x, z, BRUSH_CELL / 3, 1);
+        return Math.max(0, Math.min(1, (v - 0.45) * 2.5));
+    }
+
+    private static double value(int x, int z, int cell, int salt) {
+        int gx = Math.floorDiv(x, cell), gz = Math.floorDiv(z, cell);
+        double fx = (x - gx * cell) / (double) cell, fz = (z - gz * cell) / (double) cell;
+        fx = fx * fx * (3 - 2 * fx);
+        fz = fz * fz * (3 - 2 * fz);
+        double a = corner(gx, gz, salt), b = corner(gx + 1, gz, salt), c = corner(gx, gz + 1, salt), d = corner(gx + 1, gz + 1, salt);
+        return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+    }
+
+    private static double corner(int x, int z, int salt) {
+        return (Trails.mix(key(x, z) * 0x9E3779B97F4A7C15L + salt) >>> 11) / (double) (1L << 53);
+    }
+
     private static double shared(Set<Long> reuse, int ax, int az, int bx, int bz, double exact) {
         if (reuse.isEmpty()) return 1;
         if (reuse.contains(leg(ax, az, bx, bz))) return exact;
