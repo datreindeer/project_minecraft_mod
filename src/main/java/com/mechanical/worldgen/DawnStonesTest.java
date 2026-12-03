@@ -65,15 +65,18 @@ public final class DawnStonesTest {
         for (int x = -8; x <= 24; x++)
             for (int z = -8; z <= 24; z++) {
                 int top = 6 - (int) (Math.sqrt((x - 8) * (x - 8) + (z - 8) * (z - 8)) / 4);
-                for (int y = 0; y <= 16; y++) h.setBlock(new BlockPos(x, y, z), y <= top ? Blocks.STONE : Blocks.AIR);
+                for (int y = 0; y <= 18; y++) h.setBlock(new BlockPos(x, y, z), y <= top ? Blocks.STONE : Blocks.AIR);
             }
         BlockPos centre = h.absolutePos(new BlockPos(8, 6, 8));
-        var piece = new DawnStones.Piece(4242L, centre, 5);
+        var piece = new DawnStones.Piece(4242L, centre, 6);
         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), piece.getBoundingBox(),
                 ChunkPos.containing(centre), centre);
-        h.assertTrue(level.getBlockState(centre.above(2)).is(DawnheartStone.BLOCK.get()), "the Dawnheart Stone tops the centre stone");
+        boolean heart = false;
+        for (int y = -2; y <= 4; y++) heart |= level.getBlockState(centre.above(y)).is(DawnheartStone.BLOCK.get())
+                && DawnStones.Ring.mine(level.getBlockState(centre.above(y - 1)));
+        h.assertTrue(heart, "the Dawnheart Stone tops the centre stone");
         int megalith = 0, carved = 0;
-        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-14, -6, -14), centre.offset(14, 8, 14))) {
+        for (BlockPos p : BlockPos.betweenClosed(centre.offset(-16, -6, -16), centre.offset(16, 10, 16))) {
             var s = level.getBlockState(p);
             if (!DawnStones.Ring.mine(s)) continue;
             if (s.is(DawnStones.SUN_CARVED.get())) carved++;
@@ -83,12 +86,12 @@ public final class DawnStonesTest {
             for (Direction d : Direction.Plane.HORIZONTAL) held |= DawnStones.Ring.mine(level.getBlockState(p.relative(d)));
             h.assertTrue(held, "a stone block floating at " + h.relativePos(p.immutable()));
         }
-        h.assertTrue(megalith >= 20 && megalith <= 70, "a ring of standing stones: " + megalith);
+        h.assertTrue(megalith >= 50 && megalith <= 260, "a ring of two-wide megaliths: " + megalith);
         h.assertTrue(carved >= 2, "some carry a carved sun: " + carved);
         // open to the east, where the sun comes up: no stone right in the gap
-        for (int dx = 4; dx <= 6; dx++)
+        for (int dx = 4; dx <= 8; dx++)
             for (int y = 0; y <= 5; y++)
-                h.assertTrue(!DawnStones.Ring.mine(level.getBlockState(centre.offset(dx, y, 0))), "the east gap is open");
+                h.assertTrue(!DawnStones.Ring.mine(level.getBlockState(centre.offset(dx, y - 2, 0))), "the east gap is open");
         h.succeed();
     }
 

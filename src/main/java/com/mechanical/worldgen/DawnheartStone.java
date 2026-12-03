@@ -144,6 +144,9 @@ public final class DawnheartStone extends Block implements EntityBlock {
         public void update(long clock) {
             Phase phase = phase(clock, ready);
             if (level != null && getBlockState().getValue(PHASE) != phase) level.setBlock(worldPosition, getBlockState().setValue(PHASE, phase), 3);
+            // the dawn light melts any snow off its top, so the crystal shows
+            if (level != null && phase == Phase.LIT && level.getBlockState(worldPosition.above()).is(net.minecraft.world.level.block.Blocks.SNOW))
+                level.removeBlock(worldPosition.above(), false);
         }
 
         /** A right-click: chips out a Dawnstone when lit and a Chisel is in hand; returns the message to show. */

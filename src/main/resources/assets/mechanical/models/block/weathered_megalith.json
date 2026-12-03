@@ -9,6 +9,7 @@
     "east": "mechanical:block/weathered_megalith",
     "particle": "mechanical:block/weathered_megalith",
     "lichen": "mechanical:block/weathered_megalith_lichen",
+    "lichen_lee": "mechanical:block/weathered_megalith_lichen_lee",
     "lichen_top": "mechanical:block/weathered_megalith_lichen_top"
   }
 }

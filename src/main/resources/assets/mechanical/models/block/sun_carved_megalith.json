@@ -8,9 +8,9 @@
     "west": "mechanical:block/weathered_megalith",
     "east": "mechanical:block/weathered_megalith",
     "x_up": "mechanical:block/weathered_megalith_lichen_top",
-    "x_south": "mechanical:block/weathered_megalith_lichen",
-    "x_west": "mechanical:block/weathered_megalith_lichen_2",
-    "x_east": "mechanical:block/weathered_megalith_lichen",
+    "x_south": "mechanical:block/weathered_megalith_lichen_lee",
+    "x_west": "mechanical:block/weathered_megalith_lichen_lee",
+    "x_east": "mechanical:block/weathered_megalith_lichen_lee",
     "particle": "mechanical:block/sun_carved_megalith"
   },
   "elements": [

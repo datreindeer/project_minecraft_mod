@@ -2,8 +2,9 @@
 Sun-Carved Megalith and the Dawnheart Stone: textures, blockstates, models, loot tables, tags, recipes, the structure +
 structure set + biome tag, and lang.
 
-Weathered Megalith: old grey stone, rain-runnelled and pitted, with a lichen overlay (map lichen with its black rims, orange
-wall lichen, grey crust) that client.SeasonalFoliage tints with the winter frost filter, so it dulls and greys in the cold.
+Weathered Megalith: old grey stone weathered into rounded bosses, rain-runnelled and pitted, with a lichen overlay (a few
+large soft grey-green crusts, most on the top and the weather side, north and west) that client.SeasonalFoliage tints with
+the winter frost filter, so it dulls and greys in the cold.
 The Dawnheart Stone has a vein of amber crystal: dull and asleep (dormant), blazing gold with glowing carved rays at dawn
 (lit: an emissive overlay, light 13), and chipped out to a raw hollow (spent).
 
@@ -67,10 +68,18 @@ SPECK = hexc("bdb7ab")
 def stone_values(salt, top=False):
     """Brightness (index into STONE, float) per pixel: grainy weathered stone, rain runnels down the sides, pits, a crack."""
     v = [[0.0] * 16 for _ in range(16)]
+    # weathered into rounded bosses a few pixels across (like the stone chunks in the user's library): each boss a little
+    # lighter on its top left, shaded on its bottom right, with dark seams where two meet
+    seeds = [(h(i, 0, salt + 100) * 16, h(i, 1, salt + 100) * 16) for i in range(7)]
     for y in range(16):
         for x in range(16):
-            v[y][x] = (4.2 + (smooth(x, y, 8, salt) - 0.5) * 2.6 + (smooth(x, y, 4, salt + 1) - 0.5) * 1.5
-                       + (smooth(x, y, 2, salt + 2) - 0.5) * 0.5 + (h(x, y, salt + 3) - 0.5) * 0.55)
+            ds = sorted((math.hypot(wrap(x + 0.5 - sx), wrap(y + 0.5 - sy)), wrap(x + 0.5 - sx), wrap(y + 0.5 - sy), i)
+                        for i, (sx, sy) in enumerate(seeds))
+            d0, dx, dy, i = ds[0]
+            boss = (h(i, 2, salt + 100) - 0.5) * 1.1 - (dx + dy) / max(d0 + 1.5, 2.5) * 0.55
+            seam = -0.7 if ds[1][0] - d0 < 0.7 else 0
+            v[y][x] = (4.3 + boss + seam + (smooth(x, y, 8, salt) - 0.5) * 1.4 + (smooth(x, y, 2, salt + 2) - 0.5) * 0.4
+                       + (h(x, y, salt + 3) - 0.5) * 0.35)
     if top:
         # the weathered top: shallow solution pans, dark at the bottom with a lit far rim
         for px, py, r in ((4.5, 5.0, 2.4), (11.0, 10.5, 2.0), (12.5, 3.0, 1.3)):
@@ -126,51 +135,39 @@ def megalith(salt, top=False):
 
 # ---------------------------------------------------------------- lichen (overlay, tinted grey in winter)
 
-MAP = [hexc(c) for c in ("858d6c", "9da583", "b5bc98", "c9cdad", "d9dcc2")]
-RIM = hexc("5c5f4d")
-ORANGE = [hexc(c) for c in ("97683e", "b27e4b", "c99860", "dcb27c")]
-CRUST = [hexc(c) for c in ("8e938b", "a9ada3", "c4c7bc")]
-
-
 def lichen(salt, patches):
-    """patches: (x, y, radius, kind) with kind map / orange / crust. Blobs with lobed edges; map lichen ringed in black."""
+    """patches: (x, y, radius) soft crusts of muted grey-green lichen: a darker rim, a mottled body a shade or two either way,
+    pale where it is oldest in the middle, the odd bare hole. Few and large, never specks."""
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for i, (px, py, r, kind) in enumerate(patches):
+    for i, (px, py, r) in enumerate(patches):
         for y in range(16):
             for x in range(16):
                 dx, dy = wrap(x + 0.5 - px), wrap(y + 0.5 - py)
                 a = math.atan2(dy, dx)
-                lobe = 1 + 0.1 * math.sin(3 * a + i * 1.7) + 0.07 * math.sin(7 * a + i) + (smooth(x, y, 2, salt + 80 + i) - 0.5) * 0.45
+                lobe = 1 + 0.12 * math.sin(3 * a + i * 1.7) + 0.08 * math.sin(5 * a + i) + (smooth(x, y, 2, salt + 80 + i) - 0.5) * 0.35
                 d = math.hypot(dx, dy) / (r * lobe)
                 if d >= 1:
                     continue
-                n = smooth(x, y, 2, salt + 30 + i) * 0.6 + h(x, y, salt + 40 + i) * 0.4
-                if kind == "map":
-                    if d > 0.8:
-                        c = RIM if h(x, y, salt + 50) < 0.75 else MAP[0]
-                    else:
-                        # areoles: small cells, lighter in the middle of each, with dark cracks between
-                        c = MAP[1 + min(3, int(n * 3.6 + (0.8 - d) * 0.8))]
-                        if h(x, y, salt + 51) < 0.12:
-                            c = MAP[0]
-                elif kind == "orange":
-                    c = ORANGE[min(3, int((1 - d) * 2.2 + n * 1.8))]
+                n = smooth(x, y, 2, salt + 30 + i) * 0.7 + h(x, y, salt + 40 + i) * 0.3
+                if d > 0.8:
+                    c = LICHEN[0]
+                elif d < 0.45 and n > 0.55:
+                    c = LICHEN[4]  # the old pale heart of the patch
                 else:
-                    if d > 0.7 and h(x, y, salt + 52) < 0.5:
-                        continue  # crust thins out at its edge
-                    c = CRUST[min(2, int(n * 3))]
+                    if 0.25 < d < 0.75 and h(x, y, salt + 41 + i) < 0.07:
+                        continue  # a bare hole
+                    c = LICHEN[1 + min(2, int(n * 3.2))]
                 img.putpixel((x, y), c + (255,))
-    # scattered specks: young thalli
-    for k in range(3):
-        x, y = int(h(k, 1, salt + 60) * 16), int(h(k, 2, salt + 60) * 16)
-        if img.getpixel((x, y))[3] == 0:
-            img.putpixel((x, y), (ORANGE[1] if k % 3 == 0 else MAP[2]) + (255,))
     return img
 
 
-LICHEN_1 = [(4.0, 3.5, 2.3, "map"), (12.5, 12.0, 1.5, "crust"), (11.5, 4.0, 0.9, "orange")]
-LICHEN_2 = [(10.5, 7.5, 2.5, "map"), (3.0, 13.0, 0.9, "orange"), (2.5, 2.5, 1.4, "crust")]
-LICHEN_TOP = [(5.0, 10.0, 2.9, "map"), (11.0, 4.0, 1.9, "map"), (12.0, 12.5, 1.0, "orange"), (8.0, 14.5, 1.2, "crust")]
+# muted grey-green: rim, body x3, pale heart
+LICHEN = [hexc(c) for c in ("5e6455", "7a8270", "889079", "969d86", "a9ae98")]
+# the weather side (north and west faces) and the top carry most of it; the lee side only a little
+LICHEN_1 = [(4.5, 4.0, 4.2), (13.0, 12.5, 2.6)]
+LICHEN_2 = [(10.0, 6.5, 4.6), (2.5, 13.5, 2.2)]
+LICHEN_LEE = [(12.0, 3.0, 2.0)]
+LICHEN_TOP = [(5.0, 9.5, 5.2), (12.0, 4.0, 3.4)]
 
 
 # ---------------------------------------------------------------- the carved sun
@@ -222,115 +219,112 @@ RAY = hexc("d08a32")
 HOLLOW = [hexc(c) for c in ("2a2621", "35302a", "403a33", "4c463e")]
 FRESH = [hexc(c) for c in ("9a948a", "b5afa4", "cfc9bd")]
 
-# crystals on the side, back to front: base x, base y, tip x, tip y, half width
-CRYSTALS = [(10.8, 14.5, 13.6, 4.0, 1.9), (5.0, 14.5, 2.2, 5.5, 1.8), (7.8, 14.5, 7.3, 1.0, 2.5), (9.7, 14.5, 10.5, 9.0, 1.2)]
 LIGHT = (-0.6, -0.8)  # from the top left
 
 
-def crystal_at(x, y):
-    """(index, shade 0..7 of the facet, u up the crystal 0..1, s across -1..1) of the frontmost crystal at x, y, or None.
-    A hexagonal prism seen from the side: lit left face, front face, shaded right face, then a three-faceted point."""
-    hit = None
-    px, py = x + 0.5, y + 0.5
-    for i, (bx, by, tx, ty, hw) in enumerate(CRYSTALS):
-        ax, ay = tx - bx, ty - by
-        L = math.hypot(ax, ay)
-        ux, uy = ax / L, ay / L
-        u = ((px - bx) * ux + (py - by) * uy) / L
-        s = ((px - bx) * -uy + (py - by) * ux) / hw  # across: negative on the left
-        if u < 0 or u > 1:
-            continue
-        neck = 0.8
-        width = 1 if u < neck else (1 - u) / (1 - neck)
-        if abs(s) > width:
-            continue
-        if u < neck:
-            shade = 4.4 if s < -0.33 else 3.3 if s < 0.4 else 2.0
-        else:
-            shade = 6.0 if s < -0.15 * width else 4.6 if s < 0.4 * width else 3.0
-        if abs(abs(s) - width) < 0.28 and u < neck:
-            shade -= 0.8  # the prism's edge
-        hit = (i, shade, u, s)
-    return hit
+def side_carving():
+    """The carving on each side: {(x, y): kind} with kind 'crystal' (the edge of the crystal set into the top, showing where
+    the face meets it), 'groove' (a half sun hanging from the top edge and its rays running down the face) and 'seam' (the
+    joint under the cap and the long crack the middle ray becomes). Light runs along all of it at dawn."""
+    cut = {}
+    cx, cy = 7.5, -0.5
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            if d < 2.6:
+                cut[(x, y)] = "crystal"
+            elif 3.3 <= d < 4.3 and y >= 1:
+                cut[(x, y)] = "groove"
+    for ang, length in ((22, 3.5), (55, 6.0), (90, 9.5), (125, 6.0), (158, 3.5)):
+        a = math.radians(ang)
+        for k in range(int(length * 2)):
+            r = 5.2 + k * 0.5
+            x, y = int(cx + math.cos(a) * r), int(cy + math.sin(a) * r)
+            if 0 <= x < 16 and 0 <= y < 16:
+                cut.setdefault((x, y), "groove")
+    # the middle ray runs on as a hairline crack, wandering a little, to the foot
+    x = 7
+    for y in range(10, 16):
+        if h(y, 3, 77) < 0.25:
+            x += 1 if h(y, 4, 77) < 0.5 else -1
+        cut.setdefault((x, y), "seam")
+    # the joint under the cap stone: a line one pixel down, broken here and there by wear
+    for x in range(16):
+        if (x, 1) not in cut and h(x, 1, 78) > 0.3 and not 3 <= x <= 12:
+            cut[(x, 1)] = "seam"
+    return cut
 
 
 def heart_side(phase):
-    img = paint(stone_values(5), 5)
-    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    # carved rays fanning out from the crystal, worn; they glow with it at dawn
-    for ang in (-150, -118, -62, -30, 200, 340):
-        a = math.radians(ang)
-        for k in range(8):
-            d = 6.0 + k * 0.55
-            x, y = int(7.5 + math.cos(a) * d * 1.05), int(9.5 + math.sin(a) * d * 0.95)
-            if not (0 <= x < 16 and 0 <= y < 16) or crystal_at(x, y) or h(x, y, 94) < 0.15:
-                continue
-            img.putpixel((x, y), STONE[2] + (255,))
-            if x + 1 < 16 and y + 1 < 16 and not crystal_at(x + 1, y + 1):
-                img.putpixel((x + 1, y + 1), STONE[6] + (255,))
-            if phase == "lit":
-                glow.putpixel((x, y), RAY + (255,))
-    for y in range(16):
+    v = stone_values(5)
+    cut = side_carving()
+    for y in range(16):  # the face round the carving dressed smooth
         for x in range(16):
-            c = crystal_at(x, y)
-            if c is None:
-                if any(crystal_at(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    img.putpixel((x, y), STONE[1] + (255,))  # the socket it grew in
-                continue
-            i, shade, u, s = c
+            if math.hypot(x - 7.5, y + 0.5) < 11:
+                v[y][x] = 4.4 + (v[y][x] - 4.4) * 0.5
+    img = paint(v, 5)
+    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for (x, y), kind in cut.items():
+        depth = math.hypot(x + 0.5 - 7.5, y + 1)
+        if kind == "crystal":
+            # the crystal's edge: facets lit on the left; gone (a raw hollow with a pale broken rim) once spent
+            f = 4.8 + (1.0 if x < 7 else -0.8) - depth * 0.5 + (h(x, y, 96) - 0.5) * 0.5
             if phase == "spent":
-                # chipped out: a raw hollow, the upper left inner wall in shadow, the lower right one fresh pale stone,
-                # dull stubs left at the root
-                if u < 0.14 and h(x, y, 95) < 0.8:
-                    col = SLEEP[max(0, min(7, round(shade)))]
-                elif s > 0.45 or (u < 0.3 and s > 0):
-                    col = FRESH[2 if s > 0.75 else 1]
-                elif s < -0.5:
-                    col = HOLLOW[0]
-                else:
-                    col = HOLLOW[1 + int(u * 2.5) % 3]
-                img.putpixel((x, y), col + (255,))
-                continue
-            k = shade + (h(x, y, 96) - 0.5) * 0.6 - (0.7 if u < 0.12 else 0)
-            img.putpixel((x, y), SLEEP[max(0, min(7, round(k)))] + (255,))
+                c = HOLLOW[1] if depth < 1.8 else FRESH[1]
+            else:
+                c = SLEEP[max(0, min(7, round(f)))]
+            img.putpixel((x, y), c + (255,))
             if phase == "lit":
-                glow.putpixel((x, y), GOLD[max(0, min(7, round(k + 1.2)))] + (255,))
-    if phase == "lit":
-        for x, y in ((7, 2), (2, 6), (13, 5)):  # the points flare
-            if crystal_at(x, y):
-                glow.putpixel((x, y), GOLD[7] + (255,))
+                glow.putpixel((x, y), GOLD[max(0, min(7, round(f + 1.6)))] + (255,))
+            continue
+        # a groove: dark, darkest under its upper left wall, a dull amber thread deep in the cut; its lower right lip catches light
+        deep = kind == "groove" and h(x, y, 97) < 0.14 and phase != "spent"
+        img.putpixel((x, y), (SLEEP[2] if deep else STONE[1] if kind == "groove" else STONE[2]) + (255,))
+        lip = (x + 1, y + 1)
+        if kind == "groove" and lip not in cut and x + 1 < 16 and y + 1 < 16:
+            img.putpixel(lip, STONE[6] + (255,))
+        if phase == "lit":
+            # light welling up from the crystal: brightest near the top, fading down the rays and the crack
+            k = 6.4 - depth * 0.42 - (1.0 if kind == "seam" else 0)
+            glow.putpixel((x, y), GOLD[max(1, min(7, round(k)))] + (255,))
     return img, glow
 
 
 def heart_top(phase):
-    img = paint(stone_values(6, top=True), 6)
-    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    # the crystal points from above: hexagons split into six facets, each shaded by the way it faces
-    ends = [(8.0, 7.0, 3.8), (3.8, 11.8, 2.4), (12.3, 11.6, 2.6)]
+    v = stone_values(6, top=True)
     for y in range(16):
         for x in range(16):
-            best = None
-            for ex, ey, r in ends:
-                dx, dy = x + 0.5 - ex, y + 0.5 - ey
-                a = math.atan2(dy, dx)
-                sector = round(a / (math.pi / 3))
-                d = math.hypot(dx, dy) * math.cos(a - sector * math.pi / 3) / (r * 0.87)
-                if d < 1 and (best is None or d < best[0]):
-                    best = (d, sector * math.pi / 3)
-            if best is None:
-                if any(math.hypot(x + 0.5 - ex, y + 0.5 - ey) < r + 0.9 for ex, ey, r in ends):
-                    img.putpixel((x, y), STONE[1] + (255,))
+            v[y][x] = 4.5 + (v[y][x] - 4.5) * 0.5  # a dressed top
+    img = paint(v, 6)
+    glow = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    # a hexagonal crystal set flush in the middle, a carved ring round it and twelve rays out to the edges
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x + 0.5 - 8, y + 0.5 - 8
+            d = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            sector = round(a / (math.pi / 3))
+            hexd = d * math.cos(a - sector * math.pi / 3) / 3.4
+            if hexd < 1:
+                facing = sector * math.pi / 3
+                lit = -(math.cos(facing) * LIGHT[0] + math.sin(facing) * LIGHT[1])
+                k = 4.2 + lit * 1.8 * min(1, hexd * 1.6) - (1.4 if hexd > 0.84 else 0) + (h(x, y, 98) - 0.5) * 0.4
+                if phase == "spent":
+                    c = (FRESH[1] if lit < -0.2 else HOLLOW[2]) if hexd > 0.72 else HOLLOW[0 if lit > 0 else 1]
+                else:
+                    c = SLEEP[max(0, min(7, round(k)))]
+                img.putpixel((x, y), c + (255,))
+                if phase == "lit":
+                    glow.putpixel((x, y), GOLD[max(0, min(7, round(k + 1.6)))] + (255,))
                 continue
-            d, facing = best
-            lit = -(math.cos(facing) * LIGHT[0] + math.sin(facing) * LIGHT[1])  # 1 facing the light, -1 away
-            if phase == "spent":
-                col = (FRESH[1] if lit < -0.3 else HOLLOW[1]) if d > 0.7 else HOLLOW[0 if lit > 0 else 2]
-                img.putpixel((x, y), col + (255,))
-                continue
-            k = 4.0 + lit * 2.3 - (1.6 if d > 0.82 else 0) + (h(x, y, 97) - 0.5) * 0.4
-            img.putpixel((x, y), SLEEP[max(0, min(7, round(k)))] + (255,))
-            if phase == "lit":
-                glow.putpixel((x, y), GOLD[max(0, min(7, round(k + 1.3)))] + (255,))
+            ring = 4.6 <= d < 5.5
+            ray = d >= 5.5 and min(abs(math.degrees(a) % 30 - 15) for _ in [0]) > 11.5 and d < 8.6
+            if ring or ray:
+                img.putpixel((x, y), STONE[1] + (255,))
+                if x + 1 < 16 and y + 1 < 16 and math.hypot(dx + 1, dy + 1) > 5.5:
+                    pass
+                if phase == "lit":
+                    glow.putpixel((x, y), GOLD[max(1, min(7, round(6.2 - (d - 4.6) * 0.6)))] + (255,))
     return img, glow
 
 
@@ -347,13 +341,16 @@ def jar():
 
 
 def lichened(parent):
-    """Vanilla block model {parent} (cube or slab/stairs) with a tinted lichen copy of every face: #lichen on the sides,
-    #lichen_top on top and bottom. Written as mechanical:block/lichened_{parent}."""
+    """Vanilla block model {parent} (cube or slab/stairs) with a tinted lichen copy of its faces: #lichen on the weather side
+    (north, west), #lichen_lee on the other two, #lichen_top on top, none underneath. Written as mechanical:block/lichened_{parent}."""
     m = json.loads(jar().read(f"assets/minecraft/models/block/{parent}.json"))
     els = []
     for e in m["elements"]:
         els.append(e)
-        faces = {d: {**f, "texture": "#lichen_top" if d in ("up", "down") else "#lichen", "tintindex": 0} for d, f in e["faces"].items()}
+        tex = {"up": "#lichen_top", "north": "#lichen", "west": "#lichen", "south": "#lichen_lee", "east": "#lichen_lee"}
+        faces = {d: {**f, "texture": tex[d], "tintindex": 0} for d, f in e["faces"].items() if d in tex}
+        if not faces:
+            continue
         els.append({**{k: v for k, v in e.items() if k != "faces"}, "faces": faces})
     m["elements"] = els
     w(A / f"models/block/lichened_{parent}.json", m)
@@ -399,7 +396,7 @@ def main():
     imgs = {
         "weathered_megalith": megalith(1), "weathered_megalith_2": megalith(2), "weathered_megalith_top": megalith(3, top=True),
         "weathered_megalith_lichen": lichen(1, LICHEN_1), "weathered_megalith_lichen_2": lichen(2, LICHEN_2),
-        "weathered_megalith_lichen_top": lichen(3, LICHEN_TOP),
+        "weathered_megalith_lichen_lee": lichen(4, LICHEN_LEE), "weathered_megalith_lichen_top": lichen(3, LICHEN_TOP),
     }
     imgs["sun_carved_megalith"], _ = carved(4)
     for phase in ("dormant", "lit", "spent"):
@@ -434,14 +431,16 @@ def main():
     for parent in ("cube", "slab", "slab_top", "stairs", "inner_stairs", "outer_stairs"):
         lichened(parent)
     stone = lambda side, lichen_: {"side": b + side, "top": b + "weathered_megalith_top", "bottom": b + "weathered_megalith_top",
-                                   "lichen": b + lichen_, "lichen_top": b + "weathered_megalith_lichen_top"}
+                                   "lichen": b + lichen_, "lichen_lee": b + "weathered_megalith_lichen_lee",
+                                   "lichen_top": b + "weathered_megalith_lichen_top"}
     looks = {"weathered_megalith": stone("weathered_megalith", "weathered_megalith_lichen"),
              "weathered_megalith_b": stone("weathered_megalith_2", "weathered_megalith_lichen_2")}
     for name, t in looks.items():
         cube_tex = {"down": t["bottom"], "up": t["top"], "north": t["side"], "south": t["side"], "west": t["side"], "east": t["side"],
-                    "particle": t["side"], "lichen": t["lichen"], "lichen_top": t["lichen_top"]}
+                    "particle": t["side"], "lichen": t["lichen"], "lichen_lee": t["lichen_lee"], "lichen_top": t["lichen_top"]}
         w(A / f"models/block/{name}.json", {"parent": b + "lichened_cube", "textures": cube_tex})
-    w(A / "blockstates/weathered_megalith.json", {"variants": {"": [{"model": b + m, "y": y} for m in looks for y in (0, 90, 180, 270)]}})
+    # two looks, never turned: the weather side stays north-west on every stone
+    w(A / "blockstates/weathered_megalith.json", {"variants": {"": [{"model": b + m} for m in looks]}})
     t = dict(looks["weathered_megalith"], particle=looks["weathered_megalith"]["side"])
     for kind, models in (("slab", {"": "slab", "_top": "slab_top"}), ("stairs", {"": "stairs", "_inner": "inner_stairs", "_outer": "outer_stairs"})):
         name = f"weathered_megalith_{kind}"
@@ -457,8 +456,8 @@ def main():
     side, top = b + "weathered_megalith", b + "weathered_megalith_top"
     w(A / "models/block/sun_carved_megalith.json", cube(
         {"down": top, "up": top, "north": b + "sun_carved_megalith", "south": side, "west": side, "east": side},
-        {"up": b + "weathered_megalith_lichen_top", "south": b + "weathered_megalith_lichen", "west": b + "weathered_megalith_lichen_2",
-         "east": b + "weathered_megalith_lichen"}))
+        {"up": b + "weathered_megalith_lichen_top", "south": b + "weathered_megalith_lichen_lee", "west": b + "weathered_megalith_lichen_lee",
+         "east": b + "weathered_megalith_lichen_lee"}))
     turn = {"north": 0, "east": 90, "south": 180, "west": 270}
     w(A / "blockstates/sun_carved_megalith.json", {"variants": {f"facing={f}": {"model": b + "sun_carved_megalith", "y": y} if y else
                                                                 {"model": b + "sun_carved_megalith"} for f, y in turn.items()}})

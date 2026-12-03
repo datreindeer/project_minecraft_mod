@@ -142,17 +142,6 @@
         16
       ],
       "faces": {
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#lichen_top",
-          "cullface": "down",
-          "tintindex": 0
-        },
         "up": {
           "uv": [
             0,
@@ -181,7 +170,7 @@
             16,
             16
           ],
-          "texture": "#lichen",
+          "texture": "#lichen_lee",
           "cullface": "south",
           "tintindex": 0
         },
@@ -203,7 +192,7 @@
             16,
             16
           ],
-          "texture": "#lichen",
+          "texture": "#lichen_lee",
           "cullface": "east",
           "tintindex": 0
         }
@@ -313,7 +302,7 @@
             16,
             8
           ],
-          "texture": "#lichen",
+          "texture": "#lichen_lee",
           "cullface": "south",
           "tintindex": 0
         },
@@ -334,7 +323,7 @@
             16,
             8
           ],
-          "texture": "#lichen",
+          "texture": "#lichen_lee",
           "cullface": "east",
           "tintindex": 0
         }

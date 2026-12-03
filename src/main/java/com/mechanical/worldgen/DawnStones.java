@@ -47,10 +47,10 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
- * The Dawn Stones: a ring of weathered standing stones on a high mountain summit, open to the east where the sun comes up,
+ * The Dawn Stones: a ring of weathered two-wide megaliths, 3-6 tall, on a broad high mountain summit, open to the east where the sun comes up,
  * two tall gate stones either side of the gap and a lone heel stone further out, with the {@link DawnheartStone} on a low stone
- * in the middle. Some stones lean, one has broken, one lies fallen; the inner faces of some carry a faint carved sun. Nothing
- * is levelled: every stone is planted in the summit as it is. Find one with /locate structure mechanical:dawn_stones.
+ * in the middle. Some stones lean, one has broken, one lies fallen; the inner faces of some carry a faint carved sun. The
+ * summit inside is eased, not levelled: kept within a block of the ring's level, its steps given half steps of its own ground. Find one with /locate structure mechanical:dawn_stones.
  * Placement (rarity, biomes) is data from scripts/gen_dawn_stones.py; the summit is searched for here.
  */
 public final class DawnStones extends Structure {
@@ -138,22 +138,28 @@ public final class DawnStones extends Structure {
         }
         if (top < MIN_HEIGHT || !dry(context, bx, bz)) return Optional.empty();
         RandomSource random = context.random();
-        int radius = 5 + random.nextInt(2);
-        // the ring stands on a dome: every stone's foot dry and at most 6 under the top
+        int radius = 6 + random.nextInt(2);
+        // a broad, gentle top: every stone's foot dry, none more than 6 under the top and on average within 4; just outside, 10
+        int sum = 0;
         for (int i = 0; i < 16; i++) {
             double a = i * Math.PI / 8;
             int px = bx + (int) Math.round(Math.cos(a) * (radius + 1)), pz = bz + (int) Math.round(Math.sin(a) * (radius + 1));
-            if (top - height(context, px, pz) > 6 || !dry(context, px, pz)) return Optional.empty();
+            int d = top - height(context, px, pz);
+            if (d > 6 || !dry(context, px, pz)) return Optional.empty();
+            sum += d;
+            int qx = bx + (int) Math.round(Math.cos(a) * (radius + 4)), qz = bz + (int) Math.round(Math.sin(a) * (radius + 4));
+            if (top - height(context, qx, qz) > 10) return Optional.empty();
         }
-        // and the dome is a summit: the land falls away on every side
+        if (sum > 16 * 4) return Optional.empty();
+        // and the top is a summit: the land falls away on every side
         int drop = 0;
         for (int i = 0; i < 12; i++) {
             double a = i * Math.PI / 6;
-            int d = top - height(context, bx + (int) Math.round(Math.cos(a) * 18), bz + (int) Math.round(Math.sin(a) * 18));
-            if (d < 2) return Optional.empty();
+            int d = top - height(context, bx + (int) Math.round(Math.cos(a) * 20), bz + (int) Math.round(Math.sin(a) * 20));
+            if (d < 1) return Optional.empty();
             drop += d;
         }
-        if (drop < 12 * 9) return Optional.empty();
+        if (drop < 12 * 6) return Optional.empty();
         var biome = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(bx), QuartPos.fromBlock(top), QuartPos.fromBlock(bz));
         if (!biomes().contains(biome)) return Optional.empty();
         long seed = random.nextLong();
@@ -179,8 +185,8 @@ public final class DawnStones extends Structure {
         private final int radius;
 
         public Piece(long seed, BlockPos centre, int radius) {
-            super(PIECE, 0, new BoundingBox(centre.getX() - radius - 7, centre.getY() - 14, centre.getZ() - radius - 7,
-                    centre.getX() + radius + 7, centre.getY() + 10, centre.getZ() + radius + 7));
+            super(PIECE, 0, new BoundingBox(centre.getX() - radius - Ring.REACH, centre.getY() - 14, centre.getZ() - radius - Ring.REACH,
+                    centre.getX() + radius + Ring.REACH, centre.getY() + 12, centre.getZ() + radius + Ring.REACH));
             this.seed = seed;
             this.centre = centre;
             this.radius = radius;
@@ -215,51 +221,68 @@ public final class DawnStones extends Structure {
 
     enum Kind { UPRIGHT, GATE, LEAN, BROKEN, FALLEN, HEEL }
 
-    /** One stone: its foot column, kind, height above the ground, and a direction (lean, fall, the carving's facing...). */
-    record Stone(int x, int z, Kind kind, int height, Direction dir, int top) {}
+    /**
+     * One megalith: its foot column, kind, height above its base, the way in (to the centre), whether its foot is a 2x2 block
+     * that tapers, how much lower its second column stands, and its cap (0 square, 1 worn slab, 2 broken slant).
+     */
+    record Stone(int x, int z, Kind kind, int height, Direction in, boolean thick, int step, int top) {
+        Direction along() {
+            return in.getClockWise();
+        }
+
+        Direction out() {
+            return in.getOpposite();
+        }
+    }
 
     /**
-     * The ring as a list of stones, a pure function of seed, centre and radius. Each stone is drawn whole by the chunk its foot
-     * column lies in (a leaning top may reach a block into the next chunk, as tree crowns do), so slices never disagree.
+     * The ring, a pure function of seed, centre and radius, drawn all at once by the chunk the centre lies in (it reaches at
+     * most {@link #REACH} + radius blocks out, inside the next chunk, as tree crowns do): first the summit inside it is eased
+     * (cut and filled to within a block of the ring's level, the 1-block steps given half steps of the summit's own ground),
+     * then the stones are planted on it.
      */
     public static final class Ring {
+        /** Blocks beyond the radius the ring works in (heel stone, eased ground). */
+        static final int REACH = 8;
         private final BlockPos c;
-        private final int radius;
+        private final int radius, span;
         private final RandomSource r;
         final List<Stone> stones = new ArrayList<>();
-        /** Loose stones lying in the grass: x, z pairs. */
+        /** Loose stones lying about: x, z, size. */
         private final List<int[]> loose = new ArrayList<>();
+        /** Ground heights round the centre (natural, then eased) and the columns stones took. */
+        private int[] ground, eased;
+        private final java.util.Set<Long> taken = new java.util.HashSet<>();
+        private int level;
 
         public Ring(long seed, BlockPos centre, int radius) {
             this.c = centre;
             this.radius = radius;
+            this.span = radius + REACH;
             this.r = RandomSource.create(seed);
             int n = 8 + r.nextInt(2);
-            // slot 0 faces east (the sunrise) and stays empty; its neighbours are the gate stones
+            // slot 0 faces east (the sunrise) and stays empty; its neighbours are the gate stones, the tallest
             List<Integer> plain = new ArrayList<>();
             for (int i = 2; i < n - 1; i++) plain.add(i);
             int lean = pick(plain), broken = pick(plain), fallen = pick(plain);
             for (int i = 1; i < n; i++) {
                 boolean gate = i == 1 || i == n - 1;
-                double a = i * Math.PI * 2 / n + (gate ? 0 : (r.nextDouble() - 0.5) * 0.24);
-                double d = radius + (gate ? 0 : (r.nextDouble() - 0.5) * 0.9);
+                double a = i * Math.PI * 2 / n + (gate ? 0 : (r.nextDouble() - 0.5) * 0.16);
+                double d = radius + (gate ? 0 : (r.nextDouble() - 0.5) * 0.6);
                 int x = c.getX() + (int) Math.round(Math.cos(a) * d), z = c.getZ() + (int) Math.round(Math.sin(a) * d);
                 Direction in = Direction.getApproximateNearest(c.getX() - x, 0, c.getZ() - z);
                 Kind kind = gate ? Kind.GATE : i == lean ? Kind.LEAN : i == broken ? Kind.BROKEN : i == fallen ? Kind.FALLEN : Kind.UPRIGHT;
                 int height = switch (kind) {
-                    case GATE -> 4;
-                    case UPRIGHT -> 2 + r.nextInt(3);
-                    case LEAN -> 3;
-                    default -> 1;
+                    case GATE -> 6;
+                    case UPRIGHT -> 3 + r.nextInt(3);
+                    case LEAN -> 4;
+                    default -> 2;
                 };
-                // leaning and falling outward (or along the ring when fallen), the carving facing in
-                Direction dir = kind == Kind.LEAN || kind == Kind.BROKEN ? in.getOpposite() : kind == Kind.FALLEN
-                        ? (r.nextBoolean() ? in.getClockWise() : in.getCounterClockWise()) : in;
-                stones.add(new Stone(x, z, kind, height, dir, r.nextInt(3)));
+                stones.add(new Stone(x, z, kind, height, in, gate || height >= 5 || r.nextInt(3) == 0, 1 + r.nextInt(2), r.nextInt(3)));
             }
             // the heel stone out beyond the gap, where the sun rises over it
-            stones.add(new Stone(c.getX() + radius + 4 + r.nextInt(2), c.getZ() + r.nextInt(3) - 1, Kind.HEEL, 2, Direction.WEST, 2));
-            for (int i = 0; i < 5; i++) {
+            stones.add(new Stone(c.getX() + radius + 4 + r.nextInt(2), c.getZ() + r.nextInt(3) - 1, Kind.HEEL, 4, Direction.WEST, true, 1, 2));
+            for (int i = 0; i < 6; i++) {
                 double a = r.nextDouble() * Math.PI * 2, d = 2 + r.nextDouble() * (radius + 2);
                 loose.add(new int[] {c.getX() + (int) Math.round(Math.cos(a) * d), c.getZ() + (int) Math.round(Math.sin(a) * d), r.nextInt(3)});
             }
@@ -270,71 +293,159 @@ public final class DawnStones extends Structure {
         }
 
         void draw(WorldGenLevel level, BoundingBox box) {
-            for (Stone s : stones) if (owns(box, s.x(), s.z())) stone(level, s);
-            if (owns(box, c.getX(), c.getZ())) heart(level);
-            for (int[] l : loose) if (owns(box, l[0], l[1])) looseStone(level, l[0], l[1], l[2]);
+            if (!owns(box, c.getX(), c.getZ())) return;
+            ease(level);
+            for (Stone s : stones) stone(level, s);
+            heart(level);
+            for (int[] l : loose) looseStone(level, l[0], l[1], l[2]);
         }
 
         private static boolean owns(BoundingBox box, int x, int z) {
             return x >= box.minX() && x <= box.maxX() && z >= box.minZ() && z <= box.maxZ();
         }
 
-        /** The centre: a low stone, the Dawnheart Stone on top, and a flat slab before it on the west, facing the sunrise. */
-        private void heart(WorldGenLevel level) {
-            int g = ground(level, c.getX(), c.getZ());
-            if (g == Integer.MIN_VALUE) return;
-            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(c.getX(), g, c.getZ());
-            set(level, p, MEGALITH.get().defaultBlockState());
-            set(level, p.setY(g + 1), MEGALITH.get().defaultBlockState());
-            set(level, p.setY(g + 2), DawnheartStone.BLOCK.get().defaultBlockState());
-            for (int y = g + 3; y <= g + 4; y++) set(level, p.setY(y), Blocks.AIR.defaultBlockState()); // no snow cap hides the light
-            int wx = c.getX() - 2, wg = ground(level, wx, c.getZ());
-            if (Math.abs(wg - g) <= 1) set(level, p.set(wx, wg + 1, c.getZ()), MEGALITH_SLAB.get().defaultBlockState());
+        private int index(int x, int z) {
+            int dx = x - c.getX() + span, dz = z - c.getZ() + span, w = 2 * span + 1;
+            return dx < 0 || dz < 0 || dx >= w || dz >= w ? -1 : dx + dz * w;
+        }
+
+        /** The eased ground height at x, z (MIN_VALUE where there is none). */
+        int at(int x, int z) {
+            int i = index(x, z);
+            return i < 0 ? Integer.MIN_VALUE : eased[i];
+        }
+
+        // ------------------------------------------------------------------ easing the summit
+
+        private void ease(WorldGenLevel level) {
+            int w = 2 * span + 1;
+            ground = new int[w * w];
+            eased = new int[w * w];
+            for (int i = 0; i < ground.length; i++) ground[i] = ground(level, c.getX() - span + i % w, c.getZ() - span + i / w);
+            // the ring's level: the middle of the stones' feet
+            List<Integer> feet = new ArrayList<>();
+            for (Stone s : stones) if (s.kind() != Kind.HEEL && ground[index(s.x(), s.z())] != Integer.MIN_VALUE) feet.add(ground[index(s.x(), s.z())]);
+            feet.sort(null);
+            this.level = feet.isEmpty() ? c.getY() : feet.get(feet.size() / 2);
+            for (int i = 0; i < ground.length; i++) {
+                int x = c.getX() - span + i % w, z = c.getZ() - span + i / w, g = ground[i];
+                double d = Math.hypot(x - c.getX(), z - c.getZ());
+                if (g == Integer.MIN_VALUE || d > radius + 4.5) {
+                    eased[i] = g;
+                    continue;
+                }
+                if (d <= radius + 1.5) {
+                    // inside: the summit as it is, only kept within a block of the ring's level (two above it in the
+                    // middle), so the stones stand together and the knolls and dips stay
+                    eased[i] = Math.clamp(g, this.level - 1, this.level + (d < radius - 1.5 ? 2 : 1));
+                } else {
+                    // a margin where the summit's slope comes back, a block more allowed each block out
+                    int k = (int) Math.ceil(d - (radius + 1.5));
+                    eased[i] = Math.clamp(g, this.level - 1 - k, this.level + 1 + k);
+                }
+            }
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+            for (int i = 0; i < ground.length; i++) {
+                int g = ground[i], t = eased[i];
+                if (g == Integer.MIN_VALUE || g == t) continue;
+                int x = c.getX() - span + i % w, z = c.getZ() - span + i / w;
+                BlockState top = level.getBlockState(p.set(x, g, z));
+                if (top.is(Blocks.POWDER_SNOW)) top = Blocks.SNOW_BLOCK.defaultBlockState();
+                BlockState fill = top.is(Blocks.GRASS_BLOCK) || top.is(Blocks.PODZOL) || top.is(Blocks.MYCELIUM) ? Blocks.DIRT.defaultBlockState()
+                        : top.is(Blocks.SNOW_BLOCK) ? level.getBlockState(p.set(x, g - 1, z)) : top;
+                if (!fill.isSolid()) fill = Blocks.STONE.defaultBlockState();
+                for (int y = Math.min(g, t); y < Math.max(g, t); y++) set(level, p.set(x, y, z), t > g ? fill : Blocks.AIR.defaultBlockState());
+                set(level, p.set(x, t, z), top);
+                for (int y = t + 1; y <= Math.max(g, t) + 2; y++) {
+                    BlockState above = level.getBlockState(p.set(x, y, z));
+                    if (!above.isAir() && (above.canBeReplaced() || above.is(Blocks.POWDER_SNOW) || SmoothGround.ground(above))) set(level, p, Blocks.AIR.defaultBlockState());
+                }
+            }
+            // half steps on the 1-block steps left, of the higher ground's own stuff (snow layers on snow)
+            for (int i = 0; i < ground.length; i++) {
+                int t = eased[i];
+                int x = c.getX() - span + i % w, z = c.getZ() - span + i / w;
+                if (t == Integer.MIN_VALUE || Math.hypot(x - c.getX(), z - c.getZ()) > radius + 4.5) continue;
+                BlockState high = null;
+                for (int ox = -1; ox <= 1 && high == null; ox++)
+                    for (int oz = -1; oz <= 1 && high == null; oz++)
+                        if ((ox != 0 || oz != 0) && at(x + ox, z + oz) == t + 1) high = level.getBlockState(p.set(x + ox, t + 1, z + oz));
+                if (high == null || !level.getBlockState(p.set(x, t + 1, z)).canBeReplaced() || !level.getFluidState(p).isEmpty()) continue;
+                if (high.is(Blocks.SNOW_BLOCK) || high.is(Blocks.SNOW)) set(level, p, Blocks.SNOW.defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 4));
+                else {
+                    Block slab = SmoothGround.slab(high.getBlock());
+                    if (slab != Blocks.AIR) set(level, p, slab.defaultBlockState());
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ the stones
+
+        /** Fills a column of stone from its ground (planted in it) up to y {@code to}; false if the column is taken or has no ground. */
+        private boolean column(WorldGenLevel level, int x, int z, int base, int to, BlockState s) {
+            int g = at(x, z);
+            if (g == Integer.MIN_VALUE || !taken.add(BlockPos.asLong(x, 0, z))) return false;
+            for (int y = Math.min(g, base); y <= to; y++) set(level, new BlockPos(x, y, z), s);
+            return true;
+        }
+
+        private boolean free(int x, int z) {
+            return at(x, z) != Integer.MIN_VALUE && !taken.contains(BlockPos.asLong(x, 0, z));
         }
 
         private void stone(WorldGenLevel level, Stone s) {
-            int g = ground(level, s.x(), s.z());
-            if (g == Integer.MIN_VALUE || Math.abs(g - c.getY()) > 8) return; // over a drop: that stone is gone
-            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(s.x(), g, s.z());
+            int g = at(s.x(), s.z());
+            if (g == Integer.MIN_VALUE || Math.abs(g - this.level) > 4) return; // over a drop: that stone is gone
+            Direction along = s.along(), out = s.out(), in = s.in();
+            int ax = s.x(), az = s.z(), bx = ax + along.getStepX(), bz = az + along.getStepZ();
+            if (!free(ax, az) || !free(bx, bz)) return;
+            int base = Math.clamp(g, this.level - 1, this.level + 1); // every ring stone stands within a block of the others
             BlockState stone = MEGALITH.get().defaultBlockState();
             switch (s.kind()) {
                 case UPRIGHT, GATE, HEEL -> {
-                    // planted a block deep, the carving at eye height on the inner face of most
-                    for (int y = g; y <= g + s.height(); y++) set(level, p.setY(y), stone);
-                    if (s.kind() != Kind.HEEL && s.height() >= 2 && (s.kind() == Kind.GATE || (s.x() * 31 + s.z()) % 3 != 0))
-                        set(level, p.setY(g + 2), SUN_CARVED.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, s.dir()));
-                    cap(level, p.setY(g + s.height() + 1), s);
+                    // a slab two wide, its second half a step or two lower with a slanting shoulder, its foot thickened
+                    int top = base + s.height(), low = top - s.step();
+                    column(level, ax, az, base, top, stone);
+                    column(level, bx, bz, base, low, stone);
+                    set(level, new BlockPos(bx, low + 1, bz), stair(along.getOpposite(), Half.BOTTOM));
+                    cap(level, new BlockPos(ax, top + 1, az), s);
+                    if (s.thick()) {
+                        int foot = base + (s.height() >= 5 ? 2 : 1);
+                        for (int[] o : new int[][] {{ax, az}, {bx, bz}}) {
+                            int ox = o[0] + out.getStepX(), oz = o[1] + out.getStepZ();
+                            if (column(level, ox, oz, base, foot - 1, stone)) set(level, new BlockPos(ox, foot, oz), stair(in, Half.BOTTOM));
+                        }
+                    }
+                    if (s.kind() != Kind.HEEL && (s.kind() == Kind.GATE || (ax * 31 + az) % 3 != 0))
+                        set(level, new BlockPos(ax, base + 2, az), SUN_CARVED.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, in));
                 }
                 case LEAN -> {
-                    // two blocks upright, then over a block outward with stairs filling the elbows: a stone tipping out
-                    Direction out = s.dir();
-                    for (int y = g; y <= g + 1; y++) set(level, p.setY(y), stone);
-                    set(level, p.setY(g + 2), stair(out, Half.BOTTOM));
-                    BlockPos.MutableBlockPos o = new BlockPos.MutableBlockPos(s.x() + out.getStepX(), 0, s.z() + out.getStepZ());
-                    int og = ground(level, o.getX(), o.getZ());
-                    if (og != Integer.MIN_VALUE) for (int y = og + 1; y <= g; y++) set(level, o.setY(y), stone); // ground falling away under it: propped
-                    set(level, o.setY(g + 1), stair(out.getOpposite(), Half.TOP));
-                    set(level, o.setY(g + 2), stone);
-                    set(level, o.setY(g + 3), MEGALITH_SLAB.get().defaultBlockState());
+                    // both halves two blocks upright, then over a block outward, stairs filling the elbows: tipping out
+                    for (int[] o : new int[][] {{ax, az}, {bx, bz}}) {
+                        column(level, o[0], o[1], base, base + 1, stone);
+                        set(level, new BlockPos(o[0], base + 2, o[1]), stair(out, Half.BOTTOM));
+                        int ox = o[0] + out.getStepX(), oz = o[1] + out.getStepZ();
+                        if (!column(level, ox, oz, base, base, stone)) continue; // propped on the ground under it
+                        set(level, new BlockPos(ox, base + 1, oz), stair(in, Half.TOP));
+                        set(level, new BlockPos(ox, base + 2, oz), stone);
+                        set(level, new BlockPos(ox, base + 3, oz), o[0] == ax && o[1] == az ? stone : stair(along.getOpposite(), Half.BOTTOM));
+                    }
+                    int tx = ax + out.getStepX(), tz = az + out.getStepZ();
+                    set(level, new BlockPos(tx, base + 4, tz), MEGALITH_SLAB.get().defaultBlockState());
                 }
                 case BROKEN -> {
-                    // a stump with a jagged top, its upper part lying beside it
-                    set(level, p.setY(g), stone);
-                    set(level, p.setY(g + 1), stone);
-                    set(level, p.setY(g + 2), stair(s.dir(), Half.BOTTOM));
-                    lying(level, s.x() + s.dir().getStepX() * 2, s.z() + s.dir().getStepZ() * 2, stone);
-                    lying(level, s.x() + s.dir().getStepX() * 3, s.z() + s.dir().getStepZ() * 3, stair(s.dir().getOpposite(), Half.BOTTOM));
+                    // a two-wide stump snapped off jaggedly, its upper part lying outside it
+                    column(level, ax, az, base, base + s.height(), stone);
+                    column(level, bx, bz, base, base + s.height() - 1, stone);
+                    set(level, new BlockPos(ax, base + s.height() + 1, az), stair(out, Half.BOTTOM));
+                    set(level, new BlockPos(bx, base + s.height(), bz), stair(along.getOpposite(), Half.BOTTOM));
+                    for (int k = 2; k <= 3; k++)
+                        for (int[] o : new int[][] {{ax, az}, {bx, bz}}) lying(level, o[0] + out.getStepX() * k, o[1] + out.getStepZ() * k, k == 3 ? stair(in, Half.BOTTOM) : stone, g);
                 }
                 case FALLEN -> {
-                    // long fallen, half sunk into the ground along the ring
-                    for (int i = 0; i < 3; i++) {
-                        int x = s.x() + s.dir().getStepX() * i, z = s.z() + s.dir().getStepZ() * i;
-                        BlockState b = i < 2 ? stone : stair(s.dir().getOpposite(), Half.BOTTOM);
-                        int lg = ground(level, x, z);
-                        if (lg == Integer.MIN_VALUE || Math.abs(lg - g) > 1) break;
-                        set(level, new BlockPos(x, lg, z), stone);
-                        set(level, new BlockPos(x, lg + 1, z), b);
-                    }
+                    // long fallen outward, two wide, bedded half into the ground
+                    for (int k = 0; k <= 2; k++)
+                        for (int[] o : new int[][] {{ax, az}, {bx, bz}}) lying(level, o[0] + out.getStepX() * k, o[1] + out.getStepZ() * k, k == 2 ? stair(in, Half.BOTTOM) : stone, g);
                 }
             }
         }
@@ -343,24 +454,38 @@ public final class DawnStones extends Structure {
         private static void cap(WorldGenLevel level, BlockPos at, Stone s) {
             switch (s.top()) {
                 case 1 -> set(level, at, MEGALITH_SLAB.get().defaultBlockState());
-                case 2 -> set(level, at, stair(s.kind() == Kind.HEEL ? Direction.EAST : s.dir().getOpposite(), Half.BOTTOM));
+                case 2 -> set(level, at, stair(s.kind() == Kind.HEEL ? Direction.EAST : s.out(), Half.BOTTOM));
                 default -> {}
             }
         }
 
-        /** A block lying on the ground at x, z, bedded in (its column's top block replaced with stone). */
-        private void lying(WorldGenLevel level, int x, int z, BlockState b) {
-            int lg = ground(level, x, z);
-            if (lg == Integer.MIN_VALUE || Math.abs(lg - c.getY()) > 8) return;
+        /** A block lying on the ground at x, z, bedded in (its column's top block turned to stone), near the level {@code g}. */
+        private void lying(WorldGenLevel level, int x, int z, BlockState b, int g) {
+            int lg = at(x, z);
+            if (lg == Integer.MIN_VALUE || Math.abs(lg - g) > 1 || !taken.add(BlockPos.asLong(x, 0, z))) return;
             set(level, new BlockPos(x, lg, z), MEGALITH.get().defaultBlockState());
             set(level, new BlockPos(x, lg + 1, z), b);
         }
 
-        private void looseStone(WorldGenLevel level, int x, int z, int size) {
-            int g = ground(level, x, z);
+        /** The centre: a low stone, the Dawnheart Stone on top, and a flat slab before it on the west, facing the sunrise. */
+        private void heart(WorldGenLevel level) {
+            int g = at(c.getX(), c.getZ());
             if (g == Integer.MIN_VALUE) return;
+            column(level, c.getX(), c.getZ(), g, g + 1, MEGALITH.get().defaultBlockState());
+            set(level, new BlockPos(c.getX(), g + 2, c.getZ()), DawnheartStone.BLOCK.get().defaultBlockState());
+            for (int y = g + 3; y <= g + 4; y++) set(level, new BlockPos(c.getX(), y, c.getZ()), Blocks.AIR.defaultBlockState());
+            int wx = c.getX() - 2, wg = at(wx, c.getZ());
+            if (free(wx, c.getZ()) && Math.abs(wg - g) <= 1) {
+                taken.add(BlockPos.asLong(wx, 0, c.getZ()));
+                set(level, new BlockPos(wx, wg + 1, c.getZ()), MEGALITH_SLAB.get().defaultBlockState());
+            }
+        }
+
+        private void looseStone(WorldGenLevel level, int x, int z, int size) {
+            int g = at(x, z);
+            if (g == Integer.MIN_VALUE || !free(x, z)) return;
             BlockPos at = new BlockPos(x, g + 1, z);
-            if (!level.getBlockState(at).canBeReplaced() || !level.getFluidState(at).isEmpty() || !level.getBlockState(at.below()).isSolid()) return;
+            if (!level.getBlockState(at).isAir() || !level.getBlockState(at.below()).isSolid()) return;
             Block loose = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(Mechanical.MODID, size == 0 ? "loose_andesite" : "loose_stone"));
             if (loose == Blocks.AIR) return;
             BlockState s = loose.defaultBlockState();
@@ -373,14 +498,14 @@ public final class DawnStones extends Structure {
             return MEGALITH_STAIRS.get().defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, half);
         }
 
-        /** The top solid block of the column near the summit (snow layers, plants and powder snow are not ground), or MIN_VALUE. */
+        /** The top solid block of the column near the summit (snow layers, plants, powder snow and half steps are not ground), or MIN_VALUE. */
         int ground(WorldGenLevel level, int x, int z) {
             BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-            for (int y = c.getY() + 10; y >= c.getY() - 14; y--) {
+            for (int y = c.getY() + 12; y >= c.getY() - 14; y--) {
                 BlockState s = level.getBlockState(p.set(x, y, z));
-                if (s.isAir() || s.canBeReplaced() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(Blocks.POWDER_SNOW)) continue;
-                if (mine(s)) return Integer.MIN_VALUE; // another stone stands here already
-                if (s.isSolid()) return y;
+                if (s.isAir() || s.canBeReplaced() || s.is(BlockTags.LEAVES) || s.is(BlockTags.LOGS) || s.is(BlockTags.SLABS) || s.is(BlockTags.STAIRS)) continue;
+                if (mine(s)) return Integer.MIN_VALUE;
+                if (s.isSolid() || s.is(Blocks.POWDER_SNOW)) return y;
                 if (!s.getFluidState().isEmpty()) return Integer.MIN_VALUE;
             }
             return Integer.MIN_VALUE;
