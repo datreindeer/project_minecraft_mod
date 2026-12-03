@@ -332,7 +332,7 @@ public final class AncientOak {
         @Override
         protected boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
             BlockState below = level.getBlockState(pos.below());
-            return needsSoil ? below.is(BlockTags.DIRT) : below.isFaceSturdy(level, pos.below(), Direction.UP);
+            return needsSoil ? below.is(BlockTags.SUBSTRATE_OVERWORLD) : below.isFaceSturdy(level, pos.below(), Direction.UP);
         }
 
         @Override

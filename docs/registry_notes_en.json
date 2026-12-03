@@ -8041,7 +8041,7 @@
     "category": "tools"
   },
   "verdant_staff": {
-    "text": "The Oak Folk Keeper's staff, reward for quest 7 (4 Antler). Right-click a plant to make it grow as with bone meal (5 s cooldown). Glows when held.",
+    "text": "The Oak Folk Keeper's staff, a reward in the Oak quest line. Right-click a sapling or crop to make it grow as with bone meal (5 s cooldown); grass and flowers are left alone. 32 charges (tooltip and bar), refilled by one night on an [[offering_altar]]. Glows when held.",
     "category": "tools"
   },
   "ancient_ritual_knife": {
@@ -11405,5 +11405,13 @@
   "structure:dawn_stones": {
     "text": "Dawn Stones: a ring of 7-8 two-wide [[weathered_megalith]] stones, 3-6 tall (radius 6-7), on a broad high mountain summit (y 140 and up, land falling away on every side), open to the east where the sun comes up: two 6-tall gate stones flank the gap and a heel stone stands out beyond it. The bigger stones have a thickened 2x2 foot that tapers; each slab's second half is a step lower with a slanting shoulder. Most carry a faint carved sun ([[sun_carved_megalith]]) facing in; one leans outward, one has snapped with its top lying outside it, one lies fallen. The summit inside is eased, not levelled: kept within a block of the ring's level, its steps given half steps of its own ground. In the middle a [[dawnheart_stone]] on a low stone gives a [[dawnstone]] at sunrise. About one within 2-3k blocks on mountainous land: ten summit tries per 16x16 chunks (the highest summit that passes wins) in peaks, slopes, highlands and mountain meadows, and not within 400 blocks of 0,0. Shows on the map (M) and the web map once you have been near. Advancements Where the Sun Wakes and First Light.",
     "icon": "mechanical:sun_carved_megalith"
+  },
+  "mothers_acorn": {
+    "text": "Epic glowing acorn, crafted from [[ancient_amber]] + [[animal_heart]] + [[elkwight_bone]] + [[spirit_bloom]]. Planted on grass/dirt/moss at least 1000 blocks from every Ancient Oak, it grows in 3 calendar days into a small sacred grove (Oak quest line, step 6).",
+    "category": "misc"
+  },
+  "sacred_grove_sapling": {
+    "text": "The planted [[mothers_acorn]]: sprout, sapling, young tree and after 3 days a small rune oak with Glowcap, Spirit Bloom and Glow Moss. Grows while the chunk is unloaded too. A sprout or sapling gives the acorn back when broken.",
+    "category": "misc"
   }
 }

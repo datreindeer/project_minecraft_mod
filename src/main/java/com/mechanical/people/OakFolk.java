@@ -59,7 +59,7 @@ public final class OakFolk {
 
     // ---- items ----
 
-    /** The keeper's staff, given as a quest reward: right-click a plant to make it grow (5 s cooldown); it glows when held. */
+    /** The keeper's staff, given as a quest reward: right-click a sapling or crop to make it grow (charges, 5 s cooldown); it glows when held. */
     public static final DeferredItem<VerdantStaff> VERDANT_STAFF = ITEMS.registerItem("verdant_staff", VerdantStaff::new,
             p -> p.stacksTo(1).rarity(Rarity.EPIC));
     /** The last quest's reward: the best knife, the only one at {@link KnifeItem#RITUAL} (fine parts: Butchery#dropRitual). */
@@ -204,24 +204,74 @@ public final class OakFolk {
         harmed(event.getPlayer(), event.getPos(), HARM_PLANT);
     }
 
-    /** Right-click a plant: it grows as if bone-mealed, with a puff of green; 5 s between. */
+    /**
+     * Right-click a sapling or a crop: it grows as if bone-mealed, with a puff of green; 5 s between. Each use spends one of
+     * {@link #MAX_CHARGES} charges ({@link OakGrove#STAFF_CHARGES}, missing = full); empty, it does nothing until it has lain
+     * a night on an Offering Altar (OfferingAltarBlockEntity#restStaff). Grass, flowers and other plants are left alone.
+     */
     public static class VerdantStaff extends Item {
+        // later: the Mage Guild can upgrade the staff (more charges), with the guild's own quest line
+        public static final int MAX_CHARGES = 32;
+
         public VerdantStaff(Properties p) {
             super(p);
+        }
+
+        public static int charges(ItemStack stack) {
+            return stack.getOrDefault(OakGrove.STAFF_CHARGES.get(), MAX_CHARGES);
+        }
+
+        public static void setCharges(ItemStack stack, int charges) {
+            stack.set(OakGrove.STAFF_CHARGES.get(), Math.max(0, Math.min(MAX_CHARGES, charges)));
+        }
+
+        /** Only saplings and crops (mod and vanilla, by tag). */
+        public static boolean grows(BlockState state) {
+            return state.is(net.minecraft.tags.BlockTags.SAPLINGS) || state.is(net.minecraft.tags.BlockTags.CROPS);
         }
 
         @Override
         public InteractionResult useOn(UseOnContext context) {
             Level level = context.getLevel();
             Player player = context.getPlayer();
-            if (player == null || player.getCooldowns().isOnCooldown(context.getItemInHand())) return InteractionResult.PASS;
+            ItemStack stack = context.getItemInHand();
             BlockPos pos = context.getClickedPos();
+            if (player == null || player.getCooldowns().isOnCooldown(stack) || !grows(level.getBlockState(pos))) return InteractionResult.PASS;
+            if (charges(stack) <= 0) {
+                if (!level.isClientSide()) player.sendOverlayMessage(Component.translatable("message.mechanical.verdant_staff.empty"));
+                return InteractionResult.FAIL;
+            }
             if (!(level instanceof ServerLevel server)) return InteractionResult.SUCCESS;
             if (!BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), level, pos)) return InteractionResult.PASS;
+            setCharges(stack, charges(stack) - 1);
             server.sendParticles(new DustParticleOptions(0x6FE36A, 1.0F), pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 12, 0.35, 0.3, 0.35, 0);
             server.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.2F);
-            player.getCooldowns().addCooldown(context.getItemInHand(), 100);
+            player.getCooldowns().addCooldown(stack, 100);
             return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        public boolean isBarVisible(ItemStack stack) {
+            return charges(stack) < MAX_CHARGES;
+        }
+
+        @Override
+        public int getBarWidth(ItemStack stack) {
+            return Math.round(13.0F * charges(stack) / MAX_CHARGES);
+        }
+
+        @Override
+        public int getBarColor(ItemStack stack) {
+            return 0x6FE36A;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display,
+                java.util.function.Consumer<Component> builder, net.minecraft.world.item.TooltipFlag flag) {
+            int c = charges(stack);
+            builder.accept(Component.translatable("tooltip.mechanical.verdant_staff.charges", c, MAX_CHARGES)
+                    .withStyle(c > 0 ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.DARK_GRAY));
+            if (c < MAX_CHARGES) builder.accept(Component.translatable("tooltip.mechanical.verdant_staff.rest").withStyle(net.minecraft.ChatFormatting.GRAY));
         }
     }
 

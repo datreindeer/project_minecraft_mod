@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mechanical:ancient_amber",
+    "mechanical:animal_heart",
+    "mechanical:elkwight_bone",
+    "mechanical:spirit_bloom"
+  ],
+  "result": {
+    "id": "mechanical:mothers_acorn",
+    "count": 1
+  }
+}

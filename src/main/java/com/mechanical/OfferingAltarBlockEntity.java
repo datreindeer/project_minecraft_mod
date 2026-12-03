@@ -56,6 +56,8 @@ public class OfferingAltarBlockEntity extends BlockEntity {
     /** The Oak Folk (people.OakFolk) have been settled round this oak. Only a worldgen altar (entrance set) gets them. */
     private boolean folk;
     private final List<Mob> herd = new ArrayList<>();
+    /** Overworld clock time the item was put here (Long.MIN_VALUE: not yet known), for a resting Verdant Staff ({@link #restStaff}). */
+    private long placedClock = Long.MIN_VALUE;
 
     public OfferingAltarBlockEntity(BlockPos pos, BlockState state) {
         super(AncientOak.ALTAR_ENTITY.get(), pos, state);
@@ -81,6 +83,7 @@ public class OfferingAltarBlockEntity extends BlockEntity {
     /** Puts one of the stack on the altar (starting the ritual for an offering). */
     public void place(ServerLevel level, ItemStack one) {
         item = one;
+        placedClock = level.getOverworldClockTime();
         level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 0.8F);
         if (one.is(AncientOak.ALTAR_OFFERINGS)) startRitual(level);
         sync();
@@ -89,6 +92,7 @@ public class OfferingAltarBlockEntity extends BlockEntity {
     public ItemStack take() {
         ItemStack out = item;
         item = ItemStack.EMPTY;
+        placedClock = Long.MIN_VALUE;
         sync();
         return out;
     }
@@ -116,6 +120,7 @@ public class OfferingAltarBlockEntity extends BlockEntity {
             if (t >= RITUAL_TICKS) altar.finish(level);
         }
         if (level.getGameTime() % 20 == 0 && !altar.herd.isEmpty()) altar.herd(level);
+        if (level.getGameTime() % 20 == 0) altar.restStaff(level, level.getOverworldClockTime());
         if (!altar.folk && altar.entrance != null && level.getGameTime() % 100 == 0
                 && level.hasChunksAt(pos.offset(-20, 0, -20), pos.offset(20, 0, 20))) {
             altar.folk = true;
@@ -184,6 +189,40 @@ public class OfferingAltarBlockEntity extends BlockEntity {
     public static float floatHeight(float t) {
         float rise = Mth.clamp(t / 40.0F, 0, 1);
         return 0.15F + 0.75F * rise * rise * (3 - 2 * rise);
+    }
+
+    // ---- a resting Verdant Staff ----
+
+    /**
+     * A spent Verdant Staff that has lain here through a whole night (put down before the last dusk) is refilled at dawn,
+     * with a little shimmer. Works from the stored time, so a night passed while the chunk was unloaded counts too.
+     */
+    public boolean restStaff(ServerLevel level, long clock) {
+        if (!(item.getItem() instanceof com.mechanical.people.OakFolk.VerdantStaff)) return false;
+        if (placedClock == Long.MIN_VALUE) { // older saves: count from now
+            placedClock = clock;
+            setChanged();
+            return false;
+        }
+        if (Math.floorMod(clock, Calendar.CLOCK_DAY) >= Calendar.CLOCK_DAY / 2) return false; // still night
+        long lastDusk = Math.floorDiv(clock, Calendar.CLOCK_DAY) * Calendar.CLOCK_DAY - Calendar.CLOCK_DAY / 2;
+        int max = com.mechanical.people.OakFolk.VerdantStaff.MAX_CHARGES;
+        if (placedClock > lastDusk || com.mechanical.people.OakFolk.VerdantStaff.charges(item) >= max) return false;
+        com.mechanical.people.OakFolk.VerdantStaff.setCharges(item, max);
+        placedClock = clock;
+        double x = worldPosition.getX() + 0.5, y = worldPosition.getY() + 1.2, z = worldPosition.getZ() + 0.5;
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, x, y, z, 14, 0.4, 0.3, 0.4, 0);
+        level.sendParticles(new DustParticleOptions(0x6FE36A, 1.0F), x, y, z, 20, 0.3, 0.5, 0.3, 0);
+        level.sendParticles(ParticleTypes.END_ROD, x, y + 0.3, z, 6, 0.15, 0.3, 0.15, 0.02);
+        level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, 1.4F);
+        level.playSound(null, worldPosition, SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+        sync();
+        return true;
+    }
+
+    /** For game tests: as if the item had been put here at this clock time. */
+    public void setPlacedClock(long clock) {
+        placedClock = clock;
     }
 
     // ---- the animals ----
@@ -257,6 +296,7 @@ public class OfferingAltarBlockEntity extends BlockEntity {
         output.putInt("ritual", ritual);
         if (entrance != null) output.putLong("entrance", entrance.asLong());
         output.putBoolean("folk", folk);
+        if (placedClock != Long.MIN_VALUE) output.putLong("placed_clock", placedClock);
     }
 
     @Override
@@ -267,6 +307,7 @@ public class OfferingAltarBlockEntity extends BlockEntity {
         long e = input.getLongOr("entrance", Long.MIN_VALUE);
         entrance = e == Long.MIN_VALUE ? null : BlockPos.of(e);
         folk = input.getBooleanOr("folk", false);
+        placedClock = input.getLongOr("placed_clock", Long.MIN_VALUE);
     }
 
     @Override

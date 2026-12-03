@@ -58,10 +58,12 @@ public final class People {
         com.mechanical.worldgen.PeopleFeatures.FEATURE_TYPES.register(modEventBus);
         Tribe.init();
         OakFolk.init();
+        OakGrove.init();
         StoneWatchers.init(modEventBus);
         com.mechanical.rift.Rift.init();
         com.mechanical.rift.RiftTest.init(modEventBus);
         OakFolkTest.init(modEventBus);
+        OakGroveTest.init(modEventBus);
         TribeTest.init(modEventBus);
         CaravanTest.init(modEventBus);
         VillagerTradeTest.init(modEventBus);
