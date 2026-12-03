@@ -1,3 +1,4 @@
+Islands and regions now have names: you are told as you set foot there, and the map (M) shows every name your tribe has earned
 New worlds begin in a forest at a ruined monument where a pale spirit welcomes you and lets you spend 10 starting skill points; the ground round it is protected
 Signposts with arrows and distances stand at towns, tribe camps, waystones, Ancient Oaks and the World Spawn
 Wizards wander the land in coloured robes and burn monsters with fireballs; they sell magic goods (Arcane Dust, Starfall Shards, gems, runes) for gold and carry you home to your tribe land, and every medieval town has its own Wizard offering the Mage Guild

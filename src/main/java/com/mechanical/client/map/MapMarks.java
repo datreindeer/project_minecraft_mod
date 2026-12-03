@@ -9,8 +9,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /** What the server marks on the map ({@code MapNetwork.Features}), with each land cut into the rectangles and edges it is drawn from. */
-record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places) {
-    static final MapMarks NONE = new MapMarks(List.of(), List.of(), List.of());
+record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Area> areas) {
+    static final MapMarks NONE = new MapMarks(List.of(), List.of(), List.of(), List.of());
     private static final int SAND = 0xE8DCC0;
 
     enum Kind { TRIBE, TRIBE_VILLAGE, TRIBE_CAMP, VILLAGE, SPAWN }
@@ -78,6 +78,9 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places) {
 
     record Place(String kind, int x, int z) {}
 
+    /** A named island or region (map.Areas) the viewer's tribe has been to. */
+    record Area(String name, boolean island, int x, int z) {}
+
     /** Lands in drawing order, the later on top: villages, NPC lands, then tribes. */
     static MapMarks parse(String json) {
         JsonObject o = JsonParser.parseString(json).getAsJsonObject();
@@ -111,7 +114,12 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places) {
                 lands.add(0, new Land(Kind.SPAWN, "world_spawn", net.minecraft.network.chat.Component.translatable("gui.mechanical.map.place.world_spawn").getString(),
                         SPAWN_BLUE, 9, Shape.of(List.of(new int[] {x0, z0, x1, z0, x1, z1, x0, z1})), null, p.x(), p.z()));
             }
-        return new MapMarks(lands, fires, places);
+        List<Area> areas = new ArrayList<>();
+        for (JsonElement e : array(o, "areas")) {
+            JsonObject a = e.getAsJsonObject();
+            areas.add(new Area(a.get("name").getAsString(), a.get("island").getAsBoolean(), a.get("x").getAsInt(), a.get("z").getAsInt()));
+        }
+        return new MapMarks(lands, fires, places, areas);
     }
 
     private static Land land(JsonObject o, Kind kind, String id, int colour) {
