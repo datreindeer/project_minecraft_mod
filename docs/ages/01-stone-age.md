@@ -3896,6 +3896,11 @@ Mycket små skär har inget namn. Namnet räknas ur världens seed, så det gäl
 - Kartan (M) visar namnet när någon i ens stam har varit där. Regioner skrivs med versaler.
 - Advancement *A Land With a Name* (Wilderness). Kod: `map/Areas.java`, `map/Landmass.java`.
 
+## Namn i stammens färg
+
+En stammedlems namn, ovanför huvudet och i chatten (även i servermeddelanden som dödsfall), visas i stammens färg,
+ljusad så att mörka färger går att läsa. Spelare utan stam är vita som vanligt.
+
 ## World Map (tangent M)
 
 M (går att binda om under Controls) öppnar en helskärmskarta på pergament; M eller Esc stänger. Första gången du öppnar den får du advancement **Lay of the Land**.

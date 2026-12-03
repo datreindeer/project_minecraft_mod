@@ -18,6 +18,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -253,7 +254,23 @@ public final class ClanNetwork {
     /** Send everyone the Tab list roster; {@code leaving} (logging out, still on the player list) counts as gone. */
     static void sendRoster(MinecraftServer server, ServerPlayer leaving) {
         Roster roster = roster(server, leaving);
+        server.getPlayerList().getPlayers().forEach(ServerPlayer::refreshDisplayName);
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) if (sp != leaving) PacketDistributor.sendToPlayer(sp, roster);
+    }
+
+    /** A dye colour lifted toward white, so dark dyes (black, brown, blue) read as text. */
+    public static int readable(int dye) {
+        int rgb = net.minecraft.world.item.DyeColor.byId(Math.clamp(dye, 0, 15)).getTextureDiffuseColor();
+        int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
+        return (r + (255 - r) * 2 / 5) << 16 | (g + (255 - g) * 2 / 5) << 8 | (b + (255 - b) * 2 / 5);
+    }
+
+    /** Chat and other server messages name a tribe member in the tribe's colour; the name tag is the client's (ClanClient). */
+    @SubscribeEvent
+    static void onName(PlayerEvent.NameFormat event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        Clans.Clan clan = Clans.get(player.level().getServer()).clanOf(player.getUUID());
+        if (clan != null) event.setDisplayname(event.getDisplayname().copy().withColor(readable(clan.colour())));
     }
 
     static Roster roster(MinecraftServer server, ServerPlayer leaving) {
