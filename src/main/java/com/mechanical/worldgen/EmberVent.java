@@ -65,7 +65,7 @@ public final class EmberVent extends Structure {
     /** A hot orange gem in the dark vent rock. Needs a steel pickaxe; drops one Emberheart. */
     public static final DeferredBlock<Block> EMBERHEART_ORE = Mechanical.BLOCKS.registerSimpleBlock("emberheart_ore", p -> p
             .mapColor(MapColor.COLOR_BLACK).strength(5.0F, 9.0F).requiresCorrectToolForDrops().sound(SoundType.NETHER_ORE)
-            .lightLevel(s -> 5));
+            .lightLevel(s -> 6));
     /** The vent's lip: cooled basalt plates over glowing cracks. Smokes, and sets alight whoever stands on it (not when sneaking). */
     public static final DeferredBlock<EmberCrust> EMBER_CRUST = Mechanical.BLOCKS.registerBlock("ember_crust", EmberCrust::new, p -> p
             .mapColor(MapColor.TERRACOTTA_BLACK).strength(1.8F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.BASALT)
@@ -408,6 +408,8 @@ public final class EmberVent extends Structure {
                 return y <= floor && patch(x * 2 + y, z, 2, 40) < 0.75 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
             int below = ground - y;
             boolean face = w < 1.0;
+            // one seam right under the lip in the middle of the crack, where anyone looking down from the edge sees it
+            if (face && (below == 2 || below == 3) && Math.abs(along(x, z)) < 0.9) return EMBERHEART_ORE.get().defaultBlockState();
             if (face && below >= 2 && y > lava + 1 && hash(x * 7 + y, z * 3 - y, 41) < 0.034) return EMBERHEART_ORE.get().defaultBlockState();
             if (face && below >= 3 && patch(x + y * 2, z - y, 2, 42) > 0.8 - 0.25 * (c.getY() - y) / (double) depth)
                 return Blocks.MAGMA_BLOCK.defaultBlockState();

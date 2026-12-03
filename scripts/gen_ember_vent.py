@@ -92,21 +92,27 @@ GEM = {"line": hexc("400806"), "dark": hexc("6e120c"), "deep": hexc("961e10"), "
        "bright": hexc("f68030"), "light": hexc("ffc260"), "hi": hexc("fff2ba")}
 ROCK_SEEDS = [(2.5, 2.0), (8.0, 1.5), (13.5, 3.5), (5.0, 7.5), (11.0, 8.5), (1.0, 12.0), (7.5, 13.0), (14.0, 13.5), (15.5, 8.0)]
 # crystals: rows of the shape ('o' outline/shadow, 'm' body, 'b' bright, 'l' light, 'h' highlight), its top-left corner
-BIG = ["..lh..",
-       ".lbbm.",
-       "lbbmmo",
-       "bbmmdo",
-       ".mmdo.",
-       "..do.."]
-SMALL = [".lh.",
-         "lbmo",
-         "bmdo",
-         ".do."]
-TINY = ["lb",
-        "md"]
-CRYSTALS = [(BIG, 3, 3), (SMALL, 10, 9), (TINY, 2, 12)]
+BIG = ["...lh...",
+       "..lhlb..",
+       ".lbhlbm.",
+       "lbblbbmo",
+       "bbbbmmdo",
+       ".mbmmdo.",
+       "..mmdo..",
+       "...do..."]
+MED = ["..h..",
+       ".lhb.",
+       "lblbm",
+       "bbmdo",
+       ".mdo.",
+       "..o.."]
+TINY = [".l.",
+        "lbm",
+        ".do"]
+CRYSTALS = [(BIG, 2, 2), (MED, 10, 9), (TINY, 12, 1)]
 # hairline cracks leading out of the big crystal: lists of pixels
-EMBER_CRACKS = [[(9, 6), (10, 6), (11, 7)], [(5, 9), (5, 10)]]
+EMBER_CRACKS = [[(10, 6), (11, 6), (12, 7)], [(4, 10), (4, 11), (3, 12)], [(8, 13), (7, 14)]]
+HALO = hexc("7a2410")  # the faint glow the hot crystals cast on the rock round them
 
 
 def emberheart_ore():
@@ -134,6 +140,11 @@ def emberheart_ore():
                 p = ((x + dx) % 16, (y + dy) % 16)
                 if p not in mask and (dx == 0 or dy == 0) and h(p[0], p[1], 56) < 0.75:
                     img.putpixel(p, (HEAT[0] if (dx + dy) > 0 else HEAT[1]) + (255,))
+    for (x, y) in list(mask):  # a faint ember halo in the rock, in the glow layer
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            p = ((x + dx) % 16, (y + dy) % 16)
+            if p not in mask and h(p[0], p[1], 57) < 0.6:
+                glow.putpixel(p, HALO + (255,))
     for crack in EMBER_CRACKS:
         for k, p in enumerate(crack):
             c = GEM["mid"] if k == 0 else GEM["deep"] if k < len(crack) - 1 else HEAT[1]

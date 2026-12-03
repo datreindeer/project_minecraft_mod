@@ -11366,7 +11366,7 @@
     "text": "Creative: spawns a [[entity:guild_master]]."
   },
   "emberheart_ore": {
-    "text": "Emberheart Ore: dark vent rock with faceted, red-hot orange Emberheart crystals in a heat-stained halo and thin glowing cracks (the crystals glow, light 5). Set into the walls of an [[structure:ember_vent]], mostly 2 or more blocks down. Needs a **Steel Pickaxe** or better (iron and lower break it for nothing). Drops 1 [[emberheart]] (Fortune does not help); Silk Touch gives the block."
+    "text": "Emberheart Ore: dark vent rock with faceted, red-hot orange Emberheart crystals in a heat-stained halo and thin glowing cracks (the crystals glow, light 6). Set into the walls of an [[structure:ember_vent]], mostly 2 or more blocks down. Needs a **Steel Pickaxe** or better (iron and lower break it for nothing). Drops 1 [[emberheart]] (Fortune does not help); Silk Touch gives the block."
   },
   "ember_crust": {
     "text": "Ember Crust: cooled basalt plates over glowing cracks that breathe (light 7). The lip round the opening of an [[structure:ember_vent]]: smoke rises out of the crack beside it. Whoever stands on it catches fire, unless sneaking. Pickaxe, drops itself; a fire lit on top never goes out."

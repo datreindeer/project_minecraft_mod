@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /**
  * Dev only (deep-world spike): with {@code deepshots.flag} in the game directory the client opens the world named on its
  * first line and runs the rest as a script, one step per line: {@code out <folder>}, {@code cmd <command>} (as the server),
- * {@code tp x y z yaw pitch}, {@code tpspawn dx dy dz yaw pitch} (from the world spawn, flying), {@code near <structure> dx dy dz} (from the nearest one, facing it), {@code wait <ticks>}, {@code dark on|off} (CaveDarkness), {@code shot <name>} (deep_<name>.png),
+ * {@code tp x y z yaw pitch}, {@code tpspawn dx dy dz yaw pitch} (from the world spawn, flying), {@code near <structure> dx dy dz [pitch]} (from the nearest one, facing it), {@code wait <ticks>}, {@code dark on|off} (CaveDarkness), {@code shot <name>} (deep_<name>.png),
  * {@code stats <label>} (sections drawn and FPS into the result), {@code map} / {@code close} (open the map, close any
  * screen), {@code intro next|pts A=1,B=2|confirm} (the first-arrival screen), {@code talk} (right-click the nearest mob), {@code hud on|off}, {@code camera first|back|front}, {@code select <slot>},
  * {@code inv} (the inventory screen), {@code wear <SLOT> <item>} (an accessory slot), {@code walk <tag> x y z [speed]} (mobs with that tag walk there), then quits. A first line {@code new <name> <seed>} makes a fresh
@@ -103,10 +103,10 @@ public final class DeepShots {
                                     at.getZ() + 0.5 + Double.parseDouble(p[2]), java.util.Set.of(), Float.parseFloat(p[3]), Float.parseFloat(p[4]), true);
                         });
                     }
-                    case "near" -> { // near <structure> dx dy dz: from the nearest such structure's centre (on the ground), looking at it
+                    case "near" -> { // near <structure> dx dy dz [pitch]: from the nearest such structure's centre (on the ground), looking at it
                         String[] p = arg.split(" ");
                         nearBusy = true;
-                        mc.getSingleplayerServer().execute(() -> near(p[0], Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3])));
+                        mc.getSingleplayerServer().execute(() -> near(p[0], Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]), p.length > 4 ? Float.parseFloat(p[4]) : Float.NaN));
                     }
                     case "wait" -> { wait = Integer.parseInt(arg); return; }
                     case "dark" -> CaveDarkness.harnessOff = arg.equals("off");
@@ -195,15 +195,15 @@ public final class DeepShots {
     private static volatile boolean nearBusy;
 
     /** Flies the player to dx, dy, dz from the nearest structure of that id (found once, then reused), facing its centre. */
-    private static void near(String id, double dx, double dy, double dz) {
+    private static void near(String id, double dx, double dy, double dz, float pitchOverride) {
         try {
-            nearOnServer(id, dx, dy, dz);
+            nearOnServer(id, dx, dy, dz, pitchOverride);
         } finally {
             nearBusy = false;
         }
     }
 
-    private static void nearOnServer(String id, double dx, double dy, double dz) {
+    private static void nearOnServer(String id, double dx, double dy, double dz, float pitchOverride) {
         ServerPlayer pl = player();
         var level = pl.level().getServer().overworld();
         if (nearAt == null) {
@@ -229,6 +229,7 @@ public final class DeepShots {
         double x = nearAt.getX() + 0.5 + dx, y = nearAt.getY() + dy, z = nearAt.getZ() + 0.5 + dz;
         double hx = -dx, hy = -dy, hz = -dz;
         float yaw = (float) Math.toDegrees(Math.atan2(-hx, hz)), pitch = (float) Math.toDegrees(Math.atan2(-hy, Math.sqrt(hx * hx + hz * hz)));
+        if (!Float.isNaN(pitchOverride)) pitch = pitchOverride;
         pl.getAbilities().flying = true;
         pl.onUpdateAbilities();
         pl.teleportTo(level, x, y, z, java.util.Set.of(), yaw, pitch, true);

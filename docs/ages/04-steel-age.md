@@ -429,8 +429,8 @@ blåst), **White Heat** (1450°). Test: `high_furnace_shape`, `high_furnace_heat
   Craters, eller inom 400 block från 0,0. `/locate structure mechanical:ember_vent`.
 - **Kartan:** en plats (`ember_vent`) som Meteor Crater: syns på kartan (M) och webbkartan när den ligger i utforskad
   mark. Ikon: svärtad mark med en glödande sicksackspricka och rök som stiger; egen rad i förklaringen ("Ember Vents").
-- **Emberheart Ore** (block): mörk ventilsten med fasetterade glödheta Emberheart-kristaller (de lyser, ljus 5). Sitter
-  i sprickans väggar, 2 block eller mer under kanten och ovanför lavan, oftast 4–10 per spricka. Kräver **Steel
+- **Emberheart Ore** (block): mörk ventilsten med fasetterade glödheta Emberheart-kristaller (de lyser, ljus 6). Sitter
+  i sprickans väggar, 2 block eller mer under kanten och ovanför lavan, oftast 4–10 per spricka; alltid en åder 2–3 block under kanten mitt på sprickan, synlig från kanten. Kräver **Steel
   Pickaxe** eller bättre (`#minecraft:needs_diamond_tool`); järn och sämre bryter den utan att något faller ut. Ger
   **1 Emberheart** (ingen Fortune: en magisk sten), Silk Touch ger blocket. Det är Emberheartens enda källa.
 - **Ember Crust** (block): svalnade basaltflak över glödande sprickor som andas (animerad glöd, ljus 7). Rök (stora

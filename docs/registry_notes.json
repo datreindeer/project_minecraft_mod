@@ -11360,7 +11360,7 @@
     "text": "Skapar en [[entity:guild_master]] (kreativt)."
   },
   "emberheart_ore": {
-    "text": "Emberheart Ore: mörk ventilsten med fasetterade, glödheta orange Emberheart-kristaller i en värmefläckad ring och tunna glödande sprickor (kristallerna lyser, ljus 5). Sitter i väggarna på en [[structure:ember_vent]], oftast 2 eller fler block ner. Kräver **Steel Pickaxe** eller bättre (järn och sämre bryter den utan att något faller ut). Ger 1 [[emberheart]] (Fortune hjälper inte); Silk Touch ger blocket."
+    "text": "Emberheart Ore: mörk ventilsten med fasetterade, glödheta orange Emberheart-kristaller i en värmefläckad ring och tunna glödande sprickor (kristallerna lyser, ljus 6). Sitter i väggarna på en [[structure:ember_vent]], oftast 2 eller fler block ner. Kräver **Steel Pickaxe** eller bättre (järn och sämre bryter den utan att något faller ut). Ger 1 [[emberheart]] (Fortune hjälper inte); Silk Touch ger blocket."
   },
   "ember_crust": {
     "text": "Ember Crust: svalnade basaltflak över glödande sprickor som andas (ljus 7). Kanten runt öppningen på en [[structure:ember_vent]]: rök stiger ur sprickan bredvid den. Den som står på den börjar brinna, utom när man smyger. Hacka, ger sig själv; en eld tänd ovanpå slocknar aldrig."
