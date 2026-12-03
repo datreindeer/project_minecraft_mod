@@ -11407,5 +11407,25 @@
   "sacred_grove_sapling": {
     "text": "Det planterade [[mothers_acorn]]: skott, sapling, ungt träd och efter 3 dagar en liten runek med Glowcap, Spirit Bloom och Glow Moss. Växer även när chunken är olastad. Skott/sapling ger ekollonet tillbaka om de bryts.",
     "category": "misc"
+  },
+  "harvest_wreath": {
+    "text": "Harvest Wreath: en krans av flätat gräs och [[plant_fibre]] med blåklockor, kattfot, hallon och en kantarell, knuten med en halmrosett. Crafting Table: Plant Fibre i en ring (mitten, vänster, höger och nederkanten i mitten), **Harebell** uppe till vänster, **Cat's Foot** uppe till höger, **Raspberries** nere till vänster och **Chanterelle** nere till höger. Sommargåva till Ekens folk: lämnas in i Keeperns första uppdrag (The Summer Wreath). Staplas till 16.",
+    "category": "materials"
+  },
+  "sunken_idol": {
+    "text": "Sunken Idol: en liten gammal figur, snidad i svart, blank myrek: runt huvud med djupa ögonhål, armarna snidade mot kroppen och händerna samlade över magen, benen en kluven gaffel, myrmossa i skrevorna. Finns **bara** i kistan i en **Bog Grave** (myrgrav, dit en Will-o'-Wisp leder på höstnätter) (**35 %** per grav, så ungefär var tredje grav). Lämnas in i Ekens folks andra uppdrag (What the Bog Keeps). Går inte att tillverka.",
+    "category": "materials"
+  },
+  "keepers_salve": {
+    "text": "Keeper's Salve: en ask av näver med grön balsam och ett eklöv intryckt. Högerklicka och håll (ca 1 s, smörjs på): stoppar **blödning** (Bleeding från [[entity:gloson]]) och drar ut **pilar som sitter i kroppen** direkt, och lindrar sedan med Regeneration I i 5 s. Staplas till 16. Går inte att tillverka: 4 st är belöningen för Ekens folks första uppdrag.",
+    "category": "food"
+  },
+  "light_bearers_candle": {
+    "text": "Light-Bearer's Candle: ett tjockt bivaxljus på ett litet fat av mörk ek, samma ljus som Ekens Light-Bearers bär; lågan är guld med ett grönt hjärta och fladdrar. **Brinner aldrig ner.** I endera handen lyser den upp omgivningen (dynamiskt ljus **12**, mer än Ancient Amber), och ljuset håller mörkrädslan (sanity) borta som en fackla. Går inte att ställa ut. Belöning för Ekens folks andra uppdrag.",
+    "category": "tools"
+  },
+  "sprite_glass": {
+    "text": "Sprite Glass: en rund lins av blekgrönt glas i en snidad ekram med två eklöv, i en snodd ögla; bärs i **Charm-platsen**. Med den på får du **+10 Sight** (syn för folktrons väsen, se Faith), så att väsen och glimmer syns tidigare: med glaset ensamt syns en Will-o'-Wisp redan utan tro. Går inte att tillverka: belöning för Ekens folks tredje uppdrag (lämna in en Huldra Comb).",
+    "category": "tools"
   }
 }

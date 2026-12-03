@@ -11413,5 +11413,25 @@
   "sacred_grove_sapling": {
     "text": "The planted [[mothers_acorn]]: sprout, sapling, young tree and after 3 days a small rune oak with Glowcap, Spirit Bloom and Glow Moss. Grows while the chunk is unloaded too. A sprout or sapling gives the acorn back when broken.",
     "category": "misc"
+  },
+  "harvest_wreath": {
+    "text": "Harvest Wreath: a ring of braided grass and [[plant_fibre]] set with harebells, cat's foot, raspberries and a chanterelle, tied with a straw bow. Crafting Table: Plant Fibre in a ring (top middle, left, right and bottom middle), **Harebell** top left, **Cat's Foot** top right, **Raspberries** bottom left and **Chanterelle** bottom right. A summer gift for the Oak Folk: handed in for the Keeper's first task (The Summer Wreath). Stacks to 16.",
+    "category": "materials"
+  },
+  "sunken_idol": {
+    "text": "Sunken Idol: a small old figure carved in black, glossy bog oak: a round head with deep eye holes, arms carved against the body and the hands together over the belly, the legs a split fork, bog moss in the cracks. Found **only** in the chest of a **Bog Grave** (where a Will-o'-Wisp leads on autumn nights) (**35 %** a grave, so about one grave in three). Handed in for the Oak Folk's second task (What the Bog Keeps). Cannot be crafted.",
+    "category": "materials"
+  },
+  "keepers_salve": {
+    "text": "Keeper's Salve: a birch-bark box of green balm with an oak leaf pressed in. Right-click and hold (about 1 s, rubbed on): stops **bleeding** (Bleeding from the [[entity:gloson]]) and draws out **arrows stuck in the body** at once, then soothes with Regeneration I for 5 s. Stacks to 16. Cannot be crafted: 4 are the reward for the Oak Folk's first task.",
+    "category": "food"
+  },
+  "light_bearers_candle": {
+    "text": "Light-Bearer's Candle: a fat beeswax candle on a little dark-oak dish, the same candle the Oak Folk's Light-Bearers carry; its flame is gold with a green heart and flickers. **Never burns down.** In either hand it lights the land round you (dynamic light **12**, more than Ancient Amber), and the light keeps the fear of the dark (sanity) away like a torch. Cannot be placed. The reward for the Oak Folk's second task.",
+    "category": "tools"
+  },
+  "sprite_glass": {
+    "text": "Sprite Glass: a round lens of pale green glass in a carved oak rim with two oak leaves, on a cord loop; worn in the **Charm slot**. While worn it gives **+10 Sight** (sight of the folklore beings, see Faith), so beings and glimmers show sooner: with the glass alone a Will-o'-Wisp shows even with no Faith. Cannot be crafted: the reward for the Oak Folk's third task (hand in a Huldra Comb).",
+    "category": "tools"
   }
 }
