@@ -49,9 +49,13 @@ public final class FulguriteTest {
 
     /** Fulgurite blocks in the 7x7 column round the strike at rel (x, 8, z). */
     private static int fused(GameTestHelper h, int x, int z) {
+        return count(h, x, z, Fulgurite.FULGURITE.get());
+    }
+
+    private static int count(GameTestHelper h, int x, int z, Block block) {
         int n = 0;
         for (BlockPos p : BlockPos.betweenClosed(h.absolutePos(new BlockPos(x - 3, 0, z - 3)), h.absolutePos(new BlockPos(x + 3, 8, z + 3))))
-            if (h.getLevel().getBlockState(p).is(Fulgurite.FULGURITE.get())) n++;
+            if (h.getLevel().getBlockState(p).is(block)) n++;
         return n;
     }
 
@@ -69,7 +73,9 @@ public final class FulguriteTest {
         int night = fused(h, 3, 3);
         h.assertTrue(night >= 3, "a root of glass, at least the strike point and 2 down: " + night);
         h.assertTrue(level.getBlockState(h.absolutePos(new BlockPos(3, 8, 3))).is(Fulgurite.FULGURITE.get()), "the strike point is glass");
-        h.assertTrue(!Fulgurite.strike(level, h.absolutePos(new BlockPos(12, 8, 3)), false) && fused(h, 12, 3) == 0, "nothing by day");
+        h.assertTrue(count(h, 3, 3, Fulgurite.SCORCHED_SAND.get()) >= 1, "a scorched halo round the glass");
+        h.assertTrue(!Fulgurite.strike(level, h.absolutePos(new BlockPos(12, 8, 3)), false) && fused(h, 12, 3) == 0
+                && count(h, 12, 3, Fulgurite.SCORCHED_SAND.get()) == 0, "nothing by day");
         h.assertTrue(!Fulgurite.strike(level, h.absolutePos(new BlockPos(3, 8, 12)), true) && fused(h, 3, 12) == 0, "nothing on stone");
         h.assertTrue(Fulgurite.strike(level, h.absolutePos(new BlockPos(12, 9, 12)), true), "a rod on sand leads the bolt down");
         h.assertTrue(level.getBlockState(h.absolutePos(new BlockPos(12, 8, 12))).is(Fulgurite.FULGURITE.get())
@@ -87,6 +93,14 @@ public final class FulguriteTest {
             }
         h.assertTrue(sand >= rolls, "at least one sand each time: " + sand);
         h.assertTrue(glass >= 15 && glass <= 70, "Nightglass about one in ten: " + glass + " of " + rolls);
+        var red = state.setValue(Fulgurite.FulguriteBlock.GROUND, Fulgurite.Ground.RED_SAND);
+        h.assertTrue(Block.getDrops(red, level, at, null).stream().anyMatch(s -> s.is(Items.RED_SAND))
+                && Block.getDrops(red, level, at, null).stream().noneMatch(s -> s.is(Items.SAND)), "red sand fulgurite crumbles to red sand");
+        // the halo gives back plain sand, red sand and gravel
+        h.assertTrue(Block.getDrops(Fulgurite.SCORCHED_SAND.get().defaultBlockState(), level, at, null).stream().allMatch(s -> s.is(Items.SAND))
+                && Block.getDrops(Fulgurite.SCORCHED_RED_SAND.get().defaultBlockState(), level, at, null).stream().allMatch(s -> s.is(Items.RED_SAND))
+                && Block.getDrops(Fulgurite.SCORCHED_GRAVEL.get().defaultBlockState(), level, at, null).stream().allMatch(s -> s.is(Items.GRAVEL))
+                && !Block.getDrops(Fulgurite.SCORCHED_SAND.get().defaultBlockState(), level, at, null).isEmpty(), "scorched sand drops plain sand");
         h.succeed();
     }
 

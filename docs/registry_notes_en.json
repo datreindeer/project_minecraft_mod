@@ -11366,6 +11366,15 @@
     "text": "Creative: spawns a [[entity:guild_master]]."
   },
   "fulgurite": {
-    "text": "Fulgurite: sand the lightning fused to branching black glass with a violet sheen, in a crust of sintered grains. Forms when lightning strikes sand, red sand or gravel **at night** (clock 13000-23000, not just a dark sky): the strike point, a root 2-4 blocks down with short forks and a star of forks in the surface, and a puff of smoke. A lightning rod standing on sand leads its bolt into the sand under it. Natural lightning needs rain, so deserts and badlands never get it; there and on beaches old fulgurites lie in the sand instead (about one per 32 chunks). Mined with a pickaxe (brittle, the hand works too). Drops 1-2 sand and a 10 % chance of [[nightglass]] (Fortune 14/18/25 %); Silk Touch gives the block. Advancement Glass of the Night Storm."
+    "text": "Fulgurite: sand the lightning fused to branching black glass with a violet sheen, in a crust of sintered grains. Forms when lightning strikes sand, red sand or gravel **at night** (clock 13000-23000, not just a dark sky): the strike point, a root 2-4 blocks down with short forks and a star of forks in the surface, and a puff of smoke; round the surface a ragged ring of [[scorched_sand]] (or [[scorched_red_sand]], [[scorched_gravel]]). A lightning rod standing on sand leads its bolt into the sand under it. Natural lightning needs rain, so deserts and badlands never get it; there and on beaches old fulgurites lie in the sand instead (about one per 32 chunks). Its crust takes the colour of the ground (sand, red sand or gravel; three vein patterns each, turned at random). Mined with a pickaxe (brittle, the hand works too). Drops 1-2 sand (red sand or gravel if fused from that) and a 10 % chance of [[nightglass]] (Fortune 14/18/25 %); Silk Touch gives the block. Advancement Glass of the Night Storm."
+  },
+  "scorched_sand": {
+    "text": "Scorched Sand: sand with a light, mottled soot burn that fades out toward its edges. Lies in a ragged ring round the fused surface blocks of a [[fulgurite]] (almost always next to the glass, now and then two blocks out). Falls like sand and drops plain Sand (Silk Touch gives the block)."
+  },
+  "scorched_red_sand": {
+    "text": "Scorched Red Sand: red sand with a light soot burn, round a [[fulgurite]] in red sand. Falls like sand and drops plain Red Sand (Silk Touch gives the block)."
+  },
+  "scorched_gravel": {
+    "text": "Scorched Gravel: gravel with soot specks, round a [[fulgurite]] in gravel. Falls like gravel and drops plain Gravel (Silk Touch gives the block)."
   }
 }

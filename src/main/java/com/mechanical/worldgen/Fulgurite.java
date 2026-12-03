@@ -8,13 +8,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ColorRGBA;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ColoredFallingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,8 +36,41 @@ import net.neoforged.neoforge.registries.DeferredBlock;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Fulgurite {
-    public static final DeferredBlock<Block> FULGURITE = Mechanical.BLOCKS.registerSimpleBlock("fulgurite", p -> p
+    public static final DeferredBlock<FulguriteBlock> FULGURITE = Mechanical.BLOCKS.registerBlock("fulgurite", FulguriteBlock::new, p -> p
             .mapColor(MapColor.TERRACOTTA_BLACK).strength(0.9F, 1.5F).sound(SoundType.GLASS));
+
+    /** What it was fused from: its crust takes that colour, and it crumbles back to it (loot table). */
+    public enum Ground implements StringRepresentable {
+        SAND, RED_SAND, GRAVEL;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    public static final class FulguriteBlock extends Block {
+        public static final EnumProperty<Ground> GROUND = EnumProperty.create("ground", Ground.class);
+
+        public FulguriteBlock(Properties p) {
+            super(p);
+            registerDefaultState(defaultBlockState().setValue(GROUND, Ground.SAND));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(GROUND);
+        }
+    }
+    /** The ragged scorched halo round the fused surface: sand, red sand and gravel that fall and drop as before. */
+    public static final DeferredBlock<ColoredFallingBlock> SCORCHED_SAND = scorched("scorched_sand", 0xFF9C8A6A, MapColor.SAND, SoundType.SAND);
+    public static final DeferredBlock<ColoredFallingBlock> SCORCHED_RED_SAND = scorched("scorched_red_sand", 0xFF8A5536, MapColor.COLOR_ORANGE, SoundType.SAND);
+    public static final DeferredBlock<ColoredFallingBlock> SCORCHED_GRAVEL = scorched("scorched_gravel", 0xFF6E6864, MapColor.STONE, SoundType.GRAVEL);
+
+    private static DeferredBlock<ColoredFallingBlock> scorched(String id, int dust, MapColor color, SoundType sound) {
+        return Mechanical.BLOCKS.registerBlock(id, p -> new ColoredFallingBlock(new ColorRGBA(dust), p),
+                p -> p.mapColor(color).strength(sound == SoundType.GRAVEL ? 0.6F : 0.5F).sound(sound));
+    }
 
     /** Night by the clock (13000-23000), not by sky darkness: a daytime thunderstorm darkens the sky too. */
     public static boolean night(ServerLevel level) {
@@ -81,12 +119,31 @@ public final class Fulgurite {
                 if (r.nextBoolean()) n += glass(level, r.nextBoolean() ? b.below() : b.relative(d));
             }
         }
+        scorch(level, r, top);
         return n;
     }
 
+    /** Scorched sand at random round the fused surface blocks: likely next to the glass, now and then two out, so no grid outline. */
+    private static void scorch(WorldGenLevel level, RandomSource r, BlockPos top) {
+        java.util.List<BlockPos> fused = new java.util.ArrayList<>();
+        for (BlockPos q : BlockPos.betweenClosed(top.offset(-3, 0, -3), top.offset(3, 0, 3)))
+            if (level.getBlockState(q).is(FULGURITE.get())) fused.add(q.immutable());
+        for (BlockPos q : BlockPos.betweenClosed(top.offset(-5, 0, -5), top.offset(5, 0, 5))) {
+            BlockState s = level.getBlockState(q);
+            if (!fusible(s)) continue;
+            double d = fused.stream().mapToDouble(f -> Math.sqrt(f.distSqr(q))).min().orElse(99);
+            float chance = d <= 1.0 ? 0.85F : d <= 1.5 ? 0.6F : d <= 2.3 ? 0.3F : d <= 3.2 ? 0.08F : 0;
+            if (r.nextFloat() < chance)
+                level.setBlock(q, (s.is(Blocks.SAND) ? SCORCHED_SAND : s.is(Blocks.RED_SAND) ? SCORCHED_RED_SAND : SCORCHED_GRAVEL).get().defaultBlockState(),
+                        Block.UPDATE_CLIENTS);
+        }
+    }
+
     private static int glass(WorldGenLevel level, BlockPos pos) {
-        if (!fusible(level.getBlockState(pos))) return 0;
-        level.setBlock(pos, FULGURITE.get().defaultBlockState(), Block.UPDATE_CLIENTS);
+        BlockState s = level.getBlockState(pos);
+        if (!fusible(s)) return 0;
+        Ground g = s.is(Blocks.SAND) ? Ground.SAND : s.is(Blocks.RED_SAND) ? Ground.RED_SAND : Ground.GRAVEL;
+        level.setBlock(pos, FULGURITE.get().defaultBlockState().setValue(FulguriteBlock.GROUND, g), Block.UPDATE_CLIENTS);
         return 1;
     }
 

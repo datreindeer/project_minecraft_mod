@@ -1,5 +1,8 @@
 {
   "block.mechanical.fulgurite": "Fulgurite",
+  "block.mechanical.scorched_sand": "Scorched Sand",
+  "block.mechanical.scorched_red_sand": "Scorched Red Sand",
+  "block.mechanical.scorched_gravel": "Scorched Gravel",
   "gui.mechanical.map.places.meteor_crater": "Meteor Craters",
   "gui.mechanical.map.place.meteor_crater": "Meteor Crater",
   "block.mechanical.impactite": "Impactite",

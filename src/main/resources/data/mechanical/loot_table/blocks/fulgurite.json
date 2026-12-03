@@ -14,6 +14,54 @@
             },
             {
               "type": "minecraft:item",
+              "name": "minecraft:red_sand",
+              "modifier": [
+                {
+                  "type": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 1,
+                    "max": 2
+                  }
+                },
+                {
+                  "type": "minecraft:explosion_decay"
+                }
+              ],
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:fulgurite",
+                "state": {
+                  "ground": "red_sand"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:gravel",
+              "modifier": [
+                {
+                  "type": "minecraft:set_count",
+                  "count": {
+                    "type": "minecraft:uniform",
+                    "min": 1,
+                    "max": 2
+                  }
+                },
+                {
+                  "type": "minecraft:explosion_decay"
+                }
+              ],
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:fulgurite",
+                "state": {
+                  "ground": "gravel"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
               "name": "minecraft:sand",
               "modifier": [
                 {

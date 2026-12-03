@@ -1,0 +1,38 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/scorched_sand",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_sand",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_sand",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_sand",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/scorched_sand_2",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_sand_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_sand_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_sand_2",
+        "y": 270
+      }
+    ]
+  }
+}
