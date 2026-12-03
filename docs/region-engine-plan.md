@@ -1,6 +1,6 @@
 # Plan: regionmotorn, en naturlig värld med mycket större biomer (2026-12-03)
 
-> Status: plan, inget byggt. Ersätter nivå C ("floder med riktigt fall") och fas 3–4 i `docs/terrain-v2-plan.md`, och
+> Status: fas 0–4 byggda och fas 5 till största delen, i main från v0.329.0. Ersätter nivå C ("floder med riktigt fall") och fas 3–4 i `docs/terrain-v2-plan.md`, och
 > bygger vidare på `docs/terrain-plan.md` och `gen_terrain.py`. Gamla världar behöver inte fungera: allt görs för en ny värld.
 
 Önskemålet: terräng som påminner om TerraForged/ReTerraForged, alltså naturlig och realistisk, med **mycket större
@@ -157,7 +157,17 @@ världen skapas en gång med den färdiga motorn.
 - **Fas 4 byggd:** `RiverNetwork` (D8 på 64-blocksceller, källor i höjd och väta, storlek = antal källor uppströms,
   vattennivå i hela block från havet och uppåt, sjöar där vattnet inte kommer vidare), `RegionRivers` (meandrar, dalen i
   rutnätet före erosionen, fåran i full upplösning) och `worldgen/RiverWater` (fyller fåran i steget lakes, med botten av
-  sand, grus och lera och en tätad kant).
+  sand, grus och lera).
+- **Flodmodellen (efter bilderna):** vattennivån i en cell är den lägsta marken flodsträckan passerat sedan källan
+  (minus 2), så den stiger aldrig nedströms och dalen skärs genom puckel i stället för att dämma. Erosionen får inte
+  gräva dalbotten under vattnet. Ute i havet görs inga bankar, och mynningen ligger på y 62 (Minecrafts havsyta).
+  `RiverWater` bygger inga väggar: en kolumns vatten slutar vid den verkliga marken hos torra grannar, och vid ett hål
+  rinner vattnet ner i det.
+- **Fas 5 (delvis):** strukturtätheten mätt och omkalibrerad (ancient_oak, dawn_stones, ember_vent), slätt land vid
+  kusten så att stränder blir till, vägkorsningar med jitter och en "snårkostnad" så att vägarna inte går i rutnät, och
+  vägar bygger bro över floder i stället för att gå genom dem. Kvar: Scorched Barrens/Elkwight-kontrollen.
+- **Kvar till fas 6:** regioner räknas i förväg i bakgrunden (i dag kan chunkbygget stanna några sekunder när en spelare
+  når en ny region), och finputs efter bilder.
 - **Verktyg:** `RegionPreview` (fristående karta), `RegionCheck` (`regioncheck.flag`, runServer), BiomeMap-läget
   `structures` (`StructureCount`).
 

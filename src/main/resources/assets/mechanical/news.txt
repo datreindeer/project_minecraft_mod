@@ -1,3 +1,4 @@
+New world generation: whole continents with seas, great mountain chains with snowy peaks, eroded valleys, biomes four times as large and rich river networks with lakes, falls and rapids; new worlds start in a deciduous forest
 More wildlife and monsters: game returns faster and in greater numbers, and much higher mob caps for animals and monsters
 Players' names, over their heads and in chat, now wear their tribe's colour
 The Oak Folk's tasks reworked into six steps: a Harvest Wreath, a Sunken Idol from a bog grave, the Huldra's Comb, the Elkwight's crown and a Mother's Acorn you plant far away to grow a sacred grove; new gifts (Keeper's Salve, Light-Bearer's Candle, Sprite Glass), and the Verdant Staff now has 32 charges refilled overnight on an Offering Altar
