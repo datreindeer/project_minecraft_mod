@@ -1,0 +1,154 @@
+{
+  "variants": {
+    "ground=sand": [
+      {
+        "model": "mechanical:block/fulgurite",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/fulgurite",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/fulgurite",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/fulgurite",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/fulgurite_2",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/fulgurite_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/fulgurite_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/fulgurite_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/fulgurite_3",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/fulgurite_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/fulgurite_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/fulgurite_3",
+        "y": 270
+      }
+    ],
+    "ground=red_sand": [
+      {
+        "model": "mechanical:block/fulgurite_red_sand",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand_2",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand_3",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/fulgurite_red_sand_3",
+        "y": 270
+      }
+    ],
+    "ground=gravel": [
+      {
+        "model": "mechanical:block/fulgurite_gravel",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel_2",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel_2",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel_3",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel_3",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel_3",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/fulgurite_gravel_3",
+        "y": 270
+      }
+    ]
+  }
+}

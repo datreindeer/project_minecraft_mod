@@ -11305,7 +11305,7 @@
     "text": "Dawnstone: en klunga kristallspetsar, rosa vid foten och blekt gyllene i topparna som gryningen. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
   },
   "nightglass": {
-    "text": "Nightglass: en slipad violettsvart skärva med stjärnblänk i. Trollkarlar köper den men säljer den inte längre; ingen källa och ingen användning än (bara creative)."
+    "text": "Nightglass: en slipad violettsvart skärva med stjärnblänk i. Hittas i [[fulgurite]]: varje block som bryts utan Silk Touch ger 10 % chans (Fortune höjer till 14/18/25 %). Trollkarlar köper den men säljer den inte. Ingen användning än (magisk mejsel kommer)."
   },
   "rune_of_flame": {
     "text": "Rune of Flame: en rundad stenplatta med en lysande låga inristad. Säljs av trollkarlar; dess magi är ännu inte lärd."
@@ -11368,5 +11368,17 @@
   "structure:ember_vent": {
     "text": "Ember Vent: en vulkanisk spricka i varm, torr mark: 14–22 block lång, högst ett par block bred, 10–13 block djup med väggar av Blackstone och Basalt, ådror av Magma Block och lite lava längst ner. Kanten är [[ember_crust]] som glöder, ryker och tänder eld på den som står på den; runt den svärtad mark av Basalt, Smooth Basalt och Tuff som glesnar ut i sanden, låga stänkkammar och lösa basaltstenar. I väggarna sitter [[emberheart_ore]] (oftast 4–10). Biomer: Scorched Barrens, desert, badlands (alla tre), savanna (alla tre), Ochre Badlands och Gypsum Flats; ett försök per 32×32 chunks, bara på torr, plan mark, aldrig nära byar, städer, stambyar, Ancient Oaks, Elkwight-ruiner eller Meteor Craters, och inte inom 400 block från 0,0. Syns på kartan (M) och webbkartan när man varit nära. Advancements Where the Earth Smoulders och Heart of the Fire.",
     "icon": "mechanical:emberheart_ore"
+  },
+  "fulgurite": {
+    "text": "Fulgurite: sand som blixten smält till grenigt svart glas med violett skimmer, i en skorpa av sintrade korn. Bildas när blixten slår ner i sand, röd sand eller grus **på natten** (klockan 13000–23000, inte bara mörk himmel): själva nedslaget, en rot 2–4 block ner med korta grenar och en stjärna av grenar i ytan, plus lite rök; runt ytan en ojämn ring av [[scorched_sand]] (eller [[scorched_red_sand]], [[scorched_gravel]]). En åskledare som står på sand leder ner blixten i sanden under. Naturlig blixt kräver regn, så öknar och badlands får den aldrig; där och på stränder ligger i stället gamla fulguriter (ungefär en per 32 chunks). Skorpan får färg efter marken (sand, röd sand eller grus; tre ådermönster per sort, slumpvis vridna). Bryts med hacka (sköra, går med handen). Ger 1–2 sand (röd sand eller grus om den smälts ur det) och 10 % chans till [[nightglass]] (Fortune 14/18/25 %); Silk Touch ger blocket. Advancement Glass of the Night Storm."
+  },
+  "scorched_sand": {
+    "text": "Scorched Sand: sand med en lätt, fläckig sotbränna som tonar ut mot kanterna. Ligger runt de smälta ytblocken i en [[fulgurite]]: varje block som rör glaset bränns tungt, mörkast mot glaset och avtonande bort från det, så ringen blir sammanhängande; längre ut glesa fläckar. Faller som sand och ger vanlig Sand (Silk Touch ger blocket)."
+  },
+  "scorched_red_sand": {
+    "text": "Scorched Red Sand: röd sand med en lätt sotbränna, runt en [[fulgurite]] i röd sand. Faller som sand och ger vanlig Red Sand (Silk Touch ger blocket)."
+  },
+  "scorched_gravel": {
+    "text": "Scorched Gravel: grus med sotfläckar, runt en [[fulgurite]] i grus. Faller som grus och ger vanligt Gravel (Silk Touch ger blocket)."
   }
 }

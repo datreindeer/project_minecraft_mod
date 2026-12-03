@@ -49,6 +49,7 @@ public final class Structures {
         FEATURE_TYPES.register("glacial_boulder", Boulder.GLACIAL::codec); // scripts/gen_world_biomes.py
         FEATURE_TYPES.register("cairn", () -> Cairn.CODEC);
         FEATURE_TYPES.register("balanced_rock", () -> BalancedRock.CODEC);
+        FEATURE_TYPES.register("fulgurite", () -> Fulgurite.Old.CODEC); // old fulgurites in desert and beach sand
         FEATURE_TYPES.register("rune_stone", () -> RuneStone.CODEC);
         FEATURE_TYPES.register("stone_head", () -> StoneHead.CODEC);
         FEATURE_TYPES.register("animal_carving", () -> AnimalCarving.CODEC);

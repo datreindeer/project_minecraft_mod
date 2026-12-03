@@ -1,0 +1,180 @@
+{
+  "variants": {
+    "facing=north,heavy=false": [
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 270
+      }
+    ],
+    "facing=north,heavy=true": [
+      {
+        "model": "mechanical:block/scorched_gravel_heavy",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_heavy_2",
+        "y": 0
+      }
+    ],
+    "facing=east,heavy=false": [
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 270
+      }
+    ],
+    "facing=east,heavy=true": [
+      {
+        "model": "mechanical:block/scorched_gravel_heavy",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_heavy_2",
+        "y": 90
+      }
+    ],
+    "facing=south,heavy=false": [
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 270
+      }
+    ],
+    "facing=south,heavy=true": [
+      {
+        "model": "mechanical:block/scorched_gravel_heavy",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_heavy_2",
+        "y": 180
+      }
+    ],
+    "facing=west,heavy=false": [
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_gravel",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 0
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_2",
+        "y": 270
+      }
+    ],
+    "facing=west,heavy=true": [
+      {
+        "model": "mechanical:block/scorched_gravel_heavy",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/scorched_gravel_heavy_2",
+        "y": 270
+      }
+    ]
+  }
+}

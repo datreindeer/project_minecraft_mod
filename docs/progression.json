@@ -1533,6 +1533,20 @@
           "sv": "I varm, torr mark (öken, badlands, savann, Scorched Barrens), långt från byar, öppnar sig ibland en **Ember Vent**: en rykande spricka med svärtad basaltmark runt omkring och lava längst ner. Kanten är glödande [[ember_crust]] som tänder eld på dig om du inte smyger. Ventilerna syns på kartan när du varit nära. I sprickans väggar sitter [[emberheart_ore]]: bryt den med en **Steel Pickaxe** (järn räcker inte, då faller inget ut) för en [[emberheart]], den enda källan till trollkarlarnas eldsten.",
           "en": "In hot, dry land (desert, badlands, savanna, the Scorched Barrens), far from villages, an **Ember Vent** now and then splits the ground: a smoking crack with blackened basalt round it and lava at the bottom. Its lip is glowing [[ember_crust]] that sets you alight unless you sneak. Vents show on the map once you have been near. [[emberheart_ore]] sits in the crack's walls: break it with a **Steel Pickaxe** (iron is not enough: nothing drops) for an [[emberheart]], the only source of the Wizards' fire stone."
         }
+      },
+      {
+        "title": {
+          "sv": "Fulgurite och Nightglass",
+          "en": "Fulgurite and Nightglass"
+        },
+        "items": [
+          "fulgurite",
+          "nightglass"
+        ],
+        "text": {
+          "sv": "Slår blixten ner i sand, röd sand eller grus **på natten** smälter den till [[fulgurite]]: grenigt svart glas med en rot ner i marken. En åskledare som står på sand leder ner blixten i sanden under. I öknar, badlands och på stränder ligger gamla fulguriter färdiga; leta efter en svart stjärna i sanden. Varje block ger sand och 10 % chans till [[nightglass]], mer med Fortune.",
+          "en": "When lightning strikes sand, red sand or gravel **at night** it fuses into [[fulgurite]]: branching black glass with a root down into the ground. A lightning rod standing on sand leads the bolt into the sand under it. In deserts, badlands and on beaches old fulgurites already lie in the sand; look for a black star in it. Each block gives sand and a 10 % chance of [[nightglass]], more with Fortune."
+        }
       }
     ]
   },

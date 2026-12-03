@@ -13,3 +13,4 @@ Meteor Craters: rare scorched bowls with a glassy Impactite rim out on open land
 Ember Enderman: a rare horned mini boss on Overworld nights; butcher it for an Uncut Seer's Eye (cut it on a Lapidary Wheel, no grit) and Superior Arcane Dust; the Runed Core now shimmers
 The Wizard Order's tasks reworked: Arcane Dust, Starfall Shards, a cut Seer's Eye and a Runed Core (rewards incl. the Atlas Charm), then join the Mage Guild for 20 gold; Wizards now sell only runes
 Ember Vents: smoking volcanic cracks in deserts, badlands, savannas and the Scorched Barrens, their glowing Ember Crust lip sets you alight unless you sneak; mine Emberheart Ore in their walls with a Steel Pickaxe for the Emberheart
+Fulgurite: lightning that strikes sand, red sand or gravel at night fuses it into branching black glass (a lightning rod on sand works too); old fulgurites lie in deserts, badlands and beaches. Break it for sand and sometimes Nightglass, which finally has a source

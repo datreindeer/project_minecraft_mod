@@ -1,0 +1,35 @@
+{
+  "parent": "mechanical:folklore/magic_gem",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:nightglass"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:nightglass"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.nightglass.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.nightglass.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

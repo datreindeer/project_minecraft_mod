@@ -1,0 +1,17 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#minecraft:is_badlands",
+      "#minecraft:is_beach",
+      [
+        "minecraft:desert",
+        "mechanical:gypsum_flats",
+        "mechanical:shingle_beach"
+      ]
+    ]
+  },
+  "features": "mechanical:fulgurite",
+  "step": "surface_structures"
+}
