@@ -58,10 +58,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
 import net.minecraft.world.level.material.MapColor;
@@ -118,8 +116,10 @@ public final class OakGrove {
 
     /**
      * The nearest Ancient Oak within {@code within} blocks of {@code pos}, or null. Looks at every placement region in reach
-     * (vanilla's locate stops at the first ring with a hit, which need not hold the nearest), checking a region's one
-     * candidate chunk the way /locate does (biome and terrain checks, without generating the chunk where it can).
+     * (vanilla's locate stops at the first ring with a hit, which need not hold the nearest) and asks the structure check
+     * about each region's one candidate chunk. That never generates a chunk: a generated one is read from its saved
+     * structure starts, an ungenerated one is answered by the oak's own placement test (biome, level dry ground) run on the
+     * noise alone; "chunk load needed" means that test passed, so the oak will stand there and it counts.
      */
     public static BlockPos nearestOak(ServerLevel level, BlockPos pos, int within) {
         Holder<Structure> oak = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(ANCIENT_OAK).orElse(null);
@@ -135,13 +135,7 @@ public final class OakGrove {
                     ChunkPos chunk = spread.getPotentialStructureChunk(state.getLevelSeed(), cx + dx * spread.spacing(), cz + dz * spread.spacing());
                     double ox = chunk.getMiddleBlockX() - pos.getX(), oz = chunk.getMiddleBlockZ() - pos.getZ(), d = ox * ox + oz * oz;
                     if (d >= bestD) continue;
-                    StructureCheckResult r = level.structureManager().checkStructurePresence(chunk, oak.value(), placement, false);
-                    if (r == StructureCheckResult.START_NOT_PRESENT) continue;
-                    if (r != StructureCheckResult.START_PRESENT) {
-                        StructureStart start = level.structureManager().getStartForStructure(oak.value(),
-                                level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS));
-                        if (start == null || !start.isValid()) continue;
-                    }
+                    if (level.structureManager().checkStructurePresence(chunk, oak.value(), placement, false) == StructureCheckResult.START_NOT_PRESENT) continue;
                     bestD = d;
                     best = new BlockPos(chunk.getMiddleBlockX(), pos.getY(), chunk.getMiddleBlockZ());
                 }
@@ -149,7 +143,22 @@ public final class OakGrove {
         return best;
     }
 
-    /** Why the acorn cannot be planted with its sprout at {@code at} (null: it can). */
+    /** The grove reaches about this far from its trunk (crown, roots, moss). */
+    static final int FOOTPRINT = 8;
+
+    /** Why {@code player} cannot plant the acorn with its sprout at {@code at} (null: they can). The cheap checks come first. */
+    static Component refusal(ServerLevel level, BlockPos at, Player player, ItemStack stack) {
+        if (!level.mayInteract(player, at) || !player.mayUseItemAt(at, Direction.UP, stack) || !com.mechanical.worldgen.SpawnMonument.canBuild(player)
+                && (com.mechanical.worldgen.SpawnMonument.isProtected(level, at.offset(-FOOTPRINT, 0, -FOOTPRINT))
+                || com.mechanical.worldgen.SpawnMonument.isProtected(level, at.offset(FOOTPRINT, 0, -FOOTPRINT))
+                || com.mechanical.worldgen.SpawnMonument.isProtected(level, at.offset(-FOOTPRINT, 0, FOOTPRINT))
+                || com.mechanical.worldgen.SpawnMonument.isProtected(level, at.offset(FOOTPRINT, 0, FOOTPRINT))
+                || com.mechanical.worldgen.SpawnMonument.isProtected(level, at)))
+            return Component.translatable("message.mechanical.mothers_acorn.protected");
+        return refusal(level, at);
+    }
+
+    /** Why the acorn cannot take root with its sprout at {@code at}, whoever plants it (null: it can). */
     static Component refusal(ServerLevel level, BlockPos at) {
         if (level.dimension() != Level.OVERWORLD) return Component.translatable("message.mechanical.mothers_acorn.world");
         if (!level.getBlockState(at.below()).is(BlockTags.SUBSTRATE_OVERWORLD)) return Component.translatable("message.mechanical.mothers_acorn.soil");
@@ -190,8 +199,10 @@ public final class OakGrove {
             Player player = context.getPlayer();
             if (player == null || context.getClickedFace() != Direction.UP) return InteractionResult.PASS;
             BlockPos at = context.getClickedPos().above();
+            if (player.getCooldowns().isOnCooldown(context.getItemInHand())) return InteractionResult.FAIL;
             if (!(context.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
-            Component no = refusal(level, at);
+            player.getCooldowns().addCooldown(context.getItemInHand(), 40); // the oak search is not free: one try every 2 s
+            Component no = refusal(level, at, player, context.getItemInHand());
             if (no != null) {
                 player.sendSystemMessage(no.copy().withStyle(ChatFormatting.GOLD));
                 return InteractionResult.FAIL;
@@ -411,6 +422,7 @@ public final class OakGrove {
 
     static void place(ServerLevel level, GroveShape shape) {
         int footY = shape.foot.getY();
+        for (Map<BlockPos, BlockState> layer : shape.layers) layer.keySet().removeIf(p -> com.mechanical.worldgen.SpawnMonument.isProtected(level, p));
         for (Map.Entry<BlockPos, BlockState> e : shape.layers.get(GroveShape.SOLID).entrySet())
             if (woodFits(level.getBlockState(e.getKey()), e.getKey(), footY)) level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_CLIENTS);
         for (Map.Entry<BlockPos, BlockState> e : shape.layers.get(GroveShape.LEAF).entrySet()) {

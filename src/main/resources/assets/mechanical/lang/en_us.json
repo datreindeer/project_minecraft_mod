@@ -7530,5 +7530,6 @@
   "message.mechanical.sacred_grove.grown_quest": "Your sacred grove at %s, %s has fully grown. Return to the Keeper of the Oak.",
   "message.mechanical.verdant_staff.empty": "The staff's green is spent. Let it rest a night on an Offering Altar.",
   "tooltip.mechanical.verdant_staff.charges": "Charges: %s / %s",
-  "tooltip.mechanical.verdant_staff.rest": "Rests to full overnight on an Offering Altar"
+  "tooltip.mechanical.verdant_staff.rest": "Rests to full overnight on an Offering Altar",
+  "message.mechanical.mothers_acorn.protected": "You may not plant the acorn here: this ground is protected."
 }

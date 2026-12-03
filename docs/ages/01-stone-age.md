@@ -2134,15 +2134,16 @@ medlemmar; belöningen går till den som lämnar in det sista):
   Lyser (ljus 9) i handen. Hålls upprätt som Elder's Staff. Senare: en uppgradering hos Mage Guild (fler laddningar).
 - **Mother's Acorn** (episk, glödande ekollon): craftas formlöst av **Ancient Amber + Animal Heart + Elkwight Bone +
   Spirit Bloom**. Högerklicka ovansidan av gräs, jord eller mossa för att plantera den. Den slår bara rot i Overworld,
-  med fri himmel ovanför, och **minst 1000 block (vågrätt) från varje Ancient Oak**; annars säger den varför (och hur
-  nära eken står).
+  med fri himmel ovanför, där spelaren får bygga (inte på World Spawns skyddade mark), och **minst 1000 block (vågrätt)
+  från varje Ancient Oak**; annars säger den varför (och hur nära eken står). 2 s mellan försöken.
 - **Sacred Grove Sapling**: det planterade ekollonet. Växer efter kalendern (världsklockan räknat från planteringen, så
   den växer även när chunken är olastad och sömn påskyndar): ett **skott** ur det kluvna ekollonet, efter ~0,6 dag en
-  **sapling**, efter 1,5 dag ett **ungt träd** (smal stam med tre kvistiga grenar och lövtofsar, dess fot en lysande
-  runstam) och efter **3 dagar** en **liten helig lund**: en egen runek, Ancient Oaks lillasyskon, ungefär 12–13 block
-  hög och 9–11 bred, med tre block bred stam och små rotfötter, lutande, runbark i spiral, 4–5 välvda grenar som delar
-  sig i kvistar och lövkuddar, rötter som välver sig över marken, glow berries, glow lichen och en spore blossom, och
-  runt foten mossa och podzol med Glow Moss, Glowcaps vid rötterna och 4–6 Spirit Blooms. Lunden byggs aldrig över
+  **sapling**, efter 1,5 dag ett **ungt träd** (dess fot en lysande runstam) och efter **3 dagar** en **liten helig lund**: en egen runek, Ancient Oaks lillasyskon, ungefär 12–13 block
+  hög och 10–13 bred, med tre block bred stam och små rotfötter, lutande, runbark i spiral, 3–4 grova grenar som löper
+  ut under kronan och bär var sin lövklump (med himmel emellan, hängande kanter och glesare undersida) plus en mindre
+  topp, rötter som välver sig över marken, glow berries, glow lichen och en spore blossom, och runt foten mjuka
+  mossfläckar (mossa och lite rooted dirt, moss carpet som kryper ut i gräset) med Glow Moss, Glowcaps vid rötterna och
+  4–6 Spirit Blooms. Det unga trädet har en utsvängd fot, 2–3 korta grenar och en liten rund krona. Lunden byggs aldrig över
   spelarens byggen (bara luft, växter och löv byts ut) och har inget Ekens folk. Skott och sapling går att bryta
   (ger ekollonet tillbaka); det unga trädets fot och den färdiga eken är obrytbara som Ancient Oak. När lunden är färdig
   räknas planterarens stams uppdrag *A New Grove* (Task PLANT) som klart och hämtas ut hos Keepern.

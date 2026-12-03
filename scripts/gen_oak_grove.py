@@ -148,6 +148,7 @@ LANG = {
     "item.mechanical.mothers_acorn.lore": "Plant it at least %s blocks from every Ancient Oak",
     "block.mechanical.sacred_grove_sapling": "Sacred Grove Sapling",
     "message.mechanical.mothers_acorn.world": "The acorn will only take root in the Overworld.",
+    "message.mechanical.mothers_acorn.protected": "You may not plant the acorn here: this ground is protected.",
     "message.mechanical.mothers_acorn.soil": "The acorn needs grass, dirt or moss to take root.",
     "message.mechanical.mothers_acorn.room": "The acorn needs open sky above it to grow into a grove.",
     "message.mechanical.mothers_acorn.too_close": "An Ancient Oak stands only about %s blocks away. The Mother's Acorn must grow at least %s blocks from every Ancient Oak.",

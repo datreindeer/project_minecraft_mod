@@ -44,7 +44,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * dusk, or checked while it is still night, is not.</li>
  * <li>grove_grows: a planted acorn becomes a young tree, then (from its planting time, on its own tick) the full grove: rune
  * foot, a tall trunk, leaves, glow plants, a cobblestone pillar in its way untouched; a PLANT quest is then done and claimed.</li>
- * <li>grove_refused: no planting on stone, under a roof, or within 1000 blocks of an Ancient Oak.</li>
+ * <li>grove_refused: no planting on stone, under a roof, within 1000 blocks of an Ancient Oak, or on the spawn monument's ground.</li>
  * </ul>
  */
 @EventBusSubscriber(modid = MODID)
@@ -191,6 +191,16 @@ public final class OakGroveTest {
         h.assertTrue(OakGrove.refusal(level, h.absolutePos(new BlockPos(4, 1, 4))) != null, "not on stone");
         h.setBlock(new BlockPos(8, 6, 8), Blocks.OAK_PLANKS.defaultBlockState());
         h.assertTrue(OakGrove.refusal(level, h.absolutePos(new BlockPos(8, 1, 8))) != null, "not under a roof");
+        BlockPos open = h.absolutePos(new BlockPos(12, 1, 12));
+        Player p = h.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack acorn = new ItemStack(OakGrove.MOTHERS_ACORN.get());
+        BlockPos old = com.mechanical.worldgen.SpawnMonument.centre(level);
+        try {
+            com.mechanical.worldgen.SpawnMonument.setCentreForTest(level, open.offset(20, 0, 0)); // its ground reaches over the grove's footprint
+            h.assertTrue(OakGrove.refusal(level, open, p, acorn) != null, "not on the spawn monument's protected ground");
+        } finally {
+            com.mechanical.worldgen.SpawnMonument.setCentreForTest(level, old);
+        }
         h.succeed();
     }
 }

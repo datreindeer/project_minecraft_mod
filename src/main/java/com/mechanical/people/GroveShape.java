@@ -81,26 +81,32 @@ final class GroveShape {
         ph1 = rnd.nextDouble() * 6.3;
         ph2 = rnd.nextDouble() * 6.3;
         fork = young ? 4 : 5 + rnd.nextInt(2);
-        limbReach = young ? 1.9 : 4.3;
-        branchReach = young ? 2.2 : 4.6;
-        leafReach = young ? 3.2 : 5.8;
+        limbReach = young ? 2.0 : 4.7;
+        branchReach = young ? 2.4 : 5.2;
+        leafReach = young ? 3.6 : 6.8;
 
         trunk();
         if (young) {
+            // three short limbs with small round tufts, and a round crown of its own on the top of the trunk
+            int limbs = 2 + rnd.nextInt(2);
             double lb = rnd.nextDouble() * Math.PI * 2;
-            for (int i = 0; i < 3; i++)
-                limb(lb + i * Math.PI * 2 / 3 + (rnd.nextDouble() - 0.5) * 0.6, Math.toRadians(35 + rnd.nextInt(20)), 3 + rnd.nextInt(2),
-                        1.9 + rnd.nextDouble() * 0.6);
-            limb(leanDir, Math.toRadians(78), fork, 2.2);
+            for (int i = 0; i < limbs; i++)
+                limb(lb + i * Math.PI * 2 / limbs + (rnd.nextDouble() - 0.5) * 0.6, Math.toRadians(28 + rnd.nextInt(18)), 2 + rnd.nextInt(2),
+                        2.2 + rnd.nextDouble() * 0.6, 1.5 + rnd.nextDouble() * 0.3);
+            Vec3 top = centre(fork);
+            cluster(new Vec3(top.x, top.y + 0.9, top.z), 1.9 + rnd.nextDouble() * 0.3, 0.8);
         } else {
             for (double a : roots) root(centre(0).x, centre(0).z, a, 3.4 + rnd.nextDouble() * 1.8, true);
-            int limbs = 4 + rnd.nextInt(2);
+            // three (sometimes four) big limbs, each carrying its own lobe of the crown with sky between the lobes,
+            // and a smaller top lobe on the leader
+            int limbs = rnd.nextInt(3) == 0 ? 4 : 3;
             double lb = rnd.nextDouble() * Math.PI * 2;
             for (int i = 0; i < limbs; i++) {
-                double az = lb + i * Math.PI * 2 / limbs + (rnd.nextDouble() - 0.5) * 0.8;
-                limb(az, Math.toRadians(30 + rnd.nextInt(22)), fork - 2 + rnd.nextInt(3), 4.8 + rnd.nextDouble() * 1.8);
+                double az = lb + i * Math.PI * 2 / limbs + (rnd.nextDouble() - 0.5) * 0.5;
+                limb(az, Math.toRadians(20 + rnd.nextInt(16)), fork - 2 + rnd.nextInt(2), 5.4 + rnd.nextDouble() * 1.2,
+                        (limbs == 4 ? 2.4 : 2.7) + rnd.nextDouble() * 0.4);
             }
-            limb(leanDir + (rnd.nextDouble() - 0.5), Math.toRadians(70 + rnd.nextInt(12)), fork + 1, 3.6 + rnd.nextDouble() * 0.7);
+            limb(leanDir + (rnd.nextDouble() - 0.5), Math.toRadians(74 + rnd.nextInt(10)), fork + 1, 2.6 + rnd.nextDouble() * 0.6, 2.1 + rnd.nextDouble() * 0.3);
         }
         emit();
     }
@@ -111,6 +117,11 @@ final class GroveShape {
 
     private boolean isTree(BlockPos p) {
         return trunk.contains(p) || wood.containsKey(p);
+    }
+
+    /** Trunk or a full log: something a log's end face would be hidden against (a thin branch or twig does not hide it). */
+    private boolean fullWood(BlockPos p) {
+        return trunk.contains(p) || Integer.valueOf(LOG).equals(wood.get(p));
     }
 
     private static double hash(BlockPos p, int salt) {
@@ -126,7 +137,11 @@ final class GroveShape {
     }
 
     private double radius(int y, double th) {
-        if (young) return 0.3;
+        if (young) {
+            double flare = 0;
+            for (double a : roots) flare = Math.max(flare, Math.pow(Math.max(0, Math.cos(th - a)), 8) * (y == 0 ? 1.1 : y == 1 ? 0.45 : 0));
+            return 0.3 + flare;
+        }
         double base = y <= fork ? 1.72 - 0.95 * Math.pow((double) y / fork, 0.75) : 0.45;
         double r = base * (1 + 0.08 * Math.sin(3 * th + ph1) + 0.05 * Math.sin(5 * th + ph2));
         double flare = 0;
@@ -135,7 +150,7 @@ final class GroveShape {
     }
 
     private void trunk() {
-        for (int y = 0; y <= fork + 1; y++) {
+        for (int y = 0; y <= (young ? fork : fork + 1); y++) {
             Vec3 c = centre(y);
             trunk.add(BlockPos.containing(c.x, g + y, c.z)); // never thinner than one block
             for (int dx = -5; dx <= 5; dx++)
@@ -172,8 +187,11 @@ final class GroveShape {
 
     // ---- crown ----
 
-    /** A limb: log at the trunk, arching out and drooping a little, forking once into a branch, twigs and leaves at the end. */
-    private void limb(double az, double elev, int ys, double len) {
+    /**
+     * A limb: thick log where it leaves the trunk, arching out low under the crown and drooping a little, forking once
+     * into a short side branch; at its end twigs and a lobe of leaves ({@code lobe} across, its edges hanging).
+     */
+    private void limb(double az, double elev, int ys, double len, double lobe) {
         Vec3 c0 = centre(ys);
         double rs = young ? 0 : Math.max(0, radius(Math.min(ys, fork), az) - 0.6);
         Vec3 a = c0.add(Math.cos(az) * rs, 0, Math.sin(az) * rs);
@@ -184,34 +202,45 @@ final class GroveShape {
         for (double s = 0.04; s <= 1.0001; s += 0.04) {
             Vec3 p = bez(a, b, c, s);
             Vec3 t = bez(a, b, c, Math.min(1, s + 0.04)).subtract(p);
-            int lvl = young ? (s < 0.4 ? BRANCH : TWIG) : s < 0.45 ? LOG : BRANCH;
+            int lvl = young ? (s < 0.5 ? LOG : s < 0.8 ? BRANCH : TWIG) : s < 0.55 ? LOG : BRANCH;
             prev = step(prev, BlockPos.containing(p), lvl, axisOf(t));
-            if (!young && !forked && s >= 0.5) {
+            if (!young && s < 0.2) stamp(p, 0.8, axisOf(t)); // a strong collar where it leaves the trunk
+            if (!young && !forked && s >= 0.55) {
                 forked = true;
                 double taz = Math.atan2(t.z, t.x), tel = Math.atan2(t.y, Math.hypot(t.x, t.z));
-                branch(prev, p, taz + (rnd.nextBoolean() ? 1 : -1) * (0.6 + rnd.nextDouble() * 0.4), tel + 0.2, 2.2 + rnd.nextDouble() * 0.8);
+                branch(prev, p, taz + (rnd.nextBoolean() ? 1 : -1) * (0.4 + rnd.nextDouble() * 0.25), tel + 0.25, 2.0 + rnd.nextDouble() * 0.6);
             }
         }
         if (young) {
-            cluster(c.add(0, 0.6, 0), 1.4 + rnd.nextDouble() * 0.4);
+            cluster(c.add(0, 0.5, 0), lobe, 0.75);
             return;
         }
-        for (int k = -1; k <= 1; k += 2) twig(prev, c, az + k * (0.45 + rnd.nextDouble() * 0.3), 0.3, 1.4 + rnd.nextDouble() * 0.8);
-        cluster(c.add(0, 0.9, 0), 2.4 + rnd.nextDouble() * 0.4);
+        for (int k = -1; k <= 1; k += 2) twig(prev, c, az + k * (0.4 + rnd.nextDouble() * 0.25), 0.35, 1.3 + rnd.nextDouble() * 0.6);
+        cluster(c.add(0, 1.0, 0), lobe, 0.62);
+    }
+
+    private void stamp(Vec3 p, double r, Direction.Axis ax) {
+        int ri = (int) Math.ceil(r);
+        for (int dx = -ri; dx <= ri; dx++)
+            for (int dy = -ri; dy <= ri; dy++)
+                for (int dz = -ri; dz <= ri; dz++) {
+                    BlockPos q = BlockPos.containing(p.x + dx, p.y + dy, p.z + dz);
+                    if (Vec3.atCenterOf(q).distanceTo(p) <= r) addWood(q, LOG, ax);
+                }
     }
 
     private void branch(BlockPos from, Vec3 p0, double az, double elev, double len) {
         Vec3 end = clamp(p0.add(dir(az, elev).scale(len)), branchReach);
         BlockPos prev = from;
         for (double s = 0.1; s <= 1.0001; s += 0.1) prev = step(prev, BlockPos.containing(p0.lerp(end, s)), s < 0.6 ? BRANCH : TWIG, axisOf(end.subtract(p0)));
-        cluster(end.add(0, 0.7, 0), 2.0 + rnd.nextDouble() * 0.4);
+        cluster(end.add(0, 0.7, 0), 1.6 + rnd.nextDouble() * 0.3, 0.6);
     }
 
     private void twig(BlockPos from, Vec3 p0, double az, double elev, double len) {
         Vec3 end = clamp(p0.add(dir(az, elev).scale(len)), branchReach + 0.5);
         BlockPos prev = from;
         for (double s = 0.15; s <= 1.0001; s += 0.15) prev = step(prev, BlockPos.containing(p0.lerp(end, s)), TWIG, null);
-        cluster(end.add(0, 0.7, 0), 1.9 + rnd.nextDouble() * 0.4);
+        cluster(end.add(0, 0.7, 0), 1.5 + rnd.nextDouble() * 0.3, 0.6);
     }
 
     private static Direction.Axis axisOf(Vec3 t) {
@@ -264,18 +293,33 @@ final class GroveShape {
         return cur;
     }
 
-    /** A flattened, lumpy cushion of leaves. */
-    private void cluster(Vec3 c, double r) {
-        double ry = r * 0.55;
+    /**
+     * A lumpy cushion of leaves: domed on top ({@code squash} of its width high), flatter underneath so the limbs show
+     * from below, and round its rim leaves hanging a block or two lower.
+     */
+    private void cluster(Vec3 c, double r, double squash) {
+        double up = r * squash, down = r * squash * 0.6;
         int ri = (int) Math.ceil(r);
+        Set<BlockPos> mine = new HashSet<>();
         for (int dx = -ri; dx <= ri; dx++)
             for (int dy = -ri; dy <= ri; dy++)
                 for (int dz = -ri; dz <= ri; dz++) {
                     BlockPos q = BlockPos.containing(c.x + dx, c.y + dy, c.z + dz);
                     Vec3 o = Vec3.atCenterOf(q).subtract(c);
+                    double ry = o.y > 0 ? up : down;
                     double v = (o.x * o.x + o.z * o.z) / (r * r) + o.y * o.y / (ry * ry);
-                    if (v < 1 - 0.32 * hash(q, 1) && Math.hypot(q.getX() + 0.5 - x0 - 0.5, q.getZ() + 0.5 - z0 - 0.5) <= leafReach) leaves.add(q);
+                    if (v < 1 - 0.32 * hash(q, 1) && Math.hypot(q.getX() - x0, q.getZ() - z0) <= leafReach) mine.add(q);
                 }
+        Set<BlockPos> hang = new HashSet<>();
+        for (BlockPos q : mine) {
+            if (mine.contains(q.below())) continue;
+            double rim = Math.hypot(q.getX() + 0.5 - c.x, q.getZ() + 0.5 - c.z) / r;
+            if (rim < 0.55) continue;
+            if (hash(q, 2) < 0.5) hang.add(q.below());
+            if (hash(q, 4) < 0.18) hang.add(q.below(2));
+        }
+        leaves.addAll(mine);
+        for (BlockPos q : hang) if (hang.contains(q.above()) || mine.contains(q.above())) leaves.add(q);
     }
 
     // ---- turning it into block placements ----
@@ -311,8 +355,8 @@ final class GroveShape {
             if (e.getValue() == LOG) {
                 Direction.Axis ax = axis.getOrDefault(p, Direction.Axis.Y);
                 // a log whose run stops here would show its rings at a limb or root tip: bark all round instead
-                boolean open = !isTree(p.relative(Direction.fromAxisAndDirection(ax, Direction.AxisDirection.POSITIVE)))
-                        || !isTree(p.relative(Direction.fromAxisAndDirection(ax, Direction.AxisDirection.NEGATIVE)));
+                boolean open = !fullWood(p.relative(Direction.fromAxisAndDirection(ax, Direction.AxisDirection.POSITIVE)))
+                        || !fullWood(p.relative(Direction.fromAxisAndDirection(ax, Direction.AxisDirection.NEGATIVE)));
                 solid.put(p, (open ? bark : hash(p, 3) < 0.06 ? rune : AncientOak.LOG.get().defaultBlockState()).setValue(RotatedPillarBlock.AXIS, ax));
                 continue;
             }
@@ -374,7 +418,7 @@ final class GroveShape {
             if (p.getY() - g > 4) continue;
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 BlockPos n = p.relative(d);
-                if (!isTree(n) && hash(n, 15 + d.ordinal()) < 0.07)
+                if (!isTree(n) && hash(n, 15 + d.ordinal()) < 0.035)
                     decor.put(n, Blocks.GLOW_LICHEN.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(d.getOpposite()), true));
             }
         }
@@ -393,6 +437,13 @@ final class GroveShape {
             double a = rnd.nextDouble() * Math.PI * 2, d = 2.8 + rnd.nextDouble() * 2.2;
             patches.add(new double[] {x0 + 0.5 + Math.cos(a) * d, z0 + 0.5 + Math.sin(a) * d, 1.1 + rnd.nextDouble() * 0.7});
         }
+        // soft moss: a blob round the foot and two or three running out along the roots
+        List<double[]> mossBlobs = new ArrayList<>();
+        mossBlobs.add(new double[] {centre(0).x, centre(0).z, 2.6 + rnd.nextDouble() * 0.6});
+        for (int i = 0, n = 2 + rnd.nextInt(2); i < n; i++) {
+            double a = roots[i] + (rnd.nextDouble() - 0.5) * 0.6, d = 2.4 + rnd.nextDouble() * 1.6;
+            mossBlobs.add(new double[] {x0 + 0.5 + Math.cos(a) * d, z0 + 0.5 + Math.sin(a) * d, 1.4 + rnd.nextDouble() * 0.9});
+        }
         BlockState glowcap = AncientOak.GLOWCAP.get().defaultBlockState(), bloom = AncientOak.SPIRIT_BLOOM.get().defaultBlockState();
         List<BlockPos> spots = new ArrayList<>();
         for (int dx = -8; dx <= 8; dx++)
@@ -402,13 +453,18 @@ final class GroveShape {
                 BlockPos top = new BlockPos(x, ground(x, z), z);
                 double rim = 6.2 + 1.1 * Math.sin(3 * th + cp1) + 0.7 * Math.sin(2 * th + cp2);
                 if (d > rim || d > rim - 1 && hash(top, 36) < 0.5) continue;
-                double h = hash(top, 31);
+                double h = hash(top, 31), moss = 0;
+                for (double[] m : mossBlobs) moss = Math.max(moss, 1 - Math.hypot(x + 0.5 - m[0], z + 0.5 - m[1]) / m[2]);
+                moss += (hash(top, 37) - 0.5) * 0.35; // a ragged edge
+                boolean mossy = moss > 0;
                 if (!isTree(top.below())) {
-                    if (d < 2.6) ground.put(top.below(), (h < 0.45 ? Blocks.MOSS_BLOCK : h < 0.8 ? Blocks.PODZOL : Blocks.ROOTED_DIRT).defaultBlockState());
-                    else if (h < 0.2) ground.put(top.below(), Blocks.MOSS_BLOCK.defaultBlockState());
-                    else if (h < 0.28 && d < 4.5) ground.put(top.below(), Blocks.PODZOL.defaultBlockState());
+                    if (mossy) ground.put(top.below(), (d < 1.9 && h < 0.3 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK).defaultBlockState());
                 }
                 if (isTree(top) || decor.containsKey(top) || layers.get(LEAF).containsKey(top)) continue;
+                if (!mossy && moss > -0.3 && hash(top, 40) < 0.45) { // moss carpet creeping out over the grass
+                    decor.put(top, Blocks.MOSS_CARPET.defaultBlockState());
+                    continue;
+                }
                 boolean inPatch = false;
                 for (double[] pa : patches) inPatch |= Math.hypot(x + 0.5 - pa[0], z + 0.5 - pa[1]) < pa[2] * (0.8 + hash(top, 38) * 0.4);
                 if (inPatch) {
@@ -425,7 +481,7 @@ final class GroveShape {
                 double k = hash(top, 33) * 100;
                 if (k < 14) decor.put(top, Blocks.SHORT_GRASS.defaultBlockState());
                 else if (k < 25) decor.put(top, Blocks.FERN.defaultBlockState());
-                else if (k < 32 && d < 4.5) decor.put(top, Blocks.MOSS_CARPET.defaultBlockState());
+                else if (k < 30 && mossy) decor.put(top, Blocks.MOSS_CARPET.defaultBlockState());
                 else if (k < 34.5) decor.put(top, Blocks.LILY_OF_THE_VALLEY.defaultBlockState());
             }
         // Spirit Blooms: four to six, at least 2.5 apart, between the trunk and the rim
