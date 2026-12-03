@@ -231,29 +231,23 @@ final class RoadPlanner {
         return Trails.mix(Math.min(a, b)) * 31 + Math.max(a, b);
     }
 
-    /**
-     * Road heights along a line of samples one block apart, never steeper than {@link #GRADE}: between the lowest and the
-     * highest such profile that stays below and above {@code target} ({@link #FILL} of the way up: more bank than cut), then pulled to
-     * the pins (index, height: where the road must meet a gate, a bridge deck or another road). Returned in half blocks;
-     * over any 4 samples it changes by at most 2 (one block).
-     */
     /** Where between the all-cut (0) and all-bank (1) profiles a road runs; both keep the grade, so any blend does too. */
     static final float FILL = 0.9F;
     /**
-     * Next to a pin (a gate, a bridge deck, another road) a road may climb this steeply for {@link #NEAR} samples: half a
-     * block a block, a ramp of slabs, so it gets up to the land beside a gate instead of running in a cut below it.
+     * The steepest a laid road climbs: half a block a block, a ramp of slabs, so it follows the land instead of running in
+     * a cut below it. The search still aims at gentler ways ({@link #GRADE}).
      */
     static final float STEEP = 0.5F;
-    static final int NEAR = 16;
 
-    /** How far a road can climb or drop over {@code d} samples from a pin. */
-    static float reach(int d) {
-        return STEEP * Math.min(d, NEAR) + (float) GRADE * Math.max(0, d - NEAR);
-    }
-
+    /**
+     * Road heights along a line of samples one block apart, never steeper than {@link #STEEP}: between the lowest and the
+     * highest such profile that stays below and above {@code target} ({@link #FILL} of the way up: more bank than cut), then pulled to
+     * the pins (index, height: where the road must meet a gate, a bridge deck or another road). Returned in half blocks;
+     * over any 4 samples it changes by at most 4 (two blocks).
+     */
     static int[] profile(float[] target, int[] pinAt, float[] pinY) {
         int n = target.length;
-        float step = (float) GRADE;
+        float step = STEEP;
         float[] low = target.clone(), high = target.clone();
         for (int i = 1; i < n; i++) {
             low[i] = Math.min(low[i], low[i - 1] + step);
@@ -268,7 +262,7 @@ final class RoadPlanner {
             float v = low[i] + FILL * (high[i] - low[i]); // rather over the land on a low bank than dug into it
             float floor = -1e9F, ceil = 1e9F;
             for (int k = 0; k < pinAt.length; k++) {
-                float reach = reach(Math.abs(i - pinAt[k]));
+                float reach = STEEP * Math.abs(i - pinAt[k]);
                 floor = Math.max(floor, pinY[k] - reach);
                 ceil = Math.min(ceil, pinY[k] + reach);
             }

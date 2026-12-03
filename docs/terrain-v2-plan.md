@@ -35,6 +35,7 @@ En gemensam ruttplanerare för världsstigar, stammarnas vägar och framtida må
   av sig själva.
 - **Kostnad:** vägen undviker att skära tvärs i en brant sidosluttning, följer gärna dalar och pass och korsar vatten
   där det är smalt.
+- **Lutning (v0.328.1):** den lagda vägen får klättra upp till 1 på 2 (halvblock) för att följa marken; sökningen siktar fortfarande på flackare vägar.
 - **Höjdprofil:** jämnas ut efteråt, med skärning och utfyllnad på högst 3 block. Skärningar får släntade sidor och
   utfyllnader en stödkant av natursten.
 - **Går det inte:** en liten sidostig byggs inte om den kräver mer än 1,8 gånger fågelvägen. En huvudväg byggs alltid
