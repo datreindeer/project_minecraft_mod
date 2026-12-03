@@ -78,6 +78,8 @@
     "MinecraftServerStatusMixin",
     "ClientboundStatusResponsePacketMixin",
     "PortalProcessorMixin",
-    "EndermanParticlesMixin"
+    "EndermanParticlesMixin",
+    "MobCategoryMixin",
+    "DedicatedServerPropertiesMixin"
   ]
 }

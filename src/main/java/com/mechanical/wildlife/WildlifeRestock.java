@@ -41,7 +41,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * Game comes back: animals are only placed when a chunk is made, so hunted-out land would stay empty. Every 15 s, for each
- * player, a spot 48-96 blocks away is looked at; if its 128x128 area hasn't been restocked for {@link #RESTOCK_DAYS} days
+ * player, a spot 48-96 blocks away is looked at; if its 128x128 area hasn't been restocked for {@link com.mechanical.AnimalSettings#restockDays} days
  * (or never, so an old world's explored land fills up too) and few animals live there, one group walks in, out of sight.
  * The group is picked from the biome's spawn lists (creatures, plus our own water animals), preferring species with no living
  * member in the area, so species added in a newer version reach old worlds. When the mod's set of species changes, every
@@ -50,7 +50,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class WildlifeRestock extends SavedData {
-    static final int RESTOCK_DAYS = 3, CHECK_TICKS = 300, SPARSE = 3, AREA = 128;
+    static final int CHECK_TICKS = 300, AREA = 128;
     /** Saved in the same map as the areas: a hash of the mod's species, so a changed set makes every area due once. */
     private static final String SPECIES_KEY = "#species";
     private static final List<MobCategory> CATEGORIES = List.of(MobCategory.CREATURE, MobCategory.WATER_CREATURE, MobCategory.WATER_AMBIENT);
@@ -66,11 +66,11 @@ public final class WildlifeRestock extends SavedData {
         this.stocked = stocked;
     }
 
-    /** Is the area due (never stocked, or not for RESTOCK_DAYS)? If so it counts as stocked now. */
+    /** Is the area due (never stocked, or not for restockDays)? If so it counts as stocked now. */
     boolean due(BlockPos pos, long now) {
         String key = Math.floorDiv(pos.getX(), AREA) + "," + Math.floorDiv(pos.getZ(), AREA);
         Long last = stocked.get(key);
-        if (last != null && now - last < RESTOCK_DAYS * (long) Calendar.DAY) return false;
+        if (last != null && now - last < com.mechanical.AnimalSettings.restockDays * (long) Calendar.DAY) return false;
         stocked.put(key, now);
         setDirty();
         return true;
@@ -112,7 +112,7 @@ public final class WildlifeRestock extends SavedData {
             double angle = random.nextDouble() * Math.PI * 2, dist = 48 + random.nextInt(48);
             BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     BlockPos.containing(player.getX() + Math.cos(angle) * dist, 0, player.getZ() + Math.sin(angle) * dist));
-            if (!level.isLoaded(at) || level.getEntitiesOfClass(Animal.class, new AABB(at).inflate(48)).size() >= SPARSE) continue;
+            if (!level.isLoaded(at) || level.getEntitiesOfClass(Animal.class, new AABB(at).inflate(48)).size() >= com.mechanical.AnimalSettings.restockMinAnimals) continue;
             // winter: half the due areas get nothing (less game; stock food before the cold)
             if (data.due(at, level.getGameTime()) && !(com.mechanical.WinterAnimals.winter(level) && random.nextBoolean())) spawnGroup(level, at, random);
         }
