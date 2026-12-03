@@ -1,0 +1,78 @@
+package com.mechanical.worldgen.region;
+
+/**
+ * One region of the region engine: a {@link #SIZE}-block square on a grid of {@link #CELL}-block cells, with every field
+ * the world needs there (docs/region-engine-plan.md "Grunden: regionkartan"). Erosion runs over the region plus a
+ * {@link #ERODE}-cell margin so droplets near the edge behave; a {@link #BAND}-cell strip of that margin is kept, and
+ * {@link RegionEngine} cross-fades neighbouring regions over it, so nothing shows at region borders.
+ */
+final class RegionMap {
+    static final int SIZE = 2048, CELL = 8, N = SIZE / CELL;
+    /** Kept margin (cells) on each side: the cross-fade band plus one cell for interpolation. */
+    static final int BAND = 16, KEEP = BAND + 1, W = N + 2 * KEEP;
+    /** Erosion margin (cells) on each side: more than a droplet's life past the kept band, so the band erodes the same
+     *  in this region and in its neighbour, and the cross-fade has nothing to hide. */
+    static final int ERODE = 64, EW = N + 2 * ERODE;
+    /** Droplets per cell of the eroded area. */
+    static double dropsPerCell = Double.parseDouble(System.getProperty("drops", "1.5"));
+
+    final int rx, rz;
+    /** Stored fields, W x W, row-major (index z * W + x); cell (0, 0) sits at block (originX, originZ). */
+    final float[] height = new float[W * W], mountain = new float[W * W], coast = new float[W * W],
+            hills = new float[W * W], temperature = new float[W * W], humidity = new float[W * W];
+    final int originX, originZ;
+
+    RegionMap(WorldShape shape, long seed, int rx, int rz) {
+        this(shape, seed, rx, rz, dropsPerCell);
+    }
+
+    RegionMap(WorldShape shape, long seed, int rx, int rz, double drops) {
+        this.rx = rx;
+        this.rz = rz;
+        originX = rx * SIZE - KEEP * CELL;
+        originZ = rz * SIZE - KEEP * CELL;
+        int ex0 = rx * SIZE - ERODE * CELL, ez0 = rz * SIZE - ERODE * CELL;
+        float[] h = new float[EW * EW], cut = new float[EW * EW];
+        WorldShape.Sample s = new WorldShape.Sample();
+        int off = ERODE - KEEP;
+        for (int z = 0; z < EW; z++) {
+            for (int x = 0; x < EW; x++) {
+                shape.sample(ex0 + x * CELL, ez0 + z * CELL, s);
+                h[z * EW + x] = (float) (s.height / CELL);
+                // how deep erosion may cut here (blocks): a little in the lowland, deep gullies in the mountains
+                cut[z * EW + x] = (float) ((1 + 5 * s.hills * s.hills + 45 * s.mountain) / CELL);
+                int kx = x - off, kz = z - off;
+                if (kx >= 0 && kz >= 0 && kx < W && kz < W) {
+                    int k = kz * W + kx;
+                    mountain[k] = (float) s.mountain;
+                    coast[k] = (float) s.coast;
+                    hills[k] = (float) s.hills;
+                    temperature[k] = (float) s.temperature;
+                    humidity[k] = (float) s.humidity;
+                }
+            }
+        }
+        long regionSeed = Simplex.mix(seed ^ Simplex.mix(rx * 0x632BE59BD9B4E019L + rz * 0x9E3779B97F4A7C15L));
+        float[] pre = h.clone();
+        Erosion.run(h, EW, (int) (EW * EW * drops), regionSeed);
+        float sea = (WorldShape.SEA + 1f) / CELL;
+        for (int i = 0; i < h.length; i++) {
+            float floor = pre[i] - cut[i];
+            if (pre[i] > sea) floor = Math.max(floor, Math.min(pre[i], sea)); // no puddles dug below the sea in dry land
+            h[i] = Math.max(h[i], floor);
+            h[i] = Math.min(h[i], pre[i] + 6f / CELL + cut[i] * 0.5f); // sediment fans, not mounds
+        }
+        for (int z = 0; z < W; z++)
+            for (int x = 0; x < W; x++)
+                height[z * W + x] = h[(z + off) * EW + x + off] * CELL;
+    }
+
+    /** Bilinear value of a field at a block position inside the kept area. */
+    float at(float[] f, double bx, double bz) {
+        double gx = (bx - originX) / CELL, gz = (bz - originZ) / CELL;
+        int x = Math.max(0, Math.min(W - 2, (int) Math.floor(gx))), z = Math.max(0, Math.min(W - 2, (int) Math.floor(gz)));
+        double ox = gx - x, oz = gz - z;
+        int i = z * W + x;
+        return (float) ((f[i] * (1 - ox) + f[i + 1] * ox) * (1 - oz) + (f[i + W] * (1 - ox) + f[i + W + 1] * ox) * oz);
+    }
+}
