@@ -2127,8 +2127,27 @@ nollställdes (ny sparfil `oak_quests_v2`, alla börjar på steg 1; redan givna 
   Steg 6 blir klart när lunden har vuxit; lämna sedan in hos Keepern.
 - **Friend of the Oak**: status för den som lämnar in steg 6 (spelarens egen, följer med genom döden). Ekens folk vid
   varje ek hälsar då med egna repliker, och questskärmens slutläge heter *Friend of the Oak*.
-- **Verdant Staff**: se `docs/oak-quest-plan.md` (32 laddningar, bara saplings och grödor, laddas en natt på ett
-  Offering Altar).
+- **Verdant Staff**: högerklicka en **sapling eller gröda** så växer den som med bone meal (5 s nedkylning), gröna
+  partiklar. Gräs, blommor och andra växter rörs inte (ingen spridning). Staven har **32 laddningar** (visas i tooltip
+  och som grön mätare); varje lyckad användning tar en, och tom gör den ingenting. Den **laddas fullt** om den får ligga
+  **en hel natt på ett Offering Altar** (lagd före skymningen: full i gryningen, med ett litet glittrande sken; räknas
+  även om chunken var olastad). Gamla stavar i världen följer de nya reglerna (utan sparade laddningar = full).
+  Lyser (ljus 9) i handen. Hålls upprätt som Elder's Staff. Senare: en uppgradering hos Mage Guild (fler laddningar).
+- **Mother's Acorn** (episk, glödande ekollon): craftas formlöst av **Ancient Amber + Animal Heart + Elkwight Bone +
+  Spirit Bloom**. Högerklicka ovansidan av gräs, jord eller mossa för att plantera den. Den slår bara rot i Overworld,
+  med fri himmel ovanför, där spelaren får bygga (inte på World Spawns skyddade mark), och **minst 1000 block (vågrätt)
+  från varje Ancient Oak**; annars säger den varför (och hur nära eken står). 2 s mellan försöken.
+- **Sacred Grove Sapling**: det planterade ekollonet. Växer efter kalendern (världsklockan räknat från planteringen, så
+  den växer även när chunken är olastad och sömn påskyndar): ett **skott** ur det kluvna ekollonet, efter ~0,6 dag en
+  **sapling**, efter 1,5 dag ett **ungt träd** (dess fot en lysande runstam) och efter **3 dagar** en **liten helig lund**: en egen runek, Ancient Oaks lillasyskon, ungefär 12–13 block
+  hög och 10–13 bred, med tre block bred stam och små rotfötter, lutande, runbark i spiral, 3–4 grova grenar som löper
+  ut under kronan och bär var sin lövklump (med himmel emellan, hängande kanter och glesare undersida) plus en mindre
+  topp, rötter som välver sig över marken, glow berries, glow lichen och en spore blossom, och runt foten mjuka
+  mossfläckar (mossa och lite rooted dirt, moss carpet som kryper ut i gräset) med Glow Moss, Glowcaps vid rötterna och
+  4–6 Spirit Blooms. Det unga trädet har en utsvängd fot, 2–3 korta grenar och en liten rund krona. Lunden byggs aldrig över
+  spelarens byggen (bara luft, växter och löv byts ut) och har inget Ekens folk. Skott och sapling går att bryta
+  (ger ekollonet tillbaka); det unga trädets fot och den färdiga eken är obrytbara som Ancient Oak. När lunden är färdig
+  räknas planterarens stams uppdrag *A New Grove* (Task PLANT) som klart och hämtas ut hos Keepern.
 - **Ancient Ritual Knife**: den bästa kniven, **knivnivå 4** (`KnifeItem.RITUAL`, över järn/stål 3): snabbast (3,0),
   dubbla utbytet (×2,0, även hud), 3000 hållbarhet. Bara den tar de **fina delarna** efter andra passet:
   **Animal Heart** (90 % från djur större än en hare; mat 5), **Fine Sinew** (80 %, 1–2, från hjortstora och större) och

@@ -8041,7 +8041,7 @@
     "category": "tools"
   },
   "verdant_staff": {
-    "text": "Ekens folks Keeper-stav, belöning för Keeperns sista uppdrag (en ny helig lund). Högerklicka en planta så växer den som med bone meal (5 s nedkylning). Lyser i handen.",
+    "text": "Ekens folks Keeper-stav, belöning i Ekens questlinje. Högerklicka en sapling eller gröda så växer den som med bone meal (5 s nedkylning); gräs och blommor rörs inte. 32 laddningar (tooltip och mätare), laddas fullt av en natt på ett [[offering_altar]]. Lyser i handen.",
     "category": "tools"
   },
   "ancient_ritual_knife": {
@@ -11400,24 +11400,12 @@
     "text": "Dawn Stones: en ring av 7–8 två block breda stenar av [[weathered_megalith]], 3–6 höga (radie 6–7), på en bred, hög bergstopp (y 140 och uppåt, marken sluttar bort åt alla håll), öppen mot öster där solen går upp: två 6 höga portstenar på var sida om gluggen och en hälsten längre ut. De större stenarna har en förtjockad 2×2-fot som smalnar av; varje stens andra halva står ett steg lägre med en sned axel. De flesta bär en svag huggen sol ([[sun_carved_megalith]]) inåt; en lutar utåt, en har brustit med toppen liggande utanför, en ligger omkullfallen. Toppen innanför är tillrättad, inte planad: inom ett block från ringens nivå, stegen mjukade med halvsteg av toppens egen mark. I mitten ger en [[dawnheart_stone]] på en låg sten en [[dawnstone]] vid soluppgången. Ungefär en inom 2–3 000 block i bergsland: tio toppförsök per 16×16 chunks (den högsta toppen som håller vinner) i bergstoppar, sluttningar, högland och bergsängar, och inte inom 400 block från 0,0. Syns på kartan (M) och webbkartan när man varit nära. Advancements Where the Sun Wakes och First Light.",
     "icon": "mechanical:sun_carved_megalith"
   },
-  "harvest_wreath": {
-    "text": "Harvest Wreath: en krans av flätat gräs och [[plant_fibre]] med blåklockor, kattfot, hallon och en kantarell, knuten med en halmrosett. Crafting Table: Plant Fibre i en ring (mitten, vänster, höger och nederkanten i mitten), **Harebell** uppe till vänster, **Cat's Foot** uppe till höger, **Raspberries** nere till vänster och **Chanterelle** nere till höger. Sommargåva till Ekens folk: lämnas in i Keeperns första uppdrag (The Summer Wreath). Staplas till 16.",
-    "category": "materials"
+  "mothers_acorn": {
+    "text": "Episkt glödande ekollon, craftas av [[ancient_amber]] + [[animal_heart]] + [[elkwight_bone]] + [[spirit_bloom]]. Planteras på gräs/jord/mossa minst 1000 block från varje Ancient Oak och växer på 3 kalenderdagar till en liten helig lund (Ekens questlinje, steg 6).",
+    "category": "misc"
   },
-  "sunken_idol": {
-    "text": "Sunken Idol: en liten gammal figur, snidad i svart, blank myrek: runt huvud med djupa ögonhål, armarna snidade mot kroppen och händerna samlade över magen, benen en kluven gaffel, myrmossa i skrevorna. Finns **bara** i kistan i en **Bog Grave** (myrgrav, dit en Will-o'-Wisp leder på höstnätter) (**35 %** per grav, så ungefär var tredje grav). Lämnas in i Ekens folks andra uppdrag (What the Bog Keeps). Går inte att tillverka.",
-    "category": "materials"
-  },
-  "keepers_salve": {
-    "text": "Keeper's Salve: en ask av näver med grön balsam och ett eklöv intryckt. Högerklicka och håll (ca 1 s, smörjs på): stoppar **blödning** (Bleeding från [[entity:gloson]]) och drar ut **pilar som sitter i kroppen** direkt, och lindrar sedan med Regeneration I i 5 s. Staplas till 16. Går inte att tillverka: 4 st är belöningen för Ekens folks första uppdrag.",
-    "category": "food"
-  },
-  "light_bearers_candle": {
-    "text": "Light-Bearer's Candle: ett tjockt bivaxljus på ett litet fat av mörk ek, samma ljus som Ekens Light-Bearers bär; lågan är guld med ett grönt hjärta och fladdrar. **Brinner aldrig ner.** I endera handen lyser den upp omgivningen (dynamiskt ljus **12**, mer än Ancient Amber), och ljuset håller mörkrädslan (sanity) borta som en fackla. Går inte att ställa ut. Belöning för Ekens folks andra uppdrag.",
-    "category": "tools"
-  },
-  "sprite_glass": {
-    "text": "Sprite Glass: en rund lins av blekgrönt glas i en snidad ekram med två eklöv, i en snodd ögla; bärs i **Charm-platsen**. Med den på får du **+10 Sight** (syn för folktrons väsen, se Faith), så att väsen och glimmer syns tidigare: med glaset ensamt syns en Will-o'-Wisp redan utan tro. Går inte att tillverka: belöning för Ekens folks tredje uppdrag (lämna in en Huldra Comb).",
-    "category": "tools"
+  "sacred_grove_sapling": {
+    "text": "Det planterade [[mothers_acorn]]: skott, sapling, ungt träd och efter 3 dagar en liten runek med Glowcap, Spirit Bloom och Glow Moss. Växer även när chunken är olastad. Skott/sapling ger ekollonet tillbaka om de bryts.",
+    "category": "misc"
   }
 }

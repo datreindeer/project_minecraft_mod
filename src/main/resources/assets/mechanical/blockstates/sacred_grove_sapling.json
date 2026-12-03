@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "mechanical:block/sacred_grove_sapling_sprout"
+    },
+    "stage=1": {
+      "model": "mechanical:block/sacred_grove_sapling"
+    },
+    "stage=2": {
+      "model": "mechanical:block/ancient_oak_rune_log"
+    }
+  }
+}

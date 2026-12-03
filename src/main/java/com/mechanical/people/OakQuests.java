@@ -48,8 +48,8 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class OakQuests extends SavedData {
     /** What a quest asks: items handed in, waystone pairs travelled, large wild game butchered, monsters slain, a skill level (the mayor's)
-     * a fee paid to someone else (the Mage Guild's, GuildMaster): never handed in to the giver, or something planted (the Oak's
-     * last step: the Mother's Acorn grown into a grove, OakGrove). */
+     * or a fee paid to someone else (the Mage Guild's, GuildMaster): never handed in to the giver. PLANT: a Mother's Acorn grown
+     * into a full sacred grove (OakGrove, {@link #groveGrown}). */
     public enum Task { BRING, PAIRS, BUTCHER, BOSS, SLAY, SKILL, BEACONS, FEE, PLANT }
 
     /** One quest: {@code count} of its task (for {@link Task#BRING} of {@code item}, else that is just its icon); get {@code rewards}. */
@@ -288,6 +288,19 @@ public final class OakQuests extends SavedData {
         if (q.task() != Task.BUTCHER || p.delivered() >= q.count() || !largeGame(animal)) return;
         set(Line.WATCHERS, player, new Progress(p.stage(), p.delivered() + 1, false));
         player.sendSystemMessage(Component.translatable("message.mechanical.watcher_quest.hunt", p.delivered() + 1, q.count()));
+    }
+
+    /** A sacred grove planted by the tribe (or lone player) {@code sharer} has fully grown (OakGrove): if its current Oak quest
+     * is {@link Task#PLANT}, that quest is done and waits at the Keeper to be claimed (handIn). The planter may be offline. */
+    public static boolean groveGrown(MinecraftServer server, UUID sharer) {
+        OakQuests data = get(Line.OAK, server);
+        Progress p = data.progress.getOrDefault(sharer, Progress.START);
+        if (p.closed() || p.finished(Line.OAK)) return false;
+        Quest q = QUESTS.get(p.stage());
+        if (q.task() != Task.PLANT || p.delivered() >= q.count()) return false;
+        data.progress.put(sharer, new Progress(p.stage(), q.count(), false));
+        data.setDirty();
+        return true;
     }
 
     /** At least 1.4 blocks long or tall, and wild: no farm animals, undead or birds. */
