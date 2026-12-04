@@ -58,6 +58,8 @@ public final class CapitalRing {
     private int radius;
     private int[] walks, tops, floors, avgs;
     private List<Integer> gateAt;
+    /** Shapes the land inside to the plan's levels (made with the plan, once the wall's ground is known). */
+    private CapitalGround shaper;
     private final List<Gate> gates = new ArrayList<>();
     /** Leaves a felled tree left because another tree held them: that tree may be felled later, so they are checked last. */
     private final Set<BlockPos> spared = new HashSet<>();
@@ -234,6 +236,7 @@ public final class CapitalRing {
             avgs[i] = (int) Math.round(sum / count);
             walks[i] = Math.max(avgs[i] + HEIGHT, max + HEIGHT / 2);
         }
+        shaper = new CapitalGround(level, this, centre, (int) Math.round(java.util.Arrays.stream(avgs).average().orElse(64)) - 6);
         for (int i = 0; i < n; i++) {
             Tower t = towers.get(i);
             int r = (int) Math.ceil(t.kind().size), low = Integer.MAX_VALUE;
@@ -295,11 +298,14 @@ public final class CapitalRing {
                 openings(t, floors[i], tops[i]);
             }));
         }
-        // the land inside emptied down to the ground, a chunk at a time
+        // the land inside emptied down to the ground and shaped to the plan's levels, a chunk at a time
         int reach = (int) (radius * 1.2) + 2;
         for (ChunkPos c : chunks(-reach, -reach, reach, reach)) {
             int lx = c.getMiddleBlockX() - centre.getX(), lz = c.getMiddleBlockZ() - centre.getZ();
-            if (inside(lx, lz) > -12) st.add(new Step(List.of(c), () -> empty(c)));
+            if (inside(lx, lz) > -12) st.add(new Step(List.of(c), () -> {
+                empty(c);
+                shaper.shape(c);
+            }));
         }
         int parts = 16;
         for (int k = 0; k < parts; k++) {
@@ -386,7 +392,7 @@ public final class CapitalRing {
     }
 
     /** Within reach of a gatehouse or a tower, where emptying stops (they look after their own ground). */
-    private boolean nearWorks(int x, int z) {
+    boolean nearWorks(int x, int z) {
         for (Tower t : towers) if (Math.abs(x - t.cx()) < 30 && Math.abs(z - t.cz()) < 30 && t.in(x, z, 10)) return true;
         int n = towers.size();
         for (int i : gateAt) {

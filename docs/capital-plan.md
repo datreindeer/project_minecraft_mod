@@ -56,6 +56,14 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - Vattenportarna är vanlig mur än så länge. De byggs med floden (steg 3).
 - Floden ligger i planen på sina terrassers nivå (+6 och +14 i norr). Markformningen sänker den och lägger kajer.
 
+## Marken formad (v0.334.0, ej provkörd)
+- `CapitalGround` formar varje chunk direkt efter att den tömts: höjd = bas + planens nivå. Basen är flodens vattenlinje,
+  murens medelmark minus 6, så +6-nivån ligger ungefär där marken låg.
+- Mot muren glider marken tillbaka till naturlig höjd 20–50 block in, så murens fot aldrig blottas eller begravs.
+- Nivåskillnad på 2 eller mer blir en stödmur i Capital-ashlar. Kajen har ashlar ovanpå.
+- Floden grävs 5 under basen och fylls till basen. Den slutar 50 block före muren tills vattenportarna byggs (steg 3).
+- Gator har ingen ramp eller trappa mellan nivåerna än. Det kommer med gatorna (steg 4).
+
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
 - Det ökar av borgmästarnas quests, försvar av städer, handel och gåvor samt nya hjälpuppdrag.
