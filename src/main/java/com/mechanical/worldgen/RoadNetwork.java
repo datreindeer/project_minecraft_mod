@@ -400,8 +400,8 @@ final class RoadNetwork {
             }
         if (best == null) best = new int[] {(int) (Math.cos(a0) * 5000), (int) (Math.sin(a0) * 5000)};
         List<Port> ports = new ArrayList<>();
-        for (int[] g : com.mechanical.capital.CapitalRing.gateWays(com.mechanical.capital.CapitalRing.FULL_RADIUS)) {
-            int x = best[0] + g[0] + g[2] * com.mechanical.capital.CapitalRing.ROAD_ON, z = best[1] + g[1] + g[3] * com.mechanical.capital.CapitalRing.ROAD_ON;
+        for (int[] g : com.mechanical.capital.CapitalRing.roadEnds(com.mechanical.capital.CapitalRing.FULL_RADIUS)) {
+            int x = best[0] + g[0], z = best[1] + g[1];
             ports.add(new Port(x, z, g[2], g[3], Math.max(walk(x, z), world.gen.getSeaLevel())));
         }
         return new Place(Trails.mix(seed * 31 + 24), "capital", Kind.CAPITAL, best[0], best[1], List.copyOf(ports), null, CAPITAL_REACH, null);

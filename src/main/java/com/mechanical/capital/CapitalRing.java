@@ -285,11 +285,81 @@ public final class CapitalRing {
     }
 
     /**
-     * The y of the first free block over the land at (x, z) from the centre, as the terrain generator made it (under water:
-     * the bed). Taken from the generator, not the world, so every chunk sees the same ground whenever it is made.
+     * The y of the first free block over the land at (x, z) from the centre (under water: the bed): on and inside the
+     * wall's line the land CapitalGround shapes to the plan, outside it the land as the terrain generator made it. Never
+     * read from the world, so every chunk sees the same ground whenever it is made, and the wall stands on the city's
+     * ground on its inner side and on the field's on its outer.
      */
     int ground(int x, int z) {
-        return height(centre.getX() + x, centre.getZ() + z, Heightmap.Types.OCEAN_FLOOR_WG);
+        int[] p = planPoint(x, z);
+        if (p == null) return height(centre.getX() + x, centre.getZ() + z, Heightmap.Types.OCEAN_FLOOR_WG);
+        return planWet(p) ? base() - CapitalGround.BED + 1 : base() + CapitalPlan.PLAN.level(p[0], p[1]) + 1;
+    }
+
+    /**
+     * The plan's block standing for (x, z) on or inside the wall's line: itself, or where the plan's outline stops short
+     * of the ring's line (rounding, a chord across a gate's corner), the nearest one in towards the middle. Null outside.
+     */
+    int @Nullable [] planPoint(int x, int z) {
+        if (inside(x, z) < 0) return null;
+        double r = Math.max(1, Math.hypot(x, z));
+        for (int d = 0; d < 24; d++) {
+            int px = (int) Math.round(x * (1 - d / r)), pz = (int) Math.round(z * (1 - d / r));
+            if (CapitalPlan.PLAN.level(px, pz) >= 0) return new int[] {px, pz};
+        }
+        return null;
+    }
+
+    private static final int WATER = CapitalPlan.PLAN.kinds.indexOf("water"), PIER = CapitalPlan.PLAN.kinds.indexOf("pier"),
+            BRIDGE = CapitalPlan.PLAN.kinds.indexOf("bridge");
+
+    /** Whether the plan dug the city's river at plan block p (piers and bridges stand in it, built later). */
+    static boolean planWet(int[] p) {
+        int k = CapitalPlan.PLAN.kind(p[0], p[1]);
+        return k == WATER || k == PIER || k == BRIDGE;
+    }
+
+    /** How far out of the wall's line the wall's foot and towers reach: no world river draws inside that. */
+    private static final int WALL_BAND = 20;
+
+    /** Whether no world river may draw at world x, z: inside the wall's line, or under the wall, its towers and their feet. */
+    public boolean walled(int x, int z) {
+        return zone.contains(ChunkPos.pack(x >> 4, z >> 4)) && inside(x - centre.getX(), z - centre.getZ()) > -WALL_BAND;
+    }
+
+    private volatile int base = Integer.MIN_VALUE;
+
+    /**
+     * The city's base: the river's line, the top of level 0. The median along the wall of the field's ground just outside
+     * less the plan's level just inside, so the city meets the land round it as closely as the plan lets it (one fixed
+     * offset for all of it); from the generator alone, like the rest of the ring's heights.
+     */
+    int base() {
+        int b = base;
+        if (b == Integer.MIN_VALUE) synchronized (this) {
+            if ((b = base) == Integer.MIN_VALUE) base = b = measureBase();
+        }
+        return b;
+    }
+
+    private int measureBase() {
+        IntArrayList diffs = new IntArrayList();
+        int n = towers.size(), off = 12;
+        for (int i = 0; i < n; i++) {
+            Tower a = towers.get(i), b = towers.get((i + 1) % n);
+            double l = Math.hypot(b.cx() - a.cx(), b.cz() - a.cz());
+            for (double t = 0; t <= l; t += 4) {
+                double x = a.cx() + (b.cx() - a.cx()) * t / l, z = a.cz() + (b.cz() - a.cz()) * t / l;
+                int[] in = planPoint((int) Math.round(x + segNx[i] * off), (int) Math.round(z + segNz[i] * off));
+                if (in == null) continue;
+                int field = height(centre.getX() + (int) Math.round(x - segNx[i] * off), centre.getZ() + (int) Math.round(z - segNz[i] * off),
+                        Heightmap.Types.OCEAN_FLOOR_WG);
+                diffs.add(field - 1 - CapitalPlan.PLAN.level(in[0], in[1]));
+            }
+        }
+        if (diffs.isEmpty()) return 64;
+        diffs.sort(null);
+        return diffs.getInt(diffs.size() / 2);
     }
 
     /**
@@ -373,6 +443,19 @@ public final class CapitalRing {
      * and the way out, {x, z, dx, dz}. What the road network leads its roads to.
      */
     public static List<int[]> gateWays(int radius) {
+        return gatePoints(radius, GateHouse.TOWER_FRONT + 3);
+    }
+
+    /**
+     * Where each land gate's own road ends, {x, z, dx, dz} from the centre: straight out of the gate, its bends died away.
+     * The world's roads begin exactly there (RoadNetwork's ports for the Capital), at the height both take from the
+     * generator's ground at that column, heading the same way, so the gate's road runs on into the world's.
+     */
+    public static List<int[]> roadEnds(int radius) {
+        return gatePoints(radius, GateHouse.END);
+    }
+
+    private static List<int[]> gatePoints(int radius, int far) {
         Layout l = layout(radius);
         List<int[]> out = new ArrayList<>();
         int n = l.towers().size();
@@ -380,17 +463,10 @@ public final class CapitalRing {
             Tower a = l.towers().get(i), b = l.towers().get((i + 1) % n);
             int[] g = gateMid(a, b);
             Direction d = Direction.from2DDataValue(g[2]);
-            int far = GateHouse.TOWER_FRONT + 3;
             out.add(new int[] {g[0] + d.getStepX() * far, g[1] + d.getStepZ() * far, d.getStepX(), d.getStepZ()});
         }
         return out;
     }
-
-    /**
-     * From a gate way's point on out to where the gate's own road gives out: the world's roads begin there, at the land's
-     * height, so they never meet the gate's ground (laid by the gatehouse) with a cut or a bank of their own.
-     */
-    public static final int ROAD_ON = GateHouse.END - GateHouse.TOWER_FRONT - 3;
 
     /** A gate's middle on the wall line between towers a and b, and its outward facing as a 2D data value. */
     private static int[] gateMid(Tower a, Tower b) {
@@ -417,20 +493,25 @@ public final class CapitalRing {
         return h;
     }
 
-    /** Each curtain's walk over the ground along it, each tower's floor (its lowest ground) and top, the gates' floors. */
+    /**
+     * Each curtain's walk: HEIGHT over the field's ground along it, and well over the higher of the field's and the city's
+     * ground either side of it. Each tower's floor (its lowest ground) and top, the gates' floors.
+     */
     private Heights measure() {
         long t0 = System.nanoTime();
-        int n = towers.size();
+        int n = towers.size(), off = BODY;
         int[] walks = new int[n], tops = new int[n], floors = new int[n], avgs = new int[n];
         for (int i = 0; i < n; i++) {
             Tower a = towers.get(i), b = towers.get((i + 1) % n);
             double l = Math.hypot(b.cx() - a.cx(), b.cz() - a.cz()), sum = 0;
             int max = Integer.MIN_VALUE, count = 0;
             for (double t = 0; t <= l; t += 1) {
-                int g = ground((int) Math.round(a.cx() + (b.cx() - a.cx()) * t / l), (int) Math.round(a.cz() + (b.cz() - a.cz()) * t / l));
-                sum += g;
+                double x = a.cx() + (b.cx() - a.cx()) * t / l, z = a.cz() + (b.cz() - a.cz()) * t / l;
+                int field = ground((int) Math.round(x - segNx[i] * off), (int) Math.round(z - segNz[i] * off));
+                int city = ground((int) Math.round(x + segNx[i] * off), (int) Math.round(z + segNz[i] * off));
+                sum += field;
                 count++;
-                max = Math.max(max, g);
+                max = Math.max(max, Math.max(field, city));
             }
             avgs[i] = (int) Math.round(sum / count);
             walks[i] = Math.max(avgs[i] + HEIGHT, max + HEIGHT / 2);
@@ -446,12 +527,21 @@ public final class CapitalRing {
         List<Gate> gates = new ArrayList<>();
         for (int i : gateAt) {
             int[] g = gateMid(towers.get(i), towers.get((i + 1) % n));
-            gates.add(new Gate(g[0], ground(g[0], g[1]), g[1], Direction.from2DDataValue(g[2])));
+            Direction out = Direction.from2DDataValue(g[2]);
+            gates.add(new Gate(g[0], gateFloor(g[0], g[1], out), g[1], out));
         }
-        CapitalGround shaper = new CapitalGround(this, centre, (int) Math.round(java.util.Arrays.stream(avgs).average().orElse(64)) - 6);
+        CapitalGround shaper = new CapitalGround(this, centre);
         Mechanical.LOGGER.info("Capital at {} {}: {} towers, {} steps, heights measured in {} ms", centre.getX(), centre.getZ(), n, steps.size(),
                 (System.nanoTime() - t0) / 1_000_000);
         return new Heights(walks, tops, floors, avgs, List.copyOf(gates), shaper);
+    }
+
+    /**
+     * A gate's floor, for the gate in the wall's line at (mx, mz) facing out: the field's ground just past the gate's
+     * core, so the way in meets the land outside with little to dig; the town side climbs or falls to the city's ground.
+     */
+    private int gateFloor(int mx, int mz, Direction out) {
+        return ground(mx + out.getStepX() * (GateHouse.CORE_V + 1), mz + out.getStepZ() * (GateHouse.CORE_V + 1));
     }
 
     /** The world chunks over the box x0..x1, z0..z1 (from the centre). */
@@ -529,20 +619,11 @@ public final class CapitalRing {
         return -1;
     }
 
-    /** Within reach of a gatehouse or a tower, where shaping the land stops (they look after their own ground). */
-    boolean nearWorks(int x, int z) {
-        for (Tower t : towers) if (Math.abs(x - t.cx()) < 30 && Math.abs(z - t.cz()) < 30 && t.in(x, z, 10)) return true;
-        return pastGates(x, z) < 0;
-    }
-
-    /** How far (x, z) lies out past the square round the nearest gate within which the gatehouse looks after its own ground. */
-    int pastGates(int x, int z) {
-        int n = towers.size(), past = Integer.MAX_VALUE;
-        for (int i : gateAt) {
-            int[] g = gateMid(towers.get(i), towers.get((i + 1) % n));
-            past = Math.min(past, Math.max(Math.abs(x - g[0]), Math.abs(z - g[1])) - 48);
-        }
-        return past;
+    /** Whether (x, z) from the centre lies under the wall's masonry or near a tower's foot: no earthwork digs there. */
+    private boolean underWall(int x, int z) {
+        if (inside(x, z) > -13) return true; // the curtain and its battered foot
+        for (Tower t : towers) if (Math.abs(x - t.cx()) < 24 && Math.abs(z - t.cz()) < 24 && t.in(x, z, 5)) return true;
+        return false;
     }
 
     /**
@@ -601,6 +682,9 @@ public final class CapitalRing {
         return s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.DIRT) || s.is(Blocks.PODZOL);
     };
 
+    /** An empty or loose block: where a cut's floor would hang over a cave. */
+    private static final CapitalSink.When HOLLOW = (level, p) -> !level.getBlockState(p).isSolid();
+
     /** The natural ground a gate's road is laid on. */
     private static boolean roadBed(BlockState s) {
         return s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.DIRT) || s.is(Blocks.PODZOL) || s.is(Blocks.COARSE_DIRT) || s.is(Blocks.GRAVEL) || s.is(Blocks.SAND)
@@ -625,11 +709,15 @@ public final class CapitalRing {
             return g;
         }
 
-        /** Whether water stands over the ground at (x, z) from the centre. */
+        /** Whether water stands over the ground at (x, z) from the centre (inside the wall: only the plan's river). */
         boolean wet(int x, int z) {
             long k = ((long) x << 32) ^ (z & 0xffffffffL);
             int t = waters.get(k);
-            if (t == Integer.MAX_VALUE) waters.put(k, t = waterTop(centre.getX() + x, centre.getZ() + z));
+            if (t == Integer.MAX_VALUE) {
+                int[] p = planPoint(x, z);
+                t = p != null ? (planWet(p) ? Integer.MAX_VALUE - 1 : Integer.MIN_VALUE) : waterTop(centre.getX() + x, centre.getZ() + z);
+                waters.put(k, t);
+            }
             return t >= ground(x, z);
         }
 
@@ -845,8 +933,10 @@ public final class CapitalRing {
         final CapitalWall w;
         final int mx, mz;
         final Direction out, along;
-        /** The ground ease() laid between the gate's floor and the land, by column (u, v). */
+        /** The ground the gatehouse laid on the field side (forecourt, ease, bank), by column (u, v). */
         final Map<Long, Integer> eased = new java.util.HashMap<>();
+        /** The forecourt's wall columns, by (u, v). */
+        final Set<Long> court = new HashSet<>();
 
         GateHouse(@Nullable Pen p, int mx, int mz, Direction out) {
             this.p = p;
@@ -939,51 +1029,161 @@ public final class CapitalRing {
 
         /**
          * The forecourt before the gate, from the porch to where the road begins: level with the passage and paved like it,
-         * cut into rising ground behind a dressed retaining wall (coped flush with the land above it) or banked over a dip,
-         * so no bare earth stands in the way in.
+         * between dressed walls coped flush with the higher side: retaining the land where it is cut into rising ground,
+         * facing the field where it is banked over a dip, so no bare earth stands in the way in.
          */
         void forecourt(int g0) {
             int last = TOWER_FRONT + 6;
             BlockState air = Blocks.AIR.defaultBlockState(), dirt = Blocks.DIRT.defaultBlockState();
             for (int v = FRONT + 1; v <= last + 1; v++) {
-                int reach = courtHalf(Math.min(v, last)) + 1;
+                int reach = courtHalf(Math.min(v, last)) + 1, before = courtHalf(Math.min(v - 1, last)) + 1;
                 for (int u = -reach; u <= reach; u++) {
                     if (low(u, v) || tower(u, v) || v > TOWER_FRONT && wet(u, v)) continue;
                     int g = ground(u, v);
-                    boolean wall = Math.abs(u) == reach || v == last + 1;
+                    // where the court widens the wall takes the row's old edge too, so the land never meets the court at a corner
+                    boolean wall = Math.abs(u) == reach || Math.abs(u) == before || v == last + 1;
                     if (wall) {
                         if (v == last + 1 && Math.abs(u) <= HALF) continue; // the road goes on out
-                        for (int y = g0; y < g; y++) {
+                        int top = Math.max(g, g0);
+                        for (int y = Math.min(g, g0) - 1; y < top; y++) {
                             long hh = (x(u, v) * 31L + y * 17L + z(u, v) * 13L) & 7;
-                            set(u, y, v, y == g - 1 ? CapitalBlocks.COPING.get().defaultBlockState()
+                            set(u, y, v, y == top - 1 ? CapitalBlocks.COPING.get().defaultBlockState()
                                     : (hh == 0 ? CapitalBlocks.ASHLAR_MOSSY : hh < 3 ? CapitalBlocks.ASHLAR_WEATHERED : CapitalBlocks.ASHLAR).get().defaultBlockState());
                         }
+                        court.add(key(u, v));
                         continue;
                     }
                     for (int y = g0; y <= Math.max(g + 2, g0 + 4); y++) set(u, y, v, air);
                     for (int y = g - 1; y < g0 - 1; y++) set(u, y, v, dirt);
                     set(u, g0 - 1, v, paving(u, v));
+                    eased.put(key(u, v), g0);
                 }
             }
         }
 
         /**
+         * The way in from the town: from the gate's floor straight on to the city's ground (shaped by CapitalGround) in
+         * steps of a block, one every two rows where the gate's square has room, a coping stair on each riser, between
+         * dressed walls coped flush with the higher side, so the city's terraces meet it in masonry, never in bare earth.
+         */
+        void townRamp(int g0) {
+            BlockState air = Blocks.AIR.defaultBlockState(), dirt = Blocks.DIRT.defaultBlockState();
+            BlockState coping = CapitalBlocks.COPING.get().defaultBlockState(), copingStairs = CapitalBlocks.COPING_STAIRS.get().defaultBlockState();
+            int v0 = -CORE_V - 1, rows = 0, target = g0;
+            for (int i = 0; i < 2; i++) { // the city's ground where the ramp would end, and the ramp's length for that rise
+                target = ground(0, v0 - rows);
+                int d = Math.abs(target - g0);
+                rows = Math.min(2 * d, Math.max(d, 44));
+            }
+            int prev = g0;
+            for (int k = 0; k <= rows; k++) {
+                int v = v0 - k, y = rows == 0 ? g0 : g0 + (int) Math.round((target - g0) * k / (double) rows);
+                for (int u = -HALF - 1; u <= HALF + 1; u++) {
+                    int g = ground(u, v);
+                    if (Math.abs(u) > HALF) {
+                        int top = Math.max(g, y);
+                        for (int yy = Math.min(g, y) - 3; yy < top - 1; yy++) set(u, yy, v, CapitalWall.ashlar());
+                        set(u, top - 1, v, coping);
+                        continue;
+                    }
+                    for (int yy = y; yy <= Math.max(g, y) + 1; yy++) set(u, yy, v, air);
+                    for (int yy = g - 1; yy < y - 1; yy++) set(u, yy, v, dirt);
+                    set(u, y - 1, v, paving(u, v));
+                    if (y > prev) set(u, prev, v + 1, CapitalWall.stairs(copingStairs, dir(0, -1), false));
+                    else if (y < prev) set(u, y, v, CapitalWall.stairs(copingStairs, dir(0, 1), false));
+                }
+                prev = y;
+            }
+        }
+
+        /** Whether (u, v) is in the plinth ring round a gate tower's foot, outside the low masonry. */
+        boolean plinth(int u, int v) {
+            int cv = (CORE_V + TOWER_FRONT) / 2;
+            return !low(u, v) && v >= CORE_V && Math.max(Math.abs(Math.abs(u) - TOWER_C), Math.abs(v - cv)) == TOWER_R + 1;
+        }
+
+        /**
+         * Lays the field round the gate's earthworks (the forecourt, the road's ease) back to them at a block in two at
+         * most, so no cut or bank ends in a raw face or a pit: every other column is held between the worked columns'
+         * heights less and more half its way from them, the way going round masonry (the gatehouse, the forecourt's walls,
+         * the wall and its towers), never through it. What it lays is added to {@link #eased}.
+         */
+        void bank() {
+            int v0 = CORE_V + 1, nu = 2 * REACH + 1, nv = ROAD - v0 + 1, dev = 0;
+            double[][] hi = new double[nu][nv], lo = new double[nu][nv];
+            boolean[][] fixed = new boolean[nu][nv], solid = new boolean[nu][nv];
+            for (int a = 0; a < nu; a++)
+                for (int b = 0; b < nv; b++) {
+                    int u = a - REACH, v = b + v0;
+                    Integer t = eased.get(key(u, v));
+                    fixed[a][b] = t != null;
+                    hi[a][b] = t != null ? t : Double.POSITIVE_INFINITY;
+                    lo[a][b] = t != null ? t : Double.NEGATIVE_INFINITY;
+                    if (t != null) dev = Math.max(dev, Math.abs(t - ground(u, v)));
+                    else solid[a][b] = low(u, v) || tower(u, v) || plinth(u, v) || court.contains(key(u, v)) || underWall(x(u, v), z(u, v));
+                }
+            if (dev == 0) return;
+            // a chamfer sweep each way, twice over to find the ways round the masonry
+            double side = 0.5, diag = 0.5 * Math.sqrt(2);
+            for (int pass = 0; pass < 4; pass++) {
+                int sg = pass % 2 == 0 ? -1 : 1;
+                for (int i = 0; i < nu; i++)
+                    for (int j = 0; j < nv; j++) {
+                        int a = sg < 0 ? i : nu - 1 - i, b = sg < 0 ? j : nv - 1 - j;
+                        if (fixed[a][b] || solid[a][b]) continue;
+                        int[][] from = {{a + sg, b - 1}, {a + sg, b}, {a + sg, b + 1}, {a, b + sg}};
+                        for (int[] f : from) {
+                            int na = f[0], nb = f[1];
+                            if (na < 0 || nb < 0 || na >= nu || nb >= nv || solid[na][nb]) continue;
+                            boolean slant = na != a && nb != b;
+                            if (slant && solid[na][b] && solid[a][nb]) continue; // no slipping between two masonry corners
+                            double cost = slant ? diag : side;
+                            hi[a][b] = Math.min(hi[a][b], hi[na][nb] + cost);
+                            lo[a][b] = Math.max(lo[a][b], lo[na][nb] - cost);
+                        }
+                    }
+            }
+            BlockState air = Blocks.AIR.defaultBlockState(), dirt = Blocks.DIRT.defaultBlockState(), grass = Blocks.GRASS_BLOCK.defaultBlockState();
+            int reach = Math.min(40, 2 * dev + 8);
+            for (int a = 0; a < nu; a++)
+                for (int b = 0; b < nv; b++) {
+                    // hi - lo is the way to the nearest worked column: past twice the deepest work the land is left alone
+                    if (fixed[a][b] || solid[a][b] || hi[a][b] - lo[a][b] > reach) continue;
+                    int u = a - REACH, v = b + v0, nat = ground(u, v);
+                    int h = Math.max(Math.min(nat, (int) Math.floor(hi[a][b] + 1e-6)), (int) Math.ceil(lo[a][b] - 1e-6));
+                    if (h == nat || wet(u, v)) continue;
+                    if (h < nat) {
+                        for (int y = h; y < nat; y++) set(u, y, v, air);
+                        plug(u, v, h);
+                    } else for (int y = nat - 1; y < h - 1; y++) set(u, y, v, dirt);
+                    set(u, h - 1, v, grass);
+                    eased.put(key(u, v), h);
+                }
+        }
+
+        /** Under a cut down to ground y at (u, v): stone where a cave or a hole would open just below. */
+        void plug(int u, int v, int y) {
+            for (int yy = y - 5; yy < y - 1; yy++) w.setIf(x(u, v), yy, z(u, v), Blocks.STONE.defaultBlockState(), HOLLOW);
+        }
+
+        /**
          * The road out to the field: from the gate it wanders off in easy bends, paved first in a ragged mix of cobbles,
          * andesite and the odd dressed stone, worn to gravel and moss at its edges, the paving giving out into a trodden
-         * way that fades into the grass. Where it crosses water it runs straight over a humped stone arch.
+         * way as narrow as the world's roads. Its bends die away before its end (roadEnds), where the world's road runs on
+         * from it straight out. Where it crosses water it runs straight over a humped stone arch.
          */
         void road(int g0) {
-            int v0 = TOWER_FRONT + 4, paved = 58, end = END;
+            int v0 = TOWER_FRONT + 4, paved = 58;
             double ph = Math.floorMod(mx * 31 + mz * 17, 628) / 100.0;
             double[] c = new double[ROAD + 1];
-            for (int v = v0; v <= ROAD; v++) {
+            for (int v = v0; v <= END; v++) {
                 double ramp = Math.min(1, (v - v0) / 22.0);
                 c[v] = ramp * (2.4 * Math.sin(v * 0.065 + ph) + 1.1 * Math.sin(v * 0.17 + 2 * ph));
             }
             // a crossing: the road straightens over it, easing back into its bends either side
             int s0 = -1;
             List<int[]> spans = new ArrayList<>();
-            for (int v = TOWER_FRONT + 1; v <= ROAD; v++) {
+            for (int v = TOWER_FRONT + 1; v <= END; v++) {
                 boolean w = wet((int) Math.round(c[v]), v);
                 if (w && s0 < 0) s0 = v;
                 if (!w && s0 >= 0) {
@@ -992,25 +1192,28 @@ public final class CapitalRing {
                 }
             }
             for (int[] sp : spans) {
-                int a = Math.max(TOWER_FRONT + 1, sp[0] - 4), b = Math.min(ROAD, sp[1] + 4);
+                int a = Math.max(TOWER_FRONT + 1, sp[0] - 4), b = Math.min(END, sp[1] + 4);
                 double k = c[(sp[0] + sp[1]) / 2];
-                for (int v = Math.max(TOWER_FRONT + 1, a - 8); v <= Math.min(ROAD, b + 8); v++) {
+                for (int v = Math.max(TOWER_FRONT + 1, a - 8); v <= Math.min(END, b + 8); v++) {
                     double t = v < a ? (a - v) / 8.0 : v > b ? (v - b) / 8.0 : 0;
                     c[v] = k + (c[v] - k) * t;
                 }
             }
-            ease(g0, TOWER_FRONT + 7, 1, c, paved - TOWER_FRONT - 7);
+            for (int v = END - 24; v <= END; v++) {
+                double t = (END - v) / 24.0;
+                c[v] *= t * t * (3 - 2 * t);
+            }
+            ease(g0, TOWER_FRONT + 7, c, paved - TOWER_FRONT - 7);
+            bank();
             BlockState air = Blocks.AIR.defaultBlockState();
-            for (int v = v0; v <= ROAD; v++) {
-                double fade = v <= paved ? 0 : (v - paved) / (double) (end - paved); // 0 paved, 1 gone
-                int hw = v < v0 + 10 ? 5 - (v - v0) / 5 : 3;
+            for (int v = v0; v <= END; v++) {
+                int hw = v < v0 + 10 ? 5 - (v - v0) / 5 : v > paved ? 2 : 3;
                 for (int du = -hw - 1; du <= hw + 1; du++) {
                     int u = (int) Math.round(c[v]) + du;
                     long h = (x(u, v) * 341873128712L ^ z(u, v) * 132897987541L ^ 0x5DEECE66DL) * 0x9E3779B97F4A7C15L >>> 40;
                     double r = (h & 0xFFFF) / 65536.0, r2 = (h >>> 16 & 0xFF) / 256.0;
                     int edge = Math.abs(du) - hw; // 1 just outside, 0 the edge row
                     if (edge == 1 && r > 0.18 || edge == 0 && r > 0.65) continue;
-                    if (fade >= 1 || fade > 0 && r2 < fade * (1 - Math.abs(du) * 0.05) * 1.1) continue;
                     if (wet(u, v)) continue;
                     int g = eased.getOrDefault(key(u, v), ground(u, v));
                     boolean rim = edge >= 0;
@@ -1029,7 +1232,7 @@ public final class CapitalRing {
                     w.setIf(x(u, v), g - 1, z(u, v), pave, (lv, at) -> roadBed(lv.getBlockState(at)));
                 }
             }
-            for (int[] sp : spans) bridge(Math.max(TOWER_FRONT + 1, sp[0] - 4), Math.min(ROAD, sp[1] + 4), (int) Math.round(c[(sp[0] + sp[1]) / 2]));
+            for (int[] sp : spans) bridge(Math.max(TOWER_FRONT + 1, sp[0] - 4), Math.min(END, sp[1] + 4), (int) Math.round(c[(sp[0] + sp[1]) / 2]));
         }
 
         static long key(int u, int v) {
@@ -1037,26 +1240,27 @@ public final class CapitalRing {
         }
 
         /**
-         * Eases the land from the gate's floor g0 at row v0 onto the natural ground, going the way step (1 out, -1 in)
-         * along the line c (null: straight): cut into a rise or banked over a dip, at most a block in three along and its
-         * sides falling off a block in two, so no step stands between the gate's floor and the land. At most rows long.
+         * Eases the land from the gate's floor g0 at row v0 out onto the natural ground along the road's line c: cut into a
+         * rise or banked over a dip, at most a block in three along and its sides falling off a block in two, so no step
+         * stands between the gate's floor and the land. At most rows long.
          */
-        void ease(int g0, int v0, int step, double[] c, int rows) {
+        void ease(int g0, int v0, double[] c, int rows) {
             int d = Math.abs(ground(0, v0) - g0);
             rows = Math.min(rows, 3 * d);
             BlockState air = Blocks.AIR.defaultBlockState(), dirt = Blocks.DIRT.defaultBlockState(), grass = Blocks.GRASS_BLOCK.defaultBlockState();
             for (int k = 0; k < rows; k++) {
-                int v = v0 + step * k, mid = c == null ? 0 : (int) Math.round(c[v]);
+                int v = v0 + k, mid = (int) Math.round(c[v]);
                 double t = (k + 1) / (rows + 1.0);
                 t = t * t * (3 - 2 * t);
                 for (int du = -8 - 2 * d; du <= 8 + 2 * d; du++) {
                     int u = mid + du;
                     // the forecourt's end wall keeps its row beside the way through it
-                    if (low(u, v) || tower(u, v) || k == 0 && step > 0 && Math.abs(u) > HALF || wet(u, v)) continue;
+                    if (low(u, v) || tower(u, v) || k == 0 && Math.abs(u) > HALF || wet(u, v)) continue;
                     int nat = ground(u, v), deck = (int) Math.round(g0 + (nat - g0) * t), side = Math.max(0, Math.abs(du) - 6) / 2;
                     int want = deck > nat ? Math.max(nat, deck - side) : Math.min(nat, deck + side);
                     if (want == nat) continue;
                     for (int y = want; y < nat; y++) set(u, y, v, air);
+                    if (want < nat) plug(u, v, want);
                     for (int y = nat - 1; y < want - 1; y++) set(u, y, v, dirt);
                     set(u, want - 1, v, grass);
                     eased.put(key(u, v), want);
@@ -1089,7 +1293,7 @@ public final class CapitalRing {
             BlockState corbel = CapitalBlocks.CORBEL.get().defaultBlockState();
             BlockState lit = CapitalBlocks.WINDOW_LIT.get().defaultBlockState(), window = CapitalBlocks.WINDOW.get().defaultBlockState();
             BlockState loop = CapitalBlocks.ARROW_LOOP.get().defaultBlockState();
-            int g0 = ground(0, 0), top = walk + 5, tTop = walk + RISE, ridge = (CORE_V + 1 + FRONT + 2) / 2;
+            int g0 = gateFloor(mx, mz, out), top = walk + 5, tTop = walk + RISE, ridge = (CORE_V + 1 + FRONT + 2) / 2;
             w.moss = mossLine(g0 + 3);
             w.grime = mossLine(w.moss + 8);
             // the masonry: the low block through the wall and over the gate, the towers on up
@@ -1207,25 +1411,21 @@ public final class CapitalRing {
                 set(su * (TOWER_IN - 1), g0 + HIGH - 4, (FRONT + TOWER_FRONT + 1) / 2,
                         CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.SconceBlock.FACING, dir(-su, 0)));
             }
-            // the passage and the road through it, out past the towers on both sides
+            // the passage through the gate and on out through the forecourt, at the gate's floor
             for (int u = -HALF; u <= HALF; u++)
-                for (int v = -26; v <= ROAD; v++) {
+                for (int v = -CORE_V; v <= TOWER_FRONT + 6; v++) {
                     int g = ground(u, v), open = v > GRILLE_V + 1 && v <= FRONT ? porch(g0, u) : head(g0, u);
-                    boolean near = v <= TOWER_FRONT + 6;
-                    if (near && v > TOWER_FRONT && wet(u, v)) continue; // the stream in front: road() bridges it
-                    if (near) {
-                        for (int y = g0; y < open; y++) set(u, y, v, air);
-                        if (!low(u, v)) for (int y = open; y <= g + 2; y++) set(u, y, v, air); // a cutting through rising ground
-                        if (!wet(u, v) || v <= TOWER_FRONT) for (int y = g - 1; y < g0 - 1; y++) set(u, y, v, Blocks.DIRT.defaultBlockState()); // and a bank over a dip
-                    }
+                    if (v > TOWER_FRONT && wet(u, v)) continue; // the stream in front: road() bridges it
+                    for (int y = g0; y < open; y++) set(u, y, v, air);
+                    if (!low(u, v)) for (int y = open; y <= g + 2; y++) set(u, y, v, air); // a cutting through rising ground
+                    for (int y = g - 1; y < g0 - 1; y++) set(u, y, v, Blocks.DIRT.defaultBlockState()); // and a bank over a dip
                     long h = (x(u, v) * 341873128712L ^ z(u, v) * 132897987541L) & 15;
                     BlockState road = h < 9 ? Blocks.GRAVEL.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
-                    if (near) set(u, g0 - 1, v, v >= -CORE_V - 3 && v <= TOWER_FRONT + 3 ? paving(u, v) : road);
-                    else if (v < 0 && (Math.abs(u) < HALF || h < 10)) w.setIf(x(u, v), g - 1, z(u, v), road, EARTH); // the field side has its paved road, laid below
+                    set(u, g0 - 1, v, v <= TOWER_FRONT + 3 ? paving(u, v) : road);
                 }
             forecourt(g0);
+            townRamp(g0);
             road(g0);
-            ease(g0, -27, -1, null, 20); // the town side: within the square CapitalGround leaves to the gate
             // the porch's sides out to the towers
             for (int u = HALF + 1; u <= MID_U; u++)
                 for (int v = GRILLE_V + 2; v <= FRONT; v++)

@@ -1,5 +1,7 @@
 package com.mechanical.capital;
 
+import org.jspecify.annotations.Nullable;
+
 import com.mechanical.Mechanical;
 import com.mojang.serialization.MapCodec;
 
@@ -35,6 +37,11 @@ public final class CapitalFeature implements Feature {
             Mechanical.LOGGER.error("The Capital failed in chunk {}", c, e);
             return false;
         }
+    }
+
+    /** The Capital of the world being generated, or null (not the overworld, no road network). */
+    public static @Nullable CapitalRing ring(WorldGenLevel level) {
+        return CapitalRing.of(level);
     }
 
     /**

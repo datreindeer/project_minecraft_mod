@@ -61,12 +61,21 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - Vattenportarna är vanlig mur än så länge. De byggs med floden (steg 3).
 - Floden ligger i planen på sina terrassers nivå (+6 och +14 i norr). Markformningen sänker den och lägger kajer.
 
-## Marken formad (v0.334.0, ej provkörd)
-- `CapitalGround` formar varje chunk direkt efter att den tömts: höjd = bas + planens nivå. Basen är flodens vattenlinje,
-  murens medelmark minus 6, så +6-nivån ligger ungefär där marken låg.
-- Mot muren glider marken tillbaka till naturlig höjd 20–50 block in, så murens fot aldrig blottas eller begravs.
-- Nivåskillnad på 2 eller mer blir en stödmur i Capital-ashlar. Kajen har ashlar ovanpå.
-- Floden grävs 5 under basen och fylls till basen. Den slutar 50 block före muren tills vattenportarna byggs (steg 3).
+## Marken formad (v0.334.0, ändrad efter provkörning)
+- `CapitalGround` formar varje chunk direkt efter att den tömts: höjd = bas + planens nivå, **ända fram till muren**
+  (ingen naturlig remsa och ingen övergång längre).
+- Basen är flodens vattenlinje: medianen längs muren av (fältets mark strax utanför − planens nivå strax innanför), så
+  staden möter landet runt om så nära planen tillåter. Räknas en gång från terränggeneratorn.
+- Muren står på stadens mark på insidan och på fältets mark på utsidan (`CapitalRing.ground`). Murgången ligger 40 över
+  fältets mark och minst 20 över den högre av de två sidorna.
+- Stödmurar i Capital-ashlar med coping överst bara där två terrasser i planen möts (och mot floden). Kajen har ashlar ovanpå.
+- Floden grävs 5 under basen och fylls till basen, nu ända fram till muren (vattenportarna är vanlig mur tills steg 3).
+- Världens floder (`RiverWater`) ritar inget innanför murlinjen eller under muren och dess fot. Där en flod möter muren
+  utifrån är det inte löst än (väntar på beslut om floden genom staden).
+- Porten ligger i höjd med fältet strax utanför. Från stadssidan leder en rak ramp i steg om ett block (coping-trappor,
+  stenmurar med coping på sidorna) upp eller ner till stadens mark. Förgården har stenmurar åt båda håll, och allt porten
+  gräver eller fyller slänts av mot landet (högst ett block på två), så inga lodräta jordväggar eller gropar blir kvar.
+- Portens stenväg slutar rakt ut från porten (`CapitalRing.roadEnds`), och världens väg börjar exakt där, i samma höjd och riktning.
 - Gator har ingen ramp eller trappa mellan nivåerna än. Det kommer med gatorna (steg 4).
 
 ## Inträde och rykte

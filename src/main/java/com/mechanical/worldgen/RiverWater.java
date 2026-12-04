@@ -1,5 +1,7 @@
 package com.mechanical.worldgen;
 
+import com.mechanical.capital.CapitalFeature;
+import com.mechanical.capital.CapitalRing;
 import com.mechanical.worldgen.region.RegionCheck;
 import com.mechanical.worldgen.region.RegionEngine;
 import com.mojang.serialization.MapCodec;
@@ -48,11 +50,13 @@ final class RiverWater extends StoneAgeFeature {
                 any |= wet;
             }
         if (!any) return false;
+        CapitalRing capital = CapitalFeature.ring(level);
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         BlockState water = Blocks.WATER.defaultBlockState();
         for (int dz = 0; dz < 16; dz++)
             for (int dx = 0; dx < 16; dx++) {
                 int i = dx + BANK, j = dz + BANK, x = x0 + dx, z = z0 + dz;
+                if (capital != null && capital.walled(x, z)) continue; // the Capital shapes its own land and river
                 // the real ground: the top solid block
                 int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
                 int t = top[i][j];
