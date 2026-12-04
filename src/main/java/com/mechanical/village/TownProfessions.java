@@ -104,7 +104,7 @@ public final class TownProfessions {
         // like vanilla's job sites: one villager per block, found from right next to it
         DeferredHolder<PoiType, PoiType> poi = POI_TYPES.register(blockId,
                 () -> new PoiType(Set.copyOf(block.get().getStateDefinition().getPossibleStates()), 1, 1));
-        ResourceKey<PoiType> poiKey = poi.getKey();
+        ResourceKey<PoiType> poiKey = poi.key();
         DeferredHolder<VillagerProfession, VillagerProfession> profession = PROFESSIONS.register(id, () -> {
             Int2ObjectMap<ResourceKey<TradeSet>> trades = new Int2ObjectOpenHashMap<>();
             for (int level = 1; level <= 5; level++)
@@ -121,7 +121,7 @@ public final class TownProfessions {
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer
                 || !(event.getAbstractVillager() instanceof Villager villager)) return;
         for (Job job : JOBS) {
-            if (!villager.getVillagerData().profession().is(job.profession().getKey())) continue;
+            if (!villager.getVillagerData().profession().is(job.profession().key())) continue;
             var advancement = player.level().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath(MODID, "wilderness/town_craftsmen"));
             if (advancement != null) player.getAdvancements().award(advancement, job.id());
         }

@@ -1,6 +1,9 @@
 package com.mechanical.people;
 
 import com.mechanical.Mechanical;
+import com.mechanical.village.TownMayor;
+import com.mechanical.village.TownWorker;
+import com.mechanical.village.Towns;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -9,6 +12,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -40,11 +44,13 @@ public final class TribeDialog {
         void answer(ServerPlayer player, int choice);
     }
 
-    public record Open(int entity, Component name, Component text, int buttons) implements CustomPacketPayload {
+    /** {@code side}: the speaker's tribe, town or order (empty: none), and {@code standing} the player's reputation with it. */
+    public record Open(int entity, Component name, Component text, int buttons, Component side, int standing) implements CustomPacketPayload {
         public static final Type<Open> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "tribe_dialog"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Open::entity, ComponentSerialization.TRUSTED_STREAM_CODEC, Open::name,
-                ComponentSerialization.TRUSTED_STREAM_CODEC, Open::text, ByteBufCodecs.VAR_INT, Open::buttons, Open::new);
+                ComponentSerialization.TRUSTED_STREAM_CODEC, Open::text, ByteBufCodecs.VAR_INT, Open::buttons,
+                ComponentSerialization.TRUSTED_STREAM_CODEC, Open::side, ByteBufCodecs.INT, Open::standing, Open::new);
 
         @Override
         public Type<Open> type() {
@@ -65,7 +71,7 @@ public final class TribeDialog {
 
     @SubscribeEvent
     static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").optional().playToClient(Open.TYPE, Open.CODEC).playToServer(Answer.TYPE, Answer.CODEC, TribeDialog::onAnswer);
+        event.registrar("2").optional().playToClient(Open.TYPE, Open.CODEC).playToServer(Answer.TYPE, Answer.CODEC, TribeDialog::onAnswer);
     }
 
     /** The dialog last sent to each player (envoy entity id, button bits): an answer must match it (no forged choices). */
@@ -74,7 +80,25 @@ public final class TribeDialog {
 
     public static void open(ServerPlayer player, Entity speaker, Component text, int buttons) {
         OFFERED.put(player, new Offered(speaker.getId(), buttons, text));
-        PacketDistributor.sendToPlayer(player, new Open(speaker.getId(), speaker.getDisplayName(), text, buttons));
+        Tribe side = side(speaker);
+        PacketDistributor.sendToPlayer(player, new Open(speaker.getId(), speaker.getDisplayName(), text, buttons,
+                side == null ? Component.empty() : side.name(), side == null ? 0 : side.reputation(player)));
+    }
+
+    /** Who the speaker stands with, or null (dwarves, spirits and the watchers who have left their kin). */
+    static Tribe side(Entity speaker) {
+        return switch (speaker) {
+            case Wizard w -> Tribe.of(Tribe.WIZARDS);
+            case CorruptWatcher w -> null;
+            case LostWatcher w -> null;
+            case StoneWatcher w -> Tribe.of(Tribe.WATCHERS);
+            case Capling c -> Capling.tribe();
+            case Tribesperson t -> t.tribe();
+            case TownMayor m -> m.town();
+            case TownWorker w -> w.town();
+            case Villager v when v.level() instanceof ServerLevel level -> Towns.tribeAt(level, v.blockPosition());
+            default -> null;
+        };
     }
 
     /** The speaker of the dialog last opened for this player, or -1 (tests). */

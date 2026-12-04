@@ -239,7 +239,7 @@ public final class StoneFamilies {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> BUILDING_BLOCKS_TAB = CREATIVE_MODE_TABS.register("building_blocks_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.mechanical.building_blocks"))
-            .withTabsBefore(Mechanical.MECHANICAL_TAB.getKey())
+            .withTabsBefore(Mechanical.MECHANICAL_TAB.key())
             .icon(() -> block("slate_tiles").asItem().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 BLOCKS_BY_NAME.values().forEach(b -> output.accept(b.get()));

@@ -80,13 +80,17 @@ final class RegionRivers {
             double px = s[0] + t * dx - x, pz = s[1] + t * dz - z;
             double d = Math.sqrt(px * px + pz * pz);
             boolean lake = s[7] != 0;
+            // how far down this stretch's fall the spot is: the level drops a block at a time along it, never in one jump
+            double fall = t;
             if (lake) {
                 // the lake sits on the sink cell; its rim wanders so it is no circle
                 double lx = s[0] - x, lz = s[1] - z;
                 double ld = Math.sqrt(lx * lx + lz * lz);
                 double rim = lakeRadius(s[6]) * (0.75 + 0.25 * Math.sin(Math.atan2(lz, lx) * 3 + s[0] * 0.01));
                 double inLake = ld - rim;
-                if (inLake < d - width(s[6]) / 2) {
+                double len = Math.sqrt(len2), flat = Math.min(rim, len / 2);
+                fall = len == 0 ? 0 : Math.max(0, (t * len - flat) / (len - flat)); // the outflow stays level in the lake
+                if (inLake < 0 || inLake < d - width(s[6]) / 2) {
                     if (inLake < hit.dist) {
                         hit.dist = inLake;
                         hit.level = (int) s[4];
@@ -100,7 +104,7 @@ final class RegionRivers {
             double edge = d - width(s[6]) / 2;
             if (edge < hit.dist) {
                 hit.dist = edge;
-                hit.level = (int) (t < 0.5 ? s[4] : s[5]);
+                hit.level = (int) Math.round(s[4] + (s[5] - s[4]) * fall);
                 hit.width = width(s[6]);
                 hit.depth = depth(s[6]);
                 hit.lake = false;

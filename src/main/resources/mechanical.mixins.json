@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "com.mechanical.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "client": [
     "AbstractContainerScreenAccessor",
     "AdultChickenModelMixin",
@@ -82,6 +82,7 @@
     "PortalProcessorMixin",
     "EndermanParticlesMixin",
     "MobCategoryMixin",
-    "DedicatedServerPropertiesMixin"
+    "DedicatedServerPropertiesMixin",
+    "PrepareLevelsMixin"
   ]
 }

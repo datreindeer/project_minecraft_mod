@@ -150,7 +150,7 @@ public final class PlaceStructure {
 
     private static boolean built(BlockState s) {
         return Retrogen.playerMade(s) || s.is(BlockTags.STONE_BRICKS) || s.is(BlockTags.RAILS)
-                || s.is(Tags.Blocks.GLASS_BLOCKS) || s.is(Tags.Blocks.GLASS_PANES) || s.is(Blocks.BRICKS)
+                || s.is(Tags.BlockItems.GLASS_BLOCKS.block()) || s.is(Tags.BlockItems.GLASS_PANES.block()) || s.is(Blocks.BRICKS)
                 || s.is(Blocks.COBBLESTONE_STAIRS) || s.is(Blocks.COBBLESTONE_SLAB) || s.is(Blocks.COBBLESTONE_WALL)
                 || s.is(Blocks.FARMLAND) || s.is(Waystones.WAYSTONE.get());
     }
