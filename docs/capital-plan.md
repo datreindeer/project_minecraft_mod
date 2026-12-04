@@ -25,9 +25,14 @@ Status: **ritning 2 godkänd, muren följer den och planen finns som data (v0.33
 ## Byggt (v0.331.0)
 - **Plats:** vägnätet väljer platsen från seeden (`RoadNetwork.capital()`, 3 600–7 400 block från spawn, torr och
   ganska jämn mark). Capital är ett nav i vägnätet. Vägarna slutar vid portarna, och muren är ett hinder som vägar går runt.
-- **Muren:** `CapitalRing` (radie 560, gång 40 över marken), byggd i bakgrunden från världens första tick
-  (`CapitalBuild`, en bit per tick med förladdade chunks). Om servern startas om mitt i bygget börjar den om.
-- **Innanför:** allt som är byggt eller växer tas bort, så bara marken finns kvar. Där ska staden byggas.
+- **Muren:** `CapitalRing` (radie 560, gång 40 över marken) skapas **med världen, chunk för chunk**, som vägarna
+  (`CapitalFeature`, sista dekorationssteget). Alla höjder kommer från terränggeneratorn, så varje chunks del av mur,
+  portar och mark beror bara på seeden, oavsett i vilken ordning chunks skapas. Bygget är uppdelat i steg (torn, mur,
+  porthus...). Ett steg räknas ut en gång och sparas per chunk i en begränsad cache, och varje chunk skriver sin del.
+  Ljuset räknas av spelet som för all annan worldgen. Loggen visar ms per chunk och per steg.
+- **Innanför:** inget växer eller genereras innanför muren, i ett band runt den (cirka 40 block ut från murlinjen) eller
+  vid portarna (träd, plantor, stenblock, sjöar, snö och modens dekorationer stoppas där; malm och grottor finns kvar).
+  Marken formas efter planens nivåer. Där ska staden byggas.
 - **Portar:** porthus med två torn, gjutpall och portcullis, och en slingrande stenväg ut med stenbro över vattendrag.
   Alla portar är **stängda**: vinschen är låst (`GateWinchBlockEntity.locked`).
 - **Vakter:** `CapitalGuard`. Två Capital Guards står vid varje port och en Capital Guard Captain framför porten

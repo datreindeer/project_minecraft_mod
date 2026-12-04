@@ -1,7 +1,8 @@
 package com.mechanical.capital;
 
-import java.util.ArrayList;
 import java.util.List;
+
+import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
 import com.mechanical.capital.CapitalBlocks.AshlarBlock;
@@ -14,7 +15,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,21 +72,21 @@ public final class CapitalWall {
     private static final List<Tower> TOWERS = List.of(new Tower(0, 6, Kind.KEEP), new Tower(TOWER_GAP, 6, Kind.ROUND),
             new Tower(2 * TOWER_GAP, 6, Kind.SPIRE), new Tower(LENGTH, 6, Kind.GREAT));
 
-    private final ServerLevel level;
+    final CapitalSink sink;
     private final BlockPos o;
     private final int zShift;
-    final List<BlockPos> placed = new ArrayList<>();
 
     /** Coordinates given to {@link #set} are relative to {@code origin}, z moved by {@code zShift}. */
-    CapitalWall(ServerLevel level, BlockPos origin, int zShift) {
-        this.level = level;
+    CapitalWall(CapitalSink sink, BlockPos origin, int zShift) {
+        this.sink = sink;
         this.o = origin;
         this.zShift = zShift;
     }
 
     /** Builds the sample with the west tower's centre at {@code origin} (its x; the wall's inside edge is origin z - 6). */
     public static void build(ServerLevel level, BlockPos origin) {
-        CapitalWall w = new CapitalWall(level, origin, -6);
+        CapitalSink.Live sink = new CapitalSink.Live(level);
+        CapitalWall w = new CapitalWall(sink, origin, -6);
         w.ground();
         for (Tower t : TOWERS) {
             w.tower(t, 0, new int[] {WALK}, t.kind().top, (x, z) -> 0);
@@ -94,7 +94,7 @@ public final class CapitalWall {
             w.doors(t);
         }
         w.curtain(); // after the towers: it covers their plinth where it meets them
-        w.join();
+        sink.join();
     }
 
     // ---------------------------------------------------------------- helpers, in sample coordinates (towers at z 6)
@@ -103,12 +103,15 @@ public final class CapitalWall {
     int moss = Integer.MIN_VALUE, grime = Integer.MIN_VALUE;
 
     void set(int x, int y, int z, BlockState s) {
+        setIf(x, y, z, s, null);
+    }
+
+    /** {@link #set}, only where {@code when} holds of what stands there when the block lands. */
+    void setIf(int x, int y, int z, BlockState s, CapitalSink.@Nullable When when) {
         BlockPos p = o.offset(x, y, z + zShift);
         if (y < grime && s.is(CapitalBlocks.ASHLAR.get()))
             s = (y < moss ? CapitalBlocks.ASHLAR_MOSSY : CapitalBlocks.ASHLAR_WEATHERED).get().defaultBlockState();
-        level.setBlock(p, s.getBlock() instanceof AshlarBlock ? AshlarBlock.at(s, p) : s, Block.UPDATE_CLIENTS);
-        // only blocks that take their shape from neighbours need the join pass (keeps the full-size ring's list small)
-        if (!(s.getBlock() instanceof AshlarBlock) && !s.isAir()) placed.add(p);
+        sink.set(p.getX(), p.getY(), p.getZ(), s.getBlock() instanceof AshlarBlock ? AshlarBlock.at(s, p) : s, when);
     }
 
     static BlockState ashlar() {
@@ -369,22 +372,6 @@ public final class CapitalWall {
     void flag(int x, int y, int z) {
         for (int k = 0; k < 4; k++) set(x, y + k, z, Blocks.DARK_OAK_FENCE.defaultBlockState());
         set(x + 1, y + 4, z, CapitalBlocks.PENNANT.get().defaultBlockState()); // carries the pole's top over (x, y + 4)
-    }
-
-    /** Every placed block takes its shape from its neighbours: stair corners, joined merlons and loops. */
-    void join() {
-        join(0, 1);
-    }
-
-    /** {@link #join} for part {@code part} of {@code parts} of the placed blocks (a long list, done over several steps). */
-    void join(int part, int parts) {
-        List<BlockPos> mine = placed.subList(placed.size() * part / parts, placed.size() * (part + 1) / parts);
-        for (int pass = 0; pass < 2; pass++)
-            for (BlockPos p : mine) {
-                BlockState s = level.getBlockState(p);
-                BlockState t = Block.updateFromNeighbourShapes(s, level, p);
-                if (t != s) level.setBlock(p, t, Block.UPDATE_CLIENTS);
-            }
     }
 
     @SubscribeEvent

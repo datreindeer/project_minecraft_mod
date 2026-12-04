@@ -123,23 +123,19 @@ public final class CapitalShots {
                     if (ring) {
                         try {
                             long t0 = System.currentTimeMillis();
-                            // where the world puts it (its roads lead to its gates); built here at once, not in the background
-                            CapitalBuild.get(level).markDone();
-                            BlockPos site = com.mechanical.worldgen.CapitalSite.centre(level);
-                            if (site == null) site = BlockPos.ZERO;
-                            cx0 = site.getX();
-                            cz0 = site.getZ();
-                            CapitalRing.Ring r = gateOnly ? CapitalRing.buildFirstGate(level, site, CapitalRing.FULL_RADIUS)
-                                    : CapitalRing.build(level, site, CapitalRing.FULL_RADIUS);
-                            CapitalGate.man(level, r);
-                            com.mechanical.dashboard.Landmarks.add(level, "capital", cx0, cz0);
+                            // where the world puts it (its roads lead to its gates): it is generated with the chunks the views load
+                            CapitalRing plan = CapitalRing.of(level);
+                            if (plan == null) throw new IllegalStateException("this world has no Capital");
+                            CapitalRing.Ring r = plan.ring();
+                            cx0 = r.centre().getX();
+                            cz0 = r.centre().getZ();
                             result.add("site " + cx0 + " " + cz0);
-                            result.add("ring built: " + r.towers().size() + " towers, walks " + java.util.Arrays.toString(r.walks())
+                            result.add("ring planned: " + r.towers().size() + " towers, walks " + java.util.Arrays.toString(r.walks())
                                     + ", " + (System.currentTimeMillis() - t0) / 1000 + " s");
                             long t1 = System.currentTimeMillis();
                             int half = (int) (CapitalRing.FULL_RADIUS * 1.25);
                             if (!gateOnly) map(level, half);
-                            result.add("map drawn in " + (System.currentTimeMillis() - t1) / 1000 + " s");
+                            result.add("map drawn in " + (System.currentTimeMillis() - t1) / 1000 + " s (chunks generated with it)");
                             // the in-game map: all of it explored, and every changed chunk saved so its tiles are drawn again
                             var me = server.getPlayerList().getPlayers().getFirst().getUUID();
                             var explored = com.mechanical.map.ExploredMap.get(server);

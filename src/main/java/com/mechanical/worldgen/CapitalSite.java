@@ -13,26 +13,40 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /** Where the Capital stands in a world: chosen with the road network (whose roads lead to its gates), from the seed. */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class CapitalSite {
     /** The Capital's middle (y 0), or null where the world has no road network (another dimension, a flat world). */
-    public static @Nullable BlockPos centre(ServerLevel level) {
-        RoadNetwork net = Trails.network(level, level.getChunkSource().getGenerator());
+    public static @Nullable BlockPos centre(WorldGenLevel level) {
+        RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
         if (net == null) return null;
         RoadNetwork.Place c = net.capital();
         return new BlockPos(c.x(), 0, c.z());
     }
 
-    /** Whether a structure start may stand where it is: clear of the Capital (RoadNetwork.clearOfCapital), as far as is known yet. */
+    /** Whether a structure start may stand where it is: clear of the Capital (RoadNetwork.clearOfCapital). */
     public static boolean allows(ResourceKey<Level> dimension, long seed, StructureStart start) {
-        RoadNetwork net = dimension == Level.OVERWORLD ? Trails.known(seed) : null;
+        if (dimension != Level.OVERWORLD) return true;
+        RoadNetwork net = Trails.known(seed);
+        if (net == null) { // the first starts of a new world come before any feature has asked for the network
+            var server = ServerLifecycleHooks.getCurrentServer();
+            ServerLevel overworld = server == null ? null : server.overworld();
+            if (overworld != null && overworld.getSeed() == seed) net = Trails.network(overworld, overworld.getChunkSource().getGenerator());
+        }
         return net == null || RoadNetwork.clearOfCapital(net.capital(), start);
+    }
+
+    /** The decorations that still run inside the Capital (CapitalFeature.keepsOut): the roads to its gates and the rivers. */
+    public static boolean runsInCapital(Feature feature) {
+        return feature instanceof Trails || feature instanceof RiverWater;
     }
 
     /** /locate capital: its middle, built yet or not. */

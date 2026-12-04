@@ -55,6 +55,7 @@ public final class Structures {
         FEATURE_TYPES.register("animal_carving", () -> AnimalCarving.CODEC);
         FEATURE_TYPES.register("shrine_statue", () -> ShrineStatue.CODEC);
         FEATURE_TYPES.register("trail", () -> Trails.CODEC);
+        FEATURE_TYPES.register("capital", () -> com.mechanical.capital.CapitalFeature.CODEC); // the Capital, made with the world
         FEATURE_TYPES.register("rocky_slopes", () -> RockySlopes.CODEC);
         FEATURE_TYPES.register("smooth_ground", () -> SmoothGround.CODEC); // scripts/gen_dirt_slab.py
         FEATURE_TYPES.register("bog_oak_logs", () -> BogOakLogs.CODEC); // scripts/gen_earth.py

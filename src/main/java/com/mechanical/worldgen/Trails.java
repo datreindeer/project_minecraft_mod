@@ -94,10 +94,7 @@ final class Trails extends StoneAgeFeature {
         return CODEC;
     }
 
-    /**
-     * The road network of the world with this seed as far as it is made yet, else null: it is made on the world's first
-     * tick (CapitalBuild asks for it), long before anyone comes near the Capital.
-     */
+    /** The road network of the world with this seed if it is made yet, else null. */
     static RoadNetwork known(long seed) {
         RoadNetwork net = cached;
         return net != null && net.world.state().getLevelSeed() == seed ? net : null;

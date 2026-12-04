@@ -69,6 +69,11 @@ public final class Landmarks extends SavedData {
         if (data.marks.add(new Mark(kind, x, z))) data.setDirty();
     }
 
+    /** Records a place found off the server thread (worldgen), on the next overworld tick. */
+    public static void found(String kind, int x, int z) {
+        FOUND.add(new Mark(kind, x, z));
+    }
+
     @SubscribeEvent
     static void onChunkLoad(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
