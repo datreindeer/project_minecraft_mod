@@ -279,40 +279,59 @@ def dressed(seed=3, tone=4.3):
     return img
 
 
+def grain(img, rng, x0, y0, w, h, tone):
+    """Weathered, grainy limestone, as busy as the game's own stones beside it: two-texel blotches, a heavy speckle,
+    tooled grooves, pits with a lit lower lip."""
+    noise = smooth_noise(rng, 16, 16, 4)
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            t = tone + (noise(x // 2 * 2, y // 2 * 2) - 0.5) * 1.6
+            r = rng.random()
+            t += -1 if r < 0.13 else 1 if r < 0.26 else 1.8 if r < 0.28 else 0
+            put(img, x, y, STONE[max(0, min(7, round(t)))])
+    for _ in range(w * h // 50):  # short slanting chisel grooves, their lower side catching the light
+        x, y = rng.randrange(x0 + 1, x0 + w - 2), rng.randrange(y0, y0 + h - 2)
+        for k in range(2):
+            put(img, x + k, y + k, STONE[3])
+            put(img, x + k, y + k + 1, STONE[5])
+    for _ in range(w * h // 64):
+        x, y = rng.randrange(x0, x0 + w - 1), rng.randrange(y0, y0 + h - 1)
+        put(img, x, y, STONE[2])
+        put(img, x, y + 1, STONE[6])
+
+
 def coping_side():
     """A moulded coping: a light arris and roll on top, a shadowed groove, then the plain face; one stone per block."""
     rng = random.Random(11)
     img = blank(16, 16)
-    noise = smooth_noise(rng, 16, 16, 4)
+    grain(img, rng, 0, 0, 16, 16, 4.2)
+    for x in range(15):
+        put(img, x, 0, STONE[rng.choice((5, 6, 6))])
+        for y in (1, 2):
+            put(img, x, y, STONE[rng.choice((4, 5, 5, 3))])
+        put(img, x, 3, STONE[rng.choice((1, 2, 2))])
+        put(img, x, 4, STONE[rng.choice((2, 3, 3))])
+        put(img, x, 15, STONE[rng.choice((1, 2, 2))])
     for y in range(16):
-        for x in range(16):
-            t = 4.4 + (noise(x, y) - 0.5) * 1.2 + (rng.random() < 0.08) * rng.choice((-1, 1))
-            if y == 0:
-                t = 6.2
-            elif y in (1, 2):
-                t = 5.3 + (noise(x, y) - 0.5)
-            elif y == 3:
-                t = 2.2
-            elif y == 4:
-                t = 3.2
-            elif y == 15:
-                t = 2.4
-            if x == 15:
-                t = min(t, 2.6)
-            put(img, x, y, STONE[max(0, min(7, round(t)))])
+        put(img, 15, y, STONE[rng.choice((1, 2, 2))])
     return img
 
 
 def coping_top():
+    """The top of a coping stone: grainy, its edges knocked about, dark joints."""
     rng = random.Random(12)
     img = blank(16, 16)
-    noise = smooth_noise(rng, 16, 16, 5)
-    for y in range(16):
-        for x in range(16):
-            t = 4.8 + (noise(x, y) - 0.5) * 1.4 + (rng.random() < 0.07) * rng.choice((-1, 1))
-            if y in (0, 15) or x == 15:
-                t = 2.6 if x == 15 else 5.8
-            put(img, x, y, STONE[max(0, min(7, round(t)))])
+    grain(img, rng, 0, 0, 16, 16, 4.3)
+    for i in range(15):  # a broken lit arris top and left, sunk joints right and bottom
+        if rng.random() < 0.75:
+            put(img, i, 0, STONE[rng.choice((5, 6))])
+        if rng.random() < 0.65:
+            put(img, 0, i, STONE[5])
+    for i in range(16):
+        put(img, 15, i, STONE[rng.choice((1, 2, 2))])
+        put(img, i, 15, STONE[rng.choice((1, 2, 2))])
+    for x, y in ((14, 3), (14, 4), (6, 14), (7, 14), (0, 0), (10, 0)):  # knocked edges
+        put(img, x, y, STONE[2])
     return img
 
 
