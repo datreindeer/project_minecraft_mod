@@ -1,0 +1,447 @@
+package com.mechanical.capital;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+import com.mechanical.Mechanical;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.registries.DeferredBlock;
+
+/**
+ * The Capital's wall (docs/capital-plan.md): blocks with connected textures, so the wall reads as big coursed stones and
+ * not as a grid of cubes. Models, textures and data: scripts/gen_capital_blocks.py and draw_capital_blocks.py. The
+ * sample stretch is built by {@link CapitalWall}.
+ */
+public final class CapitalBlocks {
+    public static final List<DeferredBlock<? extends Block>> ALL = new ArrayList<>();
+
+    private static <B extends Block> DeferredBlock<B> block(String name, Function<Properties, B> factory, Supplier<Properties> props) {
+        DeferredBlock<B> block = Mechanical.BLOCKS.registerBlock(name, factory, p -> props.get());
+        ALL.add(block);
+        return block;
+    }
+
+    private static Supplier<Properties> stone() {
+        return () -> Properties.of().mapColor(MapColor.STONE).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
+    private static Supplier<Properties> slate() {
+        return () -> Properties.of().mapColor(MapColor.COLOR_BLUE).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES);
+    }
+
+    public static final DeferredBlock<AshlarBlock> ASHLAR = block("rampart_ashlar", AshlarBlock::new, stone());
+    public static final DeferredBlock<AshlarBlock> ASHLAR_WEATHERED = block("rampart_ashlar_weathered", AshlarBlock::new, stone());
+    public static final DeferredBlock<AshlarBlock> ASHLAR_MOSSY = block("rampart_ashlar_mossy", AshlarBlock::new, stone());
+    public static final DeferredBlock<BrazierBlock> BRAZIER = block("capital_brazier", BrazierBlock::new,
+            () -> Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+                    .lightLevel(s -> 15).noOcclusion());
+    public static final DeferredBlock<PennantBlock> PENNANT = block("capital_pennant", PennantBlock::new,
+            () -> Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.5F).sound(SoundType.WOOL).noCollision().noOcclusion());
+    public static final DeferredBlock<Block> COPING = block("rampart_coping", Block::new, stone());
+    public static final DeferredBlock<SlabBlock> COPING_SLAB = block("rampart_coping_slab", SlabBlock::new, stone());
+    public static final DeferredBlock<StairBlock> COPING_STAIRS = block("rampart_coping_stairs",
+            p -> new StairBlock(COPING.get().defaultBlockState(), p), stone());
+    public static final DeferredBlock<MerlonBlock> MERLON = block("rampart_merlon", MerlonBlock::new, stone());
+    public static final DeferredBlock<ArrowLoopBlock> ARROW_LOOP = block("rampart_arrow_loop", ArrowLoopBlock::new,
+            () -> stone().get().noOcclusion());
+    /** A narrow round-headed window; stacks like the arrow loop (same joining), a sill at its foot. */
+    public static final DeferredBlock<ArrowLoopBlock> WINDOW = block("rampart_window", ArrowLoopBlock::new,
+            () -> stone().get().noOcclusion());
+    /** The window with leaded glass lit from within: a lived-in room seen from outside at night. */
+    public static final DeferredBlock<ArrowLoopBlock> WINDOW_LIT = block("rampart_window_lit", ArrowLoopBlock::new,
+            () -> stone().get().noOcclusion().lightLevel(s -> 11));
+    public static final DeferredBlock<SconceBlock> SCONCE = block("capital_sconce", SconceBlock::new,
+            () -> Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+                    .lightLevel(s -> 15).noOcclusion().noCollision());
+    /** A gate's portcullis: oak bars bound with iron, iron spikes on the bottom course; worked by the windlass. */
+    public static final DeferredBlock<PortcullisBlock> PORTCULLIS = block("capital_portcullis", PortcullisBlock::new,
+            () -> Properties.of().mapColor(MapColor.WOOD).strength(5.0F, 12.0F).requiresCorrectToolForDrops().sound(SoundType.CHAIN).noOcclusion());
+    public static final DeferredBlock<GateWinchBlock> GATE_WINCH = block("capital_gate_winch", GateWinchBlock::new,
+            () -> Properties.of().mapColor(MapColor.WOOD).strength(3.0F, 6.0F).sound(SoundType.WOOD).noOcclusion());
+    public static final Supplier<net.minecraft.world.level.block.entity.BlockEntityType<GateWinchBlockEntity>> GATE_WINCH_ENTITY =
+            Mechanical.BLOCK_ENTITIES.register("capital_gate_winch",
+                    () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(GateWinchBlockEntity::new, GATE_WINCH.get()));
+    public static final Supplier<net.minecraft.world.level.block.entity.BlockEntityType<PennantBlockEntity>> PENNANT_ENTITY =
+            Mechanical.BLOCK_ENTITIES.register("capital_pennant",
+                    () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(PennantBlockEntity::new, PENNANT.get()));
+    public static final DeferredBlock<CorbelBlock> CORBEL = block("rampart_corbel", CorbelBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<Block> SLATE = block("royal_slate", Block::new, slate());
+    public static final DeferredBlock<SlabBlock> SLATE_SLAB = block("royal_slate_slab", SlabBlock::new, slate());
+    public static final DeferredBlock<StairBlock> SLATE_STAIRS = block("royal_slate_stairs",
+            p -> new StairBlock(SLATE.get().defaultBlockState(), p), slate());
+
+    public static void init() {} // loads the class, so the blocks are registered in time
+
+    /**
+     * Big ashlar: its place in an 8 x 8 x 8 pattern ({@link #PX}, {@link #PY}, {@link #PZ}) picks which part of one
+     * 128 x 128 picture each side shows, so the stones run on across neighbours. The place follows the block's position
+     * whenever it is placed (by a player, a command or {@link #at}).
+     */
+    /** A big open fire in a wrought-iron bowl: flames and sparks rising, smoke drifting off, a crackle now and then. */
+    public static class BrazierBlock extends Block {
+        private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 12, 15);
+
+        public BrazierBlock(Properties p) {
+            super(p);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            double x = pos.getX() + 0.5, y = pos.getY() + 0.7, z = pos.getZ() + 0.5;
+            for (int i = 0; i < 2; i++)
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, x + (random.nextDouble() - 0.5) * 0.6, y + random.nextDouble() * 0.5,
+                        z + (random.nextDouble() - 0.5) * 0.6, 0, 0.03 + random.nextDouble() * 0.04, 0);
+            if (random.nextInt(3) == 0)
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.LARGE_SMOKE, x + (random.nextDouble() - 0.5) * 0.4, pos.getY() + 1.8,
+                        z + (random.nextDouble() - 0.5) * 0.4, 0, 0.05, 0);
+            if (random.nextInt(6) == 0)
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.LAVA, x, y, z, 0, 0, 0);
+            if (random.nextInt(12) == 0)
+                level.playLocalSound(x, y, z, net.minecraft.sounds.SoundEvents.CAMPFIRE_CRACKLE, net.minecraft.sounds.SoundSource.BLOCKS,
+                        0.8F + random.nextFloat(), 0.6F + random.nextFloat() * 0.6F, false);
+        }
+    }
+
+    public static class AshlarBlock extends Block {
+        public static final IntegerProperty PX = IntegerProperty.create("px", 0, 7);
+        public static final IntegerProperty PY = IntegerProperty.create("py", 0, 7);
+        public static final IntegerProperty PZ = IntegerProperty.create("pz", 0, 7);
+
+        public AshlarBlock(Properties p) {
+            super(p);
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(PX, PY, PZ);
+        }
+
+        public static BlockState at(BlockState state, BlockPos pos) {
+            return state.setValue(PX, Math.floorMod(pos.getX(), 8)).setValue(PY, Math.floorMod(pos.getY(), 8)).setValue(PZ, Math.floorMod(pos.getZ(), 8));
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return at(defaultBlockState(), context.getClickedPos());
+        }
+
+        @Override
+        protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+            super.onPlace(state, level, pos, oldState, movedByPiston);
+            BlockState right = at(state, pos);
+            if (right != state) level.setBlock(pos, right, Block.UPDATE_CLIENTS); // set by /setblock, /fill or a piston
+        }
+    }
+
+    /** A block that faces out from the wall: its model is made facing north and turned. */
+    abstract static class Facing extends Block {
+        public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+
+        Facing(Properties p) {
+            super(p);
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) {
+            return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+        }
+
+        @Override
+        protected BlockState mirror(BlockState state, Mirror mirror) {
+            return state.rotate(mirror.getRotation(state.getValue(FACING)));
+        }
+    }
+
+    /**
+     * A merlon of the battlements. Joined to merlons beside it along the wall ({@link #POS} on its clockwise side,
+     * {@link #NEG} on the other) it shares one long cap stone, which overhangs only at the free ends, and the dressed
+     * corner margins show only there; {@link #TOP} when no merlon stands on it (it then wears the cap). Faces out the
+     * way the player looks when placing it.
+     */
+    public static class MerlonBlock extends Facing {
+        public static final BooleanProperty POS = BooleanProperty.create("pos");
+        public static final BooleanProperty NEG = BooleanProperty.create("neg");
+        public static final BooleanProperty TOP = BooleanProperty.create("top");
+
+        public MerlonBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POS, false).setValue(NEG, false).setValue(TOP, true));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, POS, NEG, TOP);
+        }
+
+        public static BlockState joined(BlockState state, BlockGetter level, BlockPos pos) {
+            Direction f = state.getValue(FACING);
+            return state.setValue(POS, alongside(level.getBlockState(pos.relative(f.getClockWise())), f))
+                    .setValue(NEG, alongside(level.getBlockState(pos.relative(f.getCounterClockWise())), f))
+                    .setValue(TOP, !level.getBlockState(pos.above()).is(state.getBlock()));
+        }
+
+        private static boolean alongside(BlockState other, Direction f) {
+            return other.getBlock() instanceof MerlonBlock && other.getValue(FACING).getAxis() == f.getAxis();
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return joined(defaultBlockState().setValue(FACING, context.getHorizontalDirection()), context.getLevel(), context.getClickedPos());
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction toNeighbour,
+                BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
+            return joined(state, level, pos);
+        }
+    }
+
+    public enum LoopPart implements StringRepresentable {
+        SINGLE, BOTTOM, MIDDLE, TOP;
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
+    /**
+     * An arrow loop, open right through the wall and splayed wide inside. Loops stacked on each other with the same
+     * facing join into one tall slit ({@link #PART}): a round end at the foot and the head, a cross slit between.
+     */
+    public static class ArrowLoopBlock extends Facing {
+        public static final EnumProperty<LoopPart> PART = EnumProperty.create("part", LoopPart.class);
+
+        public ArrowLoopBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, LoopPart.SINGLE));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, PART);
+        }
+
+        public static BlockState joined(BlockState state, BlockGetter level, BlockPos pos) {
+            boolean below = same(state, level.getBlockState(pos.below())), above = same(state, level.getBlockState(pos.above()));
+            return state.setValue(PART, below && above ? LoopPart.MIDDLE : below ? LoopPart.TOP : above ? LoopPart.BOTTOM : LoopPart.SINGLE);
+        }
+
+        private static boolean same(BlockState state, BlockState other) {
+            return other.is(state.getBlock()) && other.getValue(FACING) == state.getValue(FACING);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return joined(defaultBlockState().setValue(FACING, context.getHorizontalDirection()), context.getLevel(), context.getClickedPos());
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction toNeighbour,
+                BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
+            return toNeighbour.getAxis() == Direction.Axis.Y ? joined(state, level, pos) : state;
+        }
+    }
+
+    /** A stepped corbel under a lintel, standing out from the wall face to carry a parapet one block out. */
+    public static class CorbelBlock extends Facing {
+        private static final java.util.Map<Direction, VoxelShape> SHAPES = new java.util.EnumMap<>(Direction.class);
+
+        static {
+            // made facing north, its back against the wall at z 16
+            double[][] boxes = {{0, 13, 0, 16, 16, 16}, {3, 8, 1, 13, 13, 16}, {4, 3, 6, 12, 8, 16}, {5, 0, 11, 11, 3, 16}};
+            for (Direction d : Direction.Plane.HORIZONTAL) {
+                VoxelShape shape = Shapes.empty();
+                for (double[] b : boxes) shape = Shapes.or(shape, turned(b, d));
+                SHAPES.put(d, shape);
+            }
+        }
+
+        static VoxelShape turned(double[] b, Direction d) {
+            double x0 = b[0], z0 = b[2], x1 = b[3], z1 = b[5];
+            double[] r = switch (d) {
+                case EAST -> new double[] {16 - z1, x0, 16 - z0, x1};
+                case SOUTH -> new double[] {16 - x1, 16 - z1, 16 - x0, 16 - z0};
+                case WEST -> new double[] {z0, 16 - x1, z1, 16 - x0};
+                default -> new double[] {x0, z0, x1, z1};
+            };
+            return Block.box(r[0], b[1], r[1], r[2], b[4], r[3]);
+        }
+
+        public CorbelBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPES.get(state.getValue(FACING));
+        }
+    }
+
+    /** A fire basket on an iron arm off the wall face (its back towards the wall): flames, sparks and a little smoke. */
+    public static class SconceBlock extends Facing {
+        private static final java.util.Map<Direction, VoxelShape> SHAPES = new java.util.EnumMap<>(Direction.class);
+
+        static {
+            for (Direction d : Direction.Plane.HORIZONTAL) SHAPES.put(d, CorbelBlock.turned(new double[] {4, 3, 4, 12, 14, 16}, d));
+        }
+
+        public SconceBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPES.get(state.getValue(FACING));
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            double x = pos.getX() + 0.5, y = pos.getY() + 0.75, z = pos.getZ() + 0.5; // the basket is centred in the block
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, x + (random.nextDouble() - 0.5) * 0.3, y + random.nextDouble() * 0.3,
+                    z + (random.nextDouble() - 0.5) * 0.3, 0, 0.03, 0);
+            if (random.nextInt(3) == 0)
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, x, pos.getY() + 1.6, z, 0, 0.04, 0);
+            if (random.nextInt(10) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.LAVA, x, y, z, 0, 0, 0);
+        }
+    }
+
+    /** A course of portcullis in the plane along {@link #AXIS}; {@link #BOTTOM} wears the spikes. */
+    public static class PortcullisBlock extends Block {
+        public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+        public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
+        private static final VoxelShape X = Block.box(0, 0, 6, 16, 16, 10), Z = Block.box(6, 0, 0, 10, 16, 16);
+
+        public PortcullisBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(BOTTOM, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(AXIS, BOTTOM);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getClockWise().getAxis());
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return state.getValue(AXIS) == Direction.Axis.X ? X : Z;
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) {
+            return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90
+                    ? state.setValue(AXIS, state.getValue(AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X) : state;
+        }
+    }
+
+    /** The windlass above a gate: winds the portcullis down at dusk and up at dawn ({@link GateWinchBlockEntity}). */
+    public static class GateWinchBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
+        private static final VoxelShape SHAPE = Block.box(0, 0, 2, 16, 14, 14);
+
+        public GateWinchBlock(Properties p) {
+            super(p);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new GateWinchBlockEntity(pos, state);
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+                Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+            return level.isClientSide() || type != GATE_WINCH_ENTITY.get() ? null
+                    : (net.minecraft.world.level.block.entity.BlockEntityTicker<T>) (net.minecraft.world.level.block.entity.BlockEntityTicker<GateWinchBlockEntity>) GateWinchBlockEntity::serverTick;
+        }
+    }
+
+    /**
+     * The Capital's pennant on its pole's top (the pole's last block one west of it): the pole is its model, the cloth
+     * is drawn waving in the wind (client/PennantRenderer), so any flag set this way flies.
+     */
+    public static class PennantBlock extends Block implements net.minecraft.world.level.block.EntityBlock {
+        public PennantBlock(Properties p) {
+            super(p);
+        }
+
+        @Override
+        public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new PennantBlockEntity(pos, state);
+        }
+    }
+
+    /** Nothing kept: it is there so the cloth can be drawn. */
+    public static class PennantBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity {
+        public PennantBlockEntity(BlockPos pos, BlockState state) {
+            super(PENNANT_ENTITY.get(), pos, state);
+        }
+    }
+
+    private CapitalBlocks() {}
+}

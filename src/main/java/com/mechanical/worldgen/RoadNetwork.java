@@ -70,7 +70,7 @@ final class RoadNetwork {
     static final int TRAIL_WORKS = 10;
 
     /** CAMP: round, one way in (Tribe Village, Ancient Oak); SITE: any other structure, reached from the side facing the road. */
-    enum Kind { TOWN, CAMP, SITE, CROSSING }
+    enum Kind { TOWN, CAMP, SITE, CROSSING, CAPITAL }
 
     /** A way in: the point in the wall line (walk height y) and the way out of it. */
     record Port(int x, int z, int dx, int dz, int y) {}
@@ -78,6 +78,7 @@ final class RoadNetwork {
     /** A place roads lead to. {@code wall}: a town's walls {minX, minZ, maxX, maxZ}; {@code radius}: a round camp's. */
     record Place(long id, String name, Kind kind, int x, int z, List<Port> ports, int[] wall, int radius, Medieval.Style style) {
         boolean blocks(int bx, int bz, int townMargin) {
+            if (kind == Kind.CAPITAL) return inCapital(this, bx, bz, CAPITAL_BERTH);
             int m = kind == Kind.TOWN ? townMargin : 1;
             if (wall != null) return bx >= wall[0] - m && bx <= wall[2] + m && bz >= wall[1] - m && bz <= wall[3] + m;
             return radius > 0 && Math.hypot(bx - x, bz - z) < radius + 3;
@@ -246,7 +247,9 @@ final class RoadNetwork {
         }
         ahead(wanted.stream().filter(w -> !spreads.get(w.getKey()).found.containsKey(w.getValue().pack())).toList(),
                 w -> place(w.getKey(), w.getValue()));
-        return wanted.stream().flatMap(w -> place(w.getKey(), w.getValue()).map(p -> Map.entry(w.getValue(), p)).stream()).toList();
+        // what stands inside the Capital's walls is reached through its gates, not by a road of its own
+        return wanted.stream().flatMap(w -> place(w.getKey(), w.getValue()).map(p -> Map.entry(w.getValue(), p)).stream())
+                .filter(e -> !nearCapital(e.getValue().x, e.getValue().z, 32)).toList();
     }
 
     private Optional<Place> place(int index, ChunkPos p) {
@@ -329,6 +332,71 @@ final class RoadNetwork {
         return world.gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, world.heights, world.rs);
     }
 
+    // ---- the Capital ----
+
+    /** How far round its middle the Capital's walls (and their foot) reach at most. */
+    static final int CAPITAL_REACH = (int) (com.mechanical.capital.CapitalRing.FULL_RADIUS * 1.2) + 30;
+    private volatile Place capital;
+
+    /** The Capital (docs/capital-plan.md): one a world, on dry, fairly level land 3 600–7 400 blocks from the spawn. */
+    Place capital() {
+        Place c = capital;
+        if (c == null) synchronized (this) {
+            if (capital == null) capital = findCapital();
+            c = capital;
+        }
+        return c;
+    }
+
+    boolean nearCapital(int x, int z, int margin) {
+        return inCapital(capital(), x, z, margin);
+    }
+
+    /** How far out from the Capital's outline (its towers' line) roads keep: past the wall's foot, short of its gate roads. */
+    static final int CAPITAL_BERTH = 30;
+
+    /** Whether x, z lies within the Capital c's outline grown by margin. */
+    static boolean inCapital(Place c, int x, int z, int margin) {
+        double dx = x - c.x, dz = z - c.z;
+        return Math.hypot(dx, dz) < com.mechanical.capital.CapitalRing.FULL_RADIUS * com.mechanical.capital.CapitalRing.radiusAt(Math.atan2(dz, dx)) + margin;
+    }
+
+    private Place findCapital() {
+        long seed = world.state.getLevelSeed(), h = Trails.mix(seed * 31 + 0xCA9174L);
+        double a0 = (h & 0xFFFF) / 65536.0 * 2 * Math.PI;
+        int[] best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int d : new int[] {5000, 4300, 5700, 3600, 6500, 7400})
+            for (int k = 0; k < 12; k++) {
+                double a = a0 + k * Math.PI / 6;
+                int x = (int) (Math.cos(a) * d), z = (int) (Math.sin(a) * d);
+                float c = coarse(x, z);
+                if (c < 64.5F || c > 110) continue;
+                // dry all over (no sea, no river through it yet) and as level as can be
+                double rough = 0;
+                boolean dry = true;
+                for (int q = 0; q < 24 && dry; q++)
+                    for (double f : new double[] {0.45, 0.8, 1.0}) {
+                        float g = coarse(x + (int) (Math.cos(q * Math.PI / 12) * CAPITAL_REACH * f), z + (int) (Math.sin(q * Math.PI / 12) * CAPITAL_REACH * f));
+                        dry &= g >= 63.5F && g <= 125;
+                        rough += Math.abs(g - c);
+                    }
+                if (!dry) continue;
+                double score = rough + Math.abs(d - 5000) * 0.02;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = new int[] {x, z};
+                }
+            }
+        if (best == null) best = new int[] {(int) (Math.cos(a0) * 5000), (int) (Math.sin(a0) * 5000)};
+        List<Port> ports = new ArrayList<>();
+        for (int[] g : com.mechanical.capital.CapitalRing.gateWays(com.mechanical.capital.CapitalRing.FULL_RADIUS)) {
+            int x = best[0] + g[0], z = best[1] + g[1];
+            ports.add(new Port(x, z, g[2], g[3], Math.max(walk(x, z), world.gen.getSeaLevel())));
+        }
+        return new Place(Trails.mix(seed * 31 + 24), "capital", Kind.CAPITAL, best[0], best[1], List.copyOf(ports), null, CAPITAL_REACH, null);
+    }
+
     // ---- hubs ----
 
     /** Square i,j's hub. */
@@ -337,6 +405,8 @@ final class RoadNetwork {
     }
 
     private Optional<Place> findHub(int i, int j) {
+        Place cap = capital();
+        if (Math.floorDiv(cap.x, HUB) == i && Math.floorDiv(cap.z, HUB) == j) return Optional.of(cap); // the Capital's roads end at its gates
         int mx = i * HUB + HUB / 2, mz = j * HUB + HUB / 2;
         // the town nearest the middle: starts are tried in that order, so only a few are ever evaluated
         record Slot(int spread, ChunkPos chunk, double away) {}
@@ -355,7 +425,7 @@ final class RoadNetwork {
         slots.sort(Comparator.comparingDouble(Slot::away));
         for (Slot s : slots) {
             Optional<Place> p = place(s.spread, s.chunk);
-            if (p.isPresent() && p.get().kind == Kind.TOWN) return p;
+            if (p.isPresent() && p.get().kind == Kind.TOWN && !nearCapital(p.get().x, p.get().z, 200)) return p;
         }
         // no town: a crossroads on dry, fairly level ground, as near a seeded spot in the square as can be (not its
         // middle: on open land the crossroads would stand in a lattice and the roads between them run as a grid)
@@ -369,7 +439,7 @@ final class RoadNetwork {
                     int x = Math.floorDiv(cx + dx, 8) * 8, z = Math.floorDiv(cz + dz, 8) * 8;
                     if (x < i * HUB + 64 || x > (i + 1) * HUB - 64 || z < j * HUB + 64 || z > (j + 1) * HUB - 64) continue;
                     float h = coarse(x, z);
-                    if (h < 64.5F || h > 105) continue;
+                    if (h < 64.5F || h > 105 || nearCapital(x, z, 200)) continue;
                     boolean level = true;
                     for (int[] o : new int[][] {{24, 0}, {-24, 0}, {0, 24}, {0, -24}}) {
                         float n = coarse(x + o[0], z + o[1]);
@@ -416,6 +486,10 @@ final class RoadNetwork {
         List<Place> near = new ArrayList<>(places(area.minX() - 128, area.minZ() - 160, area.maxX() + 128, area.maxZ() + 128, true));
         near.addAll(places(area.minX() - 64, area.minZ() - 64, area.maxX() + 64, area.maxZ() + 64, false));
         Set<Long> cells = new HashSet<>();
+        Place cap = capital();
+        if (cap.x + cap.radius + berth > area.minX() && cap.x - cap.radius - berth < area.maxX() && cap.z + cap.radius + berth > area.minZ()
+                && cap.z - cap.radius - berth < area.maxZ())
+            near.add(cap);
         for (Place p : near) {
             int[] b = p.wall != null ? p.wall : new int[] {p.x - p.radius, p.z - p.radius, p.x + p.radius, p.z + p.radius};
             for (int x = Math.floorDiv(b[0] - berth - 2, 8); x <= Math.floorDiv(b[2] + berth + 2, 8) + 1; x++)

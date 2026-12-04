@@ -21,6 +21,19 @@ public final class WindClient {
     /** Wind direction for the night, so everything blows the same way. */
     private static double dirX = 1, dirZ = 0.3;
 
+    /** A windy night here now, and the way it blows (x, z, unit): flags and the like stream with it. */
+    public static boolean windy() {
+        return windy;
+    }
+
+    public static double dirX() {
+        return dirX;
+    }
+
+    public static double dirZ() {
+        return dirZ;
+    }
+
     @SubscribeEvent
     static void registerHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(Wind.Payload.TYPE, (payload, context) -> {

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/capital/capital_sconce"
+    },
+    "facing=east": {
+      "model": "mechanical:block/capital/capital_sconce",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/capital/capital_sconce",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/capital/capital_sconce",
+      "y": 270
+    }
+  }
+}

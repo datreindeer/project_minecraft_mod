@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/capital/royal_slate_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/capital/royal_slate"
+    },
+    "type=top": {
+      "model": "mechanical:block/capital/royal_slate_slab_top"
+    }
+  }
+}

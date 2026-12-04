@@ -1,0 +1,138 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "n": "mechanical:block/capital/merlon_top_l",
+    "s": "mechanical:block/capital/merlon_top_r",
+    "end": "mechanical:block/capital/merlon_top_lr",
+    "cap": "mechanical:block/capital/merlon_cap",
+    "under": "mechanical:block/capital/rampart_coping_top",
+    "particle": "mechanical:block/capital/merlon_face"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#n",
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#end",
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#end",
+          "uv": [
+            0,
+            3,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#under",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#under"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        -1
+      ],
+      "to": [
+        17,
+        15,
+        17
+      ],
+      "faces": {
+        "down": {
+          "texture": "#cap"
+        },
+        "up": {
+          "texture": "#cap"
+        },
+        "north": {
+          "texture": "#cap"
+        },
+        "south": {
+          "texture": "#cap"
+        },
+        "east": {
+          "texture": "#cap"
+        },
+        "west": {
+          "texture": "#cap",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        15,
+        4
+      ],
+      "to": [
+        15,
+        16.5,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#cap"
+        },
+        "up": {
+          "texture": "#cap"
+        },
+        "north": {
+          "texture": "#cap"
+        },
+        "south": {
+          "texture": "#cap"
+        },
+        "east": {
+          "texture": "#cap"
+        },
+        "west": {
+          "texture": "#cap",
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

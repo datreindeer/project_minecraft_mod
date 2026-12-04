@@ -11433,5 +11433,68 @@
   "sprite_glass": {
     "text": "Sprite Glass: a round lens of pale green glass in a carved oak rim with two oak leaves, on a cord loop; worn in the **Charm slot**. While worn it gives **+10 Sight** (sight of the folklore beings, see Faith), so beings and glimmers show sooner: with the glass alone a Will-o'-Wisp shows even with no Faith. Cannot be crafted: the reward for the Oak Folk's third task (hand in a Huldra Comb).",
     "category": "tools"
+  },
+  "rampart_ashlar": {
+    "text": "Rampart Ashlar: big dressed stones in courses, the Capital's wall. Connected textures: each block shows its part of a pattern over 8×8×8 blocks by its position, so the stones run across block edges. Its top is flagstones. Found only in the Capital."
+  },
+  "rampart_coping": {
+    "text": "Rampart Coping: moulded capping stone for the plinth, parapets and stairs of the Capital's wall."
+  },
+  "rampart_coping_slab": {
+    "text": "Rampart Coping Slab: a slab of [[rampart_coping]]."
+  },
+  "rampart_coping_stairs": {
+    "text": "Rampart Coping Stairs: stairs of [[rampart_coping]]. The wall's plinth and the stair up to the wall walk."
+  },
+  "rampart_merlon": {
+    "text": "Rampart Merlon: a merlon. Joins the merlons beside it along the wall: one long cap stone over the whole merlon that overhangs only at the ends, and corner margins only on free ends. The top one of a stack wears the cap. Faces out the way you look."
+  },
+  "rampart_arrow_loop": {
+    "text": "Rampart Arrow Loop: open right through the wall and splayed inside. Loops stacked on each other become one tall slit: round at the foot and head, a cross in the middle."
+  },
+  "rampart_window": {
+    "text": "Rampart Window: a narrow round-headed window with a sill, open right through the wall and splayed inside. Windows stacked on each other become one tall window."
+  },
+  "rampart_corbel": {
+    "text": "Rampart Corbel: a stepped corbel under a lintel. Carries the parapet one block out from the wall face."
+  },
+  "royal_slate": {
+    "text": "Royal Slate: blue fish-scale slate, the roofs of the Capital's towers."
+  },
+  "royal_slate_slab": {
+    "text": "Royal Slate Slab: a slab of [[royal_slate]]."
+  },
+  "royal_slate_stairs": {
+    "text": "Royal Slate Stairs: stairs of [[royal_slate]], the conical tower roofs."
+  },
+  "rampart_ashlar_mossy": {
+    "text": "Mossy Rampart Ashlar: the same big dressed stones as Rampart Ashlar, damp-darkened, streaked, moss in the joints, on the ledges and in cushions. Laid along the foot of the wall, meeting the other kinds on a course joint without a seam."
+  },
+  "capital_pennant": {
+    "text": "Capital Pennant: the Capital's pennant, deep blue with a gold stripe and a swallow tail, on the pole's top under a gold finial. Set one block east of the pole, it streams 2.5 blocks out."
+  },
+  "rampart_ashlar_weathered": {
+    "text": "Weathered Rampart Ashlar: the same dressed stones as Rampart Ashlar, grimy and damp-darkened with streaks and a little moss. The lower wall, between the mossy foot and the clean stone higher up."
+  },
+  "capital_brazier": {
+    "text": "Capital Brazier: a big wrought-iron fire bowl on four legs, glowing coals and tall flames reaching near two blocks up. Full light, sparks, smoke and crackle. Stands on the wall walk and as signal fires on the towers."
+  },
+  "rampart_window_lit": {
+    "text": "Lit Rampart Window: the tower window with leaded glass glowing warm from within, whatever the light outside. About two in three tower windows on the wall are lit, like rooms lived in at night."
+  },
+  "capital_sconce": {
+    "text": "Capital Sconce: a fire basket on an iron arm off the wall face, with coals and flames. Full light. Hangs on the buttresses on the wall's outer face so it is seen from outside at night."
+  },
+  "capital_portcullis": {
+    "text": "Capital Portcullis: an oak grille bound with iron, iron spikes on the bottom course. Hangs in a slot over the passage of the Capital's gatehouses, let down by the windlass at dusk and wound up at dawn."
+  },
+  "capital_gate_winch": {
+    "text": "Gate Windlass: the windlass in the room over the gate. Lets the portcullis down one course at a time, chains rattling, when it grows dark and winds it up when it grows light. Waits while anyone stands under it."
+  },
+  "capital_guard_spawn_egg": {
+    "text": "Capital Guard Spawn Egg: spawns a Capital Guard, a knight in black plate in the Capital's blue and gold. Two stand at every gate of the Capital, sword planted before them and the emblem shield on their backs. They turn to whoever comes near, cannot be hurt or pushed, and walk back to their post."
+  },
+  "capital_guard_captain_spawn_egg": {
+    "text": "Capital Guard Captain Spawn Egg: spawns the Captain of the Guard, in gold-edged plate with a blue plume and a great blue mantle bearing the Capital Emblem. He stands before every gate. Right-click him: the Capital is closed for now."
   }
 }

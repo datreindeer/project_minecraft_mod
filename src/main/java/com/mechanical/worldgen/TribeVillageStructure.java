@@ -113,6 +113,7 @@ public final class TribeVillageStructure extends Structure {
         if (!context.couldValidBiomeExistOnTopOfChunkCenter()) return Optional.empty();
         ChunkPos chunk = context.chunkPos();
         int x = chunk.getMiddleBlockX(), z = chunk.getMiddleBlockZ();
+        if (Trails.inCapital(context.seed(), x, z, 64)) return Optional.empty(); // the Capital's ground is the city's
         ChunkGenerator gen = context.chunkGenerator();
         // dry, and no more than 8 blocks of rise across the whole site (beard_box levels the rest)
         List<Integer> heights = new ArrayList<>();

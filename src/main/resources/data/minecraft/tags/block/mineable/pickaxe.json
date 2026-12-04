@@ -695,6 +695,23 @@
     "mechanical:weathered_megalith",
     "mechanical:weathered_megalith_slab",
     "mechanical:weathered_megalith_stairs",
-    "mechanical:sun_carved_megalith"
+    "mechanical:sun_carved_megalith",
+    "mechanical:rampart_ashlar",
+    "mechanical:rampart_coping",
+    "mechanical:rampart_coping_slab",
+    "mechanical:rampart_coping_stairs",
+    "mechanical:rampart_merlon",
+    "mechanical:rampart_arrow_loop",
+    "mechanical:rampart_corbel",
+    "mechanical:royal_slate",
+    "mechanical:royal_slate_slab",
+    "mechanical:royal_slate_stairs",
+    "mechanical:rampart_window",
+    "mechanical:rampart_ashlar_mossy",
+    "mechanical:rampart_ashlar_weathered",
+    "mechanical:capital_brazier",
+    "mechanical:rampart_window_lit",
+    "mechanical:capital_sconce",
+    "mechanical:capital_portcullis"
   ]
 }

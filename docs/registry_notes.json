@@ -11427,5 +11427,68 @@
   "sprite_glass": {
     "text": "Sprite Glass: en rund lins av blekgrönt glas i en snidad ekram med två eklöv, i en snodd ögla; bärs i **Charm-platsen**. Med den på får du **+10 Sight** (syn för folktrons väsen, se Faith), så att väsen och glimmer syns tidigare: med glaset ensamt syns en Will-o'-Wisp redan utan tro. Går inte att tillverka: belöning för Ekens folks tredje uppdrag (lämna in en Huldra Comb).",
     "category": "tools"
+  },
+  "rampart_ashlar": {
+    "text": "Rampart Ashlar: stora huggna stenar i skift, Huvudstadens mur. Connected textures: varje block visar sin del av ett mönster över 8×8×8 block efter sin position, så stenarna löper över blockgränserna. Ovansidan är stenplattor. Finns bara i Huvudstaden."
+  },
+  "rampart_coping": {
+    "text": "Rampart Coping: profilerad täcksten för sockel, bröstvärn och trappor i Huvudstadens mur."
+  },
+  "rampart_coping_slab": {
+    "text": "Rampart Coping Slab: halvblock av [[rampart_coping]]."
+  },
+  "rampart_coping_stairs": {
+    "text": "Rampart Coping Stairs: trappa av [[rampart_coping]]. Murens sockel och trappan upp till wall walk."
+  },
+  "rampart_merlon": {
+    "text": "Rampart Merlon: tinne. Sitter ihop med tinnar bredvid sig längs muren: en lång täcksten över hela tinnen som bara sticker ut vid ändarna, och hörnkanter bara på fria ändar. Den översta i en stapel bär täckstenen. Vänds utåt dit du tittar."
+  },
+  "rampart_arrow_loop": {
+    "text": "Rampart Arrow Loop: skottglugg, öppen genom muren och vidgad inåt. Gluggar på varandra blir en hög glugg: rund nedtill och upptill, ett kors i mitten."
+  },
+  "rampart_window": {
+    "text": "Rampart Window: smalt fönster med rundbåge och fönsterbräda, öppet genom muren och vidgat inåt. Fönster på varandra blir ett högt fönster."
+  },
+  "rampart_corbel": {
+    "text": "Rampart Corbel: trappstegad konsol under en överliggare. Bär bröstvärnet ett block ut från murens fasad."
+  },
+  "royal_slate": {
+    "text": "Royal Slate: blå skiffer i fjällmönster, taken på Huvudstadens torn."
+  },
+  "royal_slate_slab": {
+    "text": "Royal Slate Slab: halvblock av [[royal_slate]]."
+  },
+  "royal_slate_stairs": {
+    "text": "Royal Slate Stairs: trappa av [[royal_slate]], de koniska tornens tak."
+  },
+  "rampart_ashlar_mossy": {
+    "text": "Mossy Rampart Ashlar: samma stora kvaderstenar som Rampart Ashlar, men mörka av fukt, med rinnränder och mossa i fogar, på avsatser och i tuvor. Läggs längs murens fot och möter de andra varianterna på en fogrand utan skarv."
+  },
+  "capital_pennant": {
+    "text": "Capital Pennant: Huvudstadens vimpel, djupblå med guldrand och kluven ände, på stångens topp med en guldknopp. Sätts ett block öster om stången och fladdrar 2,5 block ut."
+  },
+  "rampart_ashlar_weathered": {
+    "text": "Weathered Rampart Ashlar: samma kvaderstenar som Rampart Ashlar, men smutsiga och fuktmörka med rinnränder och lite mossa. Murens nedre del, mellan den mossiga foten och den rena stenen högre upp."
+  },
+  "capital_brazier": {
+    "text": "Capital Brazier: stort eldfat av smidesjärn på fyra ben, med glödande kol och höga lågor som når nästan två block upp. Ger fullt ljus, gnistor, rök och knaster. Står på murens wall walk och som signaleld på tornen."
+  },
+  "rampart_window_lit": {
+    "text": "Lit Rampart Window: tornfönstret med blyinfattat glas som lyser varmt inifrån, oavsett ljuset ute. Ungefär två av tre tornfönster på muren lyser, som bebodda rum på natten."
+  },
+  "capital_sconce": {
+    "text": "Capital Sconce: en eldkorg på en järnarm från murens yta, med kol och lågor. Ger fullt ljus. Hänger på strävpelarna på murens utsida så att den syns utifrån på natten."
+  },
+  "capital_portcullis": {
+    "text": "Capital Portcullis: fällgaller av ek med järnband och järnspetsar längst ner. Hänger i en slits över portgången i Capitals porthus och sänks av vinschen när det skymmer och vevas upp i gryningen."
+  },
+  "capital_gate_winch": {
+    "text": "Gate Windlass: vinschen i rummet över porten. Den sänker fällgallret en rad i taget med kedjeskrammel när det blir mörkt och vevar upp det när det ljusnar. Den väntar om någon står under gallret."
+  },
+  "capital_guard_spawn_egg": {
+    "text": "Capital Guard Spawn Egg: skapar en Capital Guard, en riddare i svart plåt med Capitals blått och guld. Två står vid varje port till Capital, med svärdet nedstött framför sig och emblemsköld på ryggen. De vänder sig mot den som kommer nära, kan inte skadas eller knuffas och går tillbaka till sin post."
+  },
+  "capital_guard_captain_spawn_egg": {
+    "text": "Capital Guard Captain Spawn Egg: skapar vaktkaptenen, med guldkantad plåt, blå plym och en stor blå mantel med Capital Emblem på ryggen. Han står framför varje port. Högerklicka på honom: huvudstaden är stängd tills vidare."
   }
 }

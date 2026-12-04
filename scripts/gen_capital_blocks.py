@@ -1,0 +1,457 @@
+"""The Capital's wall blocks (capital/CapitalBlocks.java): blockstates, models, item models, lang, loot and tags.
+Textures: draw_capital_blocks.py (run first). Stairs and slabs are the game's own files renamed (needs the patched jar
+in build/). Then gen_heightmap.py.
+
+  rampart_ashlar        512 states px, py, pz (0..7): its position in an 8 x 8 x 8 pattern; each side shows that
+                        part of the 128 x 128 ashlar picture, the top that part of the flagstones (connected textures)
+  rampart_ashlar_weathered, _mossy   the same, grimy and mossy: the lower wall and its foot
+  capital_brazier       a wrought-iron fire bowl on four legs, glowing coals and flames rising past the block
+  capital_pennant       a swallow-tailed blue and gold pennant, set one block east of a pole's top
+  rampart_merlon        facing, pos/neg (a merlon beside it along the wall), top (none above): one long cap stone over
+                        joined merlons, overhanging only at the free ends; quoin margins only on free ends
+  rampart_arrow_loop    facing, part (single, bottom, middle, top): loops stacked into one tall slit, round ends at the
+                        bottom and top, a cross slit in the middle, open right through and splayed inside
+  rampart_window        facing, part: the same joining, a round-headed light six texels wide with a sill
+  rampart_window_lit    the window with leaded glass glowing from within (emissive): a lit room at night
+  capital_sconce        facing: a fire basket on an iron arm off the wall face
+  capital_portcullis    axis, bottom: a course of oak and iron grille, spiked at the bottom; worked by the windlass
+  capital_gate_winch    the windlass over a gate that lets the portcullis down at dusk and winds it up at dawn
+  rampart_corbel        facing: stepped corbel under a lintel, carrying a parapet one block out
+  rampart_coping (+ slab, stairs), royal_slate (+ slab, stairs)
+
+Run: python scripts/gen_capital_blocks.py
+"""
+import json
+import re
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RES = ROOT / "src/main/resources"
+A, D = RES / "assets/mechanical", RES / "data"
+S = "mechanical:"
+T = "mechanical:block/capital/"
+TURN_Y = {"north": 0, "east": 90, "south": 180, "west": 270}  # models are made facing north (outer face at z = 0)
+FACES = ("down", "up", "north", "south", "east", "west")
+
+NAMES = {
+    "rampart_ashlar": "Rampart Ashlar", "rampart_ashlar_weathered": "Weathered Rampart Ashlar", "rampart_ashlar_mossy": "Mossy Rampart Ashlar", "capital_brazier": "Capital Brazier", "capital_pennant": "Capital Pennant", "rampart_coping": "Rampart Coping", "rampart_coping_slab": "Rampart Coping Slab",
+    "rampart_coping_stairs": "Rampart Coping Stairs", "rampart_merlon": "Rampart Merlon",
+    "rampart_arrow_loop": "Rampart Arrow Loop", "rampart_window": "Rampart Window", "rampart_window_lit": "Lit Rampart Window", "capital_sconce": "Capital Sconce", "capital_portcullis": "Capital Portcullis", "capital_gate_winch": "Gate Windlass", "rampart_corbel": "Rampart Corbel", "royal_slate": "Royal Slate",
+    "royal_slate_slab": "Royal Slate Slab", "royal_slate_stairs": "Royal Slate Stairs",
+}
+
+
+def write(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+
+
+def item(block, model):
+    write(A / f"items/{block}.json", {"model": {"type": "minecraft:model", "model": S + "block/" + model}})
+
+
+def face(tex, uv=None, cull=None):
+    f = {"texture": "#" + tex}
+    if uv is not None:
+        f["uv"] = uv
+    if cull:
+        f["cullface"] = cull
+    return f
+
+
+def element(lo, hi, tex, faces=FACES, uvs=None):
+    """A box; faces on the block's own sides cull against a full neighbour. uv is left to the game (taken from the
+    box's place in the block) unless given in ``uvs``."""
+    cull = {"down": lo[1] == 0, "up": hi[1] == 16, "north": lo[2] == 0, "south": hi[2] == 16, "west": lo[0] == 0, "east": hi[0] == 16}
+    return {"from": list(lo), "to": list(hi),
+            "faces": {f: face(tex, (uvs or {}).get(f), f if cull[f] else None) for f in faces}}
+
+
+# ---------------------------------------------------------------- ashlar: connected by position
+
+def ashlar(block="rampart_ashlar"):
+    variants = {}
+    for px in range(8):
+        for py in range(8):
+            for pz in range(8):
+                row = (7 - py) * 2
+
+                def side(col):
+                    return [col * 2, row, col * 2 + 2, row + 2]
+                top = [px * 2, pz * 2, px * 2 + 2, pz * 2 + 2]
+                faces = {
+                    "north": face("side", side((8 - px) % 8), "north"), "south": face("side", side(px), "south"),
+                    "east": face("side", side((8 - pz) % 8), "east"), "west": face("side", side(pz), "west"),
+                    "up": face("top", top, "up"), "down": face("top", top, "down"),
+                }
+                name = f"capital/{block}_{px}{py}{pz}"
+                write(A / f"models/block/{name}.json", {
+                    "parent": "minecraft:block/block",
+                    "textures": {"side": T + block, "top": T + "rampart_flagstones", "particle": T + block},
+                    "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
+                variants[f"px={px},py={py},pz={pz}"] = {"model": S + "block/" + name}
+    write(A / f"blockstates/{block}.json", {"variants": variants})
+    item(block, f"capital/{block}_000")
+
+
+# ---------------------------------------------------------------- brazier: a big open fire in an iron bowl
+
+def brazier():
+    """Four splayed legs and a bowl of wrought iron with a rim, glowing coals heaped in it, and the campfire's flames as
+    four crossed planes rising to near two blocks: a fire that reads from far off. Cutout for the flames."""
+    iron, coal, fire = "iron", "coal", "fire"
+    els = []
+    for x, z in ((2, 2), (12, 2), (2, 12), (12, 12)):
+        els.append(element((x, 0, z), (x + 2, 7, z + 2), iron))
+    els.append(element((2, 6, 2), (14, 8, 14), iron))                    # the bowl's floor
+    for lo, hi in (((1, 8, 1), (15, 12, 2.5)), ((1, 8, 13.5), (15, 12, 15)), ((1, 8, 2.5), (2.5, 12, 13.5)), ((13.5, 8, 2.5), (15, 12, 13.5))):
+        els.append(element(lo, hi, iron))
+    els.append(element((2.5, 8, 2.5), (13.5, 10.5, 13.5), coal, faces=("up", "north", "south", "east", "west")))
+    for angle in (45, -45, 22.5, -22.5):
+        els.append({"from": [0, 9, 8], "to": [16, 30, 8], "shade": False,
+                    "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": angle, "rescale": True},
+                    "faces": {"north": {"texture": "#" + fire, "uv": [0, 0, 16, 16]}, "south": {"texture": "#" + fire, "uv": [0, 0, 16, 16]}}})
+    write(A / "models/block/capital/capital_brazier.json", {
+        "parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+        "textures": {"iron": "minecraft:block/anvil", "coal": "minecraft:block/magma", "fire": "minecraft:block/campfire_fire",
+                     "particle": "minecraft:block/anvil"},
+        "elements": els})
+    write(A / "blockstates/capital_brazier.json", {"variants": {"": {"model": S + "block/capital/capital_brazier"}}})
+    item("capital_brazier", "capital/capital_brazier")
+
+
+# ---------------------------------------------------------------- pennant: flag cloth on its pole top
+
+def pennant():
+    """Placed one block east of the pole's top: the pole (x -8) runs on up through it to a gold finial, and a swallow-
+    tailed blue pennant, 1.5 blocks deep at the pole, with a gold stripe streams 2.5 blocks east, thin and seen from both sides."""
+    BLUE, GOLD = [0, 0, 8, 16], [8, 0, 16, 16]
+
+    def box(lo, hi, tex, uv):
+        return {"from": list(lo), "to": list(hi), "faces": {f: {"texture": "#" + tex, "uv": uv} for f in FACES}}
+    els = [box((-9.5, 0, 6.5), (-6.5, 28, 9.5), "pole", [0, 0, 3, 16]),
+           box((-10.5, 28, 5.5), (-5.5, 31.5, 10.5), "cloth", GOLD)]
+    for x0, x1, y0, y1 in ((-6.5, 6, 3, 27), (6, 18, 6, 24), (18, 27, 9, 21), (27, 32, 9, 13.5), (27, 32, 16.5, 21)):
+        els.append(box((x0, y0, 7.5), (x1, y1, 8.5), "cloth", BLUE))
+    els.append(box((-6.5, 13.5, 7.4), (27, 16.5, 8.6), "cloth", GOLD))
+    write(A / "models/block/capital/capital_pennant.json", {
+        "parent": "minecraft:block/block", "ambientocclusion": False,
+        "textures": {"pole": "minecraft:block/dark_oak_planks", "cloth": T + "capital_pennant", "particle": T + "capital_pennant"},
+        "elements": els})
+    # placed, only the pole stands as a model: the cloth waves, drawn by client/PennantRenderer
+    write(A / "models/block/capital/capital_pennant_pole.json", {
+        "parent": "minecraft:block/block", "ambientocclusion": False,
+        "textures": {"pole": "minecraft:block/dark_oak_planks", "cloth": T + "capital_pennant", "particle": T + "capital_pennant"},
+        "elements": els[:2]})
+    write(A / "blockstates/capital_pennant.json", {"variants": {"": {"model": S + "block/capital/capital_pennant_pole"}}})
+    item("capital_pennant", "capital/capital_pennant")
+
+
+# ---------------------------------------------------------------- merlon: connected to its neighbours
+
+def merlon():
+    variants = {}
+    for top in (False, True):
+        for pos in (False, True):
+            for neg in (False, True):
+                # model +x is the merlon's clockwise side: seen from outside (north) it is on the left
+                north_end = ("l" if not pos else "") + ("r" if not neg else "")
+                south_end = ("l" if not neg else "") + ("r" if not pos else "")
+                part = "top" if top else "face"
+                tex = {"n": T + f"merlon_{part}" + (f"_{north_end}" if north_end else ""),
+                       "s": T + f"merlon_{part}" + (f"_{south_end}" if south_end else ""),
+                       "end": T + f"merlon_{part}_lr", "cap": T + "merlon_cap", "under": T + "rampart_coping_top",
+                       "particle": T + "merlon_face"}
+                h = 13 if top else 16
+                body = {"from": [0, 0, 0], "to": [16, h, 16], "faces": {
+                    "north": face("n", [0, 16 - h, 16, 16], "north"), "south": face("s", [0, 16 - h, 16, 16], "south"),
+                    "east": face("end", [0, 16 - h, 16, 16], None if top else "east"),
+                    "west": face("end", [0, 16 - h, 16, 16], None if top else "west"),
+                    "down": face("under", None, "down"), "up": face("under", None, None if top else "up")}}
+                els = [body]
+                if top:
+                    x0, x1 = (0 if neg else -1), (16 if pos else 17)
+                    els.append(element((x0, 13, -1), (x1, 15, 17), "cap"))
+                    els.append(element((0 if neg else 1, 15, 4), (16 if pos else 15, 16.5, 12), "cap"))
+                name = f"capital/rampart_merlon_{'top' if top else 'low'}{'_p' if pos else ''}{'_n' if neg else ''}"
+                write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": tex, "elements": els})
+                for way, y in TURN_Y.items():
+                    v = {"model": S + "block/" + name}
+                    if y:
+                        v["y"] = y
+                    variants[f"facing={way},neg={str(neg).lower()},pos={str(pos).lower()},top={str(top).lower()}"] = v
+    write(A / "blockstates/rampart_merlon.json", {"variants": variants})
+    item("rampart_merlon", "capital/rampart_merlon_top")
+
+
+# ---------------------------------------------------------------- arrow loop: connected up and down
+
+def rects(solid):
+    """Solid texels (x, y) of a 16 x 16 mask as few boxes: runs per row, merged upward while they match."""
+    out, open_runs = [], {}
+    for y in range(17):
+        runs, x = [], 0
+        while y < 16 and x < 16:
+            if (x, y) in solid:
+                x0 = x
+                while x < 16 and (x, y) in solid:
+                    x += 1
+                runs.append((x0, x))
+            else:
+                x += 1
+        nxt = {}
+        for r in runs:
+            nxt[r] = open_runs.pop(r, y)
+        for (x0, x1), y0 in open_runs.items():
+            out.append((x0, y0, x1, y))
+        open_runs = nxt
+    return out
+
+
+def loop_masks(part):
+    bottom_end, top_end = part in ("single", "bottom"), part in ("single", "top")
+    lo, hi = (3 if bottom_end else 0), (13 if top_end else 16)
+    outer = {(x, y) for y in range(lo, hi) for x in (7, 8)}
+    if bottom_end:  # a round oillet at the foot of the slit
+        outer |= {(x, y) for y in (4, 5) for x in (6, 7, 8, 9)}
+    if top_end:
+        outer |= {(x, y) for y in (10, 11) for x in (6, 7, 8, 9)}
+    if part in ("middle", "single"):  # the cross slit
+        outer |= {(x, y) for y in (7, 8) for x in range(4, 12)}
+    inner = {(x, y) for y in range(2 if bottom_end else 0, 14 if top_end else 16) for x in range(5, 11)}
+    every = {(x, y) for x in range(16) for y in range(16)}
+    return every - outer, every - inner
+
+
+def window_masks(part):
+    """A round-headed light six texels wide through the outer skin, splayed wider inside."""
+    bottom_end, top_end = part in ("single", "bottom"), part in ("single", "top")
+    lo, hi = (3 if bottom_end else 0), (10 if top_end else 16)
+    outer = {(x, y) for y in range(lo, hi) for x in range(5, 11)}
+    if top_end:  # the round head
+        outer |= {(x, 10) for x in range(6, 10)} | {(x, 11) for x in (7, 8)}
+    inner = {(x, y) for y in range(2 if bottom_end else 0, 13 if top_end else 16) for x in range(3, 13)}
+    every = {(x, y) for x in range(16) for y in range(16)}
+    return every - outer, every - inner
+
+
+def slotted(block, masks, extra=lambda part: [], textures=None):
+    variants = {}
+    for part in ("single", "bottom", "middle", "top"):
+        outer, inner = masks(part)
+        els = [element((x0, y0, 0), (x1, y1, 3), "stone") for x0, y0, x1, y1 in rects(outer)]
+        els += [element((x0, y0, 3), (x1, y1, 16), "stone") for x0, y0, x1, y1 in rects(inner)]
+        els += extra(part)
+        name = f"capital/{block}_{part}"
+        write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block", "ambientocclusion": False,
+                                                "textures": {"stone": T + "loop_stone", "particle": T + "loop_stone", **(textures or {})},
+                                                "elements": els})
+        for way, y in TURN_Y.items():
+            v = {"model": S + "block/" + name}
+            if y:
+                v["y"] = y
+            variants[f"facing={way},part={part}"] = v
+    write(A / f"blockstates/{block}.json", {"variants": variants})
+    item(block, f"capital/{block}_single")
+
+
+def arrow_loop():
+    slotted("rampart_arrow_loop", loop_masks)
+
+
+def sill(part):
+    # a sill standing out from the face under the light
+    return [element((4, 1, -1.5), (12, 3, 0), "stone")] if part in ("single", "bottom") else []
+
+
+def window():
+    slotted("rampart_window", window_masks, sill)
+
+
+def window_lit():
+    """The window with leaded glass glowing from within, full bright whatever the light outside: a lit room at night."""
+    def glass(part):
+        y0, y1 = (2 if part in ("single", "bottom") else 0), (13 if part in ("single", "top") else 16)
+        pane = {"from": [3, y0, 3], "to": [13, y1, 3.5], "shade": False, "light_emission": 15,
+                "faces": {f: {"texture": "#glass", "uv": [3, 16 - y1, 13, 16 - y0]} for f in ("north", "south")}}
+        return sill(part) + [pane]
+    slotted("rampart_window_lit", window_masks, glass, {"glass": T + "window_glow"})
+
+
+# ---------------------------------------------------------------- portcullis and its windlass
+
+def portcullis():
+    """One course of a portcullis in the x plane (turned for z): two oak uprights per block, eight apart so they run on
+    across neighbours, crossed by two iron bands standing proud of them; the bottom course ends the uprights in iron
+    spikes under a bottom rail."""
+    variants = {}
+    for bottom in (False, True):
+        els = []
+        lo = 5 if bottom else 0
+        for x in (2, 10):
+            els.append(element((x, lo, 7), (x + 3, 16, 9), "wood"))
+            if bottom:
+                els.append(element((x + 0.5, 2, 7.25), (x + 2.5, 5, 8.75), "iron"))
+                els.append(element((x + 1, 0, 7.5), (x + 2, 2, 8.5), "iron"))
+        bands = [(5, 6.5), (11.5, 13)] if bottom else [(3.5, 5), (11.5, 13)]
+        for y0, y1 in bands:
+            els.append(element((0, y0, 6.5), (16, y1, 9.5), "iron"))
+        name = f"capital/capital_portcullis{'_bottom' if bottom else ''}"
+        write(A / f"models/block/{name}.json", {
+            "parent": "minecraft:block/block", "ambientocclusion": False,
+            "textures": {"wood": "minecraft:block/dark_oak_log", "iron": "minecraft:block/anvil", "particle": "minecraft:block/dark_oak_log"},
+            "elements": els})
+        for axis, y in (("x", 0), ("z", 90)):
+            v = {"model": S + "block/" + name}
+            if y:
+                v["y"] = y
+            variants[f"axis={axis},bottom={str(bottom).lower()}"] = v
+    write(A / "blockstates/capital_portcullis.json", {"variants": variants})
+    item("capital_portcullis", "capital/capital_portcullis_bottom")
+
+
+def gate_winch():
+    """A windlass: an oak drum on an iron axle between two timber frames, chain wound round it, spokes on one end."""
+    els = [element((0, 0, 3), (3, 14, 6), "frame"), element((0, 0, 10), (3, 14, 13), "frame"),
+           element((13, 0, 3), (16, 14, 6), "frame"), element((13, 0, 10), (16, 14, 13), "frame"),
+           element((0, 0, 2), (3, 2, 14), "frame"), element((13, 0, 2), (16, 2, 14), "frame"),
+           element((0, 9, 7), (16, 11, 9), "iron"),                       # the axle
+           element((3, 6, 4), (13, 14, 12), "drum"),
+           element((5, 5.5, 3.5), (6.5, 14.5, 12.5), "iron"), element((9.5, 5.5, 3.5), (11, 14.5, 12.5), "iron")]
+    for angle in (0, 45, -45, 90):                                         # spokes on the west end
+        els.append({"from": [-1.5, 3, 7.25], "to": [-0.5, 17, 8.75], "rotation": {"origin": [-1, 10, 8], "axis": "x", "angle": angle if angle != 90 else 0},
+                    "faces": {f: face("frame") for f in FACES}} if angle != 90 else
+                   element((-1.5, 9.25, 1), (-0.5, 10.75, 15), "frame"))
+    name = "capital/capital_gate_winch"
+    write(A / f"models/block/{name}.json", {
+        "parent": "minecraft:block/block",
+        "textures": {"frame": "minecraft:block/dark_oak_planks", "drum": "minecraft:block/stripped_oak_log", "iron": "minecraft:block/iron_chain",
+                     "particle": "minecraft:block/dark_oak_planks"},
+        "elements": els})
+    write(A / "blockstates/capital_gate_winch.json", {"variants": {"": {"model": S + "block/" + name}}})
+    item("capital_gate_winch", name)
+
+
+# ---------------------------------------------------------------- sconce: a fire basket on an iron arm
+def sconce():
+    """Made facing north with the wall at z 16: a plate on the wall, an arm out to a cage basket of iron with coals and
+    flames rising a block above it. The light for the outer face of the wall at night."""
+    iron, coal, fire = "iron", "coal", "fire"
+    els = [element((6, 3, 15), (10, 12, 16), iron),                      # wall plate
+           element((7, 7, 8), (9, 8.5, 15), iron),                       # the arm
+           {"from": [7.5, 2, 11.5], "to": [8.5, 9, 12.5], "rotation": {"origin": [8, 5, 12], "axis": "x", "angle": -45},
+            "faces": {f: face(iron) for f in FACES}},                    # the strut under it
+           element((4.5, 8, 4.5), (11.5, 9, 11.5), iron)]                # the basket's floor
+    for x, z in ((4.5, 4.5), (10.5, 4.5), (4.5, 10.5), (10.5, 10.5)):
+        els.append(element((x, 9, z), (x + 1, 14, z + 1), iron))         # cage bars
+    for lo, hi in (((4, 13, 4), (12, 14, 5)), ((4, 13, 11), (12, 14, 12)), ((4, 13, 5), (5, 14, 11)), ((11, 13, 5), (12, 14, 11))):
+        els.append(element(lo, hi, iron))                                # the rim
+    els.append(element((5.5, 9, 5.5), (10.5, 11.5, 10.5), coal, faces=("up", "north", "south", "east", "west")))
+    for angle in (45, -45):
+        els.append({"from": [2, 10, 8], "to": [14, 28, 8], "shade": False,
+                    "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": angle, "rescale": True},
+                    "faces": {"north": {"texture": "#" + fire, "uv": [0, 0, 16, 16]}, "south": {"texture": "#" + fire, "uv": [0, 0, 16, 16]}}})
+    name = "capital/capital_sconce"
+    write(A / f"models/block/{name}.json", {
+        "parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+        "textures": {"iron": "minecraft:block/anvil", "coal": "minecraft:block/magma", "fire": "minecraft:block/campfire_fire",
+                     "particle": "minecraft:block/anvil"},
+        "elements": els})
+    write(A / "blockstates/capital_sconce.json", {"variants": {
+        f"facing={way}": ({"model": S + "block/" + name, "y": y} if y else {"model": S + "block/" + name}) for way, y in TURN_Y.items()}})
+    item("capital_sconce", name)
+
+
+# ---------------------------------------------------------------- corbel
+
+def corbel():
+    els = [element((0, 13, 0), (16, 16, 16), "stone"), element((3, 8, 1), (13, 13, 16), "stone"),
+           element((4, 3, 6), (12, 8, 16), "stone"), element((5, 0, 11), (11, 3, 16), "stone")]
+    name = "capital/rampart_corbel"
+    write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block",
+                                            "textures": {"stone": T + "corbel", "particle": T + "corbel"}, "elements": els})
+    write(A / "blockstates/rampart_corbel.json", {"variants": {
+        f"facing={way}": ({"model": S + "block/" + name, "y": y} if y else {"model": S + "block/" + name}) for way, y in TURN_Y.items()}})
+    item("rampart_corbel", name)
+
+
+# ---------------------------------------------------------------- plain cubes, slabs and stairs
+
+def plain(block, side, top):
+    write(A / f"models/block/capital/{block}.json", {"parent": "minecraft:block/cube_bottom_top",
+                                                    "textures": {"side": T + side, "top": T + top, "bottom": T + top}})
+    write(A / f"blockstates/{block}.json", {"variants": {"": {"model": S + f"block/capital/{block}"}}})
+    item(block, f"capital/{block}")
+
+
+def copied(jar, ours, theirs, side, top, full):
+    """The game's blockstate and models for ``theirs`` renamed to ``ours``, with our side and top textures."""
+    state = jar.read(f"assets/minecraft/blockstates/{theirs}.json").decode()
+    for ref in sorted(set(re.findall(rf'"minecraft:block/({theirs}(?:_[a-z_]+)?)"', state))):
+        model = json.loads(jar.read(f"assets/minecraft/models/block/{ref}.json").decode())
+        model["textures"] = {k: T + (side if k == "side" else top) for k in model["textures"]}
+        write(A / f"models/block/capital/{ref.replace(theirs, ours, 1)}.json", model)
+    state = re.sub(rf'"minecraft:block/{theirs}(_[a-z_]+)?"', lambda m: f'"{S}block/capital/{ours}{m[1] or ""}"', state)
+    state = state.replace('"minecraft:block/stone_bricks"', f'"{S}block/capital/{full}"')
+    write(A / f"blockstates/{ours}.json", json.loads(state))
+    item(ours, f"capital/{ours}")
+
+
+def shapes():
+    jar_path = next(p for p in (ROOT / "build/moddev/artifacts").glob("minecraft-patched-*.jar") if "sources" not in p.name)
+    with zipfile.ZipFile(jar_path) as jar:
+        for base, side, top in (("rampart_coping", "rampart_coping", "rampart_coping_top"), ("royal_slate", "royal_slate", "royal_slate")):
+            plain(base, side, top)
+            copied(jar, base + "_slab", "stone_brick_slab", side, top, base)
+            copied(jar, base + "_stairs", "stone_brick_stairs", side, top, base)
+
+
+def data():
+    path = A / "lang/en_us.json"
+    lang = json.loads(path.read_text(encoding="utf-8"))
+    lang.update({f"block.mechanical.{k}": v for k, v in NAMES.items()})
+    path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    for block in NAMES:
+        entry = {"type": "minecraft:item", "name": S + block}
+        if block.endswith("_slab"):
+            entry["modifier"] = [{"type": "minecraft:set_count", "count": 2, "condition": {
+                "type": "minecraft:match_block", "blocks": S + block, "state": {"type": "double"}}}, {"type": "minecraft:explosion_decay"}]
+            pool = {"rolls": 1, "entries": [entry]}
+        else:
+            pool = {"rolls": 1, "condition": {"type": "minecraft:survives_explosion"}, "entries": [entry]}
+        write(D / f"mechanical/loot_table/blocks/{block}.json",
+              {"type": "minecraft:block", "pools": [pool], "random_sequence": f"mechanical:blocks/{block}"})
+
+    def tag(rel, values):
+        file = D / rel
+        old = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"values": []}
+        new = [v for v in values if v not in old["values"]]
+        if new:
+            old["values"] += new
+            write(file, old)
+    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_gate_winch")])
+    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch"])
+    tag("minecraft/tags/block/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
+    tag("minecraft/tags/block/slabs.json", [S + b for b in NAMES if b.endswith("_slab")])
+    tag("minecraft/tags/item/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
+    tag("minecraft/tags/item/slabs.json", [S + b for b in NAMES if b.endswith("_slab")])
+
+
+if __name__ == "__main__":
+    ashlar()
+    ashlar("rampart_ashlar_weathered")
+    ashlar("rampart_ashlar_mossy")
+    pennant()
+    brazier()
+    merlon()
+    arrow_loop()
+    window()
+    window_lit()
+    sconce()
+    portcullis()
+    gate_winch()
+    corbel()
+    shapes()
+    data()

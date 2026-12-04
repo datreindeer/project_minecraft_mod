@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,neg=false,pos=false,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low"
+    },
+    "facing=east,neg=false,pos=false,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low",
+      "y": 90
+    },
+    "facing=south,neg=false,pos=false,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low",
+      "y": 180
+    },
+    "facing=west,neg=false,pos=false,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low",
+      "y": 270
+    },
+    "facing=north,neg=true,pos=false,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_n"
+    },
+    "facing=east,neg=true,pos=false,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_n",
+      "y": 90
+    },
+    "facing=south,neg=true,pos=false,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_n",
+      "y": 180
+    },
+    "facing=west,neg=true,pos=false,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_n",
+      "y": 270
+    },
+    "facing=north,neg=false,pos=true,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_p"
+    },
+    "facing=east,neg=false,pos=true,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_p",
+      "y": 90
+    },
+    "facing=south,neg=false,pos=true,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_p",
+      "y": 180
+    },
+    "facing=west,neg=false,pos=true,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_p",
+      "y": 270
+    },
+    "facing=north,neg=true,pos=true,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_p_n"
+    },
+    "facing=east,neg=true,pos=true,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_p_n",
+      "y": 90
+    },
+    "facing=south,neg=true,pos=true,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_p_n",
+      "y": 180
+    },
+    "facing=west,neg=true,pos=true,top=false": {
+      "model": "mechanical:block/capital/rampart_merlon_low_p_n",
+      "y": 270
+    },
+    "facing=north,neg=false,pos=false,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top"
+    },
+    "facing=east,neg=false,pos=false,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top",
+      "y": 90
+    },
+    "facing=south,neg=false,pos=false,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top",
+      "y": 180
+    },
+    "facing=west,neg=false,pos=false,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top",
+      "y": 270
+    },
+    "facing=north,neg=true,pos=false,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_n"
+    },
+    "facing=east,neg=true,pos=false,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_n",
+      "y": 90
+    },
+    "facing=south,neg=true,pos=false,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_n",
+      "y": 180
+    },
+    "facing=west,neg=true,pos=false,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_n",
+      "y": 270
+    },
+    "facing=north,neg=false,pos=true,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_p"
+    },
+    "facing=east,neg=false,pos=true,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_p",
+      "y": 90
+    },
+    "facing=south,neg=false,pos=true,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_p",
+      "y": 180
+    },
+    "facing=west,neg=false,pos=true,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_p",
+      "y": 270
+    },
+    "facing=north,neg=true,pos=true,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_p_n"
+    },
+    "facing=east,neg=true,pos=true,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_p_n",
+      "y": 90
+    },
+    "facing=south,neg=true,pos=true,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_p_n",
+      "y": 180
+    },
+    "facing=west,neg=true,pos=true,top=true": {
+      "model": "mechanical:block/capital/rampart_merlon_top_p_n",
+      "y": 270
+    }
+  }
+}

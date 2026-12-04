@@ -1,0 +1,108 @@
+package com.mechanical.capital;
+
+import static com.mechanical.Mechanical.MODID;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import com.mechanical.TestArea;
+import com.mechanical.capital.CapitalBlocks.AshlarBlock;
+import com.mechanical.capital.CapitalBlocks.ArrowLoopBlock;
+import com.mechanical.capital.CapitalBlocks.LoopPart;
+import com.mechanical.capital.CapitalBlocks.MerlonBlock;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * capital_blocks: the wall's connected textures follow their neighbours and positions. Ashlar placed in its default
+ * state takes its place in the pattern from its position; three merlons in a row join (ends free, middle joined both
+ * ways) and wear the cap only on top; three stacked arrow loops become bottom, middle and top, and lose the join when the
+ * top one is broken.
+ */
+@EventBusSubscriber(modid = MODID)
+public final class CapitalTest {
+    private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
+    private static final ResourceKey<Consumer<GameTestHelper>> BLOCKS = ResourceKey.create(Registries.TEST_FUNCTION,
+            Identifier.fromNamespaceAndPath(MODID, "capital_blocks"));
+
+    static {
+        TEST_FUNCTIONS.register("capital_blocks", () -> CapitalTest::blocks);
+    }
+
+    public static void init(IEventBus modEventBus) {
+        TEST_FUNCTIONS.register(modEventBus);
+    }
+
+    @SubscribeEvent
+    static void registerTests(RegisterGameTestsEvent event) {
+        var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "capital"), new TestEnvironmentDefinition.AllOf(List.of()));
+        event.registerTest(BLOCKS.identifier(), new FunctionGameTestInstance(BLOCKS, TestArea.of(env, 20, true)));
+    }
+
+    private static void check(GameTestHelper h, boolean ok, String what) {
+        if (!ok) throw h.assertionException(what);
+    }
+
+    private static void blocks(GameTestHelper h) {
+        // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
+        BlockPos a = new BlockPos(3, 2, 3);
+        h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());
+        BlockState s = h.getBlockState(a);
+        BlockPos abs = h.absolutePos(a);
+        check(h, s.getValue(AshlarBlock.PX) == Math.floorMod(abs.getX(), 8) && s.getValue(AshlarBlock.PY) == Math.floorMod(abs.getY(), 8)
+                && s.getValue(AshlarBlock.PZ) == Math.floorMod(abs.getZ(), 8), "ashlar should take its place from its position, is " + s);
+
+        // three merlons facing south along x, a fourth on the middle one
+        BlockState m = CapitalBlocks.MERLON.get().defaultBlockState().setValue(MerlonBlock.FACING, Direction.SOUTH);
+        for (int x = 5; x <= 7; x++) h.setBlock(new BlockPos(x, 2, 8), m);
+        h.setBlock(new BlockPos(6, 3, 8), m);
+        BlockState west = h.getBlockState(new BlockPos(5, 2, 8)), mid = h.getBlockState(new BlockPos(6, 2, 8)), east = h.getBlockState(new BlockPos(7, 2, 8));
+        // facing south, the clockwise side is west; the neighbours' updates joined them (no pass of our own)
+        check(h, mid.getValue(MerlonBlock.POS) && mid.getValue(MerlonBlock.NEG), "the middle merlon should join both ways: " + mid);
+        check(h, !west.getValue(MerlonBlock.POS) && west.getValue(MerlonBlock.NEG), "the west merlon's west end should be free: " + west);
+        check(h, east.getValue(MerlonBlock.POS) && !east.getValue(MerlonBlock.NEG), "the east merlon's east end should be free: " + east);
+        check(h, !mid.getValue(MerlonBlock.TOP) && west.getValue(MerlonBlock.TOP), "only uncovered merlons wear the cap");
+
+        // arrow loops stacked three high
+        BlockState l = CapitalBlocks.ARROW_LOOP.get().defaultBlockState().setValue(ArrowLoopBlock.FACING, Direction.EAST);
+        for (int y = 2; y <= 4; y++) h.setBlock(new BlockPos(10, y, 3), l);
+        check(h, h.getBlockState(new BlockPos(10, 2, 3)).getValue(ArrowLoopBlock.PART) == LoopPart.BOTTOM
+                && h.getBlockState(new BlockPos(10, 3, 3)).getValue(ArrowLoopBlock.PART) == LoopPart.MIDDLE
+                && h.getBlockState(new BlockPos(10, 4, 3)).getValue(ArrowLoopBlock.PART) == LoopPart.TOP, "stacked loops should be bottom, middle, top");
+        h.destroyBlock(new BlockPos(10, 4, 3));
+        check(h, h.getBlockState(new BlockPos(10, 3, 3)).getValue(ArrowLoopBlock.PART) == LoopPart.TOP,
+                "with the top loop broken the middle one should become the top");
+
+        // a portcullis three wide and three high wound up over y 2..4 comes down course by course and goes back up
+        BlockState grille = CapitalBlocks.PORTCULLIS.get().defaultBlockState().setValue(CapitalBlocks.PortcullisBlock.AXIS, Direction.Axis.X);
+        for (int x = 3; x <= 5; x++)
+            for (int y = 5; y <= 7; y++) h.setBlock(new BlockPos(x, y, 14), grille.setValue(CapitalBlocks.PortcullisBlock.BOTTOM, y == 5));
+        h.setBlock(new BlockPos(4, 9, 14), CapitalBlocks.GATE_WINCH.get().defaultBlockState());
+        GateWinchBlockEntity winch = (GateWinchBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(4, 9, 14)));
+        winch.configure(h.absolutePos(new BlockPos(3, 2, 14)), Direction.EAST, 3, 3, 3);
+        for (int k = 0; k < 3; k++) check(h, winch.step(true), "the portcullis should come down unhindered");
+        check(h, !winch.step(true), "a shut portcullis goes no lower");
+        check(h, h.getBlockState(new BlockPos(5, 2, 14)).getValue(CapitalBlocks.PortcullisBlock.BOTTOM)
+                && !h.getBlockState(new BlockPos(5, 4, 14)).getValue(CapitalBlocks.PortcullisBlock.BOTTOM)
+                && h.getBlockState(new BlockPos(4, 5, 14)).isAir(), "shut, the grille should stand on y 2..4 with spikes at the foot");
+        for (int k = 0; k < 3; k++) winch.step(false);
+        check(h, h.getBlockState(new BlockPos(3, 2, 14)).isAir() && h.getBlockState(new BlockPos(3, 5, 14)).getValue(CapitalBlocks.PortcullisBlock.BOTTOM),
+                "wound up, the grille should be back over y 5..7");
+        h.succeed();
+    }
+
+    private CapitalTest() {}
+}

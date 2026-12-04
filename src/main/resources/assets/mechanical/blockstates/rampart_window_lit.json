@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,part=single": {
+      "model": "mechanical:block/capital/rampart_window_lit_single"
+    },
+    "facing=east,part=single": {
+      "model": "mechanical:block/capital/rampart_window_lit_single",
+      "y": 90
+    },
+    "facing=south,part=single": {
+      "model": "mechanical:block/capital/rampart_window_lit_single",
+      "y": 180
+    },
+    "facing=west,part=single": {
+      "model": "mechanical:block/capital/rampart_window_lit_single",
+      "y": 270
+    },
+    "facing=north,part=bottom": {
+      "model": "mechanical:block/capital/rampart_window_lit_bottom"
+    },
+    "facing=east,part=bottom": {
+      "model": "mechanical:block/capital/rampart_window_lit_bottom",
+      "y": 90
+    },
+    "facing=south,part=bottom": {
+      "model": "mechanical:block/capital/rampart_window_lit_bottom",
+      "y": 180
+    },
+    "facing=west,part=bottom": {
+      "model": "mechanical:block/capital/rampart_window_lit_bottom",
+      "y": 270
+    },
+    "facing=north,part=middle": {
+      "model": "mechanical:block/capital/rampart_window_lit_middle"
+    },
+    "facing=east,part=middle": {
+      "model": "mechanical:block/capital/rampart_window_lit_middle",
+      "y": 90
+    },
+    "facing=south,part=middle": {
+      "model": "mechanical:block/capital/rampart_window_lit_middle",
+      "y": 180
+    },
+    "facing=west,part=middle": {
+      "model": "mechanical:block/capital/rampart_window_lit_middle",
+      "y": 270
+    },
+    "facing=north,part=top": {
+      "model": "mechanical:block/capital/rampart_window_lit_top"
+    },
+    "facing=east,part=top": {
+      "model": "mechanical:block/capital/rampart_window_lit_top",
+      "y": 90
+    },
+    "facing=south,part=top": {
+      "model": "mechanical:block/capital/rampart_window_lit_top",
+      "y": 180
+    },
+    "facing=west,part=top": {
+      "model": "mechanical:block/capital/rampart_window_lit_top",
+      "y": 270
+    }
+  }
+}

@@ -600,6 +600,7 @@
     "mechanical:storage_barrel",
     "mechanical:rope_bridge",
     "mechanical:signpost",
-    "mechanical:gem_bench"
+    "mechanical:gem_bench",
+    "mechanical:capital_gate_winch"
   ]
 }

@@ -1,0 +1,75 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "n": "mechanical:block/capital/merlon_face_r",
+    "s": "mechanical:block/capital/merlon_face_l",
+    "end": "mechanical:block/capital/merlon_face_lr",
+    "cap": "mechanical:block/capital/merlon_cap",
+    "under": "mechanical:block/capital/rampart_coping_top",
+    "particle": "mechanical:block/capital/merlon_face"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#n",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#s",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#end",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "down": {
+          "texture": "#under",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#under",
+          "cullface": "up"
+        }
+      }
+    }
+  ]
+}

@@ -94,6 +94,15 @@ final class Trails extends StoneAgeFeature {
         return CODEC;
     }
 
+    /**
+     * Whether x, z lies within the Capital (grown by margin) of the world with this seed, as far as is known yet: the
+     * network is made on the world's first tick (CapitalBuild asks for it), long before anyone comes near the Capital.
+     */
+    static boolean inCapital(long seed, int x, int z, int margin) {
+        RoadNetwork net = cached;
+        return net != null && net.world.state().getLevelSeed() == seed && RoadNetwork.inCapital(net.capital(), x, z, margin);
+    }
+
     /** The overworld's road network, or null where there is none (another dimension, a flat world). */
     static RoadNetwork network(WorldGenLevel level, ChunkGenerator generator) {
         var server = level.getLevel();

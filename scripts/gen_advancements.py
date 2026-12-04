@@ -1335,6 +1335,8 @@ TABS["wilderness"][1].extend([
      "Become a friend of a town and bring its guild the gold for a Town Signet: better prices in every town, and the guards greet you", by_code()),
     ("town_outlaw", "town_gate", "minecraft:iron_sword", T, "Ordered Out",
      "Make a town hate you so much that its guards order you out", by_code()),
+    ("capital_gates", "town_gate", "minecraft:iron_bars", T, "The Gates Are Shut",
+     "Speak with the Captain of the Guard at a gate of the Capital. The great city is closed to travellers, for now", by_code()),
     ("town_alarm", "town_gate", "minecraft:bell", T, "To Arms!",
      "Be there when a town rings its bell and the reserve guard turns out", by_code()),
     ("tribe_guests", "tribe_visit", "minecraft:campfire", T, "A Night by the Fire",

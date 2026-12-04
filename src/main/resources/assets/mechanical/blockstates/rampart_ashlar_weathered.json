@@ -1,0 +1,1540 @@
+{
+  "variants": {
+    "px=0,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_000"
+    },
+    "px=0,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_001"
+    },
+    "px=0,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_002"
+    },
+    "px=0,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_003"
+    },
+    "px=0,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_004"
+    },
+    "px=0,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_005"
+    },
+    "px=0,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_006"
+    },
+    "px=0,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_007"
+    },
+    "px=0,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_010"
+    },
+    "px=0,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_011"
+    },
+    "px=0,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_012"
+    },
+    "px=0,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_013"
+    },
+    "px=0,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_014"
+    },
+    "px=0,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_015"
+    },
+    "px=0,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_016"
+    },
+    "px=0,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_017"
+    },
+    "px=0,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_020"
+    },
+    "px=0,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_021"
+    },
+    "px=0,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_022"
+    },
+    "px=0,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_023"
+    },
+    "px=0,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_024"
+    },
+    "px=0,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_025"
+    },
+    "px=0,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_026"
+    },
+    "px=0,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_027"
+    },
+    "px=0,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_030"
+    },
+    "px=0,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_031"
+    },
+    "px=0,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_032"
+    },
+    "px=0,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_033"
+    },
+    "px=0,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_034"
+    },
+    "px=0,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_035"
+    },
+    "px=0,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_036"
+    },
+    "px=0,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_037"
+    },
+    "px=0,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_040"
+    },
+    "px=0,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_041"
+    },
+    "px=0,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_042"
+    },
+    "px=0,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_043"
+    },
+    "px=0,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_044"
+    },
+    "px=0,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_045"
+    },
+    "px=0,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_046"
+    },
+    "px=0,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_047"
+    },
+    "px=0,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_050"
+    },
+    "px=0,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_051"
+    },
+    "px=0,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_052"
+    },
+    "px=0,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_053"
+    },
+    "px=0,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_054"
+    },
+    "px=0,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_055"
+    },
+    "px=0,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_056"
+    },
+    "px=0,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_057"
+    },
+    "px=0,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_060"
+    },
+    "px=0,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_061"
+    },
+    "px=0,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_062"
+    },
+    "px=0,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_063"
+    },
+    "px=0,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_064"
+    },
+    "px=0,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_065"
+    },
+    "px=0,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_066"
+    },
+    "px=0,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_067"
+    },
+    "px=0,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_070"
+    },
+    "px=0,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_071"
+    },
+    "px=0,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_072"
+    },
+    "px=0,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_073"
+    },
+    "px=0,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_074"
+    },
+    "px=0,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_075"
+    },
+    "px=0,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_076"
+    },
+    "px=0,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_077"
+    },
+    "px=1,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_100"
+    },
+    "px=1,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_101"
+    },
+    "px=1,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_102"
+    },
+    "px=1,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_103"
+    },
+    "px=1,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_104"
+    },
+    "px=1,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_105"
+    },
+    "px=1,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_106"
+    },
+    "px=1,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_107"
+    },
+    "px=1,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_110"
+    },
+    "px=1,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_111"
+    },
+    "px=1,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_112"
+    },
+    "px=1,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_113"
+    },
+    "px=1,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_114"
+    },
+    "px=1,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_115"
+    },
+    "px=1,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_116"
+    },
+    "px=1,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_117"
+    },
+    "px=1,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_120"
+    },
+    "px=1,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_121"
+    },
+    "px=1,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_122"
+    },
+    "px=1,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_123"
+    },
+    "px=1,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_124"
+    },
+    "px=1,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_125"
+    },
+    "px=1,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_126"
+    },
+    "px=1,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_127"
+    },
+    "px=1,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_130"
+    },
+    "px=1,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_131"
+    },
+    "px=1,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_132"
+    },
+    "px=1,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_133"
+    },
+    "px=1,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_134"
+    },
+    "px=1,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_135"
+    },
+    "px=1,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_136"
+    },
+    "px=1,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_137"
+    },
+    "px=1,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_140"
+    },
+    "px=1,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_141"
+    },
+    "px=1,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_142"
+    },
+    "px=1,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_143"
+    },
+    "px=1,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_144"
+    },
+    "px=1,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_145"
+    },
+    "px=1,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_146"
+    },
+    "px=1,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_147"
+    },
+    "px=1,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_150"
+    },
+    "px=1,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_151"
+    },
+    "px=1,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_152"
+    },
+    "px=1,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_153"
+    },
+    "px=1,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_154"
+    },
+    "px=1,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_155"
+    },
+    "px=1,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_156"
+    },
+    "px=1,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_157"
+    },
+    "px=1,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_160"
+    },
+    "px=1,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_161"
+    },
+    "px=1,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_162"
+    },
+    "px=1,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_163"
+    },
+    "px=1,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_164"
+    },
+    "px=1,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_165"
+    },
+    "px=1,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_166"
+    },
+    "px=1,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_167"
+    },
+    "px=1,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_170"
+    },
+    "px=1,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_171"
+    },
+    "px=1,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_172"
+    },
+    "px=1,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_173"
+    },
+    "px=1,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_174"
+    },
+    "px=1,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_175"
+    },
+    "px=1,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_176"
+    },
+    "px=1,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_177"
+    },
+    "px=2,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_200"
+    },
+    "px=2,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_201"
+    },
+    "px=2,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_202"
+    },
+    "px=2,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_203"
+    },
+    "px=2,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_204"
+    },
+    "px=2,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_205"
+    },
+    "px=2,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_206"
+    },
+    "px=2,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_207"
+    },
+    "px=2,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_210"
+    },
+    "px=2,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_211"
+    },
+    "px=2,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_212"
+    },
+    "px=2,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_213"
+    },
+    "px=2,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_214"
+    },
+    "px=2,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_215"
+    },
+    "px=2,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_216"
+    },
+    "px=2,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_217"
+    },
+    "px=2,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_220"
+    },
+    "px=2,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_221"
+    },
+    "px=2,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_222"
+    },
+    "px=2,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_223"
+    },
+    "px=2,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_224"
+    },
+    "px=2,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_225"
+    },
+    "px=2,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_226"
+    },
+    "px=2,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_227"
+    },
+    "px=2,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_230"
+    },
+    "px=2,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_231"
+    },
+    "px=2,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_232"
+    },
+    "px=2,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_233"
+    },
+    "px=2,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_234"
+    },
+    "px=2,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_235"
+    },
+    "px=2,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_236"
+    },
+    "px=2,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_237"
+    },
+    "px=2,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_240"
+    },
+    "px=2,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_241"
+    },
+    "px=2,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_242"
+    },
+    "px=2,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_243"
+    },
+    "px=2,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_244"
+    },
+    "px=2,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_245"
+    },
+    "px=2,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_246"
+    },
+    "px=2,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_247"
+    },
+    "px=2,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_250"
+    },
+    "px=2,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_251"
+    },
+    "px=2,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_252"
+    },
+    "px=2,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_253"
+    },
+    "px=2,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_254"
+    },
+    "px=2,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_255"
+    },
+    "px=2,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_256"
+    },
+    "px=2,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_257"
+    },
+    "px=2,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_260"
+    },
+    "px=2,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_261"
+    },
+    "px=2,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_262"
+    },
+    "px=2,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_263"
+    },
+    "px=2,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_264"
+    },
+    "px=2,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_265"
+    },
+    "px=2,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_266"
+    },
+    "px=2,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_267"
+    },
+    "px=2,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_270"
+    },
+    "px=2,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_271"
+    },
+    "px=2,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_272"
+    },
+    "px=2,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_273"
+    },
+    "px=2,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_274"
+    },
+    "px=2,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_275"
+    },
+    "px=2,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_276"
+    },
+    "px=2,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_277"
+    },
+    "px=3,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_300"
+    },
+    "px=3,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_301"
+    },
+    "px=3,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_302"
+    },
+    "px=3,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_303"
+    },
+    "px=3,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_304"
+    },
+    "px=3,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_305"
+    },
+    "px=3,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_306"
+    },
+    "px=3,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_307"
+    },
+    "px=3,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_310"
+    },
+    "px=3,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_311"
+    },
+    "px=3,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_312"
+    },
+    "px=3,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_313"
+    },
+    "px=3,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_314"
+    },
+    "px=3,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_315"
+    },
+    "px=3,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_316"
+    },
+    "px=3,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_317"
+    },
+    "px=3,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_320"
+    },
+    "px=3,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_321"
+    },
+    "px=3,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_322"
+    },
+    "px=3,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_323"
+    },
+    "px=3,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_324"
+    },
+    "px=3,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_325"
+    },
+    "px=3,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_326"
+    },
+    "px=3,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_327"
+    },
+    "px=3,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_330"
+    },
+    "px=3,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_331"
+    },
+    "px=3,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_332"
+    },
+    "px=3,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_333"
+    },
+    "px=3,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_334"
+    },
+    "px=3,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_335"
+    },
+    "px=3,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_336"
+    },
+    "px=3,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_337"
+    },
+    "px=3,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_340"
+    },
+    "px=3,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_341"
+    },
+    "px=3,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_342"
+    },
+    "px=3,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_343"
+    },
+    "px=3,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_344"
+    },
+    "px=3,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_345"
+    },
+    "px=3,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_346"
+    },
+    "px=3,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_347"
+    },
+    "px=3,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_350"
+    },
+    "px=3,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_351"
+    },
+    "px=3,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_352"
+    },
+    "px=3,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_353"
+    },
+    "px=3,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_354"
+    },
+    "px=3,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_355"
+    },
+    "px=3,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_356"
+    },
+    "px=3,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_357"
+    },
+    "px=3,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_360"
+    },
+    "px=3,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_361"
+    },
+    "px=3,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_362"
+    },
+    "px=3,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_363"
+    },
+    "px=3,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_364"
+    },
+    "px=3,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_365"
+    },
+    "px=3,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_366"
+    },
+    "px=3,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_367"
+    },
+    "px=3,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_370"
+    },
+    "px=3,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_371"
+    },
+    "px=3,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_372"
+    },
+    "px=3,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_373"
+    },
+    "px=3,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_374"
+    },
+    "px=3,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_375"
+    },
+    "px=3,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_376"
+    },
+    "px=3,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_377"
+    },
+    "px=4,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_400"
+    },
+    "px=4,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_401"
+    },
+    "px=4,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_402"
+    },
+    "px=4,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_403"
+    },
+    "px=4,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_404"
+    },
+    "px=4,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_405"
+    },
+    "px=4,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_406"
+    },
+    "px=4,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_407"
+    },
+    "px=4,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_410"
+    },
+    "px=4,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_411"
+    },
+    "px=4,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_412"
+    },
+    "px=4,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_413"
+    },
+    "px=4,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_414"
+    },
+    "px=4,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_415"
+    },
+    "px=4,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_416"
+    },
+    "px=4,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_417"
+    },
+    "px=4,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_420"
+    },
+    "px=4,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_421"
+    },
+    "px=4,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_422"
+    },
+    "px=4,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_423"
+    },
+    "px=4,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_424"
+    },
+    "px=4,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_425"
+    },
+    "px=4,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_426"
+    },
+    "px=4,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_427"
+    },
+    "px=4,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_430"
+    },
+    "px=4,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_431"
+    },
+    "px=4,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_432"
+    },
+    "px=4,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_433"
+    },
+    "px=4,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_434"
+    },
+    "px=4,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_435"
+    },
+    "px=4,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_436"
+    },
+    "px=4,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_437"
+    },
+    "px=4,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_440"
+    },
+    "px=4,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_441"
+    },
+    "px=4,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_442"
+    },
+    "px=4,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_443"
+    },
+    "px=4,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_444"
+    },
+    "px=4,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_445"
+    },
+    "px=4,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_446"
+    },
+    "px=4,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_447"
+    },
+    "px=4,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_450"
+    },
+    "px=4,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_451"
+    },
+    "px=4,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_452"
+    },
+    "px=4,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_453"
+    },
+    "px=4,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_454"
+    },
+    "px=4,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_455"
+    },
+    "px=4,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_456"
+    },
+    "px=4,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_457"
+    },
+    "px=4,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_460"
+    },
+    "px=4,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_461"
+    },
+    "px=4,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_462"
+    },
+    "px=4,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_463"
+    },
+    "px=4,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_464"
+    },
+    "px=4,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_465"
+    },
+    "px=4,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_466"
+    },
+    "px=4,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_467"
+    },
+    "px=4,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_470"
+    },
+    "px=4,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_471"
+    },
+    "px=4,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_472"
+    },
+    "px=4,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_473"
+    },
+    "px=4,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_474"
+    },
+    "px=4,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_475"
+    },
+    "px=4,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_476"
+    },
+    "px=4,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_477"
+    },
+    "px=5,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_500"
+    },
+    "px=5,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_501"
+    },
+    "px=5,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_502"
+    },
+    "px=5,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_503"
+    },
+    "px=5,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_504"
+    },
+    "px=5,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_505"
+    },
+    "px=5,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_506"
+    },
+    "px=5,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_507"
+    },
+    "px=5,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_510"
+    },
+    "px=5,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_511"
+    },
+    "px=5,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_512"
+    },
+    "px=5,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_513"
+    },
+    "px=5,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_514"
+    },
+    "px=5,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_515"
+    },
+    "px=5,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_516"
+    },
+    "px=5,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_517"
+    },
+    "px=5,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_520"
+    },
+    "px=5,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_521"
+    },
+    "px=5,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_522"
+    },
+    "px=5,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_523"
+    },
+    "px=5,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_524"
+    },
+    "px=5,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_525"
+    },
+    "px=5,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_526"
+    },
+    "px=5,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_527"
+    },
+    "px=5,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_530"
+    },
+    "px=5,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_531"
+    },
+    "px=5,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_532"
+    },
+    "px=5,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_533"
+    },
+    "px=5,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_534"
+    },
+    "px=5,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_535"
+    },
+    "px=5,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_536"
+    },
+    "px=5,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_537"
+    },
+    "px=5,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_540"
+    },
+    "px=5,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_541"
+    },
+    "px=5,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_542"
+    },
+    "px=5,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_543"
+    },
+    "px=5,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_544"
+    },
+    "px=5,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_545"
+    },
+    "px=5,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_546"
+    },
+    "px=5,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_547"
+    },
+    "px=5,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_550"
+    },
+    "px=5,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_551"
+    },
+    "px=5,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_552"
+    },
+    "px=5,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_553"
+    },
+    "px=5,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_554"
+    },
+    "px=5,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_555"
+    },
+    "px=5,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_556"
+    },
+    "px=5,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_557"
+    },
+    "px=5,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_560"
+    },
+    "px=5,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_561"
+    },
+    "px=5,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_562"
+    },
+    "px=5,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_563"
+    },
+    "px=5,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_564"
+    },
+    "px=5,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_565"
+    },
+    "px=5,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_566"
+    },
+    "px=5,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_567"
+    },
+    "px=5,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_570"
+    },
+    "px=5,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_571"
+    },
+    "px=5,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_572"
+    },
+    "px=5,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_573"
+    },
+    "px=5,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_574"
+    },
+    "px=5,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_575"
+    },
+    "px=5,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_576"
+    },
+    "px=5,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_577"
+    },
+    "px=6,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_600"
+    },
+    "px=6,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_601"
+    },
+    "px=6,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_602"
+    },
+    "px=6,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_603"
+    },
+    "px=6,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_604"
+    },
+    "px=6,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_605"
+    },
+    "px=6,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_606"
+    },
+    "px=6,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_607"
+    },
+    "px=6,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_610"
+    },
+    "px=6,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_611"
+    },
+    "px=6,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_612"
+    },
+    "px=6,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_613"
+    },
+    "px=6,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_614"
+    },
+    "px=6,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_615"
+    },
+    "px=6,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_616"
+    },
+    "px=6,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_617"
+    },
+    "px=6,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_620"
+    },
+    "px=6,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_621"
+    },
+    "px=6,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_622"
+    },
+    "px=6,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_623"
+    },
+    "px=6,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_624"
+    },
+    "px=6,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_625"
+    },
+    "px=6,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_626"
+    },
+    "px=6,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_627"
+    },
+    "px=6,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_630"
+    },
+    "px=6,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_631"
+    },
+    "px=6,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_632"
+    },
+    "px=6,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_633"
+    },
+    "px=6,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_634"
+    },
+    "px=6,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_635"
+    },
+    "px=6,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_636"
+    },
+    "px=6,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_637"
+    },
+    "px=6,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_640"
+    },
+    "px=6,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_641"
+    },
+    "px=6,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_642"
+    },
+    "px=6,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_643"
+    },
+    "px=6,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_644"
+    },
+    "px=6,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_645"
+    },
+    "px=6,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_646"
+    },
+    "px=6,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_647"
+    },
+    "px=6,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_650"
+    },
+    "px=6,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_651"
+    },
+    "px=6,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_652"
+    },
+    "px=6,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_653"
+    },
+    "px=6,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_654"
+    },
+    "px=6,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_655"
+    },
+    "px=6,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_656"
+    },
+    "px=6,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_657"
+    },
+    "px=6,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_660"
+    },
+    "px=6,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_661"
+    },
+    "px=6,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_662"
+    },
+    "px=6,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_663"
+    },
+    "px=6,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_664"
+    },
+    "px=6,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_665"
+    },
+    "px=6,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_666"
+    },
+    "px=6,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_667"
+    },
+    "px=6,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_670"
+    },
+    "px=6,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_671"
+    },
+    "px=6,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_672"
+    },
+    "px=6,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_673"
+    },
+    "px=6,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_674"
+    },
+    "px=6,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_675"
+    },
+    "px=6,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_676"
+    },
+    "px=6,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_677"
+    },
+    "px=7,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_700"
+    },
+    "px=7,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_701"
+    },
+    "px=7,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_702"
+    },
+    "px=7,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_703"
+    },
+    "px=7,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_704"
+    },
+    "px=7,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_705"
+    },
+    "px=7,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_706"
+    },
+    "px=7,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_707"
+    },
+    "px=7,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_710"
+    },
+    "px=7,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_711"
+    },
+    "px=7,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_712"
+    },
+    "px=7,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_713"
+    },
+    "px=7,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_714"
+    },
+    "px=7,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_715"
+    },
+    "px=7,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_716"
+    },
+    "px=7,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_717"
+    },
+    "px=7,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_720"
+    },
+    "px=7,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_721"
+    },
+    "px=7,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_722"
+    },
+    "px=7,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_723"
+    },
+    "px=7,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_724"
+    },
+    "px=7,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_725"
+    },
+    "px=7,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_726"
+    },
+    "px=7,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_727"
+    },
+    "px=7,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_730"
+    },
+    "px=7,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_731"
+    },
+    "px=7,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_732"
+    },
+    "px=7,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_733"
+    },
+    "px=7,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_734"
+    },
+    "px=7,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_735"
+    },
+    "px=7,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_736"
+    },
+    "px=7,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_737"
+    },
+    "px=7,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_740"
+    },
+    "px=7,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_741"
+    },
+    "px=7,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_742"
+    },
+    "px=7,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_743"
+    },
+    "px=7,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_744"
+    },
+    "px=7,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_745"
+    },
+    "px=7,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_746"
+    },
+    "px=7,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_747"
+    },
+    "px=7,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_750"
+    },
+    "px=7,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_751"
+    },
+    "px=7,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_752"
+    },
+    "px=7,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_753"
+    },
+    "px=7,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_754"
+    },
+    "px=7,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_755"
+    },
+    "px=7,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_756"
+    },
+    "px=7,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_757"
+    },
+    "px=7,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_760"
+    },
+    "px=7,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_761"
+    },
+    "px=7,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_762"
+    },
+    "px=7,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_763"
+    },
+    "px=7,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_764"
+    },
+    "px=7,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_765"
+    },
+    "px=7,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_766"
+    },
+    "px=7,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_767"
+    },
+    "px=7,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_770"
+    },
+    "px=7,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_771"
+    },
+    "px=7,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_772"
+    },
+    "px=7,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_773"
+    },
+    "px=7,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_774"
+    },
+    "px=7,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_775"
+    },
+    "px=7,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_776"
+    },
+    "px=7,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_weathered_777"
+    }
+  }
+}

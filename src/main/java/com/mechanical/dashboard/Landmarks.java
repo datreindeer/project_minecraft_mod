@@ -33,7 +33,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Landmarks extends SavedData {
-    /** One place: kind (tribe_village, ancient_oak, waystone, town, world_spawn, meteor_crater, ember_vent, dawn_stones) and block x, z. */
+    /** One place: kind (tribe_village, ancient_oak, waystone, town, world_spawn, capital, meteor_crater, ember_vent, dawn_stones) and block x, z. */
     public record Mark(String kind, int x, int z) {
         static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("kind").forGetter(Mark::kind),

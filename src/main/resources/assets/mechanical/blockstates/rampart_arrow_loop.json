@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,part=single": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_single"
+    },
+    "facing=east,part=single": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_single",
+      "y": 90
+    },
+    "facing=south,part=single": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_single",
+      "y": 180
+    },
+    "facing=west,part=single": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_single",
+      "y": 270
+    },
+    "facing=north,part=bottom": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_bottom"
+    },
+    "facing=east,part=bottom": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_bottom",
+      "y": 90
+    },
+    "facing=south,part=bottom": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_bottom",
+      "y": 180
+    },
+    "facing=west,part=bottom": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_bottom",
+      "y": 270
+    },
+    "facing=north,part=middle": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_middle"
+    },
+    "facing=east,part=middle": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_middle",
+      "y": 90
+    },
+    "facing=south,part=middle": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_middle",
+      "y": 180
+    },
+    "facing=west,part=middle": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_middle",
+      "y": 270
+    },
+    "facing=north,part=top": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_top"
+    },
+    "facing=east,part=top": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_top",
+      "y": 90
+    },
+    "facing=south,part=top": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_top",
+      "y": 180
+    },
+    "facing=west,part=top": {
+      "model": "mechanical:block/capital/rampart_arrow_loop_top",
+      "y": 270
+    }
+  }
+}

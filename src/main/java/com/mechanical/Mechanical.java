@@ -473,6 +473,7 @@ public class Mechanical {
         com.mechanical.worldgen.Signposts.init(modEventBus);
         com.mechanical.people.Wizards.init(modEventBus);
         com.mechanical.people.Caplings.init(modEventBus);
+        com.mechanical.capital.CapitalBlocks.init(); com.mechanical.capital.CapitalGuard.init(); com.mechanical.capital.CapitalTest.init(modEventBus);
         registerMissingBlockItems();
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);

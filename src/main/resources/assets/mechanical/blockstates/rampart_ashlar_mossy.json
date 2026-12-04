@@ -1,0 +1,1540 @@
+{
+  "variants": {
+    "px=0,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_000"
+    },
+    "px=0,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_001"
+    },
+    "px=0,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_002"
+    },
+    "px=0,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_003"
+    },
+    "px=0,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_004"
+    },
+    "px=0,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_005"
+    },
+    "px=0,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_006"
+    },
+    "px=0,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_007"
+    },
+    "px=0,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_010"
+    },
+    "px=0,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_011"
+    },
+    "px=0,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_012"
+    },
+    "px=0,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_013"
+    },
+    "px=0,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_014"
+    },
+    "px=0,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_015"
+    },
+    "px=0,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_016"
+    },
+    "px=0,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_017"
+    },
+    "px=0,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_020"
+    },
+    "px=0,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_021"
+    },
+    "px=0,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_022"
+    },
+    "px=0,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_023"
+    },
+    "px=0,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_024"
+    },
+    "px=0,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_025"
+    },
+    "px=0,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_026"
+    },
+    "px=0,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_027"
+    },
+    "px=0,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_030"
+    },
+    "px=0,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_031"
+    },
+    "px=0,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_032"
+    },
+    "px=0,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_033"
+    },
+    "px=0,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_034"
+    },
+    "px=0,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_035"
+    },
+    "px=0,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_036"
+    },
+    "px=0,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_037"
+    },
+    "px=0,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_040"
+    },
+    "px=0,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_041"
+    },
+    "px=0,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_042"
+    },
+    "px=0,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_043"
+    },
+    "px=0,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_044"
+    },
+    "px=0,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_045"
+    },
+    "px=0,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_046"
+    },
+    "px=0,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_047"
+    },
+    "px=0,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_050"
+    },
+    "px=0,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_051"
+    },
+    "px=0,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_052"
+    },
+    "px=0,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_053"
+    },
+    "px=0,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_054"
+    },
+    "px=0,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_055"
+    },
+    "px=0,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_056"
+    },
+    "px=0,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_057"
+    },
+    "px=0,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_060"
+    },
+    "px=0,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_061"
+    },
+    "px=0,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_062"
+    },
+    "px=0,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_063"
+    },
+    "px=0,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_064"
+    },
+    "px=0,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_065"
+    },
+    "px=0,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_066"
+    },
+    "px=0,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_067"
+    },
+    "px=0,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_070"
+    },
+    "px=0,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_071"
+    },
+    "px=0,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_072"
+    },
+    "px=0,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_073"
+    },
+    "px=0,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_074"
+    },
+    "px=0,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_075"
+    },
+    "px=0,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_076"
+    },
+    "px=0,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_077"
+    },
+    "px=1,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_100"
+    },
+    "px=1,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_101"
+    },
+    "px=1,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_102"
+    },
+    "px=1,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_103"
+    },
+    "px=1,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_104"
+    },
+    "px=1,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_105"
+    },
+    "px=1,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_106"
+    },
+    "px=1,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_107"
+    },
+    "px=1,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_110"
+    },
+    "px=1,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_111"
+    },
+    "px=1,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_112"
+    },
+    "px=1,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_113"
+    },
+    "px=1,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_114"
+    },
+    "px=1,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_115"
+    },
+    "px=1,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_116"
+    },
+    "px=1,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_117"
+    },
+    "px=1,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_120"
+    },
+    "px=1,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_121"
+    },
+    "px=1,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_122"
+    },
+    "px=1,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_123"
+    },
+    "px=1,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_124"
+    },
+    "px=1,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_125"
+    },
+    "px=1,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_126"
+    },
+    "px=1,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_127"
+    },
+    "px=1,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_130"
+    },
+    "px=1,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_131"
+    },
+    "px=1,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_132"
+    },
+    "px=1,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_133"
+    },
+    "px=1,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_134"
+    },
+    "px=1,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_135"
+    },
+    "px=1,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_136"
+    },
+    "px=1,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_137"
+    },
+    "px=1,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_140"
+    },
+    "px=1,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_141"
+    },
+    "px=1,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_142"
+    },
+    "px=1,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_143"
+    },
+    "px=1,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_144"
+    },
+    "px=1,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_145"
+    },
+    "px=1,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_146"
+    },
+    "px=1,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_147"
+    },
+    "px=1,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_150"
+    },
+    "px=1,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_151"
+    },
+    "px=1,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_152"
+    },
+    "px=1,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_153"
+    },
+    "px=1,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_154"
+    },
+    "px=1,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_155"
+    },
+    "px=1,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_156"
+    },
+    "px=1,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_157"
+    },
+    "px=1,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_160"
+    },
+    "px=1,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_161"
+    },
+    "px=1,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_162"
+    },
+    "px=1,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_163"
+    },
+    "px=1,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_164"
+    },
+    "px=1,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_165"
+    },
+    "px=1,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_166"
+    },
+    "px=1,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_167"
+    },
+    "px=1,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_170"
+    },
+    "px=1,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_171"
+    },
+    "px=1,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_172"
+    },
+    "px=1,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_173"
+    },
+    "px=1,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_174"
+    },
+    "px=1,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_175"
+    },
+    "px=1,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_176"
+    },
+    "px=1,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_177"
+    },
+    "px=2,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_200"
+    },
+    "px=2,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_201"
+    },
+    "px=2,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_202"
+    },
+    "px=2,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_203"
+    },
+    "px=2,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_204"
+    },
+    "px=2,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_205"
+    },
+    "px=2,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_206"
+    },
+    "px=2,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_207"
+    },
+    "px=2,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_210"
+    },
+    "px=2,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_211"
+    },
+    "px=2,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_212"
+    },
+    "px=2,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_213"
+    },
+    "px=2,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_214"
+    },
+    "px=2,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_215"
+    },
+    "px=2,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_216"
+    },
+    "px=2,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_217"
+    },
+    "px=2,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_220"
+    },
+    "px=2,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_221"
+    },
+    "px=2,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_222"
+    },
+    "px=2,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_223"
+    },
+    "px=2,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_224"
+    },
+    "px=2,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_225"
+    },
+    "px=2,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_226"
+    },
+    "px=2,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_227"
+    },
+    "px=2,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_230"
+    },
+    "px=2,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_231"
+    },
+    "px=2,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_232"
+    },
+    "px=2,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_233"
+    },
+    "px=2,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_234"
+    },
+    "px=2,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_235"
+    },
+    "px=2,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_236"
+    },
+    "px=2,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_237"
+    },
+    "px=2,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_240"
+    },
+    "px=2,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_241"
+    },
+    "px=2,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_242"
+    },
+    "px=2,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_243"
+    },
+    "px=2,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_244"
+    },
+    "px=2,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_245"
+    },
+    "px=2,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_246"
+    },
+    "px=2,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_247"
+    },
+    "px=2,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_250"
+    },
+    "px=2,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_251"
+    },
+    "px=2,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_252"
+    },
+    "px=2,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_253"
+    },
+    "px=2,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_254"
+    },
+    "px=2,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_255"
+    },
+    "px=2,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_256"
+    },
+    "px=2,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_257"
+    },
+    "px=2,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_260"
+    },
+    "px=2,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_261"
+    },
+    "px=2,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_262"
+    },
+    "px=2,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_263"
+    },
+    "px=2,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_264"
+    },
+    "px=2,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_265"
+    },
+    "px=2,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_266"
+    },
+    "px=2,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_267"
+    },
+    "px=2,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_270"
+    },
+    "px=2,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_271"
+    },
+    "px=2,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_272"
+    },
+    "px=2,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_273"
+    },
+    "px=2,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_274"
+    },
+    "px=2,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_275"
+    },
+    "px=2,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_276"
+    },
+    "px=2,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_277"
+    },
+    "px=3,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_300"
+    },
+    "px=3,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_301"
+    },
+    "px=3,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_302"
+    },
+    "px=3,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_303"
+    },
+    "px=3,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_304"
+    },
+    "px=3,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_305"
+    },
+    "px=3,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_306"
+    },
+    "px=3,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_307"
+    },
+    "px=3,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_310"
+    },
+    "px=3,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_311"
+    },
+    "px=3,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_312"
+    },
+    "px=3,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_313"
+    },
+    "px=3,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_314"
+    },
+    "px=3,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_315"
+    },
+    "px=3,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_316"
+    },
+    "px=3,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_317"
+    },
+    "px=3,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_320"
+    },
+    "px=3,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_321"
+    },
+    "px=3,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_322"
+    },
+    "px=3,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_323"
+    },
+    "px=3,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_324"
+    },
+    "px=3,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_325"
+    },
+    "px=3,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_326"
+    },
+    "px=3,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_327"
+    },
+    "px=3,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_330"
+    },
+    "px=3,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_331"
+    },
+    "px=3,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_332"
+    },
+    "px=3,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_333"
+    },
+    "px=3,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_334"
+    },
+    "px=3,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_335"
+    },
+    "px=3,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_336"
+    },
+    "px=3,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_337"
+    },
+    "px=3,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_340"
+    },
+    "px=3,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_341"
+    },
+    "px=3,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_342"
+    },
+    "px=3,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_343"
+    },
+    "px=3,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_344"
+    },
+    "px=3,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_345"
+    },
+    "px=3,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_346"
+    },
+    "px=3,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_347"
+    },
+    "px=3,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_350"
+    },
+    "px=3,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_351"
+    },
+    "px=3,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_352"
+    },
+    "px=3,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_353"
+    },
+    "px=3,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_354"
+    },
+    "px=3,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_355"
+    },
+    "px=3,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_356"
+    },
+    "px=3,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_357"
+    },
+    "px=3,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_360"
+    },
+    "px=3,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_361"
+    },
+    "px=3,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_362"
+    },
+    "px=3,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_363"
+    },
+    "px=3,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_364"
+    },
+    "px=3,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_365"
+    },
+    "px=3,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_366"
+    },
+    "px=3,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_367"
+    },
+    "px=3,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_370"
+    },
+    "px=3,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_371"
+    },
+    "px=3,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_372"
+    },
+    "px=3,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_373"
+    },
+    "px=3,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_374"
+    },
+    "px=3,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_375"
+    },
+    "px=3,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_376"
+    },
+    "px=3,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_377"
+    },
+    "px=4,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_400"
+    },
+    "px=4,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_401"
+    },
+    "px=4,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_402"
+    },
+    "px=4,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_403"
+    },
+    "px=4,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_404"
+    },
+    "px=4,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_405"
+    },
+    "px=4,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_406"
+    },
+    "px=4,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_407"
+    },
+    "px=4,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_410"
+    },
+    "px=4,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_411"
+    },
+    "px=4,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_412"
+    },
+    "px=4,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_413"
+    },
+    "px=4,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_414"
+    },
+    "px=4,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_415"
+    },
+    "px=4,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_416"
+    },
+    "px=4,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_417"
+    },
+    "px=4,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_420"
+    },
+    "px=4,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_421"
+    },
+    "px=4,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_422"
+    },
+    "px=4,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_423"
+    },
+    "px=4,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_424"
+    },
+    "px=4,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_425"
+    },
+    "px=4,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_426"
+    },
+    "px=4,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_427"
+    },
+    "px=4,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_430"
+    },
+    "px=4,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_431"
+    },
+    "px=4,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_432"
+    },
+    "px=4,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_433"
+    },
+    "px=4,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_434"
+    },
+    "px=4,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_435"
+    },
+    "px=4,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_436"
+    },
+    "px=4,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_437"
+    },
+    "px=4,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_440"
+    },
+    "px=4,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_441"
+    },
+    "px=4,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_442"
+    },
+    "px=4,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_443"
+    },
+    "px=4,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_444"
+    },
+    "px=4,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_445"
+    },
+    "px=4,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_446"
+    },
+    "px=4,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_447"
+    },
+    "px=4,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_450"
+    },
+    "px=4,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_451"
+    },
+    "px=4,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_452"
+    },
+    "px=4,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_453"
+    },
+    "px=4,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_454"
+    },
+    "px=4,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_455"
+    },
+    "px=4,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_456"
+    },
+    "px=4,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_457"
+    },
+    "px=4,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_460"
+    },
+    "px=4,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_461"
+    },
+    "px=4,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_462"
+    },
+    "px=4,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_463"
+    },
+    "px=4,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_464"
+    },
+    "px=4,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_465"
+    },
+    "px=4,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_466"
+    },
+    "px=4,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_467"
+    },
+    "px=4,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_470"
+    },
+    "px=4,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_471"
+    },
+    "px=4,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_472"
+    },
+    "px=4,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_473"
+    },
+    "px=4,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_474"
+    },
+    "px=4,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_475"
+    },
+    "px=4,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_476"
+    },
+    "px=4,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_477"
+    },
+    "px=5,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_500"
+    },
+    "px=5,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_501"
+    },
+    "px=5,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_502"
+    },
+    "px=5,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_503"
+    },
+    "px=5,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_504"
+    },
+    "px=5,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_505"
+    },
+    "px=5,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_506"
+    },
+    "px=5,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_507"
+    },
+    "px=5,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_510"
+    },
+    "px=5,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_511"
+    },
+    "px=5,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_512"
+    },
+    "px=5,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_513"
+    },
+    "px=5,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_514"
+    },
+    "px=5,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_515"
+    },
+    "px=5,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_516"
+    },
+    "px=5,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_517"
+    },
+    "px=5,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_520"
+    },
+    "px=5,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_521"
+    },
+    "px=5,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_522"
+    },
+    "px=5,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_523"
+    },
+    "px=5,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_524"
+    },
+    "px=5,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_525"
+    },
+    "px=5,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_526"
+    },
+    "px=5,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_527"
+    },
+    "px=5,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_530"
+    },
+    "px=5,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_531"
+    },
+    "px=5,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_532"
+    },
+    "px=5,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_533"
+    },
+    "px=5,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_534"
+    },
+    "px=5,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_535"
+    },
+    "px=5,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_536"
+    },
+    "px=5,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_537"
+    },
+    "px=5,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_540"
+    },
+    "px=5,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_541"
+    },
+    "px=5,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_542"
+    },
+    "px=5,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_543"
+    },
+    "px=5,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_544"
+    },
+    "px=5,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_545"
+    },
+    "px=5,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_546"
+    },
+    "px=5,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_547"
+    },
+    "px=5,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_550"
+    },
+    "px=5,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_551"
+    },
+    "px=5,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_552"
+    },
+    "px=5,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_553"
+    },
+    "px=5,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_554"
+    },
+    "px=5,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_555"
+    },
+    "px=5,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_556"
+    },
+    "px=5,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_557"
+    },
+    "px=5,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_560"
+    },
+    "px=5,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_561"
+    },
+    "px=5,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_562"
+    },
+    "px=5,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_563"
+    },
+    "px=5,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_564"
+    },
+    "px=5,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_565"
+    },
+    "px=5,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_566"
+    },
+    "px=5,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_567"
+    },
+    "px=5,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_570"
+    },
+    "px=5,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_571"
+    },
+    "px=5,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_572"
+    },
+    "px=5,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_573"
+    },
+    "px=5,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_574"
+    },
+    "px=5,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_575"
+    },
+    "px=5,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_576"
+    },
+    "px=5,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_577"
+    },
+    "px=6,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_600"
+    },
+    "px=6,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_601"
+    },
+    "px=6,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_602"
+    },
+    "px=6,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_603"
+    },
+    "px=6,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_604"
+    },
+    "px=6,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_605"
+    },
+    "px=6,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_606"
+    },
+    "px=6,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_607"
+    },
+    "px=6,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_610"
+    },
+    "px=6,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_611"
+    },
+    "px=6,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_612"
+    },
+    "px=6,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_613"
+    },
+    "px=6,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_614"
+    },
+    "px=6,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_615"
+    },
+    "px=6,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_616"
+    },
+    "px=6,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_617"
+    },
+    "px=6,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_620"
+    },
+    "px=6,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_621"
+    },
+    "px=6,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_622"
+    },
+    "px=6,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_623"
+    },
+    "px=6,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_624"
+    },
+    "px=6,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_625"
+    },
+    "px=6,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_626"
+    },
+    "px=6,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_627"
+    },
+    "px=6,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_630"
+    },
+    "px=6,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_631"
+    },
+    "px=6,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_632"
+    },
+    "px=6,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_633"
+    },
+    "px=6,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_634"
+    },
+    "px=6,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_635"
+    },
+    "px=6,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_636"
+    },
+    "px=6,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_637"
+    },
+    "px=6,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_640"
+    },
+    "px=6,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_641"
+    },
+    "px=6,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_642"
+    },
+    "px=6,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_643"
+    },
+    "px=6,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_644"
+    },
+    "px=6,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_645"
+    },
+    "px=6,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_646"
+    },
+    "px=6,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_647"
+    },
+    "px=6,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_650"
+    },
+    "px=6,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_651"
+    },
+    "px=6,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_652"
+    },
+    "px=6,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_653"
+    },
+    "px=6,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_654"
+    },
+    "px=6,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_655"
+    },
+    "px=6,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_656"
+    },
+    "px=6,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_657"
+    },
+    "px=6,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_660"
+    },
+    "px=6,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_661"
+    },
+    "px=6,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_662"
+    },
+    "px=6,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_663"
+    },
+    "px=6,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_664"
+    },
+    "px=6,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_665"
+    },
+    "px=6,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_666"
+    },
+    "px=6,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_667"
+    },
+    "px=6,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_670"
+    },
+    "px=6,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_671"
+    },
+    "px=6,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_672"
+    },
+    "px=6,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_673"
+    },
+    "px=6,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_674"
+    },
+    "px=6,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_675"
+    },
+    "px=6,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_676"
+    },
+    "px=6,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_677"
+    },
+    "px=7,py=0,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_700"
+    },
+    "px=7,py=0,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_701"
+    },
+    "px=7,py=0,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_702"
+    },
+    "px=7,py=0,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_703"
+    },
+    "px=7,py=0,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_704"
+    },
+    "px=7,py=0,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_705"
+    },
+    "px=7,py=0,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_706"
+    },
+    "px=7,py=0,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_707"
+    },
+    "px=7,py=1,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_710"
+    },
+    "px=7,py=1,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_711"
+    },
+    "px=7,py=1,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_712"
+    },
+    "px=7,py=1,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_713"
+    },
+    "px=7,py=1,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_714"
+    },
+    "px=7,py=1,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_715"
+    },
+    "px=7,py=1,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_716"
+    },
+    "px=7,py=1,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_717"
+    },
+    "px=7,py=2,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_720"
+    },
+    "px=7,py=2,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_721"
+    },
+    "px=7,py=2,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_722"
+    },
+    "px=7,py=2,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_723"
+    },
+    "px=7,py=2,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_724"
+    },
+    "px=7,py=2,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_725"
+    },
+    "px=7,py=2,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_726"
+    },
+    "px=7,py=2,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_727"
+    },
+    "px=7,py=3,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_730"
+    },
+    "px=7,py=3,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_731"
+    },
+    "px=7,py=3,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_732"
+    },
+    "px=7,py=3,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_733"
+    },
+    "px=7,py=3,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_734"
+    },
+    "px=7,py=3,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_735"
+    },
+    "px=7,py=3,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_736"
+    },
+    "px=7,py=3,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_737"
+    },
+    "px=7,py=4,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_740"
+    },
+    "px=7,py=4,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_741"
+    },
+    "px=7,py=4,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_742"
+    },
+    "px=7,py=4,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_743"
+    },
+    "px=7,py=4,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_744"
+    },
+    "px=7,py=4,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_745"
+    },
+    "px=7,py=4,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_746"
+    },
+    "px=7,py=4,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_747"
+    },
+    "px=7,py=5,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_750"
+    },
+    "px=7,py=5,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_751"
+    },
+    "px=7,py=5,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_752"
+    },
+    "px=7,py=5,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_753"
+    },
+    "px=7,py=5,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_754"
+    },
+    "px=7,py=5,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_755"
+    },
+    "px=7,py=5,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_756"
+    },
+    "px=7,py=5,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_757"
+    },
+    "px=7,py=6,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_760"
+    },
+    "px=7,py=6,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_761"
+    },
+    "px=7,py=6,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_762"
+    },
+    "px=7,py=6,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_763"
+    },
+    "px=7,py=6,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_764"
+    },
+    "px=7,py=6,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_765"
+    },
+    "px=7,py=6,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_766"
+    },
+    "px=7,py=6,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_767"
+    },
+    "px=7,py=7,pz=0": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_770"
+    },
+    "px=7,py=7,pz=1": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_771"
+    },
+    "px=7,py=7,pz=2": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_772"
+    },
+    "px=7,py=7,pz=3": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_773"
+    },
+    "px=7,py=7,pz=4": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_774"
+    },
+    "px=7,py=7,pz=5": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_775"
+    },
+    "px=7,py=7,pz=6": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_776"
+    },
+    "px=7,py=7,pz=7": {
+      "model": "mechanical:block/capital/rampart_ashlar_mossy_777"
+    }
+  }
+}
