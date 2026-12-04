@@ -4,7 +4,7 @@ Rampart Ashlar is one 128 x 128 picture of large coursed stones over 8 x 8 block
 position picks (capital/CapitalBlocks), so the stones run across block edges and the wall shows no grid. Its top is a
 128 x 128 picture of flagstones the same way. The rest are ordinary 16 x 16 textures.
 
-Rampart Ashlar Weathered and Mossy are the same picture grimy and mossy (the lower wall and its foot); Capital Pennant the flag cloth.
+Rampart Ashlar Weathered and Mossy are the same picture grimy and mossy (the lower wall and its foot); Capital Pennant the flag cloth; Capital Banner the great hanging banner's cloth, rod and icon.
 
 Run: python scripts/draw_capital_blocks.py [preview]   (writes the textures; "preview" also draws a wall elevation
 to docs/concept/capital_wall_textures.png)
@@ -232,6 +232,158 @@ def pennant_cloth():
     return img
 
 
+# the great hanging banner (client/CapitalBannerRenderer): the pennant's blue and gold, a shade deeper for a big cloth
+BANNER_BLUE = [(10, 15, 40), (14, 22, 58), (20, 31, 78), (27, 41, 100), (36, 54, 126), (48, 70, 150)]
+BANNER_GOLD = [(96, 64, 18), (140, 96, 26), (186, 138, 42), (226, 182, 70), (248, 220, 124)]
+
+
+def banner_cloth(wb, hb, k):
+    """wb x hb blocks at 16 texels a block, hung from its rod: deep blue cloth in soft folds, a sleeve over the rod with a
+    gold stitch, a gold braid down the edges and round the pointed foot with a tassel at the point, a gold rule inside
+    it, the Capital Emblem laid on as it is at k texels a pixel (capital_emblem.py, never redrawn), a band of gold
+    lozenges under it, a chain of small lozenges down the field and a chevron over the point; outside it clear."""
+    from capital_emblem import COLOURS, EMBLEM
+    B, G = BANNER_BLUE, BANNER_GOLD
+    W, H = 16 * wb, 16 * hb
+    rng = random.Random(70 + wb)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    cx = (W - 1) / 2
+    point, tassel = round(W * 0.55), 9 if wb > 3 else 7
+    body = H - point - tassel                      # where the foot starts narrowing to its point
+    slope = point / math.hypot(point, W / 2)       # a texel across the slanted edge
+    sleeve = 7
+    ey, ex = sleeve + 5, (W - 16 * k) // 2
+    band = ey + 16 * k + 4
+    bh = 2 * k + 2                                 # the lozenge band's height between its rules
+    chev = 7 + 3 * k                               # the chevron's distance in from the slanted edges
+
+    def vdist(x, y):                               # in from the slanted edges of the foot (texels)
+        half = (W / 2) * (1 - (y - body + 0.5) / point)
+        return (half - abs(x - cx)) * slope
+
+    def edge(x, y):
+        return min(x, W - 1 - x, vdist(x, y) if y >= body - W else 99)
+
+    for y in range(H):
+        for x in range(W):
+            if y >= body + point or vdist(x, y) < 0:
+                continue
+            e = edge(x, y)
+            if e < 2:                              # a twisted gold cord
+                c = G[1 + int(e) + ((x + y + (2 if e >= 1 else 0)) // 2) % 2]
+            elif e < 3:
+                c = B[0]
+            elif y < sleeve:                       # the sleeve folded over the rod, a stitch along its hem
+                c = B[1] if y in (0, sleeve - 2) else B[2]
+                if y == sleeve - 1:
+                    c = G[2] if x % 3 != 2 else B[1]
+            elif y == sleeve:
+                c = B[1]
+            elif abs(e - (6 + k // 2)) < 0.5 and y > sleeve + 2:
+                c = G[1]                           # the inner rule
+            else:
+                fold = math.sin(2 * math.pi * x / 16 + 0.6) + 0.5 * math.sin(2 * math.pi * x / 37 + 1.9)
+                t = 3.2 + 0.75 * fold - 0.6 * y / H - (0.4 if (x + y) % 2 == 0 and rng.random() < 0.3 else 0)
+                c = B[max(1, min(5, round(t)))]
+                # a band of lozenges between two gold rules under the emblem
+                if y in (band, band + bh):
+                    c = G[2]
+                elif band < y < band + bh:
+                    r, sp = k + 1, 2 * k + 4
+                    dx = (x - cx + 0.5) % sp - sp / 2
+                    d = abs(dx) + abs(y - (band + bh / 2))
+                    if d <= r - 1:
+                        c = G[4] if d < 0.6 else G[3]
+                    elif d <= r:
+                        c = G[1]
+                # a chevron over the point, and a chain of lozenges down the field between
+                v = vdist(x, y)
+                if y >= body - W / 2 and abs(v - chev) < 0.55:
+                    c = G[2]
+                top, bottom = band + bh + 8, body + point - chev / slope - 10
+                for i in range(3):
+                    ly = top + (bottom - top) * (i + 0.5) / 3
+                    d = abs(x - cx) + abs(y - ly)
+                    if d <= k:
+                        c = G[3] if d > 0.6 else G[4]
+                    elif d <= k + 1:
+                        c = G[1]
+            img.putpixel((x, y), c + (255,))
+    # the emblem as it is, k texels a pixel, a shadow under its lower right as embroidery stands off the cloth
+    for py, row in enumerate(EMBLEM):
+        for px_, ch in enumerate(row):
+            if ch == ".":
+                continue
+            for dy in range(k):
+                for dx in range(k):
+                    sx, sy = ex + px_ * k + dx + 1, ey + py * k + dy + 1
+                    if img.getpixel((sx, sy))[:3] not in [COLOURS[c] for c in COLOURS] and img.getpixel((sx, sy))[3]:
+                        img.putpixel((sx, sy), B[0] + (255,))
+    for py, row in enumerate(EMBLEM):
+        for px_, ch in enumerate(row):
+            if ch != ".":
+                for dy in range(k):
+                    for dx in range(k):
+                        img.putpixel((ex + px_ * k + dx, ey + py * k + dy), COLOURS[ch] + (255,))
+    # the tassel at the point: a gold knob and its strands
+    tip = body + point
+    for y in range(tip - 1, H):
+        for x in range(W):
+            d = abs(x - cx)
+            if y < tip + 2 and d <= 1.6:
+                img.putpixel((x, y), (G[3] if y == tip else G[2]) + (255,))
+            elif y >= tip + 2 and d <= 1.6 + (y - tip) * 0.25 and (y < H - 1 or int(x) % 2 == 0):
+                img.putpixel((x, y), (G[2] if int(x - cx + 8) % 2 == 0 else G[1]) + (255,))
+    return img
+
+
+def banner_rod():
+    """16 x 16 parts for the banner's rod (client/CapitalBannerRenderer): dark oak along rows 0..3, gold at x 0..7 and
+    wrought iron at x 8..15 in rows 4..7."""
+    wood = [(44, 28, 16), (58, 38, 22), (74, 50, 30), (92, 64, 38)]
+    iron = [(34, 34, 40), (50, 50, 58), (70, 70, 80), (94, 94, 104)]
+    rng = random.Random(71)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(16):
+        for y in range(4):
+            t = (2 if y in (1, 2) else 1) + (1 if y == 1 and rng.random() < 0.5 else 0) - (1 if rng.random() < 0.12 else 0)
+            put(img, x, y, wood[max(0, min(3, t))])
+        for y in range(4, 8):
+            put(img, x, y, (BANNER_GOLD[4 if y == 5 else 3 if y == 4 else 2] if x < 8 else iron[3 - abs(y - 5) - (rng.random() < 0.2)]))
+    return img
+
+
+def banner_item():
+    """16 x 16 icon: the banner on its rod, the emblem's crowned tower small on it."""
+    rows = [
+        "................",
+        ".GGwwwwwwwwwwGG.",
+        "...EssssssssE...",
+        "...EBBBBBBBBE...",
+        "...EBGBGGBGBE...",
+        "...EBGGGGGGBE...",
+        "...EBBmmmmBBE...",
+        "...EBBmkkmBBE...",
+        "...EBBmkkmBBE...",
+        "...EBBBBBBBBE...",
+        "...EmGmGmGmGE...",
+        "...EBBBBBBBBE...",
+        "...EBBBBBBBBE...",
+        "....EBBBBBBE....",
+        ".....EBBBBE.....",
+        "......EGGE......",
+    ]
+    col = {"G": BANNER_GOLD[4], "E": BANNER_GOLD[2], "m": BANNER_GOLD[3], "w": (74, 50, 30), "s": BANNER_BLUE[1], "k": (14, 12, 22)}
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == "B":
+                img.putpixel((x, y), BANNER_BLUE[4 if x == 4 else 2 if x == 11 else 3] + (255,))
+            elif ch != ".":
+                img.putpixel((x, y), col[ch] + (255,))
+    return img
+
+
 def window_glow():
     """16 x 16 leaded glass lit from within: warm amber quarries in a diamond lattice of dark lead, brightest low in the
     middle where the fire is."""
@@ -399,7 +551,7 @@ def slate_top():
 
 
 TEXTURES = {
-    "rampart_ashlar": ashlar, "rampart_ashlar_weathered": lambda: ashlar(1), "rampart_ashlar_mossy": lambda: ashlar(2), "capital_pennant": pennant, "capital_pennant_cloth": pennant_cloth, "window_glow": window_glow,"rampart_flagstones": flagstones, "rampart_dressed": dressed,
+    "rampart_ashlar": ashlar, "rampart_ashlar_weathered": lambda: ashlar(1), "rampart_ashlar_mossy": lambda: ashlar(2), "capital_pennant": pennant, "capital_pennant_cloth": pennant_cloth, "capital_banner_cloth": lambda: banner_cloth(3, 10, 2), "capital_banner_cloth_large": lambda: banner_cloth(5, 14, 3), "capital_banner_rod": banner_rod, "window_glow": window_glow,"rampart_flagstones": flagstones, "rampart_dressed": dressed,
     "rampart_coping": coping_side, "rampart_coping_top": coping_top,
     **{f"merlon_{part}{end}": (lambda l, r, t: lambda: merlon_face(l, r, t))("l" in end, "r" in end, part == "top")
        for part in ("face", "top") for end in ("", "_l", "_r", "_lr")},
@@ -415,6 +567,7 @@ def paint():
         img = f()
         img.save(TEX / f"{name}.png")
         out[name] = img
+    banner_item().save(TEX.parent.parent / "item/capital_banner.png")
     return out
 
 

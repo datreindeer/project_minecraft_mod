@@ -300,7 +300,7 @@ public final class CapitalShots {
             list.add(new Object[] {"ring_guards", new Vec3(kx + 0.5, gt.y() + 2.6, kz + 0.5), new Vec3(gt.x() + o.getStepX() * 15 + 0.5, gt.y() + 2.2, gt.z() + o.getStepZ() * 15 + 0.5)});
         }
         // leave out the views already approved, to keep the run short
-        list.removeIf(v -> !(gateOnly ? List.of("ring_guards") : List.of("ring_gate", "ring_guards")).contains(v[0]));
+        list.removeIf(v -> !(gateOnly ? List.of("ring_gate_side", "ring_gate_near") : List.of("ring_gate", "ring_guards")).contains(v[0]));
         // everything above is round the ring's middle: move it to where the ring stands
         Vec3 c = new Vec3(cx0, 0, cz0);
         list.replaceAll(v -> new Object[] {v[0], ((Vec3) v[1]).add(c), ((Vec3) v[2]).add(c)});

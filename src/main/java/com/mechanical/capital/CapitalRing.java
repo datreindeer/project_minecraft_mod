@@ -296,6 +296,7 @@ public final class CapitalRing {
                 door(t, towers.get((i + 1) % n), walks[i]);
                 door(t, towers.get((i + n - 1) % n), walks[(i + n - 1) % n]);
                 openings(t, floors[i], tops[i]);
+                banner(t, tops[i]);
             }));
         }
         // the land inside emptied down to the ground and shaped to the plan's levels, a chunk at a time
@@ -554,10 +555,38 @@ public final class CapitalRing {
         int r = (int) Math.ceil(t.kind().size) + 1;
         for (int x = t.cx() - r; x <= t.cx() + r; x++)
             for (int z = t.cz() - r; z <= t.cz() + r; z++) {
-                if (t.in(x, z, 0) || !t.in(x, z, 1)) continue;
-                for (int y : bands(walk))
-                    if (y > ground(x, z) + 5) w.set(x, y, z, CapitalWall.stairs(copingStairs, CapitalWall.out(x, z, t.cx(), t.cz()).getOpposite(), true));
+                if (ring(t, x, z) != 1) continue;
+                Direction face = ledge(x, z, t.cx() - x, t.cz() - z, (xx, zz) -> ring(t, xx, zz));
+                for (int y : bands(walk)) if (y > ground(x, z) + 5) w.set(x, y, z, CapitalWall.stairs(copingStairs, face, true));
             }
+    }
+
+    /** Which ring round tower t (x, z) is in: 0 the tower, 1 the first ring out, ... 5 beyond its foot. */
+    private static int ring(Tower t, int x, int z) {
+        for (int i = 0; i <= 4; i++) if (t.in(x, z, i)) return i;
+        return 5;
+    }
+
+    /**
+     * The y of tower t's battered foot's stair at (x, z) (MIN_VALUE off it): a course down from the tower for every ring
+     * out, all from the ground at the tower's face on that side, so a slope never lays two courses on one level.
+     */
+    private int footLevel(Tower t, int x, int z) {
+        int ring = ring(t, x, z);
+        if (ring < 1 || ring > 4) return Integer.MIN_VALUE;
+        double dx = x - t.cx(), dz = z - t.cz(), l = Math.hypot(dx, dz), r = t.kind().size + 0.5;
+        return ground(t.cx() + (int) Math.round(dx / l * r), t.cz() + (int) Math.round(dz / l * r)) + 4 - ring;
+    }
+
+    /**
+     * Which way a ledge stair at (x, z) faces, (ix, iz) the way in to the wall: along the main axis where the next block
+     * in that way ranks further in, else along the other. On a slanted line the corner stairs so turn, and the join pass
+     * makes each pair one stepped edge instead of one stair standing in front of another.
+     */
+    private static Direction ledge(int x, int z, double ix, double iz, java.util.function.IntBinaryOperator rank) {
+        Direction main = cardinal(ix, iz);
+        Direction other = Math.abs(ix) > Math.abs(iz) ? (iz > 0 ? Direction.SOUTH : Direction.NORTH) : (ix > 0 ? Direction.EAST : Direction.WEST);
+        return rank.applyAsInt(x + main.getStepX(), z + main.getStepZ()) < rank.applyAsInt(x, z) ? main : other;
     }
 
     /** A battered foot round the tower like the curtain's: three courses stepping out and down to the ground. */
@@ -566,10 +595,10 @@ public final class CapitalRing {
         int r = (int) Math.ceil(t.kind().size) + 4;
         for (int x = t.cx() - r; x <= t.cx() + r; x++)
             for (int z = t.cz() - r; z <= t.cz() + r; z++) {
-                if (t.in(x, z, 0) || !t.in(x, z, 4)) continue;
-                int step = t.in(x, z, 1) ? 3 : t.in(x, z, 2) ? 2 : t.in(x, z, 3) ? 1 : 0, g = ground(x, z);
-                for (int y = g - 3; y < g + step; y++) w.set(x, y, z, CapitalWall.ashlar());
-                w.set(x, g + step, z, CapitalWall.stairs(copingStairs, CapitalWall.out(x, z, t.cx(), t.cz()).getOpposite(), false));
+                int top = footLevel(t, x, z), g = ground(x, z);
+                if (top < g) continue; // off the foot, or under rising ground
+                for (int y = g - 3; y < top; y++) w.set(x, y, z, CapitalWall.ashlar());
+                w.set(x, top, z, CapitalWall.stairs(copingStairs, ledge(x, z, t.cx() - x, t.cz() - z, (xx, zz) -> ring(t, xx, zz)), false));
             }
     }
 
@@ -649,12 +678,18 @@ public final class CapitalRing {
                         w.set(x, sy, z, CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.SconceBlock.FACING, outward));
                     if (layer == BODY + 1) continue;
                 } else {
-                    // the battered foot: three courses at the parapet's line, stepping down to one stair on the ground
-                    int step = BODY + 3 - layer;
-                    for (int y = g - 3; y < g + step; y++) w.set(x, y, z, CapitalWall.ashlar());
-                    w.set(x, g + step, z, CapitalWall.stairs(copingStairs, inward, false));
-                    if (layer == BODY)
-                        for (int y : bands(walk)) if (y > g + 5) w.set(x, y, z, CapitalWall.stairs(copingStairs, inward, true)); // string courses
+                    // the battered foot: three courses at the parapet's line, stepping down to one stair on the ground, all
+                    // from the ground at the parapet's line behind (on a slope no two courses lie level); where a tower's foot
+                    // stands as high it is left, so the two feet meet as one
+                    int d = layer - BODY, top = ground((int) Math.round(x - nx * k * d), (int) Math.round(z - nz * k * d)) + 3 - d;
+                    double fnx = nx, fnz = nz;
+                    Direction face = ledge(x, z, -nx, -nz, (xx, zz) -> inTower(xx, zz) ? Integer.MIN_VALUE : layerAt(xx, zz, a, fnx, fnz, k));
+                    if (top >= g && Math.max(footLevel(a, x, z), footLevel(b, x, z)) < top) {
+                        for (int y = g - 3; y < top; y++) w.set(x, y, z, CapitalWall.ashlar());
+                        w.set(x, top, z, CapitalWall.stairs(copingStairs, face, false));
+                    }
+                    if (layer == BODY && ring(a, x, z) > 1 && ring(b, x, z) > 1) // string courses, the towers' own round them
+                        for (int y : bands(walk)) if (y > g + 5) w.set(x, y, z, CapitalWall.stairs(copingStairs, face, true));
                 }
                 if (layer == BODY) {
                     w.set(x, walk, z, corbel);
@@ -1023,12 +1058,16 @@ public final class CapitalRing {
                             set(fu + tu * c, a - 1, fv + tv * c, coping);
                             for (int y = a; y <= b - Math.max(0, Math.abs(c) - 1); y++) set(fu + tu * c, y, fv + tv * c, air);
                         }
+                        if (fi == 0 && ti == tiers.size() - 1) continue; // behind the banner
                         long h = (x(fu, fv) * 73856093L ^ z(fu, fv) * 19349663L ^ a * 83492791L) & 0xFFFF;
                         BlockState glass = (fi < 2 && ti == 0 ? loop : h % 3 != 0 ? lit : window).setValue(ArrowLoopBlock.FACING, facing);
                         int wy = ti == 0 && fi < 2 ? a + 4 : (a + b) / 2 - 1;
                         for (int y = wy; y < wy + (glass.is(loop.getBlock()) ? 3 : 2); y++) set(fu - f0, y, fv - f1, glass);
                     }
                 }
+                // a great banner of the emblem down the field face, from under the crown's corbels
+                set(cu, tTop - 2, cv + TOWER_R + 1, CapitalBlocks.BANNER.get().defaultBlockState().setValue(CapitalBlocks.BannerBlock.FACING, out)
+                        .setValue(CapitalBlocks.BannerBlock.LARGE, true));
                 // a steep slate pyramid raised on four posts over the battlements, the pennant on its point
                 for (int du = -TOWER_R; du <= TOWER_R; du++)
                     for (int dv = -TOWER_R; dv <= TOWER_R; dv++) {
@@ -1104,9 +1143,11 @@ public final class CapitalRing {
             for (int su = -1; su <= 1; su += 2)
                 set(su * (HALF + 2), g0 + HIGH - 3, -CORE_V - 1,
                         CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.SconceBlock.FACING, out.getOpposite()));
-            // the portcullis, wound up into its slot over the passage just inside the arch
+            // the portcullis, wound up into its slot over the passage just inside the arch: as tall as the arch to its
+            // point, so let down it shuts the pointed head too
+            int grille = head(g0, 0) - g0;
             for (int u = -HALF; u <= HALF; u++)
-                for (int k = 0; k < HIGH; k++)
+                for (int k = 0; k < grille; k++)
                     set(u, g0 + HIGH + k, GRILLE_V, CapitalBlocks.PORTCULLIS.get().defaultBlockState()
                             .setValue(CapitalBlocks.PortcullisBlock.AXIS, along.getAxis()).setValue(CapitalBlocks.PortcullisBlock.BOTTOM, k == 0));
             // the walk's corridor through the gatehouse, and a way forward to the windlass room over the arch
@@ -1119,7 +1160,7 @@ public final class CapitalRing {
             set(0, walk + 1, GRILLE_V - 1, CapitalBlocks.GATE_WINCH.get().defaultBlockState());
             BlockPos winch = centre.offset(x(0, GRILLE_V - 1), walk + 1, z(0, GRILLE_V - 1));
             if (level.getBlockEntity(winch) instanceof GateWinchBlockEntity be)
-                be.configure(centre.offset(x(-HALF, GRILLE_V), g0, z(-HALF, GRILLE_V)), along, 2 * HALF + 1, HIGH, HIGH);
+                be.configure(centre.offset(x(-HALF, GRILLE_V), g0, z(-HALF, GRILLE_V)), along, 2 * HALF + 1, grille, HIGH);
             set(0, walk + 1, CORE_V + 2, CapitalBlocks.BRAZIER.get().defaultBlockState());
             // narrow lit windows in the gate front: a row over the porch, another under the string course's parapet
             int pa = g0 + HIGH + 11, pb = walk - 2;
@@ -1136,6 +1177,17 @@ public final class CapitalRing {
                 for (int y = walk + 1; y <= walk + 2; y++) set(u, y, FRONT, lit.setValue(ArrowLoopBlock.FACING, out));
             return new Gate(x(0, 0), g0, z(0, 0), out);
         }
+    }
+
+    /** A great banner of the Capital Emblem down the tower's face away from the centre, hung under the crown's corbels. */
+    private void banner(Tower t, int top) {
+        Direction f = cardinal(t.cx(), t.cz());
+        int x = t.cx(), z = t.cz();
+        while (t.in(x, z, 0)) {
+            x += f.getStepX();
+            z += f.getStepZ();
+        }
+        w.set(x, top - 1, z, CapitalBlocks.BANNER.get().defaultBlockState().setValue(CapitalBlocks.BannerBlock.FACING, f));
     }
 
     /** A passage three wide and three high through tower t at the walk height towards tower b. */
@@ -1160,6 +1212,7 @@ public final class CapitalRing {
         // about two rooms in three have someone in them: their windows glow
         for (int y = floor + 13; y <= top - 4; y += 10)
             for (int off : offs) {
+                if (off == 0 && y + 1 >= top - CapitalBlocks.BannerBlock.LENGTH) continue; // behind the banner
                 long h = (t.cx() * 73856093L ^ t.cz() * 19349663L ^ y * 83492791L ^ off * 2654435761L) & 0xFFFF;
                 w.opening(t, f, off, y, 2, h % 3 != 0 ? lit : window);
             }

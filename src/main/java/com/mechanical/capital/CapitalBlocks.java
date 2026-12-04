@@ -65,6 +65,9 @@ public final class CapitalBlocks {
                     .lightLevel(s -> 15).noOcclusion());
     public static final DeferredBlock<PennantBlock> PENNANT = block("capital_pennant", PennantBlock::new,
             () -> Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.5F).sound(SoundType.WOOL).noCollision().noOcclusion());
+    /** A great hanging banner of the Capital Emblem on the towers and gatehouses (the gates' larger). */
+    public static final DeferredBlock<BannerBlock> BANNER = block("capital_banner", BannerBlock::new,
+            () -> Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.5F).sound(SoundType.WOOL).noCollision().noOcclusion());
     public static final DeferredBlock<Block> COPING = block("rampart_coping", Block::new, stone());
     public static final DeferredBlock<SlabBlock> COPING_SLAB = block("rampart_coping_slab", SlabBlock::new, stone());
     public static final DeferredBlock<StairBlock> COPING_STAIRS = block("rampart_coping_stairs",
@@ -92,6 +95,9 @@ public final class CapitalBlocks {
     public static final Supplier<net.minecraft.world.level.block.entity.BlockEntityType<PennantBlockEntity>> PENNANT_ENTITY =
             Mechanical.BLOCK_ENTITIES.register("capital_pennant",
                     () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(PennantBlockEntity::new, PENNANT.get()));
+    public static final Supplier<net.minecraft.world.level.block.entity.BlockEntityType<BannerBlockEntity>> BANNER_ENTITY =
+            Mechanical.BLOCK_ENTITIES.register("capital_banner",
+                    () -> new net.minecraft.world.level.block.entity.BlockEntityType<>(BannerBlockEntity::new, BANNER.get()));
     public static final DeferredBlock<CorbelBlock> CORBEL = block("rampart_corbel", CorbelBlock::new, () -> stone().get().noOcclusion());
     public static final DeferredBlock<Block> SLATE = block("royal_slate", Block::new, slate());
     public static final DeferredBlock<SlabBlock> SLATE_SLAB = block("royal_slate_slab", SlabBlock::new, slate());
@@ -440,6 +446,68 @@ public final class CapitalBlocks {
     public static class PennantBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity {
         public PennantBlockEntity(BlockPos pos, BlockState state) {
             super(PENNANT_ENTITY.get(), pos, state);
+        }
+    }
+
+    /**
+     * A great banner of the Capital Emblem (its back to the wall, facing out): this block is only the rod it hangs from,
+     * on iron brackets off the wall; the cloth, {@link #width} wide and {@link #length} long, hangs below it stirring in
+     * the wind (client/CapitalBannerRenderer). {@link #LARGE}: the gatehouses' longer, wider one.
+     */
+    public static class BannerBlock extends Facing implements net.minecraft.world.level.block.EntityBlock {
+        public static final BooleanProperty LARGE = BooleanProperty.create("large");
+        private static final java.util.Map<Direction, VoxelShape> SHAPES = new java.util.EnumMap<>(Direction.class);
+
+        static {
+            for (Direction d : Direction.Plane.HORIZONTAL) SHAPES.put(d, CorbelBlock.turned(new double[] {0, 12, 12, 16, 16, 16}, d));
+        }
+
+        /** The cloth's size in blocks: on a tower, and the large one at a gate. */
+        public static final int WIDTH = 3, LENGTH = 10, WIDTH_LARGE = 5, LENGTH_LARGE = 14;
+
+        public static int width(BlockState state) {
+            return state.getValue(LARGE) ? WIDTH_LARGE : WIDTH;
+        }
+
+        public static int length(BlockState state) {
+            return state.getValue(LARGE) ? LENGTH_LARGE : LENGTH;
+        }
+
+        public BannerBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LARGE, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, LARGE);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPES.get(state.getValue(FACING));
+        }
+
+        @Override
+        protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+            return net.minecraft.world.level.block.RenderShape.INVISIBLE;
+        }
+
+        @Override
+        public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new BannerBlockEntity(pos, state);
+        }
+    }
+
+    /** Nothing kept: it is there so the cloth can be drawn. */
+    public static class BannerBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity {
+        public BannerBlockEntity(BlockPos pos, BlockState state) {
+            super(BANNER_ENTITY.get(), pos, state);
         }
     }
 

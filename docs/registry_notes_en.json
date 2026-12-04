@@ -11473,6 +11473,9 @@
   "capital_pennant": {
     "text": "Capital Pennant: the Capital's pennant, deep blue with a gold stripe and a swallow tail, on the pole's top under a gold finial. Set one block east of the pole, it streams 2.5 blocks out."
   },
+  "capital_banner": {
+    "text": "Capital Banner: the Capital's great hanging banner, deep blue cloth in soft folds with a gold braided edge, a pointed foot with a gold tassel, and the Capital Emblem (the crowned gold tower on a blue shield) at the top over a band of gold lozenges. Hangs from an oak rod with gold finials on iron brackets off the wall and stirs slowly in the wind, more in gales and rain. Three blocks wide and ten long under the towers' crowns; at the gates a pair five wide and fourteen long."
+  },
   "rampart_ashlar_weathered": {
     "text": "Weathered Rampart Ashlar: the same dressed stones as Rampart Ashlar, grimy and damp-darkened with streaks and a little moss. The lower wall, between the mossy foot and the clean stone higher up."
   },

@@ -1,8 +1,11 @@
 package com.mechanical.capital;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 
 import com.mechanical.Mechanical;
 import com.mechanical.worldgen.CapitalSite;
@@ -61,6 +64,11 @@ public final class CapitalBuild extends SavedData {
         final CapitalRing ring;
         final List<CapitalRing.Step> steps;
         final Set<ChunkPos> held = new HashSet<>();
+        /**
+         * Chunks no step ahead needs, held until the light engine has worked in what was built there: let go at once, a
+         * chunk is saved and unloaded with its light from before the build (dark patches round every lamp in it).
+         */
+        final Map<ChunkPos, CompletableFuture<?>> settling = new HashMap<>();
         int next;
 
         Job(CapitalRing ring, List<CapitalRing.Step> steps) {
@@ -77,7 +85,10 @@ public final class CapitalBuild extends SavedData {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         CapitalBuild data = get(level);
         if (data.done) {
-            if (job != null) release(level);
+            if (job != null && settle(level, true)) {
+                job = null;
+                jobLevel = null;
+            }
             return;
         }
         if (job == null || jobLevel != level) {
@@ -91,12 +102,15 @@ public final class CapitalBuild extends SavedData {
             jobLevel = level;
             Mechanical.LOGGER.info("Raising the Capital at {} {}: {} steps", site.getX(), site.getZ(), job.steps.size());
         }
+        settle(level, false);
         long start = System.nanoTime();
         while (job.next < job.steps.size() && System.nanoTime() - start < BUDGET_NANOS) {
             // ask for the chunks of this step and the next few; run the step only once its own are all there
             for (int k = job.next; k < Math.min(job.steps.size(), job.next + AHEAD); k++)
-                for (ChunkPos c : job.steps.get(k).chunks())
+                for (ChunkPos c : job.steps.get(k).chunks()) {
+                    job.settling.remove(c);
                     if (job.held.add(c)) level.getChunkSource().addTicketWithRadius(TicketType.FORCED, c, 0);
+                }
             CapitalRing.Step step = job.steps.get(job.next);
             boolean ready = true;
             for (ChunkPos c : step.chunks()) ready &= level.hasChunk(c.x(), c.z());
@@ -106,21 +120,29 @@ public final class CapitalBuild extends SavedData {
             // let go of what no step ahead still needs
             Set<ChunkPos> keep = new HashSet<>();
             for (int k = job.next; k < Math.min(job.steps.size(), job.next + AHEAD); k++) keep.addAll(job.steps.get(k).chunks());
-            for (ChunkPos c : step.chunks())
-                if (!keep.contains(c) && job.held.remove(c)) level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, c, 0);
+            for (ChunkPos c : step.chunks()) if (!keep.contains(c) && job.held.contains(c)) letGo(level, c);
         }
         if (job.next >= job.steps.size()) {
             CapitalGate.man(level, job.ring.ring());
             com.mechanical.dashboard.Landmarks.add(level, "capital", job.ring.ring().centre().getX(), job.ring.ring().centre().getZ());
-            release(level);
-            data.markDone();
+            data.markDone(); // its chunks are let go as their light settles
             Mechanical.LOGGER.info("The Capital stands");
         }
     }
 
-    private static void release(ServerLevel level) {
-        for (ChunkPos c : job.held) level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, c, 0);
-        job = null;
-        jobLevel = null;
+    private static void letGo(ServerLevel level, ChunkPos c) {
+        job.settling.put(c, level.getChunkSource().getLightEngine().waitForPendingTasks(c.x(), c.z()));
+    }
+
+    /** Releases the chunks whose light is worked in ({@code all}: every held chunk is let go first); true once none is held. */
+    private static boolean settle(ServerLevel level, boolean all) {
+        if (all) for (ChunkPos c : job.held) if (!job.settling.containsKey(c)) letGo(level, c);
+        job.settling.entrySet().removeIf(e -> {
+            if (!e.getValue().isDone()) return false;
+            job.held.remove(e.getKey());
+            level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, e.getKey(), 0);
+            return true;
+        });
+        return job.held.isEmpty();
     }
 }

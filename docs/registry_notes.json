@@ -11467,6 +11467,9 @@
   "capital_pennant": {
     "text": "Capital Pennant: Huvudstadens vimpel, djupblå med guldrand och kluven ände, på stångens topp med en guldknopp. Sätts ett block öster om stången och fladdrar 2,5 block ut."
   },
+  "capital_banner": {
+    "text": "Capital Banner: Huvudstadens stora hängande baner, djupblått tyg i mjuka veck med guldflätad kant, spetsig fot med en guldtofs och Huvudstadens emblem (det krönta guldtornet på blå sköld) högst upp, under det ett band av guldrutor. Hänger från en ekstång med guldknoppar på järnkonsoler ut från muren och rör sig sakta i vinden, mer i blåst och regn. Tre block brett och tio långt under tornens krön; vid portarna ett par fem block breda och fjorton långa."
+  },
   "rampart_ashlar_weathered": {
     "text": "Weathered Rampart Ashlar: samma kvaderstenar som Rampart Ashlar, men smutsiga och fuktmörka med rinnränder och lite mossa. Murens nedre del, mellan den mossiga foten och den rena stenen högre upp."
   },

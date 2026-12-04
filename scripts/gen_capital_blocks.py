@@ -7,6 +7,8 @@ in build/). Then gen_heightmap.py.
   rampart_ashlar_weathered, _mossy   the same, grimy and mossy: the lower wall and its foot
   capital_brazier       a wrought-iron fire bowl on four legs, glowing coals and flames rising past the block
   capital_pennant       a swallow-tailed blue and gold pennant, set one block east of a pole's top
+  capital_banner        facing, large: a great hanging banner of the Capital Emblem; only its rod's block, the cloth
+                        and rod drawn by client/CapitalBannerRenderer (empty model), a flat icon as its item
   rampart_merlon        facing, pos/neg (a merlon beside it along the wall), top (none above): one long cap stone over
                         joined merlons, overhanging only at the free ends; quoin margins only on free ends
   rampart_arrow_loop    facing, part (single, bottom, middle, top): loops stacked into one tall slit, round ends at the
@@ -35,7 +37,7 @@ TURN_Y = {"north": 0, "east": 90, "south": 180, "west": 270}  # models are made 
 FACES = ("down", "up", "north", "south", "east", "west")
 
 NAMES = {
-    "rampart_ashlar": "Rampart Ashlar", "rampart_ashlar_weathered": "Weathered Rampart Ashlar", "rampart_ashlar_mossy": "Mossy Rampart Ashlar", "capital_brazier": "Capital Brazier", "capital_pennant": "Capital Pennant", "rampart_coping": "Rampart Coping", "rampart_coping_slab": "Rampart Coping Slab",
+    "rampart_ashlar": "Rampart Ashlar", "rampart_ashlar_weathered": "Weathered Rampart Ashlar", "rampart_ashlar_mossy": "Mossy Rampart Ashlar", "capital_brazier": "Capital Brazier", "capital_pennant": "Capital Pennant", "capital_banner": "Capital Banner", "rampart_coping": "Rampart Coping", "rampart_coping_slab": "Rampart Coping Slab",
     "rampart_coping_stairs": "Rampart Coping Stairs", "rampart_merlon": "Rampart Merlon",
     "rampart_arrow_loop": "Rampart Arrow Loop", "rampart_window": "Rampart Window", "rampart_window_lit": "Lit Rampart Window", "capital_sconce": "Capital Sconce", "capital_portcullis": "Capital Portcullis", "capital_gate_winch": "Gate Windlass", "rampart_corbel": "Rampart Corbel", "royal_slate": "Royal Slate",
     "royal_slate_slab": "Royal Slate Slab", "royal_slate_stairs": "Royal Slate Stairs",
@@ -378,6 +380,13 @@ def corbel():
 
 # ---------------------------------------------------------------- plain cubes, slabs and stairs
 
+def banner():
+    write(A / "models/block/capital/capital_banner.json", {"textures": {"particle": T + "capital_banner_cloth"}})
+    write(A / "blockstates/capital_banner.json", {"variants": {"": {"model": S + "block/capital/capital_banner"}}})
+    write(A / "models/item/capital_banner.json", {"parent": "minecraft:item/generated", "textures": {"layer0": S + "item/capital_banner"}})
+    write(A / "items/capital_banner.json", {"model": {"type": "minecraft:model", "model": S + "item/capital_banner"}})
+
+
 def plain(block, side, top):
     write(A / f"models/block/capital/{block}.json", {"parent": "minecraft:block/cube_bottom_top",
                                                     "textures": {"side": T + side, "top": T + top, "bottom": T + top}})
@@ -431,7 +440,7 @@ def data():
         if new:
             old["values"] += new
             write(file, old)
-    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_gate_winch")])
+    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch")])
     tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch"])
     tag("minecraft/tags/block/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
     tag("minecraft/tags/block/slabs.json", [S + b for b in NAMES if b.endswith("_slab")])
@@ -444,6 +453,7 @@ if __name__ == "__main__":
     ashlar("rampart_ashlar_weathered")
     ashlar("rampart_ashlar_mossy")
     pennant()
+    banner()
     brazier()
     merlon()
     arrow_loop()
