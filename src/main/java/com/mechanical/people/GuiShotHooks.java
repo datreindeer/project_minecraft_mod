@@ -43,5 +43,19 @@ public final class GuiShotHooks {
         p.level().getServer().schedule(new net.minecraft.server.TickTask(p.level().getServer().getTickCount() + 10, () -> CaravanTrade.open(p, leader)));
     }
 
+    /** Someone of {@code type} before the player, and their talk screen with these words and buttons. */
+    public static void talk(ServerPlayer p, Vec3 stand, net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type,
+            String words, int buttons) {
+        clear(p);
+        var mob = type.create(p.level(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        mob.setPos(stand.x, stand.y, stand.z + 2);
+        mob.setNoAi(true);
+        p.level().addFreshEntity(mob);
+        if (mob instanceof Tribesperson t) t.setup(TribeRole.ELDER, null, java.util.UUID.nameUUIDFromBytes("talk".getBytes()), false);
+        // the client must know the entity before its portrait can be drawn
+        p.level().getServer().schedule(new net.minecraft.server.TickTask(p.level().getServer().getTickCount() + 10,
+                () -> TribeDialog.open(p, mob, net.minecraft.network.chat.Component.literal(words), buttons)));
+    }
+
     private GuiShotHooks() {}
 }

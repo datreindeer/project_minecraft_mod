@@ -417,10 +417,12 @@ public final class GuiShots {
             reset(p);
         }, () -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(
                 new com.mechanical.clan.ClanNetwork.Request()), null);
-        inWorld("screen_dialog", GuiShots::reset, () -> show(new com.mechanical.client.people.TribeDialogScreen(new com.mechanical.people.TribeDialog.Open(0,
-                Component.literal("Ashka of the Reed Marsh tribe"), Component.literal(
-                        "We have walked a long way, friend. May our band rest by your fire tonight? We have hides and herbs to trade."),
-                com.mechanical.people.TribeDialog.TRADE | com.mechanical.people.TribeDialog.YES_NO))), null);
+        dialog("screen_dialog_wizard", com.mechanical.people.Wizards.TOWN_WIZARD::get,
+                "Not now. I have enemies to deal with, or you have wronged the Order. Either way, go.", 0);
+        dialog("screen_dialog_tribe", com.mechanical.people.People.TRIBESPERSON::get,
+                "We have walked a long way, friend. May our band rest by your fire tonight? We have hides and herbs to trade.\n\nThe elders also speak of a road between our fires, if you have the stone for it.",
+                com.mechanical.people.TribeDialog.TRADE | com.mechanical.people.TribeDialog.YES_NO | com.mechanical.people.TribeDialog.ROAD | com.mechanical.people.TribeDialog.QUEST);
+        dialog("screen_dialog_villager", () -> net.minecraft.world.entity.EntityTypes.VILLAGER, "Fine weather for the fields.", com.mechanical.people.TribeDialog.TRADE);
         inWorld("screen_advancements", GuiShots::reset, () -> show(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(
                 mc.player.connection.getAdvancements())), null);
         quests();
@@ -428,6 +430,13 @@ public final class GuiShots {
         skills();
         worldMap();
         inWorld("screen_stats", GuiShots::reset, () -> show(new net.minecraft.client.gui.screens.achievement.StatsScreen(null, mc.player.getStats())), null);
+    }
+
+    private static void dialog(String name, Supplier<net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>> type, String words, int buttons) {
+        inWorld(name, p -> {
+            reset(p);
+            com.mechanical.people.GuiShotHooks.talk(p, stand, type.get(), words, buttons);
+        }, () -> {}, null);
     }
 
     /** Set while a shot's server work runs long: the shot waits for it. */
@@ -988,6 +997,7 @@ public final class GuiShots {
                         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), cmd);
                     }
                     ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+                    com.mechanical.people.SpawnIntro.confirm(p, java.util.Collections.nCopies(com.mechanical.skills.Skill.values().length, 0)); // its screen would cover the shots
                     int ground = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
                     stand = new Vec3(0.5, ground, 0.5);
                     spot = BlockPos.containing(0.5, ground, 2.5);
