@@ -1,3 +1,4 @@
+The loading screen shows what the world is doing: the Capital is now built, step by step with a progress bar, before you enter a world; Large Biomes is gone from the world types, and the welcome Confirm no longer hangs
 The Capital rises in every new world: a great walled ring of towers far from spawn that the roads lead to, its gates shut for now and kept by black knights in blue and gold under their Captain, the Capital Emblem on their shields and on the map
 Guards and Wizards come to the rescue: they attack bosses and anything hurting people, a town under attack rings its bell and calls out reserve guards, and bowmen and Wizards keep their distance
 Other tribes show on the map only once you or a tribe mate has been on their land; the Atlas Charm minimap and the calendar no longer vanish when a single F3 line is set to always show

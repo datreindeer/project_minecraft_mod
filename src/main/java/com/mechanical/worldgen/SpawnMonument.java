@@ -202,6 +202,7 @@ public final class SpawnMonument {
     @SubscribeEvent
     static void onCreateSpawn(LevelEvent.CreateSpawnPosition event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || !builtByItself(level.getServer())) return;
+        com.mechanical.LoadStatus.set("start");
         Data data = Data.get(level);
         data.pending = true;
         data.setDirty();
@@ -211,6 +212,7 @@ public final class SpawnMonument {
     static void onStarted(ServerStartedEvent event) {
         ServerLevel level = event.getServer().overworld();
         if (!Data.get(level).pending) return;
+        com.mechanical.LoadStatus.set("monument");
         BlockPos forest = forestNear(level, BlockPos.ZERO, FOREST_RADIUS);
         Mechanical.LOGGER.info("World spawn forest: {}", forest == null ? "none within " + FOREST_RADIUS + ", keeping vanilla's spawn" : forest);
         // forest all round the ruin if there is such ground, else forest at its middle, else vanilla's spawn
@@ -219,6 +221,7 @@ public final class SpawnMonument {
         if (at == null) at = site(level, level.getRespawnData().pos());
         BlockPos c = establish(level, at.getX(), at.getZ());
         Mechanical.LOGGER.info("World spawn monument built at {}", c);
+        com.mechanical.LoadStatus.clear();
     }
 
     /** How far from the origin a new world looks for the forest its players first stand in. */

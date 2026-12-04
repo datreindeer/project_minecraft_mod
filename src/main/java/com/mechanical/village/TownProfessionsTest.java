@@ -84,7 +84,7 @@ public final class TownProfessionsTest {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 BlockState state = job.block().get().defaultBlockState().setValue(JobSiteBlock.FACING, facing);
                 Optional<Holder<PoiType>> poi = PoiTypes.forState(state);
-                check(h, poi.isPresent() && poi.get().is(job.poi().getKey()), job.id() + ": " + state + " is its point of interest");
+                check(h, poi.isPresent() && poi.get().is(job.poi().key()), job.id() + ": " + state + " is its point of interest");
                 check(h, poi.get().is(PoiTypeTags.ACQUIRABLE_JOB_SITE), job.id() + ": its block is an acquirable job site");
                 check(h, profession.heldJobSite().test(poi.get()) && profession.acquirableJobSite().test(poi.get()), job.id() + ": the profession takes its block");
             }
@@ -103,7 +103,7 @@ public final class TownProfessionsTest {
             }
             // a villager given the profession gets level 1 offers through vanilla's own path
             Villager v = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, 1, 1, 13);
-            v.setVillagerData(v.getVillagerData().withProfession(level.registryAccess(), job.profession().getKey()));
+            v.setVillagerData(v.getVillagerData().withProfession(level.registryAccess(), job.profession().key()));
             check(h, v.getOffers().size() >= 2, job.id() + ": a level 1 villager has offers, got " + v.getOffers().size());
             v.discard();
         }

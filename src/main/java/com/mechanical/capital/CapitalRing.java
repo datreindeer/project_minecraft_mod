@@ -186,7 +186,7 @@ public final class CapitalRing {
     }
 
     /** One piece of the build, with the chunks (world chunk x, z) it works in: loaded first, so it never waits on generation. */
-    public record Step(List<ChunkPos> chunks, Runnable run) {}
+    public record Step(String phase, List<ChunkPos> chunks, Runnable run) {}
 
     /** A builder for a ring round {@code centre}, to be run step by step (the Capital in a world: {@link CapitalBuild}). */
     static CapitalRing at(ServerLevel level, BlockPos centre) {
@@ -251,19 +251,19 @@ public final class CapitalRing {
         // clear trees and plants where the wall goes, then build: towers, curtains, doors and openings
         for (int k = 0; k < n; k++) {
             int i = k;
-            st.add(new Step(around(towers.get(i), 16), () -> clearTower(towers.get(i), tops[i])));
+            st.add(new Step("clearing", around(towers.get(i), 16), () -> clearTower(towers.get(i), tops[i])));
         }
         for (int i : gateAt) {
             GateHouse g = gateFrame(towers.get(i), towers.get((i + 1) % n));
-            st.add(new Step(g.chunks(), () -> g.clear(walks[i])));
+            st.add(new Step("clearing", g.chunks(), () -> g.clear(walks[i])));
         }
         for (int k = 0; k < n; k++) {
             int i = k;
-            st.add(new Step(along(towers.get(i), towers.get((i + 1) % n), 24), () -> curtain(towers.get(i), towers.get((i + 1) % n), walks[i], 0, true)));
+            st.add(new Step("clearing", along(towers.get(i), towers.get((i + 1) % n), 24), () -> curtain(towers.get(i), towers.get((i + 1) % n), walks[i], 0, true)));
         }
         for (int k = 0; k < n; k++) {
             int i = k;
-            st.add(new Step(around(towers.get(i), 16), () -> {
+            st.add(new Step("towers", around(towers.get(i), 16), () -> {
                 List<Integer> fl = new ArrayList<>(List.of(walks[i], walks[(i + n - 1) % n]));
                 for (int y = floors[i] + 10; y < tops[i] - 4; y += 10) fl.add(y); // storeys every ten blocks
                 w.moss = mossLine(floors[i] + 3);
@@ -275,25 +275,25 @@ public final class CapitalRing {
         }
         for (int k = 0; k < n; k++) {
             int i = k;
-            st.add(new Step(along(towers.get(i), towers.get((i + 1) % n), 24), () -> curtain(towers.get(i), towers.get((i + 1) % n), walks[i], avgs[i], false)));
+            st.add(new Step("walls", along(towers.get(i), towers.get((i + 1) % n), 24), () -> curtain(towers.get(i), towers.get((i + 1) % n), walks[i], avgs[i], false)));
         }
         for (int k = 0; k < n; k++) {
             int i = k;
-            if (towers.get(i).kind() == Kind.BIG_ROUND) st.add(new Step(around(towers.get(i), 4), () -> {
+            if (towers.get(i).kind() == Kind.BIG_ROUND) st.add(new Step("towers", around(towers.get(i), 4), () -> {
                 w.moss = w.grime = Integer.MIN_VALUE;
                 beacon(towers.get(i), tops[i]);
             }));
         }
         for (int i : gateAt) {
             GateHouse g = gateFrame(towers.get(i), towers.get((i + 1) % n));
-            st.add(new Step(g.chunks(), () -> {
+            st.add(new Step("gates", g.chunks(), () -> {
                 gates.add(g.build(walks[i]));
                 w.moss = w.grime = Integer.MIN_VALUE;
             }));
         }
         for (int k = 0; k < n; k++) {
             int i = k;
-            st.add(new Step(around(towers.get(i), 12), () -> {
+            st.add(new Step("doors", around(towers.get(i), 12), () -> {
                 Tower t = towers.get(i);
                 door(t, towers.get((i + 1) % n), walks[i]);
                 door(t, towers.get((i + n - 1) % n), walks[(i + n - 1) % n]);
@@ -304,14 +304,14 @@ public final class CapitalRing {
         int reach = (int) (radius * 1.2) + 2;
         for (ChunkPos c : chunks(-reach, -reach, reach, reach)) {
             int lx = c.getMiddleBlockX() - centre.getX(), lz = c.getMiddleBlockZ() - centre.getZ();
-            if (inside(lx, lz) > -12) st.add(new Step(List.of(c), () -> empty(c)));
+            if (inside(lx, lz) > -12) st.add(new Step("grounds", List.of(c), () -> empty(c)));
         }
         int parts = 16;
         for (int k = 0; k < parts; k++) {
             int part = k;
-            st.add(new Step(List.of(), () -> w.join(part, parts)));
+            st.add(new Step("finishing", List.of(), () -> w.join(part, parts)));
         }
-        st.add(new Step(List.of(), () -> {
+        st.add(new Step("finishing", List.of(), () -> {
             orphans();
             // anything that fell while building (a leaf, a sapling, a torn-off plant) is swept up
             int r = (int) (radius * 1.25) + 40;

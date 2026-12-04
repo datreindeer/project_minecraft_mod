@@ -375,7 +375,7 @@ final class Trails extends StoneAgeFeature {
      */
     private static boolean earthen(BlockState s) {
         return SmoothGround.ground(s) || natural(s) || s.getBlock() instanceof TrampledPathBlock || s.is(BlockTags.MINEABLE_WITH_SHOVEL)
-                || s.is(Tags.Blocks.STONES) || s.is(Tags.Blocks.ORES) || s.is(Tags.Blocks.COBBLESTONES) || s.getBlock() instanceof SlabBlock
+                || s.is(Tags.BlockItems.STONES.block()) || s.is(Tags.BlockItems.ORES.block()) || s.is(Tags.BlockItems.COBBLESTONES.block()) || s.getBlock() instanceof SlabBlock
                         && SmoothGround.ground(s);
     }
 
