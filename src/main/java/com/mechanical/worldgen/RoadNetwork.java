@@ -78,7 +78,7 @@ final class RoadNetwork {
     /** A place roads lead to. {@code wall}: a town's walls {minX, minZ, maxX, maxZ}; {@code radius}: a round camp's. */
     record Place(long id, String name, Kind kind, int x, int z, List<Port> ports, int[] wall, int radius, Medieval.Style style) {
         boolean blocks(int bx, int bz, int townMargin) {
-            if (kind == Kind.CAPITAL) return inCapital(this, bx, bz, CAPITAL_BERTH);
+            if (kind == Kind.CAPITAL) return inCapital(this, bx, bz, CAPITAL_BERTH) || onWaterGateRun(this, bx, bz);
             int m = kind == Kind.TOWN ? townMargin : 1;
             if (wall != null) return bx >= wall[0] - m && bx <= wall[2] + m && bz >= wall[1] - m && bz <= wall[3] + m;
             return radius > 0 && Math.hypot(bx - x, bz - z) < radius + 3;
@@ -338,7 +338,7 @@ final class RoadNetwork {
     static final int CAPITAL_REACH = (int) (com.mechanical.capital.CapitalRing.FULL_RADIUS * 1.2) + 30;
     private volatile Place capital;
 
-    /** The Capital (docs/capital-plan.md): one a world, on dry, fairly level land 3 600–7 400 blocks from the spawn. */
+    /** The Capital (docs/capital-plan.md): one a world, where the region engine puts it (on a river, dry, fairly level land 3 600–7 400 blocks from the spawn). */
     Place capital() {
         Place c = capital;
         if (c == null) synchronized (this) {
@@ -361,6 +361,18 @@ final class RoadNetwork {
         return Math.hypot(dx, dz) < com.mechanical.capital.CapitalRing.FULL_RADIUS * com.mechanical.capital.CapitalRing.radiusAt(Math.atan2(dz, dx)) + margin;
     }
 
+    /**
+     * Whether x, z lies on a water gate's straight run in (CapitalPlan.waterGateLines), where the river widens to the
+     * city's from where it comes round the walls (about 90 out): roads cross it out there, not over the wide water by the wall.
+     */
+    static boolean onWaterGateRun(Place c, int x, int z) {
+        for (com.mechanical.capital.CapitalPlan.WaterGate g : com.mechanical.capital.CapitalPlan.PLAN.waterGateLines) {
+            double rx = x - c.x - g.x(), rz = z - c.z - g.z(), out = rx * g.nx() + rz * g.nz(), side = Math.abs(rx * g.nz() - rz * g.nx());
+            if (out > -10 && out < 110 && side < g.half() + 24) return true;
+        }
+        return false;
+    }
+
     /** No town stands nearer the Capital's outline than this, nor anything else nearer than CAPITAL_CLEAR: none inside, none cut by the wall. */
     static final int TOWN_CLEAR = 500, CAPITAL_CLEAR = 64;
 
@@ -372,33 +384,9 @@ final class RoadNetwork {
     }
 
     private Place findCapital() {
-        long seed = world.state.getLevelSeed(), h = Trails.mix(seed * 31 + 0xCA9174L);
-        double a0 = (h & 0xFFFF) / 65536.0 * 2 * Math.PI;
-        int[] best = null;
-        double bestScore = Double.MAX_VALUE;
-        for (int d : new int[] {5000, 4300, 5700, 3600, 6500, 7400})
-            for (int k = 0; k < 12; k++) {
-                double a = a0 + k * Math.PI / 6;
-                int x = (int) (Math.cos(a) * d), z = (int) (Math.sin(a) * d);
-                float c = coarse(x, z);
-                if (c < 64.5F || c > 110) continue;
-                // dry all over (no sea, no river through it yet) and as level as can be
-                double rough = 0;
-                boolean dry = true;
-                for (int q = 0; q < 24 && dry; q++)
-                    for (double f : new double[] {0.45, 0.8, 1.0}) {
-                        float g = coarse(x + (int) (Math.cos(q * Math.PI / 12) * CAPITAL_REACH * f), z + (int) (Math.sin(q * Math.PI / 12) * CAPITAL_REACH * f));
-                        dry &= g >= 63.5F && g <= 125;
-                        rough += Math.abs(g - c);
-                    }
-                if (!dry) continue;
-                double score = rough + Math.abs(d - 5000) * 0.02;
-                if (score < bestScore) {
-                    bestScore = score;
-                    best = new int[] {x, z};
-                }
-            }
-        if (best == null) best = new int[] {(int) (Math.cos(a0) * 5000), (int) (Math.sin(a0) * 5000)};
+        long seed = world.state.getLevelSeed();
+        com.mechanical.worldgen.region.RegionEngine.Capital site = rivers.capital();
+        int[] best = {site.x(), site.z()};
         List<Port> ports = new ArrayList<>();
         for (int[] g : com.mechanical.capital.CapitalRing.roadEnds(com.mechanical.capital.CapitalRing.FULL_RADIUS)) {
             int x = best[0] + g[0], z = best[1] + g[1];

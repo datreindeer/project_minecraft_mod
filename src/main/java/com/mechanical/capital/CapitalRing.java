@@ -90,6 +90,8 @@ public final class CapitalRing {
     private final RegionEngine rivers;
     private final List<Tower> towers;
     private final List<Integer> gateAt;
+    /** Per water gate (CapitalPlan.waterGates' order): the tower its curtain starts at. */
+    private final List<Integer> waterAt;
     /** Per curtain i (tower i to i + 1): the angle of tower i round the centre, the angle the curtain spans, its inward normal. */
     private final double[] segAngle, segSpan, segNx, segNz;
     private final List<Step> steps;
@@ -122,6 +124,7 @@ public final class CapitalRing {
         Layout lay = layout(radius);
         towers = lay.towers();
         gateAt = lay.gateAt();
+        waterAt = lay.waterAt();
         int n = towers.size();
         segAngle = new double[n];
         segSpan = new double[n];
@@ -319,6 +322,9 @@ public final class CapitalRing {
         return k == WATER || k == PIER || k == BRIDGE;
     }
 
+    /** How far a water gate's walled basin runs out of the wall's line: past WALL_BAND, where the world's river draws again. */
+    public static final int BASIN = 30;
+
     /** How far out of the wall's line the wall's foot and towers reach: no world river draws inside that. */
     private static final int WALL_BAND = 20;
 
@@ -343,6 +349,7 @@ public final class CapitalRing {
     }
 
     private int measureBase() {
+        if (river()) return rivers.capital().base(); // the engine led the world's river in at this line
         IntArrayList diffs = new IntArrayList();
         int n = towers.size(), off = 12;
         for (int i = 0; i < n; i++) {
@@ -360,6 +367,12 @@ public final class CapitalRing {
         if (diffs.isEmpty()) return 64;
         diffs.sort(null);
         return diffs.getInt(diffs.size() / 2);
+    }
+
+    /** Whether a river of the world runs through this ring: it is the seed's Capital and the engine found it a river. */
+    private boolean river() {
+        RegionEngine.Capital c = rivers.capital();
+        return c.x() == centre.getX() && c.z() == centre.getZ() && c.base() != Integer.MIN_VALUE;
     }
 
     /**
@@ -395,15 +408,16 @@ public final class CapitalRing {
         return CapitalPlan.PLAN.radiusAt(a) / FULL_RADIUS;
     }
 
-    /** The ring's plan (no terrain): the towers in order round it, and the curtains with a gate. */
-    record Layout(List<Tower> towers, List<Integer> gateAt) {}
+    /** The ring's plan (no terrain): the towers in order round it, the curtains with a gate, and those with a water gate. */
+    record Layout(List<Tower> towers, List<Integer> gateAt, List<Integer> waterAt) {}
 
     /** How far along the wall either side of a gate's point (CapitalPlan) its towers stand, before they step back by GATE_PUSH. */
     static final int GATE_HALF = 36;
 
     /**
      * The towers along the plan's wall line, scaled to {@code radius}: a great tower on every corner, round ones between
-     * at most about GAP apart, and at each gate's corner two round towers instead, the gate curtain between them.
+     * at most about GAP apart (none on a water gate's curtain: the river passes there), and at each gate's corner two round
+     * towers instead, the gate curtain between them.
      */
     static Layout layout(int radius) {
         CapitalPlan plan = CapitalPlan.PLAN;
@@ -413,11 +427,17 @@ public final class CapitalRing {
         for (CapitalPlan.Gate g : plan.gates) gateCorners.add(g.at());
         List<Tower> towers = new ArrayList<>();
         List<Integer> gateAt = new ArrayList<>();
+        Integer[] waterAt = new Integer[plan.waterGates.size()];
         for (int i = 0; i < n; i++) {
             int[] a = plan.wall.get(i), b = plan.wall.get((i + 1) % n);
             double ax = a[0] * k, az = a[1] * k, l = Math.hypot(b[0] - a[0], b[1] - a[1]) * k, ux = (b[0] - a[0]) * k / l, uz = (b[1] - a[1]) * k / l;
             double from = gateCorners.contains(i) ? GATE_HALF : 0, to = gateCorners.contains((i + 1) % n) ? l - GATE_HALF : l;
             int m = Math.max(1, (int) Math.round((to - from) / GAP));
+            for (int w = 0; w < waterAt.length; w++)
+                if (plan.waterGates.get(w)[0] == i) {
+                    waterAt[w] = towers.size();
+                    m = 1;
+                }
             for (int j = 0; j < m; j++) {
                 double t = from + (to - from) * j / m;
                 towers.add(new Tower((int) Math.round(ax + ux * t), (int) Math.round(az + uz * t), j == 0 && from == 0 ? Kind.BIG_GREAT : Kind.BIG_ROUND));
@@ -435,7 +455,7 @@ public final class CapitalRing {
             towers.set(i, new Tower((int) Math.round(a.cx() - ux * GATE_PUSH), (int) Math.round(a.cz() - uz * GATE_PUSH), Kind.BIG_ROUND));
             towers.set((i + 1) % t, new Tower((int) Math.round(b.cx() + ux * GATE_PUSH), (int) Math.round(b.cz() + uz * GATE_PUSH), Kind.BIG_ROUND));
         }
-        return new Layout(List.copyOf(towers), List.copyOf(gateAt));
+        return new Layout(List.copyOf(towers), List.copyOf(gateAt), List.of(waterAt));
     }
 
     /**
@@ -590,6 +610,12 @@ public final class CapitalRing {
             Tower a = towers.get(i), b = towers.get((i + 1) % n);
             st.add(new Step(gateFrame(a, b, null).chunks(), p -> gateFrame(a, b, p).build(heights().walks()[i])));
         }
+        if (river())
+            for (int k = 0; k < waterAt.size(); k++) {
+                int i = waterAt.get(k);
+                WaterGate g = new WaterGate(towers.get(i), towers.get((i + 1) % n), CapitalPlan.PLAN.waterGateLines.get(k));
+                st.add(new Step(g.chunks(), p -> g.build(p, heights().walks()[i])));
+            }
         for (int k = 0; k < n; k++) {
             int i = k;
             st.add(new Step(around(towers.get(i), 16), p -> {
@@ -1494,6 +1520,117 @@ public final class CapitalRing {
             }
             for (int u : new int[] {-3, 3})
                 for (int y = walk + 1; y <= walk + 2; y++) set(u, y, FRONT, lit.setValue(ArrowLoopBlock.FACING, out));
+        }
+    }
+
+    /**
+     * A water gate: the curtain carried over the river on two pointed arches, a pier between them with a cutwater out in
+     * the stream, both faces' arches ringed in dressed stone, and a portcullis let down in the wall's middle from the
+     * arches' heads into the water to the bed, so nobody swims in. Out to the field the river runs on between quay walls
+     * coped in dressed stone to where the world's river takes it (RiverNetwork.QUAY_RUN), at the city's water, base - 1;
+     * inside, CapitalGround's quays meet it. In the curtain's own terms: t along it from tower a, d out from its line.
+     */
+    private final class WaterGate {
+        /** The pier's half width, the quays' width, how far out the basin runs. */
+        static final double PIER = 2.5;
+        static final int QUAY = 6, OUT = BASIN;
+        final Tower a;
+        final double ux, uz, nx, nz, k, tc;
+        final int half;
+
+        WaterGate(Tower a, Tower b, CapitalPlan.WaterGate g) {
+            this.a = a;
+            double l = Math.hypot(b.cx() - a.cx(), b.cz() - a.cz());
+            ux = (b.cx() - a.cx()) / l;
+            uz = (b.cz() - a.cz()) / l;
+            double x = uz, z = -ux;
+            if (x * (a.cx() + b.cx()) + z * (a.cz() + b.cz()) < 0) {
+                x = -x;
+                z = -z;
+            }
+            nx = x;
+            nz = z;
+            k = Math.abs(nx) + Math.abs(nz);
+            tc = (g.x() - a.cx()) * ux + (g.z() - a.cz()) * uz;
+            half = g.half();
+        }
+
+        /** The chunks it works in: the river's width and its quays, from the wall's inner face out to the basin's end. */
+        LongOpenHashSet chunks() {
+            int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
+            for (double t : new double[] {tc - half - QUAY - 2, tc + half + QUAY + 2})
+                for (double d : new double[] {-BODY, OUT + 2}) {
+                    int x = (int) Math.round(a.cx() + ux * t + nx * d), z = (int) Math.round(a.cz() + uz * t + nz * d);
+                    x0 = Math.min(x0, x);
+                    x1 = Math.max(x1, x);
+                    z0 = Math.min(z0, z);
+                    z1 = Math.max(z1, z);
+                }
+            return CapitalRing.this.chunks(x0, z0, x1, z1);
+        }
+
+        /** The first y over the water under an arch at dt from the river's middle: an equilateral pointed head over spring. */
+        int head(int spring, double dt) {
+            double hs = (half - PIER) / 2, x = Math.abs(Math.abs(dt) - (PIER + half) / 2), r = 2 * hs;
+            return spring + (int) Math.floor(Math.sqrt(Math.max(0, r * r - (hs + x) * (hs + x))));
+        }
+
+        void build(Pen p, int walk) {
+            CapitalWall w = p.w;
+            int base = base(), water = base - 1, bed = base - 5, spring = Math.min(base + 3, walk - 24);
+            w.moss = mossLine(base + 1);
+            w.grime = mossLine(w.moss + 6);
+            BlockState air = Blocks.AIR.defaultBlockState(), coping = CapitalBlocks.COPING.get().defaultBlockState();
+            BlockState waterState = Blocks.WATER.defaultBlockState(), stone = Blocks.STONE.defaultBlockState();
+            BlockState grille = CapitalBlocks.PORTCULLIS.get().defaultBlockState().setValue(CapitalBlocks.PortcullisBlock.AXIS,
+                    Math.abs(ux) > Math.abs(uz) ? Direction.Axis.X : Direction.Axis.Z);
+            int reach = (int) Math.ceil(half + QUAY + BODY + OUT + 4);
+            int cx = (int) Math.round(a.cx() + ux * tc), cz = (int) Math.round(a.cz() + uz * tc);
+            for (int x = cx - reach; x <= cx + reach; x++)
+                for (int z = cz - reach; z <= cz + reach; z++) {
+                    double dt = (x - a.cx()) * ux + (z - a.cz()) * uz - tc, d = (x - a.cx()) * nx + (z - a.cz()) * nz;
+                    int layer = layerAt(x, z, a, nx, nz, k);
+                    if (layer < 0 || d > OUT || Math.abs(dt) > half + QUAY || inTower(x, z)) continue;
+                    int g = p.ground(x, z);
+                    boolean channel = Math.abs(dt) <= half, pier = Math.abs(dt) <= PIER, face = layer == 0 || layer == BODY - 1;
+                    if (layer < BODY) { // in the wall
+                        if (!channel) {
+                            // the quay's jamb either side of the arches
+                            if (face && Math.abs(dt) <= half + 1) for (int y = base; y < spring; y++) w.set(x, y, z, coping);
+                            continue;
+                        }
+                        if (pier) {
+                            for (int y = bed - 3; y <= walk; y++) w.set(x, y, z, face && y >= base && y < spring ? coping : CapitalWall.ashlar());
+                            continue;
+                        }
+                        int head = head(spring, dt);
+                        for (int y = Math.min(g - 1, bed - 3); y <= bed; y++) w.set(x, y, z, CapitalWall.ashlar()); // the sill
+                        for (int y = bed + 1; y < head; y++) {
+                            BlockState s = y <= water ? waterState : air;
+                            if (layer == BODY / 2) s = grille.setValue(CapitalBlocks.PortcullisBlock.BOTTOM, y == bed + 1)
+                                    .setValue(CapitalBlocks.PortcullisBlock.WATERLOGGED, y <= water);
+                            w.set(x, y, z, s);
+                        }
+                        if (face) for (int y = head; y <= head + 1; y++) w.set(x, y, z, coping); // the arch's ring
+                        continue;
+                    }
+                    // out in the field: the basin between its quays
+                    int top = layer <= BODY + 3 ? walk - 1 : Math.max(g, base) + 4; // under the parapet's corbels: the foot comes away
+                    if (channel) {
+                        boolean cutwater = layer <= BODY + 2 && Math.abs(dt) <= PIER - (layer - BODY + 1) * 0.9;
+                        for (int y = Math.min(g - 1, bed - 3); y < bed; y++) w.set(x, y, z, stone);
+                        w.set(x, bed, z, cutwater ? CapitalWall.ashlar() : Blocks.GRAVEL.defaultBlockState());
+                        for (int y = bed + 1; y <= top; y++)
+                            w.set(x, y, z, cutwater ? (y <= base ? CapitalWall.ashlar() : y == base + 1 ? coping : air) : y <= water ? waterState : air);
+                        continue;
+                    }
+                    // a quay: its edge a wall from under the bed coped flush with the land or the city's level, whichever is higher
+                    boolean edge = Math.abs(dt) <= half + 1;
+                    int quay = Math.max(g - 1, base);
+                    for (int y = edge ? Math.min(g - 1, bed - 3) : g - 1; y < quay; y++) w.set(x, y, z, CapitalWall.ashlar());
+                    if (edge) w.set(x, quay, z, coping);
+                    else if (g - 1 < quay) w.set(x, quay, z, CapitalWall.ashlar());
+                }
         }
     }
 }

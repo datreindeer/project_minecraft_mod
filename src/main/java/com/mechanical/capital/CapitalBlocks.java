@@ -19,6 +19,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
@@ -29,6 +30,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -368,19 +371,33 @@ public final class CapitalBlocks {
     }
 
     /** A course of portcullis in the plane along {@link #AXIS}; {@link #BOTTOM} wears the spikes. */
-    public static class PortcullisBlock extends Block {
+    public static class PortcullisBlock extends Block implements SimpleWaterloggedBlock {
         public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
         public static final BooleanProperty BOTTOM = BooleanProperty.create("bottom");
+        /** The water gates' grilles stand down in the river. */
+        public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
         private static final VoxelShape X = Block.box(0, 0, 6, 16, 16, 10), Z = Block.box(6, 0, 0, 10, 16, 16);
 
         public PortcullisBlock(Properties p) {
             super(p);
-            registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(BOTTOM, false));
+            registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(BOTTOM, false).setValue(WATERLOGGED, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(AXIS, BOTTOM);
+            builder.add(AXIS, BOTTOM, WATERLOGGED);
+        }
+
+        @Override
+        protected FluidState getFluidState(BlockState state) {
+            return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+                BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+            if (state.getValue(WATERLOGGED)) ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighbourState, random);
         }
 
         @Override

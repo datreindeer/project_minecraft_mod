@@ -26,9 +26,15 @@ final class RegionRivers {
     }
     private final Map<Long, int[]> buckets = new HashMap<>();
 
-    /** One segment: x0 z0 x1 z1 level0 level1 count sink. */
+    /** One segment: x0 z0 x1 z1 level0 level1 count sink, its width from its count, meandering freely. */
     void add(double x0, double z0, double x1, double z1, int level0, int level1, int count, boolean sink) {
-        segs.add(new double[] {x0, z0, x1, z1, level0, level1, count, sink ? 1 : 0});
+        add(x0, z0, x1, z1, level0, level1, count, sink, 0, 0, 1, 1);
+    }
+
+    /** A segment with its own width from end to end (0: from its count) and its meander's share from end to end (1: full). */
+    void add(double x0, double z0, double x1, double z1, int level0, int level1, int count, boolean sink, double width0, double width1,
+            double meander0, double meander1) {
+        segs.add(new double[] {x0, z0, x1, z1, level0, level1, count, sink ? 1 : 0, width0, width1, meander0, meander1});
     }
 
     void index() {
@@ -67,16 +73,23 @@ final class RegionRivers {
     /** Fills {@code hit} with the nearest stretch within REACH (or leaves dist at MAX_VALUE); lakes count from their rim. */
     void nearest(double x, double z, Hit hit) {
         hit.dist = Double.MAX_VALUE;
-        double wx = x + MEANDER * warp.fbm(x, z, 1 / 190.0, 2);
-        z = z + MEANDER * warp.fbm(x + 5000, z - 3000, 1 / 190.0, 2);
-        x = wx;
-        int[] list = buckets.get(RiverNetwork.key((int) Math.floor(x / BUCKET), (int) Math.floor(z / BUCKET)));
+        double ox = MEANDER * warp.fbm(x, z, 1 / 190.0, 2), oz = MEANDER * warp.fbm(x + 5000, z - 3000, 1 / 190.0, 2);
+        int[] list = buckets.get(RiverNetwork.key((int) Math.floor((x + ox) / BUCKET), (int) Math.floor((z + oz) / BUCKET)));
         if (list == null) return;
+        double rx = x, rz = z;
         for (int i : list) {
             double[] s = segs.get(i);
             double dx = s[2] - s[0], dz = s[3] - s[1];
             double len2 = dx * dx + dz * dz;
+            double f = 1;
+            if (s[10] != 1 || s[11] != 1) { // the Capital's reach: its bends die away towards a water gate
+                double t0 = len2 == 0 ? 0 : Math.max(0, Math.min(1, ((rx - s[0]) * dx + (rz - s[1]) * dz) / len2));
+                f = s[10] + (s[11] - s[10]) * t0;
+            }
+            x = rx + f * ox;
+            z = rz + f * oz;
             double t = len2 == 0 ? 0 : Math.max(0, Math.min(1, ((x - s[0]) * dx + (z - s[1]) * dz) / len2));
+            double w = s[8] > 0 ? s[8] + (s[9] - s[8]) * t : width(s[6]);
             double px = s[0] + t * dx - x, pz = s[1] + t * dz - z;
             double d = Math.sqrt(px * px + pz * pz);
             boolean lake = s[7] != 0;
@@ -101,11 +114,11 @@ final class RegionRivers {
                     continue;
                 }
             }
-            double edge = d - width(s[6]) / 2;
+            double edge = d - w / 2;
             if (edge < hit.dist) {
                 hit.dist = edge;
                 hit.level = (int) Math.round(s[4] + (s[5] - s[4]) * fall);
-                hit.width = width(s[6]);
+                hit.width = w;
                 hit.depth = depth(s[6]);
                 hit.lake = false;
             }

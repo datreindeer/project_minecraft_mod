@@ -23,8 +23,8 @@ Status: **ritning 2 godkänd, muren följer den och planen finns som data (v0.33
 | Event | Dygnsrytm, turneringar, högtider och parader, belägring |
 
 ## Byggt (v0.331.0)
-- **Plats:** vägnätet väljer platsen från seeden (`RoadNetwork.capital()`, 3 600–7 400 block från spawn, torr och
-  ganska jämn mark). Capital är ett nav i vägnätet. Vägarna slutar vid portarna, och muren är ett hinder som vägar går runt.
+- **Plats:** regionmotorn väljer platsen från seeden, på en flod (se "Floden genom staden"; 3 600–7 400 block från
+  spawn, torr och ganska jämn mark). Capital är ett nav i vägnätet. Vägarna slutar vid portarna, och muren är ett hinder som vägar går runt.
 - **Muren:** `CapitalRing` (radie 560, gång 40 över marken) skapas **med världen, chunk för chunk**, som vägarna
   (`CapitalFeature`, sista dekorationssteget). Alla höjder kommer från terränggeneratorn, så varje chunks del av mur,
   portar och mark beror bara på seeden, oavsett i vilken ordning chunks skapas. Bygget är uppdelat i steg (torn, mur,
@@ -58,7 +58,7 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   bridge), B = distrikt (common, castle, noble, scholar, craft, east, harbour, slum, magic).
 - `CapitalPlan` läser in båda (`level`, `kind`, `district`, `radiusAt`). `CapitalRing.layout` sätter ett stort torn på varje
   hörn, runda torn emellan (högst cirka 72 block isär) och portarna där ritningen har dem. Vägnätet följer samma murlinje.
-- Vattenportarna är vanlig mur än så länge. De byggs med floden (steg 3).
+- Vattenportarna byggs med floden, se nedan.
 - Floden ligger i planen på sina terrassers nivå (+6 och +14 i norr). Markformningen sänker den och lägger kajer.
 
 ## Marken formad (v0.334.0, ändrad efter provkörning)
@@ -69,14 +69,39 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - Muren står på stadens mark på insidan och på fältets mark på utsidan (`CapitalRing.ground`). Murgången ligger 40 över
   fältets mark och minst 20 över den högre av de två sidorna.
 - Stödmurar i Capital-ashlar med coping överst bara där två terrasser i planen möts (och mot floden). Kajen har ashlar ovanpå.
-- Floden grävs 5 under basen och fylls till basen, nu ända fram till muren (vattenportarna är vanlig mur tills steg 3).
-- Världens floder (`RiverWater`) ritar inget innanför murlinjen eller under muren och dess fot. Där en flod möter muren
-  utifrån är det inte löst än (väntar på beslut om floden genom staden).
+- Floden grävs 5 under basen och fylls till basen, ända fram till muren.
+- Världens floder (`RiverWater`) ritar inget innanför murlinjen eller under muren och dess fot.
 - Porten ligger i höjd med fältet strax utanför. Från stadssidan leder en rak ramp i steg om ett block (coping-trappor,
   stenmurar med coping på sidorna) upp eller ner till stadens mark. Förgården har stenmurar åt båda håll, och allt porten
   gräver eller fyller slänts av mot landet (högst ett block på två), så inga lodräta jordväggar eller gropar blir kvar.
 - Portens stenväg slutar rakt ut från porten (`CapitalRing.roadEnds`), och världens väg börjar exakt där, i samma höjd och riktning.
 - Gator har ingen ramp eller trappa mellan nivåerna än. Det kommer med gatorna (steg 4).
+
+## Floden genom staden (feat/capital, 2026-12-04)
+- **Platsen väljs på en flod.** Regionmotorns flodnät (`RiverNetwork`) är bestämt av seeden och kan frågas innan några
+  chunks finns, så motorn väljer nu platsen själv (`RiverNetwork.capital()`, `RegionEngine.capital()`), och vägnätet tar
+  den därifrån. Planens flod (norra vattenporten till den södra) läggs på en flodcell, en fjärdedel, halvvägs eller tre
+  fjärdedelar längs, så att floden kommer till muren från norr och lämnar den åt söder. Floden måste ha minst 4 källor
+  där den når muren. Av de platserna vinner torr, jämn mark där floden behöver ledas kortast väg runt muren och inte
+  förbi en landport. Hittas ingen (cirka 1 seed av 10 i provet) blir det en torr plats som förut, utan flod genom staden.
+- **Flodens väg.** Floden lämnar nätet vid cellen före muren (e), följer muren ungefär 90 block ut till den norra
+  vattenportens mittlinje och går rakt in längs den. Där breddas den till stadens flod (48 block), och slingrorna dör ut.
+  Ut genom södra porten går den på samma sätt runt till cellen efter muren (x), där den går tillbaka in i nätet eller
+  slutar i en sjö långt från muren. Allt ligger i motorns flodsegment, så terräng, `RiverWater`, vägarnas broar och
+  Capital ser samma flod.
+- **Vattennivåer.** Stadens bas räknas av motorn: där landet runt muren möter planen (som förut, men från världens form
+  före floder och erosion), sänkt till flodens nivå om den ligger lägre. Floden faller ett block i taget från sin nivå vid
+  e till stadens vatten (bas − 1) vid portens bassäng, jämnt längs vägen och aldrig över marken den passerar. Ut ur södra
+  porten faller den på samma sätt till nivån vid x. Inga vattenväggar vid portarna.
+- **Andra floder.** En flod som skulle komma närmare muren än 150 block slutar i en sjö där (sjön håller sig minst 60
+  block från muren). Ingen flod rinner in i muren.
+- **Vattenportarna** (`CapitalRing.WaterGate`): muren går över floden på två spetsbågar med en pelare emellan, med
+  isbrytare ut i strömmen. Bågarna har en ring av huggen sten på båda sidor, och sidorna har huggna stenkarmar. En
+  portcullis står nere i murens mitt, från bågens spets ner i vattnet till botten (portcullis kan nu stå i vatten). Ingen
+  kan simma in. Utanför går floden 30 block mellan kajmurar med coping, i höjd med landet eller stadens nivå, tills
+  världens flod tar över. Murstycket över floden har inget mellantorn. Muren och tornen runt om är som förut.
+- **Vägar** går inte på vattenportarnas raka sträcka (`RoadNetwork.onWaterGateRun`). De korsar floden längre ut, där den
+  är smal. Landportarnas egna vägar bygger bro där floden runt muren korsar dem.
 
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.

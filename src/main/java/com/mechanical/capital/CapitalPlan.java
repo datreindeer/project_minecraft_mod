@@ -28,11 +28,16 @@ public final class CapitalPlan {
 
     public record Landmark(int n, String name, int x, int z) {}
 
+    /** Where the plan's river crosses a water gate's curtain: its middle on the wall line, the way out, its half width. */
+    public record WaterGate(double x, double z, double nx, double nz, int half) {}
+
     /** The wall's corners in order (rising angle from +x towards +z). */
     public final List<int[]> wall = new ArrayList<>();
     public final List<Gate> gates = new ArrayList<>();
     /** Wall curtains (corner index pairs) the river passes through. */
     public final List<int[]> waterGates = new ArrayList<>();
+    /** The river's line through each of them, in the same order. */
+    public final List<WaterGate> waterGateLines = new ArrayList<>();
     public final List<Landmark> landmarks = new ArrayList<>();
     public final List<String> kinds = new ArrayList<>(), districts = new ArrayList<>();
     private final int x0, z0, width, height;
@@ -57,6 +62,25 @@ public final class CapitalPlan {
         }
         j.getAsJsonArray("kinds").forEach(e -> kinds.add(e.getAsString()));
         j.getAsJsonArray("districts").forEach(e -> districts.add(e.getAsString()));
+        List<Integer> wet = List.of(kinds.indexOf("water"), kinds.indexOf("pier"), kinds.indexOf("bridge"));
+        for (int[] wg : waterGates) {
+            int[] a = wall.get(wg[0]), b = wall.get(wg[1]);
+            double l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, nx = uz, nz = -ux;
+            if (nx * (a[0] + b[0]) + nz * (a[1] + b[1]) < 0) {
+                nx = -nx;
+                nz = -nz;
+            }
+            // read a few blocks in, where the drawing's river is whole
+            double t0 = Double.MAX_VALUE, t1 = -Double.MAX_VALUE;
+            for (double t = 0; t <= l; t += 0.5)
+                if (wet.contains(kind((int) Math.round(a[0] + ux * t - nx * 3), (int) Math.round(a[1] + uz * t - nz * 3)))) {
+                    t0 = Math.min(t0, t);
+                    t1 = Math.max(t1, t);
+                }
+            if (t1 < t0) throw new IllegalStateException("plan.png has no river at water gate " + wg[0] + "-" + wg[1]);
+            double tc = (t0 + t1) / 2;
+            waterGateLines.add(new WaterGate(a[0] + ux * tc, a[1] + uz * tc, nx, nz, (int) Math.round((t1 - t0) / 2)));
+        }
     }
 
     private static CapitalPlan load() {

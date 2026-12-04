@@ -129,6 +129,15 @@ public final class RegionEngine {
         return out[1] < out[0];
     }
 
+    /** The Capital's site (docs/capital-plan.md): its middle, and its base, the river's line (MIN_VALUE: no river runs through it). */
+    public record Capital(int x, int z, int base) {}
+
+    /** This seed's Capital: on a river of the network, which is led in at its north water gate and out at its south one. */
+    public Capital capital() {
+        RiverNetwork.Capital c = rivers.capital();
+        return new Capital(c.x0, c.z0, c.base);
+    }
+
     /** Is a river or lake (its water, not its banks) within {@code within} blocks? Roads cross those by bridge. */
     public boolean riverNear(int x, int z, double within) {
         RouterValues.Column c = new RouterValues.Column();
