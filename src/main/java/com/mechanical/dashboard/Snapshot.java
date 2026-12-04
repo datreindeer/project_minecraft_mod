@@ -18,6 +18,8 @@ import com.mechanical.CampAge;
 import com.mechanical.FirePit;
 import com.mechanical.Mechanical;
 import com.mechanical.WorldAge;
+import com.mechanical.capital.CapitalPlan;
+import com.mechanical.capital.CapitalRing;
 import com.mechanical.clan.Clans;
 import com.mechanical.clan.Territory;
 import com.mechanical.people.AgeRebuild;
@@ -312,6 +314,32 @@ public final class Snapshot {
         return out;
     }
 
+    private static JsonObject mark(String kind, int x, int z) {
+        JsonObject j = new JsonObject();
+        j.addProperty("kind", kind);
+        j.addProperty("x", x);
+        j.addProperty("z", z);
+        return j;
+    }
+
+    /**
+     * The Capital's mark with its wall line ("wall": x, z, x, z, ...) and a mark at each gate, once the viewer has seen its
+     * middle or any gate: the gates are shut, so most only ever see it from outside.
+     */
+    private static void capital(JsonArray out, Landmarks.Mark m, Seen seen) {
+        List<int[]> gates = CapitalRing.gateWays(CapitalRing.FULL_RADIUS);
+        if (seen != null && !seen.at(m.x(), m.z()) && gates.stream().noneMatch(g -> seen.at(m.x() + g[0], m.z() + g[1]))) return;
+        JsonObject c = mark(m.kind(), m.x(), m.z());
+        JsonArray wall = new JsonArray();
+        for (int[] p : CapitalPlan.PLAN.wall) {
+            wall.add(m.x() + p[0]);
+            wall.add(m.z() + p[1]);
+        }
+        c.add("wall", wall);
+        out.add(c);
+        for (int[] g : gates) out.add(mark("capital_" + (g[3] > 0 ? "south" : g[3] < 0 ? "north" : g[2] < 0 ? "west" : "east") + "_gate", m.x() + g[0], m.z() + g[1]));
+    }
+
     private static JsonObject point(int[] xz) {
         JsonObject p = new JsonObject();
         p.addProperty("x", xz[0]);
@@ -470,13 +498,13 @@ public final class Snapshot {
         o.add("tribeVillages", npc);
         JsonArray landmarks = new JsonArray();
         for (Landmarks.Mark m : Landmarks.get(overworld).all()) {
+            if (m.kind().equals("capital")) {
+                capital(landmarks, m, seen);
+                continue;
+            }
             if (seen != null && !seen.at(m.x(), m.z())) continue;
             if (seen != null && m.kind().equals("tribe_village") && !seen.been(circle(new BlockPos(m.x(), 0, m.z()), TribeVillageStructure.WALL_R + 2))) continue;
-            JsonObject j = new JsonObject();
-            j.addProperty("kind", m.kind());
-            j.addProperty("x", m.x());
-            j.addProperty("z", m.z());
-            landmarks.add(j);
+            landmarks.add(mark(m.kind(), m.x(), m.z()));
         }
         o.add("landmarks", landmarks);
         return o.toString();

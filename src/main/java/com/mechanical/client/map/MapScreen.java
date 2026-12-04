@@ -363,6 +363,7 @@ public final class MapScreen extends Screen {
             hover(mouseX, mouseY);
             grid(g);
             lands(g);
+            capitals(g);
             frame(g);
             compass(g, x + w - 26, y + h - 28);
             scaleBar(g, x + 13, y + h - 15);
@@ -374,6 +375,7 @@ public final class MapScreen extends Screen {
             if (legendShown()) taken.add(legendBox());
             markers(g, a, taken);
             landNames(g, taken);
+            gateNames(g, taken);
             areaNames(g, taken);
             legend(g, mouseX, mouseY);
             readout(g, mouseX, mouseY);
@@ -398,6 +400,7 @@ public final class MapScreen extends Screen {
         paper(g, true);
         land(g);
         lands(g);
+        capitals(g);
         places(g);
         frame(g);
         markers(g, a, new ArrayList<>());
@@ -543,6 +546,50 @@ public final class MapScreen extends Screen {
         pose.popMatrix();
     }
 
+    /**
+     * The Capital inside its wall line: a see-through blue wash under a gold edge (its emblem's colours), scanned a screen
+     * pixel row at a time since the line runs at any angle, unlike the lands' chunk edges.
+     */
+    private void capitals(GuiGraphicsExtractor g) {
+        float gui = minecraft.getWindow().getGuiScale();
+        var pose = g.pose();
+        pose.pushMatrix();
+        pose.scale(1 / gui, 1 / gui);
+        int top = (int) (mapY() * gui), bottom = (int) ((mapY() + mapH()) * gui);
+        double edge = Math.max(2, gui * 1.5);
+        for (MapMarks.Place p : marks.places()) {
+            if (p.wall() == null) continue;
+            int n = p.wall().length / 2;
+            double[] xs = new double[n], ys = new double[n];
+            double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+            for (int i = 0; i < n; i++) {
+                xs[i] = screenX(p.wall()[i * 2]) * gui;
+                ys[i] = screenY(p.wall()[i * 2 + 1]) * gui;
+                lo = Math.min(lo, ys[i]);
+                hi = Math.max(hi, ys[i]);
+            }
+            double[] cuts = new double[n];
+            for (int y = Math.max(top, (int) Math.floor(lo - edge)); y < Math.min(bottom, hi + edge); y++) {
+                double mid = y + 0.5;
+                int k = 0;
+                for (int i = 0, j = n - 1; i < n; j = i++)
+                    if (ys[i] > mid != ys[j] > mid) cuts[k++] = xs[i] + (mid - ys[i]) * (xs[j] - xs[i]) / (ys[j] - ys[i]);
+                java.util.Arrays.sort(cuts, 0, k);
+                for (int c = 0; c + 1 < k; c += 2) g.fill((int) Math.round(cuts[c]), y, (int) Math.round(cuts[c + 1]), y + 1, 0x402E4494);
+                // the edge: each side's stretch within the band round this row, widened, a dark seam under the gold
+                for (int i = 0, j = n - 1; i < n; j = i++)
+                    for (double w : new double[] {edge + 2, edge}) {
+                        double y0 = Math.max(y - w / 2, Math.min(ys[i], ys[j])), y1 = Math.min(y + 1 + w / 2, Math.max(ys[i], ys[j]));
+                        if (y0 > y1) continue;
+                        double x0 = ys[i] == ys[j] ? xs[i] : xs[j] + (y0 - ys[j]) * (xs[i] - xs[j]) / (ys[i] - ys[j]);
+                        double x1 = ys[i] == ys[j] ? xs[j] : xs[j] + (y1 - ys[j]) * (xs[i] - xs[j]) / (ys[i] - ys[j]);
+                        g.fill((int) Math.round(Math.min(x0, x1) - w / 2), y, (int) Math.round(Math.max(x0, x1) + w / 2), y + 1, w > edge ? 0xE0120D09 : 0xFFE8BE4A);
+                    }
+            }
+        }
+        pose.popMatrix();
+    }
+
     private static int paler(int c) {
         int r = (c >> 16 & 255) * 3 / 10 + 178, green = (c >> 8 & 255) * 3 / 10 + 178, b = (c & 255) * 3 / 10 + 178;
         return r << 16 | green << 8 | b;
@@ -638,6 +685,21 @@ public final class MapScreen extends Screen {
             if (l == hoverLand) g.outline(box.x - 1, box.y - 1, box.w + 2, box.h + 2, 0xFF000000 | HideUi.GOLD);
             if (!village) pennant(g, box.x + 4, box.y + 2, l.colour());
             g.text(font, name, box.x + 4 + flag, box.y + 2, village ? 0xFFE8DCC0 : HideUi.TEXT);
+        }
+    }
+
+    /** The Capital's gates named under their icons, where there is room. */
+    private void gateNames(GuiGraphicsExtractor g, List<Box> taken) {
+        for (MapMarks.Place p : marks.places()) {
+            double x = screenX(p.x() + 0.5), y = screenY(p.z() + 0.5);
+            if (!p.kind().endsWith("_gate") || !inMap(x, y)) continue;
+            Component name = Component.translatable("gui.mechanical.map.place." + p.kind());
+            int w = font.width(name) + 8;
+            Box box = new Box((int) x - w / 2, (int) y + 12, w, 12);
+            if (taken.stream().anyMatch(box::overlaps)) continue;
+            taken.add(box);
+            g.fill(box.x, box.y, box.x + box.w, box.y + box.h, 0xB0201509);
+            g.text(font, name, box.x + 4, box.y + 2, 0xFFE8BE4A);
         }
     }
 

@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 import com.mechanical.FirePit;
 import com.mechanical.Mechanical;
 
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -112,8 +111,7 @@ public class CapitalGuard extends PathfinderMob {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!captain()) return InteractionResult.PASS;
         if (player instanceof ServerPlayer sp) {
-            sp.sendSystemMessage(Component.translatable("entity.mechanical.capital_guard_captain.speech",
-                    getDisplayName(), Component.translatable("entity.mechanical.capital_guard_captain.closed")).withStyle(ChatFormatting.WHITE));
+            com.mechanical.people.TribeDialog.open(sp, this, Component.translatable("entity.mechanical.capital_guard_captain.closed"), 0);
             level().playSound(null, blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.NEUTRAL, 0.8F, 0.7F);
             FirePit.award(sp, "wilderness/capital_gates");
         }
