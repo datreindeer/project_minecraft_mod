@@ -1,3 +1,4 @@
+Roads no longer cut dry trenches through rivers: they cross by bridge (new chunks only). Rivers repaired: no more walls and blocks of water standing in the air, the water falls a block at a time, and the banks and bed hold it even over ravines (new chunks only)
 Talking to people has a new look: a panel top left with a live portrait, their side and your standing, words typed out with a murmur and numbered answers (click or 1-9)
 Rampart Coping has a new, grainier stone texture that blends in with the paving and walls around it
 The loading screen shows what the world is doing: the Capital is now built, step by step with a progress bar, before you enter a world; Large Biomes is gone from the world types, and the welcome Confirm no longer hangs

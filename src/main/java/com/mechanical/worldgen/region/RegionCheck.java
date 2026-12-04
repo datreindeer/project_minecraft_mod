@@ -7,6 +7,7 @@ import java.util.List;
 import com.mechanical.Mechanical;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -57,9 +58,41 @@ public final class RegionCheck {
                 }
             }
             Mechanical.LOGGER.info("regioncheck: mean |ground - engine| {} over {} columns", String.format("%.2f", sumDiff / n), n);
+            checkRivers(level, engine);
         } catch (Exception e) {
             Mechanical.LOGGER.error("regioncheck failed", e);
         }
         if (exit) event.getServer().halt(false);
+    }
+
+    /** Generates river chunks and counts water standing open to air: beside dry land it must be none. */
+    private static void checkRivers(ServerLevel level, RegionEngine engine) {
+        int[] w = new int[2], nw = new int[2];
+        int chunks = 0, water = 0, leaks = 0, steps = 0, tallest = 0;
+        for (int cz = -96; cz <= 96 && chunks < 60; cz += 3)
+            for (int cx = -96; cx <= 96 && chunks < 60; cx += 3) {
+                if (!engine.water(cx * 16 + 8, cz * 16 + 8, w) || w[0] <= WorldShape.SEA) continue;
+                level.getChunk(cx, cz, ChunkStatus.FULL, true);
+                chunks++;
+                for (int x = cx * 16; x < cx * 16 + 16; x++)
+                    for (int z = cz * 16; z < cz * 16 + 16; z++) {
+                        if (!engine.water(x, z, w)) continue;
+                        for (int y = w[1] + 1; y <= w[0]; y++) {
+                            BlockPos p = new BlockPos(x, y, z);
+                            if (!level.getFluidState(p).isSource()) continue;
+                            water++;
+                            for (Direction d : Direction.Plane.HORIZONTAL) {
+                                if (!level.getBlockState(p.relative(d)).isAir()) continue;
+                                if (!engine.water(x + d.getStepX(), z + d.getStepZ(), nw)) leaks++;
+                                else {
+                                    steps++;
+                                    tallest = Math.max(tallest, w[0] - nw[0]);
+                                }
+                            }
+                        }
+                    }
+            }
+        Mechanical.LOGGER.info("regioncheck: rivers: {} chunks, {} water blocks, {} open beside dry land, {} open at steps, tallest step {}",
+                chunks, water, leaks, steps, tallest);
     }
 }

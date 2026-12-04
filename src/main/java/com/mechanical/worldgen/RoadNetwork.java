@@ -204,9 +204,10 @@ final class RoadNetwork {
     // ---- ground ----
 
     /** The coarse height (about the top solid block) straight from the terrain's offset; under 62.5 is water, and so is
-     *  a river of the region engine within a few blocks (the grid is 8 blocks), so roads bridge it instead of damming it. */
+     *  a river of the region engine within 6 blocks (the grid is 8, a diagonal step 11), so no step hops a stream
+     *  unbridged. */
     float coarse(int x, int z) {
-        if (rivers.riverNear(x, z, 3)) return 0;
+        if (rivers.riverNear(x, z, 6)) return 0;
         float base = 128 + 128 * offset.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z);
         // the spikes of the high ridges come on top: counting about their middle keeps roads off them
         return base < 90 ? base : base + 40 * Math.max(0, jagged.sampleValue(SamplerContext.EMPTY_UNCACHED, x, 0, z));
@@ -706,11 +707,13 @@ final class RoadNetwork {
                 for (int m = k + 1; m < next; m++) measure(x, z, m, floor, water, measured);
         }
         for (int[] leg : legs) for (int k = leg[0]; k <= Math.min(n - 1, leg[1]); k++) measure(x, z, k, floor, water, measured);
+        int[] w = new int[2];
         for (int k = 1, from = 0; k < n; k++) {
             if (!measured[k]) continue;
             for (int m = from + 1; m < k; m++) {
                 floor[m] = Math.round(floor[from] + (floor[k] - floor[from]) * (float) (m - from) / (k - from));
-                water[m] = StoneBridge.DRY;
+                // asking the engine is cheap: a river between two measured samples must not read as dry ground at its bed
+                water[m] = rivers.water((int) Math.floor(x[m]), (int) Math.floor(z[m]), w) ? w[0] : StoneBridge.DRY;
             }
             from = k;
         }

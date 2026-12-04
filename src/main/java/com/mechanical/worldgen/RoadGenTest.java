@@ -245,6 +245,22 @@ public final class RoadGenTest {
                 h.assertTrue(r.h()[k] >= 2 * h.getLevel().getSeaLevel(), "road " + r.id() + " under water at " + (int) r.x()[k] + " " + (int) r.z()[k]
                         + ": y " + r.h()[k] / 2.0);
         }
+        // off its bridges no road lies below a river's water: it would cut a dry trench through it
+        var rivers = com.mechanical.worldgen.region.RegionEngine.of(com.mechanical.worldgen.region.RegionCheck.engineSeed(2));
+        int[] w = new int[2];
+        int bridged = 0, causeway = 0;
+        for (RoadNetwork.Road r : seen.values())
+            for (int k = 0; k < r.size(); k++) {
+                int x = (int) Math.floor(r.x()[k]), z = (int) Math.floor(r.z()[k]);
+                if (!rivers.water(x, z, w)) continue;
+                if (r.onBridge()[k]) bridged++;
+                else {
+                    causeway++;
+                    h.assertTrue(Math.floorDiv(r.h()[k], 2) - 1 >= w[0], "road " + r.id() + " cuts the river at " + x + " " + z + ": deck "
+                            + (Math.floorDiv(r.h()[k], 2) - 1) + ", water " + w[0]);
+                }
+            }
+        com.mechanical.Mechanical.LOGGER.info("road test: river samples {} on bridges, {} unbridged", bridged, causeway);
         // a main link starts in a gate of one hub and ends in a gate of the other, at the gate's height
         int linked = 0;
         for (int way = 0; way < 2; way++) {
