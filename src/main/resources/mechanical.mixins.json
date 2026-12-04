@@ -34,6 +34,7 @@
   },
   "mixins": [
     "StructureDepthMixin",
+    "StructureCapitalMixin",
     "FeaturePlacerRetrogenMixin",
     "DeepFluidPickerMixin",
     "FlatLevelSourceDepthMixin",

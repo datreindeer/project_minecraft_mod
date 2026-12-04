@@ -54,7 +54,8 @@ final class CapitalGround {
                 int i = u >> 2, j = v >> 2;
                 int n = (int) Math.round(nat[i][j] * (1 - fx) * (1 - fz) + nat[i + 1][j] * fx * (1 - fz) + nat[i][j + 1] * (1 - fx) * fz + nat[i + 1][j + 1] * fx * fz);
                 int lx = bx + u - centre.getX(), lz = bz + v - centre.getZ(), lev = PLAN.level(lx, lz);
-                double in = lev < 0 ? -1 : ring.inside(lx, lz);
+                // round a gate the land eases in from the gate's square (the gatehouse's own ground) as from the wall
+                double in = lev < 0 ? -1 : Math.min(ring.inside(lx, lz), BLEND_FROM + ring.pastGates(lx, lz));
                 floor[u][v] = n;
                 if (in < BLEND_FROM || ring.nearWorks(lx, lz)) continue;
                 int k = PLAN.kind(lx, lz);

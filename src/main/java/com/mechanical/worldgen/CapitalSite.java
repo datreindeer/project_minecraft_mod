@@ -10,8 +10,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -25,6 +27,12 @@ public final class CapitalSite {
         if (net == null) return null;
         RoadNetwork.Place c = net.capital();
         return new BlockPos(c.x(), 0, c.z());
+    }
+
+    /** Whether a structure start may stand where it is: clear of the Capital (RoadNetwork.clearOfCapital), as far as is known yet. */
+    public static boolean allows(ResourceKey<Level> dimension, long seed, StructureStart start) {
+        RoadNetwork net = dimension == Level.OVERWORLD ? Trails.known(seed) : null;
+        return net == null || RoadNetwork.clearOfCapital(net.capital(), start);
     }
 
     /** /locate capital: its middle, built yet or not. */
