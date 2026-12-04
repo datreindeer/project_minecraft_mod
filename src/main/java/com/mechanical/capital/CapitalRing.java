@@ -40,7 +40,7 @@ import net.minecraft.world.phys.AABB;
  * corbels with merlons, and from BODY outwards a battered foot stepping down four courses to the ground.
  */
 public final class CapitalRing {
-    /** The planned size (docs/capital-plan.md, drawing 2: about 1100 across, the wall near 3,950 long). */
+    /** The nominal size the plan is drawn at (docs/capital-plan.md, drawing 2: about 1170 across, the wall near 3,950 long). */
     public static final int FULL_RADIUS = 560;
     /** Wall walk over the ground along a curtain, the body's thickness, and the spacing of towers along the outline. */
     static final int HEIGHT = 40, BODY = 12, GAP = 72, GATE_PUSH = 9;
@@ -93,55 +93,50 @@ public final class CapitalRing {
                 .getBaseHeight(centre.getX() + x, centre.getZ() + z, Heightmap.Types.OCEAN_FLOOR_WG, level, level.getChunkSource().randomState()));
     }
 
-    /** The ring's outline: its radius at angle a (radians, from +x towards +z) as a share of the nominal radius. */
+    /** The ring's outline (the plan's wall line): its radius at angle a (radians, from +x towards +z) as a share of the nominal radius. */
     public static double radiusAt(double a) {
-        return 1 + 0.10 * Math.sin(2 * a + 1.3) + 0.06 * Math.sin(3 * a + 0.4) + 0.03 * Math.sin(5 * a + 2);
+        return CapitalPlan.PLAN.radiusAt(a) / FULL_RADIUS;
     }
 
-    /** The ring's plan, from its radius alone (no terrain): the towers in order round it, and the curtains with a gate. */
+    /** The ring's plan (no terrain): the towers in order round it, and the curtains with a gate. */
     record Layout(List<Tower> towers, List<Integer> gateAt) {}
 
+    /** How far along the wall either side of a gate's point (CapitalPlan) its towers stand, before they step back by GATE_PUSH. */
+    static final int GATE_HALF = 36;
+
+    /**
+     * The towers along the plan's wall line, scaled to {@code radius}: a great tower on every corner, round ones between
+     * at most about GAP apart, and at each gate's corner two round towers instead, the gate curtain between them.
+     */
     static Layout layout(int radius) {
+        CapitalPlan plan = CapitalPlan.PLAN;
+        double k = radius / (double) FULL_RADIUS;
+        int n = plan.wall.size();
+        Set<Integer> gateCorners = new HashSet<>();
+        for (CapitalPlan.Gate g : plan.gates) gateCorners.add(g.at());
         List<Tower> towers = new ArrayList<>();
-        // towers at even steps of length round the outline
-        int steps = 3600;
-        double[] len = new double[steps + 1];
-        for (int i = 1; i <= steps; i++) {
-            double a0 = 2 * Math.PI * (i - 1) / steps, a1 = 2 * Math.PI * i / steps;
-            len[i] = len[i - 1] + Math.hypot(radius * radiusAt(a1) * Math.cos(a1) - radius * radiusAt(a0) * Math.cos(a0),
-                    radius * radiusAt(a1) * Math.sin(a1) - radius * radiusAt(a0) * Math.sin(a0));
-        }
-        int n = (int) Math.round(len[steps] / GAP);
-        for (int i = 0, j = 0; i < n; i++) {
-            while (len[j] < len[steps] * i / n) j++;
-            double a = 2 * Math.PI * j / steps, r = radius * radiusAt(a);
-            towers.add(new Tower((int) Math.round(r * Math.cos(a)), (int) Math.round(r * Math.sin(a)), i % 3 == 0 ? Kind.BIG_GREAT : Kind.BIG_ROUND));
-        }
-        // a gate in the curtain nearest each of the four quarters, the one lying straightest on the compass
         List<Integer> gateAt = new ArrayList<>();
-        for (int q = 0; q < 4; q++) {
-            int best = -1;
-            double bestScore = -1;
-            for (int i = 0; i < n; i++) {
-                Tower a = towers.get(i), b = towers.get((i + 1) % n);
-                double mx = (a.cx() + b.cx()) / 2.0, mz = (a.cz() + b.cz()) / 2.0;
-                double off = Math.abs(Math.atan2(Math.sin(Math.atan2(mz, mx) - q * Math.PI / 2), Math.cos(Math.atan2(mz, mx) - q * Math.PI / 2)));
-                if (off > 0.35) continue;
-                double l = Math.hypot(b.cx() - a.cx(), b.cz() - a.cz());
-                double score = Math.max(Math.abs(b.cx() - a.cx()), Math.abs(b.cz() - a.cz())) / l - off * 0.1;
-                if (score > bestScore) {
-                    bestScore = score;
-                    best = i;
-                }
+        for (int i = 0; i < n; i++) {
+            int[] a = plan.wall.get(i), b = plan.wall.get((i + 1) % n);
+            double ax = a[0] * k, az = a[1] * k, l = Math.hypot(b[0] - a[0], b[1] - a[1]) * k, ux = (b[0] - a[0]) * k / l, uz = (b[1] - a[1]) * k / l;
+            double from = gateCorners.contains(i) ? GATE_HALF : 0, to = gateCorners.contains((i + 1) % n) ? l - GATE_HALF : l;
+            int m = Math.max(1, (int) Math.round((to - from) / GAP));
+            for (int j = 0; j < m; j++) {
+                double t = from + (to - from) * j / m;
+                towers.add(new Tower((int) Math.round(ax + ux * t), (int) Math.round(az + uz * t), j == 0 && from == 0 ? Kind.BIG_GREAT : Kind.BIG_ROUND));
             }
-            if (best >= 0) gateAt.add(best);
+            if (to < l) {
+                gateAt.add(towers.size());
+                towers.add(new Tower((int) Math.round(ax + ux * to), (int) Math.round(az + uz * to), Kind.BIG_ROUND));
+            }
         }
-        // the towers either side of a gate stand back from it, smaller, leaving the gatehouse room to stand alone
+        // the towers either side of a gate stand back from it, leaving the gatehouse room to stand alone
+        int t = towers.size();
         for (int i : gateAt) {
-            Tower a = towers.get(i), b = towers.get((i + 1) % n);
+            Tower a = towers.get(i), b = towers.get((i + 1) % t);
             double l = Math.hypot(b.cx() - a.cx(), b.cz() - a.cz()), ux = (b.cx() - a.cx()) / l, uz = (b.cz() - a.cz()) / l;
             towers.set(i, new Tower((int) Math.round(a.cx() - ux * GATE_PUSH), (int) Math.round(a.cz() - uz * GATE_PUSH), Kind.BIG_ROUND));
-            towers.set((i + 1) % n, new Tower((int) Math.round(b.cx() + ux * GATE_PUSH), (int) Math.round(b.cz() + uz * GATE_PUSH), Kind.BIG_ROUND));
+            towers.set((i + 1) % t, new Tower((int) Math.round(b.cx() + ux * GATE_PUSH), (int) Math.round(b.cz() + uz * GATE_PUSH), Kind.BIG_ROUND));
         }
         return new Layout(towers, gateAt);
     }

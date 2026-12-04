@@ -1,0 +1,362 @@
+{
+ "about": "The Capital's plan from scripts/gen_capital_map.py, blocks from the city's middle, x east, z south. plan.png: one pixel a block from (x0, z0); R ground level over the river (255 outside the wall), G an index into kinds, B an index into districts.",
+ "x0": -604,
+ "z0": -624,
+ "width": 1218,
+ "height": 1210,
+ "wall": [
+  [
+   -560,
+   -380
+  ],
+  [
+   -430,
+   -560
+  ],
+  [
+   -200,
+   -600
+  ],
+  [
+   40,
+   -572
+  ],
+  [
+   150,
+   -540
+  ],
+  [
+   250,
+   -552
+  ],
+  [
+   330,
+   -540
+  ],
+  [
+   470,
+   -450
+  ],
+  [
+   560,
+   -280
+  ],
+  [
+   540,
+   -80
+  ],
+  [
+   590,
+   110
+  ],
+  [
+   550,
+   300
+  ],
+  [
+   485,
+   440
+  ],
+  [
+   390,
+   510
+  ],
+  [
+   230,
+   542
+  ],
+  [
+   10,
+   562
+  ],
+  [
+   -200,
+   528
+  ],
+  [
+   -400,
+   482
+  ],
+  [
+   -540,
+   330
+  ],
+  [
+   -580,
+   110
+  ],
+  [
+   -530,
+   -130
+  ]
+ ],
+ "gates": [
+  {
+   "name": "A",
+   "x": 10,
+   "z": 562,
+   "at": 15
+  },
+  {
+   "name": "B",
+   "x": -580,
+   "z": 110,
+   "at": 19
+  },
+  {
+   "name": "C",
+   "x": 590,
+   "z": 110,
+   "at": 10
+  },
+  {
+   "name": "D",
+   "x": 40,
+   "z": -572,
+   "at": 3
+  }
+ ],
+ "water_gates": [
+  [
+   4,
+   5
+  ],
+  [
+   12,
+   13
+  ]
+ ],
+ "levels": [
+  0,
+  6,
+  14,
+  24,
+  30,
+  36,
+  46
+ ],
+ "kinds": [
+  "outside",
+  "ground",
+  "water",
+  "quay",
+  "street",
+  "square",
+  "green",
+  "building",
+  "pier",
+  "bridge"
+ ],
+ "districts": [
+  "outside",
+  "common",
+  "castle",
+  "noble",
+  "scholar",
+  "craft",
+  "east",
+  "harbour",
+  "slum",
+  "magic"
+ ],
+ "landmarks": [
+  {
+   "n": 1,
+   "name": "Slottet: inre borggården, tronsalen",
+   "x": -232,
+   "z": -480
+  },
+  {
+   "n": 2,
+   "name": "Yttre borggården",
+   "x": -345,
+   "z": -355
+  },
+  {
+   "n": 3,
+   "name": "Slottsporten",
+   "x": -190,
+   "z": -244
+  },
+  {
+   "n": 4,
+   "name": "Paradgatan (statyer och banér)",
+   "x": -190,
+   "z": -135
+  },
+  {
+   "n": 5,
+   "name": "Stora torget",
+   "x": -60,
+   "z": 132
+  },
+  {
+   "n": 6,
+   "name": "Saluhallen",
+   "x": -232,
+   "z": 182
+  },
+  {
+   "n": 7,
+   "name": "Hantverksgatorna",
+   "x": -330,
+   "z": 269
+  },
+  {
+   "n": 8,
+   "name": "Banken / växlingen",
+   "x": -138,
+   "z": 62
+  },
+  {
+   "n": 9,
+   "name": "Beställningshallen",
+   "x": -118,
+   "z": 190
+  },
+  {
+   "n": 12,
+   "name": "Melee Guild",
+   "x": -295,
+   "z": 3
+  },
+  {
+   "n": 13,
+   "name": "Archery Guild (skjutbana)",
+   "x": 512,
+   "z": 5
+  },
+  {
+   "n": 14,
+   "name": "Magic Guild på egen höjd",
+   "x": -470,
+   "z": 8
+  },
+  {
+   "n": 15,
+   "name": "Katedralen och kyrkogården",
+   "x": 60,
+   "z": -380
+  },
+  {
+   "n": 16,
+   "name": "Templet och parken",
+   "x": 397,
+   "z": -330
+  },
+  {
+   "n": 17,
+   "name": "Biblioteket",
+   "x": 55,
+   "z": -185
+  },
+  {
+   "n": 18,
+   "name": "Arenan",
+   "x": -425,
+   "z": 245
+  },
+  {
+   "n": 19,
+   "name": "Östra hantverkarmarknaden",
+   "x": 338,
+   "z": -52
+  },
+  {
+   "n": 20,
+   "name": "Värdshus",
+   "x": 52,
+   "z": 245
+  },
+  {
+   "n": 20,
+   "name": "Värdshus",
+   "x": -70,
+   "z": 415
+  },
+  {
+   "n": 20,
+   "name": "Värdshus",
+   "x": -524,
+   "z": 232
+  },
+  {
+   "n": 20,
+   "name": "Värdshus",
+   "x": 452,
+   "z": -105
+  },
+  {
+   "n": 21,
+   "name": "Kasernen",
+   "x": 88,
+   "z": 492
+  },
+  {
+   "n": 22,
+   "name": "Fängelset",
+   "x": -125,
+   "z": 484
+  },
+  {
+   "n": 23,
+   "name": "Stallen",
+   "x": -515,
+   "z": 181
+  },
+  {
+   "n": 10,
+   "name": "Hamnen",
+   "x": 285,
+   "z": 295
+  },
+  {
+   "n": 11,
+   "name": "Resekajen (båtresor)",
+   "x": 455,
+   "z": 278
+  },
+  {
+   "n": 26,
+   "name": "Förgården utanför muren",
+   "x": -122,
+   "z": 640
+  },
+  {
+   "n": 24,
+   "name": "Adelskvarteret",
+   "x": -505,
+   "z": -250
+  },
+  {
+   "n": 25,
+   "name": "Slummen",
+   "x": 125,
+   "z": 420
+  },
+  {
+   "n": 27,
+   "name": "Katakomberna (under jord)",
+   "x": 60,
+   "z": -295
+  },
+  {
+   "n": 28,
+   "name": "Tjuvmarknaden (under jord)",
+   "x": 80,
+   "z": 348
+  },
+  {
+   "n": 29,
+   "name": "Kloakutlopp, hemlig väg in",
+   "x": 208,
+   "z": -225
+  },
+  {
+   "n": 29,
+   "name": "Kloakutlopp, hemlig väg in",
+   "x": 166,
+   "z": 34
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Huvudstaden, Capital (#24)
 
-Status: **muren står i världen, staden är stängd (v0.331.0, 2026-12-04).** Besluten är användarens. Det märkta *(förslag)* är Claudes.
+Status: **ritning 2 godkänd, muren följer den och planen finns som data (v0.333.0, 2026-12-04).** Besluten är användarens. Det märkta *(förslag)* är Claudes.
 
 ## Beslut
 | Område | Beslut |
@@ -35,7 +35,7 @@ Status: **muren står i världen, staden är stängd (v0.331.0, 2026-12-04).** B
 - **Capital Emblem:** en krönt guldtorn på en blå sköld med guldkant (`scripts/capital_emblem.py`, samma blått och guld
   som vimplarna). Det finns på vakternas sköldar, tabarder och kaptenens kappa, och som Capitals ikon på kartan och i dashboarden.
 
-## Ritning, förslag 2 (2026-12-03, väntar på godkännande)
+## Ritning 2 (godkänd 2026-12-04)
 ![Toppvy](concept/capital_map_v2.png)
 
 Skapas av `scripts/gen_capital_map.py` (koordinater i block, origo mitt i staden). 1170×1162 block, yta som 1072×1072,
@@ -43,6 +43,18 @@ mur cirka 3 950 block. Fyra landportar, två vattenportar, nivåer +0 till +46. 
 Nytt mot [förslag 1](concept/capital_map.png): större slott med yttre och inre borggård och egen port, rak paradgata,
 egen stil per distrikt, tempel i park och hantverkarmarknad i öster, saluhall och hantverksgator, Magic Guild på egen
 höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten för dem utan tillträde.
+
+## Planen som data (v0.333.0)
+`scripts/gen_capital_map.py` ritar kartan och skriver samtidigt det spelet bygger efter, så ritningen finns bara på ett ställe:
+- `data/mechanical/capital/plan.json`: murens 21 hörn, portarna A–D (vid ett hörn), de två vattenportarnas murstycken,
+  landmärkena 1–29 med namn och läge, och namnen på nivåer, marktyper och distrikt.
+- `data/mechanical/capital/plan.png`: en pixel per block (1218×1210, från x0/z0 i json). R = marknivå över floden
+  (0, 6, 14, 24, 30, 36, 46, och 255 utanför muren), G = marktyp (ground, water, quay, street, square, green, building, pier,
+  bridge), B = distrikt (common, castle, noble, scholar, craft, east, harbour, slum, magic).
+- `CapitalPlan` läser in båda (`level`, `kind`, `district`, `radiusAt`). `CapitalRing.layout` sätter ett stort torn på varje
+  hörn, runda torn emellan (högst cirka 72 block isär) och portarna där ritningen har dem. Vägnätet följer samma murlinje.
+- Vattenportarna är vanlig mur än så länge. De byggs med floden (steg 3).
+- Floden ligger i planen på sina terrassers nivå (+6 och +14 i norr). Markformningen sänker den och lägger kajer.
 
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.

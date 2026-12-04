@@ -1,0 +1,113 @@
+package com.mechanical.capital;
+
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import javax.imageio.ImageIO;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+/**
+ * The Capital's approved plan (docs/capital-plan.md, drawing 2), written by scripts/gen_capital_map.py: the same city in
+ * every world. Blocks from the city's middle, x east, z south. Per block: the ground level over the river, the kind of
+ * ground (street, water, building...) and the district.
+ */
+public final class CapitalPlan {
+    public static final String JSON = "/data/mechanical/capital/plan.json", PNG = "/data/mechanical/capital/plan.png";
+    public static final CapitalPlan PLAN = load();
+
+    public record Gate(String name, int x, int z, int at) {}
+
+    public record Landmark(int n, String name, int x, int z) {}
+
+    /** The wall's corners in order (rising angle from +x towards +z). */
+    public final List<int[]> wall = new ArrayList<>();
+    public final List<Gate> gates = new ArrayList<>();
+    /** Wall curtains (corner index pairs) the river passes through. */
+    public final List<int[]> waterGates = new ArrayList<>();
+    public final List<Landmark> landmarks = new ArrayList<>();
+    public final List<String> kinds = new ArrayList<>(), districts = new ArrayList<>();
+    private final int x0, z0, width, height;
+    private final int[] rgb;
+
+    private CapitalPlan(JsonObject j, BufferedImage img) {
+        x0 = j.get("x0").getAsInt();
+        z0 = j.get("z0").getAsInt();
+        width = j.get("width").getAsInt();
+        height = j.get("height").getAsInt();
+        if (img.getWidth() != width || img.getHeight() != height) throw new IllegalStateException("plan.png is not " + width + "x" + height);
+        rgb = img.getRGB(0, 0, width, height, null, 0, width);
+        for (JsonElement e : j.getAsJsonArray("wall")) wall.add(new int[] {e.getAsJsonArray().get(0).getAsInt(), e.getAsJsonArray().get(1).getAsInt()});
+        for (JsonElement e : j.getAsJsonArray("gates")) {
+            JsonObject g = e.getAsJsonObject();
+            gates.add(new Gate(g.get("name").getAsString(), g.get("x").getAsInt(), g.get("z").getAsInt(), g.get("at").getAsInt()));
+        }
+        for (JsonElement e : j.getAsJsonArray("water_gates")) waterGates.add(new int[] {e.getAsJsonArray().get(0).getAsInt(), e.getAsJsonArray().get(1).getAsInt()});
+        for (JsonElement e : j.getAsJsonArray("landmarks")) {
+            JsonObject l = e.getAsJsonObject();
+            landmarks.add(new Landmark(l.get("n").getAsInt(), l.get("name").getAsString(), l.get("x").getAsInt(), l.get("z").getAsInt()));
+        }
+        j.getAsJsonArray("kinds").forEach(e -> kinds.add(e.getAsString()));
+        j.getAsJsonArray("districts").forEach(e -> districts.add(e.getAsString()));
+    }
+
+    private static CapitalPlan load() {
+        try (InputStream png = Objects.requireNonNull(CapitalPlan.class.getResourceAsStream(PNG), PNG);
+             Reader json = new InputStreamReader(Objects.requireNonNull(CapitalPlan.class.getResourceAsStream(JSON), JSON), StandardCharsets.UTF_8)) {
+            return new CapitalPlan(JsonParser.parseReader(json).getAsJsonObject(), ImageIO.read(png));
+        } catch (Exception e) {
+            throw new IllegalStateException("could not read the Capital's plan", e);
+        }
+    }
+
+    private int at(int x, int z, int shift) {
+        int px = x - x0, pz = z - z0;
+        if (px < 0 || pz < 0 || px >= width || pz >= height) return shift == 16 ? 255 : 0;
+        return rgb[pz * width + px] >> shift & 0xff;
+    }
+
+    /** Ground level in blocks over the river at (x, z), or -1 outside the wall. */
+    public int level(int x, int z) {
+        int v = at(x, z, 16);
+        return v == 255 ? -1 : v;
+    }
+
+    /** The kind of ground at (x, z): an index into {@link #kinds}, 0 outside. */
+    public int kind(int x, int z) {
+        return at(x, z, 8);
+    }
+
+    public String kindName(int x, int z) {
+        return kinds.get(kind(x, z));
+    }
+
+    /** The district at (x, z): an index into {@link #districts}, 0 outside. */
+    public int district(int x, int z) {
+        return at(x, z, 0);
+    }
+
+    public String districtName(int x, int z) {
+        return districts.get(district(x, z));
+    }
+
+    /** How far out from the middle the wall line runs at angle a (radians, from +x towards +z). */
+    public double radiusAt(double a) {
+        double dx = Math.cos(a), dz = Math.sin(a), best = 0;
+        for (int i = 0; i < wall.size(); i++) {
+            int[] p = wall.get(i), q = wall.get((i + 1) % wall.size());
+            double ex = q[0] - p[0], ez = q[1] - p[1], den = dx * ez - dz * ex;
+            if (Math.abs(den) < 1e-9) continue;
+            double t = (p[0] * ez - p[1] * ex) / den, s = (p[0] * dz - p[1] * dx) / den; // ray length, share along the edge
+            if (t > 0 && s >= 0 && s <= 1) best = Math.max(best, t);
+        }
+        return best;
+    }
+}

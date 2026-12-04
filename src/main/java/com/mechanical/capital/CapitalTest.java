@@ -30,7 +30,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * capital_blocks: the wall's connected textures follow their neighbours and positions. Ashlar placed in its default
  * state takes its place in the pattern from its position; three merlons in a row join (ends free, middle joined both
  * ways) and wear the cap only on top; three stacked arrow loops become bottom, middle and top, and lose the join when the
- * top one is broken.
+ * top one is broken. And the plan (CapitalPlan) reads whole and lays the wall's towers and gates where the drawing has them.
  */
 @EventBusSubscriber(modid = MODID)
 public final class CapitalTest {
@@ -101,6 +101,27 @@ public final class CapitalTest {
         for (int k = 0; k < 3; k++) winch.step(false);
         check(h, h.getBlockState(new BlockPos(3, 2, 14)).isAir() && h.getBlockState(new BlockPos(3, 5, 14)).getValue(CapitalBlocks.PortcullisBlock.BOTTOM),
                 "wound up, the grille should be back over y 5..7");
+
+        // the plan: read whole, the wall's towers go once round in order, and a gate stands at each of the drawing's gates
+        CapitalPlan plan = CapitalPlan.PLAN;
+        check(h, plan.level(-232, -450) == 46 && "castle".equals(plan.districtName(-232, -450)), "the inner bailey should be the castle at +46");
+        check(h, "water".equals(plan.kindName(330, 250)) && plan.level(900, 900) == -1, "the harbour basin should be water, far out outside");
+        check(h, Math.abs(plan.radiusAt(Math.PI / 2) - 561) < 3, "the wall should cross due south near 561, is " + plan.radiusAt(Math.PI / 2));
+        CapitalRing.Layout lay = CapitalRing.layout(CapitalRing.FULL_RADIUS);
+        double turn = 0;
+        for (int i = 0; i < lay.towers().size(); i++) {
+            var p = lay.towers().get(i);
+            var q = lay.towers().get((i + 1) % lay.towers().size());
+            double d = Math.atan2(q.cz(), q.cx()) - Math.atan2(p.cz(), p.cx());
+            d = Math.atan2(Math.sin(d), Math.cos(d));
+            check(h, d > 0, "tower " + i + " should come after the one before it round the ring");
+            turn += d;
+        }
+        check(h, Math.abs(turn - 2 * Math.PI) < 1e-6, "the towers should go once round");
+        var ways = CapitalRing.gateWays(CapitalRing.FULL_RADIUS);
+        check(h, ways.size() == 4, "four land gates, not " + ways.size());
+        for (CapitalPlan.Gate g : plan.gates)
+            check(h, ways.stream().anyMatch(w -> Math.hypot(w[0] - g.x(), w[1] - g.z()) < 40), "a gate should stand at the drawing's gate " + g.name());
         h.succeed();
     }
 

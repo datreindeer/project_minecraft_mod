@@ -1,6 +1,8 @@
 """Top view of the Capital (#24), drawn to scale. All coordinates are blocks, x east, y south, origin at the city centre.
-Proposal 2. Writes docs/concept/capital_map_v2.png. Run from the repo root."""
-import math, random
+Proposal 2 (approved 2026-12-04). Writes docs/concept/capital_map_v2.png, and the plan the game builds from:
+src/main/resources/data/mechanical/capital/plan.json (wall, gates, landmarks, names) and plan.png, one pixel a block,
+R = ground level over the river (255 outside the wall), G = kind of ground, B = district. Run from the repo root."""
+import math, random, json
 from PIL import Image, ImageDraw, ImageFont, ImageChops, ImageFilter
 
 X0, Y0, X1, Y1 = -980, -820, 980, 820   # mapped area in blocks
@@ -29,6 +31,14 @@ def spline(ctrl, n=24, closed=False):
 
 img = Image.new("RGB", (W, H), (122, 146, 82))
 d = ImageDraw.Draw(img)
+
+# the plan layers, drawn alongside the picture (same coordinates, 2 px a block) and halved on export
+KINDS = ["outside", "ground", "water", "quay", "street", "square", "green", "building", "pier", "bridge"]
+K = {n: i for i, n in enumerate(KINDS)}
+DISTRICTS = ["outside", "common", "castle", "noble", "scholar", "craft", "east", "harbour", "slum", "magic"]
+LEV, KND, DST = (Image.new("L", (W, H), v) for v in (255, 0, 0))
+kd = ImageDraw.Draw(KND)
+KIND_ON = True   # off while the ordinary houses (only a picture of density) are drawn
 
 # ---------------------------------------------------------------- biomes around
 def blob(poly, col):
@@ -79,6 +89,7 @@ for cx, cy in [(-330, 600), (-410, 575), (290, 640), (200, 720), (-680, 40), (-6
 
 # ---------------------------------------------------------------- ground levels inside
 d.polygon(pts(WALL), fill=(176, 160, 128))
+for layer, v in ((LEV, 0), (KND, K["ground"]), (DST, 1)): ImageDraw.Draw(layer).polygon(pts(WALL), fill=v)
 def ring(x, y, rx, ry): return [(x + rx * math.cos(k / 24 * 2 * math.pi), y + ry * math.sin(k / 24 * 2 * math.pi)) for k in range(24)]
 CASTLE = [(-420, -300), (-402, -498), (-292, -548), (-122, -542), (-52, -468), (-56, -308), (-122, -244), (-262, -244), (-372, -260)]
 INNER = [(-352, -380), (-345, -500), (-272, -524), (-160, -520), (-112, -466), (-116, -378), (-170, -362), (-290, -362)]
@@ -97,6 +108,7 @@ for h, col, poly in LEVELS:
     edge = ImageChops.subtract(m.filter(ImageFilter.MaxFilter(17)), m)
     img.paste((112, 96, 74), (0, 0), ImageChops.multiply(edge, wmask))
     img.paste(col, (0, 0), m)
+    LEV.paste(h, (0, 0), m)
 
 # ---------------------------------------------------------------- river
 RIVER = [(230, -820), (265, -700), (182, -610), (200, -540), (250, -430), (246, -300), (192, -170), (172, -40),
@@ -116,6 +128,8 @@ d.polygon(pts(BASIN), fill=(62, 108, 148), outline=(112, 96, 74), width=10)
 stroke(river, 46, (62, 108, 148))
 d.polygon(pts(BASIN), fill=(62, 108, 148))
 stroke(river, 22, (76, 124, 164))
+stroke(river, 58, K["quay"], kd); kd.polygon(pts(BASIN), fill=K["quay"], outline=K["quay"], width=10)
+stroke(river, 46, K["water"], kd); kd.polygon(pts(BASIN), fill=K["water"])
 
 occ = Image.new("L", (W, H), 0)          # where no ordinary house may stand
 od = ImageDraw.Draw(occ)
@@ -127,7 +141,7 @@ od.line(pts(WALL + WALL[:1]), fill=255, width=34 * S)
 # ---------------------------------------------------------------- streets
 def road(ctrl, width):
     l = spline(ctrl, 20)
-    stroke(l, width + 3, (112, 100, 80)); stroke(l, width, (206, 190, 156))
+    stroke(l, width + 3, (112, 100, 80)); stroke(l, width, (206, 190, 156)); stroke(l, width, K["street"], kd)
     stroke(l, width + 8, 255, od)
 
 SQUARE = (-60, 130)
@@ -164,6 +178,7 @@ def rect(x, y, w, h, col, a=0, roof=True, reserve=6):
     q = [f(-w / 2, -h / 2), f(w / 2, -h / 2), f(w / 2, h / 2), f(-w / 2, h / 2)]
     d.polygon(pts([(u + 3, v + 3) for u, v in q]), fill=(96, 84, 66))
     d.polygon(pts(q), fill=col, outline=(52, 42, 34))
+    if KIND_ON and reserve: kd.polygon(pts(q), fill=K["building"])
     if roof:
         l = (f(-w / 2, 0), f(w / 2, 0)) if w >= h else (f(0, -h / 2), f(0, h / 2))
         d.line(pts(l), fill=tuple(int(v * .6) for v in col), width=2)
@@ -174,11 +189,14 @@ def rect(x, y, w, h, col, a=0, roof=True, reserve=6):
 def circle(x, y, r, col, line=(52, 42, 34), reserve=6):
     a, b = p(x, y); R = r * S
     d.ellipse([a - R, b - R, a + R, b + R], fill=col, outline=line, width=3)
+    if KIND_ON and reserve:
+        kd.ellipse([a - R, b - R, a + R, b + R], fill=K["green" if col == GREEN else "building" if line == (52, 42, 34) else "square"])
     if reserve:
         R += reserve * S; od.ellipse([a - R, b - R, a + R, b + R], fill=255)
 
 def yard(poly, col, line=(80, 68, 52), width=5):
     d.polygon(pts(poly), fill=col); d.line(pts(poly + poly[:1]), fill=line, width=width, joint="curve")
+    kd.polygon(pts(poly), fill=K["green" if col in (GREEN, (150, 168, 96), (116, 134, 90)) else "square"])
     od.polygon(pts(poly), fill=255); od.line(pts(poly + poly[:1]), fill=255, width=20)
 
 def box(x, y, w, h): return [(x - w / 2, y - h / 2), (x + w / 2, y - h / 2), (x + w / 2, y + h / 2), (x - w / 2, y + h / 2)]
@@ -277,6 +295,7 @@ a, b = p(-425, 245)
 for rx, ry, col in ((46, 62, (156, 140, 116)), (38, 52, (120, 104, 84)), (26, 38, (208, 180, 124))):
     d.ellipse([a - rx * S, b - ry * S, a + rx * S, b + ry * S], fill=col, outline=(60, 48, 36), width=3)
 od.ellipse([a - 54 * S, b - 70 * S, a + 54 * S, b + 70 * S], fill=255); lab(-425, 245, 18)
+kd.ellipse([a - 46 * S, b - 62 * S, a + 46 * S, b + 62 * S], fill=K["building"]); kd.ellipse([a - 26 * S, b - 38 * S, a + 26 * S, b + 38 * S], fill=K["square"])
 # eastern crafts market
 yard(spline([(285, -75), (345, -95), (392, -58), (365, -10), (295, -18)], 10, True), (216, 204, 174)); stalls(338, -52, 32, 24, 10); lab(338, -52, 19)
 # inns, barracks, prison, stables
@@ -289,6 +308,7 @@ yard(box(-515, 172, 54, 44), (170, 148, 104)); rect(-515, 160, 46, 16, (110, 84,
 # small squares with wells
 for x, y in [(-455, -170), (-300, -160), (55, -115), (-430, 405), (-170, 405), (300, -125), (470, 235), (90, 235), (390, -480), (-60, -150)]:
     circle(x, y, 15, (214, 202, 172), (112, 100, 80), 4); circle(x, y, 4.5, (80, 120, 160), (60, 50, 40), 0)
+    kd.ellipse([*p(x - 4.5, y - 4.5), *p(x + 4.5, y + 4.5)], fill=K["building"])
 # harbour: warehouses, quays, piers, cranes, boats, travel dock
 for x, y, a in [(140, 290, .8), (178, 325, .7), (118, 245, 1.0), (495, 235, 1.3), (480, 160, .9), (265, 375, .3), (205, 355, .5), (300, 130, -.1), (420, 115, .4)]:
     rect(x, y, 42, 22, (112, 86, 62), a)
@@ -299,7 +319,7 @@ def boat(x, y, a, L=26):
     d.polygon(pts([f(-L / 2, -4), f(L / 4, -5), f(L / 2, 0), f(L / 4, 5), f(-L / 2, 4)]), fill=(104, 70, 44), outline=(40, 28, 18))
     d.line(pts([f(0, -7), f(0, 7)]), fill=(236, 230, 214), width=5)
 for x0, y0, x1, y1 in [(466, 250, 398, 243), (456, 305, 392, 288), (410, 355, 368, 318), (392, 160, 366, 205), (282, 122, 285, 160), (190, 240, 235, 232), (232, 295, 268, 262)]:
-    d.line(pts([(x0, y0), (x1, y1)]), fill=WOOD, width=7 * S)
+    d.line(pts([(x0, y0), (x1, y1)]), fill=WOOD, width=7 * S); kd.line(pts([(x0, y0), (x1, y1)]), fill=K["pier"], width=7 * S)
     boat((x0 + x1) / 2 + 8, (y0 + y1) / 2 + 16, math.atan2(y1 - y0, x1 - x0))
 boat(335, 215, 1.1, 48); boat(222, -230, 1.7, 22); boat(505, 590, 1.1, 24); boat(345, 262, .9, 34)
 for x, y in [(476, 278), (200, 262), (428, 160)]: circle(x, y, 6, (70, 52, 36), reserve=3)
@@ -314,6 +334,8 @@ stalls(-122, 640, 24, 16, 6); lab(-122, 640, 26)
 # bridges (stone arches)
 def bridge(x, y, a, L=74, w=14):
     rect(x, y, L, w, (168, 162, 150), a, False, 0)
+    c, s = math.cos(a), math.sin(a)
+    kd.polygon(pts([(x + u * c - v * s, y + u * s + v * c) for u, v in ((-L / 2, -w / 2), (L / 2, -w / 2), (L / 2, w / 2), (-L / 2, w / 2))]), fill=K["bridge"])
     c, s = math.cos(a), math.sin(a)
     for u in (-L / 4, 0, L / 4): circle(x + u * c, y + u * s, 3, (130, 124, 114), reserve=0)
 bridge(183, 55, -.3); bridge(192, -170, -.38, 72, 12); bridge(246, -300, .05, 72, 12); bridge(367, 406, .08, 80, 11)
@@ -344,6 +366,7 @@ QUARTERS = [  # polygon, count, size range, roof colours, spacing
     (SLUM, 240, (7, 11), [(112, 92, 68), (96, 82, 62), (128, 104, 76), (84, 74, 60)], 1),
     (WALL, 900, (10, 18), [(168, 84, 60), (146, 70, 52), (186, 112, 72), (132, 76, 62)], 2),
 ]
+KIND_ON = False
 for poly, count, (lo, hi), cols, gap in QUARTERS:
     made = 0
     for _ in range(40000):
@@ -462,3 +485,31 @@ for k in range(5): d.line([(W + 40 + k * 14, y + 18), (W + 48 + k * 14, y + 18)]
 line("kloaker / gångar under jord", font(27), 46, 128)
 out.save("docs/concept/capital_map_v2.png")
 print(out.size, "area", round(area), "side", round(area ** .5), "span", span, "wall", round(length))
+
+# ---------------------------------------------------------------- the plan the game builds from
+for name, poly in reversed([("castle", CASTLE), ("magic", ring(-470, 8, 88, 82)), ("noble", NOBLE), ("scholar", SCHOLAR),
+                            ("craft", CRAFT), ("east", EAST), ("harbour", HARBOUR), ("slum", SLUM)]):   # first listed wins
+    m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).polygon(pts(poly), fill=255)
+    DST.paste(DISTRICTS.index(name), (0, 0), ImageChops.multiply(m, wmask))
+PAD = 24   # the towers and the wall's foot stand outside the line
+bx0, bz0 = min(x for x, _ in WALL) - PAD, min(y for _, y in WALL) - PAD
+bx1, bz1 = max(x for x, _ in WALL) + PAD, max(y for _, y in WALL) + PAD
+box_px = (*map(int, p(bx0, bz0)), *map(int, p(bx1, bz1)))
+size = (bx1 - bx0, bz1 - bz0)
+KND = Image.composite(KND, Image.new("L", (W, H), 0), wmask)   # the city's ground ends at the wall line
+lay = [l.crop(box_px).resize(size, Image.NEAREST) for l in (LEV, KND, DST)]   # NEAREST at half takes each block's second pixel
+outside = lay[1].point(lambda v: 255 if v == 0 else 0)
+lay[0].paste(255, (0, 0), outside); lay[2].paste(0, (0, 0), outside)
+Image.merge("RGB", lay).save("src/main/resources/data/mechanical/capital/plan.png")
+widx = {q: i for i, q in enumerate(WALL)}
+json.dump({
+    "about": "The Capital's plan from scripts/gen_capital_map.py, blocks from the city's middle, x east, z south. plan.png: one pixel a block "
+             "from (x0, z0); R ground level over the river (255 outside the wall), G an index into kinds, B an index into districts.",
+    "x0": bx0, "z0": bz0, "width": size[0], "height": size[1],
+    "wall": [list(q) for q in WALL],
+    "gates": [{"name": n, "x": x, "z": y, "at": widx[(x, y)]} for n, (x, y) in GATES.items()],
+    "water_gates": [[widx[a], widx[b]] for a, b in WATER],
+    "levels": sorted({h for h, _, _ in LEVELS} | {0}),
+    "kinds": KINDS, "districts": DISTRICTS,
+    "landmarks": [{"n": n, "name": LEG[n - 1], "x": round(x), "z": round(y)} for x, y, n in labels],
+}, open("src/main/resources/data/mechanical/capital/plan.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
