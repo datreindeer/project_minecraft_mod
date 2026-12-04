@@ -454,6 +454,7 @@ const map = (() => {
 
     grid(bx0, bz0, bx1, bz1);
     spawnGround();
+    capitalGround();
     villages();
     territories();
     landmarks();
@@ -543,6 +544,22 @@ const map = (() => {
     ctx.restore();
   }
 
+  /* The Capital inside its wall line (its mark's "wall": x, z, ...): a see-through blue wash under a gold edge, its emblem's colours. */
+  function capitalGround() {
+    ctx.save();
+    blockSpace();
+    for (const l of (mapData.landmarks || []).filter(m => m.wall)) {
+      const p = new Path2D();
+      for (let i = 0; i < l.wall.length; i += 2) p.lineTo(l.wall[i] + .5, l.wall[i + 1] + .5);
+      p.closePath();
+      ctx.globalAlpha = .25; ctx.fillStyle = "#2e4494"; ctx.fill(p);
+      ctx.globalAlpha = 1; ctx.lineJoin = "round";
+      ctx.strokeStyle = HALO; ctx.lineWidth = 5 / s; ctx.stroke(p);
+      ctx.strokeStyle = "#e8be4a"; ctx.lineWidth = 2.5 / s; ctx.stroke(p);
+    }
+    ctx.restore();
+  }
+
   /* Landmarks: the world spawn's ruin, an old oak, a waystone with its glowing rune, a tribe's hide tent. Each is drawn in a 24x24 box round its spot. */
   const MARKS = {
     world_spawn: { name: "World Spawn", plural: "World Spawn", parts: [
@@ -557,6 +574,12 @@ const map = (() => {
       ["M-4.6 -3.6 L-4.6 -7.6 L-2.3 -5.4 L0 -8.4 L2.3 -5.4 L4.6 -7.6 L4.6 -3.6 Z", "#fae080"],
       ["M-4.4 -2.4 L-2.6 -2.4 L-2.6 -1.4 L-0.9 -1.4 L-0.9 -2.4 L0.9 -2.4 L0.9 -1.4 L2.6 -1.4 L2.6 -2.4 L4.4 -2.4 L4.4 0.4 L3 0.4 L3 8.6 L-3 8.6 L-3 0.4 L-4.4 0.4 Z", "#c4922c"],
       ["M-1.4 8.6 L-1.4 5.6 C-1.4 4.2 1.4 4.2 1.4 5.6 L1.4 8.6 Z", "#0e0c16"]] },
+    ...Object.fromEntries(["South", "East", "West", "North"].map(side => ["capital_" + side.toLowerCase() + "_gate", { name: `Capital ${side} Gate`, plural: `Capital ${side} Gate`, parts: [
+      ["M-11 12 L-11 -8 L-6 -8 L-6 -4 L6 -4 L6 -8 L11 -8 L11 12 Z", "#e8be4a"],
+      ["M-9.5 10.5 L-9.5 -6.5 L-7.5 -6.5 L-7.5 -2.5 L7.5 -2.5 L7.5 -6.5 L9.5 -6.5 L9.5 10.5 Z", "#2e4494"],
+      ["M-11 -8 L-11 -11 L-9.5 -11 L-9.5 -9.5 L-7.5 -9.5 L-7.5 -11 L-6 -11 L-6 -8 Z M6 -8 L6 -11 L7.5 -11 L7.5 -9.5 L9.5 -9.5 L9.5 -11 L11 -11 L11 -8 Z", "#fae080"],
+      ["M-4 10.5 L-4 3 C-4 -1.5 4 -1.5 4 3 L4 10.5 Z", "#0e0c16"],
+      ["M-2.2 10.5 L-2.2 1.2 L-1.4 0.9 L-1.4 10.5 Z M1.4 10.5 L1.4 0.9 L2.2 1.2 L2.2 10.5 Z M-4 5.5 L4 5.5 L4 6.3 L-4 6.3 Z", "#c4922c"]] }])),
     ancient_oak: { name: "Ancient Oak", plural: "Ancient Oaks", parts: [
       ["M-2.5 11 L-1.8 2 L-6 -1 L-4 -2 L-1 0 L1 0 L4 -2 L6 -1 L1.8 2 L2.5 11 L6 12 L-6 12 Z", "#8a6238"],
       ["M-5 3 C-10 4 -13 -1 -10 -4 C-12 -8 -7 -11 -4 -9 C-3 -13 4 -13 5 -9 C9 -11 13 -7 10 -4 C13 0 9 4 5 2 C3 4 -3 4 -5 3 Z", "#5f9a48"],
@@ -766,7 +789,7 @@ const map = (() => {
   function renderLegend() {
     const list = mapData.tribes || [], vs = mapData.villages || [];
     const npc = mapData.tribeVillages || [];
-    const found = Object.keys(MARKS).filter(k => k !== "tribe_village").map(k => [k, (mapData.landmarks || []).filter(l => l.kind === k).length]).filter(([, n]) => n);
+    const found = Object.keys(MARKS).filter(k => k !== "tribe_village" && !k.endsWith("_gate")).map(k => [k, (mapData.landmarks || []).filter(l => l.kind === k).length]).filter(([, n]) => n);
     $("legend").hidden = !list.length && !vs.length && !found.length && !npc.length;
     setHTML($("legend"), list.map(t => {
       const n = (data.tribes.find(d => d.id === t.id) || {}).chunks;

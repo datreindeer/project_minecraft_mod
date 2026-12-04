@@ -76,7 +76,8 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
 
     record Fire(int x, int z, String kind, int colour) {}
 
-    record Place(String kind, int x, int z) {}
+    /** {@code wall} is the Capital's wall line (x, z, x, z, ...), null for every other place. */
+    record Place(String kind, int x, int z, int[] wall) {}
 
     /** A named island or region (map.Areas) the viewer's tribe has been to. */
     record Area(String name, boolean island, int x, int z) {}
@@ -105,7 +106,8 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
         List<Place> places = new ArrayList<>();
         for (JsonElement e : array(o, "landmarks")) {
             JsonObject p = e.getAsJsonObject();
-            places.add(new Place(p.get("kind").getAsString(), p.get("x").getAsInt(), p.get("z").getAsInt()));
+            int[] wall = p.has("wall") ? p.getAsJsonArray("wall").asList().stream().mapToInt(JsonElement::getAsInt).toArray() : null;
+            places.add(new Place(p.get("kind").getAsString(), p.get("x").getAsInt(), p.get("z").getAsInt(), wall));
         }
         // the World Spawn ground: the 3 x 3 chunks round the monument's chunk, drawn under every other land
         for (Place p : places)

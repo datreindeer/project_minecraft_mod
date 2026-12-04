@@ -134,6 +134,14 @@ final class MapArt {
                 {"M-4.6 -3.6 L-4.6 -7.6 L-2.3 -5.4 L0 -8.4 L2.3 -5.4 L4.6 -7.6 L4.6 -3.6 Z", "fae080"},
                 {"M-4.4 -2.4 L-2.6 -2.4 L-2.6 -1.4 L-0.9 -1.4 L-0.9 -2.4 L0.9 -2.4 L0.9 -1.4 L2.6 -1.4 L2.6 -2.4 L4.4 -2.4 L4.4 0.4 L3 0.4 L3 8.6 L-3 8.6 L-3 0.4 L-4.4 0.4 Z", "c4922c"},
                 {"M-1.4 8.6 L-1.4 5.6 C-1.4 4.2 1.4 4.2 1.4 5.6 L1.4 8.6 Z", "0e0c16"}});
+        // a Capital gate: a blue gatehouse edged in gold, its gate shut behind the portcullis; one picture for all four
+        for (String side : new String[] {"south", "east", "west", "north"})
+            shapes("capital_" + side + "_gate", new String[][] {
+                    {"M-11 12 L-11 -8 L-6 -8 L-6 -4 L6 -4 L6 -8 L11 -8 L11 12 Z", "e8be4a"},
+                    {"M-9.5 10.5 L-9.5 -6.5 L-7.5 -6.5 L-7.5 -2.5 L7.5 -2.5 L7.5 -6.5 L9.5 -6.5 L9.5 10.5 Z", "2e4494"},
+                    {"M-11 -8 L-11 -11 L-9.5 -11 L-9.5 -9.5 L-7.5 -9.5 L-7.5 -11 L-6 -11 L-6 -8 Z M6 -8 L6 -11 L7.5 -11 L7.5 -9.5 L9.5 -9.5 L9.5 -11 L11 -11 L11 -8 Z", "fae080"},
+                    {"M-4 10.5 L-4 3 C-4 -1.5 4 -1.5 4 3 L4 10.5 Z", "0e0c16"},
+                    {"M-2.2 10.5 L-2.2 1.2 L-1.4 0.9 L-1.4 10.5 Z M1.4 10.5 L1.4 0.9 L2.2 1.2 L2.2 10.5 Z M-4 5.5 L4 5.5 L4 6.3 L-4 6.3 Z", "c4922c"}});
         shapes("tribe_village", new String[][] {
                 {"M-11 10 L0 -9 L11 10 Z", "c9955c"},
                 {"M-4 10 L0 1 L4 10 Z", "3b2a1c"},
