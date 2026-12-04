@@ -247,9 +247,7 @@ final class RoadNetwork {
         }
         ahead(wanted.stream().filter(w -> !spreads.get(w.getKey()).found.containsKey(w.getValue().pack())).toList(),
                 w -> place(w.getKey(), w.getValue()));
-        // what stands inside the Capital's walls is reached through its gates, not by a road of its own
-        return wanted.stream().flatMap(w -> place(w.getKey(), w.getValue()).map(p -> Map.entry(w.getValue(), p)).stream())
-                .filter(e -> !nearCapital(e.getValue().x, e.getValue().z, 32)).toList();
+        return wanted.stream().flatMap(w -> place(w.getKey(), w.getValue()).map(p -> Map.entry(w.getValue(), p)).stream()).toList();
     }
 
     private Optional<Place> place(int index, ChunkPos p) {
@@ -279,7 +277,8 @@ final class RoadNetwork {
             StructureStart start = sel.structure().value().generate(sel.structure(), world.dimension, world.access, world.gen,
                     world.gen.getBiomeSource(), world.rs.createClimateSampler(SamplerContext.EMPTY_UNCACHED), world.rs, world.templates, seed, p, 0,
                     world.heights, sel.structure().value().biomes()::contains);
-            if (start.isValid()) {
+            // as StructureCapitalMixin does in the world, also for a network of another seed (the map tool)
+            if (start.isValid() && clearOfCapital(capital(), start)) {
                 if (!sel.structure().is(CONNECTED)) return Optional.empty();
                 long id = Trails.mix(p.pack() * 31 + index);
                 var first = start.getPieces().getFirst();
@@ -361,6 +360,16 @@ final class RoadNetwork {
         return Math.hypot(dx, dz) < com.mechanical.capital.CapitalRing.FULL_RADIUS * com.mechanical.capital.CapitalRing.radiusAt(Math.atan2(dz, dx)) + margin;
     }
 
+    /** No town stands nearer the Capital's outline than this, nor anything else nearer than CAPITAL_CLEAR: none inside, none cut by the wall. */
+    static final int TOWN_CLEAR = 500, CAPITAL_CLEAR = 64;
+
+    static boolean clearOfCapital(Place c, StructureStart start) {
+        BoundingBox b = start.getBoundingBox();
+        // the box's point nearest the middle: the outline is near round, so about its point nearest the wall too
+        return !inCapital(c, Math.clamp(c.x, b.minX(), b.maxX()), Math.clamp(c.z, b.minZ(), b.maxZ()),
+                start.getStructure() instanceof MedievalTownStructure ? TOWN_CLEAR : CAPITAL_CLEAR);
+    }
+
     private Place findCapital() {
         long seed = world.state.getLevelSeed(), h = Trails.mix(seed * 31 + 0xCA9174L);
         double a0 = (h & 0xFFFF) / 65536.0 * 2 * Math.PI;
@@ -391,7 +400,7 @@ final class RoadNetwork {
         if (best == null) best = new int[] {(int) (Math.cos(a0) * 5000), (int) (Math.sin(a0) * 5000)};
         List<Port> ports = new ArrayList<>();
         for (int[] g : com.mechanical.capital.CapitalRing.gateWays(com.mechanical.capital.CapitalRing.FULL_RADIUS)) {
-            int x = best[0] + g[0], z = best[1] + g[1];
+            int x = best[0] + g[0] + g[2] * com.mechanical.capital.CapitalRing.ROAD_ON, z = best[1] + g[1] + g[3] * com.mechanical.capital.CapitalRing.ROAD_ON;
             ports.add(new Port(x, z, g[2], g[3], Math.max(walk(x, z), world.gen.getSeaLevel())));
         }
         return new Place(Trails.mix(seed * 31 + 24), "capital", Kind.CAPITAL, best[0], best[1], List.copyOf(ports), null, CAPITAL_REACH, null);
@@ -425,7 +434,7 @@ final class RoadNetwork {
         slots.sort(Comparator.comparingDouble(Slot::away));
         for (Slot s : slots) {
             Optional<Place> p = place(s.spread, s.chunk);
-            if (p.isPresent() && p.get().kind == Kind.TOWN && !nearCapital(p.get().x, p.get().z, 200)) return p;
+            if (p.isPresent() && p.get().kind == Kind.TOWN) return p;
         }
         // no town: a crossroads on dry, fairly level ground, as near a seeded spot in the square as can be (not its
         // middle: on open land the crossroads would stand in a lattice and the roads between them run as a grid)
