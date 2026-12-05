@@ -19,7 +19,7 @@ import com.mechanical.capital.CapitalBlocks.Paving;
  * out and filled. Where a terrace stands over its neighbour (or over the river) its edge is a retaining wall of ashlar
  * under a coping; nowhere else, since the plan's levels are flat terraces. Streets, squares and quays are paved
  * ({@link #paving}): fan setts on the main streets, cobbles on the rest, flagstones on squares (inside a cobbled band) and
- * quays, with a flush coping kerb where they meet grass.
+ * quays, with a flush coping kerb where a straight edge meets grass; slanting edges thin out into the grass in mossy stones.
  */
 final class CapitalGround {
     static final int BED = 5;
@@ -82,6 +82,23 @@ final class CapitalGround {
             }
     }
 
+    private static boolean edgeKind(int k) {
+        return k == GROUND || k == GREEN || k == BUILDING;
+    }
+
+    /** Whether the paved column at (i, j) of k lies on a straight edge running along x or z for two blocks each way. */
+    private static boolean straight(int[][] k, int i, int j) {
+        for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            if (!edgeKind(k[i + d[0]][j + d[1]])) continue;
+            int px = d[1], pz = d[0]; // along the edge
+            boolean run = true;
+            for (int t = -2; t <= 2 && run; t++)
+                run = !edgeKind(k[i + px * t][j + pz * t]) && edgeKind(k[i + px * t + d[0]][j + pz * t + d[1]]);
+            if (run) return true;
+        }
+        return false;
+    }
+
     private static boolean unpaved(int k) {
         return k == GROUND || k == GREEN || k == BUILDING || k == WATER;
     }
@@ -107,7 +124,14 @@ final class CapitalGround {
                     kerb |= kk == GROUND || kk == GREEN || kk == BUILDING;
                 }
                 if (kerb) {
-                    out[u][v] = CapitalBlocks.COPING.get().defaultBlockState();
+                    if (straight(k, i, j)) {
+                        out[u][v] = CapitalBlocks.COPING.get().defaultBlockState();
+                        continue;
+                    }
+                    // a slanting or broken edge has no kerb: mossy stones thinning out into the grass, not a stair of coping
+                    if (FINE.get((bx + u) / 2.0, (bz + v) / 2.0) < -0.15) continue;
+                    Paving ek = kind == MAIN ? Paving.FAN : kind == QUAY ? Paving.FLAG : Paving.COBBLE;
+                    out[u][v] = CapitalBlocks.paving(ek, 2, at.set(bx + u, 0, bz + v));
                     continue;
                 }
                 double dist = R + 1;

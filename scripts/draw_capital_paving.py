@@ -12,6 +12,8 @@ from PIL import Image
 N = 128
 MORTAR = (58, 56, 60)
 STONES = [(128, 128, 132), (116, 117, 122), (138, 136, 134), (106, 107, 112), (124, 121, 116), (146, 145, 146), (112, 110, 106)]
+# the fan's small setts in a narrower range: at a distance the full range flickers
+FAN_STONES = [tuple(int(124 + (c - 124) * 0.5) for c in s) for s in STONES]
 
 
 def wrapd(ax, ay, bx, by):
@@ -94,8 +96,8 @@ def fan(seed, w=32, stone=5.0):
                 continue
             sk = (key, ring, ai)
             if sk not in cols:
-                cols[sk] = random.Random(hash(sk) ^ seed).choice(STONES)
-            f = 1.0 + 0.10 * (0.5 - radial / stone) + 0.06 * (0.5 - along)
+                cols[sk] = random.Random(hash(sk) ^ seed).choice(FAN_STONES)
+            f = 1.0 + 0.06 * (0.5 - radial / stone) + 0.04 * (0.5 - along)
             px[x, y] = shade(cols[sk], f, rnd)
     return img
 
@@ -110,7 +112,7 @@ def tint(img, mode, seed):
             c = p[x, y]
             joint = abs(c[0] - MORTAR[0]) < 12 and abs(c[2] - MORTAR[2]) < 12
             if mode == "worn":
-                p[x, y] = tuple(min(255, int(v * 1.03 + 2)) for v in c) if not joint else tuple(int(v * 1.12) for v in c)
+                p[x, y] = tuple(min(255, int((v * 1.08 + 5) * 0.8 + 132 * 0.2)) for v in c) if not joint else tuple(int(v * 1.25) for v in c)  # polished: lighter, evener, joints filled with dust
             elif mode == "moss":
                 if joint and rnd.random() < 0.75:
                     p[x, y] = rnd.choice([(62, 86, 40), (74, 98, 46), (54, 74, 36)])
