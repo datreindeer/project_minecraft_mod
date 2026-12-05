@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "mechanical:block/capital/capital_paving_fan_mossy",
+    "particle": "mechanical:block/capital/capital_paving_fan_mossy"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            8,
+            10,
+            10,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            8,
+            10,
+            10,
+            12
+          ],
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            8,
+            10,
+            10,
+            11
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            8,
+            10,
+            10,
+            11
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            8,
+            10,
+            10,
+            11
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            8,
+            10,
+            10,
+            11
+          ],
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

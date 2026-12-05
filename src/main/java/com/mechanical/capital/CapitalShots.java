@@ -326,15 +326,27 @@ public final class CapitalShots {
     /** The streets (ringquick): low, at a walker's eye, over a main street, the parade, a lane, the great square and a gate's way in. */
     private static List<Object[]> streetViews(CapitalRing.Ring r) {
         var b = r.self();
-        // name, eye x, z, height over the ground, target x, z, height (plan coordinates: from the city's middle)
-        double[][] at = {{5, 478, 3, -3, 400, 1}, {-205, -122, 3, -185, -225, 1}, {-112, 346, 2.6, -200, 360, 1},
-                {-30, 140, 3, -115, 100, 0}, {6, 495, 4, 10, 562, 6}, {70, 430, 40, 0, 500, 0}};
-        String[] names = {"street_main", "street_parade", "street_lane", "street_square", "street_gate", "street_high"};
+        // the ways up between terraces (CapitalWays): a main street's ramp from below and above, an ordinary stairway, a
+        // stair over a 10 block rise, a square's stair, and the parade's ramp from high to the side
+        List<CapitalWays.Way> ways = CapitalWays.WAYS.ways;
+        CapitalWays.Way ramp = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.RAMP && w.width() < 30).max(java.util.Comparator.comparingInt(w -> w.high() - w.low())).orElseThrow();
+        CapitalWays.Way parade = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.RAMP && w.width() >= 30).findFirst().orElseThrow();
+        CapitalWays.Way stair = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.STAIR && w.high() - w.low() == 8).findFirst().orElseThrow();
+        CapitalWays.Way big = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.STAIR && w.high() - w.low() == 10).findFirst().orElseThrow();
+        CapitalWays.Way square = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.SQUARE).findFirst().orElseThrow();
+        // name, way, eye q, c, height over the plan's ground, target q, c, height
+        Object[][] at = {{"way_ramp_up", ramp, ramp.qa() - 7.0, 1.0, 1.7, ramp.qb() + 4.0, 0.0, 1.0},
+                {"way_ramp_down", ramp, ramp.qb() + 7.0, ramp.width() / 2 - 2, 1.7, ramp.qa() - 4.0, 0.0, 0.0},
+                {"way_stair", stair, stair.qa() - 6.0, 1.0, 1.7, stair.qb() + 3.0, 0.0, 1.0},
+                {"way_stair_big", big, big.qa() - 14.0, -big.width() / 2 - 4, 3.0, (big.qa() + big.qb()) / 2.0, 0.0, -3.0},
+                {"way_square", square, square.qa() - 12.0, 5.0, 2.0, square.qb() + 2.0, 0.0, 1.0},
+                {"way_parade", parade, parade.qa() - 20.0, parade.width() / 2 + 18, 16.0, (parade.qa() + parade.qb()) / 2.0, 0.0, -4.0}};
         List<Object[]> list = new ArrayList<>();
-        for (int i = 0; i < at.length; i++) {
-            double[] a = at[i];
-            list.add(new Object[] {names[i], new Vec3(cx0 + a[0] + 0.5, b.ground((int) a[0], (int) a[1]) + a[2], cz0 + a[1] + 0.5),
-                    new Vec3(cx0 + a[3] + 0.5, b.ground((int) a[3], (int) a[4]) + a[5], cz0 + a[4] + 0.5)});
+        for (Object[] a : at) {
+            CapitalWays.Way w = (CapitalWays.Way) a[1];
+            double[] e = w.point(num(a[2]), num(a[3])), t = w.point(num(a[5]), num(a[6]));
+            list.add(new Object[] {a[0], new Vec3(cx0 + e[0] + 0.5, b.ground((int) Math.round(e[0]), (int) Math.round(e[1])) + num(a[4]), cz0 + e[1] + 0.5),
+                    new Vec3(cx0 + t[0] + 0.5, b.ground((int) Math.round(t[0]), (int) Math.round(t[1])) + num(a[7]), cz0 + t[1] + 0.5)});
         }
         return list;
     }

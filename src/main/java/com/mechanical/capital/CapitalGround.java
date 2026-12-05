@@ -1,6 +1,7 @@
 package com.mechanical.capital;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -20,6 +21,8 @@ import com.mechanical.capital.CapitalBlocks.Paving;
  * under a coping; nowhere else, since the plan's levels are flat terraces. Streets, squares and quays are paved
  * ({@link #paving}): fan setts on the main streets, cobbles on the rest, flagstones on squares (inside a cobbled band) and
  * quays, with a flush coping kerb where a straight edge meets grass; slanting edges thin out into the grass in mossy stones.
+ * Where a street or square crosses a terrace edge, its columns follow the way up laid there ({@link CapitalWays}): a ramp
+ * or stair floor between side walls, which take the terrace edges' ashlar and coping.
  */
 final class CapitalGround {
     static final int BED = 5;
@@ -47,6 +50,8 @@ final class CapitalGround {
         int[][] floor = new int[18][18];
         byte[][] what = new byte[18][18];
         BlockState[][] pave = paving(bx, bz);
+        CapitalWays.Col[][] way = new CapitalWays.Col[18][18];
+        boolean[][] parapetSlab = new boolean[18][18];
         for (int u = 0; u < 18; u++)
             for (int v = 0; v < 18; v++) {
                 int lx = bx + u - centre.getX(), lz = bz + v - centre.getZ();
@@ -54,10 +59,19 @@ final class CapitalGround {
                 if (p == null) continue;
                 floor[u][v] = ring.ground(lx, lz) - 1;
                 what[u][v] = (byte) (CapitalRing.planWet(p) ? 2 : 1);
+                CapitalWays.Col w = what[u][v] == 1 ? CapitalWays.WAYS.at(p[0], p[1]) : null;
+                if (w == null) continue;
+                way[u][v] = w;
+                int r = base + (w.y2() >> 1);
+                if (w.type() != CapitalWays.WALL) floor[u][v] = r;
+                else if (floor[u][v] < r) { // a side wall stands a parapet over the way's floor (a half more over a slab), else is coped flush with the terrace
+                    floor[u][v] = r + 1;
+                    parapetSlab[u][v] = (w.y2() & 1) == 1;
+                }
             }
         BlockState ashlar = CapitalBlocks.ASHLAR.get().defaultBlockState(), grass = Blocks.GRASS_BLOCK.defaultBlockState(), coping = CapitalBlocks.COPING.get().defaultBlockState();
         BlockState dirt = Blocks.DIRT.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
-        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(), at = new BlockPos.MutableBlockPos();
         // a chunk being generated keeps only its _WG heightmaps up to date as blocks change, a loaded one the others
         boolean live = level.getChunk(c.x(), c.z()) instanceof LevelChunk;
         Heightmap.Types floorMap = live ? Heightmap.Types.OCEAN_FLOOR : Heightmap.Types.OCEAN_FLOOR_WG, skyMap = live ? Heightmap.Types.WORLD_SURFACE : Heightmap.Types.WORLD_SURFACE_WG;
@@ -70,16 +84,30 @@ final class CapitalGround {
                 int low = s;
                 if (!wet) for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
                     if (what[u + d[0]][v + d[1]] != 0) low = Math.min(low, floor[u + d[0]][v + d[1]]);
-                boolean edge = low < s;
+                CapitalWays.Col w = way[u][v];
+                boolean edge = w != null ? w.type() == CapitalWays.WALL : low < s;
                 int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
                 for (int y = sky; y > s; y--) if (!level.getBlockState(p.set(X, y, Z)).isAir()) level.setBlock(p, air, Block.UPDATE_CLIENTS);
                 // filled up from the old top, or three under a cut so no cave opens beneath it
                 for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), dirt, Block.UPDATE_CLIENTS);
-                BlockState cap = wet ? Blocks.GRAVEL.defaultBlockState() : edge ? coping : pave[u][v] != null ? pave[u][v] : grass;
+                BlockState cap = wet ? Blocks.GRAVEL.defaultBlockState() : edge ? coping : w != null ? wayTop(w, X, Z, false, at) : pave[u][v] != null ? pave[u][v] : grass;
                 level.setBlock(p.set(X, s, Z), cap, Block.UPDATE_CLIENTS);
+                if (w != null && w.type() == CapitalWays.FLOOR && (w.y2() & 1) == 1) level.setBlock(p.set(X, s + 1, Z), wayTop(w, X, Z, true, at), Block.UPDATE_CLIENTS);
+                if (parapetSlab[u][v]) level.setBlock(p.set(X, s + 1, Z), CapitalBlocks.COPING_SLAB.get().defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (edge) for (int y = low + 1; y < s; y++) level.setBlock(p.set(X, y, Z), AshlarBlock.at(ashlar, p.set(X, y, Z)), Block.UPDATE_CLIENTS);
                 if (wet) for (int y = s + 1; y < base; y++) level.setBlock(p.set(X, y, Z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
+    }
+
+    /** The top of way column w at world x, z: a stair facing up the way, else its paving (the slab over it at an odd half). */
+    private static BlockState wayTop(CapitalWays.Col w, int x, int z, boolean slab, BlockPos.MutableBlockPos at) {
+        if (w.type() == CapitalWays.RISER) {
+            Direction up = w.ax() > 0 ? Direction.EAST : w.ax() < 0 ? Direction.WEST : w.az() > 0 ? Direction.SOUTH : Direction.NORTH;
+            return CapitalWall.stairs(CapitalBlocks.COPING_STAIRS.get().defaultBlockState(), up, false);
+        }
+        Paving k = w.kind() == CapitalWays.Kind.RAMP ? Paving.FAN : w.kind() == CapitalWays.Kind.STAIR ? Paving.COBBLE : Paving.FLAG;
+        int wear = wear(x, z, w.in(), 0, w.kind() == CapitalWays.Kind.SQUARE ? 0.5 : 0.8);
+        return slab ? CapitalBlocks.fanSlab(wear, at.set(x, 0, z)) : CapitalBlocks.paving(k, wear, at.set(x, 0, z));
     }
 
     private static boolean edgeKind(int k) {
@@ -155,10 +183,14 @@ final class CapitalGround {
      * {@code traffic}), plain elsewhere. The variants share their stones, so the patches meet without a seam.
      */
     static BlockState paving(Paving k, int x, int z, double dist, double quiet, double traffic, BlockPos.MutableBlockPos at) {
+        return CapitalBlocks.paving(k, wear(x, z, dist, quiet, traffic), at.set(x, 0, z));
+    }
+
+    /** The wear (0 plain, 1 worn, 2 mossy) {@link #paving} gives. */
+    static int wear(int x, int z, double dist, double quiet, double traffic) {
         double fine = FINE.get(x / 3.0, z / 3.0) * 0.25;
         double moss = MOSS.get(x / 7.0, z / 7.0) + fine + quiet * 1.6;
         double worn = WORN.get(x / 12.0, z / 12.0) + fine + traffic * Math.clamp((dist - 1.5) / 4, 0, 1);
-        int w = moss > 0.8 ? 2 : worn > 0.6 ? 1 : 0;
-        return CapitalBlocks.paving(k, w, at.set(x, 0, z));
+        return moss > 0.8 ? 2 : worn > 0.6 ? 1 : 0;
     }
 }

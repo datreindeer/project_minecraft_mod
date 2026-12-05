@@ -121,6 +121,15 @@ public final class CapitalBlocks {
         return PavingBlock.at(PAVING.get(k.ordinal()).get(w).get().defaultBlockState(), pos);
     }
 
+    /** Fan sett slabs (plain, worn, mossy) for the main streets' ramps between terraces, set like the paving so the stones run on. */
+    public static final List<DeferredBlock<PavingSlabBlock>> FAN_SLABS = java.util.stream.Stream.of("", "_worn", "_mossy")
+            .map(v -> block("capital_paving_fan" + v + "_slab", PavingSlabBlock::new, stone())).toList();
+
+    /** A bottom fan sett slab of wear w (0 plain, 1 worn, 2 mossy), set for where it lies. */
+    public static BlockState fanSlab(int w, BlockPos pos) {
+        return PavingBlock.at(FAN_SLABS.get(w).get().defaultBlockState(), pos);
+    }
+
     public static void init() {} // loads the class, so the blocks are registered in time
 
     /**
@@ -215,6 +224,32 @@ public final class CapitalBlocks {
         protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
             super.onPlace(state, level, pos, oldState, movedByPiston);
             BlockState right = at(state, pos);
+            if (right != state) level.setBlock(pos, right, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** A paving slab: its top shows its part of the paving's 8 x 8 block picture, like {@link PavingBlock}. */
+    public static class PavingSlabBlock extends SlabBlock {
+        public PavingSlabBlock(Properties p) {
+            super(p);
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(PavingBlock.PX, PavingBlock.PZ);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            BlockState s = super.getStateForPlacement(context);
+            return s == null ? null : PavingBlock.at(s, context.getClickedPos());
+        }
+
+        @Override
+        protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+            super.onPlace(state, level, pos, oldState, movedByPiston);
+            BlockState right = PavingBlock.at(state, pos);
             if (right != state) level.setBlock(pos, right, Block.UPDATE_CLIENTS);
         }
     }

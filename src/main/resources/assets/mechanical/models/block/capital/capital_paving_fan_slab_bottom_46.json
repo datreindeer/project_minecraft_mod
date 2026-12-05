@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "mechanical:block/capital/capital_paving_fan",
+    "particle": "mechanical:block/capital/capital_paving_fan"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            8,
+            12,
+            10,
+            14
+          ],
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            8,
+            12,
+            10,
+            14
+          ]
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            8,
+            13,
+            10,
+            14
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            8,
+            13,
+            10,
+            14
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            8,
+            13,
+            10,
+            14
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            8,
+            13,
+            10,
+            14
+          ],
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

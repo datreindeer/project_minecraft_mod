@@ -116,6 +116,31 @@ public final class CapitalTest {
         BlockState pv = CapitalGround.paving(CapitalBlocks.Paving.FAN, -13, 21, 9, 0, 0.8, new BlockPos.MutableBlockPos());
         check(h, pv.getBlock() instanceof CapitalBlocks.PavingBlock && pv.getValue(CapitalBlocks.PavingBlock.PX) == 3 && pv.getValue(CapitalBlocks.PavingBlock.PZ) == 5,
                 "street paving should take its place in the 8 x 8 picture from its position, is " + pv);
+        // every crossing of a terrace edge by paving has its way up, but at bridge heads (built with the bridges) and on the
+        // castle's inner bailey edge (its curtain wall); each way meets the paving at both ends at the plan's levels and climbs
+        // at most a half block a row on a ramp, a block a row on a stair
+        CapitalWays wu = CapitalWays.WAYS;
+        for (CapitalWays.Crossing x : wu.crossings)
+            check(h, x.way() >= 0 || x.why().startsWith("a bridge head") || x.why().startsWith("the castle's inner bailey"),
+                    "the crossing at " + x.x() + ", " + x.z() + " (" + x.low() + " to " + x.high() + ") has no way up: " + x.why());
+        check(h, wu.ways.size() >= 15 && wu.ways.stream().anyMatch(w -> w.kind() == CapitalWays.Kind.SQUARE && w.x() == -190),
+                "there should be ways up everywhere, the castle's long stair among them: " + wu.ways.size());
+        for (CapitalWays.Way w : wu.ways) {
+            double[] lo = w.point(w.qa() - 1, 0), hi = w.point(w.qb() + 1, 0);
+            check(h, plan.level((int) Math.round(lo[0]), (int) Math.round(lo[1])) == w.low() && plan.level((int) Math.round(hi[0]), (int) Math.round(hi[1])) == w.high(),
+                    "the way at " + w.x() + ", " + w.z() + " should start at level " + w.low() + " and end at " + w.high());
+            int last = 2 * w.low();
+            for (int q = w.qa(); q <= w.qb() + 1; q++) {
+                double[] pt = w.point(q, 0);
+                CapitalWays.Col col = wu.at((int) Math.round(pt[0]), (int) Math.round(pt[1]));
+                int y2 = col == null || col.type() == CapitalWays.WALL ? 2 * w.high() : col.y2();
+                check(h, y2 >= last && y2 - last <= (w.kind() == CapitalWays.Kind.RAMP ? 1 : 2), "the way at " + w.x() + ", " + w.z() + " jumps at row " + q);
+                last = y2;
+            }
+            double[] top = w.point(w.qb(), 0);
+            CapitalWays.Col end = wu.at((int) Math.round(top[0]), (int) Math.round(top[1]));
+            check(h, end != null && end.y2() == 2 * w.high(), "the way at " + w.x() + ", " + w.z() + " should meet the street above flush, its top row is " + end);
+        }
         check(h, Math.abs(plan.radiusAt(Math.PI / 2) - 561) < 3, "the wall should cross due south near 561, is " + plan.radiusAt(Math.PI / 2));
         CapitalRing.Layout lay = CapitalRing.layout(CapitalRing.FULL_RADIUS);
         double turn = 0;

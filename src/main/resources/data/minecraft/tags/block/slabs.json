@@ -128,6 +128,9 @@
     "mechanical:trodden_mud_slab",
     "mechanical:weathered_megalith_slab",
     "mechanical:rampart_coping_slab",
-    "mechanical:royal_slate_slab"
+    "mechanical:royal_slate_slab",
+    "mechanical:capital_paving_fan_slab",
+    "mechanical:capital_paving_fan_worn_slab",
+    "mechanical:capital_paving_fan_mossy_slab"
   ]
 }

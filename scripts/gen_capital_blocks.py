@@ -22,6 +22,7 @@ in build/). Then gen_heightmap.py.
   rampart_coping (+ slab, stairs), royal_slate (+ slab, stairs)
   capital_paving_fan/_cobble/_flag (+ _worn, _mossy)   64 states px, pz: the street paving, connected like the ashlar
                         (textures from draw_capital_paving.py)
+  capital_paving_fan/_worn/_mossy_slab   type, px, pz: fan sett slabs for the main streets' ramps
 
 Run: python scripts/gen_capital_blocks.py
 """
@@ -46,6 +47,7 @@ NAMES = {
     "capital_paving_fan": "Fan Setts", "capital_paving_fan_worn": "Worn Fan Setts", "capital_paving_fan_mossy": "Mossy Fan Setts",
     "capital_paving_cobble": "Capital Cobbles", "capital_paving_cobble_worn": "Worn Capital Cobbles", "capital_paving_cobble_mossy": "Mossy Capital Cobbles",
     "capital_paving_flag": "Capital Flagstones", "capital_paving_flag_worn": "Worn Capital Flagstones", "capital_paving_flag_mossy": "Mossy Capital Flagstones",
+    "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
 }
 PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
 
@@ -121,6 +123,29 @@ def paving(block):
             variants[f"px={px},pz={pz}"] = {"model": S + "block/" + name}
     write(A / f"blockstates/{block}.json", {"variants": variants})
     item(block, f"capital/{block}_00")
+
+
+def paving_slab(base):
+    """The paving's slab (bottom, top, double), px, pz like the paving: the main streets' ramps between terraces."""
+    block, variants = base + "_slab", {}
+    for px in range(8):
+        for pz in range(8):
+            top = [px * 2, pz * 2, px * 2 + 2, pz * 2 + 2]
+            for half, (y0, y1) in (("bottom", (0, 8)), ("top", (8, 16))):
+                side = [px * 2, pz * 2 + (0 if half == "top" else 1), px * 2 + 2, pz * 2 + (1 if half == "top" else 2)]
+                faces = {f: face("all", top if f in ("up", "down") else side) for f in FACES}
+                faces["down" if half == "bottom" else "up"]["cullface"] = "down" if half == "bottom" else "up"
+                for f in ("north", "south", "east", "west"):
+                    faces[f]["cullface"] = f
+                name = f"capital/{block}_{half}_{px}{pz}"
+                write(A / f"models/block/{name}.json", {
+                    "parent": "minecraft:block/block",
+                    "textures": {"all": T + base, "particle": T + base},
+                    "elements": [{"from": [0, y0, 0], "to": [16, y1, 16], "faces": faces}]})
+                variants[f"px={px},pz={pz},type={half}"] = {"model": S + "block/" + name}
+            variants[f"px={px},pz={pz},type=double"] = {"model": S + f"block/capital/{base}_{px}{pz}"}
+    write(A / f"blockstates/{block}.json", {"variants": variants})
+    item(block, f"capital/{block}_bottom_00")
 
 
 # ---------------------------------------------------------------- brazier: a big open fire in an iron bowl
@@ -492,4 +517,6 @@ if __name__ == "__main__":
     shapes()
     for b in PAVINGS:
         paving(b)
+    for b in PAVINGS[:3]:
+        paving_slab(b)
     data()

@@ -136,7 +136,25 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - Portens ramp in mot staden har samma solfjädersten, så huvudgatan går in i portvalvet utan skarv.
 - Ashlar i stödmurarna sätts nu med `AshlarBlock.at` (i worldgen körs inte `onPlace`).
 - Provbilder: `ringquick` på rad 2 i `capitalshots.flag` tar bara gatuvyerna (`CapitalShots.streetViews`), utan kartor, på cirka 5 minuter.
-- Kvar: ramper och trappor mellan nivåerna, broar och tomter (egna steg).
+- Kvar: broar och tomter (egna steg).
+
+## Ramper och trappor (v0.341.0)
+- `CapitalWays` letar en gång i planen upp varje ställe där gata, huvudgata eller torg möter stenläggning på en annan nivå
+  (en korsning) och lägger en väg upp där, längs gatans egen riktning genom kanten. Allt räknas ur planen, så varje chunk
+  bygger sin del oberoende av ordningen.
+- Huvudgator och paradgatan får en lång jämn ramp för vagnar: solfjädersten med nya **Fan Sett Slabs** (vanlig, sliten,
+  mossig), ett halvt block per ett till två block (ungefär 1 på 3,5). Vanliga gator får en trappa lika bred som gatan, två
+  block per steg med coping-trappsteg och kullersten, och vilplan mellan flighter på högst sex steg. Torg får en bred trappa
+  i stenplattor.
+- Höjden delas mellan ett schakt in i den övre terrassen och en bank ut på den nedre. Sidomurarna är ashlar med coping, i
+  jämnhöjd med terrassen ovanför och med bröstvärn där vägen står över den nedre marken. Raderna går vinkelrätt mot närmaste
+  väderstreck och förskjuts i sidled med gatan, så stegen är raka även när gatan korsar snett.
+- Planen ändrades så att ingen gata längre löper längs en nivåkant: västra porten B:s väg, gatan förbi magikullen och
+  östra huvudgatan korsar nu kanterna i stället (`gen_capital_map.py`).
+- Undantag: brofästen (byggs med broarna) och inre borggårdens kant, där borgens innermur ska stå. Där finns bara den långa
+  trappan upp vid inre porten.
+- `CapitalTest` kontrollerar att varje korsning har en väg, att vägen börjar och slutar i planens nivåer och att den aldrig
+  hoppar mer än ett halvt block per rad på en ramp eller ett block på en trappa.
 
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
