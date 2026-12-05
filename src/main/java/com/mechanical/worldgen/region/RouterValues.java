@@ -14,6 +14,9 @@ public final class RouterValues {
     /** Deciduous Forest's climate: temperate band, the wetter half of forest humidity, mid inland, calm lowland. */
     static final double SPAWN_T = 0.02, SPAWN_H = 0.05, SPAWN_C = 0.12, SPAWN_E = 0.25, SPAWN_PV = -0.2;
 
+    /** The Capital's biome's temperature: inside its slot (ModBiomes.CAPITAL_SLOT), far from any other land's. */
+    static final float CAPITAL_T = com.mechanical.worldgen.ModBiomes.CAPITAL_T;
+
     private RouterValues() {}
 
     /** The engine fields of one column. */
@@ -23,6 +26,9 @@ public final class RouterValues {
         float height, mountain, coast, hills, temperature, humidity;
         /** The height before the river channel and its banks were carved. */
         float ground;
+        /** How much the land is laid to the Capital's (1 inside its walls and on their apron, 0 away); in the Capital's biome. */
+        float calm;
+        boolean capital;
         final RegionRivers.Hit river = new RegionRivers.Hit();
     }
 
@@ -56,9 +62,9 @@ public final class RouterValues {
                 double f = Math.max(2.2, 7.0 - 2.0 * hills - 4.8 * m);
                 // calm 3D noise along rivers, so it never breaks the banks
                 double near = col.river.dist == Double.MAX_VALUE ? 1 : WorldShape.smooth(6, 30, col.river.dist);
-                yield f + (9.0 - f) * (1 - near);
+                yield f + (9.0 - f) * Math.max(1 - near, col.calm); // and round the Capital, where its land is laid
             }
-            case JAGGEDNESS -> col.river.dist < 30 ? 0 : 0.16 * m * m;
+            case JAGGEDNESS -> col.river.dist < 30 ? 0 : 0.16 * m * m * (1 - col.calm);
             // dry land is never ocean to the biome table, whatever the continent noise says (mountain islands, raised coasts)
             // low ground right by the sea is vanilla's coast band (beach, stony shore on steep or mountain coasts)
             case CONTINENTS -> lerp(c >= 0 && col.coast < SHORE && h <= WorldShape.SEA + 4 ? -0.15
@@ -71,7 +77,8 @@ public final class RouterValues {
                 if (col.river.dist < 1 && !col.river.lake) mag = 0.02; // vanilla's river biome in the channel
                 yield shape.weirdSign(col.x, col.z) * mag;
             }
-            case TEMPERATURE -> lerp(temperature(col.temperature, h), SPAWN_T, spawn);
+            // the Capital's biome has a climate of its own no land reaches (ModBiomes.CAPITAL_T)
+            case TEMPERATURE -> col.capital ? CAPITAL_T : lerp(temperature(col.temperature, h), SPAWN_T, spawn);
             case VEGETATION -> lerp(humidity(col.humidity, c), SPAWN_H, spawn);
         };
     }

@@ -10,6 +10,10 @@ import com.mechanical.capital.CapitalBlocks.AshlarBlock;
 import com.mechanical.capital.CapitalBlocks.ArrowLoopBlock;
 import com.mechanical.capital.CapitalBlocks.LoopPart;
 import com.mechanical.capital.CapitalBlocks.MerlonBlock;
+import com.mechanical.worldgen.ModBiomes;
+import com.mechanical.worldgen.region.RegionCheck;
+import com.mechanical.worldgen.region.RegionEngine;
+import com.mechanical.worldgen.region.RouterValues;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,7 +34,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * capital_blocks: the wall's connected textures follow their neighbours and positions. Ashlar placed in its default
  * state takes its place in the pattern from its position; three merlons in a row join (ends free, middle joined both
  * ways) and wear the cap only on top; three stacked arrow loops become bottom, middle and top, and lose the join when the
- * top one is broken. And the plan (CapitalPlan) reads whole and lays the wall's towers and gates where the drawing has them.
+ * top one is broken. And the plan (CapitalPlan) reads whole and lays the wall's towers and gates where the drawing has them,
+ * and the region engine lays the land round the world's Capital to it and gives it its biome.
  */
 @EventBusSubscriber(modid = MODID)
 public final class CapitalTest {
@@ -122,6 +127,22 @@ public final class CapitalTest {
         check(h, ways.size() == 4, "four land gates, not " + ways.size());
         for (CapitalPlan.Gate g : plan.gates)
             check(h, ways.stream().anyMatch(w -> Math.hypot(w[0] - g.x(), w[1] - g.z()) < 40), "a gate should stand at the drawing's gate " + g.name());
+
+        // the land round this world's Capital (region engine): the plan's level inside, level with each land gate's floor
+        // just outside it, and the Capital's own biome climate
+        RegionEngine e = RegionEngine.of(RegionCheck.engineSeed(h.getLevel().getSeed()));
+        RegionEngine.Capital c = e.capital();
+        float castle = e.get(RegionEngine.Field.HEIGHT, c.x() - 232, c.z() - 450);
+        check(h, Math.abs(castle - (c.ground() + 47)) < 0.01, "the castle's land should be laid to ground + 47 = " + (c.ground() + 47) + ", is " + castle);
+        var insides = CapitalRing.gateInsides(CapitalRing.FULL_RADIUS);
+        for (int i = 0; i < ways.size(); i++) {
+            int lv = plan.level(insides.get(i)[0], insides.get(i)[1]);
+            if (lv < 0) continue;
+            float out = e.get(RegionEngine.Field.HEIGHT, c.x() + ways.get(i)[0], c.z() + ways.get(i)[1]);
+            check(h, Math.abs(out - (c.ground() + 1 + lv)) < 0.5, "outside gate " + i + " the land should lie at the city's " + (c.ground() + 1 + lv) + ", is " + out);
+        }
+        check(h, RouterValues.get(e, RouterValues.Kind.TEMPERATURE, c.x(), c.z()) == ModBiomes.CAPITAL_T
+                && RouterValues.get(e, RouterValues.Kind.TEMPERATURE, c.x() + 2000, c.z()) < 3, "only the Capital should have its biome's climate");
         h.succeed();
     }
 

@@ -7591,5 +7591,6 @@
   "gui.mechanical.quests.npc.oak": "Oak Folk",
   "gui.mechanical.quests.npc.watcher": "Stone Watchers",
   "gui.mechanical.quests.npc.wizard": "Wizard Order",
-  "block.mechanical.capital_banner": "Capital Banner"
+  "block.mechanical.capital_banner": "Capital Banner",
+  "biome.mechanical.capital": "The Capital"
 }

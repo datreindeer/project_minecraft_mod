@@ -108,6 +108,7 @@ public final class RegionEngine {
         if (nx != 0 && nz != 0) add(out, region(rx + nx, rz + nz), x, z, (1 - wx) * (1 - wz));
         // the river channel at full resolution, from this region's rivers (they cover its kept band too)
         own.rivers.nearest(x, z, out.river);
+        out.height = (float) rivers.capital().lay(x, z, out.height, out); // the land round the Capital laid to its walls
         out.ground = out.height;
         out.height = (float) RegionRivers.channel(out.height, out.river);
         out.x = x;
@@ -129,13 +130,16 @@ public final class RegionEngine {
         return out[1] < out[0];
     }
 
-    /** The Capital's site (docs/capital-plan.md): its middle, and its base, the river's line (MIN_VALUE: no river runs through it). */
-    public record Capital(int x, int z, int base) {}
+    /**
+     * The Capital's site (docs/capital-plan.md): its middle, its base, the river's line (MIN_VALUE: no river runs through
+     * it), and the ground its plan's levels stand on (the base, or without a river where the land round it meets the plan).
+     */
+    public record Capital(int x, int z, int base, int ground) {}
 
     /** This seed's Capital: on a river of the network, which is led in at its north water gate and out at its south one. */
     public Capital capital() {
         RiverNetwork.Capital c = rivers.capital();
-        return new Capital(c.x0, c.z0, c.base);
+        return new Capital(c.x0, c.z0, c.base, c.ground);
     }
 
     /** Is a river or lake (its water, not its banks) within {@code within} blocks? Roads cross those by bridge. */

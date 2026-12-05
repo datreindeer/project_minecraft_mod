@@ -67,7 +67,7 @@ public final class BiomeMap {
             "deciduous_forest", "3f8a20", "hazel_meadow", "a8c070", "willow_fen", "5a7040", "pine_heath", "8a7a50", "chalk_downs", "e0e8d0",
             "peat_bog", "5a4a30", "slate_highlands", "5a6070", "soapstone_valley", "7a9a88", "limestone_karst", "c8c8b0", "marble_gorge", "d8b8a8",
             "ochre_badlands", "c09020", "basalt_coast", "303030", "shingle_beach", "b0a898", "reed_delta", "90a050", "gypsum_flats", "f0c8a0",
-            "scorched_barrens", "200000"};
+            "scorched_barrens", "200000", "capital", "d4af37"};
         for (int i = 0; i < c.length; i += 2) COLOURS.put(c[i], Integer.parseInt(c[i + 1], 16));
     }
 

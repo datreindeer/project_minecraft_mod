@@ -312,6 +312,95 @@ final class RiverNetwork {
             return trunk.contains(c) || trunk.contains(d) ? TRUNK_ROOM : TRUNK_ROOM + LAKE_ROOM;
         }
 
+        // ---- the land round the walls (docs/capital-plan.md, "Marken runt muren") ----
+
+        /** Angle steps round the middle of the tables below. */
+        static final int STEPS = 2048;
+        /** The land is laid to the apron up to FLAT out of the wall line and eased back to the world's by BLEND; the
+         *  Capital's biome reaches BIOME out. */
+        static final double FLAT = 36, BLEND = 116, BIOME = 100;
+        /** The ground the city stands on: its base, or where no river runs through it, where the land round the walls meets the plan. */
+        int ground = Integer.MIN_VALUE;
+        /** Per angle step: the wall line's radius, and the level over ground the land just outside is laid to (the plan's
+         *  level just inside, smoothed along the wall so it never steps, held to the city's own at each gate). */
+        private final float[] radius = new float[STEPS], apron = new float[STEPS];
+
+        /** Fills the tables, once the city's ground is known. */
+        void lay(int ground) {
+            this.ground = ground;
+            float[] raw = new float[STEPS];
+            for (int i = 0; i < STEPS; i++) {
+                double a = i * 2 * Math.PI / STEPS, r = CapitalPlan.PLAN.radiusAt(a);
+                radius[i] = (float) r;
+                raw[i] = Math.max(0, levelIn(Math.cos(a) * (r - 12), Math.sin(a) * (r - 12)));
+            }
+            // two passes of a running mean about 40 blocks either way along the wall
+            int k = (int) Math.round(40 / (2 * Math.PI * 560 / STEPS));
+            for (int pass = 0; pass < 2; pass++) {
+                float[] s = new float[STEPS];
+                for (int i = 0; i < STEPS; i++) {
+                    double sum = 0;
+                    for (int j = -k; j <= k; j++) sum += raw[Math.floorMod(i + j, STEPS)];
+                    s[i] = (float) (sum / (2 * k + 1));
+                }
+                raw = s;
+            }
+            // at each land gate the land outside lies level with the city's ground inside it, easing to the mean 24..90 blocks away
+            List<double[]> pins = new ArrayList<>();
+            for (int[] g : CapitalRing.gateInsides(CapitalRing.FULL_RADIUS)) pins.add(new double[] {Math.atan2(g[1], g[0]), Math.max(0, levelIn(g[0], g[1]))});
+            // and at each water gate a block over the city's level: a low river meadow the gate's basin runs out through
+            for (CapitalPlan.WaterGate g : CapitalPlan.PLAN.waterGateLines) pins.add(new double[] {Math.atan2(g.z(), g.x()), 1});
+            for (int i = 0; i < STEPS; i++) {
+                double a = i * 2 * Math.PI / STEPS, v = raw[i];
+                for (double[] p : pins) {
+                    double s = Math.abs(wrap(a - p[0])) * radius[i], w = 1 - WorldShape.smooth(24, 90, s);
+                    v += (p[1] - v) * w;
+                }
+                apron[i] = (float) v;
+            }
+        }
+
+        /** The plan's level at (x, z) from the middle, or the first one in towards the middle (-1: none within 24). */
+        private static int levelIn(double x, double z) {
+            double r = Math.max(1, Math.hypot(x, z));
+            for (int d = 0; d < 24; d++) {
+                int lv = CapitalPlan.PLAN.level((int) Math.round(x * (1 - d / r)), (int) Math.round(z * (1 - d / r)));
+                if (lv >= 0) return lv;
+            }
+            return -1;
+        }
+
+        /** A table's value at angle a, between its steps. */
+        private static double at(float[] t, double a) {
+            double f = (a / (2 * Math.PI) + 1) * STEPS;
+            int i = (int) Math.floor(f);
+            double w = f - i;
+            return t[Math.floorMod(i, STEPS)] * (1 - w) + t[Math.floorMod(i + 1, STEPS)] * w;
+        }
+
+        /**
+         * The land round and inside the walls: h (the engine's height at x, z) laid to the city's ground and its apron.
+         * Sets {@code col.calm} (how much the land is laid, for calm 3D noise) and {@code col.capital} (in the Capital's
+         * biome). Never lower than a river nearby needs for its banks (its level was set from the land as it was).
+         */
+        double lay(double x, double z, double h, RouterValues.Column col) {
+            col.calm = 0;
+            col.capital = false;
+            if (ground == Integer.MIN_VALUE) return h;
+            double dx = x - x0, dz = z - z0, d2 = dx * dx + dz * dz, far = OUTLINE_MAX + BLEND;
+            if (d2 > far * far) return h;
+            double a = Math.atan2(dz, dx), out = Math.sqrt(d2) - at(radius, a);
+            if (out >= BLEND) return h;
+            col.capital = out < BIOME;
+            col.calm = (float) (1 - WorldShape.smooth(FLAT, BLEND, out));
+            int lv = out < 0 ? CapitalPlan.PLAN.level((int) Math.round(dx), (int) Math.round(dz)) : -1;
+            double target = ground + 1 + (lv >= 0 ? lv : at(apron, a)), v = h + (target - h) * col.calm;
+            RegionRivers.Hit r = col.river;
+            // a river round the walls keeps a bank over its water, the land falling away from it a block in two at most
+            if (out > 0 && r.dist != Double.MAX_VALUE && r.level > WorldShape.SEA) v = Math.max(v, Math.min(h, r.level + 1 - Math.max(0, r.dist - 6) * 0.5));
+            return v;
+        }
+
         /** Adds the reach's segments to r if they come near the block box. */
         void reach(RegionRivers r, int minX, int minZ, int maxX, int maxZ) {
             for (List<double[]> line : List.of(in, out))
@@ -330,7 +419,11 @@ final class RiverNetwork {
     Capital capital() {
         Capital c = capital;
         if (c == null) synchronized (this) {
-            if ((c = capital) == null) capital = c = findCapital();
+            if ((c = capital) == null) {
+                c = findCapital();
+                c.lay(c.base != Integer.MIN_VALUE ? c.base : shapeBase(c));
+                capital = c;
+            }
         }
         return c;
     }
@@ -495,14 +588,15 @@ final class RiverNetwork {
         int water = Math.min(shapeBase(c) - 1, up[in.size() - 2]);
         if (water <= WorldShape.SEA) water = WorldShape.SEA - 1; // where RegionEngine.water holds a river at sea level
         c.base = water + 1;
-        double[] s = along(in, in.size() - 2);
+        double[] s = along(in, in.size() - 3); // level through the gate's whole straight run, so no fall stands by it
         for (int i = 0; i < in.size(); i++)
-            in.get(i)[2] = i >= in.size() - 2 ? water : Math.max(water, Math.min(up[i], (int) Math.ceil(lE + (water - lE) * s[i])));
+            in.get(i)[2] = i >= in.size() - 3 ? water : Math.max(water, Math.min(up[i], (int) Math.ceil(lE + (water - lE) * s[i])));
         int[] down = falls(out, water, 1, out.size() - 1); // from the end of the gate's own basin
         c.lX = Math.min(lX, down[out.size() - 1]);
         s = along(out, out.size() - 1);
+        double s2 = s[2];
         for (int i = 0; i < out.size(); i++)
-            out.get(i)[2] = i <= 1 ? water : Math.max(c.lX, Math.min(down[i], (int) Math.ceil(water + (c.lX - water) * s[i])));
+            out.get(i)[2] = i <= 2 ? water : Math.max(c.lX, Math.min(down[i], (int) Math.ceil(water + (c.lX - water) * (s[i] - s2) / Math.max(1e-9, 1 - s2))));
         c.in = List.copyOf(in);
         c.out = List.copyOf(out);
     }

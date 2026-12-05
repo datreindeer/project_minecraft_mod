@@ -103,6 +103,24 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - **Vägar** går inte på vattenportarnas raka sträcka (`RoadNetwork.onWaterGateRun`). De korsar floden längre ut, där den
   är smal. Landportarnas egna vägar bygger bro där floden runt muren korsar dem.
 
+## Egen biom och marken runt muren (v0.339.0)
+- **Biomen The Capital** (`mechanical:capital`): frodig grön gräsmark (gräs `#79c05a`), som plains utan träd, mild
+  (temperatur 0.8). Den täcker staden och ungefär 100 block ut från murlinjen, så portvägarna och den jämnade marken är
+  i den. Regionmotorn ger de kolumnerna en egen temperatur (`ModBiomes.CAPITAL_T` = 8) som inget annat land når, och
+  biomen har en egen plats i klimattabellen där (`ModBiomes.CAVES`), så den vinner bara där. Grottbiomer under staden
+  blir också Capital. Ytan blir vanligt gräs och jord (ingen terrakotta).
+- **Marken läggs redan i terrängen** (`RiverNetwork.Capital.lay`, anropas i `RegionEngine.column`): innanför muren på
+  planens nivå (bas + nivå), utanför helt plan till 36 block ut och mjukt tillbaka till världens mark vid 116 block.
+  Nivån utanför är planens nivå strax innanför muren, utjämnad längs muren (cirka 40 block åt var håll) så den aldrig
+  gör trappsteg. Vid varje landport ligger den exakt på stadens nivå innanför porten, vid vattenportarna ett block över
+  stadens vatten (en låg flodäng). 3D-bruset är lugnt där. En flod runt muren får alltid sina bankar.
+- Basen räknas av motorn även utan flod (där land möter plan, från världens form), och `CapitalRing.base()` tar den.
+- **Landportarna** ligger på stadens mark innanför porten. Ingen nedsänkt ramp in mot staden, och fältet utanför ligger
+  redan i samma höjd, så vägen ut behöver nästan inget dike eller någon bank.
+- **Vattenportarna:** floden håller stadens nivå hela den raka sträckan ut till ungefär 90 block (fallen sker längs bågen
+  runt muren). Bassängens kajer har en enda höjd, två block över vattnet, med coping på kanten och stenläggning bakom,
+  och fältet runt läggs mjukt mot dem (högst ett block på två). Portcullisen är rak upptill vid bågarnas anfang.
+
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
 - Det ökar av borgmästarnas quests, försvar av städer, handel och gåvor samt nya hjälpuppdrag.

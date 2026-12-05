@@ -29,6 +29,7 @@
     "mechanical:crystal_geodes",
     "mechanical:flooded_caves",
     "mechanical:scorched_barrens",
-    "mechanical:mammoth_steppe"
+    "mechanical:mammoth_steppe",
+    "mechanical:capital"
   ]
 }

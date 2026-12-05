@@ -31,7 +31,7 @@ public record RegionDensity(Value value) implements DensityFunction {
         CONTINENTS(RouterValues.Kind.CONTINENTS, -1.1F, 1.0F),
         EROSION(RouterValues.Kind.EROSION, -1.2F, 0.8F),
         RIDGES(RouterValues.Kind.RIDGES, -0.67F, 0.67F),
-        TEMPERATURE(RouterValues.Kind.TEMPERATURE, -3F, 3F),
+        TEMPERATURE(RouterValues.Kind.TEMPERATURE, -3F, 9F), // up to the Capital's (ModBiomes.CAPITAL_T)
         VEGETATION(RouterValues.Kind.VEGETATION, -3F, 3F);
 
         public static final Codec<Value> CODEC = StringRepresentable.fromEnum(Value::values);

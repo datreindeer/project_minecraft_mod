@@ -38,6 +38,14 @@ public final class ModBiomes {
     /** Burnt forest beyond 2500 blocks (ScorchedBarrens); cut from cool Forest, which it stays closer in (MultiNoiseBiomeSourceMixin). */
     public static final ResourceKey<Biome> SCORCHED_BARRENS = key("scorched_barrens");
     public static final ResourceKey<Biome> SCORCHED_BARRENS_SOURCE = Biomes.FOREST;
+    /**
+     * The Capital's own biome, over its city and about a hundred blocks round its wall (region/RiverNetwork.Capital):
+     * the region engine gives those columns the temperature CAPITAL_T, which no land reaches (the natural temperature
+     * stays within about -2..2.5), so its slot (a row of {@link #CAVES}, at every depth above the Underworld) wins there
+     * and nowhere else.
+     */
+    public static final ResourceKey<Biome> CAPITAL = key("capital");
+    public static final float CAPITAL_T = 8.0F;
 
     /**
      * A surface biome's share of one vanilla biome's climate slots (phases 4 and 7): every slot of {@code source} that
@@ -144,7 +152,8 @@ public final class ModBiomes {
             new CaveSlot(Biomes.SOUL_SAND_VALLEY, point(0.0F), point(-0.5F), WIDE, WIDE, WIDE, UNDERWORLD, 0.0F),
             new CaveSlot(Biomes.CRIMSON_FOREST, point(0.4F), point(0.0F), WIDE, WIDE, WIDE, UNDERWORLD, 0.0F),
             new CaveSlot(Biomes.WARPED_FOREST, point(0.0F), point(0.5F), WIDE, WIDE, WIDE, UNDERWORLD, 0.375F),
-            new CaveSlot(Biomes.BASALT_DELTAS, point(-0.5F), point(0.0F), WIDE, WIDE, WIDE, UNDERWORLD, 0.175F));
+            new CaveSlot(Biomes.BASALT_DELTAS, point(-0.5F), point(0.0F), WIDE, WIDE, WIDE, UNDERWORLD, 0.175F),
+            new CaveSlot(CAPITAL, span(CAPITAL_T - 1, CAPITAL_T + 1), WIDE, WIDE, WIDE, WIDE, span(-2.0F, 4.0F), 0.0F));
     /**
      * True while vanilla's built-in registries are bootstrapped (dev-time command validation, datagen): those only know
      * vanilla biomes, so the overworld preset must stay vanilla there. Real worlds resolve it against the datapack biomes.

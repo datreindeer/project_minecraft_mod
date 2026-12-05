@@ -295,8 +295,25 @@ public final class CapitalShots {
             int kx = gt.x() + o.getStepX() * 25 + side.getStepX() * 2, kz = gt.z() + o.getStepZ() * 25 + side.getStepZ() * 2;
             list.add(new Object[] {"ring_guards", new Vec3(kx + 0.5, gt.y() + 2.6, kz + 0.5), new Vec3(gt.x() + o.getStepX() * 15 + 0.5, gt.y() + 2.2, gt.z() + o.getStepZ() * 15 + 0.5)});
         }
+        if (!r.gates().isEmpty()) { // the same gate from inside the city: the town ramp
+            var gt = r.gates().get(0);
+            Direction o = gt.out();
+            int ix = gt.x() - o.getStepX() * 75, iz = gt.z() - o.getStepZ() * 75;
+            list.add(new Object[] {"ring_gate_town", new Vec3(ix + 0.5, b.ground(ix, iz) + 22, iz + 0.5), new Vec3(gt.x() + 0.5, gt.y() + 8, gt.z() + 0.5)});
+        }
+        // the water gates, from the field and (the north one) from inside
+        CapitalPlan plan = CapitalPlan.PLAN;
+        for (int k = 0; k < plan.waterGates.size(); k++) {
+            int[] wa = plan.wall.get(plan.waterGates.get(k)[0]), wb = plan.wall.get(plan.waterGates.get(k)[1]);
+            double wx = (wa[0] + wb[0]) / 2.0, wz = (wa[1] + wb[1]) / 2.0, wl = Math.hypot(wx, wz), nx = wx / wl, nz = wz / wl;
+            int wy = b.ground((int) (wx - nx * 30), (int) (wz - nz * 30));
+            String name = k == 0 ? "ring_water_north" : "ring_water_south";
+            list.add(new Object[] {name, new Vec3(wx + nx * 95 - nz * 30, wy + 30, wz + nz * 95 + nx * 30), new Vec3(wx, wy + 10, wz)});
+            list.add(new Object[] {name + "_inside", new Vec3(wx - nx * 60 + nz * 20, wy + 14, wz - nz * 60 - nx * 20), new Vec3(wx, wy + 4, wz)});
+        }
         // leave out the views already approved, to keep the run short
-        list.removeIf(v -> !(gateOnly ? List.of("ring_gate_side", "ring_gate_near") : List.of("ring_gate", "ring_guards")).contains(v[0]));
+        list.removeIf(v -> !(gateOnly ? List.of("ring_gate_side", "ring_gate_near")
+                : List.of("ring_gate", "ring_gate_town", "ring_water_north", "ring_water_north_inside", "ring_water_south", "ring_water_south_inside")).contains(v[0]));
         // everything above is round the ring's middle: move it to where the ring stands
         Vec3 c = new Vec3(cx0, 0, cz0);
         list.replaceAll(v -> new Object[] {v[0], ((Vec3) v[1]).add(c), ((Vec3) v[2]).add(c)});

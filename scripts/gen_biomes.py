@@ -1,5 +1,6 @@
 """Four new overworld biomes: Deciduous Forest (Lövskog), Hazel Meadow (Hasselbacke), Willow Fen (Pilkärr) and
-Pine Heath (Tallhed), plus the Heather block of the Pine Heath.
+Pine Heath (Tallhed), plus the Heather block of the Pine Heath, and The Capital's own biome (placed by the region engine,
+ModBiomes.CAPITAL, not by climate slots).
 
 How they get into the world: mixin/OverworldBiomeBuilderMixin.java gives each a share of vanilla's overworld climate
 slots (part of temperate forest, part of cool/temperate plains, all of cool dry plains, the cool half of swamp). Terrain
@@ -223,6 +224,13 @@ biome("pine_heath", "old_growth_pine_taiga", temperature=0.35, downfall=0.4,
             disk("pine_heath_sand", M + "sand", (1, 3), 1, [M + "grass_block"])],
       creatures=[spawn("mechanical:hare", 8, 1, 2), spawn("mechanical:red_deer", 5, 2, 4)])
 
+# ---------------------------------------------------------------- The Capital (Huvudstaden)
+# the city and about a hundred blocks round its wall (region engine, docs/capital-plan.md): lush, mild open grassland,
+# vanilla plains without its trees; inside the wall band CapitalFeature keeps every decoration out anyway
+biome("capital", "plains", temperature=0.8, downfall=0.6,
+      effects={"grass_color": "#79c05a", "foliage_color": "#59ae30", "dry_foliage_color": "#a07a4a", "water_color": "#3f76e4"},
+      drop=[M + "trees_plains"])
+
 # ---------------------------------------------------------------- heather block
 w(A / "models/block/heather.json", {"parent": "minecraft:block/tinted_cross",  # dulls by season (SeasonLook.heather)
    "textures": {"cross": "mechanical:block/heather"}})
@@ -238,20 +246,21 @@ tag_add(D / "mechanical/tags/item/compostable.json", "mechanical:heather")
 # ---------------------------------------------------------------- lang
 merge(A / "lang/en_us.json", {"biome.mechanical.deciduous_forest": "Deciduous Forest", "biome.mechanical.hazel_meadow": "Hazel Meadow",
                               "biome.mechanical.willow_fen": "Willow Fen", "biome.mechanical.pine_heath": "Pine Heath",
-                              "block.mechanical.heather": "Heather"})
+                              "biome.mechanical.capital": "The Capital", "block.mechanical.heather": "Heather"})
 
 # ---------------------------------------------------------------- tags
 DF, HM, WF, PH = (f"mechanical:{b}" for b in ("deciduous_forest", "hazel_meadow", "willow_fen", "pine_heath"))
 BT = D / "minecraft/tags/worldgen/biome"
 CT = D / "c/tags/worldgen/biome"
-TAGS = {BT / "is_overworld.json": [DF, HM, WF, PH], BT / "is_forest.json": [DF], BT / "is_taiga.json": [PH],
+CAP = "mechanical:capital"
+TAGS = {BT / "is_overworld.json": [DF, HM, WF, PH, CAP], BT / "is_forest.json": [DF], BT / "is_taiga.json": [PH],
         BT / "allows_surface_slime_spawns.json": [WF], BT / "stronghold_biased_to.json": [DF, HM, PH],
         BT / "has_structure/village_plains.json": [HM], BT / "has_structure/swamp_hut.json": [WF],
         BT / "has_structure/mineshaft.json": [HM, WF], BT / "has_structure/ruined_portal_swamp.json": [WF],
         BT / "has_structure/trail_ruins.json": [PH],
         CT / "is_swamp.json": [WF], CT / "is_wet/overworld.json": [WF], CT / "is_plains.json": [HM], CT / "is_dry/overworld.json": [PH],
         CT / "is_tree/deciduous.json": [DF], CT / "is_tree/coniferous.json": [PH], CT / "is_floral.json": [HM],
-        CT / "is_temperate/overworld.json": [DF, HM, WF],
+        CT / "is_temperate/overworld.json": [DF, HM, WF, CAP],
         D / "mechanical/tags/worldgen/biome/has_structure/tribe_village.json": [DF, HM, PH],
         D / "mechanical/tags/worldgen/biome/has_structure/ancient_oak.json": [DF]}
 for path, values in TAGS.items():

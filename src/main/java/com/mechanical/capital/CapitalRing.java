@@ -349,7 +349,9 @@ public final class CapitalRing {
     }
 
     private int measureBase() {
-        if (river()) return rivers.capital().base(); // the engine led the world's river in at this line
+        RegionEngine.Capital c = rivers.capital();
+        // the engine's own site: it laid the land round the walls to this ground (and led the world's river in at it)
+        if (c.x() == centre.getX() && c.z() == centre.getZ() && c.ground() != Integer.MIN_VALUE) return c.ground();
         IntArrayList diffs = new IntArrayList();
         int n = towers.size(), off = 12;
         for (int i = 0; i < n; i++) {
@@ -475,6 +477,11 @@ public final class CapitalRing {
         return gatePoints(radius, GateHouse.END);
     }
 
+    /** Where each land gate's floor is taken, {x, z, dx, dz} from the centre: the city's ground just inside its core (gateFloor). */
+    public static List<int[]> gateInsides(int radius) {
+        return gatePoints(radius, -(GateHouse.CORE_V + 1));
+    }
+
     private static List<int[]> gatePoints(int radius, int far) {
         Layout l = layout(radius);
         List<int[]> out = new ArrayList<>();
@@ -557,11 +564,12 @@ public final class CapitalRing {
     }
 
     /**
-     * A gate's floor, for the gate in the wall's line at (mx, mz) facing out: the field's ground just past the gate's
-     * core, so the way in meets the land outside with little to dig; the town side climbs or falls to the city's ground.
+     * A gate's floor, for the gate in the wall's line at (mx, mz) facing out: the city's ground just inside the gate's
+     * core, so the way in runs level into the town; the land outside was laid to it (the region engine's apron), and the
+     * gate eases what little is left onto it.
      */
     private int gateFloor(int mx, int mz, Direction out) {
-        return ground(mx + out.getStepX() * (GateHouse.CORE_V + 1), mz + out.getStepZ() * (GateHouse.CORE_V + 1));
+        return ground(mx - out.getStepX() * (GateHouse.CORE_V + 1), mz - out.getStepZ() * (GateHouse.CORE_V + 1));
     }
 
     /** The world chunks over the box x0..x1, z0..z1 (from the centre). */
@@ -1555,11 +1563,11 @@ public final class CapitalRing {
             half = g.half();
         }
 
-        /** The chunks it works in: the river's width and its quays, from the wall's inner face out to the basin's end. */
+        /** The chunks it works in: the river's width, its quays and the field eased to them, from the wall's inner face out past the basin's end. */
         LongOpenHashSet chunks() {
             int x0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z0 = Integer.MAX_VALUE, z1 = Integer.MIN_VALUE;
-            for (double t : new double[] {tc - half - QUAY - 2, tc + half + QUAY + 2})
-                for (double d : new double[] {-BODY, OUT + 2}) {
+            for (double t : new double[] {tc - half - QUAY - EASE - 2, tc + half + QUAY + EASE + 2})
+                for (double d : new double[] {-BODY, OUT + EASE + 2}) {
                     int x = (int) Math.round(a.cx() + ux * t + nx * d), z = (int) Math.round(a.cz() + uz * t + nz * d);
                     x0 = Math.min(x0, x);
                     x1 = Math.max(x1, x);
@@ -1575,23 +1583,38 @@ public final class CapitalRing {
             return spring + (int) Math.floor(Math.sqrt(Math.max(0, r * r - (hs + x) * (hs + x))));
         }
 
+        /** How far past the quays the field is eased down (or up) to them, a block in two at most. */
+        static final int EASE = 10;
+
         void build(Pen p, int walk) {
             CapitalWall w = p.w;
             int base = base(), water = base - 1, bed = base - 5, spring = Math.min(base + 3, walk - 24);
+            int quay = base + 1; // every quay of the basin coped at one level, two over the water (the land round was laid to it)
             w.moss = mossLine(base + 1);
             w.grime = mossLine(w.moss + 6);
             BlockState air = Blocks.AIR.defaultBlockState(), coping = CapitalBlocks.COPING.get().defaultBlockState();
             BlockState waterState = Blocks.WATER.defaultBlockState(), stone = Blocks.STONE.defaultBlockState();
             BlockState grille = CapitalBlocks.PORTCULLIS.get().defaultBlockState().setValue(CapitalBlocks.PortcullisBlock.AXIS,
                     Math.abs(ux) > Math.abs(uz) ? Direction.Axis.X : Direction.Axis.Z);
-            int reach = (int) Math.ceil(half + QUAY + BODY + OUT + 4);
+            int reach = (int) Math.ceil(half + QUAY + EASE + BODY + OUT + 4);
             int cx = (int) Math.round(a.cx() + ux * tc), cz = (int) Math.round(a.cz() + uz * tc);
             for (int x = cx - reach; x <= cx + reach; x++)
                 for (int z = cz - reach; z <= cz + reach; z++) {
                     double dt = (x - a.cx()) * ux + (z - a.cz()) * uz - tc, d = (x - a.cx()) * nx + (z - a.cz()) * nz;
                     int layer = layerAt(x, z, a, nx, nz, k);
-                    if (layer < 0 || d > OUT || Math.abs(dt) > half + QUAY || inTower(x, z)) continue;
+                    if (layer < 0 || inTower(x, z)) continue;
                     int g = p.ground(x, z);
+                    if (layer >= BODY && (d > OUT || Math.abs(dt) > half + QUAY)) { // the field round the basin, eased to its quays
+                        double far = Math.max(Math.abs(dt) - half - QUAY, d - OUT);
+                        if (far > EASE || underWall(x, z) || p.wet(x, z)) continue;
+                        int h = (int) Math.round(quay + 1 + (g - quay - 1) * Math.max(0, far - 1) / EASE);
+                        if (h == g) continue;
+                        for (int y = h; y < g; y++) w.set(x, y, z, air);
+                        for (int y = g - 1; y < h - 1; y++) w.set(x, y, z, Blocks.DIRT.defaultBlockState());
+                        w.set(x, h - 1, z, Blocks.GRASS_BLOCK.defaultBlockState());
+                        continue;
+                    }
+                    if (d > OUT || Math.abs(dt) > half + QUAY) continue;
                     boolean channel = Math.abs(dt) <= half, pier = Math.abs(dt) <= PIER, face = layer == 0 || layer == BODY - 1;
                     if (layer < BODY) { // in the wall
                         if (!channel) {
@@ -1607,7 +1630,8 @@ public final class CapitalRing {
                         for (int y = Math.min(g - 1, bed - 3); y <= bed; y++) w.set(x, y, z, CapitalWall.ashlar()); // the sill
                         for (int y = bed + 1; y < head; y++) {
                             BlockState s = y <= water ? waterState : air;
-                            if (layer == BODY / 2) s = grille.setValue(CapitalBlocks.PortcullisBlock.BOTTOM, y == bed + 1)
+                            // the portcullis is square-headed, up to the arches' springing (the head over it is open)
+                            if (layer == BODY / 2 && y < spring) s = grille.setValue(CapitalBlocks.PortcullisBlock.BOTTOM, y == bed + 1)
                                     .setValue(CapitalBlocks.PortcullisBlock.WATERLOGGED, y <= water);
                             w.set(x, y, z, s);
                         }
@@ -1624,12 +1648,11 @@ public final class CapitalRing {
                             w.set(x, y, z, cutwater ? (y <= base ? CapitalWall.ashlar() : y == base + 1 ? coping : air) : y <= water ? waterState : air);
                         continue;
                     }
-                    // a quay: its edge a wall from under the bed coped flush with the land or the city's level, whichever is higher
+                    // a quay: its edge a wall from under the bed, coped; behind it paving, all at the one level
                     boolean edge = Math.abs(dt) <= half + 1;
-                    int quay = Math.max(g - 1, base);
-                    for (int y = edge ? Math.min(g - 1, bed - 3) : g - 1; y < quay; y++) w.set(x, y, z, CapitalWall.ashlar());
-                    if (edge) w.set(x, quay, z, coping);
-                    else if (g - 1 < quay) w.set(x, quay, z, CapitalWall.ashlar());
+                    if (layer > BODY + 3) for (int y = quay + 1; y <= Math.max(g, quay + 1) + 2; y++) w.set(x, y, z, air); // not the wall's foot
+                    for (int y = edge ? Math.min(g - 1, bed - 3) : Math.min(g - 1, quay - 3); y < quay; y++) w.set(x, y, z, CapitalWall.ashlar());
+                    w.set(x, quay, z, edge ? coping : CapitalWall.ashlar());
                 }
         }
     }
