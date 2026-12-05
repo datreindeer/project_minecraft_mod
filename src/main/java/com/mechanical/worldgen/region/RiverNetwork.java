@@ -316,9 +316,9 @@ final class RiverNetwork {
 
         /** Angle steps round the middle of the tables below. */
         static final int STEPS = 2048;
-        /** The land is laid to the apron up to FLAT out of the wall line and eased back to the world's by BLEND; the
-         *  Capital's biome reaches BIOME out. */
-        static final double FLAT = 36, BLEND = 116, BIOME = 100;
+        /** The land is laid to the apron up to FLAT out of the wall line and eased back to the world's by BLEND (long, so
+         *  even a big step from the city to the field is a gentle slope); the Capital's biome reaches BIOME out. */
+        static final double FLAT = 30, BLEND = 190, BIOME = 110;
         /** The ground the city stands on: its base, or where no river runs through it, where the land round the walls meets the plan. */
         int ground = Integer.MIN_VALUE;
         /** Per angle step: the wall line's radius, and the level over ground the land just outside is laid to (the plan's
@@ -345,7 +345,7 @@ final class RiverNetwork {
                 }
                 raw = s;
             }
-            // at each land gate the land outside lies level with the city's ground inside it, easing to the mean 24..90 blocks away
+            // at each land gate the land outside lies level with the city's ground inside it, easing to the mean 24..120 blocks away
             List<double[]> pins = new ArrayList<>();
             for (int[] g : CapitalRing.gateInsides(CapitalRing.FULL_RADIUS)) pins.add(new double[] {Math.atan2(g[1], g[0]), Math.max(0, levelIn(g[0], g[1]))});
             // and at each water gate a block over the city's level: a low river meadow the gate's basin runs out through
@@ -353,7 +353,7 @@ final class RiverNetwork {
             for (int i = 0; i < STEPS; i++) {
                 double a = i * 2 * Math.PI / STEPS, v = raw[i];
                 for (double[] p : pins) {
-                    double s = Math.abs(wrap(a - p[0])) * radius[i], w = 1 - WorldShape.smooth(24, 90, s);
+                    double s = Math.abs(wrap(a - p[0])) * radius[i], w = 1 - WorldShape.smooth(24, 120, s);
                     v += (p[1] - v) * w;
                 }
                 apron[i] = (float) v;
@@ -380,7 +380,7 @@ final class RiverNetwork {
 
         /**
          * The land round and inside the walls: h (the engine's height at x, z) laid to the city's ground and its apron.
-         * Sets {@code col.calm} (how much the land is laid, for calm 3D noise) and {@code col.capital} (in the Capital's
+         * Sets {@code col.calm} (for calm 3D noise over the laid land) and {@code col.capital} (in the Capital's
          * biome). Never lower than a river nearby needs for its banks (its level was set from the land as it was).
          */
         double lay(double x, double z, double h, RouterValues.Column col) {
@@ -392,9 +392,10 @@ final class RiverNetwork {
             double a = Math.atan2(dz, dx), out = Math.sqrt(d2) - at(radius, a);
             if (out >= BLEND) return h;
             col.capital = out < BIOME;
-            col.calm = (float) (1 - WorldShape.smooth(FLAT, BLEND, out));
+            double laid = 1 - WorldShape.smooth(FLAT, BLEND, out);
+            col.calm = (float) (1 - WorldShape.smooth(BLEND - 20, BLEND, out)); // calm 3D noise over the whole slope: a clean surface
             int lv = out < 0 ? CapitalPlan.PLAN.level((int) Math.round(dx), (int) Math.round(dz)) : -1;
-            double target = ground + 1 + (lv >= 0 ? lv : at(apron, a)), v = h + (target - h) * col.calm;
+            double target = ground + 1 + (lv >= 0 ? lv : at(apron, a)), v = h + (target - h) * laid;
             RegionRivers.Hit r = col.river;
             // a river round the walls keeps a bank over its water, the land falling away from it a block in two at most
             if (out > 0 && r.dist != Double.MAX_VALUE && r.level > WorldShape.SEA) v = Math.max(v, Math.min(h, r.level + 1 - Math.max(0, r.dist - 6) * 0.5));

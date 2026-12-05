@@ -7,7 +7,7 @@ package com.mechanical.worldgen.region;
  * continent, erosion from mountains and hills, weirdness from crests, temperature with height, humidity with the coast.
  */
 public final class RouterValues {
-    public enum Kind { OFFSET, FACTOR, JAGGEDNESS, CONTINENTS, EROSION, RIDGES, TEMPERATURE, VEGETATION }
+    public enum Kind { OFFSET, FACTOR, JAGGEDNESS, CONTINENTS, EROSION, RIDGES, TEMPERATURE, VEGETATION, CAPITAL_ROCK }
 
     /** Spawn forest (plan section 5): inside this radius the climate is Deciduous Forest's, fading out to SPAWN_FADE. */
     static final double SPAWN_CORE = 1200, SPAWN_FADE = 2600;
@@ -26,7 +26,7 @@ public final class RouterValues {
         float height, mountain, coast, hills, temperature, humidity;
         /** The height before the river channel and its banks were carved. */
         float ground;
-        /** How much the land is laid to the Capital's (1 inside its walls and on their apron, 0 away); in the Capital's biome. */
+        /** Calm 3D noise round the Capital (1 inside its walls and over the slope round them, 0 away); in the Capital's biome. */
         float calm;
         boolean capital;
         final RegionRivers.Hit river = new RegionRivers.Hit();
@@ -80,6 +80,8 @@ public final class RouterValues {
             // the Capital's biome has a climate of its own no land reaches (ModBiomes.CAPITAL_T)
             case TEMPERATURE -> col.capital ? CAPITAL_T : lerp(temperature(col.temperature, h), SPAWN_T, spawn);
             case VEGETATION -> lerp(humidity(col.humidity, c), SPAWN_H, spawn);
+            // max()ed into vanilla's cave entrances (gen_terrain.py): rock over the Capital's laid land, nothing elsewhere
+            case CAPITAL_ROCK -> -10 + 12 * col.calm;
         };
     }
 

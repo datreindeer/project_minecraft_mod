@@ -111,9 +111,11 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   blir också Capital. Ytan blir vanligt gräs och jord (ingen terrakotta).
 - **Marken läggs redan i terrängen** (`RiverNetwork.Capital.lay`, anropas i `RegionEngine.column`): innanför muren på
   planens nivå (bas + nivå), utanför helt plan till 36 block ut och mjukt tillbaka till världens mark vid 116 block.
+  (v0.339.1: plan till 30 block, tillbaka vid 190 block, och 3D-bruset lugnt över hela slänten så den blir en jämn yta.
+  Biomen når 110 block ut och har inga raviner eller vanliga grottor, bara de djupa, så inga gropar öppnar sig vid muren.)
   Nivån utanför är planens nivå strax innanför muren, utjämnad längs muren (cirka 40 block åt var håll) så den aldrig
   gör trappsteg. Vid varje landport ligger den exakt på stadens nivå innanför porten, vid vattenportarna ett block över
-  stadens vatten (en låg flodäng). 3D-bruset är lugnt där. En flod runt muren får alltid sina bankar.
+  stadens vatten (en låg flodäng, som övergår i resten över 24–120 block). 3D-bruset är lugnt där. En flod runt muren får alltid sina bankar.
 - Basen räknas av motorn även utan flod (där land möter plan, från världens form), och `CapitalRing.base()` tar den.
 - **Landportarna** ligger på stadens mark innanför porten. Ingen nedsänkt ramp in mot staden, och fältet utanför ligger
   redan i samma höjd, så vägen ut behöver nästan inget dike eller någon bank.

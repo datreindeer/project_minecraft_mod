@@ -230,6 +230,10 @@ biome("pine_heath", "old_growth_pine_taiga", temperature=0.35, downfall=0.4,
 biome("capital", "plains", temperature=0.8, downfall=0.6,
       effects={"grass_color": "#79c05a", "foliage_color": "#59ae30", "dry_foliage_color": "#a07a4a", "water_color": "#3f76e4"},
       drop=[M + "trees_plains"])
+# no canyons or caves cut open in the laid land round the walls (they left pits by the water gates); deep caves stay
+cap = json.loads((D / "mechanical/worldgen/biome/capital.json").read_text(encoding="utf-8"))
+cap["carvers"] = [c for c in cap["carvers"] if c not in (M + "canyon", M + "cave")]
+w(D / "mechanical/worldgen/biome/capital.json", cap)
 
 # ---------------------------------------------------------------- heather block
 w(A / "models/block/heather.json", {"parent": "minecraft:block/tinted_cross",  # dulls by season (SeasonLook.heather)

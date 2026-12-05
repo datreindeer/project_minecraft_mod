@@ -19,7 +19,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Density function type {@code mechanical:region} (docs/region-engine-plan.md): one router value from the region
- * engine, chosen by {@code "value"} (offset, factor, jaggedness, continents, erosion, ridges, temperature, vegetation).
+ * engine, chosen by {@code "value"} (offset, factor, jaggedness, continents, erosion, ridges, temperature, vegetation,
+ * capital_rock).
  * gen_terrain.py puts these in place of vanilla's overworld functions. The engine is per world seed, taken from the
  * compile context's seeded random, so every RandomState of one world (worldgen, BiomeMap, Areas) shares one engine.
  */
@@ -32,7 +33,8 @@ public record RegionDensity(Value value) implements DensityFunction {
         EROSION(RouterValues.Kind.EROSION, -1.2F, 0.8F),
         RIDGES(RouterValues.Kind.RIDGES, -0.67F, 0.67F),
         TEMPERATURE(RouterValues.Kind.TEMPERATURE, -3F, 9F), // up to the Capital's (ModBiomes.CAPITAL_T)
-        VEGETATION(RouterValues.Kind.VEGETATION, -3F, 3F);
+        VEGETATION(RouterValues.Kind.VEGETATION, -3F, 3F),
+        CAPITAL_ROCK(RouterValues.Kind.CAPITAL_ROCK, -10F, 2F);
 
         public static final Codec<Value> CODEC = StringRepresentable.fromEnum(Value::values);
         final RouterValues.Kind kind;

@@ -61,16 +61,17 @@ final class ThicketFeature extends StoneAgeFeature {
             boolean young = i > placed.size() * 2 / 3 && random.nextInt(2) == 0;
             set(level, placed.get(i), young ? bush.defaultBlockState().setValue(ThicketBushBlock.YOUNG, true).setValue(ThicketBushBlock.LEAFLESS, bare) : grown);
         }
-        for (BlockPos p : placed) set(level, p, bush.withSides(level, p, level.getBlockState(p)));
+        // a set can come to nothing (outside the region being decorated, or kept out): only bushes that stand join up
+        for (BlockPos p : placed) if (level.getBlockState(p).is(bush)) set(level, p, bush.withSides(level, p, level.getBlockState(p)));
         List<BlockPos> tops = new ArrayList<>();
         for (BlockPos p : placed) {
             BlockState s = level.getBlockState(p);
-            if (!bush.low() && !s.getValue(ThicketBushBlock.YOUNG) && ThicketBushBlock.sides(s) >= 2 && random.nextInt(3) > 0 && level.getBlockState(p.above()).isAir()) {
+            if (s.is(bush) && !bush.low() && !s.getValue(ThicketBushBlock.YOUNG) && ThicketBushBlock.sides(s) >= 2 && random.nextInt(3) > 0 && level.getBlockState(p.above()).isAir()) {
                 set(level, p.above(), grown.setValue(ThicketBushBlock.HALF, DoubleBlockHalf.UPPER));
                 tops.add(p.above());
             }
         }
-        for (BlockPos p : tops) set(level, p, bush.withSides(level, p, level.getBlockState(p)));
+        for (BlockPos p : tops) if (level.getBlockState(p).is(bush)) set(level, p, bush.withSides(level, p, level.getBlockState(p)));
         return true;
     }
 

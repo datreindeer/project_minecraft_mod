@@ -309,7 +309,8 @@ public final class CapitalShots {
             int wy = b.ground((int) (wx - nx * 30), (int) (wz - nz * 30));
             String name = k == 0 ? "ring_water_north" : "ring_water_south";
             list.add(new Object[] {name, new Vec3(wx + nx * 95 - nz * 30, wy + 30, wz + nz * 95 + nx * 30), new Vec3(wx, wy + 10, wz)});
-            list.add(new Object[] {name + "_inside", new Vec3(wx - nx * 60 + nz * 20, wy + 14, wz - nz * 60 - nx * 20), new Vec3(wx, wy + 4, wz)});
+            double ix = wx - nx * 60 + nz * 20, iz = wz - nz * 60 - nx * 20; // over the city's ground where it stands, never in it
+            list.add(new Object[] {name + "_inside", new Vec3(ix, Math.max(wy, b.ground((int) ix, (int) iz)) + 12, iz), new Vec3(wx, wy + 4, wz)});
         }
         // leave out the views already approved, to keep the run short
         list.removeIf(v -> !(gateOnly ? List.of("ring_gate_side", "ring_gate_near")

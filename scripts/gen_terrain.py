@@ -18,6 +18,8 @@ data/minecraft/worldgen/density_function/overworld/:
 - final_density.json and preliminary_surface_level.json: vanilla's top slide (terrain squeezed out between y 240 and 256)
   moves up to TOP_SLIDE so peaks can reach ~290.
 
+- caves/entrances.json: vanilla's cave entrances, none round the Capital (write_entrances).
+
 Place it after gen_world_biomes in the chain (no other generator writes these files).
 """
 import json
@@ -109,6 +111,16 @@ def blended(doc, value):
     return doc
 
 
+def write_entrances():
+    """caves/entrances.json: vanilla's, max()ed with the engine's capital_rock (rock over the Capital's laid land and the
+    slope round its walls, no effect elsewhere), so no cave entrance breaks open beside the Capital's walls."""
+    with zipfile.ZipFile(JAR) as jar:
+        doc = json.loads(jar.read(DF + "caves/entrances.json"))
+    doc = {"type": "minecraft:max", "left": doc, "right": region("capital_rock")}
+    (OUT / "caves").mkdir(parents=True, exist_ok=True)
+    (OUT / "caves/entrances.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+
 def main():
     with zipfile.ZipFile(JAR) as jar:
         read = lambda name: json.loads(jar.read(DF + name + ".json"))
@@ -129,6 +141,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, doc in out.items():
         (OUT / f"{name}.json").write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    write_entrances()
     OWN.parent.mkdir(parents=True, exist_ok=True)
     OWN.write_text(json.dumps(flatness(), indent=2) + "\n", encoding="utf-8")
     print("gen_terrain: wrote", ", ".join(out), "to", OUT.relative_to(BASE), "and", OWN.relative_to(BASE))
