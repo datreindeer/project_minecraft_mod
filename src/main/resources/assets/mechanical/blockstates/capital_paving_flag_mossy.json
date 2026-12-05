@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "px=0,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_00"
+    },
+    "px=0,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_01"
+    },
+    "px=0,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_02"
+    },
+    "px=0,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_03"
+    },
+    "px=0,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_04"
+    },
+    "px=0,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_05"
+    },
+    "px=0,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_06"
+    },
+    "px=0,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_07"
+    },
+    "px=1,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_10"
+    },
+    "px=1,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_11"
+    },
+    "px=1,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_12"
+    },
+    "px=1,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_13"
+    },
+    "px=1,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_14"
+    },
+    "px=1,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_15"
+    },
+    "px=1,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_16"
+    },
+    "px=1,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_17"
+    },
+    "px=2,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_20"
+    },
+    "px=2,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_21"
+    },
+    "px=2,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_22"
+    },
+    "px=2,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_23"
+    },
+    "px=2,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_24"
+    },
+    "px=2,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_25"
+    },
+    "px=2,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_26"
+    },
+    "px=2,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_27"
+    },
+    "px=3,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_30"
+    },
+    "px=3,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_31"
+    },
+    "px=3,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_32"
+    },
+    "px=3,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_33"
+    },
+    "px=3,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_34"
+    },
+    "px=3,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_35"
+    },
+    "px=3,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_36"
+    },
+    "px=3,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_37"
+    },
+    "px=4,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_40"
+    },
+    "px=4,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_41"
+    },
+    "px=4,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_42"
+    },
+    "px=4,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_43"
+    },
+    "px=4,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_44"
+    },
+    "px=4,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_45"
+    },
+    "px=4,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_46"
+    },
+    "px=4,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_47"
+    },
+    "px=5,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_50"
+    },
+    "px=5,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_51"
+    },
+    "px=5,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_52"
+    },
+    "px=5,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_53"
+    },
+    "px=5,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_54"
+    },
+    "px=5,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_55"
+    },
+    "px=5,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_56"
+    },
+    "px=5,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_57"
+    },
+    "px=6,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_60"
+    },
+    "px=6,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_61"
+    },
+    "px=6,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_62"
+    },
+    "px=6,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_63"
+    },
+    "px=6,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_64"
+    },
+    "px=6,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_65"
+    },
+    "px=6,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_66"
+    },
+    "px=6,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_67"
+    },
+    "px=7,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_70"
+    },
+    "px=7,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_71"
+    },
+    "px=7,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_72"
+    },
+    "px=7,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_73"
+    },
+    "px=7,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_74"
+    },
+    "px=7,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_75"
+    },
+    "px=7,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_76"
+    },
+    "px=7,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_mossy_77"
+    }
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "px=0,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_cobble_00"
+    },
+    "px=0,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_cobble_01"
+    },
+    "px=0,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_cobble_02"
+    },
+    "px=0,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_cobble_03"
+    },
+    "px=0,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_cobble_04"
+    },
+    "px=0,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_cobble_05"
+    },
+    "px=0,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_cobble_06"
+    },
+    "px=0,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_cobble_07"
+    },
+    "px=1,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_cobble_10"
+    },
+    "px=1,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_cobble_11"
+    },
+    "px=1,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_cobble_12"
+    },
+    "px=1,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_cobble_13"
+    },
+    "px=1,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_cobble_14"
+    },
+    "px=1,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_cobble_15"
+    },
+    "px=1,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_cobble_16"
+    },
+    "px=1,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_cobble_17"
+    },
+    "px=2,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_cobble_20"
+    },
+    "px=2,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_cobble_21"
+    },
+    "px=2,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_cobble_22"
+    },
+    "px=2,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_cobble_23"
+    },
+    "px=2,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_cobble_24"
+    },
+    "px=2,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_cobble_25"
+    },
+    "px=2,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_cobble_26"
+    },
+    "px=2,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_cobble_27"
+    },
+    "px=3,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_cobble_30"
+    },
+    "px=3,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_cobble_31"
+    },
+    "px=3,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_cobble_32"
+    },
+    "px=3,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_cobble_33"
+    },
+    "px=3,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_cobble_34"
+    },
+    "px=3,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_cobble_35"
+    },
+    "px=3,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_cobble_36"
+    },
+    "px=3,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_cobble_37"
+    },
+    "px=4,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_cobble_40"
+    },
+    "px=4,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_cobble_41"
+    },
+    "px=4,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_cobble_42"
+    },
+    "px=4,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_cobble_43"
+    },
+    "px=4,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_cobble_44"
+    },
+    "px=4,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_cobble_45"
+    },
+    "px=4,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_cobble_46"
+    },
+    "px=4,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_cobble_47"
+    },
+    "px=5,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_cobble_50"
+    },
+    "px=5,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_cobble_51"
+    },
+    "px=5,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_cobble_52"
+    },
+    "px=5,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_cobble_53"
+    },
+    "px=5,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_cobble_54"
+    },
+    "px=5,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_cobble_55"
+    },
+    "px=5,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_cobble_56"
+    },
+    "px=5,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_cobble_57"
+    },
+    "px=6,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_cobble_60"
+    },
+    "px=6,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_cobble_61"
+    },
+    "px=6,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_cobble_62"
+    },
+    "px=6,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_cobble_63"
+    },
+    "px=6,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_cobble_64"
+    },
+    "px=6,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_cobble_65"
+    },
+    "px=6,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_cobble_66"
+    },
+    "px=6,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_cobble_67"
+    },
+    "px=7,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_cobble_70"
+    },
+    "px=7,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_cobble_71"
+    },
+    "px=7,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_cobble_72"
+    },
+    "px=7,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_cobble_73"
+    },
+    "px=7,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_cobble_74"
+    },
+    "px=7,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_cobble_75"
+    },
+    "px=7,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_cobble_76"
+    },
+    "px=7,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_cobble_77"
+    }
+  }
+}

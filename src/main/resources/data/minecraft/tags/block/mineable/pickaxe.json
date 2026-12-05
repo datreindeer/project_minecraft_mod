@@ -712,6 +712,15 @@
     "mechanical:capital_brazier",
     "mechanical:rampart_window_lit",
     "mechanical:capital_sconce",
-    "mechanical:capital_portcullis"
+    "mechanical:capital_portcullis",
+    "mechanical:capital_paving_fan",
+    "mechanical:capital_paving_fan_worn",
+    "mechanical:capital_paving_fan_mossy",
+    "mechanical:capital_paving_cobble",
+    "mechanical:capital_paving_cobble_worn",
+    "mechanical:capital_paving_cobble_mossy",
+    "mechanical:capital_paving_flag",
+    "mechanical:capital_paving_flag_worn",
+    "mechanical:capital_paving_flag_mossy"
   ]
 }

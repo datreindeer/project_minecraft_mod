@@ -7592,5 +7592,14 @@
   "gui.mechanical.quests.npc.watcher": "Stone Watchers",
   "gui.mechanical.quests.npc.wizard": "Wizard Order",
   "block.mechanical.capital_banner": "Capital Banner",
-  "biome.mechanical.capital": "The Capital"
+  "biome.mechanical.capital": "The Capital",
+  "block.mechanical.capital_paving_fan": "Fan Setts",
+  "block.mechanical.capital_paving_fan_worn": "Worn Fan Setts",
+  "block.mechanical.capital_paving_fan_mossy": "Mossy Fan Setts",
+  "block.mechanical.capital_paving_cobble": "Capital Cobbles",
+  "block.mechanical.capital_paving_cobble_worn": "Worn Capital Cobbles",
+  "block.mechanical.capital_paving_cobble_mossy": "Mossy Capital Cobbles",
+  "block.mechanical.capital_paving_flag": "Capital Flagstones",
+  "block.mechanical.capital_paving_flag_worn": "Worn Capital Flagstones",
+  "block.mechanical.capital_paving_flag_mossy": "Mossy Capital Flagstones"
 }

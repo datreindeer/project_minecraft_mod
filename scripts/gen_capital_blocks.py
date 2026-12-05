@@ -20,6 +20,8 @@ in build/). Then gen_heightmap.py.
   capital_gate_winch    the windlass over a gate that lets the portcullis down at dusk and winds it up at dawn
   rampart_corbel        facing: stepped corbel under a lintel, carrying a parapet one block out
   rampart_coping (+ slab, stairs), royal_slate (+ slab, stairs)
+  capital_paving_fan/_cobble/_flag (+ _worn, _mossy)   64 states px, pz: the street paving, connected like the ashlar
+                        (textures from draw_capital_paving.py)
 
 Run: python scripts/gen_capital_blocks.py
 """
@@ -41,7 +43,11 @@ NAMES = {
     "rampart_coping_stairs": "Rampart Coping Stairs", "rampart_merlon": "Rampart Merlon",
     "rampart_arrow_loop": "Rampart Arrow Loop", "rampart_window": "Rampart Window", "rampart_window_lit": "Lit Rampart Window", "capital_sconce": "Capital Sconce", "capital_portcullis": "Capital Portcullis", "capital_gate_winch": "Gate Windlass", "rampart_corbel": "Rampart Corbel", "royal_slate": "Royal Slate",
     "royal_slate_slab": "Royal Slate Slab", "royal_slate_stairs": "Royal Slate Stairs",
+    "capital_paving_fan": "Fan Setts", "capital_paving_fan_worn": "Worn Fan Setts", "capital_paving_fan_mossy": "Mossy Fan Setts",
+    "capital_paving_cobble": "Capital Cobbles", "capital_paving_cobble_worn": "Worn Capital Cobbles", "capital_paving_cobble_mossy": "Mossy Capital Cobbles",
+    "capital_paving_flag": "Capital Flagstones", "capital_paving_flag_worn": "Worn Capital Flagstones", "capital_paving_flag_mossy": "Mossy Capital Flagstones",
 }
+PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
 
 
 def write(path, obj):
@@ -95,6 +101,26 @@ def ashlar(block="rampart_ashlar"):
                 variants[f"px={px},py={py},pz={pz}"] = {"model": S + "block/" + name}
     write(A / f"blockstates/{block}.json", {"variants": variants})
     item(block, f"capital/{block}_000")
+
+
+# ---------------------------------------------------------------- paving: connected by position across the ground
+
+def paving(block):
+    """64 states px, pz (0..7): the top shows that block's part of the 128 x 128 paving picture (draw_capital_paving.py);
+    the sides the same picture, so a street's edge over a step reads as the stones' ends."""
+    variants = {}
+    for px in range(8):
+        for pz in range(8):
+            top = [px * 2, pz * 2, px * 2 + 2, pz * 2 + 2]
+            faces = {f: face("all", top, f) for f in FACES}
+            name = f"capital/{block}_{px}{pz}"
+            write(A / f"models/block/{name}.json", {
+                "parent": "minecraft:block/block",
+                "textures": {"all": T + block, "particle": T + block},
+                "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
+            variants[f"px={px},pz={pz}"] = {"model": S + "block/" + name}
+    write(A / f"blockstates/{block}.json", {"variants": variants})
+    item(block, f"capital/{block}_00")
 
 
 # ---------------------------------------------------------------- brazier: a big open fire in an iron bowl
@@ -464,4 +490,6 @@ if __name__ == "__main__":
     gate_winch()
     corbel()
     shapes()
+    for b in PAVINGS:
+        paving(b)
     data()

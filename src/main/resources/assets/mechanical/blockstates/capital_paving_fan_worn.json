@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "px=0,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_00"
+    },
+    "px=0,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_01"
+    },
+    "px=0,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_02"
+    },
+    "px=0,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_03"
+    },
+    "px=0,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_04"
+    },
+    "px=0,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_05"
+    },
+    "px=0,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_06"
+    },
+    "px=0,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_07"
+    },
+    "px=1,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_10"
+    },
+    "px=1,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_11"
+    },
+    "px=1,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_12"
+    },
+    "px=1,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_13"
+    },
+    "px=1,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_14"
+    },
+    "px=1,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_15"
+    },
+    "px=1,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_16"
+    },
+    "px=1,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_17"
+    },
+    "px=2,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_20"
+    },
+    "px=2,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_21"
+    },
+    "px=2,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_22"
+    },
+    "px=2,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_23"
+    },
+    "px=2,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_24"
+    },
+    "px=2,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_25"
+    },
+    "px=2,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_26"
+    },
+    "px=2,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_27"
+    },
+    "px=3,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_30"
+    },
+    "px=3,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_31"
+    },
+    "px=3,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_32"
+    },
+    "px=3,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_33"
+    },
+    "px=3,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_34"
+    },
+    "px=3,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_35"
+    },
+    "px=3,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_36"
+    },
+    "px=3,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_37"
+    },
+    "px=4,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_40"
+    },
+    "px=4,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_41"
+    },
+    "px=4,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_42"
+    },
+    "px=4,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_43"
+    },
+    "px=4,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_44"
+    },
+    "px=4,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_45"
+    },
+    "px=4,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_46"
+    },
+    "px=4,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_47"
+    },
+    "px=5,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_50"
+    },
+    "px=5,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_51"
+    },
+    "px=5,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_52"
+    },
+    "px=5,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_53"
+    },
+    "px=5,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_54"
+    },
+    "px=5,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_55"
+    },
+    "px=5,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_56"
+    },
+    "px=5,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_57"
+    },
+    "px=6,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_60"
+    },
+    "px=6,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_61"
+    },
+    "px=6,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_62"
+    },
+    "px=6,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_63"
+    },
+    "px=6,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_64"
+    },
+    "px=6,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_65"
+    },
+    "px=6,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_66"
+    },
+    "px=6,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_67"
+    },
+    "px=7,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_70"
+    },
+    "px=7,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_71"
+    },
+    "px=7,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_72"
+    },
+    "px=7,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_73"
+    },
+    "px=7,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_74"
+    },
+    "px=7,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_75"
+    },
+    "px=7,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_76"
+    },
+    "px=7,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_fan_worn_77"
+    }
+  }
+}

@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "px=0,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_00"
+    },
+    "px=0,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_01"
+    },
+    "px=0,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_02"
+    },
+    "px=0,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_03"
+    },
+    "px=0,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_04"
+    },
+    "px=0,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_05"
+    },
+    "px=0,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_06"
+    },
+    "px=0,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_07"
+    },
+    "px=1,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_10"
+    },
+    "px=1,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_11"
+    },
+    "px=1,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_12"
+    },
+    "px=1,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_13"
+    },
+    "px=1,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_14"
+    },
+    "px=1,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_15"
+    },
+    "px=1,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_16"
+    },
+    "px=1,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_17"
+    },
+    "px=2,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_20"
+    },
+    "px=2,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_21"
+    },
+    "px=2,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_22"
+    },
+    "px=2,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_23"
+    },
+    "px=2,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_24"
+    },
+    "px=2,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_25"
+    },
+    "px=2,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_26"
+    },
+    "px=2,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_27"
+    },
+    "px=3,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_30"
+    },
+    "px=3,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_31"
+    },
+    "px=3,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_32"
+    },
+    "px=3,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_33"
+    },
+    "px=3,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_34"
+    },
+    "px=3,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_35"
+    },
+    "px=3,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_36"
+    },
+    "px=3,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_37"
+    },
+    "px=4,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_40"
+    },
+    "px=4,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_41"
+    },
+    "px=4,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_42"
+    },
+    "px=4,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_43"
+    },
+    "px=4,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_44"
+    },
+    "px=4,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_45"
+    },
+    "px=4,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_46"
+    },
+    "px=4,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_47"
+    },
+    "px=5,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_50"
+    },
+    "px=5,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_51"
+    },
+    "px=5,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_52"
+    },
+    "px=5,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_53"
+    },
+    "px=5,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_54"
+    },
+    "px=5,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_55"
+    },
+    "px=5,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_56"
+    },
+    "px=5,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_57"
+    },
+    "px=6,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_60"
+    },
+    "px=6,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_61"
+    },
+    "px=6,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_62"
+    },
+    "px=6,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_63"
+    },
+    "px=6,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_64"
+    },
+    "px=6,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_65"
+    },
+    "px=6,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_66"
+    },
+    "px=6,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_67"
+    },
+    "px=7,pz=0": {
+      "model": "mechanical:block/capital/capital_paving_flag_70"
+    },
+    "px=7,pz=1": {
+      "model": "mechanical:block/capital/capital_paving_flag_71"
+    },
+    "px=7,pz=2": {
+      "model": "mechanical:block/capital/capital_paving_flag_72"
+    },
+    "px=7,pz=3": {
+      "model": "mechanical:block/capital/capital_paving_flag_73"
+    },
+    "px=7,pz=4": {
+      "model": "mechanical:block/capital/capital_paving_flag_74"
+    },
+    "px=7,pz=5": {
+      "model": "mechanical:block/capital/capital_paving_flag_75"
+    },
+    "px=7,pz=6": {
+      "model": "mechanical:block/capital/capital_paving_flag_76"
+    },
+    "px=7,pz=7": {
+      "model": "mechanical:block/capital/capital_paving_flag_77"
+    }
+  }
+}

@@ -107,6 +107,20 @@ public final class CapitalBlocks {
     public static final DeferredBlock<StairBlock> SLATE_STAIRS = block("royal_slate_stairs",
             p -> new StairBlock(SLATE.get().defaultBlockState(), p), slate());
 
+    /** Street paving (draw_capital_paving.py): fan setts for the main streets, cobbles for the rest, flagstones for squares. */
+    public enum Paving { FAN, COBBLE, FLAG }
+
+    /** Plain, worn (a street's middle) and mossy (its edges) of each paving, by {@link Paving} then wear. */
+    public static final List<List<DeferredBlock<PavingBlock>>> PAVING = java.util.Arrays.stream(Paving.values())
+            .map(k -> java.util.stream.Stream.of("", "_worn", "_mossy")
+                    .map(v -> block("capital_paving_" + k.name().toLowerCase(java.util.Locale.ROOT) + v, PavingBlock::new, stone())).toList())
+            .toList();
+
+    /** The paving of kind k and wear w (0 plain, 1 worn, 2 mossy), set for where it lies. */
+    public static BlockState paving(Paving k, int w, BlockPos pos) {
+        return PavingBlock.at(PAVING.get(k.ordinal()).get(w).get().defaultBlockState(), pos);
+    }
+
     public static void init() {} // loads the class, so the blocks are registered in time
 
     /**
@@ -172,6 +186,36 @@ public final class CapitalBlocks {
             super.onPlace(state, level, pos, oldState, movedByPiston);
             BlockState right = at(state, pos);
             if (right != state) level.setBlock(pos, right, Block.UPDATE_CLIENTS); // set by /setblock, /fill or a piston
+        }
+    }
+
+    /** Paving whose top shows its part of an 8 x 8 block picture, chosen by where it lies (like {@link AshlarBlock}). */
+    public static class PavingBlock extends Block {
+        public static final IntegerProperty PX = AshlarBlock.PX, PZ = AshlarBlock.PZ;
+
+        public PavingBlock(Properties p) {
+            super(p);
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(PX, PZ);
+        }
+
+        public static BlockState at(BlockState state, BlockPos pos) {
+            return state.setValue(PX, Math.floorMod(pos.getX(), 8)).setValue(PZ, Math.floorMod(pos.getZ(), 8));
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return at(defaultBlockState(), context.getClickedPos());
+        }
+
+        @Override
+        protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+            super.onPlace(state, level, pos, oldState, movedByPiston);
+            BlockState right = at(state, pos);
+            if (right != state) level.setBlock(pos, right, Block.UPDATE_CLIENTS);
         }
     }
 
