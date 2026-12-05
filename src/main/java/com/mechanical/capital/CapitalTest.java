@@ -201,6 +201,28 @@ public final class CapitalTest {
                         check(h, Math.abs(o - rel.lift(x + d[0], z + d[1])) <= 1, "the bank or relief at " + x + ", " + z + " steps more than a block");
             }
         check(h, banked > 10000, "open terraces should meet in banks, only " + banked + " blocks are banked");
+        // plots: every district has a fill and a different border block; a plot is one district, and its border ring is the
+        // plot blocks beside ground off it, so a border block always touches that ground (or the plan's edge) and a fill never does
+        for (int d = 1; d < plan.districts.size(); d++) {
+            BlockState[] b = CapitalGround.PLOT[d];
+            check(h, b != null && b.length == 2 && b[0] != b[1], "district " + plan.districts.get(d) + " should have a fill and a border block");
+        }
+        int plots = 0;
+        for (int x = plan.x0; x < plan.x0 + plan.width; x++)
+            for (int z = plan.z0; z < plan.z0 + plan.height; z++) {
+                int pd = plan.plotDistrict(x, z);
+                check(h, (pd >= 0) == "building".equals(plan.kindName(x, z)), "the plot at " + x + ", " + z + " should match the plan's building ground");
+                if (pd < 0) continue;
+                plots++;
+                boolean touches = false;
+                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int q = plan.plotDistrict(x + d[0], z + d[1]);
+                    touches |= q < 0;
+                    check(h, q < 0 || q == pd, "the plot at " + x + ", " + z + " should be one district");
+                }
+                check(h, touches == plan.plotBorder(x, z), "the plot's border at " + x + ", " + z + " should be the blocks beside ground off it");
+            }
+        check(h, plots > 100000, "the plan should have its plots, only " + plots + " blocks");
         check(h, Math.abs(plan.radiusAt(Math.PI / 2) - 561) < 3, "the wall should cross due south near 561, is " + plan.radiusAt(Math.PI / 2));
         CapitalRing.Layout lay = CapitalRing.layout(CapitalRing.FULL_RADIUS);
         double turn = 0;

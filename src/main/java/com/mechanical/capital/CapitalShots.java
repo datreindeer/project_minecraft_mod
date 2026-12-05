@@ -73,7 +73,7 @@ public final class CapitalShots {
                 ring = lines.size() > 1 && lines.get(1).trim().startsWith("ring");
                 mapOnly = lines.size() > 1 && lines.get(1).trim().equals("ringmap");
                 gateOnly = lines.size() > 1 && lines.get(1).trim().equals("ringgate"); // the guards' view only, no maps
-                quick = lines.size() > 1 && lines.get(1).trim().equals("ringquick"); // only streetViews, near render distance, no maps
+                quick = lines.size() > 1 && lines.get(1).trim().equals("ringquick"); // only plotViews, near render distance, no maps
                 gateOnly |= quick;
                 out.mkdirs();
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
@@ -145,7 +145,7 @@ public final class CapitalShots {
                                 for (int cz = -half >> 4; cz <= (half >> 4) + 6; cz += 8) explored.explore(me, (cx0 >> 4) + cx, (cz0 >> 4) + cz, 6);
                             cmd("save-all");
                             groundCentre = r.self().ground(0, 0);
-                            views = mapOnly ? List.of() : quick ? streetViews(r) : ringViews(r);
+                            views = mapOnly ? List.of() : quick ? plotViews(r) : ringViews(r);
                         } catch (Throwable e) {
                             result.add("ring error: " + e);
                             for (StackTraceElement el : e.getStackTrace()) if (el.getClassName().startsWith("com.mechanical")) result.add("  at " + el);
@@ -315,54 +315,61 @@ public final class CapitalShots {
             list.add(new Object[] {name + "_inside", new Vec3(ix, Math.max(wy, b.ground((int) ix, (int) iz)) + 12, iz), new Vec3(wx, wy + 4, wz)});
         }
         // leave out the views already approved, to keep the run short
-        list.removeIf(v -> !(gateOnly ? List.of("ring_gate_side", "ring_gate_near")
-                : List.of("ring_gate", "ring_gate_town", "ring_water_north", "ring_water_north_inside", "ring_water_south", "ring_water_south_inside")).contains(v[0]));
+        list.removeIf(v -> !(gateOnly ? List.of("ring_gate_side", "ring_gate_near") : List.<String>of()).contains(v[0]));
         // everything above is round the ring's middle: move it to where the ring stands
         Vec3 c = new Vec3(cx0, 0, cz0);
         list.replaceAll(v -> new Object[] {v[0], ((Vec3) v[1]).add(c), ((Vec3) v[2]).add(c)});
+        Object[] hb = harbourBridgeView(r); // already where the ring stands
+        if (hb != null) list.add(hb);
+        list.addAll(plotViews(r));
         return list;
     }
 
     /**
-     * The bridges (ringquick): each from a quay low by the water a little up or down the river, showing its arches (the
-     * first and third from upstream, with their cutwaters), one from its deck at a walker's eye over its hump, one up its
-     * slope, and one obliquely from above.
+     * The plots (ringquick, and the full run): low and oblique over the harbour's warehouses with the common inn and the
+     * slum's barracks, low over the castle gate's towers and the scholars' tower, high over the shop district, and along
+     * the craft street between its rows of plots.
      */
-    private static List<Object[]> streetViews(CapitalRing.Ring r) {
+    private static List<Object[]> plotViews(CapitalRing.Ring r) {
         var g = r.self();
-        List<CapitalBridges.Bridge> all = CapitalBridges.BRIDGES.bridges;
         List<Object[]> list = new ArrayList<>();
-        for (int i = 0; i < all.size(); i++) {
-            CapitalBridges.Bridge b = all.get(i);
-            int[] wet = b.point((b.w0() + b.w1()) / 2, b.ca());
-            int base = g.ground(wet[0], wet[1]) + 4, mid = (b.w0() + b.w1()) / 2;
-            // a quay 18 rows off the bridge, two blocks in from its edge
-            // (the nearer bank, so the harbour's wide water does not put the eye out on it)
-            int c = i % 2 == 0 ? b.ca() - 18 : b.cb() + 18, lo = mid, hi = mid;
-            while (lo > b.qa() - 60 && CapitalRing.planWet(b.point(lo, c))) lo--;
-            while (hi < b.qb() + 60 && CapitalRing.planWet(b.point(hi, c))) hi++;
-            int[] e = mid - lo <= hi - mid ? b.point(lo - 2, c) : b.point(hi + 2, c), t = b.point(mid, i % 2 == 0 ? b.ca() : b.cb());
-            list.add(new Object[] {"bridge" + i + "_quay", new Vec3(cx0 + e[0] + 0.5, g.ground(e[0], e[1]) + 1.7, cz0 + e[1] + 0.5),
-                    new Vec3(cx0 + t[0] + 0.5, base + 1.5, cz0 + t[1] + 0.5)});
-        }
-        // from the deck: over the low bridge's hump, up the first sloping one
-        CapitalBridges.Bridge hump = all.stream().min(java.util.Comparator.comparingInt(CapitalBridges.Bridge::lowA)).orElseThrow();
-        CapitalBridges.Bridge slope = all.stream().filter(b -> b.lowA() != b.lowB()).findFirst().orElseThrow();
-        for (Object[] d : new Object[][] {{"bridge_deck_hump", hump}, {"bridge_deck_slope", slope}}) {
-            CapitalBridges.Bridge b = (CapitalBridges.Bridge) d[1];
-            boolean up = b.lowB() > b.lowA(); // walk up the slope: from the low end
-            int q0 = up || b.lowA() == b.lowB() ? b.qa() - 4 : b.qb() + 4, q1 = up || b.lowA() == b.lowB() ? b.qb() : b.qa(), cm = (b.ca() + b.cb()) / 2;
-            int[] e = b.point(q0, cm - 1), t = b.point(q1, cm), w = b.point((b.w0() + b.w1()) / 2, b.ca());
-            int base = g.ground(w[0], w[1]) + 4;
-            list.add(new Object[] {d[0], new Vec3(cx0 + e[0] + 0.5, g.ground(e[0], e[1]) + 1.62, cz0 + e[1] + 0.5),
-                    new Vec3(cx0 + t[0] + 0.5, base + b.y2(q1) / 2.0 + 1.5, cz0 + t[1] + 0.5)});
-        }
-        // obliquely from above: the main street's bridge from the south-west
-        CapitalBridges.Bridge m = all.stream().filter(b -> b.paving() == CapitalBlocks.Paving.FAN).findFirst().orElse(all.getFirst());
-        int[] e = m.point(m.qa() - 18, m.cb() + 30), t = m.point((m.w0() + m.w1()) / 2, (m.ca() + m.cb()) / 2);
-        int top = g.ground(t[0], t[1]) + 4; // the city's base (t is in the river)
-        list.add(new Object[] {"bridge_above", new Vec3(cx0 + e[0] + 0.5, top + 24, cz0 + e[1] + 0.5), new Vec3(cx0 + t[0] + 0.5, top, cz0 + t[1] + 0.5)});
+        // name, eye x z and height over its ground, target x z and height over its ground (plan blocks)
+        int[][] v = {{80, 365, 24, 165, 300, 0}, {-125, -195, 30, -185, -250, 0}, {-160, 400, 110, -270, 235, 0}, {-128, 237, 3, -360, 239, 1}};
+        String[] names = {"plots_low_harbour", "plots_low_castle", "plots_high_shops", "plots_street"};
+        for (int i = 0; i < v.length; i++)
+            list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, g.ground(v[i][0], v[i][1]) + v[i][2] + 0.6, cz0 + v[i][1] + 0.5),
+                    new Vec3(cx0 + v[i][3] + 0.5, g.ground(v[i][3], v[i][4]) + v[i][5], cz0 + v[i][4] + 0.5)});
         return list;
+    }
+
+    /**
+     * The low harbour bridge (nearest plan 376, 405) from a quay 14 to 40 rows off it, low by the water, showing its arches.
+     * The quay is the first dry block out from the bridge's middle along that row and must be quay: past the wide harbour
+     * water a row can run out to the wall line, where the eye once stood outside the city in unloaded ground (empty sky).
+     */
+    private static @org.jspecify.annotations.Nullable Object[] harbourBridgeView(CapitalRing.Ring r) {
+        var g = r.self();
+        CapitalPlan plan = CapitalPlan.PLAN;
+        int quay = plan.kinds.indexOf("quay");
+        CapitalBridges.Bridge b = CapitalBridges.BRIDGES.bridges.stream()
+                .min(java.util.Comparator.comparingDouble(x -> Math.hypot(x.x() - 376, x.z() - 405))).orElse(null);
+        if (b == null) return null;
+        int mid = (b.w0() + b.w1()) / 2;
+        for (int off = 14; off <= 40; off++)
+            for (int c : new int[] {b.cb() + off, b.ca() - off})
+                for (int dir : new int[] {-1, 1}) {
+                    int q = mid;
+                    while (Math.abs(q - mid) < 90 && CapitalRing.planWet(b.point(q, c))) q += dir;
+                    int[] e = b.point(q, c);
+                    if (plan.kind(e[0], e[1]) != quay) continue;
+                    int[] t = b.point(mid, c > b.cb() ? b.cb() : b.ca()), w = b.point(mid, b.ca());
+                    int water = g.ground(w[0], w[1]) + CapitalGround.BED - 1; // the city's base: the river's surface
+                    result.add("harbour bridge at " + b.x() + ", " + b.z() + ": eye on the quay at " + e[0] + ", " + e[1]);
+                    return new Object[] {"ring_bridge_harbour", new Vec3(cx0 + e[0] + 0.5, g.ground(e[0], e[1]) + 1.7, cz0 + e[1] + 0.5),
+                            new Vec3(cx0 + t[0] + 0.5, water + 2, cz0 + t[1] + 0.5)};
+                }
+        result.add("harbour bridge at " + b.x() + ", " + b.z() + ": no quay found for the view");
+        return null;
     }
 
     private static double num(Object o) {

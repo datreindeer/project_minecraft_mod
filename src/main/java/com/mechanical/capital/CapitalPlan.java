@@ -22,6 +22,8 @@ import com.google.gson.JsonParser;
  */
 public final class CapitalPlan {
     public static final String JSON = "/data/mechanical/capital/plan.json", PNG = "/data/mechanical/capital/plan.png";
+    /** The script's order for overlapping districts, first wins: a plot takes the first district any of its blocks lies in. */
+    private static final List<String> FIRST = List.of("castle", "magic", "noble", "scholar", "craft", "east", "harbour", "slum", "common", "outside");
     public static final CapitalPlan PLAN = load();
 
     public record Gate(String name, int x, int z, int at) {}
@@ -42,6 +44,8 @@ public final class CapitalPlan {
     public final List<String> kinds = new ArrayList<>(), districts = new ArrayList<>();
     final int x0, z0, width, height;
     private final int[] rgb;
+    /** Per block from (x0, z0): the district of the plot (a connected stretch of building ground) it lies on, -1 off plots. */
+    private final byte[] plotDistrict;
 
     private CapitalPlan(JsonObject j, BufferedImage img) {
         x0 = j.get("x0").getAsInt();
@@ -62,6 +66,7 @@ public final class CapitalPlan {
         }
         j.getAsJsonArray("kinds").forEach(e -> kinds.add(e.getAsString()));
         j.getAsJsonArray("districts").forEach(e -> districts.add(e.getAsString()));
+        plotDistrict = plots();
         List<Integer> wet = List.of(kinds.indexOf("water"), kinds.indexOf("pier"), kinds.indexOf("bridge"));
         for (int[] wg : waterGates) {
             int[] a = wall.get(wg[0]), b = wall.get(wg[1]);
@@ -81,6 +86,44 @@ public final class CapitalPlan {
             double tc = (t0 + t1) / 2;
             waterGateLines.add(new WaterGate(a[0] + ux * tc, a[1] + uz * tc, nx, nz, (int) Math.round((t1 - t0) / 2)));
         }
+    }
+
+    /** Labels each plot by flood fill and gives all its blocks its first district (see {@link #FIRST}). */
+    private byte[] plots() {
+        int n = width * height, building = kinds.indexOf("building");
+        byte[] out = new byte[n];
+        java.util.Arrays.fill(out, (byte) -1);
+        boolean[] seen = new boolean[n];
+        int[] queue = new int[n];
+        for (int s = 0; s < n; s++) {
+            if (seen[s] || (rgb[s] >> 8 & 0xff) != building) continue;
+            int head = 0, tail = 0, best = Integer.MAX_VALUE;
+            queue[tail++] = s;
+            seen[s] = true;
+            while (head < tail) {
+                int k = queue[head++], x = k % width;
+                best = Math.min(best, FIRST.indexOf(districts.get(rgb[k] & 0xff)));
+                for (int m : new int[] {x > 0 ? k - 1 : -1, x < width - 1 ? k + 1 : -1, k - width, k + width})
+                    if (m >= 0 && m < n && !seen[m] && (rgb[m] >> 8 & 0xff) == building) {
+                        seen[m] = true;
+                        queue[tail++] = m;
+                    }
+            }
+            byte d = (byte) districts.indexOf(FIRST.get(best));
+            for (int t = 0; t < tail; t++) out[queue[t]] = d;
+        }
+        return out;
+    }
+
+    /** The district of the plot at (x, z) (see {@link #plotDistrict}), -1 off plots. */
+    public int plotDistrict(int x, int z) {
+        int px = x - x0, pz = z - z0;
+        return px < 0 || pz < 0 || px >= width || pz >= height ? -1 : plotDistrict[pz * width + px];
+    }
+
+    /** Whether (x, z) is on a plot's 1-block border ring: on a plot with a side neighbour off it. */
+    public boolean plotBorder(int x, int z) {
+        return plotDistrict(x, z) >= 0 && (plotDistrict(x + 1, z) < 0 || plotDistrict(x - 1, z) < 0 || plotDistrict(x, z + 1) < 0 || plotDistrict(x, z - 1) < 0);
     }
 
     private static CapitalPlan load() {

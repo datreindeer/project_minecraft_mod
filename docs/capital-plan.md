@@ -206,6 +206,23 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - `CapitalTest` kontrollerar att varje bro-block i planen har en byggd bro, att däcket möter gatan i båda ändar i dess
   nivå, aldrig stiger mer än ett halvt block per rad, att det finns luft över vattnet under varje båge och att pelarna står i floden.
 
+## Tomter (v0.344.0)
+- Sista delen av stadens skelett. Varje sammanhängande område av sorten `building` i planen är en **tomt**. `CapitalPlan`
+  märker tomterna en gång med flood fill och ger hela tomten ett distrikt: det första i skriptets ordning (castle, magic,
+  noble, scholar, craft, east, harbour, slum, common) som någon av dess block ligger i, så slottstornen som står över
+  distriktsgränsen blir slott.
+- Marken på en tomt läggs i distriktets färg, närmast takfärgerna på ritningen (`gen_capital_map.py`), med en kant på
+  1 block i en mörkare sten runt varje tomt så att grannar i samma distrikt syns isär:
+  common terrakotta/röd terrakotta, castle cyan terrakotta/grå betong, noble vit betong/ljusgrå betong, scholar ljusblå/blå
+  terrakotta, craft lime/grön terrakotta, east gul/orange terrakotta, harbour packed mud/grå terrakotta (ljusgrå terrakotta ligger närmare men ser rosa ut, som common), slum brun/svart
+  terrakotta, magic magenta/lila terrakotta (magikullen har inga tomter än).
+- Tomterna ligger platt på planens nivå. Gatornas kantsten ligger kvar. Inga växter på tomterna. Där en tomt i planen
+  går över en terrasskant (några slottstorn) står terrassens mur mitt i tomten.
+- Landmärken som står på en tomt får en **lodestone** som stolpe vid sin punkt.
+- Brunnarna på de små torgen är också tomter, små ringar mitt på torget.
+- `CapitalTest` kontrollerar att varje distrikt har en fyllnad och en annan kant, att varje tomt är ett distrikt och att
+  kanten är just de block som ligger intill mark utanför tomten.
+
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
 - Det ökar av borgmästarnas quests, försvar av städer, handel och gåvor samt nya hjälpuppdrag.

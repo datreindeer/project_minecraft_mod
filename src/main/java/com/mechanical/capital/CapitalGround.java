@@ -35,6 +35,35 @@ final class CapitalGround {
     private static final int QUAY = PLAN.kinds.indexOf("quay"), STREET = PLAN.kinds.indexOf("street"), MAIN = PLAN.kinds.indexOf("main_street"),
             SQUARE = PLAN.kinds.indexOf("square"), GROUND = PLAN.kinds.indexOf("ground"), GREEN = PLAN.kinds.indexOf("green"),
             BUILDING = PLAN.kinds.indexOf("building"), WATER = PLAN.kinds.indexOf("water");
+    /**
+     * Each district's plot ground, fill then border, by district index: the vanilla terracotta or concrete (Packed Mud for the harbour) nearest its roofs
+     * on the drawing (scripts/gen_capital_map.py), the border darker so neighbouring plots read apart.
+     */
+    static final BlockState[][] PLOT = new BlockState[PLAN.districts.size()][];
+    /** Plan blocks of the landmarks standing on plots: a marker post goes up there. */
+    private static final java.util.Set<Long> MARKS = new java.util.HashSet<>();
+
+    static {
+        var T = Blocks.DYED_TERRACOTTA;
+        var C = Blocks.CONCRETE;
+        java.util.Map<String, Block[]> m = java.util.Map.of(
+                "common", new Block[] {Blocks.TERRACOTTA, T.red()},
+                "castle", new Block[] {T.cyan(), C.gray()},
+                "noble", new Block[] {C.white(), C.lightGray()},
+                "scholar", new Block[] {T.lightBlue(), T.blue()},
+                "craft", new Block[] {T.lime(), T.green()},
+                "east", new Block[] {T.yellow(), T.orange()},
+                "harbour", new Block[] {Blocks.PACKED_MUD, T.gray()}, // light grey terracotta is closer but reads pink, like common
+                "slum", new Block[] {T.brown(), T.black()},
+                "magic", new Block[] {T.magenta(), T.purple()});
+        m.forEach((d, b) -> PLOT[PLAN.districts.indexOf(d)] = new BlockState[] {b[0].defaultBlockState(), b[1].defaultBlockState()});
+        for (CapitalPlan.Landmark l : PLAN.landmarks) if (PLAN.plotDistrict(l.x(), l.z()) >= 0) MARKS.add(key(l.x(), l.z()));
+    }
+
+    private static long key(int x, int z) {
+        return (long) x << 32 ^ (z & 0xffffffffL);
+    }
+
     /** How far round a column the paving looks for the unpaved ground at its edge. */
     private static final int R = 6;
     private static final SimplexNoise WORN = new SimplexNoise(net.minecraft.util.RandomSource.create(2401)),
@@ -58,7 +87,8 @@ final class CapitalGround {
         CapitalWays.Col[][] way = new CapitalWays.Col[18][18];
         boolean[][] bank = new boolean[18][18];
         byte[][] wild = new byte[18][18]; // 1 open ground, 2 green: plants grow
-        boolean[][] parapetSlab = new boolean[18][18], moved = new boolean[18][18];
+        boolean[][] parapetSlab = new boolean[18][18], moved = new boolean[18][18], mark = new boolean[18][18];
+        BlockState[][] plot = new BlockState[18][18];
         for (int u = 0; u < 18; u++)
             for (int v = 0; v < 18; v++) {
                 int lx = bx + u - centre.getX(), lz = bz + v - centre.getZ();
@@ -70,6 +100,11 @@ final class CapitalGround {
                 floor[u][v] += off;
                 moved[u][v] = off != 0;
                 bank[u][v] = CapitalRelief.RELIEF_MAP.onBank(p[0], p[1]);
+                int pd = PLAN.plotDistrict(p[0], p[1]);
+                if (pd >= 0) {
+                    plot[u][v] = PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
+                    mark[u][v] = MARKS.contains(key(p[0], p[1]));
+                }
                 if (CapitalRelief.RELIEF_MAP.wild(p[0], p[1])) wild[u][v] = (byte) (PLAN.kind(p[0], p[1]) == GREEN ? 2 : 1);
                 CapitalWays.Col w = what[u][v] == 1 ? CapitalWays.WAYS.at(p[0], p[1]) : null;
                 if (w == null) continue;
@@ -109,9 +144,10 @@ final class CapitalGround {
                 // filled up from the old top, or three under a cut so no cave opens beneath it
                 for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), dirt, Block.UPDATE_CLIENTS);
                 BlockState cap = wet ? Blocks.GRAVEL.defaultBlockState() : edge ? coping : w != null ? wayTop(w, X, Z, false, at) : pave[u][v] != null ? pave[u][v]
-                        : bank[u][v] && low < s ? outcrop(X, Z, grass) : grass;
+                        : plot[u][v] != null ? plot[u][v] : bank[u][v] && low < s ? outcrop(X, Z, grass) : grass;
                 level.setBlock(p.set(X, s, Z), cap, Block.UPDATE_CLIENTS);
                 if (w != null && w.type() == CapitalWays.FLOOR && (w.y2() & 1) == 1) level.setBlock(p.set(X, s + 1, Z), wayTop(w, X, Z, true, at), Block.UPDATE_CLIENTS);
+                if (mark[u][v] && cap == plot[u][v]) level.setBlock(p.set(X, s + 1, Z), Blocks.LODESTONE.defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (parapetSlab[u][v]) level.setBlock(p.set(X, s + 1, Z), CapitalBlocks.COPING_SLAB.get().defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (edge) for (int y = low + 1; y < s; y++) level.setBlock(p.set(X, y, Z), AshlarBlock.at(ashlar, p.set(X, y, Z)), Block.UPDATE_CLIENTS);
                 if (cap == grass && !edge && w == null && wild[u][v] != 0) {
