@@ -18,7 +18,9 @@ import com.mechanical.capital.CapitalBlocks.Paving;
  * Shapes the land on and inside the Capital's wall line to the plan's levels (CapitalPlan), right up to the wall: each
  * column stands at the ground {@link CapitalRing#ground} gives it (the city's base plus its level), and the river is dug
  * out and filled. Where a terrace stands over its neighbour (or over the river) its edge is a retaining wall of ashlar
- * under a coping; nowhere else, since the plan's levels are flat terraces. Streets, squares and quays are paved
+ * under a coping. Open land (ground, green) is moved off its level by {@link CapitalRelief}: grassy banks where open terraces
+ * meet (a stone or bare earth now and then on their steps), a glacis up to the castle and gentle rises; a step of one block
+ * there is grass, two or more a retaining wall, so a wall sinks into a bank a block at a time. Streets, squares and quays are paved
  * ({@link #paving}): fan setts on the main streets, cobbles on the rest, flagstones on squares (inside a cobbled band) and
  * quays, with a flush coping kerb where a straight edge meets grass; slanting edges thin out into the grass in mossy stones.
  * Where a street or square crosses a terrace edge, its columns follow the way up laid there ({@link CapitalWays}): a ramp
@@ -51,7 +53,8 @@ final class CapitalGround {
         byte[][] what = new byte[18][18];
         BlockState[][] pave = paving(bx, bz);
         CapitalWays.Col[][] way = new CapitalWays.Col[18][18];
-        boolean[][] parapetSlab = new boolean[18][18];
+        boolean[][] bank = new boolean[18][18];
+        boolean[][] parapetSlab = new boolean[18][18], moved = new boolean[18][18];
         for (int u = 0; u < 18; u++)
             for (int v = 0; v < 18; v++) {
                 int lx = bx + u - centre.getX(), lz = bz + v - centre.getZ();
@@ -59,6 +62,10 @@ final class CapitalGround {
                 if (p == null) continue;
                 floor[u][v] = ring.ground(lx, lz) - 1;
                 what[u][v] = (byte) (CapitalRing.planWet(p) ? 2 : 1);
+                int off = Math.round(CapitalRelief.RELIEF_MAP.offset(p[0], p[1])); // 0 off open land and near the wall
+                floor[u][v] += off;
+                moved[u][v] = off != 0;
+                bank[u][v] = CapitalRelief.RELIEF_MAP.onBank(p[0], p[1]);
                 CapitalWays.Col w = what[u][v] == 1 ? CapitalWays.WAYS.at(p[0], p[1]) : null;
                 if (w == null) continue;
                 way[u][v] = w;
@@ -82,21 +89,33 @@ final class CapitalGround {
                 boolean wet = what[u][v] == 2;
                 // the lowest shaped neighbour across a side: a terrace's foot or the river's bed (the wall stands at the line)
                 int low = s;
+                boolean soft = moved[u][v]; // a block's step on moved land (a bank, relief) is grass; two or more is walled
                 if (!wet) for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
-                    if (what[u + d[0]][v + d[1]] != 0) low = Math.min(low, floor[u + d[0]][v + d[1]]);
+                    if (what[u + d[0]][v + d[1]] != 0) {
+                        int f = floor[u + d[0]][v + d[1]];
+                        low = Math.min(low, f);
+                        soft |= f < s && moved[u + d[0]][v + d[1]];
+                    }
                 CapitalWays.Col w = way[u][v];
-                boolean edge = w != null ? w.type() == CapitalWays.WALL : low < s;
+                boolean edge = w != null ? w.type() == CapitalWays.WALL : low < s - (soft ? 1 : 0);
                 int top = level.getHeight(floorMap, X, Z) - 1, sky = level.getHeight(skyMap, X, Z) - 1;
                 for (int y = sky; y > s; y--) if (!level.getBlockState(p.set(X, y, Z)).isAir()) level.setBlock(p, air, Block.UPDATE_CLIENTS);
                 // filled up from the old top, or three under a cut so no cave opens beneath it
                 for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), dirt, Block.UPDATE_CLIENTS);
-                BlockState cap = wet ? Blocks.GRAVEL.defaultBlockState() : edge ? coping : w != null ? wayTop(w, X, Z, false, at) : pave[u][v] != null ? pave[u][v] : grass;
+                BlockState cap = wet ? Blocks.GRAVEL.defaultBlockState() : edge ? coping : w != null ? wayTop(w, X, Z, false, at) : pave[u][v] != null ? pave[u][v]
+                        : bank[u][v] && low < s ? outcrop(X, Z, grass) : grass;
                 level.setBlock(p.set(X, s, Z), cap, Block.UPDATE_CLIENTS);
                 if (w != null && w.type() == CapitalWays.FLOOR && (w.y2() & 1) == 1) level.setBlock(p.set(X, s + 1, Z), wayTop(w, X, Z, true, at), Block.UPDATE_CLIENTS);
                 if (parapetSlab[u][v]) level.setBlock(p.set(X, s + 1, Z), CapitalBlocks.COPING_SLAB.get().defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (edge) for (int y = low + 1; y < s; y++) level.setBlock(p.set(X, y, Z), AshlarBlock.at(ashlar, p.set(X, y, Z)), Block.UPDATE_CLIENTS);
                 if (wet) for (int y = s + 1; y < base; y++) level.setBlock(p.set(X, y, Z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
+    }
+
+    /** A bank's step at world x, z: now and then a stone or a patch of bare earth showing through the grass. */
+    private static BlockState outcrop(int x, int z, BlockState grass) {
+        double n = MOSS.get(x / 5.0 + 71.3, z / 5.0 - 18.9) + FINE.get(x / 2.0, z / 2.0) * 0.2;
+        return n > 0.62 ? Blocks.STONE.defaultBlockState() : n > 0.5 ? Blocks.COARSE_DIRT.defaultBlockState() : grass;
     }
 
     /** The top of way column w at world x, z: a stair facing up the way, else its paving (the slab over it at an odd half). */

@@ -156,6 +156,24 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - `CapitalTest` kontrollerar att varje korsning har en väg, att vägen börjar och slutar i planens nivåer och att den aldrig
   hoppar mer än ett halvt block per rad på en ramp eller ett block på en trappa.
 
+## Mjuk mark och slänter (v0.342.0)
+- `CapitalRelief` räknar en gång ur planen hur mycket den öppna marken (ground och green, inte vägarnas kolumner) står
+  över eller under sin nivå. Bara `CapitalGround` lägger till det. `CapitalRing.ground` (muren, portarna, bilderna) och
+  regionmotorns terräng har kvar planens nivåer, och det stämmer eftersom förskjutningen är 0 på allt fast och inom
+  15 block från murlinjen. `CapitalGround` fyller och gräver själv från motorns mark.
+- **Slänter:** där två öppna terrasser möts blir kanten en gräsbank, ungefär 1 på 2, delad lika mellan den övre och den
+  nedre terrassen (medel av lägsta och högsta marken som stiger högst ett block per block). Ett steg på ett block på
+  flyttad mark är gräs, två eller fler en stödmur. Ibland sten eller grov jord på stegen.
+- **Fast mark:** inget flyttas närmare än 3 block från gator, torg, kajer, tomter, vägar upp, vatten och broar, och bortom
+  det högst ett halvt block per block. Där sjunker stödmuren ner i banken ett block i taget, så muren slutar rent.
+- **Slottskullen:** runt slottet stiger marken som en glacis, 3 block under borggårdens kant vid foten och ett halvt
+  block per block nedåt därifrån. Borgens kanter står kvar som låga murar (ungefär 3 block). Borgtornens tomter som når ut
+  över kanten räknas som öppen mark och följer glacisen, så de inte blir gropar (tornen ska stå över båda). Inre
+  borggårdens kant är orörd.
+- **Mjuka kullar:** jämnt brus på upp till 3 block, bara uppåt, på den öppna marken, hållet borta från fast mark och slänter
+  på samma sätt.
+- `CapitalTest` kontrollerar att inget utom öppen mark (och borgtornens fötter) flyttas och att marken aldrig lutar mer än 1 på 2 inom en nivå.
+
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
 - Det ökar av borgmästarnas quests, försvar av städer, handel och gåvor samt nya hjälpuppdrag.

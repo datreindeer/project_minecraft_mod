@@ -40,7 +40,7 @@ public final class CapitalPlan {
     public final List<WaterGate> waterGateLines = new ArrayList<>();
     public final List<Landmark> landmarks = new ArrayList<>();
     public final List<String> kinds = new ArrayList<>(), districts = new ArrayList<>();
-    private final int x0, z0, width, height;
+    final int x0, z0, width, height;
     private final int[] rgb;
 
     private CapitalPlan(JsonObject j, BufferedImage img) {

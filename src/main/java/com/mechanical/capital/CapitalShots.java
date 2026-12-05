@@ -348,6 +348,19 @@ public final class CapitalShots {
             list.add(new Object[] {a[0], new Vec3(cx0 + e[0] + 0.5, b.ground((int) Math.round(e[0]), (int) Math.round(e[1])) + num(a[4]), cz0 + e[1] + 0.5),
                     new Vec3(cx0 + t[0] + 0.5, b.ground((int) Math.round(t[0]), (int) Math.round(t[1])) + num(a[7]), cz0 + t[1] + 0.5)});
         }
+        list.removeIf(v -> !v[0].equals("way_stair")); // the ways are approved: one to see nothing broke
+        // the land's relief and banks (CapitalRelief), plan x, z and height over the plan's ground: eye, then target
+        int[][] relief = {{290, -330, 6, 330, -385, 1}, // a knoll in the temple park
+                {70, -285, 5, 100, -315, 2}, // a grassy bank between two open terraces
+                {-330, -110, 22, -300, -300, 0}, // the castle's glacis from below, over several levels
+                {-45, -110, 5, -85, -131, 1}, // where a terrace's wall sinks into a bank
+                {-290, -222, 9, -264, -250, 0}}; // the glacis up close at the bailey's edge and a tower's foot
+        String[] names = {"relief_park", "relief_bank", "relief_castle_hill", "relief_junction", "relief_glacis"};
+        for (int i = 0; i < relief.length; i++) {
+            int[] v = relief[i];
+            list.add(new Object[] {names[i], new Vec3(cx0 + v[0] + 0.5, b.ground(v[0], v[1]) + v[2], cz0 + v[1] + 0.5),
+                    new Vec3(cx0 + v[3] + 0.5, b.ground(v[3], v[4]) + v[5], cz0 + v[4] + 0.5)});
+        }
         return list;
     }
 
