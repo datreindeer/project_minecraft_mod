@@ -145,7 +145,8 @@
   "green",
   "building",
   "pier",
-  "bridge"
+  "bridge",
+  "main_street"
  ],
  "districts": [
   "outside",

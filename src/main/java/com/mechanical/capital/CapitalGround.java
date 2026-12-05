@@ -8,17 +8,29 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.synth.SimplexNoise;
+
+import com.mechanical.capital.CapitalBlocks.AshlarBlock;
+import com.mechanical.capital.CapitalBlocks.Paving;
 
 /**
  * Shapes the land on and inside the Capital's wall line to the plan's levels (CapitalPlan), right up to the wall: each
  * column stands at the ground {@link CapitalRing#ground} gives it (the city's base plus its level), and the river is dug
  * out and filled. Where a terrace stands over its neighbour (or over the river) its edge is a retaining wall of ashlar
- * under a coping; nowhere else, since the plan's levels are flat terraces.
+ * under a coping; nowhere else, since the plan's levels are flat terraces. Streets, squares and quays are paved
+ * ({@link #paving}): fan setts on the main streets, cobbles on the rest, flagstones on squares (inside a cobbled band) and
+ * quays, with a flush coping kerb where they meet grass.
  */
 final class CapitalGround {
     static final int BED = 5;
     private static final CapitalPlan PLAN = CapitalPlan.PLAN;
-    private static final int QUAY = PLAN.kinds.indexOf("quay");
+    private static final int QUAY = PLAN.kinds.indexOf("quay"), STREET = PLAN.kinds.indexOf("street"), MAIN = PLAN.kinds.indexOf("main_street"),
+            SQUARE = PLAN.kinds.indexOf("square"), GROUND = PLAN.kinds.indexOf("ground"), GREEN = PLAN.kinds.indexOf("green"),
+            BUILDING = PLAN.kinds.indexOf("building"), WATER = PLAN.kinds.indexOf("water");
+    /** How far round a column the paving looks for the unpaved ground at its edge. */
+    private static final int R = 6;
+    private static final SimplexNoise WORN = new SimplexNoise(net.minecraft.util.RandomSource.create(2401)),
+            MOSS = new SimplexNoise(net.minecraft.util.RandomSource.create(2402)), FINE = new SimplexNoise(net.minecraft.util.RandomSource.create(2403));
 
     private final CapitalRing ring;
     private final BlockPos centre;
@@ -34,7 +46,7 @@ final class CapitalGround {
         // the top block per column over the chunk and a one-block border; 0 left alone, 1 land, 2 water
         int[][] floor = new int[18][18];
         byte[][] what = new byte[18][18];
-        boolean[][] quay = new boolean[18][18];
+        BlockState[][] pave = paving(bx, bz);
         for (int u = 0; u < 18; u++)
             for (int v = 0; v < 18; v++) {
                 int lx = bx + u - centre.getX(), lz = bz + v - centre.getZ();
@@ -42,9 +54,8 @@ final class CapitalGround {
                 if (p == null) continue;
                 floor[u][v] = ring.ground(lx, lz) - 1;
                 what[u][v] = (byte) (CapitalRing.planWet(p) ? 2 : 1);
-                quay[u][v] = PLAN.kind(p[0], p[1]) == QUAY;
             }
-        BlockState ashlar = CapitalBlocks.ASHLAR.get().defaultBlockState(), coping = CapitalBlocks.COPING.get().defaultBlockState();
+        BlockState ashlar = CapitalBlocks.ASHLAR.get().defaultBlockState(), grass = Blocks.GRASS_BLOCK.defaultBlockState(), coping = CapitalBlocks.COPING.get().defaultBlockState();
         BlockState dirt = Blocks.DIRT.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         // a chunk being generated keeps only its _WG heightmaps up to date as blocks change, a loaded one the others
@@ -64,10 +75,66 @@ final class CapitalGround {
                 for (int y = sky; y > s; y--) if (!level.getBlockState(p.set(X, y, Z)).isAir()) level.setBlock(p, air, Block.UPDATE_CLIENTS);
                 // filled up from the old top, or three under a cut so no cave opens beneath it
                 for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), dirt, Block.UPDATE_CLIENTS);
-                BlockState cap = wet ? Blocks.GRAVEL.defaultBlockState() : edge ? coping : quay[u][v] ? ashlar : Blocks.GRASS_BLOCK.defaultBlockState();
+                BlockState cap = wet ? Blocks.GRAVEL.defaultBlockState() : edge ? coping : pave[u][v] != null ? pave[u][v] : grass;
                 level.setBlock(p.set(X, s, Z), cap, Block.UPDATE_CLIENTS);
-                if (edge) for (int y = low + 1; y < s; y++) level.setBlock(p.set(X, y, Z), ashlar, Block.UPDATE_CLIENTS);
+                if (edge) for (int y = low + 1; y < s; y++) level.setBlock(p.set(X, y, Z), AshlarBlock.at(ashlar, p.set(X, y, Z)), Block.UPDATE_CLIENTS);
                 if (wet) for (int y = s + 1; y < base; y++) level.setBlock(p.set(X, y, Z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
+    }
+
+    private static boolean unpaved(int k) {
+        return k == GROUND || k == GREEN || k == BUILDING || k == WATER;
+    }
+
+    /**
+     * The top block of each paved column of the chunk whose corner (with its one-block border) is world bx, bz, by (u, v);
+     * null where it is not paved. Each column's wear comes from how far it lies from the unpaved ground and how much of
+     * that is round it (a quiet corner), so the edges follow the plan's curves.
+     */
+    private BlockState[][] paving(int bx, int bz) {
+        int n = 18 + 2 * R, ox = bx - R - centre.getX(), oz = bz - R - centre.getZ();
+        int[][] k = new int[n][n];
+        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) k[i][j] = PLAN.kind(ox + i, oz + j);
+        BlockState[][] out = new BlockState[18][18];
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        for (int u = 0; u < 18; u++)
+            for (int v = 0; v < 18; v++) {
+                int i = u + R, j = v + R, kind = k[i][j];
+                if (kind != STREET && kind != MAIN && kind != SQUARE && kind != QUAY) continue;
+                boolean kerb = false;
+                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int kk = k[i + d[0]][j + d[1]];
+                    kerb |= kk == GROUND || kk == GREEN || kk == BUILDING;
+                }
+                if (kerb) {
+                    out[u][v] = CapitalBlocks.COPING.get().defaultBlockState();
+                    continue;
+                }
+                double dist = R + 1;
+                int round = 0; // unpaved columns in the 7 x 7 round it
+                for (int a = -R; a <= R; a++)
+                    for (int b = -R; b <= R; b++)
+                        if (unpaved(k[i + a][j + b])) {
+                            dist = Math.min(dist, Math.sqrt(a * a + b * b));
+                            if (Math.abs(a) <= 3 && Math.abs(b) <= 3) round++;
+                        }
+                Paving pk = kind == MAIN ? Paving.FAN : kind == STREET ? Paving.COBBLE : kind == SQUARE && dist <= 3 ? Paving.COBBLE : Paving.FLAG;
+                double traffic = kind == MAIN || kind == STREET ? 0.8 : kind == SQUARE ? 0.5 : 0.3;
+                out[u][v] = paving(pk, bx + u, bz + v, dist, round / 49.0, traffic, at);
+            }
+        return out;
+    }
+
+    /**
+     * Paving of kind k at world x, z, dist blocks from the unpaved ground with share {@code quiet} of the 7 x 7 round it
+     * unpaved: mossy in patches near edges and in corners, worn in smooth runs where the traffic goes (the middle, by
+     * {@code traffic}), plain elsewhere. The variants share their stones, so the patches meet without a seam.
+     */
+    static BlockState paving(Paving k, int x, int z, double dist, double quiet, double traffic, BlockPos.MutableBlockPos at) {
+        double fine = FINE.get(x / 3.0, z / 3.0) * 0.25;
+        double moss = MOSS.get(x / 7.0, z / 7.0) + fine + quiet * 1.6;
+        double worn = WORN.get(x / 12.0, z / 12.0) + fine + traffic * Math.clamp((dist - 1.5) / 4, 0, 1);
+        int w = moss > 0.8 ? 2 : worn > 0.6 ? 1 : 0;
+        return CapitalBlocks.paving(k, w, at.set(x, 0, z));
     }
 }

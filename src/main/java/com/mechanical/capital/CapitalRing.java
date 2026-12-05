@@ -1103,6 +1103,7 @@ public final class CapitalRing {
         void townRamp(int g0) {
             BlockState air = Blocks.AIR.defaultBlockState(), dirt = Blocks.DIRT.defaultBlockState();
             BlockState coping = CapitalBlocks.COPING.get().defaultBlockState(), copingStairs = CapitalBlocks.COPING_STAIRS.get().defaultBlockState();
+            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
             int v0 = -CORE_V - 1, rows = 0, target = g0;
             for (int i = 0; i < 2; i++) { // the city's ground where the ramp would end, and the ramp's length for that rise
                 target = ground(0, v0 - rows);
@@ -1122,7 +1123,8 @@ public final class CapitalRing {
                     }
                     for (int yy = y; yy <= Math.max(g, y) + 1; yy++) set(u, yy, v, air);
                     for (int yy = g - 1; yy < y - 1; yy++) set(u, yy, v, dirt);
-                    set(u, y - 1, v, paving(u, v));
+                    // fan setts like the main street it runs into, so the town side has no seam
+                    set(u, y - 1, v, CapitalGround.paving(CapitalBlocks.Paving.FAN, x(u, v), z(u, v), HALF + 1.5 - Math.abs(u), 0, 0.8, at));
                     if (y > prev) set(u, prev, v + 1, CapitalWall.stairs(copingStairs, dir(0, -1), false));
                     else if (y < prev) set(u, y, v, CapitalWall.stairs(copingStairs, dir(0, 1), false));
                 }

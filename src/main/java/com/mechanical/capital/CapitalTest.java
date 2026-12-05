@@ -111,6 +111,11 @@ public final class CapitalTest {
         CapitalPlan plan = CapitalPlan.PLAN;
         check(h, plan.level(-232, -450) == 46 && "castle".equals(plan.districtName(-232, -450)), "the inner bailey should be the castle at +46");
         check(h, "water".equals(plan.kindName(330, 250)) && plan.level(900, 900) == -1, "the harbour basin should be water, far out outside");
+        check(h, "main_street".equals(plan.kindName(-190, -135)) && "main_street".equals(plan.kindName(0, 440)) && "street".equals(plan.kindName(-200, 358)),
+                "the parade and gate A's road should be main streets, the lane by the market an ordinary street");
+        BlockState pv = CapitalGround.paving(CapitalBlocks.Paving.FAN, -13, 21, 9, 0, 0.8, new BlockPos.MutableBlockPos());
+        check(h, pv.getBlock() instanceof CapitalBlocks.PavingBlock && pv.getValue(CapitalBlocks.PavingBlock.PX) == 3 && pv.getValue(CapitalBlocks.PavingBlock.PZ) == 5,
+                "street paving should take its place in the 8 x 8 picture from its position, is " + pv);
         check(h, Math.abs(plan.radiusAt(Math.PI / 2) - 561) < 3, "the wall should cross due south near 561, is " + plan.radiusAt(Math.PI / 2));
         CapitalRing.Layout lay = CapitalRing.layout(CapitalRing.FULL_RADIUS);
         double turn = 0;

@@ -123,6 +123,21 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   runt muren). Bassängens kajer har en enda höjd, två block över vattnet, med coping på kanten och stenläggning bakom,
   och fältet runt läggs mjukt mot dem (högst ett block på två). Portcullisen är rak upptill vid bågarnas anfang.
 
+## Gator och torg (v0.340.0)
+- Planen har en ny marktyp, `main_street` (sist i listan, så de gamla indexen står kvar). `gen_capital_map.py` gör varje
+  väg som är minst 10 block bred (portvägarna in till Stora torget och vidare mot slottet) till huvudgata, och
+  paradgatan likaså. Huvudgatorna ritas om över de vanliga gatorna, så en gränd korsar en huvudgata utan att skära av den.
+  Resten av planen är oförändrad (bara street/square → main_street skiljer i plan.png).
+- `CapitalGround` lägger stenläggningen: solfjädersten (FAN) på huvudgator och paradgatan, kullersten (COBBLE) på
+  vanliga gator, stenplattor (FLAG) på torg och kajer. Torgen har ett band av kullersten två block in från kanten.
+- Slitage blandas med mjukt brus: sliten mest i gatans mitt (där trafiken går), mossig nära kanter och i lugna hörn
+  (mycket obelagd mark runt omkring), annars vanlig. Varianterna har samma stenar, så bytet syns inte som skarv.
+- En kantsten av rampart coping i samma höjd där gata, torg eller kaj möter gräs, park eller byggtomt. Inga steg.
+- Portens ramp in mot staden har samma solfjädersten, så huvudgatan går in i portvalvet utan skarv.
+- Ashlar i stödmurarna sätts nu med `AshlarBlock.at` (i worldgen körs inte `onPlace`).
+- Provbilder: `ringquick` på rad 2 i `capitalshots.flag` tar bara gatuvyerna (`CapitalShots.streetViews`), utan kartor, på cirka 5 minuter.
+- Kvar: ramper och trappor mellan nivåerna, broar och tomter (egna steg).
+
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
 - Det ökar av borgmästarnas quests, försvar av städer, handel och gåvor samt nya hjälpuppdrag.

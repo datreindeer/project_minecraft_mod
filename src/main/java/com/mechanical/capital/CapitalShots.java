@@ -40,7 +40,7 @@ public final class CapitalShots {
     private static File out;
     private static final List<String> result = new ArrayList<>();
     private static ArmorStand camera;
-    private static boolean ring, mapOnly, gateOnly;
+    private static boolean ring, mapOnly, gateOnly, quick;
     private static volatile int groundCentre, cx0, cz0;
     /** name, eye, target in world coordinates; filled on the server thread once the build is done. */
     private static volatile List<Object[]> views;
@@ -73,6 +73,8 @@ public final class CapitalShots {
                 ring = lines.size() > 1 && lines.get(1).trim().startsWith("ring");
                 mapOnly = lines.size() > 1 && lines.get(1).trim().equals("ringmap");
                 gateOnly = lines.size() > 1 && lines.get(1).trim().equals("ringgate"); // the guards' view only, no maps
+                quick = lines.size() > 1 && lines.get(1).trim().equals("ringquick"); // only streetViews, near render distance, no maps
+                gateOnly |= quick;
                 out.mkdirs();
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
                 if (dir.exists()) try (var walk = Files.walk(dir.toPath())) {
@@ -90,7 +92,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(ring ? 32 : 10);
+                    mc.options.renderDistance().set(quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -139,11 +141,11 @@ public final class CapitalShots {
                             // the in-game map: all of it explored, and every changed chunk saved so its tiles are drawn again
                             var me = server.getPlayerList().getPlayers().getFirst().getUUID();
                             var explored = com.mechanical.map.ExploredMap.get(server);
-                            for (int cx = -half >> 4; cx <= (half >> 4) + 6; cx += 8)
+                            if (!quick) for (int cx = -half >> 4; cx <= (half >> 4) + 6; cx += 8)
                                 for (int cz = -half >> 4; cz <= (half >> 4) + 6; cz += 8) explored.explore(me, (cx0 >> 4) + cx, (cz0 >> 4) + cz, 6);
                             cmd("save-all");
                             groundCentre = r.self().ground(0, 0);
-                            views = mapOnly ? List.of() : ringViews(r);
+                            views = mapOnly ? List.of() : quick ? streetViews(r) : ringViews(r);
                         } catch (Throwable e) {
                             result.add("ring error: " + e);
                             for (StackTraceElement el : e.getStackTrace()) if (el.getClassName().startsWith("com.mechanical")) result.add("  at " + el);
@@ -204,7 +206,7 @@ public final class CapitalShots {
                 });
                 view(eye, (Vec3) v[2]);
             }
-            int wait = ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
             if (ticks > wait + 10) {
                 step++;
@@ -318,6 +320,22 @@ public final class CapitalShots {
         // everything above is round the ring's middle: move it to where the ring stands
         Vec3 c = new Vec3(cx0, 0, cz0);
         list.replaceAll(v -> new Object[] {v[0], ((Vec3) v[1]).add(c), ((Vec3) v[2]).add(c)});
+        return list;
+    }
+
+    /** The streets (ringquick): low, at a walker's eye, over a main street, the parade, a lane, the great square and a gate's way in. */
+    private static List<Object[]> streetViews(CapitalRing.Ring r) {
+        var b = r.self();
+        // name, eye x, z, height over the ground, target x, z, height (plan coordinates: from the city's middle)
+        double[][] at = {{5, 478, 3, -3, 400, 1}, {-205, -122, 3, -185, -225, 1}, {-112, 346, 2.6, -200, 360, 1},
+                {-30, 140, 3, -115, 100, 0}, {6, 495, 4, 10, 562, 6}, {70, 430, 40, 0, 500, 0}};
+        String[] names = {"street_main", "street_parade", "street_lane", "street_square", "street_gate", "street_high"};
+        List<Object[]> list = new ArrayList<>();
+        for (int i = 0; i < at.length; i++) {
+            double[] a = at[i];
+            list.add(new Object[] {names[i], new Vec3(cx0 + a[0] + 0.5, b.ground((int) a[0], (int) a[1]) + a[2], cz0 + a[1] + 0.5),
+                    new Vec3(cx0 + a[3] + 0.5, b.ground((int) a[3], (int) a[4]) + a[5], cz0 + a[4] + 0.5)});
+        }
         return list;
     }
 

@@ -33,7 +33,7 @@ img = Image.new("RGB", (W, H), (122, 146, 82))
 d = ImageDraw.Draw(img)
 
 # the plan layers, drawn alongside the picture (same coordinates, 2 px a block) and halved on export
-KINDS = ["outside", "ground", "water", "quay", "street", "square", "green", "building", "pier", "bridge"]
+KINDS = ["outside", "ground", "water", "quay", "street", "square", "green", "building", "pier", "bridge", "main_street"]
 K = {n: i for i, n in enumerate(KINDS)}
 DISTRICTS = ["outside", "common", "castle", "noble", "scholar", "craft", "east", "harbour", "slum", "magic"]
 LEV, KND, DST = (Image.new("L", (W, H), v) for v in (255, 0, 0))
@@ -139,10 +139,12 @@ od.line(pts(BASIN + BASIN[:1]), fill=255, width=36)
 od.line(pts(WALL + WALL[:1]), fill=255, width=34 * S)
 
 # ---------------------------------------------------------------- streets
+MAIN = []   # main streets (10 wide or more, from the gates to the square): fan setts in the game, drawn over the rest
 def road(ctrl, width):
     l = spline(ctrl, 20)
     stroke(l, width + 3, (112, 100, 80)); stroke(l, width, (206, 190, 156)); stroke(l, width, K["street"], kd)
     stroke(l, width + 8, 255, od)
+    if width >= 10: MAIN.append((l, width))
 
 SQUARE = (-60, 130)
 road([(10, 562), (0, 440), (-30, 300), (-60, 210), SQUARE], 17)
@@ -164,6 +166,7 @@ for c, w in [
 # craft streets of the shop district
 for y in (238, 300): road([(-360, y), (-250, y - 4), (-130, y), (-60, y - 40)], 7)
 road([(-300, 130), (-300, 360)], 6)
+for l, w in MAIN: stroke(l, w, K["main_street"], kd)   # ordinary streets cross them, never cut them
 
 # roads outside the gates
 for c in ([(10, 562), (30, 640), (-20, 730), (0, 820)], [(-580, 110), (-720, 140), (-850, 80), (-980, 110)],
@@ -233,6 +236,7 @@ for x in (-220, -160): circle(x, -244, 17, DARK)
 lab(-232, -480, 1); lab(-345, -355, 2); lab(-190, -244, 3)
 # the parade street: straight, wide, statues and banners
 yard([(-215, -232), (-165, -232), (-165, -35), (-215, -35)], (226, 216, 192), (112, 100, 80), 5)
+kd.polygon(pts([(-215, -232), (-165, -232), (-165, -35), (-215, -35)]), fill=K["main_street"])
 for k, y in enumerate(range(-218, -42, 22)):
     for x in (-206, -174):
         if k % 2: circle(x, y, 4.5, (236, 234, 226), (90, 86, 80), 0)
