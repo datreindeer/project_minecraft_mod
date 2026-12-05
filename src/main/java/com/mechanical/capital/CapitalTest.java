@@ -141,6 +141,48 @@ public final class CapitalTest {
             CapitalWays.Col end = wu.at((int) Math.round(top[0]), (int) Math.round(top[1]));
             check(h, end != null && end.y2() == 2 * w.high(), "the way at " + w.x() + ", " + w.z() + " should meet the street above flush, its top row is " + end);
         }
+        // bridges (CapitalBridges): every block of the plan's bridges is under a built bridge; each deck meets the paving past
+        // both ends at its level, climbs at most a half block a row, keeps air over the water under every arch, and its piers
+        // stand in the river
+        CapitalBridges br = CapitalBridges.BRIDGES;
+        check(h, br.failed.isEmpty() && br.bridges.size() >= 4, "every bridge region should get its bridge: " + br.bridges.size() + " built, " + br.failed);
+        for (int x = plan.x0; x < plan.x0 + plan.width; x++)
+            for (int z = plan.z0; z < plan.z0 + plan.height; z++) {
+                if (!"bridge".equals(plan.kindName(x, z))) continue;
+                final int fx = x, fz = z;
+                check(h, br.bridges.stream().anyMatch(b -> {
+                    int q = (fx - b.x()) * b.ax() + (fz - b.z()) * b.az(), c = (fx - b.x()) * b.px() + (fz - b.z()) * b.pz();
+                    return q >= b.qa() && q <= b.qb() && c >= b.ca() && c <= b.cb();
+                }), "the plan's bridge at " + x + ", " + z + " should be under a built bridge");
+            }
+        for (CapitalBridges.Bridge b : br.bridges) {
+            String at = "the bridge at " + b.x() + ", " + b.z();
+            com.mechanical.Mechanical.LOGGER.info("capital bridge at {}, {}: rows {}..{} x {}..{}, ends {} and {}, {}, clear {}..{}, arches {}", b.x(), b.z(), b.qa(), b.qb(),
+                    b.ca(), b.cb(), b.lowA(), b.lowB(), b.paving(), b.w0(), b.w1(), b.arches());
+            int cm = (b.ca() + b.cb()) / 2;
+            for (int e = 0; e < 2; e++) {
+                int q = e == 0 ? b.qa() - 1 : b.qb() + 1;
+                int[] p = b.point(q, cm);
+                String k = plan.kindName(p[0], p[1]);
+                check(h, ("street".equals(k) || "main_street".equals(k) || "quay".equals(k)) && 2 * plan.level(p[0], p[1]) == b.y2(e == 0 ? b.qa() : b.qb()),
+                        at + " should meet the " + k + " past its end " + e + " at level " + plan.level(p[0], p[1]) + ", its deck is at " + b.y2(e == 0 ? b.qa() : b.qb()) / 2.0);
+            }
+            for (int q = b.qa(); q < b.qb(); q++) check(h, Math.abs(b.y2(q + 1) - b.y2(q)) <= 1, at + " should climb at most a half block a row, jumps at row " + q);
+            check(h, b.arches().size() >= 2 && b.arches().size() <= 4, at + " should stand on 2 to 4 arches, has " + b.arches().size());
+            for (CapitalBridges.Arch ar : b.arches()) {
+                check(h, ar.span() == b.arches().getFirst().span() && ar.head() >= 0, at + " should have equal arches with air over the water: " + ar);
+                for (int q = ar.q0(); q < ar.q0() + ar.span(); q++) check(h, (b.y2(q) >> 1) >= ar.head() + 2, at + "'s deck cuts into its arch at row " + q);
+            }
+            for (int i = 0; i + 1 < b.arches().size(); i++)
+                for (int q = b.arches().get(i).q0() + b.arches().get(i).span(); q < b.arches().get(i + 1).q0(); q++)
+                    for (int c = b.ca(); c <= b.cb(); c++) {
+                        int[] p = b.point(q, c);
+                        String k = plan.kindName(p[0], p[1]);
+                        check(h, "water".equals(k) || "bridge".equals(k), at + "'s pier at row " + q + " should stand in the river, not on " + k);
+                    }
+        }
+        for (CapitalWays.Crossing x : wu.crossings)
+            if (x.way() < 0) com.mechanical.Mechanical.LOGGER.info("capital crossing without a way at {}, {} ({} to {}): {}", x.x(), x.z(), x.low(), x.high(), x.why());
         // relief and banks (CapitalRelief): nothing moves off open land (paving, plots but the castle towers' feet, ways and
         // water keep their levels), and across open land of one level no step is more than one block, nor is any plant ground
         // off open ground or green

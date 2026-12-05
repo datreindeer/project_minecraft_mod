@@ -125,9 +125,18 @@ public final class CapitalBlocks {
     public static final List<DeferredBlock<PavingSlabBlock>> FAN_SLABS = java.util.stream.Stream.of("", "_worn", "_mossy")
             .map(v -> block("capital_paving_fan" + v + "_slab", PavingSlabBlock::new, stone())).toList();
 
+    /** Cobble slabs (plain, worn, mossy): the bridges' humps and slopes on ordinary streets. */
+    public static final List<DeferredBlock<PavingSlabBlock>> COBBLE_SLABS = java.util.stream.Stream.of("", "_worn", "_mossy")
+            .map(v -> block("capital_paving_cobble" + v + "_slab", PavingSlabBlock::new, stone())).toList();
+
     /** A bottom fan sett slab of wear w (0 plain, 1 worn, 2 mossy), set for where it lies. */
     public static BlockState fanSlab(int w, BlockPos pos) {
         return PavingBlock.at(FAN_SLABS.get(w).get().defaultBlockState(), pos);
+    }
+
+    /** A bottom slab of paving k (fan setts or cobbles) of wear w, set for where it lies. */
+    public static BlockState pavingSlab(Paving k, int w, BlockPos pos) {
+        return k == Paving.COBBLE ? PavingBlock.at(COBBLE_SLABS.get(w).get().defaultBlockState(), pos) : fanSlab(w, pos);
     }
 
     public static void init() {} // loads the class, so the blocks are registered in time

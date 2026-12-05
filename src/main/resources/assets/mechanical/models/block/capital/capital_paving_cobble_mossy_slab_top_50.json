@@ -1,0 +1,82 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "all": "mechanical:block/capital/capital_paving_cobble_mossy",
+    "particle": "mechanical:block/capital/capital_paving_cobble_mossy"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        8,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#all",
+          "uv": [
+            10,
+            0,
+            12,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            10,
+            0,
+            12,
+            2
+          ],
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#all",
+          "uv": [
+            10,
+            0,
+            12,
+            1
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            10,
+            0,
+            12,
+            1
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            10,
+            0,
+            12,
+            1
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            10,
+            0,
+            12,
+            1
+          ],
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

@@ -26,7 +26,8 @@ import com.mechanical.capital.CapitalBlocks.Paving;
  * ({@link #paving}): fan setts on the main streets, cobbles on the rest, flagstones on squares (inside a cobbled band) and
  * quays, with a flush coping kerb where a straight edge meets grass; slanting edges thin out into the grass in mossy stones.
  * Where a street or square crosses a terrace edge, its columns follow the way up laid there ({@link CapitalWays}): a ramp
- * or stair floor between side walls, which take the terrace edges' ashlar and coping.
+ * or stair floor between side walls, which take the terrace edges' ashlar and coping. Last, the bridges over the river
+ * ({@link CapitalBridges}) write their share of the chunk.
  */
 final class CapitalGround {
     static final int BED = 5;
@@ -123,6 +124,7 @@ final class CapitalGround {
                 }
                 if (wet) for (int y = s + 1; y < base; y++) level.setBlock(p.set(X, y, Z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
+        CapitalBridges.BRIDGES.shape(level, c, centre, base);
     }
 
     private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET,

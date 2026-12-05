@@ -7604,5 +7604,8 @@
   "block.mechanical.capital_paving_flag_mossy": "Mossy Capital Flagstones",
   "block.mechanical.capital_paving_fan_slab": "Fan Sett Slab",
   "block.mechanical.capital_paving_fan_worn_slab": "Worn Fan Sett Slab",
-  "block.mechanical.capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab"
+  "block.mechanical.capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
+  "block.mechanical.capital_paving_cobble_slab": "Capital Cobble Slab",
+  "block.mechanical.capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab",
+  "block.mechanical.capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab"
 }

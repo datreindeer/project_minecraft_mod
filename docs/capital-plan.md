@@ -184,6 +184,28 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   fast mark): kort gräs på ungefär en femtedel, mer längs stegkanter, ibland högt gräs, ormbunke eller buske, och blommor i
   fläckar efter brus (tätt i parker, sällan på vanlig mark), en sort per fläck med några andra insprängda. Inga träd än.
 
+## Broar över floden (v0.343.0)
+- **Planen:** `gen_capital_map.py` ritar inte längre broarna som fria rektanglar. Där en gata ska över floden får den två
+  punkter rakt öster och väster om flodens mitt (`crossing()`), och bron blir en rak öst-västlig remsa över vattnet, lite
+  bredare än gatan (gata 8 → bro 12, huvudgatan 11 → 15). Gatans egen kurva över vattnet blir flod igen, så inga gator
+  ligger som dammar i floden. Gatorna till broarna vid z −344, −166 och 405 drogs om så att de korsar floden nästan i rät
+  vinkel. Terrassen +14:s kant mot floden går nu i vattnet vid de två norra broarna, så västra stranden (kajen) ligger på
+  +14 där, och inga brofästen blir kvar för `CapitalWays`.
+- **`CapitalBridges`** hittar varje sammanhängande bro-område en gång ur planen och tar axeln från gatorna i båda ändar.
+  Varje chunk bygger sina egna kolumner, så ordningen spelar ingen roll.
+- **Däcket** går rakt från gatan i ena änden till gatan i andra, i deras nivå. Är nivåerna olika (+14 till +6) lutar det
+  jämnt, ett halvt block i taget med slab. Är de lika får det en mjuk puckel, hög nog för en båt under bågarna (hamnbron
+  på +0 reser sig 4 block). Solfjädersten på huvudgatans bro, kullersten på de andra, med samma slitage. Nya **Capital
+  Cobble Slabs** (vanlig, sliten, mossig). Bröstvärn av ashlar med coping-slab ovanpå som följer däckets halvsteg, stolpar
+  i ändarna och ett gesims av coping-trappor utanför under bröstvärnet.
+- **Bågarna:** 2 till 4 lika stora bågar med udda spann (en enda topp) över den del av floden där hela bron står i vatten,
+  symmetriskt, och det som blir över går till landfästena. Spetsbågar med två centrum som springer från flodbotten, så de
+  syns som spetsiga huvuden över vattnet som vattenportarnas (segmentbåge bara om det är för lågt). Valvet byggs kolumn för
+  kolumn i kvartsblock med coping-trappor och slabbar, och på båda sidor sitter en ring av coping runt huvudet. Pelarna är
+  3 breda med spetsiga isbrytare uppströms (norr), täckta med coping-trappor. Mossig ashlar vid vattnet.
+- `CapitalTest` kontrollerar att varje bro-block i planen har en byggd bro, att däcket möter gatan i båda ändar i dess
+  nivå, aldrig stiger mer än ett halvt block per rad, att det finns luft över vattnet under varje båge och att pelarna står i floden.
+
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
 - Det ökar av borgmästarnas quests, försvar av städer, handel och gåvor samt nya hjälpuppdrag.

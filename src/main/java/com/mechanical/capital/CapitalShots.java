@@ -323,44 +323,45 @@ public final class CapitalShots {
         return list;
     }
 
-    /** The streets (ringquick): low, at a walker's eye, over a main street, the parade, a lane, the great square and a gate's way in. */
+    /**
+     * The bridges (ringquick): each from a quay low by the water a little up or down the river, showing its arches (the
+     * first and third from upstream, with their cutwaters), one from its deck at a walker's eye over its hump, one up its
+     * slope, and one obliquely from above.
+     */
     private static List<Object[]> streetViews(CapitalRing.Ring r) {
-        var b = r.self();
-        // the ways up between terraces (CapitalWays): a main street's ramp from below and above, an ordinary stairway, a
-        // stair over a 10 block rise, a square's stair, and the parade's ramp from high to the side
-        List<CapitalWays.Way> ways = CapitalWays.WAYS.ways;
-        CapitalWays.Way ramp = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.RAMP && w.width() < 30).max(java.util.Comparator.comparingInt(w -> w.high() - w.low())).orElseThrow();
-        CapitalWays.Way parade = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.RAMP && w.width() >= 30).findFirst().orElseThrow();
-        CapitalWays.Way stair = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.STAIR && w.high() - w.low() == 8).findFirst().orElseThrow();
-        CapitalWays.Way big = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.STAIR && w.high() - w.low() == 10).findFirst().orElseThrow();
-        CapitalWays.Way square = ways.stream().filter(w -> w.kind() == CapitalWays.Kind.SQUARE).findFirst().orElseThrow();
-        // name, way, eye q, c, height over the plan's ground, target q, c, height
-        Object[][] at = {{"way_ramp_up", ramp, ramp.qa() - 7.0, 1.0, 1.7, ramp.qb() + 4.0, 0.0, 1.0},
-                {"way_ramp_down", ramp, ramp.qb() + 7.0, ramp.width() / 2 - 2, 1.7, ramp.qa() - 4.0, 0.0, 0.0},
-                {"way_stair", stair, stair.qa() - 6.0, 1.0, 1.7, stair.qb() + 3.0, 0.0, 1.0},
-                {"way_stair_big", big, big.qa() - 14.0, -big.width() / 2 - 4, 3.0, (big.qa() + big.qb()) / 2.0, 0.0, -3.0},
-                {"way_square", square, square.qa() - 12.0, 5.0, 2.0, square.qb() + 2.0, 0.0, 1.0},
-                {"way_parade", parade, parade.qa() - 20.0, parade.width() / 2 + 18, 16.0, (parade.qa() + parade.qb()) / 2.0, 0.0, -4.0}};
+        var g = r.self();
+        List<CapitalBridges.Bridge> all = CapitalBridges.BRIDGES.bridges;
         List<Object[]> list = new ArrayList<>();
-        for (Object[] a : at) {
-            CapitalWays.Way w = (CapitalWays.Way) a[1];
-            double[] e = w.point(num(a[2]), num(a[3])), t = w.point(num(a[5]), num(a[6]));
-            list.add(new Object[] {a[0], new Vec3(cx0 + e[0] + 0.5, b.ground((int) Math.round(e[0]), (int) Math.round(e[1])) + num(a[4]), cz0 + e[1] + 0.5),
-                    new Vec3(cx0 + t[0] + 0.5, b.ground((int) Math.round(t[0]), (int) Math.round(t[1])) + num(a[7]), cz0 + t[1] + 0.5)});
+        for (int i = 0; i < all.size(); i++) {
+            CapitalBridges.Bridge b = all.get(i);
+            int[] wet = b.point((b.w0() + b.w1()) / 2, b.ca());
+            int base = g.ground(wet[0], wet[1]) + 4, mid = (b.w0() + b.w1()) / 2;
+            // a quay 18 rows off the bridge, two blocks in from its edge
+            // (the nearer bank, so the harbour's wide water does not put the eye out on it)
+            int c = i % 2 == 0 ? b.ca() - 18 : b.cb() + 18, lo = mid, hi = mid;
+            while (lo > b.qa() - 60 && CapitalRing.planWet(b.point(lo, c))) lo--;
+            while (hi < b.qb() + 60 && CapitalRing.planWet(b.point(hi, c))) hi++;
+            int[] e = mid - lo <= hi - mid ? b.point(lo - 2, c) : b.point(hi + 2, c), t = b.point(mid, i % 2 == 0 ? b.ca() : b.cb());
+            list.add(new Object[] {"bridge" + i + "_quay", new Vec3(cx0 + e[0] + 0.5, g.ground(e[0], e[1]) + 1.7, cz0 + e[1] + 0.5),
+                    new Vec3(cx0 + t[0] + 0.5, base + 1.5, cz0 + t[1] + 0.5)});
         }
-        list.removeIf(v -> !v[0].equals("way_stair")); // the ways are approved: one to see nothing broke
-        // the land's relief and banks (CapitalRelief), plan x, z and height over the plan's ground: eye, then target
-        int[][] relief = {{290, -330, 6, 330, -385, 1}, // a knoll in the temple park
-                {70, -285, 5, 100, -315, 2}, // a grassy bank between two open terraces
-                {-330, -110, 22, -300, -300, 0}, // the castle's glacis from below, over several levels
-                {-45, -110, 5, -85, -131, 1}, // where a terrace's wall sinks into a bank
-                {-290, -222, 9, -264, -250, 0}}; // the glacis up close at the bailey's edge and a tower's foot
-        String[] names = {"relief_park", "relief_bank", "relief_castle_hill", "relief_junction", "relief_glacis"};
-        for (int i = 0; i < relief.length; i++) {
-            int[] v = relief[i];
-            list.add(new Object[] {names[i], new Vec3(cx0 + v[0] + 0.5, b.ground(v[0], v[1]) + v[2], cz0 + v[1] + 0.5),
-                    new Vec3(cx0 + v[3] + 0.5, b.ground(v[3], v[4]) + v[5], cz0 + v[4] + 0.5)});
+        // from the deck: over the low bridge's hump, up the first sloping one
+        CapitalBridges.Bridge hump = all.stream().min(java.util.Comparator.comparingInt(CapitalBridges.Bridge::lowA)).orElseThrow();
+        CapitalBridges.Bridge slope = all.stream().filter(b -> b.lowA() != b.lowB()).findFirst().orElseThrow();
+        for (Object[] d : new Object[][] {{"bridge_deck_hump", hump}, {"bridge_deck_slope", slope}}) {
+            CapitalBridges.Bridge b = (CapitalBridges.Bridge) d[1];
+            boolean up = b.lowB() > b.lowA(); // walk up the slope: from the low end
+            int q0 = up || b.lowA() == b.lowB() ? b.qa() - 4 : b.qb() + 4, q1 = up || b.lowA() == b.lowB() ? b.qb() : b.qa(), cm = (b.ca() + b.cb()) / 2;
+            int[] e = b.point(q0, cm - 1), t = b.point(q1, cm), w = b.point((b.w0() + b.w1()) / 2, b.ca());
+            int base = g.ground(w[0], w[1]) + 4;
+            list.add(new Object[] {d[0], new Vec3(cx0 + e[0] + 0.5, g.ground(e[0], e[1]) + 1.62, cz0 + e[1] + 0.5),
+                    new Vec3(cx0 + t[0] + 0.5, base + b.y2(q1) / 2.0 + 1.5, cz0 + t[1] + 0.5)});
         }
+        // obliquely from above: the main street's bridge from the south-west
+        CapitalBridges.Bridge m = all.stream().filter(b -> b.paving() == CapitalBlocks.Paving.FAN).findFirst().orElse(all.getFirst());
+        int[] e = m.point(m.qa() - 18, m.cb() + 30), t = m.point((m.w0() + m.w1()) / 2, (m.ca() + m.cb()) / 2);
+        int top = g.ground(t[0], t[1]) + 4; // the city's base (t is in the river)
+        list.add(new Object[] {"bridge_above", new Vec3(cx0 + e[0] + 0.5, top + 24, cz0 + e[1] + 0.5), new Vec3(cx0 + t[0] + 0.5, top, cz0 + t[1] + 0.5)});
         return list;
     }
 

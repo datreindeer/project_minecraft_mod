@@ -131,6 +131,9 @@
     "mechanical:royal_slate_slab",
     "mechanical:capital_paving_fan_slab",
     "mechanical:capital_paving_fan_worn_slab",
-    "mechanical:capital_paving_fan_mossy_slab"
+    "mechanical:capital_paving_fan_mossy_slab",
+    "mechanical:capital_paving_cobble_slab",
+    "mechanical:capital_paving_cobble_worn_slab",
+    "mechanical:capital_paving_cobble_mossy_slab"
   ]
 }

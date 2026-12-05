@@ -95,7 +95,7 @@ CASTLE = [(-420, -300), (-402, -498), (-292, -548), (-122, -542), (-52, -468), (
 INNER = [(-352, -380), (-345, -500), (-272, -524), (-160, -520), (-112, -466), (-116, -378), (-170, -362), (-290, -362)]
 LEVELS = [  # height above river, colour, terrace polygon (clipped to the wall); no street runs along an edge, each crosses it
     (6, (186, 171, 138), [(-620, -640), (620, -640), (620, -40), (320, 110), (80, 200), (-150, 330), (-400, 440), (-620, 340)]),
-    (14, (198, 184, 152), [(-620, -640), (230, -640), (210, -270), (130, -70), (-40, 40), (-230, 150), (-620, 150)]),
+    (14, (198, 184, 152), [(-620, -640), (230, -640), (240, -300), (130, -70), (-40, 40), (-230, 150), (-620, 150)]),
     (24, (211, 199, 170), [(-620, -640), (130, -640), (110, -330), (-40, -140), (-300, -80), (-620, -90)]),
     (30, (190, 178, 190), ring(-470, 8, 88, 82)),
     (36, (220, 210, 188), CASTLE),
@@ -130,6 +130,8 @@ d.polygon(pts(BASIN), fill=(62, 108, 148))
 stroke(river, 22, (76, 124, 164))
 stroke(river, 58, K["quay"], kd); kd.polygon(pts(BASIN), fill=K["quay"], outline=K["quay"], width=10)
 stroke(river, 46, K["water"], kd); kd.polygon(pts(BASIN), fill=K["water"])
+RIVW = KND.point(lambda v: 255 if v == K["water"] else 0)                         # the river's water, before streets cross it
+RIVQ = KND.point(lambda v: 255 if v in (K["water"], K["quay"]) else 0)           # and its quays
 
 occ = Image.new("L", (W, H), 0)          # where no ordinary house may stand
 od = ImageDraw.Draw(occ)
@@ -139,9 +141,19 @@ od.line(pts(BASIN + BASIN[:1]), fill=255, width=36)
 od.line(pts(WALL + WALL[:1]), fill=255, width=34 * S)
 
 # ---------------------------------------------------------------- streets
+CROSSINGS = []   # where a street bridges the river: the river's middle there, the bridge's width
+def crossing(x, y, w, r=34):
+    """Two points r out on each bank, due east and west of the river's middle nearest (x, y): a street through them crosses on a
+    straight east-west bridge w wide (square to the compass, so its parapets and arches are clean in blocks)."""
+    cx, cy = min(river, key=lambda q: (q[0] - x) ** 2 + (q[1] - y) ** 2)
+    CROSSINGS.append((cx, round(cy), w))
+    return [(cx - r, round(cy)), (cx + r, round(cy))]
+
 MAIN = []   # main streets (10 wide or more, from the gates to the square): fan setts in the game, drawn over the rest
+ROADS = []
 def road(ctrl, width):
     l = spline(ctrl, 20)
+    ROADS.append((l, width))
     stroke(l, width + 3, (112, 100, 80)); stroke(l, width, (206, 190, 156)); stroke(l, width, K["street"], kd)
     stroke(l, width + 8, 255, od)
     if width >= 10: MAIN.append((l, width))
@@ -151,15 +163,15 @@ road([(10, 562), (0, 440), (-30, 300), (-60, 210), SQUARE], 17)
 road([SQUARE, (-110, 40), (-190, -35)], 17)
 for c, w in [
     ([(-580, 110), (-480, 128), (-340, 125), (-200, 140), SQUARE], 11),
-    ([SQUARE, (40, 118), (160, 65), (300, 42), (450, 80), (590, 110)], 11),
+    ([SQUARE, (40, 118), (120, 80), *crossing(185, 58, 15), (300, 42), (450, 80), (590, 110)], 11),
     ([(40, -572), (-15, -490), (-22, -310), (-80, -180), (-130, -80), (-190, -35)], 10),
-    ([(-190, -35), (-60, -62), (60, -90), (192, -170), (310, -185), (430, -150), (540, -80)], 8),
-    ([(-22, -300), (80, -285), (246, -300), (330, -410), (470, -450)], 8),
+    ([(-190, -35), (-60, -62), (60, -90), (130, -150), *crossing(192, -165, 12), (310, -185), (430, -150), (540, -80)], 8),
+    ([(-22, -300), (80, -285), (180, -335), *crossing(248, -345, 12), (330, -410), (470, -450)], 8),
     ([(-190, -35), (-300, -72), (-400, -105), (-530, -130)], 8),
     ([(-400, -105), (-350, -20), (-368, 70), (-340, 125)], 8),
     ([(-30, 300), (-110, 345), (-250, 362), (-340, 385), (-470, 340), (-480, 240), (-480, 128)], 7),
     ([(-340, 385), (-230, 455), (0, 440)], 6),
-    ([(-30, 300), (100, 325), (230, 385), (360, 408), (440, 385), (500, 300)], 7),
+    ([(-30, 300), (100, 325), (230, 385), (295, 412), *crossing(365, 415, 11), (440, 385), (500, 300)], 7),
     ([(430, -150), (425, -30), (450, 80), (495, 190), (500, 300), (550, 300)], 6),
     ([(-480, -330), (-470, -220), (-400, -105)], 6)]:
     road(c, w)
@@ -335,14 +347,18 @@ for x, y in [(-170, 635), (-145, 622), (-120, 660), (-175, 662), (-95, 630), (75
 for x, y, w in [(-80, 668, 28), (125, 660, 34), (65, 650, 20)]: rect(x, y, w, 18, (122, 88, 66), .15)
 stalls(-122, 640, 24, 16, 6); lab(-122, 640, 26)
 
-# bridges (stone arches)
-def bridge(x, y, a, L=74, w=14):
-    rect(x, y, L, w, (168, 162, 150), a, False, 0)
-    c, s = math.cos(a), math.sin(a)
-    kd.polygon(pts([(x + u * c - v * s, y + u * s + v * c) for u, v in ((-L / 2, -w / 2), (L / 2, -w / 2), (L / 2, w / 2), (-L / 2, w / 2))]), fill=K["bridge"])
-    c, s = math.cos(a), math.sin(a)
-    for u in (-L / 4, 0, L / 4): circle(x + u * c, y + u * s, 3, (130, 124, 114), reserve=0)
-bridge(183, 55, -.3); bridge(192, -170, -.38, 72, 12); bridge(246, -300, .05, 72, 12); bridge(367, 406, .08, 80, 11)
+# bridges (stone arches): wherever a street crosses the river (crossing()), a straight east-west deck over the water, a little
+# wider than the street; the street's own curve over the water is river again
+bm = Image.new("L", (W, H), 0)
+for cx, cy, w in CROSSINGS:
+    poly = [(cx - 60, cy - w / 2), (cx + 60, cy - w / 2), (cx + 60, cy + w / 2), (cx - 60, cy + w / 2)]
+    ImageDraw.Draw(bm).polygon(pts(poly), fill=255)
+    for t in (-12, 0, 12): circle(cx + t, cy, 3, (130, 124, 114), reserve=0)
+d.bitmap((0, 0), ImageChops.multiply(bm, RIVW), fill=(168, 162, 150))
+wet_street = ImageChops.multiply(RIVW, KND.point(lambda v: 255 if v in (K["street"], K["main_street"]) else 0))
+KND.paste(K["water"], (0, 0), wet_street)
+KND.paste(K["bridge"], (0, 0), ImageChops.multiply(bm, RIVW))
+print("bridges", CROSSINGS)
 
 # ---------------------------------------------------------------- ordinary houses per quarter
 def inpoly(x, y, poly):

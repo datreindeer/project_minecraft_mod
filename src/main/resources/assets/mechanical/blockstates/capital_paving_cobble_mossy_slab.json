@@ -1,0 +1,580 @@
+{
+  "variants": {
+    "px=0,pz=0,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_00"
+    },
+    "px=0,pz=0,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_00"
+    },
+    "px=0,pz=0,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_00"
+    },
+    "px=0,pz=1,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_01"
+    },
+    "px=0,pz=1,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_01"
+    },
+    "px=0,pz=1,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_01"
+    },
+    "px=0,pz=2,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_02"
+    },
+    "px=0,pz=2,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_02"
+    },
+    "px=0,pz=2,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_02"
+    },
+    "px=0,pz=3,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_03"
+    },
+    "px=0,pz=3,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_03"
+    },
+    "px=0,pz=3,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_03"
+    },
+    "px=0,pz=4,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_04"
+    },
+    "px=0,pz=4,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_04"
+    },
+    "px=0,pz=4,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_04"
+    },
+    "px=0,pz=5,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_05"
+    },
+    "px=0,pz=5,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_05"
+    },
+    "px=0,pz=5,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_05"
+    },
+    "px=0,pz=6,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_06"
+    },
+    "px=0,pz=6,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_06"
+    },
+    "px=0,pz=6,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_06"
+    },
+    "px=0,pz=7,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_07"
+    },
+    "px=0,pz=7,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_07"
+    },
+    "px=0,pz=7,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_07"
+    },
+    "px=1,pz=0,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_10"
+    },
+    "px=1,pz=0,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_10"
+    },
+    "px=1,pz=0,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_10"
+    },
+    "px=1,pz=1,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_11"
+    },
+    "px=1,pz=1,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_11"
+    },
+    "px=1,pz=1,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_11"
+    },
+    "px=1,pz=2,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_12"
+    },
+    "px=1,pz=2,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_12"
+    },
+    "px=1,pz=2,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_12"
+    },
+    "px=1,pz=3,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_13"
+    },
+    "px=1,pz=3,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_13"
+    },
+    "px=1,pz=3,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_13"
+    },
+    "px=1,pz=4,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_14"
+    },
+    "px=1,pz=4,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_14"
+    },
+    "px=1,pz=4,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_14"
+    },
+    "px=1,pz=5,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_15"
+    },
+    "px=1,pz=5,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_15"
+    },
+    "px=1,pz=5,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_15"
+    },
+    "px=1,pz=6,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_16"
+    },
+    "px=1,pz=6,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_16"
+    },
+    "px=1,pz=6,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_16"
+    },
+    "px=1,pz=7,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_17"
+    },
+    "px=1,pz=7,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_17"
+    },
+    "px=1,pz=7,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_17"
+    },
+    "px=2,pz=0,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_20"
+    },
+    "px=2,pz=0,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_20"
+    },
+    "px=2,pz=0,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_20"
+    },
+    "px=2,pz=1,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_21"
+    },
+    "px=2,pz=1,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_21"
+    },
+    "px=2,pz=1,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_21"
+    },
+    "px=2,pz=2,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_22"
+    },
+    "px=2,pz=2,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_22"
+    },
+    "px=2,pz=2,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_22"
+    },
+    "px=2,pz=3,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_23"
+    },
+    "px=2,pz=3,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_23"
+    },
+    "px=2,pz=3,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_23"
+    },
+    "px=2,pz=4,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_24"
+    },
+    "px=2,pz=4,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_24"
+    },
+    "px=2,pz=4,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_24"
+    },
+    "px=2,pz=5,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_25"
+    },
+    "px=2,pz=5,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_25"
+    },
+    "px=2,pz=5,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_25"
+    },
+    "px=2,pz=6,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_26"
+    },
+    "px=2,pz=6,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_26"
+    },
+    "px=2,pz=6,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_26"
+    },
+    "px=2,pz=7,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_27"
+    },
+    "px=2,pz=7,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_27"
+    },
+    "px=2,pz=7,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_27"
+    },
+    "px=3,pz=0,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_30"
+    },
+    "px=3,pz=0,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_30"
+    },
+    "px=3,pz=0,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_30"
+    },
+    "px=3,pz=1,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_31"
+    },
+    "px=3,pz=1,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_31"
+    },
+    "px=3,pz=1,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_31"
+    },
+    "px=3,pz=2,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_32"
+    },
+    "px=3,pz=2,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_32"
+    },
+    "px=3,pz=2,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_32"
+    },
+    "px=3,pz=3,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_33"
+    },
+    "px=3,pz=3,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_33"
+    },
+    "px=3,pz=3,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_33"
+    },
+    "px=3,pz=4,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_34"
+    },
+    "px=3,pz=4,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_34"
+    },
+    "px=3,pz=4,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_34"
+    },
+    "px=3,pz=5,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_35"
+    },
+    "px=3,pz=5,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_35"
+    },
+    "px=3,pz=5,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_35"
+    },
+    "px=3,pz=6,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_36"
+    },
+    "px=3,pz=6,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_36"
+    },
+    "px=3,pz=6,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_36"
+    },
+    "px=3,pz=7,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_37"
+    },
+    "px=3,pz=7,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_37"
+    },
+    "px=3,pz=7,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_37"
+    },
+    "px=4,pz=0,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_40"
+    },
+    "px=4,pz=0,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_40"
+    },
+    "px=4,pz=0,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_40"
+    },
+    "px=4,pz=1,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_41"
+    },
+    "px=4,pz=1,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_41"
+    },
+    "px=4,pz=1,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_41"
+    },
+    "px=4,pz=2,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_42"
+    },
+    "px=4,pz=2,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_42"
+    },
+    "px=4,pz=2,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_42"
+    },
+    "px=4,pz=3,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_43"
+    },
+    "px=4,pz=3,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_43"
+    },
+    "px=4,pz=3,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_43"
+    },
+    "px=4,pz=4,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_44"
+    },
+    "px=4,pz=4,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_44"
+    },
+    "px=4,pz=4,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_44"
+    },
+    "px=4,pz=5,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_45"
+    },
+    "px=4,pz=5,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_45"
+    },
+    "px=4,pz=5,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_45"
+    },
+    "px=4,pz=6,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_46"
+    },
+    "px=4,pz=6,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_46"
+    },
+    "px=4,pz=6,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_46"
+    },
+    "px=4,pz=7,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_47"
+    },
+    "px=4,pz=7,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_47"
+    },
+    "px=4,pz=7,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_47"
+    },
+    "px=5,pz=0,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_50"
+    },
+    "px=5,pz=0,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_50"
+    },
+    "px=5,pz=0,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_50"
+    },
+    "px=5,pz=1,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_51"
+    },
+    "px=5,pz=1,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_51"
+    },
+    "px=5,pz=1,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_51"
+    },
+    "px=5,pz=2,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_52"
+    },
+    "px=5,pz=2,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_52"
+    },
+    "px=5,pz=2,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_52"
+    },
+    "px=5,pz=3,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_53"
+    },
+    "px=5,pz=3,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_53"
+    },
+    "px=5,pz=3,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_53"
+    },
+    "px=5,pz=4,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_54"
+    },
+    "px=5,pz=4,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_54"
+    },
+    "px=5,pz=4,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_54"
+    },
+    "px=5,pz=5,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_55"
+    },
+    "px=5,pz=5,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_55"
+    },
+    "px=5,pz=5,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_55"
+    },
+    "px=5,pz=6,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_56"
+    },
+    "px=5,pz=6,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_56"
+    },
+    "px=5,pz=6,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_56"
+    },
+    "px=5,pz=7,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_57"
+    },
+    "px=5,pz=7,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_57"
+    },
+    "px=5,pz=7,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_57"
+    },
+    "px=6,pz=0,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_60"
+    },
+    "px=6,pz=0,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_60"
+    },
+    "px=6,pz=0,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_60"
+    },
+    "px=6,pz=1,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_61"
+    },
+    "px=6,pz=1,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_61"
+    },
+    "px=6,pz=1,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_61"
+    },
+    "px=6,pz=2,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_62"
+    },
+    "px=6,pz=2,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_62"
+    },
+    "px=6,pz=2,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_62"
+    },
+    "px=6,pz=3,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_63"
+    },
+    "px=6,pz=3,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_63"
+    },
+    "px=6,pz=3,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_63"
+    },
+    "px=6,pz=4,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_64"
+    },
+    "px=6,pz=4,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_64"
+    },
+    "px=6,pz=4,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_64"
+    },
+    "px=6,pz=5,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_65"
+    },
+    "px=6,pz=5,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_65"
+    },
+    "px=6,pz=5,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_65"
+    },
+    "px=6,pz=6,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_66"
+    },
+    "px=6,pz=6,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_66"
+    },
+    "px=6,pz=6,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_66"
+    },
+    "px=6,pz=7,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_67"
+    },
+    "px=6,pz=7,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_67"
+    },
+    "px=6,pz=7,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_67"
+    },
+    "px=7,pz=0,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_70"
+    },
+    "px=7,pz=0,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_70"
+    },
+    "px=7,pz=0,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_70"
+    },
+    "px=7,pz=1,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_71"
+    },
+    "px=7,pz=1,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_71"
+    },
+    "px=7,pz=1,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_71"
+    },
+    "px=7,pz=2,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_72"
+    },
+    "px=7,pz=2,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_72"
+    },
+    "px=7,pz=2,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_72"
+    },
+    "px=7,pz=3,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_73"
+    },
+    "px=7,pz=3,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_73"
+    },
+    "px=7,pz=3,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_73"
+    },
+    "px=7,pz=4,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_74"
+    },
+    "px=7,pz=4,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_74"
+    },
+    "px=7,pz=4,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_74"
+    },
+    "px=7,pz=5,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_75"
+    },
+    "px=7,pz=5,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_75"
+    },
+    "px=7,pz=5,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_75"
+    },
+    "px=7,pz=6,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_76"
+    },
+    "px=7,pz=6,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_76"
+    },
+    "px=7,pz=6,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_76"
+    },
+    "px=7,pz=7,type=bottom": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_bottom_77"
+    },
+    "px=7,pz=7,type=top": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_slab_top_77"
+    },
+    "px=7,pz=7,type=double": {
+      "model": "mechanical:block/capital/capital_paving_cobble_mossy_77"
+    }
+  }
+}

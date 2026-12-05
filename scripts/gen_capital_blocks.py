@@ -23,6 +23,7 @@ in build/). Then gen_heightmap.py.
   capital_paving_fan/_cobble/_flag (+ _worn, _mossy)   64 states px, pz: the street paving, connected like the ashlar
                         (textures from draw_capital_paving.py)
   capital_paving_fan/_worn/_mossy_slab   type, px, pz: fan sett slabs for the main streets' ramps
+  capital_paving_cobble/_worn/_mossy_slab   the same in cobbles: the bridges' humps and slopes on ordinary streets
 
 Run: python scripts/gen_capital_blocks.py
 """
@@ -48,6 +49,7 @@ NAMES = {
     "capital_paving_cobble": "Capital Cobbles", "capital_paving_cobble_worn": "Worn Capital Cobbles", "capital_paving_cobble_mossy": "Mossy Capital Cobbles",
     "capital_paving_flag": "Capital Flagstones", "capital_paving_flag_worn": "Worn Capital Flagstones", "capital_paving_flag_mossy": "Mossy Capital Flagstones",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
+    "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
 }
 PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
 
@@ -517,6 +519,6 @@ if __name__ == "__main__":
     shapes()
     for b in PAVINGS:
         paving(b)
-    for b in PAVINGS[:3]:
+    for b in PAVINGS[:6]:   # fan setts and cobbles
         paving_slab(b)
     data()
