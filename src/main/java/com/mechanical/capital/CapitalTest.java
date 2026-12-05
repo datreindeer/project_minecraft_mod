@@ -141,21 +141,22 @@ public final class CapitalTest {
             CapitalWays.Col end = wu.at((int) Math.round(top[0]), (int) Math.round(top[1]));
             check(h, end != null && end.y2() == 2 * w.high(), "the way at " + w.x() + ", " + w.z() + " should meet the street above flush, its top row is " + end);
         }
-        // relief and banks (CapitalRelief): nothing moves off open land (paving, plots but the castle towers' feet, ways, water keep their levels), and
-        // across open land of one level the land climbs at most a half block a block, so no step is more than one block
+        // relief and banks (CapitalRelief): nothing moves off open land (paving, plots but the castle towers' feet, ways and
+        // water keep their levels), and across open land of one level no step is more than one block, nor is any plant ground
+        // off open ground or green
         CapitalRelief rel = CapitalRelief.RELIEF_MAP;
         int banked = 0;
         for (int x = plan.x0; x < plan.x0 + plan.width - 1; x++)
             for (int z = plan.z0; z < plan.z0 + plan.height - 1; z++) {
-                float o = rel.offset(x, z);
+                int o = rel.lift(x, z);
                 if (!rel.open(x, z) || wu.at(x, z) != null) {
-                    check(h, o == 0, "the land at " + x + ", " + z + " (" + plan.kindName(x, z) + ") should keep its plan level, is moved " + o);
+                    check(h, o == 0 && !rel.wild(x, z), "the land at " + x + ", " + z + " (" + plan.kindName(x, z) + ") should keep its plan level and bear no plants, is moved " + o);
                     continue;
                 }
                 if (rel.onBank(x, z)) banked++;
                 for (int[] d : new int[][] {{1, 0}, {0, 1}})
                     if (rel.open(x + d[0], z + d[1]) && plan.level(x + d[0], z + d[1]) == plan.level(x, z))
-                        check(h, Math.abs(o - rel.offset(x + d[0], z + d[1])) <= 0.501f, "the bank or relief at " + x + ", " + z + " is steeper than 1 in 2");
+                        check(h, Math.abs(o - rel.lift(x + d[0], z + d[1])) <= 1, "the bank or relief at " + x + ", " + z + " steps more than a block");
             }
         check(h, banked > 10000, "open terraces should meet in banks, only " + banked + " blocks are banked");
         check(h, Math.abs(plan.radiusAt(Math.PI / 2) - 561) < 3, "the wall should cross due south near 561, is " + plan.radiusAt(Math.PI / 2));

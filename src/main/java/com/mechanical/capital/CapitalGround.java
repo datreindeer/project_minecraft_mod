@@ -6,6 +6,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -54,6 +56,7 @@ final class CapitalGround {
         BlockState[][] pave = paving(bx, bz);
         CapitalWays.Col[][] way = new CapitalWays.Col[18][18];
         boolean[][] bank = new boolean[18][18];
+        byte[][] wild = new byte[18][18]; // 1 open ground, 2 green: plants grow
         boolean[][] parapetSlab = new boolean[18][18], moved = new boolean[18][18];
         for (int u = 0; u < 18; u++)
             for (int v = 0; v < 18; v++) {
@@ -62,10 +65,11 @@ final class CapitalGround {
                 if (p == null) continue;
                 floor[u][v] = ring.ground(lx, lz) - 1;
                 what[u][v] = (byte) (CapitalRing.planWet(p) ? 2 : 1);
-                int off = Math.round(CapitalRelief.RELIEF_MAP.offset(p[0], p[1])); // 0 off open land and near the wall
+                int off = CapitalRelief.RELIEF_MAP.lift(p[0], p[1]); // 0 off open land and near the wall
                 floor[u][v] += off;
                 moved[u][v] = off != 0;
                 bank[u][v] = CapitalRelief.RELIEF_MAP.onBank(p[0], p[1]);
+                if (CapitalRelief.RELIEF_MAP.wild(p[0], p[1])) wild[u][v] = (byte) (PLAN.kind(p[0], p[1]) == GREEN ? 2 : 1);
                 CapitalWays.Col w = what[u][v] == 1 ? CapitalWays.WAYS.at(p[0], p[1]) : null;
                 if (w == null) continue;
                 way[u][v] = w;
@@ -88,12 +92,13 @@ final class CapitalGround {
                 int X = bx + u, Z = bz + v, s = floor[u][v];
                 boolean wet = what[u][v] == 2;
                 // the lowest shaped neighbour across a side: a terrace's foot or the river's bed (the wall stands at the line)
-                int low = s;
+                int low = s, high = s;
                 boolean soft = moved[u][v]; // a block's step on moved land (a bank, relief) is grass; two or more is walled
                 if (!wet) for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
                     if (what[u + d[0]][v + d[1]] != 0) {
                         int f = floor[u + d[0]][v + d[1]];
                         low = Math.min(low, f);
+                        high = Math.max(high, f);
                         soft |= f < s && moved[u + d[0]][v + d[1]];
                     }
                 CapitalWays.Col w = way[u][v];
@@ -108,14 +113,42 @@ final class CapitalGround {
                 if (w != null && w.type() == CapitalWays.FLOOR && (w.y2() & 1) == 1) level.setBlock(p.set(X, s + 1, Z), wayTop(w, X, Z, true, at), Block.UPDATE_CLIENTS);
                 if (parapetSlab[u][v]) level.setBlock(p.set(X, s + 1, Z), CapitalBlocks.COPING_SLAB.get().defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (edge) for (int y = low + 1; y < s; y++) level.setBlock(p.set(X, y, Z), AshlarBlock.at(ashlar, p.set(X, y, Z)), Block.UPDATE_CLIENTS);
+                if (cap == grass && !edge && w == null && wild[u][v] != 0) {
+                    BlockState plant = plant(X, Z, wild[u][v] == 2, low < s || high > s);
+                    if (plant != null) {
+                        level.setBlock(p.set(X, s + 1, Z), plant, Block.UPDATE_CLIENTS);
+                        if (plant.hasProperty(DoublePlantBlock.HALF))
+                            level.setBlock(p.set(X, s + 2, Z), plant.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS);
+                    }
+                }
                 if (wet) for (int y = s + 1; y < base; y++) level.setBlock(p.set(X, y, Z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
+    }
+
+    private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET,
+            Blocks.ALLIUM, Blocks.LILY_OF_THE_VALLEY, Blocks.RED_TULIP, Blocks.WHITE_TULIP};
+
+    /**
+     * What grows on open grass at world x, z (null: nothing): short grass on about a fifth, more along a step's edge to
+     * soften it, now and then tall grass, a fern or a bush; flowers in patches (thick in parks, rare on open ground), one
+     * kind to a patch with a few strays. By position alone, so every chunk agrees.
+     */
+    private static @org.jspecify.annotations.Nullable BlockState plant(int x, int z, boolean park, boolean step) {
+        double r = CapitalRelief.hash(x, z), kind = CapitalRelief.hash(x + 7919, z - 104729);
+        double patch = MOSS.get(x / 9.0 + 300, z / 9.0 - 41);
+        if (patch > (park ? 0.3 : 0.62) && r < (park ? 0.4 : 0.18)) {
+            int f = (int) ((WORN.get(x / 40.0 + 500, z / 40.0) + 1) / 2 * FLOWERS.length);
+            if (kind < 0.2) f = (int) (kind * 5 * FLOWERS.length);
+            return FLOWERS[Math.clamp(f, 0, FLOWERS.length - 1)].defaultBlockState();
+        }
+        if (r > (step ? 0.45 : 0.2) + (park ? 0.05 : 0)) return null;
+        return (kind < 0.8 ? Blocks.SHORT_GRASS : kind < 0.88 ? Blocks.TALL_GRASS : kind < 0.94 ? Blocks.FERN : kind < 0.97 ? Blocks.LARGE_FERN : Blocks.BUSH).defaultBlockState();
     }
 
     /** A bank's step at world x, z: now and then a stone or a patch of bare earth showing through the grass. */
     private static BlockState outcrop(int x, int z, BlockState grass) {
         double n = MOSS.get(x / 5.0 + 71.3, z / 5.0 - 18.9) + FINE.get(x / 2.0, z / 2.0) * 0.2;
-        return n > 0.62 ? Blocks.STONE.defaultBlockState() : n > 0.5 ? Blocks.COARSE_DIRT.defaultBlockState() : grass;
+        return n > 0.72 ? Blocks.STONE.defaultBlockState() : n > 0.58 ? Blocks.COARSE_DIRT.defaultBlockState() : grass;
     }
 
     /** The top of way column w at world x, z: a stair facing up the way, else its paving (the slab over it at an odd half). */

@@ -174,6 +174,16 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   på samma sätt.
 - `CapitalTest` kontrollerar att inget utom öppen mark (och borgtornens fötter) flyttas och att marken aldrig lutar mer än 1 på 2 inom en nivå.
 
+### Putsning (v0.342.1)
+- Slänterna lutar nu ungefär 1 på 3 där det finns plats (1 på 2 nära fast mark). Glacisen faller ett block på tre och
+  vågar sig lite (långsamt brus), så den inte ser ut som en amfiteater.
+- Kullarna har större skala och högst 2 block, så stegen blir färre, längre och mjukare.
+- Höjden avrundas till hela block per planblock, sedan två städpass: en flyttad kolumn som står över (under) minst tre av
+  sina fyra grannar, och ingen åt andra hållet, sänks (höjs) ett block. Inga ensamma tänder eller gropar längs stegen.
+- **Växter** på öppen mark och park (aldrig på stenläggning, vägar, tomter, kajer eller nära muren, minst 2 block från
+  fast mark): kort gräs på ungefär en femtedel, mer längs stegkanter, ibland högt gräs, ormbunke eller buske, och blommor i
+  fläckar efter brus (tätt i parker, sällan på vanlig mark), en sort per fläck med några andra insprängda. Inga träd än.
+
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
 - Det ökar av borgmästarnas quests, försvar av städer, handel och gåvor samt nya hjälpuppdrag.

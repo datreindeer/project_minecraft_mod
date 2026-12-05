@@ -5,15 +5,17 @@ package com.mechanical.capital;
  * of flat terraces: grassy banks where two open terraces meet, a glacis up to the castle's outer bailey, and gentle relief
  * (low rises and knolls, never pits) on the open land between.
  * <p>
- * Banks: A is the lowest land at most one block up per block from any open block's level, B the highest at most one down;
- * each open block stands at (A + B) / 2, so an edge between open terraces becomes a bank of about 1 in 2, shared half and
- * half between the upper and the lower terrace. Round the castle the land rises as a glacis, {@link #GLACIS} under the
- * bailey's edge at its foot and falling a half block a block, so the castle stands on a green hill over a low wall. Within {@link #CLEAR} blocks of anything
- * that keeps its level (streets, squares, quays, plots, ways, water, bridges) nothing moves, and past that a bank may move
- * the land at most a half block per block further, so the retaining wall there sinks into the bank a block at a time.
- * Relief is a smooth noise of up to {@link #RELIEF} blocks, kept the same way clear of the fixed things and of the banks.
- * The wall's line counts {@link #WALL} blocks further in. So the offset is 0 on every fixed block and moves at most a half
- * block per block across open land of one level.
+ * Banks: A is the lowest land at most two blocks up per three from any open block's level, B the highest at most two
+ * down; each open block stands at (A + B) / 2, so an edge between open terraces becomes a bank of about 1 in 3, shared half
+ * and half between the upper and the lower terrace. Round the castle the land rises as a glacis, {@link #GLACIS} under the
+ * bailey's edge at its foot and falling a block in three, unevenly (a slow wobble), so the castle stands on a green hill
+ * over a low wall. Within {@link #CLEAR} blocks of anything that keeps its level (streets, squares, quays, plots, ways,
+ * water, bridges) nothing moves, and past that a bank may move the land at most a half block per block further (so 1 in 2
+ * where there is no room), so the retaining wall there sinks into the bank a block at a time. Relief is a broad smooth
+ * noise of up to {@link #RELIEF} blocks, kept the same way clear of the fixed things and of the banks. The wall's line
+ * counts {@link #WALL} blocks further in. Rounded to whole blocks, a lone column standing over (or under) three of its
+ * four neighbours is brought in line with them (two passes), so the steps run as smooth lines, not teeth. So the land
+ * moves only on open ground and never steps more than one block between neighbours of one level.
  * <p>
  * A pure function of the plan, worked out once: every chunk reads the same land whatever order they are made in. Only
  * CapitalGround adds it; CapitalRing.ground (the wall, gates and shots) and the region engine keep the plan levels, which
@@ -22,16 +24,17 @@ package com.mechanical.capital;
 final class CapitalRelief {
     static final CapitalRelief RELIEF_MAP = new CapitalRelief(CapitalPlan.PLAN, CapitalWays.WAYS);
     /** Blocks round fixed ground that keep their level; the wall's band; the relief's height. */
-    static final int CLEAR = 3, WALL = 12, RELIEF = 3;
-    /** How far under the castle's levels its glacis starts, falling a half block a block from there. */
+    static final int CLEAR = 3, WALL = 12, RELIEF = 2;
+    /** How far under the castle's levels its glacis starts, falling about a block in three from there. */
     private static final int GLACIS = 3;
     private static final float INF = 1e9f, DIAG = 1.4142f;
 
     private final CapitalPlan plan;
     private final int w, h;
-    /** Per plan block from (x0, z0): the bank's offset, the relief's, and whether the block is open land. */
-    private final float[] bank, relief;
-    private final boolean[] open;
+    /** Per plan block from (x0, z0): the bank's offset, the whole blocks the land is moved, whether it is open land, and wild (open ground or green, clear of the wall's band and of fixed ground: plants may grow). */
+    private final float[] bank;
+    private final byte[] lift;
+    private final boolean[] open, wild;
 
     private CapitalRelief(CapitalPlan plan, CapitalWays ways) {
         this.plan = plan;
@@ -59,9 +62,9 @@ final class CapitalRelief {
                 g[k] = high ? GLACIS - l : INF;
                 fixed[k] = !in ? -WALL : open[k] || high ? INF : 0; // the castle is no bar to its own glacis
             }
-        spread(a, open, 1);
-        spread(b, open, 1);
-        spread(g, open, 0.5f);
+        spread(a, open, 2f / 3);
+        spread(b, open, 2f / 3);
+        spread(g, open, 1f / 3);
         spread(fixed, null, 1);
         bank = new float[n];
         float[] still = new float[n]; // like fixed, but the banks count as fixed too
@@ -70,23 +73,64 @@ final class CapitalRelief {
             if (l < 0) still[k] = -WALL;
             if (l < 0 || !open[k]) continue;
             float cap = Math.max(0, (fixed[k] - CLEAR) / 2);
-            bank[k] = Math.clamp(Math.max((a[k] - b[k]) / 2, -g[k]) - l, -cap, cap);
+            float glacis = g[k] < INF ? (float) (-g[k] + 4 * (noise(k % w / 14.0 + 5.1, k / w / 14.0 - 7.7) - 0.5)) : -INF;
+            bank[k] = Math.clamp(Math.max((a[k] - b[k]) / 2, glacis) - l, -cap, cap);
             still[k] = Math.abs(bank[k]) > 0.01f ? 0 : INF;
         }
         spread(still, null, 1);
-        relief = new float[n];
+        int[] top = new int[n];
+        boolean[] moved = new boolean[n];
+        wild = new boolean[n];
         for (int k = 0; k < n; k++) {
-            if (!open[k]) continue;
-            float cap = Math.max(0, (still[k] - CLEAR) / 2);
-            relief[k] = Math.min(cap, rise(k % w + plan.x0, k / w + plan.z0));
+            int x = k % w + plan.x0, z = k / w + plan.z0, l = plan.level(x, z);
+            if (!open[k]) {
+                top[k] = l < 0 ? -1000 : l;
+                continue;
+            }
+            float off = bank[k] + Math.min(Math.max(0, (still[k] - CLEAR) / 2), rise(x, z));
+            top[k] = l + Math.round(off);
+            moved[k] = Math.abs(off) > 0.01f;
+            int kd = plan.kind(x, z);
+            wild[k] = (kd == ground || kd == green) && fixed[k] > 1;
         }
+        for (int pass = 0; pass < 2; pass++) top = tidy(top, moved);
+        lift = new byte[n];
+        for (int k = 0; k < n; k++) if (open[k]) lift[k] = (byte) (top[k] - plan.level(k % w + plan.x0, k / w + plan.z0));
+        // shortcut: tidy() could in theory leave a 2-block step between two moved columns; CapitalTest checks it never does
     }
 
-    /** How far the land at plan block (x, z) stands over its plan level (0 off open land). */
-    float offset(int x, int z) {
+    /**
+     * One pass over the whole-block tops: a moved column over three or more of its neighbours (none over it) comes down a
+     * block, one under three or more (none under it) goes up one. Neighbours more than two blocks off (across a wall) don't count.
+     */
+    private int[] tidy(int[] top, boolean[] moved) {
+        int[] out = top.clone();
+        for (int j = 1; j < h - 1; j++)
+            for (int i = 1; i < w - 1; i++) {
+                int k = j * w + i, over = 0, under = 0;
+                if (!moved[k]) continue;
+                for (int d : new int[] {1, -1, w, -w}) {
+                    int dt = top[k + d] - top[k];
+                    if (Math.abs(dt) > 2) continue;
+                    if (dt < 0) over++;
+                    if (dt > 0) under++;
+                }
+                if (over >= 3 && under == 0) out[k]--;
+                else if (under >= 3 && over == 0) out[k]++;
+            }
+        return out;
+    }
+
+    /** How many blocks the land at plan block (x, z) stands over its plan level (0 off open land). */
+    int lift(int x, int z) {
         int i = x - plan.x0, j = z - plan.z0;
-        if (i < 0 || j < 0 || i >= w || j >= h) return 0;
-        return bank[j * w + i] + relief[j * w + i];
+        return i < 0 || j < 0 || i >= w || j >= h ? 0 : lift[j * w + i];
+    }
+
+    /** Whether plants may grow at (x, z): open ground or green, clear of paving, plots, ways and the wall. */
+    boolean wild(int x, int z) {
+        int i = x - plan.x0, j = z - plan.z0;
+        return i >= 0 && j >= 0 && i < w && j < h && wild[j * w + i];
     }
 
     /** Whether (x, z) lies on a bank (moved by the meeting of two levels, not by relief). */
@@ -102,8 +146,8 @@ final class CapitalRelief {
 
     /** The relief's wish at (x, z): smooth noise, mostly low rises, flat between them. */
     static float rise(int x, int z) {
-        double n = noise(x / 46.0, z / 46.0) * 0.75 + noise(x / 17.0 + 31.7, z / 17.0 - 12.3) * 0.25;
-        return (float) (RELIEF * Math.clamp((n - 0.42) / 0.45, 0, 1));
+        double n = noise(x / 90.0, z / 90.0) * 0.7 + noise(x / 31.0 + 31.7, z / 31.0 - 12.3) * 0.3;
+        return (float) (RELIEF * Math.clamp((n - 0.36) / 0.4, 0, 1));
     }
 
     /** Value noise in 0..1 with smooth (quintic) blending between lattice points. */
@@ -114,7 +158,8 @@ final class CapitalRelief {
         return a + (b - a) * sx + (c - a) * sz + (a - b - c + d) * sx * sz;
     }
 
-    private static double hash(int x, int z) {
+    /** A number in 0..1 fixed by x, z alone. */
+    static double hash(int x, int z) {
         long s = x * 0x9E3779B97F4A7C15L ^ z * 0xC2B2AE3D27D4EB4FL ^ 2410;
         s = (s ^ s >>> 31) * 0xBF58476D1CE4E5B9L;
         s = (s ^ s >>> 29) * 0x94D049BB133111EBL;
