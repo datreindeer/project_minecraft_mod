@@ -101,7 +101,7 @@ final class CapitalGround {
                 moved[u][v] = off != 0;
                 bank[u][v] = CapitalRelief.RELIEF_MAP.onBank(p[0], p[1]);
                 int pd = PLAN.plotDistrict(p[0], p[1]);
-                if (pd >= 0) {
+                if (pd >= 0 && off == 0) { // a plot's part the glacis moved (castle towers' feet) stays grass, not stepped colour
                     plot[u][v] = PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
                     mark[u][v] = MARKS.contains(key(p[0], p[1]));
                 }
