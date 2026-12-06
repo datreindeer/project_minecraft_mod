@@ -474,7 +474,23 @@ public final class CapitalShots {
             list.add(new Object[] {"parade_avenue", new Vec3(cx0 - 210.5, g.ground(-211, -70) + 2.6, cz0 - 70.5), new Vec3(cx0 - 203.5, g.ground(-203, -150) + 5, cz0 - 150.5)});
             list.add(new Object[] {"parade_over", new Vec3(cx0 - 150.5, g.ground(-150, -20) + 40, cz0 - 20.5), new Vec3(cx0 - 190.5, g.ground(-190, -130), cz0 - 130.5)});
         }
-        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only.stream().filter(q -> !q.equals("parade")).toList()) {
+        if (only.contains("life")) { // the street life: one of each kind near the middle, from the street in front of it, and two wider
+            var L = CapitalStreetLife.LIFE;
+            int n = 0;
+            for (var t : CapitalStreetLife.Type.values()) {
+                var p = L.props.stream().filter(q -> q.type() == t && L.placed(q)).min(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x() + 60, q.z() + 40))).orElse(null);
+                if (p == null) continue;
+                int[] at = CapitalStreetLife.cell(p, 1, 0), eye = CapitalStreetLife.cell(p, -3, p.type().depth + 4);
+                list.add(new Object[] {"life_" + t.name().toLowerCase(), new Vec3(cx0 + eye[0] + 0.5, g.ground(eye[0], eye[1]) + 2.6, cz0 + eye[1] + 0.5),
+                        new Vec3(cx0 + at[0] + 0.5, g.ground(at[0], at[1]) + 0.5, cz0 + at[1] + 0.5)});
+                if (n++ < 2) {
+                    int[] far = CapitalStreetLife.cell(p, -16, p.type().depth + 1);
+                    list.add(new Object[] {"life_street_" + n, new Vec3(cx0 + far[0] + 0.5, g.ground(far[0], far[1]) + 3.5, cz0 + far[1] + 0.5),
+                            new Vec3(cx0 + at[0] + 0.5, g.ground(at[0], at[1]) + 1, cz0 + at[1] + 0.5)});
+                }
+            }
+        }
+        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only.stream().filter(q -> !q.equals("parade") && !q.equals("life")).toList()) {
             var hs = H.houses.stream().filter(h -> h.district().equals(d) && h.floors() >= 2).toList();
             if (hs.isEmpty()) continue;
             double mx0 = hs.stream().mapToDouble(h -> h.x0()).average().orElse(0), mz0 = hs.stream().mapToDouble(h -> h.z0()).average().orElse(0);

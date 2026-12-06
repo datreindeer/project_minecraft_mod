@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
  * The parade street's avenues (docs/capital-plan.md): in each of its two green strips (plan x {@link #STRIPS}, z
- * {@link #Z0}..{@link #Z1}) a row of clipped lime trees every 11 blocks, a mast with the Capital's great banner every
+ * {@link #Z0}..{@link #Z1}) a row of lime trees in raised beds every 11 blocks, benches by the lamps, a mast with the Capital's great banner every
  * fourth place (where the drawing has its banners), a lamp post half way between. Each writes only its chunk's blocks;
  * nothing stands where the strip is not level green (a crossing street, the terrace's stair).
  */
@@ -58,6 +58,9 @@ final class CapitalParade {
                 } else if (clear(base, x, z, 2)) tree(put, x, top(base, x, z) + 1, z, x * 31L + z);
                 int zl = z + STEP / 2 + 1;
                 if (zl <= Z1 && clear(base, x, zl, 0)) lamp(put, x, top(base, x, zl) + 1, zl);
+                int road = x < -190 ? 1 : -1, xb = x + road * 3; // a bench on the road side by the lamp, its back to the strip
+                if (j % 4 != 0 && zl + 2 <= Z1 && clear(base, xb, zl - 1, 0) && clear(base, xb, zl + 2, 0))
+                    bench(put, xb, top(base, xb, zl) + 1, zl - 1, road > 0 ? Direction.WEST : Direction.EAST);
             }
     }
 
@@ -70,28 +73,70 @@ final class CapitalParade {
     }
 
     /**
-     * A clipped lime of the avenue: a straight trunk five high on a ring of moss, four short limbs hidden in a dense rounded crown
-     * seven across and five high, its outline broken a little; each tree its own by its seed.
+     * A lime of the avenue in its raised bed: a kerb of dressed stone round five by five, a slab on each corner, the bed
+     * filled to the kerb's top with earth, moss and flowers; the trunk six or seven high, three or four limbs of bark
+     * climbing out of it into a crown of overlapping rounded clumps, dark leaves inside and lighter ones outside, its edge
+     * broken; each tree its own by its seed.
      */
     private static void tree(Put put, int x, int y, int z, long seed) {
         java.util.Random r = new java.util.Random(seed);
-        int trunk = 5 + r.nextInt(2);
-        for (int i = 0; i < trunk + 2; i++) put.at(x, y + i, z, s(Blocks.OAK_LOG));
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            put.at(x + d.getStepX(), y - 1, z + d.getStepZ(), s(Blocks.MOSS_BLOCK));
-            put.at(x + d.getStepX(), y + trunk + 1, z + d.getStepZ(), s(Blocks.OAK_LOG).setValue(BlockStateProperties.AXIS, d.getAxis()));
-        }
-        BlockState leaf = s(Blocks.OAK_LEAVES).setValue(BlockStateProperties.PERSISTENT, true);
-        int cy = y + trunk + 1;
-        for (int dx = -3; dx <= 3; dx++)
-            for (int dz = -3; dz <= 3; dz++)
-                for (int dy = -2; dy <= 3; dy++) {
-                    double e = dx * dx / 10.5 + dz * dz / 10.5 + (dy - 0.4) * (dy - 0.4) / 7.5;
-                    if (e > 1 || e > 0.78 && r.nextInt(3) == 0) continue; // the clipped outline, a leaf missing here and there
-                    if (dx == 0 && dz == 0 && dy <= 0) continue; // the trunk
-                    put.at(x + dx, cy + dy, z + dz, leaf);
+        BlockState kerb = s(CapitalBlocks.NOBLE_DRESSED.get()), cap = s(CapitalBlocks.NOBLE_DRESSED_SLAB.get());
+        Block[] soil = {Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.ROOTED_DIRT, Blocks.MOSS_BLOCK};
+        Block[] plants = {Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.LILY_OF_THE_VALLEY, Blocks.OXEYE_DAISY, Blocks.FERN, Blocks.SHORT_GRASS, Blocks.BLUE_ORCHID};
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dz = -2; dz <= 2; dz++) {
+                boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                if (edge) {
+                    put.at(x + dx, y, z + dz, kerb);
+                    if (Math.abs(dx) == 2 && Math.abs(dz) == 2) put.at(x + dx, y + 1, z + dz, cap);
+                    continue;
                 }
-        put.at(x, y - 1, z, s(Blocks.ROOTED_DIRT));
+                put.at(x + dx, y - 1, z + dz, s(Blocks.DIRT));
+                put.at(x + dx, y, z + dz, s(soil[r.nextInt(soil.length)]));
+                if (dx == 0 && dz == 0) continue;
+                if (r.nextInt(4) > 0) put.at(x + dx, y + 1, z + dz, s(plants[r.nextInt(plants.length)]));
+            }
+        put.at(x, y, z, s(Blocks.ROOTED_DIRT));
+        int trunk = 6 + r.nextInt(2), top = y + trunk; // the trunk's highest block
+        for (int yy = y + 1; yy <= top + 1; yy++) put.at(x, yy, z, s(Blocks.OAK_LOG));
+        // the clumps: one over the trunk, three or four round it a little lower, each with a limb out to it
+        int n = 3 + r.nextInt(2);
+        double a0 = r.nextDouble() * Math.PI * 2;
+        double[][] clumps = new double[n + 1][];
+        clumps[0] = new double[] {x, top + 2.5, z, 2.7};
+        for (int i = 1; i <= n; i++) {
+            double a = a0 + i * Math.PI * 2 / n + (r.nextDouble() - 0.5) * 0.6, d = 2.0 + r.nextDouble() * 0.6;
+            clumps[i] = new double[] {x + Math.cos(a) * d, top + 0.5 + r.nextInt(2), z + Math.sin(a) * d, 2.0 + r.nextDouble() * 0.5};
+            for (double t = 0.2; t <= 0.85; t += 0.2) { // the limb: bark from the trunk up and out
+                int bx = (int) Math.round(x + (clumps[i][0] - x) * t), bz = (int) Math.round(z + (clumps[i][2] - z) * t);
+                int by = (int) Math.round(top - 1 + (clumps[i][1] - top + 1) * t);
+                put.at(bx, by, bz, s(Blocks.OAK_WOOD));
+            }
+        }
+        BlockState light = s(Blocks.OAK_LEAVES).setValue(BlockStateProperties.PERSISTENT, true);
+        BlockState dark = s(Blocks.DARK_OAK_LEAVES).setValue(BlockStateProperties.PERSISTENT, true);
+        for (int dx = -5; dx <= 5; dx++)
+            for (int dz = -5; dz <= 5; dz++)
+                for (int yy = top - 2; yy <= top + 6; yy++) {
+                    double best = 9;
+                    boolean inner = false;
+                    for (double[] q : clumps) {
+                        double e = Math.sqrt(Math.pow(x + dx - q[0], 2) + Math.pow((yy - q[1]) * 1.15, 2) + Math.pow(z + dz - q[2], 2)) / q[3];
+                        if (e < best) best = e;
+                        inner |= e < 0.55;
+                    }
+                    if (best > 1 || best > 0.82 && r.nextInt(3) == 0) continue;
+                    if (dx == 0 && dz == 0 && yy <= top + 1) continue;
+                    put.at(x + dx, yy, z + dz, inner || r.nextInt(5) == 0 ? dark : light);
+                }
+    }
+
+    /** A bench facing the carriageway: two seats of spruce stairs, their back to the strip, trapdoor arms at the ends. */
+    private static void bench(Put put, int x, int y, int z, Direction back) {
+        for (int dz = 0; dz <= 1; dz++)
+            put.at(x, y, z + dz, s(Blocks.SPRUCE_STAIRS).setValue(BlockStateProperties.HORIZONTAL_FACING, back));
+        put.at(x, y, z - 1, s(Blocks.SPRUCE_TRAPDOOR).setValue(BlockStateProperties.OPEN, true).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        put.at(x, y, z + 2, s(Blocks.SPRUCE_TRAPDOOR).setValue(BlockStateProperties.OPEN, true).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
     }
 
     /**

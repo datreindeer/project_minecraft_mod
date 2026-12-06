@@ -790,6 +790,17 @@ final class CapitalHouses {
         return (n > 0.45 ? Blocks.GRAVEL : n < -0.4 ? Blocks.COARSE_DIRT : Blocks.PACKED_MUD).defaultBlockState();
     }
 
+    /** Whether no house puts a block at plan (x, z) between heights y0 and y1 over the river (CapitalStreetLife's room). */
+    boolean empty(int x, int z, int y0, int y1) {
+        for (House h : index.getOrDefault((long) (x >> 4) << 32 ^ ((z >> 4) & 0xffffffffL), List.of())) {
+            if (x < h.x0() - Model.PAD || x > h.x1() + Model.PAD || z < h.z0() - Model.PAD || z > h.z1() + Model.PAD) continue;
+            Model m = model(h);
+            int a = h.ridgeX() ? x - h.x0() : z - h.z0(), b = h.ridgeX() ? z - h.z0() : h.x1() - x;
+            for (int y = y0; y <= y1; y++) if (m.get(a, b, y - h.level()) != null) return false;
+        }
+        return true;
+    }
+
     /** Whether plan block (x, z) is a city block's land: houses and their yards. */
     boolean built(int x, int z) {
         int k = at(x, z);

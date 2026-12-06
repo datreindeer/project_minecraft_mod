@@ -370,3 +370,17 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 - Vart båtarna går.
 - Hur belägringen startar och vad som händer om den förloras.
 - Kan viktiga NPC:er dö? *(förslag: nej)*
+
+## Gatuliv och träd i planteringar (v0.357.0)
+
+- **Paradgatans träd** (CapitalParade.tree) står i upphöjda planteringar: kantsten av Noble Dressed Stone 5×5 med slabs i hörnen, jord, mossa och blommor i bädden. Stammen är 6–7 hög, med 3–4 grenar av bark ut i en krona av överlappande klumpar (mörka löv inuti, ljusa utanpå, ojämn kant). Bänkar står vid lyktorna på körbanans sida.
+- **CapitalStreetLife** ställer saker längs kanterna på gator, huvudgator och torg, med ryggen mot husen. Allt räknas fram från planen: plattan ska vara jämn och fri från dörrar (±2), uppfarter, broar, kajer och paraden, och minst 3 block gata ska finnas kvar framför. Husmodellerna (CapitalHouses.empty) ska lämna 4 blocks fri höjd, så att utsprång och takskärmar inte hamnar över sakerna. Typer:
+  - lyktstolpe med kedja;
+  - handkärra med noshjul, last och säck;
+  - höskrinda med hjul, sidobräda och skaklar;
+  - tunnor och varor;
+  - vedskjul med Firewood Pile under snedtak, Rough Log Pile bredvid och huggkubbe;
+  - bänk med blomtunna;
+  - marknadsstånd (torg) med disk, varor, lykta och randig markis med kappa.
+- Fotomotiv: `ringdistricts` med `life` (en av varje typ) och `parade`.
+- Kvar att göra: fler sorters saker per distrikt (smedja i craft, fiskelådor i harbour, fattigare i slum), brunnar och statyer på torgen.
