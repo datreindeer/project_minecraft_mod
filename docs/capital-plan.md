@@ -1,6 +1,6 @@
 # Huvudstaden, Capital (#24)
 
-Status: **ritning 2 godkänd, muren följer den och planen finns som data (v0.333.0, 2026-12-04).** Besluten är användarens. Det märkta *(förslag)* är Claudes.
+Status: **grovbygget är klart och ligger i main (v0.345.1, pushat 2026-12-06): mur, portar, vattenportar, bred flod, egen biom, gator, ramper, broar och tomter. Nästa steg: seed-svep, sedan distrikten.** Besluten är användarens. Det märkta *(förslag)* är Claudes.
 
 ## Beslut
 | Område | Beslut |
@@ -102,6 +102,9 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   världens flod tar över. Murstycket över floden har inget mellantorn. Muren och tornen runt om är som förut.
 - **Vägar** går inte på vattenportarnas raka sträcka (`RoadNetwork.onWaterGateRun`). De korsar floden längre ut, där den
   är smal. Landportarnas egna vägar bygger bro där floden runt muren korsar dem.
+- **Bred flod även utanför muren (v0.345.0).** Utanför murarna är floden lika bred som inne i staden (cirka 46 block),
+  från norra porten runt till nätet och vidare hela vägen nedströms. Uppströms smalnar den av till sin egen storlek
+  under 24 celler (cirka 1,5 km): `RiverNetwork.Capital.wider`.
 
 ## Egen biom och marken runt muren (v0.339.0)
 - **Biomen The Capital** (`mechanical:capital`): frodig grön gräsmark (gräs `#79c05a`), som plains utan träd, mild
@@ -248,15 +251,24 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - Mäts tidigt: genereringstid, antal entiteter, serverns tick-tid.
 
 ## Ordning *(förslag)*
-1. Toppvy av stadsplanen (mur, flod, distrikt, nivåer). **Godkänns innan något byggs.**
-2. Teknikprov: plats i världen, biom, mark, flod. Mätningar.
-3. Mur, portar, vattenportar, gator.
-4. Globalt rykte, vakter, utkastning, vägen in.
-5. Distrikt ett i taget, med provbyggen och bilder.
-6. Shops, bank, beställningar, invånare, dygnsrytm.
-7. Kungens questline.
-8. Gillena.
-9. Båtresor, turneringar, parader, belägring, under jorden.
+Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
+1. ✅ Toppvy av stadsplanen (mur, flod, distrikt, nivåer). Ritning 2 godkänd 2026-12-04.
+2. 🟡 Teknikprov: plats i världen, biom, mark, flod är klara. Kvar: seed-svep över fler seeds, mätningar (genereringstid, tick-tid).
+3. ✅ Mur, portar, vattenportar, gator, ramper, broar, tomter (v0.331.0–v0.345.1).
+4. 🟡 Globalt rykte, vakter, utkastning, vägen in. Vakter och kapten vid stängda portar finns (v0.331.0). Kvar: ryktet, utkastning, vägen in.
+5. ⬜ Distrikt ett i taget, med provbyggen och bilder.
+6. ⬜ Shops, bank, beställningar, invånare, dygnsrytm.
+7. ⬜ Kungens questline.
+8. ⬜ Gillena.
+9. ⬜ Båtresor, turneringar, parader, belägring, under jorden.
+
+### Kvar att putsa i grovbygget
+- ⬜ Broarna: låga, tunga valv. Bröstvärn och gesims trappar sig, och valvens undersida visar trappsteg.
+- ⬜ Slottets tomtfärg (Cyan Terracotta) syns dåligt, grå på grå sten.
+- ⬜ Slottskullens sluttning syns som rader på håll.
+- ⬜ Floden går i en för jämn båge runt norra muren.
+- ⬜ Brunnarna på småtorgen syns som färgade ringar.
+- ⬜ Enstaka ensteg utanför landportarna.
 
 ## Öppna frågor
 - Stadens namn, kungens namn och rikets historia.
