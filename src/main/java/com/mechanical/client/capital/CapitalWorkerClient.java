@@ -17,6 +17,7 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import java.util.WeakHashMap;
+import java.util.function.ToIntFunction;
 
 /** The Capital's workers on the client: one renderer that picks the model of the worker's job and gender and its skin. */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
@@ -34,7 +35,12 @@ public final class CapitalWorkerClient {
 
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(CapitalWorker.TYPE.get(), Renderer::new);
+        event.registerEntityRenderer(CapitalWorker.TYPE.get(), context -> {
+            CapitalWorkerModel[] models = new CapitalWorkerModel[JOBS * 2];
+            for (int j = 0; j < JOBS; j++)
+                for (int g = 0; g < 2; g++) models[j * 2 + g] = new CapitalWorkerModel(context.bakeLayer(CapitalWorkerModel.layer(j, g)), j, g);
+            return new Renderer(context, models, SKIN, w -> w.job().ordinal());
+        });
     }
 
     @SubscribeEvent
@@ -47,15 +53,19 @@ public final class CapitalWorkerClient {
         }
     }
 
-    private static final class Renderer extends MobRenderer<CapitalWorker, CapitalWorkerModel.State, CapitalWorkerModel> {
-        private final CapitalWorkerModel[] models = new CapitalWorkerModel[JOBS * 2];
+    static class Renderer extends MobRenderer<CapitalWorker, CapitalWorkerModel.State, CapitalWorkerModel> {
+        private final CapitalWorkerModel[] models;
+        private final Identifier[][][] skins;
+        private final ToIntFunction<CapitalWorker> job;
         /** Per worker: smoothed weights of the three modes and the age they were last updated at (NaN before the first frame). */
         private final WeakHashMap<CapitalWorker, float[]> blends = new WeakHashMap<>();
 
-        Renderer(EntityRendererProvider.Context context) {
-            super(context, new CapitalWorkerModel(context.bakeLayer(CapitalWorkerModel.layer(0, 0)), 0, 0), 0.45F);
-            for (int j = 0; j < JOBS; j++)
-                for (int g = 0; g < 2; g++) models[j * 2 + g] = new CapitalWorkerModel(context.bakeLayer(CapitalWorkerModel.layer(j, g)), j, g);
+        /** models: job * 2 + gender; skins: [job][gender][skin]. */
+        Renderer(EntityRendererProvider.Context context, CapitalWorkerModel[] models, Identifier[][][] skins, ToIntFunction<CapitalWorker> job) {
+            super(context, models[0], 0.45F);
+            this.models = models;
+            this.skins = skins;
+            this.job = job;
         }
 
         @Override
@@ -66,9 +76,9 @@ public final class CapitalWorkerClient {
         @Override
         public void extractRenderState(CapitalWorker worker, CapitalWorkerModel.State state, float partialTicks) {
             super.extractRenderState(worker, state, partialTicks);
-            state.job = worker.job().ordinal();
+            state.job = job.applyAsInt(worker);
             state.gender = worker.female() ? 1 : 0;
-            state.skin = Math.floorMod(worker.skin(), SKINS);
+            state.skin = Math.floorMod(worker.skin(), skins[state.job][state.gender].length);
             state.mode = worker.mode();
             state.phase = (worker.getId() * 0.6180339F) % 1.0F;
             float age = worker.tickCount + partialTicks;
@@ -92,7 +102,7 @@ public final class CapitalWorkerClient {
 
         @Override
         public Identifier getTextureLocation(CapitalWorkerModel.State state) {
-            return SKIN[state.job][state.gender][state.skin];
+            return skins[state.job][state.gender][state.skin];
         }
     }
 

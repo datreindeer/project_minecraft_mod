@@ -84,7 +84,7 @@ final class CapitalMageSpawns {
     }
 
     /** The standing block near column (x, z) from floor y up out of the ground / down off the air: solid under, two free above, no fluid. */
-    private static @Nullable BlockPos stand(ServerLevelAccessor level, int x, int z, int y) {
+    static @Nullable BlockPos stand(ServerLevelAccessor level, int x, int z, int y) {
         BlockPos at = new BlockPos(x, y, z);
         for (int i = 0; i < 8 && !level.getBlockState(at).getCollisionShape(level, at).isEmpty(); i++) at = at.above();
         while (at.getY() > y - 6 && level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty() && level.getFluidState(at.below()).isEmpty()) at = at.below();

@@ -527,3 +527,70 @@ The first of the guilds' people; Melee and Archery later get theirs the same way
 - **Behaviour:** at the post work 30-90 s, break 5-15 s; wardens mostly stand. Archivists, apprentices and two wardens walk between two points.
 - **Spawns:** `CapitalMageSpawns` (chunk by chunk; `/capital rebuild` re-places them): Guild Master (-470, 8), 31 mages: wardens 4 (posts (-430, 3), (-430, 13), two patrols near x -438), apprentices 5 and archivists 2 on routes, two of each other kind within x -508..-446, z -30..38. **The spots are on the bare plateau; move them when the guild hall is built.**
 - **Test:** `capital_mage_kinds` (`CapitalMageTest`).
+
+## Special places
+
+Folket på de särskilda platserna (feat/guards). En entitet, `capital_townsperson` (spawnägg: Capital Townsperson), med en `TownRole`.
+Den är en `CapitalWorker` i allt utom utseende och repliker: post eller rutt, oskadlig platshållare, högerklick ger en av två repliker.
+Skinn, modeller och animationer: `scripts/gen_capital_places.py` (4 skinn per roll och kön).
+
+| Plats (landmärke) | Roller |
+|---|---|
+| Banken (8) | Banker, Bank clerk (skriver vid bord), Money counter (vågskålar), Bank guard (spjut) |
+| Beställningshallen (9) | Order clerk (stämplar i orderbok) |
+| Biblioteket (17) | Librarian (ställer in böcker), Scholar (läser), Map maker (passare och ritbord) |
+| Arenan (18) | Champion (övar med träsvärd), Announcer (ropar genom händerna), Bet taker |
+| Fängelset (22) | Prison warden, Jailer (skramlar med nycklar), Prisoner (trasor, bakom galler) |
+| Kasernen (21) | Drill sergeant, Soldier off duty (äter, hjälmen på bordet), Dicing soldier |
+| Stallen (23) | Stable master (stalldrängarna fanns redan) |
+| Resekajen (11) | Ferryman (stakar och rullar tåg), Ship captain, Boat clerk |
+| Värdshusen (20) | Minstrel (luta), Drunk, Card player, Server, Traveller (värdshusvärdarna fanns redan) |
+| Tjuvmarknaden (28) | Fence, Pickpocket, Smuggler, Shady dealer |
+| Slummen (25) | Beggar, Street urchin |
+
+**Byggnaderna finns inte än.** Alla platser står i en enda tabell överst i `CapitalPlacesSpawns` och flyttas dit husen byggs. Är en
+ruta blockerad flyttar personen till närmaste fria ruta i samma chunk, annars utelämnas den. Bord, bänkar, diskar, hyllor och fångarnas
+galler är delar av personens modell (ingen kollision) tills riktiga rum byggs; ta då bort rekvisitan ur generatorn.
+
+- Tjuvmarknaden ska ligga under jord, men tunnlar saknas: den står i en bakgränd vid plan (80, 348).
+- Resekajens landmärke (455, 278) ligger i vattnet; folket står på land runt x 476-484.
+- `/capital rebuild` tar bort och sätter ut dem igen.
+
+## Archery Guild
+
+NPCs of the guild with its shooting range (landmark 13, plan 512, 5). Placeholders like the mages: invulnerable (only /kill), persistent, not pushed, no monster targets them, right-click opens a short `TribeDialog` (2 lines per kind, `entity.mechanical.capital_archer.<kind>.line.a/.b`). The **Guildmaster** takes no new members while the Capital is closed. No real projectiles: nothing flies.
+
+- **One entity** `capital_archer` (spawn egg: random person) with synced variant = kind | female << 8 | skin << 9 and mode = 0 break, 1 walking, 2 shooting or working. `ArcherKind`: guildmaster, longbow, crossbow, hunter, instructor, fletcher, bowyer, keeper (target keeper), falconer, recruit (young, 0.86x), and `target`, the straw butt (a prop of the same entity: stands still, no dialog, never from the egg).
+- **Look** (`scripts/gen_capital_archers.py`, on the workers' body, faces and arm solver): forest and olive green, brown leather, bone accents; male and female, five skins each. Writes `CapitalArcherGeometry`, `CapitalArcherPoses`, `textures/entity/capital/archer/`, the egg and the lang lines. `--preview <dir>` for pictures.
+- **Motion** (`CapitalArcherModel`, mirrored by `posed()` in the script): longbow and recruit: arrow from the quiver, nock, raise, draw to the chin, hold, loose, lower, side on to the mark; the limbs bend and the string follows the draw hand. Crossbow: stirrup down, haul the string to the nut, bolt, aim, loose. Fletcher at a bench with feathers and glue, bowyer shaving a stave with a drawknife, keeper pulling arrows, falconer stroking and lifting the falcon, guildmaster with a grounded great bow reading the targets, instructor pointing and showing the draw, hunter sighting along a shaft.
+- **Spawns:** `CapitalArcherSpawns`, one table at the top (chunk by chunk; `/capital rebuild` re-places them): 25 people and 12 targets. Firing line on z 0 from x 484 to 528 facing north (4 recruits, 5 longbows, 3 crossbows), targets on z -22, 3 keepers walking between a butt and behind the line, 2 instructors, 2 fletchers and 2 bowyers along x 478, 2 hunters and the falconer behind the line, Guildmaster at (512, 5). **The range is not built: all spots are on the bare level 6 ground; move them when it is.** The landmark sits by a 6-block step down to the south-east, so the range runs north from it.
+- **Test:** `capital_archer_kinds` (`CapitalArcherTest`).
+
+## Cathedral and Temple
+
+The people of landmark 15 (the Cathedral and its graveyard, plan 60, -380) and 16 (the Temple and its park, 397, -330). One entity type, `CapitalCleric` (`capital_cleric`, one spawn egg), a `ClericKind` each: invulnerable placeholders (only /kill), persistent, not pushed, no monster targets them, two lines each on right-click.
+
+**Faiths (new lore, proposals to be approved):**
+- **The Cathedral** keeps a *Church of the First Light*: it tends candles in memory of a first light it only half knows (a nod to the Spawn Spirit in `lore/spawn-spirit.md`; the Church does not know who she is). Black, ivory, deep crimson, little dull gold. Its sigil is a **flame standing in an arch that is open below** (paladins' tabards, the archbishop's cope and mitre); it is not the city's emblem.
+- **The Temple** is an older, quieter faith of grove and water: it asks nothing and reads no signs. Undyed linen, moss green, wood, bronze. Its sigil is a **leaf in a ring**.
+
+- **Kinds (16, 5 skins per gender):** archbishop, priest, monk (men), sister (women), chorister, choir child, bell ringer, gravedigger, grave keeper, mourner, pilgrim, paladin; temple elder, temple priest/priestess, acolyte, shrine keeper. No temple gardeners (`CapitalWorker` has them).
+- **Variant (synced int):** kind | female << 8 | skin << 9 | activity << 12; **mode:** 0 rest, 1 walking, 2 at work.
+- **Activities:** kneeling prayer, blessing (the hand drawn in an arch), reading at a lectern or from a held book, singing (mouth opens, the choir keeps one time), swinging a censer (a thread of smoke), digging, sweeping a grave, a lantern held over a stone, ringing (a bell in its own wooden frame), standing and kneeling mourning, a pilgrim's staff, a paladin's watch and vigil over a planted sword, meditating cross-legged, offering, tending a shrine.
+- **Look and poses:** `scripts/gen_capital_clerics.py` (on the workers' body, face painter and arm solver) writes `CapitalClericGeometry`, `CapitalClericPoses`, `textures/entity/capital/cleric/`, the egg and, once, the lang lines; `--preview <dir>` for pictures. `CapitalClericModel` mirrors its `posed()`.
+- **Spawns:** `CapitalClericSpawns`, one table of 36 (27 cathedral and graveyard, 9 temple), chunk by chunk, `/capital rebuild` re-places them. The head of each house is one: the archbishop at the north end of the nave, the elder (a woman) at the back of the temple circle. **Neither building exists yet: the spots are on the bare plots; move them when they are built.**
+- **Known limits:** standing props (lectern, headstone, bell frame, shrine, grave) belong to the person and are not real blocks: they clip into walls if a post is close to one and sink away when it walks; the bell makes no sound; kneeling and sitting do not change the hitbox.
+- **Test:** `capital_clerics` (`CapitalClericTest`).
+
+## Melee Guild
+
+The guild at plan landmark 12 (-295, 3). Its people are placeholders (`CapitalFighter`, entity `capital_fighter`, one spawn egg): invulnerable (only /kill), persistent, not pushed, no monster targets them; right-click gives one of two lines per kind (`TribeDialog`). The guildmaster says the guild takes no recruits while the Capital is closed. Ranks, tests and training for the player are not built.
+
+- **Kinds** (`MeleeKind`, male and female, 5 skins each): guildmaster (a grey veteran with old cuts and two fingers gone from the left hand, brigandine, half-cloak, greatsword; the Capital's is a woman), weapon instructor, duelist (rapier and dagger), shield veteran (mail, nasal helm, heater shield), greatsword fighter, axe fighter, spear drillmaster, brawler (bare arms, wrapped hands), recruit (oversized padded jacket, wooden sword), armourer, quartermaster, field surgeon.
+- **Colours:** deep red-brown leather, iron, off-white linen. No city blue or emblem, no gold.
+- **Work** (`MeleeKind.Act`, packed in the synced variant): sparring A/B (partners two blocks apart face to face, brawlers one; B is A half a loop later and the blades meet at both strikes), straw man, line drill, sandbag lifting, binding a forearm, and each kind's own (the armourer grinds an edge, the quartermaster writes, the surgeon rolls bandages, the guildmaster watches and points). Rest: leaning on the weapon, arms crossed, wiping the brow.
+- **In step:** sparring and drill loops are all 48 ticks and run on the world's clock; they work 65 s and rest 15 s together (the drill half a turn later).
+- **Props** (straw man, weights, grindstone, benches) are model parts of the person, not blocks: they sink away when it walks and do not block anything.
+- **Spawns:** `CapitalMeleeSpawns`, 27 spots in one table, chunk by chunk, `/capital rebuild` re-places them. **The hall is not built: the spots are on the bare flagged yard south of the guild's plot; move them when it is.**
+- **Generator:** `scripts/gen_capital_melee.py` (geometry, key frames, skins, egg, lang; `--preview <dir>`; prints blade gaps and hands that fall short). It builds on `gen_capital_workers.py` (body, faces, arm IK).
+- **Test:** `capital_melee_kinds` (`CapitalMeleeTest`).

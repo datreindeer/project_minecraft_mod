@@ -118,8 +118,10 @@ public class CapitalWorker extends PathfinderMob {
 
     @SubscribeEvent
     static void attributes(EntityAttributeCreationEvent event) {
-        event.put(TYPE.get(), PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 100.0).add(Attributes.MOVEMENT_SPEED, 0.25)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 16.0).build());
+        AttributeSupplier a = PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 100.0).add(Attributes.MOVEMENT_SPEED, 0.25)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 16.0).build();
+        event.put(TYPE.get(), a);
+        event.put(CapitalTownsperson.TOWN.get(), a); // here: a subclass may not subscribe to events itself
     }
 
     @Override
@@ -285,12 +287,16 @@ public class CapitalWorker extends PathfinderMob {
      * post, more a route walked in a loop. Null if it could not be made.
      */
     public static @Nullable CapitalWorker spawn(ServerLevelAccessor level, WorkerJob job, boolean female, int skin, List<BlockPos> stops, List<Integer> yaws) {
+        return place(level, TYPE.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE), encode(job, female, skin), stops, yaws);
+    }
+
+    /** {@link #spawn} for any kind of worker (the Capital's townspeople too). */
+    static <T extends CapitalWorker> @Nullable T place(ServerLevelAccessor level, @Nullable T w, int variant, List<BlockPos> stops, List<Integer> yaws) {
         BlockPos column = stops.get(0), at = column;
         for (int i = 0; i < 8 && !level.getBlockState(at).getCollisionShape(level, at).isEmpty(); i++) at = at.above();
         while (at.getY() > column.getY() - 6 && level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) at = at.below();
-        CapitalWorker w = TYPE.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (w == null) return null;
-        w.entityData.set(VARIANT, encode(job, female, skin));
+        ((CapitalWorker) w).entityData.set(VARIANT, variant);
         w.post = at.immutable();
         w.postYaw = yaws.isEmpty() ? 0 : yaws.get(0);
         w.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, w.postYaw, 0);
@@ -299,7 +305,7 @@ public class CapitalWorker extends PathfinderMob {
         w.yaws = List.copyOf(yaws);
         w.wp = 0;
         w.origin = ChunkPos.containing(column).pack();
-        w.setPhase(2, 100 + w.random.nextInt(1200)); // not all in step
+        ((CapitalWorker) w).setPhase(2, 100 + w.getRandom().nextInt(1200)); // not all in step
         w.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.STRUCTURE, null);
         level.addFreshEntity(w);
         return w;
