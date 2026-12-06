@@ -384,4 +384,4 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 - Fotomotiv: `ringdistricts` med `life` (en av varje typ) och `parade`.
 - Kvar att göra: fler sorters saker per distrikt (smedja i craft, fiskelådor i harbour, fattigare i slum), brunnar och statyer på torgen.
 
-- Alla tunnor i staden är Storage Barrel (v0.358.0), inte vanilla Barrel (fiskarens arbetsblock). Composter är borttagen ur gatulivet. Smedjan i CapitalKit har fortfarande vanilla-arbetsblock (Blast Furnace, Cauldron, Grindstone, Smithing Table).
+- Alla tunnor i staden är Storage Barrel (v0.358.0), inte vanilla Barrel (fiskarens arbetsblock). Composter är borttagen ur gatulivet. Smedjan i CapitalKit (v0.359.0) har moddets block: tänd Smithing Hearth med Bellows, Whetstone, Bronze Anvil och Feeding Trough med vatten som kylkar. Inga vanilla-arbetsblock finns kvar i staden.

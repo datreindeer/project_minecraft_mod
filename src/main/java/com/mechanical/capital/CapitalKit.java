@@ -392,6 +392,11 @@ final class CapitalKit {
     }
 
     /** A smithy's front: a wide opening under a beam, the forge and its chimney at the back, anvil, grindstone, quench. */
+    /** A wooden trough with water in it (Feeding Trough; a cauldron would be a leatherworker's job site). */
+    private static BlockState trough(int water) {
+        return com.mechanical.Husbandry.FEEDING_TROUGH.get().defaultBlockState().setValue(com.mechanical.FeedingTroughBlock.WATER, water);
+    }
+
     private void forge() {
         int ow = Math.min(5, w - 4), ox = (w - ow) / 2, cx = w / 2;
         for (int x = ox; x < ox + ow; x++) {
@@ -401,12 +406,12 @@ final class CapitalKit {
         for (int x = ox - 1; x <= ox + ow; x++) put(x, 3, 0, beam(Direction.Axis.X));
         for (int x = ox - 1; x <= ox + ow; x++) put(x, G - 1, -1, roofStair(x, G - 1, -1, Direction.SOUTH));
         put(ox - 1, G - 2, -1, lantern());
-        // the hearth: a lit blast furnace between brick cheeks, a brick hood over it into the chimney
+        // the hearth: a lit Smithing Hearth between a brick cheek and its Bellows, a brick hood over it into the chimney
+        // (no vanilla job sites anywhere in the Capital: they would turn its townsfolk into smiths and fishermen)
         int hz = d - 2;
-        put(cx, 0, hz, Blocks.BLAST_FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
-                .setValue(BlockStateProperties.LIT, true));
+        put(cx, 0, hz, com.mechanical.Smithing.SMITHING_HEARTH.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
         put(cx - 1, 0, hz, s(Blocks.BRICKS));
-        put(cx + 1, 0, hz, s(Blocks.BRICKS));
+        put(cx + 1, 0, hz, com.mechanical.Casting.BELLOWS.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
         for (int y = 1; y < G; y++)
             for (int x = cx - 1; x <= cx + 1; x++) put(x, y, hz, x == cx || y >= 2 ? s(Blocks.BRICKS) : stair(Blocks.BRICK_STAIRS, Direction.SOUTH, true));
         int top = stairY((tA + tB) / 2) + 2;
@@ -415,9 +420,9 @@ final class CapitalKit {
         put(cx, top, hz, s(CapitalBlocks.CHIMNEY_POT.get()));
         put(cx, 0, d / 2, Blocks.ANVIL.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
         if (w >= 7) {
-            put(cx - 2, 0, 2, s(Blocks.WATER_CAULDRON).setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
-            put(cx + 2, 0, 2, Blocks.GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
-            put(cx - 2, 0, hz - 1, s(Blocks.SMITHING_TABLE));
+            put(cx - 2, 0, 2, trough(3)); // the quench
+            put(cx + 2, 0, 2, com.mechanical.Casting.WHETSTONE.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST));
+            put(cx - 2, 0, hz - 1, com.mechanical.Ironworking.BRONZE_ANVIL.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
             put(cx + 2, 0, hz - 1, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
         }
         put(cx, G - 1, 2, lantern());
@@ -735,7 +740,7 @@ final class CapitalKit {
                 put(x, 1, -1, s(Blocks.SPRUCE_LOG).setValue(BlockStateProperties.AXIS, Direction.Axis.X));
                 put(x + side, 0, -1, s(Blocks.OAK_LOG).setValue(BlockStateProperties.AXIS, Direction.Axis.X));
             }
-            case 4 -> put(x, 0, -1, s(Blocks.WATER_CAULDRON).setValue(BlockStateProperties.LEVEL_CAULDRON, 2));
+            case 4 -> put(x, 0, -1, trough(2));
             default -> { }
         }
     }
