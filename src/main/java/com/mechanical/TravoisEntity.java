@@ -1001,6 +1001,10 @@ public class TravoisEntity extends Entity {
         fixed = true;
     }
 
+    public boolean fixed() {
+        return fixed;
+    }
+
     /** The Travois (or Cart) item: right-click the ground to set it down, poles towards you. */
     public static class Placer extends Item {
         private final Supplier<? extends EntityType<? extends TravoisEntity>> type;

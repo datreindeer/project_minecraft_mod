@@ -385,3 +385,14 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 - Kvar att göra: fler sorters saker per distrikt (smedja i craft, fiskelådor i harbour, fattigare i slum), brunnar och statyer på torgen.
 
 - Alla tunnor i staden är Storage Barrel (v0.358.0), inte vanilla Barrel (fiskarens arbetsblock). Composter är borttagen ur gatulivet. Smedjan i CapitalKit (v0.359.0) har moddets block: tänd Smithing Hearth med Bellows, Whetstone, Bronze Anvil och Feeding Trough med vatten som kylkar. Inga vanilla-arbetsblock finns kvar i staden.
+
+## Bygga om staden i en befintlig värld (v0.360.0)
+
+`/capital rebuild [district]` (op), CapitalRebuild: bygger staden igen i en värld som redan har den, så att en äldre stad får det som tillkommit.
+
+- Går chunk för chunk över ServerTickEvent (25 ms per tick), med samma kod som världsgenereringen (`CapitalRing.generate` på en ny ring från `CapitalRing.fresh`).
+- Marken formas om, vilket rensar allt ovanför den. Det spelare byggt eller lagt i kistor i den ombyggda delen försvinner.
+- Gamla vakter och fasta Cart/Wagon i chunken tas bort innan de nya sätts ut. Chunkarna hålls laddade i förväg så att deras entiteter hinner läsas in.
+- Med distrikt (`common`, `castle`, `noble`, `scholar`, `craft`, `east`, `harbour`, `slum`, `magic`) byggs bara de chunks distriktet har del i, hela chunks, alltså även grannens kant.
+- Stadens läge och markhöjder får inte ändras mellan versionerna: terrängen utanför muren görs inte om.
+- Avbryts ombyggnaden av att servern stängs får kommandot köras igen.

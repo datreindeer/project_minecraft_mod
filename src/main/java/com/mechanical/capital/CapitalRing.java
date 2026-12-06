@@ -199,6 +199,23 @@ public final class CapitalRing {
         }
     }
 
+    /** This world's Capital anew, nothing of it recorded or handed out yet, to build it again into the loaded world (CapitalRebuild); null where there is none. */
+    static @Nullable CapitalRing fresh(ServerLevel level) {
+        BlockPos site = CapitalSite.centre(level);
+        return site == null ? null : new CapitalRing(level, site, FULL_RADIUS);
+    }
+
+    /** Every chunk the Capital writes in: its shaped land and the wall's steps. */
+    LongSet chunks() {
+        LongOpenHashSet all = new LongOpenHashSet(shaped);
+        all.addAll(stepsAt.keySet());
+        return all;
+    }
+
+    BlockPos centre() {
+        return centre;
+    }
+
     /** Builds a ring of about {@code radius} round {@code centre} (x, z) straight into a loaded world, with its guards. */
     public static Ring build(ServerLevel level, BlockPos centre, int radius) {
         CapitalRing r = new CapitalRing(level, centre, radius);
