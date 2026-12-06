@@ -4,6 +4,7 @@ import static com.mechanical.Mechanical.ENTITY_TYPES;
 import static com.mechanical.Mechanical.ITEMS;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 
 import org.jspecify.annotations.Nullable;
@@ -102,6 +103,8 @@ public class CapitalWorker extends PathfinderMob {
     List<BlockPos> route = List.of();
     List<Integer> yaws = List.of();
     int wp, phase = 2, timer, hold, stuck;
+    /** Stops seen to be sound (solid floor, two free blocks above, no fluid) and stops given up on; a stop is looked at once, when its chunk is loaded. */
+    private final BitSet settled = new BitSet(), skipped = new BitSet();
     /** The chunk it was set in (what /capital rebuild takes away with it), or Long.MIN_VALUE. */
     long origin = Long.MIN_VALUE;
     private Vec3 lastPos = Vec3.ZERO;
@@ -196,8 +199,52 @@ public class CapitalWorker extends PathfinderMob {
         if (phase == 2 || level().getNearestPlayer(this, 8) == null) face(postYaw);
     }
 
+    /** Solid floor, two free blocks above, no fluid in any of the three. */
+    static boolean sound(Level level, BlockPos p) {
+        BlockPos below = p.below();
+        return !level.getBlockState(below).getCollisionShape(level, below).isEmpty()
+                && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+                && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                && level.getFluidState(below).isEmpty() && level.getFluidState(p).isEmpty() && level.getFluidState(p.above()).isEmpty();
+    }
+
+    /**
+     * Makes wp a stop it may go to: a stop is checked against the real blocks the first time (when its chunk is loaded), a stop that fails is
+     * skipped for good, one in an unloaded chunk is passed over for now. False if there is none (it then stays at its post).
+     */
+    private boolean pickStop() {
+        for (int tries = 0; tries < route.size(); tries++) {
+            if (!skipped.get(wp)) {
+                if (settled.get(wp)) return true;
+                BlockPos p = route.get(wp);
+                if (level().hasChunkAt(p)) {
+                    if (sound(level(), p)) {
+                        settled.set(wp);
+                        return true;
+                    }
+                    skipped.set(wp);
+                }
+            }
+            wp = (wp + 1) % route.size();
+        }
+        return false;
+    }
+
+    /** For the tests: sets what it does (0 break, 1 walk, 2 work) and for how long. */
+    void skip(int p, int ticks) {
+        setPhase(p, ticks);
+    }
+
+    boolean skipped(int stop) {
+        return skipped.get(stop);
+    }
+
     /** Walks the stops in a loop: works and breaks at each. */
     private void routeStep() {
+        if (!pickStop()) {
+            postStep();
+            return;
+        }
         BlockPos t = route.get(wp);
         Vec3 to = Vec3.atBottomCenterOf(t);
         double off = to.subtract(position()).horizontalDistance();
@@ -209,7 +256,7 @@ public class CapitalWorker extends PathfinderMob {
                     return;
                 }
                 if (getNavigation().isDone() || tickCount % 40 == 0) getNavigation().moveTo(to.x, to.y, to.z, 0.7);
-                if (tickCount % 100 == 0) { // not getting anywhere: set down on the stop
+                if (tickCount % 100 == 0) { // not getting anywhere: set down on the stop (only ever a stop that was checked)
                     if (position().distanceToSqr(lastPos) < 0.25 || off > 60) teleportTo(to.x, to.y, to.z);
                     lastPos = position();
                 }

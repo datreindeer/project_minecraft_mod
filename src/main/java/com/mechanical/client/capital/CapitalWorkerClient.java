@@ -8,12 +8,15 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+
+import java.util.WeakHashMap;
 
 /** The Capital's workers on the client: one renderer that picks the model of the worker's job and gender and its skin. */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
@@ -46,6 +49,8 @@ public final class CapitalWorkerClient {
 
     private static final class Renderer extends MobRenderer<CapitalWorker, CapitalWorkerModel.State, CapitalWorkerModel> {
         private final CapitalWorkerModel[] models = new CapitalWorkerModel[JOBS * 2];
+        /** Per worker: smoothed weights of the three modes and the age they were last updated at (NaN before the first frame). */
+        private final WeakHashMap<CapitalWorker, float[]> blends = new WeakHashMap<>();
 
         Renderer(EntityRendererProvider.Context context) {
             super(context, new CapitalWorkerModel(context.bakeLayer(CapitalWorkerModel.layer(0, 0)), 0, 0), 0.45F);
@@ -66,6 +71,17 @@ public final class CapitalWorkerClient {
             state.skin = Math.floorMod(worker.skin(), SKINS);
             state.mode = worker.mode();
             state.phase = (worker.getId() * 0.6180339F) % 1.0F;
+            float age = worker.tickCount + partialTicks;
+            int mode = Mth.clamp(state.mode, 0, 2);
+            float[] b = blends.computeIfAbsent(worker, key -> new float[] {0.0F, 0.0F, 0.0F, Float.NaN});
+            if (Float.isNaN(b[3])) b[mode] = 1.0F; // a worker seen for the first time starts in its pose
+            float dt = Float.isNaN(b[3]) ? 0.0F : Mth.clamp(age - b[3], 0.0F, 10.0F);
+            b[3] = age;
+            float k = 1.0F - (float) Math.exp(-dt / 5.0F); // about a quarter of a second to settle into the next pose
+            for (int i = 0; i < 3; i++) b[i] += ((i == mode ? 1.0F : 0.0F) - b[i]) * k;
+            state.w0 = b[0];
+            state.w1 = b[1];
+            state.w2 = b[2];
         }
 
         @Override

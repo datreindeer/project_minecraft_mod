@@ -41,7 +41,7 @@ public final class CapitalWorkerTest {
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "capital_workers"), new TestEnvironmentDefinition.AllOf(List.of()));
-        event.registerTest(KINDS.identifier(), new FunctionGameTestInstance(KINDS, TestArea.of(env, 200, true)));
+        event.registerTest(KINDS.identifier(), new FunctionGameTestInstance(KINDS, TestArea.of(env, 320, true)));
     }
 
     private static void check(GameTestHelper h, boolean ok, String what) {
@@ -67,10 +67,23 @@ public final class CapitalWorkerTest {
         BlockPos a = h.absolutePos(new BlockPos(2, 1, 20)), b = h.absolutePos(new BlockPos(16, 1, 20));
         CapitalWorker walker = CapitalWorker.spawn(level, WorkerJob.SWEEPER, false, 0, List.of(a, b), List.of(90, 270));
         check(h, walker != null && walker.route.size() == 2, "a route worker should spawn with its two stops");
+        // a route whose middle stop is inside stone: that stop is skipped, the worker goes on to the third
+        BlockPos a2 = h.absolutePos(new BlockPos(2, 1, 28)), bad = h.absolutePos(new BlockPos(9, 1, 28)), c2 = h.absolutePos(new BlockPos(16, 1, 28));
+        level.setBlock(bad, Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(bad.above(), Blocks.STONE.defaultBlockState(), 3);
+        CapitalWorker skipper = CapitalWorker.spawn(level, WorkerJob.CLEANER, true, 1, List.of(a2, bad, c2), List.of(90, 90, 270));
+        check(h, skipper != null && skipper.route.size() == 3, "the three-stop route should spawn");
         h.runAfterDelay(40, () -> {
             check(h, smith.mode() == 2, "a worker at its post should be at work (mode 2)");
             check(h, walker.mode() == 2, "a route worker should work at its first stop");
             check(h, WorkerJob.values().length == 26, "26 jobs");
+            walker.skip(0, 1); // cut its work short: it walks to the next stop
+            skipper.skip(0, 1);
+        });
+        h.runAfterDelay(260, () -> {
+            check(h, walker.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(a)) >= 6.0, "a route worker should walk away from its first stop, now at " + walker.position());
+            check(h, skipper.skipped(1) && !skipper.skipped(0) && !skipper.skipped(2), "the stop inside stone should be skipped, the others kept");
+            check(h, skipper.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(bad)) > 1.5, "nobody should be set down inside the stone");
             h.succeed();
         });
     }

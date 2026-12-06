@@ -52,7 +52,7 @@ C = dict(white=(226, 220, 205), cream=(212, 198, 160), flax=(188, 168, 118), tan
          purple=(98, 62, 112), plum=(84, 44, 72), teal=(52, 112, 114), rose=(176, 96, 100), oat=(200, 180, 140), black=(34, 32, 36),
          yellow=(214, 178, 56), crimson=(120, 28, 40), sand=(190, 166, 120), leather=(96, 64, 40), bark=(82, 62, 44))
 TONES = [(236, 196, 164), (222, 176, 140), (200, 150, 108), (170, 118, 80), (130, 86, 58), (92, 58, 40)]  # pale .. dark
-HAIRS = {"black": (30, 26, 28), "dark": (54, 38, 30), "brown": (96, 64, 40), "chestnut": (120, 72, 40), "auburn": (140, 66, 38), "blond": (206, 164, 84),
+HAIRS = {"copper": (190, 100, 52), "ash": (128, 114, 100), "black": (30, 26, 28), "dark": (54, 38, 30), "brown": (96, 64, 40), "chestnut": (120, 72, 40), "auburn": (140, 66, 38), "blond": (206, 164, 84),
          "fair": (230, 204, 140), "grey": (150, 150, 156), "white": (214, 214, 220), "ginger": (176, 84, 38)}
 EYES = [(84, 108, 150), (92, 62, 36), (70, 108, 80), (110, 110, 104), (60, 44, 32), (96, 120, 130)]
 LEATHER = ramp(C["leather"])
@@ -79,8 +79,8 @@ FEATHER = ramp((196, 60, 52))
 
 # ------------------------------------------------------------------------------------------------ variants
 
-HAIR_STYLES_M = ["short", "cropped", "tail", "short", "bald", "long"]
-HAIR_STYLES_F = ["long", "bun", "tail", "short", "braid", "bun"]
+HAIR_STYLES_M = ["short", "cropped", "curly", "tail", "shaved", "long", "bald"]
+HAIR_STYLES_F = ["long", "bun", "curly", "braid", "tail", "short", "scarf"]
 
 
 def variant(job, gi, idx):
@@ -88,17 +88,17 @@ def variant(job, gi, idx):
     jn = JOB_INDEX[job.id]
     rng = np.random.default_rng(jn * 7919 + gi * 104729 + idx * 1299709 + 11)
     tone = TONES[(idx * 5 + jn * 2 + gi * 3 + int(rng.integers(0, 2))) % 6]
-    age = [0, 1, 0, 2, 1, 2][(idx + jn) % 6] if gi == 0 else [1, 0, 2, 0, 1, 0][(idx + jn) % 6]
+    age = 2 if (idx + jn + gi) % 5 == 3 else 1 if (idx + jn + gi) % 5 == 1 else 0  # one skin in five is an elder, one a little weathered
     styles = HAIR_STYLES_M if gi == 0 else HAIR_STYLES_F
-    style = styles[(idx + jn * 2) % 6]
-    names = list(HAIRS)
-    hname = names[(idx * 3 + jn * 5 + gi * 2 + int(rng.integers(0, 3))) % 8]  # not the greys: age adds those
+    style = styles[(idx + jn * 2 + gi) % 7]
+    if style == "scarf" and job.hat_always:
+        style = "long"
+    names = ["black", "dark", "brown", "chestnut", "auburn", "blond", "fair", "ginger", "copper", "ash"]
+    hname = names[(idx * 3 + jn * 5 + gi * 2 + int(rng.integers(0, 3))) % 10]
     if age == 2:
-        hname = ["grey", "white"][idx % 2]
-    elif age == 1 and idx % 3 == 0:
-        hname = "grey"
+        hname = ["grey", "white"][(idx + jn) % 2]
     pal = job.palettes[(idx + gi * 2) % len(job.palettes)]
-    s = NS(job=job, gender=gi, idx=idx, tone=tone, age=age, hair_style=style, hair=HAIRS[hname], grey=0.0 if age < 1 else 0.3 if age == 1 else 0.6,
+    s = NS(job=job, gender=gi, idx=idx, tone=tone, age=age, hair_style=style, hair=HAIRS[hname], grey=0.0, scarf=style == "scarf",
            eye=EYES[(idx * 2 + jn + gi) % 6], pal=pal)
     s.freckles = idx in (2, 5) and tone[0] > 200 and gi == 1 or idx == 3 and tone[0] > 210
     s.beard = "none"
@@ -121,8 +121,7 @@ def variant(job, gi, idx):
     s.hat_c = C[pal["hat"]]
     s.accent = C[pal["accent"]]
     s.boots = C["dbrown"] if idx % 2 == 0 else C["brown"]
-    s.hat_on = job.hat_always or idx not in (1, 4) or gi == 1 and idx == 4  # most wear it, a couple go bare-headed
-    s.hat_on = s.hat_on if not job.hat_always else True
+    s.hat_on = job.hat_always or (idx not in (1, 4) and style != "scarf")  # most wear it, a couple go bare-headed or in a headscarf
     s.skirt = gi == 1 and ((idx + jn) % 3 != 2)
     s.rolled = job.rolled
     s.gloves = job.gloves and idx % 3 != 2
@@ -130,25 +129,27 @@ def variant(job, gi, idx):
     s.flour = job.flour
     s.sk = lambda d=0.0, t=tone: shade(t, 1.0 + d)
     fr = {"short": (3, 7, 6, 9), "cropped": (2, 4, 3, 6), "long": (3, 10, 8, 16), "bun": (3, 6, 6, 8), "tail": (3, 6, 5, 9), "braid": (3, 8, 7, 12),
-          "bald": (0, 0, 0, 0)}[style]
+          "curly": (3, 7, 6, 9), "shaved": (1, 3, 2, 4), "scarf": (0, 0, 0, 0), "bald": (0, 0, 0, 0)}[style]
     s.fringe, s.sb, s.side, s.back = fr
     s.hairr = ramp(s.hair, 5)
-    s.greyr = ramp((170, 170, 176), 5) if age else s.hairr
+    s.greyr = s.hairr
     return s
 
 
 # ------------------------------------------------------------------------------------------------ painting
 
 def hair_px(q, S, base=0.62):
-    """Hair: soft strands (a few per face), a lighter top, and for the grey a hashed mix instead of stripes."""
-    stripe = (q.i * 3 + q.j // 4 * 2) % 5
-    v = base + (0.1 if stripe == 0 else -0.07 if stripe == 3 else 0.0)
+    """Hair: clean strands in three tones (running down the sides and back, front to back on top), curls as a two-texel check, shaved as a stubble."""
+    if S.hair_style == "shaved":
+        return lerp(S.sk(-0.04), at(S.hairr, 0.4), 0.5)
+    k = q.j if q.face == "top" else q.i
+    v = base + (0.10, 0.0, -0.08)[(k * 5 + k // 3) % 3]
     if q.face == "top":
         v += 0.08
     elif q.face == "bottom":
         v -= 0.25
-    if S.grey and h(q.i // 1, q.j // 2, 2) < S.grey:
-        return at(S.greyr, v)
+    if S.hair_style == "curly":
+        v += 0.14 if ((q.i // 2 + q.j // 2) % 2) else -0.06
     return at(S.hairr, v)
 
 
@@ -330,11 +331,7 @@ def make_painter(S):
         y = q.y
         fc = q.face
         if forearm:
-            ln = BODY[S.gender]["b"] + 1.0
-            if y > ln - 2.0 and fc != "top":  # the hand
-                if S.gloves:
-                    return shade(C["leather"], 0.7 + 0.3 * light(q))
-                return shade(sk(), light(q, 0.85)) if y > ln - 1.8 else sk(-0.15)
+            ln = BODY[S.gender]["b"] - 1.0  # the forearm ends at the wrist; the hand is its own part
             if S.rolled:
                 if y < 1.25:
                     return cloth(shade(S.shirt, 1.12), q, weave=False)  # the rolled cuff
@@ -342,7 +339,7 @@ def make_painter(S):
                 if S.soot and h(q.i, q.j, 6) < S.soot * 0.5:
                     px = shade(px, 0.55)
                 return px
-            if y > ln - 3.0:
+            if y > ln - 1.75:
                 return shade(S.accent if job.cuffs else S.shirt, 0.7 + 0.3 * light(q))
             px = cloth(S.shirt, q)
             if S.flour and h(q.i, q.j, 7) < 0.12:
@@ -354,9 +351,20 @@ def make_painter(S):
             return cloth(S.shirt, q, f=0.9, weave=False)
         return cloth(S.shirt, q)
 
-    def leg(q):
+    def hand(q):
+        if S.gloves:
+            if q.y < 0.5 and q.face != "top":
+                return shade(C["leather"], 0.55 + 0.25 * light(q))  # the cuff of the glove
+            return shade(C["leather"], 0.7 + 0.3 * light(q))
+        if q.face == "front" and q.j == 3:
+            return sk(-0.2)  # the fingers' gap
+        if q.y < 0.5 and q.face != "top":
+            return sk(-0.12)
+        return shade(sk(), light(q, 0.85))
+
+    def leg(q, off=0.0):
         ln = BODY[S.gender]["l"]
-        y = q.y
+        y = q.y + off
         fc = q.face
         boot = ln - 4.0
         if y > boot:
@@ -391,8 +399,11 @@ def make_painter(S):
             return None
         fc = q.face
         edge = q.i == 0 or q.i == q.fw - 1
+        low = q.key == "apron_low"
+        if low and fc == "front" and q.j == q.fh - 1:
+            return shade(S.apron, 0.62)  # the hem
         if fc in ("front",):
-            if q.j == 0:
+            if q.j == 0 and not low:
                 return shade(S.apron, 0.7)
             if edge:
                 return shade(S.apron, 0.78)
@@ -411,6 +422,8 @@ def make_painter(S):
         k = q.key
         if st == "bald":
             return None
+        if k.startswith("hair_curl"):
+            return hair_px(q, S, 0.66) if st == "curly" else None
         if k == "hair_long":
             return hair_px(q, S, 0.6) if st in ("long", "braid") else None
         if k.startswith("hair_side"):
@@ -455,6 +468,10 @@ def make_painter(S):
             return sleeve(q, True)
         if mat == "leg":
             return leg(q)
+        if mat == "shin":
+            return leg(q, math.floor(BODY[S.gender]["l"]) / 2)
+        if mat == "hand":
+            return hand(q)
         if mat == "skirt":
             return skirt(q)
         if mat == "apron":
@@ -543,7 +560,7 @@ def make_painter(S):
         if mat == "coal":
             return at(COAL, 0.3 + 0.5 * f + (0.12 if h(q.i, q.j, 43) > 0.85 else 0))
         if mat == "net":  # mesh: a dark lattice, transparent holes
-            if (q.i % 2 == 0) or (q.j % 2 == 0):
+            if q.face in ("top", "bottom", "left", "right") or (q.i + q.j) % 6 == 0 or (q.i - q.j) % 6 == 0:  # a diamond mesh with open holes
                 return at(ROPE, 0.35 + 0.35 * f)
             return None
         if mat == "linen":
@@ -594,6 +611,29 @@ def make_painter(S):
             return at(DWOOD, 0.35 + 0.4 * f + (0.2 if q.face in ("front", "back") and q.j == 0 and False else 0)) if q.face in ("left", "right", "top", "bottom") and q.fw > 0 and (q.i + q.j) % 3 else at(WOOD, 0.55 + 0.3 * f)
         if mat == "wax":
             return at(ramp((226, 214, 176)), 0.5 + 0.45 * f)
+        if mat == "scarf":
+            if not S.scarf:
+                return None
+            if q.i % 5 == 0 and q.face != "top":
+                return cloth(shade(S.accent, 1.35), q)
+            return cloth(S.accent if S.accent != S.shirt else S.hat_c, q)
+        if mat == "horse":
+            col = [(150, 98, 60), (96, 70, 50), (176, 168, 156), (58, 46, 40), (190, 130, 70)][S.idx % 5]
+            return at(ramp(col), 0.45 + 0.3 * f + (0.1 if q.face in ("front", "back") and q.i % 3 == 0 else -0.04 if q.i % 5 == 1 else 0)
+                      + (0.12 if h(q.i, q.j, 61) > 0.9 else 0))
+        if mat == "mane":
+            return at(ramp((40, 32, 30) if S.idx % 5 not in (2,) else (90, 84, 76)), 0.35 + 0.35 * f + (0.15 if q.i % 2 == 0 else 0))
+        if mat == "hoof":
+            return at(COAL, 0.4 + 0.3 * f)
+        if mat == "soil":
+            return at(ramp((96, 68, 44)), 0.35 + 0.4 * f + (0.18 if h(q.i, q.j, 71) > 0.8 else 0) - (0.15 if h(q.i, q.j, 72) > 0.85 else 0))
+        if mat == "flower":
+            col = [(210, 60, 70), (240, 200, 70), (230, 130, 190), (140, 110, 220), (245, 245, 240)][(q.i // 2 + q.j // 2 + S.idx) % 5]
+            return shade(col, 0.75 + 0.3 * light(q))
+        if mat == "brick":
+            if q.face not in ("top", "bottom") and (q.j % 3 == 0 or (q.i + (q.j // 3) * 2) % 4 == 0):
+                return at(STONE, 0.28)
+            return at(STONE, 0.45 + f * 0.4 + (0.1 if h(q.i, q.j, 81) > 0.8 else 0))
         if mat == "cleaver":
             return at(STEEL, 0.5 + 0.4 * f + (0.2 if q.i == q.fw - 1 else 0))
         raise ValueError(mat)
@@ -625,6 +665,13 @@ def build_body(m, g):
     m.box("head", "hair", 3.75, -8.0, -2.0, 0.75, 8, 6.0, key="hair_side_l")
     m.box("head", "hair", -2, -10.5, 1.0, 4, 3, 3.5, key="hair_bun")
     m.box("head", "hair", -1.25, -7.5, 4.0, 2.5, 8, 2.0, key="hair_tail")
+    m.box("head", "hair", -4.75, -8.75, -4.75, 9.5, 3.5, 9.5, key="hair_curl")
+    m.box("head", "hair", -4.75, -8.5, 3.0, 9.5, 6.0, 2.0, key="hair_curl_back")
+    m.box("head", "scarf", -4.75, -9.0, -4.75, 9.5, 2.0, 9.5, key="scarf_top")
+    m.box("head", "scarf", -4.75, -9.0, 2.75, 9.5, 10.0, 2.0, key="scarf_back")
+    m.box("head", "scarf", -4.75, -7.0, -4.75, 1.0, 6.0, 8.0, key="scarf_side_r")
+    m.box("head", "scarf", 3.75, -7.0, -4.75, 1.0, 6.0, 8.0, key="scarf_side_l")
+    m.box("head", "scarf", -1.5, -3.5, 4.5, 3.0, 3.5, 1.5, key="scarf_knot")
     m.box("head", "beard", -3.5, -2.5, -4.5, 7, 3.5, 0.75, key="beard")
     m.box("head", "beard", -2.5, -3.25, -4.5, 5, 1, 0.5, key="stache")
     for side, nm in ((-1, "right"), (1, "left")):
@@ -633,12 +680,19 @@ def build_body(m, g):
         m.box(f"{nm}_arm", "arm", x0, -2, -2 if g == 0 else -1.75, aw, a + 2.5, 4 if g == 0 else 3.5, key=f"{nm}_arm", mirror=False)
         m.part(f"{nm}_fore", f"{nm}_arm", (0, a, 0))
         fw = aw - 0.5
-        m.box(f"{nm}_fore", "fore", -fw / 2, -0.5, -(fw / 2), fw, b + 1.5, fw, key=f"{nm}_fore")
-        m.part(f"tool_{nm[0]}", f"{nm}_fore", (0, b - 0.25, 0), (0, 0, 0))
+        m.box(f"{nm}_fore", "fore", -fw / 2, -0.5, -(fw / 2), fw, b - 0.5, fw, key=f"{nm}_fore")
+        m.part(f"{nm}_hand", f"{nm}_fore", (0, b - 1.0, 0))
+        hw = aw - 1.0
+        m.box(f"{nm}_hand", "hand", -hw / 2, -0.5, -hw / 2, hw, 2.5, hw, key=f"{nm}_hand")
+        m.part(f"tool_{nm[0]}", f"{nm}_hand", (0, 0.75, 0), (0, 0, 0))
     for side, nm in ((-1, "right"), (1, "left")):
         lw = B["lw"]
+        th = math.floor(L) / 2  # thigh; the shin hangs from the knee
+        dz = 2 if g == 0 else 1.75
         m.part(f"{nm}_leg", None, (side * lw / 2, y0, 0))
-        m.box(f"{nm}_leg", "leg", -lw / 2, 0, -2 if g == 0 else -1.75, lw, L, 4 if g == 0 else 3.5, key=f"{nm}_leg")
+        m.box(f"{nm}_leg", "leg", -lw / 2, 0, -dz, lw, th, 2 * dz, key=f"{nm}_leg")
+        m.part(f"{nm}_shin", f"{nm}_leg", (0, th, 0))
+        m.box(f"{nm}_shin", "shin", -lw / 2 + 0.25, -0.5, -dz + 0.25, lw - 0.5, L - th + 0.5, 2 * dz - 0.5, key=f"{nm}_shin")
     m.part("aux", "body", (0, -bh / 2, -3.5))
     if g == 1:
         m.part("skirt", "body", (0, 0, 0))
@@ -729,6 +783,7 @@ def solve_frame(job, g, fr, base):
     tl = tool_angles(la[2], k.get("tl", (0, 0)), job.tool_l, k.get("wl", 0.0))
     aux = k.get("aux", (0, 0, 0))
     legs = k.get("legs", (0, 0))
+    k["hx"] = k.get("hx", 0.0) * 0.8 - 0.5 * max(0.0, k.get("lean", 0.0))  # the neck takes up half the lean: look at the work, not into the ground
     vec = [float(k["dur"]), *ra[0], *ra[1], *la[0], *la[1], k.get("lean", 0.0), k.get("dy", 0.0), k.get("yaw", 0.0), k.get("hx", 0.0), k.get("hy", 0.0),
            *tr, *tl, *aux, *legs, float(k.get("task", 0))]
     assert len(vec) == len(FIELDS)
@@ -764,10 +819,27 @@ def idle_frames(job):
     return frs
 
 
+STRIKERS = {"blacksmith", "butcher", "stonemason", "woodcutter", "farmer", "gardener"}
+
+
+def twisted(job, frames):
+    """Strikes turn the torso into the blow (the striking shoulder forward) and wind it back on the lift."""
+    out = []
+    for f in frames:
+        f = dict(f)
+        if job.id in STRIKERS and "yaw" not in f:
+            if f.get("dy", 0.0) >= 0.3:
+                f["yaw"] = -0.16
+            elif f.get("lean", 0.0) <= 0.12 and f.get("rh", (0, 0, 0))[1] < -10:
+                f["yaw"] = 0.1
+        out.append(f)
+    return out
+
+
 def solve_job(job, g):
     base = dict(rh=HANG_R, lh=HANG_L, lean=0.0, dy=0.0)
     out = {}
-    out[2] = [solve_frame(job, g, f, base) for f in job.work]
+    out[2] = [solve_frame(job, g, f, base) for f in twisted(job, job.work)]
     out[0] = [solve_frame(job, g, f, base) for f in idle_frames(job)]
     carry = dict(job.rest)
     carry.update(job.carry)
@@ -813,10 +885,13 @@ def box(m, part, mat, x, y, z, w, hh, d, key=None):
 
 
 def apron(m, g, drop=3.0, top=2.5, strap=True):
+    """The bib on the body, the hanging cloth as its own part (apron_low) so it can swing with the legs and hang straight when bending."""
     B = BODY[g]
     bh, bw = B["bh"], B["bw"]
     w = bw - 1.5
-    m.box("body", "apron", -w / 2, -bh + top, -2.75, w, bh - top + drop, 0.75, key="apron")
+    m.box("body", "apron", -w / 2, -bh + top, -2.75, w, bh - top, 0.75, key="apron")
+    m.part("apron_low", "body", (0, 0, 0))
+    m.box("apron_low", "apron", -w / 2, 0, -3.5 if g == 1 else -2.75, w, drop, 0.75, key="apron_low")
     if strap:
         m.box("body", "apron", -w / 2 + 0.25, -bh - 0.01, -2.6, 0.75, top + 0.01, 0.6, key="strap_r")
         m.box("body", "apron", w / 2 - 1.0, -bh - 0.01, -2.6, 0.75, top + 0.01, 0.6, key="strap_l")
@@ -943,10 +1018,6 @@ def b_butcher(m, g):
     box(m, "tool_r", "wood", -0.5, -3.0, -0.5, 1.0, 5.5, 1.0, key="cl_handle")
     box(m, "tool_r", "cleaver", -0.4, -9.0, -4.75, 0.8, 5.5, 5.0, key="cl_blade")
     box(m, "tool_r", "iron", -0.5, -3.6, -0.6, 1.0, 0.6, 1.2, key="cl_bolster")
-    m.by["aux"]["pivot"] = (0, 1.0, -4.5)
-    box(m, "aux", "dwood", -4.5, 0.0, -4.0, 9.0, 5.0, 8.0, key="block")
-    box(m, "aux", "meat", -3.0, -2.5, -2.5, 6.0, 2.5, 5.0, key="joint")
-    box(m, "aux", "linen", -1.0, -2.8, -1.0, 2.0, 0.4, 2.0, key="joint_fat")
 
 
 def b_fisher(m, g):
@@ -981,10 +1052,6 @@ def b_shipwright(m, g):
     box(m, "tool_r", "steel", -0.2, 2.0, -2.5, 0.4, 12.0, 5.0, key="saw_blade")
     box(m, "tool_r", "iron", -0.3, 13.0, -2.5, 0.6, 1.0, 5.0, key="saw_teeth")
     box(m, "tool_l", "wood", -0.5, 0.0, -0.5, 1.0, 1.0, 1.0, key="grip_l")
-    m.by["aux"]["pivot"] = (0, -2.5, -5.5)
-    box(m, "aux", "plank", -9.0, 0.0, -3.0, 18, 1.5, 6.0, key="plank")
-    box(m, "aux", "plank", -9.0, 1.5, -2.5, 18, 1.0, 5.0, key="plank_b")
-    box(m, "aux", "linen", -0.5, -0.4, -2.0, 1.0, 0.4, 4.0, key="chalk_line")
 
 
 def b_stonemason(m, g):
@@ -995,9 +1062,6 @@ def b_stonemason(m, g):
     box(m, "tool_l", "iron", -0.5, -1.5, -0.5, 1.0, 8.0, 1.0, key="chisel")
     box(m, "tool_l", "steel", -0.5, 6.5, -0.5, 1.0, 2.0, 1.0, key="chisel_tip")
     box(m, "tool_l", "iron", -0.8, -2.0, -0.8, 1.6, 0.6, 1.6, key="chisel_head")
-    m.by["aux"]["pivot"] = (0, -BODY[g]["bh"] / 2 + 2.0, -5.5)
-    box(m, "aux", "stone_worked", -4.5, -3.0, -3.5, 9, 7, 7, key="blk")
-    box(m, "aux", "stone", -4.5, 4.0, -3.5, 9, 1.5, 7, key="blk_base")
 
 
 def b_tailor(m, g):
@@ -1007,9 +1071,6 @@ def b_tailor(m, g):
     box(m, "body", "cloth_b", 2.1, -B["bh"] - 0.5, -2.7, 0.8, 7.0, 0.6, key="tape_l")
     box(m, "body", "cloth_b", -2.9, -B["bh"] - 0.5, -2.5, 5.8, 0.8, 0.6, key="tape_n")
     box(m, "body", "iron", B["bw"] / 2 - 0.5, -3.0, 0.0, 1.5, 3.0, 1.0, key="shears")
-    m.by["aux"]["pivot"] = (0, -B["bh"] / 2 + 1.0, -5.0)
-    box(m, "aux", "cloth_a", -5.5, -2.0, -0.5, 11, 9, 1.0, key="cloth")
-    box(m, "aux", "cloth_c", -5.0, 0.5, -1.0, 10, 4.5, 0.6, key="cloth_b")
     box(m, "tool_r", "iron", -0.2, -0.5, -0.2, 0.4, 5.0, 0.4, key="needle")
     box(m, "tool_r", "linen", -0.1, 4.5, -0.1, 0.2, 5.0, 0.2, key="thread")
 
@@ -1040,9 +1101,6 @@ def b_scribe(m, g):
     box(m, "tool_r", "dwood", -0.3, -7.0, -0.3, 0.6, 8.0, 0.6, key="quill_shaft")
     box(m, "tool_r", "hat_feather", -1.0, -11.5, -0.25, 1.4, 5.0, 0.5, key="quill_vane")
     box(m, "tool_l", "leather", -0.75, 0.0, -0.75, 1.5, 1.5, 1.5, key="inkhand")
-    m.by["aux"]["pivot"] = (0, -BODY[g]["bh"] / 2 + 0.0, -4.0)
-    box(m, "aux", "leather", -4.5, -4.0, -1.6, 9, 8.5, 1.2, key="book_cover")
-    box(m, "aux", "page", -4.0, -3.5, -2.3, 8, 7.5, 0.8, key="book_page")
     box(m, "body", "ink", BODY[g]["bw"] / 2 - 0.5, -4.5, -1.0, 2.0, 3.0, 2.0, key="inkpot")
     box(m, "body", "paper", -BODY[g]["bw"] / 2 - 0.4, -4.5, -1.0, 1.5, 4.0, 2.0, key="scrolls")
 
@@ -1054,11 +1112,8 @@ def b_apothecary(m, g):
     box(m, "body", "herb", -1.5, -2.5, -2.9, 1.5, 2.5, 1.5, key="vial_b")
     box(m, "body", "leather", 1.5, -3.5, -3.0, 2.5, 3.5, 1.5, key="pouch")
     box(m, "body", "herb", -B["bw"] / 2 - 0.5, -4.0, -1.0, 1.0, 4.0, 2.0, key="herb_bundle")
-    box(m, "tool_r", "stone", -0.6, -6.0, -0.6, 1.2, 7.0, 1.2, key="pestle")
-    box(m, "tool_r", "stone", -1.0, -7.5, -1.0, 2.0, 1.8, 2.0, key="pestle_head")
-    m.by["aux"]["pivot"] = (0, -B["bh"] / 2 + 1.5, -4.5)
-    box(m, "aux", "mortar", -3.0, -2.0, -3.0, 6, 4, 6, key="mortar")
-    box(m, "aux", "herb", -2.2, -2.4, -2.2, 4.4, 0.6, 4.4, key="mortar_herb")
+    box(m, "tool_r", "stone", -0.6, -2.0, -0.6, 1.2, 8.0, 1.2, key="pestle")
+    box(m, "tool_r", "stone", -1.0, 5.5, -1.0, 2.0, 1.8, 2.0, key="pestle_head")
 
 
 def b_farmer(m, g):
@@ -1209,9 +1264,6 @@ def b_cleaner(m, g):
     box(m, "tool_r", "wood", -0.5, -10.0, -0.5, 1.0, 20.0, 1.0, key="mop_handle")
     box(m, "tool_r", "linen", -3.0, 7.0, -2.0, 6.0, 7.0, 4.0, key="mop_head")
     box(m, "tool_r", "cloth_b", -2.6, 6.5, -1.6, 5.2, 1.0, 3.2, key="mop_band")
-    m.by["aux"]["pivot"] = (0, 8.5, -9.0)
-    box(m, "aux", "bucket", 5.0, -5.0, -3.0, 6.0, 5.0, 6.0, key="bucket")
-    box(m, "aux", "water", 5.5, -5.2, -2.5, 5.0, 0.4, 5.0, key="bucket_water")
 
 
 def b_cook(m, g):
@@ -1219,12 +1271,8 @@ def b_cook(m, g):
     hat_toque(m)
     apron(m, g, drop=8.0, top=2.0)
     box(m, "body", "linen", B["bw"] / 2 - 0.5, 1.0, -2.0, 1.2, 8.0, 3.5, key="hip_cloth")
-    box(m, "tool_r", "wood", -0.5, -5.0, -0.5, 1.0, 10.0, 1.0, key="spoon_shaft")
-    box(m, "tool_r", "wood", -1.25, -8.0, -1.5, 2.5, 3.0, 3.0, key="spoon_bowl")
-    m.by["aux"]["pivot"] = (0, -B["bh"] / 2 + 3.5, -5.5)
-    box(m, "aux", "iron", -5.0, -1.0, -5.0, 10, 7, 10, key="pot")
-    box(m, "aux", "iron", -5.5, -1.5, -5.5, 11, 1, 11, key="pot_rim")
-    box(m, "aux", "meat", -4.2, -1.6, -4.2, 8.4, 0.8, 8.4, key="stew")
+    box(m, "tool_r", "wood", -0.5, -2.0, -0.5, 1.0, 10.0, 1.0, key="spoon_shaft")
+    box(m, "tool_r", "wood", -1.25, 7.5, -1.5, 2.5, 3.0, 3.0, key="spoon_bowl")
     box(m, "tool_l", "iron", -0.5, -1.0, -0.5, 1.0, 5.0, 1.0, key="pot_grip")
 
 
@@ -1232,12 +1280,21 @@ def b_stablehand(m, g):
     B = BODY[g]
     hat_cap(m, "hat", rise=1.0, brim=True)
     box(m, "body", "leather", -B["bw"] / 2 - 0.5, -4.0, -1.5, 1.0, 5.0, 3.0, key="curry_pouch")
-    box(m, "tool_r", "wood", -0.5, -14.0, -0.5, 1.0, 26.0, 1.0, key="fork_shaft")
-    box(m, "tool_r", "iron", -2.0, -17.0, -0.5, 4.0, 0.9, 1.0, key="fork_bar")
+    for t in range(2):
+        m.part(f"tool_r_t{t}", "tool_r", (0, 0, 0))
+        m.part(f"tool_l_t{t}", "tool_l", (0, 0, 0))
+    # task 0: the pitchfork and an armful of hay; task 1: the brush and the curry comb on the horse
+    box(m, "tool_r_t0", "wood", -0.5, -14.0, -0.5, 1.0, 26.0, 1.0, key="fork_shaft")
+    box(m, "tool_r_t0", "iron", -2.0, -17.0, -0.5, 4.0, 0.9, 1.0, key="fork_bar")
     for i, x in enumerate((-2.0, -0.5, 1.0)):
-        box(m, "tool_r", "iron", x, -23.0, -0.5, 1.0, 6.5, 1.0, key=f"fork_tine{i}")
-    box(m, "tool_l", "straw", -3.5, 1.0, -3.0, 7.0, 4.0, 6.0, key="hay")
-    box(m, "tool_l", "straw", -2.5, -0.5, -2.0, 5.0, 2.0, 4.0, key="hay_top")
+        box(m, "tool_r_t0", "iron", x, -23.0, -0.5, 1.0, 6.5, 1.0, key=f"fork_tine{i}")
+    box(m, "tool_l_t0", "straw", -3.5, 1.0, -3.0, 7.0, 4.0, 6.0, key="hay")
+    box(m, "tool_l_t0", "straw", -2.5, -0.5, -2.0, 5.0, 2.0, 4.0, key="hay_top")
+    box(m, "tool_r_t1", "wood", -1.5, -3.5, -2.5, 3.0, 1.5, 5.0, key="brush_back")
+    box(m, "tool_r_t1", "bristle", -1.25, -6.5, -2.25, 2.5, 3.0, 4.5, key="brush_bristles")
+    box(m, "tool_r_t1", "leather", -1.6, -3.0, -0.6, 3.2, 0.8, 1.2, key="brush_strap")
+    box(m, "tool_l_t1", "iron", -1.5, 0.0, -2.0, 3.0, 0.8, 4.0, key="comb_back")
+    box(m, "tool_l_t1", "iron", -1.5, 0.8, -2.0, 3.0, 1.5, 0.6, key="comb_teeth")
 
 
 def b_gardener(m, g):
@@ -1270,10 +1327,6 @@ def b_laundress(m, g):
     B = BODY[g]
     hat_kerchief(m)
     apron(m, g, drop=7.0, top=2.5)
-    m.by["aux"]["pivot"] = (0, -1.5, -6.5)
-    box(m, "aux", "dwood", -7.0, 0.0, -4.5, 14, 5, 9, key="trough")
-    box(m, "aux", "water", -6.2, -0.4, -3.7, 12.4, 0.5, 7.4, key="trough_water")
-    box(m, "aux", "linen", -3.5, -1.2, -2.5, 7, 1.0, 5, key="trough_linen")
     box(m, "body", "straw", B["bw"] / 2 - 0.5, -2.5, -2.5, 3.0, 3.5, 5.0, key="basket_hip")
     box(m, "body", "linen", B["bw"] / 2 - 0.2, -3.5, -1.8, 2.5, 1.5, 3.6, key="basket_linen")
     box(m, "tool_r", "linen", -1.2, 0.0, -1.2, 2.4, 3.0, 2.4, key="cloth_r")
@@ -1297,18 +1350,242 @@ def b_candlekeeper(m, g):
 def b_woodcutter(m, g):
     B = BODY[g]
     hat_knit(m)
-    for t in range(2):
-        m.part(f"aux_t{t}", "aux", (0, 0, 0))
+    m.part("aux_t1", "aux", (0, 0, 0))
     m.by["aux"]["pivot"] = (0, -B["bh"] / 2 + 2.0, -5.0)
-    box(m, "aux_t0", "bark", -4.0, 2.0, -3.0, 8, 6, 6, key="stump")
-    box(m, "aux_t0", "wood", -1.5, -3.0, -1.5, 3, 5, 3, key="split_log")
-    box(m, "aux_t0", "wood", -3.0, -2.0, 4.0, 2.5, 4, 2.5, key="kindling") if False else None
     for i, (x, y) in enumerate(((-5.0, -2.5), (-1.0, -2.5), (3.0, -2.5), (-3.0, 1.0), (1.0, 1.0))):
         box(m, "aux_t1", "bark", x, y, -4.0, 4.0, 3.5, 8.0, key=f"log{i}")
     box(m, "tool_r", "wood", -0.5, -6.0, -0.5, 1.0, 10.0, 1.0, key="axe_shaft")
     box(m, "tool_r", "iron", -0.7, -8.5, -2.5, 1.4, 3.0, 3.5, key="axe_head")
     box(m, "tool_r", "steel", -0.5, -8.2, -3.5, 1.0, 2.5, 1.0, key="axe_edge")
     box(m, "body", "rope", -B["bw"] / 2 - 0.5, -4.0, -1.5, 1.0, 4.0, 3.0, key="rope_belt")
+
+
+# ---- worksites: solid props standing on the ground in front of the worker (part "site", pivot at the feet). Shown while the worker is at
+# its post (break and work), grown out of the ground when it settles and sunk back when it walks off. Children named site_t<N> belong to
+# one task; site_w (the laundress's washing line) is shown at work only.
+
+def site(m):
+    m.part("site", None, (0, 24, 0))
+
+
+def ub(m, mat, x, base, z, w, hh, d, key, part="site"):
+    """A box standing `base` px above the ground."""
+    m.box(part, mat, x, -(base + hh), z, w, hh, d, key=key)
+
+
+def table(m, x0, x1, z0, z1, top, tag, part="site", topmat="plank"):
+    ub(m, topmat, x0, top - 1.5, z0, x1 - x0, 1.5, z1 - z0, tag + "_top", part)
+    for i, (lx, lz) in enumerate(((x0 + 0.5, z0 + 0.5), (x1 - 1.5, z0 + 0.5), (x0 + 0.5, z1 - 1.5), (x1 - 1.5, z1 - 1.5))):
+        ub(m, "dwood", lx, 0, lz, 1.0, top - 1.5, 1.0, f"{tag}_leg{i}", part)
+    ub(m, "dwood", x0 + 0.5, 3.0, z0 + 1.5, 0.5, 1.0, z1 - z0 - 3.0, tag + "_rail_a", part)
+    ub(m, "dwood", x1 - 1.0, 3.0, z0 + 1.5, 0.5, 1.0, z1 - z0 - 3.0, tag + "_rail_b", part)
+
+
+def s_blacksmith(m, g):
+    site(m)
+    ub(m, "bark", -4, 0, -20, 8, 9.5, 8, "stump")
+    ub(m, "iron", -5, 9.5, -19, 10, 1.5, 6, "anvil_foot")
+    ub(m, "iron", -3, 11, -18, 6, 2.0, 4, "anvil_waist")
+    ub(m, "steel", -7, 13, -19, 14, 1.5, 6, "anvil_face")
+    ub(m, "iron", 7, 13, -18, 3.5, 1.5, 4, "anvil_horn")
+    ub(m, "iron", -9, 13, -17.5, 2.0, 1.5, 3, "anvil_heel")
+    ub(m, "coal", 6.5, 0, -12, 5, 4, 5, "coal_heap")
+    ub(m, "ember", 7.5, 4, -11, 2, 1, 2, "coal_glow")
+
+
+def s_baker(m, g):
+    site(m)
+    table(m, -10, 10, -15, -4, 14.5, "tbl")
+    ub(m, "linen", -9, 14.5, -14, 18, 0.5, 9, "cloth")
+    ub(m, "dough", -5, 15, -12, 6, 2.5, 5, "dough_table")
+    ub(m, "wood", 2, 15, -9.5, 8, 1.5, 1.5, "rolling_pin")
+    ub(m, "linen", 6, 15, -14, 3.5, 1.0, 3.5, "flour")
+    ub(m, "sack", 12, 0, -9, 5, 7, 4, "flour_sack")
+    ub(m, "bread", -8, 15, -7, 4, 2, 2.5, "loaf_done")
+
+
+def s_innkeeper(m, g):
+    site(m)
+    ub(m, "dwood", -13, 0, -13, 26, 14.5, 8, "counter")
+    ub(m, "plank", -13.5, 14.5, -13.5, 27, 1.5, 9, "counter_top")
+    ub(m, "iron", -13.1, 4, -13.1, 26.2, 1.0, 8.2, "counter_band")
+    ub(m, "wood", 6, 16, -11, 3.5, 4, 3.5, "keg_mug")
+    ub(m, "linen", -10, 16, -11, 4, 0.5, 4, "towel_pile")
+
+
+def s_butcher(m, g):
+    site(m)
+    ub(m, "dwood", -5, 0, -21, 10, 13, 10, "block")
+    ub(m, "dwood", -5.1, 3, -21.1, 10.2, 1, 10.2, "block_band")
+    ub(m, "meat", -3, 13, -19, 6, 2.5, 5.5, "joint")
+    ub(m, "linen", -1, 15.5, -17.5, 2, 0.5, 2, "joint_fat")
+    ub(m, "bucket", 8, 0, -12, 5, 5, 5, "scrap_pail")
+    ub(m, "meat", 8.5, 5, -11.5, 4, 0.5, 4, "scraps")
+
+
+def s_shipwright(m, g):
+    site(m)
+    ub(m, "plank", -3, 12, -26, 6, 1.5, 22, "plank")
+    ub(m, "plank", -3, 13.5, -25, 6, 1.0, 20, "plank_b")
+    ub(m, "linen", -0.5, 14.5, -25, 1, 0.5, 20, "chalk_line")
+    for i, zc in enumerate((-10.0, -22.0)):
+        ub(m, "dwood", -4.5, 10.5, zc - 1, 9, 1.5, 2, f"horse_bar{i}")
+        for j, lx in enumerate((-4.0, 3.0)):
+            ub(m, "dwood", lx, 0, zc - 0.5, 1, 10.5, 1, f"horse_leg{i}{j}")
+    ub(m, "wood", 9, 0, -14, 6, 2.5, 5, "shavings")
+
+
+def s_stonemason(m, g):
+    site(m)
+    table(m, -8, 8, -21, -11, 6.5, "bench", topmat="dwood")
+    ub(m, "stone_worked", -4.5, 6.5, -19, 9, 7, 7, "blk")
+    ub(m, "stone", -4.5, 6.5, -19, 9, 1.5, 7, "blk_base")
+    ub(m, "stone", 9, 0, -14, 4, 3, 4, "chip_a")
+    ub(m, "stone", -12, 0, -10, 3, 2, 3, "chip_b")
+
+
+def s_tailor(m, g):
+    site(m)
+    table(m, -9, 9, -15, -4, 14, "tbl")
+    ub(m, "cloth_a", -6, 14, -14, 12, 0.5, 9, "cloth")
+    ub(m, "cloth_c", -5, 14.5, -13, 10, 0.5, 5.5, "cloth_b")
+    ub(m, "linen", 5, 14.5, -8, 3, 0.5, 2.5, "chalk")
+    ub(m, "cloth_b", 6, 14.5, -14, 2.5, 1.5, 2.5, "pincushion")
+
+
+def s_scribe(m, g):
+    site(m)
+    ub(m, "dwood", -1.5, 0, -10.5, 3, 14, 3, "post")
+    ub(m, "dwood", -4, 0, -13, 8, 1.0, 8, "foot")
+    ub(m, "plank", -7, 14, -14, 14, 1.5, 10, "desk")
+    ub(m, "leather", -4.5, 15.5, -13, 9, 1.0, 7, "book_cover")
+    ub(m, "page", -4, 16.5, -12.5, 8, 0.5, 6, "book_page")
+    ub(m, "ink", 5, 15.5, -10, 1.5, 2, 1.5, "ink_well")
+    ub(m, "paper", -6.5, 15.5, -9, 3, 0.5, 3, "loose_sheet")
+
+
+def s_apothecary(m, g):
+    site(m)
+    table(m, -8, 8, -14, -4, 12.5, "tbl")
+    ub(m, "mortar", -3, 12.5, -11, 6, 4.5, 6, "mortar")
+    ub(m, "herb", -2.2, 16.6, -10.2, 4.4, 0.6, 4.4, "mortar_herb")
+    ub(m, "glass", -7, 12.5, -13, 1.5, 3, 1.5, "sv_a")
+    ub(m, "herb", -5, 12.5, -13, 1.5, 3, 1.5, "sv_b")
+    ub(m, "glass", 5.5, 12.5, -12, 1.5, 3, 1.5, "vial_c")
+    ub(m, "herb", 3.5, 12.5, -6, 3, 0.5, 2, "herb_sprig")
+
+
+def s_cook(m, g):
+    site(m)
+    ub(m, "brick", -6, 0, -14, 12, 11.5, 11, "hearth")
+    ub(m, "coal", -3, 3, -14.2, 6, 3, 0.4, "hearth_mouth")
+    ub(m, "ember", -2, 3.5, -14.4, 4, 1.5, 0.4, "hearth_fire")
+    ub(m, "iron", -5, 11.5, -13, 10, 6, 10, "pot")
+    ub(m, "iron", -5.5, 17, -13.5, 11, 1, 11, "pot_rim")
+    ub(m, "meat", -4.2, 17, -12.2, 8.4, 0.5, 8.4, "stew")
+    ub(m, "wood", 8, 0, -9, 4, 4, 3, "log_a")
+
+
+def s_laundress(m, g):
+    site(m)
+    ub(m, "dwood", -7.5, 0, -14, 1, 10, 1, "tr_leg0")
+    ub(m, "dwood", 6.5, 0, -14, 1, 10, 1, "tr_leg1")
+    ub(m, "dwood", -7.5, 0, -4.5, 1, 10, 1, "tr_leg2")
+    ub(m, "dwood", 6.5, 0, -4.5, 1, 10, 1, "tr_leg3")
+    ub(m, "dwood", -7.5, 4, -13, 15, 1, 8, "tr_shelf")
+    ub(m, "dwood", -7, 10, -14, 14, 4, 10, "trough")
+    ub(m, "water", -6.2, 13.5, -13.2, 12.4, 0.5, 8.4, "trough_water")
+    ub(m, "linen", -3.5, 14, -12, 7, 1.0, 5, "trough_linen")
+    ub(m, "straw", -14, 0, -11, 6, 5, 6, "basket")
+    ub(m, "linen", -13.5, 5, -10.5, 5, 1.5, 5, "basket_cloth")
+    # the washing line (work only)
+    m.part("site_w", "site", (0, 0, 0))
+    ub(m, "wood", 14, 0, -9, 1.5, 27, 1.5, "post_a", "site_w")
+    ub(m, "wood", 14, 0, 7, 1.5, 27, 1.5, "post_b", "site_w")
+    ub(m, "rope", 14.5, 25, -9, 0.5, 0.5, 17, "line", "site_w")
+    for i, (zc, mat) in enumerate(((-7.0, "linen"), (-2.5, "cloth_a"), (2.0, "linen"), (5.0, "cloth_b"))):
+        ub(m, mat, 14.0, 16.5 if i % 2 == 0 else 17.5, zc, 1.0, 8.5 if i % 2 == 0 else 7.5, 3.5, f"wash{i}", "site_w")
+    ub(m, "bucket", 9, 0, 3, 5.5, 5, 5.5, "wash_pail", "site_w")
+
+
+def s_cleaner(m, g):
+    site(m)
+    ub(m, "water", -7, 0, -17, 14, 0.5, 12, "puddle")
+    ub(m, "bucket", 8, 0, -13, 6, 6, 6, "bucket")
+    ub(m, "water", 8.5, 6, -12.5, 5, 0.5, 5, "bucket_water")
+    ub(m, "iron", 8, 6, -10.5, 6, 0.5, 0.5, "bucket_handle")
+
+
+def s_woodcutter(m, g):
+    site(m)
+    ub(m, "bark", -4.5, 0, -22, 9, 9.5, 9, "stump")
+    ub(m, "wood", -1.5, 9.5, -19, 3, 5, 3, "split_log")
+    ub(m, "wood", 8, 0, -16, 3, 3, 2, "chip_a")
+    ub(m, "wood", 11, 0, -9, 2.5, 2, 3, "chip_b")
+    for i, (x, y) in enumerate(((-16, 0), (-16, 3.5), (-13, 0))):
+        ub(m, "bark", x, y, -12, 3.5, 3.5, 8, f"pile{i}")
+    ub(m, "iron", -2.5, 9.5, -24, 5, 0.5, 0.5, "wedge") if False else None
+
+
+def s_farmer(m, g):
+    site(m)
+    ub(m, "soil", -12, 0, -26, 24, 1.5, 18, "bed")
+    for i in range(4):
+        ub(m, "soil", -11.5 + i * 6, 1.5, -26, 3, 1.5, 18, f"ridge{i}")
+    for i in range(4):
+        for j in range(2):
+            ub(m, "veg", -10.5 + i * 6, 3.0, -23 + j * 8, 1.5, 3, 1.5, f"shoot{i}{j}")
+
+
+def s_gardener(m, g):
+    site(m)
+    for t in range(4):
+        m.part(f"site_t{t}", "site", (0, 0, 0))
+    # t0 dug bed with a pit, t1 raked bed, t2 a rose hedge, t3 a flower bed
+    ub(m, "soil", -12, 0, -24, 24, 2, 18, "dig_bed", "site_t0")
+    ub(m, "soil", -3, 2, -19, 6, 0.5, 5, "dig_heap", "site_t0")
+    ub(m, "soil", -12, 0, -24, 24, 2, 18, "rake_bed", "site_t1")
+    for i in range(5):
+        ub(m, "soil", -11 + i * 4.5, 2, -24, 1.5, 0.5, 18, f"rake_line{i}", "site_t1")
+    ub(m, "soil", -9, 0, -20, 18, 2, 8, "hedge_bed", "site_t2")
+    ub(m, "herb", -8, 2, -19.5, 16, 21, 7, "hedge", "site_t2")
+    for i, (x, y) in enumerate(((-5, 17), (0, 21), (4, 15), (-2, 11), (6, 19))):
+        ub(m, "flower", x, y, -20.2, 2, 2, 1.0, f"rose{i}", "site_t2")
+    ub(m, "soil", -12, 0, -24, 24, 2, 16, "flower_bed", "site_t3")
+    for i in range(6):
+        ub(m, "herb", -10 + i * 4, 2, -21 + (i % 2) * 6, 1, 4, 1, f"stem{i}", "site_t3")
+        ub(m, "flower", -11 + i * 4, 6, -21.5 + (i % 2) * 6, 3, 2, 3, f"bloom{i}", "site_t3")
+
+
+def s_stablehand(m, g):
+    site(m)
+    m.part("site_t0", "site", (0, 0, 0))
+    m.part("site_t1", "site", (0, 0, 0))
+    ub(m, "straw", -9, 0, -21, 18, 5, 11, "hay_pile", "site_t0")
+    ub(m, "straw", -6, 5, -19, 12, 2, 7, "pile_top", "site_t0")
+    ub(m, "wood", 10, 0, -13, 5, 6, 5, "feed_tub", "site_t0")
+    # the horse stands side-on, head to the left; its flank is what gets brushed
+    P = "site_t1"
+    ub(m, "horse", -16, 14, -27, 32, 12, 12, "h_body", P)
+    ub(m, "horse", -15, 13, -26.5, 8, 1.5, 11, "h_belly", P) if False else None
+    for i, (x, z) in enumerate(((-15, -26.5), (-15, -16), (11.5, -26.5), (11.5, -16))):
+        ub(m, "horse", x, 1.5, z, 3.5, 12.5, 3.5, f"h_leg{i}", P)
+        ub(m, "hoof", x - 0.25, 0, z - 0.25, 4, 1.5, 4, f"h_hoof{i}", P)
+    m.part("horse_neck", P, (14, -25, -21), (0, 0, 0.75))
+    m.box("horse_neck", "horse", -2.5, -12, -3, 5, 14, 6, key="h_neck")
+    m.box("horse_neck", "mane", -3.5, -11, -1, 1.0, 11, 2, key="h_mane")
+    m.part("horse_head", "horse_neck", (0, -12, 0), (0, 0, 1.55))
+    m.box("horse_head", "horse", -2.5, -9, -2.5, 5, 10, 5, key="h_head")
+    m.box("horse_head", "horse", -2.0, -12, -2.0, 4, 3, 4, key="h_muzzle")
+    m.box("horse_head", "mane", -1.0, -1.5, -3.5, 2.0, 2.5, 1.0, key="h_ear_r")
+    m.box("horse_head", "mane", -1.0, -1.5, 2.5, 2.0, 2.5, 1.0, key="h_ear_l")
+    m.part("horse_tail", P, (-16, -25, -21), (0, 0, -0.15))
+    m.box("horse_tail", "mane", -1.0, 0, -1.0, 2, 14, 2, key="h_tail")
+
+
+SITES = dict(baker=s_baker, innkeeper=s_innkeeper, blacksmith=s_blacksmith, butcher=s_butcher, shipwright=s_shipwright, stonemason=s_stonemason, tailor=s_tailor, scribe=s_scribe,
+             apothecary=s_apothecary, cook=s_cook, laundress=s_laundress, cleaner=s_cleaner, woodcutter=s_woodcutter, farmer=s_farmer,
+             gardener=s_gardener, stablehand=s_stablehand)
 
 
 # ---- the work: key frames in body space (origin at the hips, y down, -z front, right hand x < 0)
@@ -1462,13 +1739,13 @@ add("lamplighter", "Lamplighter", PALS["lamplighter"], b_lamplighter,
     tool_r="up", tool_l="arm", idle="wipe", free="l", cuffs=True, shirt_style="vest")
 
 add("crier", "Town crier", PALS["crier"], b_crier,
-    rest=hands((-5.5, -5.5, -4.5), (5.0, -7.5, -6.5), tr=(0.2, 0), tl=(0.5, 0)),
-    work=[F(12, **hands((-5.5, -14.0, -4.5), (4.0, -8.5, -7.5), tr=(-0.5, -0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
-          F(3, **hands((-5.5, -14.5, -4.5), (4.0, -8.5, -7.5), tr=(0.5, 0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
-          F(3, **hands((-5.5, -14.0, -4.5), (4.0, -8.5, -7.5), tr=(-0.5, -0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
-          F(3, **hands((-5.5, -14.5, -4.5), (4.0, -8.5, -7.5), tr=(0.5, 0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
-          F(14, **hands((-5.5, -9.0, -5.5), (3.0, -10.5, -6.5), tr=(0.3, 0), tl=(0.9, 0), hx=0.35, lean=0.05)),
-          F(26, **hands((-5.5, -9.0, -5.5), (3.0, -10.5, -6.5), tr=(0.3, 0), tl=(0.9, 0), hx=0.35, lean=0.05))],
+    rest=hands((-5.5, -5.5, -4.5), (5.0, -5.0, -6.5), tr=(0.2, 0), tl=(0.5, 0)),
+    work=[F(12, **hands((-5.5, -14.0, -4.5), (4.5, -5.5, -7.5), tr=(-0.5, -0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
+          F(3, **hands((-5.5, -14.5, -4.5), (4.5, -5.5, -7.5), tr=(0.5, 0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
+          F(3, **hands((-5.5, -14.0, -4.5), (4.5, -5.5, -7.5), tr=(-0.5, -0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
+          F(3, **hands((-5.5, -14.5, -4.5), (4.5, -5.5, -7.5), tr=(0.5, 0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
+          F(14, **hands((-5.5, -9.0, -5.5), (3.5, -7.0, -7.0), tr=(0.3, 0), tl=(0.9, 0), hx=0.35, lean=0.05)),
+          F(26, **hands((-5.5, -9.0, -5.5), (3.5, -7.0, -7.0), tr=(0.3, 0), tl=(0.9, 0), hx=0.35, lean=0.05))],
     tool_r="up", tool_l="up", idle="look", free=None, cuffs=True, shirt_style="vest", sash=True)
 
 add("carter", "Carter", PALS["carter"], b_carter,
@@ -1505,11 +1782,16 @@ add("cook", "Cook", PALS["baker"], b_cook,
     tool_r="up", tool_l="arm", idle="wipe", free="l", rolled=True, flour=False, apron_pocket=True, apron_stain=True, shirt_style="plain")
 
 add("stablehand", "Stable hand", PALS["farmer"], b_stablehand,
-    rest=two((-1.4, -4.0, -4.5), 0.25, 8.0),
-    work=[F(10, **two((-1.4, -5.0, -9.0), 0.2, 9.0, lean=0.4, dy=0.3, hx=0.35, legs=ST)),
-          F(8, **two((-1.4, -10.5, -6.0), -0.4, 9.0, lean=0.1, hx=0.1, legs=ST)),
-          F(10, **two((-1.4, -13.0, -4.5), -1.2, 9.0, lean=-0.15, hx=-0.2, legs=ST)),
-          F(7, **two((-1.4, -8.0, -7.0), 0.1, 9.0, lean=0.25, hx=0.2, legs=ST))],
+    rest=two((-1.4, -4.0, -4.5), 0.25, 8.0, task=0),
+    work=[F(10, task=0, **two((-1.4, -5.0, -9.0), 0.2, 9.0, lean=0.4, dy=0.3, hx=0.35, legs=ST)),
+          F(8, task=0, **two((-1.4, -10.5, -6.0), -0.4, 9.0, lean=0.1, hx=0.1, legs=ST)),
+          F(10, task=0, **two((-1.4, -13.0, -4.5), -1.2, 9.0, lean=-0.15, hx=-0.2, legs=ST)),
+          F(7, task=0, **two((-1.4, -8.0, -7.0), 0.1, 9.0, lean=0.25, hx=0.2, legs=ST)),
+          # task 1: brushing the horse's flank in long strokes, the left hand on its withers
+          F(11, task=1, **hands((-7.0, -9.0, -9.0), (3.0, -13.0, -8.0), tr=(1.45, 0), tl=(0, 0), wl=0.2, lean=0.18, hx=0.25, yaw=0.12, legs=ST)),
+          F(11, task=1, **hands((-3.0, -13.0, -9.0), (3.0, -13.0, -8.0), tr=(1.45, 0), tl=(0, 0), wl=0.2, lean=0.2, hx=0.2, yaw=-0.12, dy=0.2, legs=ST)),
+          F(11, task=1, **hands((-7.0, -11.0, -9.0), (3.0, -13.0, -8.0), tr=(1.45, 0), tl=(0, 0), wl=0.2, lean=0.18, hx=0.25, yaw=0.12, legs=ST)),
+          F(11, task=1, **hands((-2.5, -12.0, -9.0), (3.0, -13.0, -8.0), tr=(1.45, 0), tl=(0, 0), wl=0.2, lean=0.2, hx=0.2, yaw=-0.12, dy=0.2, legs=ST))],
     tool_r="up", tool_l="arm", idle="stretch", free=None, rolled=True, shirt_style="vest", patches=True, gloves=True)
 
 add("gardener", "Gardener", PALS["farmer"], b_gardener,
@@ -1622,6 +1904,8 @@ def build(job, g):
     m = QModel(f"{job.id}_{GENDERS[g]}", (128, 128), K, lambda mat, q: m.painter(mat, q))
     build_body(m, g)
     job.build(m, g)
+    if job.id in SITES:
+        SITES[job.id](m, g)
     return m
 
 
@@ -1653,6 +1937,8 @@ def prepare():
     for job in JOBS:
         for g in (0, 1):
             m = build(job, g)
+            keys = [c["key"] for p in m.parts for c in p["cubes"]]
+            assert len(keys) == len(set(keys)), (job.id, [k for k in keys if keys.count(k) > 1])  # one UV rectangle per key
             MODELS[(job.id, g)] = (m, pack_any(m))
             ALL[g][job.id] = solve_job(job, g)
 
@@ -1791,25 +2077,48 @@ def write_all():
 
 # ------------------------------------------------------------------------------------------------ previews
 
+def knees(dy, hip, ln):
+    """The same rule as CapitalWorkerModel: the body sinks by dy, the knees bend so the feet stay put."""
+    a = math.acos(max(0.0, min(1.0, 1.0 - dy / ln))) if dy > 0 else 0.0
+    return hip - a, max(0.0, hip) * 1.2 + 0.1 + 2 * a
+
+
 def posed(job, g, mode, t):
     """pose dict for model_preview.texels and the visible parts for the keyframe state at t."""
     s = pose_at(job, g, mode, t)
-    P = {"body": ((0, s["dy"], 0), (s["lean"], s["yaw"], 0)), "head": ((0, 0, 0), (s["hx"], s["hy"], 0)),
+    ln = BODY[g]["l"]
+    w = 0.4 * s["trx"], 0.4 * s["tlx"]
+    hr, kr = knees(max(0.0, s["dy"]), s["legr"], ln)
+    hl, kl = knees(max(0.0, s["dy"]), s["legl"], ln)
+    dy = s["dy"]
+    P = {"body": ((0, dy, 0), (s["lean"], s["yaw"], 0)), "head": ((0, 0, 0), (s["hx"], s["hy"], 0)),
          "right_arm": ((0, 0, 0), (s["rax"], s["ray"], s["raz"])), "right_fore": ((0, 0, 0), (s["rfx"], s["rfy"], s["rfz"])),
          "left_arm": ((0, 0, 0), (s["lax"], s["lay"], s["laz"])), "left_fore": ((0, 0, 0), (s["lfx"], s["lfy"], s["lfz"])),
-         "tool_r": ((0, 0, 0), (s["trx"], s["try"], s["trz"])), "tool_l": ((0, 0, 0), (s["tlx"], s["tly"], s["tlz"])),
-         "aux": ((0, s["auxy"], s["auxz"]), (s["auxrx"], 0, 0)), "right_leg": ((0, 0, 0), (s["legr"], 0, 0)), "left_leg": ((0, 0, 0), (s["legl"], 0, 0))}
+         "right_hand": ((0, 0, 0), (w[0], 0, 0)), "left_hand": ((0, 0, 0), (w[1], 0, 0)),
+         "tool_r": ((0, 0, 0), (s["trx"] - w[0], s["try"], s["trz"])), "tool_l": ((0, 0, 0), (s["tlx"] - w[1], s["tly"], s["tlz"])),
+         "aux": ((0, s["auxy"], s["auxz"]), (s["auxrx"], 0, 0)),
+         "right_leg": ((0, dy, 0), (hr, 0, 0)), "left_leg": ((0, dy, 0), (hl, 0, 0)),
+         "right_shin": ((0, 0, 0), (kr, 0, 0)), "left_shin": ((0, 0, 0), (kl, 0, 0)),
+         "apron_low": ((0, 0, 0), (-s["lean"] * 0.7, 0, 0)), "skirt": ((0, 0, 0), (-s["lean"] * 0.6, 0, 0))}
     return P, int(round(s["task"]))
 
 
-def visible_parts(m, task):
-    keep = []
-    for p in m.parts:
-        mm_ = re.search(r"_t(\d)$", p["name"])
-        if mm_ and int(mm_.group(1)) != task:
-            continue
-        keep.append(p)
-    return keep
+def visible_parts(m, task, mode=2):
+    """The parts shown: a task's parts only in its task, the site only at the post (break, work), the washing line only at work."""
+    byname = {p["name"]: p for p in m.parts}
+
+    def shown(p):
+        while p is not None:
+            mm_ = re.search(r"_t(\d)$", p["name"])
+            if mm_ and int(mm_.group(1)) != task:
+                return False
+            if p["name"] == "site" and mode == 1:
+                return False
+            if p["name"] == "site_w" and mode != 2:
+                return False
+            p = byname.get(p["parent"]) if p["parent"] else None
+        return True
+    return [p for p in m.parts if shown(p)]
 
 
 def render(job, g, n, mode, t, yaw, cell=(210, 330), imgs={}, pitch=0.12):
@@ -1819,7 +2128,7 @@ def render(job, g, n, mode, t, yaw, cell=(210, 330), imgs={}, pitch=0.12):
     if key not in imgs:
         imgs[key] = paint_skin(job, g, n)[0]
     P, task = posed(job, g, mode, t)
-    pos, nrm, col, two = texels(visible_parts(m, task), uv, K, imgs[key], None, P)
+    pos, nrm, col, two = texels(visible_parts(m, task, mode), uv, K, imgs[key], None, P)
     centre = np.array([0.0, 6.0, -3.0])
     return view(pos, nrm, col, two, yaw, pitch, cell[1] / 42.0, cell, K, centre)
 
@@ -1856,7 +2165,7 @@ def previews(d, only=None):
         row.save(d / f"break_{job.id}.png")
     # faces: close-ups, 6 skins x both genders for a few jobs
     from model_preview import texels, view
-    for job in [j for j in sel if j.id in ("blacksmith", "baker", "scribe", "seller", "gardener", "cook", "apothecary", "crier")]:
+    for job in sel:
         cell = (200, 200)
         out = Image.new("RGB", (cell[0] * SKINS_PER, cell[1] * 2), (34, 28, 30))
         for g in (0, 1):

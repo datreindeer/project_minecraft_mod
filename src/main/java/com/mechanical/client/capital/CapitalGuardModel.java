@@ -41,6 +41,7 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
 
     private final ModelPart body, head, rightArm, leftArm, rightFore, leftFore, rightLeg, leftLeg, weapon;
     private final ModelPart shield, cape, capeLow, plume, plumeTail, tassel, tailA, tailB; // optional, per kind
+    private final ModelPart[] rags; // the General's torn cape hem, each strip its own part (empty for the others)
     private final ModelPart[] follow; // everything above the hips that rides the body's bob
 
     public CapitalGuardModel(ModelPart root) {
@@ -59,6 +60,10 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         capeLow = cape == null ? null : opt(cape, "cape_low");
         plume = opt(head, "plume");
         plumeTail = plume == null ? null : opt(plume, "plume_tail");
+        int nRags = 0;
+        while (capeLow != null && capeLow.hasChild("rag" + nRags)) nRags++;
+        rags = new ModelPart[nRags];
+        for (int k = 0; k < nRags; k++) rags[k] = capeLow.getChild("rag" + k);
         tassel = opt(weapon, "tassel");
         tailA = opt(body, "tail_a");
         tailB = opt(body, "tail_b");
@@ -163,6 +168,12 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         }
         if (tailA != null) tailA.xRot -= Mth.sin(t * 0.05F + ph) * 0.03F + moving * 0.12F + Math.abs(turn) * 0.01F;
         if (tailB != null) tailB.xRot -= Mth.sin(t * 0.05F + ph + 1.3F) * 0.04F + moving * 0.15F;
+        // each torn strip of the General's hem flutters on its own: its own phase, some lifting away from the legs as he walks
+        for (int k = 0; k < rags.length; k++) {
+            float p = ph + k * 1.7F;
+            rags[k].xRot += Mth.sin(t * (0.09F + 0.013F * k) + p) * 0.07F + moving * (0.18F + 0.07F * (k % 3)) * (1.0F + 0.5F * Mth.sin(stride + k));
+            rags[k].zRot += Mth.sin(t * 0.06F + p * 1.3F) * 0.04F + turn * 0.015F * (k - 2);
+        }
         if (plume != null) plume.xRot += Mth.sin(t * 0.05F + ph) * 0.03F - moving * 0.15F;
         if (plumeTail != null) plumeTail.xRot += Mth.sin(t * 0.06F - 0.6F + ph) * 0.06F + moving * 0.25F;
     }

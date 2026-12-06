@@ -35,20 +35,30 @@ GILT = [(104, 70, 22), (150, 104, 30), (200, 150, 48), (236, 194, 80), (252, 226
 # the Capital's colours, the pennant's (draw_capital_blocks.pennant_cloth): deep blue and gold
 GOLD = [(110, 74, 20), (150, 104, 28), (196, 146, 44), (232, 190, 74), (250, 224, 128)]
 BLUE = [(12, 18, 48), (18, 28, 70), (26, 40, 96), (34, 52, 122), (46, 68, 148), (64, 90, 176)]
+SILVER = [(46, 54, 76), (84, 96, 124), (132, 146, 174), (184, 196, 216), (222, 230, 242), (248, 251, 255)]  # the royal guards' bright plate, cool shadows
+PEARL = [(80, 80, 96), (134, 132, 148), (186, 184, 198), (222, 220, 230), (244, 242, 248), (255, 253, 252)]  # the champion's pearl-white plate
+WHITE = [(146, 154, 176), (192, 200, 218), (226, 232, 244), (245, 248, 253), (255, 255, 255)]  # tabards
+BRONZE = [(26, 16, 12), (50, 34, 24), (80, 56, 34), (116, 84, 48), (152, 114, 64)]  # the General's blackened bronze
+OXBLOOD = [(22, 5, 9), (40, 9, 15), (62, 13, 21), (86, 20, 28), (112, 30, 38)]  # dried blood, deep wine
+GEMDIM = [(36, 4, 9), (70, 8, 16), (102, 14, 24), (134, 24, 34), (178, 80, 86)]
+RUST = [(24, 15, 12), (40, 24, 17), (62, 36, 22), (84, 50, 28)]
+RUBY = [(84, 6, 16), (146, 16, 30), (204, 34, 50), (240, 88, 98), (255, 190, 192)]
 PEWTER = [(70, 72, 80), (104, 106, 116), (140, 142, 152), (178, 180, 190)]
 CLOTH = [(10, 10, 14), (18, 17, 23), (27, 25, 33), (38, 35, 46)]
 CRIMSON = [(60, 8, 14), (98, 16, 24), (140, 26, 34), (176, 44, 48), (206, 80, 74)]
 LEATHER = [(34, 22, 16), (52, 34, 24), (74, 50, 34), (96, 68, 46)]
 BLADE = [(96, 102, 116), (138, 146, 160), (178, 186, 198), (214, 220, 230), (240, 244, 248)]
 IVORY = [(120, 116, 108), (160, 156, 146), (200, 196, 184), (228, 224, 212), (246, 242, 232)]
-FUR_DARK = [(34, 34, 40), (58, 58, 66), (86, 86, 96), (118, 118, 130), (150, 150, 162)]
+FUR_DARK = [(28, 28, 31), (48, 48, 52), (72, 72, 78), (98, 98, 104), (126, 126, 132)]
 FUR = [(132, 134, 146), (172, 174, 186), (206, 208, 218), (232, 234, 242), (250, 251, 255)]
 WOOD = [(36, 24, 14), (58, 40, 24), (86, 60, 36), (114, 82, 50)]
 GAMB = [(58, 44, 32), (86, 66, 46), (116, 92, 64), (148, 120, 84)]
 SKIN = [(96, 60, 44), (138, 88, 62), (176, 120, 88), (204, 150, 112), (226, 176, 136), (240, 198, 160)]
 HAIR_BROWN = [(24, 16, 12), (46, 30, 20), (74, 48, 30), (104, 70, 42), (136, 98, 60)]
 HAIR_GREY = [(30, 30, 34), (64, 64, 70), (104, 104, 112), (150, 150, 158), (200, 200, 208)]
+HAIR_IRON = [(8, 8, 10), (20, 20, 24), (38, 38, 44), (62, 62, 70), (90, 90, 98)]  # the General's cropped iron-grey hair, streaked black
 HAIR_DARK = [(14, 13, 16), (26, 24, 28), (44, 41, 46), (68, 64, 70), (98, 93, 98)]
+HAIR_AUBURN = [(36, 16, 12), (74, 32, 20), (116, 54, 30), (156, 84, 44), (192, 116, 64)]
 HAIR_GOLD = [(120, 84, 34), (166, 122, 52), (206, 164, 84), (232, 198, 118), (248, 224, 160)]
 
 from capital_emblem import COLOURS as EMBLEM_COLOURS, EMBLEM  # the Capital Emblem, laid on as it is (16 x 16)
@@ -95,7 +105,7 @@ def lk(**kw):
 def style(**kw):
     base = dict(plate=STEEL, trim=PEWTER, gold_edge=False, tab=BLUE, tab_edge=0.45, scale=1.0, head="guard", gamb=False, cloak=None,
                 mantle=False, tassets=False, sash=False, mail=False, look=None, gold_w=False, back_shield=False, buckler=0,
-                quiver=False, fur=False, furc=FUR, big_pauldron=False)
+                quiver=False, fur=False, furc=FUR, big_pauldron=False, royal=False, rich=False, accent=BLUE, gem=False, ruby=False, metal=GOLD, baldric=False, gemr=RUBY)
     base.update(kw)
     return NS(**base)
 
@@ -111,18 +121,22 @@ STYLES = {
     "captain": style(head="bare", trim=GOLD, gold_edge=True, mantle=True, gold_w=True, cloak=CAPE_BLUE,
                      look=lk(tone=0.55, hair=HAIR_DARK, hair2=HAIR_GREY, grey=0.42, beard="short", stache=True, back=9, side=6, sb=9,
                              brow="heavy", iris=(96, 112, 120), mouth="firm")),
-    "royal_guard": style(head="royal_guard", plate=GILT, trim=GOLD, gold_edge=True, tab=IVORY, tab_edge=0.6, tassets=True, gold_w=True,
-                         cloak=NS(outer=BLUE, lining=IVORY, trim=GOLD, fur=False, emblem=True, long=False)),
-    "royal_shield": style(head="royal_shield", plate=GILT, trim=GOLD, gold_edge=True, tab=IVORY, tab_edge=0.6, tassets=True, gold_w=True),
-    "royal_champion": style(head="bare", plate=GILT, trim=GOLD, gold_edge=True, tab=IVORY, tab_edge=0.6, tassets=True, gold_w=True,
-                            mantle=True, fur=True, cloak=NS(outer=IVORY, lining=BLUE, trim=FUR, fur=True, emblem=True, long=True),
-                            look=lk(tone=0.74, hair=HAIR_GOLD, hair2=HAIR_GREY, grey=0.0, fringe=3, back=16, side=8, sb=12,
+    "royal_guard": style(head="royal_guard", plate=SILVER, trim=GOLD, gold_edge=True, tab=WHITE, tab_edge=0.6, tassets=True, gold_w=True,
+                         royal=True, accent=CRIMSON,
+                         cloak=NS(outer=CRIMSON, lining=CRIMSON, trim=GOLD, fur=False, emblem=False, long=False)),
+    "royal_shield": style(head="royal_shield", plate=SILVER, trim=GOLD, gold_edge=True, tab=WHITE, tab_edge=0.6, tassets=True, gold_w=True,
+                          royal=True, accent=CRIMSON),
+    "royal_champion": style(head="bare", plate=PEARL, trim=GOLD, gold_edge=True, tab=WHITE, tab_edge=0.6, tassets=True, gold_w=True,
+                            royal=True, rich=True, accent=CRIMSON,
+                            mantle=True, fur=True, cloak=NS(outer=CRIMSON, lining=CRIMSON, trim=FUR, fur=True, emblem=False, long=True),
+                            look=lk(tone=0.74, hair=HAIR_AUBURN, hair2=HAIR_GREY, grey=0.0, fringe=3, back=16, side=8, sb=12,
                                     iris=(70, 118, 190), long=True, circlet=True, mouth="serene")),
-    "general": style(head="bare", plate=DARK, trim=GOLD, gold_edge=True, tab=BLUE, tab_edge=0.55, scale=1.25, mantle=True, gold_w=True, fur=True, furc=FUR_DARK,
+    "general": style(head="bare", plate=DARK, gem=True, ruby=True, metal=BRONZE, gemr=GEMDIM, baldric=True, trim=OXBLOOD, gold_edge=False, tab=OXBLOOD,
+                     tab_edge=0.55, scale=1.25, mantle=True, gold_w=True, fur=True, furc=FUR_DARK,
                      tassets=True, big_pauldron=True,
-                     cloak=NS(outer=CLOTH, lining=BLUE, trim=GOLD, fur=False, emblem=True, long=True),
-                     look=lk(tone=0.46, hair=HAIR_DARK, hair2=HAIR_GREY, grey=0.5, fringe=2, back=6, side=4, sb=6, beard=None,
-                             stubble=True, brow="heavy", scar=True, lines=True, iris=(88, 100, 112), mouth="smirk")),
+                     cloak=NS(outer=CLOTH, lining=OXBLOOD, trim=OXBLOOD, fur=False, emblem=False, long=True),
+                     look=lk(tone=0.46, hair=HAIR_IRON, hair2=[(24, 24, 28), (46, 46, 52), (72, 72, 80), (100, 100, 108), (126, 126, 134)], grey=0.35, fringe=2, back=6, side=4, sb=6, beard=None,
+                             stubble=True, brow="heavy", scar=True, lines=True, iris=(88, 100, 112), mouth="stern")),
 }
 KINDS = re.findall(r'\b[A-Z_]+\("(\w+)"', (ROOT / "src/main/java/com/mechanical/capital/GuardKind.java").read_text())
 assert KINDS == list(STYLES), KINDS
@@ -223,10 +237,8 @@ def face_px(q, L):
     if heavy:
         if j == 5 and (2 <= i <= 6 or 9 <= i <= 13):
             px = brow_c
-        if scar and j == 4 and 10 <= i <= 12:
-            px = brow_c  # the raised brow
-        if scar and j == 5 and 10 <= i <= 12:
-            px = skin(base - t)
+        if scar and j == 6 and i in (5, 6, 9, 10):
+            px = brow_c  # heavy, a little lowered over the nose
     else:
         if j == 5 and (3 <= i <= 6 or 9 <= i <= 12):
             px = brow_c
@@ -290,6 +302,15 @@ def face_px(q, L):
             px = skin(-0.3)
         if j == 13 and i == 10:
             px = skin(-0.1)
+    elif mood == "stern":  # a hard, level, unamused line with a tight jaw
+        if j == 13 and 5 <= i <= 10:
+            px = (96, 48, 46)
+        if j == 13 and i in (4, 11):
+            px = skin(-0.26)
+        if j == 12 and 5 <= i <= 10 and i not in (7, 8):
+            px = skin(-0.1)
+        if j in (12, 13, 14) and i in (2, 13):
+            px = skin(-0.24)  # the jaw drawn tight
     elif mood == "serene":
         if j == 13 and i in (5, 10):
             px = ms
@@ -298,7 +319,7 @@ def face_px(q, L):
     else:
         if j == 13 and i in (5, 10):
             px = skin(-0.12)
-    if j == 14 and i in (7, 8) and not L["beard"] and mood != "firm":
+    if j == 14 and i in (7, 8) and not L["beard"] and mood not in ("firm", "stern"):
         px = skin(0.06)  # the lower lip's light
     if j == 15 and i in (6, 7, 8, 9) and not L["beard"]:
         px = skin(-0.24)  # chin shadow
@@ -308,11 +329,21 @@ def face_px(q, L):
         px = hair_px(hq, L, 0.5)
     if L["stubble"] and j >= 11 and (i * 5 + j * 3) % 11 in (0, 4) and i not in (7, 8) and not (j == 13 and 5 <= i <= 10):
         px = lerp(px, at(L["hair"], 0.35), 0.22)
+    if L["lines"] and mood == "stern":
+        if j in (7, 8, 9) and i in (2, 13) and (j + i) % 2 == 0:
+            px = skin(-0.26)  # crow's feet
+        if j == 10 and i in (3, 12):
+            px = skin(-0.2)
     if L["lines"]:
         if (j in (10, 11) and i in (4, 11)) or (j == 4 and 3 <= i <= 12 and i % 2 == 1) or (j in (9, 10) and i in (5, 10) and False):
             px = skin(-0.24)
         if j == 12 and i in (2, 13):
             px = skin(-0.2)
+    if scar:  # old marks: a nick through the far brow, one on the jaw, dull not pale
+        if j == 5 and i == 11:
+            px = skin(base - t + 0.04)
+        if (j, i) in ((13, 11), (14, 12), (12, 10)):
+            px = (128, 78, 70)
     if scar:  # the clouded eye under the scar and the scar itself, over everything else
         if eye_l and j in (7, 8):
             px = (150, 162, 176) if j == 7 else (176, 186, 198) if i != 4 else (128, 140, 156)
@@ -329,6 +360,31 @@ def face_px(q, L):
     return px
 
 
+_STAMP = stamp
+
+
+def ruby_emblem(c):
+    """The emblem for the royal kinds: its blue field turned ruby, the gold tower as it is."""
+    if c is None:
+        return None
+    if c == EMBLEM_COLOURS["B"]:
+        return RUBY[3]
+    if c == EMBLEM_COLOURS["b"]:
+        return RUBY[1]
+    return c
+
+
+def black_emblem(c):
+    """The General's emblem: a black tower on ruby, a thin dark-gold outline."""
+    if c is None:
+        return None
+    for key, new in (("B", RUBY[2]), ("b", RUBY[1]), ("G", (26, 26, 34)), ("g", (16, 16, 22)), ("d", (9, 9, 13)), ("o", BRONZE[3]), ("k", BRONZE[1])):
+        if c == EMBLEM_COLOURS[key]:
+            return new
+    return c
+
+
+MAT = [None]  # the material being painted
 FINE = [None]  # the texel being painted before it is coarsened (for rivets and scuffs)
 
 
@@ -336,18 +392,34 @@ def painter(st):
     P, trim, L = st.plate, st.trim, st.look
     gold_w = st.gold_w
 
+    def stamp(x, y, scale=1, _s=_STAMP):
+        e = _s(x, y, scale)
+        return ruby_emblem(e) if st.royal else black_emblem(e) if st.ruby else e
+
     def plate(q, lames=0, rivets=True):
         """A steel plate: light along the face's top edge, a dark lower edge, lame lines every `lames` rows, rivets under the top edge, a few scuffs."""
         f = light(q)
         fi = FINE[0]
         if fi is not None and q.face in ("front", "back", "left", "right") and not st.gamb:
             if rivets and q.j == 1 and q.fw >= 5 and q.fh >= 3 and fi.j % 2 == 0 and fi.i % 4 == 1 and q.i % 2 == 0:
-                return at(trim if st.gold_edge else P, 0.95)  # a rivet
+                return at(st.metal, 0.6) if st.ruby else at(st.metal if st.gold_edge else P, 0.95)  # a rivet
             if q.fh >= 3 and q.j > 1 and q.j < q.fh - 1:
                 hh = h(fi.i, fi.j, 21)
-                if hh > 0.982:
+                if st.ruby:  # a veteran's plate: rust-dark patches low down, dents, scratches, scuffed joints
+                    low = MAT[0] in ("leg", "foot", "tasset", "fauld", "knee", "forearm", "cuff")
+                    if low and h(fi.i // 4, fi.j // 4, 33) > 0.78 and h(fi.i, fi.j, 34) > 0.15:
+                        return RUST[1] if h(fi.i // 4, fi.j // 4, 36) > 0.5 else RUST[2]  # a muted brown patch of rust
+                    if MAT[0] in ("knee", "elbow", "cuff", "pauldron") and hh > 0.9:
+                        return at(P, f * 0.9 + 0.38)  # scuffed bare metal
+                    if hh > 0.975:
+                        return at(P, f * 0.95 + 0.35)
+                    if hh < 0.025:
+                        return at(P, f * 0.25)
+                    if (fi.i * 3 + fi.j * 2) % 13 == 0 and h(fi.j, fi.i // 4, 36) > 0.6:
+                        return at(P, f * 0.9 + 0.3)  # a long scratch
+                elif hh > 0.982:
                     return at(P, f * 0.95 + 0.32)  # a bright scratch
-                if hh < 0.012:
+                elif hh < 0.012:
                     return at(P, f * 0.3)  # a dent
 
         top_edge, low_edge = q.j == 0, q.j == q.fh - 1
@@ -359,6 +431,15 @@ def painter(st):
             return at(P, f * 0.35)
         if lames and lames > 2 and q.face not in ("top", "bottom") and q.j % lames == 0 and q.j > 0:
             return at(P, f * 0.8 + 0.05)
+        if st.royal and q.face in ("front", "back", "left", "right") and q.fh >= 3 and q.fw >= 3:
+            if top_edge and (q.fh >= 4 or st.rich):
+                return at(trim, 0.7 + f * 0.3)  # the plates are edged in gold along their lit top
+            if low_edge and q.fh >= 6 and st.rich:
+                return at(trim, 0.28 + f * 0.25)
+            if side_edge and st.rich and q.fw >= 5:
+                return at(trim, 0.45 + f * 0.35)
+            if st.rich and lames > 2 and q.j % lames == 0 and q.j > 0:
+                return at(trim, 0.6 + f * 0.3)
         if top_edge:
             return at(trim, 0.55 + f * 0.4) if st.gold_edge and q.face == "front" else at(P, f * 0.9 + 0.2)
         if low_edge:
@@ -366,7 +447,7 @@ def painter(st):
         if side_edge:
             return at(P, f * 0.62)
         mid = 1.0 - abs((q.i + 0.5) / q.fw - 0.4) * 1.4  # a sheen across the middle of the plate
-        return at(P, f * (0.55 + 0.25 * max(0.0, mid)))
+        return at(P, f * (0.55 + 0.25 * max(0.0, mid)) + (0.12 if st.rich else 0.0))
 
     def round_face(q, R, emblem):
         """A round shield's outward face (local y, z about its centre): gold rim, blue field, the emblem on it."""
@@ -382,20 +463,28 @@ def painter(st):
     def cape(q, key):
         cl = st.cloak
         top = key == "cape_top"
-        edge = q.i < 2 or q.i >= q.fw - 2
+        rag = key.startswith("rag")
+        edge = (q.i < 2 or q.i >= q.fw - 2) and not rag
         trimr = cl.trim
         if q.face == "front":  # the lining, against his back
             if edge:
                 return at(trimr, 0.45 if not cl.fur else 0.65)
+            if q.j >= q.fh - 1:
+                return at(trimr, 0.5)  # the hem's trim
+            if cl.lining is CRIMSON or cl.lining is OXBLOOD:  # folds, darker toward the body and the hem
+                fold = 0.15 if (q.i // 2) % 3 == 1 else 0.0
+                return at(cl.lining, 0.38 + 0.12 * (1 - q.j / q.fh) - fold - 0.06 * (q.j / q.fh))
             return at(cl.lining, 0.12 + 0.12 * (1 - q.j / q.fh)) if cl.lining is BLUE else at(cl.lining, 0.5 + 0.1 * (1 - q.j / q.fh))
         if q.face == "back":
-            hem = (not top or not cl.long) and q.j >= q.fh - 2
+            hem = (not top or not cl.long) and q.j >= q.fh - (1 if rag else 2)
+            if cl.fur and hem and not edge:
+                return at(GOLD, 0.55 + (0.2 if q.i % 2 else 0.0))  # a gold hem under the fur
             if edge or hem:
                 return at(trimr, 0.7 + (0.2 if (q.i + q.j) % 2 else 0) if cl.fur else 0.55)
             if cl.fur and (not top or not cl.long) and q.j >= q.fh - 5:
                 return at(FUR, 0.7 + 0.25 * h(q.i, q.j, 4))
-            if not top and cl.long and not cl.fur and q.fh - 6 <= q.j < q.fh - 4 and 3 < q.i < q.fw - 4:
-                return at(GOLD, 0.4)  # a band above the hem
+            if not top and cl.long and not cl.fur and not st.ruby and q.fh - 6 <= q.j < q.fh - 4 and 3 < q.i < q.fw - 4:
+                return at(st.metal, 0.4)  # a band above the hem
             if top and cl.emblem and cl.long:
                 e = stamp(q.i - (q.fw - 16) // 2, q.j - 5)
                 if e:
@@ -406,10 +495,54 @@ def painter(st):
                     return e
             fold = 0.25 if (q.i // 2) % 3 == 1 else 0.55
             depth = (q.j + (0 if top else 24)) / 46
-            return at(cl.outer, fold * (0.75 + 0.35 * (1 - depth)) + 0.05 + (0.15 if cl.outer is IVORY else 0))
+            wear = (h(q.i // 2, q.j // 2, 66) - 0.5) * 0.3 + (0.15 if h(q.j, q.i, 67) > 0.95 else 0.0) if st.ruby else 0.0
+            return at(cl.outer, fold * (0.75 + 0.35 * (1 - depth)) + 0.05 + (0.15 if cl.outer is IVORY else 0) + wear)
         if q.face == "bottom":
             return at(trimr, 0.5)
         return at(cl.outer, q.i % 2 * 0.1 + light(q) * 0.5)
+
+    def worn_tabard(q):
+        """The General's tabard: dark oxblood gone dull and stained, creased, with a black frayed hem and a black stripe."""
+        cx = q.fw // 2
+        if q.j >= q.fh - 3:
+            r = h(q.i, 7, 91)
+            if q.j == q.fh - 1:
+                return CLOTH[0] if r < 0.5 else at(OXBLOOD, 0.15)
+            if q.j == q.fh - 2:
+                return CLOTH[0] if r > 0.3 else CLOTH[1]
+            return lerp(CLOTH[1], at(OXBLOOD, 0.3), 0.4 + 0.3 * r)
+        if q.i in (0, q.fw - 1):
+            return at(OXBLOOD, 0.12)
+        hv = heraldry(q)
+        if hv:
+            return hv
+        v = 0.64 + 0.1 * (1 - q.j / q.fh) - 0.14 * (q.j / q.fh) - (0.12 if (q.i // 2) % 3 == 1 else 0.0)
+        if cx - 6 < q.i < cx + 5 and q.j < q.fh * 0.5:
+            v += 0.05  # faded where the sun reaches
+        if h(q.i // 2, q.j // 2, 77) > 0.82:
+            v -= 0.2  # a stain
+        if h(q.i, q.j, 78) > 0.96:
+            v += 0.12  # a worn thread
+        return at(OXBLOOD, v)
+
+    def heraldry(q):
+        """Plain heraldry in place of the city's emblem: the royals' double gold stripe (the champion's with a ruby band and a diamond), the
+        General's black stripe between thin bronze lines."""
+        cx = q.fw // 2
+        if st.royal:
+            if st.rich and abs(2 * q.i + 1 - 2 * cx) + 2 * abs(q.j - 7) <= 5:
+                return at(GOLD, 0.7 if abs(2 * q.i + 1 - 2 * cx) + 2 * abs(q.j - 7) < 5 else 0.5)
+            if 2 <= q.j <= q.fh - 4:
+                if q.i in (cx - 3, cx + 2):
+                    return at(GOLD, 0.62)
+                if st.rich and cx - 3 < q.i < cx + 2:
+                    return at(RUBY, 0.55 - (0.12 if q.i % 2 else 0.0))
+        elif st.ruby and q.j <= q.fh - 3:
+            if cx - 2 <= q.i <= cx + 1:
+                return CLOTH[1] if q.i in (cx - 1, cx) else CLOTH[2]  # a wide black stripe
+            if q.i in (cx - 3, cx + 2):
+                return at(st.metal, 0.6)  # edged in tarnished bronze
+        return None
 
     def bev(q):
         """An edge bevel as a tone shift: lit on the top and left edges of a side face, dark on the bottom and right."""
@@ -435,7 +568,8 @@ def painter(st):
     def colour(mat, q):
         f = light(q)
         FINE[0] = q
-        if mat not in ("tabard", "shield", "cape", "face", "hair", "mail", "quilt", "skin", "buckler", "tower", "horsehair", "sash", "sash_tail", "knot", "pennon", "blade") \
+        MAT[0] = mat
+        if mat not in ("tabard", "shield", "cape", "face", "hair", "mail", "quilt", "skin", "buckler", "tower", "horsehair", "sash", "sash_tail", "knot", "pennon", "blade", "clasp", "baldric") \
                 and not mat.startswith("w_"):
             q = coarse(q)
         # ---- heads
@@ -449,7 +583,7 @@ def painter(st):
             if q.face in ("top", "bottom"):
                 return None
             if q.face == "front" and q.fw // 2 - 1 <= q.i <= q.fw // 2 and 1 <= q.j <= 2:
-                return (70, 120, 220) if q.j == 1 else (36, 66, 150)  # a blue gem
+                return RUBY[3] if q.j == 1 else RUBY[1]  # a ruby
             return at(GOLD, 0.55 + f * 0.4 - (0.3 if q.j == q.fh - 1 else 0))
         if mat == "prong":
             return at(GOLD, 0.5 + f * 0.45)
@@ -494,19 +628,25 @@ def painter(st):
             if q.face == "front" and q.j == 2 and q.i % 2 == 0 and 0 < q.i < q.fw - 1:
                 return CLOTH[1]  # breaths under the slit
             return plate(q)
-        if mat == "mask":  # the gilt face mask: brow ridge, eye slits, a nose ridge, a mouth slit
+        if mat == "mask":  # the face mask in the plate's silver: a gilt brow ridge, eye slits, a nose ridge, a mouth slit
             if q.face == "front":
                 if q.j == 2 and q.i in (1, 2, 4, 5):
                     return CLOTH[0]
                 if q.j == 1 and 1 <= q.i <= q.fw - 2:
                     return at(GOLD, 0.95)
                 if q.i == q.fw // 2 and 2 <= q.j <= 4:
-                    return at(GOLD, 0.98)
+                    return at(P, 1.0)
                 if q.j == q.fh - 1 and 2 <= q.i <= 4:
                     return CLOTH[1]
-                return at(GOLD, 0.45 + 0.3 * (1 - abs(q.i - 3) / 3))
-            return at(GOLD, 0.35 + f * 0.4)
+                if q.i in (0, q.fw - 1):
+                    return at(GOLD, 0.6)
+                return at(P, 0.55 + 0.35 * (1 - abs(q.i - 3) / 3))
+            return at(GOLD, 0.5) if q.i in (0, q.fw - 1) else at(P, 0.4 + f * 0.45)
         if mat == "greathelm":
+            if st.royal and q.face == "front" and q.j in (1, 2) and abs(q.i - q.fw // 2) <= 1:
+                if q.i == q.fw // 2:
+                    return at(RUBY, 0.95 if q.j == 1 else 0.65)  # a ruby set in gold in the brow, two units tall
+                return at(GOLD, 0.85)
             if q.face == "front":
                 if q.j == 3 and 1 <= q.i <= q.fw - 2:
                     return CLOTH[0]  # the visor's slit
@@ -527,11 +667,11 @@ def painter(st):
             streak = h(q.i, q.j, 7) > 0.6
             if q.key.startswith("plume2") and q.face in ("left", "right", "top") and q.i >= q.fw - 2:
                 return at(GOLD, 0.6 + f * 0.3)  # gold tips
-            return at(BLUE, f * (0.7 if streak else 0.95) + 0.1)
+            return at(st.accent, f * (0.7 if streak else 0.95) + 0.1)
         if mat == "horsehair":
             streak = (q.i + q.j // 2) % 3 == 0 or h(q.i, q.j, 3) > 0.72
             tip = q.face != "top" and q.j >= q.fh - 2 and q.fh > 6
-            return at(BLUE, f * (0.5 if streak else 0.9) + 0.18 + (0.12 if tip else 0))
+            return at(st.accent, f * (0.5 if streak else 0.9) + 0.18 + (0.12 if tip else 0))
         if mat == "mail":
             return at(P if P is not STEEL else STEEL, 0.28 + 0.3 * ((q.i + q.j) % 2) + f * 0.22)
         if mat == "quilt":
@@ -539,6 +679,8 @@ def painter(st):
             return at(GAMB, f * 0.45 + (0.0 if seam else 0.38))
         # ---- body
         if mat == "gorget":
+            if st.ruby and q.face in ("front", "left", "right", "back") and q.j == 0:
+                return at(STEEL, 0.7 + f * 0.25)  # a worn bright rim
             return plate(q, lames=1)
         if mat == "cuirass":
             if q.face == "front" and q.j in (q.fh - 3,):
@@ -546,7 +688,9 @@ def painter(st):
             return plate(q)
         if mat == "breast":
             if q.face == "front" and q.i == q.fw // 2:
-                return at(P, 0.95)  # the keel of the breastplate
+                return at(STEEL, 0.78) if st.ruby else at(P, 0.95)  # the keel of the breastplate
+            if st.ruby and q.face == "front" and q.j == q.fh - 1:
+                return at(st.metal, 0.75)  # a tarnished band across the chest
             if q.face == "front" and q.j == 0:
                 return at(trim, 0.6 + f * 0.3) if st.gold_edge else at(P, f + 0.1)
             return plate(q)
@@ -556,20 +700,45 @@ def painter(st):
             return plate(q, lames=3)
         if mat == "belt":
             if q.face == "front" and q.fw // 2 - 1 <= q.i <= q.fw // 2:
-                return at(GOLD, 0.7 if q.i == q.fw // 2 - 1 else 0.5)  # the buckle
+                return at(st.metal, 0.7 if q.i == q.fw // 2 - 1 else 0.5)  # the buckle
             return at(LEATHER, f * 0.8)
         if mat == "tabard":  # texels: the emblem on its breast, a gold edge and hem
             if q.face not in ("front", "back"):
                 return at(st.tab, f * 0.6)
-            if q.i in (0, q.fw - 1) or q.j >= q.fh - 2:
-                return at(GOLD, st.tab_edge)
-            e = stamp(q.i - (q.fw - 16) // 2, q.j - 1)
-            if e:
-                return e
+            if st.ruby:
+                return worn_tabard(q)
+            if st.royal:  # white, a ruby border and hem with a gold line inside
+                if q.i in (0, q.fw - 1) or q.j >= q.fh - 2:
+                    return at(RUBY, 0.6 + 0.2 * (q.j == q.fh - 1) - 0.15 * (q.i % 2))
+                if q.j == q.fh - 3 or q.i in (1, q.fw - 2):
+                    return at(GOLD, 0.62)
+            elif q.i in (0, q.fw - 1) or q.j >= q.fh - 2:
+                return CLOTH[1] if (st.ruby and q.j >= q.fh - 2) else at(st.metal, st.tab_edge)
+            if st.royal or st.ruby:
+                hv = heraldry(q)
+                if hv:
+                    return hv
+            else:
+                e = stamp(q.i - (q.fw - 16) // 2, q.j - 1)
+                if e:
+                    return e
             fold = 0.5 if (q.i // 2) % 3 == 1 else 0.6
-            if st.tab is IVORY:
-                return at(IVORY, 0.55 + 0.12 * (1 - q.j / q.fh) - (0.1 if (q.i // 2) % 3 == 1 else 0))
-            return at(BLUE, fold * (0.75 + 0.3 * (1 - q.j / q.fh)))
+            if st.tab is WHITE:
+                return at(WHITE, 0.62 + 0.14 * (1 - q.j / q.fh) - (0.14 if (q.i // 2) % 3 == 1 else 0))
+            return at(st.tab, fold * (0.75 + 0.3 * (1 - q.j / q.fh)) + (0.12 if st.ruby else 0) + (0.05 if st.ruby and (q.i // 2) % 3 == 1 else 0))
+        if mat == "baldric":  # worn leather, cracked, edge-stitched, a stud now and then
+            if q.face not in ("front", "back"):
+                return at(LEATHER, f * 0.5)
+            if q.i in (0, q.fw - 1):
+                return at(LEATHER, 0.08)
+            if q.i in (1, q.fw - 2) and q.j % 3 == 0:
+                return at(LEATHER, 0.85)  # a stitch
+            if q.i == q.fw // 2 and q.j % 8 == 4:
+                return at(st.metal, 0.7)  # a stud
+            v = 0.32 + 0.12 * h(q.i // 2, q.j // 3, 41) + (0.0 if q.face == "front" else -0.08)
+            if h(q.i, q.j, 42) > 0.94:
+                v -= 0.22  # a crack
+            return at(LEATHER, v)
         if mat in ("sash", "sash_tail"):  # the sergeant's sash: crimson silk with a gold stitched edge, a gold fringe on the tails
             if q.face not in ("front", "back"):
                 return at(CRIMSON, f * 0.6)
@@ -584,6 +753,14 @@ def painter(st):
                 return at(CRIMSON, 0.25)
             return at(CRIMSON, 0.7 - 0.2 * ((q.i + q.j) % 3 == 0) + 0.2 * (q.j == 0)) if q.j != q.fh - 1 else at(CRIMSON, 0.3)
         if mat == "pauldron":
+            if st.ruby and q.key.endswith((".1", ".5")) and (q.face == "top" and (q.i in (0, q.fw - 1) or q.j in (0, q.fh - 1)) or q.face in ("front", "left", "right") and q.j == 0):
+                return at(STEEL, 0.62 + f * 0.25)  # lit along the upper edge, cool worn steel
+            if st.royal and q.face == "top" and q.key.endswith(".1") and q.fw >= 4 and q.fh >= 4:
+                gi, gj = q.i - (q.fw // 2 - 1), q.j - (q.fh // 2 - 1)
+                if 0 <= gi < 2 and 0 <= gj < 2:
+                    return at(RUBY, 0.95 if (gi, gj) == (0, 0) else 0.7 - 0.1 * gj)  # a ruby on the shoulder, two units
+                if -1 <= gi <= 2 and -1 <= gj <= 2 and not (gi in (-1, 2) and gj in (-1, 2)):
+                    return at(GOLD, 0.8)  # its setting
             if st.big_pauldron and q.face == "top" and q.i == q.fw // 2:
                 return at(trim, 0.8)
             return plate(q, lames=2)
@@ -596,6 +773,8 @@ def painter(st):
                 return at(trim, 0.9)
             return plate(q)
         if mat == "cuff":
+            if st.ruby and q.face != "bottom" and h(q.i, q.j, 17) > 0.8:
+                return at(P, f * 0.9 + 0.3)  # scuffed bare metal
             if q.j == 0 and q.face != "bottom":
                 return at(trim, 0.45 + f * 0.4)
             return plate(q, lames=2)
@@ -629,30 +808,37 @@ def painter(st):
             hw = 7.5 if q.y < 6 else 6.5 if q.y < 9 else 5 if q.y < 12 else 3 if q.y < 14 else 1.5
             if abs(q.x) >= hw - 1 or q.y < -12:
                 return at(GOLD, 0.55 + 0.35 * (0.5 - q.x / 15))
-            e = stamp(int((q.x + 7.5) * K + 1) // 1, int((q.y + 12) * K), 2)
-            if e:
-                return e
-            return at(BLUE, 0.5 + 0.2 * (0.5 - q.y / 28) - (0.1 if int(q.x * K) // 2 % 4 == 1 else 0))
+            if abs(q.x) < 0.5 or abs(q.y + 1) < 0.5:
+                return at(GOLD, 0.6)  # the gilt lines parting the field
+            ruby_q = (q.x < 0) != (q.y > -1)  # quarterly, white and ruby
+            fold = int(q.x * K) // 2 % 4 == 1
+            if ruby_q:
+                return at(RUBY, 0.55 + 0.1 * (0.5 - q.y / 28) - (0.1 if fold else 0))
+            return at(WHITE, 0.72 + 0.1 * (0.5 - q.y / 28) - (0.12 if fold else 0))
         if mat == "cape":
             return cape(q, q.key)
         if mat == "collar":
             if q.j == 0 and q.face not in ("top", "bottom") or q.face == "top" and q.j == 0:
+                if st.ruby:
+                    return at(st.furc, 0.3 + 0.3 * h(q.i, q.j, 2))  # rough fur
                 return at(st.cloak.trim, 0.6 + f * 0.3) if not st.fur else at(st.furc, 0.7 + 0.25 * h(q.i, q.j, 2))  # the gilt edge / the fur
             if st.fur:
                 return at(st.furc, 0.5 + 0.2 * f + 0.25 * h(q.i, q.j, 6))
             if q.face == "front":
-                return at(GOLD, 0.2)  # the lining, seen behind the head
+                return at(OXBLOOD if st.ruby else GOLD, 0.2)  # the lining, seen behind the head
             return at(BLUE, f * 0.75 + (0.1 if q.i % 2 == 0 else 0))
         if mat == "drape":
             if st.fur:
-                return at(st.furc, 0.45 + 0.2 * f + 0.3 * h(q.i, q.j, 8))
+                return at(st.furc, (0.12 if st.ruby else 0.35) + 0.15 * f + (0.4 if st.ruby else 0.3) * h(q.i, q.j, 8) + (0.15 if st.ruby and h(q.j, q.i, 9) > 0.93 else 0))
             if q.face in ("front", "back", "left", "right") and q.j == q.fh - 1:
                 return at(GOLD, 0.55)
             return at(BLUE if st.cloak.outer is not CLOTH else CLOTH, f * 0.8 + 0.1) if st.cloak.outer is not CLOTH else at(BLUE, f * 0.6 + 0.05)
         if mat == "clasp":
+            if (st.royal or st.gem) and q.face == "front" and 1 <= q.i <= q.fw - 2 and 1 <= q.j <= q.fh - 2:
+                return at(st.gemr, 0.95 if (q.i, q.j) == (1, 1) else 0.62)  # a ruby set in the clasp
             return at(GOLD, 0.45 + f * 0.5) if q.face != "bottom" else GOLD[0]
         if mat == "chain":
-            return at(GOLD, 0.7 if q.i % 2 == 0 else 0.4)
+            return at(st.metal, 0.7 if q.i % 2 == 0 else 0.4)
         # ---- weapons
         if mat == "blade":  # a sword blade: a fuller down the middle, a bright edge, a few fine scratches
             if q.face in ("front", "back"):
@@ -666,6 +852,8 @@ def painter(st):
                 return at(BLADE, v)
             return at(BLADE, 0.4 + f * 0.5)
         if mat == "guard":
+            if st.royal and abs(q.i + 0.5 - q.fw / 2) < q.fw * 0.3:
+                return at(SILVER, 0.55 + f * 0.45)  # a silver crossguard, gilt at the ends
             return at(trim if gold_w else STEEL, 0.4 + f * 0.5)
         if mat == "grip":
             return at(LEATHER, 0.3 + (0.4 if q.j % 2 == 0 else 0.1))
@@ -719,9 +907,15 @@ def painter(st):
         if mat == "w_tassel":
             if q.j < 2:
                 return at(GOLD, 0.75 - 0.2 * (q.j == 1))
-            return at(BLUE, (0.9 if q.i % 2 else 0.5) * (1.0 - 0.25 * q.j / q.fh) + 0.12) if q.j < q.fh - 1 else at(GOLD, 0.6)
+            return at(st.accent, (0.9 if q.i % 2 else 0.5) * (1.0 - 0.25 * q.j / q.fh) + 0.12) if q.j < q.fh - 1 else at(GOLD, 0.6)
+        if mat == "w_ruby":
+            if q.face in ("top", "bottom"):
+                return at(st.gemr, 0.4)
+            if (q.i, q.j) == (0, 0):
+                return st.gemr[4]  # a glint
+            return at(st.gemr, 0.45 + f * 0.5 + (0.1 if q.i == 0 else 0))
         if mat == "w_gold":
-            return at(GOLD, 0.4 + f * 0.55 - (0.25 if q.j == q.fh - 1 and q.face not in ("top", "bottom") else 0))
+            return at(st.metal, 0.4 + f * 0.55 - (0.25 if q.j == q.fh - 1 and q.face not in ("top", "bottom") else 0))
         if mat == "w_leather":
             return at(LEATHER, 0.25 + (0.5 if q.j % 3 == 0 else 0.0) + f * 0.2)
         if mat == "w_cord":  # the tassel under a spearhead: blue strands tied in gold
@@ -741,13 +935,15 @@ def painter(st):
         if mat == "w_hblock":  # the hammer's head: dark forged steel, gilt inlay lines, the Capital's tower inlaid on each side
             if q.face in ("front", "back") and q.fw > 6 and q.fh > 6:
                 if q.j in (2, q.fh - 3) and 2 <= q.i <= q.fw - 3 and q.i % 4 != 3:
-                    return at(GOLD, 0.6)  # engraved gilt line
+                    return at(OXBLOOD, 0.8)  # engraved lines gone dark with dried blood
             if q.face in ("left", "right") and q.fw >= 8 and q.fh >= 12:
                 i0, j0 = (q.fw - 5) // 2, (q.fh - 7) // 2
                 if 0 <= q.i - i0 < 5 and 0 <= q.j - j0 < 7 and TOWER[q.j - j0][q.i - i0] == "X":
-                    return at(GOLD, 0.45 + 0.4 * (1 - (q.j - j0) / 7))
+                    return at(OXBLOOD, 0.55 + 0.3 * (1 - (q.j - j0) / 7))
                 if q.i in (2, q.fw - 3) and 2 <= q.j <= q.fh - 3 or q.j in (2, q.fh - 3) and 2 <= q.i <= q.fw - 3:
-                    return at(GOLD, 0.4)  # the inlaid frame
+                    return at(OXBLOOD, 0.45)  # the inlaid frame
+            if q.face in ("front", "back", "left", "right") and (q.j == 0 or q.i == 0):
+                return at(STEEL, 0.82)  # the one controlled highlight: a thin worn bright edge
             return forged(q, 31, 0.3, 0.42)
         if mat == "w_hface":  # the striking face: polished and scuffed, bluish heat at the rim
             if q.face == "front":
@@ -756,18 +952,22 @@ def painter(st):
                     return at(STEEL, 0.98 if q.i == 0 or q.j == 0 else 0.55)  # the rim's bevel
                 if d > 0.78:
                     return lerp(at(STEEL, 0.5), (74, 86, 150), 0.55 + 0.3 * h(q.i, q.j, 41))  # heat tint
-                v = 0.8 - 0.4 * d + (h(q.i // 2, q.j // 2, 42) - 0.5) * 0.12
-                if (q.i + q.j * 2) % 13 == 0 and h(q.j, q.i, 43) > 0.4:
-                    v -= 0.3  # a worn scratch
-                if (q.i - q.j) % 7 == 0 and h(q.i, q.j // 3, 44) > 0.75:
-                    v += 0.16
+                di = math.hypot((q.i + 0.5 - q.fw * 0.5) / (q.fw * 0.5), (q.j + 0.5 - q.fh * 0.55) / (q.fh * 0.5))  # the worn spot, a little low of centre
+                if di < 0.36 or (di < 0.46 and (q.i + q.j) % 2 == 0):
+                    v = 0.58 - 0.25 * di + (h(q.i // 2, q.j // 2, 42) - 0.5) * 0.14
+                    if (q.i + q.j * 2) % 9 == 0 and h(q.j, q.i, 43) > 0.4:
+                        v -= 0.3  # a worn scratch
+                    return at(STEEL, v)
+                v = 0.2 + 0.16 * (1 - d) + (h(q.i // 2, q.j // 2, 47) - 0.5) * 0.12  # blackened steel around it
+                if (q.i - q.j) % 7 == 0 and h(q.i, q.j // 3, 44) > 0.78:
+                    v += 0.14
                 if h(q.i, q.j, 45) > 0.975:
-                    v -= 0.3  # a dent
-                return at(BLADE, v)
+                    v -= 0.1
+                return at(STEEL, v)
             return forged(q, 46, 0.18, 0.4)
         if mat == "w_hpeen":  # peen and spike: dark body, polished contrasting tip
             if q.key in ("peen3", "topspike"):
-                return at(BLADE, 0.7 + f * 0.3 + bev(q) * 0.5)
+                return at(STEEL, 0.6 + f * 0.3 + bev(q) * 0.5)
             return forged(q, 51, 0.16, 0.38)
         if mat == "w_langet":  # riveted steel straps down the haft
             if q.face in ("front", "back", "left", "right") and q.j % 6 == 2 and q.i == q.fw // 2:
@@ -847,6 +1047,8 @@ def build_body(m, st):
     b("body", quilt, -4, 0, -2, 8, 12, 4)
     b("body", "breast", -3, 1, -3, 6, 6, 1)
     b("body", "gorget", -3, -1, -2.5, 6, 1, 5)
+    if st.big_pauldron:
+        b("body", "gorget", -4.2, -2.6, -3.2, 8.4, 2.4, 6.4, key="gorget2")  # a thick neck gorget
     b("body", "belt", -4.5, 9, -2.5, 9, 1, 5)
     b("body", "fauld", -4.5, 10, -2.5, 9, 3, 5)
     b("body", "tabard", -4.5, 10, -3.1, 9, 10, 0, key="tabard_front")
@@ -861,6 +1063,13 @@ def build_body(m, st):
         b("tail_a", "sash_tail", -0.8, 0, -0.5, 1.8, 6.5, 0.5, key="tail_a")
         m.part("tail_b", "body", (3.6, 10.6, -3.6), (0, 0, -0.16))
         b("tail_b", "sash_tail", -0.8, 0, -0.5, 1.8, 5.0, 0.5, key="tail_b")
+    if st.baldric:  # a worn leather baldric from the left shoulder to the right hip, the other way to the hammer's haft
+        ang = 0.585
+        m.part("baldric", "body", (3.4, -0.2, -3.0), (0, 0, ang))
+        b("baldric", "baldric", -1.2, 0, -0.5, 2.4, 11.2, 0.5)
+        m.part("baldric_back", "body", (3.4, -0.2, 2.0), (0, 0, ang))
+        b("baldric_back", "baldric", -1.2, 0, 0, 2.4, 11.2, 0.5, key="baldric_back")
+        b("body", "w_gold", -4.4, 8.6, -3.7, 2, 2, 0.8, key="bbuckle")  # a dull bronze buckle at the hip
     if st.mail:
         b("body", "mail", -4.5, -3, -3, 9, 3, 6)
     if st.head == "royal_shield" or st.head == "royal_guard" and False:
@@ -873,7 +1082,8 @@ def build_body(m, st):
         if st.big_pauldron:
             m.limb(name, side, (-3, -2, -2, 4, 7.5, 4), (-6, -5, -4, 8.5, 4, 8), (-6.5, -1, -3.5, 7.5, 2.5, 7),
                    (-6, 1.5, -3.2, 7, 2, 6.4), (-5.5, 3.5, -2.9, 6, 1.5, 5.8),
-                   mat=[arm_mat, "pauldron", "pauldron", "pauldron", "pauldron"])
+                   (-6.5, -5.8, -4.6, 9.5, 1, 9.2), (-3, -6.8, -3.5, 2, 1, 7),
+                   mat=[arm_mat, "pauldron", "pauldron", "pauldron", "pauldron", "pauldron", "pauldron"])  # a heavy brow plate and a ridge on top
         else:
             m.limb(name, side, (-3, -2, -2, 4, 7.5, 4), (-4, -3, -3, 5, 4, 6), (-4, 0, -2.5, 5, 2, 5), mat=[arm_mat, "pauldron", "pauldron"])
         # the elbow: the forearm hangs from a joint, so a hand can come in close to the body
@@ -943,9 +1153,9 @@ def build_head(m, st):
     else:  # bare
         b("head", "hair", -4.25, -8.5, -4.25, 8.5, 2.5, 8.5, key="hair_cap")
         if L.get("long"):
-            b("head", "hair", -4.5, -8.5, 4.25, 9, 15, 1.5, key="hair_long")
-            b("head", "hair", -4.75, -8, -2, 1, 9, 6.5, key="hair_side_r")
-            b("head", "hair", 3.75, -8, -2, 1, 9, 6.5, key="hair_side_l")
+            b("head", "hair", -4.5, -8.5, 4.25, 9, 7 if st.royal else 15, 1.5, key="hair_long")  # the champion wears it tied back, so his cloak shows
+            b("head", "hair", -4.75, -8, -2, 1, 7 if st.royal else 9, 6.5, key="hair_side_r")
+            b("head", "hair", 3.75, -8, -2, 1, 7 if st.royal else 9, 6.5, key="hair_side_l")
         elif hd == "bare" and L["back"] >= 9:
             b("head", "hair", -4.25, -8.5, 3.25, 8.5, 5.5, 1.25, key="hair_back")
         if L["beard"]:
@@ -977,7 +1187,14 @@ def build_back(m, st):
         b("mantle", "clasp", 2.5, -0.4, -3.8, 2, 2, 1)
         b("mantle", "chain", -2.5, 0.6, -3.6, 5, 1, 0)
     cl = st.cloak
-    if cl and cl.long:
+    if cl and cl.long and st.ruby:  # the General's cape hangs close to the body and tapers
+        m.part("cape", "body", (0, -0.8, 2.7), (0.06, 0, 0))
+        b("cape", "cape", -6, 0, 0, 12, 12, 1, key="cape_top")
+        m.part("cape_low", "cape", (0, 12, 0), (0.07, 0, 0))
+        for k, (x0, ln) in enumerate(((-5.0, 11), (-3.0, 8.5), (-1.0, 10), (1.0, 7.5), (3.0, 10.5))):  # a torn, ragged hem, each strip its own part
+            m.part(f"rag{k}", "cape_low", (x0 + 1.0, 0, 0))
+            b(f"rag{k}", "cape", -1, 0, 0, 2, ln, 1, key=f"rag{k}")
+    elif cl and cl.long:
         m.part("cape", "body", (0, -0.8, 3.0), (0.1, 0, 0))
         b("cape", "cape", -6, 0, 0, 12, 12, 1, key="cape_top")
         m.part("cape_low", "cape", (0, 12, 0), (0.12, 0, 0))
@@ -1014,6 +1231,8 @@ def build_back(m, st):
 def w_sword(m, st, G, blade=12, gold=False):
     b = m.box
     b("weapon", "pommel", -1, -9, -1, 2, 2, 2)
+    if st.royal:
+        b("weapon", "w_ruby", -0.5, -9.75, -0.5, 1, 0.75, 1, key="gem")
     b("weapon", "grip", -0.5, -7, -0.5, 1, 7, 1)
     b("weapon", "guard", -3.5, 0, -0.5, 7, 1, 1)
     b("weapon", "blade", -1, 1, -0.5, 2, blade, 1)
@@ -1097,6 +1316,8 @@ def w_crossbow(m, st, G):
 def w_greatsword(m, st, G):
     b = m.box
     b("weapon", "pommel", -1.5, 4.5, -1.5, 3, 2, 3)
+    b("weapon", "w_ruby", -1, 6.5, -1, 2, 1, 2, key="gem")  # the pommel's ruby
+    b("weapon", "w_ruby", -0.5, -4.9, -1.4, 1, 1, 0.5, key="gem2")  # and one in the cross
     b("weapon", "grip", -0.75, -3.5, -0.75, 1.5, 8, 1.5)
     b("weapon", "guard", -5.5, -5, -1, 11, 1.5, 2)
     b("weapon", "guard", -6.5, -6.5, -1, 1, 2, 2, key="q_r")
@@ -1118,6 +1339,7 @@ def w_hammer(m, st, G):
     b("weapon", "w_gold", -1.5, 6, -1.5, 3, 1, 3, key="band3")
     b("weapon", "w_gold", -1.5, 7.5, -1.5, 3, 2, 3, key="butt")
     b("weapon", "w_gold", -1.75, -20, -1.75, 3.5, 1.25, 3.5, key="socket")
+    b("weapon", "w_ruby", -0.75, -19.8, -2.3, 1.5, 0.9, 0.6, key="gem")  # a ruby in the gold setting
     b("weapon", "w_hblock", -2, -27, -2, 4, 7, 4)
     b("weapon", "w_hface", -2.5, -27.5, -6, 5, 8, 2.5, key="face")
     b("weapon", "w_hpeen", -1.75, -26, 2, 3.5, 5, 2, key="peen1")
@@ -1135,6 +1357,9 @@ def w_tower(m, st):
     b("shield", "w_gold", -7.5, -13, -4, 15, 1, 0.5, key="rim_top")
     b("shield", "w_gold", -7.5, -12, -4, 1, 18, 0.5, key="rim_l")
     b("shield", "w_gold", 6.5, -12, -4, 1, 18, 0.5, key="rim_r")
+    b("shield", "w_gold", -2, -2.5, -4.5, 4, 3, 1, key="boss0")  # a gold boss at the centre
+    b("shield", "w_gold", -1.5, -3.5, -4.5, 3, 5, 1, key="boss1")
+    b("shield", "w_gold", -1, -4, -5, 2, 6, 0.5, key="boss2")
 
 
 WEAPONS = {
@@ -1390,8 +1615,8 @@ EGGS = {
     "guard": (STEEL[2], BLUE[4], "capital_guard_spawn_egg"), "captain": (BLUE[3], GOLD[3], "capital_guard_captain_spawn_egg"),
     "spearman": (BLUE[2], STEEL[5], "capital_guard_spearman_spawn_egg"), "halberdier": (STEEL[1], GOLD[2], "capital_guard_halberdier_spawn_egg"),
     "crossbowman": (LEATHER[2], BLUE[4], "capital_guard_crossbowman_spawn_egg"), "sergeant": (BLUE[3], CRIMSON[3], "capital_guard_sergeant_spawn_egg"),
-    "royal_guard": (GOLD[2], BLUE[3], "capital_guard_royal_guard_spawn_egg"), "royal_shield": (GOLD[3], STEEL[5], "capital_guard_royal_shield_spawn_egg"),
-    "royal_champion": (IVORY[3], GOLD[3], "capital_guard_royal_champion_spawn_egg"), "general": (DARK[4], GOLD[3], "capital_guard_general_spawn_egg"),
+    "royal_guard": (SILVER[4], CRIMSON[3], "capital_guard_royal_guard_spawn_egg"), "royal_shield": (SILVER[3], GOLD[3], "capital_guard_royal_shield_spawn_egg"),
+    "royal_champion": (PEARL[4], CRIMSON[3], "capital_guard_royal_champion_spawn_egg"), "general": (DARK[2], OXBLOOD[4], "capital_guard_general_spawn_egg"),
 }
 NAMES = {"spearman": "Capital Spearman", "halberdier": "Capital Halberdier", "crossbowman": "Capital Crossbowman", "sergeant": "Capital Sergeant",
          "royal_guard": "Royal Guard", "royal_shield": "Royal Shieldbearer", "royal_champion": "Royal Champion", "general": "General of the Capital"}
@@ -1451,6 +1676,10 @@ def walk_pose(kind, poses, phase):
     c, s_ = math.cos(phase), math.cos(phase + math.pi)
     dy = abs(c) * 0.9
     pose = {n: ((0, dy, 0), (0, 0, 0)) for n in ("body", "head", "right_arm", "left_arm", "weapon", "shield")}
+    pose["cape"] = ((0, 0, 0), (0.45, 0, 0))
+    pose["cape_low"] = ((0, 0, 0), (0.25, 0, 0))
+    for k in range(5):
+        pose[f"rag{k}"] = ((0, 0, 0), (0.1 + 0.08 * k % 3 * 0.5, 0, 0))
     pose["right_leg"] = ((0, 0, 0), (c * 0.9, 0, 0))
     pose["left_leg"] = ((0, 0, 0), (s_ * 0.9, 0, 0))
     if not hold & 1:
@@ -1549,6 +1778,25 @@ def previews(d, all_poses, models):
         closeup(kind, 1, f"closeup_{kind}_carry.png", (0.03, 0.7, 1.5708), 6.0, 30, 340, 420)
     for kind in KINDS:
         closeup(kind, 0, f"closeup_{kind}.png", (0.03, 0.7, 1.5708), 6.0 if kind != "general" else 4.0, 30 if kind != "general" else 38, 340, 420)
+    # side by side: a city guard next to the royal kinds and the General
+    sb = ("guard", "royal_guard", "royal_shield", "royal_champion", "general")
+    cells = {k: texels(build(k, all_poses[k], 0), models[k][1], K, models[k][2], None, None) for k in sb}
+    span = max(float(c[0][:, 1].max() - c[0][:, 1].min()) for c in cells.values())
+    cw, ch = 380, 640
+    pxs = ch * 0.9 / span
+    sheet = Image.new("RGB", (cw * len(sb), ch), (20, 10, 12))
+    for n, k in enumerate(sb):
+        pos, nrm, col, two = cells[k]
+        ground = pos[:, 1].max()
+        centre = np.array([(pos[:, 0].min() + pos[:, 0].max()) / 2, ground - ch * 0.5 / pxs * 0.95, (pos[:, 2].min() + pos[:, 2].max()) / 2])
+        sheet.paste(view(pos, nrm, col, two, 0.45, 0.08, pxs, (cw, ch), K, centre), (n * cw, 0))
+    sheet.save(d / "side_by_side.png")
+    sheet.resize((int(sheet.width * 0.4), int(sheet.height * 0.4)), Image.NEAREST).save(d / "side_by_side_small.png")
+    for which, nm in ((0, "stand"), (1, "carry")):
+        for kind in ("royal_guard", "royal_shield", "royal_champion"):
+            closeup(kind, which, f"closeup_{kind}_{nm}.png", (0.03, 0.7, 1.5708), 6.0, 30, 340, 420)
+    for kind in ("royal_guard", "royal_shield", "royal_champion", "general"):
+        closeup(kind, 0, f"closeup_{kind}_back.png", (3.17, 3.85, 2.4), 6.0 if kind != "general" else 4.0, 30 if kind != "general" else 38, 340, 420)
     # weapons alone, upright: the General's hammer from three angles large, the others on one sheet
     def weapon_view(kind, yaws, w, hgt, name, span=None):
         m, uv, img = models[kind]
