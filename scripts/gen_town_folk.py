@@ -505,6 +505,49 @@ def feathered_cap(n, x, y, fw, fh):
 s.hat(feathered_cap)
 ROLES["messenger"] = s
 
+# drover: an undyed russet wool coat with a rope belt, muddy boots, a wide straw hat
+s = Sheet(7)
+RUSSET, RUSSET_D, RUSSET_L = rgb("8a5a34"), rgb("633e22"), rgb("a67244")
+ROPE, ROPE_D = rgb("c8b07a"), rgb("94804e")
+STRAW, STRAW_D, STRAW_L = rgb("d8c070"), rgb("a8904a"), rgb("ecd88e")
+s.sleeves(lambda x, y: s.cloth(RUSSET, RUSSET_D, RUSSET_L, x, y), RUSSET_D, rgb("3e2614"))
+s.legs(rgb("5a5040"), rgb("3a2c1c"), rgb("5c4a30"), 7)
+s.body(lambda n, x, y, fw, fh: s.cloth(RUSSET, RUSSET_D, RUSSET_L, x, y))
+
+
+def drover(n, x, y, fw, fh):
+    if n in ("top", "bottom"):
+        return RUSSET if n == "top" else RUSSET_D
+    if y >= 15:
+        return None
+    if y == 8:
+        return ROPE_D if x % 2 else ROPE  # the rope belt
+    if n == "front" and x == 5 and 9 <= y <= 11:
+        return ROPE  # its end hanging
+    if y == 14:
+        return RUSSET_D  # the hem
+    return s.cloth(RUSSET, RUSSET_D, RUSSET_L, x, y)
+
+
+s.robe(drover)
+
+
+def straw_hat(n, x, y, fw, fh):
+    if n == "top":
+        return STRAW_D if (x + y) % 3 == 0 else STRAW
+    if n == "bottom":
+        return None
+    if y < 3:
+        return STRAW_L if (x + y) % 2 else STRAW
+    if y == 3:
+        return RUSSET_D  # a band
+    return None
+
+
+s.hat(straw_hat)
+s.brim(STRAW, STRAW_D, STRAW_D, radius=7)
+ROLES["drover"] = s
+
 # the messenger wears his town's arms: the blue of his tunic takes the field, the red quarters the metal
 msg = ROLES["messenger"]
 field_im, metal_im = Image.new("RGBA", (64, 64), (0, 0, 0, 0)), Image.new("RGBA", (64, 64), (0, 0, 0, 0))

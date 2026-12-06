@@ -274,7 +274,8 @@ public final class MayorQuests extends SavedData {
                     : NpcTalk.state(q, p.stage(), done(q, p, player), player);
             words = NpcTalk.quest("mayor", state, "quest.mechanical.mayor." + q.id());
         }
-        com.mechanical.people.TribeDialog.open(player, mayor, NpcTalk.join(greeting, words), com.mechanical.people.TribeDialog.QUEST);
+        com.mechanical.people.TribeDialog.open(player, mayor, NpcTalk.join(greeting, words, Component.translatable("message.mechanical.mayor.coins")),
+                com.mechanical.people.TribeDialog.QUEST | com.mechanical.people.TribeDialog.TRADE);
     }
 
     /** The player's progress with the town, saved from now on (so kills count). */

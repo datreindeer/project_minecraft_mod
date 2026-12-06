@@ -54,12 +54,13 @@ import net.minecraft.world.phys.Vec3;
  * The woodcutter fells trees outside the wall, hews them up, replants and carries the logs to the storehouse; the miner
  * digs a stepped quarry outside the wall and carries the stone (and what ore turns up) home; the lamplighter lights the
  * town's street lamps at dusk and puts them out at dawn; the sweeper walks the streets, picking up what lies about and
- * clearing snow; the messenger walks out of the gate with letters and back again. All go home at night. What they bring
+ * clearing snow; the messenger walks out of the gate with letters and back again; the drover is the one who does sell:
+ * farm animals, one kind to a town, dear ({@link #stock}). All go home at night. What they bring
  * lies in the storehouse's chests, from which the traders' stock is topped up (Storehouse).
  */
-public class TownWorker extends PathfinderMob implements Npc {
+public class TownWorker extends PathfinderMob implements com.mechanical.people.TribeDialog.Talker, Npc {
     public enum Role {
-        WOODCUTTER, MINER, LAMPLIGHTER, SWEEPER, MESSENGER;
+        WOODCUTTER, MINER, LAMPLIGHTER, SWEEPER, MESSENGER, DROVER; // saved by ordinal: new ones last
 
         public String id() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -72,6 +73,7 @@ public class TownWorker extends PathfinderMob implements Npc {
                 case LAMPLIGHTER -> Items.TORCH;
                 case SWEEPER -> Items.BRUSH;
                 case MESSENGER -> Items.PAPER;
+                case DROVER -> Items.LEAD;
             });
         }
     }
@@ -464,17 +466,59 @@ public class TownWorker extends PathfinderMob implements Npc {
         return out;
     }
 
-    /** Workers sell nothing: a word about their work instead. */
+    /** What a drover may sell, and its price in Gold Coins. */
+    public record Stock(EntityType<? extends net.minecraft.world.entity.animal.Animal> type, int gold) {}
+
+    static final List<Stock> STOCK = List.of(new Stock(net.minecraft.world.entity.EntityTypes.CHICKEN, 1), new Stock(net.minecraft.world.entity.EntityTypes.PIG, 2),
+            new Stock(net.minecraft.world.entity.EntityTypes.SHEEP, 2), new Stock(net.minecraft.world.entity.EntityTypes.COW, 3));
+
+    /** The one kind this town's drover sells: it follows from the town (from himself, outside one), so it never changes. */
+    public Stock stock() {
+        Tribe town = town();
+        return STOCK.get(Math.floorMod((town != null ? town.id : getUUID()).hashCode(), STOCK.size()));
+    }
+
+    /** Takes the price and puts the animal where the buyer stands; false (nothing taken) if he cannot pay. */
+    boolean sell(Player player) {
+        Stock stock = stock();
+        ServerLevel level = (ServerLevel) level();
+        var animal = stock.type().create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        if (animal == null || !com.mechanical.Coins.pay(player, stock.gold() * com.mechanical.Coins.GOLD)) return false;
+        animal.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0);
+        animal.finalizeSpawn(level, level.getCurrentDifficultyAt(player.blockPosition()), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED, null);
+        animal.setPersistenceRequired();
+        level.addFreshEntity(animal);
+        return true;
+    }
+
+    /** Buy: the price in gold (change given), and the animal stands beside the buyer, his to keep (it never despawns). */
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (choice != com.mechanical.people.TribeDialog.CHOOSE_BUY || role() != Role.DROVER) return;
+        if (!sell(player)) {
+            playSound(SoundEvents.VILLAGER_NO, 1.0F, 1.0F);
+            com.mechanical.people.TribeDialog.open(player, this, Component.translatable("message.mechanical.town_worker.drover.poor", stock().gold()), 0);
+            return;
+        }
+        playSound(SoundEvents.VILLAGER_YES, 1.0F, 1.0F);
+        Towns.award(player, "town_drover");
+        com.mechanical.people.TribeDialog.open(player, this, Component.translatable("message.mechanical.town_worker.drover.sold"), com.mechanical.people.TribeDialog.BUY);
+    }
+
+    /** Workers sell nothing: a word about their work instead. Only the drover has a Buy button, unless the town dislikes you. */
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer sp) {
-            Component text = Component.translatable("message.mechanical.town_worker." + role().id());
+            boolean drover = role() == Role.DROVER;
+            Stock stock = stock();
+            Component text = drover ? Component.translatable("message.mechanical.town_worker.drover", stock.type().getDescription(), stock.gold())
+                    : Component.translatable("message.mechanical.town_worker." + role().id());
             Tribe town = town();
             if (town != null) text = com.mechanical.people.NpcTalk.join(com.mechanical.people.NpcTalk.mood("town", town.reputation(sp)), text);
             getNavigation().stop();
             getLookControl().setLookAt(sp);
-            com.mechanical.people.TribeDialog.open(sp, this, text, 0);
+            com.mechanical.people.TribeDialog.open(sp, this, text, drover && (town == null || town.reputation(sp) >= 0) ? com.mechanical.people.TribeDialog.BUY : 0);
             playSound(SoundEvents.VILLAGER_AMBIENT, 1.0F, 1.0F);
         }
         return InteractionResult.SUCCESS;

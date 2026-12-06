@@ -67,6 +67,8 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             // -Ptests=mechanical:capital* runs only the matching tests (vanilla's --tests selector)
             if (project.hasProperty('tests')) programArguments.addAll('--tests', project.property('tests').toString())
+            // -PgameDir=<dir> runs the tests away from run/ (its mods folder may hold client mods that crash a test server)
+            if (project.hasProperty('gameDir')) gameDirectory = file(project.property('gameDir').toString())
         }
 
         data {

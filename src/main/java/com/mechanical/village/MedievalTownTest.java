@@ -90,7 +90,24 @@ public final class MedievalTownTest {
         check(h, Towns.tribeAt(h.getLevel(), mid.offset(400, 0, 400)) == null, "a town found where none stands");
         mayorQuests(h, town);
         houses(h);
+        drover(h);
         h.succeed();
+    }
+
+    /** The drover: nothing for a poor man, an animal beside the buyer for gold, with change; the mayor's exchange keeps the coins' rates. */
+    private static void drover(GameTestHelper h) {
+        var p = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        p.snapTo(h.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 1, 3.5)));
+        TownWorker w = h.spawn(TownFolk.WORKER.get(), new BlockPos(2, 1, 2));
+        w.setup(TownWorker.Role.DROVER, w.blockPosition(), w.blockPosition(), w.blockPosition(), List.of(), List.of());
+        TownWorker.Stock stock = w.stock();
+        var box = new net.minecraft.world.phys.AABB(p.blockPosition()).inflate(1);
+        check(h, !w.sell(p) && h.getLevel().getEntities(stock.type(), box, e -> true).isEmpty(), "the drover gave an animal away");
+        p.getInventory().add(new net.minecraft.world.item.ItemStack(com.mechanical.Coins.GOLD_COIN.get(), stock.gold() + 1));
+        check(h, w.sell(p) && h.getLevel().getEntities(stock.type(), box, e -> true).size() == 1, "no animal beside the buyer");
+        check(h, com.mechanical.Coins.worth(p) == com.mechanical.Coins.GOLD, "the price is " + stock.gold() + " gold, left: " + com.mechanical.Coins.worth(p));
+        var offers = h.spawn(TownFolk.MAYOR.get(), new BlockPos(4, 1, 2)).getOffers();
+        check(h, offers.size() == 4 && offers.stream().allMatch(o -> !o.isOutOfStock()), "the mayor changes coins four ways");
     }
 
     /** The mayor's line: bread first, partial hand-ins add up, the tabard comes with the third, the last waits for friends. */

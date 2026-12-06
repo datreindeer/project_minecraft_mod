@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/town_mayor",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:gold_coin"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.town_exchange.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.town_exchange.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

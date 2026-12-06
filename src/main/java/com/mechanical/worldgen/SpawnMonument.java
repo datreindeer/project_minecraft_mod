@@ -101,6 +101,7 @@ public final class SpawnMonument {
     public static void init(IEventBus modEventBus) {
         com.mechanical.people.SpawnSpiritTest.init(modEventBus);
         com.mechanical.people.SpawnIntro.init();
+        SpawnPoints.init();
         com.mechanical.people.SpawnIntroTest.init(modEventBus);
     }
 

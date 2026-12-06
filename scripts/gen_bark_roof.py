@@ -27,6 +27,7 @@ CW = {"north": "east", "east": "south", "south": "west", "west": "north"}
 CCW = {v: k for k, v in CW.items()}
 STRIPS = 8  # strips per half of an outer corner
 R2 = math.sqrt(2)
+PAD = 0.06
 
 
 def w(path, obj):
@@ -58,7 +59,7 @@ EDGE = {"texture": "#top", "uv": [0, 0, 16, 1]}
 def north_strip(x0, x1, za, zb):
     """Part of the slope y = 16 - z (high north) over x0..x1, z za..zb: a 1 px plate tipped 45 degrees about x."""
     zc = (za + zb) / 2
-    yc, half = 16 - zc, (zb - za) * R2 / 2
+    yc, half = 16 - zc, (zb - za + PAD) * R2 / 2  # PAD: plates overlap where they meet, no sky hairlines
     return {"from": [r(x0), r(yc - 0.5), r(zc - half)], "to": [r(x1), r(yc + 0.5), r(zc + half)],
             "rotation": {"origin": [8, r(yc), r(zc)], "axis": "x", "angle": 45},
             "faces": {"up": {"texture": "#top", "uv": [r(x0), r(za), r(x1), r(zb)]},
@@ -69,7 +70,7 @@ def north_strip(x0, x1, za, zb):
 def west_strip(z0, z1, xa, xb):
     """Part of the slope y = 16 - x (high west) over z0..z1, x xa..xb: tipped -45 degrees about z, shingle rows along z."""
     xc = (xa + xb) / 2
-    yc, half = 16 - xc, (xb - xa) * R2 / 2
+    yc, half = 16 - xc, (xb - xa + PAD) * R2 / 2
     uv = [r(16 - z1), r(xa), r(16 - z0), r(xb)]
     return {"from": [r(xc - half), r(yc - 0.5), r(z0)], "to": [r(xc + half), r(yc + 0.5), r(z1)],
             "rotation": {"origin": [r(xc), r(yc), 8], "axis": "z", "angle": -45},
@@ -78,14 +79,14 @@ def west_strip(z0, z1, xa, xb):
 
 
 def full_north():
-    return {"from": [0, 7.5, 0], "to": [16, 8.5, 16], "rotation": {"origin": [8, 8, 8], "axis": "x", "angle": 45, "rescale": True},
+    return {"from": [0, 7.5, -0.03], "to": [16, 8.5, 16.03], "rotation": {"origin": [8, 8, 8], "axis": "x", "angle": 45, "rescale": True},
             "faces": {"up": {"texture": "#top", "uv": [0, 0, 16, 16]}, "down": {"texture": "#under", "uv": [0, 0, 16, 16]},
                       "east": EDGE, "west": EDGE}}
 
 
 def full_east():
     """The slope y = x (high east), shingle rows along z, their lower edges toward the west."""
-    return {"from": [0, 7.5, 0], "to": [16, 8.5, 16], "rotation": {"origin": [8, 8, 8], "axis": "z", "angle": 45, "rescale": True},
+    return {"from": [-0.03, 7.5, 0], "to": [16.03, 8.5, 16], "rotation": {"origin": [8, 8, 8], "axis": "z", "angle": 45, "rescale": True},
             "faces": {"up": {"texture": "#top", "uv": [0, 0, 16, 16], "rotation": 90}, "down": {"texture": "#under", "uv": [0, 0, 16, 16], "rotation": 90},
                       "north": EDGE, "south": EDGE}}
 

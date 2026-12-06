@@ -234,8 +234,18 @@ public final class MapNetwork {
         for (BlockPos stone : Waystones.all(level, x, z, AMULET_REACH))
             if (known.stream().noneMatch(k -> Math.abs(k[0] - stone.getX()) < 24 && Math.abs(k[1] - stone.getZ()) < 24))
                 marks.add(mark("waystone", stone));
-        for (BlockPos stone : CorruptWaystones.all(level, x, z, AMULET_REACH)) marks.add(mark("corrupt_waystone", stone));
+        for (BlockPos stone : CorruptWaystones.all(level, x, z, AMULET_REACH))
+            if (!hasMark(marks, "corrupt_waystone", stone)) marks.add(mark("corrupt_waystone", stone));
         return o.toString();
+    }
+
+    /** Landmarks marks the stone's chunk centre column, so match within a chunk. */
+    private static boolean hasMark(JsonArray marks, String kind, BlockPos at) {
+        for (JsonElement e : marks) {
+            JsonObject m = e.getAsJsonObject();
+            if (m.get("kind").getAsString().equals(kind) && Math.abs(m.get("x").getAsInt() - at.getX()) < 16 && Math.abs(m.get("z").getAsInt() - at.getZ()) < 16) return true;
+        }
+        return false;
     }
 
     private static JsonObject mark(String kind, BlockPos at) {

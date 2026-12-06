@@ -8,6 +8,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.mechanical.Mechanical;
 import com.mechanical.worldgen.AncientOakStructure;
+import com.mechanical.worldgen.CorruptWaystones;
 import com.mechanical.worldgen.TribeVillageStructure;
 import com.mechanical.worldgen.Waystones;
 import com.mojang.serialization.Codec;
@@ -48,6 +49,8 @@ public final class Landmarks extends SavedData {
     private static final ConcurrentLinkedQueue<Mark> FOUND = new ConcurrentLinkedQueue<>();
     /** Loaded chunks to check for a waystone end, on the tick (the stone has to be looked for in the world). */
     private static final ConcurrentLinkedQueue<ChunkPos> CHECK = new ConcurrentLinkedQueue<>();
+
+    private static final ConcurrentLinkedQueue<ChunkPos> CORRUPT = new ConcurrentLinkedQueue<>();
 
     private final Set<Mark> marks;
 
@@ -92,6 +95,7 @@ public final class Landmarks extends SavedData {
                 }
             });
             CHECK.add(event.getChunk().getPos());
+            CORRUPT.add(event.getChunk().getPos());
         });
     }
 
@@ -106,6 +110,11 @@ public final class Landmarks extends SavedData {
                 if (!level.hasChunk(p.x(), p.z()) || Waystones.partner(level, p.x(), p.z()) == null) continue;
                 BlockPos stone = Waystones.findStone(level, p.getMiddleBlockX(), p.getMiddleBlockZ());
                 if (stone != null) add(level, "waystone", stone.getX(), stone.getZ());
+            }
+            // a corrupt stone: marked when the chunk it stands in loads, like the rest (the map shows it once the place is explored)
+            for (int i = 0; i < 64 && (p = CORRUPT.poll()) != null; i++) {
+                for (BlockPos s : CorruptWaystones.all(level, p.getMiddleBlockX(), p.getMiddleBlockZ(), 0))
+                    if (s.getX() >> 4 == p.x() && s.getZ() >> 4 == p.z()) add(level, "corrupt_waystone", s.getX(), s.getZ());
             }
         });
     }

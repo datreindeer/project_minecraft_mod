@@ -699,21 +699,17 @@ public final class TribeVillageStructure extends Structure {
             if (cold) {
                 turf(m.above(4 + up));
                 put(m.above(4 + up), stripped); // the smoke hole's frame
-            } else if (metal && tribe.temperament != Tribe.Temperament.RAIDERS) {
-                put(m.above(5), Blocks.HAY_BLOCK.defaultBlockState());
-            } else if (metal) {
-                put(m.above(5), log);
-                put(m.above(6), fence);
             } else {
-                switch (tribe.temperament) {
-                    case PEACEFUL, TOWN -> put(m.above(4), Blocks.MOSS_BLOCK.defaultBlockState());
-                    case WARY -> put(m.above(4), Blocks.GRASS_BLOCK.defaultBlockState());
-                    case TRADERS -> put(m.above(4), Blocks.WOOL.pick(hide).defaultBlockState());
-                    case RAIDERS -> {
-                        put(m.above(4), log);
-                        put(m.above(5), fence);
-                    }
-                }
+                // the cap sits on the peak (the top ring's slopes end at 5 + up), not in it: a block in the peak hung below the roof inside
+                int top = 5 + up;
+                if (tribe.temperament == Tribe.Temperament.RAIDERS) {
+                    put(m.above(top), log);
+                    put(m.above(top + 1), fence);
+                } else put(m.above(top), metal ? Blocks.HAY_BLOCK.defaultBlockState() : switch (tribe.temperament) {
+                    case WARY -> Blocks.GRASS_BLOCK.defaultBlockState();
+                    case TRADERS -> Blocks.WOOL.pick(hide).defaultBlockState();
+                    default -> Blocks.MOSS_BLOCK.defaultBlockState();
+                });
             }
             put(m, Blocks.CARPET.pick(hide == DyeColor.BROWN ? DyeColor.WHITE : DyeColor.BROWN).defaultBlockState());
             BlockPos back = m.relative(front, -1).relative(front.getClockWise());

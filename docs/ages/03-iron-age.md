@@ -887,7 +887,15 @@ Jeweler's Bench, där spelaren själv fattar stenar.
 
 Allt är varor mot mynt som hos de andra yrkena (1 Silver = 10 Copper, 1 Gold = 10 Silver). Nivå 1–4 har tre byten var, och
 varje villager får två av dem (två bagare säljer inte exakt samma sak); mästaren (nivå 5) visar hela sitt särskilda lager.
-Bara Moneychanger växlar mynt mot mynt, och det kostar: 12 Copper för en Silver, en Silver tillbaka ger 9 Copper (12 Silver
+**Borgmästaren** (sedan v0.361.0) växlar mynt utan avgift i varje stad, knappen Trade i hans samtal: 10 Copper Coin → 1 Silver Coin,
+10 Silver Coin → 1 Gold Coin, och tillbaka (1 Gold → 10 Silver, 1 Silver → 10 Copper). Advancement: *Small Change*.
+
+**Drover** (sedan v0.361.0): en stadsarbetare per stad som säljer tamdjur, **ett slag per stad** (bestäms av staden och ändras aldrig):
+Chicken 1 Gold Coin, Pig 2, Sheep 2, Cow 3. Knappen Buy i hans samtal; djuret ställs bredvid köparen och försvinner aldrig.
+Städer som ogillar dig säljer inget. Det är enda sättet att få tamdjur: hagen med fyra gratisdjur vid byklockan är borttagen
+(`VillageAnimals.java` raderad). Advancement: *Bought on the Hoof*. Kod: `village/TownWorker.java` (Role.DROVER), `village/TownMayor.java`.
+
+Moneychanger växlar också mynt mot mynt, men det kostar: 12 Copper för en Silver, en Silver tillbaka ger 9 Copper (12 Silver
 för en Gold, en Gold ger 9 Silver).
 
 | Yrke | Nivå 1 | Nivå 2 | Nivå 3 | Nivå 4 | Nivå 5 (mästare) |

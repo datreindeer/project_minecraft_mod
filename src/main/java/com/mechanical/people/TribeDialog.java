@@ -33,10 +33,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class TribeDialog {
     /** Button bits. Farewell is always there. */
-    public static final int TRADE = 1, YES_NO = 2, ROAD = 4, UPGRADE = 8, QUEST = 16, HIRE = 32, PAY = 64, HOME = 128, TELEPORT = 256, GUILD = 512, JOIN = 1024;
+    public static final int TRADE = 1, YES_NO = 2, ROAD = 4, UPGRADE = 8, QUEST = 16, HIRE = 32, PAY = 64, HOME = 128, TELEPORT = 256, GUILD = 512, JOIN = 1024, BUY = 2048;
     /** Answers. */
     public static final int CHOOSE_TRADE = 0, CHOOSE_YES = 1, CHOOSE_NO = 2, CHOOSE_ROAD = 3, CHOOSE_UPGRADE = 4,
-            CHOOSE_QUEST = 5, CHOOSE_HIRE = 6, CHOOSE_PAY = 7, CHOOSE_HOME = 8, CHOOSE_TELEPORT = 9, CHOOSE_GUILD = 10, CHOOSE_JOIN = 11;
+            CHOOSE_QUEST = 5, CHOOSE_HIRE = 6, CHOOSE_PAY = 7, CHOOSE_HOME = 8, CHOOSE_TELEPORT = 9, CHOOSE_GUILD = 10, CHOOSE_JOIN = 11, CHOOSE_BUY = 12;
     static final double REACH = 10;
 
     /** Someone whose talk screen has buttons: what a click on one does (only offered ones get here). */
@@ -129,6 +129,7 @@ public final class TribeDialog {
             case CHOOSE_TELEPORT -> (o.buttons() & TELEPORT) != 0;
             case CHOOSE_GUILD -> (o.buttons() & GUILD) != 0;
             case CHOOSE_JOIN -> (o.buttons() & JOIN) != 0;
+            case CHOOSE_BUY -> (o.buttons() & BUY) != 0;
             default -> false;
         };
     }

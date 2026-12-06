@@ -388,7 +388,8 @@ public final class MedievalTownStructure extends Structure {
             BlockPos storeAt = gate.offset(store), out = gate.offset(town.outsideGate());
             List<BlockPos> lamps = town.lamps().stream().map(gate::offset).toList(), beat = town.beat().stream().map(gate::offset).toList();
             List<com.mechanical.village.TownWorker.Role> roles = new ArrayList<>(List.of(com.mechanical.village.TownWorker.Role.WOODCUTTER,
-                    com.mechanical.village.TownWorker.Role.MINER, com.mechanical.village.TownWorker.Role.LAMPLIGHTER, com.mechanical.village.TownWorker.Role.SWEEPER));
+                    com.mechanical.village.TownWorker.Role.MINER, com.mechanical.village.TownWorker.Role.LAMPLIGHTER, com.mechanical.village.TownWorker.Role.SWEEPER,
+                    com.mechanical.village.TownWorker.Role.DROVER)); // one drover to a town: the only way to farm animals
             if (size > 0) roles.add(com.mechanical.village.TownWorker.Role.MESSENGER);
             if (size > 1) roles.add(com.mechanical.village.TownWorker.Role.WOODCUTTER);
             for (var role : roles) {
