@@ -133,6 +133,20 @@ stroke(river, 46, K["water"], kd); kd.polygon(pts(BASIN), fill=K["water"])
 RIVW = KND.point(lambda v: 255 if v == K["water"] else 0)                         # the river's water, before streets cross it
 RIVQ = KND.point(lambda v: 255 if v in (K["water"], K["quay"]) else 0)           # and its quays
 
+# the harbour's quay terrace, 4 over the river round the basin, where the land was at the river's level (the north-west
+# shore is on the +6 terrace already); the water, the piers and the river's own quays stay down. Its edge keeps a house row
+# off the streets round it (houses at +0 face them, their backs to the quay wall) and is crossed square by the east street,
+# the street south-east and two ramps (below), so the ways up are laid there.
+QUAY_LEVEL = 4
+TERRACE = [(40, 180), (75, 305), (160, 322), (230, 362), (295, 390), (330, 393), (345, 380), (420, 372), (430, 335), (497, 373),
+           (530, 385), (600, 300), (600, 150), (520, 133), (470, 122), (410, 94), (370, 62), (200, 60)]
+tm = Image.new("L", (W, H), 0)
+ImageDraw.Draw(tm).polygon(pts(TERRACE), fill=255)
+tm = ImageChops.multiply(ImageChops.multiply(tm, wmask), LEV.point(lambda v: 255 if v == 0 else 0))
+tm = ImageChops.subtract(tm, RIVQ)
+img.paste((182, 166, 134), (0, 0), tm)
+LEV.paste(QUAY_LEVEL, (0, 0), tm)
+
 occ = Image.new("L", (W, H), 0)          # where no ordinary house may stand
 od = ImageDraw.Draw(occ)
 stroke(river, 70, 255, od)
@@ -173,6 +187,8 @@ for c, w in [
     ([(-340, 385), (-230, 455), (0, 440)], 6),
     ([(-30, 300), (100, 325), (230, 385), (295, 412), *crossing(365, 415, 11), (440, 385), (500, 300)], 7),
     ([(430, -150), (425, -30), (450, 80), (495, 190), (500, 300), (550, 300)], 6),
+    ([(350, 50), (352, 100), (355, 138)], 10),     # ramps up onto the harbour's quay: from the main street to the north-east quay
+    ([(228, 384), (240, 350), (253, 320)], 10),    # and from the street south-west to the west quay
     ([(-480, -330), (-470, -220), (-400, -105)], 6)]:
     road(c, w)
 # craft streets of the shop district
@@ -375,7 +391,7 @@ NOBLE = [(-600, -380), (-430, -570), (-420, -290), (-370, -240), (-225, -225), (
 SCHOLAR = [(-45, -560), (150, -535), (215, -300), (150, -75), (-155, -70), (-150, -230), (-40, -300)]
 CRAFT = [(205, -185), (560, -140), (575, 95), (220, 75)]
 EAST = [(270, -540), (580, -290), (550, -160), (260, -190)]
-HARBOUR = [(80, 195), (180, 235), (330, 400), (230, 420), (80, 300)]
+HARBOUR = [(40, 175), (200, 75), (470, 110), (600, 140), (600, 390), (330, 420), (230, 420), (70, 320)]   # the whole basin's rim
 SLUM = [(40, 340), (200, 380), (350, 470), (350, 530), (180, 545), (30, 540)]
 QUARTERS = [  # polygon, count, size range, roof colours, spacing
     (NOBLE, 70, (20, 32), [(236, 232, 222), (222, 216, 204), (128, 146, 176)], 7),
@@ -498,7 +514,7 @@ for n, s in enumerate(LEG, 1):
 y += 26
 line("Nivåer (block över floden)", font(32, True), 52)
 for col, s in [((232, 224, 204), "+46  inre borggården"), ((220, 210, 188), "+36  yttre borggården"), ((190, 178, 190), "+30  magikullen"),
-               ((211, 199, 170), "+24  adeln, katedralen"), ((198, 184, 152), "+14  gillen, bibliotek"), ((186, 171, 138), "+6    handel och bostäder"), ((176, 160, 128), "+0    hamnen och slummen")]:
+               ((211, 199, 170), "+24  adeln, katedralen"), ((198, 184, 152), "+14  gillen, bibliotek"), ((186, 171, 138), "+6    handel och bostäder"), ((182, 166, 134), "+4    hamnens kaj"), ((176, 160, 128), "+0    slummen, vid floden")]:
     d.rectangle([W + 40, y, W + 94, y + 34], fill=col, outline=ink, width=2); line(s, font(27), 44, 112)
 y += 14
 for k in range(5): d.line([(W + 40 + k * 14, y + 18), (W + 48 + k * 14, y + 18)], fill=SEW, width=6)
@@ -507,8 +523,8 @@ out.save("docs/concept/capital_map_v2.png")
 print(out.size, "area", round(area), "side", round(area ** .5), "span", span, "wall", round(length))
 
 # ---------------------------------------------------------------- the plan the game builds from
-for name, poly in reversed([("castle", CASTLE), ("magic", ring(-470, 8, 88, 82)), ("noble", NOBLE), ("scholar", SCHOLAR),
-                            ("craft", CRAFT), ("east", EAST), ("harbour", HARBOUR), ("slum", SLUM)]):   # first listed wins
+for name, poly in reversed([("castle", CASTLE), ("magic", ring(-470, 8, 88, 82)), ("harbour", HARBOUR), ("noble", NOBLE), ("scholar", SCHOLAR),
+                            ("craft", CRAFT), ("east", EAST), ("slum", SLUM)]):   # first listed wins
     m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).polygon(pts(poly), fill=255)
     DST.paste(DISTRICTS.index(name), (0, 0), ImageChops.multiply(m, wmask))
 PAD = 24   # the towers and the wall's foot stand outside the line
@@ -517,6 +533,10 @@ bx1, bz1 = max(x for x, _ in WALL) + PAD, max(y for _, y in WALL) + PAD
 box_px = (*map(int, p(bx0, bz0)), *map(int, p(bx1, bz1)))
 size = (bx1 - bx0, bz1 - bz0)
 KND = Image.composite(KND, Image.new("L", (W, H), 0), wmask)   # the city's ground ends at the wall line
+# squares drawn out over the basin's edge (the travel dock's well) are the quay's, all of them up on it
+sq = Image.new("L", (W, H), 0); ImageDraw.Draw(sq).polygon(pts(TERRACE), fill=255)
+sq = ImageChops.multiply(ImageChops.multiply(sq, KND.point(lambda v: 255 if v == K["square"] else 0)), LEV.point(lambda v: 255 if v == 0 else 0))
+LEV.paste(QUAY_LEVEL, (0, 0), sq)
 lay = [l.crop(box_px).resize(size, Image.NEAREST) for l in (LEV, KND, DST)]   # NEAREST at half takes each block's second pixel
 outside = lay[1].point(lambda v: 255 if v == 0 else 0)
 lay[0].paste(255, (0, 0), outside); lay[2].paste(0, (0, 0), outside)
@@ -529,7 +549,7 @@ json.dump({
     "wall": [list(q) for q in WALL],
     "gates": [{"name": n, "x": x, "z": y, "at": widx[(x, y)]} for n, (x, y) in GATES.items()],
     "water_gates": [[widx[a], widx[b]] for a, b in WATER],
-    "levels": sorted({h for h, _, _ in LEVELS} | {0}),
+    "levels": sorted({h for h, _, _ in LEVELS} | {0, QUAY_LEVEL}),
     "kinds": KINDS, "districts": DISTRICTS,
     "landmarks": [{"n": n, "name": LEG[n - 1], "x": round(x), "z": round(y)} for x, y, n in labels],
 }, open("src/main/resources/data/mechanical/capital/plan.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

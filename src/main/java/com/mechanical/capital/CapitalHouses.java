@@ -96,6 +96,8 @@ final class CapitalHouses {
     private final byte[] port;
     /** How far in from the harbour's quay the land is the port's: stores, halls, sheds and workshops, nobody living there. */
     private static final int PORT = 40;
+    /** The harbour's quay terrace's height over the river (scripts/gen_capital_map.py): its working quay is on it. */
+    private static final int QUAY_LEVEL = 4;
     /** How far the harbour's quay runs in from the water. */
     private static final int QUAY_WIDTH = 9;
     /** Houses by 16-block plan cell their footprint or overhang reaches. */
@@ -471,7 +473,7 @@ final class CapitalHouses {
                 if (m < 0 || m >= n || d[m] <= d[k] + 1) continue;
                 int mx = PLAN.x0 + m % w, mz = PLAN.z0 + m / w, kind = PLAN.kind(mx, mz), pd = PLAN.plotDistrict(mx, mz);
                 boolean harbour = "harbour".equals(PLAN.districtName(mx, mz)) || pd >= 0 && "harbour".equals(PLAN.districts.get(pd));
-                if ((kind != GROUND && kind != BUILDING) || reserved[m] || !harbour || PLAN.level(mx, mz) != 0) continue;
+                if ((kind != GROUND && kind != BUILDING) || reserved[m] || !harbour || PLAN.level(mx, mz) != QUAY_LEVEL) continue;
                 d[m] = (byte) (d[k] + 1);
                 out[m] = true;
                 queue[tail++] = m;

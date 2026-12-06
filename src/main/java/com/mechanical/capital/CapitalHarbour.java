@@ -21,9 +21,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * timber jib cranes over the water with a load on the hook, and stacks of cargo with walks between. Found once from the
  * plan, each chunk writes its own blocks ({@link #shape}), like the houses.
  * <p>
- * A pier runs along its own axis (from its cells' spread): a plank deck level with the quays, edge beams along it, a post
- * every 4 blocks down each edge to the bed, standing a block over the deck as a bollard, a cross beam under the deck at each
- * pair of posts, lanterns on the posts at its head, a crane on a long pier's head and some cargo on its deck.
+ * A pier runs straight along the nearer of x and z from its cells' spread, built by {@link CapitalPier} from its first
+ * wet block out (its stair up to a raised quay at the root), a crane on a long pier's head.
  */
 final class CapitalHarbour {
     private static final CapitalPlan PLAN = CapitalPlan.PLAN;
@@ -52,16 +51,11 @@ final class CapitalHarbour {
 
     private final List<Pier> piers = new ArrayList<>();
     private final Map<Long, Integer> pierAt = new HashMap<>();
+    /** Each pier's blocks (CapitalPier) by plan column: height over the river's surface, state. */
+    private final Map<Long, List<Object[]>> pierBlocks = new HashMap<>();
     final List<Crane> cranes = new ArrayList<>();
     private final List<Cargo> cargo = new ArrayList<>();
     private final java.util.Set<Long> bollards = new java.util.HashSet<>();
-    /** Each pier's posts (one block each, every 4 steps down both edges) and the blocks of the cross beams under its deck. */
-    private final java.util.Set<Long> pierPosts = new java.util.HashSet<>(), pierBeams = new java.util.HashSet<>();
-    /** The ships moored at the piers: their blocks by plan position (x, z) and height over the river's surface. */
-    final List<Ship> ships = new ArrayList<>();
-
-    /** A ship's blocks: plan x, z, height over base, state; and its plan box. */
-    record Ship(List<int[]> pos, List<BlockState> states, int x0, int z0, int x1, int z1) {}
 
     private static long key(int x, int z) {
         return (long) x << 32 ^ (z & 0xffffffffL);
@@ -125,54 +119,8 @@ final class CapitalHarbour {
             Direction d = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? Direction.EAST : Direction.WEST) : dz > 0 ? Direction.SOUTH : Direction.NORTH;
             cranes.add(new Crane(x, z, d, 8, true));
         }
-        for (Pier p : piers) if (p.t1() - p.t0() >= 14) moor(p);
-        com.mechanical.Mechanical.LOGGER.info("The Capital's harbour: {} piers, {} ships, {} cranes, {} cargo stacks, {} bollards", piers.size(), ships.size(),
+        com.mechanical.Mechanical.LOGGER.info("The Capital's harbour: {} piers, {} cranes, {} cargo stacks, {} bollards", piers.size(),
                 cranes.size(), cargo.size(), bollards.size());
-    }
-
-    /**
-     * A ship moored along pier p, on the side with open water: a cog of 20 to 26 blocks, its keel along the pier's main
-     * axis, a gangplank to the deck. Left out where its hull would not lie in open water.
-     */
-    private void moor(Pier p) {
-        Direction.Axis ax = p.axis();
-        int len = 20 + (int) (CapitalRelief.hash((int) p.ox(), (int) p.oz()) * 7), beam = 7;
-        double tm = (p.t0() + p.t1()) / 2 + (p.head() > 0 ? 2 : -2);
-        int cx = (int) Math.round(p.ox() + p.ux() * tm), cz = (int) Math.round(p.oz() + p.uz() * tm);
-        for (int side : new int[] {1, -1}) {
-            // the ship's middle line: off the pier's edge by its half beam and a block of water
-            int off = (int) Math.ceil(p.half()) + beam / 2 + 2;
-            int sx = ax == Direction.Axis.X ? cx : cx + side * off, sz = ax == Direction.Axis.X ? cz + side * off : cz;
-            Ship sh = ship(sx, sz, ax, len, beam, side, (long) (p.ox() * 31 + p.oz()));
-            if (sh != null) {
-                ships.add(sh);
-                return;
-            }
-        }
-    }
-
-    /**
-     * Builds a cog centred on plan (x, z) along axis ax, its gangplank side towards -side across: a dark oak hull rounding
-     * in to a pointed bow and a square stern, a waterline strake, a planked deck with a rail, a forecastle and a stern castle
-     * with a cabin, a mast with a yard and a square sail (a red stripe down it), a crow's nest, a bowsprit, a rudder, cargo on
-     * deck, a gangplank. Null if any of it would stand on anything but open water.
-     */
-    private Ship ship(int x, int z, Direction.Axis ax, int len, int beam, int side, long seed) {
-        ShipBuilder b = new ShipBuilder(x, z, ax, len, beam, side, seed);
-        b.build();
-        for (int[] q : b.pos)
-            if (q[2] <= 1 && !water(q[0], q[1]) && !(q[3] == 1)) return null;
-        for (int[] q : b.pos) if (pierAt.containsKey(key(q[0], q[1])) && q[3] != 1) return null;
-        int x0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
-        List<int[]> pos = new ArrayList<>();
-        for (int[] q : b.pos) {
-            pos.add(new int[] {q[0], q[1], q[2]});
-            x0 = Math.min(x0, q[0]);
-            z0 = Math.min(z0, q[1]);
-            x1 = Math.max(x1, q[0]);
-            z1 = Math.max(z1, q[1]);
-        }
-        return new Ship(pos, b.states, x0, z0, x1, z1);
     }
 
     private boolean nearPier(int x, int z, int r) {
@@ -241,19 +189,35 @@ final class CapitalHarbour {
                 double rt = head > 0 ? t0 : t1;
                 int rx = (int) Math.round(mx + ux * rt), rz = (int) Math.round(mz + uz * rt), length = (int) Math.round(t1 - t0), hw = 2;
                 int id = piers.size();
-                Pier pr = new Pier(rx, rz, sx, sz, -3, length, hw, 1);
-                piers.add(pr);
+                piers.add(new Pier(rx, rz, sx, sz, -3, length, hw, 1));
                 for (int t = -3; t <= length; t++)
                     for (int c = -hw; c <= hw; c++) {
                         int px = rx + sx * t - sz * c, pz = rz + sz * t + sx * c;
-                        if (!wet(px, pz) || PLAN.kind(px, pz) == BRIDGE) continue;
-                        pierAt.put(key(px, pz), id);
-                        boolean post = Math.floorMod(t, 4) == 0;
-                        if (post && Math.abs(c) == hw) pierPosts.add(key(px, pz));
-                        else if (post) pierBeams.add(key(px, pz));
+                        if (wet(px, pz) && PLAN.kind(px, pz) != BRIDGE) pierAt.put(key(px, pz), id);
                     }
+                // a CapitalPier from the first wet block out to the head, its stair up to the quay behind it
+                int tw = -3;
+                while (tw < length && !wet(rx + sx * tw, rz + sz * tw)) tw++;
+                int quay = wet(rx + sx * (tw - 1), rz + sz * (tw - 1)) ? 0 : PLAN.level(rx + sx * (tw - 1), rz + sz * (tw - 1));
+                if (quay > CapitalPier.DECK) stairs.add(new int[] {rx + sx * tw, rz + sz * tw, sx, sz});
+                Direction fore = sx > 0 ? Direction.EAST : sx < 0 ? Direction.WEST : sz > 0 ? Direction.SOUTH : Direction.NORTH, across = fore.getClockWise();
+                net.minecraft.world.level.block.Rotation rot = switch (fore) {
+                    case SOUTH -> net.minecraft.world.level.block.Rotation.CLOCKWISE_90;
+                    case WEST -> net.minecraft.world.level.block.Rotation.CLOCKWISE_180;
+                    case NORTH -> net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90;
+                    default -> net.minecraft.world.level.block.Rotation.NONE;
+                };
+                int ox = rx + sx * tw, oz = rz + sz * tw;
+                CapitalPier.build(new CapitalPier.Spec(length - tw + 1, Math.max(quay, CapitalPier.DECK), (long) rx * 31 + rz), (t, c, y, st, g) -> {
+                    int px = ox + fore.getStepX() * t + across.getStepX() * c, pz = oz + fore.getStepZ() * t + across.getStepZ() * c;
+                    if (!wet(px, pz) || PLAN.kind(px, pz) == BRIDGE) return;
+                    pierBlocks.computeIfAbsent(key(px, pz), kk -> new ArrayList<>()).add(new Object[] {y, st.rotate(rot)});
+                });
             }
     }
+
+    /** Each pier stair's top step (plan x, z) and the pier's way out (sx, sz). */
+    final List<int[]> stairs = new ArrayList<>();
 
     static final CapitalHarbour HARBOUR = new CapitalHarbour();
 
@@ -263,8 +227,8 @@ final class CapitalHarbour {
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         for (int x = px0; x < px0 + 16; x++)
             for (int z = pz0; z < pz0 + 16; z++) {
-                Integer id = pierAt.get(key(x, z));
-                if (id != null) pier(level, piers.get(id), x, z, centre, base, p);
+                List<Object[]> col = pierBlocks.get(key(x, z));
+                if (col != null) for (Object[] b : col) set(level, p.set(centre.getX() + x, base + (int) b[0], centre.getZ() + z), (BlockState) b[1]);
                 if (bollards.contains(key(x, z)))
                     set(level, p.set(centre.getX() + x, base + PLAN.level(x, z) + 1, centre.getZ() + z), s(Blocks.POLISHED_DEEPSLATE_WALL));
             }
@@ -285,14 +249,6 @@ final class CapitalHarbour {
                         set(level, p.set(centre.getX() + x, y + tall, centre.getZ() + z), s(Blocks.CARPET.pick(k.seed() % 2 == 0 ? net.minecraft.world.item.DyeColor.BROWN : net.minecraft.world.item.DyeColor.GREEN)));
                 }
         }
-        for (Ship sh : ships) {
-            if (sh.x1() < px0 || sh.x0() > px0 + 15 || sh.z1() < pz0 || sh.z0() > pz0 + 15) continue;
-            for (int i = 0; i < sh.pos().size(); i++) {
-                int[] q = sh.pos().get(i);
-                if (q[0] < px0 || q[0] > px0 + 15 || q[1] < pz0 || q[1] > pz0 + 15) continue;
-                set(level, p.set(centre.getX() + q[0], base + q[2], centre.getZ() + q[1]), sh.states().get(i));
-            }
-        }
         for (Crane k : cranes) {
             if (k.x() + 6 < px0 || k.x() - 6 > px0 + 15 || k.z() + 6 < pz0 || k.z() - 6 > pz0 + 15) continue;
             crane(level, k, c, centre, base, p);
@@ -308,36 +264,11 @@ final class CapitalHarbour {
     }
 
     /**
-     * A pier's column at plan (x, z): the deck over the water, an edge beam along it, a post at every fourth step down each
-     * edge to the bed and a block over the deck (a lantern on the head's posts), a cross beam under the deck between them.
-     */
-    private void pier(WorldGenLevel level, Pier pr, int x, int z, BlockPos centre, int base, BlockPos.MutableBlockPos p) {
-        int X = centre.getX() + x, Z = centre.getZ() + z;
-        boolean edge = false;
-        for (Direction d : Direction.Plane.HORIZONTAL) edge |= !pierAt.containsKey(key(x + d.getStepX(), z + d.getStepZ()));
-        double t = pr.t(x, z);
-        boolean post = pierPosts.contains(key(x, z)), beamRow = pierBeams.contains(key(x, z));
-        Direction.Axis along = pr.axis(), across = along == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
-        int bed = base - CapitalGround.BED;
-        if (post) {
-            for (int y = bed + 1; y <= base + 1; y++) set(level, p.set(X, y, Z), s(Blocks.SPRUCE_LOG));
-            boolean head = pr.head() > 0 ? t > pr.t1() - 5 : t < pr.t0() + 5;
-            if (head) set(level, p.set(X, base + 2, Z), s(Blocks.LANTERN));
-            return;
-        }
-        if (beamRow) set(level, p.set(X, base - 1, Z), s(Blocks.STRIPPED_SPRUCE_LOG).setValue(BlockStateProperties.AXIS, across));
-        set(level, p.set(X, base, Z), edge ? s(Blocks.STRIPPED_SPRUCE_LOG).setValue(BlockStateProperties.AXIS, along) : s(Blocks.SPRUCE_PLANKS));
-        // now and then a coil of rope, a barrel or a crate on the deck by its edge
-        double r = CapitalRelief.hash(x * 13 + 5, z * 7 - 3);
-        if (edge && r < 0.08) set(level, p.set(X, base + 1, Z), r < 0.04 ? s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP) : s(Blocks.SPRUCE_PLANKS));
-    }
-
-    /**
      * A jib crane: a stone footing, a mast of dark oak under a little roof, the jib out over the water with a brace under it
      * and a counterweight behind, a drum by the foot, a chain from the jib's end with a hook and a barrel slung on it.
      */
     private void crane(WorldGenLevel level, Crane k, ChunkPos c, BlockPos centre, int base, BlockPos.MutableBlockPos p) {
-        int y0 = k.onPier() ? base : base + PLAN.level(k.x(), k.z()); // the block it stands on
+        int y0 = k.onPier() ? base + CapitalPier.DECK : base + PLAN.level(k.x(), k.z()); // the block it stands on
         Direction d = k.dir();
         List<Object[]> blocks = new ArrayList<>();
         if (!k.onPier())
@@ -363,136 +294,6 @@ final class CapitalHarbour {
             int X = centre.getX() + k.x() + (int) b[0], Z = centre.getZ() + k.z() + (int) b[1];
             if (X < c.getMinBlockX() || X > c.getMaxBlockX() || Z < c.getMinBlockZ() || Z > c.getMaxBlockZ()) continue;
             set(level, p.set(X, y0 + (int) b[2], Z), (BlockState) b[3]);
-        }
-    }
-
-    /** Lays out a cog's blocks in plan space: x, z, height over base (the river's surface is at -1), and whether it is the gangplank. */
-    private static final class ShipBuilder {
-        final int x, z, len, beam, side;
-        final Direction.Axis ax;
-        final java.util.Random r;
-        final List<int[]> pos = new ArrayList<>();
-        final List<BlockState> states = new ArrayList<>();
-        private final Map<Long, Integer> at = new HashMap<>();
-
-        ShipBuilder(int x, int z, Direction.Axis ax, int len, int beam, int side, long seed) {
-            this.x = x;
-            this.z = z;
-            this.ax = ax;
-            this.len = len;
-            this.beam = beam;
-            this.side = side;
-            r = new java.util.Random(seed);
-        }
-
-        /** The direction along the keel towards the bow, and across towards the pier. */
-        Direction fore() {
-            return ax == Direction.Axis.X ? Direction.EAST : Direction.SOUTH;
-        }
-
-        Direction toPier() {
-            return ax == Direction.Axis.X ? (side > 0 ? Direction.NORTH : Direction.SOUTH) : side > 0 ? Direction.WEST : Direction.EAST;
-        }
-
-        /** Puts s at t along (0 the stern, len-1 the bow), c across (+ towards the pier), y over base; gang marks the gangplank. */
-        void put(int t, int c, int y, BlockState s, boolean gang) {
-            int tt = t - len / 2;
-            Direction f = fore(), p = toPier();
-            int px = x + f.getStepX() * tt + p.getStepX() * c, pz = z + f.getStepZ() * tt + p.getStepZ() * c;
-            long k = ((long) px << 40) ^ ((long) (pz & 0xfffff) << 16) ^ (y & 0xffff);
-            Integer i = at.get(k);
-            if (i != null) {
-                states.set(i, s);
-                return;
-            }
-            at.put(k, pos.size());
-            pos.add(new int[] {px, pz, y, gang ? 1 : 0});
-            states.add(s);
-        }
-
-        void put(int t, int c, int y, BlockState s) {
-            put(t, c, y, s, false);
-        }
-
-        /** The hull's half width at t: full amidships, drawn in to a point at the bow, a little at the stern. */
-        int half(int t) {
-            int h = beam / 2;
-            int fromBow = len - 1 - t;
-            if (fromBow < 5) return Math.max(0, h - (5 - fromBow) * h / 5 - (fromBow == 0 ? 1 : 0));
-            if (t < 2) return h - 1;
-            return h;
-        }
-
-        void build() {
-            BlockState hull = s(Blocks.DARK_OAK_PLANKS), strake = s(Blocks.STRIPPED_DARK_OAK_LOG).setValue(BlockStateProperties.AXIS, ax);
-            BlockState deck = s(Blocks.SPRUCE_PLANKS), air = s(Blocks.AIR);
-            int keel = -4, deckY = 1, stern = 5, fore = 4;
-            for (int t = 0; t < len; t++) {
-                int h = half(t);
-                boolean sternCastle = t < stern, foreCastle = t >= len - fore;
-                int top = deckY + (sternCastle ? 3 : foreCastle ? 2 : 0);
-                for (int c = -h; c <= h; c++) {
-                    int bottom = keel + Math.max(0, Math.abs(c) - 1); // the hull rounds up from the keel
-                    boolean shell = Math.abs(c) == h;
-                    for (int y = bottom; y <= top; y++) {
-                        boolean outer = shell || y == bottom || t == 0 || t == len - 1;
-                        if (y == deckY && !outer) put(t, c, y, deck);
-                        else if (y == top && (sternCastle || foreCastle) && !outer) put(t, c, y, deck);
-                        else if (outer) put(t, c, y, y == -1 ? strake : hull);
-                        else put(t, c, y, air); // dry inside the hull
-                    }
-                    // the rail round the deck and the castles
-                    if (shell || t == 0 || t == len - 1) put(t, c, top + 1, s(Blocks.DARK_OAK_FENCE));
-                }
-            }
-            // the stern castle's cabin: walls, a door forward, windows aft
-            int h = beam / 2 - 1;
-            for (int t = 0; t < stern; t++)
-                for (int c = -h; c <= h; c++)
-                    for (int y = deckY + 1; y <= deckY + 2; y++) {
-                        boolean wall = t == 0 || t == stern - 1 || Math.abs(c) == h;
-                        if (!wall) continue;
-                        boolean door = t == stern - 1 && c == 0;
-                        boolean window = t == 0 && Math.abs(c) <= 1 && y == deckY + 2;
-                        put(t, c, y, door ? (y == deckY + 1 ? s(Blocks.SPRUCE_DOOR).setValue(BlockStateProperties.HORIZONTAL_FACING, fore().getOpposite())
-                                : s(Blocks.SPRUCE_DOOR).setValue(BlockStateProperties.HORIZONTAL_FACING, fore().getOpposite())
-                                        .setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER))
-                                : window ? s(Blocks.GLASS_PANE) : s(Blocks.SPRUCE_PLANKS));
-                    }
-            put(stern - 1, 0, deckY + 3, s(Blocks.LANTERN));
-            // the mast amidships, a yard and a square sail, a crow's nest
-            int mt = len / 2, mastTop = deckY + 15;
-            for (int y = deckY + 1; y <= mastTop; y++) put(mt, 0, y, s(Blocks.SPRUCE_LOG));
-            int yard = mastTop - 2, sw = beam / 2 + 1;
-            Direction.Axis across = ax == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
-            for (int c = -sw; c <= sw; c++) if (c != 0) put(mt, c, yard, s(Blocks.SPRUCE_LOG).setValue(BlockStateProperties.AXIS, across));
-            boolean furled = r.nextInt(3) == 0;
-            for (int y = yard - 1; y >= (furled ? yard - 1 : yard - 8); y--)
-                for (int c = -sw; c <= sw; c++) {
-                    if (c == 0 && !furled) {
-                        put(mt + 1, c, y, s(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE)));
-                        continue;
-                    }
-                    put(mt + 1, c, y, Math.abs(c) <= 1 && !furled ? s(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.RED)) : s(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE)));
-                }
-            for (Direction d : Direction.Plane.HORIZONTAL) {
-                int dt = d == fore() ? 1 : d == fore().getOpposite() ? -1 : 0, dc = d == toPier() ? 1 : d == toPier().getOpposite() ? -1 : 0;
-                put(mt + dt, dc, mastTop - 5, s(Blocks.SPRUCE_TRAPDOOR).setValue(BlockStateProperties.HORIZONTAL_FACING, d).setValue(BlockStateProperties.OPEN, true));
-            }
-            // the bowsprit and the rudder
-            for (int t = 1; t <= 4; t++) put(len - 1 + t, 0, deckY + 2 + t / 2, s(Blocks.SPRUCE_LOG).setValue(BlockStateProperties.AXIS, ax));
-            for (int y = keel + 1; y <= deckY; y++) put(-1, 0, y, s(Blocks.DARK_OAK_PLANKS));
-            // cargo on deck, a hatch, a gangplank to the pier
-            for (int t = stern + 1; t < len - fore - 1; t++)
-                for (int c = -h + 1; c <= h - 1; c++) {
-                    if (t == mt || r.nextInt(4) > 0) continue;
-                    put(t, c, deckY + 1, r.nextBoolean() ? s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP) : s(Blocks.SPRUCE_PLANKS));
-                }
-            put(mt - 3, 0, deckY, s(Blocks.SPRUCE_TRAPDOOR).setValue(BlockStateProperties.HALF, Half.TOP));
-            put(mt - 3, 1, deckY, s(Blocks.SPRUCE_TRAPDOOR).setValue(BlockStateProperties.HALF, Half.TOP));
-            for (int c = beam / 2 + 1; c <= beam / 2 + 2; c++)
-                put(mt + 3, c, deckY, s(Blocks.SPRUCE_SLAB).setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP), true);
-            put(mt + 3, beam / 2, deckY + 1, air);
         }
     }
 }

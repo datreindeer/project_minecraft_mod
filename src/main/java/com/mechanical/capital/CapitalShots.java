@@ -40,7 +40,7 @@ public final class CapitalShots {
     private static File out;
     private static final List<String> result = new ArrayList<>();
     private static ArmorStand camera;
-    private static boolean ring, mapOnly, gateOnly, quick, river, harbour, house, kit, lanes;
+    private static boolean ring, mapOnly, gateOnly, quick, river, harbour, house, kit, lanes, ship;
     private static volatile int groundCentre, cx0, cz0;
     /** name, eye, target in world coordinates; filled on the server thread once the build is done. */
     private static volatile List<Object[]> views;
@@ -93,6 +93,33 @@ public final class CapitalShots {
             {"night_kit_street", -8, 2.6, -12, 40, 6, -12},
     };
 
+    /** The ship yard (ship): name, eye, target; the water's surface 6 over the ground, the quay at x -21, the pier out east along z 0. */
+    private static final Object[][] SHIP_VIEWS = {
+            {"pier_along", -24, 11.6, 1.5, 40, 7, 0},
+            {"pier_low", 26, 6.6, -14, 26, 6, 0},
+            {"pier_head", 60, 12, 18, 36, 7, 0},
+    };
+
+    /** The ship yard: water 6 deep over the ground, a quay of ashlar 4 over it on the west, a pier out east. */
+    private static void shipYard(net.minecraft.server.level.ServerLevel level, BlockPos o) {
+        int base = 6;
+        net.minecraft.world.level.block.state.BlockState water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        net.minecraft.world.level.block.state.BlockState ashlar = CapitalBlocks.ASHLAR.get().defaultBlockState(), coping = CapitalBlocks.COPING.get().defaultBlockState();
+        for (int x = -40; x <= 120; x++)
+            for (int z = -90; z <= 60; z++) {
+                boolean quay = x <= -21;
+                for (int y = 0; y < 64; y++) {
+                    net.minecraft.world.level.block.state.BlockState b = quay ? (y < base + 4 ? ashlar : y == base + 4 ? null : air) : y < base ? water : air;
+                    BlockPos p = o.offset(x, y, z);
+                    if (b == null) b = x == -21 ? coping : CapitalBlocks.paving(CapitalBlocks.Paving.FLAG, 0, p);
+                    if (b.getBlock() instanceof CapitalBlocks.AshlarBlock) b = CapitalBlocks.AshlarBlock.at(b, p);
+                    level.setBlock(p, b, 2);
+                }
+            }
+        BlockPos b0 = o.offset(0, base, 0);
+        CapitalPier.build(new CapitalPier.Spec(64, 4, 7L), (t, c, y, st, g) -> level.setBlock(b0.offset(-20 + t, y, c), st, 2));
+    }
+
     /** Lays out the sample street of CapitalKit houses at o (front row's front at z 0, x from 0). */
     private static void kitStreet(net.minecraft.server.level.ServerLevel level, BlockPos o) {
         for (int x = -12; x <= 80; x++)
@@ -143,7 +170,8 @@ public final class CapitalShots {
                 quick |= harbour || lanes;
                 gateOnly |= quick;
                 kit = lines.size() > 1 && lines.get(1).trim().equals("kit"); // a sample street of CapitalKit houses
-                house = kit || lines.size() > 1 && lines.get(1).trim().equals("house"); // the prototype warehouse on a flat world
+                ship = lines.size() > 1 && lines.get(1).trim().equals("ship"); // a pier on a flat world's water
+                house = kit || ship || lines.size() > 1 && lines.get(1).trim().equals("house"); // the prototype warehouse on a flat world
                 river = lines.size() > 1 && lines.get(1).trim().equals("ringriver"); // the map and the water gates from the field
                 out.mkdirs();
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
@@ -229,11 +257,14 @@ public final class CapitalShots {
                     if (kit) {
                         cmd("forceload add -20 -50 110 30");
                         kitStreet(level, new BlockPos(0, ground, 0));
+                    } else if (ship) {
+                        cmd("forceload add -60 -96 130 70");
+                        shipYard(level, new BlockPos(0, ground, 0));
                     } else if (house) CapitalWarehouse.build(level, new BlockPos(0, ground, 0));
                     else CapitalWall.build(level, new BlockPos(0, ground, 0));
                     result.add("built at ground y " + ground);
                     List<Object[]> list = new ArrayList<>();
-                    if (house) for (Object[] v : kit ? KIT_VIEWS : HOUSE_VIEWS)
+                    if (house) for (Object[] v : kit ? KIT_VIEWS : ship ? SHIP_VIEWS : HOUSE_VIEWS)
                         list.add(new Object[] {v[0], new Vec3(num(v[1]), ground + num(v[2]), num(v[3])), new Vec3(num(v[4]), ground + num(v[5]), num(v[6]))});
                     else for (Object[] v : VIEWS)
                         list.add(new Object[] {v[0], new Vec3(num(v[1]), ground + num(v[2]), num(v[3]) - 6), new Vec3(num(v[4]), ground + num(v[5]), num(v[6]) - 6)});
@@ -465,13 +496,21 @@ public final class CapitalShots {
             list.add(new Object[] {"store", new Vec3(cx0 + mx + d.getStepX() * 20 + d.getClockWise().getStepX() * 9, gy + 8.6, cz0 + mz + d.getStepZ() * 20 + d.getClockWise().getStepZ() * 9),
                     new Vec3(cx0 + mx + 0.5, gy + 9, cz0 + mz + 0.5)});
         });
-        for (int i = 0; i < Math.min(2, CapitalHarbour.HARBOUR.ships.size()); i++) { // the ships at the piers, from the water off their sides
-            var sh = CapitalHarbour.HARBOUR.ships.get(i);
-            double mx = (sh.x0() + sh.x1()) / 2.0, mz = (sh.z0() + sh.z1()) / 2.0;
-            boolean alongX = sh.x1() - sh.x0() > sh.z1() - sh.z0();
-            int gy = g.ground(sh.x0(), sh.z0());
-            list.add(new Object[] {"ship_" + i, new Vec3(cx0 + mx + (alongX ? 14 : 22), gy + 6, cz0 + mz + (alongX ? 22 : 14)), new Vec3(cx0 + mx, gy + 4, cz0 + mz)});
+        // the raised quay: two piers' stairs from the deck, off to the side; the two ramps up from below; the quay wall from a pier
+        var st = CapitalHarbour.HARBOUR.stairs;
+        for (int i = 0; i < Math.min(2, st.size()); i++) {
+            int[] q = st.get(i * Math.max(1, st.size() / 2));
+            double ex = q[0] + q[2] * 9 - q[3] * 6, ez = q[1] + q[3] * 9 + q[2] * 6;
+            int qy = g.ground(q[0] - q[2], q[1] - q[3]); // the quay behind the stair (a pier's columns read as water)
+            list.add(new Object[] {"pier_stair_" + i, new Vec3(cx0 + ex + 0.5, qy - 2.2, cz0 + ez + 0.5), new Vec3(cx0 + q[0] + 0.5, qy - 2, cz0 + q[1] + 0.5)});
+            list.add(new Object[] {"pier_" + i, new Vec3(cx0 + q[0] + q[2] * 34 - q[3] * 16 + 0.5, qy + 3, cz0 + q[1] + q[3] * 34 + q[2] * 16 + 0.5),
+                    new Vec3(cx0 + q[0] + q[2] * 16 + 0.5, qy - 3, cz0 + q[1] + q[3] * 16 + 0.5)});
         }
+        int[][] ramps = {{352, 70, 4, 355, 130, 0}};
+        String[] rn = {"ramp_ne"};
+        for (int i = 0; i < ramps.length; i++)
+            list.add(new Object[] {rn[i], new Vec3(cx0 + ramps[i][0] + 0.5, g.ground(ramps[i][0], ramps[i][1]) + ramps[i][2] + 0.6, cz0 + ramps[i][1] + 0.5),
+                    new Vec3(cx0 + ramps[i][3] + 0.5, g.ground(ramps[i][3], ramps[i][4]) + ramps[i][5], cz0 + ramps[i][4] + 0.5)});
         list.addAll(plotViews(r)); // the shop district from high up and along the craft street: the city's blocks
         list.add(new Object[] {"city_over", new Vec3(cx0 - 60.5, g.ground(-60, 300) + 70, cz0 + 300.5), new Vec3(cx0 - 120.5, g.ground(-120, 120), cz0 + 120.5)});
         return list;

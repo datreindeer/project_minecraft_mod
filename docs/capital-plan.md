@@ -246,6 +246,25 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   var 4:e block med en pollare av spruce fence.
 - Distrikt med hus får inga lodestones och ingen färgad tomtmark. De andra distrikten ligger kvar som färgade tomter.
 
+## Hamnens upphöjda kaj (v0.353.0)
+- Användaren: en hamn har oftast en nivåskillnad ner till bryggorna, upp till en fast plattform där kranarna står.
+- I planen (`gen_capital_map.py`, `TERRACE`, `QUAY_LEVEL = 4`) läggs en terrass +4 runt bassängen där marken låg på flodens
+  nivå. Den nordvästra stranden ligger redan på +6. Vatten, bryggor och flodens egna kajer ligger kvar nere.
+- Kanten håller en husrad borta från huvudgatan och från gatan i sydväst. Där står husen på +0 med ryggen mot kajmuren.
+- Östra gatan och gatan i sydost ligger på kajen och korsar kanten i rät vinkel, med trappor (`CapitalWays`).
+- Två nya ramper (huvudgator, 10 breda) leder upp: från huvudgatan ned till nordöstra kajen, och från gatan i sydväst upp till
+  västra kajen.
+- Hamndistriktet omfattar nu hela bassängens rand och går före de andra distrikten. Kajbandet (9 block, inga hus) ligger på +4.
+- Bryggorna byggs av `CapitalPier`, rakt ut från första vattenblocket: 7 breda med ett T-huvud 11 brett över de sista 8 blocken.
+  Däcket ligger ett block över vattnet på pålar (par vid kanterna var 4:e block plus en i mitten), som sticker upp som pollare.
+  Under däcket ligger tvärbjälkar och kantsträvor, och plankorna har en mörk rad över varje bjälke. Lyktstolpar står var 12:e
+  block, med tunnor och rep på huvudet och en stege ned i vattnet. Vid roten har varje brygga en trappa i spruce upp till kajen:
+  det översta steget ligger i jämnhöjd med kajen och vangstyckena är av stripped spruce. På långa bryggors huvud står en kran.
+- **Skepp: inga för tillfället (användaren 2026-12-06).** De gamla koggarna (20–26 block) var "små båtar". En genererad flotta
+  (galeon, brigg, kogg, fiskebåt, roddbåt, pråm) jämfördes med handbyggda referensskepp och dög inte heller. Hamnen ligger
+  utan skepp tills vidare. Väg framåt om det tas upp igen: skepp byggda för hand i kreativt läge, sparade som strukturer och
+  placerade vid bryggorna, i stället för generator.
+
 ## Kvarteren (v0.348.0, beslut 2026-12-06)
 - Användaren: husen fick inte se "basic" ut, och staden måste kännas som en stad, inte en stor mur med några hus. Referensbilder
   (memory: capital-house-references). Ritning 2 hade 60 % öppen gräsmark och 9 % tomter. **Beslut: den öppna marken blir
