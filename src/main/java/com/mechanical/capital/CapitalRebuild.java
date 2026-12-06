@@ -132,6 +132,7 @@ final class CapitalRebuild {
             e.discard();
         CapitalPatrols.clear(level, ring.centre(), c); // the walkers, by where they began
         CapitalWorkerSpawns.clear(level, ring.centre(), c); // the workers, ditto
+        CapitalMageSpawns.clear(level, ring.centre(), c); // the Mage Guild, ditto
         CapitalCourtSpawns.clear(level, ring.centre(), c); // the court and servants, ditto
         CapitalCommonerSpawns.clear(level, ring.centre(), c); // the common folk, ditto
         ring.generate(level, c);

@@ -30,7 +30,7 @@ public final class Wizards {
     /** A town's resident Wizard: the same Wizard, drawn as a villager (TownWizard). */
     public static final DeferredHolder<EntityType<?>, EntityType<TownWizard>> TOWN_WIZARD = ENTITY_TYPES.registerEntityType(
             "town_wizard", TownWizard::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).eyeHeight(1.62F).clientTrackingRange(10));
-    /** The Guild Master of the Mage Guild (GuildMaster): spawn egg only for now; he will keep the guild hall in the capital. */
+    /** The Guild Master of the Mage Guild (GuildMaster): a spawn egg, and the one the Capital sets at its Mage Guild. */
     public static final DeferredHolder<EntityType<?>, EntityType<GuildMaster>> GUILD_MASTER = ENTITY_TYPES.registerEntityType(
             "guild_master", GuildMaster::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(10));
     public static final DeferredItem<SpawnEggItem> GUILD_MASTER_SPAWN_EGG = ITEMS.registerItem("guild_master_spawn_egg", SpawnEggItem::new,

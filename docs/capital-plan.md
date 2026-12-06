@@ -516,3 +516,14 @@ Known limits: no fingers; props are boxes; the worksite belongs to the worker (a
 | magic | 0.5 | 5 / 35 / 60 |
 
 `/capital rebuild` takes them away by the chunk they began in (`CapitalCommonerSpawns.clear`, within 20 blocks of the chunk; those standing in unloaded chunks are missed) and sets them again. Test: `capital_commoners` (`CapitalCommonerTest`: every group, harm, children smaller, ranges of random variants, stay near home).
+
+## Mage Guild
+
+The first of the guilds' people; Melee and Archery later get theirs the same way. The guild's head is the old **Guild Master** (`people.GuildMaster`, unchanged look and join-the-guild talk): the Capital sets one at the guild, and that one (`keepPost`, saved) stays on his spot, fights nothing and only /kill harms him; one from a spawn egg behaves as before. The mages (`CapitalMage`, entity `capital_mage`, one spawn egg) are placeholders that stand and work: invulnerable (only /kill), persistent, not pushed, no monster targets them, closed-doors talk (2 lines per kind).
+
+- **Kinds (`MageKind`, 13 x male/female x 5 skins):** pyromancer, cryomancer, stormcaller, geomancer, illusionist, enchanter (also does the rune work), alchemist, healer, summoner, diviner, archivist, apprentice, warden. Variant (synced int) = kind | female << 8 | skin << 9; mode (synced int) = 0 break, 1 walking, 2 casting/working.
+- **Look:** built on the Wizard's boxes and painter (`scripts/gen_capital_mages.py` imports `gen_wizards.py`): one muted deep colour per school, gold or dull trim, small glow accents. Heads: hat (stormcaller, diviner), hood (cryomancer, geomancer, illusionist, summoner), else bare. Hands: staff with one orb, a held flask or book (alchemist, apprentice), or free. The script writes `CapitalMageGeometry`, `textures/entity/capital/mage/` (a `_glow` layer per skin) and the egg; lang lines are hand-kept. `--preview <dir>` for pictures.
+- **Motion (`CapitalMageModel`, mirrored by `pose()` in the script):** the Wizard's walk and idle; casting raises the staff (the orb flares now and then) or both hands (a small wisp over the left); the archivist's one book floats beside her or him. One particle every 1.5 s while working and a player is within 24 blocks.
+- **Behaviour:** at the post work 30-90 s, break 5-15 s; wardens mostly stand. Archivists, apprentices and two wardens walk between two points.
+- **Spawns:** `CapitalMageSpawns` (chunk by chunk; `/capital rebuild` re-places them): Guild Master (-470, 8), 31 mages: wardens 4 (posts (-430, 3), (-430, 13), two patrols near x -438), apprentices 5 and archivists 2 on routes, two of each other kind within x -508..-446, z -30..38. **The spots are on the bare plateau; move them when the guild hall is built.**
+- **Test:** `capital_mage_kinds` (`CapitalMageTest`).

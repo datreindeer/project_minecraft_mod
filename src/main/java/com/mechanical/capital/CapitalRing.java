@@ -260,6 +260,7 @@ public final class CapitalRing {
         CapitalGate.man(level, centre, h.gates(), c);
         CapitalPatrols.man(level, centre, base(), c);
         CapitalWorkerSpawns.man(level, centre, base(), c);
+        CapitalMageSpawns.man(level, centre, base(), c);
         long n = CHUNKS.incrementAndGet(), total = CHUNK_NANOS.addAndGet(System.nanoTime() - t0);
         if (n >= 64 && Long.bitCount(n) == 1)
             Mechanical.LOGGER.info("Capital: {} chunks made, {} ms each (recording included); {} steps recorded, {} ms each", n,
