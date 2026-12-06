@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/capital/capital_roof_tiles_red_0"
+      },
+      {
+        "model": "mechanical:block/capital/capital_roof_tiles_red_1"
+      },
+      {
+        "model": "mechanical:block/capital/capital_roof_tiles_red_2"
+      },
+      {
+        "model": "mechanical:block/capital/capital_roof_tiles_red_3"
+      }
+    ]
+  }
+}

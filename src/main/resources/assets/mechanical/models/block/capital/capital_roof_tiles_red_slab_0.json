@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mechanical:block/capital/capital_roof_tiles_red0",
+    "side": "mechanical:block/capital/capital_roof_tiles_red0",
+    "top": "mechanical:block/capital/capital_roof_tiles_red0"
+  }
+}

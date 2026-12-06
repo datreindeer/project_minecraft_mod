@@ -107,6 +107,95 @@ public final class CapitalBlocks {
     public static final DeferredBlock<StairBlock> SLATE_STAIRS = block("royal_slate_stairs",
             p -> new StairBlock(SLATE.get().defaultBlockState(), p), slate());
 
+    // ---------------------------------------------------------------- the houses (draw_capital_houses.py, gen_capital_houses.py)
+
+    private static Supplier<Properties> wood(MapColor c) {
+        return () -> Properties.of().mapColor(c).strength(2.0F, 3.0F).sound(SoundType.WOOD);
+    }
+
+    private static Supplier<Properties> clay(MapColor c) {
+        return () -> Properties.of().mapColor(c).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.MUD_BRICKS);
+    }
+
+    /** Lime plaster in a dark oak frame: one block of a 4 x 4 bay ({@link TimberFrameBlock}). */
+    public static final DeferredBlock<TimberFrameBlock> TIMBER_FRAME = block("capital_timber_frame", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_WHITE));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> BEAM = block("capital_beam",
+            net.minecraft.world.level.block.RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<CasementBlock> CASEMENT = block("capital_casement", CasementBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+    public static final DeferredBlock<CasementBlock> CASEMENT_LIT = block("capital_casement_lit", CasementBlock::new,
+            () -> wood(MapColor.COLOR_BROWN).get().noOcclusion().lightLevel(s -> 10));
+
+    /** Clay roof tiles: block, slab, stairs, per colour. */
+    public record Tiles(DeferredBlock<Block> full, DeferredBlock<SlabBlock> slab, DeferredBlock<StairBlock> stairs) {
+        static Tiles of(String colour, MapColor map) {
+            String n = "capital_roof_tiles_" + colour;
+            DeferredBlock<Block> full = block(n, Block::new, clay(map));
+            return new Tiles(full, block(n + "_slab", SlabBlock::new, clay(map)),
+                    block(n + "_stairs", p -> new StairBlock(full.get().defaultBlockState(), p), clay(map)));
+        }
+    }
+
+    public static final Tiles RED_TILES = Tiles.of("red", MapColor.TERRACOTTA_RED), UMBER_TILES = Tiles.of("umber", MapColor.TERRACOTTA_BROWN);
+
+    /**
+     * One block of a timber-framed bay 4 blocks wide and 4 high: {@link #PATTERN} picks the bay's bracing (0 a V under a
+     * rail, 1 the window bay, 2 curved braces), {@link #U} the block along the wall (+x for axis x, +z for axis z) and
+     * {@link #V} the row down from the top plate. Its faces along the wall show that block of the bay's picture.
+     */
+    public static class TimberFrameBlock extends Block {
+        public static final IntegerProperty PATTERN = IntegerProperty.create("pattern", 0, 2);
+        public static final IntegerProperty U = IntegerProperty.create("u", 0, 3), V = IntegerProperty.create("v", 0, 3);
+        public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+
+        public TimberFrameBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(PATTERN, 0).setValue(U, 0).setValue(V, 0).setValue(AXIS, Direction.Axis.X));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(PATTERN, U, V, AXIS);
+        }
+
+        /** Block (u, v) of a bay of pattern p in a wall along axis a. */
+        public static BlockState of(int p, int u, int v, Direction.Axis a) {
+            return TIMBER_FRAME.get().defaultBlockState().setValue(PATTERN, p).setValue(U, Math.floorMod(u, 4)).setValue(V, Math.floorMod(v, 4)).setValue(AXIS, a);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            BlockPos at = context.getClickedPos();
+            Direction.Axis a = context.getHorizontalDirection().getClockWise().getAxis();
+            return of(0, a == Direction.Axis.X ? at.getX() : at.getZ(), 3 - Math.floorMod(at.getY(), 4), a);
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) {
+            return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90
+                    ? state.setValue(AXIS, state.getValue(AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X) : state;
+        }
+    }
+
+    /** A cross window two blocks high, leaded casements set back in the wall, facing out; its sill stands out under it. */
+    public static class CasementBlock extends Facing {
+        public static final EnumProperty<net.minecraft.world.level.block.state.properties.DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
+
+        public CasementBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, HALF);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        }
+    }
+
     /** Street paving (draw_capital_paving.py): fan setts for the main streets, cobbles for the rest, flagstones for squares. */
     public enum Paving { FAN, COBBLE, FLAG }
 

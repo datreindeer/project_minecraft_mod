@@ -40,7 +40,7 @@ public final class CapitalShots {
     private static File out;
     private static final List<String> result = new ArrayList<>();
     private static ArmorStand camera;
-    private static boolean ring, mapOnly, gateOnly, quick, river, harbour;
+    private static boolean ring, mapOnly, gateOnly, quick, river, harbour, house;
     private static volatile int groundCentre, cx0, cz0;
     /** name, eye, target in world coordinates; filled on the server thread once the build is done. */
     private static volatile List<Object[]> views;
@@ -56,6 +56,20 @@ public final class CapitalShots {
             {"walk", 7, 18.6, 2.5, 26, 18, 2.5},
             {"inside", 42, 12, -40, 42, 14, 0},
             {"window", 84.5, 9, 18, 84.5, 9, 13},
+    };
+
+    /** The prototype warehouse (CapitalWarehouse, front at z 0 facing north, x 0..12): name, eye, target. */
+    private static final Object[][] HOUSE_VIEWS = {
+            {"house_front", 6.5, 7, -24, 6.5, 10, 0},
+            {"house_angle", -13, 9, -17, 6.5, 10, 6},
+            {"house_side", -19, 8, 8, 6, 9, 8},
+            {"house_back", 24, 11, 30, 6.5, 10, 7},
+            {"house_door", 6.5, 2.6, -9, 6.5, 2.5, 2},
+            {"house_jetty", 1.5, 5.5, -6, 2.5, 8, -1},
+            {"house_gable", 6.5, 16.5, -14, 6.5, 16, -2},
+            {"house_window", -4, 7.5, 1.5, 0, 7.5, 1.5},
+            {"house_roof", -6, 22, -8, 6.5, 17, 6},
+            {"night_house_angle", -13, 9, -17, 6.5, 10, 6},
     };
 
     @SubscribeEvent
@@ -77,6 +91,7 @@ public final class CapitalShots {
                 harbour = lines.size() > 1 && lines.get(1).trim().equals("ringharbour"); // the harbour's houses and piers, no maps
                 quick |= harbour;
                 gateOnly |= quick;
+                house = lines.size() > 1 && lines.get(1).trim().equals("house"); // the prototype warehouse on a flat world
                 river = lines.size() > 1 && lines.get(1).trim().equals("ringriver"); // the map and the water gates from the field
                 out.mkdirs();
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
@@ -159,10 +174,13 @@ public final class CapitalShots {
                     cmd("forceload add -40 -50 130 60");
                     level.getChunk(0, 0);
                     ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, 0, 0);
-                    CapitalWall.build(level, new BlockPos(0, ground, 0));
+                    if (house) CapitalWarehouse.build(level, new BlockPos(0, ground, 0));
+                    else CapitalWall.build(level, new BlockPos(0, ground, 0));
                     result.add("built at ground y " + ground);
                     List<Object[]> list = new ArrayList<>();
-                    for (Object[] v : VIEWS)
+                    if (house) for (Object[] v : HOUSE_VIEWS)
+                        list.add(new Object[] {v[0], new Vec3(num(v[1]), ground + num(v[2]), num(v[3])), new Vec3(num(v[4]), ground + num(v[5]), num(v[6]))});
+                    else for (Object[] v : VIEWS)
                         list.add(new Object[] {v[0], new Vec3(num(v[1]), ground + num(v[2]), num(v[3]) - 6), new Vec3(num(v[4]), ground + num(v[5]), num(v[6]) - 6)});
                     views = list;
                 });
@@ -347,6 +365,29 @@ public final class CapitalShots {
             double ex = mx + d.getStepX() * (half + 13) + d.getClockWise().getStepX() * 7, ez = mz + d.getStepZ() * (half + 13) + d.getClockWise().getStepZ() * 7;
             int gy = g.ground(h.x0(), h.z0());
             list.add(new Object[] {"house_" + i, new Vec3(cx0 + ex, gy + 6.6, cz0 + ez), new Vec3(cx0 + mx + 0.5, gy + 4, cz0 + mz + 0.5)});
+        }
+        // two of the harbour's cranes from along the quay, and a quay-front store
+        var cr = CapitalHarbour.HARBOUR.cranes.stream().filter(k -> !k.onPier()).toList();
+        for (int i = 0; i < Math.min(2, cr.size()); i++) {
+            var k = cr.get(i * Math.max(1, cr.size() / 2));
+            var d = k.dir();
+            double ex = k.x() - d.getStepX() * 10 + d.getClockWise().getStepX() * 14, ez = k.z() - d.getStepZ() * 10 + d.getClockWise().getStepZ() * 14;
+            int gy = g.ground(k.x(), k.z());
+            list.add(new Object[] {"crane_" + i, new Vec3(cx0 + ex, gy + 7.6, cz0 + ez), new Vec3(cx0 + k.x() + d.getStepX() * 2 + 0.5, gy + 5, cz0 + k.z() + d.getStepZ() * 2 + 0.5)});
+        }
+        hs.stream().filter(CapitalHouses.House::gable).findFirst().ifPresent(h -> {
+            var d = h.door();
+            double mx = (h.x0() + h.x1()) / 2.0, mz = (h.z0() + h.z1()) / 2.0;
+            int gy = g.ground(h.x0(), h.z0());
+            list.add(new Object[] {"store", new Vec3(cx0 + mx + d.getStepX() * 20 + d.getClockWise().getStepX() * 9, gy + 8.6, cz0 + mz + d.getStepZ() * 20 + d.getClockWise().getStepZ() * 9),
+                    new Vec3(cx0 + mx + 0.5, gy + 9, cz0 + mz + 0.5)});
+        });
+        for (int i = 0; i < Math.min(2, CapitalHarbour.HARBOUR.ships.size()); i++) { // the ships at the piers, from the water off their sides
+            var sh = CapitalHarbour.HARBOUR.ships.get(i);
+            double mx = (sh.x0() + sh.x1()) / 2.0, mz = (sh.z0() + sh.z1()) / 2.0;
+            boolean alongX = sh.x1() - sh.x0() > sh.z1() - sh.z0();
+            int gy = g.ground(sh.x0(), sh.z0());
+            list.add(new Object[] {"ship_" + i, new Vec3(cx0 + mx + (alongX ? 14 : 22), gy + 6, cz0 + mz + (alongX ? 22 : 14)), new Vec3(cx0 + mx, gy + 4, cz0 + mz)});
         }
         list.addAll(plotViews(r)); // the shop district from high up and along the craft street: the city's blocks
         list.add(new Object[] {"city_over", new Vec3(cx0 - 60.5, g.ground(-60, 300) + 70, cz0 + 300.5), new Vec3(cx0 - 120.5, g.ground(-120, 120), cz0 + 120.5)});

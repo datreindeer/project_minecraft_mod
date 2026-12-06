@@ -229,7 +229,7 @@ public final class CapitalTest {
         java.util.Map<Long, Integer> taken = new java.util.HashMap<>();
         for (int i = 0; i < houses.size(); i++) {
             var hs = houses.get(i);
-            check(h, hs.len() >= 6 && hs.wid() >= 6 && (hs.door().getAxis() == net.minecraft.core.Direction.Axis.Z) == hs.ridgeX(), "a house should be at least 6 x 6 with its ridge along its door's wall: " + hs);
+            check(h, hs.len() >= 6 && hs.wid() >= 6 && ((hs.door().getAxis() == net.minecraft.core.Direction.Axis.Z) == hs.ridgeX()) != hs.gable(), "a house should be at least 6 x 6 with its ridge along its door's wall (a store across it): " + hs);
             for (int x = hs.x0(); x <= hs.x1(); x++)
                 for (int z = hs.z0(); z <= hs.z1(); z++) {
                     check(h, CapitalHouses.HOUSES.built(x, z), "house " + hs + " should stand on a city block at " + x + ", " + z);

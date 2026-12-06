@@ -49,10 +49,20 @@ final class CapitalHouses {
     /**
      * A house on plan blocks x0..x1, z0..z1 (inclusive) at plan level {@code level}: its ridge along x or z, floors of
      * {@code storey} blocks, the door's wall (a world direction out of it), jettied over it or not, roof pitch (1 or 2
-     * blocks up per block in), a chimney or not.
+     * blocks up per block in), a chimney or not, its gable to the door's side (a store on the quay, with a hoist) or its eaves.
      */
     record House(int x0, int z0, int x1, int z1, int level, boolean ridgeX, int floors, int storey, Direction door, boolean wide, boolean jetty,
-                 int pitch, boolean chimney, int party, long seed, Look look) {
+                 int pitch, boolean chimney, boolean gable, int use, int party, long seed, Look look) {
+        /** Whether it is a place of work (the harbour's): no flower pots, benches or dormers. */
+        boolean work() {
+            return use != HOME;
+        }
+
+        /** How many doors wide its door is: a warehouse's and a quay-front store's double. */
+        int doors() {
+            return wide || gable ? 2 : 1;
+        }
+
         int len() {
             return ridgeX ? x1 - x0 + 1 : z1 - z0 + 1;
         }
@@ -79,6 +89,14 @@ final class CapitalHouses {
     private final int[] occ;
     /** Per plan block: blocks to the nearest street, square or quay (capped). */
     private final byte[] street;
+    /** Per plan block: the harbour's working quay along its basin, paved, kept clear of houses (the plan draws none there). */
+    private final boolean[] quay;
+    /** Per plan block: blocks to the harbour's quay (capped), so the land behind it is the harbour's, whatever the plan's district. */
+    private final byte[] port;
+    /** How far in from the harbour's quay the land is the port's: stores, halls, sheds and workshops, nobody living there. */
+    private static final int PORT = 40;
+    /** How far the harbour's quay runs in from the water. */
+    private static final int QUAY_WIDTH = 9;
     /** Houses by 16-block plan cell their footprint or overhang reaches. */
     private final Map<Long, List<House>> index = new java.util.HashMap<>();
 
@@ -90,11 +108,13 @@ final class CapitalHouses {
     private CapitalHouses() {
         long t0 = System.nanoTime();
         int w = PLAN.width, h = PLAN.height, n = w * h;
-        street = streetDistance();
         boolean[] reserved = landmarkPlots();
+        quay = harbourQuay(reserved);
+        port = portDistance();
+        street = streetDistance();
         built = new boolean[n];
         occ = new int[n];
-        for (int k = 0; k < n; k++) built[k] = buildable(PLAN.x0 + k % w, PLAN.z0 + k / w, reserved[k]);
+        for (int k = 0; k < n; k++) built[k] = !quay[k] && buildable(PLAN.x0 + k % w, PLAN.z0 + k / w, reserved[k]);
         // city blocks: connected built land on one level, each filled from its streets inwards
         boolean[] seen = new boolean[n];
         int[] queue = new int[n];
@@ -123,7 +143,7 @@ final class CapitalHouses {
     }
 
     /** Distance in blocks from every plan block to the nearest street, square or quay, capped at 100. */
-    private static byte[] streetDistance() {
+    private byte[] streetDistance() {
         int w = PLAN.width, h = PLAN.height, n = w * h;
         byte[] d = new byte[n];
         java.util.Arrays.fill(d, (byte) 100);
@@ -131,7 +151,7 @@ final class CapitalHouses {
         int head = 0, tail = 0;
         for (int k = 0; k < n; k++) {
             int kind = PLAN.kind(PLAN.x0 + k % w, PLAN.z0 + k / w);
-            if (kind == STREET || kind == MAIN || kind == SQUARE || kind == QUAY) {
+            if (kind == STREET || kind == MAIN || kind == SQUARE || kind == QUAY || quay[k]) {
                 d[k] = 0;
                 queue[tail++] = k;
             }
@@ -146,6 +166,79 @@ final class CapitalHouses {
                 }
         }
         return d;
+    }
+
+    /** The harbour's quay: open land in the harbour within QUAY_WIDTH of its water (not the river's, which has the plan's quays). */
+    private static boolean[] harbourQuay(boolean[] reserved) {
+        int w = PLAN.width, n = w * PLAN.height;
+        int water = PLAN.kinds.indexOf("water"), pier = PLAN.kinds.indexOf("pier");
+        byte[] d = new byte[n];
+        java.util.Arrays.fill(d, (byte) 100);
+        int[] queue = new int[n];
+        int head = 0, tail = 0;
+        for (int k = 0; k < n; k++) {
+            int kind = PLAN.kind(PLAN.x0 + k % w, PLAN.z0 + k / w);
+            if (kind == water || kind == pier) {
+                d[k] = 0;
+                queue[tail++] = k;
+            }
+        }
+        boolean[] out = new boolean[n];
+        while (head < tail) {
+            int k = queue[head++], x = k % w;
+            if (d[k] >= QUAY_WIDTH) continue;
+            for (int m : new int[] {x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w}) {
+                if (m < 0 || m >= n || d[m] <= d[k] + 1) continue;
+                int mx = PLAN.x0 + m % w, mz = PLAN.z0 + m / w, kind = PLAN.kind(mx, mz), pd = PLAN.plotDistrict(mx, mz);
+                boolean harbour = "harbour".equals(PLAN.districtName(mx, mz)) || pd >= 0 && "harbour".equals(PLAN.districts.get(pd));
+                if ((kind != GROUND && kind != BUILDING) || reserved[m] || !harbour || PLAN.level(mx, mz) != 0) continue;
+                d[m] = (byte) (d[k] + 1);
+                out[m] = true;
+                queue[tail++] = m;
+            }
+        }
+        return out;
+    }
+
+    private byte[] portDistance() {
+        int w = PLAN.width, n = w * PLAN.height;
+        byte[] d = new byte[n];
+        java.util.Arrays.fill(d, (byte) 100);
+        int[] queue = new int[n];
+        int head = 0, tail = 0;
+        for (int k = 0; k < n; k++)
+            if (quay[k]) {
+                d[k] = 0;
+                queue[tail++] = k;
+            }
+        while (head < tail) {
+            int k = queue[head++], x = k % w;
+            if (d[k] >= PORT) continue;
+            for (int m : new int[] {x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w})
+                if (m >= 0 && m < n && d[m] > d[k] + 1 && PLAN.kind(PLAN.x0 + m % w, PLAN.z0 + m / w) != PLAN.kinds.indexOf("water")) {
+                    d[m] = (byte) (d[k] + 1);
+                    queue[tail++] = m;
+                }
+        }
+        return d;
+    }
+
+    /** Whether (x, z) is the port's land: within PORT of the harbour's quay, or the plan's harbour district. */
+    boolean port(int x, int z) {
+        int k = at(x, z);
+        return k >= 0 && (port[k] <= PORT || "harbour".equals(PLAN.districtName(x, z)));
+    }
+
+    /** Whether (x, z) is the harbour's quay (paved, worked, no houses). */
+    boolean harbourQuay(int x, int z) {
+        int k = at(x, z);
+        return k >= 0 && quay[k];
+    }
+
+    /** Whether (x, z) is any quay: the plan's along the river or the harbour's. */
+    boolean anyQuay(int x, int z) {
+        int k = at(x, z);
+        return k >= 0 && (quay[k] || PLAN.kind(x, z) == QUAY);
     }
 
     /** The plots a landmark stands on: kept for its own building, not split into houses. */
@@ -203,7 +296,7 @@ final class CapitalHouses {
     private void block(int[] cells) {
         int w = PLAN.width;
         Random rng = new Random(cells[0] * 341873128712L);
-        record Front(int x, int z, Direction out) {}
+        record Front(int x, int z, Direction out, boolean quay) {}
         List<Front> fronts = new ArrayList<>();
         for (int k : cells) {
             if (street[k] != 1) continue;
@@ -211,7 +304,7 @@ final class CapitalHouses {
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 int m = at(x + d.getStepX(), z + d.getStepZ());
                 if (m >= 0 && street[m] == 0) {
-                    fronts.add(new Front(x, z, d));
+                    fronts.add(new Front(x, z, d, anyQuay(x + d.getStepX(), z + d.getStepZ())));
                     break;
                 }
             }
@@ -225,18 +318,23 @@ final class CapitalHouses {
         for (Front f : fronts) {
             if (!free(f.x(), f.z())) continue;
             Direction in = f.out().getOpposite(), al = f.out().getClockWise();
-            int tw = 7 + rng.nextInt(6), td = 8 + rng.nextInt(5), wd = 0, dd = td;
+            // a store on the harbour's quay: narrow to the water and deep; the row's fronts stand back by 0 to 2, not in a line
+            boolean store = f.quay() && port(f.x(), f.z());
+            int inset = store ? rng.nextInt(3) : rng.nextInt(4) == 0 ? 1 : 0;
+            int fx0 = f.x() + in.getStepX() * inset, fz0 = f.z() + in.getStepZ() * inset;
+            if (!free(fx0, fz0)) continue;
+            int tw = store ? 7 + rng.nextInt(5) : 7 + rng.nextInt(6), td = store ? 11 + rng.nextInt(5) : 8 + rng.nextInt(5), wd = 0, dd = td;
             for (int t = 0; t < tw; t++) { // how deep each block along the front may go
-                int fx = f.x() + al.getStepX() * t, fz = f.z() + al.getStepZ() * t, dep = 0;
+                int fx = fx0 + al.getStepX() * t, fz = fz0 + al.getStepZ() * t, dep = 0;
                 while (dep < td && free(fx + in.getStepX() * dep, fz + in.getStepZ() * dep)) dep++;
                 if (dep < MIN) break;
                 wd = t + 1;
                 dd = Math.min(dd, dep);
             }
             for (; wd >= MIN; wd--) {
-                int[] r = rect(f.x(), f.z(), al, in, wd, dd);
-                if (spaced(r, f.out())) {
-                    place(r, f.out(), district, rng, true);
+                int[] r = rect(fx0, fz0, al, in, wd, dd);
+                if (spaced(r, f.out(), store)) {
+                    place(r, f.out(), district, rng, true, store);
                     break;
                 }
             }
@@ -265,7 +363,7 @@ final class CapitalHouses {
                         }
                 if (best == null) continue;
                 Direction door = doorSide(best);
-                if (spaced(best, door)) place(best, door, district, rng, false);
+                if (spaced(best, door, false)) place(best, door, district, rng, false, false);
             }
     }
 
@@ -292,9 +390,9 @@ final class CapitalHouses {
      * Whether a house on r with its door facing {@code door} keeps its distance: nothing within 2 of its front and back
      * (eaves, the jetty), and at each gable end either a neighbour wall to wall or 2 clear blocks (both barge boards).
      */
-    private boolean spaced(int[] r, Direction door) {
+    private boolean spaced(int[] r, Direction door, boolean gable) {
         if (!clear(r)) return false;
-        boolean alongX = door.getAxis() == Direction.Axis.Z; // the ridge runs along x
+        boolean alongX = (door.getAxis() == Direction.Axis.Z) != gable; // the ridge runs along x
         for (int t = 1; t <= 2; t++) {
             for (int x = r[0] - 2; x <= r[2] + 2; x++)
                 if (alongX ? house(x, r[1] - t) || house(x, r[3] + t) : false) return false;
@@ -338,8 +436,9 @@ final class CapitalHouses {
         return best;
     }
 
-    private void place(int[] r, Direction door, String district, Random rng, boolean onStreet) {
-        House hs = house(r[0], r[1], r[2], r[3], district, door, onStreet, rng);
+    private void place(int[] r, Direction door, String district, Random rng, boolean onStreet, boolean store) {
+        if (port((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)) district = "harbour"; // the port's land, whatever the drawing coloured it
+        House hs = house(r[0], r[1], r[2], r[3], district, door, onStreet, store, rng);
         houses.add(hs);
         for (int x = r[0]; x <= r[2]; x++)
             for (int z = r[1]; z <= r[3]; z++) occ[at(x, z)] = houses.size();
@@ -357,32 +456,44 @@ final class CapitalHouses {
             }
         }
         return new House(hs.x0(), hs.z0(), hs.x1(), hs.z1(), hs.level(), hs.ridgeX(), hs.floors(), hs.storey(), hs.door(), hs.wide(), hs.jetty(),
-                hs.pitch(), hs.chimney(), mask, hs.seed(), hs.look());
+                hs.pitch(), hs.chimney(), hs.gable(), hs.use(), mask, hs.seed(), hs.look());
     }
 
     private static final int MIN_FLOORS = 1;
+    /** What a house is for: a home, or in the harbour (where nobody lives) a store on the quay, a hall, an open shed, a workshop. */
+    static final int HOME = 0, STORE = 1, HALL = 2, SHED = 3, WORKSHOP = 4;
 
-    private static House house(int x0, int z0, int x1, int z1, String district, Direction door, boolean onStreet, Random rng) {
+    private static House house(int x0, int z0, int x1, int z1, String district, Direction door, boolean onStreet, boolean store, Random rng) {
         int sx = x1 - x0 + 1, sz = z1 - z0 + 1;
         boolean harbour = district.equals("harbour");
-        boolean wide = harbour && Math.min(sx, sz) >= 10 && Math.max(sx, sz) >= 14 && rng.nextInt(2) == 0;
+        int use = !harbour ? HOME : store ? STORE : Math.min(sx, sz) >= 9 && rng.nextInt(3) > 0 ? HALL
+                : Math.min(sx, sz) <= 8 && rng.nextBoolean() ? SHED : WORKSHOP;
+        boolean wide = use == HALL;
         int[] choice = switch (district) {
             case "common" -> new int[] {2, 3, 3, 3, 4};
             case "slum" -> new int[] {1, 2, 2};
             case "noble" -> new int[] {2, 3, 3};
             default -> new int[] {2, 2, 3, 3};
         };
-        int floors = wide ? 1 + rng.nextInt(2) : choice[rng.nextInt(choice.length)];
+        int floors = wide ? 1 + rng.nextInt(2) : use == SHED ? 1 : use == WORKSHOP ? 1 + rng.nextInt(2) : choice[rng.nextInt(choice.length)];
         if (!onStreet) floors = Math.max(MIN_FLOORS, floors - 1); // the inside of a block is lower
         if (Math.min(sx, sz) < 7) floors = Math.min(floors, 2); // a narrow house of three floors stands like a tower
-        int storey = wide ? (floors == 1 ? 6 : 5) : 4;
+        int storey = wide ? (floors == 1 ? 6 : 5) : use == WORKSHOP && floors == 1 ? 5 : 4;
         // the ridge runs along the door's wall, so the house shows its breadth and eaves to the street, not a narrow gable
-        boolean ridgeX = door.getAxis() == Direction.Axis.Z;
+        // a store on the quay turns its gable to the water, three or four floors under a steep roof, a hoist in its peak
+        if (store) {
+            wide = false;
+            floors = 3 + rng.nextInt(2);
+            storey = 4;
+        }
+        boolean ridgeX = (door.getAxis() == Direction.Axis.Z) != store;
         int span = ridgeX ? sz : sx;
-        int pitch = wide || span > 11 ? 1 : floors == 1 || rng.nextInt(3) > 0 ? 2 : 1;
-        boolean jetty = !wide && floors >= 2 && onStreet;
-        return new House(x0, z0, x1, z1, PLAN.level(x0, z0), ridgeX, floors, storey, door, wide, jetty, pitch, !wide && rng.nextInt(3) < 2, 0,
-                rng.nextLong(), look(district, wide, rng));
+        int pitch = store ? (span > 11 ? 1 : 2) : wide || span > 11 ? 1 : floors == 1 || rng.nextInt(3) > 0 ? 2 : 1;
+        if (use == SHED || use == WORKSHOP) pitch = 1;
+        boolean jetty = use == HOME && floors >= 2 && onStreet;
+        boolean chimney = use == WORKSHOP || use == HOME && rng.nextInt(3) < 2 || use == STORE && rng.nextInt(4) == 0;
+        return new House(x0, z0, x1, z1, PLAN.level(x0, z0), ridgeX, floors, storey, door, wide, jetty, pitch, chimney,
+                store, use, 0, rng.nextLong(), look(district, use != HOME, rng));
     }
     private static BlockState s(Block b) {
         return b.defaultBlockState();
@@ -573,7 +684,7 @@ final class CapitalHouses {
             lamps = new int[] {0, 1, 2, 3, 3}[r.nextInt(5)];
             porch = r.nextInt(8);
             int len = door.getAxis() == Direction.Axis.Z ? L : W;
-            int dp = len / 2 - (h.wide() ? 1 : 0);
+            int dp = len / 2 - (h.doors() - 1);
             doorPos = dp;
             m = new Model(L, W, H + ((u.lb() + 1) / 2 + 1) * p + 8);
         }
@@ -605,6 +716,7 @@ final class CapitalHouses {
         }
 
         Model build() {
+            if (h.use() == SHED) return shed();
             ground();
             for (int f = 1; f < h.floors(); f++) upper(f * st);
             plate();
@@ -613,7 +725,8 @@ final class CapitalHouses {
             gables();
             dormers();
             if (h.chimney()) chimney();
-            if (h.wide() && !party(Direction.WEST)) hoist();
+            if (h.gable()) hoist(door);
+            else if (h.wide() && !party(Direction.WEST)) hoist(Direction.WEST);
             dressing();
             return m;
         }
@@ -670,7 +783,7 @@ final class CapitalHouses {
 
         /** The door at (a, b) on the door's wall o if pos is its place: timber jambs and lintel, the door(s), a step. */
         void doorway(int a, int b, Direction o, int pos) {
-            int dp = doorPos, n = h.wide() ? 2 : 1;
+            int dp = doorPos, n = h.doors();
             Direction alongDir = o.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
             if (pos == dp - 1 || pos == dp + n) for (int y = 1; y < Math.min(st, 4); y++) m.put(a, b, y, log(Direction.Axis.Y));
             if (pos >= dp && pos < dp + n) {
@@ -700,7 +813,7 @@ final class CapitalHouses {
             }
             if (y - 1 >= 1) {
                 m.add(oa, ob, y - 1, trapdoor(o, false, true));
-                if (shutters && hash(a, b, y) < 0.3) m.add(oa, ob, y, s(POTS[(int) (hash(b, a, y) * POTS.length) % POTS.length]));
+                if (shutters && !h.work() && hash(a, b, y) < 0.3) m.add(oa, ob, y, s(POTS[(int) (hash(b, a, y) * POTS.length) % POTS.length]));
             }
         }
 
@@ -836,7 +949,7 @@ final class CapitalHouses {
          */
         void dormers() {
             Rect R = top();
-            if (h.wide() || R.la() < 8) return;
+            if (h.work() || R.la() < 8) return;
             boolean doorSide = door.getAxis() == Direction.Axis.Z;
             if (doorSide && R.la() >= 11 && r.nextInt(2) == 0) {
                 int c = R.a0() + doorPos + (h.wide() ? 1 : 0);
@@ -901,20 +1014,26 @@ final class CapitalHouses {
                 }
         }
 
-        /** A warehouse's hoist: a beam out of the gable's peak with a chain and a barrel, over a loft door of trapdoors. */
-        void hoist() {
+        /**
+         * A hoist on the gable facing o (local east or west): a beam out of the peak with a chain and a hanging barrel,
+         * and under it a loft door on every floor over the ground (or one in the gable of a hall), its shutters open.
+         */
+        void hoist(Direction o) {
             Rect R = top();
+            int a = o == Direction.WEST ? R.a0() : R.a1(), s = o == Direction.WEST ? -1 : 1;
             int mid = R.b0() + (R.lb() - 1) / 2, y = ridgeY() - p - 1;
-            for (int a : new int[] {R.a0()}) {
-                for (int t = 0; t <= 2; t++) m.put(a - t, mid, y, log(Direction.Axis.X));
-                for (int t = 1; t <= 3; t++) m.put(a - 2, mid, y - t, s(Blocks.IRON_CHAIN));
-                m.put(a - 2, mid, y - 4, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
-                for (int t = 2; t <= 3; t++) {
-                    m.put(a, mid, y - t, AIR);
-                    m.put(a - 1, mid - 1, y - t, trapdoor(Direction.WEST, true, false));
-                    m.put(a - 1, mid + 1, y - t, trapdoor(Direction.WEST, true, false));
+            for (int t = 0; t <= 2; t++) m.put(a + s * t, mid, y, log(Direction.Axis.X));
+            m.put(a + s, mid, y - 1, stairs(s(k.frame().is(Blocks.DARK_OAK_LOG) ? Blocks.DARK_OAK_STAIRS : Blocks.SPRUCE_STAIRS), o.getOpposite(), true));
+            int low = h.gable() ? st + 3 : y - 3; // the chain runs down to the top of the highest loft door
+            for (int t = y - 1; t > Math.max(low, y - 6); t--) m.put(a + s * 2, mid, t, s(Blocks.IRON_CHAIN));
+            m.put(a + s * 2, mid, Math.max(low, y - 6), s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
+            int[] rows = h.gable() ? java.util.stream.IntStream.range(1, h.floors() + 1).map(f -> f * st + 1).filter(f -> f + 1 < y).toArray() : new int[] {y - 3};
+            for (int y0 : rows)
+                for (int t = 0; t < 2; t++) {
+                    m.put(a, mid, y0 + t, AIR);
+                    m.put(a + s, mid - 1, y0 + t, trapdoor(o, true, false));
+                    m.put(a + s, mid + 1, y0 + t, trapdoor(o, true, false));
                 }
-            }
         }
 
         /** Vines up a wall or two, barrels by the door, a canopy over a door no jetty shelters. */
@@ -931,9 +1050,13 @@ final class CapitalHouses {
                     m.add(a, b, y, Blocks.VINE.defaultBlockState().setValue(prop(o.getOpposite()), true));
             }
             // by the door, one of a few things, on one side or both
-            int oa = door.getStepX(), ob = door.getStepZ(), n = h.wide() ? 2 : 1;
+            int oa = door.getStepX(), ob = door.getStepZ(), n = h.doors();
             Direction along = door.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
             int side = r.nextBoolean() ? -2 : n + 1, other = side < 0 ? n + 1 : -2;
+            if (h.work()) { // the harbour: goods, not flowers
+                cargo(side, other, n);
+                return;
+            }
             switch (porch) {
                 case 1 -> { // barrels, standing and lying
                     put(side, 1, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
@@ -971,6 +1094,57 @@ final class CapitalHouses {
                         put(pos, 2, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
                 }
             }
+        }
+
+        /** Goods by a place of work's door: crates, barrels, sacks of hay, a coil of rope on a post; on one side or both. */
+        void cargo(int side, int other, int n) {
+            for (int sd : new int[] {side, other}) {
+                if (r.nextInt(3) == 0) continue;
+                int wdt = 1 + r.nextInt(2);
+                for (int t = 0; t < wdt; t++) {
+                    int pos = sd < 0 ? sd - t : sd + t, tall = 1 + r.nextInt(2);
+                    for (int y = 1; y <= tall; y++) put(pos, y, goods(r.nextInt(5)));
+                }
+            }
+        }
+
+        BlockState goods(int i) {
+            return switch (i) {
+                case 0 -> s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP);
+                case 1 -> s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.EAST);
+                case 2 -> s(Blocks.HAY_BLOCK);
+                case 3 -> s(Blocks.SPRUCE_PLANKS);
+                default -> s(Blocks.STRIPPED_OAK_WOOD);
+            };
+        }
+
+        /**
+         * An open shed: posts at the corners and every 3, a beam round the top, a planked back wall, the roof on them, open
+         * rafters; under it stacks of goods, the front row clear.
+         */
+        Model shed() {
+            Direction back = door.getOpposite();
+            for (int a = 0; a < L; a++)
+                for (int b = 0; b < W; b++) {
+                    Direction o = out(g, a, b);
+                    if (!g.edge(a, b)) {
+                        int depth = door.getAxis() == Direction.Axis.Z ? (door == Direction.NORTH ? b : W - 1 - b) : door == Direction.WEST ? a : L - 1 - a;
+                        if (depth >= 2 && hash(a, b, 0) < 0.55) {
+                            int tall = 1 + (int) (hash(b, a, 1) * 3);
+                            for (int y = 1; y <= tall; y++) m.put(a, b, y, goods((int) (hash(a, b, y) * 5)));
+                        }
+                        continue;
+                    }
+                    int pos = o == null ? 0 : along(g, o, a, b);
+                    boolean post = o == null || pos % 3 == 0;
+                    for (int y = 1; y < st; y++)
+                        if (post) m.put(a, b, y, log(Direction.Axis.Y));
+                        else if (o == back) m.put(a, b, y, k.infill().is(Blocks.CALCITE) ? s(Blocks.SPRUCE_PLANKS) : k.infill());
+                    m.put(a, b, st, o == null ? log(Direction.Axis.Y) : log(o.getClockWise().getAxis()));
+                }
+            roof();
+            gables();
+            return m;
         }
 
         /** Puts s outside the door's wall at pos along it from the door (0 the door), height y, where nothing is yet. */

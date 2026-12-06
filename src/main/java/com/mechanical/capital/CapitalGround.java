@@ -98,7 +98,8 @@ final class CapitalGround {
                 what[u][v] = (byte) (CapitalRing.planWet(p) ? 2 : 1);
                 pier[u][v] = PLAN.kind(p[0], p[1]) == PIER;
                 boolean built = CapitalHouses.HOUSES.built(p[0], p[1]); // a city block's land: flat at its level, yard round its houses
-                int off = built ? 0 : CapitalRelief.RELIEF_MAP.lift(p[0], p[1]); // 0 off open land and near the wall
+                boolean hq = CapitalHouses.HOUSES.harbourQuay(p[0], p[1]); // the harbour's quay: flat, paved
+                int off = built || hq ? 0 : CapitalRelief.RELIEF_MAP.lift(p[0], p[1]); // 0 off open land and near the wall
                 floor[u][v] += off;
                 moved[u][v] = off != 0;
                 bank[u][v] = CapitalRelief.RELIEF_MAP.onBank(p[0], p[1]);
@@ -108,7 +109,7 @@ final class CapitalGround {
                     plot[u][v] = PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
                     mark[u][v] = MARKS.contains(key(p[0], p[1]));
                 }
-                if (!built && CapitalRelief.RELIEF_MAP.wild(p[0], p[1])) wild[u][v] = (byte) (PLAN.kind(p[0], p[1]) == GREEN ? 2 : 1);
+                if (!built && !hq && CapitalRelief.RELIEF_MAP.wild(p[0], p[1])) wild[u][v] = (byte) (PLAN.kind(p[0], p[1]) == GREEN ? 2 : 1);
                 CapitalWays.Col w = what[u][v] == 1 ? CapitalWays.WAYS.at(p[0], p[1]) : null;
                 if (w == null) continue;
                 way[u][v] = w;
@@ -162,24 +163,10 @@ final class CapitalGround {
                     }
                 }
                 if (wet) for (int y = s + 1; y < base; y++) level.setBlock(p.set(X, y, Z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
-                if (pier[u][v]) pier(level, X, Z, s, base, pier, u, v, p);
             }
         CapitalBridges.BRIDGES.shape(level, c, centre, base);
         CapitalHouses.HOUSES.shape(level, c, centre, base);
-    }
-
-    /**
-     * A wooden pier's column at world X, Z over the bed at s: a spruce deck level with the quays (the river's surface
-     * under it), and along its edges a log post down to the bed every fourth block.
-     */
-    private static void pier(WorldGenLevel level, int X, int Z, int s, int base, boolean[][] pier, int u, int v, BlockPos.MutableBlockPos p) {
-        boolean edge = !pier[u + 1][v] || !pier[u - 1][v] || !pier[u][v + 1] || !pier[u][v - 1];
-        if (edge && Math.floorMod(X + Z, 4) == 0) {
-            for (int y = s + 1; y < base; y++)
-                level.setBlock(p.set(X, y, Z), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
-            level.setBlock(p.set(X, base, Z), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
-            level.setBlock(p.set(X, base + 1, Z), Blocks.SPRUCE_FENCE.defaultBlockState(), Block.UPDATE_CLIENTS); // a bollard
-        } else level.setBlock(p.set(X, base, Z), (edge ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_PLANKS).defaultBlockState(), Block.UPDATE_CLIENTS);
+        CapitalHarbour.HARBOUR.shape(level, c, centre, base);
     }
 
     private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET,
@@ -248,7 +235,8 @@ final class CapitalGround {
     private BlockState[][] paving(int bx, int bz) {
         int n = 18 + 2 * R, ox = bx - R - centre.getX(), oz = bz - R - centre.getZ();
         int[][] k = new int[n][n];
-        for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) k[i][j] = PLAN.kind(ox + i, oz + j);
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) k[i][j] = CapitalHouses.HOUSES.harbourQuay(ox + i, oz + j) ? QUAY : PLAN.kind(ox + i, oz + j);
         BlockState[][] out = new BlockState[18][18];
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int u = 0; u < 18; u++)

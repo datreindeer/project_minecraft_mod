@@ -107,6 +107,8 @@
     "mechanical:mossy_deep_rock_brick_stairs",
     "mechanical:weathered_megalith_stairs",
     "mechanical:rampart_coping_stairs",
-    "mechanical:royal_slate_stairs"
+    "mechanical:royal_slate_stairs",
+    "mechanical:capital_roof_tiles_red_stairs",
+    "mechanical:capital_roof_tiles_umber_stairs"
   ]
 }

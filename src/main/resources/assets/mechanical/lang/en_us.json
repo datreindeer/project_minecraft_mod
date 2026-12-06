@@ -7607,5 +7607,15 @@
   "block.mechanical.capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
   "block.mechanical.capital_paving_cobble_slab": "Capital Cobble Slab",
   "block.mechanical.capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab",
-  "block.mechanical.capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab"
+  "block.mechanical.capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
+  "block.mechanical.capital_timber_frame": "Timber Frame",
+  "block.mechanical.capital_beam": "Capital Beam",
+  "block.mechanical.capital_casement": "Leaded Casement",
+  "block.mechanical.capital_casement_lit": "Lit Leaded Casement",
+  "block.mechanical.capital_roof_tiles_red": "Red Roof Tiles",
+  "block.mechanical.capital_roof_tiles_red_slab": "Red Roof Tile Slab",
+  "block.mechanical.capital_roof_tiles_red_stairs": "Red Roof Tile Stairs",
+  "block.mechanical.capital_roof_tiles_umber": "Umber Roof Tiles",
+  "block.mechanical.capital_roof_tiles_umber_slab": "Umber Roof Tile Slab",
+  "block.mechanical.capital_roof_tiles_umber_stairs": "Umber Roof Tile Stairs"
 }

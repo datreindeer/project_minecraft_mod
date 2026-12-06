@@ -601,6 +601,10 @@
     "mechanical:rope_bridge",
     "mechanical:signpost",
     "mechanical:gem_bench",
-    "mechanical:capital_gate_winch"
+    "mechanical:capital_gate_winch",
+    "mechanical:capital_timber_frame",
+    "mechanical:capital_beam",
+    "mechanical:capital_casement",
+    "mechanical:capital_casement_lit"
   ]
 }
