@@ -45,14 +45,46 @@ import net.neoforged.neoforge.registries.DeferredItem;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public class CapitalGuard extends PathfinderMob {
-    public static final DeferredHolder<EntityType<?>, EntityType<CapitalGuard>> GUARD = ENTITY_TYPES.registerEntityType(
-            "capital_guard", CapitalGuard::new, MobCategory.MISC, b -> b.sized(0.7F, 2.1F).eyeHeight(1.85F).clientTrackingRange(10).fireImmune());
-    public static final DeferredHolder<EntityType<?>, EntityType<CapitalGuard>> CAPTAIN = ENTITY_TYPES.registerEntityType(
-            "capital_guard_captain", CapitalGuard::new, MobCategory.MISC, b -> b.sized(0.7F, 2.1F).eyeHeight(1.85F).clientTrackingRange(10).fireImmune());
-    public static final DeferredItem<SpawnEggItem> GUARD_SPAWN_EGG = ITEMS.registerItem("capital_guard_spawn_egg", SpawnEggItem::new,
-            p -> p.spawnEgg(GUARD.get()));
-    public static final DeferredItem<SpawnEggItem> CAPTAIN_SPAWN_EGG = ITEMS.registerItem("capital_guard_captain_spawn_egg", SpawnEggItem::new,
-            p -> p.spawnEgg(CAPTAIN.get()));
+    /** One entity type and one spawn egg per {@link GuardKind}. */
+    public static final java.util.Map<GuardKind, DeferredHolder<EntityType<?>, EntityType<CapitalGuard>>> TYPES = new java.util.EnumMap<>(GuardKind.class);
+    public static final java.util.Map<GuardKind, DeferredItem<SpawnEggItem>> EGGS = new java.util.EnumMap<>(GuardKind.class);
+    static {
+        for (GuardKind k : GuardKind.values()) {
+            DeferredHolder<EntityType<?>, EntityType<CapitalGuard>> type = ENTITY_TYPES.registerEntityType(k.entityId(), CapitalGuard::new, MobCategory.MISC,
+                    b -> b.sized(k == GuardKind.GENERAL ? 0.9F : 0.7F, k == GuardKind.GENERAL ? 2.6F : 2.1F).eyeHeight(k == GuardKind.GENERAL ? 2.3F : 1.85F)
+                            .clientTrackingRange(10).fireImmune());
+            TYPES.put(k, type);
+            EGGS.put(k, ITEMS.registerItem(k.entityId() + "_spawn_egg", SpawnEggItem::new, p -> p.spawnEgg(type.get())));
+        }
+    }
+    public static final DeferredHolder<EntityType<?>, EntityType<CapitalGuard>> GUARD = TYPES.get(GuardKind.GUARD);
+    public static final DeferredHolder<EntityType<?>, EntityType<CapitalGuard>> CAPTAIN = TYPES.get(GuardKind.CAPTAIN);
+
+    /** 0 stands at a post, 1 patrols alone, 2 marches in a squad; slot is the place in the squad's column (0 leads). Synced for the animations. */
+    public static final net.minecraft.network.syncher.EntityDataAccessor<Integer> MODE = net.minecraft.network.syncher.SynchedEntityData.defineId(CapitalGuard.class,
+            net.minecraft.network.syncher.EntityDataSerializers.INT);
+    public static final net.minecraft.network.syncher.EntityDataAccessor<Integer> SLOT = net.minecraft.network.syncher.SynchedEntityData.defineId(CapitalGuard.class,
+            net.minecraft.network.syncher.EntityDataSerializers.INT);
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(MODE, 0);
+        builder.define(SLOT, 0);
+    }
+
+    public GuardKind kind() {
+        for (var e : TYPES.entrySet()) if (e.getValue().get() == getType()) return e.getKey();
+        return GuardKind.GUARD;
+    }
+
+    public int mode() {
+        return entityData.get(MODE);
+    }
+
+    public int slot() {
+        return entityData.get(SLOT);
+    }
 
     /** How far one may be moved from his post before he walks back. */
     private static final double LEASH = 0.6;
@@ -71,8 +103,7 @@ public class CapitalGuard extends PathfinderMob {
     static void attributes(EntityAttributeCreationEvent event) {
         AttributeSupplier attributes = PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 100.0).add(Attributes.MOVEMENT_SPEED, 0.25)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 16.0).build();
-        event.put(GUARD.get(), attributes);
-        event.put(CAPTAIN.get(), attributes);
+        for (var type : TYPES.values()) event.put(type.get(), attributes);
     }
 
     public boolean captain() {
