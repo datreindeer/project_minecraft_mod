@@ -119,6 +119,14 @@ public final class CapitalBlocks {
 
     /** Lime plaster in a dark oak frame: one block of a 4 x 4 bay ({@link TimberFrameBlock}). */
     public static final DeferredBlock<TimberFrameBlock> TIMBER_FRAME = block("capital_timber_frame", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_WHITE));
+    /** The frame in each limewash: white, ochre, rose, sage. */
+    public static final List<DeferredBlock<TimberFrameBlock>> TIMBER_FRAMES = List.of(TIMBER_FRAME,
+            block("capital_timber_frame_ochre", TimberFrameBlock::new, wood(MapColor.SAND)),
+            block("capital_timber_frame_rose", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_PINK)),
+            block("capital_timber_frame_sage", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_LIGHT_GREEN)));
+    /** A chimney's top: bricks under an oversailing band, two terracotta pots, smoke rising from them. */
+    public static final DeferredBlock<ChimneyPotBlock> CHIMNEY_POT = block("capital_chimney_pot", ChimneyPotBlock::new,
+            () -> Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion());
     public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> BEAM = block("capital_beam",
             net.minecraft.world.level.block.RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
     public static final DeferredBlock<CasementBlock> CASEMENT = block("capital_casement", CasementBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
@@ -157,9 +165,14 @@ public final class CapitalBlocks {
             builder.add(PATTERN, U, V, AXIS);
         }
 
-        /** Block (u, v) of a bay of pattern p in a wall along axis a. */
+        /** Block (u, v) of a bay of pattern p in a wall along axis a, white. */
         public static BlockState of(int p, int u, int v, Direction.Axis a) {
-            return TIMBER_FRAME.get().defaultBlockState().setValue(PATTERN, p).setValue(U, Math.floorMod(u, 4)).setValue(V, Math.floorMod(v, 4)).setValue(AXIS, a);
+            return of(0, p, u, v, a);
+        }
+
+        /** Block (u, v) of a bay of pattern p in a wall along axis a, in limewash tint (0 white, 1 ochre, 2 rose, 3 sage). */
+        public static BlockState of(int tint, int p, int u, int v, Direction.Axis a) {
+            return TIMBER_FRAMES.get(tint).get().defaultBlockState().setValue(PATTERN, p).setValue(U, Math.floorMod(u, 4)).setValue(V, Math.floorMod(v, 4)).setValue(AXIS, a);
         }
 
         @Override
@@ -173,6 +186,22 @@ public final class CapitalBlocks {
         protected BlockState rotate(BlockState state, Rotation rotation) {
             return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90
                     ? state.setValue(AXIS, state.getValue(AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X) : state;
+        }
+    }
+
+    /** A chimney's top whose pots smoke like a campfire, seen from afar. */
+    public static class ChimneyPotBlock extends Block {
+        public ChimneyPotBlock(Properties p) {
+            super(p);
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (random.nextInt(3) != 0) return;
+            boolean second = random.nextBoolean();
+            double x = pos.getX() + (second ? 11 : 5) / 16.0, z = pos.getZ() + (second ? 10 : 5) / 16.0, y = pos.getY() + (second ? 21 : 22) / 16.0;
+            level.addAlwaysVisibleParticle(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x + random.nextDouble() * 0.1 - 0.05, y,
+                    z + random.nextDouble() * 0.1 - 0.05, 0, 0.07, 0);
         }
     }
 

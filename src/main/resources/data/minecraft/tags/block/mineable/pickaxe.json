@@ -733,6 +733,7 @@
     "mechanical:capital_roof_tiles_red_stairs",
     "mechanical:capital_roof_tiles_umber",
     "mechanical:capital_roof_tiles_umber_slab",
-    "mechanical:capital_roof_tiles_umber_stairs"
+    "mechanical:capital_roof_tiles_umber_stairs",
+    "mechanical:capital_chimney_pot"
   ]
 }

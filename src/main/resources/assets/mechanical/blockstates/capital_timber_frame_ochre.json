@@ -1,0 +1,340 @@
+{
+  "variants": {
+    "axis=x,pattern=0,u=0,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_00"
+    },
+    "axis=z,pattern=0,u=0,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_00",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=0,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_01"
+    },
+    "axis=z,pattern=0,u=0,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_01",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=0,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_02"
+    },
+    "axis=z,pattern=0,u=0,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_02",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=0,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_03"
+    },
+    "axis=z,pattern=0,u=0,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_03",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=1,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_10"
+    },
+    "axis=z,pattern=0,u=1,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_10",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=1,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_11"
+    },
+    "axis=z,pattern=0,u=1,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_11",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=1,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_12"
+    },
+    "axis=z,pattern=0,u=1,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_12",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=1,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_13"
+    },
+    "axis=z,pattern=0,u=1,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_13",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=2,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_20"
+    },
+    "axis=z,pattern=0,u=2,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_20",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=2,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_21"
+    },
+    "axis=z,pattern=0,u=2,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_21",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=2,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_22"
+    },
+    "axis=z,pattern=0,u=2,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_22",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=2,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_23"
+    },
+    "axis=z,pattern=0,u=2,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_23",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=3,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_30"
+    },
+    "axis=z,pattern=0,u=3,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_30",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=3,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_31"
+    },
+    "axis=z,pattern=0,u=3,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_31",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=3,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_32"
+    },
+    "axis=z,pattern=0,u=3,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_32",
+      "y": 90
+    },
+    "axis=x,pattern=0,u=3,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_33"
+    },
+    "axis=z,pattern=0,u=3,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_0_33",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=0,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_00"
+    },
+    "axis=z,pattern=1,u=0,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_00",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=0,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_01"
+    },
+    "axis=z,pattern=1,u=0,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_01",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=0,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_02"
+    },
+    "axis=z,pattern=1,u=0,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_02",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=0,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_03"
+    },
+    "axis=z,pattern=1,u=0,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_03",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=1,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_10"
+    },
+    "axis=z,pattern=1,u=1,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_10",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=1,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_11"
+    },
+    "axis=z,pattern=1,u=1,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_11",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=1,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_12"
+    },
+    "axis=z,pattern=1,u=1,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_12",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=1,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_13"
+    },
+    "axis=z,pattern=1,u=1,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_13",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=2,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_20"
+    },
+    "axis=z,pattern=1,u=2,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_20",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=2,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_21"
+    },
+    "axis=z,pattern=1,u=2,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_21",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=2,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_22"
+    },
+    "axis=z,pattern=1,u=2,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_22",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=2,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_23"
+    },
+    "axis=z,pattern=1,u=2,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_23",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=3,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_30"
+    },
+    "axis=z,pattern=1,u=3,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_30",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=3,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_31"
+    },
+    "axis=z,pattern=1,u=3,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_31",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=3,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_32"
+    },
+    "axis=z,pattern=1,u=3,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_32",
+      "y": 90
+    },
+    "axis=x,pattern=1,u=3,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_33"
+    },
+    "axis=z,pattern=1,u=3,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_1_33",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=0,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_00"
+    },
+    "axis=z,pattern=2,u=0,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_00",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=0,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_01"
+    },
+    "axis=z,pattern=2,u=0,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_01",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=0,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_02"
+    },
+    "axis=z,pattern=2,u=0,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_02",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=0,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_03"
+    },
+    "axis=z,pattern=2,u=0,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_03",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=1,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_10"
+    },
+    "axis=z,pattern=2,u=1,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_10",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=1,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_11"
+    },
+    "axis=z,pattern=2,u=1,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_11",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=1,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_12"
+    },
+    "axis=z,pattern=2,u=1,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_12",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=1,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_13"
+    },
+    "axis=z,pattern=2,u=1,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_13",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=2,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_20"
+    },
+    "axis=z,pattern=2,u=2,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_20",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=2,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_21"
+    },
+    "axis=z,pattern=2,u=2,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_21",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=2,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_22"
+    },
+    "axis=z,pattern=2,u=2,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_22",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=2,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_23"
+    },
+    "axis=z,pattern=2,u=2,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_23",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=3,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_30"
+    },
+    "axis=z,pattern=2,u=3,v=0": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_30",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=3,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_31"
+    },
+    "axis=z,pattern=2,u=3,v=1": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_31",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=3,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_32"
+    },
+    "axis=z,pattern=2,u=3,v=2": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_32",
+      "y": 90
+    },
+    "axis=x,pattern=2,u=3,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_33"
+    },
+    "axis=z,pattern=2,u=3,v=3": {
+      "model": "mechanical:block/capital/capital_timber_frame_ochre_2_33",
+      "y": 90
+    }
+  }
+}

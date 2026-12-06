@@ -40,7 +40,7 @@ public final class CapitalShots {
     private static File out;
     private static final List<String> result = new ArrayList<>();
     private static ArmorStand camera;
-    private static boolean ring, mapOnly, gateOnly, quick, river, harbour, house;
+    private static boolean ring, mapOnly, gateOnly, quick, river, harbour, house, kit;
     private static volatile int groundCentre, cx0, cz0;
     /** name, eye, target in world coordinates; filled on the server thread once the build is done. */
     private static volatile List<Object[]> views;
@@ -72,6 +72,47 @@ public final class CapitalShots {
             {"night_house_angle", -13, 9, -17, 6.5, 10, 6},
     };
 
+    /** The sample street: a row x 0..62 facing north at z 0, two houses facing it (south) across the street from z -24. */
+    private static final Object[][] KIT_VIEWS = {
+            {"kit_row", 30, 12, -20, 30, 9, 4},
+            {"kit_left", -14, 9, -14, 12, 9, 4},
+            {"kit_street", -8, 2.6, -12, 40, 6, -12},
+            {"kit_home", 5.5, 4, -10, 5.5, 6, 0},
+            {"kit_shop", 15.5, 3, -9, 15.5, 4, 0},
+            {"kit_small", 24, 4, -9, 24, 6, 0},
+            {"kit_ware", 37.5, 8, -20, 37.5, 11, 0},
+            {"kit_gable", 55, 6, -15, 55, 9, 0},
+            {"kit_roofs", 30, 34, -18, 30, 12, 8},
+            {"kit_across", 20, 6, -6, 22, 8, -24},
+            {"night_kit_street", -8, 2.6, -12, 40, 6, -12},
+    };
+
+    /** Lays out the sample street of CapitalKit houses at o (front row's front at z 0, x from 0). */
+    private static void kitStreet(net.minecraft.server.level.ServerLevel level, BlockPos o) {
+        for (int x = -12; x <= 80; x++)
+            for (int z = -40; z <= 20; z++) {
+                for (int y = 0; y < 40; y++) level.setBlock(o.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                boolean street = z < -1 && z > -24;
+                level.setBlock(o.offset(x, -1, z), CapitalBlocks.paving(street ? CapitalBlocks.Paving.COBBLE : CapitalBlocks.Paving.FLAG,
+                        (x * 7 + z * 3) % 5 == 0 ? 1 : 0, o.offset(x, -1, z)), 2);
+            }
+        CapitalKit.Front HOME = CapitalKit.Front.HOME, SHOP = CapitalKit.Front.SHOP, CART = CapitalKit.Front.CART;
+        // w, d, storeys, ground, gable, stone, jetty, pitch, roof, front, hoist, dormers, chimney, rich, party, seed
+        Object[][] row = {
+                {0, new CapitalKit.Spec(11, 10, 2, 4, false, true, 1, 1, CapitalKit.RED, HOME, false, true, true, true, CapitalKit.RIGHT, 11L)},
+                {11, new CapitalKit.Spec(9, 10, 2, 4, false, false, 2, 1, CapitalKit.UMBER, SHOP, false, false, true, false, CapitalKit.LEFT | CapitalKit.RIGHT, 12L)},
+                {20, new CapitalKit.Spec(8, 9, 1, 4, false, false, 1, 2, CapitalKit.SLATE, HOME, false, false, true, false, CapitalKit.LEFT, 13L)},
+                {31, new CapitalKit.Spec(13, 14, 2, 5, true, true, 1, 1, CapitalKit.RED, CART, true, false, false, true, 0, 14L)},
+                {50, new CapitalKit.Spec(9, 12, 2, 4, true, false, 1, 1, CapitalKit.UMBER, HOME, false, false, true, false, 0, 15L)},
+        };
+        for (Object[] h : row) CapitalKit.build((CapitalKit.Spec) h[1], CapitalKit.world(level, o.offset((int) h[0], 0, 0), net.minecraft.core.Direction.NORTH));
+        // across the street, fronts to the south (the kit turned half round: its x runs west from the origin)
+        CapitalKit.build(new CapitalKit.Spec(12, 10, 2, 4, false, true, 1, 1, CapitalKit.UMBER, SHOP, false, true, true, true, CapitalKit.LEFT, 21L),
+                CapitalKit.world(level, o.offset(23, 0, -24), net.minecraft.core.Direction.SOUTH));
+        CapitalKit.build(new CapitalKit.Spec(10, 11, 3, 4, true, false, 1, 1, CapitalKit.RED, HOME, false, false, true, false, CapitalKit.RIGHT, 22L),
+                CapitalKit.world(level, o.offset(33, 0, -24), net.minecraft.core.Direction.SOUTH));
+    }
+
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
@@ -91,7 +132,8 @@ public final class CapitalShots {
                 harbour = lines.size() > 1 && lines.get(1).trim().equals("ringharbour"); // the harbour's houses and piers, no maps
                 quick |= harbour;
                 gateOnly |= quick;
-                house = lines.size() > 1 && lines.get(1).trim().equals("house"); // the prototype warehouse on a flat world
+                kit = lines.size() > 1 && lines.get(1).trim().equals("kit"); // a sample street of CapitalKit houses
+                house = kit || lines.size() > 1 && lines.get(1).trim().equals("house"); // the prototype warehouse on a flat world
                 river = lines.size() > 1 && lines.get(1).trim().equals("ringriver"); // the map and the water gates from the field
                 out.mkdirs();
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
@@ -174,11 +216,14 @@ public final class CapitalShots {
                     cmd("forceload add -40 -50 130 60");
                     level.getChunk(0, 0);
                     ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, 0, 0);
-                    if (house) CapitalWarehouse.build(level, new BlockPos(0, ground, 0));
+                    if (kit) {
+                        cmd("forceload add -20 -50 110 30");
+                        kitStreet(level, new BlockPos(0, ground, 0));
+                    } else if (house) CapitalWarehouse.build(level, new BlockPos(0, ground, 0));
                     else CapitalWall.build(level, new BlockPos(0, ground, 0));
                     result.add("built at ground y " + ground);
                     List<Object[]> list = new ArrayList<>();
-                    if (house) for (Object[] v : HOUSE_VIEWS)
+                    if (house) for (Object[] v : kit ? KIT_VIEWS : HOUSE_VIEWS)
                         list.add(new Object[] {v[0], new Vec3(num(v[1]), ground + num(v[2]), num(v[3])), new Vec3(num(v[4]), ground + num(v[5]), num(v[6]))});
                     else for (Object[] v : VIEWS)
                         list.add(new Object[] {v[0], new Vec3(num(v[1]), ground + num(v[2]), num(v[3]) - 6), new Vec3(num(v[4]), ground + num(v[5]), num(v[6]) - 6)});

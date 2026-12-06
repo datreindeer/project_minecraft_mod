@@ -7617,5 +7617,9 @@
   "block.mechanical.capital_roof_tiles_red_stairs": "Red Roof Tile Stairs",
   "block.mechanical.capital_roof_tiles_umber": "Umber Roof Tiles",
   "block.mechanical.capital_roof_tiles_umber_slab": "Umber Roof Tile Slab",
-  "block.mechanical.capital_roof_tiles_umber_stairs": "Umber Roof Tile Stairs"
+  "block.mechanical.capital_roof_tiles_umber_stairs": "Umber Roof Tile Stairs",
+  "block.mechanical.capital_timber_frame_ochre": "Ochre Timber Frame",
+  "block.mechanical.capital_timber_frame_rose": "Rose Timber Frame",
+  "block.mechanical.capital_timber_frame_sage": "Sage Timber Frame",
+  "block.mechanical.capital_chimney_pot": "Chimney Pot"
 }

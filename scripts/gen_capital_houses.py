@@ -22,16 +22,19 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_capital_blocks import A, D, ROOT, S, T, TURN_Y, item, write  # noqa: E402
 
-NAMES = {"capital_timber_frame": "Timber Frame", "capital_beam": "Capital Beam",
+TINTS = {"": "", "_ochre": "Ochre ", "_rose": "Rose ", "_sage": "Sage "}
+NAMES = {f"capital_timber_frame{t}": f"{n}Timber Frame" for t, n in TINTS.items()}
+NAMES |= {"capital_beam": "Capital Beam", "capital_chimney_pot": "Chimney Pot",
          "capital_casement": "Leaded Casement", "capital_casement_lit": "Lit Leaded Casement"}
 COLOURS = {"red": "Red", "umber": "Umber"}
 for c, n in COLOURS.items():
     NAMES |= {f"capital_roof_tiles_{c}": f"{n} Roof Tiles", f"capital_roof_tiles_{c}_slab": f"{n} Roof Tile Slab",
               f"capital_roof_tiles_{c}_stairs": f"{n} Roof Tile Stairs"}
-WOODEN = ["capital_timber_frame", "capital_beam", "capital_casement", "capital_casement_lit"]
+WOODEN = [f"capital_timber_frame{t}" for t in TINTS] + ["capital_beam", "capital_casement", "capital_casement_lit"]
 
 
-def timber_frame():
+def timber_frame(tint=""):
+    block = f"capital_timber_frame{tint}"
     variants = {}
     for p in range(3):
         for u in range(4):
@@ -41,16 +44,35 @@ def timber_frame():
                          "north": {"texture": "#bay", "uv": back, "cullface": "north"}}
                 for f in ("east", "west", "up", "down"):
                     faces[f] = {"texture": "#beam", "cullface": f}
-                name = f"capital/capital_timber_frame_{p}_{u}{v}"
+                name = f"capital/{block}_{p}_{u}{v}"
                 write(A / f"models/block/{name}.json", {
                     "parent": "minecraft:block/block",
-                    "textures": {"bay": T + f"capital_timber_frame_{p}", "beam": T + "capital_timber", "particle": T + f"capital_timber_frame_{p}"},
+                    "textures": {"bay": T + f"{block}_{p}", "beam": T + "capital_timber", "particle": T + f"{block}_{p}"},
                     "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
                 # the model is made for a wall along x; along z it is turned a quarter, which carries +x onto +z
                 variants[f"axis=x,pattern={p},u={u},v={v}"] = {"model": S + "block/" + name}
                 variants[f"axis=z,pattern={p},u={u},v={v}"] = {"model": S + "block/" + name, "y": 90}
-    write(A / "blockstates/capital_timber_frame.json", {"variants": variants})
-    item("capital_timber_frame", "capital/capital_timber_frame_1_10")
+    write(A / f"blockstates/{block}.json", {"variants": variants})
+    item(block, f"capital/{block}_1_10")
+
+
+def chimney_pot():
+    """A chimney's top course: bricks with an oversailing band, and two terracotta pots standing on it."""
+    six = ("north", "south", "east", "west", "up", "down")
+    els = [box((0, 0, 0), (16, 12, 16), "brick", six), box((-1, 12, -1), (17, 14, 17), "brick", six),
+           box((1, 14, 1), (15, 15, 15), "brick", six)]
+    for x0, z0, h in ((3, 3, 7), (9, 8, 6)):
+        els.append(box((x0, 15, z0), (x0 + 4, 15 + h, z0 + 4), "pot", ("north", "south", "east", "west")))
+        for f in ("north", "south", "east", "west"):
+            els[-1]["faces"][f]["uv"] = [0, 0, 4, 8 * h / 8]
+        els.append({"from": [x0 + 0.5, 15 + h - 0.5, z0 + 0.5], "to": [x0 + 3.5, 15 + h - 0.5, z0 + 3.5],
+                    "faces": {"up": {"texture": "#pot", "uv": [0, 9, 3, 12]}}})
+        els.append(box((x0 - 0.5, 15 + h - 1, z0 - 0.5), (x0 + 4.5, 15 + h, z0 + 4.5), "pot", ("north", "south", "east", "west", "down")))
+    name = "capital/capital_chimney_pot"
+    write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": {
+        "brick": "minecraft:block/bricks", "pot": T + "capital_chimney_pot", "particle": "minecraft:block/bricks"}, "elements": els})
+    write(A / "blockstates/capital_chimney_pot.json", {"variants": {"": {"model": S + "block/" + name}}})
+    item("capital_chimney_pot", name)
 
 
 def beam():
@@ -164,7 +186,9 @@ def data():
 
 
 if __name__ == "__main__":
-    timber_frame()
+    for t in TINTS:
+        timber_frame(t)
+    chimney_pot()
     beam()
     casement("capital_casement", False)
     casement("capital_casement_lit", True)

@@ -581,7 +581,9 @@ final class CapitalHouses {
                         BlockState st = m.get(a, b, y);
                         if (st == null) continue;
                         if (!h.ridgeX()) st = st.rotate(Rotation.CLOCKWISE_90);
-                        level.setBlock(p.set(centre.getX() + x, s + y, centre.getZ() + z), st, Block.UPDATE_CLIENTS);
+                        p.set(centre.getX() + x, s + y, centre.getZ() + z);
+                        if (st.getBlock() instanceof CapitalBlocks.AshlarBlock) st = CapitalBlocks.AshlarBlock.at(st, p);
+                        level.setBlock(p, st, Block.UPDATE_CLIENTS);
                     }
                 }
         }
@@ -589,7 +591,7 @@ final class CapitalHouses {
 
     /** A house's blocks in its own frame: a along the ridge (east), b across (south), y over its ground block; null leaves the world's. */
     static final class Model {
-        static final int PAD = 4;
+        static final int PAD = 8; // a hoist's beam reaches 7 out from a gable front
         final int len, wid, ny;
         private final BlockState[] cells;
 
@@ -622,549 +624,96 @@ final class CapitalHouses {
         }
     }
 
-    // ---- building ----
+    // ---- building: each house from the kit (CapitalKit) ----
 
-    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
-    private static final Block[] POTS = {Blocks.POTTED_RED_TULIP, Blocks.POTTED_POPPY, Blocks.POTTED_FERN, Blocks.POTTED_CORNFLOWER, Blocks.POTTED_AZURE_BLUET,
-            Blocks.POTTED_DANDELION};
-
-    /** A rectangle of the house's frame, a0..a1 along, b0..b1 across (inclusive). */
-    private record Rect(int a0, int a1, int b0, int b1) {
-        boolean edge(int a, int b) {
-            return a == a0 || a == a1 || b == b0 || b == b1;
-        }
-
-        int la() {
-            return a1 - a0 + 1;
-        }
-
-        int lb() {
-            return b1 - b0 + 1;
-        }
+    /** What a house is in the kit's terms: its front the door's wall, its ridge along that front or square to it (a gable). */
+    static CapitalKit.Spec spec(House h) {
+        Random r = new Random(h.seed() ^ 0x5DEECE66DL);
+        boolean gable = h.gable();
+        Direction door = h.localDoor();
+        int w = gable ? h.wid() : h.len(), d = gable ? h.len() : h.wid();
+        CapitalKit.Front front = switch (h.use()) {
+            case HOME -> r.nextInt(4) == 0 && w >= 8 ? CapitalKit.Front.SHOP : CapitalKit.Front.HOME;
+            case STORE -> gable ? CapitalKit.Front.CART : CapitalKit.Front.SHOP;
+            case WORKSHOP -> r.nextBoolean() ? CapitalKit.Front.CART : CapitalKit.Front.SHOP;
+            default -> CapitalKit.Front.CART;
+        };
+        int storeys = Math.clamp(h.floors() - 1, h.use() == SHED ? 0 : 1, 3);
+        boolean stone = h.work() || r.nextInt(3) > 0;
+        int ground = front == CapitalKit.Front.CART && w >= 9 ? 5 : 4;
+        if (!stone) ground = 4;
+        int jetty = h.jetty() && storeys > 0 ? (storeys >= 2 && r.nextInt(3) == 0 ? 2 : 1) : 0;
+        int pitch = h.pitch() == 2 && (gable ? w : d + jetty) <= 10 ? 2 : 1;
+        int roof = r.nextInt(20) < 9 ? CapitalKit.RED : r.nextInt(11) < 6 ? CapitalKit.UMBER : CapitalKit.SLATE;
+        int party = 0;
+        if (wall(h, door, Direction.WEST)) party |= CapitalKit.LEFT;
+        if (wall(h, door, Direction.EAST)) party |= CapitalKit.RIGHT;
+        if (wall(h, door, Direction.SOUTH)) party |= CapitalKit.BACK;
+        return new CapitalKit.Spec(w, d, storeys, ground, gable, stone, jetty, pitch, roof, front, gable && h.work() && storeys > 0,
+                !gable && h.use() == HOME && w >= 9, h.chimney() && h.use() != SHED, r.nextInt(10) < 3, party, h.seed());
     }
 
-    /** Builds house h's model. */
+    /** Whether the kit's wall facing f (its front facing north) stands against a neighbour. */
+    private static boolean wall(House h, Direction door, Direction f) {
+        Direction local = toModel(door, f);
+        Direction world = h.ridgeX() ? local : local.getClockWise();
+        return (h.party() >> world.get2DDataValue() & 1) != 0;
+    }
+
+    /** The kit's direction f (front facing north) in the house's model frame, its front facing door. */
+    private static Direction toModel(Direction door, Direction f) {
+        return switch (door) {
+            case SOUTH -> f.getOpposite();
+            case WEST -> f.getCounterClockWise();
+            case EAST -> f.getClockWise();
+            default -> f;
+        };
+    }
+
+    /** Builds house h's model: the kit drawn into the house's frame (a along the ridge... or across it), y 0 its ground block. */
     static Model build(House h) {
-        return new Builder(h).build();
+        CapitalKit.Spec k = spec(h);
+        int L = h.len(), W = h.wid();
+        Direction door = h.localDoor();
+        Rotation rot = switch (door) {
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case WEST -> Rotation.COUNTERCLOCKWISE_90;
+            case EAST -> Rotation.CLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+        Model m = new Model(L, W, CapitalKit.height(k) + 2);
+        CapitalKit.build(k, new CapitalKit.Canvas() {
+            int a(int x, int z) {
+                return switch (door) {
+                    case SOUTH -> L - 1 - x;
+                    case WEST -> z;
+                    case EAST -> L - 1 - z;
+                    default -> x;
+                };
+            }
+
+            int b(int x, int z) {
+                return switch (door) {
+                    case SOUTH -> W - 1 - z;
+                    case WEST -> W - 1 - x;
+                    case EAST -> x;
+                    default -> z;
+                };
+            }
+
+            @Override
+            public void put(int x, int y, int z, BlockState s) {
+                m.put(a(x, z), b(x, z), y + 1, s.rotate(rot));
+            }
+
+            @Override
+            public @Nullable BlockState get(int x, int y, int z) {
+                return m.get(a(x, z), b(x, z), y + 1);
+            }
+        });
+        return m;
     }
 
-    private static final class Builder {
-        final House h;
-        final Look k;
-        final Random r;
-        final int L, W, st, H, p;
-        final Direction door;
-        final Rect g, u;
-        final Model m;
-        /** Along the door's wall: where the door is (its first block), and the post spacing of the frame. */
-        final int doorPos, sp;
-        /** Which sides of the door have a lantern (bit 1 left, 2 right), and what stands by it. */
-        final int lamps, porch;
 
-        Builder(House h) {
-            this.h = h;
-            k = h.look();
-            r = new Random(h.seed());
-            L = h.len();
-            W = h.wid();
-            st = h.storey();
-            H = h.floors() * st;
-            p = h.pitch();
-            door = h.localDoor();
-            g = new Rect(0, L - 1, 0, W - 1);
-            int a0 = 0, a1 = L - 1, b0 = 0, b1 = W - 1;
-            if (h.jetty()) switch (door) {
-                case EAST -> a1++;
-                case WEST -> a0--;
-                case SOUTH -> b1++;
-                default -> b0--;
-            }
-            u = new Rect(a0, a1, b0, b1);
-            sp = h.wide() ? 4 : 3 + r.nextInt(2);
-            lamps = new int[] {0, 1, 2, 3, 3}[r.nextInt(5)];
-            porch = r.nextInt(8);
-            int len = door.getAxis() == Direction.Axis.Z ? L : W;
-            int dp = len / 2 - (h.doors() - 1);
-            doorPos = dp;
-            m = new Model(L, W, H + ((u.lb() + 1) / 2 + 1) * p + 8);
-        }
-
-        /** Whether the wall facing local direction d stands against a neighbour (no overhang, windows or vines there). */
-        boolean party(Direction d) {
-            Direction world = h.ridgeX() ? d : d.getClockWise();
-            return (h.party() >> world.get2DDataValue() & 1) != 0;
-        }
-
-        /** The wall's outward direction at an edge cell of rect R (null in a corner, or inside). */
-        Direction out(Rect R, int a, int b) {
-            boolean ea = a == R.a0() || a == R.a1(), eb = b == R.b0() || b == R.b1();
-            if (ea == eb) return null;
-            return ea ? (a == R.a0() ? Direction.WEST : Direction.EAST) : (b == R.b0() ? Direction.NORTH : Direction.SOUTH);
-        }
-
-        /** Position along the wall facing d of rect R at (a, b). */
-        static int along(Rect R, Direction d, int a, int b) {
-            return d.getAxis() == Direction.Axis.Z ? a - R.a0() : b - R.b0();
-        }
-
-        static int wallLen(Rect R, Direction d) {
-            return d.getAxis() == Direction.Axis.Z ? R.la() : R.lb();
-        }
-
-        double hash(int a, int b, int y) {
-            return CapitalRelief.hash((int) (h.seed() & 0xffff) + a * 31 + y * 7, (int) (h.seed() >> 20 & 0xffff) + b * 17 - y);
-        }
-
-        Model build() {
-            if (h.use() == SHED) return shed();
-            ground();
-            for (int f = 1; f < h.floors(); f++) upper(f * st);
-            plate();
-            if (h.jetty()) jetty();
-            roof();
-            gables();
-            dormers();
-            if (h.chimney()) chimney();
-            if (h.gable()) hoist(door);
-            else if (h.wide() && !party(Direction.WEST)) hoist(Direction.WEST);
-            dressing();
-            return m;
-        }
-
-        BlockState log(Direction.Axis axis) {
-            return k.frame().setValue(BlockStateProperties.AXIS, axis);
-        }
-
-        BlockState stone(int a, int b, int y) {
-            double v = hash(a, b, y);
-            if (k.stone().is(Blocks.COBBLESTONE)) return s(v < 0.22 ? Blocks.MOSSY_COBBLESTONE : v < 0.32 ? Blocks.ANDESITE : Blocks.COBBLESTONE);
-            return s(v < 0.18 ? Blocks.MOSSY_STONE_BRICKS : v < 0.3 ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS);
-        }
-
-        static BlockState pane(Direction along) {
-            boolean x = along.getAxis() == Direction.Axis.X;
-            return Blocks.GLASS_PANE.defaultBlockState().setValue(BlockStateProperties.EAST, x).setValue(BlockStateProperties.WEST, x)
-                    .setValue(BlockStateProperties.NORTH, !x).setValue(BlockStateProperties.SOUTH, !x);
-        }
-
-        BlockState stairs(BlockState s, Direction facing, boolean top) {
-            return s.setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(BlockStateProperties.HALF, top ? Half.TOP : Half.BOTTOM);
-        }
-
-        BlockState trapdoor(Direction facing, boolean open, boolean top) {
-            return k.trapdoor().setValue(BlockStateProperties.HORIZONTAL_FACING, facing).setValue(BlockStateProperties.OPEN, open)
-                    .setValue(BlockStateProperties.HALF, top ? Half.TOP : Half.BOTTOM);
-        }
-
-        /** The stone ground floor: foundation and floor, walls with quoins at the corners, a framed door, small windows. */
-        void ground() {
-            for (int a = 0; a < L; a++)
-                for (int b = 0; b < W; b++) {
-                    boolean edge = g.edge(a, b);
-                    m.put(a, b, 0, edge ? stone(a, b, 0) : k.floor());
-                    if (!edge) {
-                        if (a == L / 2 && b == W / 2) m.put(a, b, st - 1, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-                        continue;
-                    }
-                    Direction o = out(g, a, b);
-                    for (int y = 1; y < st; y++) {
-                        if (o == null) { // corner: quoins in alternate courses
-                            m.put(a, b, y, y % 2 == 1 ? k.quoin() : stone(a, b, y));
-                            continue;
-                        }
-                        m.put(a, b, y, stone(a, b, y));
-                    }
-                    if (o == null) continue;
-                    int pos = along(g, o, a, b), len = wallLen(g, o);
-                    if (o == door) doorway(a, b, o, pos);
-                    else if (!party(o) && pos % sp == sp / 2 && pos > 0 && pos < len - 1 && (pos / sp) % 2 == 0) window(a, b, o, st >= 5 ? 2 : 1, 2, false);
-                }
-        }
-
-        /** The door at (a, b) on the door's wall o if pos is its place: timber jambs and lintel, the door(s), a step. */
-        void doorway(int a, int b, Direction o, int pos) {
-            int dp = doorPos, n = h.doors();
-            Direction alongDir = o.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
-            if (pos == dp - 1 || pos == dp + n) for (int y = 1; y < Math.min(st, 4); y++) m.put(a, b, y, log(Direction.Axis.Y));
-            if (pos >= dp && pos < dp + n) {
-                boolean right = n == 2 && pos == dp + 1;
-                for (int y = 1; y <= 2; y++)
-                    m.put(a, b, y, k.door().setValue(BlockStateProperties.HORIZONTAL_FACING, o.getOpposite())
-                            .setValue(BlockStateProperties.DOOR_HINGE, right ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT)
-                            .setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, y == 1 ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER));
-                m.put(a, b, 3, log(alongDir.getAxis()));
-            }
-            if (pos >= dp - 1 && pos <= dp + n && st > 4) m.put(a, b, 4, log(alongDir.getAxis()));
-        }
-
-        /**
-         * A window in the wall at (a, b) facing o, rows y..y+tall-1: glass, open shutters on both sides and a sill under it
-         * outside (a flower pot on some), and inside nothing.
-         */
-        void window(int a, int b, Direction o, int y, int tall, boolean shutters) {
-            Direction along = o.getClockWise();
-            int oa = a + o.getStepX(), ob = b + o.getStepZ();
-            for (int t = 0; t < tall; t++) {
-                m.put(a, b, y + t, pane(along));
-                if (shutters) {
-                    m.add(oa + along.getStepX(), ob + along.getStepZ(), y + t, trapdoor(o, true, false));
-                    m.add(oa - along.getStepX(), ob - along.getStepZ(), y + t, trapdoor(o, true, false));
-                }
-            }
-            if (y - 1 >= 1) {
-                m.add(oa, ob, y - 1, trapdoor(o, false, true));
-                if (shutters && !h.work() && hash(a, b, y) < 0.3) m.add(oa, ob, y, s(POTS[(int) (hash(b, a, y) * POTS.length) % POTS.length]));
-            }
-        }
-
-        /** A timber-framed floor from y0: beams on its floor line, posts at the corners and every sp, plaster or planks between, windows. */
-        void upper(int y0) {
-            for (int a = u.a0(); a <= u.a1(); a++)
-                for (int b = u.b0(); b <= u.b1(); b++) {
-                    boolean edge = u.edge(a, b);
-                    Direction o = out(u, a, b);
-                    if (!edge) {
-                        m.put(a, b, y0, k.floor());
-                        if (a == L / 2 && b == W / 2) m.put(a, b, y0 + st - 1, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-                        continue;
-                    }
-                    m.put(a, b, y0, o == null ? log(Direction.Axis.Y) : log(o.getClockWise().getAxis()));
-                    int pos = o == null ? 0 : along(u, o, a, b), len = o == null ? 0 : wallLen(u, o);
-                    boolean post = o == null || pos % sp == 0 && pos > 1 && pos < len - 2;
-                    for (int y = y0 + 1; y < y0 + st; y++) m.put(a, b, y, post ? log(Direction.Axis.Y) : k.infill());
-                    // a window in the middle of a segment (every other one where posts stand 3 apart), shutters where both sides are plain wall
-                    if (o != null && !party(o) && !post && pos % sp == sp / 2 && pos > 0 && pos < len - 1 && (sp == 4 || (pos / sp) % 2 == 0)) window(a, b, o, y0 + 1, 2, sp == 4);
-                }
-        }
-
-        /** The top plate under the roof: beams round the upper rectangle, the attic floor inside. */
-        void plate() {
-            Rect R = h.floors() > 1 ? u : g;
-            for (int a = R.a0(); a <= R.a1(); a++)
-                for (int b = R.b0(); b <= R.b1(); b++) {
-                    Direction o = out(R, a, b);
-                    m.put(a, b, H, !R.edge(a, b) ? k.floor() : o == null ? log(Direction.Axis.Y) : log(o.getClockWise().getAxis()));
-                }
-        }
-
-        /** Under the jettied floor: a carved bracket (upside-down stair) at each post, and lanterns hanging by the door. */
-        void jetty() {
-            Direction o = door;
-            boolean z = o.getAxis() == Direction.Axis.Z;
-            int len = wallLen(u, o);
-            BlockState bracket = stairs(s(k.frame().is(Blocks.DARK_OAK_LOG) ? Blocks.DARK_OAK_STAIRS : Blocks.SPRUCE_STAIRS), o.getOpposite(), true);
-            for (int pos = 0; pos < len; pos++) {
-                int a = z ? u.a0() + pos : o == Direction.EAST ? u.a1() : u.a0(), b = z ? (o == Direction.SOUTH ? u.b1() : u.b0()) : u.b0() + pos;
-                boolean post = pos % sp == 0 && pos > 1 && pos < len - 2 || pos == 0 || pos == len - 1;
-                if (post) m.put(a, b, st - 1, bracket);
-                else if (pos == doorPos - 2 && (lamps & 1) != 0 || pos == doorPos + 2 && (lamps & 2) != 0)
-                    m.put(a, b, st - 1, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-            }
-        }
-
-        /** Whether (a, b) is on the jetty's strip: in the upper rectangle, outside the ground floor. */
-        boolean isJetty(int a, int b) {
-            return a >= u.a0() && a <= u.a1() && b >= u.b0() && b <= u.b1() && (a < 0 || a >= L || b < 0 || b >= W);
-        }
-
-        /** The roof's rect: over the upper floors, or the ground floor of a cottage. */
-        Rect top() {
-            return h.floors() > 1 ? u : g;
-        }
-
-        /** The roof's surface height over across-row b (its stair's y), from the eave a block out. */
-        int roofY(int b) {
-            Rect R = top();
-            int t = Math.min(b - R.b0() + 1, R.b1() - b + 1);
-            return H + t * p;
-        }
-
-        int ridgeY() {
-            Rect R = top();
-            return H + ((R.lb() + 1) / 2) * p;
-        }
-
-        BlockState roofBlock(int a, int b, int y, boolean full) {
-            boolean alt = YARD.get((a + (h.seed() & 0xff)) / 4.0, (b * 2 + y) / 4.0) + hash(a, b, y) * 0.3 > 0.55; // in patches
-            return full ? (alt ? k.altFull() : k.roofFull()) : alt ? k.altStairs() : k.roofStairs();
-        }
-
-        /**
-         * The gable roof: over each across-row a stair facing the ridge (a full block under it on a steep roof), a full
-         * ridge with a slab of trim on it; one row out over each gable in the trim wood, the barge boards.
-         */
-        void roof() {
-            Rect R = top();
-            int lb = R.lb();
-            for (int a = R.a0() - 1; a <= R.a1() + 1; a++)
-                for (int b = R.b0() - 1; b <= R.b1() + 1; b++) {
-                    int bb = b - R.b0(), t1 = bb + 1, t2 = lb - bb, y = roofY(b);
-                    boolean barge = a == R.a0() - 1 || a == R.a1() + 1;
-                    if (a == R.a0() - 1 && party(Direction.WEST) || a == R.a1() + 1 && party(Direction.EAST)) continue; // flush against the neighbour
-                    boolean ridge = t1 == t2;
-                    BlockState full = barge ? s(k.trimSlab().is(Blocks.OAK_SLAB) ? Blocks.OAK_PLANKS : Blocks.SPRUCE_PLANKS) : roofBlock(a, b, y, true);
-                    if (ridge) {
-                        m.put(a, b, y, full);
-                        if (p == 2) m.put(a, b, y - 1, full);
-                        m.put(a, b, y + 1, k.trimSlab());
-                        continue;
-                    }
-                    BlockState stair = barge ? k.trimStairs() : roofBlock(a, b, y, false);
-                    m.put(a, b, y, stairs(stair, t1 < t2 ? Direction.SOUTH : Direction.NORTH, false));
-                    if (p == 2 && Math.min(t1, t2) >= 1) m.put(a, b, y - 1, barge ? full : roofBlock(a, b, y - 1, true));
-                    // under the barge boards' lowest step, a bracket
-                    if (barge && Math.min(t1, t2) == 0) m.put(a, b, y - 1, stairs(k.trimStairs(), a < R.a0() ? Direction.EAST : Direction.WEST, true));
-                }
-        }
-
-        /** The gables: plaster or planks under the roof, a post up the middle (or two), a window between, the frame's beam over it. */
-        void gables() {
-            Rect R = top();
-            int lb = R.lb(), mid = R.b0() + (lb - 1) / 2;
-            double cen = R.b0() + (lb - 1) / 2.0, side = lb % 2 == 1 ? 2 : 2.5;
-            for (int a : new int[] {R.a0(), R.a1()}) {
-                Direction o = a == R.a0() ? Direction.WEST : Direction.EAST;
-                for (int b = R.b0(); b <= R.b1(); b++) {
-                    int under = roofY(b) - p; // the highest block under the roof's shell
-                    for (int y = H + 1; y <= under; y++) {
-                        boolean post = Math.abs(b - cen) == side || lb % 2 == 1 && b == mid && y > H + 3;
-                        boolean beam = y == H + 3 && Math.abs(b - cen) < side;
-                        m.put(a, b, y, post ? log(Direction.Axis.Y) : beam ? log(Direction.Axis.Z) : k.infill());
-                    }
-                }
-                int top = roofY(mid) - p;
-                if (top >= H + 3 && !party(o)) {
-                    if (lb % 2 == 1) window(a, mid, o, H + 1, 2, true);
-                    else {
-                        window(a, mid, o, H + 1, 2, false);
-                        window(a, mid + 1, o, H + 1, 2, false);
-                    }
-                }
-            }
-        }
-
-        /**
-         * Dormers on the long slopes of a big enough house, or a cross gable over the door: a framed face rising from
-         * the wall line with a window, its own small roof running back into the main one.
-         */
-        void dormers() {
-            Rect R = top();
-            if (h.work() || R.la() < 8) return;
-            boolean doorSide = door.getAxis() == Direction.Axis.Z;
-            if (doorSide && R.la() >= 11 && r.nextInt(2) == 0) {
-                int c = R.a0() + doorPos + (h.wide() ? 1 : 0);
-                dormer(c, 2, door == Direction.SOUTH ? 1 : -1);
-                return;
-            }
-            if (r.nextInt(4) == 0) return;
-            int n = Math.max(1, (R.la() - 3) / 6);
-            for (int side : r.nextBoolean() ? new int[] {-1, 1} : new int[] {doorSide && door == Direction.SOUTH ? 1 : -1})
-                for (int i = 0; i < n; i++) dormer(R.a0() + (int) Math.round((i + 0.5) * R.la() / n), 1, side);
-        }
-
-        /** A dormer (or cross gable) of half width hw centred on c, on the slope at side -1 (north) or +1 (south). */
-        void dormer(int c, int hw, int side) {
-            Rect R = top();
-            int face = H + (p == 1 ? 2 : 3), peak = face + (hw + 1) * p;
-            if (peak >= ridgeY() || c - hw - 1 < R.a0() || c + hw + 1 > R.a1()) return;
-            Direction out = side < 0 ? Direction.NORTH : Direction.SOUTH, in = out.getOpposite();
-            for (int d = 0; d <= R.lb() / 2; d++) {
-                int b = side < 0 ? R.b0() + d : R.b1() - d;
-                boolean any = false;
-                for (int a = c - hw - 1; a <= c + hw + 1; a++) {
-                    int kk = hw + 1 - Math.abs(a - c), y = face + kk * p;
-                    if (y <= roofY(b)) continue;
-                    any = true;
-                    // clear the main roof under the dormer's roof inside its walls
-                    if (Math.abs(a - c) < hw) for (int yy = Math.max(H + 1, roofY(b) - p); yy < y - (p == 2 && kk >= 1 ? 1 : 0); yy++) m.put(a, b, yy, AIR);
-                    if (a == c) {
-                        m.put(a, b, y, roofBlock(a, b, y, true));
-                        if (p == 2) m.put(a, b, y - 1, roofBlock(a, b, y - 1, true));
-                        m.put(a, b, y + 1, k.trimSlab());
-                    } else {
-                        m.put(a, b, y, stairs(d == 0 ? k.trimStairs() : roofBlock(a, b, y, false), a < c ? Direction.EAST : Direction.WEST, false));
-                        if (p == 2 && kk >= 1) m.put(a, b, y - 1, roofBlock(a, b, y - 1, true));
-                    }
-                    if (Math.abs(a - c) == hw) // the dormer's side walls (its face's posts at the front)
-                        for (int yy = Math.max(H + 1, d == 0 ? H + 1 : roofY(b)); yy < y - (p == 2 ? 1 : 0); yy++)
-                            m.put(a, b, yy, d == 0 ? log(Direction.Axis.Y) : k.infill());
-                    else if (d == 0 && Math.abs(a - c) < hw) // its face
-                        for (int yy = H + 1; yy < y - (p == 2 && kk >= 1 ? 1 : 0); yy++) m.put(a, b, yy, k.infill());
-                }
-                if (d == 0) {
-                    window(c, b, out, H + 1, 2, hw >= 2);
-                    if (hw >= 2) m.put(c, b, H + 3, log(Direction.Axis.X));
-                }
-                if (!any) break;
-            }
-        }
-
-        /** A chimney up through the roof near a gable: its stack, a collar of open trapdoors round the top, a smoking campfire. */
-        void chimney() {
-            Rect R = top();
-            int a = r.nextBoolean() ? R.a0() + 1 : R.a1() - 1, b = R.b0() + R.lb() / 2 + (r.nextBoolean() ? 0 : -1);
-            int top = ridgeY() + 2;
-            for (int y = 1; y <= top; y++) m.put(a, b, y, k.chimney());
-            m.put(a, b, top + 1, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.SIGNAL_FIRE, false));
-            for (Direction d : Direction.Plane.HORIZONTAL) m.put(a + d.getStepX(), b + d.getStepZ(), top, trapdoor(d, true, false));
-            if (k.chimney().is(Blocks.BRICKS)) // a stepped shoulder where it leaves the roof
-                for (Direction d : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
-                    int bb = b + d.getStepZ();
-                    m.put(a, bb, roofY(bb) + 1, stairs(s(Blocks.BRICK_STAIRS), d.getOpposite(), false));
-                }
-        }
-
-        /**
-         * A hoist on the gable facing o (local east or west): a beam out of the peak with a chain and a hanging barrel,
-         * and under it a loft door on every floor over the ground (or one in the gable of a hall), its shutters open.
-         */
-        void hoist(Direction o) {
-            Rect R = top();
-            int a = o == Direction.WEST ? R.a0() : R.a1(), s = o == Direction.WEST ? -1 : 1;
-            int mid = R.b0() + (R.lb() - 1) / 2, y = ridgeY() - p - 1;
-            for (int t = 0; t <= 2; t++) m.put(a + s * t, mid, y, log(Direction.Axis.X));
-            m.put(a + s, mid, y - 1, stairs(s(k.frame().is(Blocks.DARK_OAK_LOG) ? Blocks.DARK_OAK_STAIRS : Blocks.SPRUCE_STAIRS), o.getOpposite(), true));
-            int low = h.gable() ? st + 3 : y - 3; // the chain runs down to the top of the highest loft door
-            for (int t = y - 1; t > Math.max(low, y - 6); t--) m.put(a + s * 2, mid, t, s(Blocks.IRON_CHAIN));
-            m.put(a + s * 2, mid, Math.max(low, y - 6), s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
-            int[] rows = h.gable() ? java.util.stream.IntStream.range(1, h.floors() + 1).map(f -> f * st + 1).filter(f -> f + 1 < y).toArray() : new int[] {y - 3};
-            for (int y0 : rows)
-                for (int t = 0; t < 2; t++) {
-                    m.put(a, mid, y0 + t, AIR);
-                    m.put(a + s, mid - 1, y0 + t, trapdoor(o, true, false));
-                    m.put(a + s, mid + 1, y0 + t, trapdoor(o, true, false));
-                }
-        }
-
-        /** Vines up a wall or two, barrels by the door, a canopy over a door no jetty shelters. */
-        void dressing() {
-            // vines climbing from the ground on a corner or two
-            for (int t = 0; t < 2; t++) {
-                if (r.nextInt(3) > 0) continue;
-                Direction o = Direction.Plane.HORIZONTAL.getRandomDirection(net.minecraft.util.RandomSource.create(r.nextLong()));
-                if (o == door || party(o)) continue;
-                int len = wallLen(g, o), pos = 1 + r.nextInt(Math.max(1, len - 2));
-                int a = o.getAxis() == Direction.Axis.Z ? pos : o == Direction.EAST ? L : -1, b = o.getAxis() == Direction.Axis.Z ? (o == Direction.SOUTH ? W : -1) : pos;
-                int hgt = 2 + r.nextInt(H - 1);
-                for (int y = 1; y <= hgt; y++)
-                    m.add(a, b, y, Blocks.VINE.defaultBlockState().setValue(prop(o.getOpposite()), true));
-            }
-            // by the door, one of a few things, on one side or both
-            int oa = door.getStepX(), ob = door.getStepZ(), n = h.doors();
-            Direction along = door.getAxis() == Direction.Axis.Z ? Direction.EAST : Direction.SOUTH;
-            int side = r.nextBoolean() ? -2 : n + 1, other = side < 0 ? n + 1 : -2;
-            if (h.work()) { // the harbour: goods, not flowers
-                cargo(side, other, n);
-                return;
-            }
-            switch (porch) {
-                case 1 -> { // barrels, standing and lying
-                    put(side, 1, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
-                    if (r.nextBoolean()) put(side, 2, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, door));
-                    if (r.nextBoolean()) put(other, 1, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, along));
-                }
-                case 2 -> { // a bench against the wall
-                    BlockState seat = stairs(k.trimStairs(), door.getOpposite(), false);
-                    put(side, 1, seat);
-                    put(side < 0 ? side - 1 : side + 1, 1, seat);
-                }
-                case 3 -> { // flowers in pots either side
-                    put(-1 - (r.nextInt(2)), 1, s(POTS[r.nextInt(POTS.length)]));
-                    put(n + r.nextInt(2), 1, s(POTS[r.nextInt(POTS.length)]));
-                }
-                case 4 -> { // a woodpile
-                    for (int t = 0; t < 2; t++)
-                        for (int y = 1; y <= 2 - t; y++) put(side + (side < 0 ? -t : t), y, s(Blocks.OAK_LOG).setValue(BlockStateProperties.AXIS, door.getAxis()));
-                }
-                case 5 -> { // a cauldron and a pot
-                    put(side, 1, s(Blocks.CAULDRON));
-                    put(other, 1, s(POTS[r.nextInt(POTS.length)]));
-                }
-                case 6 -> { // hay and a barrel
-                    put(side, 1, s(Blocks.HAY_BLOCK));
-                    put(side < 0 ? side - 1 : side + 1, 1, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
-                }
-                default -> {} // nothing
-            }
-            if (!h.jetty()) { // a little roof over the door, of stairs or slabs, or none
-                int canopy = r.nextInt(3);
-                for (int pos = -1; pos <= n && canopy < 2; pos++) {
-                    put(pos, 3, canopy == 0 ? stairs(k.trimStairs(), door.getOpposite(), false) : k.trimSlab().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
-                    if (pos == -1 && (lamps & 1) != 0 || pos == n && (lamps & 2) != 0)
-                        put(pos, 2, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-                }
-            }
-        }
-
-        /** Goods by a place of work's door: crates, barrels, sacks of hay, a coil of rope on a post; on one side or both. */
-        void cargo(int side, int other, int n) {
-            for (int sd : new int[] {side, other}) {
-                if (r.nextInt(3) == 0) continue;
-                int wdt = 1 + r.nextInt(2);
-                for (int t = 0; t < wdt; t++) {
-                    int pos = sd < 0 ? sd - t : sd + t, tall = 1 + r.nextInt(2);
-                    for (int y = 1; y <= tall; y++) put(pos, y, goods(r.nextInt(5)));
-                }
-            }
-        }
-
-        BlockState goods(int i) {
-            return switch (i) {
-                case 0 -> s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP);
-                case 1 -> s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.EAST);
-                case 2 -> s(Blocks.HAY_BLOCK);
-                case 3 -> s(Blocks.SPRUCE_PLANKS);
-                default -> s(Blocks.STRIPPED_OAK_WOOD);
-            };
-        }
-
-        /**
-         * An open shed: posts at the corners and every 3, a beam round the top, a planked back wall, the roof on them, open
-         * rafters; under it stacks of goods, the front row clear.
-         */
-        Model shed() {
-            Direction back = door.getOpposite();
-            for (int a = 0; a < L; a++)
-                for (int b = 0; b < W; b++) {
-                    Direction o = out(g, a, b);
-                    if (!g.edge(a, b)) {
-                        int depth = door.getAxis() == Direction.Axis.Z ? (door == Direction.NORTH ? b : W - 1 - b) : door == Direction.WEST ? a : L - 1 - a;
-                        if (depth >= 2 && hash(a, b, 0) < 0.55) {
-                            int tall = 1 + (int) (hash(b, a, 1) * 3);
-                            for (int y = 1; y <= tall; y++) m.put(a, b, y, goods((int) (hash(a, b, y) * 5)));
-                        }
-                        continue;
-                    }
-                    int pos = o == null ? 0 : along(g, o, a, b);
-                    boolean post = o == null || pos % 3 == 0;
-                    for (int y = 1; y < st; y++)
-                        if (post) m.put(a, b, y, log(Direction.Axis.Y));
-                        else if (o == back) m.put(a, b, y, k.infill().is(Blocks.CALCITE) ? s(Blocks.SPRUCE_PLANKS) : k.infill());
-                    m.put(a, b, st, o == null ? log(Direction.Axis.Y) : log(o.getClockWise().getAxis()));
-                }
-            roof();
-            gables();
-            return m;
-        }
-
-        /** Puts s outside the door's wall at pos along it from the door (0 the door), height y, where nothing is yet. */
-        void put(int pos, int y, BlockState st) {
-            int p = doorPos + pos;
-            if (p < 0 || p >= wallLen(g, door)) return;
-            int a = door.getAxis() == Direction.Axis.Z ? p : door == Direction.EAST ? L - 1 : 0, b = door.getAxis() == Direction.Axis.Z ? (door == Direction.SOUTH ? W - 1 : 0) : p;
-            m.add(a + door.getStepX(), b + door.getStepZ(), y, st);
-        }
-
-        static net.minecraft.world.level.block.state.properties.BooleanProperty prop(Direction d) {
-            return switch (d) {
-                case NORTH -> BlockStateProperties.NORTH;
-                case SOUTH -> BlockStateProperties.SOUTH;
-                case EAST -> BlockStateProperties.EAST;
-                default -> BlockStateProperties.WEST;
-            };
-        }
-    }
-
-    /** Made last: its making reads every static field above. */
     static final CapitalHouses HOUSES = new CapitalHouses();
 }

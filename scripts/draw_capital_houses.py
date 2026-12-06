@@ -1,7 +1,7 @@
 """Textures for the Capital's houses (docs/capital-plan.md), in the game's 16-texels-per-block scale, drawn like the
 rampart's ashlar: one picture over many blocks, so a wall reads as one timber frame and not as a grid of cubes.
 
-  capital_timber_frame_<p>   64 x 64: one bay of a timber-framed storey, 4 blocks wide and 4 high: a post on its left
+  capital_timber_frame<t>_<p>   64 x 64 (t: '' white limewash, _ochre, _rose, _sage): one bay of a timber-framed storey, 4 blocks wide and 4 high: a post on its left
                              (the next bay's post closes it on the right), the top plate and the sill beam, and between
                              them lime plaster with the bay's braces (p 0: a rail with a V of braces under it, 1: the window
                              bay, studs framing blocks 1-2 of rows 1-2 for a casement two high, a rail under it, 2: a stud with curved braces up to
@@ -26,6 +26,14 @@ TEX = ROOT / "src/main/resources/assets/mechanical/textures/block/capital"
 
 # lime plaster, darkest first: warm off-white with a little ochre in it
 PLASTER = [(150, 138, 118), (172, 161, 140), (190, 180, 160), (204, 195, 176), (215, 207, 190), (224, 217, 201), (231, 225, 211), (238, 233, 221)]
+# limewash tints: the plaster's tones times these (ochre, rose, sage)
+TINTS = {"": (1, 1, 1), "_ochre": (1.0, 0.9, 0.7), "_rose": (1.0, 0.85, 0.8), "_sage": (0.88, 0.95, 0.86)}
+
+
+def tinted(m):
+    return [tuple(min(255, round(v * k)) for v, k in zip(c, m)) for c in PLASTER]
+
+
 # dark oak timber, darkest first
 OAK = [(30, 21, 15), (42, 30, 21), (55, 39, 27), (68, 49, 34), (82, 59, 41), (97, 71, 50), (114, 85, 61)]
 LEAD = (44, 44, 50)
@@ -128,7 +136,8 @@ def layout(pattern):
     return f
 
 
-def bay(pattern, seed):
+def bay(pattern, seed, plaster=None):
+    plaster = plaster or PLASTER
     rng = random.Random(seed)
     f = layout(pattern)
     n = f.n
@@ -156,7 +165,7 @@ def bay(pattern, seed):
                 t -= 1.2
             if solid(x, y + 1) or solid(x + 1, y):           # the plaster's lip against a beam
                 t += 0.7
-            img.putpixel((x, y), pal(PLASTER, t) + (255,))
+            img.putpixel((x, y), pal(plaster, t) + (255,))
     # hairline cracks running off beam corners
     for _ in range(3):
         x, y = rng.randrange(6, n - 6), rng.randrange(6, n - 6)
@@ -285,11 +294,29 @@ def casement(lit):
     return img
 
 
+def chimney_pot():
+    """16 x 16: the pots' terracotta (top half, banded) and their sooty mouths (bottom half)."""
+    img = blank(16, 16)
+    rng = random.Random(5)
+    for y in range(8):
+        for x in range(16):
+            t = (150, 82, 56) if y not in (0, 6) else (122, 64, 44)
+            j = rng.randint(-8, 8)
+            img.putpixel((x, y), tuple(max(0, min(255, v + j)) for v in t) + (255,))
+    for y in range(8, 16):
+        for x in range(16):
+            j = rng.randint(0, 10)
+            img.putpixel((x, y), (24 + j, 20 + j, 18 + j, 255))
+    return img
+
+
 def main():
     TEX.mkdir(parents=True, exist_ok=True)
     out = {}
-    for p in range(3):
-        out[f"capital_timber_frame_{p}"] = bay(p, 40 + p)
+    for tint, m in TINTS.items():
+        for p in range(3):
+            out[f"capital_timber_frame{tint}_{p}"] = bay(p, 40 + p, tinted(m))
+    out["capital_chimney_pot"] = chimney_pot()
     out["capital_timber"] = timber()
     for c in CLAY:
         for k in range(4):

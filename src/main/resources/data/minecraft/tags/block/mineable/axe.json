@@ -605,6 +605,9 @@
     "mechanical:capital_timber_frame",
     "mechanical:capital_beam",
     "mechanical:capital_casement",
-    "mechanical:capital_casement_lit"
+    "mechanical:capital_casement_lit",
+    "mechanical:capital_timber_frame_ochre",
+    "mechanical:capital_timber_frame_rose",
+    "mechanical:capital_timber_frame_sage"
   ]
 }
