@@ -264,7 +264,14 @@ for x in (-220, -160): circle(x, -244, 17, DARK)
 lab(-232, -480, 1); lab(-345, -355, 2); lab(-190, -244, 3)
 # the parade street: straight, wide, statues and banners
 yard([(-215, -232), (-165, -232), (-165, -35), (-215, -35)], (226, 216, 192), (112, 100, 80), 5)
-kd.polygon(pts([(-215, -232), (-165, -232), (-165, -35), (-215, -35)]), fill=K["main_street"])
+# 50 wide: walks of flagstones by the houses, a green strip of lime trees, banner masts and lamps each side
+# (CapitalParade), a carriageway of 16 down the middle (the user, 2026-12-06: narrower, with avenues)
+kd.polygon(pts([(-215, -232), (-165, -232), (-165, -35), (-215, -35)]), fill=K["square"])
+for x0, x1 in ((-207, -199), (-181, -173)):
+    kd.polygon(pts([(x0, -226), (x1, -226), (x1, -44), (x0, -44)]), fill=K["green"])
+kd.polygon(pts([(-198, -232), (-182, -232), (-182, -35), (-198, -35)]), fill=K["main_street"])
+for x0, x1 in ((-207, -199), (-181, -173)):
+    d.polygon(pts([(x0, -226), (x1, -226), (x1, -44), (x0, -44)]), fill=GREEN)
 for k, y in enumerate(range(-218, -42, 22)):
     for x in (-206, -174):
         if k % 2: circle(x, y, 4.5, (236, 234, 226), (90, 86, 80), 0)

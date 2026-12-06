@@ -469,7 +469,12 @@ public final class CapitalShots {
         var g = r.self();
         var H = CapitalHouses.HOUSES;
         List<Object[]> list = new ArrayList<>();
-        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only) {
+        if (only.contains("parade")) { // the parade street: down its carriageway, along an avenue, from over it
+            list.add(new Object[] {"parade_road", new Vec3(cx0 - 189.5, g.ground(-190, -60) + 2.6, cz0 - 60.5), new Vec3(cx0 - 189.5, g.ground(-190, -200) + 4, cz0 - 200.5)});
+            list.add(new Object[] {"parade_avenue", new Vec3(cx0 - 210.5, g.ground(-211, -70) + 2.6, cz0 - 70.5), new Vec3(cx0 - 203.5, g.ground(-203, -150) + 5, cz0 - 150.5)});
+            list.add(new Object[] {"parade_over", new Vec3(cx0 - 150.5, g.ground(-150, -20) + 40, cz0 - 20.5), new Vec3(cx0 - 190.5, g.ground(-190, -130), cz0 - 130.5)});
+        }
+        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only.stream().filter(q -> !q.equals("parade")).toList()) {
             var hs = H.houses.stream().filter(h -> h.district().equals(d) && h.floors() >= 2).toList();
             if (hs.isEmpty()) continue;
             double mx0 = hs.stream().mapToDouble(h -> h.x0()).average().orElse(0), mz0 = hs.stream().mapToDouble(h -> h.z0()).average().orElse(0);

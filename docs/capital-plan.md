@@ -246,6 +246,16 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   var 4:e block med en pollare av spruce fence.
 - Distrikt med hus får inga lodestones och ingen färgad tomtmark. De andra distrikten ligger kvar som färgade tomter.
 
+## Paradgatan med alléer (v0.356.0)
+- Användaren 2026-12-06: paradgatan (50 × 200 block) såg ut som en tom stenöken. Beslut: smalare körbana med alléer.
+- I planen (`gen_capital_map.py`): körbana 16 block (main_street, x −198..−182), på var sida en grön remsa 9 block bred
+  (x −207..−199 och −181..−173, z −226..−44) och gångbanor av flagstenar närmast husen (square). Remsorna slutar vid det
+  runda torget i söder.
+- `CapitalParade` bygger i remsorna, var 11:e block: lindar (stam 5–6 högt, klippt rund krona 7 bred, mossa vid foten),
+  var fjärde plats en banérmast (sockel och pelare av Noble Dressed Stone, mast av dark oak, stadens stora banér mot gatan,
+  där ritningen har sina banér), och lyktstolpar mitt emellan. Inget står där remsan inte är plan grön mark (terrassens trappa).
+- Paradgatan ligger plant, utan markrelief (`CapitalGround`). Statyerna på ritningen byggs senare, med landmärkena.
+
 ## Hamnens upphöjda kaj (v0.353.0)
 - Användaren: en hamn har oftast en nivåskillnad ner till bryggorna, upp till en fast plattform där kranarna står.
 - I planen (`gen_capital_map.py`, `TERRACE`, `QUAY_LEVEL = 4`) läggs en terrass +4 runt bassängen där marken låg på flodens

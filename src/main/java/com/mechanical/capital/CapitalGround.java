@@ -100,7 +100,7 @@ final class CapitalGround {
                 pier[u][v] = PLAN.kind(p[0], p[1]) == PIER;
                 boolean built = CapitalHouses.HOUSES.built(p[0], p[1]); // a city block's land: flat at its level, yard round its houses
                 boolean hq = CapitalHouses.HOUSES.harbourQuay(p[0], p[1]) || CapitalHouses.HOUSES.lane(p[0], p[1]); // the harbour's quay, a lane: flat, paved
-                int off = built || hq ? 0 : CapitalRelief.RELIEF_MAP.lift(p[0], p[1]); // 0 off open land and near the wall
+                int off = built || hq || CapitalParade.in(p[0], p[1]) ? 0 : CapitalRelief.RELIEF_MAP.lift(p[0], p[1]); // 0 off open land, near the wall and on the parade
                 floor[u][v] += off;
                 moved[u][v] = off != 0;
                 bank[u][v] = CapitalRelief.RELIEF_MAP.onBank(p[0], p[1]);
@@ -168,6 +168,7 @@ final class CapitalGround {
         CapitalBridges.BRIDGES.shape(level, c, centre, base);
         CapitalHouses.HOUSES.shape(level, c, centre, base);
         CapitalHarbour.HARBOUR.shape(level, c, centre, base);
+        CapitalParade.shape(level, c, centre, base);
     }
 
     private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET,
