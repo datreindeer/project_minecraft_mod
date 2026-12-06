@@ -246,6 +246,25 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   var 4:e block med en pollare av spruce fence.
 - Distrikt med hus får inga lodestones och ingen färgad tomtmark. De andra distrikten ligger kvar som färgade tomter.
 
+## Kvarteren (v0.348.0, beslut 2026-12-06)
+- Användaren: husen fick inte se "basic" ut, och staden måste kännas som en stad, inte en stor mur med några hus. Referensbilder
+  (memory: capital-house-references). Ritning 2 hade 60 % öppen gräsmark och 9 % tomter. **Beslut: den öppna marken blir
+  bebyggda kvarter, parkerna (green) förblir gröna.** Mur, portar, flod, gator, torg, broar, terrasser och landmärkenas
+  platser ligger kvar.
+- **Kvartersmark** (`CapitalHouses.built`): ground och tomter, utom slottet och magikullen (byggs för hand), tomter med ett
+  landmärke (behåller sin färg och lodestone, byggs senare), 14 block närmast muren och 2 block kring slänter mellan nivåer.
+  Kvartersmark ligger platt på sin nivå (ingen relief), med gård av packed mud, coarse dirt och gravel.
+- **Packning:** varje kvarter fylls först från gatorna: rader av hus med fasaden mot gatan och taknocken längs den, vägg i vägg
+  med grannen (brandvägg: inget takutsprång, inga fönster där) eller minst 2 block isär. Sedan insidan, lägre hus med 2 blocks
+  gränder. 3 627 hus, utlagda på cirka 0,5–1,7 s när världen startar. Husen byggs till en modell vid behov (cache) och varje chunk
+  skriver sin del.
+- **Husen:** stenbottenvåning med hörnstenar och timrad dörrram, korsvirke med puts (Calcite) eller planks, övervåningar som
+  skjuter ut över gatan på konsoler, fönster med luckor, bräden och blomkrukor, branta tak (trappsteg över hela block) med
+  inslag av ett annat material i fläckar, gavelkanter i ljust trä, kupor eller tvärgavel, skorsten med krage och rök. Vid dörren
+  varierar det: tunnor, bänk, krukor, vedtrave, kittel, hö, lyktor på en eller båda sidor, skärmtak av stairs, slabs eller inget.
+- **Nästa:** egna block (användaren vill ha det där det blir snyggare): puts med diagonala strävor, takpannor, blyinfattade
+  fönster, butiksskyltar, markiser, hamnsaker. Stil per distrikt (adel i sten, slum i ruckel). Ljus i gårdar och gator (mobs).
+
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
 - Det ökar av borgmästarnas quests, försvar av städer, handel och gåvor samt nya hjälpuppdrag.
@@ -276,7 +295,7 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 2. 🟡 Teknikprov: plats i världen, biom, mark, flod är klara. Kvar: seed-svep över fler seeds, mätningar (genereringstid, tick-tid).
 3. ✅ Mur, portar, vattenportar, gator, ramper, broar, tomter (v0.331.0–v0.345.1).
 4. 🟡 Globalt rykte, vakter, utkastning, vägen in. Vakter och kapten vid stängda portar finns (v0.331.0). Kvar: ryktet, utkastning, vägen in.
-5. 🟡 Distrikt ett i taget, med provbyggen och bilder. Hamnen byggd (v0.347.0, husgenerator `CapitalHouses`); kvar: de andra distrikten.
+5. 🟡 Distrikt ett i taget, med provbyggen och bilder. Kvarter med hus i hela staden (v0.348.0, `CapitalHouses`); kvar: egna block, stil per distrikt, landmärken.
 6. ⬜ Shops, bank, beställningar, invånare, dygnsrytm.
 7. ⬜ Kungens questline.
 8. ⬜ Gillena.

@@ -95,7 +95,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -338,6 +338,18 @@ public final class CapitalShots {
         for (int i = 0; i < v.length; i++)
             list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, g.ground(v[i][0], v[i][1]) + v[i][2] + 0.6, cz0 + v[i][1] + 0.5),
                     new Vec3(cx0 + v[i][3] + 0.5, g.ground(v[i][3], v[i][4]) + v[i][5], cz0 + v[i][4] + 0.5)});
+        // three houses close up: from in front of the door, off to one side, a little up
+        var hs = CapitalHouses.HOUSES.houses;
+        for (int i = 0; i < 3 && !hs.isEmpty(); i++) {
+            var h = hs.get((i * 7 + 3) % hs.size());
+            double mx = (h.x0() + h.x1()) / 2.0, mz = (h.z0() + h.z1()) / 2.0, half = (h.door().getAxis() == net.minecraft.core.Direction.Axis.Z ? h.z1() - h.z0() : h.x1() - h.x0()) / 2.0;
+            var d = h.door();
+            double ex = mx + d.getStepX() * (half + 13) + d.getClockWise().getStepX() * 7, ez = mz + d.getStepZ() * (half + 13) + d.getClockWise().getStepZ() * 7;
+            int gy = g.ground(h.x0(), h.z0());
+            list.add(new Object[] {"house_" + i, new Vec3(cx0 + ex, gy + 6.6, cz0 + ez), new Vec3(cx0 + mx + 0.5, gy + 4, cz0 + mz + 0.5)});
+        }
+        list.addAll(plotViews(r)); // the shop district from high up and along the craft street: the city's blocks
+        list.add(new Object[] {"city_over", new Vec3(cx0 - 60.5, g.ground(-60, 300) + 70, cz0 + 300.5), new Vec3(cx0 - 120.5, g.ground(-120, 120), cz0 + 120.5)});
         return list;
     }
 

@@ -97,17 +97,18 @@ final class CapitalGround {
                 floor[u][v] = ring.ground(lx, lz) - 1;
                 what[u][v] = (byte) (CapitalRing.planWet(p) ? 2 : 1);
                 pier[u][v] = PLAN.kind(p[0], p[1]) == PIER;
-                int off = CapitalRelief.RELIEF_MAP.lift(p[0], p[1]); // 0 off open land and near the wall
+                boolean built = CapitalHouses.HOUSES.built(p[0], p[1]); // a city block's land: flat at its level, yard round its houses
+                int off = built ? 0 : CapitalRelief.RELIEF_MAP.lift(p[0], p[1]); // 0 off open land and near the wall
                 floor[u][v] += off;
                 moved[u][v] = off != 0;
                 bank[u][v] = CapitalRelief.RELIEF_MAP.onBank(p[0], p[1]);
                 int pd = PLAN.plotDistrict(p[0], p[1]);
-                if (pd >= 0 && off == 0) { // a plot's part the glacis moved (castle towers' feet) stays grass, not stepped colour
-                    boolean built = CapitalHouses.styled(p[0], p[1]); // a district with houses: yard round them, no marker posts
-                    plot[u][v] = built ? CapitalHouses.yard(bx + u, bz + v) : PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
-                    mark[u][v] = !built && MARKS.contains(key(p[0], p[1]));
+                if (built) plot[u][v] = CapitalHouses.yard(bx + u, bz + v);
+                else if (pd >= 0 && off == 0) { // a plot's part the glacis moved (castle towers' feet) stays grass, not stepped colour
+                    plot[u][v] = PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
+                    mark[u][v] = MARKS.contains(key(p[0], p[1]));
                 }
-                if (CapitalRelief.RELIEF_MAP.wild(p[0], p[1])) wild[u][v] = (byte) (PLAN.kind(p[0], p[1]) == GREEN ? 2 : 1);
+                if (!built && CapitalRelief.RELIEF_MAP.wild(p[0], p[1])) wild[u][v] = (byte) (PLAN.kind(p[0], p[1]) == GREEN ? 2 : 1);
                 CapitalWays.Col w = what[u][v] == 1 ? CapitalWays.WAYS.at(p[0], p[1]) : null;
                 if (w == null) continue;
                 way[u][v] = w;
