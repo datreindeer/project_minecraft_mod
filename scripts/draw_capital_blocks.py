@@ -28,6 +28,10 @@ MORTAR = (52, 52, 58)
 # the nobles' pale limestone, warm white, darkest first; its joints a soft grey, not the wall's dark mortar
 NOBLE = [(116, 110, 101), (139, 133, 123), (160, 154, 144), (179, 174, 164), (195, 191, 182), (208, 205, 197), (220, 217, 210), (231, 229, 223)]
 NOBLE_MORTAR = (148, 143, 134)
+# the castle's blackened stone, blue-black like the guards' steel, darkest first; gold for its gilded band
+ROYAL = [(19, 20, 27), (27, 28, 37), (35, 37, 47), (43, 45, 57), (51, 54, 67), (60, 63, 77), (70, 74, 89), (83, 87, 103)]
+ROYAL_MORTAR = (14, 14, 19)
+GILT = [(112, 76, 18), (168, 120, 30), (212, 166, 52), (244, 212, 104)]
 LICHEN = [(96, 106, 84), (118, 128, 98)]
 SLATE = [(30, 34, 48), (40, 46, 63), (52, 60, 80), (64, 74, 97), (78, 90, 114), (96, 108, 132), (116, 128, 150)]
 
@@ -179,6 +183,60 @@ def noble_dressed():
         for x, y in ((i, 2), (2, i), (i, 12), (12, i)):
             if 2 <= x <= 12 and 2 <= y <= 12:
                 put(img, x, y, NOBLE[4] if y == 12 or x == 12 else NOBLE[7])
+    return img
+
+
+def royal_ashlar():
+    """N x N: the castle's walls, the rampart's big stones in blackened blue-black stone: eight courses 14 to 18 texels
+    high, each stone its own tone, lit along its top arris, the joints near black."""
+    rng = random.Random(41)
+    img = blank(N, N, ROYAL_MORTAR)
+    noise = smooth_noise(rng, N, N, 7)
+    y, prev = 0, ()
+    for h in (16, 14, 18, 16, 15, 17, 16, 16):
+        cuts = joints(rng, N, 18, 36, prev, gap=5)
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + N]):
+            stone_face(img, rng, a, y, b - a, h, rng.choice((2.6, 3.0, 3.3, 3.6, 3.9, 4.2, 4.5, 4.9)), ROYAL, noise)
+        prev, y = cuts, y + h
+    return img
+
+
+def royal_dressed(gilt=False):
+    """16 x 16: one big dressed block of the castle's stone with a drafted margin; ``gilt``: a gilded fillet across its
+    middle, for string courses."""
+    rng = random.Random(42)
+    img = blank(16, 16, ROYAL_MORTAR)
+    noise = smooth_noise(rng, 16, 16, 4)
+    stone_face(img, rng, 0, 0, 16, 16, 5.2, ROYAL, noise, chips=False)
+    for i in range(2, 13):
+        for x, y in ((i, 2), (2, i), (i, 12), (12, i)):
+            if 2 <= x <= 12 and 2 <= y <= 12:
+                put(img, x, y, ROYAL[2] if y == 12 or x == 12 else ROYAL[7])
+    if gilt:
+        for x in range(16):
+            put(img, x, 5, ROYAL[1])
+            put(img, x, 6, GILT[3] if x % 5 == 1 else GILT[2])
+            put(img, x, 7, GILT[2] if x % 4 else GILT[1])
+            put(img, x, 8, GILT[1])
+            put(img, x, 9, GILT[0])
+            put(img, x, 10, ROYAL[1])
+    return img
+
+
+def royal_leaded():
+    """16 x 16: the castle's clear leaded glass: gilded leads in small lozenges, the glass itself almost nothing (a faint
+    cool sheen, a glint here and there), so the room behind shows through. Tiles in both directions."""
+    rng = random.Random(43)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            u, v = (x + y) % 8, (x - y) % 8
+            if u == 0 or v == 0:
+                img.putpixel((x, y), (228, 186, 84, 255) if (x + 3 * y) % 5 else (168, 122, 44, 255))
+            elif u == 1 and v in (2, 3) and rng.random() < 0.6:
+                img.putpixel((x, y), (246, 250, 255, 190))
+            else:
+                img.putpixel((x, y), (214, 232, 246, 112))
     return img
 
 
@@ -609,6 +667,8 @@ TEXTURES = {
     "merlon_cap": merlon_cap, "loop_stone": loop_stone, "corbel": corbel,
     "royal_slate": slate, "royal_slate_top": slate_top,
     "noble_ashlar": noble_ashlar, "noble_dressed": noble_dressed,
+    "royal_ashlar": royal_ashlar, "royal_dressed": royal_dressed, "royal_gilded": lambda: royal_dressed(True),
+    "royal_leaded": royal_leaded,
 }
 
 

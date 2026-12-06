@@ -396,3 +396,21 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 - Med distrikt (`common`, `castle`, `noble`, `scholar`, `craft`, `east`, `harbour`, `slum`, `magic`) byggs bara de chunks distriktet har del i, hela chunks, alltså även grannens kant.
 - Stadens läge och markhöjder får inte ändras mellan versionerna: terrängen utanför muren görs inte om.
 - Avbryts ombyggnaden av att servern stängs får kommandot köras igen.
+
+## Kungens slott (v0.362.0, pågår)
+
+`CapitalCastle` bygger slottet i delar (`parts()`), var och en ett eget steg i `CapitalRing`.
+
+- **Sten och färg:** svart sten (`royal_ashlar`, `royal_dressed` med slab, stairs och wall, `royal_gilded`), samma svarta som vakterna, med stadens blå och guld i banér, gesimsband och spiror. Fönstren är klart glas (`royal_leaded_pane`) med förgyllda blyspröjs, aldrig färgat glas.
+- **Yttre muren:** nio torn (två stora), porthus med tvillingtorn på paradgatans axel (x -190) och en bred trappa ned till gatan. Gatan längs slottets fot går i en tunnel under trappan (z -232 till -228).
+- **Inre muren:** åtta torn, inre porten och den långa trappan på palatsets axel (x -232).
+- **Palatset:** huvudbyggnad i fem våningar, tronsal tvärs över den (en enda hög våning med stora fönster i norr och söder), två flyglar med arkader, kapell och vakthall, fyra hörntorn och två höga norrtorn.
+- **Yttre borggården:** riddarsal, kasern, stall och smedja, tornerbana, hage, två brunnar, processionsväg med master och lyktor runt en fontän.
+- **Trädgården:** all öppen mark mellan murarna är gräs med mjuka kullar (upp till fyra block), slingrande grusgångar (`WALKS`), två dammar, blomsterfält, buskar, rosor, och träd som aldrig är större än platsen de står på. Lyktor, bänkar och urnor längs gångarna.
+- **Palatsgården:** en jätteek (`tree(…, 1.2, …)`) på en rund gräsmatta med stenbänk runt stammen och lyktor i grenarna.
+- **Kullen utanför:** buskar, blommor och gräs på gräsbranten.
+- **Kvar:** insidan (tronsal, trappor, rum, ljus).
+
+## Kartikoner för stadens platser (v0.362.0)
+
+Kartan visar tolv platser ur planens `landmarks` med egna ikoner (blå rundel med guldkant): Royal Castle, Great Market, Melee Guild, Archery Guild, Magic Guild, Harbour, Cathedral, Library, Arena, Bank, Crafters' Streets och Inn (fyra). Servern lägger till dem i `Snapshot.capital` som `capital_<plats>`; spelkartan ritar dem först vid zoom 0,3 och namnger dem vid 0,6. Ikonerna ritas av `scripts/capital_map_icons.py`, som skriver samma former till `MapArt.java` och webbkartans `app.js`.

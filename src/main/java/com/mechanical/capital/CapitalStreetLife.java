@@ -144,7 +144,7 @@ final class CapitalStreetLife {
                 boolean foot = d < t.depth;
                 if (foot ? ck != kind : ck != STREET && ck != MAIN && ck != SQUARE) return false;
                 if (PLAN.level(c[0], c[1]) != lv || lift(c[0], c[1]) != lf) return false;
-                if (CapitalParade.in(c[0], c[1]) || CapitalWays.WAYS.at(c[0], c[1]) != null || CapitalHouses.HOUSES.harbourQuay(c[0], c[1])) return false;
+                if (CapitalCastle.in(c[0], c[1]) || CapitalParade.in(c[0], c[1]) || CapitalWays.WAYS.at(c[0], c[1]) != null || CapitalHouses.HOUSES.harbourQuay(c[0], c[1])) return false;
                 if (foot && (doors.contains(key(c[0], c[1])) || taken.contains(key(c[0], c[1])))) return false;
                 if (d == 0) { // along the house side all the way
                     int wk = PLAN.kind(c[0] + p.wall.getStepX(), c[1] + p.wall.getStepZ());

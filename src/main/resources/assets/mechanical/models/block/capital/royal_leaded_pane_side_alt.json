@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side_alt",
+  "textures": {
+    "edge": "minecraft:block/gold_block",
+    "pane": "mechanical:block/capital/royal_leaded"
+  },
+  "render_type": "minecraft:translucent"
+}

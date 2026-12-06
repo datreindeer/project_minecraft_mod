@@ -54,8 +54,8 @@ final class CapitalWays {
         }
     }
 
-    /** Where the parade's line meets the inner bailey's edge: the castle's long stair (the inner gate). */
-    private static final int[] INNER_GATE = {-190, -363};
+    /** Where the palace's axis meets the inner bailey's edge: the castle's long stair (the inner gate). */
+    private static final int[] INNER_GATE = {CapitalCastle.AXIS, -363};
 
     static final CapitalWays WAYS = new CapitalWays(CapitalPlan.PLAN);
 

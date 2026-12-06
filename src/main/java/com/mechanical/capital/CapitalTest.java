@@ -123,7 +123,7 @@ public final class CapitalTest {
         for (CapitalWays.Crossing x : wu.crossings)
             check(h, x.way() >= 0 || x.why().startsWith("a bridge head") || x.why().startsWith("the castle's inner bailey"),
                     "the crossing at " + x.x() + ", " + x.z() + " (" + x.low() + " to " + x.high() + ") has no way up: " + x.why());
-        check(h, wu.ways.size() >= 15 && wu.ways.stream().anyMatch(w -> w.kind() == CapitalWays.Kind.SQUARE && w.x() == -190),
+        check(h, wu.ways.size() >= 15 && wu.ways.stream().anyMatch(w -> w.kind() == CapitalWays.Kind.SQUARE && w.x() == CapitalCastle.AXIS),
                 "there should be ways up everywhere, the castle's long stair among them: " + wu.ways.size());
         for (CapitalWays.Way w : wu.ways) {
             double[] lo = w.point(w.qa() - 1, 0), hi = w.point(w.qb() + 1, 0);

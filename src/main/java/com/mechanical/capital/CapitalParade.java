@@ -64,7 +64,7 @@ final class CapitalParade {
             }
     }
 
-    private interface Put {
+    interface Put {
         void at(int x, int y, int z, BlockState s);
     }
 
@@ -78,7 +78,7 @@ final class CapitalParade {
      * climbing out of it into a crown of overlapping rounded clumps, dark leaves inside and lighter ones outside, its edge
      * broken; each tree its own by its seed.
      */
-    private static void tree(Put put, int x, int y, int z, long seed) {
+    static void tree(Put put, int x, int y, int z, long seed) {
         java.util.Random r = new java.util.Random(seed);
         BlockState kerb = s(CapitalBlocks.NOBLE_DRESSED.get()), cap = s(CapitalBlocks.NOBLE_DRESSED_SLAB.get());
         Block[] soil = {Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.ROOTED_DIRT, Blocks.MOSS_BLOCK};
