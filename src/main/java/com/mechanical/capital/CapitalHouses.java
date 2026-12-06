@@ -42,17 +42,13 @@ final class CapitalHouses {
     private static final CapitalPlan PLAN = CapitalPlan.PLAN;
     private static final int MIN = 6, ALLEY = 2;
 
-    /** Materials of one house. */
-    record Look(BlockState frame, BlockState stone, BlockState quoin, BlockState infill, BlockState floor, BlockState roofStairs, BlockState roofFull,
-                BlockState altStairs, BlockState altFull, BlockState trimStairs, BlockState trimSlab, BlockState trapdoor, BlockState door, BlockState chimney) {}
-
     /**
      * A house on plan blocks x0..x1, z0..z1 (inclusive) at plan level {@code level}: its ridge along x or z, floors of
      * {@code storey} blocks, the door's wall (a world direction out of it), jettied over it or not, roof pitch (1 or 2
      * blocks up per block in), a chimney or not, its gable to the door's side (a store on the quay, with a hoist) or its eaves.
      */
     record House(int x0, int z0, int x1, int z1, int level, boolean ridgeX, int floors, int storey, Direction door, boolean wide, boolean jetty,
-                 int pitch, boolean chimney, boolean gable, int use, int party, long seed, Look look) {
+                 int pitch, boolean chimney, boolean gable, int use, int party, long seed, String district) {
         /** Whether it is a place of work (the harbour's): no flower pots, benches or dormers. */
         boolean work() {
             return use != HOME;
@@ -456,7 +452,7 @@ final class CapitalHouses {
             }
         }
         return new House(hs.x0(), hs.z0(), hs.x1(), hs.z1(), hs.level(), hs.ridgeX(), hs.floors(), hs.storey(), hs.door(), hs.wide(), hs.jetty(),
-                hs.pitch(), hs.chimney(), hs.gable(), hs.use(), mask, hs.seed(), hs.look());
+                hs.pitch(), hs.chimney(), hs.gable(), hs.use(), mask, hs.seed(), hs.district());
     }
 
     private static final int MIN_FLOORS = 1;
@@ -493,37 +489,12 @@ final class CapitalHouses {
         boolean jetty = use == HOME && floors >= 2 && onStreet;
         boolean chimney = use == WORKSHOP || use == HOME && rng.nextInt(3) < 2 || use == STORE && rng.nextInt(4) == 0;
         return new House(x0, z0, x1, z1, PLAN.level(x0, z0), ridgeX, floors, storey, door, wide, jetty, pitch, chimney,
-                store, use, 0, rng.nextLong(), look(district, use != HOME, rng));
+                store, use, 0, rng.nextLong(), district);
     }
     private static BlockState s(Block b) {
         return b.defaultBlockState();
     }
 
-    private static Look look(String district, boolean wide, Random rng) {
-        // harbour: dark timber over stone, white plaster or planks, dark slate, wood or brick roofs edged in light wood
-        BlockState frame = s(rng.nextInt(3) == 0 ? Blocks.SPRUCE_LOG : Blocks.DARK_OAK_LOG);
-        BlockState[] infills = {s(Blocks.CALCITE), s(Blocks.CALCITE), s(Blocks.SPRUCE_PLANKS), s(Blocks.OAK_PLANKS), s(Blocks.STRIPPED_BIRCH_WOOD)};
-        BlockState infill = wide ? s(Blocks.SPRUCE_PLANKS) : infills[rng.nextInt(infills.length)];
-        if (frame.is(Blocks.SPRUCE_LOG) && infill.is(Blocks.SPRUCE_PLANKS)) infill = s(Blocks.CALCITE); // a frame that shows
-        BlockState[][] roofs = {
-                {s(Blocks.DEEPSLATE_TILE_STAIRS), s(Blocks.DEEPSLATE_TILES), s(Blocks.COBBLED_DEEPSLATE_STAIRS), s(Blocks.COBBLED_DEEPSLATE)},
-                {s(Blocks.DEEPSLATE_TILE_STAIRS), s(Blocks.DEEPSLATE_TILES), s(Blocks.DEEPSLATE_BRICK_STAIRS), s(Blocks.DEEPSLATE_BRICKS)},
-                {s(Blocks.DARK_OAK_STAIRS), s(Blocks.DARK_OAK_PLANKS), s(Blocks.SPRUCE_STAIRS), s(Blocks.SPRUCE_PLANKS)},
-                {s(Blocks.SPRUCE_STAIRS), s(Blocks.SPRUCE_PLANKS), s(Blocks.DARK_OAK_STAIRS), s(Blocks.DARK_OAK_PLANKS)},
-                {s(Blocks.BRICK_STAIRS), s(Blocks.BRICKS), s(Blocks.MUD_BRICK_STAIRS), s(Blocks.MUD_BRICKS)},
-                {s(Blocks.MANGROVE_STAIRS), s(Blocks.MANGROVE_PLANKS), s(Blocks.BRICK_STAIRS), s(Blocks.BRICKS)}};
-        BlockState[] roof = roofs[rng.nextInt(roofs.length)];
-        boolean woodRoof = roof[1].is(Blocks.DARK_OAK_PLANKS) || roof[1].is(Blocks.SPRUCE_PLANKS);
-        // barge boards and shutters in a wood lighter than the roof
-        boolean oak = woodRoof || rng.nextBoolean();
-        BlockState trimStairs = s(oak ? Blocks.OAK_STAIRS : Blocks.SPRUCE_STAIRS), trimSlab = s(oak ? Blocks.OAK_SLAB : Blocks.SPRUCE_SLAB);
-        BlockState trapdoor = s(oak ? Blocks.OAK_TRAPDOOR : Blocks.SPRUCE_TRAPDOOR);
-        BlockState stone = s(wide || rng.nextBoolean() ? Blocks.COBBLESTONE : Blocks.STONE_BRICKS);
-        BlockState quoin = s(stone.is(Blocks.COBBLESTONE) ? Blocks.STONE_BRICKS : Blocks.POLISHED_ANDESITE);
-        BlockState chimney = s(new Block[] {Blocks.BRICKS, Blocks.STONE_BRICKS, Blocks.COBBLESTONE}[rng.nextInt(3)]);
-        return new Look(frame, stone, quoin, infill, s(Blocks.SPRUCE_PLANKS), roof[0], roof[1], roof[2], roof[3], trimStairs, trimSlab, trapdoor,
-                s(frame.is(Blocks.DARK_OAK_LOG) ? Blocks.DARK_OAK_DOOR : Blocks.SPRUCE_DOOR), chimney);
-    }
 
     private static final SimplexNoise YARD = new SimplexNoise(net.minecraft.util.RandomSource.create(2411));
 
@@ -632,25 +603,42 @@ final class CapitalHouses {
         boolean gable = h.gable();
         Direction door = h.localDoor();
         int w = gable ? h.wid() : h.len(), d = gable ? h.len() : h.wid();
+        String district = h.district();
+        CapitalKit.Style style = switch (district) {
+            case "noble" -> r.nextInt(4) > 0 ? CapitalKit.Style.STONE : CapitalKit.Style.TIMBER;
+            case "scholar" -> r.nextInt(3) == 0 ? CapitalKit.Style.STONE : CapitalKit.Style.TIMBER;
+            case "slum" -> CapitalKit.Style.SHACK;
+            default -> CapitalKit.Style.TIMBER;
+        };
+        boolean crafts = district.equals("craft") || district.equals("east");
         CapitalKit.Front front = switch (h.use()) {
-            case HOME -> r.nextInt(4) == 0 && w >= 8 ? CapitalKit.Front.SHOP : CapitalKit.Front.HOME;
+            case HOME -> crafts && w >= 7 && r.nextInt(3) == 0 ? CapitalKit.Front.FORGE
+                    : style != CapitalKit.Style.SHACK && r.nextInt(crafts ? 2 : 4) == 0 && w >= 8 ? CapitalKit.Front.SHOP : CapitalKit.Front.HOME;
             case STORE -> gable ? CapitalKit.Front.CART : CapitalKit.Front.SHOP;
-            case WORKSHOP -> r.nextBoolean() ? CapitalKit.Front.CART : CapitalKit.Front.SHOP;
+            case WORKSHOP -> r.nextBoolean() ? CapitalKit.Front.CART : CapitalKit.Front.FORGE;
             default -> CapitalKit.Front.CART;
         };
+        if (front == CapitalKit.Front.FORGE && w < 7) front = CapitalKit.Front.CART;
         int storeys = Math.clamp(h.floors() - 1, h.use() == SHED ? 0 : 1, 3);
-        boolean stone = h.work() || r.nextInt(3) > 0;
-        int ground = front == CapitalKit.Front.CART && w >= 9 ? 5 : 4;
-        if (!stone) ground = 4;
-        int jetty = h.jetty() && storeys > 0 ? (storeys >= 2 && r.nextInt(3) == 0 ? 2 : 1) : 0;
+        if (style == CapitalKit.Style.SHACK) storeys = Math.min(storeys, r.nextInt(3) == 0 ? 0 : 1);
+        boolean stone = style == CapitalKit.Style.STONE || style == CapitalKit.Style.TIMBER && (h.work() || front == CapitalKit.Front.FORGE || r.nextInt(3) > 0);
+        int ground = (front == CapitalKit.Front.CART || front == CapitalKit.Front.FORGE) && w >= 9 && stone ? 5 : 4;
+        int jetty = style == CapitalKit.Style.TIMBER && h.jetty() && storeys > 0 ? (storeys >= 2 && r.nextInt(3) == 0 ? 2 : 1) : 0;
         int pitch = h.pitch() == 2 && (gable ? w : d + jetty) <= 10 ? 2 : 1;
-        int roof = r.nextInt(20) < 9 ? CapitalKit.RED : r.nextInt(11) < 6 ? CapitalKit.UMBER : CapitalKit.SLATE;
+        if (style == CapitalKit.Style.STONE) pitch = (gable ? w : d) <= 8 ? 2 : 1;
+        int roof = switch (style) {
+            case STONE -> r.nextInt(10) < 7 ? CapitalKit.SLATE : CapitalKit.RED;
+            case SHACK -> r.nextInt(3) > 0 ? CapitalKit.UMBER : CapitalKit.RED;
+            default -> r.nextInt(20) < 9 ? CapitalKit.RED : r.nextInt(11) < 6 ? CapitalKit.UMBER : CapitalKit.SLATE;
+        };
         int party = 0;
         if (wall(h, door, Direction.WEST)) party |= CapitalKit.LEFT;
         if (wall(h, door, Direction.EAST)) party |= CapitalKit.RIGHT;
         if (wall(h, door, Direction.SOUTH)) party |= CapitalKit.BACK;
+        boolean chimney = h.chimney() && h.use() != SHED && front != CapitalKit.Front.FORGE;
         return new CapitalKit.Spec(w, d, storeys, ground, gable, stone, jetty, pitch, roof, front, gable && h.work() && storeys > 0,
-                !gable && h.use() == HOME && w >= 9, h.chimney() && h.use() != SHED, r.nextInt(10) < 3, party, h.seed());
+                !gable && h.use() == HOME && w >= 9 && style != CapitalKit.Style.SHACK, chimney,
+                style == CapitalKit.Style.STONE || r.nextInt(10) < 3, party, h.seed(), style);
     }
 
     /** Whether the kit's wall facing f (its front facing north) stands against a neighbour. */

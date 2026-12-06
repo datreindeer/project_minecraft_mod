@@ -83,7 +83,10 @@ public final class CapitalShots {
             {"kit_ware", 37.5, 8, -20, 37.5, 11, 0},
             {"kit_gable", 55, 6, -15, 55, 9, 0},
             {"kit_roofs", 30, 34, -18, 30, 12, 8},
-            {"kit_across", 20, 6, -6, 22, 8, -24},
+            {"kit_across", 28, 7, -4, 28, 7, -24},
+            {"kit_stone", 17.5, 5, -12, 17.5, 7, -24},
+            {"kit_forge", 30.5, 2.6, -16, 30.5, 2, -32},
+            {"kit_shack", 41.5, 3, -16, 41.5, 3, -24},
             {"night_kit_street", -8, 2.6, -12, 40, 6, -12},
     };
 
@@ -99,18 +102,21 @@ public final class CapitalShots {
         CapitalKit.Front HOME = CapitalKit.Front.HOME, SHOP = CapitalKit.Front.SHOP, CART = CapitalKit.Front.CART;
         // w, d, storeys, ground, gable, stone, jetty, pitch, roof, front, hoist, dormers, chimney, rich, party, seed
         Object[][] row = {
-                {0, new CapitalKit.Spec(11, 10, 2, 4, false, true, 1, 1, CapitalKit.RED, HOME, false, true, true, true, CapitalKit.RIGHT, 11L)},
-                {11, new CapitalKit.Spec(9, 10, 2, 4, false, false, 2, 1, CapitalKit.UMBER, SHOP, false, false, true, false, CapitalKit.LEFT | CapitalKit.RIGHT, 12L)},
-                {20, new CapitalKit.Spec(8, 9, 1, 4, false, false, 1, 2, CapitalKit.SLATE, HOME, false, false, true, false, CapitalKit.LEFT, 13L)},
-                {31, new CapitalKit.Spec(13, 14, 2, 5, true, true, 1, 1, CapitalKit.RED, CART, true, false, false, true, 0, 14L)},
-                {50, new CapitalKit.Spec(9, 12, 2, 4, true, false, 1, 1, CapitalKit.UMBER, HOME, false, false, true, false, 0, 15L)},
+                {0, new CapitalKit.Spec(11, 10, 2, 4, false, true, 1, 1, CapitalKit.RED, HOME, false, true, true, true, CapitalKit.RIGHT, 11L, CapitalKit.Style.TIMBER)},
+                {11, new CapitalKit.Spec(9, 10, 2, 4, false, false, 2, 1, CapitalKit.UMBER, SHOP, false, false, true, false, CapitalKit.LEFT | CapitalKit.RIGHT, 12L, CapitalKit.Style.TIMBER)},
+                {20, new CapitalKit.Spec(8, 9, 1, 4, false, false, 1, 2, CapitalKit.SLATE, HOME, false, false, true, false, CapitalKit.LEFT, 13L, CapitalKit.Style.TIMBER)},
+                {31, new CapitalKit.Spec(13, 14, 2, 5, true, true, 1, 1, CapitalKit.RED, CART, true, false, false, true, 0, 14L, CapitalKit.Style.TIMBER)},
+                {50, new CapitalKit.Spec(9, 12, 2, 4, true, false, 1, 1, CapitalKit.UMBER, HOME, false, false, true, false, 0, 15L, CapitalKit.Style.TIMBER)},
         };
         for (Object[] h : row) CapitalKit.build((CapitalKit.Spec) h[1], CapitalKit.world(level, o.offset((int) h[0], 0, 0), net.minecraft.core.Direction.NORTH));
-        // across the street, fronts to the south (the kit turned half round: its x runs west from the origin)
-        CapitalKit.build(new CapitalKit.Spec(12, 10, 2, 4, false, true, 1, 1, CapitalKit.UMBER, SHOP, false, true, true, true, CapitalKit.LEFT, 21L),
-                CapitalKit.world(level, o.offset(23, 0, -24), net.minecraft.core.Direction.SOUTH));
-        CapitalKit.build(new CapitalKit.Spec(10, 11, 3, 4, true, false, 1, 1, CapitalKit.RED, HOME, false, false, true, false, CapitalKit.RIGHT, 22L),
-                CapitalKit.world(level, o.offset(33, 0, -24), net.minecraft.core.Direction.SOUTH));
+        // across the street, fronts to the south (the kit turned half round: its x runs west from the origin): a noble's
+        // stone town house, a smithy, a slum shack
+        CapitalKit.build(new CapitalKit.Spec(12, 10, 2, 4, false, true, 0, 1, CapitalKit.SLATE, HOME, false, true, true, true, CapitalKit.LEFT, 21L,
+                CapitalKit.Style.STONE), CapitalKit.world(level, o.offset(23, 0, -24), net.minecraft.core.Direction.SOUTH));
+        CapitalKit.build(new CapitalKit.Spec(10, 11, 1, 5, false, true, 1, 1, CapitalKit.RED, CapitalKit.Front.FORGE, false, false, false, false,
+                CapitalKit.RIGHT, 22L, CapitalKit.Style.TIMBER), CapitalKit.world(level, o.offset(35, 0, -24), net.minecraft.core.Direction.SOUTH));
+        CapitalKit.build(new CapitalKit.Spec(7, 7, 0, 4, false, false, 0, 1, CapitalKit.UMBER, HOME, false, false, true, false, 0, 23L,
+                CapitalKit.Style.SHACK), CapitalKit.world(level, o.offset(45, 0, -24), net.minecraft.core.Direction.SOUTH));
     }
 
     @SubscribeEvent

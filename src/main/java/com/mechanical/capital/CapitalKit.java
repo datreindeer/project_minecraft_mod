@@ -36,7 +36,10 @@ final class CapitalKit {
         @Nullable BlockState get(int x, int y, int z);
     }
 
-    enum Front { HOME, SHOP, CART }
+    enum Front { HOME, SHOP, CART, FORGE }
+
+    /** Timber storeys (most houses), all stone (the nobles' town houses), or a slum's patched shack. */
+    enum Style { TIMBER, STONE, SHACK }
 
     static final int STOREY = 4;
     /** Party bits: a neighbour against the left (-x), right (+x) or back (+z) wall. */
@@ -49,7 +52,7 @@ final class CapitalKit {
      * 0, 1 or 2 steps; roof pitch 1 or 2 blocks up per block in.
      */
     record Spec(int w, int d, int storeys, int ground, boolean gable, boolean stone, int jetty, int pitch, int roof, Front front,
-                boolean hoist, boolean dormers, boolean chimney, boolean rich, int party, long seed) {
+                boolean hoist, boolean dormers, boolean chimney, boolean rich, int party, long seed, Style style) {
         int eave() {
             return ground + STOREY * storeys;
         }
@@ -101,7 +104,7 @@ final class CapitalKit {
         doorX = switch (k.front()) {
             case HOME -> w / 2 - (w % 2 == 0 && r.nextBoolean() ? 1 : 0);
             case SHOP -> r.nextBoolean() ? 1 : w - 2;
-            case CART -> -1;
+            case CART, FORGE -> -1;
         };
     }
 
@@ -182,6 +185,7 @@ final class CapitalKit {
     }
 
     private BlockState roofStair(int x, int y, int z, Direction up) {
+        if (patched(x, y, z)) return stair(Blocks.SPRUCE_STAIRS, up, false);
         return stair(k.roof() == SLATE ? CapitalBlocks.SLATE_STAIRS.get() : tiles(x, y, z).stairs().get(), up, false);
     }
 
@@ -193,7 +197,10 @@ final class CapitalKit {
 
     private void build() {
         ground();
-        for (int s = 0; s < k.storeys(); s++) storey(s);
+        for (int s = 0; s < k.storeys(); s++) {
+            if (k.style() == Style.STONE) stoneStorey(s);
+            else storey(s);
+        }
         roof();
         if (k.dormers() && ridgeX && p == 1 && k.storeys() > 0) dormers();
         if (k.hoist() && k.gable() && k.storeys() > 0) hoist();
@@ -305,6 +312,85 @@ final class CapitalKit {
         put(w / 2, yb + STOREY - 1, (z0 + d) / 2, lantern());
     }
 
+    /**
+     * A stone storey of a noble's town house: ashlar walls flush over the ground floor, a coping string course along the
+     * front at its floor, cross windows three apart under coping lintels, quoins at the free corners.
+     */
+    private void stoneStorey(int s) {
+        int yb = G + s * STOREY, z0 = zf(s);
+        for (int y = yb; y < yb + STOREY; y++) {
+            for (int x = 0; x < w; x++) {
+                put(x, y, z0, y == yb ? s(CapitalBlocks.COPING.get()) : ashlar(1));
+                put(x, y, d - 1, ashlar(1));
+            }
+            for (int z = z0; z < d; z++) {
+                put(0, y, z, ashlar(1));
+                put(w - 1, y, z, ashlar(1));
+            }
+            for (int[] q : new int[][] {{0, z0, LEFT}, {w - 1, z0, RIGHT}, {0, d - 1, LEFT | BACK}, {w - 1, d - 1, RIGHT | BACK}})
+                if ((k.party() & q[2]) == 0 && (y - yb) % 2 == 1) put(q[0], y, q[1], s(CapitalBlocks.COPING.get()));
+        }
+        int first = w <= 6 ? w / 2 : 2 + (w - 5) % 3 / 2;
+        for (int x = first; x <= w - 3 || x == first; x += 3) stoneLight(x, yb, z0, Direction.NORTH, true);
+        if (!party(BACK)) for (int x = 2; x <= w - 3; x += 4) stoneLight(x, yb, d - 1, Direction.SOUTH, true);
+        for (int z = z0 + 2; z <= d - 3; z += 4) {
+            if (!party(LEFT)) stoneLight(0, yb, z, Direction.WEST, false);
+            if (!party(RIGHT)) stoneLight(w - 1, yb, z, Direction.EAST, false);
+        }
+        for (int x = 1; x < w - 1; x++)
+            for (int z = z0 + 1; z < d - 1; z++) {
+                put(x, yb, z, planks);
+                for (int y = yb + 1; y < yb + STOREY; y++) put(x, y, z, s(Blocks.AIR));
+            }
+        put(w / 2, yb + STOREY - 1, (z0 + d) / 2, lantern());
+    }
+
+    /** A cross window in a stone wall at (x, z) of the storey from yb: casements two high under a coping lintel. */
+    private void stoneLight(int x, int yb, int z, Direction out, boolean alongX) {
+        put(x, yb + 1, z, casement(out, x * 3 + z + yb, false));
+        put(x, yb + 2, z, casement(out, x * 3 + z + yb, true));
+        put(x, yb + 3, z, s(CapitalBlocks.COPING.get()));
+        if (alongX && out == Direction.NORTH) put(x, yb, z - 1, CapitalBlocks.COPING_SLAB.get().defaultBlockState()
+                .setValue(BlockStateProperties.SLAB_TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+    }
+
+    /** A smithy's front: a wide opening under a beam, the forge and its chimney at the back, anvil, grindstone, quench. */
+    private void forge() {
+        int ow = Math.min(5, w - 4), ox = (w - ow) / 2, cx = w / 2;
+        for (int x = ox; x < ox + ow; x++) {
+            for (int y = 0; y < 3; y++) put(x, y, 0, s(Blocks.AIR));
+            put(x, -1, 0, s(CapitalBlocks.COPING.get()));
+        }
+        for (int x = ox - 1; x <= ox + ow; x++) put(x, 3, 0, beam(Direction.Axis.X));
+        for (int x = ox - 1; x <= ox + ow; x++) put(x, G - 1, -1, roofStair(x, G - 1, -1, Direction.SOUTH));
+        put(ox - 1, G - 2, -1, lantern());
+        // the hearth: a lit blast furnace between brick cheeks, a brick hood over it into the chimney
+        int hz = d - 2;
+        put(cx, 0, hz, Blocks.BLAST_FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
+                .setValue(BlockStateProperties.LIT, true));
+        put(cx - 1, 0, hz, s(Blocks.BRICKS));
+        put(cx + 1, 0, hz, s(Blocks.BRICKS));
+        for (int y = 1; y < G; y++)
+            for (int x = cx - 1; x <= cx + 1; x++) put(x, y, hz, x == cx || y >= 2 ? s(Blocks.BRICKS) : stair(Blocks.BRICK_STAIRS, Direction.SOUTH, true));
+        int top = stairY((tA + tB) / 2) + 2;
+        if (!ridgeX) top = stairY(cx) + 2;
+        for (int y = G; y < top; y++) put(cx, y, hz, s(Blocks.BRICKS));
+        put(cx, top, hz, s(CapitalBlocks.CHIMNEY_POT.get()));
+        put(cx, 0, d / 2, Blocks.ANVIL.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
+        if (w >= 7) {
+            put(cx - 2, 0, 2, s(Blocks.WATER_CAULDRON).setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
+            put(cx + 2, 0, 2, Blocks.GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
+            put(cx - 2, 0, hz - 1, s(Blocks.SMITHING_TABLE));
+            put(cx + 2, 0, hz - 1, s(Blocks.BARREL));
+        }
+        put(cx, G - 1, 2, lantern());
+    }
+
+    /** A shack's roof is patched: now and then a stair of weathered boards among the tiles. */
+    private boolean patched(int x, int y, int z) {
+        return k.style() == Style.SHACK && Math.floorMod((x * 31 + y * 17 + z * 13) ^ (int) k.seed(), 9) == 0;
+    }
+
     // ---------------------------------------------------------------- roof and gables
 
     private int px(int s, int t) {
@@ -361,7 +447,7 @@ final class CapitalKit {
                         int u = Math.floorMod(z - zt, 4), v = 3 - Math.floorMod(y - E, 4);
                         boolean win = free && (z == mid || z == mid + 1) && y >= E + 1 && y <= E + 2 && top >= E + 3;
                         if (win) put(gx, y, z, casement(gx == 0 ? Direction.WEST : Direction.EAST, mid + gx, y == E + 2));
-                        else put(gx, y, z, TimberFrameBlock.of(tint, y - E < 4 ? 0 : 2, u, v, Direction.Axis.Z));
+                        else put(gx, y, z, gableBlock(u, v, y, Direction.Axis.Z));
                     }
                 }
                 for (int x = 1; x < w - 1; x++)
@@ -378,7 +464,7 @@ final class CapitalKit {
                         int u = Math.floorMod(x, 4), v = 3 - Math.floorMod(y - E, 4);
                         boolean win = free && x == mid && y >= E + 2 && y <= E + 3 && top >= E + 4 && !(k.hoist() && gz == zg);
                         if (win) put(x, y, gz, casement(gz == zg ? Direction.NORTH : Direction.SOUTH, x + gz, y == E + 3));
-                        else put(x, y, gz, TimberFrameBlock.of(tint, y - E < 4 ? 0 : 2, u, v, Direction.Axis.X));
+                        else put(x, y, gz, gableBlock(u, v, y, Direction.Axis.X));
                     }
                 }
             }
@@ -389,18 +475,31 @@ final class CapitalKit {
                 for (int x = 0; x < w; x += 2) put(x, E - 1, zg, stair(stairWood, Direction.SOUTH, true));
             }
         }
-        // brackets under the eaves at the posts
+        // brackets under the eaves at the posts (a stone house: a cornice of corbels, two apart)
+        boolean stone = k.style() == Style.STONE;
+        int step = stone ? 2 : 4;
         if (ridgeX) {
-            for (int x = 0; x < w; x += 4) {
-                put(x, E - 1, tA, stair(stairWood, Direction.SOUTH, true));
-                if (!party(BACK)) put(x, E - 1, tB, stair(stairWood, Direction.NORTH, true));
+            for (int x = 0; x < w; x += step) {
+                put(x, E - 1, tA, eaveBracket(Direction.NORTH));
+                if (!party(BACK)) put(x, E - 1, tB, eaveBracket(Direction.SOUTH));
             }
         } else {
-            for (int z = zt; z < d; z += 4) {
-                if (!party(LEFT)) put(tA, E - 1, z, stair(stairWood, Direction.EAST, true));
-                if (!party(RIGHT)) put(tB, E - 1, z, stair(stairWood, Direction.WEST, true));
+            for (int z = zt; z < d; z += step) {
+                if (!party(LEFT)) put(tA, E - 1, z, eaveBracket(Direction.WEST));
+                if (!party(RIGHT)) put(tB, E - 1, z, eaveBracket(Direction.EAST));
             }
         }
+    }
+
+    /** A bracket under the eaves on the side facing out: a carved stone corbel on a stone house, else a timber bracket. */
+    private BlockState eaveBracket(Direction out) {
+        return k.style() == Style.STONE ? CapitalBlocks.CORBEL.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, out)
+                : stair(stairWood, out.getOpposite(), true);
+    }
+
+    /** A gable's block: stone on a stone house, else the frame (braced low, curved braces higher up). */
+    private BlockState gableBlock(int u, int v, int y, Direction.Axis a) {
+        return k.style() == Style.STONE ? ashlar(1) : TimberFrameBlock.of(tint, y - E < 4 ? 0 : 2, u, v, a);
     }
 
     /** Dormers on the front slope (ridge along the front, pitch 1): a cross window under its own little gabled roof. */
@@ -485,6 +584,7 @@ final class CapitalKit {
         switch (k.front()) {
             case CART -> cartDoor();
             case SHOP -> shop();
+            case FORGE -> forge();
             default -> homeDoor();
         }
     }
@@ -521,12 +621,20 @@ final class CapitalKit {
     private void homeDoor() {
         int dx = doorX;
         door(dx);
+        if (k.style() == Style.STONE) {
+            for (int x = 2; x < w - 2; x++) if ((x < dx - 2 || x > dx + 3) && Math.floorMod(x - dx, 3) == 0) stoneWindowX(x, 0, Direction.NORTH);
+            return;
+        }
         for (int x = 2; x < w - 2; x++)
             if (Math.abs(x - dx) >= 3 && Math.floorMod(x - dx, 3) == 0 && k.stone()) stoneWindowX(x, 0, Direction.NORTH);
         dress(dx);
     }
 
     private void door(int dx) {
+        if (k.style() == Style.STONE && k.front() == Front.HOME && dx + 1 < w - 1) {
+            grandDoor(dx);
+            return;
+        }
         Block door = r.nextBoolean() ? Blocks.SPRUCE_DOOR : Blocks.DARK_OAK_DOOR;
         put(dx, 0, 0, door.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         put(dx, 1, 0, door.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
@@ -543,6 +651,26 @@ final class CapitalKit {
         for (int x = dx - 1; x <= dx + 1; x++) put(x, 2, -1, roofStair(x, 2, -1, Direction.SOUTH));
         put(dx - 2, 2, -1, stair(stairWood, Direction.SOUTH, true));
         put(dx - 2, 1, -1, lantern());
+    }
+
+    /** A noble's doorway: double doors under a stone arch, a step the width of it, a fire basket on each side. */
+    private void grandDoor(int dx) {
+        Block door = Blocks.DARK_OAK_DOOR;
+        for (int i = 0; i < 2; i++) {
+            BlockState b = door.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)
+                    .setValue(BlockStateProperties.DOOR_HINGE, i == 0 ? net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT
+                            : net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT);
+            put(dx + i, 0, 0, b);
+            put(dx + i, 1, 0, b.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
+            put(dx + i, 2, 0, stair(CapitalBlocks.COPING_STAIRS.get(), i == 0 ? Direction.WEST : Direction.EAST, true));
+            put(dx + i, 3, 0, s(CapitalBlocks.COPING.get()));
+            put(dx + i, -1, -1, s(CapitalBlocks.COPING.get()));
+            put(dx + i, -1, 0, s(CapitalBlocks.COPING.get()));
+        }
+        for (int side : new int[] {dx - 1, dx + 2})
+            for (int y = 0; y < 3; y++) put(side, y, 0, s(CapitalBlocks.COPING.get()));
+        put(dx - 1, 2, -1, CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, Direction.NORTH));
+        put(dx + 2, 2, -1, CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, Direction.NORTH));
     }
 
     /** What stands by a home's door, different for each: a bench, barrels, pots, a woodpile, a cauldron, or nothing. */
