@@ -11493,5 +11493,17 @@
   },
   "capital_guard_captain_spawn_egg": {
     "text": "Capital Guard Captain Spawn Egg: skapar vaktkaptenen, med guldkantad plåt, blå plym och en stor blå mantel med Capital Emblem på ryggen. Han står framför varje port. Högerklicka på honom: huvudstaden är stängd tills vidare."
+  },
+  "noble_ashlar": {
+    "text": "Finhuggen ljus kalksten i jämna skift, för adelskvarterets stadshus i huvudstaden. Stenarna löper över blockkanterna som på [[rampart_ashlar]]: varje block visar sin del av en större bild, efter var det står."
+  },
+  "noble_dressed": {
+    "text": "Ett stort huggt block av samma ljusa kalksten som [[noble_ashlar]], med en fint indragen kant: hörnstenar, överstycken, gördelgesimser och sockel på adelns hus."
+  },
+  "noble_dressed_slab": {
+    "text": "Halvblock av [[noble_dressed]]: fönsterbänkar på adelns hus."
+  },
+  "noble_dressed_stairs": {
+    "text": "Trappa av [[noble_dressed]]: takfotslister, valv över portar och trappsteg på adelns hus."
   }
 }

@@ -136,6 +136,7 @@
     "mechanical:capital_paving_cobble_worn_slab",
     "mechanical:capital_paving_cobble_mossy_slab",
     "mechanical:capital_roof_tiles_red_slab",
-    "mechanical:capital_roof_tiles_umber_slab"
+    "mechanical:capital_roof_tiles_umber_slab",
+    "mechanical:noble_dressed_slab"
   ]
 }

@@ -161,14 +161,14 @@ final class CapitalKit {
         return k.style() == Style.STONE || k.style() == Style.WHITE;
     }
 
-    /** The dressed stone of quoins, lintels, string courses and steps: quartz on a white house, else the wall's coping. */
+    /** The dressed stone of quoins, lintels, string courses and steps: Noble Dressed Stone on a white house, else the wall's coping. */
     private BlockState coping() {
-        return k.style() == Style.WHITE ? s(Blocks.QUARTZ_BRICKS) : s(CapitalBlocks.COPING.get());
+        return k.style() == Style.WHITE ? s(CapitalBlocks.NOBLE_DRESSED.get()) : s(CapitalBlocks.COPING.get());
     }
 
-    /** A white house's pilaster (quartz pillar), else a quoin of coping. */
+    /** A quoin: dressed stone at a free corner. */
     private BlockState quoin(int v) {
-        return k.style() == Style.WHITE ? s(Blocks.QUARTZ_PILLAR) : coping();
+        return coping();
     }
 
     /** A white house's shutters, one paint per house: teal, crimson or dark. */
@@ -178,15 +178,15 @@ final class CapitalKit {
     }
 
     private Block copingStairs() {
-        return k.style() == Style.WHITE ? Blocks.QUARTZ_STAIRS : CapitalBlocks.COPING_STAIRS.get();
+        return k.style() == Style.WHITE ? CapitalBlocks.NOBLE_DRESSED_STAIRS.get() : CapitalBlocks.COPING_STAIRS.get();
     }
 
     private BlockState copingSlab() {
-        return k.style() == Style.WHITE ? s(Blocks.SMOOTH_QUARTZ_SLAB) : CapitalBlocks.COPING_SLAB.get().defaultBlockState();
+        return k.style() == Style.WHITE ? s(CapitalBlocks.NOBLE_DRESSED_SLAB.get()) : CapitalBlocks.COPING_SLAB.get().defaultBlockState();
     }
 
     private BlockState ashlar(int y) {
-        if (k.style() == Style.WHITE) return s(y == 0 ? Blocks.POLISHED_DIORITE : Math.floorMod(k.seed(), 7) < 2 ? Blocks.SMOOTH_SANDSTONE : Blocks.CALCITE); // white or cream stone over a dressed plinth
+        if (k.style() == Style.WHITE) return (y == 0 ? CapitalBlocks.NOBLE_DRESSED : CapitalBlocks.NOBLE_ASHLAR).get().defaultBlockState(); // coursed limestone over a dressed plinth
         // the ashlar's own position picks its face, wherever the house is turned (CapitalBlocks.AshlarBlock.onPlace / the
         // writer's AshlarBlock.at): here its default, set right where it lands
         return (y == 0 ? CapitalBlocks.ASHLAR_MOSSY : CapitalBlocks.ASHLAR_WEATHERED).get().defaultBlockState();
@@ -530,7 +530,7 @@ final class CapitalKit {
 
     /** A bracket under the eaves on the side facing out: a carved stone corbel on a stone house, else a timber bracket. */
     private BlockState eaveBracket(Direction out) {
-        if (k.style() == Style.WHITE) return stair(Blocks.QUARTZ_STAIRS, out.getOpposite(), true); // a quartz modillion
+        if (k.style() == Style.WHITE) return stair(CapitalBlocks.NOBLE_DRESSED_STAIRS.get(), out.getOpposite(), true); // a modillion
         return stoneStyle() ? CapitalBlocks.CORBEL.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, out)
                 : stair(stairWood, out.getOpposite(), true);
     }

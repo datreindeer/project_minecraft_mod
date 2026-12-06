@@ -297,6 +297,10 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   `CapitalKit.Style.WHITE`: väggar av Calcite på en sockel av Polished Diorite, hörnstenar, överstycken, gördelgesims och
   trappsteg av Quartz Bricks, fönsterbänkar av Smooth Quartz Slab, en takfotslist av upp-och-nedvända Quartz Stairs i stället
   för stenkonsoler, dubbeldörr under valv med eldkorgar. Taken är skiffer (9 av 10). Inga butiker.
+  **v0.355.0: egna block** (användaren: vanilla-vitt såg inte bra ut, "custom bricks"): **Noble Ashlar**, finhuggen ljus
+  kalksten i skift om ett halvt block, kopplad som murens kvadersten, och **Noble Dressed Stone** (+ slab och stairs), stora
+  huggna block med indragen kant. De ersätter Calcite, Sandstone och Quartz: väggar av Noble Ashlar, sockel, hörnstenar,
+  överstycken, gördelgesims, fönsterbänkar, takfotslist och valv av Noble Dressed Stone.
   Användaren tyckte att de första var tråkiga, så de fick mer liv: fönsterluckor (Warped, Crimson eller Dark Oak Trapdoors,
   en färg per hus), hela hörnpilastrar av Quartz Pillar, en obruten takfotslist, kupor med vita sidor, och vart tredje hus i
   krämvit Smooth Sandstone. Grå sten (`STONE`) finns

@@ -1,0 +1,1540 @@
+{
+  "variants": {
+    "px=0,py=0,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_000"
+    },
+    "px=0,py=0,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_001"
+    },
+    "px=0,py=0,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_002"
+    },
+    "px=0,py=0,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_003"
+    },
+    "px=0,py=0,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_004"
+    },
+    "px=0,py=0,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_005"
+    },
+    "px=0,py=0,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_006"
+    },
+    "px=0,py=0,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_007"
+    },
+    "px=0,py=1,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_010"
+    },
+    "px=0,py=1,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_011"
+    },
+    "px=0,py=1,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_012"
+    },
+    "px=0,py=1,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_013"
+    },
+    "px=0,py=1,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_014"
+    },
+    "px=0,py=1,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_015"
+    },
+    "px=0,py=1,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_016"
+    },
+    "px=0,py=1,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_017"
+    },
+    "px=0,py=2,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_020"
+    },
+    "px=0,py=2,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_021"
+    },
+    "px=0,py=2,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_022"
+    },
+    "px=0,py=2,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_023"
+    },
+    "px=0,py=2,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_024"
+    },
+    "px=0,py=2,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_025"
+    },
+    "px=0,py=2,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_026"
+    },
+    "px=0,py=2,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_027"
+    },
+    "px=0,py=3,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_030"
+    },
+    "px=0,py=3,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_031"
+    },
+    "px=0,py=3,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_032"
+    },
+    "px=0,py=3,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_033"
+    },
+    "px=0,py=3,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_034"
+    },
+    "px=0,py=3,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_035"
+    },
+    "px=0,py=3,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_036"
+    },
+    "px=0,py=3,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_037"
+    },
+    "px=0,py=4,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_040"
+    },
+    "px=0,py=4,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_041"
+    },
+    "px=0,py=4,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_042"
+    },
+    "px=0,py=4,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_043"
+    },
+    "px=0,py=4,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_044"
+    },
+    "px=0,py=4,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_045"
+    },
+    "px=0,py=4,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_046"
+    },
+    "px=0,py=4,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_047"
+    },
+    "px=0,py=5,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_050"
+    },
+    "px=0,py=5,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_051"
+    },
+    "px=0,py=5,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_052"
+    },
+    "px=0,py=5,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_053"
+    },
+    "px=0,py=5,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_054"
+    },
+    "px=0,py=5,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_055"
+    },
+    "px=0,py=5,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_056"
+    },
+    "px=0,py=5,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_057"
+    },
+    "px=0,py=6,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_060"
+    },
+    "px=0,py=6,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_061"
+    },
+    "px=0,py=6,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_062"
+    },
+    "px=0,py=6,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_063"
+    },
+    "px=0,py=6,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_064"
+    },
+    "px=0,py=6,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_065"
+    },
+    "px=0,py=6,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_066"
+    },
+    "px=0,py=6,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_067"
+    },
+    "px=0,py=7,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_070"
+    },
+    "px=0,py=7,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_071"
+    },
+    "px=0,py=7,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_072"
+    },
+    "px=0,py=7,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_073"
+    },
+    "px=0,py=7,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_074"
+    },
+    "px=0,py=7,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_075"
+    },
+    "px=0,py=7,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_076"
+    },
+    "px=0,py=7,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_077"
+    },
+    "px=1,py=0,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_100"
+    },
+    "px=1,py=0,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_101"
+    },
+    "px=1,py=0,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_102"
+    },
+    "px=1,py=0,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_103"
+    },
+    "px=1,py=0,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_104"
+    },
+    "px=1,py=0,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_105"
+    },
+    "px=1,py=0,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_106"
+    },
+    "px=1,py=0,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_107"
+    },
+    "px=1,py=1,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_110"
+    },
+    "px=1,py=1,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_111"
+    },
+    "px=1,py=1,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_112"
+    },
+    "px=1,py=1,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_113"
+    },
+    "px=1,py=1,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_114"
+    },
+    "px=1,py=1,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_115"
+    },
+    "px=1,py=1,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_116"
+    },
+    "px=1,py=1,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_117"
+    },
+    "px=1,py=2,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_120"
+    },
+    "px=1,py=2,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_121"
+    },
+    "px=1,py=2,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_122"
+    },
+    "px=1,py=2,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_123"
+    },
+    "px=1,py=2,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_124"
+    },
+    "px=1,py=2,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_125"
+    },
+    "px=1,py=2,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_126"
+    },
+    "px=1,py=2,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_127"
+    },
+    "px=1,py=3,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_130"
+    },
+    "px=1,py=3,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_131"
+    },
+    "px=1,py=3,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_132"
+    },
+    "px=1,py=3,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_133"
+    },
+    "px=1,py=3,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_134"
+    },
+    "px=1,py=3,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_135"
+    },
+    "px=1,py=3,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_136"
+    },
+    "px=1,py=3,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_137"
+    },
+    "px=1,py=4,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_140"
+    },
+    "px=1,py=4,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_141"
+    },
+    "px=1,py=4,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_142"
+    },
+    "px=1,py=4,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_143"
+    },
+    "px=1,py=4,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_144"
+    },
+    "px=1,py=4,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_145"
+    },
+    "px=1,py=4,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_146"
+    },
+    "px=1,py=4,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_147"
+    },
+    "px=1,py=5,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_150"
+    },
+    "px=1,py=5,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_151"
+    },
+    "px=1,py=5,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_152"
+    },
+    "px=1,py=5,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_153"
+    },
+    "px=1,py=5,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_154"
+    },
+    "px=1,py=5,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_155"
+    },
+    "px=1,py=5,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_156"
+    },
+    "px=1,py=5,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_157"
+    },
+    "px=1,py=6,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_160"
+    },
+    "px=1,py=6,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_161"
+    },
+    "px=1,py=6,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_162"
+    },
+    "px=1,py=6,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_163"
+    },
+    "px=1,py=6,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_164"
+    },
+    "px=1,py=6,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_165"
+    },
+    "px=1,py=6,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_166"
+    },
+    "px=1,py=6,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_167"
+    },
+    "px=1,py=7,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_170"
+    },
+    "px=1,py=7,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_171"
+    },
+    "px=1,py=7,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_172"
+    },
+    "px=1,py=7,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_173"
+    },
+    "px=1,py=7,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_174"
+    },
+    "px=1,py=7,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_175"
+    },
+    "px=1,py=7,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_176"
+    },
+    "px=1,py=7,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_177"
+    },
+    "px=2,py=0,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_200"
+    },
+    "px=2,py=0,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_201"
+    },
+    "px=2,py=0,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_202"
+    },
+    "px=2,py=0,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_203"
+    },
+    "px=2,py=0,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_204"
+    },
+    "px=2,py=0,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_205"
+    },
+    "px=2,py=0,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_206"
+    },
+    "px=2,py=0,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_207"
+    },
+    "px=2,py=1,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_210"
+    },
+    "px=2,py=1,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_211"
+    },
+    "px=2,py=1,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_212"
+    },
+    "px=2,py=1,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_213"
+    },
+    "px=2,py=1,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_214"
+    },
+    "px=2,py=1,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_215"
+    },
+    "px=2,py=1,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_216"
+    },
+    "px=2,py=1,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_217"
+    },
+    "px=2,py=2,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_220"
+    },
+    "px=2,py=2,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_221"
+    },
+    "px=2,py=2,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_222"
+    },
+    "px=2,py=2,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_223"
+    },
+    "px=2,py=2,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_224"
+    },
+    "px=2,py=2,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_225"
+    },
+    "px=2,py=2,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_226"
+    },
+    "px=2,py=2,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_227"
+    },
+    "px=2,py=3,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_230"
+    },
+    "px=2,py=3,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_231"
+    },
+    "px=2,py=3,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_232"
+    },
+    "px=2,py=3,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_233"
+    },
+    "px=2,py=3,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_234"
+    },
+    "px=2,py=3,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_235"
+    },
+    "px=2,py=3,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_236"
+    },
+    "px=2,py=3,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_237"
+    },
+    "px=2,py=4,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_240"
+    },
+    "px=2,py=4,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_241"
+    },
+    "px=2,py=4,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_242"
+    },
+    "px=2,py=4,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_243"
+    },
+    "px=2,py=4,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_244"
+    },
+    "px=2,py=4,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_245"
+    },
+    "px=2,py=4,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_246"
+    },
+    "px=2,py=4,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_247"
+    },
+    "px=2,py=5,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_250"
+    },
+    "px=2,py=5,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_251"
+    },
+    "px=2,py=5,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_252"
+    },
+    "px=2,py=5,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_253"
+    },
+    "px=2,py=5,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_254"
+    },
+    "px=2,py=5,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_255"
+    },
+    "px=2,py=5,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_256"
+    },
+    "px=2,py=5,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_257"
+    },
+    "px=2,py=6,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_260"
+    },
+    "px=2,py=6,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_261"
+    },
+    "px=2,py=6,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_262"
+    },
+    "px=2,py=6,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_263"
+    },
+    "px=2,py=6,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_264"
+    },
+    "px=2,py=6,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_265"
+    },
+    "px=2,py=6,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_266"
+    },
+    "px=2,py=6,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_267"
+    },
+    "px=2,py=7,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_270"
+    },
+    "px=2,py=7,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_271"
+    },
+    "px=2,py=7,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_272"
+    },
+    "px=2,py=7,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_273"
+    },
+    "px=2,py=7,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_274"
+    },
+    "px=2,py=7,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_275"
+    },
+    "px=2,py=7,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_276"
+    },
+    "px=2,py=7,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_277"
+    },
+    "px=3,py=0,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_300"
+    },
+    "px=3,py=0,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_301"
+    },
+    "px=3,py=0,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_302"
+    },
+    "px=3,py=0,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_303"
+    },
+    "px=3,py=0,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_304"
+    },
+    "px=3,py=0,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_305"
+    },
+    "px=3,py=0,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_306"
+    },
+    "px=3,py=0,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_307"
+    },
+    "px=3,py=1,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_310"
+    },
+    "px=3,py=1,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_311"
+    },
+    "px=3,py=1,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_312"
+    },
+    "px=3,py=1,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_313"
+    },
+    "px=3,py=1,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_314"
+    },
+    "px=3,py=1,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_315"
+    },
+    "px=3,py=1,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_316"
+    },
+    "px=3,py=1,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_317"
+    },
+    "px=3,py=2,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_320"
+    },
+    "px=3,py=2,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_321"
+    },
+    "px=3,py=2,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_322"
+    },
+    "px=3,py=2,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_323"
+    },
+    "px=3,py=2,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_324"
+    },
+    "px=3,py=2,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_325"
+    },
+    "px=3,py=2,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_326"
+    },
+    "px=3,py=2,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_327"
+    },
+    "px=3,py=3,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_330"
+    },
+    "px=3,py=3,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_331"
+    },
+    "px=3,py=3,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_332"
+    },
+    "px=3,py=3,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_333"
+    },
+    "px=3,py=3,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_334"
+    },
+    "px=3,py=3,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_335"
+    },
+    "px=3,py=3,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_336"
+    },
+    "px=3,py=3,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_337"
+    },
+    "px=3,py=4,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_340"
+    },
+    "px=3,py=4,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_341"
+    },
+    "px=3,py=4,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_342"
+    },
+    "px=3,py=4,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_343"
+    },
+    "px=3,py=4,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_344"
+    },
+    "px=3,py=4,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_345"
+    },
+    "px=3,py=4,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_346"
+    },
+    "px=3,py=4,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_347"
+    },
+    "px=3,py=5,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_350"
+    },
+    "px=3,py=5,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_351"
+    },
+    "px=3,py=5,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_352"
+    },
+    "px=3,py=5,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_353"
+    },
+    "px=3,py=5,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_354"
+    },
+    "px=3,py=5,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_355"
+    },
+    "px=3,py=5,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_356"
+    },
+    "px=3,py=5,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_357"
+    },
+    "px=3,py=6,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_360"
+    },
+    "px=3,py=6,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_361"
+    },
+    "px=3,py=6,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_362"
+    },
+    "px=3,py=6,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_363"
+    },
+    "px=3,py=6,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_364"
+    },
+    "px=3,py=6,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_365"
+    },
+    "px=3,py=6,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_366"
+    },
+    "px=3,py=6,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_367"
+    },
+    "px=3,py=7,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_370"
+    },
+    "px=3,py=7,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_371"
+    },
+    "px=3,py=7,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_372"
+    },
+    "px=3,py=7,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_373"
+    },
+    "px=3,py=7,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_374"
+    },
+    "px=3,py=7,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_375"
+    },
+    "px=3,py=7,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_376"
+    },
+    "px=3,py=7,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_377"
+    },
+    "px=4,py=0,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_400"
+    },
+    "px=4,py=0,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_401"
+    },
+    "px=4,py=0,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_402"
+    },
+    "px=4,py=0,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_403"
+    },
+    "px=4,py=0,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_404"
+    },
+    "px=4,py=0,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_405"
+    },
+    "px=4,py=0,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_406"
+    },
+    "px=4,py=0,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_407"
+    },
+    "px=4,py=1,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_410"
+    },
+    "px=4,py=1,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_411"
+    },
+    "px=4,py=1,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_412"
+    },
+    "px=4,py=1,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_413"
+    },
+    "px=4,py=1,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_414"
+    },
+    "px=4,py=1,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_415"
+    },
+    "px=4,py=1,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_416"
+    },
+    "px=4,py=1,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_417"
+    },
+    "px=4,py=2,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_420"
+    },
+    "px=4,py=2,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_421"
+    },
+    "px=4,py=2,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_422"
+    },
+    "px=4,py=2,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_423"
+    },
+    "px=4,py=2,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_424"
+    },
+    "px=4,py=2,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_425"
+    },
+    "px=4,py=2,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_426"
+    },
+    "px=4,py=2,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_427"
+    },
+    "px=4,py=3,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_430"
+    },
+    "px=4,py=3,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_431"
+    },
+    "px=4,py=3,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_432"
+    },
+    "px=4,py=3,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_433"
+    },
+    "px=4,py=3,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_434"
+    },
+    "px=4,py=3,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_435"
+    },
+    "px=4,py=3,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_436"
+    },
+    "px=4,py=3,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_437"
+    },
+    "px=4,py=4,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_440"
+    },
+    "px=4,py=4,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_441"
+    },
+    "px=4,py=4,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_442"
+    },
+    "px=4,py=4,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_443"
+    },
+    "px=4,py=4,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_444"
+    },
+    "px=4,py=4,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_445"
+    },
+    "px=4,py=4,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_446"
+    },
+    "px=4,py=4,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_447"
+    },
+    "px=4,py=5,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_450"
+    },
+    "px=4,py=5,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_451"
+    },
+    "px=4,py=5,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_452"
+    },
+    "px=4,py=5,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_453"
+    },
+    "px=4,py=5,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_454"
+    },
+    "px=4,py=5,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_455"
+    },
+    "px=4,py=5,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_456"
+    },
+    "px=4,py=5,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_457"
+    },
+    "px=4,py=6,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_460"
+    },
+    "px=4,py=6,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_461"
+    },
+    "px=4,py=6,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_462"
+    },
+    "px=4,py=6,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_463"
+    },
+    "px=4,py=6,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_464"
+    },
+    "px=4,py=6,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_465"
+    },
+    "px=4,py=6,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_466"
+    },
+    "px=4,py=6,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_467"
+    },
+    "px=4,py=7,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_470"
+    },
+    "px=4,py=7,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_471"
+    },
+    "px=4,py=7,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_472"
+    },
+    "px=4,py=7,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_473"
+    },
+    "px=4,py=7,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_474"
+    },
+    "px=4,py=7,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_475"
+    },
+    "px=4,py=7,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_476"
+    },
+    "px=4,py=7,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_477"
+    },
+    "px=5,py=0,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_500"
+    },
+    "px=5,py=0,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_501"
+    },
+    "px=5,py=0,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_502"
+    },
+    "px=5,py=0,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_503"
+    },
+    "px=5,py=0,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_504"
+    },
+    "px=5,py=0,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_505"
+    },
+    "px=5,py=0,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_506"
+    },
+    "px=5,py=0,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_507"
+    },
+    "px=5,py=1,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_510"
+    },
+    "px=5,py=1,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_511"
+    },
+    "px=5,py=1,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_512"
+    },
+    "px=5,py=1,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_513"
+    },
+    "px=5,py=1,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_514"
+    },
+    "px=5,py=1,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_515"
+    },
+    "px=5,py=1,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_516"
+    },
+    "px=5,py=1,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_517"
+    },
+    "px=5,py=2,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_520"
+    },
+    "px=5,py=2,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_521"
+    },
+    "px=5,py=2,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_522"
+    },
+    "px=5,py=2,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_523"
+    },
+    "px=5,py=2,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_524"
+    },
+    "px=5,py=2,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_525"
+    },
+    "px=5,py=2,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_526"
+    },
+    "px=5,py=2,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_527"
+    },
+    "px=5,py=3,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_530"
+    },
+    "px=5,py=3,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_531"
+    },
+    "px=5,py=3,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_532"
+    },
+    "px=5,py=3,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_533"
+    },
+    "px=5,py=3,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_534"
+    },
+    "px=5,py=3,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_535"
+    },
+    "px=5,py=3,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_536"
+    },
+    "px=5,py=3,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_537"
+    },
+    "px=5,py=4,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_540"
+    },
+    "px=5,py=4,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_541"
+    },
+    "px=5,py=4,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_542"
+    },
+    "px=5,py=4,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_543"
+    },
+    "px=5,py=4,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_544"
+    },
+    "px=5,py=4,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_545"
+    },
+    "px=5,py=4,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_546"
+    },
+    "px=5,py=4,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_547"
+    },
+    "px=5,py=5,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_550"
+    },
+    "px=5,py=5,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_551"
+    },
+    "px=5,py=5,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_552"
+    },
+    "px=5,py=5,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_553"
+    },
+    "px=5,py=5,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_554"
+    },
+    "px=5,py=5,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_555"
+    },
+    "px=5,py=5,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_556"
+    },
+    "px=5,py=5,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_557"
+    },
+    "px=5,py=6,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_560"
+    },
+    "px=5,py=6,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_561"
+    },
+    "px=5,py=6,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_562"
+    },
+    "px=5,py=6,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_563"
+    },
+    "px=5,py=6,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_564"
+    },
+    "px=5,py=6,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_565"
+    },
+    "px=5,py=6,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_566"
+    },
+    "px=5,py=6,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_567"
+    },
+    "px=5,py=7,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_570"
+    },
+    "px=5,py=7,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_571"
+    },
+    "px=5,py=7,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_572"
+    },
+    "px=5,py=7,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_573"
+    },
+    "px=5,py=7,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_574"
+    },
+    "px=5,py=7,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_575"
+    },
+    "px=5,py=7,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_576"
+    },
+    "px=5,py=7,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_577"
+    },
+    "px=6,py=0,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_600"
+    },
+    "px=6,py=0,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_601"
+    },
+    "px=6,py=0,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_602"
+    },
+    "px=6,py=0,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_603"
+    },
+    "px=6,py=0,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_604"
+    },
+    "px=6,py=0,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_605"
+    },
+    "px=6,py=0,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_606"
+    },
+    "px=6,py=0,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_607"
+    },
+    "px=6,py=1,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_610"
+    },
+    "px=6,py=1,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_611"
+    },
+    "px=6,py=1,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_612"
+    },
+    "px=6,py=1,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_613"
+    },
+    "px=6,py=1,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_614"
+    },
+    "px=6,py=1,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_615"
+    },
+    "px=6,py=1,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_616"
+    },
+    "px=6,py=1,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_617"
+    },
+    "px=6,py=2,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_620"
+    },
+    "px=6,py=2,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_621"
+    },
+    "px=6,py=2,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_622"
+    },
+    "px=6,py=2,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_623"
+    },
+    "px=6,py=2,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_624"
+    },
+    "px=6,py=2,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_625"
+    },
+    "px=6,py=2,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_626"
+    },
+    "px=6,py=2,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_627"
+    },
+    "px=6,py=3,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_630"
+    },
+    "px=6,py=3,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_631"
+    },
+    "px=6,py=3,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_632"
+    },
+    "px=6,py=3,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_633"
+    },
+    "px=6,py=3,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_634"
+    },
+    "px=6,py=3,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_635"
+    },
+    "px=6,py=3,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_636"
+    },
+    "px=6,py=3,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_637"
+    },
+    "px=6,py=4,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_640"
+    },
+    "px=6,py=4,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_641"
+    },
+    "px=6,py=4,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_642"
+    },
+    "px=6,py=4,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_643"
+    },
+    "px=6,py=4,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_644"
+    },
+    "px=6,py=4,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_645"
+    },
+    "px=6,py=4,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_646"
+    },
+    "px=6,py=4,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_647"
+    },
+    "px=6,py=5,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_650"
+    },
+    "px=6,py=5,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_651"
+    },
+    "px=6,py=5,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_652"
+    },
+    "px=6,py=5,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_653"
+    },
+    "px=6,py=5,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_654"
+    },
+    "px=6,py=5,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_655"
+    },
+    "px=6,py=5,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_656"
+    },
+    "px=6,py=5,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_657"
+    },
+    "px=6,py=6,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_660"
+    },
+    "px=6,py=6,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_661"
+    },
+    "px=6,py=6,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_662"
+    },
+    "px=6,py=6,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_663"
+    },
+    "px=6,py=6,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_664"
+    },
+    "px=6,py=6,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_665"
+    },
+    "px=6,py=6,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_666"
+    },
+    "px=6,py=6,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_667"
+    },
+    "px=6,py=7,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_670"
+    },
+    "px=6,py=7,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_671"
+    },
+    "px=6,py=7,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_672"
+    },
+    "px=6,py=7,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_673"
+    },
+    "px=6,py=7,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_674"
+    },
+    "px=6,py=7,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_675"
+    },
+    "px=6,py=7,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_676"
+    },
+    "px=6,py=7,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_677"
+    },
+    "px=7,py=0,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_700"
+    },
+    "px=7,py=0,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_701"
+    },
+    "px=7,py=0,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_702"
+    },
+    "px=7,py=0,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_703"
+    },
+    "px=7,py=0,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_704"
+    },
+    "px=7,py=0,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_705"
+    },
+    "px=7,py=0,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_706"
+    },
+    "px=7,py=0,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_707"
+    },
+    "px=7,py=1,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_710"
+    },
+    "px=7,py=1,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_711"
+    },
+    "px=7,py=1,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_712"
+    },
+    "px=7,py=1,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_713"
+    },
+    "px=7,py=1,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_714"
+    },
+    "px=7,py=1,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_715"
+    },
+    "px=7,py=1,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_716"
+    },
+    "px=7,py=1,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_717"
+    },
+    "px=7,py=2,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_720"
+    },
+    "px=7,py=2,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_721"
+    },
+    "px=7,py=2,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_722"
+    },
+    "px=7,py=2,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_723"
+    },
+    "px=7,py=2,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_724"
+    },
+    "px=7,py=2,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_725"
+    },
+    "px=7,py=2,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_726"
+    },
+    "px=7,py=2,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_727"
+    },
+    "px=7,py=3,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_730"
+    },
+    "px=7,py=3,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_731"
+    },
+    "px=7,py=3,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_732"
+    },
+    "px=7,py=3,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_733"
+    },
+    "px=7,py=3,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_734"
+    },
+    "px=7,py=3,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_735"
+    },
+    "px=7,py=3,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_736"
+    },
+    "px=7,py=3,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_737"
+    },
+    "px=7,py=4,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_740"
+    },
+    "px=7,py=4,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_741"
+    },
+    "px=7,py=4,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_742"
+    },
+    "px=7,py=4,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_743"
+    },
+    "px=7,py=4,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_744"
+    },
+    "px=7,py=4,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_745"
+    },
+    "px=7,py=4,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_746"
+    },
+    "px=7,py=4,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_747"
+    },
+    "px=7,py=5,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_750"
+    },
+    "px=7,py=5,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_751"
+    },
+    "px=7,py=5,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_752"
+    },
+    "px=7,py=5,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_753"
+    },
+    "px=7,py=5,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_754"
+    },
+    "px=7,py=5,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_755"
+    },
+    "px=7,py=5,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_756"
+    },
+    "px=7,py=5,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_757"
+    },
+    "px=7,py=6,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_760"
+    },
+    "px=7,py=6,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_761"
+    },
+    "px=7,py=6,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_762"
+    },
+    "px=7,py=6,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_763"
+    },
+    "px=7,py=6,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_764"
+    },
+    "px=7,py=6,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_765"
+    },
+    "px=7,py=6,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_766"
+    },
+    "px=7,py=6,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_767"
+    },
+    "px=7,py=7,pz=0": {
+      "model": "mechanical:block/capital/noble_ashlar_770"
+    },
+    "px=7,py=7,pz=1": {
+      "model": "mechanical:block/capital/noble_ashlar_771"
+    },
+    "px=7,py=7,pz=2": {
+      "model": "mechanical:block/capital/noble_ashlar_772"
+    },
+    "px=7,py=7,pz=3": {
+      "model": "mechanical:block/capital/noble_ashlar_773"
+    },
+    "px=7,py=7,pz=4": {
+      "model": "mechanical:block/capital/noble_ashlar_774"
+    },
+    "px=7,py=7,pz=5": {
+      "model": "mechanical:block/capital/noble_ashlar_775"
+    },
+    "px=7,py=7,pz=6": {
+      "model": "mechanical:block/capital/noble_ashlar_776"
+    },
+    "px=7,py=7,pz=7": {
+      "model": "mechanical:block/capital/noble_ashlar_777"
+    }
+  }
+}

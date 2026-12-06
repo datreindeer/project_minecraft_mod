@@ -52,6 +52,10 @@ public final class CapitalBlocks {
         return block;
     }
 
+    private static Supplier<Properties> noble() {
+        return () -> Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
     private static Supplier<Properties> stone() {
         return () -> Properties.of().mapColor(MapColor.STONE).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE);
     }
@@ -63,6 +67,12 @@ public final class CapitalBlocks {
     public static final DeferredBlock<AshlarBlock> ASHLAR = block("rampart_ashlar", AshlarBlock::new, stone());
     public static final DeferredBlock<AshlarBlock> ASHLAR_WEATHERED = block("rampart_ashlar_weathered", AshlarBlock::new, stone());
     public static final DeferredBlock<AshlarBlock> ASHLAR_MOSSY = block("rampart_ashlar_mossy", AshlarBlock::new, stone());
+    /** The nobles' town houses: finely coursed pale limestone (connected like the ashlar), and dressed blocks of it for the trim. */
+    public static final DeferredBlock<AshlarBlock> NOBLE_ASHLAR = block("noble_ashlar", AshlarBlock::new, noble());
+    public static final DeferredBlock<Block> NOBLE_DRESSED = block("noble_dressed", Block::new, noble());
+    public static final DeferredBlock<SlabBlock> NOBLE_DRESSED_SLAB = block("noble_dressed_slab", SlabBlock::new, noble());
+    public static final DeferredBlock<StairBlock> NOBLE_DRESSED_STAIRS = block("noble_dressed_stairs",
+            p -> new StairBlock(NOBLE_DRESSED.get().defaultBlockState(), p), noble());
     public static final DeferredBlock<BrazierBlock> BRAZIER = block("capital_brazier", BrazierBlock::new,
             () -> Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .lightLevel(s -> 15).noOcclusion());

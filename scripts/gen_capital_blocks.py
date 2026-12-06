@@ -20,6 +20,8 @@ in build/). Then gen_heightmap.py.
   capital_gate_winch    the windlass over a gate that lets the portcullis down at dusk and winds it up at dawn
   rampart_corbel        facing: stepped corbel under a lintel, carrying a parapet one block out
   rampart_coping (+ slab, stairs), royal_slate (+ slab, stairs)
+  noble_ashlar          the same 512 states: the nobles' finely coursed pale limestone (its top the same picture)
+  noble_dressed (+ slab, stairs)   dressed blocks of that stone: quoins, lintels, sills, cornices
   capital_paving_fan/_cobble/_flag (+ _worn, _mossy)   64 states px, pz: the street paving, connected like the ashlar
                         (textures from draw_capital_paving.py)
   capital_paving_fan/_worn/_mossy_slab   type, px, pz: fan sett slabs for the main streets' ramps
@@ -48,6 +50,8 @@ NAMES = {
     "capital_paving_fan": "Fan Setts", "capital_paving_fan_worn": "Worn Fan Setts", "capital_paving_fan_mossy": "Mossy Fan Setts",
     "capital_paving_cobble": "Capital Cobbles", "capital_paving_cobble_worn": "Worn Capital Cobbles", "capital_paving_cobble_mossy": "Mossy Capital Cobbles",
     "capital_paving_flag": "Capital Flagstones", "capital_paving_flag_worn": "Worn Capital Flagstones", "capital_paving_flag_mossy": "Mossy Capital Flagstones",
+    "noble_ashlar": "Noble Ashlar", "noble_dressed": "Noble Dressed Stone", "noble_dressed_slab": "Noble Dressed Stone Slab",
+    "noble_dressed_stairs": "Noble Dressed Stone Stairs",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
     "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
 }
@@ -82,7 +86,7 @@ def element(lo, hi, tex, faces=FACES, uvs=None):
 
 # ---------------------------------------------------------------- ashlar: connected by position
 
-def ashlar(block="rampart_ashlar"):
+def ashlar(block="rampart_ashlar", top_tex="rampart_flagstones"):
     variants = {}
     for px in range(8):
         for py in range(8):
@@ -100,7 +104,7 @@ def ashlar(block="rampart_ashlar"):
                 name = f"capital/{block}_{px}{py}{pz}"
                 write(A / f"models/block/{name}.json", {
                     "parent": "minecraft:block/block",
-                    "textures": {"side": T + block, "top": T + "rampart_flagstones", "particle": T + block},
+                    "textures": {"side": T + block, "top": T + top_tex, "particle": T + block},
                     "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
                 variants[f"px={px},py={py},pz={pz}"] = {"model": S + "block/" + name}
     write(A / f"blockstates/{block}.json", {"variants": variants})
@@ -463,7 +467,8 @@ def copied(jar, ours, theirs, side, top, full):
 def shapes():
     jar_path = next(p for p in (ROOT / "build/moddev/artifacts").glob("minecraft-patched-*.jar") if "sources" not in p.name)
     with zipfile.ZipFile(jar_path) as jar:
-        for base, side, top in (("rampart_coping", "rampart_coping", "rampart_coping_top"), ("royal_slate", "royal_slate", "royal_slate")):
+        for base, side, top in (("rampart_coping", "rampart_coping", "rampart_coping_top"), ("royal_slate", "royal_slate", "royal_slate"),
+                                ("noble_dressed", "noble_dressed", "noble_dressed")):
             plain(base, side, top)
             copied(jar, base + "_slab", "stone_brick_slab", side, top, base)
             copied(jar, base + "_stairs", "stone_brick_stairs", side, top, base)
@@ -505,6 +510,7 @@ if __name__ == "__main__":
     ashlar()
     ashlar("rampart_ashlar_weathered")
     ashlar("rampart_ashlar_mossy")
+    ashlar("noble_ashlar", "noble_ashlar")
     pennant()
     banner()
     brazier()

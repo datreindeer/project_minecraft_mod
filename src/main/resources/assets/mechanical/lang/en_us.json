@@ -7621,5 +7621,9 @@
   "block.mechanical.capital_timber_frame_ochre": "Ochre Timber Frame",
   "block.mechanical.capital_timber_frame_rose": "Rose Timber Frame",
   "block.mechanical.capital_timber_frame_sage": "Sage Timber Frame",
-  "block.mechanical.capital_chimney_pot": "Chimney Pot"
+  "block.mechanical.capital_chimney_pot": "Chimney Pot",
+  "block.mechanical.noble_ashlar": "Noble Ashlar",
+  "block.mechanical.noble_dressed": "Noble Dressed Stone",
+  "block.mechanical.noble_dressed_slab": "Noble Dressed Stone Slab",
+  "block.mechanical.noble_dressed_stairs": "Noble Dressed Stone Stairs"
 }

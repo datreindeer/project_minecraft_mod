@@ -11499,5 +11499,17 @@
   },
   "capital_guard_captain_spawn_egg": {
     "text": "Capital Guard Captain Spawn Egg: spawns the Captain of the Guard, in gold-edged plate with a blue plume and a great blue mantle bearing the Capital Emblem. He stands before every gate. Right-click him: the Capital is closed for now."
+  },
+  "noble_ashlar": {
+    "text": "Finely coursed pale limestone for the noble quarter's town houses in the Capital. The stones run across block edges like [[rampart_ashlar]]: each block shows its part of a larger picture, by where it stands."
+  },
+  "noble_dressed": {
+    "text": "A big dressed block of the same pale limestone as [[noble_ashlar]], with a fine drafted margin: quoins, lintels, string courses and plinths on the nobles' houses."
+  },
+  "noble_dressed_slab": {
+    "text": "Slab of [[noble_dressed]]: window sills on the nobles' houses."
+  },
+  "noble_dressed_stairs": {
+    "text": "Stairs of [[noble_dressed]]: cornices, door arches and steps on the nobles' houses."
   }
 }

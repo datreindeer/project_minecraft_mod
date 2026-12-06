@@ -25,6 +25,9 @@ WARM = [(56, 52, 52), (76, 71, 68), (97, 91, 86), (116, 110, 103), (133, 127, 11
 # a sandy stone, rarer still, for a warm note across the wall at a distance
 OCHRE = [(58, 53, 46), (80, 74, 64), (102, 95, 83), (122, 114, 100), (140, 132, 117), (157, 149, 133), (173, 165, 149), (188, 181, 166)]
 MORTAR = (52, 52, 58)
+# the nobles' pale limestone, warm white, darkest first; its joints a soft grey, not the wall's dark mortar
+NOBLE = [(116, 110, 101), (139, 133, 123), (160, 154, 144), (179, 174, 164), (195, 191, 182), (208, 205, 197), (220, 217, 210), (231, 229, 223)]
+NOBLE_MORTAR = (148, 143, 134)
 LICHEN = [(96, 106, 84), (118, 128, 98)]
 SLATE = [(30, 34, 48), (40, 46, 63), (52, 60, 80), (64, 74, 97), (78, 90, 114), (96, 108, 132), (116, 128, 150)]
 
@@ -148,6 +151,35 @@ def ashlar(weathering=0, courses=(16, 14, 18, 16, 15, 17, 16, 16), lengths=(18, 
 
 
 MOSS = [(58, 76, 46), (78, 98, 56), (100, 120, 68)]
+
+
+def noble_ashlar():
+    """N x N: the nobles' town houses, finely coursed pale limestone: sixteen courses of half-block stones, 16 to 32
+    texels long, in running bond; each stone lit along its top arris and shadowed at its foot, thin soft joints."""
+    rng = random.Random(31)
+    img = blank(N, N, NOBLE_MORTAR)
+    noise = smooth_noise(rng, N, N, 6)
+    y, prev = 0, ()
+    for h in (8,) * 16:
+        cuts = joints(rng, N, 16, 32, prev, gap=4)
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + N]):
+            stone_face(img, rng, a, y, b - a, h, rng.choice((4.4, 4.8, 5.1, 5.4, 5.7)), NOBLE, noise, chips=False)
+        prev, y = cuts, y + h
+    return img
+
+
+def noble_dressed():
+    """16 x 16: one big dressed block of the same stone for quoins, lintels, sills and cornices: a drafted margin
+    two texels in, a lit arris top and left, a soft joint right and bottom."""
+    rng = random.Random(32)
+    img = blank(16, 16, NOBLE_MORTAR)
+    noise = smooth_noise(rng, 16, 16, 4)
+    stone_face(img, rng, 0, 0, 16, 16, 5.6, NOBLE, noise, chips=False)
+    for i in range(2, 13):  # the drafted margin: a fine sunk line round the face
+        for x, y in ((i, 2), (2, i), (i, 12), (12, i)):
+            if 2 <= x <= 12 and 2 <= y <= 12:
+                put(img, x, y, NOBLE[4] if y == 12 or x == 12 else NOBLE[7])
+    return img
 
 
 def darker(c, k=1):
@@ -576,6 +608,7 @@ TEXTURES = {
        for part in ("face", "top") for end in ("", "_l", "_r", "_lr")},
     "merlon_cap": merlon_cap, "loop_stone": loop_stone, "corbel": corbel,
     "royal_slate": slate, "royal_slate_top": slate_top,
+    "noble_ashlar": noble_ashlar, "noble_dressed": noble_dressed,
 }
 
 
