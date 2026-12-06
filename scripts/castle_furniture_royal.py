@@ -348,6 +348,12 @@ def register(F):
                   uv={"up": (0, 0, 16, 16), "north": (0, 0, 16, 0.6), "south": (0, 15.4, 16, 16), "west": (0, 0, 0.6, 16), "east": (15.4, 0, 16, 16)})]
     F.block("castle_rug", "Castle Rug", [rug("rug_" + n) for n in ("field", "edge", "corner", "runner")], shape=(0, 0, 0, 16, 1, 16), collide=False)
 
+    # the same carpet as the floor block itself, so furniture stands on it instead of cutting holes in it
+    def carpet(tex):
+        return [B((0, 0, 0), (16, 16, 16), tex, faces=("up",), uv={"up": (0, 0, 16, 16)}),
+                B((0, 0, 0), (16, 16, 16), "walnut", faces=("down", "north", "south", "west", "east"))]
+    F.block("castle_carpet", "Castle Carpet", [carpet("rug_" + n) for n in ("field", "edge", "corner", "runner")], shape=(0, 0, 0, 16, 16, 16))
+
     # ---------------------------------------------------------------- the candelabra: five candles on a tripod
     cand = [B((7.25, 0, 1.5), (8.75, 1, 6), "iron"), B((7.35, 0.9, 4.5), (8.65, 2.2, 7.5), "iron"), B((6.9, 0, 1), (9.1, 1.4, 2.6), "gold")]   # the leg to the front
     for a in (45, -45):                                                                                            # and two behind

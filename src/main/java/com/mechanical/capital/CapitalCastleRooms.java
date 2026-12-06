@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
  * tower bulging into a corner or a stair in the way simply leaves a gap.
  */
 final class CapitalCastleRooms {
+    /** A whole floor block (not a stair's hole, a step or a hearth's foot). */
+    private static final CapitalSink.When FLOOR = (level, pos) -> level.getBlockState(pos).isCollisionShapeFullBlock(level, pos) && !level.getBlockState(pos.above()).isCollisionShapeFullBlock(level, pos.above());
     private static final CapitalSink.When INTO_AIR = (level, pos) -> level.getBlockState(pos).isAir(),
             STAND = (level, pos) -> level.getBlockState(pos).isAir()
                     && (level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP) || level.getBlockState(pos.below()).getBlock() instanceof CapitalFurniture.Piece),
@@ -431,7 +433,7 @@ final class CapitalCastleRooms {
             }
         }
 
-        /** A carpet over the box wherever the floor is still bare (laid last): a field inside a gold border. */
+        /** A carpet over the box, woven into the floor blocks themselves so the furniture stands on it: a field inside a gold border. */
         void rug(int ra0, int ra1, int rb0, int rb1) {
             ra0 = Math.max(a0, ra0);
             ra1 = Math.min(a1, ra1);
@@ -441,10 +443,10 @@ final class CapitalCastleRooms {
                 for (int b = rb0; b <= rb1; b++) {
                     Direction ea = a == ra0 ? da(-1) : a == ra1 ? da(1) : null, eb = b == rb0 ? db(-1) : b == rb1 ? db(1) : null;
                     BlockState s;
-                    if (ea == null && eb == null) s = pc("rug", Direction.NORTH, 0);
-                    else if (ea == null || eb == null) s = pc("rug", ea == null ? eb : ea, 1);
-                    else s = pc("rug", ea.getCounterClockWise() == eb ? ea : eb, 2); // the corner's borders: its facing and the side to its left
-                    w.setIf(x(a, b), y + 1, z(a, b), s, STAND);
+                    if (ea == null && eb == null) s = pc("carpet", Direction.NORTH, 0);
+                    else if (ea == null || eb == null) s = pc("carpet", ea == null ? eb : ea, 1);
+                    else s = pc("carpet", ea.getCounterClockWise() == eb ? ea : eb, 2); // the corner's borders: its facing and the side to its left
+                    w.setIf(x(a, b), y, z(a, b), s, FLOOR); // woven into the floor, so the furniture stands on it
                 }
         }
 

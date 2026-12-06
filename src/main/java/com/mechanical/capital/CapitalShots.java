@@ -477,26 +477,13 @@ public final class CapitalShots {
         if (only.contains("castle")) { // the King's castle: from the parade, from the air, in its bailey, at its portal
             int T = g.ground(-190, -200), O = T + 12, I = T + 22;
             double[][] v = {
-                    {-232, I + 6, -498, -232, I + 9, -527},
-                    {-232, I + 4, -455, -232, I + 10, -525},
-                    {-246, I + 15, -466, -225, I + 10, -520},
                     {-297, I + 21.5, -482, -284, I + 18.5, -500},
+                    {-280, I + 21.5, -500, -296, I + 18.5, -486},
                     {-274, I + 13, -456, -258, I + 10.5, -472},
-                    {-297, I + 4, -482, -282, I + 2, -500},
                     {-274, I + 21, -456, -258, I + 18.5, -474},
-                    {-285, I + 5, -382, -268, I + 2, -393},
-                    {-78, O + 4, -320, -105, O + 2, -336},
-                    {-178, O + 27, -240, -200, O + 25, -250},
-                    {-296, I - 4, -498, -280, I - 6, -484},
-                    {-258, I - 4, -458, -274, I - 6, -474},
-                    {-207, I - 4, -456, -190, I - 6, -474},
-                    {-55, O + 14, -330, -54, O + 12, -420},
-                    {-351, O + 5, -402, -351, O + 1, -455},
-                    {-384, O + 6, -288, -378, O + 1, -303},
-                    {-198, O + 7, -286, -211, O + 5, -302},
-                    {-292, O + 6, -264, -300, O + 2, -272},
-                    {-232, I + 3, -382, -232, I + 14, -440}};
-            String[] names = {"castle_throne_dais", "castle_throne_nave", "castle_throne_gallery", "castle_royal", "castle_solar", "castle_kitchen", "castle_chamber", "castle_chapel_organ", "castle_forge", "castle_gate_room", "castle_winecellar", "castle_dungeon", "castle_crypt", "castle_wallwalk", "castle_tiltyard", "castle_paddock", "castle_fountain", "castle_spring", "night_castle_windows"};
+                    {-281, I + 13, -457, -292, I + 10, -470},
+                    {-345, O + 4, -408, -351, O + 1, -455}};
+            String[] names = {"castle_royal", "castle_royal_2", "castle_solar", "castle_chamber", "castle_council", "castle_tiltyard"};
             for (int i = 0; i < v.length; i++)
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             for (var wy : CapitalWays.WAYS.ways)

@@ -89,6 +89,7 @@ final class CapitalFurnitureList {
             new Def("castle_cot", new double[] {1.0, 0.0, 0.0, 15.0, 7.0, 16.0}, 0, true, 2),
             new Def("castle_tapestry", new double[] {1.0, 0.0, 15.0, 15.0, 16.0, 16.0}, 0, false, 4),
             new Def("castle_rug", new double[] {0.0, 0.0, 0.0, 16.0, 1.0, 16.0}, 0, false, 4),
+            new Def("castle_carpet", new double[] {0.0, 0.0, 0.0, 16.0, 16.0, 16.0}, 0, true, 4),
             new Def("castle_candelabra", new double[] {5.0, 0.0, 5.0, 11.0, 16.0, 11.0}, 14, true, 1),
             new Def("castle_chandelier", new double[] {4.0, 0.0, 4.0, 12.0, 16.0, 12.0}, 15, false, 1),
             new Def("castle_lantern", new double[] {5.0, 5.0, 5.0, 11.0, 16.0, 11.0}, 14, false, 1),
