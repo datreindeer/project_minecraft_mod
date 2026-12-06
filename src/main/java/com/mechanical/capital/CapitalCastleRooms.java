@@ -1071,13 +1071,20 @@ final class CapitalCastleRooms {
         }
         w.set(ax, ty + 15, tz - 1, Blocks.GOLD_BLOCK.defaultBlockState());
         w.set(ax, ty + 16, tz - 1, Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
-        w.set(ax, ty, tz, CapitalFurniture.of("great_throne", Direction.SOUTH, 0));
-        w.set(ax, ty + 1, tz, AIR);
-        w.set(ax, ty + 2, tz, CapitalFurniture.of("great_throne", Direction.SOUTH, 1));
+        for (int dx = -3; dx <= 3; dx++) { // its own plinth, two more steps up over the dais
+            for (int z = tz; z <= tz + 2; z++) {
+                w.set(ax + dx, ty, z, trim);
+                w.set(ax + dx, ty + 1, z, z == tz + 2 ? CapitalCastle.step(Direction.NORTH, false) : Math.abs(dx) == 3 ? gilt : trim);
+            }
+            w.set(ax + dx, ty, tz + 3, CapitalCastle.step(Direction.NORTH, false));
+        }
+        w.set(ax, ty + 2, tz, CapitalFurniture.of("great_throne", Direction.SOUTH, 0));
+        w.set(ax, ty + 3, tz, AIR);
+        w.set(ax, ty + 4, tz, CapitalFurniture.of("great_throne", Direction.SOUTH, 1));
         for (int side = -1; side <= 1; side += 2) {
-            w.set(ax + side * 3, ty, tz, CapitalFurniture.of("candelabra", Direction.NORTH, 0));
+            w.set(ax + side * 3, ty + 2, tz, CapitalFurniture.of("candelabra", Direction.NORTH, 0));
             for (int i = 0; i <= 1; i++) w.set(ax + side * 7, ty + i, tz, CapitalFurniture.of("banner_stand", Direction.SOUTH, i));
-            w.set(ax + side * 3, ty + 7, tz, CapitalFurniture.of("tapestry", Direction.SOUTH, side < 0 ? 0 : 2));
+            w.set(ax + side * 3, ty + 9, tz, CapitalFurniture.of("tapestry", Direction.SOUTH, side < 0 ? 0 : 2));
             w.set(ax + side * 4, ty, tz + 1, CapitalFurniture.of("armour", Direction.SOUTH, 0)); // a harness on guard each side
             for (int z = -460; z >= -514; z -= 8) { // light and seats up on the galleries
                 int wall = side < 0 ? x0 : x1;
@@ -1180,6 +1187,7 @@ final class CapitalCastleRooms {
         upper.piece(gx - 2, -240, "signal_horn", Direction.SOUTH, 0); // to sound over the town, and what waits for an enemy under the gate
         upper.piece(gx + 2, -240, "cauldron", Direction.SOUTH, 0);
         lower.piece(gx + 6, -246, "guard_table", Direction.NORTH, 0);
+        for (int i = 0; i <= 1; i++) upper.put(gx, 1 + i, -245, CapitalFurniture.of("bell", Direction.SOUTH, i)); // the alarm bell
     }
 
     // ------------------------------------------------------------------------------------------------ towers

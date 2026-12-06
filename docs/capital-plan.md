@@ -436,7 +436,7 @@ Beslut 2026-12-06: all inredning i slottet ska vara egna block/modeller, inte va
 
 **Kvar**
 - Rummen är mycket stora; fler mellanväggar eller alkover kan behövas efter speltest.
-- Spaljéer (`castle_trellis`), klockan (`castle_bell`) och några andra pjäser finns som block men är inte utplacerade.
+- v0.364.1: spaljéer klättrar på murarna där trädgården möter dem, larmklockan hänger i porthusets övre rum, tornerbanan ligger mellan riddarsalen och innermuren (x -365..-355), tronen står på en egen plattform två steg över podiet, mattorna är golvblock (`castle_carpet`) så att möblerna står på dem.
 - Registersidan är medvetet inte uppdaterad under slottsbygget.
 ## Patruller och trupper (vakternas rörelse)
 

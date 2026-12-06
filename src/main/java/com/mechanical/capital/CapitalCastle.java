@@ -1038,7 +1038,7 @@ final class CapitalCastle {
     /** The halls, yards and towers the gardens keep clear of (x0, z0, x1, z1), and round things (x, z, r). */
     private static final int[][] KEEP_RECTS = {
             {-393, -468, -366, -372}, {-98, -468, -71, -372}, {-399, -339, -358, -311}, {-111, -339, -74, -311}, // the bailey's halls
-            {-363, -463, -339, -399}, {-400, -310, -371, -289}, // the tilt yard, the paddock
+            {-366, -463, -354, -399}, {-400, -310, -371, -289}, // the tilt yard, the paddock
             {-302, -504, -162, -452}, {-254, -531, -210, -448}, {-334, -470, -303, -388}, {-161, -470, -130, -388}, {-302, -396, -262, -378}, {-202, -396, -162, -378},
             {-302, -451, -162, -366}, // the palace court and its mouth, paved
             {GATE_X - 44, -262, GATE_X + 44, -236}, {AXIS - 26, -372, AXIS + 26, -338}}; // the gatehouse, the long stair and its foot
@@ -1197,6 +1197,19 @@ final class CapitalCastle {
                 else tree(x, y, z, Math.min(0.5, room), r, Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.OAK_LEAVES, Blocks.AZALEA_LEAVES, false);
             }
         for (int[] sp : new int[][] {{-300, -272}, {-128, -274}, {-316, -310}, {-136, -310}, {-366, -430}, {-112, -420}}) spring(sp[0], sp[1]); // small fountains off the walks
+        Block stone = wall().getBlock(); // climbers trained up the walls where a garden meets one
+        for (int x = -436; x <= -40; x++)
+            for (int z = -560; z <= -232; z++) {
+                if (hash(x, 71, z) % 3 != 0 || PLAN.district(x, z) != CASTLE || PLAN.level(x, z) != 36 && PLAN.level(x, z) != 46) continue;
+                int ty = town - 24 + PLAN.level(x, z) + swell(x, z) + 1;
+                for (Direction d : Direction.Plane.HORIZONTAL)
+                    w.setIf(x, ty, z, fx("trellis", d.getOpposite(), (int) (hash(x, 72, z) % 3)), (level, pos) -> {
+                        BlockState here = level.getBlockState(pos);
+                        return level.getBlockState(pos.relative(d)).is(stone) && level.getBlockState(pos.relative(d).above()).is(stone)
+                                && (here.isAir() || here.getCollisionShape(level, pos).isEmpty() && !here.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && here.getFluidState().isEmpty())
+                                && level.getBlockState(pos.above()).isAir() && level.getBlockState(pos.below()).isCollisionShapeFullBlock(level, pos.below());
+                    });
+            }
         // along the walks: a lamp every fifth point of ten, a bench or an urn between
         for (int[][] w : WALKS)
             for (int i = 0; i + 1 < w.length; i++) {
@@ -1484,16 +1497,17 @@ final class CapitalCastle {
         fountain((WAY[1][0] + WAY[2][0]) / 2, y, (WAY[1][1] + WAY[2][1]) / 2);
         // the tilt yard east of the knights' hall: sand between rails, straw butts at its north end, quintains
         BlockState rail = Blocks.DARK_OAK_FENCE.defaultBlockState(), sand = Blocks.SAND.defaultBlockState(), log = Blocks.DARK_OAK_LOG.defaultBlockState();
-        for (int x = -362; x <= -340; x++)
+        for (int x = -365; x <= -355; x++) // between the knights' hall and the inner curtain
             for (int z = -462; z <= -400; z++) {
-                boolean edge = x == -362 || x == -340 || z == -462 || z == -400;
-                if (edge && !(z == -400 && Math.abs(x + 351) <= 1)) set(x, y + 1, z, Math.floorMod(x + z, 6) == 0 ? log : rail);
+                boolean edge = x == -365 || x == -355 || z == -462 || z == -400;
+                if (edge && !(z == -400 && Math.abs(x + 360) <= 1)) set(x, y + 1, z, Math.floorMod(x + z, 6) == 0 ? log : rail);
                 else if (!edge) set(x, y, z, hash(x, 7, z) % 5 == 0 ? Blocks.COARSE_DIRT.defaultBlockState() : sand);
             }
-        for (int x = -358; x <= -344; x += 3) set(x, y + 1, -460, fx("archery_butt", Direction.SOUTH, 0)); // butts
-        for (int z = -440; z <= -412; z += 14) set(-351, y + 1, z, fx("training_dummy", Direction.SOUTH, 0)); // quintains
-        for (int z = -456; z <= -404; z += 13) // fires along the rail for the evening's practice
-            for (int x = -363; x <= -339; x += 24) set(x, y + 1, z, fx("brazier", Direction.NORTH, 0));
+        for (int x = -363; x <= -357; x += 3) set(x, y + 1, -460, fx("archery_butt", Direction.SOUTH, 0)); // butts
+        for (int z = -444; z <= -412; z += 8) set(Math.floorMod(z, 16) == 4 ? -362 : -358, y + 1, z, fx("training_dummy", Math.floorMod(z, 16) == 4 ? Direction.EAST : Direction.WEST, 0)); // pells to strike at
+        for (int z = -456; z <= -404; z += 13) set(-356, y + 1, z, fx("brazier", Direction.NORTH, 0)); // fires for the evening's practice
+        set(-364, y + 1, -402, fx("arrow_barrel", Direction.EAST, 0));
+        set(-364, y + 1, -404, fx("bolt_stand", Direction.EAST, 0));
         // the stables' paddock south of them, hay and a trough
         for (int x = -399; x <= -372; x++)
             for (int z = -309; z <= -290; z++) {

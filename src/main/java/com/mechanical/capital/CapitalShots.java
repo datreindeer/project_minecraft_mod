@@ -477,13 +477,10 @@ public final class CapitalShots {
         if (only.contains("castle")) { // the King's castle: from the parade, from the air, in its bailey, at its portal
             int T = g.ground(-190, -200), O = T + 12, I = T + 22;
             double[][] v = {
-                    {-297, I + 21.5, -482, -284, I + 18.5, -500},
-                    {-280, I + 21.5, -500, -296, I + 18.5, -486},
-                    {-274, I + 13, -456, -258, I + 10.5, -472},
-                    {-274, I + 21, -456, -258, I + 18.5, -474},
-                    {-281, I + 13, -457, -292, I + 10, -470},
-                    {-345, O + 4, -408, -351, O + 1, -455}};
-            String[] names = {"castle_royal", "castle_royal_2", "castle_solar", "castle_chamber", "castle_council", "castle_tiltyard"};
+                    {-300, O + 5, -262, -310, O + 2, -250},
+                    {-140, O + 5, -262, -128, O + 2, -250},
+                    {-183, O + 36.5, -241, -190, O + 34, -245}};
+            String[] names = {"castle_trellis", "castle_trellis_2", "castle_gate_bell"};
             for (int i = 0; i < v.length; i++)
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             for (var wy : CapitalWays.WAYS.ways)
