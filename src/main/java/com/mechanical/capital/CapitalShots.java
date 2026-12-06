@@ -40,7 +40,7 @@ public final class CapitalShots {
     private static File out;
     private static final List<String> result = new ArrayList<>();
     private static ArmorStand camera;
-    private static boolean ring, mapOnly, gateOnly, quick;
+    private static boolean ring, mapOnly, gateOnly, quick, river;
     private static volatile int groundCentre, cx0, cz0;
     /** name, eye, target in world coordinates; filled on the server thread once the build is done. */
     private static volatile List<Object[]> views;
@@ -75,6 +75,7 @@ public final class CapitalShots {
                 gateOnly = lines.size() > 1 && lines.get(1).trim().equals("ringgate"); // the guards' view only, no maps
                 quick = lines.size() > 1 && lines.get(1).trim().equals("ringquick"); // only plotViews, near render distance, no maps
                 gateOnly |= quick;
+                river = lines.size() > 1 && lines.get(1).trim().equals("ringriver"); // the map and the water gates from the field
                 out.mkdirs();
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
                 if (dir.exists()) try (var walk = Files.walk(dir.toPath())) {
@@ -107,7 +108,7 @@ public final class CapitalShots {
             if (mc.player == null || mc.getSingleplayerServer() == null) return;
             ticks++;
             mc.options.pauseOnLostFocus = false;
-            boolean mapStage = ring && !gateOnly && views != null && step >= views.size();
+            boolean mapStage = ring && !gateOnly && !river && views != null && step >= views.size();
             if (mc.gui.screen() != null && !(mapStage && mc.gui.screen() instanceof com.mechanical.client.map.MapScreen)) mc.gui.setScreen(null);
             if (camera != null) camera.setOldPosAndRot();
             if (stage == 1) {
@@ -315,10 +316,11 @@ public final class CapitalShots {
             list.add(new Object[] {name + "_inside", new Vec3(ix, Math.max(wy, b.ground((int) ix, (int) iz)) + 12, iz), new Vec3(wx, wy + 4, wz)});
         }
         // leave out the views already approved, to keep the run short
-        list.removeIf(v -> !(gateOnly ? List.of("ring_gate_side", "ring_gate_near") : List.<String>of()).contains(v[0]));
+        list.removeIf(v -> !(river ? List.of("ring_water_north", "ring_water_south") : gateOnly ? List.of("ring_gate_side", "ring_gate_near") : List.<String>of()).contains(v[0]));
         // everything above is round the ring's middle: move it to where the ring stands
         Vec3 c = new Vec3(cx0, 0, cz0);
         list.replaceAll(v -> new Object[] {v[0], ((Vec3) v[1]).add(c), ((Vec3) v[2]).add(c)});
+        if (river) return list;
         Object[] hb = harbourBridgeView(r); // already where the ring stands
         if (hb != null) list.add(hb);
         list.addAll(plotViews(r));

@@ -154,6 +154,7 @@ final class RiverNetwork {
         for (Map.Entry<Long, Integer> e : count.entrySet()) {
             long c = e.getKey();
             if (c == cap.e) continue; // it leaves the network for the north water gate: cap.reach below
+            int size = Math.max(e.getValue(), cap.wider.getOrDefault(c, 0));
             long d = down(kx(c), kz(c));
             int lc = levels.get(c);
             boolean sea = kx(d) == SEA_CELL;
@@ -179,11 +180,11 @@ final class RiverNetwork {
             }
             double x0 = centreX(kx(c), kz(c)), z0 = centreZ(kx(c), kz(c));
             if (cap.outAlong(x0, z0, x1, z1) < cap.room(c, d)) {
-                r.add(x0, z0, x0, z0, lc, lc, e.getValue(), true); // it would run at the Capital's wall: it ends in a lake short of it
+                r.add(x0, z0, x0, z0, lc, lc, size, true); // it would run at the Capital's wall: it ends in a lake short of it
                 continue;
             }
             boolean sink = d == c || Math.abs(kx(d) - kx(c)) > 1 || Math.abs(kz(d) - kz(c)) > 1;
-            r.add(x0, z0, x1, z1, lc, ld, e.getValue(), sink);
+            r.add(x0, z0, x1, z1, lc, ld, size, sink);
         }
         cap.reach(r, minX - margin, minZ - margin, maxX + margin, maxZ + margin);
         r.index();
@@ -281,6 +282,8 @@ final class RiverNetwork {
         /** The level the river comes back to the network at, from the south gate. */
         int lX = Integer.MAX_VALUE;
         final java.util.Set<Long> trunk = new java.util.HashSet<>();
+        /** The size (source count) the river's own cells are given at least, so it is as wide outside the walls as in them. */
+        final Map<Long, Integer> wider = new HashMap<>();
         /** The reach's vertices, in to the north gate then out of the south one: x z level width meander. */
         List<double[]> in = List.of(), out = List.of();
 
@@ -562,7 +565,14 @@ final class RiverNetwork {
         tally((int) Math.min(ex, xx), (int) Math.min(ez, xz), (int) Math.max(ex, xx), (int) Math.max(ez, xz), c, count, levels);
         c.count = count.getOrDefault(c.e, 1);
         int lE = levels.getOrDefault(c.e, groundLevel(c.e)), lX = levels.getOrDefault(c.x, groundLevel(c.x));
-        double wide = RegionRivers.width(c.count);
+        // as wide as the city's river all the way out of the south gate and on downstream; upstream of the north gate it
+        // narrows back to its own size over WIDE_TAPER cells
+        double wide = Math.max(RegionRivers.width(c.count), Math.max(gn.half(), gs.half()) * 2);
+        c.count = Math.max(c.count, sizeFor(wide));
+        for (int i = 0; i < path.length; i++) {
+            double w = i >= ix ? wide : i <= ie ? wide * (1 - Math.min(1, (ie - i) / (double) WIDE_TAPER)) : 0;
+            if (w > 3) c.wider.put(path[i], sizeFor(w));
+        }
         List<double[]> in = new ArrayList<>();
         in.add(new double[] {ex, ez, 0, wide, 1});
         double[] nFar = gateRun(c, gn);
@@ -600,6 +610,14 @@ final class RiverNetwork {
             out.get(i)[2] = i <= 2 ? water : Math.max(c.lX, Math.min(down[i], (int) Math.ceil(water + (c.lX - water) * (s[i] - s2) / Math.max(1e-9, 1 - s2))));
         c.in = List.copyOf(in);
         c.out = List.copyOf(out);
+    }
+
+    /** Cells upstream of the Capital over which its river narrows back to its own size. */
+    private static final int WIDE_TAPER = 24;
+
+    /** The size (source count) whose river is w wide (RegionRivers.width backwards). */
+    private static int sizeFor(double w) {
+        return (int) Math.ceil(Math.pow(Math.max(0, w - 3) / 2.2, 2));
     }
 
     /** Each vertex's share of the way along line, by length, to vertex `last`. */
