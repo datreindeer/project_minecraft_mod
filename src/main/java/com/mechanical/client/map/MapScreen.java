@@ -501,7 +501,7 @@ public final class MapScreen extends Screen {
         }
         if (!inMap(mouseX, mouseY)) return;
         for (MapMarks.Place p : marks.places())
-            if (Math.hypot(screenX(p.x() + 0.5) - mouseX, screenY(p.z() + 0.5) - mouseY) < 9) hoverPlace = p;
+            if (!(inside(p) && zoom < 0.3F) && Math.hypot(screenX(p.x() + 0.5) - mouseX, screenY(p.z() + 0.5) - mouseY) < 9) hoverPlace = p;
         if (hoverPlace != null) return;
         double x = worldX(mouseX), z = worldZ(mouseY);
         for (MapMarks.Land l : marks.lands()) // the last is drawn on top
@@ -644,7 +644,7 @@ public final class MapScreen extends Screen {
         }
         for (MapMarks.Place p : marks.places()) {
             double x = screenX(p.x() + 0.5), y = screenY(p.z() + 0.5);
-            if (!inMap(x, y)) continue;
+            if (!inMap(x, y) || inside(p) && zoom < 0.3F) continue; // from far off the Capital is its emblem alone
             boolean lit = p == hoverPlace;
             if (lit) icon(g, x, y, Math.round(36 * k), MapArt.GLOW, -1);
             icon(g, x, y, Math.round((lit ? 26 : 21) * k), MapArt.icon(p.kind()), -1);
@@ -688,11 +688,16 @@ public final class MapScreen extends Screen {
         }
     }
 
-    /** The Capital's gates named under their icons, where there is room. */
+    /** A place inside the Capital's wall (the castle, the market, a guild...), not the city's own mark or a gate. */
+    private static boolean inside(MapMarks.Place p) {
+        return p.kind().startsWith("capital_") && !p.kind().endsWith("_gate");
+    }
+
+    /** The Capital's gates and places named under their icons, where there is room. */
     private void gateNames(GuiGraphicsExtractor g, List<Box> taken) {
         for (MapMarks.Place p : marks.places()) {
             double x = screenX(p.x() + 0.5), y = screenY(p.z() + 0.5);
-            if (!p.kind().endsWith("_gate") || !inMap(x, y)) continue;
+            if (!p.kind().startsWith("capital_") || inside(p) && zoom < 0.6F || !inMap(x, y)) continue;
             Component name = Component.translatable("gui.mechanical.map.place." + p.kind());
             int w = font.width(name) + 8;
             Box box = new Box((int) x - w / 2, (int) y + 12, w, 12);

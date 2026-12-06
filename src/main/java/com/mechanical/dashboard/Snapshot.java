@@ -326,6 +326,11 @@ public final class Snapshot {
      * The Capital's mark with its wall line ("wall": x, z, x, z, ...) and a mark at each gate, once the viewer has seen its
      * middle or any gate: the gates are shut, so most only ever see it from outside.
      */
+    private static final java.util.Map<Integer, String> CAPITAL_PLACES = java.util.Map.ofEntries(java.util.Map.entry(1, "castle"), java.util.Map.entry(5, "market"),
+            java.util.Map.entry(12, "melee_guild"), java.util.Map.entry(13, "archery_guild"), java.util.Map.entry(14, "magic_guild"), java.util.Map.entry(10, "harbour"),
+            java.util.Map.entry(15, "cathedral"), java.util.Map.entry(17, "library"), java.util.Map.entry(18, "arena"), java.util.Map.entry(8, "bank"),
+            java.util.Map.entry(7, "craft"), java.util.Map.entry(20, "inn"));
+
     private static void capital(JsonArray out, Landmarks.Mark m, Seen seen) {
         List<int[]> gates = CapitalRing.gateWays(CapitalRing.FULL_RADIUS);
         if (seen != null && !seen.at(m.x(), m.z()) && gates.stream().noneMatch(g -> seen.at(m.x() + g[0], m.z() + g[1]))) return;
@@ -337,6 +342,10 @@ public final class Snapshot {
         }
         c.add("wall", wall);
         out.add(c);
+        for (CapitalPlan.Landmark l : CapitalPlan.PLAN.landmarks) { // its places, by the plan's numbers
+            String place = CAPITAL_PLACES.get(l.n());
+            if (place != null) out.add(mark("capital_" + place, m.x() + l.x(), m.z() + l.z()));
+        }
         for (int[] g : gates) out.add(mark("capital_" + (g[3] > 0 ? "south" : g[3] < 0 ? "north" : g[2] < 0 ? "west" : "east") + "_gate", m.x() + g[0], m.z() + g[1]));
     }
 

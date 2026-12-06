@@ -193,7 +193,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(harbour ? 16 : quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(only.contains("castle") ? 28 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -316,7 +316,7 @@ public final class CapitalShots {
                 });
                 view(eye, (Vec3) v[2]);
             }
-            int wait = quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = only.contains("castle") ? (step == 0 ? 2400 : 500) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
             if (ticks > wait + 10) {
                 step++;
@@ -473,6 +473,19 @@ public final class CapitalShots {
             list.add(new Object[] {"parade_road", new Vec3(cx0 - 189.5, g.ground(-190, -60) + 2.6, cz0 - 60.5), new Vec3(cx0 - 189.5, g.ground(-190, -200) + 4, cz0 - 200.5)});
             list.add(new Object[] {"parade_avenue", new Vec3(cx0 - 210.5, g.ground(-211, -70) + 2.6, cz0 - 70.5), new Vec3(cx0 - 203.5, g.ground(-203, -150) + 5, cz0 - 150.5)});
             list.add(new Object[] {"parade_over", new Vec3(cx0 - 150.5, g.ground(-150, -20) + 40, cz0 - 20.5), new Vec3(cx0 - 190.5, g.ground(-190, -130), cz0 - 130.5)});
+        }
+        if (only.contains("castle")) { // the King's castle: from the parade, from the air, in its bailey, at its portal
+            int T = g.ground(-190, -200), O = T + 12, I = T + 22;
+            double[][] v = {
+                    {-300, O + 5, -262, -310, O + 2, -250},
+                    {-140, O + 5, -262, -128, O + 2, -250},
+                    {-183, O + 36.5, -241, -190, O + 34, -245}};
+            String[] names = {"castle_trellis", "castle_trellis_2", "castle_gate_bell"};
+            for (int i = 0; i < v.length; i++)
+                list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
+            for (var wy : CapitalWays.WAYS.ways)
+                if (wy.x() > -440 && wy.x() < -40 && wy.z() < -220) result.add("way " + wy);
+            return list;
         }
         if (only.contains("life")) { // the street life: one of each kind near the middle, from the street in front of it, and two wider
             var L = CapitalStreetLife.LIFE;

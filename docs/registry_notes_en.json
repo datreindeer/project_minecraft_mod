@@ -11511,5 +11511,26 @@
   },
   "noble_dressed_stairs": {
     "text": "Stairs of [[noble_dressed]]: cornices, door arches and steps on the nobles' houses."
+  },
+  "royal_ashlar": {
+    "text": "Near-black ashlar in uneven courses, leaning to blue: the masonry of the King's castle in the Capital, the same black as the city's guards."
+  },
+  "royal_dressed": {
+    "text": "A big dressed block of the same black stone as [[royal_ashlar]]: quoins, window surrounds, string courses and copings on the King's castle."
+  },
+  "royal_dressed_slab": {
+    "text": "A slab of [[royal_dressed]]: copings, corbels and sills on the castle."
+  },
+  "royal_dressed_stairs": {
+    "text": "Stairs of [[royal_dressed]]: the castle's stairs, arches and corbels."
+  },
+  "royal_dressed_wall": {
+    "text": "A wall of [[royal_dressed]]: mullions, lamp posts and parapets on the castle."
+  },
+  "royal_gilded": {
+    "text": "[[royal_dressed]] with a gilded fillet: the bands round the castle's towers and halls, and its window sills."
+  },
+  "royal_leaded_pane": {
+    "text": "A pane of clear, light glass in small lozenges with gilded leads and a gold edge: the windows of the King's castle."
   }
 }

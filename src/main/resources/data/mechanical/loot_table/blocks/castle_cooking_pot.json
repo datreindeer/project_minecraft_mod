@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:block",
+ "random_sequence": "mechanical:blocks/castle_cooking_pot",
+ "pools": [
+  {
+   "rolls": 1,
+   "condition": {
+    "type": "minecraft:survives_explosion"
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "mechanical:castle_cooking_pot"
+    }
+   ]
+  }
+ ]
+}

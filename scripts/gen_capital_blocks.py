@@ -22,6 +22,9 @@ in build/). Then gen_heightmap.py.
   rampart_coping (+ slab, stairs), royal_slate (+ slab, stairs)
   noble_ashlar          the same 512 states: the nobles' finely coursed pale limestone (its top the same picture)
   noble_dressed (+ slab, stairs)   dressed blocks of that stone: quoins, lintels, sills, cornices
+  royal_ashlar          the same 512 states: the castle's blackened stone
+  royal_leaded_pane     a pane of clear glass in small leaded lozenges (the game's pane shapes, translucent)
+  royal_dressed (+ slab, stairs, wall), royal_gilded   dressed blocks of it, and one with a gilded fillet (string courses)
   capital_paving_fan/_cobble/_flag (+ _worn, _mossy)   64 states px, pz: the street paving, connected like the ashlar
                         (textures from draw_capital_paving.py)
   capital_paving_fan/_worn/_mossy_slab   type, px, pz: fan sett slabs for the main streets' ramps
@@ -52,6 +55,9 @@ NAMES = {
     "capital_paving_flag": "Capital Flagstones", "capital_paving_flag_worn": "Worn Capital Flagstones", "capital_paving_flag_mossy": "Mossy Capital Flagstones",
     "noble_ashlar": "Noble Ashlar", "noble_dressed": "Noble Dressed Stone", "noble_dressed_slab": "Noble Dressed Stone Slab",
     "noble_dressed_stairs": "Noble Dressed Stone Stairs",
+    "royal_ashlar": "Royal Ashlar", "royal_dressed": "Royal Dressed Stone", "royal_dressed_slab": "Royal Dressed Stone Slab",
+    "royal_dressed_stairs": "Royal Dressed Stone Stairs", "royal_dressed_wall": "Royal Dressed Stone Wall", "royal_gilded": "Gilded Royal Stone",
+    "royal_leaded_pane": "Royal Leaded Glass Pane",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
     "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
 }
@@ -468,10 +474,25 @@ def shapes():
     jar_path = next(p for p in (ROOT / "build/moddev/artifacts").glob("minecraft-patched-*.jar") if "sources" not in p.name)
     with zipfile.ZipFile(jar_path) as jar:
         for base, side, top in (("rampart_coping", "rampart_coping", "rampart_coping_top"), ("royal_slate", "royal_slate", "royal_slate"),
-                                ("noble_dressed", "noble_dressed", "noble_dressed")):
+                                ("noble_dressed", "noble_dressed", "noble_dressed"), ("royal_dressed", "royal_dressed", "royal_dressed")):
             plain(base, side, top)
             copied(jar, base + "_slab", "stone_brick_slab", side, top, base)
             copied(jar, base + "_stairs", "stone_brick_stairs", side, top, base)
+        plain("royal_gilded", "royal_gilded", "royal_dressed")
+        state = jar.read("assets/minecraft/blockstates/glass_pane.json").decode()
+        for ref in sorted(set(re.findall(r'"minecraft:block/(glass_pane_[a-z_]+)"', state))):
+            model = json.loads(jar.read(f"assets/minecraft/models/block/{ref}.json").decode())
+            model["textures"] = {k: T + "royal_leaded" if k == "pane" else "minecraft:block/gold_block" for k in model["textures"]}
+            model["render_type"] = "minecraft:translucent"
+            write(A / f"models/block/capital/{ref.replace('glass_pane', 'royal_leaded_pane', 1)}.json", model)
+        write(A / "blockstates/royal_leaded_pane.json", json.loads(state.replace('"minecraft:block/glass_pane', f'"{S}block/capital/royal_leaded_pane')))
+        write(A / "models/item/royal_leaded_pane.json", {"parent": "minecraft:item/generated", "textures": {"layer0": T + "royal_leaded"}})
+        write(A / "items/royal_leaded_pane.json", {"model": {"type": "minecraft:model", "model": S + "item/royal_leaded_pane"}})
+        copied(jar, "royal_dressed_wall", "stone_brick_wall", "royal_dressed", "royal_dressed", "royal_dressed")
+        inv = json.loads(jar.read("assets/minecraft/models/block/stone_brick_wall_inventory.json").decode())
+        inv["textures"] = {k: T + "royal_dressed" for k in inv["textures"]}
+        write(A / "models/block/capital/royal_dressed_wall_inventory.json", inv)
+        item("royal_dressed_wall", "capital/royal_dressed_wall_inventory")
 
 
 def data():
@@ -500,6 +521,8 @@ def data():
             write(file, old)
     tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch")])
     tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch"])
+    tag("minecraft/tags/block/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
+    tag("minecraft/tags/item/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/block/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
     tag("minecraft/tags/block/slabs.json", [S + b for b in NAMES if b.endswith("_slab")])
     tag("minecraft/tags/item/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
@@ -511,6 +534,7 @@ if __name__ == "__main__":
     ashlar("rampart_ashlar_weathered")
     ashlar("rampart_ashlar_mossy")
     ashlar("noble_ashlar", "noble_ashlar")
+    ashlar("royal_ashlar", "royal_ashlar")
     pennant()
     banner()
     brazier()

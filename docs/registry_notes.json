@@ -11505,5 +11505,26 @@
   },
   "noble_dressed_stairs": {
     "text": "Trappa av [[noble_dressed]]: takfotslister, valv över portar och trappsteg på adelns hus."
+  },
+  "royal_ashlar": {
+    "text": "Nästan svart kvadersten i ojämna skift, med en dragning åt blått: murverket i kungens slott i huvudstaden, i samma svarta som stadens vakter."
+  },
+  "royal_dressed": {
+    "text": "Ett stort huggt block av samma svarta sten som [[royal_ashlar]]: hörnstenar, fönsteromfattningar, gesimser och krön på kungens slott."
+  },
+  "royal_dressed_slab": {
+    "text": "Platta av [[royal_dressed]]: avtäckningar, konsoler och fönsterbänkar på slottet."
+  },
+  "royal_dressed_stairs": {
+    "text": "Trappsteg av [[royal_dressed]]: slottets trappor, bågar och konsoler."
+  },
+  "royal_dressed_wall": {
+    "text": "Mur av [[royal_dressed]]: fönsterposter, lyktstolpar och räcken på slottet."
+  },
+  "royal_gilded": {
+    "text": "[[royal_dressed]] med en förgylld list: gesimsbanden runt slottets torn och hallar och dess fönsterbänkar."
+  },
+  "royal_leaded_pane": {
+    "text": "En ruta av klart, ljust glas i små romber med förgyllda blyspröjs och guldkant: fönstren i kungens slott."
   }
 }

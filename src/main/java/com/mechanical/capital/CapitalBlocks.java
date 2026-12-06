@@ -46,7 +46,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 public final class CapitalBlocks {
     public static final List<DeferredBlock<? extends Block>> ALL = new ArrayList<>();
 
-    private static <B extends Block> DeferredBlock<B> block(String name, Function<Properties, B> factory, Supplier<Properties> props) {
+    static <B extends Block> DeferredBlock<B> block(String name, Function<Properties, B> factory, Supplier<Properties> props) {
         DeferredBlock<B> block = Mechanical.BLOCKS.registerBlock(name, factory, p -> props.get());
         ALL.add(block);
         return block;
@@ -73,6 +73,21 @@ public final class CapitalBlocks {
     public static final DeferredBlock<SlabBlock> NOBLE_DRESSED_SLAB = block("noble_dressed_slab", SlabBlock::new, noble());
     public static final DeferredBlock<StairBlock> NOBLE_DRESSED_STAIRS = block("noble_dressed_stairs",
             p -> new StairBlock(NOBLE_DRESSED.get().defaultBlockState(), p), noble());
+    private static Supplier<Properties> royal() {
+        return () -> Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.5F, 8.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE);
+    }
+
+    /** The castle: blackened blue-black stone like the guards' steel (connected like the ashlar), dressed blocks of it, one with a gilded fillet. */
+    public static final DeferredBlock<AshlarBlock> ROYAL_ASHLAR = block("royal_ashlar", AshlarBlock::new, royal());
+    public static final DeferredBlock<Block> ROYAL_DRESSED = block("royal_dressed", Block::new, royal());
+    public static final DeferredBlock<SlabBlock> ROYAL_DRESSED_SLAB = block("royal_dressed_slab", SlabBlock::new, royal());
+    public static final DeferredBlock<StairBlock> ROYAL_DRESSED_STAIRS = block("royal_dressed_stairs",
+            p -> new StairBlock(ROYAL_DRESSED.get().defaultBlockState(), p), royal());
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> ROYAL_DRESSED_WALL = block("royal_dressed_wall", net.minecraft.world.level.block.WallBlock::new, royal());
+    public static final DeferredBlock<Block> ROYAL_GILDED = block("royal_gilded", Block::new, royal());
+    /** The castle's windows: a pane of clear glass in small leaded lozenges. */
+    public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> ROYAL_LEADED_PANE = block("royal_leaded_pane", net.minecraft.world.level.block.IronBarsBlock::new,
+            () -> Properties.of().strength(0.4F).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 12)); // the windows read as lit from within at night
     public static final DeferredBlock<BrazierBlock> BRAZIER = block("capital_brazier", BrazierBlock::new,
             () -> Properties.of().mapColor(MapColor.METAL).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
                     .lightLevel(s -> 15).noOcclusion());
@@ -267,7 +282,9 @@ public final class CapitalBlocks {
         return k == Paving.COBBLE ? PavingBlock.at(COBBLE_SLABS.get(w).get().defaultBlockState(), pos) : fanSlab(w, pos);
     }
 
-    public static void init() {} // loads the class, so the blocks are registered in time
+    public static void init() { // loads the class, so the blocks are registered in time
+        CapitalFurniture.init();
+    }
 
     /**
      * Big ashlar: its place in an 8 x 8 x 8 pattern ({@link #PX}, {@link #PY}, {@link #PZ}) picks which part of one

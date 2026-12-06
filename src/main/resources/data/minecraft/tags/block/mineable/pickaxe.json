@@ -738,6 +738,13 @@
     "mechanical:noble_ashlar",
     "mechanical:noble_dressed",
     "mechanical:noble_dressed_slab",
-    "mechanical:noble_dressed_stairs"
+    "mechanical:noble_dressed_stairs",
+    "mechanical:royal_ashlar",
+    "mechanical:royal_dressed",
+    "mechanical:royal_dressed_slab",
+    "mechanical:royal_dressed_stairs",
+    "mechanical:royal_dressed_wall",
+    "mechanical:royal_gilded",
+    "mechanical:royal_leaded_pane"
   ]
 }
