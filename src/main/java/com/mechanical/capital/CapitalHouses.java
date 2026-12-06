@@ -75,7 +75,8 @@ final class CapitalHouses {
 
     final List<House> houses = new ArrayList<>();
     private static final int STREET = PLAN.kinds.indexOf("street"), MAIN = PLAN.kinds.indexOf("main_street"), SQUARE = PLAN.kinds.indexOf("square"),
-            QUAY = PLAN.kinds.indexOf("quay"), GROUND = PLAN.kinds.indexOf("ground"), BUILDING = PLAN.kinds.indexOf("building");
+            QUAY = PLAN.kinds.indexOf("quay"), GROUND = PLAN.kinds.indexOf("ground"), BUILDING = PLAN.kinds.indexOf("building"),
+            BRIDGE = PLAN.kinds.indexOf("bridge");
     /** Districts with no ordinary houses: the castle and the magic hill are built by hand. */
     private static final Set<String> UNBUILT = Set.of("castle", "magic", "outside");
     /** How far in from the wall's line houses keep (the wall walk's foot, its towers). */
@@ -83,8 +84,12 @@ final class CapitalHouses {
     /** Per plan block: built land (a city block's ground, houses and yards), and the house standing there (index + 1, 0 none). */
     private final boolean[] built;
     private final int[] occ;
-    /** Per plan block: blocks to the nearest street, square or quay (capped). */
+    /** Per plan block: blocks to the nearest street, square, quay or lane (capped). */
     private final byte[] street;
+    /** Per plan block: a lane, paved, through a big city block from street to street, or a street carried on past its end. */
+    private final boolean[] lane;
+    /** How far apart the lanes' lines run, east-west and north-south. */
+    private static final int LANE_EVERY = 42;
     /** Per plan block: the harbour's working quay along its basin, paved, kept clear of houses (the plan draws none there). */
     private final boolean[] quay;
     /** Per plan block: blocks to the harbour's quay (capped), so the land behind it is the harbour's, whatever the plan's district. */
@@ -107,10 +112,11 @@ final class CapitalHouses {
         boolean[] reserved = landmarkPlots();
         quay = harbourQuay(reserved);
         port = portDistance();
+        lane = lanes(reserved, streetDistance());
         street = streetDistance();
         built = new boolean[n];
         occ = new int[n];
-        for (int k = 0; k < n; k++) built[k] = !quay[k] && buildable(PLAN.x0 + k % w, PLAN.z0 + k / w, reserved[k]);
+        for (int k = 0; k < n; k++) built[k] = !quay[k] && !lane[k] && buildable(PLAN.x0 + k % w, PLAN.z0 + k / w, reserved[k]);
         // city blocks: connected built land on one level, each filled from its streets inwards
         boolean[] seen = new boolean[n];
         int[] queue = new int[n];
@@ -130,6 +136,7 @@ final class CapitalHouses {
             int[] cells = java.util.Arrays.copyOf(queue, tail);
             if (tail >= MIN * MIN) block(cells);
         }
+        dropUnreachable();
         for (int i = 0; i < houses.size(); i++) houses.set(i, withParty(houses.get(i), i + 1));
         for (House hs : houses)
             for (int cx = (hs.x0() - Model.PAD) >> 4; cx <= (hs.x1() + Model.PAD) >> 4; cx++)
@@ -147,7 +154,7 @@ final class CapitalHouses {
         int head = 0, tail = 0;
         for (int k = 0; k < n; k++) {
             int kind = PLAN.kind(PLAN.x0 + k % w, PLAN.z0 + k / w);
-            if (kind == STREET || kind == MAIN || kind == SQUARE || kind == QUAY || quay[k]) {
+            if (kind == STREET || kind == MAIN || kind == SQUARE || kind == QUAY || quay[k] || lane != null && lane[k]) {
                 d[k] = 0;
                 queue[tail++] = k;
             }
@@ -162,6 +169,283 @@ final class CapitalHouses {
                 }
         }
         return d;
+    }
+
+    /** Whether plan block k is paved way of the plan: a street, main street, square, quay or bridge, or the harbour's quay. */
+    private boolean streetish(int k) {
+        int kind = PLAN.kind(PLAN.x0 + k % PLAN.width, PLAN.z0 + k / PLAN.width);
+        return kind == STREET || kind == MAIN || kind == SQUARE || kind == QUAY || kind == BRIDGE || quay[k];
+    }
+
+    private static int level(int k) {
+        return PLAN.level(PLAN.x0 + k % PLAN.width, PLAN.z0 + k / PLAN.width);
+    }
+
+    /**
+     * The lanes (pre: distance to the plan's ways): first each street that ends in open city land is carried on along its
+     * own line as a lane until it meets another way, so no street runs into a house; then lines every LANE_EVERY blocks
+     * east-west and north-south through the city blocks, 3 wide, each part kept only while it leads from way to way at both
+     * ends (a dead end is peeled back to the last crossing), joined to the street across the strip kept by its front row.
+     */
+    private boolean[] lanes(boolean[] reserved, byte[] pre) {
+        int w = PLAN.width, n = w * PLAN.height;
+        boolean[] open = new boolean[n], ext = new boolean[n], out = new boolean[n];
+        for (int k = 0; k < n; k++) open[k] = !quay[k] && buildable(PLAN.x0 + k % w, PLAN.z0 + k / w, reserved[k]);
+        // a street's end: its cells whose ring 6 out meets street on one narrow arc only, each pointing away from that arc;
+        // each end's cells together carry the street on as one straight band of its width, along their mean direction
+        int samples = 48;
+        float[] ax = new float[n], az = new float[n];
+        boolean[] tip = new boolean[n];
+        for (int k = 0; k < n; k++) {
+            int x = PLAN.x0 + k % w, z = PLAN.z0 + k / w, kind = PLAN.kind(x, z);
+            if (kind != STREET && kind != MAIN) continue;
+            boolean[] hit = new boolean[samples];
+            int count = 0;
+            for (int a = 0; a < samples; a++) {
+                double t = a * 2 * Math.PI / samples;
+                int m = at((int) Math.floor(x + 0.5 + 6 * Math.cos(t)), (int) Math.floor(z + 0.5 + 6 * Math.sin(t)));
+                hit[a] = m >= 0 && streetish(m);
+                if (hit[a]) count++;
+            }
+            if (count == 0 || count == samples || count * 360 / samples > 100) continue;
+            int runs = 0, start = -1;
+            for (int a = 0; a < samples; a++)
+                if (hit[a] && !hit[(a + samples - 1) % samples]) {
+                    runs++;
+                    start = a;
+                }
+            if (runs != 1) continue;
+            double away = (start + (count - 1) / 2.0) * 2 * Math.PI / samples + Math.PI;
+            tip[k] = true;
+            ax[k] = (float) Math.cos(away);
+            az[k] = (float) Math.sin(away);
+        }
+        int[] group = new int[n];
+        List<double[]> ends = new ArrayList<>(); // centre x, z, direction x, z, half width, level
+        for (int s = 0; s < n; s++) {
+            if (!tip[s]) continue;
+            int head = 0, tail = 0;
+            group[tail++] = s;
+            tip[s] = false;
+            while (head < tail) {
+                int k = group[head++], x = PLAN.x0 + k % w, z = PLAN.z0 + k / w;
+                for (int ddx = -1; ddx <= 1; ddx++)
+                    for (int ddz = -1; ddz <= 1; ddz++) {
+                        int m = at(x + ddx, z + ddz);
+                        if (m >= 0 && tip[m]) {
+                            tip[m] = false;
+                            group[tail++] = m;
+                        }
+                    }
+            }
+            double cx = 0, cz = 0, vx = 0, vz = 0;
+            for (int t = 0; t < tail; t++) {
+                cx += group[t] % w + 0.5;
+                cz += group[t] / w + 0.5;
+                vx += ax[group[t]];
+                vz += az[group[t]];
+            }
+            double vl = Math.hypot(vx, vz);
+            if (vl < 1e-6) continue;
+            double dx = vx / vl, dz = vz / vl, px = -dz, pz = dx, lo = 1e9, hi = -1e9;
+            cx = cx / tail + PLAN.x0;
+            cz = cz / tail + PLAN.z0;
+            for (int t = 0; t < tail; t++) {
+                double o = (PLAN.x0 + group[t] % w + 0.5 - cx) * px + (PLAN.z0 + group[t] / w + 0.5 - cz) * pz;
+                lo = Math.min(lo, o);
+                hi = Math.max(hi, o);
+            }
+            ends.add(new double[] {cx, cz, dx, dz, Math.clamp((hi - lo) / 2, 1.5, 4.5), level(group[0])});
+        }
+        // two ends facing each other across a gap (a plot drawn over the street) are joined straight; the rest carried on
+        boolean[] used = new boolean[ends.size()];
+        for (int i = 0; i < ends.size(); i++) {
+            double[] e = ends.get(i);
+            int best = -1;
+            double bd = 48;
+            for (int j = 0; j < ends.size(); j++) {
+                double[] f = ends.get(j);
+                double gx = f[0] - e[0], gz = f[1] - e[1], gd = Math.hypot(gx, gz);
+                if (j == i || used[j] || f[5] != e[5] || gd >= bd || gd < 1) continue;
+                if ((gx * e[2] + gz * e[3]) / gd > 0.7 && -(gx * f[2] + gz * f[3]) / gd > 0.7) {
+                    best = j;
+                    bd = gd;
+                }
+            }
+            if (best >= 0 && !used[i]) {
+                double[] f = ends.get(best);
+                used[i] = used[best] = true;
+                double ux = (f[0] - e[0]) / bd, uz = (f[1] - e[1]) / bd, half = Math.max(e[4], f[4]);
+                for (double o = -half; o <= half; o += 0.5)
+                    for (double s1 = 0; s1 <= bd; s1 += 0.5) {
+                        int m = at((int) Math.floor(e[0] - uz * o + ux * s1), (int) Math.floor(e[1] + ux * o + uz * s1));
+                        if (m >= 0 && open[m] && level(m) == (int) e[5]) ext[m] = true;
+                    }
+            }
+        }
+        for (int i = 0; i < ends.size(); i++) {
+            if (used[i]) continue;
+            double[] e = ends.get(i);
+            double cx = e[0], cz = e[1], dx = e[2], dz = e[3], px = -dz, pz = dx, half = e[4];
+            int lv = (int) e[5];
+            for (double o = -half; o <= half; o += 0.5) {
+                // to the next way it meets; failing that only as far as the first lane line it crosses
+                double ox = cx + px * o, oz = cz + pz * o;
+                int last = -1, line = -1;
+                boolean met = false;
+                List<Integer> cells = new ArrayList<>();
+                for (double s1 = 0; s1 < 160; s1 += 0.5) {
+                    int m = at((int) Math.floor(ox + dx * s1), (int) Math.floor(oz + dz * s1));
+                    if (m < 0) break;
+                    if (m == last) continue;
+                    last = m;
+                    if (streetish(m)) {
+                        if (met = !cells.isEmpty()) break;
+                        continue;
+                    }
+                    if (!open[m] || level(m) != lv) break;
+                    cells.add(m);
+                    int mx = PLAN.x0 + m % w, mz = PLAN.z0 + m / w;
+                    if (line < 0 && cells.size() > 6 && (Math.floorMod(mx, LANE_EVERY) == 0 || Math.floorMod(mz, LANE_EVERY) == 0)) line = cells.size();
+                }
+                int keep = met ? cells.size() : line < 0 ? 0 : line;
+                for (int k = 0; k < keep; k++) ext[cells.get(k)] = true;
+            }
+        }
+        // the lines' middles: 1 along x, 2 along z; kept clear of the strip a front row stands on
+        byte[] on = new byte[n];
+        for (int k = 0; k < n; k++) {
+            if (!open[k] || ext[k] || pre[k] <= 3) continue;
+            int x = PLAN.x0 + k % w, z = PLAN.z0 + k / w;
+            if (Math.floorMod(z, LANE_EVERY) == 0) on[k] |= 1;
+            if (Math.floorMod(x, LANE_EVERY) == 0) on[k] |= 2;
+        }
+        // peel dead ends: a line's cell joined to fewer than two others (or ways) goes, until none is left
+        int[] queue = new int[n];
+        int head = 0, tail = 0;
+        for (int k = 0; k < n; k++) if (on[k] != 0) queue[tail++] = k;
+        while (head < tail) {
+            int k = queue[head++ % n];
+            if (on[k] == 0 || joins(k, on, ext, open, null) >= 2) continue;
+            byte was = on[k];
+            on[k] = 0;
+            for (int[] d : DIRS) {
+                int m = at(PLAN.x0 + k % w + d[0], PLAN.z0 + k / w + d[1]);
+                if (m >= 0 && on[m] != 0 && (was & (d[0] != 0 ? 1 : 2)) != 0) queue[tail++ % n] = m;
+            }
+        }
+        for (int k = 0; k < n; k++) {
+            if (ext[k]) out[k] = true;
+            if (on[k] == 0) continue;
+            int x = PLAN.x0 + k % w, z = PLAN.z0 + k / w;
+            band(out, open, x, z, on[k]);
+            joins(k, on, ext, open, out); // and the gap to the way it meets
+        }
+        return out;
+    }
+
+    private static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+    /**
+     * How many ways line cell k leads on along its lines: to the next cell of its line, or within 6 to a way or a carried-on
+     * street on its level across open land. With fill, marks that gap's band as lane.
+     */
+    private int joins(int k, byte[] on, boolean[] ext, boolean[] open, boolean @org.jspecify.annotations.Nullable [] fill) {
+        int x = PLAN.x0 + k % PLAN.width, z = PLAN.z0 + k / PLAN.width, c = 0;
+        for (int[] d : DIRS) {
+            int bit = d[0] != 0 ? 1 : 2;
+            if ((on[k] & bit) == 0) continue;
+            int m = at(x + d[0], z + d[1]);
+            if (m >= 0 && (on[m] & bit) != 0) {
+                c++;
+                continue;
+            }
+            for (int t = 1; t <= 6; t++) {
+                m = at(x + d[0] * t, z + d[1] * t);
+                if (m < 0) break;
+                if (streetish(m) || ext[m]) {
+                    if (level(m) == level(k)) {
+                        c++;
+                        if (fill != null) for (int u = 1; u < t; u++) band(fill, open, x + d[0] * u, z + d[1] * u, (byte) bit);
+                    }
+                    break;
+                }
+                if (!open[m]) break;
+            }
+        }
+        return c;
+    }
+
+    /** Marks the lane's 3-wide band across (x, z) on open land: along x (bit 1) it spans z - 1..z + 1, along z x - 1..x + 1. */
+    private void band(boolean[] out, boolean[] open, int x, int z, byte bits) {
+        for (int t = -1; t <= 1; t++) {
+            if ((bits & 1) != 0) mark(out, open, x, z + t);
+            if ((bits & 2) != 0) mark(out, open, x + t, z);
+        }
+    }
+
+    private void mark(boolean[] out, boolean[] open, int x, int z) {
+        int m = at(x, z);
+        if (m >= 0 && open[m]) out[m] = true;
+    }
+
+    /**
+     * Takes away each house whose door can't be reached: the block before the middle of its door's wall must join a way
+     * over yards, lanes and the plan's ways on one level, not through other houses. Again until all are reached (a house
+     * taken away opens the way for others).
+     */
+    private void dropUnreachable() {
+        int w = PLAN.width, n = w * PLAN.height;
+        for (int round = 0; round < 6; round++) {
+            boolean[] seen = new boolean[n];
+            int[] queue = new int[n];
+            int head = 0, tail = 0;
+            for (int k = 0; k < n; k++)
+                if (occ[k] == 0 && (streetish(k) || lane[k])) {
+                    seen[k] = true;
+                    queue[tail++] = k;
+                }
+            while (head < tail) {
+                int k = queue[head++], x = k % w;
+                for (int m : new int[] {x > 0 ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w})
+                    if (m >= 0 && m < n && !seen[m] && occ[m] == 0 && (built[m] || lane[m] || streetish(m)) && level(m) == level(k)) {
+                        seen[m] = true;
+                        queue[tail++] = m;
+                    }
+            }
+            List<House> kept = new ArrayList<>();
+            for (House hs : houses) {
+                int m = at(doorStep(hs)[0], doorStep(hs)[1]);
+                if (m >= 0 && seen[m]) kept.add(hs);
+            }
+            if (kept.size() == houses.size()) return;
+            com.mechanical.Mechanical.LOGGER.debug("The Capital's houses: {} with no way to their door taken away", houses.size() - kept.size());
+            houses.clear();
+            houses.addAll(kept);
+            java.util.Arrays.fill(occ, 0);
+            for (int i = 0; i < houses.size(); i++) {
+                House hs = houses.get(i);
+                for (int x = hs.x0(); x <= hs.x1(); x++)
+                    for (int z = hs.z0(); z <= hs.z1(); z++) occ[at(x, z)] = i + 1;
+            }
+        }
+    }
+
+    /** The plan block before the middle of house hs's door wall. */
+    static int[] doorStep(House hs) {
+        int mx = (hs.x0() + hs.x1()) / 2, mz = (hs.z0() + hs.z1()) / 2;
+        return switch (hs.door()) {
+            case NORTH -> new int[] {mx, hs.z0() - 1};
+            case SOUTH -> new int[] {mx, hs.z1() + 1};
+            case WEST -> new int[] {hs.x0() - 1, mz};
+            default -> new int[] {hs.x1() + 1, mz};
+        };
+    }
+
+    /** Whether (x, z) is a lane (paved, flat at its city block's level). */
+    boolean lane(int x, int z) {
+        int k = at(x, z);
+        return k >= 0 && lane[k];
     }
 
     /** The harbour's quay: open land in the harbour within QUAY_WIDTH of its water (not the river's, which has the plan's quays). */

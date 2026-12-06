@@ -110,7 +110,7 @@ def casement(block, lit):
         else:
             els += [box((0, 14, 4), (16, 16, 8), "wood", six), box((1.5, 0, 5), (14.5, 0.5, 6), "wood", six)]
         name = f"capital/{block}_{half}"
-        write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": {
+        write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "textures": {
             "glass": T + ("capital_casement_lit" if lit else "capital_casement"), "wood": T + "capital_timber", "particle": T + "capital_timber"},
             "elements": els})
         for way, y in TURN_Y.items():

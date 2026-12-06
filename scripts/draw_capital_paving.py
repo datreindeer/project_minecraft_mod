@@ -1,19 +1,22 @@
-"""The Capital's paving textures (docs/capital-plan.md, approved 2026-12-05): 128 x 128 pictures spread over 8 x 8
-blocks like rampart_ashlar, so the stones run across block edges and no grid shows. Each in three: plain, worn (the
-middle of a street) and mossy (moss in the joints, at the edges).
+"""The Capital's paving textures (docs/capital-plan.md, approved 2026-12-05; redrawn 2026-12-06 to sit with the game's
+own stone): 128 x 128 pictures spread over 8 x 8 blocks like rampart_ashlar, so the stones run across block edges and no
+grid shows. Drawn the way the game draws cobblestone: a handful of hard greys (cobblestone's own), stones of a few
+texels, each lit on its upper left and dark on its lower right, a speckle of texel noise, dark joints. Each in three:
+plain, worn (the middle of a street) and mossy (moss in the joints, at the edges).
   capital_paving_fan     fan setts in arcs: the parade street and the main streets
   capital_paving_cobble  round cobbles: ordinary streets
   capital_paving_flag    irregular flagstones: squares
 Run before gen_capital_blocks.py: python scripts/draw_capital_paving.py
 """
-import math, random, sys
+import math
+import random
+
 from PIL import Image
 
 N = 128
-MORTAR = (58, 56, 60)
-STONES = [(128, 128, 132), (116, 117, 122), (138, 136, 134), (106, 107, 112), (124, 121, 116), (146, 145, 146), (112, 110, 106)]
-# the fan's small setts in a narrower range: at a distance the full range flickers
-FAN_STONES = [tuple(int(124 + (c - 124) * 0.5) for c in s) for s in STONES]
+# cobblestone's greys, darkest first (index 0 the joints)
+GREY = [(70, 70, 70), (82, 82, 82), (97, 97, 97), (110, 109, 109), (127, 127, 127), (136, 135, 136), (143, 143, 143), (166, 166, 166), (181, 181, 181)]
+MOSS = [(60, 78, 34), (74, 95, 35), (89, 109, 45), (104, 124, 54)]
 
 
 def wrapd(ax, ay, bx, by):
@@ -22,111 +25,105 @@ def wrapd(ax, ay, bx, by):
     return dx, dy
 
 
-def shade(base, f, rnd):
-    n = rnd.uniform(-5, 5)
-    return tuple(max(0, min(255, int(c * f + n))) for c in base)
-
-
-def voronoi(cell, jitter, joint, seed, dome):
+def voronoi(k, jitter, joint, seed):
+    """Labels per texel: k x k jittered stones over the picture (wrapping), -1 in the joints between them."""
     rnd = random.Random(seed)
-    k = N // cell
-    pts = []
-    for j in range(k):
-        for i in range(k):
-            pts.append(((i + 0.5 + rnd.uniform(-jitter, jitter)) * cell, (j + 0.5 + rnd.uniform(-jitter, jitter)) * cell, rnd.choice(STONES)))
-    img = Image.new("RGB", (N, N))
-    px = img.load()
+    cell = N / k
+    pts = [((i + 0.5 + rnd.uniform(-jitter, jitter)) * cell, (j + 0.5 + rnd.uniform(-jitter, jitter)) * cell) for j in range(k) for i in range(k)]
+    lab = [[-1] * N for _ in range(N)]
     for y in range(N):
         for x in range(N):
-            best = []
-            for p in pts:
-                dx, dy = wrapd(x + 0.5, y + 0.5, p[0], p[1])
-                best.append((dx * dx + dy * dy, dx, dy, p))
-            best.sort(key=lambda t: t[0])
-            d1, d2 = math.sqrt(best[0][0]), math.sqrt(best[1][0])
-            edge = (d2 * d2 - d1 * d1) / (2 * max(1e-6, math.dist(best[0][3][:2], best[0][3][:2]) + 1))
-            gap = d2 - d1
-            _, dx, dy, p = best[0]
-            if gap < joint:
-                px[x, y] = shade(MORTAR, 1.0, rnd)
-                continue
-            r = cell * 0.55
-            f = 1.0 + dome * (-(dx + dy) / (2 * r))  # light from the top left
-            if gap < joint + 1.2:
-                f *= 0.88  # the stone's rounded rim
-            px[x, y] = shade(p[2], f, rnd)
-    return img
+            ds = []
+            for n, (px, py) in enumerate(pts):
+                dx, dy = wrapd(x + 0.5, y + 0.5, px, py)
+                ds.append((dx * dx + dy * dy, n))
+            ds.sort()
+            if math.sqrt(ds[1][0]) - math.sqrt(ds[0][0]) >= joint:
+                lab[y][x] = ds[0][1]
+    return lab
 
 
-def fan(seed, w=32, stone=5.0):
-    """Fan (arc) setts: scales on a staggered lattice, each filled with rings of small setts."""
-    rnd = random.Random(seed)
-    cols = {}
-    img = Image.new("RGB", (N, N))
-    px = img.load()
+def fan(w=32, stone=4.0):
+    """Labels per texel for fan (arc) setts: scales on a staggered lattice, each filled with rings of small setts."""
+    lab = [[-1] * N for _ in range(N)]
+    ids = {}
     h = w / 2
     R = w * 0.72
     for y in range(N):
         for x in range(N):
             hit = None
-            # front-most scale: the one whose centre lies lowest (largest y) and still holds the pixel
             for j in range(-2, int(N / h) + 3):
                 for i in range(-2, int(N / w) + 3):
                     cx = i * w + (w / 2 if j % 2 else 0)
                     cy = j * h
                     dx, dy = wrapd(x + 0.5, y + 0.5, cx % N, cy % N)
                     d = math.hypot(dx, dy)
-                    if d < R and dy <= 0.0:
-                        key = (round(cx) % N, round(cy) % N)
-                        if hit is None or cy > hit[0]:
-                            hit = (cy, key, dx, dy, d)
+                    if d < R and dy <= 0.0 and (hit is None or cy > hit[0]):
+                        hit = (cy, (round(cx) % N, round(cy) % N), dx, dy, d)
             if hit is None:
-                px[x, y] = shade(MORTAR, 1, rnd)
                 continue
             _, key, dx, dy, d = hit
             ring = int(d / stone)
             rr = (ring + 0.5) * stone
-            a = math.atan2(dy, dx)  # -pi..0
+            a = math.atan2(dy, dx)
             n_in_ring = max(1, round(math.pi * rr / stone))
-            ai = int((a + math.pi) / math.pi * n_in_ring)
-            radial = d - ring * stone
-            along = ((a + math.pi) / math.pi * n_in_ring - ai)
-            if radial < 1.0 or along < 1.0 / (math.pi * rr / n_in_ring) or d > R - 1.0:
-                px[x, y] = shade(MORTAR, 1, rnd)
+            pos = (a + math.pi) / math.pi * n_in_ring
+            ai = int(pos)
+            if d - ring * stone < 1.0 or pos - ai < 1.0 / (math.pi * rr / n_in_ring) or d > R - 1.0:
                 continue
-            sk = (key, ring, ai)
-            if sk not in cols:
-                cols[sk] = random.Random(hash(sk) ^ seed).choice(FAN_STONES)
-            f = 1.0 + 0.06 * (0.5 - radial / stone) + 0.04 * (0.5 - along)
-            px[x, y] = shade(cols[sk], f, rnd)
+            lab[y][x] = ids.setdefault((key, ring, ai), len(ids))
+    return lab
+
+
+def paint(lab, seed, lo=3, hi=6):
+    """Each stone a tone from lo..hi of GREY; its texels lit where the stone's edge faces up or left, dark where it faces
+    down or right, a quarter of them a step off at random; the joints two dark greys."""
+    rnd = random.Random(seed)
+    tone = {}
+    img = Image.new("RGB", (N, N))
+    px = img.load()
+    for y in range(N):
+        for x in range(N):
+            s = lab[y][x]
+            if s < 0:
+                px[x, y] = GREY[1 if rnd.random() < 0.6 else 2]
+                continue
+            t = tone.setdefault(s, rnd.randint(lo, hi))
+            up, left = lab[(y - 1) % N][x] != s, lab[y][(x - 1) % N] != s
+            down, right = lab[(y + 1) % N][x] != s, lab[y][(x + 1) % N] != s
+            v = t + (2 if up or left else 0) - (2 if down or right else 0)
+            r = rnd.random()
+            v += 1 if r < 0.13 else -1 if r < 0.26 else 0
+            px[x, y] = GREY[max(1, min(len(GREY) - 1, v))]
     return img
 
 
-def tint(img, mode, seed):
-    """worn: lighter, smoother stones; moss: green in the joints and on some stones."""
+def tint(img, lab, mode, seed):
+    """worn: a step lighter and evener, the joints filled with dust; mossy: moss in most joints and creeping onto stones."""
     rnd = random.Random(seed)
     out = img.copy()
     p = out.load()
+    idx = {c: i for i, c in enumerate(GREY)}
     for y in range(N):
         for x in range(N):
-            c = p[x, y]
-            joint = abs(c[0] - MORTAR[0]) < 12 and abs(c[2] - MORTAR[2]) < 12
+            i = idx.get(p[x, y], 4)
+            joint = lab[y][x] < 0
             if mode == "worn":
-                p[x, y] = tuple(min(255, int((v * 1.08 + 5) * 0.8 + 132 * 0.2)) for v in c) if not joint else tuple(int(v * 1.25) for v in c)  # polished: lighter, evener, joints filled with dust
+                p[x, y] = GREY[2] if joint else GREY[min(len(GREY) - 1, max(3, i + (1 if rnd.random() < 0.6 else 0)))]
             elif mode == "moss":
-                if joint and rnd.random() < 0.75:
-                    p[x, y] = rnd.choice([(62, 86, 40), (74, 98, 46), (54, 74, 36)])
-                elif False:
-                    p[x, y] = rnd.choice([(92, 110, 64), (84, 104, 58)])
+                if joint and rnd.random() < 0.8:
+                    p[x, y] = MOSS[rnd.randint(0, 2)]
+                elif not joint and rnd.random() < 0.06:
+                    p[x, y] = MOSS[rnd.randint(1, 3)]
     return out
-
 
 
 if __name__ == "__main__":
     from pathlib import Path
     out = Path(__file__).resolve().parent.parent / "src/main/resources/assets/mechanical/textures/block/capital"
-    designs = {"fan": fan(31), "cobble": voronoi(8, 0.38, 1.1, 11, 0.22), "flag": voronoi(21, 0.42, 1.0, 23, 0.10)}
-    for name, t in designs.items():
+    labs = {"fan": (fan(), 31, 4, 6), "cobble": (voronoi(27, 0.4, 1.0, 11), 11, 3, 6), "flag": (voronoi(14, 0.42, 1.0, 23), 23, 3, 5)}
+    for name, (lab, seed, lo, hi) in labs.items():
+        t = paint(lab, seed, lo, hi)
         t.save(out / f"capital_paving_{name}.png")
-        tint(t, "worn", 1).save(out / f"capital_paving_{name}_worn.png")
-        tint(t, "moss", 2).save(out / f"capital_paving_{name}_mossy.png")
+        tint(t, lab, "worn", 1).save(out / f"capital_paving_{name}_worn.png")
+        tint(t, lab, "moss", 2).save(out / f"capital_paving_{name}_mossy.png")

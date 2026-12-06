@@ -273,8 +273,9 @@ def tiles(colour, seed):
 
 
 def casement(lit):
-    """Leaded diamond quarries: lead came on a 5-texel diagonal grid, a little darker than the glass and lit on one
-    side; the glass dark green-grey with a pale streak of sky (or warm and glowing, brightest low in the middle)."""
+    """Leaded diamond quarries: lead came on a 5-texel diagonal grid, solid, a little darker than the glass and lit on
+    one side; the glass see-through, faintly green-grey with a pale streak of sky (or warm and glowing, brightest low in
+    the middle, less clear)."""
     img = blank(16, 16)
     for y in range(16):
         for x in range(16):
@@ -286,11 +287,13 @@ def casement(lit):
                 k = y / 15
                 c = (int(70 + 44 * s - 10 * k), int(88 + 46 * s - 12 * k), int(92 + 48 * s - 12 * k))
             a, b = (x + y) % 5 == 0, (x - y) % 5 == 0
+            alpha = 170 if lit else 96 + 40 * s              # the glass is seen through, the lit one less (warm light)
             if a or b:
                 c = tuple(int(v * 0.5) for v in c) if lit else (54, 56, 60)
+                alpha = 255                                   # the lead came is solid
             elif (x + y) % 5 == 1 or (x - y) % 5 == 1:
                 c = tuple(min(255, int(v * 1.08)) for v in c)       # a bright lip along the came
-            img.putpixel((x, y), c + (255,))
+            img.putpixel((x, y), c + (alpha,))
     return img
 
 

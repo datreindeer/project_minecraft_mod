@@ -237,6 +237,64 @@ public final class CapitalTest {
                     check(h, o == null, "two houses at " + x + ", " + z);
                 }
         }
+        // every house's door can be reached: its door step joins a street, square, quay or lane over open ground on one level
+        {
+            java.util.Set<Long> taken2 = taken.keySet();
+            int far = 0;
+            for (var hs : houses) {
+                int[] st = CapitalHouses.doorStep(hs);
+                // walk from the step over free ground to a way, at most 400 blocks
+                java.util.ArrayDeque<int[]> w = new java.util.ArrayDeque<>();
+                java.util.Set<Long> v = new java.util.HashSet<>();
+                w.add(st);
+                v.add((long) st[0] << 32 ^ (st[1] & 0xffffffffL));
+                boolean ok = false;
+                while (!w.isEmpty() && v.size() < 20000 && !ok) {
+                    int[] c = w.poll();
+                    int kind = plan.kind(c[0], c[1]);
+                    String kn = plan.kinds.get(kind);
+                    if (CapitalHouses.HOUSES.lane(c[0], c[1]) || CapitalHouses.HOUSES.anyQuay(c[0], c[1]) || kn.equals("street") || kn.equals("main_street") || kn.equals("square") || kn.equals("bridge")) {
+                        ok = true;
+                        break;
+                    }
+                    for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                        int nx = c[0] + d[0], nz = c[1] + d[1];
+                        long key = (long) nx << 32 ^ (nz & 0xffffffffL);
+                        if (v.contains(key) || taken2.contains(key) || plan.level(nx, nz) != plan.level(c[0], c[1])) continue;
+                        String nk = plan.kinds.get(plan.kind(nx, nz));
+                        if (!CapitalHouses.HOUSES.built(nx, nz) && !CapitalHouses.HOUSES.lane(nx, nz) && !CapitalHouses.HOUSES.anyQuay(nx, nz)
+                                && !nk.equals("street") && !nk.equals("main_street") && !nk.equals("square") && !nk.equals("bridge")) continue;
+                        v.add(key);
+                        w.add(new int[] {nx, nz});
+                    }
+                }
+                if (!ok) far++;
+            }
+            check(h, far == 0, far + " houses have no way to their door");
+            if (java.nio.file.Files.exists(java.nio.file.Path.of("capitalmap.flag"))) { // a picture of the plan, houses and lanes
+                var img = new java.awt.image.BufferedImage(plan.width, plan.height, java.awt.image.BufferedImage.TYPE_INT_RGB);
+                for (int z = 0; z < plan.height; z++)
+                    for (int x = 0; x < plan.width; x++) {
+                        int px = plan.x0 + x, pz = plan.z0 + z;
+                        String kn = plan.kinds.get(plan.kind(px, pz));
+                        int c = kn.equals("street") ? 0x505050 : kn.equals("main_street") ? 0x202020 : kn.equals("square") ? 0x8080a0 : kn.equals("water") ? 0x3050c0
+                                : kn.equals("green") ? 0x308030 : CapitalHouses.HOUSES.built(px, pz) ? 0xc8b48c : 0x98bc78;
+                        if (CapitalHouses.HOUSES.lane(px, pz)) c = 0xe0e000;
+                        if (taken2.contains((long) px << 32 ^ (pz & 0xffffffffL))) c = 0xa04030;
+                        img.setRGB(x, z, c);
+                    }
+                for (var hs : houses) {
+                    int[] st = CapitalHouses.doorStep(hs);
+                    int x = st[0] - plan.x0, z = st[1] - plan.z0;
+                    if (x >= 0 && z >= 0 && x < plan.width && z < plan.height) img.setRGB(x, z, 0xffffff);
+                }
+                try {
+                    javax.imageio.ImageIO.write(img, "png", new java.io.File("capitalmap.png"));
+                } catch (java.io.IOException e) {
+                    throw new java.io.UncheckedIOException(e);
+                }
+            }
+        }
         check(h, Math.abs(plan.radiusAt(Math.PI / 2) - 561) < 3, "the wall should cross due south near 561, is " + plan.radiusAt(Math.PI / 2));
         CapitalRing.Layout lay = CapitalRing.layout(CapitalRing.FULL_RADIUS);
         double turn = 0;

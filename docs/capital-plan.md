@@ -262,6 +262,18 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
   skjuter ut över gatan på konsoler, fönster med luckor, bräden och blomkrukor, branta tak (trappsteg över hela block) med
   inslag av ett annat material i fläckar, gavelkanter i ljust trä, kupor eller tvärgavel, skorsten med krage och rök. Vid dörren
   varierar det: tunnor, bänk, krukor, vedtrave, kittel, hö, lyktor på en eller båda sidor, skärmtak av stairs, slabs eller inget.
+- **Gränder och gatuändar (v0.352.0, användaren 2026-12-06: varje hus ska nås från en väg och ingen väg får gå rakt in i en
+  vägg).** `CapitalHouses.lanes`:
+  - En gata som slutar mitt i kvartersmark förlängs längs sin egen riktning som gränd, lika bred som gatan, fram till nästa gata.
+    Om den inte når någon gata slutar den vid första grändlinjen. Två gatuändar inom 48 block som pekar mot varandra (en tomt
+    ritad över gatan) knyts ihop med ett rakt band.
+  - Gränder 3 block breda var 42:a block i öst–väst och nord–syd genom kvarteren. Döda ändar skalas bort tills varje del går
+    från väg till väg.
+  - Gränderna räknas som gata: husrader vänds mot dem. De är belagda med cobble utan kantsten och ligger på kvarterets nivå.
+  - Ett hus vars dörrsteg inte når en väg över gård, gränd eller gata på samma nivå tas bort (cirka 45). Gametestet kontrollerar
+    detta. `run/capitalmap.flag` ger en karta, `run/capitalmap.png`.
+- **Beläggningen (v0.352.0):** omritad med vanilla cobblestones gråskala, mindre stenar och hård ljus/skugga per texel, så den
+  inte sticker ut bredvid vanilla sten.
 - **Nästa:** egna block (användaren vill ha det där det blir snyggare): puts med diagonala strävor, takpannor, blyinfattade
   fönster, butiksskyltar, markiser, hamnsaker. Stil per distrikt (adel i sten, slum i ruckel). Ljus i gårdar och gator (mobs).
 

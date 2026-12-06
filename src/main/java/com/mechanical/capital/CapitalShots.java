@@ -40,7 +40,7 @@ public final class CapitalShots {
     private static File out;
     private static final List<String> result = new ArrayList<>();
     private static ArmorStand camera;
-    private static boolean ring, mapOnly, gateOnly, quick, river, harbour, house, kit;
+    private static boolean ring, mapOnly, gateOnly, quick, river, harbour, house, kit, lanes;
     private static volatile int groundCentre, cx0, cz0;
     /** name, eye, target in world coordinates; filled on the server thread once the build is done. */
     private static volatile List<Object[]> views;
@@ -87,6 +87,9 @@ public final class CapitalShots {
             {"kit_stone", 17.5, 5, -12, 17.5, 7, -24},
             {"kit_forge", 30.5, 2.6, -16, 30.5, 2, -32},
             {"kit_shack", 41.5, 3, -16, 41.5, 3, -24},
+            {"kit_inside_upper", 5.5, 6.2, 6.5, 5.5, 6, -12},
+            {"kit_inside_ground", 5.5, 1.8, 5.5, 5.5, 2, -12},
+            {"kit_window_close", 3.5, 6.5, -2.5, 3.5, 6, 2},
             {"night_kit_street", -8, 2.6, -12, 40, 6, -12},
     };
 
@@ -136,7 +139,8 @@ public final class CapitalShots {
                 gateOnly = lines.size() > 1 && lines.get(1).trim().equals("ringgate"); // the guards' view only, no maps
                 quick = lines.size() > 1 && lines.get(1).trim().equals("ringquick"); // only plotViews, near render distance, no maps
                 harbour = lines.size() > 1 && lines.get(1).trim().equals("ringharbour"); // the harbour's houses and piers, no maps
-                quick |= harbour;
+                lanes = lines.size() > 1 && lines.get(1).trim().equals("ringlanes"); // the lanes, street ends carried on, the paving
+                quick |= harbour || lanes;
                 gateOnly |= quick;
                 kit = lines.size() > 1 && lines.get(1).trim().equals("kit"); // a sample street of CapitalKit houses
                 house = kit || lines.size() > 1 && lines.get(1).trim().equals("house"); // the prototype warehouse on a flat world
@@ -211,7 +215,7 @@ public final class CapitalShots {
                                 for (int cz = -half >> 4; cz <= (half >> 4) + 6; cz += 8) explored.explore(me, (cx0 >> 4) + cx, (cz0 >> 4) + cz, 6);
                             cmd("save-all");
                             groundCentre = r.self().ground(0, 0);
-                            views = mapOnly ? List.of() : harbour ? harbourViews(r) : quick ? plotViews(r) : ringViews(r);
+                            views = mapOnly ? List.of() : lanes ? laneViews(r) : harbour ? harbourViews(r) : quick ? plotViews(r) : ringViews(r);
                         } catch (Throwable e) {
                             result.add("ring error: " + e);
                             for (StackTraceElement el : e.getStackTrace()) if (el.getClassName().startsWith("com.mechanical")) result.add("  at " + el);
@@ -395,6 +399,34 @@ public final class CapitalShots {
         Object[] hb = harbourBridgeView(r); // already where the ring stands
         if (hb != null) list.add(hb);
         list.addAll(plotViews(r));
+        return list;
+    }
+
+    /**
+     * The lanes (ringlanes): a street's end in the north-west carried on as a lane, the gap a plot opens in the east
+     * street by the harbour bridged, a long lane through a block from its end and from over it, and the craft street's paving.
+     */
+    private static List<Object[]> laneViews(CapitalRing.Ring r) {
+        var g = r.self();
+        List<Object[]> list = new ArrayList<>();
+        int[][] v = {{-480, -305, 3, -480, -365, 1}, {468, 115, 5, 492, 180, 1}};
+        String[] names = {"lane_street_end", "lane_gap"};
+        for (int i = 0; i < v.length; i++)
+            list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, g.ground(v[i][0], v[i][1]) + v[i][2] + 0.6, cz0 + v[i][1] + 0.5),
+                    new Vec3(cx0 + v[i][3] + 0.5, g.ground(v[i][3], v[i][4]) + v[i][5], cz0 + v[i][4] + 0.5)});
+        // a north-south lane at least 40 long in the south of the city
+        var hs = CapitalHouses.HOUSES;
+        found:
+        for (int x = -252; x <= 252; x += 42)
+            for (int z = 150; z < 450; z++) {
+                boolean run = true;
+                for (int t = 0; t < 40 && run; t++) run = hs.lane(x, z + t);
+                if (!run) continue;
+                list.add(new Object[] {"lane_along", new Vec3(cx0 + x + 0.5, g.ground(x, z) + 2.2, cz0 + z + 1.5), new Vec3(cx0 + x + 0.5, g.ground(x, z + 39) + 1.5, cz0 + z + 39.5)});
+                list.add(new Object[] {"lane_over", new Vec3(cx0 + x + 18.5, g.ground(x, z) + 26, cz0 + z - 6.5), new Vec3(cx0 + x + 0.5, g.ground(x, z + 20), cz0 + z + 20.5)});
+                break found;
+            }
+        list.addAll(plotViews(r).subList(3, 4)); // plots_street: the craft street's paving beside the yards
         return list;
     }
 

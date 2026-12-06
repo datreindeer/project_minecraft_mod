@@ -34,7 +34,8 @@ final class CapitalGround {
     private static final CapitalPlan PLAN = CapitalPlan.PLAN;
     private static final int QUAY = PLAN.kinds.indexOf("quay"), STREET = PLAN.kinds.indexOf("street"), MAIN = PLAN.kinds.indexOf("main_street"),
             SQUARE = PLAN.kinds.indexOf("square"), GROUND = PLAN.kinds.indexOf("ground"), GREEN = PLAN.kinds.indexOf("green"),
-            BUILDING = PLAN.kinds.indexOf("building"), WATER = PLAN.kinds.indexOf("water"), PIER = PLAN.kinds.indexOf("pier");
+            BUILDING = PLAN.kinds.indexOf("building"), WATER = PLAN.kinds.indexOf("water"), PIER = PLAN.kinds.indexOf("pier"),
+            LANE = -2; // not a plan kind: a city block's lane (CapitalHouses)
     /**
      * Each district's plot ground, fill then border, by district index: the vanilla terracotta or concrete (Packed Mud for the harbour) nearest its roofs
      * on the drawing (scripts/gen_capital_map.py), the border darker so neighbouring plots read apart.
@@ -98,7 +99,7 @@ final class CapitalGround {
                 what[u][v] = (byte) (CapitalRing.planWet(p) ? 2 : 1);
                 pier[u][v] = PLAN.kind(p[0], p[1]) == PIER;
                 boolean built = CapitalHouses.HOUSES.built(p[0], p[1]); // a city block's land: flat at its level, yard round its houses
-                boolean hq = CapitalHouses.HOUSES.harbourQuay(p[0], p[1]); // the harbour's quay: flat, paved
+                boolean hq = CapitalHouses.HOUSES.harbourQuay(p[0], p[1]) || CapitalHouses.HOUSES.lane(p[0], p[1]); // the harbour's quay, a lane: flat, paved
                 int off = built || hq ? 0 : CapitalRelief.RELIEF_MAP.lift(p[0], p[1]); // 0 off open land and near the wall
                 floor[u][v] += off;
                 moved[u][v] = off != 0;
@@ -236,19 +237,19 @@ final class CapitalGround {
         int n = 18 + 2 * R, ox = bx - R - centre.getX(), oz = bz - R - centre.getZ();
         int[][] k = new int[n][n];
         for (int i = 0; i < n; i++)
-            for (int j = 0; j < n; j++) k[i][j] = CapitalHouses.HOUSES.harbourQuay(ox + i, oz + j) ? QUAY : PLAN.kind(ox + i, oz + j);
+            for (int j = 0; j < n; j++) k[i][j] = CapitalHouses.HOUSES.harbourQuay(ox + i, oz + j) ? QUAY : CapitalHouses.HOUSES.lane(ox + i, oz + j) ? LANE : PLAN.kind(ox + i, oz + j);
         BlockState[][] out = new BlockState[18][18];
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int u = 0; u < 18; u++)
             for (int v = 0; v < 18; v++) {
                 int i = u + R, j = v + R, kind = k[i][j];
-                if (kind != STREET && kind != MAIN && kind != SQUARE && kind != QUAY) continue;
+                if (kind != STREET && kind != MAIN && kind != SQUARE && kind != QUAY && kind != LANE) continue;
                 boolean kerb = false;
                 for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                     int kk = k[i + d[0]][j + d[1]];
                     kerb |= kk == GROUND || kk == GREEN || kk == BUILDING;
                 }
-                if (kerb) {
+                if (kerb && kind != LANE) { // a lane runs into its yards without a kerb
                     if (straight(k, i, j)) {
                         out[u][v] = CapitalBlocks.COPING.get().defaultBlockState();
                         continue;
@@ -268,8 +269,8 @@ final class CapitalGround {
                             if (Math.abs(a) <= 3 && Math.abs(b) <= 3) round++;
                         }
                 Paving pk = kind == MAIN ? Paving.FAN : kind == STREET ? Paving.COBBLE : kind == SQUARE && dist <= 3 ? Paving.COBBLE : Paving.FLAG;
-                double traffic = kind == MAIN || kind == STREET ? 0.8 : kind == SQUARE ? 0.5 : 0.3;
-                out[u][v] = paving(pk, bx + u, bz + v, dist, round / 49.0, traffic, at);
+                double traffic = kind == MAIN || kind == STREET ? 0.8 : kind == SQUARE || kind == LANE ? 0.5 : 0.3;
+                out[u][v] = paving(pk, bx + u, bz + v, dist, round / 49.0 * (kind == LANE ? 0.3 : 1), traffic, at); // a lane is narrow, not a quiet corner
             }
         return out;
     }

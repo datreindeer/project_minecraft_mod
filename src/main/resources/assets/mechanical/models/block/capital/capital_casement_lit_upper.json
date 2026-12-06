@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
   "textures": {
     "glass": "mechanical:block/capital/capital_casement_lit",
     "wood": "mechanical:block/capital/capital_timber",
