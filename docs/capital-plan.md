@@ -232,6 +232,20 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - `CapitalTest` kontrollerar att varje distrikt har en fyllnad och en annan kant, att varje tomt är ett distrikt och att
   kanten är just de block som ligger intill mark utanför tomten.
 
+## Hamnen, första distriktet (v0.347.0)
+- `CapitalHouses` är husgeneratorn (beslut 2026-12-06: generator med byggsats per distrikt, landmärken handbyggs senare; hamnen först).
+  Hus hittas en gång ur planen och varje chunk skriver sina kolumner, som broarna.
+- **Packning:** tomten minus sin kant, från nordväst: vid varje fri ruta den största av några slumpade husytor som får plats,
+  med en gränd på 1 block runt varje hus. Resten är gård (packed mud, coarse dirt, gravel). Taknocken går längs långsidan,
+  dörren vetter mot den sida som har gata/kaj närmast. Smala hus (under 7 block) får högst två våningar.
+- **Hus:** grund av cobblestone (mossig ibland), korsvirke (hörnstolpar, stolpe var 4:e block, bjälke vid varje bjälklag),
+  bottenvåning i sten eller trä, övervåningar i spruce/oak/birch planks, fönster mellan stolparna, en hängande lantern i varje
+  rum (inga mobs inne), sadeltak av dark oak, spruce eller deepslate tiles med 1 blocks utsprång, ifyllda gavlar med
+  gavelfönster. Var tredje har skorsten med campfire. **Magasin** (minst 10×14): en eller två höga våningar, dubbeldörr.
+- **Bryggor:** planens `pier` blir träbryggor i kajens höjd: spruce planks, kant av stripped spruce, stolpe ner till botten
+  var 4:e block med en pollare av spruce fence.
+- Distrikt med hus får inga lodestones och ingen färgad tomtmark. De andra distrikten ligger kvar som färgade tomter.
+
 ## Inträde och rykte
 - Ett **globalt villager-rykte**, skilt från stadsryktet, som kan öka och sjunka.
 - Det ökar av borgmästarnas quests, försvar av städer, handel och gåvor samt nya hjälpuppdrag.
@@ -262,7 +276,7 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 2. 🟡 Teknikprov: plats i världen, biom, mark, flod är klara. Kvar: seed-svep över fler seeds, mätningar (genereringstid, tick-tid).
 3. ✅ Mur, portar, vattenportar, gator, ramper, broar, tomter (v0.331.0–v0.345.1).
 4. 🟡 Globalt rykte, vakter, utkastning, vägen in. Vakter och kapten vid stängda portar finns (v0.331.0). Kvar: ryktet, utkastning, vägen in.
-5. ⬜ Distrikt ett i taget, med provbyggen och bilder.
+5. 🟡 Distrikt ett i taget, med provbyggen och bilder. Hamnen byggd (v0.347.0, husgenerator `CapitalHouses`); kvar: de andra distrikten.
 6. ⬜ Shops, bank, beställningar, invånare, dygnsrytm.
 7. ⬜ Kungens questline.
 8. ⬜ Gillena.

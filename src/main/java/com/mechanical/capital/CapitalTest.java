@@ -223,6 +223,21 @@ public final class CapitalTest {
                 check(h, touches == plan.plotBorder(x, z), "the plot's border at " + x + ", " + z + " should be the blocks beside ground off it");
             }
         check(h, plots > 100000, "the plan should have its plots, only " + plots + " blocks");
+        // houses: on their district's plot inside its border, never on each other (an alley between), enough of them
+        var houses = CapitalHouses.HOUSES.houses;
+        check(h, houses.size() >= 15, "the harbour should have its houses, only " + houses.size());
+        java.util.Set<Long> taken = new java.util.HashSet<>();
+        for (var hs : houses) {
+            check(h, hs.len() >= 5 && hs.wid() >= 5 && hs.len() >= hs.wid(), "a house should be at least 5 x 5 with its ridge along its long side: " + hs);
+            for (int x = hs.x0() - 1; x <= hs.x1() + 1; x++)
+                for (int z = hs.z0() - 1; z <= hs.z1() + 1; z++) {
+                    boolean foot = x >= hs.x0() && x <= hs.x1() && z >= hs.z0() && z <= hs.z1();
+                    if (foot) check(h, CapitalHouses.styled(x, z) && !plan.plotBorder(x, z), "house " + hs + " should stand inside its plot's border at " + x + ", " + z);
+                    check(h, !foot || !taken.contains((long) x << 32 ^ (z & 0xffffffffL)), "two houses at " + x + ", " + z);
+                }
+            for (int x = hs.x0() - 1; x <= hs.x1() + 1; x++)
+                for (int z = hs.z0() - 1; z <= hs.z1() + 1; z++) taken.add((long) x << 32 ^ (z & 0xffffffffL)); // footprint and its alley
+        }
         check(h, Math.abs(plan.radiusAt(Math.PI / 2) - 561) < 3, "the wall should cross due south near 561, is " + plan.radiusAt(Math.PI / 2));
         CapitalRing.Layout lay = CapitalRing.layout(CapitalRing.FULL_RADIUS);
         double turn = 0;

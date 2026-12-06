@@ -34,7 +34,7 @@ final class CapitalGround {
     private static final CapitalPlan PLAN = CapitalPlan.PLAN;
     private static final int QUAY = PLAN.kinds.indexOf("quay"), STREET = PLAN.kinds.indexOf("street"), MAIN = PLAN.kinds.indexOf("main_street"),
             SQUARE = PLAN.kinds.indexOf("square"), GROUND = PLAN.kinds.indexOf("ground"), GREEN = PLAN.kinds.indexOf("green"),
-            BUILDING = PLAN.kinds.indexOf("building"), WATER = PLAN.kinds.indexOf("water");
+            BUILDING = PLAN.kinds.indexOf("building"), WATER = PLAN.kinds.indexOf("water"), PIER = PLAN.kinds.indexOf("pier");
     /**
      * Each district's plot ground, fill then border, by district index: the vanilla terracotta or concrete (Packed Mud for the harbour) nearest its roofs
      * on the drawing (scripts/gen_capital_map.py), the border darker so neighbouring plots read apart.
@@ -87,7 +87,7 @@ final class CapitalGround {
         CapitalWays.Col[][] way = new CapitalWays.Col[18][18];
         boolean[][] bank = new boolean[18][18];
         byte[][] wild = new byte[18][18]; // 1 open ground, 2 green: plants grow
-        boolean[][] parapetSlab = new boolean[18][18], moved = new boolean[18][18], mark = new boolean[18][18];
+        boolean[][] parapetSlab = new boolean[18][18], moved = new boolean[18][18], mark = new boolean[18][18], pier = new boolean[18][18];
         BlockState[][] plot = new BlockState[18][18];
         for (int u = 0; u < 18; u++)
             for (int v = 0; v < 18; v++) {
@@ -96,14 +96,16 @@ final class CapitalGround {
                 if (p == null) continue;
                 floor[u][v] = ring.ground(lx, lz) - 1;
                 what[u][v] = (byte) (CapitalRing.planWet(p) ? 2 : 1);
+                pier[u][v] = PLAN.kind(p[0], p[1]) == PIER;
                 int off = CapitalRelief.RELIEF_MAP.lift(p[0], p[1]); // 0 off open land and near the wall
                 floor[u][v] += off;
                 moved[u][v] = off != 0;
                 bank[u][v] = CapitalRelief.RELIEF_MAP.onBank(p[0], p[1]);
                 int pd = PLAN.plotDistrict(p[0], p[1]);
                 if (pd >= 0 && off == 0) { // a plot's part the glacis moved (castle towers' feet) stays grass, not stepped colour
-                    plot[u][v] = PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
-                    mark[u][v] = MARKS.contains(key(p[0], p[1]));
+                    boolean built = CapitalHouses.styled(p[0], p[1]); // a district with houses: yard round them, no marker posts
+                    plot[u][v] = built ? CapitalHouses.yard(bx + u, bz + v) : PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
+                    mark[u][v] = !built && MARKS.contains(key(p[0], p[1]));
                 }
                 if (CapitalRelief.RELIEF_MAP.wild(p[0], p[1])) wild[u][v] = (byte) (PLAN.kind(p[0], p[1]) == GREEN ? 2 : 1);
                 CapitalWays.Col w = what[u][v] == 1 ? CapitalWays.WAYS.at(p[0], p[1]) : null;
@@ -159,8 +161,24 @@ final class CapitalGround {
                     }
                 }
                 if (wet) for (int y = s + 1; y < base; y++) level.setBlock(p.set(X, y, Z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+                if (pier[u][v]) pier(level, X, Z, s, base, pier, u, v, p);
             }
         CapitalBridges.BRIDGES.shape(level, c, centre, base);
+        CapitalHouses.HOUSES.shape(level, c, centre, base);
+    }
+
+    /**
+     * A wooden pier's column at world X, Z over the bed at s: a spruce deck level with the quays (the river's surface
+     * under it), and along its edges a log post down to the bed every fourth block.
+     */
+    private static void pier(WorldGenLevel level, int X, int Z, int s, int base, boolean[][] pier, int u, int v, BlockPos.MutableBlockPos p) {
+        boolean edge = !pier[u + 1][v] || !pier[u - 1][v] || !pier[u][v + 1] || !pier[u][v - 1];
+        if (edge && Math.floorMod(X + Z, 4) == 0) {
+            for (int y = s + 1; y < base; y++)
+                level.setBlock(p.set(X, y, Z), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(p.set(X, base, Z), Blocks.SPRUCE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(p.set(X, base + 1, Z), Blocks.SPRUCE_FENCE.defaultBlockState(), Block.UPDATE_CLIENTS); // a bollard
+        } else level.setBlock(p.set(X, base, Z), (edge ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_PLANKS).defaultBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET,

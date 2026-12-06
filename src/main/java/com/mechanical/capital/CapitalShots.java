@@ -40,7 +40,7 @@ public final class CapitalShots {
     private static File out;
     private static final List<String> result = new ArrayList<>();
     private static ArmorStand camera;
-    private static boolean ring, mapOnly, gateOnly, quick, river;
+    private static boolean ring, mapOnly, gateOnly, quick, river, harbour;
     private static volatile int groundCentre, cx0, cz0;
     /** name, eye, target in world coordinates; filled on the server thread once the build is done. */
     private static volatile List<Object[]> views;
@@ -74,6 +74,8 @@ public final class CapitalShots {
                 mapOnly = lines.size() > 1 && lines.get(1).trim().equals("ringmap");
                 gateOnly = lines.size() > 1 && lines.get(1).trim().equals("ringgate"); // the guards' view only, no maps
                 quick = lines.size() > 1 && lines.get(1).trim().equals("ringquick"); // only plotViews, near render distance, no maps
+                harbour = lines.size() > 1 && lines.get(1).trim().equals("ringharbour"); // the harbour's houses and piers, no maps
+                quick |= harbour;
                 gateOnly |= quick;
                 river = lines.size() > 1 && lines.get(1).trim().equals("ringriver"); // the map and the water gates from the field
                 out.mkdirs();
@@ -146,7 +148,7 @@ public final class CapitalShots {
                                 for (int cz = -half >> 4; cz <= (half >> 4) + 6; cz += 8) explored.explore(me, (cx0 >> 4) + cx, (cz0 >> 4) + cz, 6);
                             cmd("save-all");
                             groundCentre = r.self().ground(0, 0);
-                            views = mapOnly ? List.of() : quick ? plotViews(r) : ringViews(r);
+                            views = mapOnly ? List.of() : harbour ? harbourViews(r) : quick ? plotViews(r) : ringViews(r);
                         } catch (Throwable e) {
                             result.add("ring error: " + e);
                             for (StackTraceElement el : e.getStackTrace()) if (el.getClassName().startsWith("com.mechanical")) result.add("  at " + el);
@@ -324,6 +326,18 @@ public final class CapitalShots {
         Object[] hb = harbourBridgeView(r); // already where the ring stands
         if (hb != null) list.add(hb);
         list.addAll(plotViews(r));
+        return list;
+    }
+
+    /** The harbour's houses (ringharbour): high over the water at them, low from the quay, over the roofs from the south-west, the piers. */
+    private static List<Object[]> harbourViews(CapitalRing.Ring r) {
+        var g = r.self();
+        List<Object[]> list = new ArrayList<>();
+        int[][] v = {{265, 245, 34, 160, 310, 0}, {232, 282, 5, 175, 320, 5}, {95, 395, 28, 185, 300, 0}, {200, 330, 14, 150, 280, 4}, {330, 250, 12, 410, 300, 0}};
+        String[] names = {"harbour_high", "harbour_quay", "harbour_roofs", "harbour_close", "harbour_piers"};
+        for (int i = 0; i < v.length; i++)
+            list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, g.ground(v[i][0], v[i][1]) + v[i][2] + 0.6, cz0 + v[i][1] + 0.5),
+                    new Vec3(cx0 + v[i][3] + 0.5, g.ground(v[i][3], v[i][4]) + v[i][5], cz0 + v[i][4] + 0.5)});
         return list;
     }
 
