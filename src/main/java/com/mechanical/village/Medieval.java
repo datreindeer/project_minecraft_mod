@@ -590,7 +590,7 @@ public final class Medieval {
                 "Tanner", "Scribe", "Mason", "Weaver", "Toolsmith", "Swordsmith"};
         java.util.List<String> j = new java.util.ArrayList<>(), t = new java.util.ArrayList<>();
         for (int i = 0; i < jobs.length; i++)
-            for (int n = 0; n < 4; n++) {
+            for (int n = 0; n < (i == 0 ? 1 : 4); n++) { // the farmer's composter rarer: farms are few
                 j.add(jobs[i]);
                 t.add(trades[i]);
             }
@@ -792,7 +792,7 @@ public final class Medieval {
             case 0 -> put(0, 0, 0, "mechanical:storage_barrel[facing=up]");
             case 1 -> { put(0, 0, 0, "mechanical:storage_barrel[facing=up]"); put(0, 1, 0, "mechanical:storage_barrel[facing=north]"); }
             case 2 -> put(0, 0, 0, "hay_block");
-            case 3 -> put(0, 0, 0, "composter");
+            case 3 -> { put(0, 0, 0, "hay_block"); put(0, 1, 0, "hay_block"); } // never a composter: any villager takes it as a Farmer job site
             case 4 -> put(0, 0, 0, style == Style.DESERT ? "decorated_pot" : "oak_log[axis=x]");
             default -> put(0, 0, 0, "water_cauldron[level=3]");
         }

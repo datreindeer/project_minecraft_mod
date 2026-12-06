@@ -106,6 +106,40 @@ def way_stones():
     write(A / "items/rift_way_home.json", {"model": {"type": "minecraft:model", "model": S + "block/rift_way_home"}})
 
 
+def earth_look(rng):
+    """Scorched clods split by cracks; some cracks glow red-hot, the rest are black crevices. Tiles on all sides."""
+    pts = [(rng.uniform(0, 16), rng.uniform(0, 16)) for _ in range(8)]
+    tone = [rng.uniform(0.7, 1.25) for _ in pts]
+    glowing = {}
+    out = np.zeros((16, 16, 4), np.uint8)
+    for y in range(16):
+        for x in range(16):
+            d = sorted((min(abs(px - x - .5 + dx) ** 2 + abs(py - y - .5 + dy) ** 2 for dx in (-16, 0, 16) for dy in (-16, 0, 16)) ** .5, i)
+                       for i, (px, py) in enumerate(pts))
+            (d1, a), (d2, b) = d[0], d[1]
+            edge = d2 - d1
+            speck = rng.uniform(-1, 1)
+            base = np.array((46, 29, 25)) * tone[a] * (1 + 0.16 * speck)
+            base[2] *= 0.9
+            if edge < 2.6:  # clod rim falls away into the crack
+                base *= 0.45 + 0.2 * edge
+            elif edge < 3.6 and (x + y) % 2 == 0:  # lit rim on the upper-left of a clod
+                base *= 1.25
+            glow = glowing.setdefault((min(a, b), max(a, b)), rng.random() < 0.25)
+            if edge < 0.95:
+                if glow:
+                    t = 1 - edge / 0.95
+                    base = np.array((95 + 110 * t, 8 + 30 * t * t, 6 + 6 * t)) * (0.85 + 0.15 * rng.random())
+                else:
+                    base = np.array((9, 6, 7))
+            elif glow and edge < 1.5:
+                base = base * 0.7 + np.array((45, 5, 4))  # the heat bleeds into the crumbs beside the crack
+            out[y, x] = (*base.clip(0, 255), 255)
+    for _ in range(2):  # loose embers
+        out[rng.randrange(16), rng.randrange(16)] = (230, 90 + rng.randrange(60), 20, 255)
+    return out
+
+
 def rot():
     """Ground the corrupt stone has spoiled: earth gone black and cracked, and rock the same."""
     for name, base, seed in (("corrupted_earth", [(0, (14, 9, 9)), (30, (30, 18, 17)), (70, (46, 28, 25)), (255, (80, 50, 42))], 31),
@@ -113,15 +147,18 @@ def rot():
         rng = random.Random(seed)
         models = []
         for look in range(3):
-            img = np.array(Image.open(BLOCK / "rift/ashstone.png" if name == "corrupted_stone" else BLOCK / "rift/ash.png").convert("RGBA"))
-            level = img[..., :3].max(-1).astype(float)
-            out = np.dstack([ramp(level, base), np.full(level.shape, 255)]).astype(np.uint8)
-            x = rng.randrange(2, 14)
-            for y in range(rng.randrange(0, 4), rng.randrange(9, 16)):  # a thread of the red under it
-                out[y, x] = (96 + rng.randrange(60), 10, 8, 255)
-                step = rng.choice((-1, 0, 1))
-                out[y, max(0, min(15, x + step))] = (70, 8, 8, 255)
-                x = max(0, min(15, x + step))
+            if name == "corrupted_earth":
+                out = earth_look(rng)
+            else:
+                img = np.array(Image.open(BLOCK / "rift/ashstone.png").convert("RGBA"))
+                level = img[..., :3].max(-1).astype(float)
+                out = np.dstack([ramp(level, base), np.full(level.shape, 255)]).astype(np.uint8)
+                x = rng.randrange(2, 14)
+                for y in range(rng.randrange(0, 4), rng.randrange(9, 16)):  # a thread of the red under it
+                    out[y, x] = (96 + rng.randrange(60), 10, 8, 255)
+                    step = rng.choice((-1, 0, 1))
+                    out[y, max(0, min(15, x + step))] = (70, 8, 8, 255)
+                    x = max(0, min(15, x + step))
             Image.fromarray(out, "RGBA").save(BLOCK / f"{name}_{look}.png")
             write(A / f"models/block/{name}_{look}.json", {"parent": "minecraft:block/cube_all",
                                                            "textures": {"all": S + f"block/{name}_{look}"}})

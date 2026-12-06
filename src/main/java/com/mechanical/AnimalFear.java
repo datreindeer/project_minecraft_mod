@@ -92,6 +92,7 @@ public final class AnimalFear {
     static void onHurt(LivingDamageEvent.Post event) {
         LivingEntity entity = event.getEntity();
         if (entity.level().isClientSide()) return;
+        if (event.getSource().is(net.minecraft.world.damagesource.DamageTypes.SWEET_BERRY_BUSH)) return; // thorns aren't a threat
         var attacker = event.getSource().getEntity();
         if (attacker != null) {
             panic(entity, attacker.position());

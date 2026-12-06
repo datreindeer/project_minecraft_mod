@@ -195,7 +195,7 @@ public class SpawnIntroScreen extends Screen {
     }
 
     /** A filled rectangle with its four corner pixels cut: the stepped corner of a pixel-art frame. */
-    private static void frame(GuiGraphicsExtractor g, int x, int y, int w, int h, int colour) {
+    static void frame(GuiGraphicsExtractor g, int x, int y, int w, int h, int colour) {
         g.fill(x + 1, y, x + w - 1, y + 1, colour);
         g.fill(x, y + 1, x + w, y + h - 1, colour);
         g.fill(x + 1, y + h - 1, x + w - 1, y + h, colour);

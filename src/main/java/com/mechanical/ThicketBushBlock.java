@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -201,11 +200,12 @@ public class ThicketBushBlock extends WildBerryBushBlock {
     /** Thorns: slows you down, and pricks now and then unless you step carefully (as Bramble). */
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean isPrecise) {
-        if (!thorns || !(entity instanceof LivingEntity) || state.getValue(YOUNG)) return;
+        if (!thorns || !(entity instanceof net.minecraft.world.entity.LivingEntity) || state.getValue(YOUNG)) return;
         entity.makeStuckInBlock(state, new Vec3(0.8F, 0.75, 0.8F));
         if (level instanceof ServerLevel server && !entity.isSteppingCarefully() && level.getRandom().nextInt(8) == 0) {
             Vec3 move = entity.isClientAuthoritative() ? entity.getKnownMovement() : entity.oldPosition().subtract(entity.position());
             if (move.horizontalDistanceSqr() > 1.0E-5) entity.hurtServer(server, level.damageSources().sweetBerryBush(), 1.0F);
         }
+        ForestUndergrowth.leaveBush(state, level, entity);
     }
 }

@@ -111,6 +111,19 @@ public final class ForestUndergrowth {
                 Vec3 move = entity.isClientAuthoritative() ? entity.getKnownMovement() : entity.oldPosition().subtract(entity.position());
                 if (move.horizontalDistanceSqr() > 1.0E-5) entity.hurtServer(server, level.damageSources().sweetBerryBush(), 1.0F);
             }
+            leaveBush(state, level, entity);
+        }
+    }
+
+    /** A mob standing in thorns walks out of them (NPCs otherwise stand there until they die). */
+    public static void leaveBush(BlockState state, Level level, Entity entity) {
+        if (!(entity instanceof net.minecraft.world.entity.PathfinderMob mob) || level.isClientSide() || !mob.getNavigation().isDone()) return;
+        for (int i = 0; i < 8; i++) {
+            Vec3 to = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPos(mob, 5, 2);
+            if (to != null && !level.getBlockState(BlockPos.containing(to)).is(state.getBlock())) {
+                mob.getNavigation().moveTo(to.x, to.y, to.z, 1.2);
+                return;
+            }
         }
     }
 
