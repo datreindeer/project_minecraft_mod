@@ -175,6 +175,7 @@ LANG = {
     "dialog.mechanical.tribe.tribe_caravan": "We bring what our own stores can spare. Have a look before we walk on.",
     "gui.mechanical.tribe_dialog.hire": "Hire Hunter",
     "gui.mechanical.tribe_dialog.pay": "One more day",
+    "gui.mechanical.tribe_dialog.buy": "Buy",
     "gui.mechanical.tribe_dialog.home": "Go home",
     "dialog.mechanical.tribe.hire": "One of our hunters would walk with you for 2 silver coins a day.",
     "dialog.mechanical.tribe.hired": "I walk with you until my day is out. Say the word and I go home.",

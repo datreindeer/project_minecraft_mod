@@ -40,9 +40,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 /**
  * The mayor (docs/villages-plan.md phase 3): one to a town, in his robe and chain of office. He keeps to the town hall and
  * the square before it; right-click him for his quest line (MayorQuests), which he will not even discuss while the town
- * dislikes you. Hurt, he runs; killed, the town gets a new one a few days later ({@link Seat}).
+ * dislikes you; he also changes coins, ten to one either way ({@link #getOffers}). Hurt, he runs; killed, the town gets a new one a few days later ({@link Seat}).
  */
-public class TownMayor extends PathfinderMob implements com.mechanical.people.TribeDialog.Talker, Npc {
+public class TownMayor extends PathfinderMob implements com.mechanical.people.TribeDialog.Talker, net.minecraft.world.item.trading.Merchant, Npc {
     /** How far from his hall he walks; days before a dead mayor's successor arrives. */
     static final int REACH = 8, DAYS_TO_REPLACE = 3;
     private BlockPos hall;
@@ -113,6 +113,86 @@ public class TownMayor extends PathfinderMob implements com.mechanical.people.Tr
     @Override
     public void answer(ServerPlayer player, int choice) {
         if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
+        else if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRADE) {
+            setTradingPlayer(player);
+            getNavigation().stop();
+            openTradingScreen(player, getDisplayName(), 1);
+        }
+    }
+
+    // ---- the town's exchange: the Merchant path (as the dwarves), never out of stock
+
+    private Player tradingPlayer;
+    private net.minecraft.world.item.trading.MerchantOffers offers;
+
+    private static net.minecraft.world.item.trading.MerchantOffer change(net.minecraft.world.item.Item from, int n, net.minecraft.world.item.Item to, int m) {
+        return new net.minecraft.world.item.trading.MerchantOffer(new net.minecraft.world.item.trading.ItemCost(from, n),
+                new net.minecraft.world.item.ItemStack(to, m), Integer.MAX_VALUE, 0, 0);
+    }
+
+    /** Copper to Silver to Gold and back, at {@link com.mechanical.Coins}' own rates: no fee. */
+    @Override
+    public net.minecraft.world.item.trading.MerchantOffers getOffers() {
+        if (offers == null) {
+            var c = com.mechanical.Coins.COPPER_COIN.get();
+            var s = com.mechanical.Coins.SILVER_COIN.get();
+            var g = com.mechanical.Coins.GOLD_COIN.get();
+            int cs = com.mechanical.Coins.SILVER_IN_COPPER, sg = com.mechanical.Coins.GOLD_IN_SILVER;
+            offers = new net.minecraft.world.item.trading.MerchantOffers();
+            offers.add(change(c, cs, s, 1));
+            offers.add(change(s, sg, g, 1));
+            offers.add(change(g, 1, s, sg));
+            offers.add(change(s, 1, c, cs));
+        }
+        return offers;
+    }
+
+    @Override
+    public void setTradingPlayer(Player player) {
+        tradingPlayer = player;
+    }
+
+    @Override
+    public Player getTradingPlayer() {
+        return tradingPlayer;
+    }
+
+    @Override
+    public void overrideOffers(net.minecraft.world.item.trading.MerchantOffers offers) {}
+
+    @Override
+    public void notifyTrade(net.minecraft.world.item.trading.MerchantOffer offer) {
+        if (tradingPlayer instanceof ServerPlayer sp) Towns.award(sp, "town_exchange");
+    }
+
+    @Override
+    public void notifyTradeUpdated(net.minecraft.world.item.ItemStack stack) {}
+
+    @Override
+    public int getVillagerXp() {
+        return 0;
+    }
+
+    @Override
+    public void overrideXp(int xp) {}
+
+    @Override
+    public boolean showProgressBar() {
+        return false;
+    }
+
+    @Override
+    public SoundEvent getNotifyTradeSound() {
+        return SoundEvents.VILLAGER_YES;
+    }
+
+    @Override
+    public boolean isClientSide() {
+        return level().isClientSide();
+    }
+
+    public boolean stillValid(Player player) {
+        return tradingPlayer == player && isAlive() && distanceToSqr(player) < 8 * 8;
     }
 
     @Override
