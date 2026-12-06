@@ -81,9 +81,15 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
 - **Platsen väljs på en flod.** Regionmotorns flodnät (`RiverNetwork`) är bestämt av seeden och kan frågas innan några
   chunks finns, så motorn väljer nu platsen själv (`RiverNetwork.capital()`, `RegionEngine.capital()`), och vägnätet tar
   den därifrån. Planens flod (norra vattenporten till den södra) läggs på en flodcell, en fjärdedel, halvvägs eller tre
-  fjärdedelar längs, så att floden kommer till muren från norr och lämnar den åt söder. Floden måste ha minst 4 källor
-  där den når muren. Av de platserna vinner torr, jämn mark där floden behöver ledas kortast väg runt muren och inte
-  förbi en landport. Hittas ingen (cirka 1 seed av 10 i provet) blir det en torr plats som förut, utan flod genom staden.
+  fjärdedelar längs, så att floden kommer till muren från norr och lämnar den åt söder. Av de platserna vinner torr, jämn
+  mark där floden behöver ledas kortast väg runt muren och inte förbi en landport. Hittas ingen blir det en torr plats som
+  förut, utan flod genom staden.
+- **Platsvalet efter seed-svepet (v0.346.0).** Platsen får ligga 3 000–8 000 block från spawn (beslutet), och floden
+  läggs på 15 ställen längs planens flod. Vilken flod som helst duger, eftersom den breddas till stadens. Floden måste
+  komma minst 10 celler (cirka 640 block) uppifrån och fortsätta minst 12 celler (cirka 770 block) efter staden, eller
+  rinna ut i riktigt hav. Annars slutade den ofta i en damm strax nedanför muren. Varje cell provas med den längsta
+  källstigen genom den. Svep över 64 seeds: 61 får en flod (förut 23 av 32), högst 3 s per seed vid världsstart.
+  Verktyg: scratchpad `SeedSweep` (RegionPreview per seed, utan Minecraft).
 - **Flodens väg.** Floden lämnar nätet vid cellen före muren (e), följer muren ungefär 90 block ut till den norra
   vattenportens mittlinje och går rakt in längs den. Där breddas den till stadens flod (48 block), och slingrorna dör ut.
   Ut genom södra porten går den på samma sätt runt till cellen efter muren (x), där den går tillbaka in i nätet eller

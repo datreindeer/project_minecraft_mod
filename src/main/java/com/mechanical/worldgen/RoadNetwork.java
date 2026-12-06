@@ -338,7 +338,7 @@ final class RoadNetwork {
     static final int CAPITAL_REACH = (int) (com.mechanical.capital.CapitalRing.FULL_RADIUS * 1.2) + 30;
     private volatile Place capital;
 
-    /** The Capital (docs/capital-plan.md): one a world, where the region engine puts it (on a river, dry, fairly level land 3 600–7 400 blocks from the spawn). */
+    /** The Capital (docs/capital-plan.md): one a world, where the region engine puts it (on a river, dry, fairly level land 3 000–8 000 blocks from the spawn). */
     Place capital() {
         Place c = capital;
         if (c == null) synchronized (this) {

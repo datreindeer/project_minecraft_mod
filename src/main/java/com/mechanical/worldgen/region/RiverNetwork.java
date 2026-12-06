@@ -281,6 +281,9 @@ final class RiverNetwork {
         long e = Long.MIN_VALUE, x = Long.MIN_VALUE;
         /** The level the river comes back to the network at, from the south gate. */
         int lX = Integer.MAX_VALUE;
+        /** How many cells the river runs on past x, and whether it ends in the sea (else a lake, or MAX_STEPS). */
+        int tail;
+        boolean toSea;
         final java.util.Set<Long> trunk = new java.util.HashSet<>();
         /** The size (source count) the river's own cells are given at least, so it is as wide outside the walls as in them. */
         final Map<Long, Integer> wider = new HashMap<>();
@@ -432,10 +435,12 @@ final class RiverNetwork {
         return c;
     }
 
-    /** The fewest sources a river must gather (RegionRivers.width) to be the Capital's. */
-    private static final int MIN_SOURCES = 4;
-    /** Where it may stand: 3 600–7 400 blocks from the spawn. How far round its middle its land is tested for sea and slope. */
-    private static final int NEAR = 3600, FAR = 7400, AROUND = (int) (CapitalRing.FULL_RADIUS * 1.2) + 30;
+    /** The fewest sources a river must gather to be the Capital's: any, since it is widened to the city's river (Capital.wider). */
+    private static final int MIN_SOURCES = 1;
+    /** Where it may stand: 3 000–8 000 blocks from the spawn. How many cells its river must run on past it (unless it
+     *  reaches the sea) and come from above it, how many places along the plan's river it is tried at (FS - 1), the most a run round the walls may
+     *  turn (degrees). How far round its middle its land is tested for sea and slope. */
+    private static final int NEAR = 3000, FAR = 8000, TAIL = 12, HEAD = 10, FS = 16, BEND = 120, AROUND = (int) (CapitalRing.FULL_RADIUS * 1.2) + 30;
 
     /**
      * The Capital stands on a river of the network: its plan's river (the north water gate to the south one) laid on a
@@ -452,6 +457,7 @@ final class RiverNetwork {
             for (int tx = -2; tx <= 1; tx++) paths.addAll(java.util.Arrays.asList(paths(tx, tz)));
         Map<Long, Integer> sources = new HashMap<>();
         for (long[] p : paths) for (long c : p) sources.merge(c, 1, Integer::sum);
+        paths.sort((u, v) -> v.length - u.length); // a cell is tried once, with the longest path through it (the river from furthest up)
         java.util.Set<Long> tried = new java.util.HashSet<>();
         Capital best = null;
         long[] bestPath = null;
@@ -459,9 +465,9 @@ final class RiverNetwork {
         double bestScore = Double.MAX_VALUE;
         for (long[] path : paths)
             for (long p : path)
-                for (int f = 1; f <= 3; f++) { // the river laid across the plan's river a quarter, half or three quarters of the way
-                    if (sources.get(p) < MIN_SOURCES || !tried.add(p << 2 | f)) continue; // a stream too small to carry a city's river
-                    double along = f / 4.0, mx = gn.x() + (gs.x() - gn.x()) * along, mz = gn.z() + (gs.z() - gn.z()) * along;
+                for (int f = 1; f < FS; f++) { // the river laid across the plan's river at fifteen places along it
+                    if (sources.get(p) < MIN_SOURCES || !tried.add(p << 4 | f)) continue; // a stream too small to carry a city's river
+                    double along = f / (double) FS, mx = gn.x() + (gs.x() - gn.x()) * along, mz = gn.z() + (gs.z() - gn.z()) * along;
                     int cx = (int) Math.round(centreX(kx(p), kz(p)) - mx), cz = (int) Math.round(centreZ(kx(p), kz(p)) - mz);
                     double d = Math.hypot(cx, cz);
                     if (d < NEAR || d > FAR) continue;
@@ -474,16 +480,17 @@ final class RiverNetwork {
                             j1 = j + 1;
                         }
                     // a river above the walls, and one below them: on, or ending in a lake well clear of them
-                    if (j0 < 2 || j1 >= path.length || j1 == path.length - 1
+                    if (j0 < HEAD || j1 >= path.length || j1 == path.length - 1
                             && c.outAlong(centreX(kx(path[j1]), kz(path[j1])), centreZ(kx(path[j1]), kz(path[j1])), centreX(kx(path[j1]), kz(path[j1])),
                             centreZ(kx(path[j1]), kz(path[j1]))) < TRUNK_ROOM + LAKE_ROOM) continue;
+                    if (path.length - 1 - j1 < TAIL && !endsInSea(path)) continue; // a broad river runs on past the city, never ends in a pond below it
                     int size = sources.get(path[j0]); // what reaches the walls: streams joining it inside them end short of them
                     if (size < MIN_SOURCES) continue;
                     double aE = Math.atan2(centreZ(kx(path[j0]), kz(path[j0])) - cz, centreX(kx(path[j0]), kz(path[j0])) - cx);
                     double aX = Math.atan2(centreZ(kx(path[j1]), kz(path[j1])) - cz, centreX(kx(path[j1]), kz(path[j1])) - cx);
                     double bendN = wrap(aE - aN), bendS = wrap(aX - aS);
                     // in from the north side, out on the south side, and the two runs round the walls never meet
-                    if (Math.abs(bendN) > Math.toRadians(100) || Math.abs(bendS) > Math.toRadians(100)) continue;
+                    if (Math.abs(bendN) > Math.toRadians(BEND) || Math.abs(bendS) > Math.toRadians(BEND)) continue;
                     double upHi = aN + Math.max(0, bendN), downLo = aS + Math.min(0, bendS);
                     if (upHi + Math.toRadians(15) > downLo) continue;
                     double rough = rough(cx, cz);
@@ -505,6 +512,14 @@ final class RiverNetwork {
         if (best == null) return dryCapital();
         river(best, bestPath, bestE, bestX, gn, gs);
         return best;
+    }
+
+    /** Whether path runs into the sea: its last cell drains to it, and the land one cell on really is under the sea. */
+    private boolean endsInSea(long[] path) {
+        long last = path[path.length - 1];
+        if (kx(down(kx(last), kz(last))) != SEA_CELL) return false;
+        long out = seaward(kx(last), kz(last));
+        return shape.groundHeight(centreX(kx(out), kz(out)), centreZ(kx(out), kz(out))) < WorldShape.SEA;
     }
 
     private static double wrap(double a) {
@@ -559,6 +574,8 @@ final class RiverNetwork {
     private void river(Capital c, long[] path, int ie, int ix, CapitalPlan.WaterGate gn, CapitalPlan.WaterGate gs) {
         c.e = path[ie];
         c.x = path[ix];
+        c.tail = path.length - 1 - ix;
+        c.toSea = endsInSea(path);
         for (int i = 0; i < path.length; i++) if (i <= ie || i >= ix) c.trunk.add(path[i]);
         double ex = centreX(kx(c.e), kz(c.e)), ez = centreZ(kx(c.e), kz(c.e)), xx = centreX(kx(c.x), kz(c.x)), xz = centreZ(kx(c.x), kz(c.x));
         Map<Long, Integer> count = new HashMap<>(), levels = new HashMap<>();
