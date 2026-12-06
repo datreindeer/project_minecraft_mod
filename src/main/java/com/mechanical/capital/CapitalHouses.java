@@ -891,7 +891,7 @@ final class CapitalHouses {
         int w = gable ? h.wid() : h.len(), d = gable ? h.len() : h.wid();
         String district = h.district();
         CapitalKit.Style style = switch (district) {
-            case "noble" -> r.nextInt(4) > 0 ? CapitalKit.Style.STONE : CapitalKit.Style.TIMBER;
+            case "noble" -> CapitalKit.Style.WHITE; // the user's decision: the nobles in white stone
             case "scholar" -> r.nextInt(3) == 0 ? CapitalKit.Style.STONE : CapitalKit.Style.TIMBER;
             case "slum" -> CapitalKit.Style.SHACK;
             default -> CapitalKit.Style.TIMBER;
@@ -899,7 +899,7 @@ final class CapitalHouses {
         boolean crafts = district.equals("craft") || district.equals("east");
         CapitalKit.Front front = switch (h.use()) {
             case HOME -> crafts && w >= 7 && r.nextInt(3) == 0 ? CapitalKit.Front.FORGE
-                    : style != CapitalKit.Style.SHACK && r.nextInt(crafts ? 2 : 4) == 0 && w >= 8 ? CapitalKit.Front.SHOP : CapitalKit.Front.HOME;
+                    : style != CapitalKit.Style.SHACK && style != CapitalKit.Style.WHITE && r.nextInt(crafts ? 2 : 4) == 0 && w >= 8 ? CapitalKit.Front.SHOP : CapitalKit.Front.HOME;
             case STORE -> gable ? CapitalKit.Front.CART : CapitalKit.Front.SHOP;
             case WORKSHOP -> r.nextBoolean() ? CapitalKit.Front.CART : CapitalKit.Front.FORGE;
             default -> CapitalKit.Front.CART;
@@ -907,13 +907,15 @@ final class CapitalHouses {
         if (front == CapitalKit.Front.FORGE && w < 7) front = CapitalKit.Front.CART;
         int storeys = Math.clamp(h.floors() - 1, h.use() == SHED ? 0 : 1, 3);
         if (style == CapitalKit.Style.SHACK) storeys = Math.min(storeys, r.nextInt(3) == 0 ? 0 : 1);
-        boolean stone = style == CapitalKit.Style.STONE || style == CapitalKit.Style.TIMBER && (h.work() || front == CapitalKit.Front.FORGE || r.nextInt(3) > 0);
+        boolean white = style == CapitalKit.Style.WHITE;
+        boolean stone = style == CapitalKit.Style.STONE || white || style == CapitalKit.Style.TIMBER && (h.work() || front == CapitalKit.Front.FORGE || r.nextInt(3) > 0);
         int ground = (front == CapitalKit.Front.CART || front == CapitalKit.Front.FORGE) && w >= 9 && stone ? 5 : 4;
         int jetty = style == CapitalKit.Style.TIMBER && h.jetty() && storeys > 0 ? (storeys >= 2 && r.nextInt(3) == 0 ? 2 : 1) : 0;
         int pitch = h.pitch() == 2 && (gable ? w : d + jetty) <= 10 ? 2 : 1;
-        if (style == CapitalKit.Style.STONE) pitch = (gable ? w : d) <= 8 ? 2 : 1;
+        if (style == CapitalKit.Style.STONE || white) pitch = (gable ? w : d) <= 8 ? 2 : 1;
         int roof = switch (style) {
             case STONE -> r.nextInt(10) < 7 ? CapitalKit.SLATE : CapitalKit.RED;
+            case WHITE -> r.nextInt(10) < 9 ? CapitalKit.SLATE : CapitalKit.RED;
             case SHACK -> r.nextInt(3) > 0 ? CapitalKit.UMBER : CapitalKit.RED;
             default -> r.nextInt(20) < 9 ? CapitalKit.RED : r.nextInt(11) < 6 ? CapitalKit.UMBER : CapitalKit.SLATE;
         };
@@ -924,7 +926,7 @@ final class CapitalHouses {
         boolean chimney = h.chimney() && h.use() != SHED && front != CapitalKit.Front.FORGE;
         return new CapitalKit.Spec(w, d, storeys, ground, gable, stone, jetty, pitch, roof, front, gable && h.work() && storeys > 0,
                 !gable && h.use() == HOME && w >= 9 && style != CapitalKit.Style.SHACK, chimney,
-                style == CapitalKit.Style.STONE || r.nextInt(10) < 3, party, h.seed(), style);
+                style == CapitalKit.Style.STONE || white || r.nextInt(10) < 3, party, h.seed(), style);
     }
 
     /** Whether the kit's wall facing f (its front facing north) stands against a neighbour. */

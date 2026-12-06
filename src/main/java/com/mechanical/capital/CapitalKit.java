@@ -38,8 +38,8 @@ final class CapitalKit {
 
     enum Front { HOME, SHOP, CART, FORGE }
 
-    /** Timber storeys (most houses), all stone (the nobles' town houses), or a slum's patched shack. */
-    enum Style { TIMBER, STONE, SHACK }
+    /** Timber storeys (most houses), all grey stone (scholars' halls), all white stone (the nobles' town houses), or a slum's patched shack. */
+    enum Style { TIMBER, STONE, SHACK, WHITE }
 
     static final int STOREY = 4;
     /** Party bits: a neighbour against the left (-x), right (+x) or back (+z) wall. */
@@ -157,7 +157,36 @@ final class CapitalKit {
         return s(Blocks.LANTERN).setValue(BlockStateProperties.HANGING, true);
     }
 
+    private boolean stoneStyle() {
+        return k.style() == Style.STONE || k.style() == Style.WHITE;
+    }
+
+    /** The dressed stone of quoins, lintels, string courses and steps: quartz on a white house, else the wall's coping. */
+    private BlockState coping() {
+        return k.style() == Style.WHITE ? s(Blocks.QUARTZ_BRICKS) : s(CapitalBlocks.COPING.get());
+    }
+
+    /** A white house's pilaster (quartz pillar), else a quoin of coping. */
+    private BlockState quoin(int v) {
+        return k.style() == Style.WHITE ? s(Blocks.QUARTZ_PILLAR) : coping();
+    }
+
+    /** A white house's shutters, one paint per house: teal, crimson or dark. */
+    private BlockState shutter() {
+        int c = Math.floorMod(k.seed() >> 3, 3);
+        return s(c == 0 ? Blocks.WARPED_TRAPDOOR : c == 1 ? Blocks.CRIMSON_TRAPDOOR : Blocks.DARK_OAK_TRAPDOOR);
+    }
+
+    private Block copingStairs() {
+        return k.style() == Style.WHITE ? Blocks.QUARTZ_STAIRS : CapitalBlocks.COPING_STAIRS.get();
+    }
+
+    private BlockState copingSlab() {
+        return k.style() == Style.WHITE ? s(Blocks.SMOOTH_QUARTZ_SLAB) : CapitalBlocks.COPING_SLAB.get().defaultBlockState();
+    }
+
     private BlockState ashlar(int y) {
+        if (k.style() == Style.WHITE) return s(y == 0 ? Blocks.POLISHED_DIORITE : Math.floorMod(k.seed(), 7) < 2 ? Blocks.SMOOTH_SANDSTONE : Blocks.CALCITE); // white or cream stone over a dressed plinth
         // the ashlar's own position picks its face, wherever the house is turned (CapitalBlocks.AshlarBlock.onPlace / the
         // writer's AshlarBlock.at): here its default, set right where it lands
         return (y == 0 ? CapitalBlocks.ASHLAR_MOSSY : CapitalBlocks.ASHLAR_WEATHERED).get().defaultBlockState();
@@ -198,7 +227,7 @@ final class CapitalKit {
     private void build() {
         ground();
         for (int s = 0; s < k.storeys(); s++) {
-            if (k.style() == Style.STONE) stoneStorey(s);
+            if (stoneStyle()) stoneStorey(s);
             else storey(s);
         }
         roof();
@@ -274,9 +303,9 @@ final class CapitalKit {
                 if (!party(RIGHT)) stoneWindow(w - 1, z, Direction.EAST);
             }
             if (!party(BACK)) for (int x = 2; x < w - 2; x += 4) stoneWindowX(x, d - 1, Direction.SOUTH);
-            for (int y = 0; y < G; y += 2)
+            for (int y = 0; y < G; y += k.style() == Style.WHITE ? 1 : 2)
                 for (int[] q : new int[][] {{0, 0, LEFT}, {w - 1, 0, RIGHT}, {0, d - 1, LEFT | BACK}, {w - 1, d - 1, RIGHT | BACK}})
-                    if ((k.party() & q[2]) == 0) put(q[0], y, q[1], s(CapitalBlocks.COPING.get()));
+                    if ((k.party() & q[2]) == 0) put(q[0], y, q[1], quoin(y));
         }
         for (int x = 1; x < w - 1; x++) for (int z = 1; z < d - 1; z++) put(x, -1, z, planks);
     }
@@ -320,7 +349,7 @@ final class CapitalKit {
         int yb = G + s * STOREY, z0 = zf(s);
         for (int y = yb; y < yb + STOREY; y++) {
             for (int x = 0; x < w; x++) {
-                put(x, y, z0, y == yb ? s(CapitalBlocks.COPING.get()) : ashlar(1));
+                put(x, y, z0, y == yb ? coping() : ashlar(1));
                 put(x, y, d - 1, ashlar(1));
             }
             for (int z = z0; z < d; z++) {
@@ -328,7 +357,7 @@ final class CapitalKit {
                 put(w - 1, y, z, ashlar(1));
             }
             for (int[] q : new int[][] {{0, z0, LEFT}, {w - 1, z0, RIGHT}, {0, d - 1, LEFT | BACK}, {w - 1, d - 1, RIGHT | BACK}})
-                if ((k.party() & q[2]) == 0 && (y - yb) % 2 == 1) put(q[0], y, q[1], s(CapitalBlocks.COPING.get()));
+                if ((k.party() & q[2]) == 0 && (k.style() == Style.WHITE || (y - yb) % 2 == 1)) put(q[0], y, q[1], quoin(y - yb));
         }
         int first = w <= 6 ? w / 2 : 2 + (w - 5) % 3 / 2;
         for (int x = first; x <= w - 3 || x == first; x += 3) stoneLight(x, yb, z0, Direction.NORTH, true);
@@ -349,8 +378,16 @@ final class CapitalKit {
     private void stoneLight(int x, int yb, int z, Direction out, boolean alongX) {
         put(x, yb + 1, z, casement(out, x * 3 + z + yb, false));
         put(x, yb + 2, z, casement(out, x * 3 + z + yb, true));
-        put(x, yb + 3, z, s(CapitalBlocks.COPING.get()));
-        if (alongX && out == Direction.NORTH) put(x, yb, z - 1, CapitalBlocks.COPING_SLAB.get().defaultBlockState()
+        put(x, yb + 3, z, coping());
+        if (k.style() == Style.WHITE) { // painted shutters folded back flat on the wall either side
+            Direction side = out.getClockWise();
+            for (int sgn = -1; sgn <= 1; sgn += 2) {
+                int sx = x + side.getStepX() * sgn + out.getStepX(), sz = z + side.getStepZ() * sgn + out.getStepZ();
+                for (int y = yb + 1; y <= yb + 2; y++)
+                    put(sx, y, sz, shutter().setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, out));
+            }
+        }
+        if (alongX && out == Direction.NORTH) put(x, yb, z - 1, copingSlab()
                 .setValue(BlockStateProperties.SLAB_TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
     }
 
@@ -359,7 +396,7 @@ final class CapitalKit {
         int ow = Math.min(5, w - 4), ox = (w - ow) / 2, cx = w / 2;
         for (int x = ox; x < ox + ow; x++) {
             for (int y = 0; y < 3; y++) put(x, y, 0, s(Blocks.AIR));
-            put(x, -1, 0, s(CapitalBlocks.COPING.get()));
+            put(x, -1, 0, coping());
         }
         for (int x = ox - 1; x <= ox + ow; x++) put(x, 3, 0, beam(Direction.Axis.X));
         for (int x = ox - 1; x <= ox + ow; x++) put(x, G - 1, -1, roofStair(x, G - 1, -1, Direction.SOUTH));
@@ -476,8 +513,8 @@ final class CapitalKit {
             }
         }
         // brackets under the eaves at the posts (a stone house: a cornice of corbels, two apart)
-        boolean stone = k.style() == Style.STONE;
-        int step = stone ? 2 : 4;
+        boolean stone = stoneStyle();
+        int step = k.style() == Style.WHITE ? 1 : stone ? 2 : 4;
         if (ridgeX) {
             for (int x = 0; x < w; x += step) {
                 put(x, E - 1, tA, eaveBracket(Direction.NORTH));
@@ -493,13 +530,14 @@ final class CapitalKit {
 
     /** A bracket under the eaves on the side facing out: a carved stone corbel on a stone house, else a timber bracket. */
     private BlockState eaveBracket(Direction out) {
-        return k.style() == Style.STONE ? CapitalBlocks.CORBEL.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, out)
+        if (k.style() == Style.WHITE) return stair(Blocks.QUARTZ_STAIRS, out.getOpposite(), true); // a quartz modillion
+        return stoneStyle() ? CapitalBlocks.CORBEL.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, out)
                 : stair(stairWood, out.getOpposite(), true);
     }
 
     /** A gable's block: stone on a stone house, else the frame (braced low, curved braces higher up). */
     private BlockState gableBlock(int u, int v, int y, Direction.Axis a) {
-        return k.style() == Style.STONE ? ashlar(1) : TimberFrameBlock.of(tint, y - E < 4 ? 0 : 2, u, v, a);
+        return stoneStyle() ? ashlar(1) : TimberFrameBlock.of(tint, y - E < 4 ? 0 : 2, u, v, a);
     }
 
     /** Dormers on the front slope (ridge along the front, pitch 1): a cross window under its own little gabled roof. */
@@ -510,11 +548,12 @@ final class CapitalKit {
                 for (int z = zt - 1; z <= zt + 1; z++)
                     for (int y = E; y <= E + 3; y++) put(x, y, z, s(Blocks.AIR));
             for (int y = E; y <= E + 1; y++) {
-                put(x0, y, zt, beam(Direction.Axis.Y));
-                put(x0 + 2, y, zt, beam(Direction.Axis.Y));
+                put(x0, y, zt, k.style() == Style.WHITE ? quoin(1) : beam(Direction.Axis.Y));
+                put(x0 + 2, y, zt, k.style() == Style.WHITE ? quoin(1) : beam(Direction.Axis.Y));
                 put(x0 + 1, y, zt, casement(Direction.NORTH, x0, y == E + 1));
-                put(x0, y, zt + 1, TimberFrameBlock.of(tint, 0, 1, y == E ? 3 : 2, Direction.Axis.Z));
-                put(x0 + 2, y, zt + 1, TimberFrameBlock.of(tint, 0, 1, y == E ? 3 : 2, Direction.Axis.Z));
+                BlockState cheek = k.style() == Style.WHITE ? ashlar(1) : TimberFrameBlock.of(tint, 0, 1, y == E ? 3 : 2, Direction.Axis.Z);
+                put(x0, y, zt + 1, cheek);
+                put(x0 + 2, y, zt + 1, cheek);
             }
             for (int z = zt - 1; z <= zt + 1; z++) {
                 put(x0, E + 2, z, roofStair(x0, E + 2, z, Direction.EAST));
@@ -593,11 +632,11 @@ final class CapitalKit {
         int ow = w >= 11 ? 5 : 3, ox = (w - ow) / 2, h = Math.min(4, G - 1);
         for (int x = ox; x < ox + ow; x++) for (int y = 0; y < h; y++) put(x, y, 0, s(Blocks.AIR));
         if (k.stone()) {
-            put(ox, h - 1, 0, stair(CapitalBlocks.COPING_STAIRS.get(), Direction.WEST, true));
-            put(ox + ow - 1, h - 1, 0, stair(CapitalBlocks.COPING_STAIRS.get(), Direction.EAST, true));
-            for (int x = ox; x < ox + ow; x++) put(x, h, 0, s(CapitalBlocks.COPING.get()));
+            put(ox, h - 1, 0, stair(copingStairs(), Direction.WEST, true));
+            put(ox + ow - 1, h - 1, 0, stair(copingStairs(), Direction.EAST, true));
+            for (int x = ox; x < ox + ow; x++) put(x, h, 0, coping());
         } else for (int x = ox - 1; x <= ox + ow; x++) put(x, h, 0, beam(Direction.Axis.X));
-        for (int x = ox; x < ox + ow; x++) put(x, -1, 0, s(CapitalBlocks.COPING.get()));
+        for (int x = ox; x < ox + ow; x++) put(x, -1, 0, coping());
         int lw = Math.min(2, ox - 1);
         for (int y = 0; y < h; y++)
             for (int i = 1; i <= lw; i++) {
@@ -621,7 +660,7 @@ final class CapitalKit {
     private void homeDoor() {
         int dx = doorX;
         door(dx);
-        if (k.style() == Style.STONE) {
+        if (stoneStyle()) {
             for (int x = 2; x < w - 2; x++) if ((x < dx - 2 || x > dx + 3) && Math.floorMod(x - dx, 3) == 0) stoneWindowX(x, 0, Direction.NORTH);
             return;
         }
@@ -631,22 +670,22 @@ final class CapitalKit {
     }
 
     private void door(int dx) {
-        if (k.style() == Style.STONE && k.front() == Front.HOME && dx + 1 < w - 1) {
+        if (stoneStyle() && k.front() == Front.HOME && dx + 1 < w - 1) {
             grandDoor(dx);
             return;
         }
         Block door = r.nextBoolean() ? Blocks.SPRUCE_DOOR : Blocks.DARK_OAK_DOOR;
         put(dx, 0, 0, door.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         put(dx, 1, 0, door.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH).setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
-        put(dx, 2, 0, k.stone() ? s(CapitalBlocks.COPING.get()) : beam(Direction.Axis.X));
+        put(dx, 2, 0, k.stone() ? coping() : beam(Direction.Axis.X));
         if (!k.stone()) {
             put(dx - 1, 0, 0, beam(Direction.Axis.Y));
             put(dx - 1, 1, 0, beam(Direction.Axis.Y));
             put(dx + 1, 0, 0, beam(Direction.Axis.Y));
             put(dx + 1, 1, 0, beam(Direction.Axis.Y));
         }
-        put(dx, -1, -1, s(CapitalBlocks.COPING.get()));
-        put(dx, -1, 0, s(CapitalBlocks.COPING.get()));
+        put(dx, -1, -1, coping());
+        put(dx, -1, 0, coping());
         // the hood: three roof stairs on two brackets
         for (int x = dx - 1; x <= dx + 1; x++) put(x, 2, -1, roofStair(x, 2, -1, Direction.SOUTH));
         put(dx - 2, 2, -1, stair(stairWood, Direction.SOUTH, true));
@@ -662,13 +701,13 @@ final class CapitalKit {
                             : net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT);
             put(dx + i, 0, 0, b);
             put(dx + i, 1, 0, b.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER));
-            put(dx + i, 2, 0, stair(CapitalBlocks.COPING_STAIRS.get(), i == 0 ? Direction.WEST : Direction.EAST, true));
-            put(dx + i, 3, 0, s(CapitalBlocks.COPING.get()));
-            put(dx + i, -1, -1, s(CapitalBlocks.COPING.get()));
-            put(dx + i, -1, 0, s(CapitalBlocks.COPING.get()));
+            put(dx + i, 2, 0, stair(copingStairs(), i == 0 ? Direction.WEST : Direction.EAST, true));
+            put(dx + i, 3, 0, coping());
+            put(dx + i, -1, -1, coping());
+            put(dx + i, -1, 0, coping());
         }
         for (int side : new int[] {dx - 1, dx + 2})
-            for (int y = 0; y < 3; y++) put(side, y, 0, s(CapitalBlocks.COPING.get()));
+            for (int y = 0; y < 3; y++) put(side, y, 0, coping());
         put(dx - 1, 2, -1, CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, Direction.NORTH));
         put(dx + 2, 2, -1, CapitalBlocks.SCONCE.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, Direction.NORTH));
     }
@@ -709,10 +748,10 @@ final class CapitalKit {
         int o0 = left ? dx + 2 : 2, o1 = left ? w - 3 : dx - 2;
         if (o1 - o0 < 1) return;
         for (int x = o0; x <= o1; x++) {
-            put(x, 0, 0, s(CapitalBlocks.COPING.get()));
+            put(x, 0, 0, coping());
             put(x, 1, 0, s(Blocks.AIR));
             put(x, 2, 0, s(Blocks.AIR));
-            put(x, 3, 0, k.stone() ? s(CapitalBlocks.COPING.get()) : beam(Direction.Axis.X));
+            put(x, 3, 0, k.stone() ? coping() : beam(Direction.Axis.X));
             put(x, 1, -1, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.BOTTOM).setValue(TrapDoorBlock.FACING, Direction.SOUTH));
             Block[] goods = {Blocks.POTTED_RED_TULIP, Blocks.BARREL, Blocks.DECORATED_POT, Blocks.POTTED_AZALEA, Blocks.CAKE, Blocks.FLOWER_POT};
             put(x, 0, 1, s(Blocks.SPRUCE_PLANKS)); // the counter inside along the window, goods on it

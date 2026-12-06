@@ -293,6 +293,15 @@ höjd, fängelse, småtorg med brunnar och en förgård utanför Kungsporten fö
     detta. `run/capitalmap.flag` ger en karta, `run/capitalmap.png`.
 - **Beläggningen (v0.352.0):** omritad med vanilla cobblestones gråskala, mindre stenar och hård ljus/skugga per texel, så den
   inte sticker ut bredvid vanilla sten.
+- **Adelskvarteret i vit sten (v0.354.0, användarens beslut "adeln i vit sten"):** alla hus i distriktet `noble` byggs i
+  `CapitalKit.Style.WHITE`: väggar av Calcite på en sockel av Polished Diorite, hörnstenar, överstycken, gördelgesims och
+  trappsteg av Quartz Bricks, fönsterbänkar av Smooth Quartz Slab, en takfotslist av upp-och-nedvända Quartz Stairs i stället
+  för stenkonsoler, dubbeldörr under valv med eldkorgar. Taken är skiffer (9 av 10). Inga butiker.
+  Användaren tyckte att de första var tråkiga, så de fick mer liv: fönsterluckor (Warped, Crimson eller Dark Oak Trapdoors,
+  en färg per hus), hela hörnpilastrar av Quartz Pillar, en obruten takfotslist, kupor med vita sidor, och vart tredje hus i
+  krämvit Smooth Sandstone. Grå sten (`STONE`) finns
+  kvar för de lärdas hus.
+- Bildläget `ringdistricts` (rad 3: distrikt med komma, t.ex. `noble,scholar`) tar två gatuvyer och en takvy per distrikt.
 - **Nästa:** egna block (användaren vill ha det där det blir snyggare): puts med diagonala strävor, takpannor, blyinfattade
   fönster, butiksskyltar, markiser, hamnsaker. Stil per distrikt (adel i sten, slum i ruckel). Ljus i gårdar och gator (mobs).
 

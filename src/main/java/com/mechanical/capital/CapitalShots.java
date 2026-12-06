@@ -40,8 +40,9 @@ public final class CapitalShots {
     private static File out;
     private static final List<String> result = new ArrayList<>();
     private static ArmorStand camera;
-    private static boolean ring, mapOnly, gateOnly, quick, river, harbour, house, kit, lanes, ship;
+    private static boolean ring, mapOnly, gateOnly, quick, river, harbour, house, kit, lanes, ship, districts;
     private static volatile int groundCentre, cx0, cz0;
+    private static List<String> only = List.of();
     /** name, eye, target in world coordinates; filled on the server thread once the build is done. */
     private static volatile List<Object[]> views;
 
@@ -167,7 +168,9 @@ public final class CapitalShots {
                 quick = lines.size() > 1 && lines.get(1).trim().equals("ringquick"); // only plotViews, near render distance, no maps
                 harbour = lines.size() > 1 && lines.get(1).trim().equals("ringharbour"); // the harbour's houses and piers, no maps
                 lanes = lines.size() > 1 && lines.get(1).trim().equals("ringlanes"); // the lanes, street ends carried on, the paving
-                quick |= harbour || lanes;
+                districts = lines.size() > 1 && lines.get(1).trim().equals("ringdistricts");
+                only = lines.size() > 2 ? List.of(lines.get(2).trim().split(",")) : List.of(); // ringdistricts: just these // each district from its street and from over its roofs
+                quick |= harbour || lanes || districts;
                 gateOnly |= quick;
                 kit = lines.size() > 1 && lines.get(1).trim().equals("kit"); // a sample street of CapitalKit houses
                 ship = lines.size() > 1 && lines.get(1).trim().equals("ship"); // a pier on a flat world's water
@@ -243,7 +246,7 @@ public final class CapitalShots {
                                 for (int cz = -half >> 4; cz <= (half >> 4) + 6; cz += 8) explored.explore(me, (cx0 >> 4) + cx, (cz0 >> 4) + cz, 6);
                             cmd("save-all");
                             groundCentre = r.self().ground(0, 0);
-                            views = mapOnly ? List.of() : lanes ? laneViews(r) : harbour ? harbourViews(r) : quick ? plotViews(r) : ringViews(r);
+                            views = mapOnly ? List.of() : districts ? districtViews(r) : lanes ? laneViews(r) : harbour ? harbourViews(r) : quick ? plotViews(r) : ringViews(r);
                         } catch (Throwable e) {
                             result.add("ring error: " + e);
                             for (StackTraceElement el : e.getStackTrace()) if (el.getClassName().startsWith("com.mechanical")) result.add("  at " + el);
@@ -458,6 +461,37 @@ public final class CapitalShots {
                 break found;
             }
         list.addAll(plotViews(r).subList(3, 4)); // plots_street: the craft street's paving beside the yards
+        return list;
+    }
+
+    /** Each district with houses (ringdistricts): two of its houses from the street before them, and its roofs from high over them. */
+    private static List<Object[]> districtViews(CapitalRing.Ring r) {
+        var g = r.self();
+        var H = CapitalHouses.HOUSES;
+        List<Object[]> list = new ArrayList<>();
+        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only) {
+            var hs = H.houses.stream().filter(h -> h.district().equals(d) && h.floors() >= 2).toList();
+            if (hs.isEmpty()) continue;
+            double mx0 = hs.stream().mapToDouble(h -> h.x0()).average().orElse(0), mz0 = hs.stream().mapToDouble(h -> h.z0()).average().orElse(0);
+            var sorted = hs.stream().sorted(java.util.Comparator.comparingDouble(q -> Math.hypot(q.x0() - mx0, q.z0() - mz0))).toList();
+            int n = 0;
+            for (var h : sorted) { // the first two near the middle with 14 blocks of open street before the door
+                var dr = h.door();
+                int[] st = CapitalHouses.doorStep(h);
+                boolean open = true;
+                for (int t = 1; t <= 14 && open; t++) open = !H.built(st[0] + dr.getStepX() * t, st[1] + dr.getStepZ() * t);
+                if (!open) continue;
+                double mx = (h.x0() + h.x1()) / 2.0, mz = (h.z0() + h.z1()) / 2.0;
+                int gy = g.ground(st[0], st[1]);
+                var side = dr.getClockWise();
+                list.add(new Object[] {d + "_street" + (n == 0 ? "" : n + 1), new Vec3(cx0 + st[0] + dr.getStepX() * 13 + side.getStepX() * 7 + 0.5, gy + 3.6, cz0 + st[1] + dr.getStepZ() * 13 + side.getStepZ() * 7 + 0.5),
+                        new Vec3(cx0 + mx + 0.5, gy + 6, cz0 + mz + 0.5)});
+                if (++n == 2) {
+                    list.add(new Object[] {d + "_roofs", new Vec3(cx0 + mx + dr.getStepX() * 40 + 20, gy + 34, cz0 + mz + dr.getStepZ() * 40 + 20), new Vec3(cx0 + mx + 0.5, gy + 6, cz0 + mz + 0.5)});
+                    break;
+                }
+            }
+        }
         return list;
     }
 
