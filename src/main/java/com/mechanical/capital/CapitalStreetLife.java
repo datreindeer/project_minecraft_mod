@@ -129,7 +129,7 @@ final class CapitalStreetLife {
         return new int[] {p.x + a.getStepX() * k + i.getStepX() * d, p.z + a.getStepZ() * k + i.getStepZ() * d};
     }
 
-    private static int lift(int x, int z) {
+    static int lift(int x, int z) {
         return CapitalHouses.HOUSES.lane(x, z) || CapitalHouses.HOUSES.harbourQuay(x, z) ? 0 : CapitalRelief.RELIEF_MAP.lift(x, z);
     }
 
