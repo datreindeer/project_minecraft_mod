@@ -152,7 +152,7 @@ public class CartEntity extends TravoisEntity {
     @Override
     public boolean hurtServer(ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float damage) {
         if (caravanHorse != null && source.getEntity() instanceof Player player) com.mechanical.people.Caravans.offended(this, player); // its guards notice
-        return caravanHorse == null && super.hurtServer(level, source, damage);
+        return !fixed && caravanHorse == null && super.hurtServer(level, source, damage);
     }
 
     public boolean hasChest() {
@@ -194,6 +194,7 @@ public class CartEntity extends TravoisEntity {
     /** Right-click an empty cart with a Chest: mounts it. */
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        if (fixed) return InteractionResult.CONSUME;
         if (caravanHorse != null) {
             if (hand == InteractionHand.MAIN_HAND) player.sendOverlayMessage(Component.translatable("message.mechanical.cart.caravan"));
             return InteractionResult.CONSUME;

@@ -266,15 +266,15 @@ public final class CapitalWarehouse {
         for (int z = -6; z <= -2; z++) set(6, EAVE + 5, z, beam(Direction.Axis.Z));
         set(6, EAVE + 4, -6, stair(Blocks.SPRUCE_STAIRS, Direction.SOUTH, true)); // a strut under its end
         for (int y = EAVE + 4; y >= GROUND + STOREY + 2; y--) set(6, y, -5, s(Blocks.IRON_CHAIN));
-        set(6, GROUND + STOREY + 1, -5, s(Blocks.BARREL));
+        set(6, GROUND + STOREY + 1, -5, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
     }
 
     private void goods() {
         // inside the cart door: barrels, stacked crates and hay, lit by a lantern hung from the joists
         int[][] stacks = {{2, 3}, {2, 4}, {3, 4}, {9, 3}, {10, 3}, {10, 4}, {2, 8}, {3, 8}, {9, 9}, {10, 9}, {10, 10}};
         for (int[] q : stacks) {
-            set(q[0], 0, q[1], s(Blocks.BARREL));
-            if ((q[0] + q[1]) % 2 == 0) set(q[0], 1, q[1], s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.NORTH));
+            set(q[0], 0, q[1], s(com.mechanical.village.StorageBarrel.BLOCK.get()));
+            if ((q[0] + q[1]) % 2 == 0) set(q[0], 1, q[1], s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.NORTH));
         }
         set(9, 0, 6, s(Blocks.HAY_BLOCK));
         set(10, 0, 6, s(Blocks.HAY_BLOCK));
@@ -284,16 +284,16 @@ public final class CapitalWarehouse {
         // up in the storeys, sacks and barrels behind the loading doors
         for (int s = 0; s < 2; s++) {
             int y = GROUND + s * STOREY + 1;
-            set(5, y, 1, s(Blocks.BARREL));
+            set(5, y, 1, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
             set(7, y, 2, s(Blocks.HAY_BLOCK));
             set(6, y + 2, 3, s(Blocks.LANTERN).setValue(BlockStateProperties.HANGING, true));
         }
         // on the quay in front: a stack of barrels, a crate of hay, a lantern post
-        set(-3, 0, -3, s(Blocks.BARREL));
-        set(-3, 1, -3, s(Blocks.BARREL));
-        set(-2, 0, -3, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.EAST));
+        set(-3, 0, -3, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
+        set(-3, 1, -3, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
+        set(-2, 0, -3, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.EAST));
         set(-3, 0, -4, s(Blocks.HAY_BLOCK));
-        set(W + 1, 0, -4, s(Blocks.BARREL));
-        set(W + 1, 0, -5, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.NORTH));
+        set(W + 1, 0, -4, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
+        set(W + 1, 0, -5, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.NORTH));
     }
 }

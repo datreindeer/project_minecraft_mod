@@ -376,11 +376,12 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 - **Paradgatans träd** (CapitalParade.tree) står i upphöjda planteringar: kantsten av Noble Dressed Stone 5×5 med slabs i hörnen, jord, mossa och blommor i bädden. Stammen är 6–7 hög, med 3–4 grenar av bark ut i en krona av överlappande klumpar (mörka löv inuti, ljusa utanpå, ojämn kant). Bänkar står vid lyktorna på körbanans sida.
 - **CapitalStreetLife** ställer saker längs kanterna på gator, huvudgator och torg, med ryggen mot husen. Allt räknas fram från planen: plattan ska vara jämn och fri från dörrar (±2), uppfarter, broar, kajer och paraden, och minst 3 block gata ska finnas kvar framför. Husmodellerna (CapitalHouses.empty) ska lämna 4 blocks fri höjd, så att utsprång och takskärmar inte hamnar över sakerna. Typer:
   - lyktstolpe med kedja;
-  - handkärra med noshjul, last och säck;
-  - höskrinda med hjul, sidobräda och skaklar;
+  - handkärra och vagn: riktiga Cart- och Wagon-entiteter (v0.358.0) med last (cargo) och ibland kapell, `fixed` (sparat i TravoisEntity), som inte kan spännas för, lastas, öppnas eller tas bort; skapas av chunken där vagnens mitt står;
   - tunnor och varor;
   - vedskjul med Firewood Pile under snedtak, Rough Log Pile bredvid och huggkubbe;
   - bänk med blomtunna;
   - marknadsstånd (torg) med disk, varor, lykta och randig markis med kappa.
 - Fotomotiv: `ringdistricts` med `life` (en av varje typ) och `parade`.
 - Kvar att göra: fler sorters saker per distrikt (smedja i craft, fiskelådor i harbour, fattigare i slum), brunnar och statyer på torgen.
+
+- Alla tunnor i staden är Storage Barrel (v0.358.0), inte vanilla Barrel (fiskarens arbetsblock). Composter är borttagen ur gatulivet. Smedjan i CapitalKit har fortfarande vanilla-arbetsblock (Blast Furnace, Cauldron, Grindstone, Smithing Table).

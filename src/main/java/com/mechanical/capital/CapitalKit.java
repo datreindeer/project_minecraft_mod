@@ -418,7 +418,7 @@ final class CapitalKit {
             put(cx - 2, 0, 2, s(Blocks.WATER_CAULDRON).setValue(BlockStateProperties.LEVEL_CAULDRON, 3));
             put(cx + 2, 0, 2, Blocks.GRINDSTONE.defaultBlockState().setValue(BlockStateProperties.ATTACH_FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR));
             put(cx - 2, 0, hz - 1, s(Blocks.SMITHING_TABLE));
-            put(cx + 2, 0, hz - 1, s(Blocks.BARREL));
+            put(cx + 2, 0, hz - 1, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
         }
         put(cx, G - 1, 2, lantern());
     }
@@ -572,7 +572,7 @@ final class CapitalKit {
         put(cx, top - 1, zg - 4, stair(stairWood, Direction.SOUTH, true));
         int yb = G + (k.storeys() - 1) * STOREY;
         for (int y = top - 1; y >= yb + 2; y--) put(cx, y, zg - 3, s(Blocks.IRON_CHAIN));
-        put(cx, yb + 1, zg - 3, s(Blocks.BARREL));
+        put(cx, yb + 1, zg - 3, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
         // the loading doors up the front: a column through every storey, framed by posts, its leaves swung out
         int half = w >= 11 ? 1 : 0;
         for (int s = 0; s < k.storeys(); s++) {
@@ -591,7 +591,7 @@ final class CapitalKit {
                 put(cx - half, y, z - 1, leaf(Direction.EAST));
                 if (half > 0) put(cx + half, y, z - 1, leaf(Direction.WEST));
             }
-            put(cx, b + 1, z + 2, s(r.nextBoolean() ? Blocks.BARREL : Blocks.HAY_BLOCK));
+            put(cx, b + 1, z + 2, s(r.nextBoolean() ? com.mechanical.village.StorageBarrel.BLOCK.get() : Blocks.HAY_BLOCK));
         }
     }
 
@@ -650,8 +650,8 @@ final class CapitalKit {
         // goods just inside
         for (int x = 1; x < w - 1; x++)
             if ((x < ox || x >= ox + ow) && r.nextInt(3) > 0) {
-                put(x, 0, 2, s(Blocks.BARREL));
-                if (r.nextBoolean()) put(x, 1, 2, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.NORTH));
+                put(x, 0, 2, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
+                if (r.nextBoolean()) put(x, 1, 2, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.NORTH));
             }
         put(w / 2, G - 1, d / 2, lantern());
     }
@@ -723,8 +723,8 @@ final class CapitalKit {
                         .setValue(TrapDoorBlock.FACING, side > 0 ? Direction.EAST : Direction.WEST));
             }
             case 1 -> {
-                put(x, 0, -1, s(Blocks.BARREL));
-                if (r.nextBoolean()) put(x + side, 0, -1, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.NORTH));
+                put(x, 0, -1, s(com.mechanical.village.StorageBarrel.BLOCK.get()));
+                if (r.nextBoolean()) put(x + side, 0, -1, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.NORTH));
             }
             case 2 -> {
                 put(x, 0, -1, s(Blocks.POTTED_RED_TULIP));
@@ -753,7 +753,7 @@ final class CapitalKit {
             put(x, 2, 0, s(Blocks.AIR));
             put(x, 3, 0, k.stone() ? coping() : beam(Direction.Axis.X));
             put(x, 1, -1, Blocks.SPRUCE_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.BOTTOM).setValue(TrapDoorBlock.FACING, Direction.SOUTH));
-            Block[] goods = {Blocks.POTTED_RED_TULIP, Blocks.BARREL, Blocks.DECORATED_POT, Blocks.POTTED_AZALEA, Blocks.CAKE, Blocks.FLOWER_POT};
+            Block[] goods = {Blocks.POTTED_RED_TULIP, com.mechanical.village.StorageBarrel.BLOCK.get(), Blocks.DECORATED_POT, Blocks.POTTED_AZALEA, Blocks.CAKE, Blocks.FLOWER_POT};
             put(x, 0, 1, s(Blocks.SPRUCE_PLANKS)); // the counter inside along the window, goods on it
             if (r.nextInt(3) > 0) put(x, 1, 1, s(goods[r.nextInt(goods.length)]));
             put(x, G - 1, -1, roofStair(x, G - 1, -1, Direction.SOUTH));

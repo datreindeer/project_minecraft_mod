@@ -99,13 +99,13 @@ final class CapitalPier {
             for (int c = -HEAD_HALF + 1; c <= HEAD_HALF - 1; c++) {
                 if (Math.abs(c) <= 1 || r.nextInt(6) > 0) continue;
                 double q = r.nextDouble();
-                put(t, c, DECK + 1, q < 0.35 ? s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP)
+                put(t, c, DECK + 1, q < 0.35 ? s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP)
                         : q < 0.6 ? s(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN)) : q < 0.8 ? s(Blocks.SPRUCE_SLAB) : s(Blocks.SPRUCE_PLANKS));
             }
         // along the pier, now and then a coil of rope or a barrel by the edge
         for (int t = steps + 2; t < len - HEAD; t++)
             for (int c : new int[] {-HALF + 1, HALF - 1})
-                if (r.nextInt(14) == 0) put(t, c, DECK + 1, r.nextBoolean() ? s(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN)) : s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
+                if (r.nextInt(14) == 0) put(t, c, DECK + 1, r.nextBoolean() ? s(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN)) : s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP));
         // a ladder down to the water off the head's end
         for (int y = -1; y <= DECK; y++) put(len, 0, y, s(Blocks.LADDER).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST));
         put(len - 1, 0, DECK, s(Blocks.SPRUCE_TRAPDOOR).setValue(BlockStateProperties.HALF, Half.TOP));

@@ -341,6 +341,7 @@ public class WagonEntity extends TravoisEntity {
 
     /** {@code horse} goes in beside the lead horse, on the side it stands on now. */
     void setPartner(AbstractHorse horse) {
+        if (fixed && horse != null) return;
         LivingEntity lead = harness();
         if (horse != null && lead != null)
             entityData.set(PARTNER_RIGHT, horse.position().subtract(lead.position()).dot(Vec3.directionFromRotation(0, lead.getYRot() + 90)) > 0);
@@ -653,6 +654,7 @@ public class WagonEntity extends TravoisEntity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        if (fixed) return InteractionResult.CONSUME;
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (caravan) {
             player.sendOverlayMessage(Component.translatable("message.mechanical.cart.caravan"));
@@ -747,6 +749,7 @@ public class WagonEntity extends TravoisEntity {
     /** Punching a module takes it out; punching anywhere else picks the wagon up (everything falls out). */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (fixed) return false;
         if (caravan) {
             if (source.getEntity() instanceof Player player) com.mechanical.people.Caravans.offended(this, player); // its guards notice
             return false;

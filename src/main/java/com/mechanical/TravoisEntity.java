@@ -136,6 +136,7 @@ public class TravoisEntity extends Entity {
     }
 
     protected void setHarness(Entity puller) {
+        if (fixed && puller != null) return;
         entityData.set(HARNESS, puller == null ? -1 : puller.getId());
     }
 
@@ -694,6 +695,7 @@ public class TravoisEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+        if (fixed) return InteractionResult.CONSUME;
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         // hands on a felled log: it goes on the bed if this takes logs; never hitching, loading or picking up
         FelledLogEntity dragged = FelledLogEntity.handled(player);
@@ -964,7 +966,7 @@ public class TravoisEntity extends Entity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        if (!(source.getEntity() instanceof Player player)) return false;
+        if (fixed || !(source.getEntity() instanceof Player player)) return false;
         ejectPassengers();
         dropContents(level);
         if (!player.isCreative()) spawnAtLocation(level, new ItemStack(item()));
@@ -981,12 +983,22 @@ public class TravoisEntity extends Entity {
     protected void readAdditionalSaveData(ValueInput input) {
         entityData.set(CARGO, input.getStringOr("cargo", ""));
         entityData.set(CANOPY, input.getStringOr("canopy", ""));
+        fixed = input.getBooleanOr("fixed", false);
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         if (!entityData.get(CARGO).isEmpty()) output.putString("cargo", entityData.get(CARGO));
         if (!entityData.get(CANOPY).isEmpty()) output.putString("canopy", entityData.get(CANOPY));
+        if (fixed) output.putBoolean("fixed", true);
+    }
+
+    /** Set down for good (the Capital's street life): never hitched, loaded, opened, sat in or picked up. Saved. */
+    protected boolean fixed;
+
+    /** Server, before it is added: makes it {@link #fixed}. */
+    public void fix() {
+        fixed = true;
     }
 
     /** The Travois (or Cart) item: right-click the ground to set it down, poles towards you. */

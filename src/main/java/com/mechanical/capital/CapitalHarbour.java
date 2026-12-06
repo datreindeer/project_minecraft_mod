@@ -241,7 +241,7 @@ final class CapitalHarbour {
                     int tall = 1 + (int) (r * 3); // 1 to 3
                     for (int t = 0; t < tall; t++) {
                         double q = CapitalRelief.hash(x + t * 101, z - (int) (k.seed() >> 8));
-                        BlockState b = q < 0.4 ? s(Blocks.BARREL).setValue(BlockStateProperties.FACING, q < 0.2 ? Direction.UP : Direction.EAST)
+                        BlockState b = q < 0.4 ? s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, q < 0.2 ? Direction.UP : Direction.EAST)
                                 : q < 0.6 ? s(Blocks.HAY_BLOCK) : q < 0.85 ? s(Blocks.SPRUCE_PLANKS) : s(Blocks.STRIPPED_OAK_WOOD);
                         set(level, p.set(centre.getX() + x, y + t, centre.getZ() + z), b);
                     }
@@ -287,7 +287,7 @@ final class CapitalHarbour {
                 .setValue(BlockStateProperties.HORIZONTAL_FACING, d.getOpposite()).setValue(BlockStateProperties.HALF, Half.TOP)});
         blocks.add(new Object[] {d.getStepX() * 2, d.getStepZ() * 2, k.height() - 1, s(Blocks.DARK_OAK_SLAB).setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP)});
         for (int t = 1; t <= 4; t++) blocks.add(new Object[] {d.getStepX() * reach, d.getStepZ() * reach, k.height() - t, s(Blocks.IRON_CHAIN)});
-        blocks.add(new Object[] {d.getStepX() * reach, d.getStepZ() * reach, k.height() - 5, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP)});
+        blocks.add(new Object[] {d.getStepX() * reach, d.getStepZ() * reach, k.height() - 5, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP)});
         Direction side = d.getClockWise();
         blocks.add(new Object[] {side.getStepX(), side.getStepZ(), foot, s(Blocks.STRIPPED_SPRUCE_LOG).setValue(BlockStateProperties.AXIS, side.getAxis())}); // the drum
         for (Object[] b : blocks) {

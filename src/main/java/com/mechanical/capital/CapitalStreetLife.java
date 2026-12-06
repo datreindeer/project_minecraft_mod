@@ -32,7 +32,7 @@ final class CapitalStreetLife {
             STREET = PLAN.kinds.indexOf("street"), MAIN = PLAN.kinds.indexOf("main_street"), SQUARE = PLAN.kinds.indexOf("square");
 
     enum Type {
-        LAMP(1, 1), CART(2, 3), WAGON(4, 3), BARRELS(3, 1), FIREWOOD(5, 2), BENCH(4, 1), STALL(4, 3);
+        LAMP(1, 1), CART(3, 2), WAGON(4, 3), BARRELS(3, 1), FIREWOOD(5, 2), BENCH(4, 1), STALL(4, 3);
 
         /** Footprint along the edge (k up to len, from -2 for shafts, arms and the woodshed's logs) and in from it. */
         final int len, depth;
@@ -189,7 +189,51 @@ final class CapitalStreetLife {
             if (!placed(p)) continue;
             int y = base + PLAN.level(p.x, p.z) + lift(p.x, p.z) + 1; // the first block over the paving
             new Writer(p, put, y).write();
+            if (p.type == Type.CART || p.type == Type.WAGON) { // the vehicle once, by the chunk its middle stands in (the entity is kept there)
+                double[] m = middle(p);
+                int mx = (int) Math.floor(m[0]), mz = (int) Math.floor(m[1]);
+                if (mx >= px0 && mx <= px0 + 15 && mz >= pz0 && mz <= pz0 + 15) vehicle(level, p, centre, y);
+            }
         }
+    }
+
+    private static final String[][] LOADS = {
+            {"minecraft:hay_block", "minecraft:hay_block", "minecraft:barrel", "minecraft:hay_block", "minecraft:wheat", "minecraft:hay_block"},
+            {"minecraft:barrel", "minecraft:barrel", "minecraft:oak_log", "minecraft:barrel", "minecraft:spruce_log", "minecraft:barrel"},
+            {"minecraft:pumpkin", "minecraft:melon", "minecraft:hay_block", "minecraft:pumpkin", "minecraft:carrot", "minecraft:barrel"},
+            {"minecraft:oak_log", "minecraft:spruce_log", "minecraft:oak_log", "minecraft:birch_log", "minecraft:spruce_log", "minecraft:oak_log"}};
+    private static final String[] CANOPIES = {"", "", "woodsman", "foraging", "herbs", "hunting"};
+
+    /**
+     * A real Cart or Wagon of the mod standing in the street, along it, shafts or pole forward (towards -k), laden, now and
+     * then under a tilt; fixed: no one can hitch it, load it, open it or take it away.
+     */
+    private static void vehicle(WorldGenLevel level, Prop p, BlockPos centre, int y) {
+        boolean wagon = p.type == Type.WAGON;
+        Direction a = p.along();
+        double[] m = middle(p);
+        double x = centre.getX() + m[0], z = centre.getZ() + m[1];
+        var type = wagon ? com.mechanical.Carting.WAGON.get() : com.mechanical.Carting.CART.get();
+        com.mechanical.TravoisEntity v = type.create(level.getLevel(), net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+        if (v == null) return;
+        java.util.Random r = new java.util.Random(p.seed ^ 0x5EEDL);
+        v.snapTo(x, y, z, a.getOpposite().toYRot(), 0);
+        String[] load = LOADS[r.nextInt(LOADS.length)];
+        java.util.List<String> cargo = new java.util.ArrayList<>(java.util.Arrays.asList(load)); // six cells on the cart's bed, eight on the wagon's, a second layer on some
+        if (wagon) cargo.addAll(java.util.Arrays.asList(load).subList(0, 4));
+        v.setCargo(cargo);
+        String canopy = CANOPIES[r.nextInt(CANOPIES.length)];
+        if (wagon && !canopy.isEmpty()) v.setCanopy(canopy);
+        v.fix();
+        level.addFreshEntity(v);
+    }
+
+    /** A vehicle's middle in plan blocks (x, z): its footprint's (cells k 0..2 by d 0..1 for the wagon, k 0..1 by d 0 for the cart). */
+    private static double[] middle(Prop p) {
+        boolean wagon = p.type == Type.WAGON;
+        double k = wagon ? 1.5 : 1.0, d = wagon ? 1.0 : 0.5;
+        Direction a = p.along(), in = p.in();
+        return new double[] {p.x + 0.5 + a.getStepX() * (k - 0.5) + in.getStepX() * (d - 0.5), p.z + 0.5 + a.getStepZ() * (k - 0.5) + in.getStepZ() * (d - 0.5)};
     }
 
     private static BlockState s(Block b) {
@@ -228,48 +272,17 @@ final class CapitalStreetLife {
                     at(0, 1, 3, s(Blocks.LANTERN).setValue(BlockStateProperties.HANGING, true));
                     at(0, 0, 4, board(Blocks.DARK_OAK_TRAPDOOR, in).setValue(BlockStateProperties.HALF, Half.TOP)); // the arm's brace
                 }
-                case CART -> { // a hand cart run in nose first: its bed two long with low side boards, the wheels under its back half, handles out on the street
-                    for (int d = 0; d <= 1; d++) at(0, d, 0, bed());
-                    for (int k : new int[] {-1, 1}) {
-                        at(k, 1, 0, board(Blocks.DARK_OAK_TRAPDOOR, k < 0 ? a : a.getOpposite())); // the wheels
-                        at(k, 0, 0, board(Blocks.SPRUCE_TRAPDOOR, k < 0 ? a : a.getOpposite()).setValue(BlockStateProperties.HALF, Half.TOP));
-                    }
-                    at(0, 2, 0, s(Blocks.SPRUCE_FENCE).setValue(net.minecraft.world.level.block.CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(wall), true));
-                    Block[] loads = {Blocks.HAY_BLOCK, Blocks.BARREL, Blocks.PUMPKIN, Blocks.MELON, Blocks.COMPOSTER};
-                    Block b = loads[r.nextInt(loads.length)];
-                    at(0, 0, 1, b == Blocks.BARREL ? s(b).setValue(BlockStateProperties.FACING, Direction.UP) : s(b)); // the load at the front
-                    at(0, 1, 1, s(Blocks.CARPET.pick(r.nextBoolean() ? DyeColor.BROWN : DyeColor.LIGHT_GRAY))); // a sack on the bed behind it
-                    if (r.nextBoolean()) at(-2, 0, 0, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
-                }
-                case WAGON -> { // a hay wagon: three long, two wide, wheels at both ends on the street side, side rails, a pole forward
-                    for (int k = 0; k <= 2; k++)
-                        for (int d = 0; d <= 1; d++) at(k, d, 0, bed());
-                    for (int k : new int[] {0, 2}) at(k, 2, 0, board(Blocks.DARK_OAK_TRAPDOOR, wall));
-                    at(1, 2, 0, board(Blocks.SPRUCE_TRAPDOOR, wall).setValue(BlockStateProperties.HALF, Half.TOP)); // the side board between the wheels
-                    for (int d = 0; d <= 1; d++) {
-                        at(-1, d, 0, s(Blocks.SPRUCE_FENCE).setValue(net.minecraft.world.level.block.CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(a.getOpposite()), true));
-                        at(-2, d, 0, s(Blocks.SPRUCE_FENCE).setValue(net.minecraft.world.level.block.CrossCollisionBlock.PROPERTY_BY_DIRECTION.get(a), true));
-                    }
-                    at(3, 0, 0, board(Blocks.SPRUCE_TRAPDOOR, a.getOpposite()));
-                    at(3, 1, 0, board(Blocks.SPRUCE_TRAPDOOR, a.getOpposite()));
-                    Direction.Axis ax = a.getAxis();
-                    for (int k = 0; k <= 2; k++)
-                        for (int d = 0; d <= 1; d++) {
-                            at(k, d, 1, s(Blocks.HAY_BLOCK).setValue(BlockStateProperties.AXIS, ax));
-                            if (k == 1 || r.nextInt(3) == 0) at(k, d, 2, s(Blocks.HAY_BLOCK).setValue(BlockStateProperties.AXIS, ax));
-                        }
-                    at(1, 0, 3, s(Blocks.CARPET.pick(DyeColor.BROWN)));
-                    at(3, 1, 1, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP)); // the driver's keg behind
+                case CART, WAGON -> { // the vehicle itself (spawned by shape): only the chocks under its wheels here
                 }
                 case BARRELS -> { // goods set out by a door: barrels upright and lying, a sack of meal, a pot, a lantern on top
-                    at(0, 0, 0, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
-                    at(0, 0, 1, r.nextBoolean() ? s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP) : s(Blocks.LANTERN));
+                    at(0, 0, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP));
+                    at(0, 0, 1, r.nextBoolean() ? s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP) : s(Blocks.LANTERN));
                     if (r.nextBoolean()) at(0, 0, 2, s(Blocks.LANTERN));
-                    at(1, 0, 0, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, a));
+                    at(1, 0, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, a));
                     at(1, 0, 1, s(Blocks.SPRUCE_SLAB));
-                    Block[] small = {Blocks.DECORATED_POT, Blocks.COMPOSTER, Blocks.HAY_BLOCK, Blocks.FLOWER_POT};
+                    Block[] small = {Blocks.DECORATED_POT, Blocks.DECORATED_POT, Blocks.HAY_BLOCK, Blocks.FLOWER_POT};
                     at(2, 0, 0, s(small[r.nextInt(small.length)]));
-                    if (r.nextBoolean()) at(-1, 0, 0, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, a.getOpposite()));
+                    if (r.nextBoolean()) at(-1, 0, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, a.getOpposite()));
                 }
                 case FIREWOOD -> { // a woodshed: split firewood under a lean-to on two posts, rough logs piled beside, a chopping block
                     String[] woods = {"oak", "spruce", "birch", "oak"};
@@ -299,7 +312,7 @@ final class CapitalStreetLife {
                     at(-1, 0, 0, board(Blocks.SPRUCE_TRAPDOOR, a));
                     at(2, 0, 0, board(Blocks.SPRUCE_TRAPDOOR, a.getOpposite()));
                     Block[] flowers = {Blocks.POTTED_RED_TULIP, Blocks.POTTED_ALLIUM, Blocks.POTTED_FERN, Blocks.POTTED_AZURE_BLUET, Blocks.POTTED_CORNFLOWER};
-                    at(3, 0, 0, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
+                    at(3, 0, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP));
                     at(3, 0, 1, s(flowers[r.nextInt(flowers.length)]));
                 }
                 case STALL -> { // corner posts, a counter in front with wares on it, goods behind, a striped awning stepping down to a valance
@@ -312,13 +325,13 @@ final class CapitalStreetLife {
                     }
                     Block[] wares = {Blocks.POTTED_RED_TULIP, Blocks.CANDLE, Blocks.FLOWER_POT, Blocks.LANTERN, Blocks.POTTED_FERN, Blocks.CAKE};
                     for (int k = 1; k <= 2; k++) {
-                        at(k, 2, 0, s(Blocks.BARREL).setValue(BlockStateProperties.FACING, Direction.UP));
+                        at(k, 2, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP));
                         at(k, 2, 1, s(wares[r.nextInt(wares.length)]));
                     }
-                    Block[] goods = {Blocks.BARREL, Blocks.HAY_BLOCK, Blocks.PUMPKIN, Blocks.MELON, Blocks.CHEST, Blocks.DECORATED_POT};
+                    Block[] goods = {com.mechanical.village.StorageBarrel.BLOCK.get(), Blocks.HAY_BLOCK, Blocks.PUMPKIN, Blocks.MELON, Blocks.CHEST, Blocks.DECORATED_POT};
                     for (int k = 1; k <= 2; k++) {
                         Block g = goods[r.nextInt(goods.length)];
-                        at(k, 0, 0, g == Blocks.BARREL ? s(g).setValue(BlockStateProperties.FACING, Direction.UP) : g == Blocks.CHEST ? facing(g, in) : s(g));
+                        at(k, 0, 0, g == com.mechanical.village.StorageBarrel.BLOCK.get() ? s(g).setValue(BlockStateProperties.FACING, Direction.UP) : g == Blocks.CHEST ? facing(g, in) : s(g));
                     }
                     at(1, 1, 2, s(Blocks.IRON_CHAIN));
                     at(1, 1, 1, s(Blocks.LANTERN).setValue(BlockStateProperties.HANGING, true));
