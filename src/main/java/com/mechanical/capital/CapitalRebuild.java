@@ -131,6 +131,9 @@ final class CapitalRebuild {
         for (Entity e : level.getEntities((Entity) null, box, e -> (e instanceof CapitalGuard g && g.mode() == 0 || e instanceof TravoisEntity t && t.fixed()) && e.chunkPosition().equals(c)))
             e.discard();
         CapitalPatrols.clear(level, ring.centre(), c); // the walkers, by where they began
+        CapitalWorkerSpawns.clear(level, ring.centre(), c); // the workers, ditto
+        CapitalCourtSpawns.clear(level, ring.centre(), c); // the court and servants, ditto
+        CapitalCommonerSpawns.clear(level, ring.centre(), c); // the common folk, ditto
         ring.generate(level, c);
         if (level.getChunk(c.x(), c.z()) instanceof LevelChunk chunk) chunk.postProcessGeneration(level); // joins the fences and walls it marked
     }

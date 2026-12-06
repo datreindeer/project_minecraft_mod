@@ -427,3 +427,92 @@ Ten kinds (`GuardKind`), all from `scripts/gen_capital_guard.py` (boxes, skins, 
 | general | royal officer | war hammer on the shoulder | bare: cropped grey hair, scar over the left eye (as seen from the front) | model 1.25x (about 2.6 blocks), black plate, huge pauldrons |
 
 Animation (`CapitalGuardModel`, state: kind, mode, slot, phase, clock): each kind has three solved poses (stand, carry, march) of weapon and both arms; the pose is blended by walk speed. Stand: breath, weight shift, head scan, shrug. Patrol: walk-animation stride, weapon carried, free arm swings, head scans. March: fixed 20-tick cadence from the world clock (same for the whole squad), weapon at one angle, head forward, stronger footfall bob.
+
+## Court and servants (behaviour and spawns)
+
+`CapitalCourt` (one entity type + spawn egg per `CourtKind`: king, queen, prince, princess, steward, maid, footman, page; ids `capital_<id>`). Invulnerable placeholders like the guards (only /kill), not pushable, persistent, LookAtPlayer, right-click opens a short `TribeDialog` (`entity.mechanical.capital_<id>.closed`). Synced `mode()`: 0 stands, 1 walks, 2 at work (servant pausing at a workspot), set each tick from what it does.
+
+- **Post or route:** one waypoint = stands at the post (leash 0.6 blocks, teleport back at 8); two or more = loops them (`wp+1 mod n`), pausing at each, lost > 40 blocks or stuck 5 s = set on the waypoint.
+- **Pauses and speed:** King, Queen, Prince: seat 1-3 min, other two waypoints 20-60 s, speed 0.7. Steward: 5-12 s "at work" (inspecting) per waypoint. Maid: 8-20 s at work per workspot. Footman: at attention at the keep door (post). Page: 1-3 s, speed 1.2 (errand runner). Princess: no route, wanders to random points within 8 blocks of her post (near the Queen), pause 2-10 s, speed 0.9.
+- **Spawns:** `CapitalCourtSpawns.SPOTS` (one small table of plan coordinates), set once per chunk by the chunk of the first waypoint (called from `CapitalPatrols.man`); `/capital rebuild` takes them away by origin chunk (`CapitalCourtSpawns.clear`, those standing in unloaded chunks are missed) and sets them again. King (-236,-447) and Queen (-228,-447) before the keep door, Princess (-226,-443), Steward, Prince and three Maids on short courtyard routes, Footmen (-243,-451)/(-221,-451) beside the door guards, two Pages between the inner gate (-190,-380) and the keep.
+- **Not built yet:** the castle is not hand-built, so every coordinate is a guess on the shaped ground and may stand in a wall or air once the castle exists: move the rows in `SPOTS`.
+- Test: `capital_court_kinds` (every kind, harm, size, page moves, maid works).
+
+## Court and servants (looks and animation)
+
+Eight kinds (`CourtKind`), all from `scripts/gen_capital_court.py`: boxes and skins (`CapitalCourtGeometry`, one `LayerDefinition` per kind, texture 128 x 128 declared, `textures/entity/capital/court_<id>.png` at 2 texels a unit), poses and animation tables (`CapitalCourtPoses`), spawn egg textures, items, models and lang. Previews: `python scripts/gen_capital_court.py --preview <dir>` (lineup, five views per kind and pose, faces, walk strips). All kinds share one skeleton: `body` pivots at the hips, `head`, `right_arm`/`left_arm` (with `*_forearm` elbows) are its children, legs are roots, so one animator (`CapitalCourtModel`) drives them; props are parts on a forearm (or the body) that show in the poses that use them.
+
+| Kind | Look | Props per mode (0 stand / 1 walk / 2 work) |
+| --- | --- | --- |
+| king | grey beard, gold crown with gems, ermine mantle, blue robe with ermine hem, brocade doublet, long cape with the emblem, broad build (9 wide) | sceptre in the right hand (planted when standing, carried forward walking), left hand on the belt |
+| queen | blue gown with an ivory brocade underskirt (three swaying tiers), bell cuffs, necklace with pendant, tall diadem, long braid with gold tie | hands folded; walking: left hand holds the skirt, right swings |
+| prince | gold hair, circlet, blue doublet with the emblem, steel pauldron and gorget, short cape from the left shoulder, arming sword at the hip | left hand on the hilt, thumb in belt; walking: hand stays on the hilt |
+| princess (child, 22 units = 1.4 blocks) | big head, pale blue dress with gold sash and bow, three skirt tiers, long braid with blue ribbons, small tiara | doll in the right hand (swings, fidgets, bounces on her toes), left hand on the skirt; walks with a hop |
+| steward | bald with grey side tufts, black-blue tailcoat, white jabot, gold chain of office, ring of keys | staff of office, left hand behind the back; walking: staff carried, chin up, brisk; work: ledger and a pointing hand |
+| maid | grey-blue dress, white apron and collar, cap with ribbon, hair bun | stand: hands clasped on the apron; walk: basket on the left hip; work: sweeping with a broom, both hands on it |
+| footman | powdered wig with side rolls and a queue, blue coat with gold braid, buttons and epaulettes, white hose | stand: at attention; walk: covered silver tray at the chest; work: pours from a jug into a goblet |
+| page (child, 24 units = 1.5 blocks) | auburn hair, floppy blue cap with gold band and feather, blue tunic with the emblem | stand: hands behind the back, shifts feet, looks about; walk: hurries with a rolled scroll; work: holds a candle, the other hand shielding it |
+
+Animation (`CapitalCourtModel`, state: kind, `carry`, `work`, `phase` = entity id): three poses per kind (stand, carry, work). The renderer smooths the weights (`carry` for mode 1, `work` for mode 2, time constant about 7 ticks) so modes never pop; props follow the strongest pose. Hands in each pose were placed by an IK search in the script (hands close on belts, hilts, shafts, trays and the broom). On top: per-pose idle / work oscillations (breath, sway, sweep, pour, fidget, head scan), the walk from `walkAnimationPos/Speed` (leg swing, free arm swing, footfall dip, hop for the princess, children step faster), a clamped head turn to a nearby player and a slow idle scan, and swaying cloth driven by walk speed and `ageInTicks` (king's cape and robe panels that follow the legs, queen's and princess's skirt tiers and braids, coat tails, keys, the prince's cape and tail, the page's tunic). The phase from the entity id keeps neighbours out of step. Children and adults share the formulas; a child is only a smaller geometry.
+
+Hitboxes: adults 0.7 x 2.0 as the guards (the king's crown stands above 2.05 and is cosmetic); the princess model is 1.375 blocks tall and the page 1.5, so 0.5 x 1.4 / 0.5 x 1.5 (eye height about 1.2 / 1.3) fit them better than a shared child box. Shadow radius 0.45 adults, 0.3 children.
+
+## Workers (CapitalWorker)
+
+People with jobs doing visible work, in the right place: 26 jobs, each in a male and a female build, five skins per job and gender (130 per gender, 260 in all) that differ in face, hair (style and colour), skin tone, age (lines, grey), beard or moustache, freckles, glasses, hat or none, and the colours of shirt, trousers or skirt, apron and hat. One entity class `capital/CapitalWorker` (PathfinderMob), type `capital_worker`, spawn egg `capital_worker_spawn_egg` (random job, gender and skin). Hitbox 0.6 x 1.85. Synced `variant` = job (bits 0-7) | gender (bit 8) | skin (bits 9+); synced `mode` 0 break, 1 walking with the tools carried, 2 at work. Placeholders like the guards: only /kill harms them, nobody pushes them, they never despawn.
+
+Jobs (`capital/WorkerJob`, the order is the generator's): blacksmith, baker, butcher, fisher, docker, shipwright, stonemason, tailor, seller (market), innkeeper, scribe, apothecary, farmer, water carrier, street sweeper, lamplighter, town crier, carter, and the castle's and gardens' caretaker, cleaner (mop), cook, stable hand, gardener (four tasks), laundress, candle keeper, woodcutter. Each has its own clothing (leather or flour apron, rolled sleeves, hood, oilskin, toque, straw hat, plumed hat...), tools as boxes on the hands (hammer and tongs with a hot iron, cleaver and block, saw and plank, mallet and chisel on a stone, needle and cloth, quill and ledger, pestle and mortar, hoe, yoke with two buckets, broom, lamp pole, bell and scroll, whip and reins, ring of keys, mop and bucket, spoon and pot, pitchfork, spade / rake / shears / watering can, trough and linen, snuffer and candle, axe and logs...), a work loop, a walking pose and a break.
+
+Model and animation (`scripts/gen_capital_workers.py` writes `CapitalWorkerGeometry`, `CapitalWorkerPoses`, the skins and the egg; `CapitalWorkerModel` plays it, `CapitalWorkerClient` registers 52 layers and one renderer that picks the model by job and gender and the skin by the variant): the body leans from the hips; every arm has an upper arm and a forearm so the elbows bend; tools sit on a `tool_r` / `tool_l` part at the hand whose rotation is either "up" (the tool stands in body space tilted by a given pitch and roll whatever the forearm does: hammers, brooms, hoes) or "arm" (follows the forearm: tongs, saw, peel); a belly part `aux` carries what is held in front (crate, net, block, book, pot, trough, yoke on the shoulders). Key frames (duration, both arms' joints, lean, bob, head, tools, aux) are authored as hand targets and solved by a two-bone IK in the script, so the hands close on the work (anvil, dough, page, mortar). Mode 2 plays the work loop (hammer strikes with body bob, kneading, sawing back and forth, chiselling, sweeping, stirring, writing, grinding, hoeing, hawking wares, ringing the bell...), mode 0 a break (wipe the brow, stretch, hand on the hip, look about), mode 1 one carry pose plus a stride. Gardener and woodcutter change tool set per frame (`task`: spade, rake, shears, watering can; chopping block or logs in the arms).
+
+Behaviour: a worker with one stop works 30-90 s at its post facing it, takes a 5-15 s break, works again; with two or more stops it walks them in a loop (docker between a store and the quay, water carrier and sweeper along a street, lamplighter between two lamp posts, caretaker, candle keeper and woodcutter through the castle) and works and breaks at each. One moved off a stop walks back (teleports from 8 blocks). Right-click: halts, a short line (`entity.mechanical.capital_worker.<job>.line.a` / `.b`, the Capital is closed for now).
+
+Spawns (`CapitalWorkerSpawns`, called from `CapitalRing` next to `CapitalPatrols.man`, `/capital rebuild` takes them away and sets them again): each spot is found once from the plan (the table at the top of the class), then the chunk that holds its first stop sets it as it is generated, checking the real blocks (solid under, two free above, no fluid), at most 6 to a chunk.
+
+| job | where | how many | workspot |
+| --- | --- | --- | --- |
+| blacksmith | houses with a smithy front (craft, east, ...) | every one | the Anvil found in the house model, one step out of the forge's mouth, facing it |
+| seller | market stalls on squares and main streets | 2 of 3 | behind the counter, facing the street |
+| carter | beside carts and wagons | 1 of 3 | street side of the vehicle, facing it |
+| lamplighter | streets | 6 pairs | walks between two lamp posts 14-50 blocks apart on one straight street |
+| baker, butcher, tailor | common, craft, east, noble | 3 each | the step before a shop-front house's door |
+| innkeeper | common | 4 | the step before a door |
+| scribe, apothecary | scholar, magic | 3 each | the step before a door |
+| fisher, shipwright | harbour | 6, 3 | the working quay's edge, facing the water |
+| docker | port | 5 | from a store's door to the quay edge and back |
+| stonemason | craft, east, outside | 4 | street cell beside a house wall, facing it |
+| water carrier | common, slum | 4 | a 12-24 block street run |
+| sweeper | common, noble, east | 5 (+2 in the castle) | a 10-18 block street run |
+| crier | common squares | 2 | a square |
+| farmer | outside the wall | 4 | grass or ground |
+| gardener | beside greens in noble and common, castle gardens | 3 + 3 + 4 | street cell facing the green; castle (fixed) |
+| castle staff | castle district, fixed plan coordinates (guesses on the shaped ground until the castle is built, clear of `CapitalCourtSpawns` and the guards' posts) | caretaker 2, cleaner 2, cook 2, stable hand 2, laundress 1, candle keeper 1, woodcutter 1 | courtyard, kitchens (west), stables (east), gardens |
+
+Known limits: the bodies are Minecraft-rigid (no knees, no fingers); props are boxes; work needs no block in the world (the block, trough or pot is carried at the belly), so a worker standing in the open still reads as busy; transitions between modes are not blended; castle spots are guesses; no horse brushing or washing line yet.
+
+## Common folk
+
+`CapitalCommoner` (one entity type `capital_commoner`, spawn egg `capital_commoner_spawn_egg`): the Capital's ordinary people without a trade: men, women, boys and girls. Script `scripts/gen_capital_commoners.py` (one script, fixed seeds; `--preview <dir>` writes the crowd montage, sheets, close-ups and idle/walk strips) writes `CapitalCommonerGeometry` (client), `CapitalCommonerLook` (tables both sides share) and `textures/entity/capital/commoner/<group>_<n>.png`.
+
+- **Variant (synced int):** group (2 bits: man, woman, boy, girl) | skin 0..35 (6 bits) | build 0..7 | idle pose 0..7 | gait 0..3. Skin = wealth tier x 12 + n: tier 0 poor (grey, patched, ragged hems, bare feet or wrappings, dirt), 1 common (plain wool and linen, belts, a few patches), 2 well-off (velvet colours, gold or Capital blue only as small trim, furred collars, ruffs, chains, circlets). n 0..7 plain, 8..9 weathered (tanned, wool caps, sou'westers, oilskin, striped knit: the harbour), 10..11 elders for men and women (grey or white hair, wrinkles, stoop, slow gait; the children's are plain). 36 skins per group, 144 distinct 256x128 PNGs (about 5 KB each, 128 colours).
+- **Looks per skin:** skin tone, eyes, brows, nose, mouth, cheeks, freckles, wrinkles, moles; hair style and colour (strands, crown parting, greying), beards and moustaches for men (stubble, full, goatee, moustaches, mutton chops), headwear (flat cap, wool cap, felt, straw, beret, sou'wester, kerchief, bonnet, circlet, veil), buns, braids, pigtails, long hair; tunic, smock, jersey, oilskin, vest, jerkin, coat, doublet, dress, bodice, gown; belt, pouch, shawl, scarf, patches, shoes, boots, wrappings or bare feet.
+- **Expressions:** own face painter (not the guards'): per skin smile, pleasant, neutral, grin (teeth), smirk, curious (one brow up) or, for some men and elders, stern; level brows with a clear skin row above the eye, an eye highlight pixel, mouth corners level or lifted, children mostly grinning or cheeky. Nobody is painted sad.
+- **Build:** 8 (height, width) scales, adults 0.94..1.06 high; hitbox 0.6 x 1.85 (children 0.5 x 1.22) from the variant (`getDefaultDimensions`), the renderer scales the model to match. A woman is 4.5 % shorter at the same build. One model layer holds the four body sets (children have a big head on a short body, girls and women a two-part skirt that swings).
+- **Idle:** one of 8 poses per variant (adults: arms at the sides, crossed, behind the back, hands on hips, scratching the head now and then, hand to the chin, hands clasped, one hand on the hip; children: behind the back, swaying, hugging themselves, hips, scratching, clasped, arms up, sides), a breath, a weight shift and the head looking about; when a player is near the head follows (clamped), elders and children do not follow with their eyes only (no eye movement in the model).
+- **Gait:** brisk, slouched, slow (elders) or bouncy (children), a stride frequency and phase per person, arm swing, bob and lean per gait.
+- **Behaviour (server, `CapitalCommoner`):** invulnerable placeholders (only /kill), not pushed, persistent, no monster targets them. Standing 4-18 s (children 2-7 s), then a stroll to an open-air street block within 12 blocks of home (never under a roof or awning, never water, closed doors avoided) and standing again; grown-ups sometimes start a chat with a neighbour (two blocks apart, facing each other, 25-70 s, speaker gestures and the listener nods); elders sometimes sit; children run about within 5 blocks of home, spin or sit. Navigation re-targets only when a stand ends (every few seconds); a lost one (over 40 blocks) is set back at home.
+- **Spawns (`CapitalCommonerSpawns`, called from `CapitalPatrols.man`):** each chunk once as it is generated, seeded by the chunk, so the same in every world. Candidate cells are level street, main street and square paving (no stair or way beside it, not the parade), 3 blocks from doors, 14 from gates, no water around. Per chunk: the district's number x the chunk's street share (cells / 60, at most 1.5), at most 5, 5 blocks apart. About 18 % are a talking pair, 14 % children playing in twos or threes.
+
+| District | per chunk | poor / common / well-off |
+| --- | --- | --- |
+| common | 2.4 | 15 / 65 / 20 |
+| east | 3.0 | 20 / 60 / 20 |
+| harbour | 2.2 (half of them weathered) | 35 / 55 / 10 |
+| slum | 2.4 | 75 / 25 / 0 |
+| craft | 1.8 | 10 / 65 / 25 |
+| scholar | 1.0 | 5 / 45 / 50 |
+| noble | 0.5 | 0 / 15 / 85 |
+| castle | 0.2 | 0 / 10 / 90 |
+| magic | 0.5 | 5 / 35 / 60 |
+
+`/capital rebuild` takes them away by the chunk they began in (`CapitalCommonerSpawns.clear`, within 20 blocks of the chunk; those standing in unloaded chunks are missed) and sets them again. Test: `capital_commoners` (`CapitalCommonerTest`: every group, harm, children smaller, ranges of random variants, stay near home).

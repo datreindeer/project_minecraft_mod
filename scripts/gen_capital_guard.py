@@ -41,6 +41,7 @@ CRIMSON = [(60, 8, 14), (98, 16, 24), (140, 26, 34), (176, 44, 48), (206, 80, 74
 LEATHER = [(34, 22, 16), (52, 34, 24), (74, 50, 34), (96, 68, 46)]
 BLADE = [(96, 102, 116), (138, 146, 160), (178, 186, 198), (214, 220, 230), (240, 244, 248)]
 IVORY = [(120, 116, 108), (160, 156, 146), (200, 196, 184), (228, 224, 212), (246, 242, 232)]
+FUR_DARK = [(34, 34, 40), (58, 58, 66), (86, 86, 96), (118, 118, 130), (150, 150, 162)]
 FUR = [(132, 134, 146), (172, 174, 186), (206, 208, 218), (232, 234, 242), (250, 251, 255)]
 WOOD = [(36, 24, 14), (58, 40, 24), (86, 60, 36), (114, 82, 50)]
 GAMB = [(58, 44, 32), (86, 66, 46), (116, 92, 64), (148, 120, 84)]
@@ -86,7 +87,7 @@ def stamp(x, y, scale=1):
 
 def lk(**kw):
     base = dict(skin=SKIN, tone=0.58, hair=HAIR_BROWN, hair2=HAIR_GREY, grey=0.0, fringe=3, ragged=1, sb=7, side=6, back=10, beard=None,
-                stache=False, brow="normal", iris=(84, 108, 150), scar=False, stubble=False, lines=False)
+                stache=False, brow="normal", iris=(84, 108, 150), scar=False, stubble=False, lines=False, mouth="level")
     base.update(kw)
     return base
 
@@ -94,7 +95,7 @@ def lk(**kw):
 def style(**kw):
     base = dict(plate=STEEL, trim=PEWTER, gold_edge=False, tab=BLUE, tab_edge=0.45, scale=1.0, head="guard", gamb=False, cloak=None,
                 mantle=False, tassets=False, sash=False, mail=False, look=None, gold_w=False, back_shield=False, buckler=0,
-                quiver=False, fur=False, big_pauldron=False)
+                quiver=False, fur=False, furc=FUR, big_pauldron=False)
     base.update(kw)
     return NS(**base)
 
@@ -106,22 +107,22 @@ STYLES = {
     "halberdier": style(head="sallet", look=lk(tone=0.62, hair=HAIR_DARK, back=12, side=3, sb=4, fringe=2, stubble=True)),
     "crossbowman": style(head="brim", gamb=True, quiver=True, look=lk(tone=0.66, hair=HAIR_GOLD, back=12, side=5, sb=6, fringe=3)),
     "sergeant": style(head="bare", trim=GOLD, gold_edge=True, mail=True, sash=True, buckler=3.5, gold_w=True,
-                      look=lk(tone=0.52, hair=HAIR_BROWN, beard=None, stache=True, back=9, side=6, sb=8, iris=(92, 62, 36))),
+                      look=lk(tone=0.52, hair=HAIR_BROWN, beard=None, stache=True, back=9, side=6, sb=8, iris=(92, 62, 36), mouth="grin")),
     "captain": style(head="bare", trim=GOLD, gold_edge=True, mantle=True, gold_w=True, cloak=CAPE_BLUE,
                      look=lk(tone=0.55, hair=HAIR_DARK, hair2=HAIR_GREY, grey=0.42, beard="short", stache=True, back=9, side=6, sb=9,
-                             brow="heavy", iris=(96, 112, 120))),
+                             brow="heavy", iris=(96, 112, 120), mouth="firm")),
     "royal_guard": style(head="royal_guard", plate=GILT, trim=GOLD, gold_edge=True, tab=IVORY, tab_edge=0.6, tassets=True, gold_w=True,
                          cloak=NS(outer=BLUE, lining=IVORY, trim=GOLD, fur=False, emblem=True, long=False)),
     "royal_shield": style(head="royal_shield", plate=GILT, trim=GOLD, gold_edge=True, tab=IVORY, tab_edge=0.6, tassets=True, gold_w=True),
     "royal_champion": style(head="bare", plate=GILT, trim=GOLD, gold_edge=True, tab=IVORY, tab_edge=0.6, tassets=True, gold_w=True,
                             mantle=True, fur=True, cloak=NS(outer=IVORY, lining=BLUE, trim=FUR, fur=True, emblem=True, long=True),
                             look=lk(tone=0.74, hair=HAIR_GOLD, hair2=HAIR_GREY, grey=0.0, fringe=3, back=16, side=8, sb=12,
-                                    iris=(70, 118, 190), long=True, circlet=True)),
-    "general": style(head="bare", plate=DARK, trim=GOLD, gold_edge=True, tab=BLUE, tab_edge=0.55, scale=1.25, mantle=True, gold_w=True,
+                                    iris=(70, 118, 190), long=True, circlet=True, mouth="serene")),
+    "general": style(head="bare", plate=DARK, trim=GOLD, gold_edge=True, tab=BLUE, tab_edge=0.55, scale=1.25, mantle=True, gold_w=True, fur=True, furc=FUR_DARK,
                      tassets=True, big_pauldron=True,
                      cloak=NS(outer=CLOTH, lining=BLUE, trim=GOLD, fur=False, emblem=True, long=True),
                      look=lk(tone=0.46, hair=HAIR_DARK, hair2=HAIR_GREY, grey=0.5, fringe=2, back=6, side=4, sb=6, beard=None,
-                             stubble=True, brow="heavy", scar=True, lines=True, iris=(88, 100, 112))),
+                             stubble=True, brow="heavy", scar=True, lines=True, iris=(88, 100, 112), mouth="smirk")),
 }
 KINDS = re.findall(r'\b[A-Z_]+\("(\w+)"', (ROOT / "src/main/java/com/mechanical/capital/GuardKind.java").read_text())
 assert KINDS == list(STYLES), KINDS
@@ -135,14 +136,17 @@ def camel(i):
 # ---------------------------------------------------------------------------------------------- the painter
 
 def hair_px(q, L, base=0.7):
+    """Hair in downward strands one or two texels wide: each strand its own tone, a lighter streak sliding down it, darker at the root."""
     r = L["hair"]
-    stripe = (q.i * 5 + q.j // 3 * 3) % 7
-    v = base + (0.18 if stripe in (0, 1) else -0.12 if stripe in (3, 4) else 0.0)
+    i, j = q.i, q.j
+    strand = [0.0, 0.09, -0.06, 0.12, -0.1, 0.05, -0.12][((i // 2) * 3 + i // 6) % 7]
+    streak = 0.1 if (j // 2 + i) % 11 == 0 else 0.0
+    v = base + strand + streak
     if q.face == "top":
-        v += 0.08
+        v = base + 0.1 + strand * 0.8 + (-0.2 if i == q.fw // 2 else 0.0)  # strands run front to back; a parting down the middle
     elif q.face == "bottom":
         v -= 0.25
-    if L["grey"] and (q.i * 3 + (q.j // 3) * 5) % 10 < L["grey"] * 10:
+    if L["grey"] and ((i // 2) * 7 + i // 5 + (j // 7) * 3) % 10 < L["grey"] * 10:
         return at(L["hair2"], v)
     return at(r, v)
 
@@ -153,12 +157,17 @@ def face_px(q, L):
     i, j, fc = q.i, q.j, q.face
 
     def skin(d=0.0):
-        return at(SK, t + d)
+        f = max(0.0, min(1.0, t + d)) * (len(SK) - 1)  # continuous: soft shading, no banding blotches
+        k = min(len(SK) - 2, int(f))
+        return lerp(SK[k], SK[k + 1], f - k)
 
     if fc == "top":
         return hair_px(q, L, 0.75)
     if fc == "bottom":
         return skin(-0.3)
+    if fc != "front" and fc != "top" and fc != "bottom":
+        j = max(0, q.j - (q.fh - 16) // 2)
+        q = NS(**{**vars(q), "j": j})
     if fc == "back":
         return hair_px(q, L, 0.55 + 0.2 * (1 - j / 16)) if j < L["back"] else skin(-0.25)
     if fc in ("left", "right"):
@@ -172,52 +181,155 @@ def face_px(q, L):
         if 8 <= j <= 11 and -0.5 <= z <= 1.5:
             return skin(-0.32 if (j in (8, 11) or z < -0.25) else -0.18)  # the ear
         return skin(-0.08)
-    # the front
+    # the front, painted on a 16 x 16 grid whatever the head's size
+    i, j = q.i - (q.fw - 16) // 2, q.j - (q.fh - 16) // 2  # a bigger head (the General) keeps the face's own scale, with a margin
+    hq0 = NS(i=q.i, j=q.j, face="front")
+    if j < 0 or (i < 0 or i > 15) and j < L["sb"] + (q.fh - 16) // 2:
+        return hair_px(hq0, L, 0.72)
+    i, j = max(0, min(15, i)), max(0, min(15, j))
     fr = L["fringe"] + (L["ragged"] if i % 3 == 0 else 0)
     if j < fr or ((i in (0, 1, 14, 15)) and j < L["sb"]):
-        return hair_px(q, L, 0.72 - 0.04 * j)
-    px = None
+        return hair_px(NS(i=i, j=j, face="front"), L, 0.72 - 0.04 * j)
+    hq = NS(i=i, j=j, face="front")
     heavy = L["brow"] == "heavy"
+    scar = L["scar"]
+    # the scar: a pale diagonal from the forehead across the left brow and eye to the cheek, with raised pink edges
+    on_scar = None
+    if scar and 3 <= j <= 12:
+        ci = 6.7 - (j - 3) * 0.52
+        d = i + 0.5 - ci
+        on_scar = 0 if abs(d) < 0.55 else (-1 if -1.5 < d < 0 else 1 if 0 < d < 1.5 else None)
+        if on_scar not in (0,) and not (4 <= j <= 11):
+            on_scar = None
+    px = None
     eye_l, eye_r = 3 <= i <= 5, 10 <= i <= 12
-    if j == 5 and (3 <= i <= 6 or 9 <= i <= 12):
-        px = at(L["hair"], 0.3)
-    elif j == 6 and heavy and (i in (4, 5, 6, 9, 10, 11)):
-        px = at(L["hair"], 0.25)
-    elif j == 6 and not heavy and (i in (3, 4, 11, 12)):
+    # jaw and cheek structure first, so features lie on top of it
+    base = t + 0.12 * (0.5 - j / 16)
+    if i in (0, 15) and j >= 8:
+        base -= 0.1
+    if i in (1, 14) and j >= 12:
+        base -= 0.08
+    if j >= 14:
+        base -= 0.1 + (0.06 if j == 15 else 0)  # the chin turning under
+    if (j in (9, 10)) and (i in (2, 3, 12, 13)):
+        base += 0.07  # cheekbones
+    if j in (9, 10) and i in (4, 11):
+        base -= 0.05
+    if j == 11 and i in (3, 12):
+        base -= 0.07  # the hollow under the bone
+    px = skin(base - t)
+    # brows: level and clear of the eyes, a skin row between (the General's far brow is cocked a little higher)
+    brow_c = at(L["hair"], 0.28 if heavy else 0.4)
+    if heavy:
+        if j == 5 and (2 <= i <= 6 or 9 <= i <= 13):
+            px = brow_c
+        if scar and j == 4 and 10 <= i <= 12:
+            px = brow_c  # the raised brow
+        if scar and j == 5 and 10 <= i <= 12:
+            px = skin(base - t)
+    else:
+        if j == 5 and (3 <= i <= 6 or 9 <= i <= 12):
+            px = brow_c
+    if j == 6 and (eye_l or eye_r):
+        px = skin(base - t + 0.04)  # a clear lid row
+    # eyes: two rows. row 7: lash line over white + iris; row 8: white, iris, pupil. k: 0 outer corner .. 2 inner corner
+    if (eye_l or eye_r) and j in (7, 8):
+        k = i - 3 if eye_l else 12 - i
+        iris = L["iris"]
+        ir_d = tuple(int(c * 0.55) for c in iris)
+        if j == 7:
+            px = [skin(-0.38), tuple(int(c * 0.8) for c in iris), skin(-0.38)][k] if k != 0 else (206, 204, 206)
+            px = (46, 34, 36) if k == 2 and False else px
+            if k == 0:
+                px = (214, 212, 214)
+            elif k == 1:
+                px = ir_d
+            else:
+                px = iris
+        else:
+            px = [(238, 238, 242), (12, 10, 14), iris][k]
+            if k == 2:
+                px = (226, 224, 230)
+        if j == 7 and k == 1:
+            px = (244, 246, 255)  # the catchlight
+    if (eye_l or eye_r) and j == 9:
+        px = skin(-0.2 + (0.0 if i in (3, 12) else -0.05))  # the bag under the eye
+    if j == 9 and i in (7, 8):
+        px = skin(0.2 if i == 7 else 0.06)  # the nose bridge catching light
+    if j == 10 and i in (6, 9):
         px = skin(-0.2)
-    elif j == 7 and (eye_l or eye_r):
-        px = skin(-0.34)  # the lid
-    elif j == 8 and (eye_l or eye_r):
-        k = i - 3 if eye_l else 12 - i  # 0 outer corner .. 2 inner corner
-        px = (236, 236, 240) if k == 0 else L["iris"] if k == 1 else (14, 12, 16)
-    elif j == 9 and i in (7, 8):
-        px = skin(0.14)
-    elif j == 10 and i in (6, 9):
-        px = skin(-0.1)
-    elif j == 10 and i in (7, 8):
-        px = skin(-0.26)  # under the nose
-    if px is None and L["stache"] and ((j == 10 and 5 <= i <= 10 and i not in (7, 8)) or (j == 11 and 4 <= i <= 11)):
-        px = hair_px(q, L, 0.5 if j == 11 else 0.6)
-    if px is None and j == 12 and 6 <= i <= 9:
-        px = (112, 54, 52) if L["beard"] or True else None
-    if px is None and j == 13 and i in (7, 8) and not L["beard"]:
-        px = skin(-0.12)  # the lower lip's shadow
-    if px is None and L["beard"] and ((j >= 10 and (i <= 3 or i >= 12)) or j >= 13 or (j == 12 and (i <= 5 or i >= 10)) or (j == 11 and (i <= 3 or i >= 12))):
-        px = hair_px(q, L, 0.55)
-    if px is None and L["stubble"] and j >= 11 and (i * 5 + j * 3) % 7 == 0:
-        px = lerp(skin(), at(L["hair"], 0.4), 0.22)
-    if px is None and L["lines"]:
-        if (j in (10, 11) and i in (5, 10)) or (j == 3 and 3 <= i <= 12 and i % 2 == 0):
+    if j == 10 and i in (7, 8):
+        px = skin(0.1 if i == 7 else -0.04)
+    if j == 11 and i in (7, 8):
+        px = skin(-0.3)  # under the nose
+    if j == 10 and i in (6, 9) or (j == 11 and i in (6, 9) and False):
+        px = skin(-0.24)
+    if L["stache"] and ((j == 11 and 5 <= i <= 10 and i not in (7, 8)) or (j == 12 and 4 <= i <= 11 and i not in (7, 8))):
+        px = hair_px(hq, L, 0.55 if j == 12 else 0.65)
+    if L["stache"] and j == 11 and i in (7, 8):
+        px = hair_px(hq, L, 0.45)
+    # the mouth: stern, never sad; the mood sets the corners
+    mood = L["mouth"]
+    mc, ms = (122, 56, 54), (150, 84, 78)
+    if j == 13 and 6 <= i <= 9:
+        px = mc if i in (7, 8) else ms
+    if mood == "firm":
+        if j == 13 and 5 <= i <= 10:
+            px = mc if i in (7, 8) else (136, 70, 66)  # a calm straight line
+    elif mood == "grin":  # a confident half-grin on one side
+        if j == 13 and i in (10, 11):
+            px = ms
+        if j == 12 and i == 12:
+            px = skin(-0.3)
+        if j == 13 and i == 5:
+            px = skin(-0.12)
+    elif mood == "smirk":  # a thin dry smirk on the scarred side
+        if j == 13 and i == 5:
+            px = ms
+        if j == 12 and i == 4:
+            px = skin(-0.3)
+        if j == 13 and i == 10:
+            px = skin(-0.1)
+    elif mood == "serene":
+        if j == 13 and i in (5, 10):
+            px = ms
+        if j == 12 and i in (4, 11):
             px = skin(-0.2)
-    if L["scar"]:  # the General's scar: across his left eye as seen from the front, the eye under it dull
-        if j == 8 and eye_l:
-            px = (196, 204, 212) if i == 3 else (178, 190, 206) if i == 4 else (122, 128, 140)
-        scar = {3: 6, 4: 6, 5: 5, 6: 5, 7: 5, 8: 4, 9: 4, 10: 4, 11: 3}
-        if scar.get(j) == i:
-            px = (238, 214, 200)
-        elif scar.get(j) is not None and abs(scar[j] - i) == 1 and j in range(5, 10):
-            px = (150, 92, 84) if i > scar[j] else (200, 156, 140)  # the raised edges
-    return px if px is not None else skin(0.12 * (0.5 - j / 16))
+    else:
+        if j == 13 and i in (5, 10):
+            px = skin(-0.12)
+    if j == 14 and i in (7, 8) and not L["beard"] and mood != "firm":
+        px = skin(0.06)  # the lower lip's light
+    if j == 15 and i in (6, 7, 8, 9) and not L["beard"]:
+        px = skin(-0.24)  # chin shadow
+    if L["beard"] and ((j >= 11 and (i <= 3 or i >= 12)) or j >= 14 or (j == 13 and (i <= 4 or i >= 11)) or (j == 12 and (i <= 3 or i >= 12))):
+        px = hair_px(hq, L, 0.55 + (0.08 if j % 2 else 0))
+    if L["beard"] and j == 14 and 4 <= i <= 11:
+        px = hair_px(hq, L, 0.5)
+    if L["stubble"] and j >= 11 and (i * 5 + j * 3) % 11 in (0, 4) and i not in (7, 8) and not (j == 13 and 5 <= i <= 10):
+        px = lerp(px, at(L["hair"], 0.35), 0.22)
+    if L["lines"]:
+        if (j in (10, 11) and i in (4, 11)) or (j == 4 and 3 <= i <= 12 and i % 2 == 1) or (j in (9, 10) and i in (5, 10) and False):
+            px = skin(-0.24)
+        if j == 12 and i in (2, 13):
+            px = skin(-0.2)
+    if scar:  # the clouded eye under the scar and the scar itself, over everything else
+        if eye_l and j in (7, 8):
+            px = (150, 162, 176) if j == 7 else (176, 186, 198) if i != 4 else (128, 140, 156)
+            if j == 7 and i == 3:
+                px = (206, 208, 214)
+        if on_scar == 0:
+            px = (240, 214, 202) if (j + i) % 3 else (222, 190, 182)
+        elif on_scar == -1:
+            px = (176, 98, 92) if j in range(5, 11) else px
+        elif on_scar == 1:
+            px = (196, 124, 112) if j in range(5, 11) else px
+        if j in (7, 8) and on_scar == 0 and eye_l:
+            px = (250, 226, 214)
+    return px
+
+
+FINE = [None]  # the texel being painted before it is coarsened (for rivets and scuffs)
 
 
 def painter(st):
@@ -225,8 +337,19 @@ def painter(st):
     gold_w = st.gold_w
 
     def plate(q, lames=0, rivets=True):
-        """A steel plate: light along the face's top edge, a dark lower edge, lame lines every `lames` rows."""
+        """A steel plate: light along the face's top edge, a dark lower edge, lame lines every `lames` rows, rivets under the top edge, a few scuffs."""
         f = light(q)
+        fi = FINE[0]
+        if fi is not None and q.face in ("front", "back", "left", "right") and not st.gamb:
+            if rivets and q.j == 1 and q.fw >= 5 and q.fh >= 3 and fi.j % 2 == 0 and fi.i % 4 == 1 and q.i % 2 == 0:
+                return at(trim if st.gold_edge else P, 0.95)  # a rivet
+            if q.fh >= 3 and q.j > 1 and q.j < q.fh - 1:
+                hh = h(fi.i, fi.j, 21)
+                if hh > 0.982:
+                    return at(P, f * 0.95 + 0.32)  # a bright scratch
+                if hh < 0.012:
+                    return at(P, f * 0.3)  # a dent
+
         top_edge, low_edge = q.j == 0, q.j == q.fh - 1
         side_edge = q.i == 0 or q.i == q.fw - 1
         if q.face in ("top", "bottom"):
@@ -288,9 +411,31 @@ def painter(st):
             return at(trimr, 0.5)
         return at(cl.outer, q.i % 2 * 0.1 + light(q) * 0.5)
 
+    def bev(q):
+        """An edge bevel as a tone shift: lit on the top and left edges of a side face, dark on the bottom and right."""
+        if q.face in ("top", "bottom"):
+            return 0.12 if (q.i in (0, q.fw - 1) or q.j in (0, q.fh - 1)) else 0.0
+        return (0.2 if q.j == 0 or q.i == 0 else 0.0) - (0.14 if q.j == q.fh - 1 or q.i == q.fw - 1 else 0.0)
+
+    def forged(q, seed, lo=0.2, span=0.42):
+        """Forged steel: tone from the light, hammered variation in patches, pits and scratches picked tones, bevelled edges."""
+        f = light(q)
+        v = lo + f * span + (h(q.i // 2, q.j // 2, seed) - 0.5) * 0.14 + bev(q)
+        hh = h(q.i, q.j, seed + 1)
+        if hh > 0.965:
+            v -= 0.16  # a pit
+        elif hh < 0.02:
+            v += 0.2  # a bright nick
+        if (q.i * 3 + q.j) % 11 == 0 and h(q.j, q.i // 5, seed + 2) > 0.8:
+            v += 0.15  # a scratch
+        return at(STEEL, v)
+
+    TOWER = ("X.X.X", "XXXXX", ".XXX.", ".X.X.", ".XXX.", ".XXX.", "XXXXX")
+
     def colour(mat, q):
         f = light(q)
-        if mat not in ("tabard", "shield", "cape", "face", "hair", "mail", "quilt", "skin", "buckler", "tower", "horsehair", "sash", "pennon") \
+        FINE[0] = q
+        if mat not in ("tabard", "shield", "cape", "face", "hair", "mail", "quilt", "skin", "buckler", "tower", "horsehair", "sash", "sash_tail", "knot", "pennon", "blade") \
                 and not mat.startswith("w_"):
             q = coarse(q)
         # ---- heads
@@ -425,22 +570,31 @@ def painter(st):
             if st.tab is IVORY:
                 return at(IVORY, 0.55 + 0.12 * (1 - q.j / q.fh) - (0.1 if (q.i // 2) % 3 == 1 else 0))
             return at(BLUE, fold * (0.75 + 0.3 * (1 - q.j / q.fh)))
-        if mat == "sash":  # the sergeant's sash: crimson with a gold fringe along its lower edge
-            if q.face != "front" and q.face != "back":
+        if mat in ("sash", "sash_tail"):  # the sergeant's sash: crimson silk with a gold stitched edge, a gold fringe on the tails
+            if q.face not in ("front", "back"):
                 return at(CRIMSON, f * 0.6)
-            if q.j >= q.fh - 1:
-                return at(GOLD, 0.5 + (0.3 if q.i % 2 else 0))
-            return at(CRIMSON, 0.5 + 0.25 * (1 - q.j / q.fh) + (0.08 if (q.i // 2) % 2 else 0))
+            if mat == "sash_tail" and q.j >= q.fh - 2:
+                return at(GOLD, 0.35 + (0.4 if q.i % 2 else 0.1) + (0.15 if q.j == q.fh - 1 else 0))
+            if q.i in (0, q.fw - 1):
+                return at(GOLD, 0.5 if q.face == "front" else 0.35)
+            fold = 0.1 if (q.j // 3) % 4 == 2 else 0.0
+            return at(CRIMSON, 0.55 + 0.2 * (1 - q.i / max(1, q.fw)) - fold + (0.06 if q.i == 1 else 0)) if q.face == "front" else at(CRIMSON, 0.3)
+        if mat == "knot":
+            if q.face in ("top", "bottom"):
+                return at(CRIMSON, 0.25)
+            return at(CRIMSON, 0.7 - 0.2 * ((q.i + q.j) % 3 == 0) + 0.2 * (q.j == 0)) if q.j != q.fh - 1 else at(CRIMSON, 0.3)
         if mat == "pauldron":
             if st.big_pauldron and q.face == "top" and q.i == q.fw // 2:
                 return at(trim, 0.8)
             return plate(q, lames=2)
         if mat == "spike":
             return at(trim, 0.4 + f * 0.55)
-        if mat == "arm":
-            if q.face != "top" and q.j in (4, 5):
-                return plate(q) if q.j == 4 else at(P, f * 0.35)  # the elbow
+        if mat in ("arm", "forearm"):
             return plate(q, lames=3)
+        if mat == "elbow":  # the elbow cop: a rounded plate with a boss
+            if q.face == "front" and q.i == q.fw // 2 and q.j == 1:
+                return at(trim, 0.9)
+            return plate(q)
         if mat == "cuff":
             if q.j == 0 and q.face != "bottom":
                 return at(trim, 0.45 + f * 0.4)
@@ -483,15 +637,15 @@ def painter(st):
             return cape(q, q.key)
         if mat == "collar":
             if q.j == 0 and q.face not in ("top", "bottom") or q.face == "top" and q.j == 0:
-                return at(st.cloak.trim, 0.6 + f * 0.3) if not st.fur else at(FUR, 0.7 + 0.25 * h(q.i, q.j, 2))  # the gilt edge / the fur
+                return at(st.cloak.trim, 0.6 + f * 0.3) if not st.fur else at(st.furc, 0.7 + 0.25 * h(q.i, q.j, 2))  # the gilt edge / the fur
             if st.fur:
-                return at(FUR, 0.5 + 0.2 * f + 0.25 * h(q.i, q.j, 6))
+                return at(st.furc, 0.5 + 0.2 * f + 0.25 * h(q.i, q.j, 6))
             if q.face == "front":
                 return at(GOLD, 0.2)  # the lining, seen behind the head
             return at(BLUE, f * 0.75 + (0.1 if q.i % 2 == 0 else 0))
         if mat == "drape":
             if st.fur:
-                return at(FUR, 0.45 + 0.2 * f + 0.3 * h(q.i, q.j, 8))
+                return at(st.furc, 0.45 + 0.2 * f + 0.3 * h(q.i, q.j, 8))
             if q.face in ("front", "back", "left", "right") and q.j == q.fh - 1:
                 return at(GOLD, 0.55)
             return at(BLUE if st.cloak.outer is not CLOTH else CLOTH, f * 0.8 + 0.1) if st.cloak.outer is not CLOTH else at(BLUE, f * 0.6 + 0.05)
@@ -500,10 +654,17 @@ def painter(st):
         if mat == "chain":
             return at(GOLD, 0.7 if q.i % 2 == 0 else 0.4)
         # ---- weapons
-        if mat == "blade":
-            if q.face in ("front", "back") and q.i == q.fw // 2:
-                return at(BLADE, 0.45)  # the fuller
-            return at(BLADE, f + 0.1)
+        if mat == "blade":  # a sword blade: a fuller down the middle, a bright edge, a few fine scratches
+            if q.face in ("front", "back"):
+                if q.i in (q.fw // 2 - 1, q.fw // 2) and q.j > 1 and q.fw >= 6:
+                    return at(BLADE, 0.12 if q.i == q.fw // 2 - 1 else 0.85)  # the fuller: a groove, shadowed then lit
+                if q.i == 0 or q.i == q.fw - 1:
+                    return at(BLADE, 1.0 if q.i == q.fw - 1 else 0.7)  # the edge
+                v = 0.46 + 0.22 * (q.i / q.fw) + (0.08 if q.j < 2 else 0)
+                if (q.i * 5 + q.j) % 17 == 0 and h(q.j, q.i, 91) > 0.5:
+                    v -= 0.2
+                return at(BLADE, v)
+            return at(BLADE, 0.4 + f * 0.5)
         if mat == "guard":
             return at(trim if gold_w else STEEL, 0.4 + f * 0.5)
         if mat == "grip":
@@ -514,8 +675,13 @@ def painter(st):
             base = 0.42 + (0.22 if q.i == 0 else -0.1 if q.i == q.fw - 1 else 0.0)
             return at(WOOD, base + (0.3 if h(q.i, q.j, 12) > 0.8 else 0) - (0.25 if h(q.i, q.j // 3, 13) > 0.85 else 0) + (f - 0.6) * 0.3)
         if mat == "w_iron":
-            e = q.i in (0, q.fw - 1) or q.j in (0, q.fh - 1)
-            return at(STEEL, 0.3 + f * 0.55 + (0.12 if q.j == 0 else 0) - (0.1 if e and q.j != 0 else 0))
+            hh = h(q.i, q.j, 81)
+            v = 0.28 + f * 0.5 + bev(q) + (h(q.i // 2, q.j // 2, 82) - 0.5) * 0.1
+            if hh > 0.97:
+                v += 0.2  # a bright nick
+            elif hh < 0.02:
+                v -= 0.15
+            return at(STEEL, v)
         if mat == "w_blade":  # a blade: the cutting edge bright on the +x side, the spine darker, a fuller down the middle
             if q.face in ("front", "back"):
                 edge = q.i == q.fw - 1 if q.face == "front" else q.i == 0
@@ -526,8 +692,34 @@ def painter(st):
                     return at(BLADE, 0.28)
                 if q.i == q.fw // 2 and q.fw > 3:
                     return at(BLADE, 0.4)
-                return at(BLADE, 0.55 + 0.25 * (q.i / max(1, q.fw)) + (0.08 if q.j == 0 else 0))
+                v = 0.55 + 0.25 * (q.i / max(1, q.fw)) + (0.08 if q.j == 0 else 0)
+                if (q.i * 3 + q.j * 2) % 13 == 0 and h(q.j, q.i, 92) > 0.45:
+                    v -= 0.22  # a scratch
+                if q.fh >= 6 and q.j == q.fh - 1:
+                    v -= 0.12
+                return at(BLADE, v)
             return at(BLADE, 0.45 + f * 0.4)
+        if mat == "w_glaive":  # the glaive's broad blade: edge bright on +x, the spine dark, a fuller groove, gilt etched border
+            if q.face in ("front", "back"):
+                edge = q.i == q.fw - 1 if q.face == "front" else q.i == 0
+                spine = q.i == 0 if q.face == "front" else q.i == q.fw - 1
+                if edge:
+                    return at(BLADE, 1.0)
+                if spine:
+                    return at(BLADE, 0.3)
+                fx = q.i if q.face == "front" else q.fw - 1 - q.i
+                if fx == 2 or (fx == 3 and q.fw > 8):
+                    return at(BLADE, 0.32)  # the fuller's shadow
+                if fx == 1:
+                    return at(BLADE, 0.88)  # the ridge beside it
+                if q.i % 2 == 0 and q.j % 5 == 0 and q.fw > 8 and 3 < fx < q.fw - 3:
+                    return at(GOLD, 0.7)  # etched gilt ticks
+                return at(BLADE, 0.58 + 0.3 * fx / max(1, q.fw) + (0.1 if q.j == 0 else 0))
+            return at(BLADE, 0.4 + f * 0.5)
+        if mat == "w_tassel":
+            if q.j < 2:
+                return at(GOLD, 0.75 - 0.2 * (q.j == 1))
+            return at(BLUE, (0.9 if q.i % 2 else 0.5) * (1.0 - 0.25 * q.j / q.fh) + 0.12) if q.j < q.fh - 1 else at(GOLD, 0.6)
         if mat == "w_gold":
             return at(GOLD, 0.4 + f * 0.55 - (0.25 if q.j == q.fh - 1 and q.face not in ("top", "bottom") else 0))
         if mat == "w_leather":
@@ -546,6 +738,58 @@ def painter(st):
             if q.face in ("front", "back") and q.i == q.fw // 2 and q.j == q.fh // 2:
                 return at(STEEL, 0.25)  # a nail head
             return at(STEEL, f * 0.95 + 0.22 + (0.12 if q.i == 0 else 0))
+        if mat == "w_hblock":  # the hammer's head: dark forged steel, gilt inlay lines, the Capital's tower inlaid on each side
+            if q.face in ("front", "back") and q.fw > 6 and q.fh > 6:
+                if q.j in (2, q.fh - 3) and 2 <= q.i <= q.fw - 3 and q.i % 4 != 3:
+                    return at(GOLD, 0.6)  # engraved gilt line
+            if q.face in ("left", "right") and q.fw >= 8 and q.fh >= 12:
+                i0, j0 = (q.fw - 5) // 2, (q.fh - 7) // 2
+                if 0 <= q.i - i0 < 5 and 0 <= q.j - j0 < 7 and TOWER[q.j - j0][q.i - i0] == "X":
+                    return at(GOLD, 0.45 + 0.4 * (1 - (q.j - j0) / 7))
+                if q.i in (2, q.fw - 3) and 2 <= q.j <= q.fh - 3 or q.j in (2, q.fh - 3) and 2 <= q.i <= q.fw - 3:
+                    return at(GOLD, 0.4)  # the inlaid frame
+            return forged(q, 31, 0.3, 0.42)
+        if mat == "w_hface":  # the striking face: polished and scuffed, bluish heat at the rim
+            if q.face == "front":
+                d = max(abs(q.i + 0.5 - q.fw / 2) / (q.fw / 2), abs(q.j + 0.5 - q.fh / 2) / (q.fh / 2))
+                if q.i in (0, q.fw - 1) or q.j in (0, q.fh - 1):
+                    return at(STEEL, 0.98 if q.i == 0 or q.j == 0 else 0.55)  # the rim's bevel
+                if d > 0.78:
+                    return lerp(at(STEEL, 0.5), (74, 86, 150), 0.55 + 0.3 * h(q.i, q.j, 41))  # heat tint
+                v = 0.8 - 0.4 * d + (h(q.i // 2, q.j // 2, 42) - 0.5) * 0.12
+                if (q.i + q.j * 2) % 13 == 0 and h(q.j, q.i, 43) > 0.4:
+                    v -= 0.3  # a worn scratch
+                if (q.i - q.j) % 7 == 0 and h(q.i, q.j // 3, 44) > 0.75:
+                    v += 0.16
+                if h(q.i, q.j, 45) > 0.975:
+                    v -= 0.3  # a dent
+                return at(BLADE, v)
+            return forged(q, 46, 0.18, 0.4)
+        if mat == "w_hpeen":  # peen and spike: dark body, polished contrasting tip
+            if q.key in ("peen3", "topspike"):
+                return at(BLADE, 0.7 + f * 0.3 + bev(q) * 0.5)
+            return forged(q, 51, 0.16, 0.38)
+        if mat == "w_langet":  # riveted steel straps down the haft
+            if q.face in ("front", "back", "left", "right") and q.j % 6 == 2 and q.i == q.fw // 2:
+                return at(STEEL, 1.0)  # a rivet
+            if q.face in ("front", "back", "left", "right") and q.j % 6 == 3 and q.i == q.fw // 2:
+                return at(STEEL, 0.15)  # its shadow
+            return at(STEEL, 0.32 + f * 0.5 + bev(q) * 0.6)
+        if mat == "w_hgrip":  # leather wound in a spiral, stitched along the turns
+            u = q.i + q.j
+            if u % 6 == 5:
+                return at(LEATHER, 0.0)  # the seam between turns
+            if u % 6 == 0:
+                return at(LEATHER, 0.95) if q.j % 4 == 0 else at(LEATHER, 0.78)  # the turn's lit edge, a stitch every fourth row
+            return at(LEATHER, 0.34 + 0.12 * ((u // 6) % 2) + 0.14 * f + (h(q.i, q.j, 61) - 0.5) * 0.1)
+        if mat == "w_haft":  # wood with a grain, a knot or two, a lit edge
+            col = (q.i * 7 + q.j // 6 * 3) % 5
+            v = 0.5 + [0.0, 0.1, -0.08, 0.16, 0.04][col] + (f - 0.6) * 0.3
+            if h(q.i, q.j // 2, 71) > 0.93:
+                v += 0.16
+            if h(q.i // 2, q.j // 9, 72) > 0.95 and q.j % 9 < 3:
+                v -= 0.2  # a knot
+            return at(WOOD, v + (0.12 if q.i == 0 else -0.08 if q.i == q.fw - 1 else 0))
         if mat == "pennon":
             if q.i == 0 or q.j == q.fh - 1 or q.j == 0:
                 return at(GOLD, 0.6)
@@ -606,10 +850,17 @@ def build_body(m, st):
     b("body", "belt", -4.5, 9, -2.5, 9, 1, 5)
     b("body", "fauld", -4.5, 10, -2.5, 9, 3, 5)
     b("body", "tabard", -4.5, 10, -3.1, 9, 10, 0, key="tabard_front")
-    if st.sash:  # across the chest from the right shoulder to the left hip, a knot and two tails
-        for k in range(5):
-            b("body", "sash", -3.5 + 1.8 * k, 0.2 + 2.0 * k, -3.5 - 0.0, 2.5, 3, 0.5, key=f"sash{k}")
-        b("body", "sash", 2.5, 8.8, -3.7, 2, 5, 0.5, key="sash_tail")
+    if st.sash:  # a clean diagonal band from the right shoulder to a knot at the left hip, tails over the tabard, the same band round the back
+        ang = -0.585
+        m.part("sash", "body", (-3.4, -0.4, -3.0), (0, 0, ang))
+        b("sash", "sash", -1.3, 0, -0.5, 2.6, 11.4, 0.5)
+        m.part("sash_back", "body", (-3.4, -0.4, 2.0), (0, 0, ang))
+        b("sash_back", "sash", -1.3, 0, 0, 2.6, 11.4, 0.5, key="sash_back")
+        b("body", "knot", 1.6, 8.2, -3.9, 3, 3, 1.2, key="knot")
+        m.part("tail_a", "body", (2.4, 10.8, -3.5), (0, 0, 0.1))
+        b("tail_a", "sash_tail", -0.8, 0, -0.5, 1.8, 6.5, 0.5, key="tail_a")
+        m.part("tail_b", "body", (3.6, 10.6, -3.6), (0, 0, -0.16))
+        b("tail_b", "sash_tail", -0.8, 0, -0.5, 1.8, 5.0, 0.5, key="tail_b")
     if st.mail:
         b("body", "mail", -4.5, -3, -3, 9, 3, 6)
     if st.head == "royal_shield" or st.head == "royal_guard" and False:
@@ -618,12 +869,17 @@ def build_body(m, st):
     for side, name in ((RIGHT, "right_arm"), (LEFT, "left_arm")):
         m.part(name, None, (5 * side, 2, 0), (0, 0, 0))
         arm_mat = "quilt" if st.gamb else "arm"
+        fore = name.replace("_arm", "_forearm")
         if st.big_pauldron:
-            m.limb(name, side, (-3, -2, -2, 4, 12, 4), (-5, -4.5, -3.5, 7, 4, 7), (-5.5, -0.5, -3, 6, 2, 6), (-3.5, 8, -2.5, 5, 3, 5),
-                   (-2.5, -7, -1, 1.5, 3, 2), mat=[arm_mat, "pauldron", "pauldron", "cuff", "spike"])
+            m.limb(name, side, (-3, -2, -2, 4, 7.5, 4), (-6, -5, -4, 8.5, 4, 8), (-6.5, -1, -3.5, 7.5, 2.5, 7),
+                   (-6, 1.5, -3.2, 7, 2, 6.4), (-5.5, 3.5, -2.9, 6, 1.5, 5.8),
+                   mat=[arm_mat, "pauldron", "pauldron", "pauldron", "pauldron"])
         else:
-            m.limb(name, side, (-3, -2, -2, 4, 12, 4), (-4, -3, -3, 5, 4, 6), (-4, 0, -2.5, 5, 2, 5), (-3.5, 8, -2.5, 5, 3, 5),
-                   mat=[arm_mat, "pauldron", "pauldron", "cuff"])
+            m.limb(name, side, (-3, -2, -2, 4, 7.5, 4), (-4, -3, -3, 5, 4, 6), (-4, 0, -2.5, 5, 2, 5), mat=[arm_mat, "pauldron", "pauldron"])
+        # the elbow: the forearm hangs from a joint, so a hand can come in close to the body
+        m.part(fore, name, (0, 5.5, 0), (0, 0, 0))
+        m.limb(fore, side, (-3, 0, -2, 4, 4.5, 4), (-3.5, 2.5, -2.5, 5, 3, 5), (-3.5, -1.5, -2.5, 5, 2.5, 5),
+               mat=[arm_mat if st.gamb else "forearm", "cuff", "quilt" if st.gamb else "elbow"])
     for side, name in ((RIGHT, "right_leg"), (LEFT, "left_leg")):
         m.part(name, None, (1.9 * side, 12, 0))
         if st.gamb:
@@ -692,10 +948,8 @@ def build_head(m, st):
             b("head", "hair", 3.75, -8, -2, 1, 9, 6.5, key="hair_side_l")
         elif hd == "bare" and L["back"] >= 9:
             b("head", "hair", -4.25, -8.5, 3.25, 8.5, 5.5, 1.25, key="hair_back")
-        if L["stache"]:
-            b("head", "beard", -2.5, -3, -4.5, 5, 1, 0.5, key="stache")
         if L["beard"]:
-            b("head", "beard", -3.5, -1.5, -4.5, 7, 3, 0.75, key="beard")
+            b("head", "beard", -2.5, -0.5, -4.5, 5, 1.75, 0.75, key="beard")  # a small chin; the rest of the beard is painted on the face
         if L.get("circlet"):
             b("head", "circlet", -4.75, -8.25, -4.75, 9.5, 1.5, 9.5, key="circlet")
             for k, px in enumerate((-3, -1.5, 0, 1.5, 3)):
@@ -715,7 +969,7 @@ def build_back(m, st):
             b("shield", "shield", x0, y0, 0, w, hh, 1)
     if st.mantle:
         m.part("mantle", "body", (0, 0, 0))
-        b("mantle", "drape", -6.5, -1.6, -3.2, 13, 2, 7)
+        b("mantle", "drape", -7.5 if st.big_pauldron else -6.5, -2.0 if st.big_pauldron else -1.6, -3.6 if st.big_pauldron else -3.2, 15 if st.big_pauldron else 13, 2.5 if st.big_pauldron else 2, 8 if st.big_pauldron else 7)
         b("mantle", "collar", -5.5, -4.6 if st.head != "bare" else -3.6, 4.6, 11, 3, 1)
         b("mantle", "collar", -5.5, -4.6 if st.head != "bare" else -3.6, -1.4, 1, 3, 6, key="collar_r")
         b("mantle", "collar", 4.5, -4.6 if st.head != "bare" else -3.6, -1.4, 1, 3, 6, key="collar_l")
@@ -747,7 +1001,7 @@ def build_back(m, st):
         b("sheath", "w_gold", -0.75, -4.5, -0.75, 1.5, 0.5, 1.5, key="spom")
     if st.buckler:
         R = st.buckler
-        m.part("buckler", "left_arm", (4.25, 5.5 if R >= 5 else 5, 0))
+        m.part("buckler", "left_forearm", (4.25, 0.5 if R >= 5 else 0, 0))
         b("buckler", "buckler", 0, -R, -R * 0.6, 0.5, 2 * R, R * 1.2, key="b0")
         b("buckler", "buckler", 0, -R * 0.6, -R, 0.5, R * 1.2, 2 * R, key="b1")
         b("buckler", "buckler", 0, -R * 0.8, -R * 0.8, 0.5, R * 1.6, R * 1.6, key="b2")
@@ -759,8 +1013,8 @@ def build_back(m, st):
 
 def w_sword(m, st, G, blade=12, gold=False):
     b = m.box
-    b("weapon", "pommel", -1, -6, -1, 2, 2, 2)
-    b("weapon", "grip", -0.5, -4, -0.5, 1, 4, 1)
+    b("weapon", "pommel", -1, -9, -1, 2, 2, 2)
+    b("weapon", "grip", -0.5, -7, -0.5, 1, 7, 1)
     b("weapon", "guard", -3.5, 0, -0.5, 7, 1, 1)
     b("weapon", "blade", -1, 1, -0.5, 2, blade, 1)
     b("weapon", "blade", -0.5, 1 + blade, -0.5, 1, 1, 1)
@@ -792,14 +1046,23 @@ def w_halberd(m, st, G):
 
 
 def w_glaive(m, st, G):
+    """A long haft, a gilt socket, a broad single-edged blade that widens and sweeps back to its tip, a mid-rib, and a blue-and-gold tassel."""
     b = m.box
     b("weapon", "w_wood", -0.5, -26, -0.5, 1, 26 + G - 1.5, 1)
     b("weapon", "w_gold", -1.25, -29, -1.25, 2.5, 3.5, 2.5)
-    for x0, y0, w, hh in ((-1, -33, 2.5, 4), (-0.5, -37, 3, 4), (0, -41, 3, 4), (0.5, -44, 3, 3), (1.5, -47, 2, 3), (2, -49, 1.5, 2)):
-        b("weapon", "w_blade", x0, y0, -0.5, w, hh, 1)
+    b("weapon", "w_gold", -1.0, -30, -1.0, 2, 1, 2, key="ring")
+    # (top y, height, spine x, width): the spine stays near the haft, the edge swells then the tip sweeps to +x
+    slices = ((-32.5, 2.5, -1.0, 3.0), (-35, 2.5, -1.0, 4.0), (-37.5, 2.5, -1.0, 4.8), (-40, 2.5, -0.8, 5.2), (-42.5, 2.5, -0.5, 5.2),
+              (-45, 2.5, -0.1, 4.8), (-47.5, 2.5, 0.5, 4.2), (-50, 2.0, 1.3, 3.2), (-52, 1.5, 2.3, 2.0), (-53.5, 1.0, 3.2, 1.0))
+    for k, (y0, hh, x0, w) in enumerate(slices):
+        b("weapon", "w_glaive", x0, y0, -0.25, w, hh, 0.5, key=f"bl{k}")
+        if k < 8:
+            b("weapon", "w_glaive", x0 + 0.5, y0, -0.5, 1.5, hh, 1, key=f"rib{k}")  # the mid-rib, proud of the blade
     b("weapon", "w_gold", -1.25, -25, -1.25, 2.5, 1, 2.5)
-    b("weapon", "pennon", 0.5, -25, -0.25, 6, 3, 0.5, key="penA")
-    b("weapon", "pennon", 6.5, -24, -0.25, 3, 1.5, 0.5, key="penB")
+    m.part("tassel", "weapon", (0.0, -24.0, -1.8))
+    b("tassel", "w_gold", -1.0, -1.0, -1.0, 2, 2, 2, key="tknot")
+    for k, (x0, hh) in enumerate(((-1.5, 6), (-0.5, 8), (0.5, 7))):
+        b("tassel", "w_tassel", x0, 1, -0.5 + 0 * k, 1, hh, 1, key=f"ts{k}")
     b("weapon", "w_gold", -0.75, G - 1.5, -0.75, 1.5, 1.5, 1.5)
 
 
@@ -844,18 +1107,24 @@ def w_greatsword(m, st, G):
 
 
 def w_hammer(m, st, G):
+    """A great warhammer, kept short enough to rest on a shoulder: a gilt-bound haft with riveted langets, a stitched leather grip, a pommel cap,
+    a dark forged head with a polished face in front, a peen behind and a spike on top."""
     b = m.box
-    b("weapon", "w_wood", -1, -21, -1, 2, 30, 2)
-    b("weapon", "w_leather", -1.25, -2, -1.25, 2.5, 8, 2.5)
-    b("weapon", "w_gold", -1.5, -17, -1.5, 3, 1, 3)
-    b("weapon", "w_gold", -1.5, -9, -1.5, 3, 1, 3, key="band2")
-    b("weapon", "w_gold", -1.25, 8, -1.25, 2.5, 1, 2.5, key="butt")
-    b("weapon", "w_hammer", -3, -30, -3, 6, 9, 6)
-    b("weapon", "w_hammer", -3.5, -31, -8, 7, 11, 5, key="face")
-    b("weapon", "w_hammer", -2, -29, 3, 4, 6, 3, key="peen1")
-    b("weapon", "w_hammer", -1.5, -28.5, 6, 3, 5, 3, key="peen2")
-    b("weapon", "w_hammer", -1, -28, 9, 2, 4, 3, key="peen3")
-    b("weapon", "w_hammer", -0.75, -35, -0.75, 1.5, 5, 1.5, key="topspike")
+    b("weapon", "w_haft", -1, -19, -1, 2, 28, 2)
+    for k, (x0, z0, w, d) in enumerate(((-1.5, -0.75, 0.5, 1.5), (1.0, -0.75, 0.5, 1.5), (-0.75, -1.5, 1.5, 0.5), (-0.75, 1.0, 1.5, 0.5))):
+        b("weapon", "w_langet", x0, -19, z0, w, 7, d, key=f"langet{k}")
+    b("weapon", "w_hgrip", -1.25, -5, -1.25, 2.5, 11, 2.5)
+    b("weapon", "w_gold", -1.5, -6.5, -1.5, 3, 1.25, 3, key="band2")
+    b("weapon", "w_gold", -1.5, 6, -1.5, 3, 1, 3, key="band3")
+    b("weapon", "w_gold", -1.5, 7.5, -1.5, 3, 2, 3, key="butt")
+    b("weapon", "w_gold", -1.75, -20, -1.75, 3.5, 1.25, 3.5, key="socket")
+    b("weapon", "w_hblock", -2, -27, -2, 4, 7, 4)
+    b("weapon", "w_hface", -2.5, -27.5, -6, 5, 8, 2.5, key="face")
+    b("weapon", "w_hpeen", -1.75, -26, 2, 3.5, 5, 2, key="peen1")
+    b("weapon", "w_hpeen", -1.25, -25.5, 4, 2.5, 4, 1.5, key="peen2")
+    b("weapon", "w_hpeen", -0.75, -25, 5.5, 1.5, 3, 1.5, key="peen3")
+    b("weapon", "w_gold", -1.25, -27.75, -1.25, 2.5, 0.75, 2.5, key="cap")
+    b("weapon", "w_hpeen", -0.6, -32, -0.6, 1.2, 4.25, 1.2, key="topspike")
 
 
 def w_tower(m, st):
@@ -877,9 +1146,11 @@ WEAPONS = {
 
 # ---------------------------------------------------------------------------------------------- the poses
 
-HANG = {"r": (-0.06, 0.0, 0.10), "l": (-0.06, 0.0, -0.10)}  # a free arm hanging a little away from the body
-SW2 = {"r": (-1.2, -2, -0.5), "l": (1.2, -2, -0.5)}  # both hands round the sword's grip, one each side
+HANG = {"r": (-0.06, 0.0, 0.10, -0.12), "l": (-0.06, 0.0, -0.10, -0.12)}  # a free arm hanging a little away from the body
+SW2 = {"r": (-0.4, -5.2, -0.5), "l": (0.4, -2.0, -0.5)}  # both hands round the sword's grip, one each side
+XB2 = {"r": (0, 0, 0), "l": (0.4, 1, -8)}  # rear grip, fore-grip along the stock
 G1 = {"r": (0, -2, 0)}
+HAMMER2 = {"r": (0, -3.5, 0), "l": (0, 4, 0)}  # upper hand on the haft, lower hand on the leather grip
 TWO_POLE = {"r": (-1.2, 2, -0.5), "l": (1.2, -2, -0.5)}
 
 
@@ -897,53 +1168,92 @@ POSE_SPECS = {
     "captain": [P((0, 0, 0), pivot=(0, 10, -4.5), g=SW2), P((2.9, 0, 0), ("r", (-6.5, 8.5, -5)), g=G1), P((3.0, 0, 0), ("r", (-6.5, 7.5, -5.5)), g=G1)],
     "spearman": spear_poses(0.30, 0.42, (-6.5, 11, -5)),
     "halberdier": spear_poses(0.30, 0.42, (-6.5, 11, -5)),
-    "crossbowman": [P((-0.12, -0.85, 0), ("r", (-1, 9, -4)), g={"r": (0, 0, 0), "l": (0, 1, -4.5)}),
-                    P((-0.25, -0.85, 0), ("r", (-1, 8.5, -4)), g={"r": (0, 0, 0), "l": (0, 1, -4.5)}),
-                    P((-0.35, -0.85, 0), ("r", (-1, 8.0, -4)), g={"r": (0, 0, 0), "l": (0, 1, -4.5)})],
+    "crossbowman": [P((-0.1, -0.25, 0), pivot=(-3.0, 5.5, -6.0), g=XB2), P((-0.06, -0.25, 0), pivot=(-3.0, 7.0, -6.0), g=XB2),
+                    P((0.0, -0.25, 0), pivot=(-3.0, 8.0, -6.0), g=XB2)],
     "sergeant": [P((0, 0, 0), ("r", (-6, 8, -5.5)), g={"r": (0, -3, 0)}), P((-0.35, 0, 0), ("r", (-6.5, 9, -5)), g={"r": (0, -3, 0)}),
                  P((-0.45, 0, 0), ("r", (-6.5, 8.5, -5.5)), g={"r": (0, -3, 0)})],
     "royal_guard": [P((0, 0, 0), pivot=(-3.2, 10, -5), g={"r": (-1.2, 2, -0.5), "l": (1.2, -1.5, -0.5)}), P((-0.35, 0, 0), ("r", (-6.5, 10, -5)), g={"r": (0, 0, 0)}),
                     P((-0.45, 0, 0), ("r", (-6.5, 9, -5.5)), g={"r": (0, 0, 0)})],
-    "royal_shield": [P((math.pi, 0, 0), ("r", (-6, 7, -6.5)), g=G1, fixed={"l": (-0.9, 0, 0.12)}),
-                     P((2.95, 0, 0), ("r", (-6, 7, -6.5)), g=G1, fixed={"l": (-0.9, 0, 0.12)}),
-                     P((2.9, 0, 0), ("r", (-6, 7, -6.5)), g=G1, fixed={"l": (-0.9, 0, 0.12)})],
+    "royal_shield": [P((math.pi, 0, 0), ("r", (-6, 7, -6.5)), g=G1, fixed={"l": (-0.9, 0, 0.12, -0.5)}),
+                     P((2.95, 0, 0), ("r", (-6, 7, -6.5)), g=G1, fixed={"l": (-0.9, 0, 0.12, -0.5)}),
+                     P((2.9, 0, 0), ("r", (-6, 7, -6.5)), g=G1, fixed={"l": (-0.9, 0, 0.12, -0.5)})],
     "royal_champion": [P((-0.5, 0, 0), ("r", (-6.5, 8, -5)), g={"r": (0, 0, 0)}), P((-0.5, 0, 0), ("r", (-6.5, 8, -5)), g={"r": (0, 0, 0)}),
                        P((-0.55, 0, 0), ("r", (-6.5, 8, -5)), g={"r": (0, 0, 0)})],
-    "general": [P((-0.5, 0, 0), ("r", (-6.5, 10, -5)), g={"r": (0, -4, 0)}), P((-0.5, 0, 0), ("r", (-6.5, 10, -5)), g={"r": (0, -4, 0)}),
-                P((-0.55, 0, 0), ("r", (-6.5, 9.5, -5)), g={"r": (0, -4, 0)})],
+    "general": [P((-0.55, 0, -0.32), pivot=(-2.0, 8.0, -6.2), g=HAMMER2), P((-0.58, 0, -0.32), pivot=(-2.0, 8.0, -6.2), g=HAMMER2),
+                P((-0.62, 0, -0.32), pivot=(-2.0, 8.0, -6.2), g=HAMMER2)],
 }
 
-_AX = np.arange(-2.6, 0.61, 0.04)
-_AY = np.arange(-0.8, 0.81, 0.1)
-_AZ = np.arange(-1.6, 1.61, 0.04)
+
+
+ELB = 5.5  # the elbow's distance below the shoulder pivot
+_LO = np.array([-2.6, -0.8, -1.6, -2.4])
+_HI = np.array([0.6, 0.8, 1.6, 0.0])
+_GRID = None
 
 
 def hand_at(side, rot, s):
-    """The middle of the hand (the cuff's palm) in model space for an arm with rotation rot (xr, yr, zr); arrays allowed."""
-    xr, yr, zr = rot
-    hx, hy = side * 1.0 * s, 10.5 * s
+    """The middle of the hand (the cuff's palm) in model space for an arm with rotation rot (xr, yr, zr[, elbow]); arrays allowed."""
+    xr, yr, zr = rot[:3]
+    e = rot[3] if len(rot) > 3 else 0.0
+    hx = side * 1.0 * s
+    vy, vz = ELB * s + (10.5 - ELB) * s * np.cos(e), (10.5 - ELB) * s * np.sin(e)
     cx, sx, cy, sy, cz, sz = np.cos(xr), np.sin(xr), np.cos(yr), np.sin(yr), np.cos(zr), np.sin(zr)
-    y1, z1 = hy * cx, hy * sx  # Rx on (hx, hy, 0)
+    y1, z1 = vy * cx - vz * sx, vy * sx + vz * cx  # Rx
     x2, z2 = cy * hx + sy * z1, -sy * hx + cy * z1  # Ry
     x3, y3 = cz * x2 - sz * y1, sz * x2 + cz * y1  # Rz
     return x3 + 5 * side * s, y3 + 2 * s - 24 * (s - 1), z2
 
 
-def solve_arm(side, target, s):
-    """The arm rotation whose hand is nearest the target (a small pull toward yr = 0 and a modest swing keeps it natural)."""
-    X, Y, Z = np.meshgrid(_AX, _AY, _AZ, indexing="ij")
-    hx, hy, hz = hand_at(side, (X, Y, Z), s)
-    d = (hx - target[0]) ** 2 + (hy - target[1]) ** 2 + (hz - target[2]) ** 2 + 0.3 * Y ** 2
-    i = np.unravel_index(np.argmin(d), d.shape)
-    best = (float(X[i]), float(Y[i]), float(Z[i]))
-    ax, ay, az = (np.arange(c - 0.05, c + 0.0501, 0.01) for c in best)
-    X, Y, Z = np.meshgrid(ax, ay, az, indexing="ij")
-    hx, hy, hz = hand_at(side, (X, Y, Z), s)
-    d = (hx - target[0]) ** 2 + (hy - target[1]) ** 2 + (hz - target[2]) ** 2 + 0.3 * Y ** 2
-    i = np.unravel_index(np.argmin(d), d.shape)
-    rot = (float(X[i]), float(Y[i]), float(Z[i]))
+def _grid(side, s):
+    global _GRID
+    key = (side, s)
+    if _GRID is None:
+        _GRID = {}
+    if key not in _GRID:
+        X, Y, Z = np.meshgrid(np.arange(-2.6, 0.61, 0.1), np.arange(-0.8, 0.81, 0.2), np.arange(-1.6, 1.61, 0.1), indexing="ij")
+        H = np.stack(hand_at(side, (X, Y, Z), s), -1).reshape(-1, 3)
+        _GRID[key] = (np.stack([X, Y, Z], -1).reshape(-1, 3), H)
+    return _GRID[key]
+
+
+def _hand(side, q, s):
+    return np.array([float(v) for v in hand_at(side, tuple(q), s)])
+
+
+def solve_arm(side, target, s, start=None):
+    """The arm rotation (shoulder x, y, z and the elbow's bend) whose hand is nearest the target: a coarse straight-arm grid for a start
+    (or the caller's), then damped Gauss-Newton with small pulls toward yr = 0 and a straight elbow, and the joint limits."""
+    target = np.asarray(target, float)
+    if start is None:
+        R, H = _grid(side, s)
+        d = ((H - target) ** 2).sum(1) + 0.3 * R[:, 1] ** 2
+        start = np.append(R[int(np.argmin(d))], -0.05)
+    q = np.clip(np.asarray(start, float), _LO, _HI)
+    lam = 1e-2
+    w, we = math.sqrt(0.3), 0.35
+
+    def res(q):
+        return np.concatenate([_hand(side, q, s) - target, [w * q[1], we * q[3]]])
+
+    r = res(q)
+    for _ in range(80):
+        J = np.zeros((5, 4))
+        for k in range(4):
+            dq = np.zeros(4)
+            dq[k] = 1e-4
+            J[:, k] = (res(q + dq) - r) / 1e-4
+        step = np.linalg.solve(J.T @ J + lam * np.eye(4), -J.T @ r)
+        q2 = np.clip(q + step, _LO, _HI)
+        r2 = res(q2)
+        if r2 @ r2 < r @ r:
+            q, r, lam = q2, r2, lam * 0.5
+        else:
+            lam *= 4
+        if np.abs(step).max() < 1e-6:
+            break
+    rot = tuple(float(v) for v in q)
     p = [float(v) for v in hand_at(side, rot, s)]
-    return rot, p, math.dist(p, target)
+    return rot, p, math.dist(p, tuple(target))
 
 
 def conv(p, s):
@@ -951,39 +1261,79 @@ def conv(p, s):
     return (p[0] * s, p[1] * s - 24 * (s - 1), p[2] * s)
 
 
+def _two_hand(s, sp, g, pivot0, rot0, rng):
+    """Both hands on the weapon: the weapon's pivot and its rotation are solved together with the arms (a hill climb on the worst hand miss)."""
+    sides = {"r": RIGHT, "l": LEFT}
+    starts = {}
+
+    def evaluate(v):
+        rot = tuple(rot0[i] + v[3 + i] for i in range(3))
+        R = rot_matrix(*rot)
+        pv = tuple(pivot0[i] + v[i] for i in range(3))
+        arms, cost, worst = {}, 0.0, 0.0
+        for side, gp in g.items():
+            gw = mv(R, gp)
+            tgt = tuple(pv[i] + gw[i] for i in range(3))
+            r_, hand, d = solve_arm(sides[side], tgt, s, starts.get(side))
+            starts[side] = r_
+            arms[side] = r_
+            cost += d * d
+            worst = max(worst, d)
+        cost += 0.004 * sum(c * c for c in v[:3]) + 0.4 * v[0] ** 2 + 0.4 * sum(c * c for c in v[3:])
+        return cost, pv, rot, arms, worst
+
+    v = np.zeros(6)
+    best = evaluate(v)
+    step = np.array([1.0, 1.0, 1.0, 0.12, 0.12, 0.12])
+    for it in range(220):
+        cand = v + rng.normal(size=6) * step
+        cand[3:] = np.clip(cand[3:], -0.4, 0.4)
+        c = evaluate(cand)
+        if c[0] < best[0]:
+            v, best = cand, c
+        if it % 55 == 54:
+            step *= 0.5
+    return best
+
+
 def solve_kind(kind):
     """Three solved poses: dict(w=(px,py,pz,rx,ry,rz), r=(rot), l=(rot), hold=mask, res=worst residual)."""
     st, out = STYLES[kind], []
     s = st.scale
+    rng = np.random.default_rng(7)
     for sp in POSE_SPECS[kind]:
         R = rot_matrix(*sp["rot"])
         g = {k: tuple(c * s for c in v) for k, v in sp["g"].items()}
         arms, res = {}, 0.0
+        rot = tuple(sp["rot"])
         if sp["pivot"]:
             pivot = conv(sp["pivot"], s)
         else:
             side, tgt = sp["main"]
-            rot, hand, r = solve_arm(RIGHT if side == "r" else LEFT, conv(tgt, s), s)
-            arms[side] = rot
+            r0, hand, r = solve_arm(RIGHT if side == "r" else LEFT, conv(tgt, s), s)
+            arms[side] = r0
             gl = mv(R, g[side])
             pivot = tuple(hand[i] - gl[i] for i in range(3))
-        for side, gp in g.items():
-            if side in arms:
-                continue
-            gw = mv(R, gp)
-            tgt = tuple(pivot[i] + gw[i] for i in range(3))
-            rot, hand, r = solve_arm(RIGHT if side == "r" else LEFT, tgt, s)
-            arms[side] = rot
-            res = max(res, r)
+        if len(g) == 2 and not sp["fixed"]:
+            _, pivot, rot, arms, res = _two_hand(s, sp, g, pivot, rot, rng)
+        else:
+            for side, gp in g.items():
+                if side in arms:
+                    continue
+                gw = mv(R, gp)
+                tgt = tuple(pivot[i] + gw[i] for i in range(3))
+                rr, hand, r = solve_arm(RIGHT if side == "r" else LEFT, tgt, s)
+                arms[side] = rr
+                res = max(res, r)
         hold = 0
-        for side, rot in sp["fixed"].items():
-            arms[side] = rot
+        for side, rot_ in sp["fixed"].items():
+            arms[side] = rot_
         for side in ("r", "l"):
             if side in g or side in sp["fixed"]:
                 hold |= 1 if side == "r" else 2
             if side not in arms:
                 arms[side] = sp["free"].get(side, HANG[side])
-        out.append(dict(w=(*pivot, *sp["rot"]), r=arms["r"], l=arms["l"], hold=hold, res=res))
+        out.append(dict(w=(*pivot, *rot), r=arms["r"], l=arms["l"], hold=hold, res=res))
     return out
 
 
@@ -1000,9 +1350,13 @@ def build(kind, poses, which=0):
     build_body(m, st)
     for part in m.parts:
         if part["name"] == "right_arm":
-            part["rot"] = tuple(pose["r"])
+            part["rot"] = tuple(pose["r"][:3])
         elif part["name"] == "left_arm":
-            part["rot"] = tuple(pose["l"])
+            part["rot"] = tuple(pose["l"][:3])
+        elif part["name"] == "right_forearm":
+            part["rot"] = (pose["r"][3], 0.0, 0.0)
+        elif part["name"] == "left_forearm":
+            part["rot"] = (pose["l"][3], 0.0, 0.0)
     build_head(m, st)
     build_back(m, st)
     if kind == "royal_shield":  # the tower shield stays where the left hand holds it, in every pose
@@ -1053,19 +1407,23 @@ def write_poses(all_poses):
         ps = all_poses[kind]
         rows.append(f"        // {kind}\n        {{\n" + ",\n".join(
             "            {" + ", ".join(f4(v) for v in (*p["w"], *p["r"], *p["l"])) + "}" for p in ps) + "\n        }")
+    ground = ", ".join("true" if WEAPONS[k][1] else "false" for k in KINDS)
     holds = ",\n".join(f"        {{{', '.join(str(p['hold']) for p in all_poses[k])}}}" for k in KINDS)
     src = f"""package com.mechanical.client.capital;
 
 /**
  * GENERATED by scripts/gen_capital_guard.py. Do not edit. Per GuardKind ordinal, three poses (0 stand at his post, 1 carry on a patrol,
- * 2 march in a squad), each 12 floats: the weapon part's pivot x, y, z and rotation x, y, z; the right arm's rotation x, y, z; the
- * left arm's rotation x, y, z. The arms were solved so that both hands close on the weapon's grips in every pose.
+ * 2 march in a squad), each 14 floats: the weapon part's pivot x, y, z and rotation x, y, z; the right arm's rotation x, y, z and its elbow's bend
+ * (the forearm's x rotation), then the same four numbers for the left arm (indices 6-9 right, 10-13 left). The arms were solved so that both hands close on the weapon's grips in every pose.
  * HOLD: per kind and pose, bit 0 = the right arm holds (no free swing), bit 1 = the left arm holds.
  */
 final class CapitalGuardPoses {{
     static final float[][][] POSE = {{
 {(","+chr(10)).join(rows)}
     }};
+
+    /** Per kind: the weapon's foot reaches the ground (a polearm or a point-down sword), so it can tap the floor at his post. */
+    static final boolean[] GROUND = {{{ground}}};
 
     static final int[][] HOLD = {{
 {holds}
@@ -1097,8 +1455,10 @@ def walk_pose(kind, poses, phase):
     pose["left_leg"] = ((0, 0, 0), (s_ * 0.9, 0, 0))
     if not hold & 1:
         pose["right_arm"] = ((0, dy, 0), (s_ * 0.6, 0, 0))
+        pose["right_forearm"] = ((0, 0, 0), (-0.15 - 0.5 * max(0.0, -s_), 0, 0))
     if not hold & 2:
         pose["left_arm"] = ((0, dy, 0), (c * 0.6, 0, 0))
+        pose["left_forearm"] = ((0, 0, 0), (-0.15 - 0.5 * max(0.0, -c), 0, 0))
     return pose
 
 
@@ -1170,9 +1530,64 @@ def previews(d, all_poses, models):
         cell = (420, 420)
         px = cell[0] * 0.8 / (pos[:, 0].max() - pos[:, 0].min() + 1e-3)
         out = Image.new("RGB", (cell[0] * 3, cell[1]), (20, 10, 12))
-        for n, (yaw, pitch) in enumerate(((0.0, 0.0), (0.7, 0.1), (-0.7, 0.1))):
+        for n, (yaw, pitch) in enumerate(((0.03, 0.02), (0.7, 0.1), (-0.7, 0.1))):
             out.paste(view(pos, nrm, col, two, yaw, pitch, px, cell, K, centre), (n * cell[0], 0))
         out.save(d / f"face_{kind}.png")
+    # the General close up from three angles, stand and carry; and every kind's upper body close up (front, three-quarter, side)
+    def closeup(kind, which, name, yaws, focus_y, span, w=420, hgt=520):
+        m, uv, img = models[kind]
+        pos, nrm, col, two = texels(build(kind, all_poses[kind], which), uv, K, img, None, None)
+        pxz = hgt / span
+        out = Image.new("RGB", (w * len(yaws), hgt), (20, 10, 12))
+        for n, yaw in enumerate(yaws):
+            centre = np.array([float(pos[:, 0].min() + pos[:, 0].max()) / 2 if kind != "general" else -2.0, focus_y, float(pos[:, 2].min() + pos[:, 2].max()) / 2])
+            out.paste(view(pos, nrm, col, two, yaw, 0.1, pxz, (w, hgt), K, centre), (n * w, 0))
+        out.save(d / name)
+    for which, nm in ((0, "stand"), (1, "carry")):
+        closeup("general", which, f"closeup_general_{nm}.png", (0.03, 0.8, -0.8), 4.0, 46)
+    for kind in ("crossbowman", "captain", "guard"):
+        closeup(kind, 1, f"closeup_{kind}_carry.png", (0.03, 0.7, 1.5708), 6.0, 30, 340, 420)
+    for kind in KINDS:
+        closeup(kind, 0, f"closeup_{kind}.png", (0.03, 0.7, 1.5708), 6.0 if kind != "general" else 4.0, 30 if kind != "general" else 38, 340, 420)
+    # weapons alone, upright: the General's hammer from three angles large, the others on one sheet
+    def weapon_view(kind, yaws, w, hgt, name, span=None):
+        m, uv, img = models[kind]
+        pm = build(kind, all_poses[kind], 0)
+        pm.parts = [p for p in pm.parts if p["name"] in ("weapon", "tassel")]
+        for p_ in pm.parts:
+            if p_["name"] == "weapon":
+                p_["pivot"], p_["rot"] = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)
+        if kind == "crossbowman":
+            for p_ in pm.parts:
+                if p_["name"] == "weapon":
+                    p_["rot"] = (-0.5, 0.0, 0.0)
+        pos, nrm, col, two = texels(pm, uv, K, img, None, None)
+        cen = (pos.min(0) + pos.max(0)) / 2
+        ext = float(max(pos[:, 1].max() - pos[:, 1].min(), pos[:, 0].max() - pos[:, 0].min(), pos[:, 2].max() - pos[:, 2].min()))
+        pxw = hgt * 0.9 / (span or ext)
+        out = Image.new("RGB", (w * len(yaws), hgt), (20, 10, 12))
+        for n, yaw in enumerate(yaws):
+            out.paste(view(pos, nrm, col, two, yaw, 0.12, pxw, (w, hgt), K, cen), (n * w, 0))
+        out.save(d / name)
+    weapon_view("general", (0.03, 0.7, 1.5708), 420, 640, "weapon_general_hammer.png")
+    # the head of the hammer big
+    m_, uv_, img_ = models["general"]
+    pmh = build("general", all_poses["general"], 0)
+    pmh.parts = [p for p in pmh.parts if p["name"] == "weapon"]
+    for p_ in pmh.parts:
+        p_["pivot"], p_["rot"] = (0.0, 0.0, 0.0), (0.0, 0.0, 0.0)
+    posh, nrmh, colh, twoh = texels(pmh, uv_, K, img_, None, None)
+    keep = posh[:, 1] < -14
+    outh = Image.new("RGB", (3 * 420, 520), (20, 10, 12))
+    for n, yaw in enumerate((0.03, 0.8, 1.5708)):
+        outh.paste(view(posh[keep], nrmh[keep], colh[keep], twoh[keep], yaw, 0.15, 520 / 17.0, (420, 520), K, np.array([0.0, -23.0, -1.0])), (n * 420, 0))
+    outh.save(d / "weapon_general_hammerhead.png")
+    sheet = Image.new("RGB", (7 * 300, 600), (20, 10, 12))
+    for n, kind in enumerate(("guard", "spearman", "halberdier", "crossbowman", "sergeant", "royal_guard", "royal_champion")):
+        weapon_view(kind, (0.5,), 300, 600, "_tmp.png", span=64 if kind in ("royal_guard", "spearman", "halberdier") else 44 if kind != "crossbowman" else 22)
+        sheet.paste(Image.open(d / "_tmp.png"), (n * 300, 0))
+    sheet.save(d / "weapons_sheet.png")
+    (d / "_tmp.png").unlink()
     # the lineup: every kind, front and back, stand pose, one scale
     cells = {}
     rad = 0
@@ -1189,7 +1604,7 @@ def previews(d, all_poses, models):
     for n, kind in enumerate(KINDS):
         pos, nrm, col, two = cells[kind]
         ground = pos[:, 1].max()
-        for r, (yaw, pitch) in enumerate(((0.0, 0.08), (3.1416, 0.1))):
+        for r, (yaw, pitch) in enumerate(((0.03, 0.08), (3.1416, 0.1))):
             centre = np.array([(pos[:, 0].min() + pos[:, 0].max()) / 2, ground - ch * 0.5 / px * 0.95, (pos[:, 2].min() + pos[:, 2].max()) / 2])
             sheet.paste(view(pos, nrm, col, two, yaw, pitch, px, (cw, ch), K, centre), (n * cw, 28 + r * ch))
         dr.text((n * cw + 8, 8), kind, fill=(230, 210, 200))

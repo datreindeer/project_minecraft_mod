@@ -56,18 +56,20 @@ final class CapitalPatrols {
             // the royal squad: along the outer bailey under the castle
             new Patrol(List.of(ROYAL_CHAMPION, ROYAL_GUARD, ROYAL_GUARD, ROYAL_GUARD), new int[][] {{-330, -348}, {-120, -348}}));
 
-    private static boolean in(BlockPos centre, int x, int z, ChunkPos c) {
+    static boolean in(BlockPos centre, int x, int z, ChunkPos c) {
         return (centre.getX() + x) >> 4 == c.x() && (centre.getZ() + z) >> 4 == c.z();
     }
 
     /** The first block over the paving at plan (x, z), or Integer.MIN_VALUE off the plan. */
-    private static int floor(int base, int x, int z) {
+    static int floor(int base, int x, int z) {
         int l = CapitalPlan.PLAN.level(x, z);
         return l < 0 ? Integer.MIN_VALUE : base + l + CapitalStreetLife.lift(x, z) + 1;
     }
 
     /** Sets the posts and patrols that begin in chunk c, as it is generated (each chunk once, so each guard once). */
     static void man(ServerLevelAccessor level, BlockPos centre, int base, ChunkPos c) {
+        CapitalCourtSpawns.man(level, centre, base, c);
+        CapitalCommonerSpawns.man(level, centre, base, c); // the common folk on the streets
         for (Post p : POSTS) {
             int y = floor(base, p.x, p.z);
             if (y != Integer.MIN_VALUE && in(centre, p.x, p.z, c))

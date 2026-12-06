@@ -33,12 +33,14 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         public float phase;
         /** World ticks modulo 20 plus the partial tick: one march cycle, the same for every guard. */
         public float clock;
+        /** How fast his body is turning, degrees a tick (signed): the cloak swings out of a turn. */
+        public float turn;
     }
 
     private static final float STEP = Mth.TWO_PI / 20.0F; // one march cycle (two steps) a second
 
-    private final ModelPart body, head, rightArm, leftArm, rightLeg, leftLeg, weapon;
-    private final ModelPart shield, cape, capeLow, plume, plumeTail; // optional, per kind
+    private final ModelPart body, head, rightArm, leftArm, rightFore, leftFore, rightLeg, leftLeg, weapon;
+    private final ModelPart shield, cape, capeLow, plume, plumeTail, tassel, tailA, tailB; // optional, per kind
     private final ModelPart[] follow; // everything above the hips that rides the body's bob
 
     public CapitalGuardModel(ModelPart root) {
@@ -47,6 +49,8 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         head = root.getChild("head");
         rightArm = root.getChild("right_arm");
         leftArm = root.getChild("left_arm");
+        rightFore = rightArm.getChild("right_forearm");
+        leftFore = leftArm.getChild("left_forearm");
         rightLeg = root.getChild("right_leg");
         leftLeg = root.getChild("left_leg");
         weapon = root.getChild("weapon");
@@ -55,6 +59,9 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         capeLow = cape == null ? null : opt(cape, "cape_low");
         plume = opt(head, "plume");
         plumeTail = plume == null ? null : opt(plume, "plume_tail");
+        tassel = opt(weapon, "tassel");
+        tailA = opt(body, "tail_a");
+        tailB = opt(body, "tail_b");
         follow = shield == null ? new ModelPart[] {body, head, rightArm, leftArm, weapon} : new ModelPart[] {body, head, rightArm, leftArm, weapon, shield};
     }
 
@@ -80,7 +87,9 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         weapon.setPos(Mth.lerp(moving, a[0], b[0]), Mth.lerp(moving, a[1], b[1]), Mth.lerp(moving, a[2], b[2]));
         weapon.setRotation(Mth.lerp(moving, a[3], b[3]), Mth.lerp(moving, a[4], b[4]), Mth.lerp(moving, a[5], b[5]));
         rightArm.setRotation(Mth.lerp(moving, a[6], b[6]), Mth.lerp(moving, a[7], b[7]), Mth.lerp(moving, a[8], b[8]));
-        leftArm.setRotation(Mth.lerp(moving, a[9], b[9]), Mth.lerp(moving, a[10], b[10]), Mth.lerp(moving, a[11], b[11]));
+        rightFore.xRot = Mth.lerp(moving, a[9], b[9]);
+        leftArm.setRotation(Mth.lerp(moving, a[10], b[10]), Mth.lerp(moving, a[11], b[11]), Mth.lerp(moving, a[12], b[12]));
+        leftFore.xRot = Mth.lerp(moving, a[13], b[13]);
 
         // the stride: the walk animation on patrol, the world clock in a squad
         float stride = march ? s.clock * STEP : s.walkAnimationPos * 0.6662F;
@@ -90,8 +99,14 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         float c = Mth.cos(stride);
         rightLeg.xRot = c * legAmp;
         leftLeg.xRot = -c * legAmp;
-        if ((hold & 1) == 0) rightArm.xRot += -c * armAmp;
-        if ((hold & 2) == 0) leftArm.xRot += c * armAmp;
+        if ((hold & 1) == 0) {
+            rightArm.xRot += -c * armAmp;
+            rightFore.xRot -= 0.5F * moving * Math.max(0.0F, c) * (armAmp > 0.0F ? 1.0F : 0.0F) + 0.1F * moving; // the elbow bends as the arm swings forward
+        }
+        if ((hold & 2) == 0) {
+            leftArm.xRot += c * armAmp;
+            leftFore.xRot -= 0.5F * moving * Math.max(0.0F, -c) * (armAmp > 0.0F ? 1.0F : 0.0F) + 0.1F * moving;
+        }
 
         // posted: a breath, a weight shift to one leg, a shrug now and then
         float rest = 1.0F - moving;
@@ -105,6 +120,21 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         if ((hold & 1) == 0) rightArm.xRot += Mth.sin(t * 0.05F + ph) * 0.02F * rest + shrug * 0.1F * rest;
         if ((hold & 2) == 0) leftArm.xRot += Mth.sin(t * 0.05F + ph + 1.0F) * 0.02F * rest + shrug * 0.1F * rest;
         weapon.xRot += shrug * 0.03F * rest;
+        // weapon work, always together with the hands that hold it so nothing comes loose: a polearm's butt tapping the ground now and
+        // then at his post, the carried weapon swaying in time with the stride on patrol
+        float tap = CapitalGuardPoses.GROUND[s.kind.ordinal()] ? (float) Math.pow(Math.max(0.0F, Mth.sin(t * 0.031F + ph * 7.0F)), 40.0) * rest : 0.0F;
+        float sway2 = Mth.sin(stride) * 0.035F * moving * (march ? 0.0F : 1.0F);
+        float dTilt = tap * 0.05F + sway2;
+        weapon.xRot += dTilt;
+        if ((hold & 1) != 0) rightArm.xRot += dTilt;
+        if ((hold & 2) != 0) leftArm.xRot += dTilt;
+        // the crossbowman sweeps the field with his crossbow while he scans
+        float sweepScan = s.kind == GuardKind.CROSSBOWMAN ? (Mth.sin(t * 0.03F + ph) + 0.4F * Mth.sin(t * 0.013F + ph * 2.0F)) * 0.09F * rest : 0.0F;
+        if (sweepScan != 0.0F) {
+            weapon.yRot += sweepScan;
+            rightArm.yRot += sweepScan;
+            leftArm.yRot += sweepScan;
+        }
         for (ModelPart p : follow) {
             p.x += dx;
             p.y += dy;
@@ -117,13 +147,22 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         float idle = march ? 0.0F : Mth.clamp(1.0F - Math.abs(s.yRot) / 12.0F, 0.0F, 1.0F);
         float rate = moving > 0.5F ? 0.07F : 0.03F;
         float scan = (Mth.sin(t * rate + ph) + 0.4F * Mth.sin(t * rate * 0.43F + ph * 2.0F)) * (moving > 0.5F ? 0.5F : 0.45F) * idle;
-        head.yRot = yaw + scan;
+        head.yRot = yaw + scan + sweepScan * 2.0F;
         head.xRot = pitch + (march ? 0.0F : Mth.sin(t * 0.017F + ph) * 0.03F * idle);
 
         // cloth: the cape stirs and swings with his pace, the plume follows
         float swing = moving * (march ? 0.35F : 0.45F);
         if (cape != null) cape.xRot += Mth.sin(t * 0.04F + ph) * 0.03F + swing;
         if (capeLow != null) capeLow.xRot += Mth.sin(t * 0.04F - 0.8F + ph) * 0.04F + swing * 0.5F;
+        float turn = Mth.clamp(s.turn, -12.0F, 12.0F);
+        if (cape != null) cape.zRot += turn * 0.025F;
+        if (capeLow != null) capeLow.zRot += turn * 0.04F;
+        if (tassel != null) {
+            tassel.xRot += Mth.sin(t * 0.07F + ph) * 0.05F + moving * 0.25F * (1.0F + Mth.sin(stride));
+            tassel.zRot += turn * 0.04F;
+        }
+        if (tailA != null) tailA.xRot -= Mth.sin(t * 0.05F + ph) * 0.03F + moving * 0.12F + Math.abs(turn) * 0.01F;
+        if (tailB != null) tailB.xRot -= Mth.sin(t * 0.05F + ph + 1.3F) * 0.04F + moving * 0.15F;
         if (plume != null) plume.xRot += Mth.sin(t * 0.05F + ph) * 0.03F - moving * 0.15F;
         if (plumeTail != null) plumeTail.xRot += Mth.sin(t * 0.06F - 0.6F + ph) * 0.06F + moving * 0.25F;
     }

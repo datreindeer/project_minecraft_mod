@@ -46,7 +46,11 @@ public final class CapitalTest {
     private static final ResourceKey<Consumer<GameTestHelper>> GUARD_KINDS = ResourceKey.create(Registries.TEST_FUNCTION,
             Identifier.fromNamespaceAndPath(MODID, "capital_guard_kinds"));
 
+    private static final ResourceKey<Consumer<GameTestHelper>> COURT_KINDS = ResourceKey.create(Registries.TEST_FUNCTION,
+            Identifier.fromNamespaceAndPath(MODID, "capital_court_kinds"));
+
     static {
+        TEST_FUNCTIONS.register("capital_court_kinds", () -> CapitalTest::courtKinds);
         TEST_FUNCTIONS.register("capital_blocks", () -> CapitalTest::blocks);
         TEST_FUNCTIONS.register("capital_guard_kinds", () -> CapitalTest::guardKinds);
     }
@@ -59,6 +63,7 @@ public final class CapitalTest {
     static void registerTests(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "capital"), new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(BLOCKS.identifier(), new FunctionGameTestInstance(BLOCKS, TestArea.of(env, 20, true)));
+        event.registerTest(COURT_KINDS.identifier(), new FunctionGameTestInstance(COURT_KINDS, TestArea.of(env, 200, true)));
         event.registerTest(GUARD_KINDS.identifier(), new FunctionGameTestInstance(GUARD_KINDS, TestArea.of(env, 200, true)));
     }
 
@@ -93,6 +98,37 @@ public final class CapitalTest {
             check(h, lead.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(l0)) >= 3, "the squad's leader should march");
             for (CapitalGuard f : squad.subList(1, squad.size()))
                 check(h, f.position().subtract(lead.position()).horizontalDistance() <= 5, "a follower should keep within 5 blocks of the leader");
+            h.succeed();
+        });
+    }
+
+    /** Every court kind spawns as itself and takes no harm, children are smaller; a page runs its errand and a maid goes to work. */
+    private static void courtKinds(GameTestHelper h) {
+        net.minecraft.server.level.ServerLevel level = h.getLevel();
+        for (int x = -4; x <= 20; x++)
+            for (int z = -4; z <= 20; z++) level.setBlock(h.absolutePos(new BlockPos(x, 0, z)), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        CapitalCourt king = null, princess = null;
+        for (CourtKind k : CourtKind.values()) {
+            BlockPos at = h.absolutePos(new BlockPos(1 + k.ordinal(), 1, 15));
+            CapitalCourt c = CapitalCourt.spawn(level, k, List.of(at), 0);
+            check(h, c != null && c.kind() == k, "a " + k + " should spawn as itself");
+            float hp = c.getHealth();
+            check(h, !c.hurtServer(level, level.damageSources().generic(), 10) && c.getHealth() == hp, k + " should take no harm");
+            if (k == CourtKind.KING) king = c;
+            if (k == CourtKind.PRINCESS) princess = c;
+        }
+        check(h, princess.getBbHeight() < king.getBbHeight(), "the princess should be smaller than the king");
+        BlockPos a = h.absolutePos(new BlockPos(2, 1, 2)), b = h.absolutePos(new BlockPos(14, 1, 2));
+        CapitalCourt page = CapitalCourt.spawn(level, CourtKind.PAGE, List.of(a, b), 0);
+        BlockPos m0 = h.absolutePos(new BlockPos(2, 1, 8)), m1 = h.absolutePos(new BlockPos(14, 1, 8));
+        CapitalCourt maid = CapitalCourt.spawn(level, CourtKind.MAID, List.of(m0, m1), 0);
+        check(h, page != null && maid != null, "a page and a maid should spawn");
+        h.runAfterDelay(30, () -> check(h, maid.mode() == 2, "the maid should be at work at her workspot"));
+        double[] far = {0}; // the page may be back at its start by tick 150, so remember how far it ever got
+        for (int t = 10; t <= 150; t += 10)
+            h.runAfterDelay(t, () -> far[0] = Math.max(far[0], page.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(a))));
+        h.runAfterDelay(151, () -> {
+            check(h, far[0] >= 4, "the page should run towards its second waypoint");
             h.succeed();
         });
     }

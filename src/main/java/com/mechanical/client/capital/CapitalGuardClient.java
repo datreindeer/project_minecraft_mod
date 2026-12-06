@@ -11,6 +11,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -70,6 +71,7 @@ public final class CapitalGuardClient {
             state.mode = guard.mode();
             state.slot = guard.slot();
             state.phase = (guard.getId() * 0.6180339F) % 1.0F;
+            state.turn = Mth.wrapDegrees(guard.yBodyRot - guard.yBodyRotO);
             state.clock = (guard.level().getGameTime() % 20L) + partialTicks;
         }
 
