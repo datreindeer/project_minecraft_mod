@@ -1,6 +1,7 @@
 package com.mechanical.client.capital;
 
 import com.mechanical.Mechanical;
+import com.mechanical.capital.GuardKind;
 
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -10,19 +11,35 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
- * The Capital's guards (capital/CapitalGuard): a knight standing at his post, the longsword planted point down before him
- * with both hands on the grip. The guard wears a kite shield on his back and a comb on the helm; the Captain a plume and
- * his mantle with the great cape. Boxes and skins: scripts/gen_capital_guard.py (CapitalGuardGeometry); the motion here:
- * a slow breath, the head turned to whoever he watches, the cape stirring, legs that walk him back to his post.
+ * The Capital's guards (capital/CapitalGuard), one layer per {@link GuardKind}. Boxes, skins and the solved hand poses are generated
+ * by scripts/gen_capital_guard.py (CapitalGuardGeometry, CapitalGuardPoses); the motion is here, in three modes:
+ * STAND (0): the weapon at its post, a slow breath, a weight shift, the head scanning when nobody is near, an occasional shrug;
+ * PATROL (1): a relaxed stride from the walk animation, the weapon carried, the free arm swinging, the head alert;
+ * MARCH (2): a fixed cadence from the world clock so a whole squad is in step, the weapon at one exact angle, the head fixed forward.
+ * The stand pose blends into the carry or march pose by how fast he moves.
  */
 public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
-    public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Mechanical.MODID, "capital_guard"), "main");
-
-    public static class State extends LivingEntityRenderState {
-        public boolean captain;
+    public static ModelLayerLocation layer(GuardKind kind) {
+        return new ModelLayerLocation(Identifier.fromNamespaceAndPath(Mechanical.MODID, "capital_guard"), kind.id);
     }
 
-    private final ModelPart body, head, rightArm, leftArm, rightLeg, leftLeg, sword, shield, mantle, cape, capeLow, comb, plume;
+    public static class State extends LivingEntityRenderState {
+        public GuardKind kind = GuardKind.GUARD;
+        /** 0 stands at his post, 1 patrols alone, 2 marches in a squad. */
+        public int mode;
+        /** Place in the squad's column (0 leads). */
+        public int slot;
+        /** A stable per-guard phase in 0..1, so posted guards do not all look about together. */
+        public float phase;
+        /** World ticks modulo 20 plus the partial tick: one march cycle, the same for every guard. */
+        public float clock;
+    }
+
+    private static final float STEP = Mth.TWO_PI / 20.0F; // one march cycle (two steps) a second
+
+    private final ModelPart body, head, rightArm, leftArm, rightLeg, leftLeg, weapon;
+    private final ModelPart shield, cape, capeLow, plume, plumeTail; // optional, per kind
+    private final ModelPart[] follow; // everything above the hips that rides the body's bob
 
     public CapitalGuardModel(ModelPart root) {
         super(root);
@@ -32,31 +49,82 @@ public class CapitalGuardModel extends EntityModel<CapitalGuardModel.State> {
         leftArm = root.getChild("left_arm");
         rightLeg = root.getChild("right_leg");
         leftLeg = root.getChild("left_leg");
-        sword = root.getChild("sword");
-        shield = body.getChild("shield");
-        mantle = body.getChild("mantle");
-        cape = body.getChild("cape");
-        capeLow = cape.getChild("cape_low");
-        comb = head.getChild("comb");
-        plume = head.getChild("plume");
+        weapon = root.getChild("weapon");
+        shield = opt(root, "shield");
+        cape = opt(body, "cape");
+        capeLow = cape == null ? null : opt(cape, "cape_low");
+        plume = opt(head, "plume");
+        plumeTail = plume == null ? null : opt(plume, "plume_tail");
+        follow = shield == null ? new ModelPart[] {body, head, rightArm, leftArm, weapon} : new ModelPart[] {body, head, rightArm, leftArm, weapon, shield};
+    }
+
+    private static ModelPart opt(ModelPart parent, String name) {
+        return parent.hasChild(name) ? parent.getChild(name) : null;
+    }
+
+    private static float smooth(float x) {
+        return x * x * (3.0F - 2.0F * x);
     }
 
     @Override
     public void setupAnim(State s) {
         super.setupAnim(s);
-        shield.visible = comb.visible = !s.captain;
-        mantle.visible = cape.visible = plume.visible = s.captain;
-        float t = s.ageInTicks;
-        head.yRot = Mth.clamp(s.yRot, -50.0F, 50.0F) * Mth.DEG_TO_RAD;
-        head.xRot = Mth.clamp(s.xRot, -30.0F, 30.0F) * Mth.DEG_TO_RAD;
-        // a slow breath lifting the chest and the hands on the grip a little
-        float breath = Mth.sin(t * 0.06F) * 0.35F;
-        for (ModelPart p : new ModelPart[] {body, head, rightArm, leftArm, sword}) p.y += breath;
-        // walking back to his post
-        float walk = s.walkAnimationSpeed, pos = s.walkAnimationPos;
-        rightLeg.xRot = Mth.cos(pos * 0.6662F) * 1.2F * walk;
-        leftLeg.xRot = Mth.cos(pos * 0.6662F + Mth.PI) * 1.2F * walk;
-        cape.xRot += Mth.sin(t * 0.04F) * 0.03F + walk * 0.4F;
-        capeLow.xRot += Mth.sin(t * 0.04F - 0.8F) * 0.04F + walk * 0.2F;
+        float t = s.ageInTicks, ph = s.phase * Mth.TWO_PI;
+        float[][] poses = CapitalGuardPoses.POSE[s.kind.ordinal()];
+        int[] holds = CapitalGuardPoses.HOLD[s.kind.ordinal()];
+        boolean march = s.mode == 2;
+        float moving = smooth(Mth.clamp((s.walkAnimationSpeed - 0.04F) / 0.3F, 0.0F, 1.0F));
+        float[] a = poses[0], b = poses[march ? 2 : 1];
+        int hold = holds[march ? 2 : 1];
+        // the weapon and both arms, blended from the stand pose to the carry (march) pose
+        weapon.setPos(Mth.lerp(moving, a[0], b[0]), Mth.lerp(moving, a[1], b[1]), Mth.lerp(moving, a[2], b[2]));
+        weapon.setRotation(Mth.lerp(moving, a[3], b[3]), Mth.lerp(moving, a[4], b[4]), Mth.lerp(moving, a[5], b[5]));
+        rightArm.setRotation(Mth.lerp(moving, a[6], b[6]), Mth.lerp(moving, a[7], b[7]), Mth.lerp(moving, a[8], b[8]));
+        leftArm.setRotation(Mth.lerp(moving, a[9], b[9]), Mth.lerp(moving, a[10], b[10]), Mth.lerp(moving, a[11], b[11]));
+
+        // the stride: the walk animation on patrol, the world clock in a squad
+        float stride = march ? s.clock * STEP : s.walkAnimationPos * 0.6662F;
+        float walk = Mth.clamp(s.walkAnimationSpeed, 0.0F, 1.0F);
+        float legAmp = march ? 0.75F * moving : 1.0F * walk;
+        float armAmp = march ? 0.9F * moving : 0.6F * moving;
+        float c = Mth.cos(stride);
+        rightLeg.xRot = c * legAmp;
+        leftLeg.xRot = -c * legAmp;
+        if ((hold & 1) == 0) rightArm.xRot += -c * armAmp;
+        if ((hold & 2) == 0) leftArm.xRot += c * armAmp;
+
+        // posted: a breath, a weight shift to one leg, a shrug now and then
+        float rest = 1.0F - moving;
+        float sway = Mth.sin(t * 0.021F + ph * 3.0F);
+        float shrug = (float) Math.pow(Math.max(0.0F, Mth.sin(t * 0.019F + ph * 5.0F)), 12.0);
+        float dx = sway * 0.35F * rest;
+        float dy = Mth.sin(t * 0.06F + ph) * 0.3F * rest - shrug * 0.45F * rest;
+        dy += Math.abs(c) * (march ? 1.1F : 0.7F) * moving; // each footfall dips the body
+        if (sway > 0) leftLeg.xRot -= 0.09F * sway * rest;
+        else rightLeg.xRot -= 0.09F * -sway * rest;
+        if ((hold & 1) == 0) rightArm.xRot += Mth.sin(t * 0.05F + ph) * 0.02F * rest + shrug * 0.1F * rest;
+        if ((hold & 2) == 0) leftArm.xRot += Mth.sin(t * 0.05F + ph + 1.0F) * 0.02F * rest + shrug * 0.1F * rest;
+        weapon.xRot += shrug * 0.03F * rest;
+        for (ModelPart p : follow) {
+            p.x += dx;
+            p.y += dy;
+        }
+
+        // the head: turned to whoever he watches, scanning when nobody is near, fixed forward in the squad
+        float lookW = march ? 0.2F : 1.0F;
+        float yaw = Mth.clamp(s.yRot, -50.0F, 50.0F) * Mth.DEG_TO_RAD * lookW;
+        float pitch = Mth.clamp(s.xRot, -30.0F, 30.0F) * Mth.DEG_TO_RAD * lookW;
+        float idle = march ? 0.0F : Mth.clamp(1.0F - Math.abs(s.yRot) / 12.0F, 0.0F, 1.0F);
+        float rate = moving > 0.5F ? 0.07F : 0.03F;
+        float scan = (Mth.sin(t * rate + ph) + 0.4F * Mth.sin(t * rate * 0.43F + ph * 2.0F)) * (moving > 0.5F ? 0.5F : 0.45F) * idle;
+        head.yRot = yaw + scan;
+        head.xRot = pitch + (march ? 0.0F : Mth.sin(t * 0.017F + ph) * 0.03F * idle);
+
+        // cloth: the cape stirs and swings with his pace, the plume follows
+        float swing = moving * (march ? 0.35F : 0.45F);
+        if (cape != null) cape.xRot += Mth.sin(t * 0.04F + ph) * 0.03F + swing;
+        if (capeLow != null) capeLow.xRot += Mth.sin(t * 0.04F - 0.8F + ph) * 0.04F + swing * 0.5F;
+        if (plume != null) plume.xRot += Mth.sin(t * 0.05F + ph) * 0.03F - moving * 0.15F;
+        if (plumeTail != null) plumeTail.xRot += Mth.sin(t * 0.06F - 0.6F + ph) * 0.06F + moving * 0.25F;
     }
 }

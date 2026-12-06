@@ -396,3 +396,34 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 - Med distrikt (`common`, `castle`, `noble`, `scholar`, `craft`, `east`, `harbour`, `slum`, `magic`) byggs bara de chunks distriktet har del i, hela chunks, alltså även grannens kant.
 - Stadens läge och markhöjder får inte ändras mellan versionerna: terrängen utanför muren görs inte om.
 - Avbryts ombyggnaden av att servern stängs får kommandot köras igen.
+
+## Patruller och trupper (vakternas rörelse)
+
+CapitalGuard har tre lägen (synkade data `MODE`, `SLOT`, sparas i NBT): 0 står på sin post (som förut: sikte mot spelare, ryckt tillbaka vid >0,6 block, teleport vid >8; utan post står han där han skapades), 1 patrullerar ensam, 2 marscherar i trupp.
+
+- **Solopatrull:** 2–4 vägpunkter, går mellan dem i fart 0,8, står 3–8 s vid varje och ser sig om, fram och tillbaka (ping-pong). Vanlig markpathfinding. Mer än 40 block från rutten, eller fastkörd i 5 s, sätts han på närmaste/nästa vägpunkt.
+- **Trupp (3–5):** ledaren (slot 0, vilken sort som helst, den som skapar den) går rutten i fart 0,6; efterföljarna (slot 1..n) siktar på ledarens plats minus hans gångriktning × 1,6 × slot, ompathas var 10:e tick, fart skalas med avståndet så att de sluter upp utan att gå om; teleport vid >24 block. Vid en vägpunkt stannar ledaren, kolonnen sluter upp och ställer sig i led bredvid honom (sidoförskjutning 1,5 per par) tills han går vidare. Saknas ledaren i 20 s blir efterföljaren solopatrullerare på rutten (eller stannar där han står).
+- Ledare och solopatruller stannar en stund när man pratar med dem. Prat: sergeant, captain, royal champion och general (`entity.mechanical.<id>.closed`).
+- **Kod:** `CapitalGuard.postUp / spawnSolo / spawnSquad`, platserna i `CapitalPatrols` (fasta plankoordinater från plan.png, bara sträckor på en och samma nivå), grindvakterna i `CapitalGate`.
+- **Grindar:** per grind ett par av guard/spearman/halberdier (väljs av grindens koordinater), en crossbowman bakom varje sida, en sergeant bredvid captain.
+- **Staden:** sju solopatruller (common x3, harbour x2, slum, east), en stadstrupp (sergeant + spearman, halberdier, crossbowman) på Paradgatan (-190,-226 till -190,-112). **Slottet:** kungavakt + kungssköld vid inre porten (-190,-363) och vid donjonens dörr (-232,-453), en royal champion innanför porten vända mot den, en kunglig trupp (champion + 3 kungsvakter) längs yttre borggården (z -348), och generalen ensam på inre borggården framför donjonen (-232,-444). Slottet är ännu inte byggt, så posterna står på det formade marken.
+- Alla sätts en gång av den chunk där post eller första vägpunkt ligger. `/capital rebuild` tar bort vandrarna efter var de började (`CapitalPatrols.clear`, de som står i olästa chunkar missas) och sätter dem på nytt.
+
+## Guard kinds (looks and animation)
+
+Ten kinds (`GuardKind`), all from `scripts/gen_capital_guard.py` (boxes, skins, solved hand poses: `CapitalGuardGeometry`, `CapitalGuardPoses`, `textures/entity/capital/<id>.png`). Previews: `python scripts/gen_capital_guard.py --preview <dir>`.
+
+| Kind | Rank | Weapon | Head | Notes |
+| --- | --- | --- | --- | --- |
+| guard | rank and file | longsword planted point down | great helm with beak and comb | kite shield on the back |
+| spearman | rank and file | spear with leaf head and tassel | kettle hat with nasal | round emblem shield on the left arm |
+| halberdier | rank and file | halberd (axe, spike, hook) | sallet with visor | |
+| crossbowman | rank and file | crossbow at the chest | wide-brimmed kettle hat | gambeson, quiver, short sword |
+| sergeant | officer | flanged mace | bare: brown hair, moustache | buckler, mail collar, crimson sash, gold trim |
+| captain | officer | longsword planted | bare: grey-streaked hair, short beard, gold band | mantle and great cape |
+| royal_guard | royal | glaive with pennon | crested great helm, gold face mask, blue horsehair plume | gilt plate, short blue cape |
+| royal_shield | royal | arming sword, blade up | crested great helm | tower shield with the crowned tower on the left arm |
+| royal_champion | royal officer | greatsword on the shoulder | bare: long fair hair, crown circlet | fur-trimmed white cloak lined blue |
+| general | royal officer | war hammer on the shoulder | bare: cropped grey hair, scar over the left eye (as seen from the front) | model 1.25x (about 2.6 blocks), black plate, huge pauldrons |
+
+Animation (`CapitalGuardModel`, state: kind, mode, slot, phase, clock): each kind has three solved poses (stand, carry, march) of weapon and both arms; the pose is blended by walk speed. Stand: breath, weight shift, head scan, shrug. Patrol: walk-animation stride, weapon carried, free arm swings, head scans. March: fixed 20-tick cadence from the world clock (same for the whole squad), weapon at one angle, head forward, stronger footfall bob.
