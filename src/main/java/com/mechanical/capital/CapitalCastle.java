@@ -157,6 +157,11 @@ final class CapitalCastle {
     }
 
     void tower(int cx, int cz, double r, int y0, int f0, int top, int storey, int drum, boolean flag, double pitch) {
+        tower(cx, cz, r, y0, f0, top, storey, drum, flag, pitch, storey);
+    }
+
+    /** {@code first}: how high its first floor lies over its ground floor (a curtain's tower has it at the wall walk). */
+    void tower(int cx, int cz, double r, int y0, int f0, int top, int storey, int drum, boolean flag, double pitch, int first) {
         int R = (int) Math.ceil(r) + 3;
         for (int x = cx - R; x <= cx + R; x++)
             for (int z = cz - R; z <= cz + R; z++) {
@@ -165,7 +170,7 @@ final class CapitalCastle {
                 if (d <= r) {
                     boolean shell = d > r - 2;
                     for (int y = y0; y <= top; y++) {
-                        boolean floor = y <= f0 || y == top || (y - f0) % storey == 0 && y < top - 3;
+                        boolean floor = y <= f0 || y == top || y >= f0 + first && (y - f0 - first) % storey == 0 && y < top - 3;
                         set(x, y, z, shell ? (y == top - 2 ? gilt() : wall()) : floor ? (y <= f0 || y == top ? wall() : Blocks.DARK_OAK_PLANKS.defaultBlockState()) : AIR);
                     }
                 } else if (d <= r + 1) {
@@ -208,6 +213,7 @@ final class CapitalCastle {
             cy = top + drum + 1;
         }
         cone(cx, cz, cr, cy, pitch, flag);
+        new CapitalCastleRooms(this).tower(cx, cz, r, f0, top, storey, first);
     }
 
     /** A steep cone of slate from radius r at y up to a gilded finial: a shell, each column topped with a stair facing in, eaves flared one out. */
@@ -284,6 +290,7 @@ final class CapitalCastle {
         double k = Math.abs(nx) + Math.abs(nz) > 1.2 ? 1.2 : 1; // a slanted wall's layers are wider, so none is skipped
         Direction outward = Math.abs(nx) > Math.abs(nz) ? (nx > 0 ? Direction.EAST : Direction.WEST) : (nz > 0 ? Direction.SOUTH : Direction.NORTH);
         int x0 = Math.min(a[0], b[0]) - 6, x1 = Math.max(a[0], b[0]) + 6, z0 = Math.min(a[1], b[1]) - 6, z1 = Math.max(a[1], b[1]) + 6;
+        java.util.Set<Integer> armed = new java.util.HashSet<>(); // one engine or store a place along the wall, however the cells fall
         for (int x = x0; x <= x1; x++)
             for (int z = z0; z <= z1; z++) {
                 double dx = x - a[0], dz = z - a[1], t = dx * ux + dz * uz;
@@ -298,6 +305,16 @@ final class CapitalCastle {
                     if (layer == 4 && bay == 8)
                         for (int y = walk - 9; y < walk - 6; y++) set(x, y, z, pane(Blocks.IRON_BARS, outward));
                     if (layer == 2 && bay == 0) set(x, walk + 1, z, CapitalBlocks.BRAZIER.get().defaultBlockState());
+                    boolean ends = t < 6 || t > l - 6 || gap1 > gap0 && t > gap0 - 6 && t < gap1 + 6; // clear of the towers and the gate
+                    if (layer == 4 && !ends && (bay == 4 || bay == 8 || bay == 12) && armed.add(along)) {
+                        int n = Math.floorDiv(along, 16);
+                        if (bay == 8 && n % 2 == 0) { // a bolt thrower trained over the battlements, its winch behind
+                            set(x, walk + 1, z, fx("ballista", outward, 0));
+                            set(x - outward.getStepX(), walk + 1, z - outward.getStepZ(), fx("ballista", outward, 1));
+                        } else if (bay == 8) set(x, walk + 1, z, fx("arrow_barrel", outward.getOpposite(), 0));
+                        else if (bay == 4) set(x, walk + 1, z, fx(n % 2 == 0 ? "bolt_stand" : "stone_pile", outward.getOpposite(), 0));
+                        else if (Math.floorMod(along, 3) != 2) set(x, walk + 2, z, fx("torch", outward.getOpposite(), 0)); // a torch on the parapet's inner face
+                    }
                     continue;
                 }
                 if (bay < 2) for (int y = y0; y < walk; y++) set(x, y, z, wall()); // a pilaster
@@ -783,7 +800,8 @@ final class CapitalCastle {
             double r = great ? 11.3 : 9.3;
             Direction f = Math.abs(t[0] - MID_X) > Math.abs(t[1] - MID_Z) ? (t[0] > MID_X ? Direction.EAST : Direction.WEST) : (t[1] > MID_Z ? Direction.SOUTH : Direction.NORTH);
             list.add(new Part("outer tower " + k, t[0] - 16, t[1] - 16, t[0] + 16, t[1] + 16, c -> {
-                c.tower(t[0], t[1], r, c.town - 6, c.outer, c.outer + (great ? 40 : 29), 8, great ? 10 : 0, true);
+                c.tower(t[0], t[1], r, c.town - 6, c.outer, c.outer + (great ? 40 : 29), 8, great ? 10 : 0, true, 2.3, 11);
+                c.door(t[0], t[1], r, MID_X, MID_Z, c.outer + 1);
                 c.door(t[0], t[1], r, p[0], p[1], c.outer + 12);
                 c.door(t[0], t[1], r, n[0], n[1], c.outer + 12);
                 c.towerBanner(t[0], t[1], r, f, c.outer + (great ? 36 : 25), false);
@@ -792,12 +810,15 @@ final class CapitalCastle {
         for (int k = 0; k < ni; k++) {
             int[] t = INNER[k], p = INNER[(k + ni - 1) % ni], n = INNER[(k + 1) % ni];
             list.add(new Part("inner tower " + k, t[0] - 12, t[1] - 12, t[0] + 12, t[1] + 12, c -> {
-                c.tower(t[0], t[1], 6.3, c.outer - 3, c.inner, c.inner + 25, 7, 0, false);
+                c.tower(t[0], t[1], 6.3, c.outer - 3, c.inner, c.inner + 25, 7, 0, false, 2.3, 8);
+                c.door(t[0], t[1], 6.3, MID_X, MID_Z, c.inner + 1);
                 c.door(t[0], t[1], 6.3, p[0], p[1], c.inner + 9);
                 c.door(t[0], t[1], 6.3, n[0], n[1], c.inner + 9);
             }));
         }
         list.add(new Part("keep towers", -312, -552, -152, -432, CapitalCastle::keepTowers));
+        list.add(new Part("rooms palace", -340, -540, -124, -372, c -> new CapitalCastleRooms(c).palace()));
+        list.add(new Part("rooms bailey", -404, -474, -64, -232, c -> new CapitalCastleRooms(c).bailey()));
         list.add(new Part("groves", -456, -580, -20, -214, CapitalCastle::groves));
         list.add(new Part("hill", -452, -580, -22, -212, CapitalCastle::hill));
         return list;
@@ -839,6 +860,7 @@ final class CapitalCastle {
             int[] b = h.at(Direction.SOUTH, c + side * 9, 1);
             set(b[0], inner + 46, b[1], banner(Direction.SOUTH, true));
             tower(AXIS + side * 26, -446, 6.3, inner - 2, inner, h.eave + 14, 8, 0, true, 2.8);
+            door(AXIS + side * 26, -446, 6.3, AXIS + side * 26, -400, inner + 1);
         }
         tower(AXIS, -478, 4.3, h.ridge - 4, h.ridge - 4, h.ridge + 12, 40, 0, true, 3.2);
     }
@@ -930,7 +952,8 @@ final class CapitalCastle {
         set(GATE_X, outer + 35, z0 - 1, banner(Direction.NORTH, true));
         for (int side = -1; side <= 1; side += 2) {
             int tx = GATE_X + side * 27;
-            tower(tx, -244, 12.3, town - 6, outer, outer + 48, 8, 12, true, 2.6);
+            tower(tx, -244, 12.3, town - 6, outer, outer + 48, 8, 12, true, 2.6, 11);
+            door(tx, -244, 12.3, tx, -300, outer + 1);
             towerBanner(tx, -244, 12.3, Direction.SOUTH, outer + 44, true);
             door(tx, -244, 12.3, tx + side * 50, -244, outer + 12);
         }
@@ -991,6 +1014,7 @@ final class CapitalCastle {
         set(AXIS, inner + 17, z1 + 1, banner(Direction.SOUTH, false));
         for (int side = -1; side <= 1; side += 2) {
             tower(AXIS + side * 16, -362, 6.3, outer - 3, inner, inner + 30, 7, 0, true);
+            door(AXIS + side * 16, -362, 6.3, AXIS + side * 16, -400, inner + 1);
             towerBanner(AXIS + side * 16, -362, 6.3, Direction.SOUTH, inner + 26, false);
         }
     }
@@ -999,10 +1023,12 @@ final class CapitalCastle {
     private void keepTowers() {
         for (int[] t : new int[][] {{-297, -504}, {-167, -504}, {-297, -452}, {-167, -452}}) {
             tower(t[0], t[1], 9.3, outer - 3, inner, inner + 58, 8, 0, true, 2.6);
+            door(t[0], t[1], 9.3, AXIS + (t[0] < AXIS ? -45 : 45), -478, inner + 1);
             if (t[1] == -452) towerBanner(t[0], t[1], 9.3, Direction.SOUTH, inner + 54, true);
         }
         for (int[] t : new int[][] {{-256, -534}, {-208, -534}}) {
             tower(t[0], t[1], 10.3, outer - 3, inner, inner + 96, 8, 14, true, 2.8);
+            door(t[0], t[1], 10.3, AXIS, -505, inner + 1);
             towerBanner(t[0], t[1], 10.3, Direction.NORTH, inner + 92, true);
         }
     }
@@ -1017,7 +1043,7 @@ final class CapitalCastle {
             {-302, -451, -162, -366}, // the palace court and its mouth, paved
             {GATE_X - 44, -262, GATE_X + 44, -236}, {AXIS - 26, -372, AXIS + 26, -338}}; // the gatehouse, the long stair and its foot
     private static final int[][] KEEP_ROUNDS = {{-297, -504, 11}, {-167, -504, 11}, {-297, -452, 11}, {-167, -452, 11}, {-256, -534, 12}, {-208, -534, 12}, {-258, -446, 8}, {-206, -446, 8},
-            {-211, -302, 13}, {-364, -338, 5}, {-90, -344, 5}, {-69, -325, 4}, {-68, -361, 4}}; // the fountain, the wells, the forge, the stores
+            {-211, -302, 13}, {-346, -330, 4}, {-90, -344, 5}, {-69, -325, 4}, {-68, -361, 4}}; // the fountain, the wells, the forge, the stores
     /** The processional way's line: from the gate, slanting over to the palace's axis, on to the long stair. */
     private static final int[][] WAY = {{GATE_X, -253}, {GATE_X, -268}, {AXIS, -336}, {AXIS, -352}};
     /** The garden walks, as lines of points (the outer bailey, then the inner ward's side gardens). */
@@ -1146,6 +1172,8 @@ final class CapitalCastle {
                 if (pd <= 2 && r < 400) set(x, y + 1, z, (r < 200 ? Blocks.FERN : Blocks.SHORT_GRASS).defaultBlockState());
                 else if (drift > 0.62 && r < 620) set(x, y + 1, z, flower.defaultBlockState()); // a drift of one flower
                 else if (wk <= 3.2 && bed > 0.55 && r < 500) set(x, y + 1, z, flower.defaultBlockState()); // a border by the walk
+                else if (r >= 986 && wk > 2.6) // a planted bed, now and then a skep of bees or the gardener's barrow left out
+                    set(x, y + 1, z, r == 999 ? fx("wheelbarrow", Direction.from2DDataValue((int) (hash(x, 25, z) % 4)), 0) : r >= 997 ? fx("beehive", Direction.SOUTH, 0) : fx("flower_bed", Direction.NORTH, (int) (r % 4)));
                 else if (r < 26) tall(x, y + 1, z, BUSHES[(int) (r % 4)]);
                 else if (r < 44 && wk > 3) shrub(x, y + 1, z, r);
                 else if (r < 130) set(x, y + 1, z, flower.defaultBlockState());
@@ -1168,6 +1196,7 @@ final class CapitalCastle {
                 else if (kind == 3) tree(x, y, z, Math.min(0.5, room), r, Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD, Blocks.BIRCH_LEAVES, Blocks.BIRCH_LEAVES, false);
                 else tree(x, y, z, Math.min(0.5, room), r, Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.OAK_LEAVES, Blocks.AZALEA_LEAVES, false);
             }
+        for (int[] sp : new int[][] {{-300, -272}, {-128, -274}, {-316, -310}, {-136, -310}, {-366, -430}, {-112, -420}}) spring(sp[0], sp[1]); // small fountains off the walks
         // along the walks: a lamp every fifth point of ten, a bench or an urn between
         for (int[][] w : WALKS)
             for (int i = 0; i + 1 < w.length; i++) {
@@ -1180,7 +1209,15 @@ final class CapitalCastle {
                     Direction to = Math.abs(uz) > Math.abs(ux) ? (side * uz > 0 ? Direction.WEST : Direction.EAST) : (side * ux > 0 ? Direction.SOUTH : Direction.NORTH);
                     if (k % 2 == 0) lamp(x, y, z);
                     else if ((k + i) % 4 == 1) bench(x, y, z, to, Math.abs(uz) > Math.abs(ux));
-                    else urn(x, y, z, hash(x, 41, z));
+                    else {
+                        long h = hash(x, 41, z) % 9;
+                        if (h < 3) urn(x, y, z, hash(x, 42, z));
+                        else if (h < 5) { // a statue on its pedestal, looking to the walk
+                            int who = (int) (hash(x, 43, z) % 2) * 2;
+                            set(x, y, z, fx("statue", to, who));
+                            set(x, y + 1, z, fx("statue", to, who + 1));
+                        } else set(x, y, z, h < 7 ? fx("topiary", to, (int) (hash(x, 44, z) % 4)) : fx(h == 7 ? "bird_bath" : "sundial", to, 0));
+                    }
                 }
             }
     }
@@ -1195,20 +1232,38 @@ final class CapitalCastle {
                 set(x + d.getStepX(), y, z + d.getStepZ(), leaves(b));
     }
 
-    /** A garden bench facing f: two seats, an arm at each end. */
-    private void bench(int x, int y, int z, Direction f, boolean alongZ) {
-        for (int k = 0; k <= 1; k++) {
-            int bx = x + (alongZ ? 0 : k), bz = z + (alongZ ? k : 0);
-            if (!garden(bx, bz) || swell(bx, bz) != swell(x, z)) continue;
-            set(bx, y, bz, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, f.getOpposite()));
-        }
+    /** A small garden fountain: a round kerb of dressed stone, water in it, the carved stem and bowl in its middle. */
+    private void spring(int cx, int cz) {
+        if (!garden(cx, cz)) return;
+        int y = town - 24 + PLAN.level(cx, cz) + swell(cx, cz);
+        for (int dx = -3; dx <= 3; dx++)
+            for (int dz = -3; dz <= 3; dz++) {
+                double d = Math.hypot(dx, dz);
+                if (d > 3.3) continue;
+                for (int yy = y - 2; yy <= y; yy++) set(cx + dx, yy, cz + dz, trim());
+                set(cx + dx, y + 1, cz + dz, d > 2.4 ? slab(false) : d < 0.5 ? trim() : Blocks.WATER.defaultBlockState());
+                for (int yy = y + 2; yy <= y + 5; yy++) set(cx + dx, yy, cz + dz, AIR);
+            }
+        set(cx, y + 2, cz, fx("fountain", Direction.NORTH, 0));
+        set(cx, y + 3, cz, fx("fountain", Direction.NORTH, 1));
     }
 
-    /** An urn of dressed stone planted with flowers or a clipped ball of leaves. */
+    private static BlockState fx(String name, Direction facing, int part) {
+        return CapitalFurniture.of(name, facing, part);
+    }
+
+    /** A garden bench facing f, two long. */
+    private void bench(int x, int y, int z, Direction f, boolean alongZ) {
+        int bx = x + (alongZ ? 0 : 1), bz = z + (alongZ ? 1 : 0);
+        boolean two = garden(bx, bz) && swell(bx, bz) == swell(x, z);
+        boolean firstLeft = (alongZ ? Direction.SOUTH : Direction.EAST) == f.getClockWise(); // the piece's left is to the sitter's left
+        set(x, y, z, fx("garden_bench", f, !two ? 0 : firstLeft ? 1 : 3));
+        if (two) set(bx, y, bz, fx("garden_bench", f, firstLeft ? 3 : 1));
+    }
+
+    /** A footed stone urn, planted. */
     private void urn(int x, int y, int z, long r) {
-        set(x, y, z, trim());
-        set(x, y + 1, z, r % 2 == 0 ? leaves(Blocks.FLOWERING_AZALEA_LEAVES) : post());
-        if (r % 2 == 1) set(x, y + 2, z, leaves(Blocks.AZALEA_LEAVES));
+        set(x, y, z, fx("urn", Direction.NORTH, (int) (r % 4)));
     }
 
     /**
@@ -1300,13 +1355,7 @@ final class CapitalCastle {
 
     /** A lamp: a dressed foot, a post, a cross arm, a lantern hung from each end. */
     private void lamp(int x, int y, int z) {
-        set(x, y, z, trim());
-        for (int i = 1; i <= 3; i++) set(x, y + i, z, post());
-        set(x, y + 4, z, slab(false));
-        for (int side = -1; side <= 1; side += 2) {
-            set(x + side, y + 4, z, slab(true));
-            set(x + side, y + 3, z, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
-        }
+        for (int i = 0; i <= 3; i++) set(x, y + i, z, fx("lamp_post", Direction.NORTH, i == 0 ? 0 : i == 3 ? 2 : 1));
     }
 
     /** A banner mast: a stepped foot, a tall pole, the Capital's banner hung towards f. */
@@ -1395,7 +1444,7 @@ final class CapitalCastle {
         for (int x = -296; x <= -168; x += 8) { // urns along the keep's front, benches between them
             if (Math.abs(x - AXIS) < 30) continue;
             urn(x, y + 1, -449, x);
-            set(x + 4, y + 1, -450, Blocks.DARK_OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+            set(x + 4, y + 1, -450, fx("garden_bench", Direction.SOUTH, 0));
         }
         for (int side = -1; side <= 1; side += 2) { // a column each side of the mouth, masts before the portal
             column(AXIS + side * 24, y + 1, -372);
@@ -1441,19 +1490,10 @@ final class CapitalCastle {
                 if (edge && !(z == -400 && Math.abs(x + 351) <= 1)) set(x, y + 1, z, Math.floorMod(x + z, 6) == 0 ? log : rail);
                 else if (!edge) set(x, y, z, hash(x, 7, z) % 5 == 0 ? Blocks.COARSE_DIRT.defaultBlockState() : sand);
             }
-        for (int x = -358; x <= -344; x += 7) { // butts
-            for (int dy = 1; dy <= 3; dy++)
-                for (int dx = -1; dx <= 1; dx++) set(x + dx, y + dy, -460, Blocks.HAY_BLOCK.defaultBlockState());
-            set(x, y + 2, -459, Blocks.TARGET.defaultBlockState());
-        }
-        for (int z = -440; z <= -412; z += 14) { // quintains: a post, an arm, a straw man
-            set(-351, y + 1, z, log);
-            set(-351, y + 2, z, rail);
-            set(-351, y + 3, z, Blocks.HAY_BLOCK.defaultBlockState());
-            set(-351, y + 4, z, Blocks.CARVED_PUMPKIN.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH));
-            set(-352, y + 3, z, rail);
-            set(-350, y + 3, z, rail);
-        }
+        for (int x = -358; x <= -344; x += 3) set(x, y + 1, -460, fx("archery_butt", Direction.SOUTH, 0)); // butts
+        for (int z = -440; z <= -412; z += 14) set(-351, y + 1, z, fx("training_dummy", Direction.SOUTH, 0)); // quintains
+        for (int z = -456; z <= -404; z += 13) // fires along the rail for the evening's practice
+            for (int x = -363; x <= -339; x += 24) set(x, y + 1, z, fx("brazier", Direction.NORTH, 0));
         // the stables' paddock south of them, hay and a trough
         for (int x = -399; x <= -372; x++)
             for (int z = -309; z <= -290; z++) {
@@ -1464,7 +1504,17 @@ final class CapitalCastle {
         for (int k = 0; k < 5; k++) set(-396 + k * 2, y + 1, -307, Blocks.HAY_BLOCK.defaultBlockState());
         set(-394, y + 2, -307, Blocks.HAY_BLOCK.defaultBlockState());
         for (int k = 0; k < 3; k++) set(-388 + k, y + 1, -292, com.mechanical.Husbandry.FEEDING_TROUGH.get().defaultBlockState());
-        well(-364, y + 1, -338);
+        for (int k = 0; k < 4; k++) set(-382 + k, y + 1, -296, fx("hitching_post", Direction.NORTH, k == 0 ? 1 : k == 3 ? 3 : 2));
+        well(-346, y + 1, -330);
+        for (int k = 0; k < 3; k++) set(-375, y + 1, -308 + k * 2, fx("kennel", Direction.WEST, 0)); // the hounds, the grooms' pump and block, the doves
+        set(-374, y + 1, -297, fx("mounting_block", Direction.NORTH, 0));
+        set(-374, y + 1, -292, fx("pump", Direction.WEST, 0));
+        for (int i = 0; i <= 1; i++) {
+            set(-397, y + 1 + i, -292, fx("dovecote", Direction.EAST, i));
+            set(-72, y + 1 + i, -322, fx("hoist", Direction.SOUTH, i));
+        }
+        set(-66, y + 1, -325, fx("grindstone", Direction.WEST, 0));
+        set(-66, y + 1, -328, fx("arrow_barrel", Direction.WEST, 0));
         well(-90, y + 1, -344);
         // the forge's yard east: a hearth and an anvil under the open sky, barrels by the barracks
         set(-70, y + 1, -325, com.mechanical.Smithing.SMITHING_HEARTH.get().defaultBlockState());
@@ -1478,25 +1528,11 @@ final class CapitalCastle {
         court();
     }
 
-    /** A well: a kerb of dressed stone, water in it, a slate cap on four posts. */
+    /** A well head on a square of dressed stone, its windlass under a slate roof. */
     private void well(int x, int y, int z) {
-        for (int dx = -2; dx <= 2; dx++)
-            for (int dz = -2; dz <= 2; dz++) {
-                int e = Math.max(Math.abs(dx), Math.abs(dz));
-                boolean corner = Math.abs(dx) == 2 && Math.abs(dz) == 2;
-                if (e < 2) {
-                    set(x + dx, y - 1, z + dz, Blocks.WATER.defaultBlockState());
-                    set(x + dx, y, z + dz, AIR);
-                } else {
-                    set(x + dx, y, z + dz, trim());
-                    if (corner) for (int yy = y + 1; yy <= y + 3; yy++) set(x + dx, yy, z + dz, post());
-                }
-            }
-        for (int dx = -3; dx <= 3; dx++)
-            for (int dz = -3; dz <= 3; dz++) {
-                int e = Math.max(Math.abs(dx), Math.abs(dz));
-                set(x + dx, y + 4 + (3 - e), z + dz, e == 0 ? slate() : e == 3 ? slateSlab() : slateStep(out(x + dx, z + dz, x, z).getOpposite()));
-            }
-        finial(x, y + 8, z, false);
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++) set(x + dx, y - 1, z + dz, trim());
+        set(x, y, z, fx("well", Direction.SOUTH, 0));
+        set(x, y + 1, z, fx("well", Direction.SOUTH, 1));
     }
 }

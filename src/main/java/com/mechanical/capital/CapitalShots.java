@@ -477,13 +477,26 @@ public final class CapitalShots {
         if (only.contains("castle")) { // the King's castle: from the parade, from the air, in its bailey, at its portal
             int T = g.ground(-190, -200), O = T + 12, I = T + 22;
             double[][] v = {
-                    {-150, T + 90, -110, -232, I + 30, -420}, {-440, T + 90, -250, -232, I + 20, -440}, {-232, I + 60, -330, -232, I + 20, -480},
-                    {-190, O + 3, -270, -232, I + 30, -450}, {-232, O + 8, -262, -315, O + 2, -302}, {-200, O + 5, -262, -232, O + 8, -340},
-                    {-216, T + 3, -230, -190, T + 2.5, -230}, {-150, T + 12, -212, -190, T + 6, -232}, {-232, I + 3, -382, -232, I + 14, -415},
-                    {-345, O + 12, -296, -352, O + 2, -380}, {-122, O + 12, -286, -116, O + 2, -400}, {-50, T + 12, -216, -92, T + 16, -300},
-                    {-262, I + 8, -420, -303, I + 10, -436}, {-232, I + 3, -382, -232, I + 14, -415}};
-            String[] names = {"castle_air_south", "castle_air_west", "castle_court_over", "castle_bailey", "castle_garden", "castle_way", "castle_tunnel", "castle_stair_side",
-                    "castle_oak", "castle_park_west", "castle_park_east", "castle_hill", "castle_windows", "night_castle_oak"};
+                    {-232, I + 6, -498, -232, I + 9, -527},
+                    {-232, I + 4, -455, -232, I + 10, -525},
+                    {-246, I + 15, -466, -225, I + 10, -520},
+                    {-297, I + 21.5, -482, -284, I + 18.5, -500},
+                    {-274, I + 13, -456, -258, I + 10.5, -472},
+                    {-297, I + 4, -482, -282, I + 2, -500},
+                    {-274, I + 21, -456, -258, I + 18.5, -474},
+                    {-285, I + 5, -382, -268, I + 2, -393},
+                    {-78, O + 4, -320, -105, O + 2, -336},
+                    {-178, O + 27, -240, -200, O + 25, -250},
+                    {-296, I - 4, -498, -280, I - 6, -484},
+                    {-258, I - 4, -458, -274, I - 6, -474},
+                    {-207, I - 4, -456, -190, I - 6, -474},
+                    {-55, O + 14, -330, -54, O + 12, -420},
+                    {-351, O + 5, -402, -351, O + 1, -455},
+                    {-384, O + 6, -288, -378, O + 1, -303},
+                    {-198, O + 7, -286, -211, O + 5, -302},
+                    {-292, O + 6, -264, -300, O + 2, -272},
+                    {-232, I + 3, -382, -232, I + 14, -440}};
+            String[] names = {"castle_throne_dais", "castle_throne_nave", "castle_throne_gallery", "castle_royal", "castle_solar", "castle_kitchen", "castle_chamber", "castle_chapel_organ", "castle_forge", "castle_gate_room", "castle_winecellar", "castle_dungeon", "castle_crypt", "castle_wallwalk", "castle_tiltyard", "castle_paddock", "castle_fountain", "castle_spring", "night_castle_windows"};
             for (int i = 0; i < v.length; i++)
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             for (var wy : CapitalWays.WAYS.ways)

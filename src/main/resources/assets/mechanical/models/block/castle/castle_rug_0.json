@@ -1,0 +1,70 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "rug_field": "mechanical:block/castle/rug_field",
+  "particle": "mechanical:block/castle/rug_field"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    0.6,
+    16.0
+   ],
+   "faces": {
+    "up": {
+     "texture": "#rug_field",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#rug_field",
+     "uv": [
+      0,
+      0,
+      16,
+      0.6
+     ]
+    },
+    "south": {
+     "texture": "#rug_field",
+     "uv": [
+      0,
+      15.4,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#rug_field",
+     "uv": [
+      0,
+      0,
+      0.6,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#rug_field",
+     "uv": [
+      15.4,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

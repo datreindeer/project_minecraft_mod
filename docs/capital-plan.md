@@ -414,3 +414,27 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 ## Kartikoner för stadens platser (v0.362.0)
 
 Kartan visar tolv platser ur planens `landmarks` med egna ikoner (blå rundel med guldkant): Royal Castle, Great Market, Melee Guild, Archery Guild, Magic Guild, Harbour, Cathedral, Library, Arena, Bank, Crafters' Streets och Inn (fyra). Servern lägger till dem i `Snapshot.capital` som `capital_<plats>`; spelkartan ritar dem först vid zoom 0,3 och namnger dem vid 0,6. Ikonerna ritas av `scripts/capital_map_icons.py`, som skriver samma former till `MapArt.java` och webbkartans `app.js`.
+
+## Slottets inredning och egna möbler (v0.363.0)
+
+Beslut 2026-12-06: all inredning i slottet ska vara egna block/modeller, inte vanilla-block som låtsas vara möbler ("vanilla villages"). Samma sak gäller ute: slottsgården, trädgården och murarna.
+
+**Så byggs det**
+- Modellerna ritas i Python: `scripts/gen_castle_furniture.py` läser alla `scripts/castle_furniture_*.py` (seats, royal, hall, work, garden, living, keep, throne) och skriver texturer, modeller, blockstates, items, loot, lang och `CapitalFurnitureList.java`. `--preview <png>` ritar ett modellblad utan att skriva något.
+- Varje pjäs är ett `CapitalFurniture.Piece` med `facing` och `part` (0..3). Modellerna är ritade mot norr; delar används för varianter eller för flerblockspjäser (vänster/mitt/höger, nedre/övre, fot/huvud).
+- `CapitalCastleRooms` möblerar: `fit()` delar varje hall i rum per våning och tema, `Room.furnish(tema)` ställer ut pjäserna, `groups()` fyller öppna golv med möbelgrupper. `CapitalCastle` sköter gården, trädgården och murkrönen.
+
+**Rum (teman)**: stairs, banquet/mess, kitchen, store, armoury, library, council, solar, royal, chamber, dormitory, treasury, guard, chapel, stable, forge, samt källarna landing, winecellar, dungeon, crypt.
+
+**Var**
+- Keepen: fem våningar i två halvor (kök, bankett, vakt, bibliotek, råd, solar, kungens svit, kammare, skattkammare, sovsalar för tjänstefolket överst). Under varje halva en källare (8 djup) med trappa ner från trapphallen: vinkällare, förråd, fängelsehåla, kungarnas krypta.
+- Tronsalen: Great Throne (3 bred, 4 hög, två block) i en ljus nisch, marmorgolv, gallerier med bänkar och ljus.
+- Flyglarna, kapellet (orgel, dopfunt, altare), riddarsalen, barracks, stall och smedja (med britsar för drängar och smeder), porthuset (vaktrum, signalhorn, gryta).
+- Murkrönen: ballistor, pilställ, stenhögar, pilfat och facklor mellan eldkorgarna.
+- Gården och trädgården: lyktstolpar, bänkar, urnor, statyer, topiary, fågelbad, solur, rabatter, bikupor, små fontäner; tornerbanan med måltavlor och träningsdockor; hagen med hitching post, kennlar, pump, uppstigningssten och duvslag.
+- De blyinfattade rutorna lyser (ljusnivå 12) så att slottet syns upplyst på natten.
+
+**Kvar**
+- Rummen är mycket stora; fler mellanväggar eller alkover kan behövas efter speltest.
+- Spaljéer (`castle_trellis`), klockan (`castle_bell`) och några andra pjäser finns som block men är inte utplacerade.
+- Registersidan är medvetet inte uppdaterad under slottsbygget.

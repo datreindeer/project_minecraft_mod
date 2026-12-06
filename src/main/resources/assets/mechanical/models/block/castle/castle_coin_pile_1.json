@@ -1,0 +1,2078 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "gold": "mechanical:block/castle/gold",
+  "soot": "mechanical:block/castle/soot",
+  "work_coins": "mechanical:block/castle/work_coins",
+  "work_coinstack": "mechanical:block/castle/work_coinstack",
+  "work_gems": "mechanical:block/castle/work_gems",
+  "particle": "mechanical:block/castle/gold"
+ },
+ "elements": [
+  {
+   "from": [
+    2.4,
+    0.0,
+    3.0
+   ],
+   "to": [
+    13.6,
+    1.4,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coins",
+     "uv": [
+      2.4,
+      3,
+      13.6,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#work_coins",
+     "uv": [
+      2.4,
+      3,
+      13.6,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#work_coins",
+     "uv": [
+      2.4,
+      14.6,
+      13.6,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#work_coins",
+     "uv": [
+      2.4,
+      14.6,
+      13.6,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#work_coins",
+     "uv": [
+      3,
+      14.6,
+      13,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#work_coins",
+     "uv": [
+      3,
+      14.6,
+      13,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.6,
+    0.0,
+    2.0
+   ],
+   "to": [
+    12.0,
+    1.2,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coins",
+     "uv": [
+      3.6,
+      2,
+      12.0,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#work_coins",
+     "uv": [
+      3.6,
+      2,
+      12.0,
+      14
+     ]
+    },
+    "north": {
+     "texture": "#work_coins",
+     "uv": [
+      3.6,
+      14.8,
+      12.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#work_coins",
+     "uv": [
+      3.6,
+      14.8,
+      12.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#work_coins",
+     "uv": [
+      2,
+      14.8,
+      14,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#work_coins",
+     "uv": [
+      2,
+      14.8,
+      14,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.0,
+    1.4,
+    4.6
+   ],
+   "to": [
+    12.2,
+    2.8,
+    11.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coins",
+     "uv": [
+      4,
+      4.6,
+      12.2,
+      11.6
+     ]
+    },
+    "up": {
+     "texture": "#work_coins",
+     "uv": [
+      4,
+      4.6,
+      12.2,
+      11.6
+     ]
+    },
+    "north": {
+     "texture": "#work_coins",
+     "uv": [
+      4,
+      13.2,
+      12.2,
+      14.6
+     ]
+    },
+    "south": {
+     "texture": "#work_coins",
+     "uv": [
+      4,
+      13.2,
+      12.2,
+      14.6
+     ]
+    },
+    "west": {
+     "texture": "#work_coins",
+     "uv": [
+      4.6,
+      13.2,
+      11.6,
+      14.6
+     ]
+    },
+    "east": {
+     "texture": "#work_coins",
+     "uv": [
+      4.6,
+      13.2,
+      11.6,
+      14.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.2,
+    1.2,
+    3.6
+   ],
+   "to": [
+    10.6,
+    2.6,
+    12.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coins",
+     "uv": [
+      5.2,
+      3.6,
+      10.6,
+      12.6
+     ]
+    },
+    "up": {
+     "texture": "#work_coins",
+     "uv": [
+      5.2,
+      3.6,
+      10.6,
+      12.6
+     ]
+    },
+    "north": {
+     "texture": "#work_coins",
+     "uv": [
+      5.2,
+      13.4,
+      10.6,
+      14.8
+     ]
+    },
+    "south": {
+     "texture": "#work_coins",
+     "uv": [
+      5.2,
+      13.4,
+      10.6,
+      14.8
+     ]
+    },
+    "west": {
+     "texture": "#work_coins",
+     "uv": [
+      3.6,
+      13.4,
+      12.6,
+      14.8
+     ]
+    },
+    "east": {
+     "texture": "#work_coins",
+     "uv": [
+      3.6,
+      13.4,
+      12.6,
+      14.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.8,
+    2.8,
+    6.0
+   ],
+   "to": [
+    10.4,
+    3.9,
+    10.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coins",
+     "uv": [
+      5.8,
+      6,
+      10.4,
+      10.4
+     ]
+    },
+    "up": {
+     "texture": "#work_coins",
+     "uv": [
+      5.8,
+      6,
+      10.4,
+      10.4
+     ]
+    },
+    "north": {
+     "texture": "#work_coins",
+     "uv": [
+      5.8,
+      12.1,
+      10.4,
+      13.2
+     ]
+    },
+    "south": {
+     "texture": "#work_coins",
+     "uv": [
+      5.8,
+      12.1,
+      10.4,
+      13.2
+     ]
+    },
+    "west": {
+     "texture": "#work_coins",
+     "uv": [
+      6,
+      12.1,
+      10.4,
+      13.2
+     ]
+    },
+    "east": {
+     "texture": "#work_coins",
+     "uv": [
+      6,
+      12.1,
+      10.4,
+      13.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8.75,
+    2.6,
+    10.25
+   ],
+   "to": [
+    10.25,
+    4.9,
+    11.75
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      4.6000000000000005
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      4.6000000000000005
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      4.6000000000000005
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      4.6000000000000005
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.75,
+    1.2,
+    12.5
+   ],
+   "to": [
+    8.25,
+    3.6000000000000005,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      4.800000000000001
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      4.800000000000001
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      4.800000000000001
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      4.800000000000001
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    1.4,
+    7.0
+   ],
+   "to": [
+    4.0,
+    2.9,
+    8.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.0
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.0
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.0
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.75,
+    3.9,
+    8.25
+   ],
+   "to": [
+    9.25,
+    4.9,
+    9.75
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      2.000000000000001
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      2.000000000000001
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      2.000000000000001
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      2.000000000000001
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.75,
+    1.4,
+    4.5
+   ],
+   "to": [
+    5.25,
+    5.3,
+    6.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      7.8
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      7.8
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      7.8
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      2,
+      0,
+      3.5,
+      7.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8.75,
+    3.9,
+    6.5
+   ],
+   "to": [
+    10.25,
+    5.4,
+    8.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      0,
+      0,
+      1.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      0,
+      0,
+      1.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      0,
+      0,
+      1.5,
+      3.000000000000001
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      0,
+      0,
+      1.5,
+      3.000000000000001
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      0,
+      0,
+      1.5,
+      3.000000000000001
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      0,
+      0,
+      1.5,
+      3.000000000000001
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.0,
+    0.0,
+    1.25
+   ],
+   "to": [
+    14.5,
+    0.5,
+    2.75
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1.0
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1.0
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1.0
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.75,
+    0.0,
+    13.0
+   ],
+   "to": [
+    5.25,
+    1.7,
+    14.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      3.4
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      3.4
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      3.4
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      3.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.0,
+    0.0,
+    3.5
+   ],
+   "to": [
+    14.5,
+    1.9,
+    5.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.8
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.8
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.8
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    0.0,
+    4.75
+   ],
+   "to": [
+    3.5,
+    1.9,
+    6.25
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      3.8
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      3.8
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      3.8
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      3.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    2.8,
+    5.0
+   ],
+   "to": [
+    7.0,
+    4.4,
+    6.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      3.200000000000001
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      3.200000000000001
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      3.200000000000001
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      3.200000000000001
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    2.8,
+    7.0
+   ],
+   "to": [
+    6.5,
+    4.4,
+    8.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      3.200000000000001
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      3.200000000000001
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      3.200000000000001
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      10,
+      0,
+      11.5,
+      3.200000000000001
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    0.0,
+    12.75
+   ],
+   "to": [
+    14.0,
+    1.9,
+    14.25
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      3.8
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      3.8
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      3.8
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      3.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.75,
+    2.8,
+    5.75
+   ],
+   "to": [
+    12.25,
+    3.3,
+    7.25
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      1.0
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      1.0
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      1.0
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      8,
+      0,
+      9.5,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.25,
+    1.4,
+    11.0
+   ],
+   "to": [
+    5.75,
+    3.3,
+    12.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.8
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.8
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.8
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      6,
+      0,
+      7.5,
+      3.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.5,
+    1.4,
+    10.25
+   ],
+   "to": [
+    4.0,
+    1.9,
+    11.75
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1.0
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1.0
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1.0
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      12,
+      0,
+      13.5,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    1.4,
+    3.0
+   ],
+   "to": [
+    7.0,
+    3.1,
+    4.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      1
+     ]
+    },
+    "north": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      3.4000000000000004
+     ]
+    },
+    "south": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      3.4000000000000004
+     ]
+    },
+    "west": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      3.4000000000000004
+     ]
+    },
+    "east": {
+     "texture": "#work_coinstack",
+     "uv": [
+      4,
+      0,
+      5.5,
+      3.4000000000000004
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.4,
+    1.4,
+    2.8
+   ],
+   "to": [
+    12.4,
+    1.9,
+    4.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      10.4,
+      2.8,
+      12.4,
+      4.8
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      10.4,
+      2.8,
+      12.4,
+      4.8
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      10.4,
+      14.1,
+      12.4,
+      14.6
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      10.4,
+      14.1,
+      12.4,
+      14.6
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      2.8,
+      14.1,
+      4.8,
+      14.6
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      2.8,
+      14.1,
+      4.8,
+      14.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    11.0,
+    1.9,
+    3.4
+   ],
+   "to": [
+    11.8,
+    3.4,
+    4.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      11.0,
+      3.4,
+      11.8,
+      4.2
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      11.0,
+      3.4,
+      11.8,
+      4.2
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      11.0,
+      12.6,
+      11.8,
+      14.1
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      11.0,
+      12.6,
+      11.8,
+      14.1
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      3.4,
+      12.6,
+      4.2,
+      14.1
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      3.4,
+      12.6,
+      4.2,
+      14.1
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.700000000000001,
+    2.4,
+    3.0999999999999996
+   ],
+   "to": [
+    12.1,
+    2.9,
+    4.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      10.7,
+      3.1,
+      12.1,
+      4.5
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      10.7,
+      3.1,
+      12.1,
+      4.5
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      10.7,
+      13.1,
+      12.1,
+      13.6
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      10.7,
+      13.1,
+      12.1,
+      13.6
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      3.1,
+      13.1,
+      4.5,
+      13.6
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      3.1,
+      13.1,
+      4.5,
+      13.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.3,
+    3.4,
+    2.6999999999999997
+   ],
+   "to": [
+    12.5,
+    4.0,
+    4.9
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      10.3,
+      2.7,
+      12.5,
+      4.9
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      10.3,
+      2.7,
+      12.5,
+      4.9
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      10.3,
+      12.0,
+      12.5,
+      12.6
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      10.3,
+      12.0,
+      12.5,
+      12.6
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      2.7,
+      12.0,
+      4.9,
+      12.6
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      2.7,
+      12.0,
+      4.9,
+      12.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.0,
+    4.0,
+    2.4
+   ],
+   "to": [
+    12.8,
+    5.800000000000001,
+    5.199999999999999
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      10.0,
+      2.4,
+      12.8,
+      5.2
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      10.0,
+      2.4,
+      12.8,
+      5.2
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      10.0,
+      10.2,
+      12.8,
+      12.0
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      10.0,
+      10.2,
+      12.8,
+      12.0
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      2.4,
+      10.2,
+      5.2,
+      12.0
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      2.4,
+      10.2,
+      5.2,
+      12.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.4,
+    5.699999999999999,
+    2.8
+   ],
+   "to": [
+    12.4,
+    5.85,
+    4.8
+   ],
+   "faces": {
+    "up": {
+     "texture": "#soot",
+     "uv": [
+      10.4,
+      2.8,
+      12.4,
+      4.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    11.0,
+    4.5,
+    2.1999999999999997
+   ],
+   "to": [
+    11.8,
+    5.3,
+    2.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_gems",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "up": {
+     "texture": "#work_gems",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "north": {
+     "texture": "#work_gems",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#work_gems",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#work_gems",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#work_gems",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.8,
+    4.5,
+    3.4
+   ],
+   "to": [
+    10.0,
+    5.3,
+    4.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "up": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "north": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.8,
+    4.5,
+    3.4
+   ],
+   "to": [
+    13.0,
+    5.3,
+    4.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "up": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "north": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#work_gems",
+     "uv": [
+      8,
+      0,
+      12,
+      4
+     ]
+    }
+   }
+  }
+ ]
+}
