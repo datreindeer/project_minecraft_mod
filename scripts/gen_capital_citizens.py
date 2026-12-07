@@ -1,11 +1,12 @@
 """The Capital's citizens (capital/CapitalCitizen.java, capital/CitizenRole.java): noble quarter, shops and market hall, the forecourt
-outside the King's Gate, catacombs and sewers. Built on gen_capital_places.py (roles, seated poses, render) and through it on
+outside the King's Gate, catacombs and sewers, the Eastern Craft Market. Built on gen_capital_places.py (roles, seated poses, render) and through it on
 gen_capital_workers.py (body, faces, painter, arm IK), so fixes there come along on the next run. Writes:
 - client/capital/CapitalCitizenGeometry.java, CapitalCitizenPoses.java, textures/entity/capital/citizens/<role>_<m|f>_<n>.png, the egg,
   and the lang lines.
 - --preview <dir>: a montage per section, a work strip per role, face close-ups.
 Run: python scripts/gen_capital_citizens.py   (add --preview <dir>)
 """
+import math
 import sys
 from pathlib import Path
 
@@ -22,7 +23,7 @@ robe, cloak, belt_side, chain, sheathed, counter, bench, sit, floor_sit, breaks,
     P.robe, P.cloak, P.belt_side, P.chain, P.sheathed, P.counter, P.bench, P.sit, P.floor_sit, P.breaks, P.behind, P.pals, P.role)
 SKINS = 4
 NAME = "capital_citizen"
-SECTIONS = ("noble", "shops", "forecourt", "under")
+SECTIONS = ("noble", "shops", "forecourt", "under", "craft")
 P.ROLES.clear()
 ROLES = P.ROLES
 
@@ -36,7 +37,9 @@ FLAT = {"gem_r": (128, 40, 48), "gem_b": (52, 78, 124), "gem_g": (52, 104, 74), 
         "rind": (150, 104, 56), "spice_r": (140, 58, 36), "spice_y": (176, 134, 48), "spice_g": (102, 110, 62), "toy_r": (136, 60, 48),
         "toy_b": (62, 84, 116), "rat": (92, 80, 70), "ratpink": (168, 120, 112), "muck": (66, 62, 40), "bottle": (46, 70, 50),
         "glow": (232, 176, 92), "velvet_c": (90, 40, 52), "ribbon": (128, 62, 84), "ivory_t": (196, 184, 156),
-        "orb": (112, 132, 136), "jugclay": (134, 90, 68), "tomb": (112, 108, 100)}
+        "orb": (112, 132, 136), "jugclay": (134, 90, 68), "tomb": (112, 108, 100),
+        "wetclay": (122, 92, 76), "greenware": (164, 130, 104), "shaving": (192, 160, 110), "hide_t": (156, 116, 78), "amber": (158, 106, 44),
+        "withy": (146, 116, 70), "hollow": (38, 28, 22), "slip": (112, 96, 84), "beech": (184, 134, 90)}
 FURS = [(96, 66, 44), (100, 90, 82), (56, 42, 36), (138, 108, 74)]
 
 
@@ -48,6 +51,11 @@ def painter(S):
         if mat in FLAT:
             n = h(q.i, q.j, 101)
             return shade(FLAT[mat], (0.7 + 0.35 * f) * (1.14 if n > 0.82 else 0.86 if n < 0.14 else 1.0))
+        if mat == "wicker":  # over and under: two-texel strands, offset row by row
+            return shade((156, 120, 72), (0.7 + 0.35 * f) * (1.12 if (q.i // 2 + q.j // 2) % 2 else 0.8) * (0.8 if q.j % 2 else 1.0))
+        if mat == "firebrick":
+            mortar = q.j % 3 == 0 or (q.i + (q.j // 3) * 3) % 6 == 0
+            return shade((150, 132, 112) if mortar else (128, 76, 56), (0.7 + 0.35 * f) * (0.86 if h(q.i // 5, q.j // 3, 109) > 0.7 else 1.0))
         if mat == "fur":
             c = FURS[S.idx % 4]
             n = h(q.i, q.j // 2, 103)  # short strokes
@@ -939,6 +947,416 @@ role("graverobber", "under", "Grave robber", pals(("bark", "charcoal", None, "ch
      tune=lambda s: (setattr(s, "expr", ["smirk", "focus", "grin", "smirk"][s.idx]), setattr(s, "stubble", s.gender == 0 and s.beard == "none"),
                      setattr(s, "scar", s.idx == 2)))
 
+# ==================================================================================== EASTERN CRAFT MARKET
+
+# Contact is exact for the man: stations are given in the world (height above the ground, z) and turned into body-space hand targets.
+# The woman's hands reach a little lower and shorter (solve_arm scales y and z), so her props are built with fh()/fz().
+
+
+def P3(x, hh, z, lean=0.0, dy=0.0):
+    ry = 11.0 - dy - hh
+    return (x, ry * math.cos(lean) + z * math.sin(lean), -ry * math.sin(lean) + z * math.cos(lean))
+
+
+def fh(g, hh, dy=0.0):
+    return hh if g == 0 else 10.5 - dy - 0.96 * (11.0 - dy - hh)
+
+
+def fz(g, z):
+    return z if g == 0 else 0.96 * z
+
+
+def level(hh, z, lean):
+    """aux offsets that put its pivot at world (hh, z) and keep it level."""
+    p = P3(0, hh, z, lean)
+    return (p[1] + 5.5, p[2] + 3.5, -lean)
+
+
+def rounded(m, part, mat, cx, base, cz, w, hh, key):
+    """Two crossed boxes: a barrel or pot that does not read as a cube."""
+    ub(m, mat, cx - w / 2, base, cz - w * 0.36, w, hh, w * 0.72, f"{key}_a", part)
+    ub(m, mat, cx - w * 0.36, base, cz - w / 2, w * 0.72, hh, w, f"{key}_b", part)
+
+
+def pot(m, cx, base, cz, mat, key, s=1.0, part="site"):
+    y = base
+    for k, (w, hh) in enumerate(((3.5, 1.0), (5.0, 2.5), (3.75, 1.0), (2.5, 0.75), (3.25, 0.75))):
+        rounded(m, part, mat, cx, y, cz, w * s, hh * s, f"{key}{k}")
+        y += hh * s
+
+
+CRAFT = grown("content", "smile", "content", "smile")
+CRAFT_OLD = grown("content", "smile", "content", "smile", age=(2, 1, 2, 0))
+
+
+# ---- potter: sits at a kick wheel ("wheel" turns at work, CapitalPlacesModel)
+
+def b_potter(m, g):
+    apron(m, g, drop=4.0, top=2.5)
+    W.hat_kerchief(m) if g else W.hat_bandana(m)
+    W.site(m)
+    bench(m)
+    z, top = fz(g, -9.0), fh(g, 9.5, 5.0)
+    m.part("wheel", "site", (0, 0, z))
+    rounded(m, "wheel", "dwood", 0, 0, 0, 10.0, 0.75, "fly")
+    ub(m, "dwood", -0.75, 0.75, -0.75, 1.5, top - 1.75, 1.5, "shaft", "wheel")
+    rounded(m, "wheel", "plank", 0, top - 1.0, 0, 7.5, 1.0, "head_disc")
+    pot(m, 0, top, 0, "wetclay", "thrown", part="wheel")
+    table(m, -18, -10, -12, -5, fh(g, 9.0), "slip")
+    ub(m, "wood", -16.5, fh(g, 9.0), -10.5, 5.0, 2.0, 5.0, "water_bowl")
+    ub(m, "slip", -16.0, fh(g, 9.0) + 2.0, -10.0, 4.0, 0.25, 4.0, "water")
+    table(m, 9, 22, -12, -5, 7.0, "dry")
+    pot(m, 12.0, 7.0, -8.5, "greenware", "dry_a")
+    pot(m, 18.0, 7.0, -8.5, "greenware", "dry_b", 0.8)
+    pot(m, 24.0, 0.0, -7.0, "jugclay", "fired", 1.2)
+    rounded(m, "site", "wetclay", 8.0, 0, -2.0, 4.5, 3.0, "lump")
+
+
+def throw(hr, hl, hh, lean=0.2, **kw):
+    """Both hands on the pot on the wheel: hr/hl = how far out from the middle."""
+    return sit(P3(-hr, hh, -8.6, lean, 5.0), P3(hl, hh, -8.6, lean, 5.0), lean=lean, **kw)
+
+
+PO_REST = throw(4.0, 4.0, 11.5, hx=0.4)
+role("potter", "craft", "Potter", pals(("oat", "bark", "leather", "wine", "tan"), ("ashen", "dbrown", "bark", "forest", "ochre"),
+                                       ("tan", "charcoal", "ashen", "rust", "dbrown"), ("grey", "brown", "oat", "midnight", "bark")),
+     b_potter, PO_REST,
+     [F(24, **throw(4.0, 4.0, 11.0, hx=0.4)), F(30, **throw(3.5, 3.5, 13.0, hx=0.35)), F(20, **throw(3.0, 3.0, 14.5, lean=0.22, hx=0.35)),
+      F(24, **throw(3.8, 1.0, 15.75, lean=0.24, hx=0.4)), F(30, **throw(4.0, 4.0, 11.5, hx=0.4)),
+      F(16, **sit(P3(-9.0, 13.0, -8.0, 0.18, 5.0), P3(4.0, 11.5, -8.6, 0.18, 5.0), lean=0.18, hx=0.3, hy=0.5))],
+     ("Centre it first. A pot that starts crooked stays crooked.", "The kiln takes one in ten. I make eleven."),
+     brk=breaks((60, sit((-4.0, -1.5, -5.0), (4.0, -1.5, -5.0), hx=0.1)), (30, sit((-4.0, -1.5, -5.0), (4.0, -1.5, -5.0), hy=0.5)),
+                (30, sit((-4.0, -1.5, -5.0), (4.0, -1.5, -5.0), hy=-0.45, lean=-0.08))),
+     seat=1, rolled=True, hat_always=True, skirted=True, tune=CRAFT)
+
+
+# ---- weaver: stands at an upright loom
+
+LOOM_FELL = 13.5
+
+
+def b_weaver(m, g):
+    apron(m, g, drop=4.0, top=3.0)
+    W.hat_kerchief(m) if g else W.hat_cap(m, "hat", rise=1.0)
+    W.site(m)
+    z, fell = fz(g, -9.25), fh(g, LOOM_FELL)
+    for i, x in enumerate((-10.5, 9.0)):
+        ub(m, "dwood", x, 0, z - 1.0, 1.5, 22.5, 1.5, f"post{i}")
+        ub(m, "dwood", x - 0.25, 0, z - 3.0, 2.0, 1.0, 6.0, f"foot{i}")
+    ub(m, "wood", -11.0, 20.5, z - 1.25, 22.0, 1.5, 2.0, "top_beam")
+    ub(m, "wood", -10.5, 5.0, z - 1.0, 21.0, 2.0, 2.0, "cloth_beam")
+    ub(m, "cloth_a", -8.0, 7.0, z - 0.25, 16.0, fell - 7.0, 0.5, "web")
+    for i, y in enumerate((8.5, 10.75)):
+        ub(m, "cloth_b", -8.1, y, z - 0.35, 16.2, 0.75, 0.7, f"stripe{i}")
+    for i in range(11):
+        ub(m, "linen", -7.75 + i * 1.5, fell, z - 0.25, 0.5, 20.5 - fell, 0.5, f"warp{i}")
+    ub(m, "wood", -9.0, 17.5, z - 1.0, 18.0, 0.75, 0.75, "heddle")
+    for part, key in (("tool_r_t0", "sh_r"), ("tool_l_t1", "sh_l")):
+        m.part(part, part[:6], (0, 0, 0))
+        box(m, part, "wood", -2.5, -0.5, -1.75, 5.0, 1.0, 2.0, key=key)
+        box(m, part, "toy_r", -1.5, -0.75, -1.5, 3.0, 0.5, 1.5, key=f"{key}_yarn")
+    m.part("aux_t2", "aux", (0, 0, 0))
+    box(m, "aux_t2", "dwood", -7.5, -0.5, -0.75, 15.0, 1.0, 1.5, key="batten")
+    for i, (x, mat) in enumerate(((13.0, "toy_r"), (16.0, "spice_y"), (14.5, "toy_b"))):
+        ub(m, mat, x, 5.0 if i < 2 else 6.5, -8.0 + i * 0.5, 3.0, 2.5, 3.0, f"ball{i}")
+    rounded(m, "site", "wicker", 15.5, 0, -6.5, 8.0, 5.0, "basket")
+    ub(m, "cloth_c", -18.0, 0, -9.0, 5.0, 4.0, 9.0, "bolt_a")
+    ub(m, "cloth_b", -17.5, 4.0, -8.5, 4.5, 3.0, 8.0, "bolt_b")
+
+
+def weave(xr, xl, hh=15.0, task=0, lean=0.06, **kw):
+    return hands(P3(xr, hh, -7.4, lean), P3(xl, hh, -7.4, lean), tr=(0, 0), tl=(0, 0), lean=lean, task=task,
+                 aux=level(hh, -8.2, lean), **kw)
+
+
+role("weaver", "craft", "Weaver", pals(("ivory", "charcoal", "wine", "forest", "ochre"), ("oat", "dbrown", "midnight", "wine", "tan"),
+                                       ("ashen", "brown", "forest", "mauve", "ivory"), ("ivory", "bark", "mauve", "midnight", "ashen")),
+     b_weaver, weave(-5.0, 5.0, hx=0.3),
+     [F(16, **weave(-6.5, 5.5, hx=0.3, hy=0.25)), F(16, **weave(-0.5, 2.5, hx=0.35)), F(10, **weave(-0.5, 2.5, task=1, hx=0.35)),
+      F(18, **weave(-5.5, 6.5, task=1, hx=0.3, hy=-0.25)), F(10, **weave(-5.5, 5.5, 17.0, task=2, hx=0.2)),
+      F(8, **weave(-5.5, 5.5, 14.25, task=2, lean=0.12, hx=0.4)), F(10, **weave(-5.5, 5.5, 17.0, task=2, hx=0.2)),
+      F(10, **weave(-5.5, 5.5, 14.25, task=2, lean=0.12, hx=0.4))],
+     ("Over, under, beat it home. The cloth tells you when you've hurried.", "Wool from the east gate, madder from the south. The patience is mine."),
+     idle="look", free=None, rolled=True, hat_always=True, skirted=True, tune=CRAFT)
+
+
+# ---- carpenter: planes a board on his bench
+
+def b_carpenter(m, g):
+    apron(m, g, drop=5.0, top=2.5)
+    W.hat_cap(m, "hat", rise=1.0, brim=True)
+    belt_side(m, g, "leather", -1, -2.0, 1.5, 3.5, 2.5, "nail_pouch")
+    # the plane, its two grips at the aux pivot
+    box(m, "aux", "beech", -1.5, 0.75, -4.0, 3.0, 1.75, 8.0, key="plane")
+    box(m, "aux", "dwood", -0.75, -0.75, 0.75, 1.5, 1.5, 1.25, key="plane_tote")
+    box(m, "aux", "dwood", -0.75, -0.5, -2.0, 1.5, 1.25, 1.25, key="plane_knob")
+    box(m, "aux", "steel", -0.75, 0.0, -0.5, 1.5, 0.75, 0.5, key="plane_iron")
+    W.site(m)
+    board = fh(g, 14.0)
+    table(m, -7, 7, -16, -4, board - 1.5, "wb")
+    ub(m, "wood", -2.0, board - 1.5, -16.5, 4.0, 1.5, 13.0, "board")
+    ub(m, "dwood", -2.0, board - 1.5, -3.5, 4.0, 2.25, 0.75, "stop")
+    ub(m, "iron", 4.0, board - 1.5, -14.0, 1.75, 0.25, 8.0, "saw")
+    ub(m, "dwood", 3.75, board - 1.5, -6.0, 2.0, 1.0, 2.5, "saw_grip")
+    ub(m, "wood", -6.0, board - 1.5, -11.0, 2.5, 2.0, 3.5, "mallet_head")
+    ub(m, "dwood", -5.25, board - 1.25, -7.5, 1.0, 1.0, 3.5, "mallet_haft")
+    for i, (x, y, z) in enumerate(((2.25, board - 1.5, -5.5), (-4.0, board - 1.5, -14.0), (-3.0, 0, -3.0), (4.5, 0, -9.0), (-5.0, 0, -12.0), (1.0, 0, -13.0))):
+        ub(m, "shaving", x, y, z, 1.5, 0.75, 1.0, f"curl{i}")
+    for i in range(4):
+        ub(m, "plank", 11.0 + (i % 2) * 0.5, i * 1.25, -14.0, 4.0, 1.25, 14.0, f"stack{i}")
+    for i, x in enumerate((-16.0, -13.0)):
+        ub(m, "wood", x, 0, -9.0, 2.5, 22.0 - i * 4, 1.0, f"stood{i}")
+
+
+def plane(zc, lean, **kw):
+    return hands(P3(-0.9, 16.5, zc + 1.4, lean), P3(0.9, 16.5, zc - 1.4, lean), pr=(-1.0, 0.5, 0.4), pl=(1.0, 0.5, 0.4),
+                 lean=lean, aux=level(16.5, zc, lean), **kw)
+
+
+CA_CARRY = plane(-6.5, 0.0)
+role("carpenter", "craft", "Carpenter", pals(("oat", "brown", "leather", "forest", "tan"), ("ashen", "charcoal", "bark", "dbrown", "rust"),
+                                             ("tan", "dbrown", "leather", "midnight", "ochre"), ("ivory", "bark", "ashen", "wine", "dbrown")),
+     b_carpenter, plane(-7.5, 0.12, hx=0.35),
+     [F(14, **plane(-6.8, 0.12, hx=0.35, legs=P.ST)), F(18, **plane(-9.2, 0.3, hx=0.45, legs=P.ST, dy=0.5)),
+      F(14, **plane(-6.8, 0.12, hx=0.35, legs=P.ST)), F(18, **plane(-9.2, 0.3, hx=0.45, legs=P.ST, dy=0.5)),
+      F(14, **plane(-6.8, 0.12, hx=0.35, legs=P.ST)), F(36, **plane(-7.0, 0.04, hx=0.0, hy=0.3))],
+     ("Plane with the grain. Against it, the wood bites back.", "Half the doors on this hill hang on my pegs. None of them stick."),
+     carry=CA_CARRY, idle="look", free=None, rolled=True, hat_always=True, skirted=True, tune=CRAFT)
+
+
+# ---- cooper: drives a hoop down a new cask
+
+HOOP = 10.5
+
+
+def b_cooper(m, g):
+    apron(m, g, drop=6.0, top=2.5)
+    W.hat_kerchief(m) if g else W.hat_knit(m)
+    box(m, "tool_r", "dwood", -0.5, -4.0, -0.5, 1.0, 5.5, 1.0, key="mallet_haft")
+    box(m, "tool_r", "wood", -1.75, -6.0, -1.5, 3.5, 3.0, 3.0, key="mallet_head")
+    box(m, "tool_l", "iron", -0.5, -2.5, -0.5, 1.0, 5.0, 1.0, key="driver")
+    box(m, "tool_l", "iron", -1.0, 1.75, -0.75, 2.0, 0.75, 1.5, key="driver_foot")
+    W.site(m)
+    hoop, z = fh(g, HOOP), fz(g, -5.25) - 4.75  # the near side of the hoop is under the driver
+    rounded(m, "site", "plank", 0, 0, z, 9.0, hoop + 2.0, "cask")
+    rounded(m, "site", "plank", 0, 3.5, z, 9.75, hoop - 7.0, "cask_belly")
+    for i, (y, w) in enumerate(((0.5, 9.5), (3.5, 10.25), (hoop - 1.0, 9.75))):
+        rounded(m, "site", "iron", 0, y, z, w, 1.0, f"hoop{i}")
+    rounded(m, "site", "hollow", 0, hoop + 2.0, z, 7.0, 0.25, "mouth")
+    rounded(m, "site", "barrel", 15.0, 0, -8.0, 9.0, 12.0, "done")
+    for i, x in enumerate((-17.0, -14.75, -12.5)):
+        ub(m, "plank", x, 0, -6.0, 1.75, 15.0 - i, 0.75, f"stave{i}")
+    for i, (x, zz, w, d) in enumerate(((-18.0, -15.0, 9.0, 1.0), (-18.0, -8.0, 9.0, 1.0), (-18.0, -14.0, 1.0, 6.0), (-10.0, -14.0, 1.0, 6.0))):
+        ub(m, "iron", x, 0, zz, w, 0.5, d, f"loose{i}")
+
+
+def drive(rx, rh, roll, lh=HOOP + 2.5, **kw):
+    lean = kw.setdefault("lean", 0.12)
+    return hands(P3(rx, rh, -5.25, lean), P3(1.5, lh, -5.25, lean), tr=(0, roll), tl=(0, 0), **kw)
+
+
+STRIKE = (-3.0, HOOP + 6.75, 1.5708)
+role("cooper", "craft", "Cooper", pals(("grey", "dbrown", "leather", "wine", "bark"), ("oat", "charcoal", "bark", "forest", "tan"),
+                                       ("tan", "brown", "leather", "midnight", "ochre"), ("ashen", "charcoal", "dbrown", "rust", "ashen")),
+     b_cooper, drive(*STRIKE, hx=0.4),
+     [F(14, **drive(-7.5, 21.0, 0.35, hx=0.3)), F(6, **drive(*STRIKE, lean=0.18, hx=0.45, dy=0.4)),
+      F(8, **drive(*STRIKE, hx=0.4)), F(14, **drive(-7.5, 21.0, 0.35, hx=0.3)), F(6, **drive(*STRIKE, lean=0.18, hx=0.45, dy=0.4)),
+      F(30, **drive(-6.5, 14.0, 0.2, hx=0.15, hy=0.3))],
+     ("Thirty staves, six hoops and no glue. If it leaks, it's my name on it.", "Drive it a little, walk round, drive it a little. Rush a hoop and it splits."),
+     carry=hands((-6.5, -3.0, -2.0), (6.5, -3.0, -2.0), tr=(0.4, 0), tl=(0, 0)), tool_r="up", tool_l="up",
+     idle="look", free=None, rolled=True, hat_always=True, skirted=True, tune=grown("content", "smile", "content", "smile", stubble=True))
+
+
+# ---- leatherworker: cuts straps with a half-moon knife and tries them
+
+def b_leatherworker(m, g):
+    apron(m, g, drop=6.0, top=2.0)
+    W.hat_kerchief(m) if g else W.hat_band(m)
+    belt_side(m, g, "leather", -1, -2.0, 1.5, 4.0, 2.5, "awl_pouch")
+    m.part("tool_r_t0", "tool_r", (0, 0, 0))
+    box(m, "tool_r_t0", "dwood", -0.5, -1.0, -0.5, 1.0, 2.0, 1.0, key="knife_grip")
+    box(m, "tool_r_t0", "steel", -0.25, 1.0, -2.0, 0.5, 0.75, 4.0, key="knife_neck")
+    box(m, "tool_r_t0", "steel", -0.25, 1.75, -1.5, 0.5, 0.75, 3.0, key="knife_edge")
+    m.part("aux_t1", "aux", (0, 0, 0))
+    box(m, "aux_t1", "leather", -5.5, -0.4, -0.75, 11.0, 0.75, 1.5, key="strap_held")
+    box(m, "aux_t1", "brass", 5.25, -0.75, -1.0, 1.25, 1.5, 2.0, key="buckle")
+    W.site(m)
+    top = fh(g, 13.0)
+    table(m, -9, 9, -13, -4.5, top - 0.5, "lw")
+    ub(m, "hide_t", -6.0, top - 0.5, -12.0, 11.0, 0.5, 7.0, "hide")
+    for i, z in enumerate((-12.0, -10.0)):
+        ub(m, "leather", 5.5, top - 0.5, z, 3.0, 1.0, 1.25, f"coil{i}")
+    ub(m, "dwood", -8.5, top - 0.5, -7.0, 2.0, 2.5, 2.0, "paste_pot")
+    ub(m, "leather", 7.5, top - 7.0, -4.75, 1.0, 6.5, 0.4, "hanging_strap")
+    for i, x in enumerate((11.0, 21.0)):
+        ub(m, "dwood", x, 0, -6.0, 1.25, 23.0, 1.25, f"frame_post{i}")
+    for i, y in enumerate((4.0, 21.0)):
+        ub(m, "dwood", 11.0, y, -6.0, 11.25, 1.25, 1.25, f"frame_bar{i}")
+    ub(m, "hide_t", 13.5, 7.0, -5.75, 6.25, 12.0, 0.75, "stretched")
+    for i, (x, y) in enumerate(((12.25, 8.0), (12.25, 17.0), (19.75, 8.0), (19.75, 17.0))):
+        ub(m, "rope", x, y, -5.6, 1.25, 0.5, 0.5, f"lace{i}")
+    for i, (x, y) in enumerate(((15.0, 5.25), (17.5, 5.25), (15.0, 19.0), (17.5, 19.0))):
+        ub(m, "rope", x, y, -5.6, 0.5, 1.75 if y < 10 else 2.0, 0.5, f"lace_v{i}")
+
+
+def cut(z, lean=0.18, **kw):
+    return hands(P3(-2.0, 15.5, z, lean), P3(3.0, 14.0, -8.0, lean), tr=(0, 0), tl=(0, 0), lean=lean, task=0, **kw)
+
+
+def pull(x, hh=17.0, **kw):
+    return hands(P3(-x, hh, -7.0, 0.04), P3(x, hh, -7.0, 0.04), tr=(0, 0), tl=(0, 0), lean=0.04, task=1, aux=level(hh, -7.0, 0.04), **kw)
+
+
+role("leatherworker", "craft", "Leatherworker", pals(("oat", "dbrown", "leather", "forest", "tan"), ("ashen", "charcoal", "bark", "wine", "ochre"),
+                                                     ("tan", "brown", "leather", "midnight", "rust"), ("grey", "dbrown", "dbrown", "ochre", "bark")),
+     b_leatherworker, cut(-9.0, hx=0.4),
+     [F(16, **cut(-10.0, 0.24, hx=0.45)), F(22, **cut(-6.0, 0.12, hx=0.4)), F(12, **cut(-10.0, 0.24, hx=0.45)), F(22, **cut(-6.0, 0.12, hx=0.4)),
+      F(16, **pull(3.5, hx=0.25)), F(14, **pull(4.5, hx=0.2)), F(20, **pull(4.5, hx=0.15, hy=0.2))],
+     ("Oak bark and a year in the pit. Hurried leather cracks.", "Harness, belts, scabbards. I stitch what a life hangs from."),
+     tool_r="up", tool_l="up", idle="look", free=None, rolled=True, hat_always=True, skirted=True, tune=CRAFT)
+
+
+# ---- cobbler: taps a sole on the last
+
+SOLE = 12.0
+
+
+def b_cobbler(m, g):
+    apron(m, g, drop=4.0, top=2.5)
+    W.hat_kerchief(m) if g else W.hat_cap(m, "hat", rise=1.5)
+    box(m, "tool_r", "dwood", -0.5, -4.0, -0.5, 1.0, 5.5, 1.0, key="hammer_haft")
+    box(m, "tool_r", "iron", -1.5, -5.25, -0.75, 3.0, 1.5, 1.5, key="hammer_head")
+    W.site(m)
+    bench(m)
+    top, z = fh(g, SOLE, 5.0), fz(g, -8.5)
+    rounded(m, "site", "bark", 0, 0, z, 4.5, 2.0, "stake_foot")
+    ub(m, "dwood", -0.75, 2.0, z - 0.75, 1.5, top - 5.5, 1.5, "stake")
+    ub(m, "iron", -1.0, top - 3.5, z - 2.0, 2.0, 1.0, 4.0, "last")
+    ub(m, "leather", -1.75, top - 2.5, z - 3.0, 3.5, 1.75, 6.0, "shoe")
+    ub(m, "dwood", -1.75, top - 0.75, z - 3.0, 3.5, 0.75, 6.0, "sole")
+    table(m, 9, 19, -11, -4, 7.0, "shelf")
+    for i, x in enumerate((10.0, 14.5)):
+        ub(m, "leather", x, 7.0, -8.5, 2.75, 4.5, 2.75, f"boot_leg{i}")
+        ub(m, "leather", x, 7.0, -10.75, 2.75, 2.0, 2.25, f"boot_foot{i}")
+        ub(m, "hollow", x + 0.5, 11.5, -8.0, 1.75, 0.2, 1.75, f"boot_mouth{i}")
+    ub(m, "wood", -15.0, 0, -9.0, 6.0, 5.0, 5.0, "tool_box")
+    ub(m, "hide_t", -14.5, 5.0, -8.5, 5.0, 0.75, 4.0, "offcut")
+    ub(m, "dwood", -13.5, 5.75, -8.0, 3.0, 1.25, 2.0, "spare_last")
+
+
+def tap(rx, rh, roll, lean=0.2, **kw):
+    return sit(P3(rx, rh, -8.5, lean, 5.0), P3(2.75, SOLE - 1.25, -8.0, lean, 5.0), tr=(0, roll), tl=(0, 0), lean=lean, **kw)
+
+
+TAP = (-4.5, SOLE + 1.5, 1.5708)
+role("cobbler", "craft", "Cobbler", pals(("ivory", "dbrown", "leather", "midnight", "tan"), ("oat", "charcoal", "bark", "wine", "ochre"),
+                                         ("ashen", "brown", "leather", "forest", "rust"), ("tan", "charcoal", "forest", "bark", "ashen")),
+     b_cobbler, tap(*TAP, hx=0.45),
+     [F(10, **tap(-6.0, 17.0, 0.6, hx=0.4)), F(5, **tap(*TAP, hx=0.45)), F(10, **tap(-6.0, 17.0, 0.6, hx=0.4)), F(5, **tap(*TAP, hx=0.45)),
+      F(10, **tap(-6.0, 17.0, 0.6, hx=0.4)), F(5, **tap(*TAP, hx=0.45)), F(34, **tap(-5.0, 12.0, 0.9, 0.08, hx=0.05, hy=0.3))],
+     ("Show me your heels and I'll tell you how you walk.", "A good sole outlasts the argument you wore it to."),
+     brk=breaks((60, sit((-4.0, -1.5, -5.0), (4.0, -1.5, -5.0), tr=(0.3, 0), tl=(0, 0), hx=0.1)),
+                (30, sit((-4.0, -1.5, -5.0), (4.0, -1.5, -5.0), tr=(0.3, 0), tl=(0, 0), hy=0.5)),
+                (30, sit((-4.0, -1.5, -5.0), (4.0, -1.5, -5.0), tr=(0.3, 0), tl=(0, 0), hy=-0.45, lean=-0.08))),
+     seat=1, tool_r="up", tool_l="up", rolled=True, glasses=True, hat_always=True, skirted=True, tune=CRAFT_OLD)
+
+
+# ---- glassblower: blows at the pipe, then lowers it to look at the gather
+
+MOUTH = (0.0, -13.0, -4.6)
+
+
+def b_glassblower(m, g):
+    apron(m, g, drop=7.0, top=2.0)
+    W.hat_bandana(m)
+    box(m, "tool_r", "iron", -0.4, -1.0, -0.4, 0.8, 15.0, 0.8, key="pipe")
+    box(m, "tool_r", "brass", -0.6, -1.25, -0.6, 1.2, 0.75, 1.2, key="mouthpiece")
+    box(m, "tool_r", "flame", -1.5, 13.5, -1.5, 3.0, 3.5, 3.0, key="gather")
+    box(m, "tool_r", "glow", -2.0, 14.25, -1.0, 4.0, 2.0, 2.0, key="gather_wide")
+    box(m, "tool_r", "glow", -1.0, 14.25, -2.0, 2.0, 2.0, 4.0, key="gather_deep")
+    W.site(m)
+    # the furnace, its mouth to the street
+    ub(m, "firebrick", -22.0, 0, -8.0, 11.0, 11.0, 11.0, "furnace")
+    ub(m, "stone", -22.5, 11.0, -8.5, 12.0, 1.5, 12.0, "furnace_ledge")
+    ub(m, "firebrick", -21.0, 12.5, -7.0, 9.0, 4.0, 9.0, "furnace_dome")
+    ub(m, "firebrick", -19.5, 16.5, -5.5, 6.0, 2.0, 6.0, "furnace_cap")
+    ub(m, "stone", -20.0, 4.0, -8.5, 7.0, 6.0, 0.5, "mouth_frame")
+    ub(m, "ember", -19.0, 5.0, -8.75, 5.0, 4.0, 0.5, "mouth_fire")
+    # finished ware
+    table(m, 9, 21, -9, -2, 11.0, "ware")
+    for i, (x, mat, w, hh) in enumerate(((10.0, "bottle", 2.25, 4.0), (13.0, "amber", 3.0, 3.0), (16.5, "orb", 2.0, 5.0), (19.0, "bottle", 1.75, 2.5))):
+        ub(m, mat, x, 11.0, -6.5, w, hh, w, f"ware{i}")
+        ub(m, mat, x + w / 2 - 0.5, 11.0 + hh, -6.5 + w / 2 - 0.5, 1.0, 1.25, 1.0, f"neck{i}")
+
+
+def along(d, pitch, start=MOUTH, x=0.0):
+    """The point d px down a pipe that leaves `start` at the given (negative) pitch."""
+    return (x, start[1] + d * math.cos(pitch), start[2] + d * math.sin(pitch))
+
+
+def blow(pitch, **kw):
+    return hands(along(1.0, pitch), along(3.5, pitch, x=0.8), tr=(pitch, 0), pr=(-1.0, 0.8, 0.3), pl=(1.0, 0.8, 0.3), **kw)
+
+
+def look(roll=0.0, **kw):
+    r = (-1.0, -9.0, -4.5)
+    return hands(r, along(3.0, -1.45, r, 0.3), tr=(-1.45, roll), **kw)
+
+
+role("glassblower", "craft", "Glassblower", pals(("oat", "charcoal", "leather", "wine", "bark"), ("ashen", "dbrown", "bark", "midnight", "tan"),
+                                                 ("tan", "brown", "leather", "forest", "ochre"), ("ivory", "charcoal", "dbrown", "rust", "ashen")),
+     b_glassblower, blow(-1.1),
+     [F(30, **blow(-1.1)), F(16, **blow(-1.0)), F(24, **blow(-1.0)), F(18, **blow(-1.15)), F(20, **look(hx=0.35, lean=0.0)),
+      F(14, **look(0.12, hx=0.35)), F(14, **look(-0.12, hx=0.35))],
+     ("Breathe into it slowly. Glass remembers a cough.", "Sand, ash and a fire that never goes out. Mind the ledge."),
+     tool_r="up", idle="look", free=None, rolled=True, hat_always=True, skirted=True, soot=0.15, tune=CRAFT)
+
+
+# ---- basket weaver: works a withy round the stakes of a half-made basket
+
+RIM = 11.0
+
+
+def b_basketweaver(m, g):
+    apron(m, g, drop=4.0, top=3.0)
+    W.hat_kerchief(m) if g else W.hat_bandana(m)
+    box(m, "tool_r", "withy", -9.0, -0.35, -0.35, 10.5, 0.7, 0.7, key="working_rod")
+    W.site(m)
+    bench(m)
+    rim, z = fh(g, RIM, 5.0), fz(g, -9.5)
+    ub(m, "dwood", -3.0, rim - 5.5, z - 3.0, 6.0, 1.0, 6.0, "stand_top")
+    for i, (x, dz) in enumerate(((-3.0, -3.0), (2.0, -3.0), (-3.0, 2.0), (2.0, 2.0))):
+        ub(m, "dwood", x, 0, z + dz, 1.0, rim - 5.5, 1.0, f"stand_leg{i}")
+    for i, (x, dz, w, d) in enumerate(((-4.0, -4.0, 8.0, 1.0), (-4.0, 3.0, 8.0, 1.0), (-4.0, -3.0, 1.0, 6.0), (3.0, -3.0, 1.0, 6.0))):
+        ub(m, "wicker", x, rim - 4.5, z + dz, w, 4.5, d, f"wall{i}")
+    for i, (x, dz) in enumerate(((-3.75, -3.75), (-1.25, -3.75), (1.25, -3.75), (3.25, -3.75), (-3.75, 3.25), (-1.25, 3.25),
+                                 (1.25, 3.25), (3.25, 3.25), (-3.75, -0.25), (3.25, -0.25))):
+        ub(m, "withy", x, rim, z + dz, 0.5, 4.0, 0.5, f"rod{i}")
+    rounded(m, "site", "barrel", -17.0, 0, -7.0, 7.0, 6.0, "soak")
+    for i, (x, dz, hh) in enumerate(((-18.5, -8.0, 13.0), (-17.0, -6.0, 15.0), (-16.0, -8.5, 11.0), (-18.0, -6.0, 12.0), (-15.5, -6.5, 14.0))):
+        ub(m, "withy", x, 6.0, dz, 0.5, hh, 0.5, f"soaking{i}")
+    rounded(m, "site", "wicker", 13.0, 0, -9.0, 8.0, 6.0, "done_a")
+    rounded(m, "site", "dwood", 13.0, 6.0, -9.0, 8.5, 0.75, "done_a_rim")
+    rounded(m, "site", "hollow", 13.0, 6.75, -9.0, 6.0, 0.2, "done_a_mouth")
+    rounded(m, "site", "wicker", 19.0, 0, -3.0, 6.0, 4.5, "done_b")
+    rounded(m, "site", "dwood", 19.0, 4.5, -3.0, 6.5, 0.75, "done_b_rim")
+
+
+def plait(rx, lx, rz=-5.75, hh=RIM + 0.5, lean=0.16, **kw):
+    return sit(P3(rx, hh, rz, lean, 5.0), P3(lx, RIM + 1.5, -7.0, lean, 5.0), tr=(0, 0), tl=(0, 0), lean=lean, **kw)
+
+
+role("basketweaver", "craft", "Basket weaver", pals(("oat", "bark", "olive", "brown", "tan"), ("ivory", "dbrown", "ashen", "forest", "ochre"),
+                                                    ("tan", "charcoal", "bark", "wine", "oat"), ("ashen", "brown", "forest", "mauve", "ivory")),
+     b_basketweaver, plait(-3.5, 4.5, hx=0.4),
+     [F(12, **plait(-4.5, 4.5, hx=0.4, hy=0.15)), F(10, **plait(-2.0, 4.5, -5.25, hx=0.45)), F(10, **plait(0.5, 4.5, -6.0, hx=0.45)),
+      F(12, **plait(-1.0, 3.0, -5.5, RIM - 0.25, 0.2, hx=0.45)), F(14, **plait(-6.0, 4.5, -5.0, RIM + 4.0, 0.12, hx=0.3, hy=0.2))],
+     ("Soak the willow overnight or it snaps in your fist.", "Eel traps for the quay, panniers for the road. The shape follows the load."),
+     brk=breaks((60, sit((-4.0, -1.5, -5.0), (4.0, -1.5, -5.0), tr=(0, 0), tl=(0, 0), hx=0.1)),
+                (30, sit((-4.0, -1.5, -5.0), (4.0, -1.5, -5.0), tr=(0, 0), tl=(0, 0), hy=0.5)),
+                (30, sit((-4.0, -1.5, -5.0), (4.0, -1.5, -5.0), tr=(0, 0), tl=(0, 0), hy=-0.45, lean=-0.08))),
+     seat=1, tool_r="up", tool_l="up", rolled=True, hat_always=True, skirted=True, tune=CRAFT_OLD)
+
 # ------------------------------------------------------------------------------------------------ plumbing
 
 CHILD = {"noblechild": 0.7, "refugeechild": 0.7}  # keep in step with CapitalCitizenClient and CapitalCitizen
@@ -953,6 +1371,19 @@ def check_grips():
             for p in W.MODELS[(r.id, g)][0].parts:
                 if p["name"] in ("tool_r", "tool_l") and p["cubes"]:
                     assert any(all(c["box"][k] <= 0.75 and c["box"][k] + c["box"][k + 3] >= -0.75 for k in range(3)) for c in p["cubes"]), (r.id, p["name"])
+
+
+def check_reach():
+    """The craft market's work is hand-on-prop: every work target must be within the arm's reach."""
+    for r in ROLES:
+        if r.place != "craft":
+            continue
+        for g in (0, 1):
+            for k, f in enumerate(r.work):
+                for key, side, pole in (("rh", -1, "pr"), ("lh", 1, "pl")):
+                    want = (f[key][0], f[key][1] * (0.96 if g else 1.0), f[key][2] * (0.96 if g else 1.0))
+                    off = math.dist(W.solve_arm(g, side, f[key], f.get(pole))[3], want)
+                    assert off < 0.8, (r.id, "mf"[g], k, key, round(off, 2))
 
 
 def write_lang():
@@ -1052,6 +1483,7 @@ def previews(d):
 def main():
     P.prepare("CitizenRole.java")
     check_grips()
+    check_reach()
     write_all()
     if "--preview" in sys.argv:
         previews(Path(sys.argv[sys.argv.index("--preview") + 1]))

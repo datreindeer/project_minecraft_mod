@@ -665,6 +665,7 @@ en `CapitalWorker` i allt utom utseende och repliker, oskadlig platshållare, h�
 | Butiker och saluhallen (6) | Jeweller, bookseller, furrier, hatter, spice merchant, curio dealer, weapon shop keeper, toymaker, chandler, cheese and wine merchant, market porter |
 | Förgården utanför Kungsporten (26) | Petitioner, refugee, refugee child, travelling pedlar, waiting mercenary, tent dweller |
 | Katakomber och kloaker (27, 29) | Rat catcher (utan hund), tomb keeper, sewer cleaner, grave robber |
+| Östra hantverkarmarknaden (19) | Potter (drejskiva), weaver (ståvävstol), carpenter (hyvelbänk), cooper (band på tunna), leatherworker, cobbler (läst), glassblower (pipa och ugn), basket weaver |
 
 - **Generator:** `scripts/gen_capital_citizens.py` (bygger på `gen_capital_places.py` och `gen_capital_workers.py`, så rättningar där
   följer med vid nästa körning). Skriver `CapitalCitizenGeometry`, `CapitalCitizenPoses`, `textures/entity/capital/citizens/`, ägget och

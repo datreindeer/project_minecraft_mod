@@ -61,7 +61,7 @@ public final class CapitalCitizenTest {
         CapitalCitizen first = null;
         for (CitizenRole role : CitizenRole.values()) {
             for (int g = 0; g < 2; g++) {
-                BlockPos at = h.absolutePos(new BlockPos(1 + role.ordinal() % 8 * 2, 1, 1 + role.ordinal() / 8 * 4 + g * 2));
+                BlockPos at = h.absolutePos(new BlockPos(1 + role.ordinal() % 9 * 2, 1, 1 + role.ordinal() / 9 * 4 + g * 2));
                 CapitalCitizen p = CapitalCitizen.spawn(level, role, g == 1, 3, List.of(at), List.of(0));
                 check(h, p != null && p.role() == role && p.female() == (g == 1) && p.skin() == 3, role + " (" + g + ") should spawn as itself");
                 float hp = p.getHealth();

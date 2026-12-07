@@ -29,7 +29,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * The people of the noble quarter, the shops, the forecourt and what lies under the city (type {@code capital_citizen}, a
+ * The people of the noble quarter, the shops, the forecourt, what lies under the city and the Eastern Craft Market (type {@code capital_citizen}, a
  * {@link CitizenRole} each): a {@link CapitalWorker} in all but looks and words, like {@link CapitalTownsperson}.
  * {@link #variant()} packs role (bits 0-7), gender (bit 8) and skin (bits 9+). The Capital does not set any of them out: spawn egg only.
  * Model, skins and key frames: scripts/gen_capital_citizens.py.
