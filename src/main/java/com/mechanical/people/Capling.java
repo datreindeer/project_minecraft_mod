@@ -197,7 +197,6 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
         getNavigation().stop();
         getLookControl().setLookAt(player);
         boolean refuse = tribe().hostileTo(player) || !tribe().trades(player);
-        if (refuse) playSound(SoundEvents.ALLAY_HURT, 1.0F, getVoicePitch());
         TribeDialog.open(sp, this, Component.translatable("talk.mechanical.capling." + (refuse ? "refuse" : "greet." + getRandom().nextInt(3))),
                 refuse ? 0 : TribeDialog.TRADE);
         return InteractionResult.SUCCESS_SERVER;
@@ -374,9 +373,23 @@ public class Capling extends PathfinderMob implements TribeDialog.Talker, Mercha
 
     // ---- voice
 
+    /** Which voice this one has, for good (scripts/gen_voices.py): half are girls, the boys are a gnome or an elf. */
+    public String voiceName() {
+        return switch (Math.floorMod(getUUID().hashCode(), 4)) {
+            case 0 -> "capling_gnome";
+            case 1 -> "capling_elf";
+            default -> "capling_girl";
+        };
+    }
+
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM;
+        return SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath("mechanical", voiceName() + ".idle"));
+    }
+
+    @Override
+    public void playAmbientSound() { // the clips are already tiny: not pitched up again
+        playSound(getAmbientSound(), 0.8F, 1.0F);
     }
 
     @Override

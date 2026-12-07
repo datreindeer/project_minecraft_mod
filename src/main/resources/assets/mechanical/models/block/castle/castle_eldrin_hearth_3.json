@@ -1,0 +1,215 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "eldrin_rubble": "mechanical:block/castle/eldrin_rubble",
+  "particle": "mechanical:block/castle/eldrin_rubble"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    0.0,
+    8.0
+   ],
+   "to": [
+    15.0,
+    6.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      1,
+      8,
+      15,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      1,
+      8,
+      15,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      1,
+      10,
+      15,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      1,
+      10,
+      15,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      8,
+      10,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      8,
+      10,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    6.0,
+    10.0
+   ],
+   "to": [
+    13.0,
+    11.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      3,
+      10,
+      13,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      3,
+      10,
+      13,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      3,
+      5,
+      13,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      3,
+      5,
+      13,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      10,
+      5,
+      16,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      10,
+      5,
+      16,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.0,
+    11.0,
+    11.0
+   ],
+   "to": [
+    12.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      4,
+      11,
+      12,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      4,
+      11,
+      12,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      4,
+      0,
+      12,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      4,
+      0,
+      12,
+      5
+     ]
+    },
+    "west": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      11,
+      0,
+      16,
+      5
+     ]
+    },
+    "east": {
+     "texture": "#eldrin_rubble",
+     "uv": [
+      11,
+      0,
+      16,
+      5
+     ]
+    }
+   }
+  }
+ ]
+}

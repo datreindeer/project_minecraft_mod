@@ -37,6 +37,8 @@ public class OakQuestScreen extends Screen {
     /** The quest in focus, or -1: the keeper's last words (line closed or finished). */
     private int focus;
     private int left, top;
+    private Voices voice;
+    private String reading;
 
     /**
      * Another giver's line in this screen (the mayor's, village.MayorQuests): its quests, the lang prefix of their names and
@@ -351,6 +353,25 @@ public class OakQuestScreen extends Screen {
         int g = (int) (((from >> 8) & 255) + (((to >> 8) & 255) - ((from >> 8) & 255)) * t);
         int b = (int) ((from & 255) + ((to & 255) - (from & 255)) * t);
         return 0xFF000000 | r << 16 | g << 8 | b;
+    }
+
+    /** The giver reads what is shown, if there is a voice for it: the quest in focus, or their last words. Not from the quest book. */
+    @Override
+    public void tick() {
+        if (parent != null) return;
+        String key = focus >= 0 ? quest(quests.get(focus)) + ".story" : gui(open.closed() ? "closed" : "all_done");
+        if (!key.equals(reading)) {
+            if (voice != null) voice.stop();
+            var giver = minecraft.level == null ? null : minecraft.level.getEntity(open.entity());
+            voice = Voices.play(Component.translatable(key), Voices.who(giver));
+            reading = key;
+        } else if (voice != null) voice.tick();
+    }
+
+    @Override
+    public void removed() {
+        if (voice != null) voice.stop();
+        reading = null;
     }
 
     @Override

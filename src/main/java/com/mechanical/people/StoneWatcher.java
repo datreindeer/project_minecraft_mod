@@ -310,6 +310,8 @@ public class StoneWatcher extends PathfinderMob implements TribeDialog.Talker {
 
     private void say(Player player, String key) {
         player.sendSystemMessage(Component.translatable("chat.mechanical.tribesperson.says", getDisplayName(), Component.translatable(key)));
+        // shouted aloud from where it stands (scripts/gen_voices.py)
+        playSound(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath("mechanical", "voice." + key)), 2.0F, 1.0F);
     }
 
     @Override

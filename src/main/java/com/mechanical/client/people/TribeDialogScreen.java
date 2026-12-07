@@ -17,6 +17,8 @@ import com.mechanical.people.TribeDialog;
 import com.mechanical.people.Tribesperson;
 import com.mechanical.people.TownWizard;
 import com.mechanical.people.Wizard;
+import com.mechanical.village.TownMayor;
+import com.mechanical.village.TownWorker;
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -36,6 +38,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -50,7 +53,8 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 public class TribeDialogScreen extends Screen {
     private static final int X = 8, Y = 18, PORTRAIT_W = 68, PORTRAIT_H = 88, TEXT_X = 84, LINE = 10, HEAD = 37, ROW = 18, STEP = 20;
     private static final long SLIDE_MS = 220;
-    private static final float CHARS_PER_MS = 0.055F;
+    /** Letters per millisecond: with the murmur, and at the pace of a spoken line. */
+    private static final float CHARS_PER_MS = 0.055F, VOICED_CHARS_PER_MS = 0.011F;
 
     private final TribeDialog.Open open;
     private final List<Answer> answers = new ArrayList<>();
@@ -59,6 +63,10 @@ public class TribeDialogScreen extends Screen {
     private int panelW, panelH, textTop, perPage, page, columns;
     private long opened, pageStart, lastBlip;
 
+    private Voices voice;
+    private float voicedPace = VOICED_CHARS_PER_MS;
+    private boolean hurried; // the player clicked ahead: pages are theirs to turn
+
     public TribeDialogScreen(TribeDialog.Open open) {
         super(open.name());
         this.open = open;
@@ -66,7 +74,13 @@ public class TribeDialogScreen extends Screen {
 
     @Override
     protected void init() {
-        if (opened == 0) opened = pageStart = Util.getMillis();
+        if (opened == 0) {
+            opened = pageStart = Util.getMillis();
+            // some speakers share words with others of their kind, each in a voice of their own
+            var speaker = minecraft.level == null ? null : minecraft.level.getEntity(open.entity());
+            voice = Voices.play(open.text(), Voices.who(speaker));
+            if (speaker instanceof Capling) voicedPace = 0.015F; // they chatter faster
+        }
         panelW = Math.min(280, width - X * 2);
         int textW = panelW - TEXT_X - 8;
         names = font.split(open.name(), textW);
@@ -88,6 +102,9 @@ public class TribeDialogScreen extends Screen {
         if (has(TribeDialog.GUILD)) add("gui.mechanical.tribe_dialog.guild", Items.BOOK, TribeDialog.CHOOSE_GUILD);
         if (has(TribeDialog.JOIN)) add("gui.mechanical.tribe_dialog.join", Items.BANNER.white(), TribeDialog.CHOOSE_JOIN);
         if (has(TribeDialog.BUY)) add("gui.mechanical.tribe_dialog.buy", Coins.GOLD_COIN.get(), TribeDialog.CHOOSE_BUY);
+        if (has(TribeDialog.CAPITAL)) add("gui.mechanical.tribe_dialog.capital", Items.COMPASS, TribeDialog.CHOOSE_CAPITAL);
+        if (has(TribeDialog.JOIN_GUILD)) add("gui.mechanical.tribe_dialog.join_guild", Items.BOW, TribeDialog.CHOOSE_JOIN_GUILD);
+        if (has(TribeDialog.SHOP)) add("gui.mechanical.tribe_dialog.shop", Coins.SILVER_COIN.get(), TribeDialog.CHOOSE_SHOP);
         add("gui.mechanical.tribe_dialog.farewell", Items.OAK_DOOR, -1);
 
         // a long list goes in two columns; words that still don't fit are paged
@@ -135,11 +152,12 @@ public class TribeDialogScreen extends Screen {
     }
 
     private int typed() {
-        return (int) Math.max(0, (Util.getMillis() - pageStart - (page == 0 ? SLIDE_MS / 2 : 0)) * CHARS_PER_MS);
+        return (int) Math.max(0, (Util.getMillis() - pageStart - (page == 0 ? SLIDE_MS / 2 : 0)) * (voice == null ? CHARS_PER_MS : voicedPace));
     }
 
     /** Show the rest of this page at once, or turn to the next. */
     private boolean advance() {
+        hurried = true;
         if (typed() < pageChars()) pageStart = Util.getMillis() - 600_000;
         else if (page + 1 < pages()) {
             page++;
@@ -211,13 +229,30 @@ public class TribeDialogScreen extends Screen {
             y += LINE;
         }
         if (!talking && page + 1 < pages() && Util.getMillis() / 400 % 2 == 0) graphics.text(font, "▼", x + panelW - 14, Y + panelH - 14, HideUi.GOLD);
-        if (talking && typed > 0 && Util.getMillis() - lastBlip > 90) {
-            lastBlip = Util.getMillis();
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F + (float) Math.random() * 0.35F, 0.12F));
-        }
+        if (voice == null && talking && typed > 0) murmur();
 
         for (Answer b : answers) b.setX(b.baseX + slide());
         super.extractRenderState(graphics, mouseX, mouseY, a);
+    }
+
+    /** Townsfolk say "hrmm" like any villager, each in their own pitch; everyone else murmurs low. */
+    private void murmur() {
+        var speaker = minecraft.level == null ? null : minecraft.level.getEntity(open.entity());
+        boolean townsfolk = speaker instanceof Villager || speaker instanceof TownMayor || speaker instanceof TownWorker || speaker instanceof TownWizard;
+        if (Util.getMillis() - lastBlip <= (townsfolk ? 1100 : 90)) return;
+        lastBlip = Util.getMillis();
+        float wobble = (float) Math.random();
+        if (!townsfolk) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F + wobble * 0.35F, 0.12F));
+            return;
+        }
+        // the mood is read from the lang keys of what is said
+        String words = open.text().toString();
+        var sound = words.contains(".refuse") || words.contains(".poor") ? SoundEvents.VILLAGER_NO
+                : words.contains(".sold") ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_AMBIENT;
+        float pitch = speaker instanceof Villager v && v.isBaby() ? 1.5F : speaker instanceof TownWizard ? 0.7F
+                : speaker instanceof TownMayor ? 0.8F : 0.9F + speaker.getId() % 5 * 0.05F;
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch + wobble * 0.06F, 0.8F));
     }
 
     /** The speaker's head and shoulders, live: looks toward the mouse and nods while talking. */
@@ -256,6 +291,22 @@ public class TribeDialogScreen extends Screen {
         if (speaker instanceof SpawnSpirit) return 0xD8ECFF;
         if (speaker instanceof Capling || speaker instanceof Tribesperson t && t.role().oak()) return 0x68B850;
         return 0xD89848;
+    }
+
+    /** Spoken words go on by themselves, and the pages turn with them. */
+    @Override
+    public void tick() {
+        if (voice == null) return;
+        voice.tick();
+        if (!hurried && page + 1 < pages() && typed() > pageChars() + 12) {
+            page++;
+            pageStart = Util.getMillis();
+        }
+    }
+
+    @Override
+    public void removed() {
+        if (voice != null) voice.stop();
     }
 
     @Override

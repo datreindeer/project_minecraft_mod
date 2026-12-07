@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
@@ -187,8 +188,10 @@ interface CapitalSink {
             }
 
             private static void put(WorldGenLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk, BlockPos p, BlockState s) {
-                level.setBlock(p, s, Block.UPDATE_CLIENTS);
-                if (joins(s)) chunk.markPosForPostProcessing(p);
+                // a loaded chunk (the rebuild) takes no post-processing marks: join now, later neighbours update it themselves
+                boolean join = joins(s), live = chunk instanceof LevelChunk;
+                level.setBlock(p, join && live ? Block.updateFromNeighbourShapes(s, level, p) : s, Block.UPDATE_CLIENTS);
+                if (join && !live) chunk.markPosForPostProcessing(p);
             }
         }
     }

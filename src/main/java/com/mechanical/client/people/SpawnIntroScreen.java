@@ -31,7 +31,7 @@ public class SpawnIntroScreen extends Screen {
     private static final int BG = 0xF00E1624, BG_IN = 0xFF132033, DARK = 0xFF070B12, GLOW = 0xFF9FE8FF, MID = 0xFF4E9CC4, DEEP = 0xFF2A5C80,
             PALE = 0xFFE8FBFF, TEXT = 0xFFD2EAF6, DIM = 0xFF7FA6BC, FULL = 0xFFFFD27A;
     private static final Skill[] SKILLS = Skill.values();
-    private static final String[] BODY = {"gui.mechanical.spawn_intro.body_1", "gui.mechanical.spawn_intro.body_2"};
+    private static final String[] BODY = {"gui.mechanical.spawn_intro.body_1", "gui.mechanical.spawn_intro.body_2", "gui.mechanical.spawn_intro.body_3"};
     private static final int BTN = 12, ROW_GAP = 2;
 
     private final String world;
@@ -39,6 +39,8 @@ public class SpawnIntroScreen extends Screen {
     private final int[] points = new int[SKILLS.length];
     private final ItemStack[] icons = new ItemStack[SKILLS.length];
     private int page;
+    private Voices voice;
+    private boolean spoke;
     private int left, top, w, h, cols, rows, colW, rowH, gridX, gridY;
     private int[] button = new int[4]; // the Continue / Confirm button: x, y, w, h
     private int[] reset = new int[4];
@@ -60,6 +62,8 @@ public class SpawnIntroScreen extends Screen {
 
     @Override
     protected void init() {
+        if (!spoke) voice = Voices.play(Component.translatable(BODY[0]));
+        spoke = true;
         if (page == 0) {
             w = Math.min(320, width - 16);
             int body = 0;
@@ -82,6 +86,11 @@ public class SpawnIntroScreen extends Screen {
         reset = new int[] {left + 12, button[1] + 3, 56, 14};
         gridX = left + 12;
         gridY = top + 62;
+    }
+
+    @Override
+    public void removed() {
+        if (voice != null) voice.stop();
     }
 
     @Override
@@ -130,6 +139,7 @@ public class SpawnIntroScreen extends Screen {
     private boolean advance() {
         if (page == 0) {
             page = 1;
+            if (voice != null) voice.stop();
             click(1.0F);
             rebuildWidgets();
             return true;

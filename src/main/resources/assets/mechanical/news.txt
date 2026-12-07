@@ -3,9 +3,29 @@ The Capital's streets have their own lamp posts, benches, market stalls, wood sh
 Furniture with candles or lanterns no longer glows all over: only the flame shines
 Two footpaths lead down the Magic Guild's hill to the streets below, and its rooms have their own violet carpets
 Castle and guild: stairs open through the floor above them again, dungeon cells have their own bars that meet the cell doors and no cell stands open, and torches along the walls light the rooms
+Wizards no longer cackle like witches: the wandering one mutters to himself, town wizards go hrmm
+A Wizard met in the wild sends you to a Town Wizard to learn more of magic
+The wandering Wizard speaks, greetings, tasks and all
+The Archery Guild is open: at Archery level 50 its Guildmaster lets you join, and members get a Guild Shop (still empty)
+The Oak Folk and their Keeper speak, greetings, quests and all
+The Caplings have tiny voices of their own, and chirp to themselves in the forest
+The tribespeople speak, men and women each in their own voice, and say "our people" rather than their tribe's name
+The Stone Watchers, the Warden and the lost Watcher in the Rift speak, and the Warden's shouts are heard from where they stand
+Villagers, town workers, mayors and town wizards go "hrmm" as they talk, each in their own pitch
+Fixed: the windows of Eldrin's house can be seen through; his tower has the same tiled roof as the house
+/structure eldrin update rebuilds Eldrin's house where it stands
+Eldrin looks like the poor old scholar he is, and his house is full of books and papers, with a great star canvas on the wall and windows you can see out of
+Eldrin speaks: his tale is read aloud, and he mutters to himself by the fire
+/capital rebuild castle (and magic) now builds the whole castle, also the parts that stick out past its district, and its stairs, walls and fences join up
+Fixed: the server no longer freezes and shuts down while working out where far waystones stand, for the web map and the Waystone Amulet
+The maps show Eldrin's house and its warded ground: in game once you have been near, always on the web map
+The Spawn Spirit has a voice: her welcome is spoken, on the first arrival and when you talk to her
+The main quest begins: the Spawn Spirit sends you to Eldrin, an old man in a warded house near the World Spawn, who tells of the World Eater; after five quests for one town every mayor tells the way to the Capital
 The Magic Guild's hill bears a few great Moonwood trees, silver-barked with violet leaves that glow and let fall motes of light; its court has rune rings round the tower, pools and benches; west of it lie a herb garden, a stone circle and a practice ground, with a trodden walk round the walls; inside, the guild has its own floors, walls and chandeliers, the Guild Master's study its arch of books and rite table, and the corner towers their rooms
 The web map shows every waystone and corrupt waystone
 The web map zooms out until all explored land fits on screen
+Meeting the Spawn Spirit at the start now completes A Light at the Start by itself
+Relations lists everyone you have talked with, not only those whose standing has changed
 The server dashboard can be opened from other computers on the home network
 The Magic Guild's hill is a hill now: no paved disc and no even cone, but turf up to the walls, an uneven fall with crags of living rock, groves, lilac, ferns and drifts of flowers; no market stalls at its gate
 Villagers, town workers and guards find their way across the whole town; workers open doors, and no house traps its family behind the door hood

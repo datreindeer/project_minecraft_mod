@@ -227,8 +227,9 @@ public final class MapNetwork {
         return o.toString();
     }
 
-    /** Adds every waystone and corrupt stone within {@code reach} regions of (x, z) that the marks lack, worked out from the seed. */
+    /** Adds every waystone and corrupt stone within {@code reach} regions of (x, z) that the marks lack, worked out from the seed; none until that is done. */
     public static void addStones(ServerLevel level, JsonArray marks, int x, int z, int reach) {
+        if (!Waystones.ready(level, x, z, reach)) return;
         List<int[]> known = new ArrayList<>();
         for (JsonElement e : marks) {
             JsonObject m = e.getAsJsonObject();

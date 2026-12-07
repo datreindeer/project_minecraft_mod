@@ -1,5 +1,7 @@
 package com.mechanical.capital;
 
+import java.util.List;
+
 import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
@@ -28,7 +30,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * version gets what has been added since. Chunk by chunk, a few each tick, exactly as the world's generation makes them
  * ({@link CapitalRing#generate}): the land is shaped anew, which clears everything standing over it (also what players
  * built or stored there), then the houses, streets, wall and gates are written, and the guards and fixed carts set again
- * (the old ones taken away first). With a district only the chunks that district has a part in.
+ * (the old ones taken away first). With a district only the chunks that district (and its great buildings) has a part in.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 final class CapitalRebuild {
@@ -82,7 +84,11 @@ final class CapitalRebuild {
             source.sendFailure(Component.literal("This world has no Capital"));
             return 0;
         }
-        long[] chunks = ring.chunks().longStream().filter(c -> d < 0 || has(ring.centre(), ChunkPos.unpack(c), d)).sorted().toArray();
+        // the castle and the Magic Guild stick out past their district on the plan: their own chunks too, or they stand cut off
+        List<CapitalCastle.Part> parts = "castle".equals(district) ? CapitalCastle.parts() : "magic".equals(district) ? CapitalMageGuild.parts() : List.of();
+        LongOpenHashSet own = new LongOpenHashSet();
+        parts.forEach(p -> own.addAll(ring.chunks(p.x0(), p.z0(), p.x1(), p.z1())));
+        long[] chunks = ring.chunks().longStream().filter(c -> d < 0 || own.contains(c) || has(ring.centre(), ChunkPos.unpack(c), d)).sorted().toArray();
         job = new Job(level, ring, chunks, source);
         source.sendSuccess(() -> Component.literal("Rebuilding the Capital" + (district == null ? "" : "'s " + district + " district") + ": " + chunks.length + " chunks"), true);
         return chunks.length;

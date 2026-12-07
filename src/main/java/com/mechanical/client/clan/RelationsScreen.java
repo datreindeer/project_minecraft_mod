@@ -16,8 +16,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Relations (J): your standing (your player tribe's, A4) with every NPC people you have dealt with, i.e. every standing
- * that moved off its default: the factions (Children of the Oak, Stone Watchers, Wizard Order, Caplings), the towns and
+ * Relations (J): your standing (your player tribe's, A4) with every NPC people you have talked with or whose standing
+ * you have changed: the factions (Children of the Oak, Stone Watchers, Wizard Order, Caplings), the towns and
  * the tribes, each group best first. A row: pennant, name, what they are, a -100..100 bar with the tier marks, the word.
  * The server sends the list with the tribe page's view (ClanClient asks for it and opens this instead).
  */

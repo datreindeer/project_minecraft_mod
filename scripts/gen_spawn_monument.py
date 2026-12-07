@@ -368,8 +368,6 @@ LANG = {
     "gui.mechanical.spawn_intro.speaks": "Keeper of the first light",
     "gui.mechanical.spawn_intro.road": "The road is long.",
     "gui.mechanical.spawn_intro.welcome": "Welcome to %s",
-    "gui.mechanical.spawn_intro.body_1": "You have come to the old platform where the world's first light still burns. I keep it. This land is called %s, and it has waited a long time for someone to walk it.",
-    "gui.mechanical.spawn_intro.body_2": "The road is long, and it asks more than bare hands. Before you take it, choose where your strength begins.",
     "gui.mechanical.spawn_intro.continue": "Continue",
     "gui.mechanical.spawn_intro.choose": "Choose where your strength begins",
     "gui.mechanical.spawn_intro.left": "%s points left",

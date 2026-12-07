@@ -245,6 +245,32 @@ public final class Waystones {
         return pair(level.getSeed(), source.getGenerator(), source.randomState(), rx, rz);
     }
 
+    private static java.util.concurrent.CompletableFuture<Void> preparing = java.util.concurrent.CompletableFuture.completedFuture(null);
+
+    /** Server thread: true once the waystones and corrupt stones within {@code reach} regions of (px, pz) are worked out. Else starts
+     * that in the background and says false: it samples terrain far away, long enough on the server thread for the watchdog to kill it. */
+    public static boolean ready(ServerLevel level, int px, int pz, int reach) {
+        var source = level.getChunkSource();
+        long seed = level.getSeed();
+        ChunkGenerator generator = source.getGenerator();
+        RandomState randomState = source.randomState();
+        java.util.List<Runnable> missing = new java.util.ArrayList<>();
+        int rx0 = Math.floorDiv(px, REGION), rz0 = Math.floorDiv(pz, REGION);
+        for (int rx = rx0 - reach; rx <= rx0 + reach; rx++)
+            for (int rz = rz0 - reach; rz <= rz0 + reach; rz++) {
+                int x = rx, z = rz;
+                if (!PAIRS.containsKey(new Key(seed, x, z))) missing.add(() -> pair(seed, generator, randomState, x, z));
+            }
+        CorruptWaystones.missing(seed, generator, randomState, px, pz, reach, missing);
+        if (missing.isEmpty()) return true;
+        if (preparing.isDone())
+            preparing = java.util.concurrent.CompletableFuture.runAsync(() -> missing.forEach(Runnable::run), net.minecraft.util.Util.backgroundExecutor())
+                    .whenComplete((v, e) -> {
+                        if (e != null) com.mojang.logging.LogUtils.getLogger().error("Could not work out where the waystones stand", e);
+                    });
+        return false;
+    }
+
     /** The columns (y 0) of every waystone, built yet or not, within {@code reach} regions of (px, pz): the world's own pairs
      * and the hand-set ones. */
     public static java.util.Set<BlockPos> all(ServerLevel level, int px, int pz, int reach) {

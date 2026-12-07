@@ -311,6 +311,7 @@ const map = (() => {
   const REGION = 512, MIN = .25, SMALL = 128, MAX = 8, RELOAD = 10e3, RETRY = 30e3, FORGET = 180e3;
   const HALO = "rgba(18, 13, 9, .9)";
   const SPAWN_BLUE = "#9fe8ff"; // the Spawn Spirit's light
+  const WARD_VIOLET = "#b48cff"; // Eldrin's ward
   const SAND = "#e8dcc0"; // every village in one neutral colour, so villages never read as a tribe
   /** The tribe colour mixed toward white: the kept-loaded heart of a territory, lighter than the land round it. */
   const light = (c, f) => "#" + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - f) + 255 * f).toString(16).padStart(2, "0")).join("");
@@ -551,17 +552,18 @@ const map = (() => {
     ctx.restore();
   }
 
-  /* World Spawn ground: the 3 x 3 chunks round the monument's chunk, a light blue wash (the spirit's colour) with a bright edge just inside. */
+  /* World Spawn ground and Eldrin's ward: the 3 x 3 chunks round the middle chunk, a light wash with a bright edge just inside. */
   function spawnGround() {
     ctx.save();
     blockSpace();
-    for (const l of (mapData.landmarks || []).filter(m => m.kind === "world_spawn")) {
+    for (const l of (mapData.landmarks || []).filter(m => m.kind === "world_spawn" || m.kind === "eldrin")) {
+      const colour = l.kind === "eldrin" ? WARD_VIOLET : SPAWN_BLUE;
       const x = ((l.x >> 4) - 1) * 16, z = ((l.z >> 4) - 1) * 16, p = new Path2D();
       p.rect(x, z, 48, 48);
-      ctx.globalAlpha = .22; ctx.fillStyle = SPAWN_BLUE; ctx.fill(p);
+      ctx.globalAlpha = .22; ctx.fillStyle = colour; ctx.fill(p);
       ctx.globalAlpha = 1; ctx.save(); ctx.clip(p);
       ctx.strokeStyle = HALO; ctx.lineWidth = 8 / s; ctx.stroke(p);
-      ctx.strokeStyle = SPAWN_BLUE; ctx.lineWidth = 4 / s; ctx.stroke(p);
+      ctx.strokeStyle = colour; ctx.lineWidth = 4 / s; ctx.stroke(p);
       ctx.restore();
     }
     ctx.restore();
@@ -591,6 +593,13 @@ const map = (() => {
       ["M-8 -4 L-8 -6 L-3 -6 L-3 -4 Z M3 -4 L3 -6 L8 -6 L8 -4 Z", "#8f887a"],
       ["M-7.7 -8.6 C-7.7 -11.5 -3.3 -11.5 -3.3 -8.6 C-3.3 -5.7 -7.7 -5.7 -7.7 -8.6 Z M3.3 -8.6 C3.3 -11.5 7.7 -11.5 7.7 -8.6 C7.7 -5.7 3.3 -5.7 3.3 -8.6 Z M-3.5 0 C-3.5 -4.7 3.5 -4.7 3.5 0 C3.5 4.7 -3.5 4.7 -3.5 0 Z", "#9fe8ff"],
       ["M-1.6 -1 C-1.6 -3.1 1.6 -3.1 1.6 -1 C1.6 1.1 -1.6 1.1 -1.6 -1 Z", "#f2feff"]] },
+    eldrin: { name: "Eldrin's House", plural: "Eldrin's House", parts: [
+      ["M-10 12 L-10 3 L3 3 L3 12 Z", "#e6dcc4"],
+      ["M-11.5 3.5 L-3.5 -5 L3 2 L3 3.5 Z", "#8a5636"],
+      ["M3 12 L3 -4 L10 -4 L10 12 Z", "#a59d8f"],
+      ["M1.5 -4 L6.5 -13 L11.5 -4 Z", "#8a5fd6"],
+      ["M-5.5 12 L-5.5 7.5 C-5.5 5 -1.5 5 -1.5 7.5 L-1.5 12 Z", "#3b2a1c"],
+      ["M5.3 -1 L7.7 -1 L7.7 2.5 L5.3 2.5 Z", "#ffd978"]] },
     capital_castle: { name: "Royal Castle", plural: "Royal Castle", parts: [
       ["M-11.6 0 C-11.6 -6.41 -6.41 -11.6 0 -11.6 C6.41 -11.6 11.6 -6.41 11.6 0 C11.6 6.41 6.41 11.6 0 11.6 C-6.41 11.6 -11.6 6.41 -11.6 0 Z", "#e8be4a"],
       ["M-9.9 0 C-9.9 -5.47 -5.47 -9.9 0 -9.9 C5.47 -9.9 9.9 -5.47 9.9 0 C9.9 5.47 5.47 9.9 0 9.9 C-5.47 9.9 -9.9 5.47 -9.9 0 Z", "#2e4494"],

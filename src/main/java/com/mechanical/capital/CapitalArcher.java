@@ -58,7 +58,14 @@ import net.neoforged.neoforge.registries.DeferredItem;
  * Model and skins: scripts/gen_capital_archers.py; set by {@link CapitalArcherSpawns}. No real projectiles.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
-public class CapitalArcher extends PathfinderMob {
+public class CapitalArcher extends PathfinderMob implements com.mechanical.people.TribeDialog.Talker, net.minecraft.world.item.trading.Merchant {
+    /** The Archery level the Guildmaster asks of a new member. */
+    public static final int GUILD_LEVEL = 50;
+    public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<Boolean>> ARCHERY_GUILD = com.mechanical.Mechanical.ATTACHMENTS.register(
+            "archery_guild", () -> net.neoforged.neoforge.attachment.AttachmentType.<Boolean>builder(() -> false)
+                    .serialize(com.mojang.serialization.Codec.BOOL.fieldOf("member")).copyOnDeath().build());
+    private Player shopper;
+
     public static final DeferredHolder<EntityType<?>, EntityType<CapitalArcher>> TYPE = ENTITY_TYPES.registerEntityType("capital_archer", CapitalArcher::new,
             MobCategory.MISC, b -> b.sized(0.6F, 1.85F).eyeHeight(1.68F).clientTrackingRange(10).fireImmune());
     public static final DeferredItem<SpawnEggItem> EGG = ITEMS.registerItem("capital_archer_spawn_egg", SpawnEggItem::new, p -> p.spawnEgg(TYPE.get()));
@@ -342,10 +349,88 @@ public class CapitalArcher extends PathfinderMob {
         if (player instanceof ServerPlayer sp) {
             hold = 100; // halts to hear them out
             getNavigation().stop();
-            Component line = Component.translatable(kind().line(random.nextBoolean()));
-            com.mechanical.people.TribeDialog.open(sp, this, line, 0);
+            if (kind() == ArcherKind.GUILDMASTER) guildTalk(sp);
+            else com.mechanical.people.TribeDialog.open(sp, this, Component.translatable(kind().line(random.nextBoolean())), 0);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    // ---- the Guildmaster: joining, and the members' shop (nothing in it yet)
+
+    private static boolean skilled(Player player) {
+        return com.mechanical.skills.Skills.level(player, com.mechanical.skills.Skill.ARCHERY) >= GUILD_LEVEL;
+    }
+
+    private void guildTalk(ServerPlayer player) {
+        String say = player.getData(ARCHERY_GUILD) ? "member" : skilled(player) ? "invite" : "train";
+        int buttons = say.equals("member") ? com.mechanical.people.TribeDialog.SHOP : say.equals("invite") ? com.mechanical.people.TribeDialog.JOIN_GUILD : 0;
+        com.mechanical.people.TribeDialog.open(player, this, Component.translatable("talk.mechanical.archery_guild." + say, GUILD_LEVEL), buttons);
+    }
+
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (kind() != ArcherKind.GUILDMASTER) return;
+        if (choice == com.mechanical.people.TribeDialog.CHOOSE_JOIN_GUILD && skilled(player) && !player.getData(ARCHERY_GUILD)) {
+            player.setData(ARCHERY_GUILD, true);
+            com.mechanical.FirePit.award(player, "folklore/archery_guild");
+            playSound(net.minecraft.sounds.SoundEvents.ARROW_HIT_PLAYER, 1.0F, 1.0F);
+            com.mechanical.people.TribeDialog.open(player, this, Component.translatable("talk.mechanical.archery_guild.welcome"), com.mechanical.people.TribeDialog.SHOP);
+        } else if (choice == com.mechanical.people.TribeDialog.CHOOSE_SHOP && player.getData(ARCHERY_GUILD)) {
+            shopper = player;
+            openTradingScreen(player, Component.translatable("gui.mechanical.tribe_dialog.shop"), 1);
+        }
+    }
+
+    @Override
+    public void setTradingPlayer(@Nullable Player player) {
+        shopper = player;
+    }
+
+    @Override
+    public @Nullable Player getTradingPlayer() {
+        return shopper;
+    }
+
+    @Override
+    public net.minecraft.world.item.trading.MerchantOffers getOffers() {
+        return new net.minecraft.world.item.trading.MerchantOffers();
+    }
+
+    @Override
+    public void overrideOffers(net.minecraft.world.item.trading.MerchantOffers offers) {}
+
+    @Override
+    public void notifyTrade(net.minecraft.world.item.trading.MerchantOffer offer) {}
+
+    @Override
+    public void notifyTradeUpdated(net.minecraft.world.item.ItemStack stack) {}
+
+    @Override
+    public int getVillagerXp() {
+        return 0;
+    }
+
+    @Override
+    public void overrideXp(int xp) {}
+
+    @Override
+    public boolean showProgressBar() {
+        return false;
+    }
+
+    @Override
+    public net.minecraft.sounds.SoundEvent getNotifyTradeSound() {
+        return net.minecraft.sounds.SoundEvents.VILLAGER_YES;
+    }
+
+    @Override
+    public boolean isClientSide() {
+        return level().isClientSide();
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return shopper == player && isAlive() && distanceToSqr(player) < 8 * 8;
     }
 
     @Override

@@ -303,7 +303,9 @@ public final class SpawnIntro {
     private static void finish(ServerPlayer player) {
         SESSIONS.remove(player.getUUID());
         player.setData(STATE.get(), DONE);
+        FirePit.award(player, "stone_age/light_at_the_start"); // the welcome was the meeting: no second click needed
         FirePit.award(player, "stone_age/first_strengths");
+        FirePit.award(player, "main_quest/root");
         send(player, 0);
         if (!(player instanceof FakePlayer))
             player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.2F);

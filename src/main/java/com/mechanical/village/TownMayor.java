@@ -115,6 +115,7 @@ public class TownMayor extends PathfinderMob implements com.mechanical.people.Tr
     @Override
     public void answer(ServerPlayer player, int choice) {
         if (choice == com.mechanical.people.TribeDialog.CHOOSE_QUEST) MayorQuests.open(player, this);
+        if (choice == com.mechanical.people.TribeDialog.CHOOSE_CAPITAL) MayorQuests.capital(player, this);
         else if (choice == com.mechanical.people.TribeDialog.CHOOSE_TRADE) {
             setTradingPlayer(player);
             getNavigation().stop();

@@ -25,12 +25,13 @@ from gen_capital_blocks import A, D, ROOT, S, T, TURN_Y, item, write  # noqa: E4
 TINTS = {"": "", "_ochre": "Ochre ", "_rose": "Rose ", "_sage": "Sage "}
 NAMES = {f"capital_timber_frame{t}": f"{n}Timber Frame" for t, n in TINTS.items()}
 NAMES |= {"capital_beam": "Capital Beam", "capital_chimney_pot": "Chimney Pot",
-         "capital_casement": "Leaded Casement", "capital_casement_lit": "Lit Leaded Casement"}
+         "capital_casement": "Leaded Casement", "capital_casement_lit": "Lit Leaded Casement",
+         "capital_casement_clear": "Clear Casement"}
 COLOURS = {"red": "Red", "umber": "Umber", "green": "Green"}
 for c, n in COLOURS.items():
     NAMES |= {f"capital_roof_tiles_{c}": f"{n} Roof Tiles", f"capital_roof_tiles_{c}_slab": f"{n} Roof Tile Slab",
               f"capital_roof_tiles_{c}_stairs": f"{n} Roof Tile Stairs"}
-WOODEN = [f"capital_timber_frame{t}" for t in TINTS] + ["capital_beam", "capital_casement", "capital_casement_lit"]
+WOODEN = [f"capital_timber_frame{t}" for t in TINTS] + ["capital_beam", "capital_casement", "capital_casement_lit", "capital_casement_clear"]
 
 
 def timber_frame(tint=""):
@@ -111,7 +112,7 @@ def casement(block, lit):
             els += [box((0, 14, 4), (16, 16, 8), "wood", six), box((1.5, 0, 5), (14.5, 0.5, 6), "wood", six)]
         name = f"capital/{block}_{half}"
         write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block", "render_type": "minecraft:translucent", "textures": {
-            "glass": T + ("capital_casement_lit" if lit else "capital_casement"), "wood": T + "capital_timber", "particle": T + "capital_timber"},
+            "glass": T + block, "wood": T + "capital_timber", "particle": T + "capital_timber"},
             "elements": els})
         for way, y in TURN_Y.items():
             variants[f"facing={way},half={half}"] = {"model": S + "block/" + name, **({"y": y} if y else {})}
@@ -192,6 +193,7 @@ if __name__ == "__main__":
     beam()
     casement("capital_casement", False)
     casement("capital_casement_lit", True)
+    casement("capital_casement_clear", False)
     jar_path = next(p for p in (ROOT / "build/moddev/artifacts").glob("minecraft-patched-*.jar") if "sources" not in p.name)
     with zipfile.ZipFile(jar_path) as jar:
         tiles(jar)

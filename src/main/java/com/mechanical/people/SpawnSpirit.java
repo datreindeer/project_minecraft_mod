@@ -230,7 +230,12 @@ public class SpawnSpirit extends PathfinderMob {
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
         FirePit.award(sp, "stone_age/light_at_the_start");
         greet(sp);
-        TribeDialog.open(sp, this, Component.translatable("talk.mechanical.spawn_spirit.welcome"), 0);
+        FirePit.award(sp, "main_quest/root");
+        Component words = Component.translatable("talk.mechanical.spawn_spirit.welcome");
+        BlockPos eldrin = com.mechanical.worldgen.EldrinHouse.centre((ServerLevel) level());
+        if (eldrin != null) words = NpcTalk.join(words, Component.translatable("talk.mechanical.spawn_spirit.eldrin",
+                com.mechanical.worldgen.EldrinHouse.way(player.blockPosition(), eldrin)));
+        TribeDialog.open(sp, this, words, 0);
         return InteractionResult.SUCCESS;
     }
 

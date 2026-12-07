@@ -591,7 +591,7 @@ public final class CapitalRing {
     }
 
     /** The world chunks over the box x0..x1, z0..z1 (from the centre). */
-    private LongOpenHashSet chunks(int x0, int z0, int x1, int z1) {
+    LongOpenHashSet chunks(int x0, int z0, int x1, int z1) {
         LongOpenHashSet out = new LongOpenHashSet();
         for (int cx = (centre.getX() + x0) >> 4; cx <= (centre.getX() + x1) >> 4; cx++)
             for (int cz = (centre.getZ() + z0) >> 4; cz <= (centre.getZ() + z1) >> 4; cz++) out.add(ChunkPos.pack(cx, cz));

@@ -325,12 +325,15 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.CONSUME;
         getNavigation().stop();
         getLookControl().setLookAt(player);
+        ambientSoundTime = -1200; // no muttering over his own words
         boolean refuse = getTarget() != null || order().hostileTo(player);
-        if (refuse) playSound(SoundEvents.VILLAGER_NO, 1.0F, getVoicePitch());
+        if (refuse && getClass() != Wizard.class) playSound(SoundEvents.VILLAGER_NO, 1.0F, getVoicePitch());
         if (!refuse) com.mechanical.FirePit.award(sp, "folklore/wizard_talk");
         TribeDialog.open(sp, this, refuse ? Component.translatable("talk.mechanical.wizard.refuse")
                 : NpcTalk.join(NpcTalk.mood("wizard", order().reputation(sp)), Component.translatable("talk.mechanical.wizard.greet." + getRandom().nextInt(3)),
-                        OakQuests.questWords(OakQuests.Line.WIZARDS, sp)),
+                        OakQuests.questWords(OakQuests.Line.WIZARDS, sp),
+                        // the one met out in the wild points the way to those who know more
+                        isTownWizard() ? Component.empty() : Component.translatable("talk.mechanical.wizard.seek_town")),
                 refuse ? 0 : TribeDialog.TRADE | TribeDialog.QUEST | TribeDialog.TELEPORT | (isTownWizard() ? TribeDialog.GUILD : 0));
         return InteractionResult.SUCCESS_SERVER;
     }
@@ -464,7 +467,19 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.WITCH_AMBIENT;
+        return getClass() != Wizard.class ? SoundEvents.VILLAGER_AMBIENT
+                : SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath("mechanical", "wizard.idle"));
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (getClass() == Wizard.class) playSound(getAmbientSound(), 1.0F, 1.0F); // his own recorded voice, not pitched down
+        else super.playAmbientSound();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 300;
     }
 
     @Override

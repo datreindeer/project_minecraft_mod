@@ -59,7 +59,7 @@ public final class CapitalArcherTest {
         ServerLevel level = h.getLevel();
         for (int x = -2; x <= 26; x++)
             for (int z = -2; z <= 14; z++) level.setBlock(h.absolutePos(new BlockPos(x, 0, z)), Blocks.STONE.defaultBlockState(), 3);
-        CapitalArcher archer = null, butt = null;
+        CapitalArcher archer = null, butt = null, master = null;
         for (ArcherKind kind : ArcherKind.values()) {
             for (int g = 0; g < 2; g++) {
                 BlockPos at = h.absolutePos(new BlockPos(1 + kind.ordinal() * 2, 1, 2 + g * 5));
@@ -69,11 +69,17 @@ public final class CapitalArcherTest {
                 check(h, !a.hurtServer(level, level.damageSources().generic(), 10) && a.getHealth() == hp, kind + " should take no harm");
                 if (kind == ArcherKind.LONGBOW && g == 0) archer = a;
                 if (kind == ArcherKind.TARGET && g == 0) butt = a;
+                if (kind == ArcherKind.GUILDMASTER && g == 0) master = a;
             }
         }
         ServerPlayer p = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "capital-archer-test"));
         p.snapTo(archer.getX(), archer.getY(), archer.getZ() - 1.5, 0, 0);
         check(h, !butt.interact(p, InteractionHand.MAIN_HAND, butt.position()).consumesAction(), "a straw target has nothing to say");
+        master.answer(p, com.mechanical.people.TribeDialog.CHOOSE_JOIN_GUILD);
+        check(h, !p.getData(CapitalArcher.ARCHERY_GUILD), "under the guild's level nobody joins");
+        com.mechanical.skills.Skills.addXp(p, com.mechanical.skills.Skill.ARCHERY, com.mechanical.skills.Skills.xpForLevel(CapitalArcher.GUILD_LEVEL));
+        master.answer(p, com.mechanical.people.TribeDialog.CHOOSE_JOIN_GUILD);
+        check(h, p.getData(CapitalArcher.ARCHERY_GUILD), "at the guild's level one joins");
         CapitalArcher shooter = archer, target = butt;
         Vec3 spot = target.position();
         target.teleportTo(spot.x + 2, spot.y, spot.z);

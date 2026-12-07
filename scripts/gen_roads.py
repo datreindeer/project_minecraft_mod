@@ -50,7 +50,7 @@ LANG = {
     "item.mechanical.road_marker": "Road Marker",
     "item.mechanical.road_marker.of": "Road Marker of the %s",
     "gui.mechanical.tribe_dialog.road": "Build a road",
-    "dialog.mechanical.tribe.leader": "Welcome to the camp of the %s. If our people are friends, a road between our fires would serve us both.",
+    "dialog.mechanical.tribe.leader": "Welcome to the camp of our people. If your people and mine are friends, a road between our fires would serve us both.",
     "gui.mechanical.tribe_dialog.upgrade": "Trade road",
     "chat.mechanical.road.marker": "Set this marker down where you want the road to end, at most %s blocks from our camp. "
                                    "Up to %s blocks we build it for nothing; beyond that, one Silver Coin for every %s blocks.",

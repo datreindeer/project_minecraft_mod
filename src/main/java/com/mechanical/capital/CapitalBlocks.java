@@ -233,6 +233,10 @@ public final class CapitalBlocks {
     public static final DeferredBlock<CasementBlock> CASEMENT_LIT = block("capital_casement_lit", CasementBlock::new,
             () -> wood(MapColor.COLOR_BROWN).get().noOcclusion().lightLevel(s -> 10));
 
+    /** Plain panes in a cross frame, to be looked out of (Eldrin's house). */
+    public static final DeferredBlock<CasementBlock> CASEMENT_CLEAR = block("capital_casement_clear", CasementBlock::new,
+            () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+
     /** Clay roof tiles: block, slab, stairs, per colour. */
     public record Tiles(DeferredBlock<Block> full, DeferredBlock<SlabBlock> slab, DeferredBlock<StairBlock> stairs) {
         static Tiles of(String colour, MapColor map) {
@@ -485,7 +489,7 @@ public final class CapitalBlocks {
     }
 
     /** A block that faces out from the wall: its model is made facing north and turned. */
-    abstract static class Facing extends Block {
+    public abstract static class Facing extends Block {
         public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
         Facing(Properties p) {

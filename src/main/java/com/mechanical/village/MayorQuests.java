@@ -92,6 +92,29 @@ public final class MayorQuests extends SavedData {
             skill("charger", Skill.HUSBANDRY, 15, give(STABLE_WRIT, 1)),
             bring("signet", () -> com.mechanical.people.StoneWatchers.item("flawless_ruby"), 1, give(TOWN_SIGNET, 1)));
 
+    /** Quests done for any one town before every mayor will tell the way to the Capital. */
+    static final int CAPITAL_AT = 5;
+
+    /** Has {@code player} (or their tribe) earned the way to the Capital, with whichever town? Kept as an advancement. */
+    static boolean knowsTheWay(ServerPlayer player) {
+        var holder = player.level().getServer().getAdvancements().get(Identifier.fromNamespaceAndPath(Mechanical.MODID, "main_quest/mayors_road"));
+        if (holder != null && player.getAdvancements().getOrStartProgress(holder).isDone()) return true;
+        String mine = com.mechanical.clan.Clans.sharerOf(player) + "/";
+        boolean earned = get(player.level().getServer()).progress.entrySet().stream()
+                .anyMatch(e -> e.getKey().startsWith(mine) && e.getValue().stage() >= CAPITAL_AT);
+        if (earned) com.mechanical.FirePit.award(player, "main_quest/mayors_road");
+        return earned;
+    }
+
+    /** What a mayor says of the Capital: which way and how far from where they stand. */
+    static void capital(ServerPlayer player, TownMayor mayor) {
+        Tribe town = mayor.town();
+        if (town == null || closed(player, town) || !knowsTheWay(player)) return;
+        BlockPos at = com.mechanical.worldgen.CapitalSite.centre(player.level());
+        com.mechanical.people.TribeDialog.open(player, mayor, at == null ? Component.translatable("talk.mechanical.mayor.capital.unknown")
+                : Component.translatable("talk.mechanical.mayor.capital", com.mechanical.worldgen.EldrinHouse.way(mayor.blockPosition(), at)), 0);
+    }
+
     /** The last quest is only for friends of the town. */
     static final int FRIEND_QUEST = QUESTS.size() - 1;
 
@@ -159,6 +182,7 @@ public final class MayorQuests extends SavedData {
         }
         if (!bring) taken = q.count();
         set(player, town, new Progress(p.stage() + 1, 0));
+        if (player instanceof ServerPlayer sp) knowsTheWay(sp);
         for (Supplier<ItemStack> r : q.rewards()) {
             ItemStack reward = r.get();
             if (reward.getItem() instanceof TownReward named) named.forTown(reward, town);
@@ -275,7 +299,8 @@ public final class MayorQuests extends SavedData {
             words = NpcTalk.quest("mayor", state, "quest.mechanical.mayor." + q.id());
         }
         com.mechanical.people.TribeDialog.open(player, mayor, NpcTalk.join(greeting, words, Component.translatable("message.mechanical.mayor.coins")),
-                com.mechanical.people.TribeDialog.QUEST | com.mechanical.people.TribeDialog.TRADE);
+                com.mechanical.people.TribeDialog.QUEST | com.mechanical.people.TribeDialog.TRADE
+                        | (knowsTheWay(player) ? com.mechanical.people.TribeDialog.CAPITAL : 0));
     }
 
     /** The player's progress with the town, saved from now on (so kills count). */

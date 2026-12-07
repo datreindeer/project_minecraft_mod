@@ -149,11 +149,11 @@ public final class OakGrove {
     /** Why {@code player} cannot plant the acorn with its sprout at {@code at} (null: they can). The cheap checks come first. */
     static Component refusal(ServerLevel level, BlockPos at, Player player, ItemStack stack) {
         if (!level.mayInteract(player, at) || !player.mayUseItemAt(at, Direction.UP, stack) || !com.mechanical.worldgen.SpawnMonument.canBuild(player)
-                && (com.mechanical.worldgen.SpawnMonument.isProtected(level, at.offset(-FOOTPRINT, 0, -FOOTPRINT))
-                || com.mechanical.worldgen.SpawnMonument.isProtected(level, at.offset(FOOTPRINT, 0, -FOOTPRINT))
-                || com.mechanical.worldgen.SpawnMonument.isProtected(level, at.offset(-FOOTPRINT, 0, FOOTPRINT))
-                || com.mechanical.worldgen.SpawnMonument.isProtected(level, at.offset(FOOTPRINT, 0, FOOTPRINT))
-                || com.mechanical.worldgen.SpawnMonument.isProtected(level, at)))
+                && (com.mechanical.worldgen.SpawnGround.guarded(level, at.offset(-FOOTPRINT, 0, -FOOTPRINT))
+                || com.mechanical.worldgen.SpawnGround.guarded(level, at.offset(FOOTPRINT, 0, -FOOTPRINT))
+                || com.mechanical.worldgen.SpawnGround.guarded(level, at.offset(-FOOTPRINT, 0, FOOTPRINT))
+                || com.mechanical.worldgen.SpawnGround.guarded(level, at.offset(FOOTPRINT, 0, FOOTPRINT))
+                || com.mechanical.worldgen.SpawnGround.guarded(level, at)))
             return Component.translatable("message.mechanical.mothers_acorn.protected");
         return refusal(level, at);
     }
@@ -422,7 +422,7 @@ public final class OakGrove {
 
     static void place(ServerLevel level, GroveShape shape) {
         int footY = shape.foot.getY();
-        for (Map<BlockPos, BlockState> layer : shape.layers) layer.keySet().removeIf(p -> com.mechanical.worldgen.SpawnMonument.isProtected(level, p));
+        for (Map<BlockPos, BlockState> layer : shape.layers) layer.keySet().removeIf(p -> com.mechanical.worldgen.SpawnGround.guarded(level, p));
         for (Map.Entry<BlockPos, BlockState> e : shape.layers.get(GroveShape.SOLID).entrySet())
             if (woodFits(level.getBlockState(e.getKey()), e.getKey(), footY)) level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_CLIENTS);
         for (Map.Entry<BlockPos, BlockState> e : shape.layers.get(GroveShape.LEAF).entrySet()) {

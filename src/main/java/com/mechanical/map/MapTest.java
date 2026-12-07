@@ -146,6 +146,10 @@ public final class MapTest {
         com.mechanical.equipment.Equipment.of(wearer).set(com.mechanical.equipment.Accessory.NECK,
                 new net.minecraft.world.item.ItemStack(com.mechanical.people.StoneWatchers.WAYSTONE_AMULET.get()));
         h.assertTrue(MapNetwork.wearsAmulet(wearer), "worn round the neck");
+        var overworld = server.overworld();
+        h.assertTrue(!com.mechanical.worldgen.Waystones.ready(overworld, 9_000_000, 9_000_000, 0), "far land is worked out in the background, never at once");
+        com.mechanical.worldgen.Waystones.all(overworld, wearer.getBlockX(), wearer.getBlockZ(), 2);
+        com.mechanical.worldgen.CorruptWaystones.all(overworld, wearer.getBlockX(), wearer.getBlockZ(), 2);
         String marked = MapNetwork.withStones(server, wearer, "{\"landmarks\":[]}");
         h.assertTrue(marked.contains("\"corrupt_waystone\"") || marked.contains("\"waystone\""), "stones far away are marked: " + marked);
     }

@@ -808,7 +808,7 @@ LINES = {
     "bowyer": ("Follow one growth ring down the back of the stave. Cut through it and the bow will tell you, loudly.", "This yew dried four years. It will not be rushed now, closed gates or open."),
     "keeper": ("Loose arrows stay on this side until I am back. That is the one rule.", "Half of these need new points. The other half need a better archer."),
     "falconer": ("Quietly. She does not care for strangers, and she is not wrong.", "I ask her to come back. She decides. Closed gates mean nothing to her."),
-    "recruit": ("I hit the straw today. Twice. The instructor says that is a start.", "My arms are shaking. Do not tell anyone. The Guild is not taking more of us for now."),
+    "recruit": ("I hit the straw today. Twice. The instructor says that is a start.", "My arms are shaking. Do not tell anyone, least of all the Guildmaster."),
 }
 
 

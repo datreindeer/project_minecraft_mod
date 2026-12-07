@@ -329,7 +329,7 @@ public final class ClanNetwork {
                 ballot, data.canCallLeaderVote(server, clan), invites, invitable, relations(player));
     }
 
-    /** Every NPC people the player has a standing with (stored only once it moved off the default), best first. */
+    /** Every NPC people the player has talked with or changed their standing with, best first. */
     static List<Relation> relations(ServerPlayer player) {
         List<Relation> out = new ArrayList<>();
         com.mechanical.people.Tribe.standings(player).forEach((id, rep) -> {

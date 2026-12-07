@@ -40,7 +40,7 @@ S, G = 10, 100  # a silver and a gold coin in copper
 KINDS = {
     "woodsman": {
         "name": "Timber & Tools", "animal": "horse",
-        "dialog": "Well met! The %s bring timber goods down from the great forests: saplings of every tree, good axes and saws, resin and bark. "
+        "dialog": "Well met! Our people bring timber goods down from the great forests: saplings of every tree, good axes and saws, resin and bark. "
                   "Everything for coin, and we pay for good cordage and glue.",
         "cargo": [V + "oak_log", V + "spruce_log", V + "birch_log", M + "pine_log", V + "spruce_log", M + "aspen_log",
                   M + "bronze_saw", V + "oak_sapling", M + "pine_sapling", M + "flint_axe", M + "aspen_sapling", M + "oak_bark"],
@@ -55,7 +55,7 @@ KINDS = {
     },
     "mining": {
         "name": "Mining Equipment", "animal": "horse",
-        "dialog": "Ho there! The %s carry what a miner needs: picks, torches, lamps, coal and good ore from the deep veins. "
+        "dialog": "Ho there! Our people carry what a miner needs: picks, torches, lamps, coal and good ore from the deep veins. "
                   "Got raw ore of your own? We buy it.",
         "cargo": [V + "coal_block", V + "raw_copper_block", V + "barrel", M + "tin_ore", V + "raw_iron_block", V + "coal_block",
                   M + "bronze_pickaxe", V + "torch", M + "malachite", M + "flint_pickaxe", V + "coal", M + "cassiterite"],
@@ -69,7 +69,7 @@ KINDS = {
     },
     "jewelry": {
         "name": "Jewelry & Gemstones", "animal": "camel",
-        "dialog": "Peace be with you! The %s have crossed the sands with gold and stones for the great and the wise. "
+        "dialog": "Peace be with you! Our people have crossed the sands with gold and stones for the great and the wise. "
                   "And if you have gemstones... ah, gemstones! I pay well, in silver and gold.",
         "cargo": [V + "chest", V + "decorated_pot", V + "chest", V + "decorated_pot", V + "amethyst_block", V + "chest",
                   M + "gold_necklace", M + "ruby", M + "gold_ring", V + "amethyst_shard", M + "gold_chain", M + "sapphire"],
@@ -82,7 +82,7 @@ KINDS = {
     },
     "hunting": {
         "name": "Hunting Gear & Furs", "animal": "horse",
-        "dialog": "Greetings, hunter! The %s trade in bows and arrows, spears and snares, and the finest furs of the north. "
+        "dialog": "Greetings, hunter! Our people trade in bows and arrows, spears and snares, and the finest furs of the north. "
                   "Bring us raw pelts, horn and claw, and we pay in coin.",
         "cargo": [V + "barrel", V + "barrel", M + "wolf_pelt", M + "lynx_pelt", M + "antler", M + "sinew_bow",
                   M + "bear_pelt", M + "bone_arrow", M + "marten_fur", M + "horn"],
@@ -96,7 +96,7 @@ KINDS = {
     },
     "herbs": {
         "name": "Herbs & Remedies", "animal": "horse",
-        "dialog": "Be well, friend! The %s gather what heals and helps: salves and poultices, honey, berries of the juniper and seeds to sow. "
+        "dialog": "Be well, friend! Our people gather what heals and helps: salves and poultices, honey, berries of the juniper and seeds to sow. "
                   "We buy good mushrooms and the beaver's musk.",
         "cargo": [V + "decorated_pot", V + "poppy", V + "decorated_pot", V + "cornflower", V + "dandelion", V + "allium",
                   M + "bark_basket", M + "juniper_berries", M + "dried_mushrooms", M + "wild_honey", M + "bark_basket", M + "elderberries"],
@@ -110,7 +110,7 @@ KINDS = {
     },
     "foraging": {
         "name": "Forager's Goods", "animal": "horse",
-        "dialog": "Good day! The %s live off the land and bring its gifts: baskets and seed bags, nuts, dried berries and good cord. "
+        "dialog": "Good day! Our people live off the land and bring its gifts: baskets and seed bags, nuts, dried berries and good cord. "
                   "Full baskets of berries we always buy.",
         "cargo": [V + "barrel", V + "brown_mushroom", V + "red_mushroom", V + "barrel", V + "brown_mushroom", V + "fern",
                   M + "bark_basket", M + "raspberries", M + "hazelnuts", M + "blueberries", M + "bark_basket", M + "beechnuts"],
@@ -125,7 +125,7 @@ KINDS = {
     "eastern": {
         # flora and food plan 4b: the spice traders from the far east, on camels; rare (weight 1 against the others' 4)
         "name": "Eastern Caravan", "animal": "camel", "weight": 1,
-        "dialog": "Peace and plenty to you! The %s have walked a year of roads from the far east, past the great mountains and the "
+        "dialog": "Peace and plenty to you! Our people have walked a year of roads from the far east, past the great mountains and the "
                   "deserts, with what never grows in these lands: pepper and cinnamon, ginger, rice, saffron and tea, bitter orange, lemon, "
                   "clementine, pomegranate and almond trees for warm gardens, and silk and indigo for your looms. We pay in silver for gemstones, and gladly for jujubes and sea buckthorn: a taste of home.",
         "cargo": [V + "decorated_pot", V + "barrel", V + "decorated_pot", V + "barrel", M + "black_pepper", M + "cinnamon_bark",

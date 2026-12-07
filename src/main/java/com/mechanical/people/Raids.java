@@ -78,8 +78,11 @@ public final class Raids {
     static Choice chooseTribe(ServerLevel level, BlockPos camp, List<ServerPlayer> players) {
         Set<UUID> ids = new HashSet<>();
         for (ServerPlayer p : players) {
-            for (String key : Tribe.standings(p).keySet()) {
-                try { ids.add(UUID.fromString(key)); } catch (IllegalArgumentException ignored) {}
+            for (var e : Tribe.standings(p).entrySet()) {
+                try { // only talked with (still at the start): not remembered for raids
+                    UUID id = UUID.fromString(e.getKey());
+                    if (e.getValue() != Tribe.of(id).temperament.start) ids.add(id);
+                } catch (IllegalArgumentException ignored) {}
             }
         }
         for (Tribesperson t : level.getEntitiesOfClass(Tribesperson.class, new AABB(camp).inflate(TRIBE_RANGE), t -> t.group() != null && t.raid == null)) {

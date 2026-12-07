@@ -813,6 +813,17 @@
     "mechanical:castle_street_stall_awning",
     "mechanical:castle_street_bollard",
     "mechanical:castle_street_cellar_hatch",
-    "mechanical:castle_street_gutter_barrel"
+    "mechanical:castle_street_gutter_barrel",
+    "mechanical:capital_casement_clear",
+    "mechanical:castle_eldrin_shelf",
+    "mechanical:castle_eldrin_desk",
+    "mechanical:castle_eldrin_stool",
+    "mechanical:castle_eldrin_books",
+    "mechanical:castle_eldrin_papers",
+    "mechanical:castle_eldrin_notes",
+    "mechanical:castle_eldrin_hearth",
+    "mechanical:castle_eldrin_canvas_top",
+    "mechanical:castle_eldrin_canvas_mid",
+    "mechanical:castle_eldrin_canvas_low"
   ]
 }

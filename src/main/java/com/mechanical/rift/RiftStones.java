@@ -270,7 +270,11 @@ public final class RiftStones {
             }
         }
         List<ServerPlayer> near = level.getPlayers(p -> p.isAlive() && p.blockPosition().closerThan(m, 64));
-        if (clock == CRY) near.forEach(p -> p.sendSystemMessage(Component.translatable("chat.mechanical.warden.cannot_hold")));
+        if (clock == CRY) {
+            near.forEach(p -> p.sendSystemMessage(Component.translatable("chat.mechanical.warden.cannot_hold")));
+            level.playSound(null, m, net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier
+                    .fromNamespaceAndPath("mechanical", "voice.chat.mechanical.warden.cannot_hold")), net.minecraft.sounds.SoundSource.NEUTRAL, 4.0F, 1.0F);
+        }
         CorruptWatcher warden = CorruptWatcher.around(level, anchor).stream().filter(CorruptWatcher::leader).findFirst().orElse(null);
         if (clock > CRY + 40 && clock <= SEND && warden != null) {
             Vec3 from = warden.position().add(0, 2.2, 0);

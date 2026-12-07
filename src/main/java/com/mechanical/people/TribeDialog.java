@@ -33,10 +33,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class TribeDialog {
     /** Button bits. Farewell is always there. */
-    public static final int TRADE = 1, YES_NO = 2, ROAD = 4, UPGRADE = 8, QUEST = 16, HIRE = 32, PAY = 64, HOME = 128, TELEPORT = 256, GUILD = 512, JOIN = 1024, BUY = 2048;
+    public static final int TRADE = 1, YES_NO = 2, ROAD = 4, UPGRADE = 8, QUEST = 16, HIRE = 32, PAY = 64, HOME = 128, TELEPORT = 256, GUILD = 512, JOIN = 1024, BUY = 2048, CAPITAL = 4096, JOIN_GUILD = 8192, SHOP = 16384;
     /** Answers. */
     public static final int CHOOSE_TRADE = 0, CHOOSE_YES = 1, CHOOSE_NO = 2, CHOOSE_ROAD = 3, CHOOSE_UPGRADE = 4,
-            CHOOSE_QUEST = 5, CHOOSE_HIRE = 6, CHOOSE_PAY = 7, CHOOSE_HOME = 8, CHOOSE_TELEPORT = 9, CHOOSE_GUILD = 10, CHOOSE_JOIN = 11, CHOOSE_BUY = 12;
+            CHOOSE_QUEST = 5, CHOOSE_HIRE = 6, CHOOSE_PAY = 7, CHOOSE_HOME = 8, CHOOSE_TELEPORT = 9, CHOOSE_GUILD = 10, CHOOSE_JOIN = 11, CHOOSE_BUY = 12, CHOOSE_CAPITAL = 13, CHOOSE_JOIN_GUILD = 14, CHOOSE_SHOP = 15;
     static final double REACH = 10;
 
     /** Someone whose talk screen has buttons: what a click on one does (only offered ones get here). */
@@ -81,6 +81,7 @@ public final class TribeDialog {
     public static void open(ServerPlayer player, Entity speaker, Component text, int buttons) {
         OFFERED.put(player, new Offered(speaker.getId(), buttons, text));
         Tribe side = side(speaker);
+        if (side != null) side.meet(player);
         PacketDistributor.sendToPlayer(player, new Open(speaker.getId(), speaker.getDisplayName(), text, buttons,
                 side == null ? Component.empty() : side.name(), side == null ? 0 : side.reputation(player)));
     }
@@ -88,6 +89,7 @@ public final class TribeDialog {
     /** Who the speaker stands with, or null (dwarves, spirits and the watchers who have left their kin). */
     static Tribe side(Entity speaker) {
         return switch (speaker) {
+            case Eldrin e -> null; // drawn as a Wizard, but not of the Order
             case Wizard w -> Tribe.of(Tribe.WIZARDS);
             case CorruptWatcher w -> null;
             case LostWatcher w -> null;
@@ -130,6 +132,9 @@ public final class TribeDialog {
             case CHOOSE_GUILD -> (o.buttons() & GUILD) != 0;
             case CHOOSE_JOIN -> (o.buttons() & JOIN) != 0;
             case CHOOSE_BUY -> (o.buttons() & BUY) != 0;
+            case CHOOSE_CAPITAL -> (o.buttons() & CAPITAL) != 0;
+            case CHOOSE_JOIN_GUILD -> (o.buttons() & JOIN_GUILD) != 0;
+            case CHOOSE_SHOP -> (o.buttons() & SHOP) != 0;
             default -> false;
         };
     }
