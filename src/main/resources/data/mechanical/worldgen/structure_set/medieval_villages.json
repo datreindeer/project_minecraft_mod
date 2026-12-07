@@ -1,0 +1,14 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 48211907,
+    "separation": 9,
+    "spacing": 14
+  },
+  "structures": [
+    {
+      "structure": "mechanical:medieval_village",
+      "weight": 1
+    }
+  ]
+}

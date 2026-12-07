@@ -79,8 +79,8 @@ public final class Lands {
                 s -> structures.wrapAsHolder(s).is(net.minecraft.tags.StructureTags.VILLAGE))) {
             for (var piece : start.getPieces()) {
                 if (piece.getBoundingBox().inflatedBy(VILLAGE_MARGIN).isInside(at))
-                    return new Land(VILLAGE, "village:" + start.getChunkPos().pack(), Villages.name(level, start),
-                            net.minecraft.world.item.DyeColor.YELLOW.getId(), com.mechanical.village.Towns.id(start.getChunkPos()));
+                    return new Land(VILLAGE, "village:" + com.mechanical.village.Towns.seat(start).pack(), com.mechanical.village.Towns.townName(level, start),
+                            net.minecraft.world.item.DyeColor.YELLOW.getId(), com.mechanical.village.Towns.id(com.mechanical.village.Towns.seat(start)));
             }
         }
         return null;

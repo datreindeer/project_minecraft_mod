@@ -57,17 +57,25 @@ import net.neoforged.neoforge.registries.RegisterEvent;
  * the square brings the townsfolk: one villager per few beds; they take the beds and work blocks themselves.
  */
 public final class MedievalTownStructure extends Structure {
-    public static final MapCodec<MedievalTownStructure> CODEC = simpleCodec(MedievalTownStructure::new);
+    public static final MapCodec<MedievalTownStructure> CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(i -> i.group(settingsCodec(i),
+            com.mojang.serialization.Codec.BOOL.optionalFieldOf("village", false).forGetter(s -> s.village)).apply(i, MedievalTownStructure::new));
     public static final StructureType<MedievalTownStructure> TYPE = () -> CODEC;
     public static final StructurePieceType.ContextlessType PIECE = Piece::new;
     public static final Identifier ID = Identifier.fromNamespaceAndPath(Mechanical.MODID, "medieval_town");
+    public static final Identifier VILLAGE_ID = Identifier.fromNamespaceAndPath(Mechanical.MODID, "medieval_village");
+    /**
+     * The farming village (worldgen/structure/medieval_village.json, on a finer grid of its own): it only stands within
+     * sight of a town, and belongs to it.
+     */
+    public final boolean village;
     /** The piece's box reaches this far below and above the gate's level (earthworks, the church spire). */
     static final int BELOW = 32, ABOVE = 64;
     /** Logs why sites are refused (set by /medievalsample town). */
     public static volatile boolean debug;
 
-    public MedievalTownStructure(StructureSettings settings) {
+    public MedievalTownStructure(StructureSettings settings, boolean village) {
         super(settings);
+        this.village = village;
     }
 
     @Override
@@ -102,6 +110,98 @@ public final class MedievalTownStructure extends Structure {
         }
     }
 
+    /**
+     * /town rebuild (gamemaster): the town or village the caller stands in, torn down and built again to the drawn plans
+     * (docs/villages-plan.md): an old large town as the large planned town, a middling one as the smaller town, an old
+     * village as a farming village of the group's town. Its main gate, its name and everyone's standing with it stay; its
+     * folk are replaced. A town already of the new kind is built afresh the same way (after an update of the plans).
+     */
+    @EventBusSubscriber(modid = Mechanical.MODID)
+    static final class Rebuild {
+        @SubscribeEvent
+        static void register(RegisterCommandsEvent event) {
+            event.getDispatcher().register(Commands.literal("town").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                    .then(Commands.literal("rebuild").executes(ctx -> {
+                        String why = rebuild(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()));
+                        if (why.startsWith("!")) {
+                            ctx.getSource().sendFailure(Component.literal(why.substring(1)));
+                            return 0;
+                        }
+                        ctx.getSource().sendSuccess(() -> Component.literal(why), true);
+                        return 1;
+                    })));
+        }
+    }
+
+    /** Rebuilds the town whose ground holds pos; what was done, or "!" and why not. */
+    public static String rebuild(ServerLevel level, BlockPos pos) {
+        var start = level.structureManager().getStructureWithPieceAt(pos, net.minecraft.tags.StructureTags.VILLAGE);
+        if (!start.isValid() || !(start.getPieces().getFirst() instanceof Piece old)) return "!Stand inside a town or village (one of the walled towns) to rebuild it";
+        long worldSeed = level.getSeed();
+        ChunkPos at = start.getChunkPos(), seat = old.seat != null ? old.seat : at;
+        int size = old.size;
+        if (!MedievalTown.planned(size)) {
+            size = size >= 2 ? MedievalTown.PLANNED : size == 1 ? MedievalTown.TOWN : MedievalTown.VILLAGE;
+            if (size == MedievalTown.VILLAGE) { // it joins the large town of its group of four grid cells
+                int gx = Math.floorDiv(at.x(), SPACING) & ~1, gz = Math.floorDiv(at.z(), SPACING) & ~1;
+                var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+                var spread = sets.get(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE_SET, Identifier.withDefaultNamespace("villages")))
+                        .map(h -> h.value().placement()).orElse(null);
+                if (spread instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement rs)
+                    for (int dx = 0; dx <= 1; dx++)
+                        for (int dz = 0; dz <= 1; dz++) {
+                            ChunkPos t = rs.getPotentialStructureChunk(worldSeed, (gx + dx) * SPACING, (gz + dz) * SPACING);
+                            if (size(worldSeed, t) == MedievalTown.PLANNED) seat = t;
+                        }
+            }
+        }
+        Piece piece = new Piece(old.seed, old.gate, size, old.style, seat);
+        BoundingBox box = piece.getBoundingBox().encapsulate(old.getBoundingBox());
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        List<net.minecraft.world.level.chunk.LevelChunk> chunks = new ArrayList<>();
+        for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++)
+            for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) chunks.add(level.getChunk(cx, cz));
+        // its folk go (the new town brings its own); shortcut: entities of chunks nobody is near may not be read from disk yet, those stay
+        int gone = 0;
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.of(box).inflate(0, 32, 0),
+                e -> e instanceof net.minecraft.world.entity.npc.villager.Villager || e instanceof com.mechanical.village.TownGuard
+                        || e instanceof com.mechanical.village.TownMayor || e instanceof com.mechanical.village.TownWorker
+                        || e instanceof com.mechanical.people.Wizard w && w.isTownWizard() || e instanceof net.minecraft.world.entity.item.ItemEntity)) {
+            e.discard();
+            gone++;
+        }
+        // the old town goes: everything over the new ground, and solid earth under it where the old one had dug lower
+        MedievalTown town = planned(piece.seed, piece.gate, piece.size, piece.style, piece.seat, generator, level).town();
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = box.minX(); x <= box.maxX(); x++)
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                int lx = x - old.gate.getX(), lz = z - old.gate.getZ(), s = town.surface(lx, lz);
+                if (s == MedievalTown.NONE) continue; // beyond the new town's bank, which reaches past all of the old one
+                int ground = old.gate.getY() + s;
+                for (int y = ground; y <= old.gate.getY() + ABOVE; y++)
+                    if (!level.getBlockState(p.set(x, y, z)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), flags);
+                boolean sand = old.style == Medieval.Style.DESERT;
+                for (int y = ground - 1; y > ground - 24 && !level.getBlockState(p.set(x, y, z)).isSolidRender(); y--)
+                    level.setBlock(p, (sand ? y == ground - 1 ? Blocks.SAND : Blocks.SANDSTONE : y == ground - 1 ? Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState(), flags);
+            }
+        var structure = start.getStructure();
+        var fresh = new net.minecraft.world.level.levelgen.structure.StructureStart(structure, at, start.getReferences(),
+                new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(piece)));
+        for (var chunk : chunks) {
+            ChunkPos c = chunk.getPos();
+            fresh.placeInChunk(level, level.structureManager(), generator, level.getRandom(), new BoundingBox(c.getMinBlockX(), level.getMinY(),
+                    c.getMinBlockZ(), c.getMaxBlockX(), level.getMaxY(), c.getMaxBlockZ()), c);
+        }
+        level.getChunk(at.x(), at.z()).setStartForStructure(structure, fresh);
+        for (var chunk : chunks) {
+            chunk.addReferenceForStructure(structure, at.pack());
+            chunk.markUnsaved();
+        }
+        return "Rebuilt as " + (size == MedievalTown.PLANNED ? "a large town" : size == MedievalTown.TOWN ? "a town" : "a farming village") + " (" + town.report().getFirst().split(", landmarks")[0]
+                + "); " + gone + " of its old folk and loose items taken away";
+    }
+
     @EventBusSubscriber(modid = Mechanical.MODID)
     static final class Registration {
         @SubscribeEvent
@@ -115,15 +215,16 @@ public final class MedievalTownStructure extends Structure {
     static final int SPACING = 48;
 
     /**
-     * What the site in this chunk's grid cell may be: 2 a large town, 0 a village, -1 nothing. The cells go in groups of
-     * two by two (about 1500 blocks a side): one of the four, by the world's seed, is the group's town, each of the others
-     * a village two times in three. So the land has one town with a few villages round it, not a town on every hill.
+     * What the site in this chunk's grid cell may be: the large planned town, the smaller town, or -1 nothing. The cells go
+     * in groups of two by two (about 1500 blocks a side): one of the four, by the world's seed, is the group's large town,
+     * each of the others a smaller town one time in three. The villages are not on this grid: they gather round the towns
+     * ({@link #parentTown}).
      */
     static int size(long worldSeed, ChunkPos chunk) {
         int gx = Math.floorDiv(chunk.x(), SPACING), gz = Math.floorDiv(chunk.z(), SPACING);
         long group = mix(worldSeed ^ mix((long) (gx >> 1) * 0x9E3779B97F4A7C15L + (gz >> 1)));
-        if ((group >>> 20 & 3) == ((gx & 1) | (gz & 1) << 1)) return 2;
-        return Math.floorMod(mix(group + gx * 31L + gz * 17L) >>> 24, 3) == 0 ? -1 : 0;
+        if ((group >>> 20 & 3) == ((gx & 1) | (gz & 1) << 1)) return MedievalTown.PLANNED;
+        return Math.floorMod(mix(group + gx * 31L + gz * 17L) >>> 24, 3) == 0 ? MedievalTown.TOWN : -1;
     }
 
     /** Set while PlaceStructure builds a town where it was asked to. */
@@ -135,45 +236,108 @@ public final class MedievalTownStructure extends Structure {
         return s ^ s >>> 32;
     }
 
+    /**
+     * Whether a town of these wall lines fits with its main gate at gx,gz: mostly dry (a brook it fills is fine, a lake is
+     * not) and no more than {@code rise} blocks across it, since the planned town levels all of its ground and joins the
+     * land with a gentle bank. The height it then stands at, or null.
+     */
+    private static Integer fits(GenerationContext context, int gx, int gz, int[] dims, int rise, String what) {
+        ChunkGenerator gen = context.chunkGenerator();
+        List<Integer> heights = new ArrayList<>();
+        int wet = 0, n = 0;
+        for (int x = dims[0] - 4; x <= dims[1] + 4; x += 8)
+            for (int z = -4; z <= dims[2] + 4; z += 8) {
+                int floor = gen.getBaseHeight(gx + x, gz + z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+                int surface = gen.getBaseHeight(gx + x, gz + z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
+                n++;
+                if (surface - floor > 3) wet += 100;
+                else if (surface != floor) wet++;
+                heights.add(floor);
+            }
+        heights.sort(null);
+        // the middle nine tenths: one odd spike or pit does not spoil a site
+        int lo = heights.get(heights.size() / 20), hi = heights.get(heights.size() - 1 - heights.size() / 20);
+        if (debug) Mechanical.LOGGER.info("medieval town site {} {}: wet {}/{}, rise {}", gx + "," + gz, what, wet, n, hi - lo);
+        return wet * 100 > n * 8 || hi - lo > rise ? null : heights.get(heights.size() / 2);
+    }
+
+    /** The size the town of grid chunk {@code chunk} really gets (the large one makes do with the smaller plan where it must), and its height; null if none. */
+    private static int[] townSite(GenerationContext context, ChunkPos chunk, int want) {
+        for (int size = want; size >= MedievalTown.PLANNED && size <= MedievalTown.TOWN; size++) {
+            int[] dims = MedievalTown.dims(0, size);
+            int gx = chunk.getMiddleBlockX(), gz = chunk.getMiddleBlockZ() - dims[2] / 2;
+            Integer y = fits(context, gx, gz, dims, BY_HAND.get() ? 24 : 16, "size " + size);
+            if (y != null) return new int[] {size, y};
+        }
+        return null;
+    }
+
     @Override
     public Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         if (!context.couldValidBiomeExistOnTopOfChunkCenter()) return Optional.empty();
         ChunkPos chunk = context.chunkPos();
-        ChunkGenerator gen = context.chunkGenerator();
         long seed = context.random().nextLong();
-        // the size it wants, or smaller where that does not fit: dry land with no more than a moderate rise across it
-        // by hand (/structure, tests) the site is the caller's choice: any size, by the seed as before the grid's rule
-        int want = BY_HAND.get() ? new int[] {0, 1, 1, 2}[(int) Math.floorMod(seed >>> 17, 4)] : size(context.seed(), chunk);
-        for (int size = want; size >= 0; size--) {
+        int size;
+        BlockPos gate;
+        ChunkPos parent = null;
+        if (village) {
+            parent = BY_HAND.get() ? chunk : parentTown(context, chunk);
+            if (parent == null) return Optional.empty();
+            size = MedievalTown.VILLAGE;
             int[] dims = MedievalTown.dims(seed, size);
             int gx = chunk.getMiddleBlockX(), gz = chunk.getMiddleBlockZ() - dims[2] / 2;
-            // mostly dry (a brook it fills is fine, a lake is not), and no more than a hill's rise across it: the town
-            // levels the rest itself (MedievalTown.heights)
-            List<Integer> heights = new ArrayList<>();
-            int wet = 0, n = 0;
-            for (int x = dims[0] - 4; x <= dims[1] + 4; x += 8)
-                for (int z = -4; z <= dims[2] + 4; z += 8) {
-                    int floor = gen.getBaseHeight(gx + x, gz + z, Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
-                    int surface = gen.getBaseHeight(gx + x, gz + z, Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState());
-                    n++;
-                    if (surface - floor > 3) wet += 100;
-                    else if (surface != floor) wet++;
-                    heights.add(floor);
-                }
-            heights.sort(null);
-            // the middle nine tenths: one odd spike or pit does not spoil a site
-            int lo = heights.get(heights.size() / 20), hi = heights.get(heights.size() - 1 - heights.size() / 20);
-            if (debug) Mechanical.LOGGER.info("medieval town site {} size {}: wet {}/{}, rise {}", chunk, size, wet, n, hi - lo);
-            if (wet * 100 > n * 8) continue;
-            if (hi - lo > 20 + 3 * size) continue;
-            BlockPos gate = new BlockPos(gx, heights.get(heights.size() / 2), gz);
-            int chosen = size;
-            // the climate at the middle of the town decides how all of it is built
-            Medieval.Style style = style(context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(gx + (dims[0] + dims[1]) / 2),
-                    QuartPos.fromBlock(gate.getY()), QuartPos.fromBlock(gz + dims[2] / 2)));
-            return Optional.of(new GenerationStub(gate, builder -> builder.addPiece(new Piece(seed, gate, chosen, style))));
+            Integer y = fits(context, gx, gz, dims, BY_HAND.get() ? 24 : 12, "village");
+            if (y == null) return Optional.empty();
+            gate = new BlockPos(gx, y, gz);
+        } else {
+            // by hand (/structure, tests) the site is the caller's choice: either town, by the seed
+            int[] site = townSite(context, chunk, BY_HAND.get() ? (seed >>> 17 & 1) == 0 ? MedievalTown.PLANNED : MedievalTown.TOWN : size(context.seed(), chunk));
+            if (site == null) return Optional.empty();
+            size = site[0];
+            gate = new BlockPos(chunk.getMiddleBlockX(), site[1], chunk.getMiddleBlockZ() - MedievalTown.dims(seed, size)[2] / 2);
         }
-        return Optional.empty();
+        int[] dims = MedievalTown.dims(seed, size);
+        // the climate at the middle of the town decides how all of it is built
+        Medieval.Style style = style(context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(gate.getX() + (dims[0] + dims[1]) / 2),
+                QuartPos.fromBlock(gate.getY()), QuartPos.fromBlock(gate.getZ() + dims[2] / 2)));
+        int chosen = size;
+        ChunkPos seat = parent;
+        return Optional.of(new GenerationStub(gate, builder -> builder.addPiece(new Piece(seed, gate, chosen, style, seat))));
+    }
+
+    /** What each town grid chunk comes to (its size, or -1), kept a while: every village candidate near it asks. */
+    private static final Map<Long, Integer> TOWN_SITES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The town a village in {@code chunk} would belong to: one whose middle lies 150 to 330 blocks off along the farther
+     * axis (near, but its bank clear of the town's), and that really stands there. Two candidates in five stay empty, so
+     * a town has two or three villages, not a ring of them. Null: no village here.
+     */
+    private static ChunkPos parentTown(GenerationContext context, ChunkPos chunk) {
+        long seed = context.seed();
+        if (Math.floorMod(mix(seed ^ chunk.pack() * 0x9E3779B97F4A7C15L), 5) < 2) return null;
+        var sets = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        var towns = sets.get(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE_SET, Identifier.withDefaultNamespace("villages")));
+        if (towns.isEmpty() || !(towns.get().value().placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread)) return null;
+        int sp = spread.spacing();
+        for (int gx = Math.floorDiv(chunk.x(), sp) - 1; gx <= Math.floorDiv(chunk.x(), sp) + 1; gx++)
+            for (int gz = Math.floorDiv(chunk.z(), sp) - 1; gz <= Math.floorDiv(chunk.z(), sp) + 1; gz++) {
+                ChunkPos t = spread.getPotentialStructureChunk(seed, gx * sp, gz * sp);
+                int want = size(seed, t), far = 16 * Math.max(Math.abs(t.x() - chunk.x()), Math.abs(t.z() - chunk.z()));
+                if (want < 0 || far < 150 || far > 330) continue;
+                if (TOWN_SITES.size() > 4000) TOWN_SITES.clear();
+                int got = TOWN_SITES.computeIfAbsent(mix(seed) ^ t.pack(), k -> {
+                    int[] site = townSite(context, t, want);
+                    if (site == null) return -1;
+                    int[] dims = MedievalTown.dims(0, site[0]);
+                    // as the town's own start is checked: the biome at its gate
+                    var biome = context.biomeResolver().getNoiseBiome(QuartPos.fromBlock(t.getMiddleBlockX()), QuartPos.fromBlock(site[1]),
+                            QuartPos.fromBlock(t.getMiddleBlockZ() - dims[2] / 2));
+                    return context.validBiome().test(biome) ? site[0] : -1;
+                });
+                if (got >= 0) return t;
+            }
+        return null;
     }
 
     /** Sandstone towns where the desert villages stood, acacia and thatch on the savanna, the timber town elsewhere. */
@@ -192,7 +356,7 @@ public final class MedievalTownStructure extends Structure {
         }
     };
 
-    private static Planned planned(long seed, BlockPos gate, int size, Medieval.Style style, ChunkGenerator generator, WorldGenLevel level) {
+    private static Planned planned(long seed, BlockPos gate, int size, Medieval.Style style, ChunkPos seat, ChunkGenerator generator, WorldGenLevel level) {
         String key = seed + "@" + gate.asLong() + "/" + size + "/" + style;
         synchronized (PLANNED) {
             Planned p = PLANNED.get(key);
@@ -200,7 +364,7 @@ public final class MedievalTownStructure extends Structure {
             RandomState rs = level.getLevel().getChunkSource().randomState();
             MedievalTown town = MedievalTown.plan(gate, seed, size,
                     (x, z) -> generator.getBaseHeight(gate.getX() + x, gate.getZ() + z, Heightmap.Types.OCEAN_FLOOR_WG, level, rs) - gate.getY(), style,
-                    com.mechanical.village.Heraldry.of(com.mechanical.village.Towns.id(startChunk(seed, gate, size))));
+                    com.mechanical.village.Heraldry.of(com.mechanical.village.Towns.id(seat != null ? seat : startChunk(seed, gate, size))));
             Map<Long, List<Map.Entry<BlockPos, BlockState>>> byChunk = new HashMap<>();
             for (var e : town.blocks().blocks.entrySet()) byChunk.computeIfAbsent(ChunkPos.pack(e.getKey()), k -> new ArrayList<>()).add(e);
             p = new Planned(town, byChunk);
@@ -220,6 +384,12 @@ public final class MedievalTownStructure extends Structure {
         private final BlockPos gate;
         private final int size;
         private final Medieval.Style style;
+        /** The start chunk of the town it belongs to (a village's town; a rebuilt town's own, which its new plan would put elsewhere), or null: its own. */
+        private final ChunkPos seat;
+
+        public ChunkPos seat() {
+            return seat;
+        }
 
         public BlockPos gate() {
             return gate;
@@ -245,12 +415,13 @@ public final class MedievalTownStructure extends Structure {
             return x > d[0] && x < d[1] && z > 0 && z < d[2];
         }
 
-        Piece(long seed, BlockPos gate, int size, Medieval.Style style) {
+        Piece(long seed, BlockPos gate, int size, Medieval.Style style, ChunkPos seat) {
             super(PIECE, 0, box(seed, gate, size));
             this.seed = seed;
             this.gate = gate;
             this.size = size;
             this.style = style;
+            this.seat = seat;
         }
 
         Piece(CompoundTag tag) {
@@ -260,6 +431,7 @@ public final class MedievalTownStructure extends Structure {
             size = tag.getIntOr("size", 1);
             String s = tag.getStringOr("style", "");
             style = java.util.Arrays.stream(Medieval.Style.values()).filter(v -> v.name().equals(s)).findFirst().orElse(Medieval.Style.TEMPERATE);
+            seat = tag.contains("seat") ? ChunkPos.unpack(tag.getLongOr("seat", 0)) : null;
         }
 
         /** A cell of the square in this chunk with room to stand (stalls, the well and lamps fill many): tried a dozen times. */
@@ -284,6 +456,7 @@ public final class MedievalTownStructure extends Structure {
             tag.putLong("gate", gate.asLong());
             tag.putInt("size", size);
             tag.putString("style", style.name());
+            if (seat != null) tag.putLong("seat", seat.pack());
         }
 
         @Override
@@ -292,7 +465,7 @@ public final class MedievalTownStructure extends Structure {
             // no neighbour reactions while it goes up (a live world would drop half-placed lanterns, beds and plants as items);
             // the joints are set in a pass of their own below
             int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-            Planned planned = planned(seed, gate, size, style, generator, level);
+            Planned planned = planned(seed, gate, size, style, seat, generator, level);
             MedievalTown town = planned.town();
             // outside the wall the reshaped ground keeps what topped it before: its soil (podzol, snowy grass, sand) and
             // its small plants or snow, read before anything changes
@@ -392,7 +565,9 @@ public final class MedievalTownStructure extends Structure {
             }
             // the watch: a few guards for each gate and the square, swords and bows by turns, sent off to their posts
             List<BlockPos> posts = town.posts();
-            int guards = 3 + 2 * size;
+            int rank = MedievalTown.rank(size);
+            boolean hamlet = size == MedievalTown.VILLAGE; // the town's own village: one watchman, no wizard, no workers
+            int guards = hamlet ? 1 : 3 + 2 * rank;
             for (int i = 0; i < guards; i++) {
                 BlockPos spot = freeSpot(level, random, here, town), post = gate.offset(posts.get(i % posts.size()));
                 if (spot == null) continue;
@@ -401,7 +576,7 @@ public final class MedievalTownStructure extends Structure {
             }
             // the town's Wizard, on the square: he keeps to it and sells magic goods
             BlockPos wizardSpot = freeSpot(level, random, here, town);
-            if (wizardSpot != null) StoneAgeFeature.spawn(level, random, com.mechanical.people.Wizards.TOWN_WIZARD.get(), wizardSpot, wz -> wz.settle(wizardSpot));
+            if (wizardSpot != null && !hamlet) StoneAgeFeature.spawn(level, random, com.mechanical.people.Wizards.TOWN_WIZARD.get(), wizardSpot, wz -> wz.settle(wizardSpot));
             // the workers, who sell nothing: they sleep in the storehouse, bring their goods there and keep the town going
             BlockPos store = town.storehouse();
             if (store == null) return;
@@ -410,8 +585,8 @@ public final class MedievalTownStructure extends Structure {
             List<com.mechanical.village.TownWorker.Role> roles = new ArrayList<>(List.of(com.mechanical.village.TownWorker.Role.WOODCUTTER,
                     com.mechanical.village.TownWorker.Role.MINER, com.mechanical.village.TownWorker.Role.LAMPLIGHTER, com.mechanical.village.TownWorker.Role.SWEEPER,
                     com.mechanical.village.TownWorker.Role.DROVER)); // one drover to a town: the only way to farm animals
-            if (size > 0) roles.add(com.mechanical.village.TownWorker.Role.MESSENGER);
-            if (size > 1) roles.add(com.mechanical.village.TownWorker.Role.WOODCUTTER);
+            if (rank > 0) roles.add(com.mechanical.village.TownWorker.Role.MESSENGER);
+            if (rank > 1) roles.add(com.mechanical.village.TownWorker.Role.WOODCUTTER);
             for (var role : roles) {
                 BlockPos spot = freeSpot(level, random, here, town);
                 if (spot == null) continue;

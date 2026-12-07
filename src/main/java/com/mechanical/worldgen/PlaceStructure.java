@@ -62,7 +62,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class PlaceStructure {
-    static final List<String> KINDS = List.of("tribe_village", "ancient_oak", "medieval_town");
+    static final List<String> KINDS = List.of("tribe_village", "ancient_oak", "medieval_town", "medieval_village");
 
     private static Identifier id(String kind) {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, kind);
@@ -108,7 +108,7 @@ public final class PlaceStructure {
                     + chunk.getPos().getMiddleBlockZ();
         }
 
-        boolean town = kind.equals("medieval_town"); // levels its own ground, like the village
+        boolean town = kind.startsWith("medieval_"); // levels its own ground, like the village
         String ground = village || town ? null : groundRefusal(level, centre(start));
         if (ground != null) return ground;
         // shortcut: entities of chunks nobody is near may not be read from disk yet; those keep existing, only blocks go

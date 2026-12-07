@@ -66,6 +66,18 @@ public final class Towns {
         return new UUID(MARK, start.pack());
     }
 
+    /** The chunk whose town a start belongs to: its own, or for a village the town's it lies by (one people, one land). */
+    public static ChunkPos seat(StructureStart start) {
+        return start.getPieces().getFirst() instanceof MedievalTownStructure.Piece p && p.seat() != null ? p.seat() : start.getChunkPos();
+    }
+
+    /** The name of the town a start belongs to (a village goes by its town's). */
+    public static String townName(ServerLevel level, StructureStart start) {
+        ChunkPos seat = seat(start);
+        return seat.equals(start.getChunkPos()) ? com.mechanical.dashboard.Villages.name(level, start)
+                : com.mechanical.dashboard.Villages.name(level.getSeed(), seat, com.mechanical.dashboard.Villages.kind("medieval_town"));
+    }
+
     public static boolean isTown(UUID id) {
         return id.getMostSignificantBits() == MARK;
     }
@@ -89,8 +101,8 @@ public final class Towns {
     public static Tribe tribeAt(ServerLevel level, BlockPos pos) {
         StructureStart start = townAt(level, pos);
         if (start == null) return null;
-        UUID id = id(start.getChunkPos());
-        NAMES.computeIfAbsent(id, k -> com.mechanical.dashboard.Villages.name(level, start));
+        UUID id = id(seat(start));
+        NAMES.computeIfAbsent(id, k -> townName(level, start));
         return Tribe.of(id);
     }
 

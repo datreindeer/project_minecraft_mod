@@ -42,6 +42,62 @@ public final class Households {
         villager.setData(WORK, work == null ? NONE : work.asLong());
     }
 
+    // ---- when one of them dies ----
+
+    /** How long at most a dead townsman's bed stays empty: a week. */
+    static final int WEEK = 7 * 24000;
+
+    /** Beds whose villager died, each with its work block (NONE: none) and the game time a newcomer takes it: {bed, work, due} in a row. */
+    static final class Vacant extends net.minecraft.world.level.saveddata.SavedData {
+        static final Codec<Vacant> CODEC = Codec.LONG.listOf().xmap(l -> {
+            Vacant v = new Vacant();
+            v.slots.addAll(l);
+            return v;
+        }, v -> java.util.List.copyOf(v.slots)).fieldOf("slots").codec();
+        static final net.minecraft.world.level.saveddata.SavedDataType<Vacant> TYPE = new net.minecraft.world.level.saveddata.SavedDataType<>(
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "town_vacant_beds"), Vacant::new, CODEC);
+        final java.util.List<Long> slots = new java.util.ArrayList<>();
+    }
+
+    /** A townsman who dies leaves his bed (and work block) to a newcomer, who moves in within the week. */
+    @SubscribeEvent
+    static void onDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof Villager villager) || !(villager.level() instanceof ServerLevel level)) return;
+        long bound = villager.getData(BED);
+        BlockPos bed = bound != NONE ? BlockPos.of(bound) : villager.getBrain().getMemory(MemoryModuleType.HOME)
+                .filter(g -> g.dimension() == level.dimension()).map(GlobalPos::pos).orElse(null);
+        if (bed == null || Towns.townAt(level, bed) == null) return; // only the towns' own folk, in their towns
+        long work = villager.getData(WORK) != NONE ? villager.getData(WORK) : villager.getBrain().getMemory(MemoryModuleType.JOB_SITE)
+                .map(g -> g.pos().asLong()).orElse(NONE);
+        Vacant vacant = level.getDataStorage().computeIfAbsent(Vacant.TYPE);
+        vacant.slots.addAll(java.util.List.of(bed.asLong(), work, level.getGameTime() + 24000 + level.getRandom().nextInt(WEEK - 24000)));
+        vacant.setDirty();
+    }
+
+    @SubscribeEvent
+    static void onLevelTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel level && level.getGameTime() % 200 == 7) arrive(level);
+    }
+
+    /** Newcomers move into the beds whose time has come. */
+    static void arrive(ServerLevel level) {
+        Vacant vacant = level.getDataStorage().computeIfAbsent(Vacant.TYPE);
+        for (int i = vacant.slots.size() - 3; i >= 0; i -= 3) {
+            BlockPos bed = BlockPos.of(vacant.slots.get(i));
+            if (vacant.slots.get(i + 2) > level.getGameTime() || !level.isLoaded(bed)) continue; // waits till someone is near to see him arrive
+            long work = vacant.slots.get(i + 1);
+            vacant.slots.subList(i, i + 3).clear();
+            vacant.setDirty();
+            if (!level.getBlockState(bed).is(net.minecraft.tags.BlockTags.BEDS)) continue; // the bed is gone: nobody comes
+            Villager v = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+            if (v == null) continue;
+            v.snapTo(bed.getX() + 0.5, bed.getY() + 0.6, bed.getZ() + 0.5, 0, 0);
+            v.finalizeSpawn(level, level.getCurrentDifficultyAt(bed), net.minecraft.world.entity.EntitySpawnReason.EVENT, null);
+            bind(v, bed, work == NONE ? null : BlockPos.of(work));
+            level.addFreshEntity(v);
+        }
+    }
+
     /** Lane distance townsfolk plan over: vanilla's 48 ends most walks across a town short, in a blind alley. */
     static final float PATH_LENGTH = 192;
 

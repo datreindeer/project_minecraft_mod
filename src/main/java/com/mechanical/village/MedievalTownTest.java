@@ -95,15 +95,25 @@ public final class MedievalTownTest {
                 }
         }
         // the planned town: every building of the drawn plan stands, either way round, and everyone has a home and a way to it
-        for (int seed = 7; seed <= 12; seed++) {
-            MedievalTown t = MedievalTown.plan(BlockPos.ZERO, seed, MedievalTown.PLANNED, flat, Medieval.Style.TEMPERATE);
-            String r = "planned " + t.report().getFirst();
+        java.util.Set<String> plans = new java.util.HashSet<>();
+        for (int size = MedievalTown.PLANNED; size <= MedievalTown.VILLAGE; size++)
+        for (int seed = 7; seed <= 14; seed++) {
+            boolean village = size == MedievalTown.VILLAGE;
+            MedievalTown t = MedievalTown.plan(BlockPos.ZERO, seed, size, flat, Medieval.Style.TEMPERATE);
+            plans.add(size + "/" + MedievalTown.variant(seed, size) + "/" + MedievalTown.mirrored(seed));
+            String r = "planned " + size + " plan " + MedievalTown.variant(seed, size) + (MedievalTown.mirrored(seed) ? " mirrored " : " ") + t.report().getFirst();
             com.mechanical.Mechanical.LOGGER.info("TOWN {}", r);
-            for (String b : List.of("church", "smithy", "market", "mayor", "guildhall", "inn", "watch", "stable", "storehouse", "barn", "bakehouse", "almshouse"))
+            for (String b : size == MedievalTown.PLANNED ? List.of("church", "smithy", "market", "mayor", "guildhall", "inn", "watch", "stable", "storehouse", "barn", "bakehouse", "almshouse")
+                    : village ? List.of("barn") : List.of("church", "smithy", "mayor", "inn", "watch", "storehouse", "bakehouse"))
                 check(h, r.contains(b + "@"), "the planned town has no " + b + ": " + r);
             check(h, r.contains("steep joints 0,") && r.contains("doors cut off 0/"), "a step or a door nobody can reach in the planned town: " + r);
-            check(h, t.houses >= 30 && t.beds() >= t.houses, "too few houses or beds in the planned town: " + r);
-            check(h, t.storehouse() != null && t.mayorHall() != null && t.lamps().size() >= 6 && t.beat().size() >= 12, "no storehouse, mayor's hall, lamps or round: " + r);
+            check(h, t.houses >= (size == MedievalTown.PLANNED ? 30 : village ? 5 : 14) && t.beds() >= t.houses, "too few houses or beds in the planned town: " + r);
+            if (village) { // the town's own: no mayor, no storehouse; its fields instead
+                long farmland = t.blocks().blocks.values().stream().filter(s -> s.is(net.minecraft.world.level.block.Blocks.FARMLAND)).count();
+                check(h, t.storehouse() == null && t.mayorHall() == null && farmland > 400 && t.sentries().isEmpty(), "a village with a mayor, a storehouse, a watch or no fields (" + farmland + "): " + r);
+                check(h, t.blocks().homes.values().stream().allMatch(home -> home.work()[0] == null || t.blocks().blocks.get(home.work()[0]).is(net.minecraft.world.level.block.Blocks.COMPOSTER)),
+                        "a village household that does not farm: " + r);
+            } else check(h, t.storehouse() != null && t.mayorHall() != null && t.lamps().size() >= 6 && t.beat().size() >= 12, "no storehouse, mayor's hall, lamps or round: " + r);
             check(h, t.pits().isEmpty(), "a pit nobody gets out of at " + t.pits() + ": " + r);
             // a block the villagers take for a place of work stands only where a household works, or as the priest's in the church:
             // any other would be claimed by whoever passes (the lamp of a street stall, a barrel of goods)
@@ -120,8 +130,21 @@ public final class MedievalTownTest {
                 else if (s.is(net.minecraft.world.level.block.Blocks.BREWING_STAND)) priest[0]++;
                 else stray.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath() + "@" + p.toShortString());
             });
-            check(h, stray.isEmpty() && priest[0] == 1 && smith[0] == 3, "work blocks out of place in the planned town (priest's stands " + priest[0] + ", smith's " + smith[0] + "): " + stray);
+            check(h, stray.isEmpty() && priest[0] == (village ? 0 : 1) && smith[0] == (village ? 0 : 3), "work blocks out of place in the planned town (priest's stands " + priest[0] + ", smith's " + smith[0] + "): " + stray);
         }
+        check(h, plans.size() == 10, "not every drawn plan and its mirror came up (2 x 2 large, 2 small, 2 x 2 village): " + plans);
+        // the same drawn streets in the desert and on the savanna, built with their own houses
+        for (Medieval.Style style : new Medieval.Style[] {Medieval.Style.DESERT, Medieval.Style.SAVANNA})
+            for (int size = MedievalTown.PLANNED; size <= MedievalTown.VILLAGE; size++)
+                for (int seed = 7; seed <= 9; seed++) {
+                    MedievalTown t = MedievalTown.plan(BlockPos.ZERO, seed, size, flat, style);
+                    String r = style + " planned " + size + " " + t.report().getFirst();
+                    com.mechanical.Mechanical.LOGGER.info("TOWN {}", r);
+                    check(h, r.contains("doors cut off 0/") && t.houses >= (size == MedievalTown.PLANNED ? 30 : size == MedievalTown.TOWN ? 14 : 5) && t.beds() >= t.houses,
+                            "too few houses or beds, or a door nobody reaches: " + r);
+                    check(h, size == MedievalTown.VILLAGE || r.contains("church@") && r.contains("mayor@") && r.contains("storehouse@"), "no church, mayor or storehouse: " + r);
+                    check(h, t.pits().isEmpty(), "a pit nobody gets out of at " + t.pits() + ": " + r);
+                }
         // the structure itself, far from the other tests
         BlockPos from = h.absolutePos(BlockPos.ZERO);
         int x = (from.getX() >> 4 << 4) + 8 - 3600, z = (from.getZ() >> 4 << 4) + 8 + 3600;
@@ -142,6 +165,27 @@ public final class MedievalTownTest {
         check(h, Towns.isTown(town.id) && town.temperament == com.mechanical.people.Tribe.Temperament.TOWN, "the town is not a town people: " + town.temperament);
         check(h, town.temperament.start == 0 && town.temperament.minTrade == 0, "a town should start at 0 and trade from 0");
         check(h, Towns.tribeAt(h.getLevel(), mid.offset(400, 0, 400)) == null, "a town found where none stands");
+        // one of its folk dies: the bed is noted, and a newcomer bound to it arrives when the time is up
+        var folk = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, new net.minecraft.world.phys.AABB(mid).inflate(70, 40, 70),
+                v -> v.getData(Households.BED) != Long.MIN_VALUE);
+        check(h, !folk.isEmpty(), "no villager bound to a bed in the town");
+        var dead = folk.getFirst();
+        BlockPos bed = BlockPos.of(dead.getData(Households.BED));
+        dead.kill(h.getLevel());
+        var vacant = h.getLevel().getDataStorage().computeIfAbsent(Households.Vacant.TYPE);
+        check(h, vacant.slots.size() == 3 && vacant.slots.get(0) == bed.asLong() && vacant.slots.get(2) <= h.getLevel().getGameTime() + Households.WEEK,
+                "the dead villager's bed is not waiting for a newcomer within a week: " + vacant.slots);
+        vacant.slots.set(2, 0L);
+        Households.arrive(h.getLevel());
+        check(h, vacant.slots.isEmpty() && h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, new net.minecraft.world.phys.AABB(bed).inflate(2),
+                v -> v.isAlive() && v.getData(Households.BED) == bed.asLong()).size() == 1, "no newcomer took the dead villager's bed at " + bed.toShortString());
+        // a village by hand, and the town rebuilt where it stands: still the same people
+        String hamlet = com.mechanical.worldgen.PlaceStructure.place(h.getLevel(), "medieval_village", x + 480, z);
+        check(h, hamlet == null, "the village was refused: " + hamlet);
+        String rebuilt = com.mechanical.worldgen.MedievalTownStructure.rebuild(h.getLevel(), mid);
+        check(h, !rebuilt.startsWith("!"), "the town was not rebuilt: " + rebuilt);
+        com.mechanical.people.Tribe after = Towns.tribeAt(h.getLevel(), mid);
+        check(h, after != null && after.id.equals(town.id), "the rebuilt town is another people");
         mayorQuests(h, town);
         houses(h);
         drover(h);

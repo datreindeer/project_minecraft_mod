@@ -138,7 +138,7 @@ final class RoadNetwork {
             if (set.value().placement() instanceof RandomSpreadStructurePlacement p
                     && set.value().structures().stream().anyMatch(e -> e.structure().is(CONNECTED))) {
                 boolean towns = set.value().structures().stream()
-                        .anyMatch(e -> e.structure().value() instanceof MedievalTownStructure);
+                        .anyMatch(e -> e.structure().value() instanceof MedievalTownStructure t && !t.village); // villages are reached by trails
                 spreads.add(new Spread(set.value(), p, towns, new ConcurrentHashMap<>()));
             }
         }

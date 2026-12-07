@@ -1763,4 +1763,35 @@ public final class Medieval {
         put(0, y + 2, 0, "lightning_rod");
         return at(o, turn);
     }
+
+    /**
+     * The household of a kit house; {@code farm}: a village's, its head a farmer whatever the draw (the composter by the
+     * side wall), since the village lives off its fields.
+     */
+    public Medieval household(com.mechanical.capital.CapitalKit.Spec k, int beds, int seed, boolean work, boolean farm) {
+        int w = k.w(), d = k.d(), doorX = com.mechanical.capital.CapitalKit.doorX(k);
+        household(w, d, beds, seed, work && !farm, doorX);
+        int side = doorX < w / 2 ? w - 2 : 1, z = Math.max(3, d / 2 - 1);
+        if (farm && clear(side, 0, z)) {
+            put(side, 0, z, "composter");
+            home().work()[0] = world(side, 0, z);
+            jobs++;
+        }
+        return this;
+    }
+
+    // STUBS-BEGIN (until the furnished interiors are merged)
+    public Medieval townHall(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "desk", "cabinet", "coffer", "bench", "chair"); }
+    public Medieval guildHall(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "bench", "coffer", "cabinet", "desk", "table"); }
+    public Medieval inn(com.mechanical.capital.CapitalKit.Spec k, int seed) { return household(k.w(), k.d(), 4, seed, true, com.mechanical.capital.CapitalKit.doorX(k)); }
+    public Medieval watchHouse(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "armour", "guard_table", "coffer", "stool", "crate"); }
+    public Medieval stables(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "hay", "trough", "sacks", "hay", "crate"); }
+    public Medieval storehouse(com.mechanical.capital.CapitalKit.Spec k, int seed) {
+        for (int z = 4; z <= 6; z++) block(1, 0, z, "chest[facing=east]");
+        return stock(k.w(), k.d(), seed, "crate", "sacks", "crate", "keg");
+    }
+    public Medieval titheBarn(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "hay", "sacks", "hay", "crate"); }
+    public Medieval bakehouse(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "bread_oven", "keg", "sacks", "worktable", "larder"); }
+    public Medieval almsHouse(com.mechanical.capital.CapitalKit.Spec k, int seed) { return household(k.w(), k.d(), 4, seed, false, 5); }
+    // STUBS-END
 }

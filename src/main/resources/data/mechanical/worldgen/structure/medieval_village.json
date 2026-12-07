@@ -1,0 +1,8 @@
+{
+  "type": "mechanical:medieval_town",
+  "village": true,
+  "biomes": "#mechanical:has_structure/medieval_town",
+  "spawn_overrides": {},
+  "step": "top_layer_modification",
+  "terrain_adaptation": "none"
+}

@@ -34,9 +34,36 @@ import net.minecraft.world.level.block.Rotation;
 public final class MedievalTown {
     /** How far outside the wall the land is shaped: a level band at the wall's foot, then a slope back to the land. */
     public static final int MARGIN = 26, BAND = 4, BLEND = 16;
-    private static final int FREE = 0, STREET = 1, SQUARE = 2, TAKEN = 3, YARD = 4;
-    /** The size of the planned town: streets, square and public buildings from a drawn plan ({@link #plannedLayout}). */
-    public static final int PLANNED = 3;
+    private static final int FREE = 0, STREET = 1, SQUARE = 2, TAKEN = 3, YARD = 4, FIELD = 5;
+    /**
+     * The sizes built from a drawn plan ({@link #plannedLayout}): the large town, the smaller town, and the farming village
+     * that lies near a town and belongs to it (no wall, no mayor, fields inside its hedge).
+     */
+    public static final int PLANNED = 3, TOWN = 4, VILLAGE = 5;
+
+    public static boolean planned(int size) {
+        return size >= PLANNED;
+    }
+
+    /** How big a place of this size is, old or planned: 0 a village, 1 a town, 2 a large town (its watch, its workers). */
+    public static int rank(int size) {
+        return size == PLANNED ? 2 : size == TOWN ? 1 : size == VILLAGE ? 0 : Math.max(0, Math.min(2, size));
+    }
+
+    private static long mix(long s) {
+        s = (s ^ s >>> 31) * 0xBF58476D1CE4E5B9L;
+        s = (s ^ s >>> 29) * 0x94D049BB133111EBL;
+        return s ^ s >>> 32;
+    }
+
+    /** Which of a size's drawn plans a seed gets, and whether it is built mirrored east to west. */
+    static int variant(long seed, int size) {
+        return size == PLANNED || size == VILLAGE ? (int) (mix(seed) >>> 33 & 1) : 0;
+    }
+
+    static boolean mirrored(long seed) {
+        return (mix(seed) >>> 40 & 1) == 1;
+    }
     public static final int NONE = Integer.MIN_VALUE;
     private static final int NORTH = 0, SOUTH = 1, WEST = 2, EAST = 3;
     private static final String[] ROOFS = {"dark_oak", "dark_oak", "spruce", "spruce", "deepslate_tile", "deepslate_tile", "brick"};
@@ -87,8 +114,13 @@ public final class MedievalTown {
     private final List<int[]> doors = new ArrayList<>();
     private int[] innAt = {0, 0};
     /** The planned town: mirrored east to west or not, the cells a house may front, the mayor's spot, its trees. */
-    private final boolean planned, mirror;
+    private final boolean planned, mirror, village, dressed;
+    private final int kind, variant;
     private boolean[][] fronts;
+    /** Of the drawn plan (unmirrored): the streets paved as main streets, the graveyard, the watch's posts {x, z, yaw}, the market {fountain z, north row z, south row z}. */
+    private final List<int[]> mains = new ArrayList<>();
+    private int[] graves = {0, 0, -1, -1}, marketAt = {48, 41, 55};
+    private int[][] watch = {};
     private BlockPos hall;
     private final List<int[]> trees = new ArrayList<>();
     /** The main lanes and the streets out to the wall (not the alleys): where the street lamps go. */
@@ -131,9 +163,13 @@ public final class MedievalTown {
         rx = square[0];
         rz = square[1];
         wobble = square[2];
-        gates.addAll(gates(random, size, dims));
-        planned = size == PLANNED;
-        mirror = planned && gates.get(2)[0] == WEST;
+        gates.addAll(gates(random, seed, size, dims));
+        planned = planned(size);
+        kind = size;
+        variant = variant(seed, size);
+        mirror = planned && mirrored(seed);
+        village = size == VILLAGE;
+        dressed = planned && style == Medieval.Style.TEMPERATE; // the Capital's kit, paving and street set are the temperate town's
     }
 
     /** The square's half axes and the wobble of its edge: drawn between the walls and the gates. */
@@ -143,13 +179,20 @@ public final class MedievalTown {
         return new double[] {rx, rz, random.nextDouble() * Math.PI * 2};
     }
 
-    private static List<int[]> gates(Random random, int size, int[] dims) {
+    private static List<int[]> gates(Random random, long seed, int size, int[] dims) {
         int xw = dims[0], xe = dims[1], depth = dims[2];
         List<int[]> out = new ArrayList<>();
         out.add(new int[] {NORTH, 0});
-        if (size == PLANNED) { // the drawn plan's gates: north, south and one at the end of the cross street
-            out.add(new int[] {SOUTH, 0});
-            out.add(new int[] {random.nextBoolean() ? WEST : EAST, 52});
+        if (planned(size)) { // the drawn plan's gates
+            int side = mirrored(seed) ? WEST : EAST, v = variant(seed, size);
+            if (size == PLANNED && v == 1) { // the cross street runs gate to gate
+                out.add(new int[] {EAST, 60});
+                out.add(new int[] {WEST, 60});
+            } else if (size == VILLAGE && v == 1) out.add(new int[] {side, 36});
+            else {
+                out.add(new int[] {SOUTH, 0});
+                if (size == PLANNED) out.add(new int[] {side, 52});
+            }
             return out;
         }
         if (size > 0 && random.nextInt(100) < 65) {
@@ -169,7 +212,7 @@ public final class MedievalTown {
         int[] dims = dims(random, size);
         square(random, size);
         List<int[]> out = new ArrayList<>();
-        for (int[] g : gates(random, size, dims))
+        for (int[] g : gates(random, seed, size, dims))
             out.add(switch (g[0]) {
                 case NORTH -> new int[] {g[1], 0, 0, -1};
                 case SOUTH -> new int[] {g[1], dims[2], 0, 1};
@@ -186,6 +229,8 @@ public final class MedievalTown {
 
     private static int[] dims(Random random, int size) {
         if (size == PLANNED) return new int[] {-54, 54, 104};
+        if (size == TOWN) return new int[] {-40, 40, 76};
+        if (size == VILLAGE) return new int[] {-36, 36, 72};
         int[][] ranges = {{22, 27, 48, 56}, {32, 40, 64, 76}, {44, 52, 88, 100}}; // half width range, depth range
         int[] r = ranges[Math.max(0, Math.min(2, size))];
         int xw = -(r[0] + random.nextInt(r[1] - r[0] + 1)), xe = r[0] + random.nextInt(r[1] - r[0] + 1);
@@ -201,10 +246,21 @@ public final class MedievalTown {
     public static MedievalTown plan(BlockPos origin, long seed, int size, IntBinaryOperator terrain, Medieval.Style style, Heraldry arms) {
         MedievalTown t = new MedievalTown(origin, seed, size, terrain, style);
         t.m.arms = arms;
-        if (t.planned) { // level ground, the drawn plan, then rows of houses along its streets
+        if (t.dressed) { // level ground, the drawn plan, then rows of houses along its streets
             t.plannedLayout();
             t.plannedBuildings();
             t.rows();
+        } else if (t.planned) { // the desert's and the savanna's: the same drawn streets, built with their own houses
+            t.plannedLayout();
+            t.church();
+            t.mayor();
+            if (!t.village) {
+                t.landmark(true);
+                t.placeStorehouse();
+                t.landmark(false);
+            }
+            t.fill(2);
+            t.fill(1);
         } else {
             t.layout();
             t.heights();
@@ -219,14 +275,17 @@ public final class MedievalTown {
         }
         t.shape();
         t.buildings.forEach(Runnable::run);
-        if (t.planned) // the smithy's quenching tub is a trough here: a cauldron of water is a tanner's place of work to any villager passing
+        if (t.dressed) // the smithy's quenching tub is a trough here: a cauldron of water is a tanner's place of work to any villager passing
             t.m.blocks.replaceAll((p, s) -> s.is(Blocks.WATER_CAULDRON) ? com.mechanical.capital.CapitalFurniture.of("trough", Direction.NORTH, 0) : s);
         t.ground();
-        if (t.planned) t.plannedMarket();
+        if (t.village) t.green();
+        else if (t.dressed) t.plannedMarket();
         else t.market();
-        t.streetLamps();
-        t.bell(); // after the lamps, so none lands in its frame
-        t.walls();
+        if (!t.village) {
+            t.streetLamps();
+            t.bell(); // after the lamps, so none lands in its frame
+            t.walls();
+        } else t.hedge();
         t.m.openDoorsteps();
         t.fillPits();
         return t;
@@ -897,6 +956,7 @@ public final class MedievalTown {
     /** Two sentries at every gate, one each side of the way through the arch, at its outer end, facing out. */
     public List<Sentry> sentries() {
         List<Sentry> out = new ArrayList<>();
+        if (village) return out; // its watch is the town's
         for (int[] g : gates) {
             BlockPos base = switch (g[0]) {
                 case NORTH -> new BlockPos(g[1], 0, 0);
@@ -918,10 +978,8 @@ public final class MedievalTown {
             };
             for (int x : new int[] {-2, 2}) out.add(new Sentry(new BlockPos(x, 0, -2).rotate(r).offset(base), yaw));
         }
-        if (planned) { // the watch inside the town: before the Town Hall, where the main street meets the square, and at the cross street's mouth
-            int[][] posts = {{-17, 50, -90}, {-17, 54, -90}, {-3, 38, 180}, {3, 38, 180}, {17, 49, -90}, {17, 55, -90}};
-            for (int[] p : posts) out.add(new Sentry(new BlockPos(mx(p[0]), 0, p[1]), mirror && p[2] != 180 ? -p[2] : p[2]));
-        }
+        // the watch inside the town: before the Town Hall and where the streets meet the square
+        for (int[] p : watch) out.add(new Sentry(new BlockPos(mx(p[0]), 0, p[1]), mirror && p[2] != 180 ? -p[2] : p[2]));
         return out;
     }
 
@@ -1018,12 +1076,20 @@ public final class MedievalTown {
         for (int z = Z0; z <= Z1; z++)
             for (int x = X0; x <= X1; x++)
                 for (Rotation r : turns) {
+                    if (village && houses >= 9) return; // a village is a handful of farms
                     int first = random.nextInt(4); // so the widths along a lane vary
                     for (int i = 0; i < sizes.length; i++) {
                         int[] size = sizes[i < 4 ? (first + i) % 4 : i];
                         int w = size[0], d = size[1];
                         if (!free(x, z, r, w, d)) continue;
                         int front = frontage(x, z, r, w);
+                        if (planned) { // on a drawn plan houses front its streets, not the lane under the wall, so the blocks keep their yards
+                            front = 0;
+                            for (int c = 0; c < w; c++) {
+                                BlockPos p = turned(x, z, r, c, -1);
+                                if (open(p.getX(), p.getZ()) && fronts[p.getX() - X0][p.getZ() - Z0]) front++;
+                            }
+                        }
                         if (front < (slack == 2 ? w - 1 : slack == 1 ? (w + 1) / 2 : 1)) continue;
                         int door = door(x, z, r, w);
                         if (door < 0) continue; // its only open ground is at a corner: no door can open onto it
@@ -1060,7 +1126,7 @@ public final class MedievalTown {
             for (int z = -MARGIN; z <= depth + MARGIN; z++) {
                 if (x > xw && x < xe && z > 0 && z < depth || !reworked(x, z)) continue;
                 int t = outside(x, z), old = terrain.applyAsInt(x, z);
-                boolean wall = Math.max(Math.max(xw - x, x - xe), Math.max(-z, z - depth)) <= 5;
+                boolean wall = !village && Math.max(Math.max(xw - x, x - xe), Math.max(-z, z - depth)) <= 5;
                 Medieval at = at(x, 0, z, Rotation.NONE);
                 for (int y = t; y < old; y++) at.block(0, y, 0, "air");
                 for (int y = Math.min(old, t - 1); y < t; y++) {
@@ -1096,14 +1162,19 @@ public final class MedievalTown {
             for (int z = 1; z < depth; z++) {
                 int c = cell(x, z);
                 if (c == TAKEN && floor2[x - xw][z] != NONE) continue;
-                if (planned && (c == FREE || c == YARD)) {
+                if (village) {
+                    villageGround(x, z, c);
+                    continue;
+                }
+                if (dressed && (c == FREE || c == YARD)) {
                     yard(x, z);
                     continue;
                 }
-                if (planned) { // the Capital's paving: flagstones on the square inside a cobbled band, fan setts on the two main streets
+                if (dressed) { // the Capital's paving: flagstones on the square inside a cobbled band, fan setts on the two main streets
                     boolean band = c == SQUARE && (cell(x - 1, z) != SQUARE || cell(x + 1, z) != SQUARE || cell(x, z - 1) != SQUARE || cell(x, z + 1) != SQUARE)
                             && !(cell(x - 1, z) == TAKEN || cell(x + 1, z) == TAKEN || cell(x, z - 1) == TAKEN || cell(x, z + 1) == TAKEN);
-                    boolean main = Math.abs(x) <= 2 || z >= 50 && z <= 54;
+                    boolean main = false;
+                    for (int[] r : mains) main |= mx(x) >= r[0] && mx(x) <= r[2] && z >= r[1] && z <= r[3];
                     boolean edge = !open(x - 1, z) || !open(x + 1, z) || !open(x, z - 1) || !open(x, z + 1);
                     double n = lattice(x * 3 + 11, z * 5 + 7);
                     at(x, 0, z, Rotation.NONE).capitalPaving(c == SQUARE && !band ? 2 : main && c != SQUARE ? 0 : 1, edge && n < 0.6 ? 2 : n > 0.72 ? 1 : 0);
@@ -1127,7 +1198,8 @@ public final class MedievalTown {
                 for (int u = -2; u <= 2; u++) {
                     int x = g[0] == WEST ? xw - v : g[0] == EAST ? xe + v : g[1] + u;
                     int z = g[0] == NORTH ? -v : g[0] == SOUTH ? depth + v : g[1] + u;
-                    at(x, outside(x, z), z, Rotation.NONE).paving(false);
+                    if (village) at(x, outside(x, z), z, Rotation.NONE).block(0, -1, 0, "mechanical:trodden_earth");
+                    else at(x, outside(x, z), z, Rotation.NONE).paving(false);
                 }
     }
 
@@ -1223,7 +1295,7 @@ public final class MedievalTown {
 
     /** Self-check for the sample command: how dense it came out, how hilly, and that no neighbouring cells differ by over a half step. */
     public List<String> report() {
-        int[] n = new int[5];
+        int[] n = new int[6];
         for (int[] column : cells) for (int c : column) n[c]++;
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE, steep = 0;
         for (int x = xw; x <= xe; x++)
@@ -1284,31 +1356,125 @@ public final class MedievalTown {
         return out;
     }
 
+    /** The square of a drawn plan, then the lane under the wall and the ground the towers stand on (a village has neither). */
+    private void start(int x, int z, int halfX, int halfZ) {
+        sx = x;
+        sz = z;
+        rx = halfX;
+        rz = halfZ;
+        fronts = new boolean[X1 - X0 + 1][Z1 - Z0 + 1];
+        if (village) for (int cx = X0; cx <= X1; cx++) for (int cz = Z0; cz <= Z1; cz++) cells[cx - X0][cz - Z0] = inSquare(cx, cz) ? SQUARE : FREE;
+        else edgeCells();
+        for (int cx = X0; cx <= X1; cx++) for (int cz = Z0; cz <= Z1; cz++) fronts[cx - X0][cz - Z0] = cells[cx - X0][cz - Z0] == SQUARE;
+    }
+
+    /** A street of the drawn plan that houses front, with a lamp line down its middle; {@code main} ones get the fan setts. */
+    private void street(int x0, int z0, int x1, int z1, boolean main) {
+        rect(x0, z0, x1, z1, STREET, true);
+        if (main) mains.add(new int[] {x0, z0, x1, z1});
+        boolean alongX = x1 - x0 > z1 - z0;
+        int mid = alongX ? (z0 + z1) / 2 : (x0 + x1) / 2;
+        ways.add(alongX ? line(mx(x0), mid, mx(x1), mid) : line(mx(mid), z0, mx(mid), z1));
+    }
+
+    /** The plot an old-style building (the desert's, the savanna's) of w x d takes with its front-left corner drawn at x0,z0. */
+    private int[] old(int x0, int z0, int side, int w, int d) {
+        boolean alongX = side == NORTH || side == SOUTH;
+        int x1 = x0 + (alongX ? w : d) - 1, z1 = z0 + (alongX ? d : w) - 1;
+        if (mirror) {
+            int t = -x0;
+            x0 = -x1;
+            x1 = t;
+            side = side == WEST ? EAST : side == EAST ? WEST : side;
+        }
+        return new int[] {side == NORTH || side == WEST ? x0 : x1, side == NORTH || side == EAST ? z0 : z1, facing(side).ordinal(), w, d};
+    }
+
+    /** Where the desert's and savanna's own church (13 x 19), mayor's house and inn (9 x 9) stand on a drawn plan: {x0, z0, side} each. */
+    private void civic(int[] church, int[] mayor, int[] inn) {
+        if (dressed) return;
+        churchPlot = old(church[0], church[1], church[2], 13, 19);
+        mayorPlot = old(mayor[0], mayor[1], mayor[2], 9, 9);
+        innPlot = old(inn[0], inn[1], inn[2], 9, 9);
+    }
+
     /**
-     * The drawn plan, on level ground: the main street gate to gate through the square, a cross street from the side gate
-     * to the square and a short one on the far side, a back street either side, the lane under the wall. Houses front the
-     * streets and the square, never the wall lane, so every block keeps its yards in the middle.
+     * The drawn plans, on level ground. Houses front the streets and the square, never the lane under the wall, so every
+     * block keeps its yards in the middle.
      */
     private void plannedLayout() {
-        sx = 0;
-        sz = 52;
-        rx = 17;
-        rz = 15;
-        fronts = new boolean[X1 - X0 + 1][Z1 - Z0 + 1];
-        edgeCells();
-        for (int x = X0; x <= X1; x++) for (int z = Z0; z <= Z1; z++) fronts[x - X0][z - Z0] = cells[x - X0][z - Z0] == SQUARE;
-        rect(-2, Z0, 2, Z1, STREET, true);
-        rect(18, 50, X1, 54, STREET, true);
-        rect(X0, 50, -32, 54, STREET, true);
-        rect(-31, 4, -28, 100, STREET, true);
-        rect(28, 4, 31, 100, STREET, true);
-        rect(3, 17, 27, 19, YARD, false); // the churchyard, along the church's north side
-        ways.add(line(0, Z0, 0, Z1));
-        ways.add(line(mx(18), 52, mx(X1), 52));
-        ways.add(line(mx(X0), 52, mx(-32), 52));
-        ways.add(line(mx(-30), 4, mx(-30), 100));
-        ways.add(line(mx(29), 4, mx(29), 100));
+        if (kind == VILLAGE) layoutVillage();
+        else if (kind == TOWN) layoutTown();
+        else if (variant == 0) layoutCity();
+        else layoutCityB();
         lanes = ways.size();
+    }
+
+    /** The large town, first plan: the main street gate to gate through the square, a cross street from the side gate, a back street either side. */
+    private void layoutCity() {
+        start(0, 52, 17, 15);
+        street(-2, Z0, 2, Z1, true);
+        street(18, 50, X1, 54, true);
+        street(X0, 50, -32, 54, true);
+        street(-31, 4, -28, 100, false);
+        street(28, 4, 31, 100, false);
+        rect(3, 17, 27, 19, YARD, false); // the churchyard, along the church's north side
+        graves = new int[] {3, 17, 27, 19};
+        watch = new int[][] {{-17, 50, -90}, {-17, 54, -90}, {-3, 38, 180}, {3, 38, 180}, {17, 49, -90}, {17, 55, -90}};
+        marketAt = new int[] {48, 41, 55};
+        civic(new int[] {3, 20, WEST}, new int[] {-26, 48, EAST}, new int[] {18, 55, WEST});
+    }
+
+    /**
+     * The large town, second plan: the main street ends in the square, the cross street runs gate to gate along the square's
+     * south side, and beyond it the church stands in its churchyard, its tower closing the view down the main street.
+     */
+    private void layoutCityB() {
+        start(0, 45, 15, 12);
+        street(-2, Z0, 2, 62, true);
+        street(X0, 58, X1, 62, true);
+        street(-31, 4, -28, 100, false);
+        street(28, 4, 31, 100, false);
+        street(-27, 95, 27, 98, false);
+        graves = new int[] {-15, 63, 15, 93};
+        watch = new int[][] {{-15, 43, -90}, {-15, 47, -90}, {-3, 57, 0}, {3, 57, 0}};
+        marketAt = new int[] {48, 42, 54};
+        civic(new int[] {-6, 63, NORTH}, new int[] {-24, 41, EAST}, new int[] {16, 45, WEST});
+    }
+
+    /** The smaller town: one main street gate to gate through the square, a back street either side, the church on its green north of the square. */
+    private void layoutTown() {
+        start(0, 38, 12, 9);
+        street(-2, Z0, 2, Z1, true);
+        street(-25, 4, -23, 72, false);
+        street(23, 29, 25, 72, false);
+        street(-22, 26, -3, 28, false);
+        street(3, 50, 22, 52, false);
+        rect(3, 7, 27, 9, YARD, false);
+        graves = new int[] {3, 7, 27, 9};
+        watch = new int[][] {{-12, 35, -90}, {-12, 39, -90}, {-3, 30, 180}, {3, 30, 180}};
+        marketAt = new int[] {38, 32, 44};
+        civic(new int[] {3, 10, WEST}, new int[] {-21, 33, EAST}, new int[] {13, 36, WEST});
+    }
+
+    /**
+     * The farming village: a trodden track through a green with the well, cottages standing apart along it, a barn, and
+     * strip fields behind them, all inside a hedge. First plan: the track runs through, north to south. Second: it turns
+     * east at the green, and the fields lie to the south and west.
+     */
+    private void layoutVillage() {
+        start(0, 36, 8, 7);
+        rect(-33, 5, -13, 67, FIELD, false);
+        if (variant == 0) {
+            rect(13, 5, 33, 67, FIELD, false);
+            street(-1, Z0, 1, Z1, false);
+        } else {
+            rect(13, 5, 33, 23, FIELD, false);
+            rect(13, 48, 33, 67, FIELD, false);
+            rect(-12, 57, 12, 67, FIELD, false);
+            street(-1, Z0, 1, 37, false);
+            street(2, 35, X1, 37, false);
+        }
     }
 
     /**
@@ -1376,42 +1542,61 @@ public final class MedievalTown {
         var timber = CapitalKit.Style.TIMBER;
         var stone = CapitalKit.Style.STONE;
         Direction n = Direction.NORTH;
-        special(3, 20, 27, 36, WEST, 8, false, "church", Medieval::parishChurch);
-        special(38, 41, 46, 49, SOUTH, 6, false, "smithy", Medieval::smithy);
-        special(-12, 61, 12, 67, NORTH, 12, true, "market", at -> at.marketHall(25, q));
-        CapitalKit.Spec townHall = spec(15, 10, 2, 4, false, 0, CapitalKit.SLATE, home, false, true, true, true, stone, q + 1);
-        int[] th = kit(-27, 45, EAST, townHall, "mayor", at -> at.banners(CapitalKit.doorX(townHall), 3).label(1, 2, "Town|Hall")
-                .stock(15, 10, q + 1, "desk", "cabinet", "coffer", "bench", "chair"));
+        if (kind == VILLAGE) { // only the barn all the village shares
+            CapitalKit.Spec barn = new CapitalKit.Spec(9, 11, 0, 5, true, false, 0, 1, CapitalKit.UMBER, cart, false, false, false, false, 0, q + 7, timber);
+            java.util.function.Consumer<Medieval> inside = at -> at.stock(9, 11, q + 7, "hay", "sacks", "hay", "crate", "hay_rack");
+            if (variant == 0) kit(-12, 50, EAST, barn, "barn", inside);
+            else kit(-4, 44, NORTH, barn, "barn", inside);
+            return;
+        }
+        boolean b = kind == PLANNED && variant == 1, town = kind == TOWN;
+        if (town) special(3, 10, 27, 26, WEST, 8, false, "church", Medieval::parishChurch);
+        else if (b) {
+            special(-8, 63, 8, 87, NORTH, 8, false, "church", Medieval::parishChurch);
+            rect(-15, 63, 15, 93, YARD, false); // the churchyard, all round it
+        } else special(3, 20, 27, 36, WEST, 8, false, "church", Medieval::parishChurch);
+        if (town) special(3, 58, 11, 66, WEST, 6, false, "smithy", Medieval::smithy);
+        else if (b) special(38, 49, 46, 57, SOUTH, 6, false, "smithy", Medieval::smithy);
+        else special(38, 41, 46, 49, SOUTH, 6, false, "smithy", Medieval::smithy);
+        if (b) special(-12, 33, 12, 39, SOUTH, 12, true, "market", at -> at.marketHall(25, q));
+        else if (!town) special(-12, 61, 12, 67, NORTH, 12, true, "market", at -> at.marketHall(25, q));
+        CapitalKit.Spec townHall = town ? spec(13, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, true, true, true, stone, q + 1)
+                : spec(15, 10, 2, 4, false, 0, CapitalKit.SLATE, home, false, true, true, true, stone, q + 1);
+        int[] th = kit(town ? -21 : b ? -25 : -27, town ? 31 : b ? 38 : 45, EAST, townHall, "mayor",
+                at -> at.banners(CapitalKit.doorX(townHall), 3).label(1, 2, "Town|Hall").townHall(townHall, q + 1));
         if (th != null) {
             BlockPos c = turned(th[0], th[1], Rotation.values()[th[2]], CapitalKit.doorX(townHall), 2);
             hall = new BlockPos(c.getX(), 0, c.getZ());
         }
-        kit(18, 38, WEST, spec(12, 10, 2, 4, false, 2, CapitalKit.RED, home, false, true, true, true, timber, q + 2), "guildhall",
-                at -> at.label(1, 2, "Guild|Hall").stock(12, 10, q + 2, "bench", "coffer", "cabinet", "desk", "table"));
+        CapitalKit.Spec guild = spec(12, 10, 2, 4, false, 2, CapitalKit.RED, home, false, true, true, true, timber, q + 2);
+        if (!town) kit(b ? 16 : 18, b ? 32 : 38, WEST, guild, "guildhall", at -> at.label(1, 2, "Guild|Hall").guildHall(guild, q + 2));
         CapitalKit.Spec inn = spec(13, 10, 2, 4, false, 1, CapitalKit.UMBER, home, false, true, true, false, timber, q + 3);
-        int[] ip = kit(18, 55, WEST, inn, "inn", at -> at.innSigns(13).household(13, 10, 4, q + 3, true, CapitalKit.doorX(inn))
+        int[] ip = kit(town ? 13 : b ? 16 : 18, town ? 36 : b ? 45 : 55, WEST, inn, "inn", at -> at.innSigns(13).inn(inn, q + 3)
                 .piece(2, 0, -1, "street_bench", n).piece(10, 0, -1, "street_bench", n));
         if (ip != null) innAt = new int[] {ip[0], ip[1]};
-        kit(3, 7, WEST, spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, false, true, false, stone, q + 4), "watch",
-                at -> at.label(1, 2, "Watch").stock(9, 9, q + 4, "armour", "guard_table", "coffer", "stool", "crate"));
-        kit(34, 55, NORTH, spec(15, 9, 1, 5, false, 0, CapitalKit.UMBER, cart, false, false, false, false, timber, q + 5), "stable",
-                at -> at.label(1, 2, "Stables").stock(15, 9, q + 5, "hay", "trough", "sacks", "hay", "crate")
-                        .piece(1, 0, -1, "street_hitching_post", n).piece(13, 0, -1, "street_hitching_post", n));
-        int[] sp = kit(-17, 82, EAST, spec(11, 15, 1, 5, true, 0, CapitalKit.RED, cart, true, false, false, false, timber, q + 6), "storehouse",
-                at -> {
-                    for (int z = 4; z <= 6; z++) at.block(1, 0, z, "chest[facing=east]");
-                    at.label(1, 2, "Storehouse").stock(11, 15, q + 6, "crate", "sacks", "crate", "keg");
-                });
+        CapitalKit.Spec watchHouse = spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, false, true, false, stone, q + 4);
+        java.util.function.Consumer<Medieval> watchIn = at -> at.label(1, 2, "Watch").watchHouse(watchHouse, q + 4);
+        if (town) kit(-11, 49, EAST, watchHouse, "watch", watchIn);
+        else kit(3, 7, WEST, watchHouse, "watch", watchIn);
+        CapitalKit.Spec stable = spec(15, 9, 1, 5, false, 0, CapitalKit.UMBER, cart, false, false, false, false, timber, q + 5);
+        if (!town) kit(34, b ? 63 : 55, NORTH, stable, "stable", at -> at.label(1, 2, "Stables").stables(stable, q + 5)
+                .piece(1, 0, -1, "street_hitching_post", n).piece(13, 0, -1, "street_hitching_post", n));
+        CapitalKit.Spec storeSpec = spec(11, 15, 1, 5, true, 0, CapitalKit.RED, cart, true, false, false, false, timber, q + 6);
+        java.util.function.Consumer<Medieval> storeIn = at -> at.label(1, 2, "Storehouse").storehouse(storeSpec, q + 6);
+        int[] sp = town ? kit(-17, 59, EAST, storeSpec, "storehouse", storeIn) : b ? kit(-27, 63, NORTH, storeSpec, "storehouse", storeIn)
+                : kit(-17, 82, EAST, storeSpec, "storehouse", storeIn);
         if (sp != null) {
             BlockPos c = turned(sp[0], sp[1], Rotation.values()[sp[2]], 3, 4);
             store = new BlockPos(c.getX(), 0, c.getZ());
         }
-        kit(3, 80, WEST, spec(11, 17, 1, 5, true, 0, CapitalKit.UMBER, cart, true, false, false, false, timber, q + 7), "barn",
-                at -> at.label(1, 2, "Tithe|Barn").stock(11, 17, q + 7, "hay", "sacks", "hay", "crate"));
-        kit(-11, 8, EAST, spec(11, 9, 1, 4, false, 1, CapitalKit.RED, CapitalKit.Front.SHOP, false, false, true, false, timber, q + 8), "bakehouse",
-                at -> at.label(5, 2, "Bakery").stock(11, 9, q + 8, "bread_oven", "keg", "sacks", "worktable", "larder"));
-        kit(32, 20, WEST, spec(11, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, true, true, false, stone, q + 9), "almshouse",
-                at -> at.label(1, 2, "Alms|House").household(11, 9, 4, q + 9, false, 5));
+        CapitalKit.Spec barn = spec(11, 17, 1, 5, true, 0, CapitalKit.UMBER, cart, true, false, false, false, timber, q + 7);
+        java.util.function.Consumer<Medieval> barnIn = at -> at.label(1, 2, "Tithe|Barn").titheBarn(barn, q + 7);
+        if (b) kit(17, 63, NORTH, barn, "barn", barnIn);
+        else if (!town) kit(3, 80, WEST, barn, "barn", barnIn);
+        CapitalKit.Spec bakery = spec(11, 9, 1, 4, false, 1, CapitalKit.RED, CapitalKit.Front.SHOP, false, false, true, false, timber, q + 8);
+        kit(-11, 8, EAST, bakery, "bakehouse", at -> at.label(5, 2, "Bakery").bakehouse(bakery, q + 8));
+        CapitalKit.Spec alms = spec(11, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, true, true, false, stone, q + 9);
+        if (!town) kit(32, 20, WEST, alms, "almshouse", at -> at.label(1, 2, "Alms|House").almsHouse(alms, q + 9));
     }
 
     /** Whether a building stands on this cell. */
@@ -1460,22 +1645,34 @@ public final class MedievalTown {
                         }
                         int reach = room >= 8 ? 3 : room / 2;
                         boolean gable = w <= 9 && random.nextInt(5) < 2;
-                        int storeys = random.nextInt(4) == 0 ? 2 : 1, wish = random.nextInt(4) == 0 ? 0 : storeys == 2 && random.nextInt(3) == 0 ? 2 : 1;
+                        // a village's cottages are low and plain: one floor under the roof, now and then a loft storey, no shops
+                        int storeys = village ? random.nextInt(4) == 0 ? 1 : 0 : random.nextInt(4) == 0 ? 2 : 1;
+                        int wish = village || random.nextInt(4) == 0 ? 0 : storeys == 2 && random.nextInt(3) == 0 ? 2 : 1;
                         int jetty = Math.max(0, Math.min(wish, gable ? reach - 2 : reach - 1));
-                        boolean stone = random.nextInt(3) > 0, rich = random.nextInt(10) < 3;
-                        CapitalKit.Front shop = w >= 8 && random.nextInt(4) == 0 ? CapitalKit.Front.SHOP : CapitalKit.Front.HOME;
+                        boolean stone = !village && random.nextInt(3) > 0, rich = !village && random.nextInt(10) < 3;
+                        CapitalKit.Front shop = !village && w >= 8 && random.nextInt(4) == 0 ? CapitalKit.Front.SHOP : CapitalKit.Front.HOME;
                         int pitch = (gable ? w : d + jetty) <= 10 && random.nextBoolean() ? 2 : 1;
-                        int roof = random.nextInt(20) < 9 ? CapitalKit.RED : random.nextInt(11) < 6 ? CapitalKit.UMBER : CapitalKit.SLATE;
+                        int roof = village ? CapitalKit.UMBER : random.nextInt(20) < 9 ? CapitalKit.RED : random.nextInt(11) < 6 ? CapitalKit.UMBER : CapitalKit.SLATE;
                         long hs = random.nextLong();
                         int beds = 1 + random.nextInt(w >= 9 ? 3 : 2), ax = x, az = z;
-                        boolean work = shop == CapitalKit.Front.SHOP || random.nextInt(5) < 3;
+                        boolean work = village || shop == CapitalKit.Front.SHOP || random.nextInt(5) < 3;
+                        CapitalKit.Style look = village && random.nextInt(3) == 0 ? CapitalKit.Style.SHACK : CapitalKit.Style.TIMBER;
                         java.util.function.IntFunction<CapitalKit.Spec> make = party -> new CapitalKit.Spec(w, d, storeys, 4, gable, stone, jetty, pitch, roof, shop,
-                                false, !gable && w >= 9, true, rich, party, hs, CapitalKit.Style.TIMBER);
+                                false, !village && !gable && w >= 9, true, rich, party, hs, look);
                         int door = CapitalKit.doorX(make.apply(0));
                         take(x, z, r, w, d, 0);
+                        if (village) // cottages stand apart, a strip of garden between them
+                            for (int gz = 0; gz < d; gz++)
+                                for (int gx : new int[] {-3, -2, -1, w, w + 1, w + 2}) {
+                                    BlockPos g = turned(x, z, r, gx, gz);
+                                    if (cell(g.getX(), g.getZ()) == FREE) cells[g.getX() - X0][g.getZ() - Z0] = YARD;
+                                }
                         BlockPos before = turned(x, z, r, door, -1);
                         doors.add(new int[] {before.getX(), before.getZ()});
-                        buildings.add(() -> at(ax, 0, az, r).kit(make.apply(party(ax, az, r, w, d))).household(w, d, beds, (int) (hs & 0xFFFFF), work, door));
+                        buildings.add(() -> {
+                            CapitalKit.Spec k = make.apply(party(ax, az, r, w, d));
+                            at(ax, 0, az, r).kit(k).household(k, beds, (int) (hs & 0xFFFFF), work, village);
+                        });
                         houses++;
                         break;
                     }
@@ -1490,13 +1687,14 @@ public final class MedievalTown {
         Medieval at = at(x, 0, z, Rotation.NONE);
         at.block(0, -1, 0, "grass_block");
         int n = (int) (lattice(x * 7 + 3, z * 13 + 1) * 65535);
-        boolean graves = Math.abs(x - mx(15)) <= 12 && z >= 17 && z <= 19;
+        int ux = mx(x);
+        boolean graves = ux >= this.graves[0] && ux <= this.graves[2] && z >= this.graves[1] && z <= this.graves[3];
         if (open(x - 1, z) || open(x + 1, z) || open(x, z - 1) || open(x, z + 1)) {
             if (n % 9 != 0) at.block(0, 0, 0, graves ? "mossy_cobblestone_wall" : "spruce_fence");
             return;
         }
         if (graves) {
-            if (Math.floorMod(x, 3) == 0 && z == 18) at.block(0, 0, 0, "mossy_stone_brick_wall[up=true]");
+            if (Math.floorMod(x, 3) == 0 && Math.floorMod(z, 3) == 0) at.block(0, 0, 0, "mossy_stone_brick_wall[up=true]");
             else if (n % 4 == 0) at.block(0, 0, 0, n % 8 == 0 ? "fern" : "oxeye_daisy");
             return;
         }
@@ -1533,22 +1731,89 @@ public final class MedievalTown {
      * street's line, tubs of flowers, goods set down, and a lamp in each corner.
      */
     private void plannedMarket() {
-        int q = (int) (seed >>> 4 & 0x7FFF);
-        at(0, 0, 48, Rotation.NONE).fountain();
-        for (int i = 0; i < 4; i++) { // stalls: the north row looks south to the fountain, the south row north
-            int x = new int[] {-14, -9, 6, 11}[i];
-            at(x + 3, 0, 41, Rotation.CLOCKWISE_180).marketStall(0, 0, q + i);
-            at(x, 0, 55, Rotation.NONE).marketStall(0, 0, q + 9 + i);
+        int q = (int) (seed >>> 4 & 0x7FFF), fz = marketAt[0], zn = marketAt[1], zs = marketAt[2], e = (int) rx - 2;
+        at(0, 0, fz, Rotation.NONE).fountain();
+        int[] xs = rx >= 15 ? new int[] {-14, -9, 6, 11} : new int[] {-10, 6};
+        for (int i = 0; i < xs.length; i++) { // stalls: the north row looks south to the fountain, the south row north
+            at(xs[i] + 3, 0, zn, Rotation.CLOCKWISE_180).marketStall(0, 0, q + i);
+            at(xs[i], 0, zs, Rotation.NONE).marketStall(0, 0, q + 9 + i);
         }
-        for (int[] lamp : new int[][] {{-15, 39}, {15, 39}, {-15, 59}, {15, 59}, {-4, 44}, {4, 52}}) {
+        for (int[] lamp : new int[][] {{-e, zn - 2}, {e, zn - 2}, {-e, zs + 2}, {e, zs + 2}, {-4, fz - 4}, {4, fz + 4}}) {
             at(lamp[0], 0, lamp[1], Rotation.NONE).lampPost();
             lamps.add(new BlockPos(lamp[0], 3, lamp[1]));
         }
-        Medieval f = at(0, 0, 48, Rotation.NONE);
+        Medieval f = at(0, 0, fz, Rotation.NONE);
         f.run(-1, 0, -5, 3, "street_bench", Direction.NORTH).run(-1, 0, 5, 3, "street_bench", Direction.SOUTH);
         for (int[] c : new int[][] {{-5, -1}, {-5, 1}, {5, -1}, {5, 1}}) f.part(c[0], 0, c[1], "street_planter", Direction.NORTH, Math.floorMod(q + c[0] + c[1], 4));
-        for (int[] c : new int[][] {{-16, 44}, {-16, 45}, {16, 57}, {15, 57}, {-16, 60}, {16, 46}}) // goods waiting by the walls
-            at(c[0], 0, c[1], Rotation.NONE).piece(0, 0, 0, new String[] {"street_barrels", "street_crates", "street_sacks"}[Math.floorMod(c[0] * 3 + c[1], 3)], Direction.NORTH);
-        at(-7, 0, 48, Rotation.NONE).part(0, 0, 0, "street_handcart", Direction.NORTH, 0);
+        for (int[] c : new int[][] {{-e - 1, fz - 4}, {-e - 1, fz - 3}, {e + 1, zs + 2}, {e, zs + 2}, {-e - 1, zs + 3}, {e + 1, fz - 2}}) // goods waiting by the walls
+            f.piece(c[0], 0, c[1] - fz, new String[] {"street_barrels", "street_crates", "street_sacks"}[Math.floorMod(c[0] * 3 + c[1], 3)], Direction.NORTH);
+        at(-7, 0, fz, Rotation.NONE).part(0, 0, 0, "street_handcart", Direction.NORTH, 0);
+    }
+
+    // ---- the farming village ----
+
+    private static final String[] CROPS = {"wheat[age=%d]", "carrots[age=%d]", "potatoes[age=%d]", "wheat[age=%d]", "beetroots[age=%d]"};
+
+    /**
+     * A cell of the village's ground: the trodden track, the green's turf (worn where the track crosses it), yards as in
+     * a town, and the strip fields: bands of one crop seven rows deep, a grass balk between them, a water hole every few
+     * steps keeping the earth wet.
+     */
+    private void villageGround(int x, int z, int c) {
+        Medieval at = at(x, 0, z, Rotation.NONE);
+        int n = (int) (lattice(x * 7 + 3, z * 13 + 1) * 65535);
+        boolean track = c == STREET || c == SQUARE && (Math.abs(x) <= 1 && (variant == 0 || z <= sz + 1) || variant == 1 && Math.abs(z - sz) <= 1 && mx(x) >= 0);
+        if (c == TAKEN) { // the strip under the hedge, and the track out through its gaps
+            boolean gap = false;
+            for (int[] g : gates) gap |= Math.abs(fromGate(g, x, z)[0]) <= 1;
+            at.block(0, -1, 0, gap ? "mechanical:trodden_earth" : "grass_block");
+        } else if (track) at.block(0, -1, 0, n % 11 == 0 ? "coarse_dirt" : "mechanical:trodden_earth");
+        else if (c == SQUARE) {
+            at.block(0, -1, 0, "grass_block");
+            if (n % 6 == 0 && !m.blocks.containsKey(origin.offset(x, 0, z))) at.block(0, 0, 0, n % 12 == 0 ? "dandelion" : "short_grass");
+        } else if (c == FIELD) {
+            int row = Math.floorMod(z - 5, 8), band = Math.floorDiv(z - 5, 8) + (x > 0 ? 3 : 0);
+            if (row == 7) {
+                at.block(0, -1, 0, "grass_block");
+                if (n % 13 == 0) at.block(0, 0, 0, "hay_block[axis=x]");
+            } else if (row == 3 && Math.floorMod(x, 8) == 4) at.block(0, -1, 0, "water");
+            else {
+                at.block(0, -1, 0, "farmland[moisture=7]");
+                String crop = CROPS[Math.floorMod(band + (int) (seed & 7), CROPS.length)];
+                at.block(0, 0, 0, String.format(crop, crop.startsWith("beet") ? 1 + n % 3 : 3 + n % 5));
+            }
+        } else yard(x, z);
+    }
+
+    /** The village green: the well, a tree with a bench under it, a cart and hay left standing, a lamp at either end. */
+    private void green() {
+        Medieval g = at(sx, 0, sz, Rotation.NONE);
+        at(sx + mx(-5), 0, sz + 3, Rotation.NONE).well();
+        trees.add(new int[] {sx + mx(-5), sz - 3});
+        com.mechanical.capital.CapitalParade.tree((tx, ty, tz, s) -> {
+            BlockPos p = new BlockPos(tx, ty, tz);
+            if (s.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) m.blocks.putIfAbsent(p, s);
+            else m.blocks.put(p, s);
+        }, origin.getX() + sx + mx(-5), origin.getY() - 1, origin.getZ() + sz - 3, seed, false);
+        g.run(mx(-5) - 1, 0, -1, 2, "street_bench", Direction.SOUTH);
+        g.part(mx(5), 0, -4, "street_handcart", Direction.NORTH, 0);
+        g.part(mx(6), 0, 4, "hay", Direction.NORTH, 0).part(mx(5), 0, 5, "street_sacks", Direction.NORTH, 0).part(mx(6), 0, 5, "trough", Direction.NORTH, 0);
+        for (int[] lamp : new int[][] {{mx(3), -6}, {mx(-3), 6}}) {
+            at(sx + lamp[0], 0, sz + lamp[1], Rotation.NONE).lampPost();
+            lamps.add(new BlockPos(sx + lamp[0], 3, sz + lamp[1]));
+        }
+    }
+
+    /** The village's bounds: no wall, a rough fence grown through with hedge, open where the track goes out. */
+    private void hedge() {
+        for (int x = xw; x <= xe; x++)
+            for (int z = 0; z <= depth; z++) {
+                if (x != xw && x != xe && z != 0 && z != depth) continue;
+                boolean gap = false;
+                for (int[] g : gates) gap |= Math.abs(fromGate(g, x, z)[0]) <= 2 && fromGate(g, x, z)[1] == 0;
+                if (gap) continue;
+                int n = (int) (lattice(x * 5 + 1, z * 3 + 9) * 65535);
+                at(x, 0, z, Rotation.NONE).block(0, -1, 0, "grass_block").block(0, 0, 0, n % 3 == 0 ? "oak_leaves[persistent=true]" : "spruce_fence");
+            }
     }
 }

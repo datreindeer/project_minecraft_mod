@@ -62,7 +62,7 @@ public final class MedievalSample {
             g.setupWall(a, b);
             level.addFreshEntity(g);
         }
-        if (size == MedievalTown.PLANNED) { // the planned town comes with its people: the mayor in his hall, a villager to every bed
+        if (MedievalTown.planned(size)) { // the planned town comes with its people: the mayor in his hall, a villager to every bed
             BlockPos hall = town.mayorHall();
             TownMayor mayor = hall == null ? null : TownFolk.MAYOR.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             if (mayor != null) {
@@ -166,7 +166,7 @@ public final class MedievalSample {
     static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("medievalsample").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(ctx -> sample(ctx.getSource(), 1, 7, Medieval.Style.TEMPERATE))
-                .then(Commands.argument("size", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, MedievalTown.PLANNED))
+                .then(Commands.argument("size", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, MedievalTown.VILLAGE))
                         .executes(ctx -> sample(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "size"), 7, Medieval.Style.TEMPERATE))
                         .then(Commands.argument("seed", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
                                 .executes(ctx -> sample(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "size"),
