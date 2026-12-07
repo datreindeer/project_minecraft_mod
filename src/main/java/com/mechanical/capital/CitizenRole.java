@@ -10,7 +10,9 @@ public enum CitizenRole {
     JEWELLER("jeweller"), BOOKSELLER("bookseller"), FURRIER("furrier"), HATTER("hatter"), SPICER("spicer"), CURIO("curio"),
     WEAPONSELLER("weaponseller"), TOYMAKER("toymaker"), CHANDLER("chandler"), CHEESEWINE("cheesewine"), PORTER("porter"),
     PETITIONER("petitioner"), REFUGEE("refugee"), REFUGEECHILD("refugeechild"), PEDLAR("pedlar"), MERCENARY("mercenary"), TENTDWELLER("tentdweller"),
-    RATCATCHER("ratcatcher"), TOMBKEEPER("tombkeeper"), SEWERCLEANER("sewercleaner"), GRAVEROBBER("graverobber");
+    RATCATCHER("ratcatcher"), TOMBKEEPER("tombkeeper"), SEWERCLEANER("sewercleaner"), GRAVEROBBER("graverobber"),
+    POTTER("potter"), WEAVER("weaver"), CARPENTER("carpenter"), COOPER("cooper"), LEATHERWORKER("leatherworker"), COBBLER("cobbler"),
+    GLASSBLOWER("glassblower"), BASKETWEAVER("basketweaver");
 
     public static final int SKINS = 4;
     public final String id;
