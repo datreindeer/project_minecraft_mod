@@ -2927,7 +2927,7 @@ QUEST_UI = {
     "what": "What to do", "progress": "Progress", "any_of": "Any one of these", "all_of": "Collect them all",
     "first": "Do first", "follows": "Follows", "leads_to": "Leads to", "next": "Next quest", "chapter_done": "Chapter complete!",
     "nothing_ready": "Nothing is ready here yet", "chapter_count": "%s / %s done", "ready_count": "%s ready",
-    "total": "All chapters", "fit": "Show whole chapter", "zoom_in": "Zoom in", "zoom_out": "Zoom out", "close": "Close",
+    "total": "All chapters", "fit": "Show whole chapter", "zoom_in": "Zoom in", "zoom_out": "Zoom out", "close": "Close", "back": "Back",
     "any_tag": "Any %s", "frame.task": "Task", "frame.goal": "Goal", "frame.challenge": "Challenge",
     "hint": "Drag to move, scroll to zoom, click a quest",
     "npc.oak": "Oak Folk", "npc.watcher": "Stone Watchers", "npc.wizard": "Wizard Order",

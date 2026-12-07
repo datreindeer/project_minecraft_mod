@@ -1,4 +1,7 @@
 Stone Watchers murmur at their posts, strain aloud round a corrupt waystone, and the Warden mutters over them
+Fixed: the rot from a corrupt stone takes grass slabs and stairs too, and clears plants, stones and bones lying on the ground
+Fixed: the Back button in a quest window had no text
+Fixed: the server could freeze and shut down while working out where far-off waystones stand
 Wizards no longer cackle like witches: the wandering one mutters to himself, town wizards go hrmm
 A Wizard met in the wild sends you to a Town Wizard to learn more of magic
 The wandering Wizard speaks, greetings, tasks and all

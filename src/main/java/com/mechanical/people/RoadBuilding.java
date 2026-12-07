@@ -319,7 +319,7 @@ public final class RoadBuilding extends SavedData {
     }
 
     /** Grass, ferns, flowers, bushes, mushrooms, saplings: whatever grows wild, never a sown crop. Not snow, not water plants. */
-    static boolean plant(BlockState s) {
+    public static boolean plant(BlockState s) {
         if (s.isAir() || s.is(Blocks.SNOW) || !s.getFluidState().isEmpty() || s.getBlock() instanceof CropBlock || s.getBlock() instanceof StemBlock) return false;
         return s.getBlock() instanceof VegetationBlock || s.canBeReplaced() || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS);
     }
@@ -629,7 +629,7 @@ public final class RoadBuilding extends SavedData {
     }
 
     /** Ground slabs and stairs (EarthBlocks, laid by roads and by worldgen.SmoothGround on 1-block steps): natural ground too. */
-    static boolean groundStep(BlockState s) {
+    public static boolean groundStep(BlockState s) {
         return s.is(EarthBlocks.DIRT_PATH_SLAB) || s.is(EarthBlocks.DIRT_SLAB) || s.is(EarthBlocks.GRASS_SLAB) || s.is(EarthBlocks.COARSE_DIRT_SLAB)
                 || s.is(EarthBlocks.PODZOL_SLAB) || s.is(EarthBlocks.SAND_SLAB) || s.is(EarthBlocks.RED_SAND_SLAB) || s.is(EarthBlocks.GRAVEL_SLAB)
                 || s.is(EarthBlocks.MUD_SLAB) || s.is(EarthBlocks.PEAT_SLAB) || s.is(EarthBlocks.LOESS_SLAB) || s.is(EarthBlocks.MOSS_SLAB)

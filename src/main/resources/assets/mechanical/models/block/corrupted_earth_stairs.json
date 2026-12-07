@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "top": "mechanical:block/corrupted_earth_0",
+    "side": "mechanical:block/corrupted_earth_0",
+    "bottom": "mechanical:block/corrupted_earth_0",
+    "particle": "mechanical:block/corrupted_earth_0"
+  }
+}

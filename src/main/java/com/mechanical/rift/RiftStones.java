@@ -1,5 +1,12 @@
 package com.mechanical.rift;
 
+import com.mechanical.EarthBlocks;
+import com.mechanical.people.RoadBuilding;
+import com.mechanical.worldgen.OldBonesBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -64,6 +71,13 @@ public final class RiftStones {
 
     public static final DeferredBlock<Block> EARTH = Mechanical.BLOCKS.registerBlock("corrupted_earth", Block::new,
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(0.6F).sound(SoundType.SOUL_SOIL));
+    public static final DeferredBlock<SlabBlock> EARTH_SLAB = Mechanical.BLOCKS.registerBlock("corrupted_earth_slab", SlabBlock::new,
+            () -> BlockBehaviour.Properties.ofLegacyCopy(EARTH.get()));
+    public static final DeferredBlock<StairBlock> EARTH_STAIRS = Mechanical.BLOCKS.registerBlock("corrupted_earth_stairs",
+            p -> new StairBlock(EARTH.get().defaultBlockState(), p), () -> BlockBehaviour.Properties.ofLegacyCopy(EARTH.get()));
+    /** The mod's things lying on the ground, which the rot takes with the plants. */
+    private static final java.util.regex.Pattern CLUTTER = java.util.regex.Pattern.compile(
+            "loose_(?!shell).*|.*twigs?|.*_branch|.*litter|.*skull|anthill|termite_mound|molehill|bone_pile|mammoth_tusk|shelf_fungus|.*thicket");
     public static final DeferredBlock<Block> STONE = Mechanical.BLOCKS.registerBlock("corrupted_stone", Block::new,
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.6F, 6.0F).sound(SoundType.BASALT).requiresCorrectToolForDrops());
 
@@ -221,6 +235,11 @@ public final class RiftStones {
                     level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
                     return;
                 }
+                if (s.is(EARTH_SLAB.get()) || s.is(EARTH_STAIRS.get())) {
+                    Block grass = s.is(EARTH_SLAB.get()) ? EarthBlocks.GRASS_SLAB.get() : EarthBlocks.GRASS_STAIRS.get();
+                    level.setBlock(p, grass.withPropertiesOf(s), Block.UPDATE_CLIENTS);
+                    return;
+                }
                 if (s.is(STONE.get())) {
                     level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
                     return;
@@ -234,9 +253,13 @@ public final class RiftStones {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             } else if (canopy && s.is(BlockTags.LOGS)) {
                 continue; // a tree's trunk stands, dead and bare: logs without leaves over them are somebody's
-            } else if (s.canBeReplaced() && s.getFluidState().isEmpty() || s.is(BlockTags.FLOWERS) || s.is(BlockTags.SAPLINGS)) {
+            } else if (RoadBuilding.plant(s) || s.is(Blocks.SNOW) || clutter(s)) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-            } else if (s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SNOW_BLOCK)
+            } else if (RoadBuilding.groundStep(s)) {
+                Block turned = s.getBlock() instanceof StairBlock ? EARTH_STAIRS.get() : EARTH_SLAB.get();
+                level.setBlock(p, turned.withPropertiesOf(s), Block.UPDATE_CLIENTS);
+                return;
+            } else if (s.is(BlockTags.SUBSTRATE_OVERWORLD) || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SNOW_BLOCK)
                     || s.is(Blocks.GRASS_BLOCK) || s.is(Blocks.PODZOL) || s.is(Blocks.MYCELIUM)) {
                 level.setBlock(p, EARTH.get().defaultBlockState(), Block.UPDATE_CLIENTS);
                 return;
@@ -247,6 +270,12 @@ public final class RiftStones {
                 return; // water, or something made: left as it is, and so is what lies under it
             }
         }
+    }
+
+    private static boolean clutter(BlockState s) {
+        var id = BuiltInRegistries.BLOCK.getKey(s.getBlock());
+        return s.getFluidState().isEmpty() && (s.getBlock() instanceof OldBonesBlock
+                || id.getNamespace().equals(Mechanical.MODID) && CLUTTER.matcher(id.getPath()).matches());
     }
 
     // ------------------------------------------------------------------ the fall

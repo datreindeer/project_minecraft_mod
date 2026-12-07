@@ -161,6 +161,13 @@ public final class RiftTest {
         h.assertTrue(level.getBlockState(ground).is(RiftStones.EARTH.get()) && level.getBlockState(ground.above()).isAir(), "rotted");
         RiftStones.turn(level, ground.getX(), ground.getZ(), false);
         h.assertTrue(level.getBlockState(ground).is(Blocks.GRASS_BLOCK), "healed");
+        // a grass slab with something lying on it rots to a corrupted slab, and heals back
+        level.setBlockAndUpdate(ground, com.mechanical.EarthBlocks.GRASS_SLAB.get().defaultBlockState());
+        level.setBlock(ground.above(), com.mechanical.Mechanical.LOOSE_STONE.get().defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        RiftStones.turn(level, ground.getX(), ground.getZ(), true);
+        h.assertTrue(level.getBlockState(ground).is(RiftStones.EARTH_SLAB.get()) && level.getBlockState(ground.above()).isAir(), "slab rotted");
+        RiftStones.turn(level, ground.getX(), ground.getZ(), false);
+        h.assertTrue(level.getBlockState(ground).is(com.mechanical.EarthBlocks.GRASS_SLAB.get()), "slab healed");
         level.setBlockAndUpdate(ground, Blocks.OAK_PLANKS.defaultBlockState());
         RiftStones.turn(level, ground.getX(), ground.getZ(), true);
         h.assertTrue(level.getBlockState(ground).is(Blocks.OAK_PLANKS), "what somebody built is left alone");

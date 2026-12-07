@@ -110,6 +110,7 @@
     "mechanical:noble_dressed_stairs",
     "mechanical:royal_dressed_stairs",
     "mechanical:arcane_dressed_stairs",
-    "mechanical:arcane_tile_stairs"
+    "mechanical:arcane_tile_stairs",
+    "mechanical:corrupted_earth_stairs"
   ]
 }

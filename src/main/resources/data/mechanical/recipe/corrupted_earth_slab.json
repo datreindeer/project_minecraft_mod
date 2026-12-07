@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": "mechanical:corrupted_earth"
+  },
+  "result": {
+    "id": "mechanical:corrupted_earth_slab",
+    "count": 6
+  }
+}

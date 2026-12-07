@@ -137,6 +137,7 @@
     "mechanical:noble_dressed_slab",
     "mechanical:royal_dressed_slab",
     "mechanical:arcane_dressed_slab",
-    "mechanical:arcane_tile_slab"
+    "mechanical:arcane_tile_slab",
+    "mechanical:corrupted_earth_slab"
   ]
 }
