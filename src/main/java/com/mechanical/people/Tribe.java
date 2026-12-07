@@ -218,16 +218,24 @@ public final class Tribe {
     public void addReputation(Player player, int delta) {
         int old = reputation(player), now = Mth.clamp(old + delta, MIN, MAX);
         if (now == old) return;
-        if (!com.mechanical.clan.Clans.setShared(player, id.toString(), now)) {
-            Map<String, Integer> map = new java.util.HashMap<>(player.getData(REPUTATION));
-            map.put(id.toString(), now);
-            player.setData(REPUTATION, Map.copyOf(map));
-        }
+        save(player, now);
         if (oak() && now <= HOSTILE) OakQuests.close(player); // F4: a bad standing closes the Oak Folk's quest line for good
         if (player instanceof ServerPlayer sp) {
             sp.sendOverlayMessage(Component.translatable("message.mechanical.tribe.standing", name(), standing(now)));
             if (now >= BEST_FRIENDS) TribeVisits.award(sp, "tribe_friends");
         }
+    }
+
+    /** The player has talked with them: they show in Relations from now on, at the standing they already had. */
+    public void meet(Player player) {
+        if (!standings(player).containsKey(id.toString())) save(player, temperament.start);
+    }
+
+    private void save(Player player, int value) {
+        if (com.mechanical.clan.Clans.setShared(player, id.toString(), value)) return;
+        Map<String, Integer> map = new java.util.HashMap<>(player.getData(REPUTATION));
+        map.put(id.toString(), value);
+        player.setData(REPUTATION, Map.copyOf(map));
     }
 
     /** Hostile, unfriendly, neutral, friendly or honoured. */

@@ -230,11 +230,21 @@ BARK_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrov
 
 # (id, parent, icon, frame, title, description, criteria). The first row of a tab is its root.
 TABS = {
+"main_quest": ("minecraft:gui/advancements/backgrounds/stone", [
+    ("root", None, "spirit_orb", T, "The Called",
+     "The Spawn Spirit called you. Find Eldrin, an old man whose house stands within 500 blocks of where the world began (talk to the spirit for the way)", by_code()),
+    ("eldrin", "root", "minecraft:writable_book", T, "The Old Man's Tale",
+     "Find Eldrin and hear what he knows", by_code()),
+    ("the_king", "eldrin", "minecraft:golden_helmet", T, "Word for the King",
+     "The World Eater is about to wake. Find the King in the Capital. The Stone Watchers, the Wizard Order, the folk of the Ancient Oak and the mayors can help you get there", by_code()),
+    ("mayors_road", "root", "minecraft:compass", T, "Every Mayor Knows",
+     "Do five of one town's mayor quests: from then on every mayor will tell you which way the Capital lies", by_code()),
+]),
     "stone_age": ("minecraft:gui/advancements/backgrounds/stone", [
         ("root", None, "minecraft:flint", T, "Stone Age",
          "Bare hands. Pick up Loose Rocks and Loose Flint lying on the ground", has("minecraft:flint", "#rock_chunks")),
         ("light_at_the_start", "root", "spirit_orb", T, "A Light at the Start",
-         "Right-click the Spawn Spirit, the pale blue spirit on the ruined platform where the world begins", by_code()),
+         "Meet the Spawn Spirit, the pale blue spirit on the ruined platform where the world begins", by_code()),
         ("first_strengths", "light_at_the_start", "gold_ring", T, "First Strengths",
          "Choose where your strength begins: when the Spawn Spirit welcomes you to a new world, spend your 10 first skill points", by_code()),
         ("plant_fibre", "root", "plant_fibre", T, "Grass Roots",

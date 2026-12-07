@@ -1,0 +1,41 @@
+"""The main quest's texts (docs/main-quest-plan.md): Eldrin, the Spawn Spirit's call and the mayors' way to the Capital.
+Merges into en_us.json; run after gen_dialog.py and gen_spawn_monument.py, whose Spawn Spirit lines it replaces.
+Run: python scripts/gen_main_quest.py
+"""
+import json
+from pathlib import Path
+
+LANG = Path(__file__).resolve().parent.parent / "src/main/resources/assets/mechanical/lang/en_us.json"
+
+TALE = [
+    "So she called you. Sit, the fire is warm. I am Eldrin, and I have waited longer than I care to count.",
+    "This world is older than it looks, and it keeps its secrets badly. The Stone Watchers guard the waystones. They will not tell you what they guard them against.",
+    "The Wizard Order gathers what was once written down. The folk of the Ancient Oak remember what was never written at all.",
+    "The villagers in their towns remember the least, and yet their mayors know every road.",
+    "And far from here stands the Capital, where a King sits behind shut gates. To reach it you will need the help of those I have named.",
+    "There is a myth of a great dragon that ruled this world ten thousand years ago. The World Eater. Children laugh at it.",
+    "I do not. There is a prophecy, and it says the World Eater is about to wake.",
+    "Find the King. Tell him what I have told you. Go, and do not take too long.",
+]
+
+KEYS = {
+    "entity.mechanical.eldrin": "Eldrin",
+    **{f"talk.mechanical.eldrin.tale.{i}": line for i, line in enumerate(TALE)},
+    "talk.mechanical.eldrin.again": "The World Eater will not wait for you. Find the King in the Capital. "
+                                    "The Watchers, the Order, the folk of the Oak and the mayors can help you get there.",
+    "gui.mechanical.spawn_intro.body_1": "You wake where the world began. I called, and you came. This land is called %s.",
+    "gui.mechanical.spawn_intro.body_2": "Something old is stirring, and I am too weak to name it. Find Eldrin, an old man who lives not far from this light. He can tell you more.",
+    "gui.mechanical.spawn_intro.body_3": "The road is long. Choose where your strength begins.",
+    "talk.mechanical.spawn_spirit.welcome": "You wake where the world began. When the dark finds you, the light here will call you home.",
+    "talk.mechanical.spawn_spirit.eldrin": "Find Eldrin. He can tell you more. His house lies %s.",
+    "message.mechanical.way": "%s blocks %s",
+    "gui.mechanical.tribe_dialog.capital": "The Capital",
+    "talk.mechanical.mayor.capital": "You have done much for us, so here is what every mayor knows. The Capital lies %s of here. "
+                                     "Its gates are shut to strangers, but the road there is yours to walk.",
+    "talk.mechanical.mayor.capital.unknown": "The Capital? No road from this land leads there, friend.",
+}
+
+lang = json.loads(LANG.read_text(encoding="utf-8"))
+lang.update(KEYS)
+LANG.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+print(len(KEYS), "keys")

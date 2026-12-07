@@ -33,6 +33,9 @@ public final class Wizards {
     /** The Guild Master of the Mage Guild (GuildMaster): a spawn egg, and the one the Capital sets at its Mage Guild. */
     public static final DeferredHolder<EntityType<?>, EntityType<GuildMaster>> GUILD_MASTER = ENTITY_TYPES.registerEntityType(
             "guild_master", GuildMaster::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(10));
+    /** Eldrin of the main quest: the one in his house near the World Spawn (worldgen.EldrinHouse). */
+    public static final DeferredHolder<EntityType<?>, EntityType<Eldrin>> ELDRIN = ENTITY_TYPES.registerEntityType(
+            "eldrin", Eldrin::new, MobCategory.MISC, b -> b.sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(10));
     public static final DeferredItem<SpawnEggItem> GUILD_MASTER_SPAWN_EGG = ITEMS.registerItem("guild_master_spawn_egg", SpawnEggItem::new,
             p -> p.spawnEgg(GUILD_MASTER.get()));
     public static final DeferredItem<SpawnEggItem> WIZARD_SPAWN_EGG = ITEMS.registerItem("wizard_spawn_egg", SpawnEggItem::new,
@@ -55,6 +58,7 @@ public final class Wizards {
     public static void init(IEventBus modEventBus) {
         MagicGoods.init();
         WizardTest.init(modEventBus);
+        com.mechanical.worldgen.EldrinTest.init(modEventBus);
     }
 
     @SubscribeEvent
@@ -62,6 +66,7 @@ public final class Wizards {
         event.put(WIZARD.get(), Wizard.createAttributes().build());
         event.put(TOWN_WIZARD.get(), Wizard.createAttributes().build());
         event.put(GUILD_MASTER.get(), GuildMaster.createAttributes().build());
+        event.put(ELDRIN.get(), Wizard.createAttributes().build());
     }
 
     @SubscribeEvent

@@ -31,7 +31,7 @@ public class SpawnIntroScreen extends Screen {
     private static final int BG = 0xF00E1624, BG_IN = 0xFF132033, DARK = 0xFF070B12, GLOW = 0xFF9FE8FF, MID = 0xFF4E9CC4, DEEP = 0xFF2A5C80,
             PALE = 0xFFE8FBFF, TEXT = 0xFFD2EAF6, DIM = 0xFF7FA6BC, FULL = 0xFFFFD27A;
     private static final Skill[] SKILLS = Skill.values();
-    private static final String[] BODY = {"gui.mechanical.spawn_intro.body_1", "gui.mechanical.spawn_intro.body_2"};
+    private static final String[] BODY = {"gui.mechanical.spawn_intro.body_1", "gui.mechanical.spawn_intro.body_2", "gui.mechanical.spawn_intro.body_3"};
     private static final int BTN = 12, ROW_GAP = 2;
 
     private final String world;

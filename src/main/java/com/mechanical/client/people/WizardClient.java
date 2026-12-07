@@ -44,6 +44,7 @@ public final class WizardClient {
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Wizards.WIZARD.get(), c -> new Renderer<>(c, new WizardModel(c.bakeLayer(WizardModel.LAYER)), null, null));
         event.registerEntityRenderer(Wizards.GUILD_MASTER.get(), c -> new Renderer<>(c, new GuildMasterModel(c.bakeLayer(GuildMasterModel.LAYER)), GUILD_SKIN, GUILD_GLOW));
+        event.registerEntityRenderer(Wizards.ELDRIN.get(), c -> new Renderer<>(c, new WizardModel(c.bakeLayer(WizardModel.LAYER)), SKINS[0], GLOWS[0]));
     }
 
     @SubscribeEvent

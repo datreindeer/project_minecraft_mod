@@ -454,7 +454,7 @@ public final class CapitalBlocks {
     }
 
     /** A block that faces out from the wall: its model is made facing north and turned. */
-    abstract static class Facing extends Block {
+    public abstract static class Facing extends Block {
         public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
         Facing(Properties p) {

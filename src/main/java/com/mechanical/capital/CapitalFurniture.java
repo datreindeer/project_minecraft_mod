@@ -39,7 +39,7 @@ public final class CapitalFurniture {
     static void init() {} // loads the class with CapitalBlocks, so the pieces are registered in time
 
     /** The piece {@code name} (without its "castle_" prefix), its front looking {@code facing}, in its given part. */
-    static BlockState of(String name, Direction facing, int part) {
+    public static BlockState of(String name, Direction facing, int part) {
         DeferredBlock<Piece> b = PIECES.get("castle_" + name);
         if (b == null) throw new IllegalArgumentException("no furniture castle_" + name);
         return b.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, facing).setValue(PART, part);

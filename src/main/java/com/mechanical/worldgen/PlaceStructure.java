@@ -347,6 +347,7 @@ public final class PlaceStructure {
                         .executes(ctx -> runWaystones(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "x1"), IntegerArgumentType.getInteger(ctx, "z1"),
                                 IntegerArgumentType.getInteger(ctx, "x2"), IntegerArgumentType.getInteger(ctx, "z2"))))))));
         root.then(SpawnMonument.command());
+        root.then(EldrinHouse.command());
         event.getDispatcher().register(root);
     }
 
