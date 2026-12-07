@@ -308,5 +308,3558 @@
       "mechanical:voice/eldrin_idle/4",
       "mechanical:voice/eldrin_idle/5"
     ]
+  },
+  "voice.chat.mechanical.stone_watcher.harm": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.stone_watcher.harm",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.stone_watcher.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.stone_watcher.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.stone_watcher.atone": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.stone_watcher.atone",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.quest.first": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.quest.first",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.quest.next": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.quest.next",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.quest.progress": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.quest.progress",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.quest.ready": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.quest.ready",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.quest.finished": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.quest.finished",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.quest.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.quest.closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.embers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.embers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.amethysts": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.amethysts",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.paths": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.paths",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.hunt": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.hunt",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.string": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.string",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift_sigil": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift_sigil",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift_beacons": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift_beacons",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift_embers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift_embers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift_seals": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift_seals",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.wyrm": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.wyrm",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.crowns": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.crowns",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.diamonds": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.diamonds",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.wight": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.wight",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.warn": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.warn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.warn_again": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.warn_again",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.back": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.back",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.drain": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.drain",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.after": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.after",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.kill": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.kill",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.calm.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.calm.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.calm.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.calm.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.calm.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.calm.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.calm.3": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.calm.3",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.calm.4": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.calm.4",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.warden.cannot_hold": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.warden.cannot_hold",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.lost_watcher.way": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.lost_watcher.way",
+        "stream": true
+      }
+    ]
+  },
+  "voice.chat.mechanical.lost_watcher.eye": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/chat.mechanical.lost_watcher.eye",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.embers.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.embers.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.amethysts.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.amethysts.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.paths.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.paths.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.hunt.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.hunt.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.string.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.string.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift_beacons.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift_beacons.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift_embers.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift_embers.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift_sigil.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift_sigil.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.rift_seals.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.rift_seals.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.wyrm.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.wyrm.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.crowns.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.crowns.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.diamonds.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.diamonds.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.quest.mechanical.watcher.wight.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/quest.mechanical.watcher.wight.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.gui.mechanical.watcher_quests.all_done": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/gui.mechanical.watcher_quests.all_done",
+        "stream": true
+      }
+    ]
+  },
+  "voice.gui.mechanical.watcher_quests.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/gui.mechanical.watcher_quests.closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.hunter.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.hunter.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.hunter.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.hunter.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.hunter.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.hunter.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.gatherer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.gatherer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.gatherer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.gatherer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.gatherer.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.gatherer.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.fisher.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.fisher.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.fisher.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.fisher.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.fisher.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.fisher.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.woodcutter.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.woodcutter.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.woodcutter.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.woodcutter.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.woodcutter.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.woodcutter.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.elder.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.elder.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.elder.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.elder.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.elder.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.elder.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.night": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.night",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.angry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.angry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.killer": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.killer",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.no_trade": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.no_trade",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.friend": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.friend",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.warn": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.warn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.thief": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.thief",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.carcass_gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.carcass_gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.carcass_gift_again": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.carcass_gift_again",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.carcass_threat": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.carcass_threat",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.no_trade_stranger": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.no_trade_stranger",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.greet.peaceful": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.greet.peaceful",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.greet.wary": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.greet.wary",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.greet.traders": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.greet.traders",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.greet.raiders": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.greet.raiders",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.ask": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.ask",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.staying": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.staying",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.leaving": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.leaving",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.trader": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.trader",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.standing": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.standing",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.greet.peaceful": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.greet.peaceful",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.greet.wary": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.greet.wary",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.greet.traders": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.greet.traders",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.greet.raiders": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.greet.raiders",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.ask": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.ask",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.move_on": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.move_on",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.thanks": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.thanks",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.refused": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.refused",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.gift_left": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.gift_left",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.settle": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.settle",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.settlement.trader": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.settlement.trader",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.trader.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.trader.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.trader.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.trader.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.trader.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.trader.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.guard.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.guard.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.guard.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.guard.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.guard.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.guard.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.caravan": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.caravan",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.visit.seek": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.visit.seek",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.seeking": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.seeking",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.miner.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.miner.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.miner.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.miner.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.miner.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.miner.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.road.marker": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.road.marker",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.road.need_silver": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.road.need_silver",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.road.upgrade": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.road.upgrade",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.leader": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.leader",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.caravan.woodsman": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.caravan.woodsman",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.caravan.mining": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.caravan.mining",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.caravan.jewelry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.caravan.jewelry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.caravan.hunting": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.caravan.hunting",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.caravan.herbs": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.caravan.herbs",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.caravan.foraging": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.caravan.foraging",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.handler.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.handler.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.handler.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.handler.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.greet.handler.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.greet.handler.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.caravan.eastern": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.caravan.eastern",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.palisade_gap": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.palisade_gap",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.specialty.woodworkers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.specialty.woodworkers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.specialty.stoneworkers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.specialty.stoneworkers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.specialty.hunters": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.specialty.hunters",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.specialty.fishers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.specialty.fishers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.specialty.gatherers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.specialty.gatherers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.chat.mechanical.tribesperson.specialty.toolmakers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/chat.mechanical.tribesperson.specialty.toolmakers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.tribe_caravan": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.tribe_caravan",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.hire": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.hire",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.hired": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.hired",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.dialog.mechanical.tribe.hired_over": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/dialog.mechanical.tribe.hired_over",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.talk.mechanical.tribe.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/talk.mechanical.tribe.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.talk.mechanical.tribe.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/talk.mechanical.tribe.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.talk.mechanical.tribe.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/talk.mechanical.tribe.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.talk.mechanical.tribe.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/talk.mechanical.tribe.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.talk.mechanical.tribe.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/talk.mechanical.tribe.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.tribe.mechanical.standing.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/tribe.mechanical.standing.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.tribe.mechanical.standing.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/tribe.mechanical.standing.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.tribe.mechanical.standing.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/tribe.mechanical.standing.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.tribe.mechanical.standing.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/tribe.mechanical.standing.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.man.tribe.mechanical.standing.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/man/tribe.mechanical.standing.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.hunter.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.hunter.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.hunter.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.hunter.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.hunter.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.hunter.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.gatherer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.gatherer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.gatherer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.gatherer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.gatherer.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.gatherer.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.fisher.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.fisher.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.fisher.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.fisher.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.fisher.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.fisher.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.woodcutter.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.woodcutter.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.woodcutter.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.woodcutter.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.woodcutter.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.woodcutter.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.elder.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.elder.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.elder.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.elder.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.elder.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.elder.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.night": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.night",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.angry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.angry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.killer": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.killer",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.no_trade": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.no_trade",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.friend": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.friend",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.warn": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.warn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.thief": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.thief",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.carcass_gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.carcass_gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.carcass_gift_again": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.carcass_gift_again",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.carcass_threat": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.carcass_threat",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.no_trade_stranger": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.no_trade_stranger",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.greet.peaceful": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.greet.peaceful",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.greet.wary": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.greet.wary",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.greet.traders": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.greet.traders",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.greet.raiders": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.greet.raiders",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.ask": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.ask",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.staying": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.staying",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.leaving": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.leaving",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.trader": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.trader",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.standing": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.standing",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.greet.peaceful": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.greet.peaceful",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.greet.wary": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.greet.wary",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.greet.traders": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.greet.traders",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.greet.raiders": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.greet.raiders",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.ask": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.ask",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.move_on": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.move_on",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.thanks": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.thanks",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.refused": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.refused",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.gift_left": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.gift_left",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.settle": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.settle",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.settlement.trader": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.settlement.trader",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.trader.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.trader.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.trader.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.trader.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.trader.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.trader.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.guard.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.guard.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.guard.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.guard.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.guard.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.guard.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.caravan": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.caravan",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.visit.seek": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.visit.seek",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.seeking": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.seeking",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.miner.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.miner.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.miner.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.miner.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.miner.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.miner.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.road.marker": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.road.marker",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.road.need_silver": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.road.need_silver",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.road.upgrade": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.road.upgrade",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.leader": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.leader",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.caravan.woodsman": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.caravan.woodsman",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.caravan.mining": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.caravan.mining",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.caravan.jewelry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.caravan.jewelry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.caravan.hunting": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.caravan.hunting",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.caravan.herbs": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.caravan.herbs",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.caravan.foraging": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.caravan.foraging",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.handler.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.handler.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.handler.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.handler.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.greet.handler.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.greet.handler.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.caravan.eastern": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.caravan.eastern",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.palisade_gap": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.palisade_gap",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.specialty.woodworkers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.specialty.woodworkers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.specialty.stoneworkers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.specialty.stoneworkers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.specialty.hunters": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.specialty.hunters",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.specialty.fishers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.specialty.fishers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.specialty.gatherers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.specialty.gatherers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.chat.mechanical.tribesperson.specialty.toolmakers": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/chat.mechanical.tribesperson.specialty.toolmakers",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.tribe_caravan": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.tribe_caravan",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.hire": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.hire",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.hired": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.hired",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.dialog.mechanical.tribe.hired_over": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/dialog.mechanical.tribe.hired_over",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.talk.mechanical.tribe.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/talk.mechanical.tribe.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.talk.mechanical.tribe.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/talk.mechanical.tribe.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.talk.mechanical.tribe.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/talk.mechanical.tribe.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.talk.mechanical.tribe.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/talk.mechanical.tribe.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.talk.mechanical.tribe.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/talk.mechanical.tribe.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.tribe.mechanical.standing.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/tribe.mechanical.standing.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.tribe.mechanical.standing.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/tribe.mechanical.standing.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.tribe.mechanical.standing.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/tribe.mechanical.standing.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.tribe.mechanical.standing.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/tribe.mechanical.standing.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.woman.tribe.mechanical.standing.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/woman/tribe.mechanical.standing.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_gnome.talk.mechanical.capling.greet.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_gnome/talk.mechanical.capling.greet.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_gnome.talk.mechanical.capling.greet.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_gnome/talk.mechanical.capling.greet.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_gnome.talk.mechanical.capling.greet.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_gnome/talk.mechanical.capling.greet.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_gnome.talk.mechanical.capling.refuse": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_gnome/talk.mechanical.capling.refuse",
+        "stream": true
+      }
+    ]
+  },
+  "capling_gnome.idle": {
+    "subtitle": "subtitles.mechanical.capling.idle",
+    "sounds": [
+      "mechanical:voice/capling_gnome/idle_0",
+      "mechanical:voice/capling_gnome/idle_1",
+      "mechanical:voice/capling_gnome/idle_2",
+      "mechanical:voice/capling_gnome/idle_3",
+      "mechanical:voice/capling_gnome/idle_4",
+      "mechanical:voice/capling_gnome/idle_5"
+    ]
+  },
+  "voice.capling_elf.talk.mechanical.capling.greet.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_elf/talk.mechanical.capling.greet.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_elf.talk.mechanical.capling.greet.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_elf/talk.mechanical.capling.greet.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_elf.talk.mechanical.capling.greet.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_elf/talk.mechanical.capling.greet.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_elf.talk.mechanical.capling.refuse": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_elf/talk.mechanical.capling.refuse",
+        "stream": true
+      }
+    ]
+  },
+  "capling_elf.idle": {
+    "subtitle": "subtitles.mechanical.capling.idle",
+    "sounds": [
+      "mechanical:voice/capling_elf/idle_0",
+      "mechanical:voice/capling_elf/idle_1",
+      "mechanical:voice/capling_elf/idle_2",
+      "mechanical:voice/capling_elf/idle_3",
+      "mechanical:voice/capling_elf/idle_4",
+      "mechanical:voice/capling_elf/idle_5"
+    ]
+  },
+  "voice.capling_girl.talk.mechanical.capling.greet.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_girl/talk.mechanical.capling.greet.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_girl.talk.mechanical.capling.greet.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_girl/talk.mechanical.capling.greet.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_girl.talk.mechanical.capling.greet.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_girl/talk.mechanical.capling.greet.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.capling_girl.talk.mechanical.capling.refuse": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/capling_girl/talk.mechanical.capling.refuse",
+        "stream": true
+      }
+    ]
+  },
+  "capling_girl.idle": {
+    "subtitle": "subtitles.mechanical.capling.idle",
+    "sounds": [
+      "mechanical:voice/capling_girl/idle_0",
+      "mechanical:voice/capling_girl/idle_1",
+      "mechanical:voice/capling_girl/idle_2",
+      "mechanical:voice/capling_girl/idle_3",
+      "mechanical:voice/capling_girl/idle_4",
+      "mechanical:voice/capling_girl/idle_5"
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.night": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.night",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.angry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.angry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.killer": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.killer",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.no_trade": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.no_trade",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.friend": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.friend",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.warn": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.warn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.thief": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.thief",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.carcass_gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.carcass_gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.carcass_gift_again": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.carcass_gift_again",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.carcass_threat": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.carcass_threat",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.no_trade_stranger": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.no_trade_stranger",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.palisade_gap": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.palisade_gap",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.tribe.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.tribe.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.tribe.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.tribe.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.tribe.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.tribe.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.tribe.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.tribe.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.tribe.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.tribe.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_gatherer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_gatherer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_gatherer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_gatherer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_gatherer.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_gatherer.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_worshipper.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_worshipper.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_worshipper.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_worshipper.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_worshipper.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_worshipper.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_lightbearer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_lightbearer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_lightbearer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_lightbearer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_lightbearer.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_lightbearer.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_keeper.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_keeper.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_keeper.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_keeper.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_keeper.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_keeper.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.oak_folk.harm": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.oak_folk.harm",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.quest.first": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.quest.first",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.quest.next": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.quest.next",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.quest.progress": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.quest.progress",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.quest.ready": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.quest.ready",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.quest.finished": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.quest.finished",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.talk.mechanical.oak.quest.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/talk.mechanical.oak.quest.closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_friend.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_friend.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_friend.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_friend.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.chat.mechanical.tribesperson.greet.oak_friend.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/chat.mechanical.tribesperson.greet.oak_friend.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.wreath.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.wreath.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.idol.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.idol.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.comb.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.comb.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.stag.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.stag.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.acorn.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.acorn.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.grove.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.grove.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.wreath": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.wreath",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.idol": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.idol",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.comb": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.comb",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.stag": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.stag",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.acorn": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.acorn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.quest.mechanical.oak.grove": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/quest.mechanical.oak.grove",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.gui.mechanical.oak_quests.all_done": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/gui.mechanical.oak_quests.all_done",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.gui.mechanical.oak_quests.friend": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/gui.mechanical.oak_quests.friend",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_woman.gui.mechanical.oak_quests.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_woman/gui.mechanical.oak_quests.closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.night": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.night",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.angry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.angry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.killer": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.killer",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.no_trade": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.no_trade",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.friend": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.friend",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.warn": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.warn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.thief": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.thief",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.carcass_gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.carcass_gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.carcass_gift_again": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.carcass_gift_again",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.carcass_threat": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.carcass_threat",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.no_trade_stranger": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.no_trade_stranger",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.palisade_gap": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.palisade_gap",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.tribe.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.tribe.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.tribe.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.tribe.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.tribe.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.tribe.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.tribe.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.tribe.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.tribe.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.tribe.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_gatherer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_gatherer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_gatherer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_gatherer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_gatherer.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_gatherer.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_worshipper.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_worshipper.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_worshipper.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_worshipper.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_worshipper.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_worshipper.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_lightbearer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_lightbearer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_lightbearer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_lightbearer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_lightbearer.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_lightbearer.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_keeper.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_keeper.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_keeper.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_keeper.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_keeper.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_keeper.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.oak_folk.harm": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.oak_folk.harm",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.quest.first": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.quest.first",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.quest.next": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.quest.next",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.quest.progress": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.quest.progress",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.quest.ready": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.quest.ready",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.quest.finished": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.quest.finished",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.talk.mechanical.oak.quest.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/talk.mechanical.oak.quest.closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_friend.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_friend.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_friend.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_friend.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.chat.mechanical.tribesperson.greet.oak_friend.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/chat.mechanical.tribesperson.greet.oak_friend.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.wreath.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.wreath.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.idol.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.idol.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.comb.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.comb.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.stag.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.stag.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.acorn.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.acorn.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.grove.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.grove.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.wreath": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.wreath",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.idol": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.idol",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.comb": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.comb",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.stag": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.stag",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.acorn": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.acorn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.quest.mechanical.oak.grove": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/quest.mechanical.oak.grove",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.gui.mechanical.oak_quests.all_done": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/gui.mechanical.oak_quests.all_done",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.gui.mechanical.oak_quests.friend": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/gui.mechanical.oak_quests.friend",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_man.gui.mechanical.oak_quests.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_man/gui.mechanical.oak_quests.closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.night": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.night",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.angry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.angry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.killer": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.killer",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.no_trade": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.no_trade",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.friend": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.friend",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.warn": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.warn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.thief": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.thief",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.carcass_gift": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.carcass_gift",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.carcass_gift_again": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.carcass_gift_again",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.carcass_threat": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.carcass_threat",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.no_trade_stranger": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.no_trade_stranger",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.palisade_gap": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.palisade_gap",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.tribe.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.tribe.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.tribe.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.tribe.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.tribe.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.tribe.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.tribe.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.tribe.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.tribe.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.tribe.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_gatherer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_gatherer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_gatherer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_gatherer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_gatherer.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_gatherer.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_worshipper.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_worshipper.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_worshipper.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_worshipper.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_worshipper.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_worshipper.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_lightbearer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_lightbearer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_lightbearer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_lightbearer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_lightbearer.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_lightbearer.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_keeper.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_keeper.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_keeper.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_keeper.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_keeper.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_keeper.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.oak_folk.harm": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.oak_folk.harm",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.quest.first": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.quest.first",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.quest.next": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.quest.next",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.quest.progress": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.quest.progress",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.quest.ready": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.quest.ready",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.quest.finished": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.quest.finished",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak.quest.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak.quest.closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_friend.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_friend.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_friend.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_friend.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.chat.mechanical.tribesperson.greet.oak_friend.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/chat.mechanical.tribesperson.greet.oak_friend.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.wreath.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.wreath.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.idol.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.idol.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.comb.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.comb.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.stag.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.stag.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.acorn.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.acorn.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.grove.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.grove.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.wreath": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.wreath",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.idol": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.idol",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.comb": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.comb",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.stag": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.stag",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.acorn": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.acorn",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.quest.mechanical.oak.grove": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/quest.mechanical.oak.grove",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.gui.mechanical.oak_quests.all_done": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/gui.mechanical.oak_quests.all_done",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.gui.mechanical.oak_quests.friend": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/gui.mechanical.oak_quests.friend",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.gui.mechanical.oak_quests.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/gui.mechanical.oak_quests.closed",
+        "stream": true
+      }
+    ]
   }
 }

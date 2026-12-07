@@ -10,15 +10,21 @@ from pathlib import Path
 A = Path(__file__).resolve().parent.parent / "src/main/resources/assets/mechanical"
 LANG = json.loads((A / "lang/en_us.json").read_text(encoding="utf-8"))
 
-SARAH, BILL = "EXAVITQu4vr4xnSDxMaL", "pqHfZKP75CvOlQylNhV4"
+SARAH, DANIEL, BRIAN = "EXAVITQu4vr4xnSDxMaL", "htZQqY7WtacRNV7s62Iy", "nPczCjzI2devNBz1zQrb"
 # the ghost: a swell before each word, a doubled voice and a long tail
 GHOST = ("apad=pad_dur=2.5,highpass=f=180,areverse,aecho=0.8:0.6:90|180:0.3|0.18,areverse,"
          "chorus=0.6:0.9:50|70:0.45|0.4:0.3|0.45:2.3|1.9,aecho=0.8:0.8:110|230|410|620:0.45|0.35|0.25|0.15,treble=g=3,loudnorm")
-# the old man: a little lower, with a tremble
-OLD = "asetrate=44100*0.93,aresample=44100,atempo=1.02,vibrato=f=5.5:d=0.12,lowpass=f=6500,loudnorm"
+# the Watch: low, with a short echo off stone
+STONE = "apad=pad_dur=1,asetrate=44100*0.88,aresample=44100,atempo=1.04,bass=g=4,aecho=0.8:0.7:40|75:0.35|0.22,loudnorm"
+# a Watcher: a second voice an octave below; the Warden: a great stone hall; the one lost in the Rift: thin and far off
+WATCHER = STONE + (",asplit[a][b];[b]asetrate=44100*0.5,aresample=44100,atempo=2.0,lowpass=f=900,volume=0.8[low];"
+                   "[a][low]amix=inputs=2:duration=first:normalize=0,loudnorm")
+WARDEN = STONE + ",apad=pad_dur=2,aecho=0.8:0.75:120|260|430:0.4|0.28|0.18,lowpass=f=5500,loudnorm"
+LOST = ("apad=pad_dur=1,asetrate=44100*0.86,aresample=44100,atempo=0.97,aecho=0.8:0.7:180|340:0.3|0.18,"
+        "highpass=f=200,lowpass=f=3500,loudnorm=I=-21")
 # who speaks: voice, ElevenLabs settings, ffmpeg effect
 SPIRIT = (SARAH, {"stability": 0.65, "similarity_boost": 0.75, "speed": 0.85}, GHOST)
-ELDRIN = (BILL, {"stability": 0.4, "similarity_boost": 0.75, "style": 0.3, "speed": 0.82}, OLD)
+ELDRIN = (DANIEL, {"stability": 0.45, "similarity_boost": 0.75, "style": 0.25, "speed": 0.85}, "loudnorm")
 
 # The world's name and the way to Eldrin differ per world, so those sentences are shown but not spoken.
 LINES = {
@@ -34,6 +40,25 @@ ELDRIN_LINES = {k: LANG[k] for k in [f"talk.mechanical.eldrin.tale.{i}" for i in
 # what he mutters to himself: not lang keys, one sound event with a random pick
 IDLE = ["Hmm...", "Now where did I put that page?", "Ten thousand years...", "No, no. That cannot be right.",
         "Ahh... my old bones.", "The stars... they were not there before."]
+
+
+STONE_SETTINGS = {"stability": 0.7, "similarity_boost": 0.75, "speed": 0.8}
+
+
+def lines_of(*prefixes):
+    return {k: v for k, v in LANG.items() if k.startswith(prefixes)}
+
+
+# a quest's name is the %s that ends a line, so it has a clip of its own that follows
+WATCHER_LINES = {k: v.replace(": %s.", ".").replace(" %s.", "...") for k, v in
+                 lines_of("talk.mechanical.watcher.", "chat.mechanical.stone_watcher.").items()}
+WATCHER_LINES |= {k: v + "." for k, v in lines_of("quest.mechanical.watcher.").items() if k.count(".") == 3}
+# the quest screen: each trial's story, and the last words when the line is over
+WATCHER_LINES |= {k: v for k, v in lines_of("quest.mechanical.watcher.").items() if k.endswith(".story")}
+WATCHER_LINES |= {k: LANG[k] for k in ("gui.mechanical.watcher_quests.all_done", "gui.mechanical.watcher_quests.closed")}
+WARDEN_LINES = lines_of("chat.mechanical.warden.")
+WARDEN_LINES["chat.mechanical.warden.cannot_hold"] = WARDEN_LINES["chat.mechanical.warden.cannot_hold"].removeprefix("Warden: ")
+LOST_LINES = lines_of("chat.mechanical.lost_watcher.")
 
 
 def speak(text, ogg, who):
@@ -55,8 +80,32 @@ def speak(text, ogg, who):
     print(len(text), "characters:", ogg.name)
 
 
+# the tribes (not the Oak Folk): the same words in a man's and a woman's voice, voice.man.<key> and voice.woman.<key>
+TRIBE_SETTINGS = {"stability": 0.4, "similarity_boost": 0.75, "style": 0.35, "speed": 0.92}
+TRIBE = {"man": ("q1h5HGdnfVxp4TXTJRNN", TRIBE_SETTINGS, "loudnorm"),  # Gideon
+         "woman": ("lUCNYQh2kqW2wiie85Qk", TRIBE_SETTINGS, "loudnorm")}  # Charmion
+TRIBE_LINES = {k: v for k, v in lines_of("chat.mechanical.tribesperson.", "talk.mechanical.tribe.", "dialog.mechanical.tribe.",
+                                         "chat.mechanical.visit.", "chat.mechanical.road.", "chat.mechanical.settlement.trader").items()
+               if "oak" not in k and k not in ("chat.mechanical.tribesperson.says", "dialog.mechanical.tribe.no_trade")}
+# what changes from time to time (a way, a place, a sum) is shown but not spoken
+for key, cut in (("chat.mechanical.visit.settle", ", to the %s"), ("chat.mechanical.tribesperson.palisade_gap", ", at %s"),
+                 ("dialog.mechanical.tribe.trader", ", %s of here")):
+    TRIBE_LINES[key] = TRIBE_LINES[key].replace(cut, "")
+TRIBE_LINES["chat.mechanical.visit.ask"] = TRIBE_LINES["chat.mechanical.visit.ask"].split(" (")[0]
+TRIBE_LINES["dialog.mechanical.tribe.standing"] = TRIBE_LINES["dialog.mechanical.tribe.standing"].replace(": %2$s", "...")
+TRIBE_LINES["chat.mechanical.road.marker"] = ("Set this marker down where you want the road to end, not too far from our camp. "
+                                              "A short road we build for nothing; a longer one costs silver.")
+TRIBE_LINES["chat.mechanical.road.need_silver"] = "A trade road that long costs silver. Come back with the coin."
+TRIBE_LINES |= {k: v + "." for k, v in lines_of("tribe.mechanical.standing.").items()}  # how they think of you ends that line
+
 sounds = json.loads((A / "sounds.json").read_text(encoding="utf-8"))
-for lines, who in ((LINES, SPIRIT), (ELDRIN_LINES, ELDRIN)):
+for who, voice in TRIBE.items():
+    for lang_key, text in TRIBE_LINES.items():
+        assert "%" not in text, lang_key
+        speak(text, A / "sounds/voice" / who / f"{lang_key}.ogg", voice)
+        sounds[f"voice.{who}.{lang_key}"] = {"sounds": [{"name": f"mechanical:voice/{who}/{lang_key}", "stream": True}]}
+for lines, who in ((LINES, SPIRIT), (ELDRIN_LINES, ELDRIN), (WATCHER_LINES, (BRIAN, STONE_SETTINGS, WATCHER)),
+                   (WARDEN_LINES, (BRIAN, STONE_SETTINGS, WARDEN)), (LOST_LINES, (BRIAN, STONE_SETTINGS, LOST))):
     for lang_key, text in lines.items():
         speak(text, A / "sounds/voice" / f"{lang_key}.ogg", who)
         sounds["voice." + lang_key] = {"sounds": [{"name": "mechanical:voice/" + lang_key, "stream": True}]}
@@ -64,4 +113,42 @@ for i, text in enumerate(IDLE):
     speak(text, A / "sounds/voice/eldrin_idle" / f"{i}.ogg", ELDRIN)
 sounds["eldrin.idle"] = {"subtitle": "subtitles.mechanical.eldrin.idle",
                          "sounds": [f"mechanical:voice/eldrin_idle/{i}" for i in range(len(IDLE))]}
+# the Oak Folk, under a light echo of leaves; the Keeper has a voice of their own (Tribesperson.voiceName())
+LEAVES = "apad=pad_dur=1.2,aecho=0.8:0.8:90|170|280:0.22|0.16|0.1,highpass=f=90,loudnorm"
+OAK_SETTINGS = {"stability": 0.55, "similarity_boost": 0.75, "style": 0.2, "speed": 0.85}
+OAK = {"oak_woman": "KgpMz2JyZKU4VJVx35Pl",  # Ava
+       "oak_man": "N8jsIhEtPnj3PWFmH8hZ",  # Rowan
+       "oak_keeper": "5GM4aByyJu1ecbL4rKms"}  # Aldric
+# their own greetings and the shouts and moods they share with the tribes (not the other roles' greetings)
+OAK_LINES = {k: v for k, v in TRIBE_LINES.items() if k.startswith(("chat.mechanical.tribesperson.", "talk.mechanical.tribe.mood."))
+             and ("greet." not in k or k.endswith((".friend", ".night"))) and "specialty" not in k}
+OAK_LINES |= lines_of("chat.mechanical.tribesperson.greet.oak_", "chat.mechanical.oak_folk.", "talk.mechanical.oak.")
+OAK_LINES |= {k: v for k, v in lines_of("quest.mechanical.oak.").items() if k.endswith(".story")}
+OAK_LINES |= {k: v + "." for k, v in lines_of("quest.mechanical.oak.").items() if k.count(".") == 3}
+OAK_LINES |= {k: LANG[k].strip('"') for k in ("gui.mechanical.oak_quests.all_done", "gui.mechanical.oak_quests.friend")}
+OAK_LINES["gui.mechanical.oak_quests.closed"] = LANG["gui.mechanical.oak_quests.closed"].split('"')[1]
+# a quest's name follows its line as a clip of its own, so each line is worded to end where the name goes
+for state, text in (("first", "The Oak has a first task for those who listen..."), ("next", "You have done well. The Oak asks something new of you..."),
+                    ("progress", "The forest has not yet had all it asked for. Still unfinished is..."),
+                    ("ready", "I can feel it. Give it to the forest: you have what is needed for...")):
+    OAK_LINES["talk.mechanical.oak.quest." + state] = text
+for who, voice in OAK.items():
+    for lang_key, text in OAK_LINES.items():
+        assert "%" not in text, lang_key
+        speak(text, A / "sounds/voice" / who / f"{lang_key}.ogg", (voice, OAK_SETTINGS, LEAVES))
+        sounds[f"voice.{who}.{lang_key}"] = {"sounds": [{"name": f"mechanical:voice/{who}/{lang_key}", "stream": True}]}
+
+# the Caplings: pitched up and tiny. Which of the three a Capling has is Capling.voiceName()
+TINY = "asetrate=44100*1.22,aresample=44100,atempo=0.9,loudnorm"
+TINY_SETTINGS = {"stability": 0.35, "similarity_boost": 0.75, "style": 0.45, "speed": 1.0}
+CAPLING = {"capling_gnome": "ouL9IsyrSnUkCmfnD02u", "capling_elf": "o7bn7T3k6h58H9hn9j3y", "capling_girl": "WUyjxM8OTY6l8LhTmdkq"}
+CAPLING_IDLE = ["Ooh!", "Tee-hee!", "Hmm, hm-hm, hmm...", "Berries?", "Psst!", "So round! So sweet!"]
+for who, voice in CAPLING.items():
+    for lang_key, text in lines_of("talk.mechanical.capling.").items():
+        speak(text, A / "sounds/voice" / who / f"{lang_key}.ogg", (voice, TINY_SETTINGS, TINY))
+        sounds[f"voice.{who}.{lang_key}"] = {"sounds": [{"name": f"mechanical:voice/{who}/{lang_key}", "stream": True}]}
+    for i, text in enumerate(CAPLING_IDLE):
+        speak(text, A / "sounds/voice" / who / f"idle_{i}.ogg", (voice, TINY_SETTINGS, TINY))
+    sounds[f"{who}.idle"] = {"subtitle": "subtitles.mechanical.capling.idle",
+                             "sounds": [f"mechanical:voice/{who}/idle_{i}" for i in range(len(CAPLING_IDLE))]}
 (A / "sounds.json").write_text(json.dumps(sounds, indent=2) + "\n", encoding="utf-8")

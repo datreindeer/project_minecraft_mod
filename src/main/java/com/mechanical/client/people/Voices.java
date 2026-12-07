@@ -24,9 +24,16 @@ final class Voices {
     private final Deque<Identifier> queue = new ArrayDeque<>();
     private @Nullable SoundInstance sound;
 
+    private final String who;
+
     /** Starts reading these words, or null if none of their lang keys has a clip. */
     static @Nullable Voices play(Component words) {
-        Voices voices = new Voices();
+        return play(words, "");
+    }
+
+    /** {@code who}: "man." or "woman." where the same words have a clip per sex, else "". */
+    static @Nullable Voices play(Component words, String who) {
+        Voices voices = new Voices(who);
         voices.find(words);
         if (voices.queue.isEmpty()) return null;
         voices.tick();
@@ -47,11 +54,14 @@ final class Voices {
 
     private void find(Component words) {
         if (words.getContents() instanceof TranslatableContents t) {
-            Identifier id = Identifier.fromNamespaceAndPath(Mechanical.MODID, "voice." + t.getKey());
+            Identifier id = Identifier.fromNamespaceAndPath(Mechanical.MODID, "voice." + who + t.getKey());
             if (Minecraft.getInstance().getSoundManager().getSoundEvent(id) != null) queue.add(id);
+            for (Object arg : t.getArgs()) if (arg instanceof Component c) find(c); // a quest's name ends its line
         }
         for (Component part : words.getSiblings()) find(part);
     }
 
-    private Voices() {}
+    private Voices(String who) {
+        this.who = who;
+    }
 }

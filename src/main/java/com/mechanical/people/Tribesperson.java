@@ -232,6 +232,12 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
         return skin() % 2 == 1;
     }
 
+    /** Whose voice this one speaks in (scripts/gen_voices.py). A Keeper from before they were all men speaks as an Oak woman. */
+    public String voiceName() {
+        if (!role().oak()) return isWoman() ? "woman" : "man";
+        return isWoman() ? "oak_woman" : role() == TribeRole.OAK_KEEPER ? "oak_keeper" : "oak_man";
+    }
+
     /** The climate this person dresses for (set where they were born, see ClimateZone). */
     public ClimateZone climate() {
         return ClimateZone.byId(entityData.get(CLIMATE));
@@ -378,7 +384,7 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
     public void setup(TribeRole role, BlockPos home, UUID group, boolean leader, ClimateZone climate) {
         RandomSource r = getRandom();
         entityData.set(ROLE, role.ordinal());
-        entityData.set(SKIN, role == TribeRole.MINER ? 2 * r.nextInt(2) : r.nextInt(TribeRole.SKINS));
+        entityData.set(SKIN, role == TribeRole.MINER || role == TribeRole.OAK_KEEPER ? 2 * r.nextInt(2) : r.nextInt(TribeRole.SKINS));
         entityData.set(CLIMATE, climate.ordinal());
         entityData.set(COLOUR, group == null || role.oak() ? -1 : Tribe.of(group).baseColour().getId());
         this.home = home;
@@ -1052,8 +1058,16 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
     /** A line in chat from this person: "&lt;Name&gt; text". */
     void say(Player player, Component line) {
         player.sendSystemMessage(Component.translatable("chat.mechanical.tribesperson.says", tribeName, line));
-        playSound(TribeSounds.GREET, 0.6F, 0.9F + getRandom().nextFloat() * 0.2F);
+        if (!(line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t)) {
+            playSound(TribeSounds.GREET, 0.6F, 0.9F + getRandom().nextFloat() * 0.2F);
+        } else if (tickCount != spokeAt) { // said once aloud, however many hear it (scripts/gen_voices.py)
+            spokeAt = tickCount;
+            playSound(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                    "mechanical", "voice." + voiceName() + "." + t.getKey())), 1.5F, 1.0F);
+        }
     }
+
+    private int spokeAt = -1;
 
     /** Camp folk keep their fire going: wood from the woodcutter, and someone tops it up every minute or relights it. */
     private void tendFire(ServerLevel level, long now) {
