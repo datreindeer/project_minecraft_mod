@@ -576,9 +576,9 @@ The first of the guilds' people; Melee and Archery later get theirs the same way
 Slottets NPC:er sätts ut av rummen och gårdarna själva, inte av koordinattabeller: `CapitalCastleFolk.set(w, x, y, z, facing, who)` lägger en op i sinken som skapar NPC:n när blocken står. Alla har bara en post (ingen rutt); AI och pathing gås igenom separat.
 
 - Rum: `Room.people(theme)` i `CapitalCastleRooms` (körs efter möbleringen, `Room.folk` väljer närmaste fria golvruta). Kök: kockar, bagare, piga. Bankettsal: lakej, piga. Mäss: soldater. Bibliotek: bibliotekarie/lärd, skrivare. Rådssal: Steward (en), skrivare. Solar: Princess (en), piga. Kungliga gemak: Royal Guard, piga. Skattkammare: Royal Shield ×2, räknare. Vaktrum: Sergeant (en)/Spearman, Crossbowman. Kapell: präst, korist, syster. Stall: stallmästare, stalldrängar. Smedja: smeder. Fängelse: Warden (en), fångvaktare. Krypta: munk. Förråd, kammare och sovsalar får folk bara ibland.
-- Tronsalen (`throne()`): King och Queen framför tronen, General och Royal Champion nedanför podiet, tio royal guards längs gången, två pager, två lakejer vid dörren.
+- Tronsalen (`throne()`): King och Queen framför tronen, General och Royal Champion nedanför podiet, tolv royal guards längs gången, två pager, två lakejer vid dörren.
 - Gårdarna (`CapitalCastle.folk()`): vakter innanför yttre porten och vid inre portens trappa, Drill Sergeant, soldater, armborstskytt och Prince på tornerbanan, stalldräng, tvätterska, vattenbärare, smed, vedhuggare, trädgårdsmästare.
-- Murarna (`curtain()`): en vaktpost var fjärde 16-fack.
+- Murarna (`curtain()`): en vaktpost var fjärde 16-fack. `CapitalCastleFolk.set` hoppar över en post utan golv under sig (där en sal eller ett torn står i murens ställe).
 - Totalt 162 (testet `capital_blocks` räknar dem, 60..220). `/capital rebuild` tar bort dem först (`CapitalCastleFolk.clear`, efter `origin`; postade vakter rensas redan av stadens kod).
 - De gamla gissade tabellerna (`CapitalCourtSpawns.SPOTS`, slottsposterna i `CapitalPatrols.POSTS`) används inte.
 

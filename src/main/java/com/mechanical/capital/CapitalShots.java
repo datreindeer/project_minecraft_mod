@@ -318,6 +318,15 @@ public final class CapitalShots {
             }
             int wait = only.contains("castle") ? (step == 0 ? 2400 : 500) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
+            if (ticks == wait && only.contains("castle")) { // who stands round the view, as plan coordinates (the castle's people at their posts)
+                Vec3 eye = (Vec3) v[1];
+                mc.getSingleplayerServer().execute(() -> {
+                    var lv = mc.getSingleplayerServer().overworld();
+                    for (var e : lv.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(eye, eye).inflate(70, 60, 70),
+                            e -> e instanceof CapitalGuard || e instanceof CapitalCourt || e instanceof CapitalWorker || e instanceof CapitalCleric))
+                        result.add("who " + v[0] + " " + e.getType().getDescriptionId() + " " + (e.getBlockX() - cx0) + " " + e.getBlockY() + " " + (e.getBlockZ() - cz0));
+                });
+            }
             if (ticks > wait + 10) {
                 step++;
                 ticks = 0;
@@ -478,10 +487,9 @@ public final class CapitalShots {
             int T = g.ground(-190, -200), O = T + 12, I = T + 22;
             double[][] v = {
                     {-232, I + 4, -474, -232, I + 3, -525},
-                    {-297, I + 4, -482, -282, I + 2, -500},
-                    {-360, O + 5, -402, -360, O + 1, -450},
-                    {-384, O + 6, -288, -378, O + 1, -303}};
-            String[] names = {"castle_folk_throne", "castle_folk_kitchen", "castle_folk_tiltyard", "castle_folk_paddock"};
+                    {-232, I + 30, -372, -232, I, -425},
+                    {-190, O + 16, -305, -190, O, -256}};
+            String[] names = {"castle_folk_throne", "castle_folk_court", "castle_folk_gate"};
             for (int i = 0; i < v.length; i++)
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             for (var wy : CapitalWays.WAYS.ways)

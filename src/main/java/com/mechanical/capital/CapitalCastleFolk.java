@@ -47,7 +47,11 @@ final class CapitalCastleFolk {
     static void set(CapitalWall w, int x, int y, int z, Direction f, Who who) {
         BlockPos p = w.at(x, y, z);
         int yaw = (int) f.toYRot(), seed = (int) (p.asLong() * 0x9E3779B97F4A7C15L >>> 40);
-        w.sink.op(p.getX(), p.getZ(), p.getX(), p.getZ(), (level, clip) -> who.make(level, p, yaw, seed));
+        w.sink.op(p.getX(), p.getZ(), p.getX(), p.getZ(), (level, clip) -> {
+            // only on a floor: a wall walk's sentry is not set where a hall or a tower stands in the wall's place
+            if (level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty() && level.getBlockState(p.below(2)).getCollisionShape(level, p.below(2)).isEmpty()) return;
+            who.make(level, p, yaw, seed);
+        });
     }
 
     /** Whether chunk c lies in the castle (plan x -430..-40, z -560..-230). */

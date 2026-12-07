@@ -1200,8 +1200,8 @@ final class CapitalCastleRooms {
             w.setIf(ax + side * 16, y + 30, zn, CapitalCastle.banner(Direction.SOUTH, true), INTO_AIR);
         }
         // the court: the King and Queen before the throne, the General and the Champion below the dais, royal guards down the hall
-        CapitalCastleFolk.set(w, ax - 2, y + 4, -521, Direction.SOUTH, CapitalCastleFolk.court(CourtKind.KING));
-        CapitalCastleFolk.set(w, ax + 2, y + 4, -521, Direction.SOUTH, CapitalCastleFolk.court(CourtKind.QUEEN));
+        CapitalCastleFolk.set(w, ax - 2, y + 3, -521, Direction.SOUTH, CapitalCastleFolk.court(CourtKind.KING));
+        CapitalCastleFolk.set(w, ax + 2, y + 3, -521, Direction.SOUTH, CapitalCastleFolk.court(CourtKind.QUEEN));
         CapitalCastleFolk.set(w, ax - 5, y + 1, -513, Direction.SOUTH, CapitalCastleFolk.guard(GuardKind.ROYAL_CHAMPION));
         CapitalCastleFolk.set(w, ax + 5, y + 1, -513, Direction.SOUTH, CapitalCastleFolk.guard(GuardKind.GENERAL));
         for (int side = -1; side <= 1; side += 2) {
