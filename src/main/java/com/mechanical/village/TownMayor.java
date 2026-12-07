@@ -43,8 +43,8 @@ import net.minecraft.world.level.storage.ValueOutput;
  * dislikes you; he also changes coins, ten to one either way ({@link #getOffers}). Hurt, he runs; killed, the town gets a new one a few days later ({@link Seat}).
  */
 public class TownMayor extends PathfinderMob implements com.mechanical.people.TribeDialog.Talker, net.minecraft.world.item.trading.Merchant, Npc {
-    /** How far from his hall he walks; days before a dead mayor's successor arrives. */
-    static final int REACH = 8, DAYS_TO_REPLACE = 3;
+    /** He keeps to his hall: within three steps of the spot inside its door, which the doorway and the street are not; days before a dead mayor's successor arrives. */
+    static final int REACH = 3, DAYS_TO_REPLACE = 3;
     private BlockPos hall;
     private UUID town;
 

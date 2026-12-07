@@ -58,7 +58,7 @@ public final class MedievalTown {
 
     /** Which of a size's drawn plans a seed gets, and whether it is built mirrored east to west. */
     static int variant(long seed, int size) {
-        return size == PLANNED || size == VILLAGE ? (int) (mix(seed) >>> 33 & 1) : 0;
+        return planned(size) ? (int) (mix(seed) >>> 33 & 1) : 0;
     }
 
     static boolean mirrored(long seed) {
@@ -189,6 +189,7 @@ public final class MedievalTown {
                 out.add(new int[] {EAST, 60});
                 out.add(new int[] {WEST, 60});
             } else if (size == VILLAGE && v == 1) out.add(new int[] {side, 46});
+            else if (size == TOWN && v == 1) out.add(new int[] {side, 38});
             else {
                 out.add(new int[] {SOUTH, 0});
                 if (size == PLANNED) out.add(new int[] {side, 52});
@@ -1445,16 +1446,22 @@ public final class MedievalTown {
     /** The smaller town: one main street gate to gate through the square, a back street either side, the church on its green north of the square. */
     private void layoutTown() {
         start(0, 38, 12, 9);
-        street(-2, Z0, 2, Z1, true);
         street(-25, 4, -23, 72, false);
-        street(23, 29, 25, 72, false);
         street(-22, 26, -3, 28, false);
-        street(3, 50, 22, 52, false);
+        if (variant == 0) {
+            street(-2, Z0, 2, Z1, true);
+            street(23, 29, 25, 72, false);
+            street(3, 50, 22, 52, false);
+        } else { // second plan: the main street turns east in the square and leaves by the side gate; a quiet south end with no gate
+            street(-2, Z0, 2, 72, true);
+            street(13, 36, X1, 40, true);
+            street(23, 41, 25, 72, false);
+        }
         rect(3, 7, 27, 9, YARD, false);
         graves = new int[] {3, 7, 27, 9};
         watch = new int[][] {{-12, 35, -90}, {-12, 39, -90}, {-3, 30, 180}, {3, 30, 180}};
         marketAt = new int[] {38, 32, 44};
-        civic(new int[] {3, 10, WEST}, new int[] {-21, 33, EAST}, new int[] {13, 36, WEST});
+        civic(new int[] {3, 10, WEST}, new int[] {-21, 33, EAST}, variant == 0 ? new int[] {13, 36, WEST} : new int[] {3, 48, NORTH});
     }
 
     /**
@@ -1559,13 +1566,14 @@ public final class MedievalTown {
             else kit(-4, 55, NORTH, barn, "barn", inside);
             return;
         }
-        boolean b = kind == PLANNED && variant == 1, town = kind == TOWN;
+        boolean b = kind == PLANNED && variant == 1, town = kind == TOWN, t2 = town && variant == 1;
         if (town) special(3, 10, 27, 26, WEST, 8, false, "church", Medieval::parishChurch);
         else if (b) {
             special(-8, 63, 8, 87, NORTH, 8, false, "church", Medieval::parishChurch);
             rect(-15, 63, 15, 93, YARD, false); // the churchyard, all round it
         } else special(3, 20, 27, 36, WEST, 8, false, "church", Medieval::parishChurch);
-        if (town) special(3, 58, 11, 66, WEST, 6, false, "smithy", Medieval::smithy);
+        if (t2) special(26, 52, 34, 60, WEST, 6, false, "smithy", Medieval::smithy);
+        else if (town) special(3, 58, 11, 66, WEST, 6, false, "smithy", Medieval::smithy);
         else if (b) special(38, 49, 46, 57, SOUTH, 6, false, "smithy", Medieval::smithy);
         else special(38, 41, 46, 49, SOUTH, 6, false, "smithy", Medieval::smithy);
         if (b) special(-12, 33, 12, 39, SOUTH, 12, true, "market", at -> at.marketHall(25, q));
@@ -1581,19 +1589,20 @@ public final class MedievalTown {
         CapitalKit.Spec guild = spec(12, 10, 2, 4, false, 2, CapitalKit.RED, home, false, true, true, true, timber, q + 2);
         if (!town) kit(b ? 16 : 18, b ? 32 : 38, WEST, guild, "guildhall", at -> at.label(1, 2, "Guild|Hall").guildHall(guild, q + 2));
         CapitalKit.Spec inn = spec(13, 10, 2, 4, false, 1, CapitalKit.UMBER, home, false, true, true, false, timber, q + 3);
-        int[] ip = kit(town ? 13 : b ? 16 : 18, town ? 36 : b ? 45 : 55, WEST, inn, "inn", at -> at.innSigns(13).inn(inn, q + 3)
+        int[] ip = kit(t2 ? 3 : town ? 13 : b ? 16 : 18, t2 ? 48 : town ? 36 : b ? 45 : 55, t2 ? NORTH : WEST, inn, "inn", at -> at.innSigns(13).inn(inn, q + 3)
                 .piece(2, 0, -1, "street_bench", n).piece(10, 0, -1, "street_bench", n));
         if (ip != null) innAt = new int[] {ip[0], ip[1]};
         CapitalKit.Spec watchHouse = spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, false, true, false, stone, q + 4);
         java.util.function.Consumer<Medieval> watchIn = at -> at.label(1, 2, "Watch").watchHouse(watchHouse, q + 4);
-        if (town) kit(-11, 49, EAST, watchHouse, "watch", watchIn);
+        if (t2) kit(-12, 48, NORTH, watchHouse, "watch", watchIn);
+        else if (town) kit(-11, 49, EAST, watchHouse, "watch", watchIn);
         else kit(3, 7, WEST, watchHouse, "watch", watchIn);
         CapitalKit.Spec stable = spec(15, 9, 1, 5, false, 0, CapitalKit.UMBER, cart, false, false, false, false, timber, q + 5);
         if (!town) kit(34, b ? 63 : 55, NORTH, stable, "stable", at -> at.label(1, 2, "Stables").stables(stable, q + 5)
                 .piece(1, 0, -1, "street_hitching_post", n).piece(13, 0, -1, "street_hitching_post", n));
         CapitalKit.Spec storeSpec = spec(11, 15, 1, 5, true, 0, CapitalKit.RED, cart, true, false, false, false, timber, q + 6);
         java.util.function.Consumer<Medieval> storeIn = at -> at.label(1, 2, "Storehouse").storehouse(storeSpec, q + 6);
-        int[] sp = town ? kit(-17, 59, EAST, storeSpec, "storehouse", storeIn) : b ? kit(-27, 63, NORTH, storeSpec, "storehouse", storeIn)
+        int[] sp = town ? kit(-17, t2 ? 58 : 59, EAST, storeSpec, "storehouse", storeIn) : b ? kit(-27, 63, NORTH, storeSpec, "storehouse", storeIn)
                 : kit(-17, 82, EAST, storeSpec, "storehouse", storeIn);
         if (sp != null) {
             BlockPos c = turned(sp[0], sp[1], Rotation.values()[sp[2]], 3, 4);

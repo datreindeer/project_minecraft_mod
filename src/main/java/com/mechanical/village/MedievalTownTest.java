@@ -132,7 +132,7 @@ public final class MedievalTownTest {
             });
             check(h, stray.isEmpty() && priest[0] == (village ? 0 : 1) && smith[0] == (village ? 0 : 3), "work blocks out of place in the planned town (priest's stands " + priest[0] + ", smith's " + smith[0] + "): " + stray);
         }
-        check(h, plans.size() == 10, "not every drawn plan and its mirror came up (2 x 2 large, 2 small, 2 x 2 village): " + plans);
+        check(h, plans.size() == 12, "not every drawn plan and its mirror came up (two for each of the three sizes): " + plans);
         // the same drawn streets in the desert and on the savanna, built with their own houses
         for (Medieval.Style style : new Medieval.Style[] {Medieval.Style.DESERT, Medieval.Style.SAVANNA})
             for (int size = MedievalTown.PLANNED; size <= MedievalTown.VILLAGE; size++)
