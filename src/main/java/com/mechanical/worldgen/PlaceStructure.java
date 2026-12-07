@@ -79,9 +79,15 @@ public final class PlaceStructure {
         var randomState = source.randomState();
         ChunkPos at = new ChunkPos(x >> 4, z >> 4);
         boolean village = kind.equals("tribe_village");
-        StructureStart start = village ? villageStart(level, structure, x, z) : structure.generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
+        MedievalTownStructure.BY_HAND.set(true);
+        StructureStart start;
+        try {
+            start = village ? villageStart(level, structure, x, z) : structure.generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
                 randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), level.getSeed(),
                 at, 0, level, b -> true);
+        } finally {
+            MedievalTownStructure.BY_HAND.set(false);
+        }
         if (!start.isValid()) return "Can't build there: water, or the ground is too uneven";
 
         BoundingBox box = start.getBoundingBox();

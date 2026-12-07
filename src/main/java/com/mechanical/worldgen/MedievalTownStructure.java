@@ -111,10 +111,28 @@ public final class MedievalTownStructure extends Structure {
         }
     }
 
-    /** The size a seed asks for: small, middling or large, middling most often. */
-    static int size(long seed) {
-        int n = (int) Math.floorMod(seed >>> 17, 100);
-        return n < 35 ? 0 : n < 80 ? 1 : 2;
+    /** The placement grid's spacing in chunks. shortcut: a copy of data/minecraft/worldgen/structure_set/villages.json, change both together. */
+    static final int SPACING = 48;
+
+    /**
+     * What the site in this chunk's grid cell may be: 2 a large town, 0 a village, -1 nothing. The cells go in groups of
+     * two by two (about 1500 blocks a side): one of the four, by the world's seed, is the group's town, each of the others
+     * a village two times in three. So the land has one town with a few villages round it, not a town on every hill.
+     */
+    static int size(long worldSeed, ChunkPos chunk) {
+        int gx = Math.floorDiv(chunk.x(), SPACING), gz = Math.floorDiv(chunk.z(), SPACING);
+        long group = mix(worldSeed ^ mix((long) (gx >> 1) * 0x9E3779B97F4A7C15L + (gz >> 1)));
+        if ((group >>> 20 & 3) == ((gx & 1) | (gz & 1) << 1)) return 2;
+        return Math.floorMod(mix(group + gx * 31L + gz * 17L) >>> 24, 3) == 0 ? -1 : 0;
+    }
+
+    /** Set while PlaceStructure builds a town where it was asked to. */
+    static final ThreadLocal<Boolean> BY_HAND = ThreadLocal.withInitial(() -> false);
+
+    private static long mix(long s) {
+        s = (s ^ s >>> 31) * 0xBF58476D1CE4E5B9L;
+        s = (s ^ s >>> 29) * 0x94D049BB133111EBL;
+        return s ^ s >>> 32;
     }
 
     @Override
@@ -124,7 +142,9 @@ public final class MedievalTownStructure extends Structure {
         ChunkGenerator gen = context.chunkGenerator();
         long seed = context.random().nextLong();
         // the size it wants, or smaller where that does not fit: dry land with no more than a moderate rise across it
-        for (int size = size(seed); size >= 0; size--) {
+        // by hand (/structure, tests) the site is the caller's choice: any size, by the seed as before the grid's rule
+        int want = BY_HAND.get() ? new int[] {0, 1, 1, 2}[(int) Math.floorMod(seed >>> 17, 4)] : size(context.seed(), chunk);
+        for (int size = want; size >= 0; size--) {
             int[] dims = MedievalTown.dims(seed, size);
             int gx = chunk.getMiddleBlockX(), gz = chunk.getMiddleBlockZ() - dims[2] / 2;
             // mostly dry (a brook it fills is fine, a lake is not), and no more than a hill's rise across it: the town
