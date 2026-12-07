@@ -34,6 +34,8 @@
   },
   "mixins": [
     "StrongholdRingsMixin",
+    "ModBlocksBlockPathsMixin",
+    "PeopleDoNotClimbMixin",
     "StructureDepthMixin",
     "StructureCapitalMixin",
     "DecorationCapitalMixin",

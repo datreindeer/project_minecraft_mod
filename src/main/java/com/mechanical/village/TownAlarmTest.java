@@ -28,6 +28,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * town_defence: a bowman backs away from a monster at his feet; a villager hurt by a beast that is no monster brings the
  * guard down on it; an alarm turns out reserves once. wizard_close: a Wizard burns a monster standing right by him.
+ * town_walking: people do not climb vines; the mod's partial blocks are not walked through.
  */
 @EventBusSubscriber(modid = MODID)
 public final class TownAlarmTest {
@@ -36,6 +37,7 @@ public final class TownAlarmTest {
     static {
         TEST_FUNCTIONS.register("town_defence", () -> TownAlarmTest::defence);
         TEST_FUNCTIONS.register("wizard_close", () -> TownAlarmTest::close);
+        TEST_FUNCTIONS.register("town_walking", () -> TownAlarmTest::walking);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -44,7 +46,7 @@ public final class TownAlarmTest {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        for (String name : List.of("town_defence", "wizard_close")) {
+        for (String name : List.of("town_defence", "wizard_close", "town_walking")) {
             Identifier id = Identifier.fromNamespaceAndPath(MODID, name);
             var env = event.registerEnvironment(id, new TestEnvironmentDefinition.AllOf(List.of()));
             event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), TestArea.of(env, 300, true)));
@@ -54,6 +56,18 @@ public final class TownAlarmTest {
     private static void floor(GameTestHelper h) {
         for (int x = 0; x <= 30; x++)
             for (int z = 0; z <= 30; z++) h.setBlock(x, 0, z, Blocks.STONE);
+    }
+
+    /** A villager does not climb a vine, and the path finder sees the mod's furniture as in the way. */
+    private static void walking(GameTestHelper h) {
+        floor(h);
+        h.setBlock(5, 1, 4, Blocks.STONE);
+        h.setBlock(5, 1, 5, Blocks.VINE.defaultBlockState().setValue(net.minecraft.world.level.block.VineBlock.NORTH, true));
+        var villager = h.spawnWithNoFreeWill(EntityTypes.VILLAGER, 5, 1, 5);
+        h.assertTrue(!villager.onClimbable(), "a villager does not climb");
+        var brazier = com.mechanical.capital.CapitalBlocks.BRAZIER.get().defaultBlockState();
+        h.assertTrue(!brazier.isPathfindable(net.minecraft.world.level.pathfinder.PathComputationType.LAND), "a brazier is in the way");
+        h.succeed();
     }
 
     private static void defence(GameTestHelper h) {
