@@ -45,11 +45,30 @@ public final class CapitalFurniture {
         return b.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, facing).setValue(PART, part);
     }
 
+    /**
+     * What a piece of the Magic Guild's gives off (docs/capital-plan.md, "Magic Guild"): motes of its school's colour rising
+     * from {@code y} over its foot, one in {@code rarity} ticks, or circling it; from {@code part} only (-1: any part).
+     */
+    private record Glow(int rgb, double y, int rarity, boolean orbit, int part) {}
+
+    private static final Map<String, Glow> GLOWS = Map.ofEntries(
+            Map.entry("castle_arcane_focus", new Glow(0xC078FF, 0.5, 2, true, 1)), Map.entry("castle_arcane_rune_circle", new Glow(0xB08CFF, 0.1, 4, false, -1)),
+            Map.entry("castle_arcane_summoning_circle", new Glow(0xAA82FF, 0.1, 5, false, -1)), Map.entry("castle_arcane_crystal_ball", new Glow(0xAAC8FF, 1.1, 5, true, -1)),
+            Map.entry("castle_arcane_flame_brazier", new Glow(0xFF963C, 1.0, 2, false, -1)), Map.entry("castle_arcane_frost_brazier", new Glow(0xA0DCFF, 1.0, 2, false, -1)),
+            Map.entry("castle_arcane_storm_jar", new Glow(0xFFE26E, 0.8, 4, true, -1)), Map.entry("castle_arcane_lightning_rod", new Glow(0xFFE26E, 0.7, 3, true, 1)),
+            Map.entry("castle_arcane_cauldron", new Glow(0xAADC5A, 1.0, 4, false, -1)), Map.entry("castle_arcane_alembic", new Glow(0xAADC5A, 1.0, 9, false, -1)),
+            Map.entry("castle_arcane_tome_stand", new Glow(0xFFCE82, 1.2, 5, false, -1)), Map.entry("castle_arcane_floating_books", new Glow(0xD696F0, 0.9, 4, true, -1)),
+            Map.entry("castle_arcane_geode", new Glow(0xC078FF, 0.6, 8, false, -1)), Map.entry("castle_arcane_mirror", new Glow(0x82E6D7, 0.5, 8, false, -1)),
+            Map.entry("castle_arcane_lamp", new Glow(0xC082FF, 0.5, 6, false, 2)), Map.entry("castle_arcane_sconce", new Glow(0xC082FF, 0.5, 9, false, -1)),
+            Map.entry("castle_arcane_stone_circle", new Glow(0xAA82FF, 0.5, 8, false, -1)), Map.entry("castle_arcane_ice_sculpture", new Glow(0xA0DCFF, 0.5, 10, false, -1)));
+
     public static final class Piece extends CapitalBlocks.Facing {
         private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
+        private final Glow glow;
 
         Piece(Properties p, CapitalFurnitureList.Def d) {
             super(p);
+            glow = GLOWS.get(d.name());
             for (Direction f : Direction.Plane.HORIZONTAL) shapes.put(f, CapitalBlocks.CorbelBlock.turned(d.box(), f));
             registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, 0));
         }
@@ -67,6 +86,18 @@ public final class CapitalFurniture {
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return shapes.get(state.getValue(FACING));
+        }
+
+        @Override
+        public void animateTick(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            if (glow == null || glow.part >= 0 && state.getValue(PART) != glow.part || random.nextInt(glow.rarity) != 0) return;
+            double y = pos.getY() + glow.y;
+            if (glow.orbit) // the particle reads its velocity as radius, rise a tick and the angle it starts at
+                level.addParticle(com.mechanical.people.StoneWatchers.orbit(glow.rgb), pos.getX() + 0.5, y, pos.getZ() + 0.5, 0.3 + random.nextDouble() * 0.25,
+                        0.004 + random.nextDouble() * 0.012, random.nextDouble() * Math.PI * 2);
+            else
+                level.addParticle(com.mechanical.people.StoneWatchers.mote(glow.rgb), pos.getX() + 0.15 + random.nextDouble() * 0.7, y, pos.getZ() + 0.15 + random.nextDouble() * 0.7,
+                        (random.nextDouble() - 0.5) * 0.01, 0.015 + random.nextDouble() * 0.03, (random.nextDouble() - 0.5) * 0.01);
         }
     }
 

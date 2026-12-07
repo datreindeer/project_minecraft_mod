@@ -594,6 +594,15 @@ Magikullen (distrikt `magic`, plan x −558..−383, z −74..89, en enda nivå 
 3. Gården och platån utanför (örtagård, stencirkel, övningsplan, lund, kantmur).
 4. Magikerna och Guild Master på plats; `/capital rebuild magic`.
 
+**Läge v0.370.0 (fas 1 och första omgången av fas 2 och 4 byggda)**
+- `CapitalMageGuild`: stora tornet (tre steg, radie 13,3/10,8/8,3, toppar +40/+72/+104 över kullens golv, golv var åttonde, en trappa genom alla, kristaller infällda i väggen på diagonalerna, spira med kristallspets), fyra längor (två våningar, arkad mot gården), fyra hörntorn, portaler genom östra längan. Delar: `guild ranges`, `guild corner tower`, `guild great tower`, `guild rooms`, `guild tower rooms`.
+- Palett: `CapitalCastle.Look` (`Looks.ROYAL`, `Looks.ARCANE`) i en `ThreadLocal`; gillets delar sätter `ARCANE` medan de byggs.
+- Rum (`CapitalCastleRooms.guild` + `Room.guild(theme)`): norr frost, storm, kök; söder pyro, geo, förråd; väster illusion, matsal, summon, enchant; öster alchemy, gateway (porthallen), healing ×2. Övervåning: scriptorium, lecture, library, chamber, dormitory. Hjälpare: `item` (spec `namn`, `namn*4`, `namn#1`, `namn:2`), `along`, `hang`, `circle`, `lamps`, `school`.
+- Tornets våningar (`CapitalMageGuild.floors`): 0 entréhall, 8–24 arkiv och skrivsal, 32 Guild Masters sal med namnboken, 40 arbetsrum, 48 besvärjelse, 56 spådom, 64 stavkammare, 72–88 stjärnrum och tornets hjärta, 96 observatorium.
+- Folk: `CapitalCastleFolk.mage(kind)` och `guildMaster()`; cirka 25 magiker och Guild Master, alla med fast post. `CapitalMageSpawns.SPOTS` används inte.
+- Partiklar: `CapitalFurniture.GLOWS` (färgade `rune_mote`/`rune_orbit` per möbel) och `CapitalBlocks.CrystalBlock` (kretsande motes, gnistor som syns på håll när blocket har luft över sig).
+- **Kvar:** bokbågen (porten till The Unwritten) och ritbordet i arbetsrummet som egna möbler; hörntornens rum (skoltorn, observatoriekupol); gården (runcirkel runt tornet, speldamm, bänkar, lyktor) och platån utanför (örtagård, stencirkel, övningsplan, lund, kantmur); spelarens rum; marknadsstånden från gatulivet står kvar vid porten; tätare och varmare interiörer (egna golv och väggfält i stället för slottets), nattbild av hela tornet.
+
 ## Mage Guild
 
 The first of the guilds' people; Melee and Archery later get theirs the same way. The guild's head is the old **Guild Master** (`people.GuildMaster`, unchanged look and join-the-guild talk): the Capital sets one at the guild, and that one (`keepPost`, saved) stays on his spot, fights nothing and only /kill harms him; one from a spawn egg behaves as before. The mages (`CapitalMage`, entity `capital_mage`, one spawn egg) are placeholders that stand and work: invulnerable (only /kill), persistent, not pushed, no monster targets them, closed-doors talk (2 lines per kind).

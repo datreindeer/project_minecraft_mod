@@ -323,7 +323,8 @@ public final class CapitalShots {
                 mc.getSingleplayerServer().execute(() -> {
                     var lv = mc.getSingleplayerServer().overworld();
                     for (var e : lv.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(eye, eye).inflate(70, 60, 70),
-                            e -> e instanceof CapitalGuard || e instanceof CapitalCourt || e instanceof CapitalWorker || e instanceof CapitalCleric))
+                            e -> e instanceof CapitalGuard || e instanceof CapitalCourt || e instanceof CapitalWorker || e instanceof CapitalCleric || e instanceof CapitalMage
+                                    || e instanceof com.mechanical.people.GuildMaster))
                         result.add("who " + v[0] + " " + e.getType().getDescriptionId() + " " + (e.getBlockX() - cx0) + " " + e.getBlockY() + " " + (e.getBlockZ() - cz0));
                 });
             }
@@ -486,11 +487,14 @@ public final class CapitalShots {
         if (only.contains("guild")) { // the Magic Guild on its hill: from the street, from the air, in its court
             int G = g.ground(-190, -200) + 6;
             double[][] v = {
-                    {-372, G + 8, 20, -470, G + 40, 8},
                     {-380, G + 90, 110, -470, G + 30, 8},
-                    {-446, G + 3, 30, -470, G + 22, 8},
-                    {-640, G + 60, -110, -470, G + 50, 8}};
-            String[] names = {"guild_street", "guild_air", "guild_court", "guild_far"};
+                    {-488, G + 4, 50, -500, G + 2, 50},
+                    {-428, G + 4, -12, -428, G + 2, -22},
+                    {-476, G + 36, 13, -465, G + 34, 8},
+                    {-412, G + 4, 8, -440, G + 3, 8},
+                    {-512, G + 4, 22, -512, G + 2, 12},
+                    {-440, G + 110, 40, -470, G + 142, 8}};
+            String[] names = {"guild_air", "guild_pyro", "guild_alchemy", "guild_master", "guild_gate", "guild_summon", "night_guild_spire"};
             for (int i = 0; i < v.length; i++)
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             return list;

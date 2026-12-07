@@ -50,6 +50,8 @@ final class CapitalMageGuild {
                 list.add(part("guild corner tower " + sx + " " + sz, tx - 16, tz - 16, tx + 16, tz + 16, m -> m.corner(tx, tz)));
             }
         list.add(part("guild great tower", CX - 22, CZ - 22, CX + 22, CZ + 22, CapitalMageGuild::great));
+        list.add(part("guild rooms", CX - H - 4, CZ - H - 4, CX + H + 4, CZ + H + 4, m -> new CapitalCastleRooms(m.c).guild(m.g, CX, CZ, H, D, T - 9)));
+        list.add(part("guild tower rooms", CX - 16, CZ - 16, CX + 16, CZ + 16, CapitalMageGuild::floors));
         return list;
     }
 
@@ -76,17 +78,9 @@ final class CapitalMageGuild {
         arcade(s, Direction.NORTH, -1);
         arcade(w, Direction.EAST, -1);
         arcade(e, Direction.WEST, in);
-        // the gate: a pointed way through the east range on the hill's axis, the great tower's door straight ahead
+        // the gate: a portal in each face of the east range on the hill's axis (its gate hall between them), the great tower's door straight ahead
         e.portal(Direction.EAST, in, 3, g + 8);
         e.portal(Direction.WEST, in, 3, g + 8);
-        for (int x = e.x0 + 1; x <= e.x1 - 1; x++)
-            for (int dz = -4; dz <= 4; dz++)
-                for (int y = g + 1; y <= g + 8; y++) {
-                    boolean open = Math.abs(dz) <= 3 && y <= g + 8 - Math.max(0, Math.abs(dz) - 1);
-                    c.set(x, y, CZ + dz, open ? AIR : CapitalCastle.trim());
-                }
-        for (int x = e.x0 + 3; x <= e.x1 - 3; x += 4) // lights down the way
-            for (int side = -1; side <= 1; side += 2) c.set(x, g + 4, CZ + side * 3, CapitalFurniture.of("lantern", Direction.NORTH, 0));
     }
 
     private CapitalCastle.Hall range(int x0, int z0, int x1, int z1, boolean alongX) {
@@ -144,10 +138,89 @@ final class CapitalMageGuild {
         }
         int top = g + STAGE_TOP[2];
         c.cone(CX, CZ, STAGE_R[2] + 1.7, top + 1, 3.6, false);
-        new CapitalCastleRooms(c).tower(CX, CZ, STAGE_R[2], g, top, 8, 8); // one stair through all three stages
+        new CapitalCastleRooms(c).tower(CX, CZ, STAGE_R[2], g, top, 8, 8, false); // one stair through all three stages; floors() fits the rooms
         for (Direction f : Direction.Plane.HORIZONTAL) { // the doors: the great one towards the gate, lesser ones to the court's other sides
             c.door(CX, CZ, STAGE_R[0], CX + f.getStepX() * 40, CZ + f.getStepZ() * 40, g + 1);
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the great tower's rooms
+
+    private static final String RACK = "arcane_scroll_rack*4", LAMP = "arcane_lamp:3", BANNER = "arcane_banner_stand:2";
+
+    /**
+     * The great tower's floors, from the door up: the entrance hall, the archive on three floors, the Guild Master's hall
+     * with the book of names, his study over it, the enchanters' and the diviners' halls, the staffs' treasury, and in the
+     * narrow top stage the star rooms and the observatory under the spire.
+     */
+    private void floors() {
+        ring(0, BANNER, LAMP, null);
+        for (int side = -1; side <= 1; side += 2) who(CX + 8, 0, CZ + side * 3, Direction.EAST, CapitalCastleFolk.mage(MageKind.WARDEN));
+        ring(8, RACK, LAMP, RACK);
+        who(CX + 5, 8, CZ + 1, Direction.EAST, CapitalCastleFolk.mage(MageKind.ARCHIVIST));
+        ring(16, "bookcase:2", "bookcase:2", "arcane_tome_stand");
+        who(CX - 5, 16, CZ - 1, Direction.WEST, CapitalCastleFolk.mage(MageKind.ARCHIVIST));
+        ring(24, "arcane_desk", RACK, "arcane_floating_books", LAMP);
+        for (int side = -1; side <= 1; side += 2) who(CX + side * 5, 24, CZ + side * 2, side < 0 ? Direction.WEST : Direction.EAST, CapitalCastleFolk.mage(MageKind.APPRENTICE));
+        // the Guild Master's hall: he stands before the book of names, the guild's circle behind him
+        ring(32, BANNER, LAMP, "arcane_staff_rack*2", LAMP, BANNER, "arcane_focus:2");
+        put(CX + 6, 32, CZ, "arcane_tome_stand", Direction.WEST, 0);
+        circle(CX - 6, 32, CZ, "arcane_rune_circle");
+        who(CX + 4, 32, CZ, Direction.EAST, CapitalCastleFolk.guildMaster());
+        // his study: books round the walls, his desk, the table of the guild's rites
+        ring(40, "bookcase:2", "bookcase:2", "arcane_desk", "bookcase:2", RACK, "arcane_orrery:2");
+        put(CX + 4, 40, CZ, "arcane_crystal_ball", Direction.WEST, 0);
+        ring(48, "arcane_wand_case", "arcane_tome_stand", LAMP, RACK);
+        circle(CX - 4, 48, CZ, "arcane_rune_circle");
+        put(CX + 4, 48, CZ, "arcane_focus:2", Direction.WEST, 0);
+        who(CX + 3, 48, CZ + 2, Direction.NORTH, CapitalCastleFolk.mage(MageKind.ENCHANTER));
+        ring(56, "arcane_crystal_ball", "arcane_mirror:2", "arcane_astrolabe", LAMP);
+        for (int side = -1; side <= 1; side += 2) who(CX + side * 4, 56, CZ - side, side < 0 ? Direction.WEST : Direction.EAST, CapitalCastleFolk.mage(MageKind.DIVINER));
+        ring(64, "arcane_staff_rack*2", "arcane_wand_case", "arcane_geode*2", "arcane_staff_rack*2", LAMP, "arcane_geode*2");
+        who(CX + 4, 64, CZ + 1, Direction.EAST, CapitalCastleFolk.mage(MageKind.WARDEN));
+        ring(72, "arcane_orrery:2", null, "arcane_astrolabe", null);
+        who(CX + 3, 72, CZ, Direction.EAST, CapitalCastleFolk.mage(MageKind.DIVINER));
+        ring(80, "arcane_floating_books", null, "arcane_desk", null, "arcane_crystal_ball", null);
+        ring(88, "arcane_focus:2", null, null); // the tower's heart: four great crystals alight
+        ring(96, "telescope", null, "arcane_orrery:2", null, "telescope", null); // the observatory
+        who(CX - 3, 96, CZ, Direction.WEST, CapitalCastleFolk.mage(MageKind.DIVINER));
+    }
+
+    /** The stage's radius at dy over the hill's floor. */
+    private static double radius(int dy) {
+        return STAGE_R[dy < STAGE_TOP[0] ? 0 : dy < STAGE_TOP[1] ? 1 : 2];
+    }
+
+    /** Twelve places round the wall of the floor at dy, taken in turn from specs (null: left clear); each piece looks to the middle. */
+    private void ring(int dy, String... specs) {
+        double ri = radius(dy) - 2.9;
+        for (int k = 0; k < 12; k++) {
+            String spec = specs[k % specs.length];
+            if (spec == null) continue;
+            double a = k * Math.PI / 6 + Math.PI / 12;
+            int x = CX + (int) Math.round(Math.cos(a) * ri), z = CZ + (int) Math.round(Math.sin(a) * ri);
+            put(x, dy, z, spec, CapitalCastle.out(x, z, CX, CZ).getOpposite(), k / specs.length);
+        }
+    }
+
+    /** A piece by its spec (CapitalCastleRooms' item) on the floor at dy. */
+    private void put(int x, int dy, int z, String spec, Direction f, int idx) {
+        int i = spec.indexOf(':'), y = g + dy + 1;
+        if (i >= 0) {
+            for (int k = 0; k < spec.charAt(i + 1) - '0'; k++) c.set(x, y + k, z, CapitalFurniture.of(spec.substring(0, i), f, k));
+            return;
+        }
+        i = Math.max(spec.indexOf('*'), spec.indexOf('#'));
+        c.set(x, y, z, i < 0 ? CapitalFurniture.of(spec, f, 0) : CapitalFurniture.of(spec.substring(0, i), f, spec.charAt(i) == '#' ? spec.charAt(i + 1) - '0' : idx % (spec.charAt(i + 1) - '0')));
+    }
+
+    /** A circle on the floor at dy, its middle at the north-west corner of (x, z). */
+    private void circle(int x, int dy, int z, String name) {
+        for (int i = 0; i <= 1; i++) for (int j = 0; j <= 1; j++) c.set(x - 1 + i, g + dy + 1, z - 1 + j, CapitalFurniture.of(name, Direction.NORTH, i + 2 * j));
+    }
+
+    private void who(int x, int dy, int z, Direction f, CapitalCastleFolk.Who who) {
+        CapitalCastleFolk.set(c.w, x, g + dy + 1, z, f, who);
     }
 
     /** One stage of the great tower from y0 up to top (a floor), its floors every eighth over the hill's. */
@@ -172,6 +245,15 @@ final class CapitalMageGuild {
                     }
                     for (int y = Math.max(y0, g) + 16; y < top - 4; y += 16) c.set(x, y, z, CapitalCastle.step(o.getOpposite(), true)); // a ledge every other floor
                     c.set(x, top, z, CapitalCastle.step(o.getOpposite(), true)); // the corbel course under the skirt
+                }
+            }
+        BlockState crystal = CapitalBlocks.ARCANE_CRYSTAL.get().defaultBlockState();
+        for (int y = Math.max(y0, g) + 3; y < top - 4; y += 8) // crystal set in the wall on the four diagonals of every floor: it lights the room within and the tower by night
+            for (int k = 0; k < 4; k++) {
+                double a = Math.PI / 4 + k * Math.PI / 2;
+                for (double rr = r - 1.6; rr <= r - 0.2; rr += 0.7) {
+                    int x = CX + (int) Math.round(Math.cos(a) * rr), z = CZ + (int) Math.round(Math.sin(a) * rr);
+                    for (int yy = y; yy <= y + 2; yy++) c.set(x, yy, z, crystal);
                 }
             }
         for (int y = Math.max(y0, g) + 3, k = 0; y < top - 4; y += 8, k++) // lit slits, a floor's four a little round from the last floor's

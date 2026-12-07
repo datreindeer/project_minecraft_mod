@@ -156,7 +156,8 @@ final class CapitalCastle {
     /** A gilded finial: a ball of gold on the point, a rod over it, and on the great spires a pennant. */
     void finial(int x, int y, int z, boolean flag) {
         set(x, y, z, LOOK.get().finial.defaultBlockState());
-        set(x, y + 1, z, Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
+        if (LOOK.get().finial instanceof CapitalBlocks.CrystalBlock) set(x, y + 1, z, LOOK.get().finial.defaultBlockState()); // the guild's points are crystal, two high
+        else set(x, y + 1, z, Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
         if (flag) w.flag(x, y + 1, z);
     }
 

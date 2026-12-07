@@ -157,7 +157,24 @@ public final class CapitalBlocks {
     public static final DeferredBlock<StairBlock> ARCANE_TILE_STAIRS = block("arcane_tile_stairs",
             p -> new StairBlock(ARCANE_TILE.get().defaultBlockState(), p), arcaneTile());
     /** A full, opaque block of glowing violet crystal. */
-    public static final DeferredBlock<Block> ARCANE_CRYSTAL = block("arcane_crystal", Block::new,
+    /** The guild's crystal: motes circle it, and now and then a spark climbs from it that is seen from afar (the great tower's point). */
+    public static class CrystalBlock extends Block {
+        public CrystalBlock(Properties p) {
+            super(p);
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (random.nextInt(2) == 0)
+                level.addParticle(com.mechanical.people.StoneWatchers.orbit(0xC078FF), pos.getX() + 0.5, pos.getY() + 0.2 + random.nextDouble() * 0.8, pos.getZ() + 0.5,
+                        0.75 + random.nextDouble() * 0.5, 0.01 + random.nextDouble() * 0.02, random.nextDouble() * Math.PI * 2);
+            if (random.nextInt(6) == 0 && level.getBlockState(pos.above()).isAir())
+                level.addAlwaysVisibleParticle(net.minecraft.core.particles.ParticleTypes.END_ROD, true, pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.8, pos.getY() + 1.1,
+                        pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.8, (random.nextDouble() - 0.5) * 0.02, 0.05 + random.nextDouble() * 0.05, (random.nextDouble() - 0.5) * 0.02);
+        }
+    }
+
+    public static final DeferredBlock<CrystalBlock> ARCANE_CRYSTAL = block("arcane_crystal", CrystalBlock::new,
             () -> Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F).sound(SoundType.GLASS).lightLevel(s -> 15));
 
     // ---------------------------------------------------------------- the houses (draw_capital_houses.py, gen_capital_houses.py)
