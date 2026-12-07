@@ -376,13 +376,13 @@ def b_librarian(m, g):
         box(m, "tool_l", "books", -w / 2, y - 1.0, -2.0, w, 1.75, 4.0, key=f"armful{i}")
     box(m, "tool_r", "books", -1.0, -4.0, -2.0, 2.0, 5.0, 4.0, key="held_book")
     W.site(m)
-    ub(m, "dwood", -10, 0, -14, 1.5, 28, 5, "side_a")
-    ub(m, "dwood", 8.5, 0, -14, 1.5, 28, 5, "side_b")
-    ub(m, "dwood", -8.5, 0, -14, 17, 28, 0.75, "back")
+    ub(m, "dwood", -15.5, 0, -12, 5, 28, 1.5, "side_a")
+    ub(m, "dwood", -15.5, 0, 6.5, 5, 28, 1.5, "side_b")
+    ub(m, "dwood", -15.5, 0, -10.5, 0.75, 28, 17, "back")
     for k, base in enumerate((1.0, 9.0, 17.0, 25.0)):
-        ub(m, "plank", -8.5, base - 1.0, -13.5, 17, 1.0, 4.5, f"shelf{k}")
-    for k, (base, x, w) in enumerate(((1.0, -8.5, 13), (9.0, -5.0, 13), (17.0, -8.5, 9), (17.0, 4.0, 4))):
-        ub(m, "books", x, base, -13.0, w, 6.0 - (k % 2), 3.5, f"row{k}")
+        ub(m, "plank", -15.0, base - 1.0, -10.5, 4.5, 1.0, 17, f"shelf{k}")
+    for k, (base, z, d) in enumerate(((1.0, -10.5, 13), (9.0, -7.0, 13), (17.0, -10.5, 9), (17.0, 2.0, 4))):
+        ub(m, "books", -14.5, base, z, 3.5, 6.0 - (k % 2), d, f"row{k}")
 
 
 LB = (4.5, -4.5, -5.5)
@@ -390,9 +390,9 @@ role("librarian", "library", "Librarian", pals(("cream", "charcoal", "plum", "pl
                                                ("oat", "charcoal", "brown", "dbrown", "tan"), ("cream", "slate", "moss", "moss", "oat")), b_librarian,
      hands((-5.5, -3.0, -3.0), LB, tr=(0.0, 0), tl=(0.0, 0)),
      [F(14, **hands((1.0, -4.0, -6.0), LB, tr=(0.0, 0), tl=(0.0, 0), hx=0.4)),
-      F(14, **hands((-3.5, -12.0, -8.5), LB, tr=(0.0, 0), tl=(0.0, 0), hx=-0.15)),
-      F(18, **hands((-3.0, -15.5, -8.5), LB, tr=(0.0, 0), tl=(0.0, 0), hx=-0.45, lean=-0.06)),
-      F(14, **hands((-4.5, -10.0, -7.0), LB, tr=(0.0, 0), tl=(0.0, 0), hx=-0.1, hy=-0.3))],
+      F(14, **hands((-9.5, -11.0, -3.0), LB, tr=(0.0, 0), tl=(0.0, 0), hx=-0.05, hy=0.5)),
+      F(18, **hands((-9.0, -15.0, -3.0), LB, tr=(0.0, 0), tl=(0.0, 0), hx=-0.2, hy=0.55, lean=-0.04)),
+      F(14, **hands((-8.0, -8.0, -4.0), LB, tr=(0.0, 0), tl=(0.0, 0), hx=0.0, hy=0.25))],
      ("Quietly, please. The Capital is closed, and the books are glad of the silence.", "Shelf by hand, find by memory. No one else knows where the old maps sleep."),
      carry=hands((-5.5, -3.0, -3.0), LB, tr=(0.0, 0), tl=(0.0, 0)), tool_r="up", tool_l="up", idle="look", free="r", glasses=True, cuffs=True)
 
@@ -476,18 +476,22 @@ def b_gladiator(m, g):
     box(m, "tool_l", "iron", -1.25, -1.25, -2.75, 2.5, 2.5, 0.75, key="boss")
 
 
-GL = hands((-6.5, -4.0, -3.0), (6.0, -4.0, -4.0), tr=(1.9, 0), tl=(0.0, 0))
-ON = dict(lh=(5.0, -7.5, -6.5), tl=(0.0, 0), legs=(-0.28, 0.28), dy=0.4)
+GL = hands((-6.5, -4.0, -3.0), (7.8, -3.5, -2.5), tr=(1.9, 0), tl=(0.0, 0))
+ON = dict(lh=(6.5, -4.5, -6.0), pl=(0.2, 1.0, 0.4), tl=(0.0, 0), legs=(-0.28, 0.28), dy=0.4)
 role("gladiator", "arena", "Champion", pals(("tan", "dbrown", None, "rust", "leather"), ("oat", "charcoal", None, "crimson", "leather"),
                                             ("bark", "brown", None, "navy", "leather"), ("grey", "dbrown", None, "moss", "leather")), b_gladiator, GL,
      [F(18, **dict(ON, rh=(-6.0, -9.0, -4.0), tr=(0.4, 0), hx=0.05)), F(9, **dict(ON, rh=(-6.0, -15.0, 0.0), tr=(-0.8, 0), yaw=0.35, lean=-0.05)),
       F(4, **dict(ON, rh=(-2.0, -8.0, -9.0), tr=(1.7, 0), yaw=-0.3, lean=0.22)), F(10, **dict(ON, rh=(-2.0, -6.0, -8.0), tr=(1.9, 0), yaw=-0.25, lean=0.18)),
-      F(10, **dict(ON, rh=(-6.0, -7.0, -3.0), lh=(0.5, -10.0, -7.5), tr=(0.6, 0), lean=0.1)),
+      F(10, **dict(ON, rh=(-6.0, -7.0, -3.0), lh=(6.0, -6.5, -6.5), tr=(0.6, 0), lean=0.1)),
       F(5, **dict(ON, rh=(-4.0, -8.5, -9.0), tr=(1.6, 0), yaw=-0.2, lean=0.2))],
      ("Wooden blade for practice. The other one comes out when the crowd pays.", "Seventeen bouts, two broken ribs. Come watch when the arena opens."),
-     brk=breaks((50, dict(GL, legs=(0.1, -0.1))), (16, hands((-5.0, -15.0, -1.0), (6.0, -4.0, -4.0), tr=(-1.2, 0), tl=(0.0, 0), hx=-0.1)),
-                (30, hands((-5.0, -15.0, -1.0), (6.0, -4.0, -4.0), tr=(-1.2, 0), tl=(0.0, 0), hy=0.4)), (40, dict(GL, hy=-0.4))),
-     carry=GL, tool_r="up", tool_l="up", free=None, sleeveless=True, rolled=True, skirted=False, hat_always=True)
+     brk=breaks((50, dict(GL, legs=(0.1, -0.1))), (16, hands((-5.0, -15.0, -1.0), (7.8, -3.5, -2.5), tr=(-1.2, 0), tl=(0.0, 0), hx=-0.1)),
+                (30, hands((-5.0, -15.0, -1.0), (7.8, -3.5, -2.5), tr=(-1.2, 0), tl=(0.0, 0), hy=0.4)), (40, dict(GL, hy=-0.4))),
+     carry=GL, tool_r="up", tool_l="arm", free=None, sleeveless=True, rolled=True, skirted=False, hat_always=True)
+# the shield rides the forearm, the wrist turned back so it stands upright ('up' tools tip flat on a sideways elbow)
+for f_ in ROLES[-1].work + ROLES[-1].brk + [ROLES[-1].rest, ROLES[-1].carry]:
+    Rf_ = W.solve_arm(0, 1, f_["lh"], f_.get("pl"))[2]
+    f_["wl"] = -math.asin(max(-1.0, min(1.0, Rf_[2][1]))) - f_.get("lean", 0.0)
 
 
 def b_announcer(m, g):
@@ -585,11 +589,9 @@ def b_prisoner(m, g):
     box(m, "body", "rope", -BODY[g]["bw"] / 2 - 0.25, -2.0, -2.25, BODY[g]["bw"] + 0.5, 1.0, 4.5, key="rope_belt")
     W.site(m)
     # shortcut: the bars are part of the person's prop until the prison is built with real iron bars
-    for i, x in enumerate((-10.0, -7.0, -4.5, 3.5, 6.0, 9.0)):
+    for i, x in enumerate((-10.0, -4.5, 3.5, 9.0)):
         ub(m, "iron", x, 0, -9.5, 1.0, 30.0, 1.0, f"bar{i}")
-    for i, x in enumerate((-1.5, 0.5)):
-        ub(m, "iron", x, 0, -9.5, 1.0, 30.0, 1.0, f"mid{i}")
-    for k, base in enumerate((0.0, 10.0, 29.0)):
+    for k, base in enumerate((0.0, 6.0, 29.0)):
         ub(m, "iron", -10.5, base, -9.75, 21.0, 1.0, 1.5, f"rail{k}")
     ub(m, "straw", -6, 0, -3, 12, 0.5, 10, "straw")
     ub(m, "bowl", 6, 0, -5, 3, 2, 3, "dish")
@@ -617,7 +619,10 @@ def b_drillsergeant(m, g):
     robe(m, g, 4.0)
     z = -3.5 if g else -2.75
     box(m, "body", "iron", -B["bw"] / 2, -B["bh"] + 1.0, z, B["bw"], 6.5, 0.75, key="breastplate")
-    box(m, "body", "steel", -0.5, -B["bh"] + 1.5, z - 0.5, 1.0, 5.5, 0.5, key="ridge")
+    box(m, "body", "iron", -3.0, -B["bh"] + 1.75, z - 0.5, 6.0, 3.5, 0.5, key="bp_swell")
+    box(m, "body", "steel", -0.5, -B["bh"] + 2.0, z - 1.0, 1.0, 4.0, 0.5, key="ridge")
+    box(m, "body", "iron", -B["bw"] / 2 + 0.25, -B["bh"] + 7.5, z - 0.5, B["bw"] - 0.5, 1.5, 1.0, key="bp_lame_a")
+    box(m, "body", "iron", -B["bw"] / 2 + 0.5, -B["bh"] + 9.0, z - 0.25, B["bw"] - 1.0, 1.0, 0.75, key="bp_lame_b")
     box(m, "body", "iron", -2.5, -B["bh"] - 0.25, z - 0.25, 5.0, 1.5, 0.75, key="gorget")
     for nm in ("right", "left"):
         box(m, f"{nm}_arm", "leather", -2.5, -2.5, -2.5, 5.0, 2.0, 5.0, key=f"{nm}_shoulder")
@@ -759,9 +764,9 @@ def row(y, z, pitch, d=5.5, **kw):
 CL = (3.5, -7.0, -7.0)
 role("ferryman", "quay", "Ferryman", pals(("oat", "brown", "bark", "sand", "dbrown"), ("sky", "dbrown", "leather", "sand", "navy"),
                                           ("grey", "charcoal", "bark", "sand", "tan"), ("tan", "navy", "leather", "sand", "brown")), b_ferryman,
-     dict(task=0, **row(-6.0, -5.0, 0.35)),
-     [F(18, task=0, **row(-7.0, -8.0, 0.75, lean=0.3, hx=0.1, legs=ST)), F(12, task=0, **row(-5.0, -6.0, 0.4, lean=0.12, dy=0.3, legs=ST)),
-      F(18, task=0, **row(-6.0, -3.0, 0.05, lean=-0.18, hx=-0.1, legs=ST)), F(10, task=0, **row(-9.0, -5.5, 0.45, lean=0.05, legs=ST)),
+     dict(task=0, **row(-4.0, -6.0, 0.35)),
+     [F(18, task=0, **row(-5.0, -8.5, 0.75, lean=0.3, hx=0.1, legs=ST)), F(12, task=0, **row(-3.0, -7.0, 0.4, lean=0.12, dy=0.3, legs=ST)),
+      F(18, task=0, **row(-4.0, -5.0, 0.05, lean=-0.18, hx=-0.1, legs=ST)), F(10, task=0, **row(-6.5, -6.5, 0.45, lean=0.05, legs=ST)),
       # coiling the line: the right hand loops it round the coil in the left
       F(8, task=1, **hands((-6.0, -6.0, -6.0), CL, hx=0.35)), F(8, task=1, **hands((0.0, -11.0, -7.0), CL, hx=0.3)),
       F(8, task=1, **hands((2.5, -7.0, -9.0), CL, hx=0.4)), F(8, task=1, **hands((-1.0, -4.0, -7.5), CL, hx=0.4))],
@@ -970,6 +975,9 @@ def b_fence(m, g):
     B = BODY[g]
     apron(m, g, drop=3.0, top=4.0, strap=False)
     box(m, "head", "hat2", -4.5, -8.75, -4.5, 9, 2.5, 9, key="fence_scarf")
+    box(m, "head", "hat2", -3.5, -9.75, -3.0, 7, 1.0, 7, key="fence_dome")
+    box(m, "head", "hat2", -4.75, -7.0, -4.75, 9.5, 1.0, 9.5, key="fence_fold")
+    box(m, "head", "hat2", -1.0, -6.0, 4.5, 2.0, 4.0, 1.0, key="fence_tail")
     for k, (x, y) in enumerate(((-4.0, -4.0), (-1.5, -3.0), (2.0, -4.0))):
         box(m, "body", "leather", x, y, -3.5 if g else -3.0, 2.0, 3.0, 1.0, key=f"pouch{k}")
     box(m, "tool_r", "coin", -1.0, -3.0, -1.0, 2.0, 1.5, 2.0, key="cup_bowl")
@@ -1166,8 +1174,8 @@ def new_model(name):
     return m
 
 
-def prepare():
-    java = re.findall(r'[A-Z_]+\("(\w+)"', (W.ROOT / "src/main/java/com/mechanical/capital/TownRole.java").read_text())
+def prepare(enum_file="TownRole.java"):
+    java = re.findall(r'[A-Z_]+\("(\w+)"', (W.ROOT / "src/main/java/com/mechanical/capital" / enum_file).read_text())
     assert java == [r.id for r in ROLES], (java, [r.id for r in ROLES])
     W.JOB_INDEX = {r.id: i for i, r in enumerate(ROLES)}
     W.MODELS.clear()
@@ -1192,14 +1200,14 @@ def prepare():
             W.ALL[g][r.id] = solved
 
 
-def write_poses():
+def write_poses(cls="CapitalPlacesPoses", script="scripts/gen_capital_places.py"):
     out = [f"""package com.mechanical.client.capital;
 
 /**
- * GENERATED by scripts/gen_capital_places.py. Do not edit. FRAMES[gender][role][mode][frame][field], laid out as CapitalWorkerPoses'
+ * GENERATED by {script}. Do not edit. FRAMES[gender][role][mode][frame][field], laid out as CapitalWorkerPoses'
  * (mode 0 break, 1 on the move, 2 work loop). Seated frames have a hip angle past -1.2 (CapitalPlacesModel).
  */
-final class CapitalPlacesPoses {{
+final class {cls} {{
     static final String[] ROLES = {{{", ".join(f'"{r.id}"' for r in ROLES)}}};
     static final float[][][][][] FRAMES = {{"""]
     for g in (0, 1):
@@ -1208,7 +1216,7 @@ final class CapitalPlacesPoses {{
             modes = ['"' + ";".join(",".join(f"{v:.3f}" for v in fr) for fr in W.ALL[g][r.id][md]) + '"' for md in (0, 1, 2)]
             out.append(f"            role( // {r.id}\n                " + ",\n                ".join(modes) + "),")
         out.append("        },")
-    out.append("""    };
+    tail = """    };
 
     private static float[][][] role(String... modes) {
         float[][][] out = new float[modes.length][][];
@@ -1226,8 +1234,9 @@ final class CapitalPlacesPoses {{
 
     private CapitalPlacesPoses() {}
 }
-""")
-    (W.JAVA / "CapitalPlacesPoses.java").write_text("\n".join(out), encoding="utf-8")
+"""
+    out.append(tail.replace("CapitalPlacesPoses", cls))
+    (W.JAVA / f"{cls}.java").write_text("\n".join(out), encoding="utf-8")
 
 
 def write_lang():
@@ -1287,7 +1296,7 @@ def write_all():
 # ------------------------------------------------------------------------------------------------ previews
 
 BG = (46, 40, 40)
-VIEW = {"librarian": 2.3, "prisoner": 1.15}
+VIEW = {"prisoner": 0.35}
 
 
 def render(r, g, n, mode, t, yaw=0.7, cell=(240, 320)):

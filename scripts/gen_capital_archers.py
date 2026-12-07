@@ -223,6 +223,8 @@ def hood(m, g):
     box(m, "head", "hat", -4.75, -8.0, -1.0, 1.0, 8.0, 4.5, "hood_r")
     box(m, "head", "hat", 3.75, -8.0, -1.0, 1.0, 8.0, 4.5, "hood_l")
     box(m, "head", "hat2", -4.75, -9.25, -4.5, 9.5, 1.5, 1.0, "hood_lip")
+    box(m, "head", "hat", -3.75, -10.25, -2.5, 7.5, 1.0, 7.0, "hood_crown")
+    box(m, "head", "hat", -2.0, -8.5, 4.75, 4.0, 5.0, 1.5, "hood_point")
     box(m, "body", "hat", -5.0, -bh - 0.25, -2.75, 10.0, 2.5, 6.0, "hood_mantle")
 
 
@@ -334,9 +336,9 @@ def b_bowyer(m, g):
     W.apron(m, g, drop=5.0, top=2.5)
     W.hat_bandana(m)
     # a drawknife: held at both ends, the blade across
-    box(m, "tool_r", "steel", 1.0, -0.25, -0.5, 5.0, 0.5, 1.5, "knife_blade")
+    box(m, "tool_r", "steel", 1.0, -0.25, -0.5, 7.0, 1.0, 1.5, "knife_blade")
     box(m, "tool_r", "dwood", -1.0, -0.75, -0.75, 2.0, 1.5, 1.5, "knife_grip_r")
-    box(m, "tool_r", "dwood", 6.0, -0.75, -0.75, 2.0, 1.5, 1.5, "knife_grip_l")
+    box(m, "tool_r", "dwood", 8.0, -0.75, -0.75, 2.0, 1.5, 1.5, "knife_grip_l")
     # the shaving bench: the stave runs away from the bowyer, clamped on two posts
     W.site(m)
     W.ub(m, "plank", -3.0, 8.0, -22.0, 6.0, 1.5, 17.0, "beam")
@@ -477,8 +479,8 @@ TRIG, FORE = (0.0, 2.0, 0.5), (0.5, 1.8, -5.0)
 
 
 def crossbow_cycle():
-    ground = dict(origin=(0.0, -1.0, -7.5), rx=1.45, ry=0.0)
-    span_at = lambda z: ((-2.2, -0.5, z), (2.2, -0.5, z))
+    ground = dict(origin=(0.0, -2.5, -8.5), rx=1.4, ry=0.0)
+    span_at = lambda z: ((-3.2, -0.5, z), (3.2, -0.5, z))
     rz, lz = XBOW["rest_z"], XBOW["latch_z"]
     r0, l0 = span_at(rz)
     r1, l1 = span_at(lz)
@@ -487,8 +489,8 @@ def crossbow_cycle():
     legs = (0.25, -0.2)
     down = dict(hx=0.25, legs=legs, pr=(-1, 0.3, 0.2), pl=(1, 0.3, 0.2))
     return [
-        F(14, **xb(**ground, rh_at=r0, lh_at=l0, lean=0.95, dy=3.8, **down)),                      # stirrup down, take the string
-        F(16, **xb(**ground, rh_at=r1, lh_at=l1, lean=0.5, dy=1.0, latch=1, **down)),              # heave it to the nut
+        F(14, **xb(**ground, rh_at=r0, lh_at=l0, lean=0.6, dy=2.6, **down)),                      # stirrup down, take the string
+        F(16, **xb(**ground, rh_at=r1, lh_at=l1, lean=0.22, dy=0.6, latch=1, **down)),              # heave it to the nut
         F(14, **xb(**chest, rh_at=TRIG, lh_at=FORE, latch=1)),
         F(10, **xb(**chest, rh_at=("body", (-6.8, -2.0, -0.5)), lh_at=FORE, latch=1, hy=-0.4, hx=0.2)),  # a bolt from the case
         F(14, **xb(**chest, rh_at=(0.0, -1.2, -2.0), lh_at=FORE, latch=1, arrow=2, hx=0.35)),      # laid in the groove
@@ -556,24 +558,24 @@ def k_instructor():
 
 def k_fletcher():
     rest = P((-5.5, -3.5, -4.0), (5.0, -4.0, -6.0))
-    base = P((-2.0, -4.5, -8.5), (4.5, -4.5, -8.5), tl=(0.0, math.pi), tr=(0.3, 0), lean=0.16, hx=0.42, pr=(-1, 0.8, 0.2))
+    base = P((-2.8, -5.5, -8.5), (5.0, -5.5, -8.5), tl=(0.0, math.pi), tr=(0.3, 0), lean=0.16, hx=0.42, pr=(-1, 0.8, 0.2))
     return dict(rest=dict(rest, tl=(0.0, math.pi)), work=[
-        F(14, **base), F(12, **dict(base, rh=(-4.5, -4.5, -8.5))),         # lays the feather along the shaft
-        F(8, **dict(base, rh=(-4.5, -5.5, -8.0), tr=(0.7, 0))),
-        F(14, **dict(base, rh=(-2.0, -4.5, -8.5))),
-        F(16, **dict(base, rh=(-3.0, -4.2, -8.5), hx=0.5)),
+        F(14, **base), F(12, **dict(base, rh=(-5.2, -5.5, -8.5))),         # lays the feather along the shaft
+        F(8, **dict(base, rh=(-5.2, -6.5, -8.0), tr=(0.7, 0))),
+        F(14, **dict(base, rh=(-2.8, -5.5, -8.5))),
+        F(16, **dict(base, rh=(-3.8, -5.2, -8.5), hx=0.5)),
         F(20, **dict(base, lh=(4.0, -9.0, -8.0), rh=(-5.0, -3.0, -7.0), lean=0.02, hx=0.15)),  # holds it up to judge the line
         F(14, **base),
     ])
 
 
 def k_bowyer():
-    knife = lambda z, **kw: P((-3.5, -3.0, z), (3.5, -3.0, z), tr=(0, 0), pr=(-1, 0.4, 0.6), pl=(1, 0.4, 0.6), **kw)
+    knife = lambda z, **kw: P((-4.5, -4.2, z), (4.5, -4.2, z), tr=(0, 0), pr=(-1, 0.4, 0.6), pl=(1, 0.4, 0.6), **kw)
     legs = (0.22, -0.18)
     return dict(rest=P((-6.0, -2.5, -2.0), (6.0, -2.5, -2.0)), work=[
         F(8, **knife(-9.5, lean=0.38, hx=0.4, legs=legs)),
         F(14, **knife(-6.0, lean=0.12, hx=0.4, dy=0.3, legs=legs)),     # a long shaving, pulled with the back
-        F(8, **P((-3.5, -4.5, -8.0), (3.5, -4.5, -8.0), tr=(0, 0), lean=0.22, hx=0.4, legs=legs)),
+        F(8, **P((-4.5, -5.5, -8.0), (4.5, -5.5, -8.0), tr=(0, 0), lean=0.22, hx=0.4, legs=legs)),
         F(8, **knife(-9.5, lean=0.38, hx=0.4, legs=legs)),
         F(14, **knife(-6.0, lean=0.12, hx=0.4, dy=0.3, legs=legs)),
         F(16, **P((-5.0, -4.0, -5.0), (2.0, -2.0, -10.0), lean=0.4, hx=0.55, legs=legs)),  # thumbs the belly of the stave
@@ -594,12 +596,12 @@ def k_keeper():
 
 
 def k_falconer():
-    out, near, high = (10.8, -5.0, -4.5), (2.5, -5.0, -8.0), (12.0, -9.5, -4.0)
+    out, near, high = (10.8, -5.0, -4.5), (5.0, -1.0, -7.5), (12.0, -9.5, -4.0)
     rest = P((-6.4, -2.0, -1.0), out)
-    stroke = lambda y, **kw: P((0.4, y, -8.4), near, hy=0.15, hx=0.25, **kw)
+    stroke = lambda y, **kw: P((2.6, y, -7.9), near, hy=0.15, hx=0.25, **kw)
     return dict(rest=rest, work=[
         F(36, **dict(rest, hy=0.7, hx=0.05)),
-        F(14, **stroke(-9.5)), F(12, **stroke(-6.5)), F(14, **stroke(-9.5)), F(12, **stroke(-6.5)),   # strokes the breast
+        F(14, **stroke(-6.0)), F(12, **stroke(-3.0)), F(14, **stroke(-6.0)), F(12, **stroke(-3.0)),   # strokes the breast
         F(14, **dict(rest, hy=0.6, hx=0.0)),
         F(10, **dict(rest, lh=high, hy=0.7, hx=-0.25, flap=1)),                                        # lifts the glove: she rouses
         F(24, **dict(rest, lh=high, hy=0.7, hx=-0.25, flap=1)),
@@ -617,7 +619,7 @@ class Kind(W.Job):
 KINDS = [
     Kind("guildmaster", "Guildmaster", GUILD, b_guildmaster, k_guildmaster, shirt_style="jerkin", gloves=True, hat_always=True, cuffs=True),
     Kind("longbow", "Longbow Archer", GUILD, b_longbow, k_longbow, tool_r="up", shirt_style="jerkin", gloves=True),
-    Kind("crossbow", "Crossbow Marksman", GUILD, b_crossbow, k_crossbow, shirt_style="jerkin", gloves=True),
+    Kind("crossbow", "Crossbow Marksman", GUILD, b_crossbow, k_crossbow, shirt_style="jerkin"),
     Kind("hunter", "Hunter", GUILD, b_hunter, k_hunter, tool_r="up", shirt_style="vest", gloves=True, hat_always=True, patches=True),
     Kind("instructor", "Range Instructor", GUILD, b_instructor, k_instructor, tool_r="up", shirt_style="jerkin", cuffs=True),
     Kind("fletcher", "Fletcher", CRAFT, b_fletcher, k_fletcher, tool_r="up", tool_l="up", rolled=True, apron_pocket=True),
@@ -713,7 +715,10 @@ def prepare():
 
 def paint_skin(kind, g, n):
     m, uv = MODELS[(kind.id, g)]
-    m.painter = make_painter(variant(kind, g, n))
+    S = variant(kind, g, n)
+    if kind.id != "target":
+        S.covered = W.covered(m, S)
+    m.painter = make_painter(S)
     return paint(m.parts, uv, m.size, K)
 
 

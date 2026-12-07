@@ -233,6 +233,11 @@ def hair_px(q, L, base=0.7):
         v -= 0.16 if h(i, j // 6, 7) < 0.15 else 0.0   # a dark gap
         if q.face == "bottom":
             v -= 0.25
+        else:
+            if fh >= 6:
+                v += 0.18 * math.exp(-((j - fh * 0.22 - (i % 3 == 1)) / 1.6) ** 2)  # a sheen band, broken by strands
+            if fw >= 6 and i in (0, fw - 1):
+                v -= 0.14
     if L["grey"] and (i * 3 + (j // 3) * 5) % 10 < L["grey"] * 10:
         return at(L["hair2"], v)
     return at(L["hair"], v)
@@ -250,13 +255,13 @@ def hair_m(L, base=0.62):
 
 
 EXPR = {  # per kind: the face's expression (see face_front)
-    "king": dict(mouth="smile", mw=4, lip=(150, 92, 84), faint=True, brow="arch", thick=True, crow=True, fore=True),
+    "king": dict(mouth="smile", mw=6, lip=(138, 76, 70), faint=True, brow="arch", crow=True),
     "queen": dict(mouth="smile", mw=6, lip=(190, 78, 88), hl=True, brow="arch", blush=0.45, dimple=True),
-    "prince": dict(mouth="smirk", mw=6, lip=(168, 92, 92), brow="arch", up_r=1, blush=0.1),
+    "prince": dict(mouth="smile", mw=6, lip=(156, 76, 76), hl=True, brow="arch", blush=0.15),
     "princess": dict(mouth="grin", mw=6, lip=(206, 84, 100), brow="arch", blush=0.9, gap=3, dimple=True),
-    "steward": dict(mouth="smile", mw=4, lip=(140, 88, 80), faint=True, brow="level", thick=True, up_l=1, crow=True, fore=True),
-    "maid": dict(mouth="smile", mw=4, lip=(184, 92, 96), hl=True, brow="arch", up_l=1, up_r=1, blush=0.4),
-    "footman": dict(mouth="level", mw=4, lip=(160, 92, 88), brow="level"),
+    "steward": dict(mouth="smile", mw=6, lip=(134, 74, 68), faint=True, brow="level", crow=True),
+    "maid": dict(mouth="smile", mw=6, lip=(174, 78, 84), hl=True, brow="level", blush=0.4),
+    "footman": dict(mouth="smile", mw=6, lip=(146, 78, 76), faint=True, brow="level"),
     "page": dict(mouth="grin", mw=6, lip=(190, 80, 80), brow="arch", up_l=1, freckles=True, blush=0.35, gap=2),
 }
 CURK = ["king"]
@@ -270,14 +275,14 @@ def face_front(q, L, ex):
 
     def sk(d=0.0):
         return at(SK, t + d)
-    fr = L["fringe"] + (L["ragged"] if i % 3 == 0 else 0)
+    fr = L["fringe"] + (L["ragged"] if i % 3 == 0 else 0) + ((i > 8) + (i > 11) if L.get("sweep") else 0)
     if j < fr or (i in (0, 1, 14, 15) and j < L["sb"]):
         return hair_px(q, L, 0.72 - 0.04 * j)
     child = L.get("child")
     side = 0 if i <= 7 else 1
     k = i - 3 if i <= 7 else 12 - i  # 0 outer corner .. 3 inner corner of an eye or brow
     in_eye = 3 <= i <= 6 or 9 <= i <= 12
-    brow_c = at(L["hair"], 0.5 if L.get("lash") else 0.28)
+    brow_c = lerp(sk(), at(L["hair"], 0.3), 0.72)  # blended into the skin: heavy brows read stern
     # brows: level or arched (the middle higher, never the inner end), one may sit a row higher
     up = ex.get("up_l" if side == 0 else "up_r", 0)
     r = 5 - up
@@ -291,7 +296,7 @@ def face_front(q, L, ex):
             return brow_c if (j == rows[k][0] or not ex.get("thick")) else at(L["hair"], 0.4)
     # the upper lid, level; a lash wing for the women
     if in_eye and j == 7:
-        return at(L["hair"], 0.3) if L.get("lash") else sk(-0.45)
+        return at(L["hair"], 0.2) if L.get("lash") else lerp(sk(), (40, 24, 22), 0.48)
     if L.get("lash") and j == 7 and i in (2, 13):
         return at(L["hair"], 0.2)
     # eyes: white, iris with a highlight, pupil, white; a lower lid; children's eyes are two rows tall
@@ -306,9 +311,11 @@ def face_front(q, L, ex):
     if in_eye and j == 9:
         if child:
             return (236, 236, 242) if k == 0 else shade_iris(L["iris"], 0.8) if k == 1 else (16, 14, 20) if k == 2 else (226, 226, 234)
-        if k in (1, 2):
-            return shade_iris(L["iris"], 0.7)
-        return sk(-0.16)
+        if k == 1:
+            return shade_iris(L["iris"], 0.75)
+        if k == 2:
+            return (22, 18, 24)
+        return sk(0.1)
     # crow's feet, forehead lines
     if ex.get("crow") and ((i == 2 and j in (8, 9)) or (i == 13 and j in (8, 9)) or (i == 1 and j == 9 and False)):
         return sk(-0.28)
@@ -333,14 +340,14 @@ def face_front(q, L, ex):
     i1 = i0 + w - 1
     style = ex.get("mouth", "level")
     dark = lerp(lip, (50, 20, 24), 0.55)
-    dimple = sk(-0.18) if ex.get("faint") else lerp(sk(), dark, 0.75)
+    dimple = lerp(sk(), dark, 0.55 if ex.get("faint") else 0.8)
     inner = i0 < i < i1
     if style == "smile" and j == 12 and inner:
-        return lip
+        return lerp(lip, dark, 0.45)
     if style == "smile" and j == 11 and i in (i0, i1):
         return dimple
-    if style == "smile" and ex.get("hl") and j == 13 and i in (7, 8):
-        return lerp(lip, (255, 232, 228), 0.4)
+    if style == "smile" and j == 13 and 6 <= i <= 9:
+        return lerp(lip, (255, 232, 228), 0.25) if ex.get("hl") else lerp(sk(), lip, 0.35)
     if style == "smirk":
         if j == 12 and i0 <= i < i1:
             return lip
@@ -513,6 +520,7 @@ def build_king(m, D, R):
     hm = hair_m(L, 0.62)
     m.box("head", hm, -4.25, -8.5, -4.25, 8.5, 2.5, 8.5, key="hair_cap")
     m.box("head", hm, -4.25, -8.5, 3.5, 8.5, 8, 1.25, key="hair_back")
+    m.box("head", hm, -3.0, -0.5, 3.6, 6, 1.5, 1.0, key="hair_back2")
     m.box("head", hm, -4.6, -7.0, -2.0, 0.75, 5.5, 5.5, key="hair_sr")
     m.box("head", hm, 3.85, -7.0, -2.0, 0.75, 5.5, 5.5, key="hair_sl")
     m.box("head", hair_m(L, 0.72), -3.5, -1.0, -4.85, 7, 3.5, 1, key="beard1")
@@ -610,13 +618,16 @@ def build_queen(m, D, R):
     m.part("skirt_low", "skirt_mid", (0, 4, 0))
     m.box("skirt_low", skirt(2), -7, 0, -4.5, 14, 3.0, 9, key="sk2")
     for side, nm in ((RIGHT, "right"), (LEFT, "left")):
-        ex(m, f"{nm}_forearm", side, (-(D.aw - 1) - 0.75, D.fl - 4.0, -D.aw / 2 - 0.75, D.aw + 1.5, 2.5, D.aw + 1.5), fab(BLUE, 0.52, hem=(IVORY, 0.8), hem_rows=1, fold=2), "x2")
-        ex(m, f"{nm}_forearm", side, (-(D.aw - 1) - 0.8, D.fl - 4.5, -D.aw / 2 - 0.8, D.aw + 1.6, 0.5, D.aw + 1.6), gold(0.6), "x3")
+        ex(m, f"{nm}_forearm", side, (-(D.aw - 1) - 0.4, D.fl - 4.0, -D.aw / 2 - 0.4, D.aw + 0.8, 2.5, D.aw + 0.8), fab(BLUE, 0.52, hem=(IVORY, 0.8), hem_rows=1, fold=2), "x2")
+        ex(m, f"{nm}_forearm", side, (-(D.aw - 1) - 0.45, D.fl - 4.5, -D.aw / 2 - 0.45, D.aw + 0.9, 0.5, D.aw + 0.9), gold(0.6), "x3")
         ex(m, f"{nm}_arm", side, (-(D.aw - 1) - 0.25, 1.0, -D.aw / 2 - 0.25, D.aw + 0.5, 1, D.aw + 0.5), gold(0.55), "x4")
     # hair and the diadem
     hm = hair_m(L, 0.62)
     m.box("head", hm, -4.25, -8.5, -4.25, 8.5, 2.5, 8.5, key="hair_cap")
-    m.box("head", hm, -4.5, -8.5, 3.5, 9, 10, 1.25, key="hair_back")
+    m.box("head", hm, -4.5, -8.5, 3.5, 9, 9, 1.25, key="hair_back")
+    m.box("head", hm, -3.25, 0.5, 3.6, 6.5, 1.5, 1.1, key="hair_back2")
+    for k, x0 in enumerate((-4.7, 3.5)):
+        m.box("head", hm, x0, -1.5, -3.0, 1.2, 4.0, 1.6, key=f"lock_f{k}")
     m.box("head", hm, -4.6, -7.5, -2.5, 0.75, 6, 6.5, key="hair_sr")
     m.box("head", hm, 3.85, -7.5, -2.5, 0.75, 6, 6.5, key="hair_sl")
     m.part("braid", "head", (0, -1.5, 4.6), (-0.18, 0, 0))
@@ -643,7 +654,7 @@ def build_queen(m, D, R):
 
 def build_prince(m, D, R):
     T = D.T
-    L = lk(tone=0.64, hair=HAIR_LIGHT, hair2=HAIR_LIGHT, grey=0.0, fringe=3, ragged=0, sb=8, side=6, back=10, iris=(66, 112, 186), part=0.3)
+    L = lk(tone=0.64, hair=HAIR_LIGHT, hair2=HAIR_LIGHT, grey=0.0, fringe=3, ragged=0, sb=8, side=6, back=10, iris=(66, 112, 186), part=0.3, sweep=True)
     gh, steelm = gold(0.6), steel()
 
     def doublet(q):
@@ -689,12 +700,10 @@ def build_prince(m, D, R):
     hm = hair_m(L, 0.66)
     m.box("head", hm, -4.25, -8.5, -4.25, 8.5, 2.5, 8.5, key="hair_cap")
     m.box("head", hm, -4.4, -9.0, -3.5, 8.8, 1.0, 7.75, key="hair_vol")
-    m.box("head", hm, -3.0, -10.4, -4.2, 6.5, 1.5, 4.0, key="quiff")
-    m.box("head", hm, -2.0, -10.0, -0.5, 5.0, 1.0, 4.5, key="sweep")
+    m.box("head", hm, -3.25, -9.5, -3.9, 6.0, 0.6, 6.5, key="sweep")
     m.box("head", hm, -4.5, -8.5, 3.25, 9, 6, 1.5, key="hair_back")
-    m.box("head", hm, -3.5, -9.0, -4.7, 6.5, 1.75, 0.6, key="lock")
-    m.box("head", hm, 0.5, -7.4, -4.7, 3.5, 1.2, 0.6, key="lock2")
-    m.box("head", hm, 2.6, -6.4, -4.7, 1.5, 1.0, 0.6, key="lock3")
+    m.box("head", hm, -3.5, -2.5, 3.4, 7, 1.0, 1.25, key="hair_back2")
+    m.box("head", hm, -4.4, -8.6, -4.45, 8.8, 1.2, 0.35, key="lock")
     m.box("head", hm, -4.6, -6.5, -2.5, 0.6, 4.5, 2.5, key="burn_r")
     m.box("head", hm, 4.0, -6.5, -2.5, 0.6, 4.5, 2.5, key="burn_l")
     m.part("tail", "head", (0, -6.5, 4.4), (0.35, 0, 0))
@@ -1014,10 +1023,10 @@ def build_footman(m, D, R):
     m.box("jug", cj, 1.25, -4.0, -0.75, 1.75, 1, 1.5, key="j_spout")
     m.box("jug", cj, -2.75, -2.5, -0.5, 1, 3.5, 1, key="j_handle")
     prop_part(m, D, "goblet", LEFT)
-    m.box("goblet", sv, -1.5, -2.5, -1.5, 3, 2.5, 3, key="g_bowl")
-    m.box("goblet", metal(BLADE, 0.4), -1.25, -2.4, -1.25, 2.5, 0.5, 2.5, key="g_wine")
-    m.box("goblet", sv, -0.4, 0, -0.4, 0.8, 2.5, 0.8, key="g_stem")
-    m.box("goblet", gold(0.6), -1.5, 2.5, -1.5, 3, 0.6, 3, key="g_foot")
+    m.box("goblet", sv, -1.5, -3.6, -1.5, 3, 2.5, 3, key="g_bowl")
+    m.box("goblet", metal(BLADE, 0.4), -1.25, -3.7, -1.25, 2.5, 0.5, 2.5, key="g_wine")
+    m.box("goblet", sv, -0.4, -1.1, -0.4, 0.8, 2.6, 0.8, key="g_stem")
+    m.box("goblet", gold(0.6), -1.5, 1.4, -1.5, 3, 0.6, 3, key="g_foot")
 
 
 def build_page(m, D, R):
@@ -1194,7 +1203,7 @@ def poses_king(D):
 
 
 def poses_queen(D):
-    fold = dict(r=H(D, -1.3, 1.6, -4.4), l=H(D, 1.3, 1.6, -4.4), rot={"head": (-0.03, 0, 0)})
+    fold = dict(r=H(D, -0.6, 1.9, -4.5), l=H(D, 0.6, 1.4, -4.3), rot={"head": (-0.03, 0, 0)})
     lift = dict(r=None, l=H(D, 4.9, 1.0, -3.0), rot={"head": (-0.05, 0, 0)})
     return [fold, lift, dict(fold)]
 

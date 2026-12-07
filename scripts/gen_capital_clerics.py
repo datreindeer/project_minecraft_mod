@@ -94,8 +94,8 @@ def variant(kind, g, n):
     S.scarf = False
     S.glasses = kind in ("priest", "monk", "temple_priest") and n == 3
     S.scar = False
-    if S.hair in (W.HAIRS["ginger"], W.HAIRS["copper"]):  # no loud hair in a house of rest
-        S.hair = W.HAIRS["auburn" if n % 2 else "ash"]
+    if S.hair in (W.HAIRS["ginger"], W.HAIRS["copper"], W.HAIRS["auburn"], W.HAIRS["chestnut"]):  # no loud hair in a house of rest
+        S.hair = (84, 62, 52) if n % 2 else W.HAIRS["ash"]  # a dull russet brown
     if S.hair_style == "curly":
         S.hair_style = "short" if g == 0 else "long"
     S.expr = ("content", "smile", "content", "focus", "content")[n]
@@ -377,7 +377,7 @@ def make_painter(S):
         if mat == "garment":
             return garment(q)
         if mat == "pool":
-            return shade(folds(robe, q, 1.2), 0.78 if q.face == "top" else 0.92) if q.face != "bottom" else shade(robe, 0.5)
+            return shade(folds(robe, q, 1.2), (1.1 if "pool_knee" in q.key else 0.78) if q.face == "top" else 0.92)  # the knees catch the light if q.face != "bottom" else shade(robe, 0.5)
         if mat == "cuff":
             if q.face == "top":
                 return None
@@ -501,13 +501,17 @@ def long_robe(m, g, wide=0.0):
     m.part("robe_low", "robe", (0, 5.5, 0))
     m.box("robe_low", "garment", -(w + 1) / 2, 0.0, -3.0, w + 1, math.floor((L - 6.25) * 2) / 2, 6.0, key="robe_low")
     m.part("pool", None, (0, 24, 0))
-    m.box("pool", "pool", -5.0, -1.0, -3.5, 10.0, 1.0, 4.0, key="pool")  # the hem folded on the ground; the soles show behind
-    m.part("lap", None, (0, 24, 0))  # the robe over crossed legs
-    m.box("lap", "pool", -5.0, -2.0, -6.0, 10.0, 2.0, 8.0, key="lap")
-    m.box("lap", "pool", -7.5, -2.5, -5.0, 3.0, 2.5, 5.0, key="lap_knee_r")
-    m.box("lap", "pool", 4.5, -2.5, -5.0, 3.0, 2.5, 5.0, key="lap_knee_l")
-    m.box("lap", "pool", -3.0, -3.0, -4.0, 6.0, 1.0, 5.0, key="lap_top")
-
+    m.box("pool", "pool", -6.0, -1.0, -3.5, 12.0, 1.0, 8.0, key="pool")  # the hem spread round on the ground
+    for i, x in enumerate((-4.5, 0.5)):
+        m.box("pool", "pool", x, -2.5, -6.5, 4.0, 2.5, 4.0, key=f"pool_knee{i}")  # the folded knees under the cloth
+        m.box("pool", "pool", x + 0.5, -3.0, -5.5, 3.0, 0.5, 2.5, key=f"pool_kneetop{i}")
+    m.part("lap", None, (0, 24, 0))  # the robe over crossed legs: low tiers that round off, never one block
+    m.box("lap", "pool", -6.5, -1.0, -5.5, 13.0, 1.0, 9.0, key="lap")
+    m.box("lap", "pool", -5.0, -2.0, -4.5, 10.0, 1.0, 7.0, key="lap_top")
+    for nm, x in (("r", -7.5), ("l", 4.5)):
+        m.box("lap", "pool", x, -2.0, -4.0, 3.0, 1.0, 4.0, key=f"lap_knee_{nm}")
+        m.box("lap", "pool", x + 0.5, -2.5, -3.5, 2.0, 0.5, 3.0, key=f"lap_kneetop_{nm}")
+    m.box("lap", "pool", -3.5, -2.0, -6.5, 7.0, 2.0, 1.5, key="lap_ankles")
 
 def cuffs(m, g, drop=3.5):
     for nm in ("right", "left"):
@@ -654,14 +658,14 @@ def build_kind(m, g, kind):
             ub(m, "dwood", x, 0, -8.0, 2.0, 46.0, 2.0, f"frame_post{i}", p)
             ub(m, "dwood", x - 0.5, 0, -12.0, 3.0, 1.5, 10.0, f"frame_foot{i}", p)
         ub(m, "dwood", -13.0, 46.0, -9.0, 26.0, 2.5, 4.0, "frame_beam", p)
-        ub(m, "iron", -1.0, 44.0, -8.0, 2.0, 2.0, 2.0, "bell_yoke", p)
-        ub(m, "bellm", -2.5, 41.0, -9.5, 5.0, 3.0, 5.0, "bell_crown", p)
-        ub(m, "bellm", -3.5, 37.0, -10.5, 7.0, 4.0, 7.0, "bell_waist", p)
-        ub(m, "bellm", -4.5, 35.0, -11.5, 9.0, 2.0, 9.0, "bell_lip", p)
-        ub(m, "rope", -0.5, 2.0, -5.5, 1.0, 39.0, 1.0, "rope", p)
-        ub(m, "rope", -0.5, 41.0, -6.5, 1.0, 1.0, 2.0, "rope_tie", p)
+        ub(m, "iron", -5.5, 44.0, -8.0, 2.0, 2.0, 2.0, "bell_yoke", p)
+        ub(m, "bellm", -7.0, 41.0, -9.5, 5.0, 3.0, 5.0, "bell_crown", p)
+        ub(m, "bellm", -8.0, 37.0, -10.5, 7.0, 4.0, 7.0, "bell_waist", p)
+        ub(m, "bellm", -9.0, 35.0, -11.5, 9.0, 2.0, 9.0, "bell_lip", p)
+        ub(m, "rope", -5.0, 2.0, -5.5, 1.0, 39.0, 1.0, "rope", p)
+        ub(m, "rope", -5.0, 41.0, -6.5, 1.0, 1.0, 2.0, "rope_tie", p)
         sub(m, "sally", p)
-        ub(m, "sally", -1.0, 13.0, -6.0, 2.0, 6.0, 2.0, "sally", "sally")
+        ub(m, "sally", -5.5, 13.0, -6.0, 2.0, 6.0, 2.0, "sally", "sally")
     elif kind == "gravedigger":
         brim_hat(m, 5.5)
         W.apron(m, g, 2.5, 5.0, False)
@@ -722,8 +726,8 @@ def build_kind(m, g, kind):
         ub(m, "wood", -11.0, 0, -16.0, 1.0, 1.0, 24.0, "staff_lying", s)
         ub(m, "dwood", -11.5, 0, -18.0, 2.0, 2.0, 2.0, "staff_lying_knob", s)
     elif kind == "paladin":
-        for i, x in enumerate((-2.5, -2.0)):
-            m.box("right_arm" if i == 0 else "left_arm", "gorget", x, -2.5, -2.5, 4.5, 2.5, 5.0, key=f"pauldron{i}")
+        for i, x in enumerate((-2.25, -1.75)):
+            m.box("right_arm" if i == 0 else "left_arm", "gorget", x, -2.5, -2.0, 4.0, 2.0, 4.0, key=f"pauldron{i}")
         m.box("body", "gorget", -3.0, -bh - 0.5, -2.5, 6.0, 1.5, 5.0, key="gorget")
         m.box("body", "tabard", -3.0, -bh + 0.5, -3.5 if g else -3.0, 6.0, bh - 0.5, 1.0, key="tab_front")
         m.box("body", "tabard_b", -3.0, -bh + 0.5, 2.0, 6.0, bh - 0.5, 0.5, key="tab_back")
@@ -738,9 +742,9 @@ def build_kind(m, g, kind):
         m.box("helm", "helm", 4.0, -6.5, -1.5, 1.0, 6.0, 6.5, key="helm_l")
         m.box("helm", "helm", -4.0, -6.5, 4.0, 8.0, 6.5, 1.0, key="helm_back")
         m.box("helm", "helm", -0.5, -11.0, -4.5, 1.0, 1.0, 9.0, key="helm_ridge")
-        for a, hand in (("guard", -5.0), ("vigil", -7.0)):
+        for a, hand in (("guard", -3.0), ("vigil", -5.0)):
             p = act(m, kind, "tool_r", a)
-            n = planted(g, hand) - (0.0 if a == "guard" else 5.0)
+            n = planted(g, hand) - (0.0 if a == "guard" else 7.0)
             n = math.floor(n * 2) / 2
             m.box(p, "leather", -0.5, -2.5, -0.5, 1.0, 3.5, 1.0, key=f"sw_grip_{a}")
             m.box(p, "gilt", -1.0, -4.0, -1.0, 2.0, 1.5, 2.0, key=f"sw_pommel_{a}")
@@ -820,7 +824,7 @@ def H(rh, lh, **kw):
 
 
 CLASP = H((-0.9, -6.0, -4.6), (0.9, -6.0, -4.6), wr=-0.3, wl=-0.3)
-PRAY = H((-0.7, -9.0, -4.8), (0.7, -9.0, -4.8), wr=-0.9, wl=-0.9)
+PRAY = H((-0.7, -7.4, -5.0), (0.7, -7.4, -5.0), wr=-0.9, wl=-0.9)
 SIDES = H((-6.4, -1.4, -0.3), (6.4, -1.4, -0.3))
 BOOKH = H((-3.8, -5.5, -6.2), (3.8, -5.5, -6.2))
 LAP = H((-2.0, -2.0, -5.0), (2.0, -2.0, -5.0), wr=-0.4, wl=-0.4)
@@ -882,8 +886,8 @@ def two(rh, pitch, d, **kw):
 def acts_of(kind):
     out = {}
     if kind == "archbishop":
-        rest = H((-1.5, -7.0, -4.8), (6.5, -7.0, -3.5), tl=(0, 0))
-        out["bless"] = (rest, bless((6.5, -7.0, -3.5)), "arm", "up")
+        rest = H((-1.5, -7.0, -4.8), (8.2, -7.0, -2.0), tl=(0, 0))
+        out["bless"] = (rest, bless((8.2, -7.0, -2.0)), "arm", "up")
     elif kind == "priest":
         out["read"] = (CLASP, read(H((-4.5, -4.5, -6.5), (4.5, -4.5, -6.5))), "arm", "arm")
         out["bless"] = (CLASP, bless((1.0, -7.0, -4.6)), "arm", "arm")
@@ -899,7 +903,7 @@ def acts_of(kind):
         out["sing"] = (BOOKH, sing(), "arm", "arm")
     elif kind == "bellringer":
         def pull(y, **kw):
-            return H((-0.8, y, -5.8), (0.8, y + 3.0, -5.8), tr=(0, 0), aux=(y + 8.0, 0, 0), **kw)
+            return H((-5.0, y, -5.8), (-3.8, y + 3.0, -5.8), tr=(0, 0), aux=(y + 8.0, 0, 0), **kw)
         out["ring"] = (SIDES, [F(14, **pull(-17.0, hx=-0.4, lean=-0.06, legs=ST)), F(10, **pull(-9.0, hx=0.0, lean=0.14, dy=0.6, legs=ST)),
                                F(8, **pull(-5.0, hx=0.25, lean=0.3, dy=1.4, legs=ST)), F(14, **pull(-10.0, hx=0.0, lean=0.1, dy=0.4, legs=ST))], "arm", "arm")
     elif kind == "gravedigger":
@@ -931,19 +935,19 @@ def acts_of(kind):
                                   (20, dict(down, kneel=1, lean=0.52, hx=0.32)), (30, dict(kneel=1, hx=0.4)), (60, dict(PRAY, kneel=1, hx=0.5))), "arm", "arm")
     elif kind == "pilgrim":
         out["kneel"] = (CLASP, pray_kneel(), "arm", "arm")
-        rest = H((-6.0, -7.0, -3.5), (6.4, -1.4, -0.3), tr=(0, 0))
+        rest = H((-8.0, -7.0, -2.0), (6.4, -1.4, -0.3), tr=(0, 0))
         out["staff"] = (rest, seq(rest, (60, dict(hx=-0.2)), (40, dict(hx=0.4, lh=(1.5, -9.0, -4.8))), (60, dict(hx=0.45, lh=(1.5, -9.0, -4.8))),
                                   (40, dict(hx=-0.25, hy=0.2))), "up", "arm")
     elif kind == "paladin":
-        guard = H((-0.8, -5.0, -6.5), (0.8, -3.5, -6.5), tr=(0, 0), wr=-0.2, wl=-0.2)
+        guard = H((-0.6, -3.0, -5.4), (0.6, -4.4, -5.4), tr=(0, 0), wr=-0.2, wl=-0.2)
         out["guard"] = (guard, seq(guard, (80, dict()), (30, dict(hy=0.5)), (40, dict()), (30, dict(hy=-0.5)), (40, dict())), "up", "arm")
-        vig = H((-0.8, -7.0, -6.5), (0.8, -5.5, -6.5), tr=(0, 0), kneel=1)
-        stand = H((-0.8, -7.0, -6.5), (0.8, -5.5, -6.5), tr=(0, 0))
+        vig = H((-0.6, -5.0, -5.4), (0.6, -6.4, -5.4), tr=(0, 0), kneel=1)
+        stand = H((-0.6, -5.0, -5.4), (0.6, -6.4, -5.4), tr=(0, 0))
         out["vigil"] = (stand, seq(vig, (60, dict(hx=0.4)), (40, dict(hx=0.5)), (60, dict(hx=0.4)), (40, dict(hx=0.1))), "up", "arm")
     elif kind == "elder":
-        rest = H((-1.5, -7.0, -4.8), (6.5, -7.0, -3.5), tl=(0, 0))
+        rest = H((-1.5, -7.0, -4.8), (8.2, -7.0, -2.0), tl=(0, 0))
         out["meditate"] = (CLASP, meditate(), "arm", "arm")
-        out["bless"] = (rest, bless((6.5, -7.0, -3.5)), "arm", "up")
+        out["bless"] = (rest, bless((8.2, -7.0, -2.0)), "arm", "up")
     elif kind == "temple_priest":
         out["bless"] = (CLASP, [f_(30, H((-5.0, -9.0, -7.0), (5.0, -9.0, -7.0)), wr=-0.9, wl=-0.9, hx=0.0),
                                 f_(30, H((-6.5, -15.0, -5.0), (6.5, -15.0, -5.0)), wr=-1.0, wl=-1.0, hx=-0.3, lean=-0.05),
@@ -1147,12 +1151,12 @@ def posed(kind, g, a, mode, t):
     kn, cr = s["kneel"], s["cross"]
     P, _ = {}, None
     sink = max(0.0, s["dy"])
-    drop = sink + 5.0 * kn + (L - 2.0) * cr
+    drop = sink + 7.0 * kn + (L - 2.0) * cr
     hr, kr = W.knees(sink, s["legr"], L)
     hl, kl = W.knees(sink, s["legl"], L)
     mix = lambda a0, kv, cv: a0 * (1 - kn - cr) + kv * kn + cv * cr
     w = tuple(0.4 * s[p + "x"] if abs(s[p + "y"]) + abs(s[p + "z"]) < 0.01 else 0.0 for p in ("tr", "tl"))
-    dy = s["dy"] + 5.0 * kn + (L - 2.0) * cr
+    dy = s["dy"] + 7.0 * kn + (L - 2.0) * cr
     robed = kind not in LEGGED
     P["body"] = ((0, dy, 0), (s["lean"], s["yaw"], 0))
     P["head"] = ((0, 0, 0), (s["hx"], s["hy"], 0))
@@ -1165,8 +1169,8 @@ def posed(kind, g, a, mode, t):
     P["aux"] = ((0, s["auxy"] if kind != "bellringer" else 0, s["auxz"] if kind != "bellringer" else 0), (s["auxrx"], 0, 0))
     P["sally"] = ((0, s["auxy"] if kind == "bellringer" else 0, 0), (0, 0, 0))
     for side, hip, knee, sg in (("right", hr, kr, 1.0), ("left", hl, kl, -1.0)):
-        P[side + "_leg"] = ((0, drop, 0), (mix(hip, -0.75, -1.5), sg * 0.7 * cr, 0))
-        P[side + "_shin"] = ((0, 0, 0), (mix(knee, 2.3, 0.1), 0, -sg * 2.2 * cr))
+        P[side + "_leg"] = ((0, drop, 0), (mix(hip, -0.95, -1.5), sg * 0.7 * cr, 0))
+        P[side + "_shin"] = ((0, 0, 0), (mix(knee, 2.5, 0.1), 0, -sg * 2.2 * cr))
     P["robe"] = ((0, 0, 0), (-s["lean"] * 0.85 - 0.18 * kn, 0, 0))
     P["cape"] = ((0, 0, 0), (s["lean"] * -0.8 + 0.5 * cr + 0.2 * kn, 0, 0))
     P["apron_low"] = ((0, 0, 0), (-s["lean"] * 0.7, 0, 0))

@@ -51,16 +51,21 @@ BOOK = ("archivist",)  # one floating book
 # (skin, hair, beard 0 none / 1 short / 2 long, iris)
 PEOPLE = [((226, 182, 150), (202, 204, 210), 2, (70, 96, 124)), ((150, 104, 76), (216, 216, 220), 2, (62, 40, 28)),
           ((232, 190, 158), (104, 72, 46), 1, (68, 100, 70)), ((112, 78, 56), (46, 36, 34), 0, (52, 32, 24)),
-          ((214, 166, 128), (136, 70, 38), 2, (84, 66, 40))]
+          ((214, 166, 128), (112, 72, 52), 2, (84, 66, 40))]
 TONES = (1.0, 0.92, 1.07, 0.96, 1.03)
+# old men's hair and beard colours, and the beards' cuts: 1 short, 2 long, 3 mid-length, 4 broad and square, 5 forked
+BEARD_HAIR = ((202, 204, 210), (216, 216, 220), (96, 70, 50), (112, 112, 118), (52, 44, 42), (150, 136, 120), (112, 72, 52))
+CUTS = (2, 1, 3, 4, 5)
 
 
 def person(kind, g, n):
     i = list(KINDS).index(kind)
     skin, hair, beard, iris = PEOPLE[(n + i) % 5]
     if kind == "apprentice":
-        hair = ((104, 72, 46), (46, 36, 34), (136, 70, 38), (188, 156, 96), (86, 58, 40))[n]
+        hair = ((104, 72, 46), (46, 36, 34), (112, 72, 52), (188, 156, 96), (86, 58, 40))[n]
         beard = 0
+    elif g == 0 and beard:
+        hair, beard = BEARD_HAIR[(i * 3 + n * 2) % 7], CUTS[(i + n * 2) % 5]
     if g == 1:
         beard = 0
     return skin, hair, beard, iris
@@ -116,16 +121,19 @@ def extra_for(kind, g, n):
                     return lip, False
                 return (S[3] if j == 6 else S[2] if i in (1, 6) else S[3]), False
             return None
-        if m in ("beard1", "beard2", "beard3") and (beard == 0 or beard == 1 and m != "beard1"):
-            return None, False
-        if m == "beard1" and beard == 1 and j >= 3:
-            return None, False
+        if m in ("beard1", "beard2", "beard3", "beard_w"):
+            gone = (beard == 0 or beard == 1 and (m != "beard1" or j >= 3) or m == "beard3" and beard != 2 or m == "beard_w" and beard != 4
+                    or m == "beard2" and (beard == 3 and j >= 4 or beard == 4 and j >= 2 or beard == 5 and f != "top" and i in (1, 2) and j >= 1))
+            if gone:
+                return None, False
+            if m == "beard_w":
+                return (H[2] if (i + j // 2) % 3 == 0 else H[3]), False
         if m == "hood":
             if f == "bottom":
                 return Mn[0], False
             if f == "front":                                              # the hem round the face
-                if kind == "illusionist" and (i + j) % 3 == 0:
-                    return G[1], True                                     # a shimmer along the edge
+                if kind == "illusionist" and i == 0 and j % 5 == 2:
+                    return G[0], False                                    # a few quiet stitches
                 return (T[3] if i == 0 else T[2]), False
             if f == "top":
                 return (Mn[4] if i < fw // 2 else Mn[3]), False
@@ -135,12 +143,14 @@ def extra_for(kind, g, n):
                 return (None, False)
             if f == "front" and j == fh - 1 and i in (3, 4, 5):
                 return None, False                                        # the parting over the forehead
-            return [H[3], H[2], H[4], H[3], H[2]][(i + (j if f == "top" else 0) // 3) % 5], False
+            if f == "top" and i in (0, fw - 1) and j in (0, fh - 1) or f != "top" and j == 0 and i in (0, fw - 1):
+                return None, False                                        # corners cut: a round head, not a lid
+            return (H[4] if h(i, j // 2, 5) > 0.86 else H[2] if (i + (j if f == "top" else 0) // 4) % 4 == 0 else H[3]), False
         if m in ("hem_f", "hem_b"):
             if kind == "apprentice" and j < fh - 2 and f in ("front", "back"):
                 return [R[1], R[4], R[3], R[2]][i % 4], False             # no runes yet
-            if kind == "illusionist" and j == fh - 1 and i % 3 == 0:
-                return G[1], True
+            if kind == "illusionist" and j == fh - 1 and i % 4 == 1:
+                return G[0], False
             return None
         if m in ("stole", "stole_low"):
             if f != "front":
@@ -159,6 +169,63 @@ def extra_for(kind, g, n):
             if i in (0, fw - 1) or j in (0, fh - 1):
                 return (T[3] if f in ("front", "right", "top") else T[1]), False
             return (steel[4] if i <= 2 else steel[3] if i <= 5 else steel[2]), False
+        edge = i in (0, fw - 1) or j in (0, fh - 1)
+        if m in ("hide", "strap"):                                        # worked leather: satchels, straps, guards
+            L = W.LEATHER
+            if m == "strap":
+                return (L[3] if j == 0 else L[1]), False
+            if kind == "pyromancer" and j >= fh - 2 and h(i, j, 31) < 0.6:
+                return (34, 24, 22), False                                # scorched edge
+            if f == "front" and fh > 3 and j == 2:
+                return L[1], False                                        # the flap
+            if f == "front" and (i, j) == (fw // 2, 3):
+                return GOLD, False
+            return (L[3] if edge else L[2]), False
+        if m == "iron":
+            return ((96, 96, 104) if edge else (56, 54, 60)), False
+        if m == "emberglass":
+            if edge or f in ("top", "bottom") or i == fw // 2:
+                return (66, 60, 62), False
+            return (G[1] if j % 2 else G[0]), True
+        if m == "fur":                                                    # a pale pelt, rimed with frost along its lower edge
+            v = (182, 190, 202) if h(i, j, 33) > 0.5 else (158, 166, 182)
+            if f != "top" and j >= fh - 1:
+                v = (226, 238, 248) if i % 2 else (190, 214, 236)
+            elif h(i, j, 34) > 0.9:
+                v = (232, 242, 250)
+            return v, False
+        if m == "copper":
+            return ((190, 136, 92) if f in ("front", "right", "top") and i == 0 else (146, 100, 70)), False
+        if m == "stone":
+            return ((150, 142, 128) if h(i, j, 35) > 0.7 else (118, 112, 102) if h(i, j, 36) > 0.3 else (96, 92, 84)), False
+        if m == "slate":
+            if f in ("front", "left", "right") and not edge and (j == 1 or i == fw // 2):
+                return T[3], False                                        # a cut sign, gilt
+            return ((84, 86, 96) if edge else (62, 64, 74)), False
+        if m == "scroll":
+            if f in ("left", "right") or i in (0, fw - 1) or i == fw // 2:
+                return (T[1] if f not in ("left", "right") else paper[1]), False
+            return paper[2 if j == 0 else 1], False
+        if m == "brass":
+            if fw >= 4 and i in (0, fw - 1) and j in (0, fh - 1):
+                return None, False                                        # a disc, not a plate
+            if f == "front" and fw >= 4 and (edge or i in (fw // 2,) or j == fh // 2):
+                return (198, 170, 104), False
+            return ((150, 124, 74) if f != "front" else (74, 62, 44)), False
+        if m == "herb":
+            return ((112, 140, 76) if (i + j) % 2 else (82, 112, 60)), False
+        if m == "collar_h":
+            if f == "front" and (j == 0 or i in (0, fw - 1)):
+                return T[2], False
+            return (Mn[3] if i % 4 else Mn[2]), False
+        if m == "halfcloak":
+            if f in ("front", "back") and (i == 0 or j == fh - 1):
+                return T[2], False
+            return (R[1] if i % 3 == 0 else R[2]), False
+        if m == "steelp":
+            if edge:
+                return (T[2] if j == fh - 1 else steel[4]), False
+            return (steel[3] if j < fh // 2 else steel[2]), False
         if m == "flask":
             if j == 0 and f != "top":
                 return (190, 214, 214), False
@@ -194,6 +261,78 @@ def cut(m, part, *mats):
 CAST_LEFT = {"left_arm": ((0, 0, 0), (-0.7, 0, -0.09)), "left_forearm": ((0, 0, 0), (-0.8, 0, 0))}
 
 
+def satchel(m, mat, side, h_=6):
+    """A bag on one hip, its strap running up across the chest to the other shoulder."""
+    x = 5 if side > 0 else -8.5
+    m.box("body", "strap", x + 1, 9, -1, 1, 3, 2, key="satchel_cord")
+    m.box("body", mat, x, 12, -3, 4, h_, 6, key="satchel")
+    sash(m, side)
+    m.box("body", "strap", -side * 4 - 1, -0.7, -3.2, 2, 1, 7, key="strap_top")
+
+
+def sash(m, side):
+    """One straight strap across the chest, from the hip on `side` to the other shoulder."""
+    m.part("sash", "body", (0, 4, -3.2), (0, 0, -side * 0.72))
+    m.box("sash", "strap", -1, -6, 0, 2, 12, 1, key="sash")
+
+def school(m, kind):
+    """One serious thing per school, worn or strapped on, that tells them apart by outline and not by colour alone."""
+    def b(mat, x, y, z, w, hh, d, key, part="body"):
+        m.box(part, mat, x, y, z, w, hh, d, key=key)
+    if kind == "pyromancer":          # a scorched leather shoulder guard and an iron coal-lamp at the hip
+        b("hide", -1.5, -3, -3, 6, 4, 6, "guard", "left_arm")
+        b("iron", 6, 9, -2, 1, 4, 1, "lamp_hook")
+        b("iron", 5, 13, -3.5, 3, 1, 3, "lamp_cap")
+        b("emberglass", 5, 14, -3.5, 3, 4, 3, "lamp")
+        b("iron", 5, 18, -3.5, 3, 1, 3, "lamp_foot")
+    elif kind == "cryomancer":        # a frost-rimed pelt over the shoulders
+        b("fur", -8, -1, -4, 16, 4, 8, "fur")
+        b("fur", -4, 3, 3, 8, 3, 1, "fur_back")
+    elif kind == "stormcaller":       # two copper rods strapped across the back, standing over the shoulders
+        for k, x in enumerate((-7, 6)):
+            b("copper", x, -6, 3, 1, 18, 1, f"rod{k}")
+            b("copper", x - 0.5, -8, 2.5, 2, 2, 2, f"rod_knob{k}")
+        b("strap", -6, 4, 3, 12, 1, 1, "rod_strap")
+    elif kind == "geomancer":         # a heavy satchel of samples
+        satchel(m, "hide", 1, 7)
+        b("stone", 5.5, 10, -2, 2, 2, 2, "rock_a")
+        b("stone", 6.5, 11, 0.5, 2, 1, 2, "rock_b")
+    elif kind == "illusionist":       # a long half-cloak from one shoulder
+        b("halfcloak", 0, -1, 3, 7, 19, 1, "cloak_b")
+        b("halfcloak", 1.5, -1, -4, 5, 10, 1, "cloak_f")
+        b("brass", 2, 0, -5, 2, 2, 1, "cloak_pin")
+    elif kind == "enchanter":         # slate rune tablets hung from the belt
+        for k, x in enumerate((-6.5, 4.5)):
+            b("strap", x + 0.5, 10, -4.5, 1, 4, 1, "tab_cord")
+            b("slate", x - 0.5 * k, 13, -5.5, 3, 5, 1, "tablet")
+    elif kind == "alchemist":         # a bandolier of stoppered vials over the leather apron
+        sash(m, 1)
+        for k in range(3):
+            b("flask", 2 - 2.5 * k, 7 - 2.5 * k, -4.5, 1, 2, 1, f"vial{k}")
+            b("knot", 2 - 2.5 * k, 6 - 2.5 * k, -4.5, 1, 1, 1, f"vial_cork{k}")
+    elif kind == "healer":            # a herb bag with sprigs showing
+        satchel(m, "hide", -1, 5)
+        for k, (x, z) in enumerate(((-8, -2), (-6, 0), (-7, 1.5))):
+            b("herb", x, 9 + k % 2, z, 1, 3 - k % 2, 1, f"sprig{k}")
+    elif kind == "summoner":          # a tall standing collar behind the hood
+        b("collar_h", -8, -8, 5, 16, 11, 1, "collar")
+        for k, x in enumerate((-8, 7)):
+            b("collar_h", x, -5, 2, 1, 6, 3, f"collar_s{k}")
+    elif kind == "diviner":           # a brass astrolabe on a cord at the belt
+        b("strap", 4, 8, -4, 1, 3, 1, "astro_cord")
+        b("brass", 2, 11, -5, 5, 5, 1, "astrolabe")
+    elif kind == "archivist":         # scroll cases strapped across the back
+        b("scroll", -8, 5, 3, 16, 3, 3, "case_a")
+        b("scroll", -6, 8.5, 3, 12, 2, 3, "case_b")
+        b("scroll", -7, -1, 3.5, 2, 6, 2, "case_up")
+    elif kind == "apprentice":        # a school bag with a rolled lesson sticking out
+        satchel(m, "hide", 1, 5)
+        b("scroll", 6, 9, -1, 2, 3, 2, "lesson")
+    elif kind == "warden":            # steel shoulder plates
+        for nm, x in (("right_arm", -4.5), ("left_arm", -1.5)):
+            m.box(nm, "steelp", x, -3.5, -3, 6, 3, 6, mirror=nm == "left_arm", key="wpauldron")
+
+
 def build(kind, g, colour):
     head, hands, _ = KINDS[kind]
     m, _ = W.build_model(colour)
@@ -210,11 +349,15 @@ def build(kind, g, colour):
         m.box("hood_tip", "hood", -2, -1, 0, 4, 3, 3, key="hood_tip")
     if head == "bare":
         m.box("head", "haircap", -4.5, -9, -4.5, 9, 2, 9, key="haircap")
+        m.box("head", "haircap", -3.5, -10, -3, 7, 1, 7, key="hairtop")
     if g == 1 or kind == "apprentice":
         cut(m, "head", "nose", "brow")
         m.box("head", "nose", -1, -4, -5, 2, 2, 1, key="nose_small")
     if not old:
         drop(m, "beard", "beard2", "beard3")
+    else:
+        m.box("beard", "beard_w", -4, -1, -1.5, 8, 4, 1, key="beard_w")
+    school(m, kind)
     if g == 1 and head != "hood":
         cut(m, "head", "sidehair", "backhair")
         m.box("head", "sidehair", -5, -7, -3.5, 1, 11, 7, key="sidehair_f")

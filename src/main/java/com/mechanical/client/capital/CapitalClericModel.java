@@ -143,7 +143,7 @@ public class CapitalClericModel extends EntityModel<CapitalClericModel.State> {
         toolL.setRotation(v[21] - wl, v[22], v[23]);
 
         float bob = Math.abs(c) * 0.4F * walk;
-        float low = 5.0F * kneel + (legLen - 2.0F) * cross;
+        float low = 7.0F * kneel + (legLen - 2.0F) * cross;
         float sink = Math.max(0.0F, v[14]) + bob;
         body.xRot += v[13];
         body.y += v[14] + low + bob + Mth.sin(t * 0.06F + ph) * 0.12F;
@@ -165,12 +165,12 @@ public class CapitalClericModel extends EntityModel<CapitalClericModel.State> {
         float up = 1.0F - kneel - cross;
         rightLeg.y += sink + low;
         leftLeg.y += sink + low;
-        rightLeg.xRot = (hipR - give) * up - 0.75F * kneel - 1.5F * cross;
-        leftLeg.xRot = (hipL - give) * up - 0.75F * kneel - 1.5F * cross;
+        rightLeg.xRot = (hipR - give) * up - 0.95F * kneel - 1.5F * cross;
+        leftLeg.xRot = (hipL - give) * up - 0.95F * kneel - 1.5F * cross;
         rightLeg.yRot = 0.7F * cross;
         leftLeg.yRot = -0.7F * cross;
-        rightShin.xRot = (Math.max(0.0F, hipR) * 1.2F + 0.1F + 2.0F * give + Math.max(0.0F, sn) * 0.7F * walk * stride) * up + 2.3F * kneel + 0.1F * cross;
-        leftShin.xRot = (Math.max(0.0F, hipL) * 1.2F + 0.1F + 2.0F * give + Math.max(0.0F, -sn) * 0.7F * walk * stride) * up + 2.3F * kneel + 0.1F * cross;
+        rightShin.xRot = (Math.max(0.0F, hipR) * 1.2F + 0.1F + 2.0F * give + Math.max(0.0F, sn) * 0.7F * walk * stride) * up + 2.5F * kneel + 0.1F * cross;
+        leftShin.xRot = (Math.max(0.0F, hipL) * 1.2F + 0.1F + 2.0F * give + Math.max(0.0F, -sn) * 0.7F * walk * stride) * up + 2.5F * kneel + 0.1F * cross;
         rightShin.zRot = -2.2F * cross;
         leftShin.zRot = 2.2F * cross;
 

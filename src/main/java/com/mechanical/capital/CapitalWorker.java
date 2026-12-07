@@ -122,6 +122,7 @@ public class CapitalWorker extends PathfinderMob {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 16.0).build();
         event.put(TYPE.get(), a);
         event.put(CapitalTownsperson.TOWN.get(), a); // here: a subclass may not subscribe to events itself
+        event.put(CapitalCitizen.CITIZEN.get(), a);
     }
 
     @Override

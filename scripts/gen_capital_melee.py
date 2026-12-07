@@ -240,15 +240,14 @@ def sandbag(m):
 def grindstone(m, g):
     p = prop(m, "site_own")
     for x, tag in ((-3.5, "r"), (2.5, "l")):
-        ub(m, p, "dwood", x, 0, -12, 1, 11, 2, "gr_leg_f" + tag)
-        ub(m, p, "dwood", x, 0, -4, 1, 11, 2, "gr_leg_b" + tag)
-        ub(m, p, "wood", x, 9.5, -12, 1, 1.5, 10, "gr_rail" + tag)
-    ub(m, p, "wheel", -1.5, 7, -11.5, 3, 5, 9, "gr_wheel_a")
-    ub(m, p, "wheel", -1.5, 5, -9.5, 3, 9, 5, "gr_wheel_b")
-    ub(m, p, "wheel", -1.5, 6, -10.5, 3, 7, 7, "gr_wheel_c")
-    ub(m, p, "iron", -4.5, 9, -7.5, 9, 1, 1, "gr_axle")
-    ub(m, p, "iron", 4.5, 6.5, -7.5, 1, 3.5, 1, "gr_crank")
-    ub(m, p, "bucket", -3, 0, -9.5, 6, 3, 5, "gr_trough")
+        ub(m, p, "dwood", x, 0, -14, 1, 1.5, 13, "gr_foot" + tag)
+        ub(m, p, "dwood", x, 1.5, -8.5, 1, 8.5, 2, "gr_post" + tag)
+    for i, (y, hh, d) in enumerate(((3, 1, 5), (4, 1, 8), (5, 2, 10), (7, 3, 11), (10, 2, 10), (12, 1, 8), (13, 1, 5))):
+        ub(m, p, "wheel", -1.5, y, -7.5 - d / 2, 3, hh, d, f"gr_wheel{i}")
+    ub(m, p, "iron", -4.5, 8, -8, 9, 1, 1, "gr_axle")
+    ub(m, p, "iron", 4.5, 5, -8, 1, 4, 1, "gr_crank")
+    ub(m, p, "wood", 4.5, 4.5, -8.25, 2.5, 1.5, 1.5, "gr_handle")
+    ub(m, p, "bucket", -2.5, 0, -10.5, 5, 2.5, 6, "gr_trough")
 
 
 def table(m, tag):
@@ -300,8 +299,9 @@ def b_guildmaster(m, g):
     hand["cubes"] = []
     hw = B["aw"] - 1.0
     bx(m, "left_hand", "hand", -hw / 2, -0.5, -hw / 2, hw, 1.5, hw, "left_hand")
-    bx(m, "left_hand", "finger", -hw / 2, 1.0, -hw / 2, 1.0, 1.5, 1.0, "finger_a")
-    bx(m, "left_hand", "finger", -hw / 2 + 1.5, 1.0, -hw / 2, 1.0, 1.0, 1.0, "finger_b")
+    bx(m, "left_hand", "finger", -hw / 2, 1.0, -hw / 2, 1.0, 2.5, 1.0, "finger_a")
+    bx(m, "left_hand", "finger", hw / 2 - 1.0, 1.0, -hw / 2, 1.0, 2.0, 1.0, "finger_b")
+    bx(m, "left_hand", "finger", -hw / 2 + 1.0, 1.0, -hw / 2, hw - 2.0, 0.5, 1.0, "finger_stump")
     sheath(m, g, 9.0)
     w_great(m)
 
@@ -539,6 +539,8 @@ def make_painter(S):
         if mat == "hand" and kind.id == "guildmaster" and q.key == "left_hand" and q.face != "bottom" and 0.0 <= q.y < 0.6:
             return at(LINEN, 0.45 + 0.35 * f)  # a strap round the maimed palm
         if mat == "finger":
+            if q.key == "finger_stump":
+                return lerp(S.sk(), (226, 188, 176), 0.8)  # the healed stumps
             return shade(S.sk(-0.18 if low or fc == "bottom" else -0.02), light(q, 0.85))
         if mat in ("gambeson", "padded"):
             r = LINEN if mat == "padded" else (HIDE if S.idx % 2 else RED)
@@ -673,8 +675,11 @@ def make_painter(S):
                 return at(SACK, 0.15)  # the seam
             return worn(SACK, 0.38 + 0.38 * f + (0.07 if (q.i + q.j) % 2 else 0), q, 135)
         if mat == "wheel":
-            if fc in ("left", "right"):
-                return at(W.STONE, 0.4 + (0.15 if (q.i + q.j) % 3 == 0 else 0) - (0.2 if h(q.i, q.j, 137) > 0.85 else 0))
+            if fc in ("left", "right"):  # round the axle: an iron hub, tool rings in the stone, a dark worn rim
+                r = math.hypot(q.Y - 15.5, q.Z + 7.5)
+                if r < 1.3:
+                    return at(IRON, 0.55)
+                return at(W.STONE, 0.3 if r > 4.8 else 0.72 if 2.6 < r < 3.5 else 0.52 - (0.18 if h(q.i, q.j, 137) > 0.85 else 0))
             return at(W.STONE, 0.55 + 0.3 * f)
         return base(mat, q)
 
@@ -763,8 +768,8 @@ def rest_and_walk(rig):
         lean["two"] = True
         walk = dict(rh=(-4.5, -8.0, -4.5), tr=(-0.9, -0.15), lh=HL)
     elif w == "shield":
-        lean = dict(rh=(-6.4, -2.0, -2.5), tr=(2.5, 0), lh=(5.2, ground - 11.0, -4.0), tl=(0, 0), legs=(0.08, -0.08))
-        walk = dict(rh=(-6.8, -2.0, -1.5), tr=(2.4, 0), lh=(5.0, -4.5, -5.0), tl=(0, 0))
+        lean = dict(rh=(-6.4, -2.0, -2.5), tr=(2.5, 0), lh=(7.2, ground - 11.0, -3.0), tl=(0, 0), legs=(0.08, -0.08))
+        walk = dict(rh=(-6.8, -2.0, -1.5), tr=(2.4, 0), lh=(7.0, -4.5, -4.0), tl=(0, 0))
     elif w == "duel":
         y = ground - rig.tip + 0.2
         lean = dict(rh=(-5.6, y, -4.5), tr=(DOWN, 0), lh=(5.8, -3.0, 0.5), pl=(1.0, 0.2, 0.9), tl=(2.6, 0), legs=(0.1, -0.1))
@@ -787,11 +792,11 @@ def spar(rig):
     w = rig.kind.weapon
     C = (0.0, 7.0, -16.0)  # where the weapons meet, halfway to a partner two blocks off
     if w == "none":
-        up_ = dict(rh=(-2.6, -11.0, -6.0), lh=(2.4, -10.0, -7.0), pr=(-1, 1, 0), pl=(1, 1, 0), legs=(0.25, -0.25))
-        a = [F(8, **dict(up_, lean=0.08)), F(8, **dict(up_, rh=(-5.5, -9.0, -1.5), lean=0.0, yaw=-0.3)),
+        up_ = dict(rh=(-3.2, -10.0, -5.0), lh=(2.8, -9.5, -6.0), pr=(-1, 1, 0), pl=(1, 1, 0), legs=(0.25, -0.25))
+        a = [F(8, **dict(up_, lean=-0.1)), F(8, **dict(up_, rh=(-5.5, -9.0, -1.5), lean=-0.14, yaw=-0.3)),
              F(3, **dict(up_, rh=(-0.8, -10.0, -9.5), lh=(2.8, -9.0, -5.0), lean=0.2, yaw=0.3, dy=0.5, legs=(0.45, -0.4))),
              F(5, **dict(up_, rh=(-0.8, -10.0, -9.0), lh=(2.8, -9.0, -5.0), lean=0.18, yaw=0.25, dy=0.4, legs=(0.45, -0.4))),
-             F(8, **dict(up_, lean=0.08)), F(8, **dict(up_, rh=(-2.2, -11.5, -6.0), lh=(2.0, -11.5, -6.5), lean=0.05)),
+             F(8, **dict(up_, lean=-0.1)), F(8, **dict(up_, rh=(-2.2, -11.0, -6.0), lh=(2.0, -11.0, -6.5), lean=-0.12)),
              F(3, **dict(up_, rh=(-1.4, -11.5, -7.0), lh=(1.4, -11.0, -7.5), lean=0.0, dy=0.4)),
              F(5, **dict(up_, rh=(-1.4, -11.5, -6.5), lh=(1.4, -11.0, -7.0), lean=-0.1, dy=0.6))]
         return a
@@ -802,7 +807,7 @@ def spar(rig):
         if k is not None:
             out.update(lh=along(rh, pitch, k, roll), two=True)
         elif w == "shield":
-            out.update(lh=(6.0, -6.0, -5.0), tl=(0.0, 0.0))
+            out.update(lh=(8.2, -6.0, -3.5), tl=(0.0, 0.0))
         elif w == "duel":
             out.update(lh=(6.0, -7.0, -5.0), tl=(0.9, 0.0))
         else:
@@ -908,6 +913,8 @@ def own(rig):
         behind = dict(rh=(-1.5, -2.5, 3.5), lh=(1.5, -2.5, 3.5), pr=(-1.0, 0.3, 0.6), pl=(1.0, 0.3, 0.6), legs=(0.08, -0.08), lean=-0.04)
         point = dict(rh=(-4.5, -9.5, -9.0), lh=(1.5, -2.5, 3.5), pl=(1.0, 0.3, 0.6), legs=(0.1, -0.1))
         return [F(80, **c), F(30, **dict(c, hy=0.5)), F(40, **dict(c, hy=-0.4, hx=0.08)), F(10, **point), F(30, **dict(point, hy=-0.2)),
+                F(14, **dict(c, lh=(4.5, -10.5, -8.0), pl=(1.0, 0.8, 0.0), hx=0.15, hy=-0.2)),
+                F(40, **dict(c, lh=(4.5, -10.5, -8.0), pl=(1.0, 0.8, 0.0), hx=0.18, hy=-0.25)),
                 F(50, **dict(behind, hy=0.35)), F(40, **dict(behind, hy=-0.35)), F(10, **dict(c, hx=0.2)), F(10, **c)]
     if i == "instructor":  # shows a cut slowly, holds it, points out the fault
         def sw(rh, pitch, **kw):
@@ -1074,7 +1081,9 @@ def prepare():
 
 def paint_skin(kind, g, n):
     m, uv = MODELS[(kind.id, g)]
-    m.painter = make_painter(variant(kind, g, n))
+    S = variant(kind, g, n)
+    S.covered = W.covered(m, S)
+    m.painter = make_painter(S)
     return paint(m.parts, uv, m.size, K)
 
 
