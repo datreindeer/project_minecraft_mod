@@ -118,6 +118,95 @@ public final class CapitalKit {
         return x < 0 ? k.w() / 2 : x;
     }
 
+    /**
+     * A stair inside a house, to every storey over the ground floor (not the attic): its steps climb back along the side
+     * wall in column {@code x} from row {@code z}, a block a step, one flight over the other, and come up in row
+     * {@link #top} against the back wall. The lowest step is turned: it is walked onto from column {@code in} beside it.
+     */
+    public record Stair(int x, int in, int z, int ground) {
+        /** The row the stair comes up in on every floor above the ground. */
+        public int top() {
+            return z + ground;
+        }
+
+        /** The y a walker stands at on floor f (0 the ground floor). */
+        public int y(int floor) {
+            return floor == 0 ? 0 : ground + STOREY * (floor - 1) + 1;
+        }
+
+        /** Whether cell px,pz of floor f is the stair's: its steps and well, the landing, the way round to the next flight. */
+        public boolean takes(int floor, int px, int pz) {
+            return pz >= z && pz <= top() && (px == x || px == in && (floor > 0 || pz == z));
+        }
+    }
+
+    /** Where a house of this spec has its stair ({@link #stairs(Spec, Canvas)} builds it), or null: no storey, or no room. */
+    public static @Nullable Stair stairs(Spec k) {
+        java.util.Map<net.minecraft.core.BlockPos, BlockState> m = new java.util.HashMap<>();
+        Canvas c = new Canvas() {
+            @Override
+            public void put(int x, int y, int z, BlockState s) {
+                m.put(new net.minecraft.core.BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public BlockState get(int x, int y, int z) {
+                return m.get(new net.minecraft.core.BlockPos(x, y, z));
+            }
+        };
+        build(k, c);
+        return new CapitalKit(k, c).stairAt();
+    }
+
+    /** Builds the stair into a house that {@link #build} has drawn on c, its well cut through the floors: where, or null. */
+    public static @Nullable Stair stairs(Spec k, Canvas c) {
+        CapitalKit kit = new CapitalKit(k, c);
+        Stair st = kit.stairAt();
+        if (st != null) kit.stair(st);
+        return st;
+    }
+
+    /** The side wall for the stair: never the chimney's, then the one with fewer windows to cover. */
+    private @Nullable Stair stairAt() {
+        int z0 = d - 2 - G;
+        if (k.storeys() < 1 || k.front() == Front.FORGE || w < 7 || z0 < (k.front() == Front.SHOP ? 2 : 1)) return null;
+        Stair best = null;
+        int least = Integer.MAX_VALUE;
+        for (int side = 0; side < 2; side++) {
+            int x = side == 0 ? 1 : w - 2, in = side == 0 ? 2 : w - 3, out = side == 0 ? 0 : w - 1, panes = 0;
+            for (int z = z0; z <= d - 2; z++)
+                for (int y = 0; y < E; y++) {
+                    if (is(x, y, z, Blocks.BRICKS) || is(in, y, z, Blocks.BRICKS)) panes += 1000;
+                    if (is(out, y, z, CapitalBlocks.CASEMENT.get()) || is(out, y, z, CapitalBlocks.CASEMENT_LIT.get())) panes++;
+                }
+            if (k.front() == Front.SHOP && doorX == x) panes += 100; // a shop's stair away from its door
+            if (panes < least || panes == least && (k.seed() & 1) == 1) {
+                least = panes;
+                best = new Stair(x, in, z0, G);
+            }
+        }
+        return least < 1000 ? best : null;
+    }
+
+    private boolean is(int x, int y, int z, Block b) {
+        BlockState s = c.get(x, y, z);
+        return s != null && s.is(b);
+    }
+
+    private void stair(Stair st) {
+        Direction wall = st.x() < st.in() ? Direction.WEST : Direction.EAST;
+        for (int f = 0; f < k.storeys(); f++) {
+            int steps = f == 0 ? G + 1 : STOREY, y0 = st.y(f), z0 = st.top() - steps + 1;
+            for (int i = 0; i < steps; i++) {
+                int y = y0 + i, z = z0 + i;
+                put(st.x(), y, z, stair(stairWood, f == 0 && i == 0 ? wall : Direction.SOUTH, false));
+                // three blocks of air over a step (two where it comes up): through the floor above, which is the well
+                for (int up = 1; up <= (i == steps - 1 ? 2 : 3); up++) put(st.x(), y + up, z, s(Blocks.AIR));
+                if (f == 0 && i > 0) put(st.x(), y - 1, z, stair(stairWood, Direction.NORTH, true)); // the string under the first flight
+            }
+        }
+    }
+
     /** How high the house reaches over its ground (the chimney's top included), for a model's size. */
     static int height(Spec k) {
         int across = k.gable() ? k.w() + 2 : k.d() + 2 * k.jetty() + 2;

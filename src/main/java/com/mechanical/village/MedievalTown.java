@@ -1381,37 +1381,34 @@ public final class MedievalTown {
         special(-12, 61, 12, 67, NORTH, 12, true, "market", at -> at.marketHall(25, q));
         CapitalKit.Spec townHall = spec(15, 10, 2, 4, false, 0, CapitalKit.SLATE, home, false, true, true, true, stone, q + 1);
         int[] th = kit(-27, 45, EAST, townHall, "mayor", at -> at.banners(CapitalKit.doorX(townHall), 3).label(1, 2, "Town|Hall")
-                .stock(15, 10, q + 1, "desk", "cabinet", "coffer", "bench", "chair"));
+                .townHall(townHall, q + 1));
         if (th != null) {
             BlockPos c = turned(th[0], th[1], Rotation.values()[th[2]], CapitalKit.doorX(townHall), 2);
             hall = new BlockPos(c.getX(), 0, c.getZ());
         }
-        kit(18, 38, WEST, spec(12, 10, 2, 4, false, 2, CapitalKit.RED, home, false, true, true, true, timber, q + 2), "guildhall",
-                at -> at.label(1, 2, "Guild|Hall").stock(12, 10, q + 2, "bench", "coffer", "cabinet", "desk", "table"));
+        CapitalKit.Spec guild = spec(12, 10, 2, 4, false, 2, CapitalKit.RED, home, false, true, true, true, timber, q + 2);
+        kit(18, 38, WEST, guild, "guildhall", at -> at.label(1, 2, "Guild|Hall").guildHall(guild, q + 2));
         CapitalKit.Spec inn = spec(13, 10, 2, 4, false, 1, CapitalKit.UMBER, home, false, true, true, false, timber, q + 3);
-        int[] ip = kit(18, 55, WEST, inn, "inn", at -> at.innSigns(13).household(13, 10, 4, q + 3, true, CapitalKit.doorX(inn))
+        int[] ip = kit(18, 55, WEST, inn, "inn", at -> at.innSigns(13).inn(inn, q + 3)
                 .piece(2, 0, -1, "street_bench", n).piece(10, 0, -1, "street_bench", n));
         if (ip != null) innAt = new int[] {ip[0], ip[1]};
-        kit(3, 7, WEST, spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, false, true, false, stone, q + 4), "watch",
-                at -> at.label(1, 2, "Watch").stock(9, 9, q + 4, "armour", "guard_table", "coffer", "stool", "crate"));
-        kit(34, 55, NORTH, spec(15, 9, 1, 5, false, 0, CapitalKit.UMBER, cart, false, false, false, false, timber, q + 5), "stable",
-                at -> at.label(1, 2, "Stables").stock(15, 9, q + 5, "hay", "trough", "sacks", "hay", "crate")
+        CapitalKit.Spec watch = spec(9, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, false, true, false, stone, q + 4);
+        kit(3, 7, WEST, watch, "watch", at -> at.label(1, 2, "Watch").watchHouse(watch, q + 4));
+        CapitalKit.Spec stable = spec(15, 9, 1, 5, false, 0, CapitalKit.UMBER, cart, false, false, false, false, timber, q + 5);
+        kit(34, 55, NORTH, stable, "stable", at -> at.label(1, 2, "Stables").stables(stable, q + 5)
                         .piece(1, 0, -1, "street_hitching_post", n).piece(13, 0, -1, "street_hitching_post", n));
-        int[] sp = kit(-17, 82, EAST, spec(11, 15, 1, 5, true, 0, CapitalKit.RED, cart, true, false, false, false, timber, q + 6), "storehouse",
-                at -> {
-                    for (int z = 4; z <= 6; z++) at.block(1, 0, z, "chest[facing=east]");
-                    at.label(1, 2, "Storehouse").stock(11, 15, q + 6, "crate", "sacks", "crate", "keg");
-                });
+        CapitalKit.Spec stores = spec(11, 15, 1, 5, true, 0, CapitalKit.RED, cart, true, false, false, false, timber, q + 6);
+        int[] sp = kit(-17, 82, EAST, stores, "storehouse", at -> at.label(1, 2, "Storehouse").storehouse(stores, q + 6));
         if (sp != null) {
             BlockPos c = turned(sp[0], sp[1], Rotation.values()[sp[2]], 3, 4);
             store = new BlockPos(c.getX(), 0, c.getZ());
         }
-        kit(3, 80, WEST, spec(11, 17, 1, 5, true, 0, CapitalKit.UMBER, cart, true, false, false, false, timber, q + 7), "barn",
-                at -> at.label(1, 2, "Tithe|Barn").stock(11, 17, q + 7, "hay", "sacks", "hay", "crate"));
-        kit(-11, 8, EAST, spec(11, 9, 1, 4, false, 1, CapitalKit.RED, CapitalKit.Front.SHOP, false, false, true, false, timber, q + 8), "bakehouse",
-                at -> at.label(5, 2, "Bakery").stock(11, 9, q + 8, "bread_oven", "keg", "sacks", "worktable", "larder"));
-        kit(32, 20, WEST, spec(11, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, true, true, false, stone, q + 9), "almshouse",
-                at -> at.label(1, 2, "Alms|House").household(11, 9, 4, q + 9, false, 5));
+        CapitalKit.Spec barn = spec(11, 17, 1, 5, true, 0, CapitalKit.UMBER, cart, true, false, false, false, timber, q + 7);
+        kit(3, 80, WEST, barn, "barn", at -> at.label(1, 2, "Tithe|Barn").titheBarn(barn, q + 7));
+        CapitalKit.Spec bakery = spec(11, 9, 1, 4, false, 1, CapitalKit.RED, CapitalKit.Front.SHOP, false, false, true, false, timber, q + 8);
+        kit(-11, 8, EAST, bakery, "bakehouse", at -> at.label(5, 2, "Bakery").bakehouse(bakery, q + 8));
+        CapitalKit.Spec alms = spec(11, 9, 1, 4, false, 0, CapitalKit.SLATE, home, false, true, true, false, stone, q + 9);
+        kit(32, 20, WEST, alms, "almshouse", at -> at.label(1, 2, "Alms|House").almsHouse(alms, q + 9));
     }
 
     /** Whether a building stands on this cell. */
@@ -1550,5 +1547,17 @@ public final class MedievalTown {
         for (int[] c : new int[][] {{-16, 44}, {-16, 45}, {16, 57}, {15, 57}, {-16, 60}, {16, 46}}) // goods waiting by the walls
             at(c[0], 0, c[1], Rotation.NONE).piece(0, 0, 0, new String[] {"street_barrels", "street_crates", "street_sacks"}[Math.floorMod(c[0] * 3 + c[1], 3)], Direction.NORTH);
         at(-7, 0, 48, Rotation.NONE).part(0, 0, 0, "street_handcart", Direction.NORTH, 0);
+    }
+
+    /**
+     * The beds and stair heads of the kit houses that nobody can walk to from the street before the doors
+     * ({@link Medieval#unreached}). Only true to the town once {@link #pits} leaves the floors over its band alone:
+     * today {@link #fillPits} walls up every stair's head as a pit.
+     */
+    List<BlockPos> unreached() {
+        List<BlockPos> starts = new ArrayList<>();
+        for (int[] d : doors) for (int y = -1; y <= 1; y++) starts.add(origin.offset(d[0], surface(d[0], d[1]) + y, d[1]));
+        return m.unreached(starts, p -> p.getY() - origin.getY() < Math.min(land(p.getX() - origin.getX(), p.getZ() - origin.getZ()),
+                surface(p.getX() - origin.getX(), p.getZ() - origin.getZ())));
     }
 }
