@@ -112,7 +112,14 @@ final class CapitalFurnitureList {
             new Def("castle_saddle_rack", new double[] {2.0, 2.0, 8.0, 14.0, 14.0, 16.0}, 0, false, 1),
             new Def("castle_hay_rack", new double[] {0.0, 5.0, 9.0, 16.0, 16.0, 16.0}, 0, false, 1),
             new Def("castle_coin_pile", new double[] {1.0, 0.0, 1.0, 15.0, 6.0, 15.0}, 0, false, 4),
-            new Def("castle_treasure_chest", new double[] {1.0, 0.0, 3.0, 15.0, 10.0, 14.0}, 0, true, 1));
+            new Def("castle_treasure_chest", new double[] {1.0, 0.0, 3.0, 15.0, 10.0, 14.0}, 0, true, 1),
+            new Def("castle_rail", new double[] {0.0, 0.0, 6.0, 16.0, 16.0, 10.0}, 0, true, 4),
+            new Def("castle_rail_corner", new double[] {0.0, 0.0, 6.0, 16.0, 16.0, 10.0}, 0, true, 4),
+            new Def("castle_mast", new double[] {5.0, 0.0, 5.0, 11.0, 16.0, 11.0}, 0, true, 4),
+            new Def("castle_hay", new double[] {1.0, 0.0, 1.0, 15.0, 12.0, 15.0}, 0, true, 4),
+            new Def("castle_trough", new double[] {0.0, 0.0, 3.0, 16.0, 10.0, 13.0}, 0, true, 4),
+            new Def("castle_quintain", new double[] {5.5, 0.0, 5.5, 10.5, 16.0, 10.5}, 0, true, 2),
+            new Def("castle_weapon_stand", new double[] {0.0, 0.0, 1.0, 16.0, 15.0, 15.0}, 0, true, 1));
 
     private CapitalFurnitureList() {}
 }

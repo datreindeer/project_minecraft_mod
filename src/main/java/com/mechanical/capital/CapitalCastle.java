@@ -891,7 +891,7 @@ final class CapitalCastle {
             }
             if ((i - i0) % 8 == 2) {
                 int[] q = h.at(f, i, 3);
-                set(q[0], inner + 6, q[1], Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+                set(q[0], inner + 6, q[1], fx("lantern", Direction.NORTH, 0));
             }
         }
         int s0 = east ? -202 : -302, s1 = east ? -162 : -262;
@@ -966,7 +966,7 @@ final class CapitalCastle {
                 if (tunnel) { // the street along the castle's foot goes under the stair: five wide, four high, its head eased
                     for (int yy = town + 1; yy <= town + 4; yy++) set(x, yy, z, yy == town + 4 && mouth ? step(z == -232 ? Direction.SOUTH : Direction.NORTH, true) : AIR);
                     if (a == 9) set(x, town + 5, z, trim());
-                    if (z == -230 && a % 6 == 0) set(x, town + 4, z, Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+                    if (z == -230 && a % 6 == 0) set(x, town + 4, z, fx("lantern", Direction.NORTH, 0));
                 }
                 if (a >= 8) { // the side walls, coped, a pier with a fire every eight
                     for (int yy = tunnel ? town + (a == 9 ? 6 : 5) : town - 4; yy <= y + 1; yy++) set(x, yy, z, wall());
@@ -1245,6 +1245,21 @@ final class CapitalCastle {
                 set(x + d.getStepX(), y, z + d.getStepZ(), leaves(b));
     }
 
+    /**
+     * A timber yard fence round (x0, z0)..(x1, z1): rails, a post each block, corner posts, a hung gate at (gx, gz);
+     * its north and south sides only where asked (a paddock stands open to the stable on its north).
+     */
+    private void rails(int x0, int z0, int x1, int z1, int y, int gx, int gz, boolean north, boolean south) {
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++) {
+                boolean ew = z == z0 && north || z == z1 && south, ns = x == x0 || x == x1;
+                if (!ew && !ns) continue;
+                if (x == gx && z == gz) set(x, y, z, fx("rail_corner", ns ? Direction.EAST : Direction.NORTH, 1));
+                else if (ew && ns) set(x, y, z, fx("rail_corner", x == x0 ? (z == z0 ? Direction.WEST : Direction.SOUTH) : z == z0 ? Direction.NORTH : Direction.EAST, 0));
+                else set(x, y, z, fx("rail", ns ? Direction.EAST : Direction.NORTH, 2));
+            }
+    }
+
     /** A small garden fountain: a round kerb of dressed stone, water in it, the carved stem and bowl in its middle. */
     private void spring(int cx, int cz) {
         if (!garden(cx, cz)) return;
@@ -1341,7 +1356,7 @@ final class CapitalCastle {
         for (int[] l : lights) {
             set(l[0], l[1] - 1, l[2], Blocks.IRON_CHAIN.defaultBlockState());
             set(l[0], l[1] - 2, l[2], Blocks.IRON_CHAIN.defaultBlockState());
-            set(l[0], l[1] - 3, l[2], Blocks.LANTERN.defaultBlockState().setValue(BlockStateProperties.HANGING, true));
+            set(l[0], l[1] - 3, l[2], fx("lantern", Direction.NORTH, 0));
         }
     }
 
@@ -1375,9 +1390,7 @@ final class CapitalCastle {
     private void mast(int x, int y, int z, Direction f) {
         for (int dx = -1; dx <= 1; dx++)
             for (int dz = -1; dz <= 1; dz++) set(x + dx, y, z + dz, Math.abs(dx) + Math.abs(dz) == 2 ? slab(false) : trim());
-        set(x, y + 1, z, gilt());
-        for (int i = 2; i <= 15; i++) set(x, y + i, z, Blocks.DARK_OAK_FENCE.defaultBlockState());
-        finial(x, y + 16, z, false);
+        for (int i = 1; i <= 16; i++) set(x, y + i, z, fx("mast", f, i == 1 ? 0 : i == 16 ? 3 : i % 5 == 0 ? 2 : 1));
         set(x + f.getStepX(), y + 14, z + f.getStepZ(), banner(f, false));
     }
 
@@ -1496,28 +1509,24 @@ final class CapitalCastle {
         }
         fountain((WAY[1][0] + WAY[2][0]) / 2, y, (WAY[1][1] + WAY[2][1]) / 2);
         // the tilt yard east of the knights' hall: sand between rails, straw butts at its north end, quintains
-        BlockState rail = Blocks.DARK_OAK_FENCE.defaultBlockState(), sand = Blocks.SAND.defaultBlockState(), log = Blocks.DARK_OAK_LOG.defaultBlockState();
-        for (int x = -365; x <= -355; x++) // between the knights' hall and the inner curtain
-            for (int z = -462; z <= -400; z++) {
-                boolean edge = x == -365 || x == -355 || z == -462 || z == -400;
-                if (edge && !(z == -400 && Math.abs(x + 360) <= 1)) set(x, y + 1, z, Math.floorMod(x + z, 6) == 0 ? log : rail);
-                else if (!edge) set(x, y, z, hash(x, 7, z) % 5 == 0 ? Blocks.COARSE_DIRT.defaultBlockState() : sand);
-            }
+        BlockState sand = Blocks.SAND.defaultBlockState();
+        for (int x = -364; x <= -356; x++) // between the knights' hall and the inner curtain
+            for (int z = -461; z <= -401; z++) set(x, y, z, hash(x, 7, z) % 5 == 0 ? Blocks.COARSE_DIRT.defaultBlockState() : sand);
+        rails(-365, -462, -355, -400, y + 1, -360, -400, true, true);
         for (int x = -363; x <= -357; x += 3) set(x, y + 1, -460, fx("archery_butt", Direction.SOUTH, 0)); // butts
+        for (int z = -440; z <= -420; z += 20) // quintains down the middle of the lists
+            for (int i = 0; i <= 1; i++) set(-360, y + 1 + i, z, fx("quintain", Direction.NORTH, i));
+        set(-364, y + 1, -407, fx("weapon_stand", Direction.EAST, 0));
         for (int z = -444; z <= -412; z += 8) set(Math.floorMod(z, 16) == 4 ? -362 : -358, y + 1, z, fx("training_dummy", Math.floorMod(z, 16) == 4 ? Direction.EAST : Direction.WEST, 0)); // pells to strike at
         for (int z = -456; z <= -404; z += 13) set(-356, y + 1, z, fx("brazier", Direction.NORTH, 0)); // fires for the evening's practice
         set(-364, y + 1, -402, fx("arrow_barrel", Direction.EAST, 0));
         set(-364, y + 1, -404, fx("bolt_stand", Direction.EAST, 0));
         // the stables' paddock south of them, hay and a trough
-        for (int x = -399; x <= -372; x++)
-            for (int z = -309; z <= -290; z++) {
-                boolean edge = x == -399 || x == -372 || z == -290;
-                if (edge && !(x == -372 && Math.abs(z + 300) <= 1)) set(x, y + 1, z, Math.floorMod(x + z, 5) == 0 ? log : rail);
-                else if (!edge) set(x, y, z, hash(x, 9, z) % 3 == 0 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState());
-            }
-        for (int k = 0; k < 5; k++) set(-396 + k * 2, y + 1, -307, Blocks.HAY_BLOCK.defaultBlockState());
-        set(-394, y + 2, -307, Blocks.HAY_BLOCK.defaultBlockState());
-        for (int k = 0; k < 3; k++) set(-388 + k, y + 1, -292, com.mechanical.Husbandry.FEEDING_TROUGH.get().defaultBlockState());
+        for (int x = -398; x <= -373; x++)
+            for (int z = -309; z <= -291; z++) set(x, y, z, hash(x, 9, z) % 3 == 0 ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.DIRT_PATH.defaultBlockState());
+        rails(-399, -309, -372, -290, y + 1, -372, -300, false, true);
+        for (int k = 0; k < 5; k++) set(-396 + k * 2, y + 1, -307, fx("hay", Direction.from2DDataValue(k % 4), k % 4));
+        for (int k = 0; k < 3; k++) set(-388 + k, y + 1, -292, fx("trough", Direction.NORTH, k + 1));
         for (int k = 0; k < 4; k++) set(-382 + k, y + 1, -296, fx("hitching_post", Direction.NORTH, k == 0 ? 1 : k == 3 ? 3 : 2));
         well(-346, y + 1, -330);
         for (int k = 0; k < 3; k++) set(-375, y + 1, -308 + k * 2, fx("kennel", Direction.WEST, 0)); // the hounds, the grooms' pump and block, the doves

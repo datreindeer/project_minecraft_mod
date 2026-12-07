@@ -768,7 +768,7 @@ final class CapitalCastleRooms {
                                     if (r(q[0], q[1], 13) % 3 != 0 && free(q[0], q[1])) put(q[0], 0, q[1], Blocks.HAY_BLOCK.defaultBlockState());
                                 }
                         }
-                    for (int a = a0 + 1; a <= a0 + 2; a++) stack(a, mb + 3, Blocks.HAY_BLOCK.defaultBlockState(), 3 - (a - a0));
+                    for (int k = 0; k < 4; k++) piece(a0 + 1 + k % 2, mb + 3 + k / 2, "hay", Direction.from2DDataValue(k), k);
                     stores(a0 + 1, mb - 3, 28);
                     stores(a0 + 1, mb - 4, 29);
                 }

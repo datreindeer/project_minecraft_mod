@@ -8048,5 +8048,12 @@
   "block.mechanical.castle_great_throne": "Great Throne",
   "block.mechanical.castle_carpet": "Castle Carpet",
   "block.mechanical.castle_great_throne_mid": "Great Throne",
-  "block.mechanical.castle_great_throne_top": "Great Throne"
+  "block.mechanical.castle_great_throne_top": "Great Throne",
+  "block.mechanical.castle_rail": "Castle Rail",
+  "block.mechanical.castle_rail_corner": "Castle Rail Corner",
+  "block.mechanical.castle_mast": "Castle Mast",
+  "block.mechanical.castle_hay": "Castle Hay",
+  "block.mechanical.castle_trough": "Castle Trough",
+  "block.mechanical.castle_quintain": "Castle Quintain",
+  "block.mechanical.castle_weapon_stand": "Castle Weapon Stand"
 }

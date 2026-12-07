@@ -1,0 +1,368 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "yard_iron": "mechanical:block/castle/yard_iron",
+  "yard_rope": "mechanical:block/castle/yard_rope",
+  "yard_timber_end": "mechanical:block/castle/yard_timber_end",
+  "yard_timber_v": "mechanical:block/castle/yard_timber_v",
+  "particle": "mechanical:block/castle/yard_iron"
+ },
+ "elements": [
+  {
+   "from": [
+    6.0,
+    0.0,
+    6.0
+   ],
+   "to": [
+    10.0,
+    16.0,
+    10.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#yard_timber_v",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#yard_timber_v",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#yard_timber_v",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#yard_timber_v",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    0.0,
+    6.0
+   ],
+   "to": [
+    10.0,
+    16.0,
+    10.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#yard_timber_end",
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ]
+    },
+    "up": {
+     "texture": "#yard_timber_end",
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.65,
+    0.0,
+    4.7
+   ],
+   "to": [
+    8.35,
+    16.0,
+    5.3
+   ],
+   "faces": {
+    "down": {
+     "texture": "#yard_rope",
+     "uv": [
+      7.65,
+      4.7,
+      8.35,
+      5.3
+     ]
+    },
+    "up": {
+     "texture": "#yard_rope",
+     "uv": [
+      7.65,
+      4.7,
+      8.35,
+      5.3
+     ]
+    },
+    "north": {
+     "texture": "#yard_rope",
+     "uv": [
+      7.65,
+      0,
+      8.35,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#yard_rope",
+     "uv": [
+      7.65,
+      0,
+      8.35,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#yard_rope",
+     "uv": [
+      4.7,
+      0,
+      5.3,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#yard_rope",
+     "uv": [
+      4.7,
+      0,
+      5.3,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.8,
+    3.5,
+    5.8
+   ],
+   "to": [
+    10.2,
+    4.25,
+    10.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#yard_iron",
+     "uv": [
+      5.8,
+      5.8,
+      10.2,
+      10.2
+     ]
+    },
+    "up": {
+     "texture": "#yard_iron",
+     "uv": [
+      5.8,
+      5.8,
+      10.2,
+      10.2
+     ]
+    },
+    "north": {
+     "texture": "#yard_iron",
+     "uv": [
+      5.8,
+      11.75,
+      10.2,
+      12.5
+     ]
+    },
+    "south": {
+     "texture": "#yard_iron",
+     "uv": [
+      5.8,
+      11.75,
+      10.2,
+      12.5
+     ]
+    },
+    "west": {
+     "texture": "#yard_iron",
+     "uv": [
+      5.8,
+      11.75,
+      10.2,
+      12.5
+     ]
+    },
+    "east": {
+     "texture": "#yard_iron",
+     "uv": [
+      5.8,
+      11.75,
+      10.2,
+      12.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.2,
+    11.0,
+    4.5
+   ],
+   "to": [
+    8.8,
+    11.7,
+    6.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#yard_iron",
+     "uv": [
+      7.2,
+      4.5,
+      8.8,
+      6.0
+     ]
+    },
+    "up": {
+     "texture": "#yard_iron",
+     "uv": [
+      7.2,
+      4.5,
+      8.8,
+      6.0
+     ]
+    },
+    "north": {
+     "texture": "#yard_iron",
+     "uv": [
+      7.2,
+      4.3,
+      8.8,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#yard_iron",
+     "uv": [
+      7.2,
+      4.3,
+      8.8,
+      5
+     ]
+    },
+    "west": {
+     "texture": "#yard_iron",
+     "uv": [
+      4.5,
+      4.3,
+      6.0,
+      5
+     ]
+    },
+    "east": {
+     "texture": "#yard_iron",
+     "uv": [
+      4.5,
+      4.3,
+      6.0,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.2,
+    3.6,
+    4.5
+   ],
+   "to": [
+    8.8,
+    4.2,
+    6.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#yard_iron",
+     "uv": [
+      7.2,
+      4.5,
+      8.8,
+      6.0
+     ]
+    },
+    "up": {
+     "texture": "#yard_iron",
+     "uv": [
+      7.2,
+      4.5,
+      8.8,
+      6.0
+     ]
+    },
+    "north": {
+     "texture": "#yard_iron",
+     "uv": [
+      7.2,
+      11.8,
+      8.8,
+      12.4
+     ]
+    },
+    "south": {
+     "texture": "#yard_iron",
+     "uv": [
+      7.2,
+      11.8,
+      8.8,
+      12.4
+     ]
+    },
+    "west": {
+     "texture": "#yard_iron",
+     "uv": [
+      4.5,
+      11.8,
+      6.0,
+      12.4
+     ]
+    },
+    "east": {
+     "texture": "#yard_iron",
+     "uv": [
+      4.5,
+      11.8,
+      6.0,
+      12.4
+     ]
+    }
+   }
+  }
+ ]
+}

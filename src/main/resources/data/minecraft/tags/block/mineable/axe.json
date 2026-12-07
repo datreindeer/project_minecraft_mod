@@ -713,6 +713,13 @@
     "mechanical:castle_great_throne",
     "mechanical:castle_carpet",
     "mechanical:castle_great_throne_mid",
-    "mechanical:castle_great_throne_top"
+    "mechanical:castle_great_throne_top",
+    "mechanical:castle_rail",
+    "mechanical:castle_rail_corner",
+    "mechanical:castle_mast",
+    "mechanical:castle_hay",
+    "mechanical:castle_trough",
+    "mechanical:castle_quintain",
+    "mechanical:castle_weapon_stand"
   ]
 }

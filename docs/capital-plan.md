@@ -569,6 +569,7 @@ The first of the guilds' people; Melee and Archery later get theirs the same way
 - **Spawns:** `CapitalMageSpawns` (chunk by chunk; `/capital rebuild` re-places them): Guild Master (-470, 8), 31 mages: wardens 4 (posts (-430, 3), (-430, 13), two patrols near x -438), apprentices 5 and archivists 2 on routes, two of each other kind within x -508..-446, z -30..38. **The spots are on the bare plateau; move them when the guild hall is built.**
 - **Test:** `capital_mage_kinds` (`CapitalMageTest`).
 - v0.365.0: Great Throne ombyggd till 7 bred, drygt 10 hög, 3 djup: tio modeller på tre block-id (`castle_great_throne`, `_mid`, `_top`), ankare 3 isär i x och y, nedersta raden ett block över golvet; ljusnivå 13. Sittplatsen är nedersta mittankarets cell. Källare (8 djupa) även under flyglarna, kapellet (kungarnas krypta, trappa från kapellets låga ände) och riddarnas matsal.
+- v0.367.0: gårdsset i `scripts/castle_furniture_yard.py`: `castle_rail` (ledat staket), `castle_rail_corner` (hörn, stängd/öppen grind, ändstolpe), `castle_mast` (fot, skaft, bandat skaft, topp), `castle_hay`, `castle_trough`, `castle_quintain`, `castle_weapon_stand`. `CapitalCastle.rails(...)` ritar en inhägnad med hörn och grind; används runt tornerbanan och hagen. Hängande lyktor är `castle_lantern`.
 
 ## Special places
 
