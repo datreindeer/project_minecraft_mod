@@ -36,7 +36,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class CapitalShots {
     private static final String WORLD = "CapitalShots";
-    private static int stage = -1, ticks, step, total, ground;
+    private static int stage = -1, ticks, step, total, ground, rebuiltAt;
     private static File out;
     private static final List<String> result = new ArrayList<>();
     private static ArmorStand camera;
@@ -316,7 +316,21 @@ public final class CapitalShots {
                 });
                 view(eye, (Vec3) v[2]);
             }
-            int wait = only.contains("castle") ? (step == 0 ? 2400 : 500) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            if (((String) v[0]).startsWith("rebuilt")) { // the same view after /capital rebuild magic: it must look as it did
+                if (ticks == 1) mc.getSingleplayerServer().execute(() -> cmd("capital rebuild magic"));
+                if (ticks <= 40 || ticks < 12000 && CapitalRebuild.running()) return;
+                if (rebuiltAt == 0) {
+                    rebuiltAt = ticks;
+                    result.add("rebuild magic done after " + ticks + " ticks");
+                }
+                if (ticks == rebuiltAt + 200) shot((String) v[0]);
+                if (ticks > rebuiltAt + 210) {
+                    step++;
+                    ticks = 0;
+                }
+                return;
+            }
+            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
             if (ticks == wait && only.contains("castle")) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
@@ -488,11 +502,11 @@ public final class CapitalShots {
             int G = g.ground(-190, -200) + 6;
             double[][] v = {
                     {-380, G + 90, 110, -470, G + 30, 8},
-                    {-470, G + 30, 38, -470, G, 14},
-                    {-442, G + 5, 8, -470, G + 3, 8},
-                    {-425, G + 12, 53, -432, G + 10, 45},
-                    {-538, G + 9, -10, -540, G + 1, 12}};
-            String[] names = {"guild_air", "guild_court", "guild_court_gate", "guild_corner", "guild_circle"};
+                    {-372, G + 26, 108, -412, G - 8, 68},
+                    {-392, G + 26, -100, -428, G - 8, -64},
+                    {-486, G + 2.6, 45, -476, G + 9, 45},
+                    {-473, G + 3, 54, -482, G + 7, 46}};
+            String[] names = {"guild_air", "guild_path_se", "guild_path_n", "guild_stair_up", "guild_stair"};
             for (int i = 0; i < v.length; i++)
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             return list;

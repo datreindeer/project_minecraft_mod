@@ -422,6 +422,14 @@ def register(F):
         return split(e, 1)
     F.block("castle_cell_door", "Castle Cell Door", cell_door(), shape=(0, 0, 6.75, 16, 16, 9.25))
 
+    # the grille beside and over it, bar for bar the door's own (vanilla bars will not join a door): its foot on a sill, and the run above
+    def cell_bars(foot):
+        e = [B((1.14 + 2.286 * i - 0.45, 1 if foot else 0, 7.55), (1.14 + 2.286 * i + 0.45, 16, 8.45), RUST) for i in range(7)]
+        if foot:
+            return e + [B((0, 0, 6.5), (16, 1, 9.5), BSTONE), B((0, 2.8, 7.2), (16, 4.4, 8.8), IRON), B((0, 14.6, 7.2), (16, 16, 8.8), IRON)]
+        return e + [B((0, 9, 7.2), (16, 10.6, 8.8), IRON)]
+    F.block("castle_cell_bars", "Castle Cell Bars", [cell_bars(True), cell_bars(False)], shape=(0, 0, 6.75, 16, 16, 9.25))
+
     def cuff(yt, rot):
         return [B((5.9, yt - 0.8, 13.8), (10.1, yt, 15.2), STEEL, rot=rot), B((5.9, yt - 4.3, 13.8), (10.1, yt - 3.5, 15.2), STEEL, rot=rot),
                 B((5.9, yt - 3.5, 13.8), (6.7, yt - 0.8, 15.2), IRON, rot=rot), B((9.3, yt - 3.5, 13.8), (10.1, yt - 0.8, 15.2), IRON, rot=rot),

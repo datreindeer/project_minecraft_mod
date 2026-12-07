@@ -8189,5 +8189,7 @@
   "block.mechanical.castle_arcane_wall_field": "Arcane Wall Field",
   "block.mechanical.castle_arcane_rug": "Arcane Rug",
   "block.mechanical.castle_arcane_tapestry": "Arcane Tapestry",
-  "block.mechanical.castle_arcane_chandelier": "Arcane Chandelier"
+  "block.mechanical.castle_arcane_chandelier": "Arcane Chandelier",
+  "block.mechanical.castle_arcane_carpet": "Arcane Carpet",
+  "block.mechanical.castle_cell_bars": "Castle Cell Bars"
 }

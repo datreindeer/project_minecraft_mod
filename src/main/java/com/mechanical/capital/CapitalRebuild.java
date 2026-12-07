@@ -88,12 +88,23 @@ final class CapitalRebuild {
         return chunks.length;
     }
 
-    /** Whether district d has a part in chunk c (sampled every third block). */
+    /**
+     * Whether district d has a part in chunk c (sampled every third block). The Magic Guild's hill falls beyond its
+     * district's line, so the hill and a chunk round it (the banks that meet it) count as the magic district's.
+     */
     static boolean has(BlockPos centre, ChunkPos c, int d) {
-        for (int x = 0; x < 16; x += 3)
-            for (int z = 0; z < 16; z += 3)
-                if (CapitalPlan.PLAN.district(c.getMinBlockX() + x - centre.getX(), c.getMinBlockZ() + z - centre.getZ()) == d) return true;
+        boolean magic = "magic".equals(CapitalPlan.PLAN.districts.get(d));
+        for (int x = magic ? -16 : 0; x < (magic ? 32 : 16); x += 3)
+            for (int z = magic ? -16 : 0; z < (magic ? 32 : 16); z += 3) {
+                int px = c.getMinBlockX() + x - centre.getX(), pz = c.getMinBlockZ() + z - centre.getZ();
+                if (x >= 0 && x < 16 && z >= 0 && z < 16 && CapitalPlan.PLAN.district(px, pz) == d || magic && CapitalRelief.RELIEF_MAP.hill(px, pz)) return true;
+            }
         return false;
+    }
+
+    /** Whether a rebuild is under way. */
+    static boolean running() {
+        return job != null;
     }
 
     @SubscribeEvent

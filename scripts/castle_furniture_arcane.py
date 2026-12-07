@@ -494,6 +494,27 @@ def _rug(x, y, r):
     return (62, 36, 116) if (x + y) % 4 == 0 else (46, 26, 90) if (x - y) % 4 == 2 else (54, 30, 104)
 
 
+def _carpet(north, west, east):
+    """The floor carpet of the guild's rooms: violet pile with a faint trellis, a small silver star on each tile and a
+    lilac knot at its corners (so it tiles); a silver and lilac border at the sides named. Image top = north, left = west."""
+    def fn(x, y, r):
+        hits = [(e, a) for on, e, a in ((north, y, x), (west, x, y), (east, 15 - x, y)) if on and e <= 4]
+        if hits:
+            e, a = min(hits)
+            return ((132, 138, 160), SILVER, (46, 26, 90) if a % 4 else LILAC, SILVER, (46, 26, 90))[e]
+        d = abs(x - 8) + abs(y - 8)
+        if d == 0:
+            return (250, 252, 255)
+        if d == 1 or (d == 3 and (x == 8 or y == 8)):
+            return SILVER
+        if d == 2 and x != 8 and y != 8:
+            return (104, 62, 164)
+        if x in (0, 15) and y in (0, 15):
+            return LILAC
+        return (46, 26, 90) if (x + y) % 8 == 0 or (x - y) % 8 == 0 else (58, 32, 108)
+    return fn
+
+
 def _tapestry():
     """The guild's hanging, 16 x 32, the cloth at x 2..13, y 4..28 and a fringe under it: a silver crescent and star."""
     img = Image.new("RGBA", (16, 32), (0, 0, 0, 0))
@@ -627,6 +648,8 @@ def _textures2():
     t = {"arc_gold": _tex(_cloth((208, 180, 112), (160, 132, 72), (238, 216, 152)), 340), "arc_ink": _tex(_cloth((40, 52, 112), (24, 32, 78), (72, 90, 164)), 341),
          "arc_robe": _tex(_cloth((118, 102, 152), (84, 70, 116), (152, 136, 182)), 342), "arc_veil": _tex(_veil, 343, 3), "arc_emblem": _tex(_emblem, 352, 3),
          "arc_floor": _tex(_floor, 344, 3), "arc_wall_field": _tex(_wall_field, 345, 3), "arc_rug": _tex(_rug, 346, 3),
+         "arc_carpet_field": _tex(_carpet(0, 0, 0), 353, 3), "arc_carpet_edge": _tex(_carpet(1, 0, 0), 353, 3),
+         "arc_carpet_corner": _tex(_carpet(1, 1, 0), 353, 3), "arc_carpet_runner": _tex(_carpet(0, 1, 1), 353, 3),
          "arc_tapestry_lo": tap[0], "arc_tapestry_hi": tap[1], "arc_moon_dial": _tex(_moon_dial, 347, 3), "arc_rune_ring": _tex(_rune_ring, 348, 3),
          "arc_bullseye": _tex(_bullseye, 349, 4), "arc_earth": _tex(_earth, 350, 4), "arc_moss": _tex(_moss, 351, 4)}
     for i in range(4):
@@ -1595,6 +1618,10 @@ def register(F):
     block("castle_arcane_wall_field", "Arcane Wall Field", [[B((0, 0, 0), (16, 16, 16), "arc_wall_field", faces=SIDES), B((0, 0, 0), (16, 16, 16), ST, faces=UD)]])
     block("castle_arcane_rug", "Arcane Rug", [[B((0, 0, 0), (16, 1, 16), "arc_rug", faces=("up",)), B((0, 0, 0), (16, 1, 16), VI, faces=SIDES + ("down",))]],
           shape=(0, 0, 0, 16, 1, 16), collide=False)
+
+    # ---- the carpet woven into the floor, as the castle's: field, edge (north), corner (north and west), runner
+    block("castle_arcane_carpet", "Arcane Carpet", [[B((0, 0, 0), (16, 16, 16), "arc_carpet_" + n, faces=("up",), uv={"up": (0, 0, 16, 16)}), B((0, 0, 0), (16, 16, 16), ST, faces=SIDES + ("down",))]
+                                                    for n in ("field", "edge", "corner", "runner")])
 
     # ---- the tapestry: the guild's crescent and star in silver on violet, hung by loops from a silver rod, a fringe at its foot
     tapestry = [B((0, 0, 15.6), (16, 16, 15.7), "arc_tapestry_lo", faces=("north",), shade=False), B((0, 16, 15.6), (16, 32, 15.7), "arc_tapestry_hi", faces=("north",), shade=False),

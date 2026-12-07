@@ -96,7 +96,14 @@ final class CapitalMageGuild {
             for (int z = CZ - 150; z <= CZ + 150; z++) {
                 if (!slope(x, z)) continue;
                 int top = CapitalPlan.PLAN.level(x, z) + rel.lift(x, z), y = c.town - 24 + top;
-                int crag = rel.hill(x, z) ? crag(x, z, top) : 0;
+                double way = footpath(x, z);
+                if (way < 1.7 + CapitalCastle.noise(x, z, 3, 72) * 0.9) { // a footpath down to the town: bare earth trodden into the turf, no rock or growth on it
+                    c.set(x, y, z, (way < 1.3 ? com.mechanical.EarthBlocks.TRODDEN_EARTH.get() : Blocks.COARSE_DIRT).defaultBlockState());
+                    c.w.setIf(x, y + 1, z, Blocks.AIR.defaultBlockState(), plant);
+                    c.w.setIf(x, y + 2, z, Blocks.AIR.defaultBlockState(), plant);
+                    continue;
+                }
+                int crag = rel.hill(x, z) && way > 3 ? crag(x, z, top) : 0;
                 if (crag > 0) {
                     for (int yy = y; yy < y + crag; yy++) c.set(x, yy, z, CapitalGround.rock(x, yy, z));
                     long r = CapitalCastle.hash(x, 45, z) % 10;
@@ -123,6 +130,7 @@ final class CapitalMageGuild {
                 int x = CX + (int) Math.round(Math.cos(ang) * rr), z = CZ + (int) Math.round(Math.sin(ang) * rr), dx = Math.abs(x - CX), dz = Math.abs(z - CZ);
                 if (Math.min(Math.hypot(Math.max(dx - H, 0), Math.max(dz - H, 0)), Math.hypot(dx - T, dz - T) - 10) < 15) continue; // clear of walls and towers
                 if (x < CX - 54 && dz < 52) continue; // and of the gardens on the west terrace
+                if (footpath(x, z) < 6) continue; // and of the footpaths
                 boolean room = true;
                 for (int[] d : new int[][] {{0, 0}, {4, 0}, {-4, 0}, {0, 4}, {0, -4}}) room &= slope(x + d[0], z + d[1]);
                 if (!room) continue;
@@ -131,6 +139,21 @@ final class CapitalMageGuild {
                 break;
             }
         }
+    }
+
+    /** The footpaths' lines from the walk round the walls down to the streets that pass the hill's foot north-east and south-east, as offsets from the guild's middle. */
+    private static final int[][][] PATHS = {{{8, 57}, {34, 62}, {62, 68}, {78, 76}, {92, 74}, {106, 66}}, {{4, -57}, {28, -64}, {50, -80}, {66, -92}, {84, -100}}};
+
+    /** How far (x, z) lies from the nearest footpath's line, the line wandering a little as trodden paths do. */
+    static double footpath(int x, int z) {
+        double px = x - CX + (CapitalCastle.noise(x, z, 13, 70) - 0.5) * 7, pz = z - CZ + (CapitalCastle.noise(x, z, 13, 71) - 0.5) * 7, best = 1e9;
+        for (int[][] path : PATHS)
+            for (int i = 0; i + 1 < path.length; i++) {
+                double ax = path[i][0], az = path[i][1], bx = path[i + 1][0] - ax, bz = path[i + 1][1] - az;
+                double t = Math.clamp(((px - ax) * bx + (pz - az) * bz) / (bx * bx + bz * bz), 0, 1);
+                best = Math.min(best, Math.hypot(px - ax - bx * t, pz - az - bz * t));
+            }
+        return best;
     }
 
     /** One of the guild's trees: silver bark veined with light, violet leaves alight from within where it blossoms, motes falling from them. */

@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 final class CapitalCastleRooms {
     /** A whole floor block (not a stair's hole, a step or a hearth's foot). */
     private static final CapitalSink.When FLOOR = (level, pos) -> level.getBlockState(pos).isCollisionShapeFullBlock(level, pos) && !level.getBlockState(pos.above()).isCollisionShapeFullBlock(level, pos.above());
+    private static final CapitalSink.When SOLID = (level, pos) -> level.getBlockState(pos).isCollisionShapeFullBlock(level, pos);
     private static final CapitalSink.When INTO_AIR = (level, pos) -> level.getBlockState(pos).isAir(),
             STAND = (level, pos) -> level.getBlockState(pos).isAir()
                     && (level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP) || level.getBlockState(pos.below()).getBlock() instanceof CapitalFurniture.Piece),
@@ -451,9 +452,10 @@ final class CapitalCastleRooms {
                 for (int b = rb0; b <= rb1; b++) {
                     Direction ea = a == ra0 ? da(-1) : a == ra1 ? da(1) : null, eb = b == rb0 ? db(-1) : b == rb1 ? db(1) : null;
                     BlockState s;
-                    if (ea == null && eb == null) s = pc("carpet", Direction.NORTH, 0);
-                    else if (ea == null || eb == null) s = pc("carpet", ea == null ? eb : ea, 1);
-                    else s = pc("carpet", ea.getCounterClockWise() == eb ? ea : eb, 2); // the corner's borders: its facing and the side to its left
+                    String carpet = arcane() ? "arcane_carpet" : "carpet";
+                    if (ea == null && eb == null) s = pc(carpet, Direction.NORTH, 0);
+                    else if (ea == null || eb == null) s = pc(carpet, ea == null ? eb : ea, 1);
+                    else s = pc(carpet, ea.getCounterClockWise() == eb ? ea : eb, 2); // the corner's borders: its facing and the side to its left
                     w.setIf(x(a, b), y, z(a, b), s, FLOOR); // woven into the floor, so the furniture stands on it
                 }
         }
@@ -1117,14 +1119,15 @@ final class CapitalCastleRooms {
                     int cb = b0 + 3;
                     for (int a = a0; a <= a1; a++) {
                         int k = Math.floorMod(a - a0, 4);
-                        if (a > a1 - 2 && k != 0) continue;
-                        if (k == 0) { // the wall between two cells
+                        boolean rest = a > a0 + (a1 - a0) / 4 * 4; // what is left over past the last whole cell is wall, not a cell without a grille
+                        if (k == 0 || rest) { // the wall between two cells
                             for (int b = b0; b <= cb; b++) for (int dy = 1; dy <= h - 1; dy++) put(a, dy, b, CapitalCastle.wall());
+                            if (rest) continue;
                             hung(0, a - a0, 0, "torch", 0);
                             w.setIf(x(a, cb + 1), y + 3, z(a, cb + 1), pc("torch", db(1), 0), INTO_AIR);
                             continue;
                         }
-                        for (int dy = 1; dy <= h - 1; dy++) air(a, dy, cb, CapitalCastle.pane(Blocks.IRON_BARS, db(1)));
+                        for (int dy = 1; dy <= h - 1; dy++) air(a, dy, cb, pc("cell_bars", db(1), dy == 1 ? 0 : 1)); // its own grille: vanilla bars would not join the door
                         if (k == 2) {
                             put(a, 1, cb, pc("cell_door", db(1), 0));
                             put(a, 2, cb, pc("cell_door", db(1), 1));
@@ -1161,17 +1164,36 @@ final class CapitalCastleRooms {
             }
         }
 
+        /** Whether a flight comes up through the floor over (a, b): its hole and the landing round it. */
+        boolean stairHead(int a, int b) {
+            return clear.contains(key(x(a, b), y + h, z(a, b)));
+        }
+
+        /** A torch (in the guild a sconce) every six along each wall where the wall is bare stone and nothing stands before it, so no corner of a room lies dark. */
+        void torches() {
+            for (int side = 0; side < 4; side++) {
+                Direction in = into(side);
+                for (int t = 6; t < span(side) - 2; t += 6) {
+                    int[] p = wall(side, t, 0);
+                    if (!in(p[0], p[1])) continue;
+                    w.setIf(x(p[0], p[1]), y + 3, z(p[0], p[1]), pc(arcane() ? "arcane_sconce" : "torch", in, 0), (level, pos) -> level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).isAir()
+                            && level.getBlockState(pos.below(2)).isAir() && level.getBlockState(pos.relative(in.getOpposite())).isCollisionShapeFullBlock(level, pos.relative(in.getOpposite())));
+                }
+            }
+        }
+
         /** Beams under the ceiling across the room every four; chandeliers hung from them down its middle, lanterns between. */
         void lights() {
             boolean beams = h >= 7 && h < 12;
             if (beams)
                 for (int a = a0 + 2; a <= a1 - 1; a += 4)
-                    for (int b = b0; b <= b1; b++) air(a, h - 1, b, beam(ax ? Direction.Axis.Z : Direction.Axis.X));
+                    for (int b = b0; b <= b1; b++) if (!stairHead(a, b)) air(a, h - 1, b, beam(ax ? Direction.Axis.Z : Direction.Axis.X)); // no beam across a flight's way up
             if (h >= 12) return; // a high room hangs its chandeliers on chains
             int dy = h - (beams ? 2 : 1);
             for (int a = a0 + 2, i = 0; a <= a1 - 1; a += 4, i++)
                 for (int b = b0 + 3, j = 0; b <= b1 - 2; b += 6, j++) {
                     if (i % 2 != j % 2) continue;
+                    if (stairHead(a, b)) continue;
                     boolean great = h >= 8 && (i + j) % 4 == 0 && a - a0 >= 3 && a1 - a >= 3;
                     w.setIf(x(a, b), y + dy, z(a, b), pc(great ? arcane() ? "arcane_chandelier" : "chandelier" : "lantern", Direction.NORTH, 0), HANG);
                 }
@@ -1231,7 +1253,7 @@ final class CapitalCastleRooms {
             String[] t = themes[Math.min(s, themes.length - 1)];
             int n = t.length / rows;
             Room all = new Room(aLo, aHi, b0, b1, y, h, alongX, 0);
-            if (s > 0 || arcane()) for (int a = aLo; a <= aHi; a++) for (int b = b0; b <= b1; b++) all.put(a, 0, b, CapitalFurniture.of(arcane() ? "arcane_floor" : "parquet", Direction.NORTH, 0)); // the upper floors; in the guild its own floor throughout
+            if (s > 0 || arcane()) for (int a = aLo; a <= aHi; a++) for (int b = b0; b <= b1; b++) w.setIf(all.x(a, b), y, all.z(a, b), CapitalFurniture.of(arcane() ? "arcane_floor" : "parquet", Direction.NORTH, 0), SOLID); // not over the hole the flight below cut // the upper floors; in the guild its own floor throughout
             if (digging) // a cellar's walls and the vault's piers, in the castle's dark stone
                 for (int a = aLo - 1; a <= aHi + 1; a++)
                     for (int b = b0 - 1; b <= b1 + 1; b++)
@@ -1284,6 +1306,7 @@ final class CapitalCastleRooms {
                             for (int dy = 1; dy <= h - 1; dy++) r.put(a, dy, b, dy == h - 2 ? CapitalCastle.gilt() : dy == 1 || dy == h - 1 ? CapitalCastle.trim() : CapitalCastle.post());
             for (int i = 0; i < rooms.length; i++) rooms[i].lights();
             for (int i = 0; i < rooms.length; i++) rooms[i].furnish(t[i]);
+            for (int i = 0; i < rooms.length; i++) rooms[i].torches();
             y += h;
         }
     }

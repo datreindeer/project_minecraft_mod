@@ -771,6 +771,8 @@
     "mechanical:castle_arcane_rug",
     "mechanical:castle_arcane_tapestry",
     "mechanical:castle_arcane_chandelier",
-    "mechanical:moonwood"
+    "mechanical:moonwood",
+    "mechanical:castle_arcane_carpet",
+    "mechanical:castle_cell_bars"
   ]
 }
