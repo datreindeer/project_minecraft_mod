@@ -711,6 +711,8 @@
     "mechanical:castle_falcon_perch",
     "mechanical:castle_dog_bed",
     "mechanical:castle_great_throne",
-    "mechanical:castle_carpet"
+    "mechanical:castle_carpet",
+    "mechanical:castle_great_throne_mid",
+    "mechanical:castle_great_throne_top"
   ]
 }
