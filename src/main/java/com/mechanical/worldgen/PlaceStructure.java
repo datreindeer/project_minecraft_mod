@@ -70,6 +70,14 @@ public final class PlaceStructure {
 
     /** Builds the structure; null when it stands, otherwise why not (and then no block has changed). */
     public static String place(ServerLevel level, String kind, int x, int z) {
+        return place(level, kind, x, z, true);
+    }
+
+    /**
+     * As above; not by hand (/town generate): a town or farming village as worldgen itself would choose and judge it in
+     * x,z's chunk, and only where that chunk is generated already (elsewhere worldgen still does it).
+     */
+    public static String place(ServerLevel level, String kind, int x, int z, boolean byHand) {
         if (level.dimension() != Level.OVERWORLD) return "Structures can only be placed in the Overworld";
         var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         Holder<Structure> holder = registry.get(id(kind)).orElseThrow();
@@ -79,7 +87,7 @@ public final class PlaceStructure {
         var randomState = source.randomState();
         ChunkPos at = new ChunkPos(x >> 4, z >> 4);
         boolean village = kind.equals("tribe_village");
-        MedievalTownStructure.BY_HAND.set(true);
+        MedievalTownStructure.BY_HAND.set(byHand);
         StructureStart start;
         try {
             start = village ? villageStart(level, structure, x, z) : structure.generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
@@ -89,6 +97,7 @@ public final class PlaceStructure {
             MedievalTownStructure.BY_HAND.set(false);
         }
         if (!start.isValid()) return "Can't build there: water, or the ground is too uneven";
+        if (!byHand && !level.getChunk(at.x(), at.z(), ChunkStatus.STRUCTURE_STARTS).getPersistedStatus().isOrAfter(ChunkStatus.FULL)) return "Not generated yet";
 
         BoundingBox box = start.getBoundingBox();
         List<LevelChunk> chunks = new ArrayList<>();
@@ -104,7 +113,9 @@ public final class PlaceStructure {
                     if (s != null && s.isValid() && s.getBoundingBox().intersects(box)) return "Another village or Ancient Oak stands there";
                 }
             }
-            if (hasBuildings(chunk, centre(start).getY() - DEEPEST)) return "Buildings (a player's, or a camp or ruin) are in the way near " + chunk.getPos().getMiddleBlockX() + " "
+            // not by hand: worldgen's own camps, bones and ruins look built too, and a town swallows those; where players have
+            // spent time (20 minutes in the chunk, all told) it is taken to be theirs
+            if ((byHand || chunk.getInhabitedTime() > 24000) && hasBuildings(chunk, centre(start).getY() - DEEPEST)) return "Buildings (a player's, or a camp or ruin) are in the way near " + chunk.getPos().getMiddleBlockX() + " "
                     + chunk.getPos().getMiddleBlockZ();
         }
 
@@ -149,12 +160,15 @@ public final class PlaceStructure {
             int y0 = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(i));
             if (y0 + 15 < floor || sections[i].hasOnlyAir() || !sections[i].maybeHas(PlaceStructure::built)) continue;
             for (int y = Math.max(0, floor - y0); y < 16; y++)
-                for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) if (built(sections[i].getBlockState(x, y, z))) return true;
+                for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) if (built(sections[i].getBlockState(x, y, z))) {
+                    Mechanical.LOGGER.info("in the way: {} at {} {} {}", sections[i].getBlockState(x, y, z), chunk.getPos().getMinBlockX() + x, y0 + y, chunk.getPos().getMinBlockZ() + z);
+                    return true;
+                }
         }
         return false;
     }
 
-    private static boolean built(BlockState s) {
+    static boolean built(BlockState s) {
         return Retrogen.playerMade(s) || s.is(BlockTags.STONE_BRICKS) || s.is(BlockTags.RAILS)
                 || s.is(Tags.BlockItems.GLASS_BLOCKS.block()) || s.is(Tags.BlockItems.GLASS_PANES.block()) || s.is(Blocks.BRICKS)
                 || s.is(Blocks.COBBLESTONE_STAIRS) || s.is(Blocks.COBBLESTONE_SLAB) || s.is(Blocks.COBBLESTONE_WALL)

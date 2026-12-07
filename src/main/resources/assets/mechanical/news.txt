@@ -1,3 +1,4 @@
+New commands for worlds made before the new towns: /town clear takes every old town away (the land is left bare), /town generate builds the towns and villages of today in land already explored
 Villages lie closer to their town (150 to 256 blocks); village land is also safe from buckets and explosions, and the farm animals cannot be hurt
 Towns are now built from drawn plans in newly explored land: large towns, smaller towns, and poor farming villages with fields that lie near a town and belong to it; houses have stairs and furnished rooms
 A village's fields, houses and animals are protected: players cannot break, build, trample or lead the animals away

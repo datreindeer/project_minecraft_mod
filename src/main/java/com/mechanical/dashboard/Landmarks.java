@@ -72,6 +72,12 @@ public final class Landmarks extends SavedData {
         if (data.marks.add(new Mark(kind, x, z))) data.setDirty();
     }
 
+    /** Forgets a place that is no more. */
+    public static void remove(ServerLevel level, String kind, int x, int z) {
+        Landmarks data = get(level);
+        if (data.marks.remove(new Mark(kind, x, z))) data.setDirty();
+    }
+
     /** Records the one place of a kind there is, dropping where it stood before. */
     public static void only(ServerLevel level, String kind, int x, int z) {
         Landmarks data = get(level);

@@ -233,6 +233,14 @@ public final class MedievalTownTest {
         mayorQuests(h, town);
         houses(h);
         drover(h);
+        // the village taken away: no village, no beasts, nothing built left on its land, so another can be built there
+        com.mechanical.worldgen.MedievalTownStructure.razeAt(h.getLevel(), green);
+        check(h, !Towns.protectedLand(h.getLevel(), green), "the razed village still holds its land");
+        check(h, h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, new net.minecraft.world.phys.AABB(green).inflate(60, 30, 60), a -> a.getData(Towns.BEAST)).isEmpty()
+                && h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, new net.minecraft.world.phys.AABB(green).inflate(40, 30, 40)).isEmpty(),
+                "the razed village's folk or beasts are still there");
+        hamlet = com.mechanical.worldgen.PlaceStructure.place(h.getLevel(), "medieval_village", x + 480, z);
+        check(h, hamlet == null, "a village could not be built on the razed one's land: " + hamlet);
         h.succeed();
     }
 

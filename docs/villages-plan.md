@@ -159,6 +159,13 @@ Beslut: marken plattas till (ingen terrassering), platsen får luta högst 16 bl
 - **Borgmästaren** håller sig inne: högst tre steg från platsen innanför dörren (`TownMayor.REACH`).
 - **Kvar:** gatlyktor är vanilla (lykttändaren byter block), öken- och savannstäderna saknar Guild Hall, saluhall, Watch, Stables, Tithe Barn, Bakery och Alms House, vakter och borgmästare ersätts inte när de dör, hagar med djur i byarna.
 
+## Gamla världar: riva och bygga nytt (v0.383.0)
+
+- `/town clear` tar bort alla gamla städer (storlekarna före de ritade planerna) i utforskat land: folk, djur, allt byggt och stadens plats i världens register. Marken lämnas som den låg före staden, kal. `/town clear all` tar även de nya.
+- `/town generate` bygger de städer och byar som världsgenereringen skulle bygga i dag, i land som redan är genererat (där bygger världen inget själv längre). Samma regler som i ny mark: storlek efter rutnätet, plan torr mark, byar bara intill en stad. Stående städer lämnas i fred. Något byggt i vägen stoppar bara bygget där spelare har vistats (minst 20 minuter sammanlagt i chunken), eftersom världens egna läger, ben och ruiner inte går att skilja från spelares byggen; de platserna räknas upp i svaret.
+- `/town rebuild` finns kvar för att bygga om en enskild stad där den står.
+- Båda arbetar en stad i taget över flera tick och säger till när de är klara. Vilka städer som finns kommer från `Landmarks` (varje stad vars mitt har laddats), utforskat land från världens regionfiler.
+
 ## Förslag: forkarl mellan by och stad (inte byggt)
 
 Idé från 2026-12-07: en bybo med häst och Cart som kör mellan byn och stadens Storehouse.

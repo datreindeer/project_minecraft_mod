@@ -129,8 +129,225 @@ public final class MedievalTownStructure extends Structure {
                         }
                         ctx.getSource().sendSuccess(() -> Component.literal(why), true);
                         return 1;
-                    })));
+                    }))
+                    .then(Commands.literal("clear").executes(ctx -> say(ctx.getSource(), clear(ctx.getSource().getLevel(), ctx.getSource(), false)))
+                            .then(Commands.literal("all").executes(ctx -> say(ctx.getSource(), clear(ctx.getSource().getLevel(), ctx.getSource(), true)))))
+                    .then(Commands.literal("generate").executes(ctx -> say(ctx.getSource(), generate(ctx.getSource().getLevel(), ctx.getSource())))));
         }
+
+        /** Work left over is dropped with the server: the command is given again. */
+        @SubscribeEvent
+        static void onStop(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+            JOBS.clear();
+            wait = 0;
+            force(event.getServer().overworld(), null, false);
+        }
+
+        private static int say(net.minecraft.commands.CommandSourceStack source, String what) {
+            source.sendSuccess(() -> Component.literal(what), true);
+            return 1;
+        }
+
+        /** One piece of the queued work a tick, until one of them was heavy (returned true) or 30 ms are gone. */
+        @SubscribeEvent
+        static void onTick(net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+            if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
+            if (wait > 0 && wait-- > 0) return;
+            long t = System.nanoTime();
+            for (java.util.function.BooleanSupplier job; System.nanoTime() - t < 30_000_000L && wait == 0 && (job = JOBS.poll()) != null;) if (job.getAsBoolean()) break;
+        }
+    }
+
+    /** The work of /town clear and /town generate, a town at a time so the server keeps ticking. */
+    private static final java.util.ArrayDeque<java.util.function.BooleanSupplier> JOBS = new java.util.ArrayDeque<>();
+    /** Ticks the queue rests (a town's chunks were just loaded: its folk are read from disk a moment later). */
+    private static int wait;
+
+    /** The chunks kept loaded for the town being cleared: given back when it is gone, or when the server stops first. */
+    private static BoundingBox forced;
+
+    private static void force(ServerLevel level, BoundingBox box, boolean on) {
+        if (on) forced = box;
+        if (forced == null) return;
+        for (int cx = forced.minX() >> 4; cx <= forced.maxX() >> 4; cx++)
+            for (int cz = forced.minZ() >> 4; cz <= forced.maxZ() >> 4; cz++) level.setChunkForced(cx, cz, on);
+        if (!on) forced = null;
+    }
+
+    /** Every town start whose ground reaches into this chunk. */
+    private static List<net.minecraft.world.level.levelgen.structure.StructureStart> startsAt(ServerLevel level, ChunkPos chunk) {
+        List<net.minecraft.world.level.levelgen.structure.StructureStart> found = new ArrayList<>();
+        level.getChunk(chunk.x(), chunk.z()).getAllReferences().forEach((structure, refs) -> {
+            if (!(structure instanceof MedievalTownStructure)) return;
+            for (long ref : refs) {
+                ChunkPos c = ChunkPos.unpack(ref);
+                var start = level.getChunk(c.x(), c.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
+                if (start != null && start.isValid() && start.getPieces().getFirst() instanceof Piece) found.add(start);
+            }
+        });
+        return found;
+    }
+
+    /**
+     * /town clear [all]: every old town (of the sizes before the drawn plans; with "all", the new ones too) in explored
+     * land is taken away, down to the land as it lay before the town. Explored: its middle has been loaded once
+     * (Landmarks). What it started.
+     */
+    public static String clear(ServerLevel level, net.minecraft.commands.CommandSourceStack source, boolean all) {
+        int[] n = new int[2];
+        for (var mark : List.copyOf(com.mechanical.dashboard.Landmarks.get(level).all())) {
+            if (!mark.kind().equals("town")) continue;
+            n[0]++;
+            JOBS.add(() -> { // its chunks stay loaded until it is gone, so that its folk are there to be taken along
+                for (var start : startsAt(level, new ChunkPos(mark.x() >> 4, mark.z() >> 4))) {
+                    Piece piece = (Piece) start.getPieces().getFirst();
+                    BlockPos c = start.getBoundingBox().getCenter();
+                    if (c.getX() != mark.x() || c.getZ() != mark.z() || !all && MedievalTown.planned(piece.size)) continue;
+                    BoundingBox box = start.getBoundingBox();
+                    force(level, box, true);
+                    wait = 40;
+                    JOBS.addFirst(() -> {
+                        raze(level, start);
+                        force(level, null, false);
+                        n[1]++;
+                        Mechanical.LOGGER.info("Town at {} {} taken away ({} of {} looked at)", mark.x(), mark.z(), n[1], n[0]);
+                        return true;
+                    });
+                    return true;
+                }
+                return false;
+            });
+        }
+        JOBS.add(() -> {
+            if (source != null) source.sendSuccess(() -> Component.literal("Town clearing done: " + n[1] + " taken away, " + (n[0] - n[1]) + " left standing"), true);
+            return false;
+        });
+        return "Clearing " + (all ? "every town" : "the old towns") + " among " + n[0] + " known ones, one at a time";
+    }
+
+    /** The town goes: its folk, everything it built, and its place in the world's records. The land is left as it lay before, bare. */
+    static void raze(ServerLevel level, net.minecraft.world.level.levelgen.structure.StructureStart start) {
+        Piece old = (Piece) start.getPieces().getFirst();
+        BoundingBox box = old.getBoundingBox();
+        List<net.minecraft.world.level.chunk.LevelChunk> chunks = new ArrayList<>();
+        for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++)
+            for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) chunks.add(level.getChunk(cx, cz));
+        evict(level, box);
+        MedievalTown town = planned(old.seed, old.gate, old.size, old.style, old.seat, level.getChunkSource().getGenerator(), level).town();
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+        boolean sand = old.style == Medieval.Style.DESERT;
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int x = box.minX(); x <= box.maxX(); x++)
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                int lx = x - old.gate.getX(), lz = z - old.gate.getZ();
+                if (town.surface(lx, lz) == MedievalTown.NONE) continue; // the town never touched this column
+                int ground = old.gate.getY() + town.land(lx, lz);
+                for (int y = ground; y <= old.gate.getY() + ABOVE; y++)
+                    if (!level.getBlockState(p.set(x, y, z)).isAir()) level.setBlock(p, Blocks.AIR.defaultBlockState(), flags);
+                // earth where the town had cut lower or dug cellars, and over its paving
+                level.setBlock(p.set(x, ground - 1, z), (sand ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState(), flags);
+                for (int y = ground - 2, low = Math.min(ground, old.gate.getY() + town.surface(lx, lz)) - 12; y > low; y--) {
+                    BlockState b = level.getBlockState(p.set(x, y, z));
+                    if (!b.isSolidRender() || PlaceStructure.built(b)) level.setBlock(p, (sand ? Blocks.SANDSTONE : Blocks.DIRT).defaultBlockState(), flags);
+                }
+            }
+        // its signpost outside the main gate stands on land the town left alone
+        for (int y = box.minY(); y <= box.maxY(); y++)
+            if (level.getBlockState(p.set(old.gate.getX() + 7, y, old.gate.getZ() - 9)).is(Signposts.SIGNPOST.get())) level.setBlock(p, Blocks.AIR.defaultBlockState(), flags);
+        var structure = start.getStructure();
+        ChunkPos at = start.getChunkPos();
+        level.getChunk(at.x(), at.z()).setStartForStructure(structure, net.minecraft.world.level.levelgen.structure.StructureStart.INVALID_START);
+        for (var chunk : chunks) {
+            var refs = chunk.getReferencesForStructure(structure);
+            if (refs.contains(at.pack())) refs.remove(at.pack());
+            chunk.markUnsaved();
+        }
+        BlockPos c = box.getCenter();
+        com.mechanical.dashboard.Landmarks.remove(level, "town", c.getX(), c.getZ());
+    }
+
+    /** Razes the town or village whose ground holds pos (tests); false when none stands there. */
+    public static boolean razeAt(ServerLevel level, BlockPos pos) {
+        for (var start : startsAt(level, ChunkPos.containing(pos))) {
+            raze(level, start);
+            return true;
+        }
+        return false;
+    }
+
+    /** A town's folk, beasts and loose items leave. shortcut: entities of chunks nobody is near may not be read from disk yet, those stay. */
+    private static int evict(ServerLevel level, BoundingBox box) {
+        int gone = 0;
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.of(box).inflate(0, 32, 0),
+                e -> e instanceof net.minecraft.world.entity.npc.villager.Villager || e instanceof com.mechanical.village.TownGuard
+                        || e instanceof com.mechanical.village.TownMayor || e instanceof com.mechanical.village.TownWorker
+                        || e instanceof com.mechanical.people.Wizard w && w.isTownWizard() || e instanceof net.minecraft.world.entity.item.ItemEntity
+                        || e instanceof net.minecraft.world.entity.animal.Animal a && a.getData(com.mechanical.village.Towns.BEAST))) {
+            e.discard();
+            gone++;
+        }
+        return gone;
+    }
+
+    /**
+     * /town generate: in land explored already, where worldgen no longer builds anything, the towns and villages it would
+     * build today are built: at every site of the two grids whose chunk exists, as worldgen would choose and judge it
+     * (size by the grid, level dry ground, a village only by its town). Players' buildings and standing towns are left alone.
+     * What it started.
+     */
+    public static String generate(ServerLevel level, net.minecraft.commands.CommandSourceStack source) {
+        java.util.Set<Long> regions = new java.util.HashSet<>();
+        var folder = net.minecraft.world.level.dimension.DimensionType.getStorageFolder(level.dimension(),
+                level.getServer().getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT)).resolve("region");
+        try (var files = java.nio.file.Files.list(folder)) {
+            files.forEach(f -> {
+                String[] part = f.getFileName().toString().split("\\.");
+                if (part.length == 4 && part[0].equals("r") && part[3].equals("mca"))
+                    try {
+                        regions.add(ChunkPos.pack(Integer.parseInt(part[1]), Integer.parseInt(part[2])));
+                    } catch (NumberFormatException ignored) {
+                    }
+            });
+        } catch (java.io.IOException e) {
+            return "Could not read the world's region folder " + folder + ": " + e;
+        }
+        int[] n = new int[3];
+        List<String> refused = new ArrayList<>();
+        var sets = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        String[][] grids = {{"minecraft:villages", "medieval_town"}, {"mechanical:medieval_villages", "medieval_village"}}; // the towns first: the villages gather round them
+        for (String[] grid : grids) {
+            var placement = sets.get(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE_SET, Identifier.parse(grid[0]))).map(h -> h.value().placement()).orElse(null);
+            if (!(placement instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread)) continue;
+            int sp = spread.spacing();
+            java.util.Set<Long> cells = new java.util.LinkedHashSet<>();
+            for (long r : regions) {
+                ChunkPos region = ChunkPos.unpack(r);
+                for (int gx = Math.floorDiv(region.x() * 32, sp); gx <= Math.floorDiv(region.x() * 32 + 31, sp); gx++)
+                    for (int gz = Math.floorDiv(region.z() * 32, sp); gz <= Math.floorDiv(region.z() * 32 + 31, sp); gz++) cells.add(ChunkPos.pack(gx, gz));
+            }
+            for (long cell : cells) {
+                ChunkPos g = ChunkPos.unpack(cell), c = spread.getPotentialStructureChunk(level.getSeed(), g.x() * sp, g.z() * sp);
+                if (!regions.contains(ChunkPos.pack(c.x() >> 5, c.z() >> 5))) continue;
+                if (grid[1].equals("medieval_town") && size(level.getSeed(), c) < 0) continue;
+                n[0]++;
+                JOBS.add(() -> {
+                    String why = PlaceStructure.place(level, grid[1], c.getMiddleBlockX(), c.getMiddleBlockZ(), false);
+                    if (why == null) {
+                        n[1]++;
+                        Mechanical.LOGGER.info("{} built at {} {} ({} so far)", grid[1], c.getMiddleBlockX(), c.getMiddleBlockZ(), n[1]);
+                    }
+                    else if (why.startsWith("Buildings") || why.startsWith("A player")) refused.add(c.getMiddleBlockX() + " " + c.getMiddleBlockZ() + ": " + why);
+                    return why == null;
+                });
+            }
+        }
+        JOBS.add(() -> {
+            if (source != null) source.sendSuccess(() -> Component.literal("Town generation done: " + n[1] + " towns and villages built at " + n[0]
+                    + " sites looked at (the rest: unfit ground, no town near, a town already there, or land not generated yet)"
+                    + (refused.isEmpty() ? "" : "; in the way: " + String.join("; ", refused))), true);
+            return false;
+        });
+        return "Looking at " + n[0] + " sites in " + regions.size() + " explored regions, building one at a time";
     }
 
     /** Rebuilds the town whose ground holds pos; what was done, or "!" and why not. */
@@ -161,15 +378,7 @@ public final class MedievalTownStructure extends Structure {
         List<net.minecraft.world.level.chunk.LevelChunk> chunks = new ArrayList<>();
         for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++)
             for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) chunks.add(level.getChunk(cx, cz));
-        // its folk go (the new town brings its own); shortcut: entities of chunks nobody is near may not be read from disk yet, those stay
-        int gone = 0;
-        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, net.minecraft.world.phys.AABB.of(box).inflate(0, 32, 0),
-                e -> e instanceof net.minecraft.world.entity.npc.villager.Villager || e instanceof com.mechanical.village.TownGuard
-                        || e instanceof com.mechanical.village.TownMayor || e instanceof com.mechanical.village.TownWorker
-                        || e instanceof com.mechanical.people.Wizard w && w.isTownWizard() || e instanceof net.minecraft.world.entity.item.ItemEntity)) {
-            e.discard();
-            gone++;
-        }
+        int gone = evict(level, box); // its folk go: the new town brings its own
         // the old town goes: everything over the new ground, and solid earth under it where the old one had dug lower
         MedievalTown town = planned(piece.seed, piece.gate, piece.size, piece.style, piece.seat, generator, level).town();
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
