@@ -272,6 +272,14 @@ def tiles(colour, seed):
     return img
 
 
+def casement_clear():
+    """Plain old glass: nothing but a few glints, so one looks straight out."""
+    img = blank(16, 16)
+    for x, y in ((3, 6), (4, 5), (5, 4), (4, 7), (5, 6), (10, 12), (11, 11), (12, 10)):
+        img.putpixel((x, y), (214, 232, 236, 150))
+    return img
+
+
 def casement(lit):
     """Leaded diamond quarries: lead came on a 5-texel diagonal grid, solid, a little darker than the glass and lit on
     one side; the glass see-through, faintly green-grey with a pale streak of sky (or warm and glowing, brightest low in
@@ -327,6 +335,7 @@ def main():
             out[f"capital_roof_tiles_{c}{k}_top"] = out[f"capital_roof_tiles_{c}{k}"].rotate(-90)   # for the stairs: laps toward -x
     out["capital_casement"] = casement(False)
     out["capital_casement_lit"] = casement(True)
+    out["capital_casement_clear"] = casement_clear()
     for name, img in out.items():
         img.save(TEX / f"{name}.png")
     if "preview" in sys.argv:

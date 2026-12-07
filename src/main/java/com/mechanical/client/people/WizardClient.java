@@ -44,13 +44,33 @@ public final class WizardClient {
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(Wizards.WIZARD.get(), c -> new Renderer<>(c, new WizardModel(c.bakeLayer(WizardModel.LAYER)), null, null));
         event.registerEntityRenderer(Wizards.GUILD_MASTER.get(), c -> new Renderer<>(c, new GuildMasterModel(c.bakeLayer(GuildMasterModel.LAYER)), GUILD_SKIN, GUILD_GLOW));
-        event.registerEntityRenderer(Wizards.ELDRIN.get(), c -> new Renderer<>(c, new WizardModel(c.bakeLayer(WizardModel.LAYER)), SKINS[0], GLOWS[0]));
+        event.registerEntityRenderer(Wizards.ELDRIN.get(), EldrinRenderer::new);
     }
 
     @SubscribeEvent
     static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(WizardModel.LAYER, WizardGeometry::wizard);
         event.registerLayerDefinition(GuildMasterModel.LAYER, GuildMasterGeometry::guildMaster);
+        event.registerLayerDefinition(EldrinModel.LAYER, EldrinGeometry::eldrin);
+    }
+
+    /** Eldrin is no wizard: his own boxes and skin, nothing that glows. */
+    private static final class EldrinRenderer extends MobRenderer<com.mechanical.people.Eldrin, net.minecraft.client.renderer.entity.state.LivingEntityRenderState, EldrinModel> {
+        private static final Identifier SKIN = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/entity/eldrin.png");
+
+        EldrinRenderer(EntityRendererProvider.Context context) {
+            super(context, new EldrinModel(context.bakeLayer(EldrinModel.LAYER)), 0.45F);
+        }
+
+        @Override
+        public net.minecraft.client.renderer.entity.state.LivingEntityRenderState createRenderState() {
+            return new net.minecraft.client.renderer.entity.state.LivingEntityRenderState();
+        }
+
+        @Override
+        public Identifier getTextureLocation(net.minecraft.client.renderer.entity.state.LivingEntityRenderState state) {
+            return SKIN;
+        }
     }
 
     /** {@code skin} and {@code glow} null: the robe colour's; else always these. */

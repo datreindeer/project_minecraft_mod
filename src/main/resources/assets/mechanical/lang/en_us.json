@@ -8216,5 +8216,16 @@
   "advancements.mechanical.main_quest.mayors_road.title": "Every Mayor Knows",
   "advancements.mechanical.main_quest.mayors_road.description": "Do five of one town's mayor quests: from then on every mayor will tell you which way the Capital lies",
   "gui.mechanical.map.place.eldrin": "Eldrin's House",
-  "gui.mechanical.map.places.eldrin": "Eldrin's House"
+  "gui.mechanical.map.places.eldrin": "Eldrin's House",
+  "block.mechanical.capital_casement_clear": "Clear Casement",
+  "block.mechanical.castle_eldrin_shelf": "Scholar's Shelf",
+  "block.mechanical.castle_eldrin_desk": "Scholar's Desk",
+  "block.mechanical.castle_eldrin_stool": "Three-Legged Stool",
+  "block.mechanical.castle_eldrin_books": "Heaped Books",
+  "block.mechanical.castle_eldrin_papers": "Strewn Papers",
+  "block.mechanical.castle_eldrin_notes": "Pinned Notes",
+  "block.mechanical.castle_eldrin_hearth": "Rubble Hearth",
+  "block.mechanical.castle_eldrin_canvas_top": "Star Canvas (Top)",
+  "block.mechanical.castle_eldrin_canvas_mid": "Star Canvas (Mid)",
+  "block.mechanical.castle_eldrin_canvas_low": "Star Canvas (Low)"
 }

@@ -226,8 +226,11 @@ public final class EldrinHouse {
 
     /** Builds the house in the middle of the chunk of x, z, records it and gives it Eldrin. */
     public static BlockPos establish(ServerLevel level, int x, int z) {
-        BlockPos c = build(level, (x >> 4) * 16 + 8, (z >> 4) * 16 + 8);
         Data data = data(level);
+        // built over itself: keep the floor, the ground probe would find the old roof
+        BlockPos old = data.centre;
+        Integer floor = old != null && old.getX() >> 4 == x >> 4 && old.getZ() >> 4 == z >> 4 ? old.getY() : null;
+        BlockPos c = build(level, (x >> 4) * 16 + 8, (z >> 4) * 16 + 8, floor);
         data.centre = c;
         data.setDirty();
         level.getEntitiesOfClass(Eldrin.class, ward(c), e -> true).forEach(Eldrin::discard);
@@ -235,7 +238,7 @@ public final class EldrinHouse {
         return c;
     }
 
-    /** Where he stands: on the rug in front of the hearth, facing the door. */
+    /** Where he stands: in front of the hearth, facing the door. */
     static BlockPos post(BlockPos centre) {
         return centre.offset(-1, 0, 0);
     }
@@ -316,7 +319,7 @@ public final class EldrinHouse {
         }
 
         void window(int x, int y, int z, Direction out) {
-            BlockState w = CapitalBlocks.CASEMENT_LIT.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, out);
+            BlockState w = CapitalBlocks.CASEMENT_CLEAR.get().defaultBlockState().setValue(CapitalBlocks.Facing.FACING, out);
             set(x, y, z, w.setValue(CapitalBlocks.CasementBlock.HALF, DoubleBlockHalf.LOWER));
             set(x, y + 1, z, w.setValue(CapitalBlocks.CasementBlock.HALF, DoubleBlockHalf.UPPER));
         }
@@ -351,12 +354,12 @@ public final class EldrinHouse {
     }
 
     /** Builds house and garden round column x, z and returns the middle of the house at floor height. */
-    static BlockPos build(ServerLevel level, int x, int z) {
+    static BlockPos build(ServerLevel level, int x, int z, @Nullable Integer floor) {
         List<Integer> heights = new ArrayList<>();
         for (int dx = -6; dx <= 9; dx++)
             for (int dz = -4; dz <= 5; dz++) heights.add(Waystones.ground(level, x + dx, z + dz).getY());
         Collections.sort(heights);
-        BlockPos c = new BlockPos(x, heights.get(heights.size() / 2), z);
+        BlockPos c = new BlockPos(x, floor != null ? floor : heights.get(heights.size() / 2), z);
         Site s = new Site(level, c, RandomSource.create(BlockPos.asLong(x, 0, z) ^ 0x454C4452494EL));
         glade(s);
         main(s);
@@ -506,49 +509,59 @@ public final class EldrinHouse {
             }
     }
 
+    /** A poor scholar's: bare boards and rubble, books and paper wherever they would lie, and the great canvas facing the door. */
     private static void inside(Site s) {
         // the hearth, west
-        s.furniture(-4, 0, -1, "fireplace", Direction.EAST, 0);
-        s.furniture(-4, 0, 0, "fireplace", Direction.EAST, 1);
-        s.furniture(-4, 0, 1, "fireplace", Direction.EAST, 2);
-        s.furniture(-4, 1, 0, "fireplace", Direction.EAST, 3);
-        // books along the north wall
-        for (int x = -4; x <= 0; x++)
-            if (x != -3) {
-                s.furniture(x, 0, -2, "bookcase", Direction.SOUTH, 0);
-                s.furniture(x, 1, -2, "bookcase", Direction.SOUTH, 1);
-            }
-        s.furniture(1, 0, -2, "arcane_scroll_rack", Direction.SOUTH, 0);
-        s.furniture(2, 1, -2, "arcane_star_chart", Direction.SOUTH, 0);
-        s.furniture(2, 0, -2, "side_table", Direction.SOUTH, 0);
-        s.furniture(4, 0, -2, "globe", Direction.WEST, 0);
-        // table and chairs by the window
-        s.furniture(3, 0, 1, "table", Direction.NORTH, 0);
-        s.furniture(2, 0, 1, "chair", Direction.EAST, 0);
-        s.furniture(4, 0, 1, "chair", Direction.WEST, 0);
-        for (int x = -2; x <= 1; x++)
-            for (int z = 0; z <= 1; z++)
-                if (x != 1 || z != 1) s.furniture(x, 0, z, "rug", Direction.NORTH, 0);
+        s.furniture(-4, 0, -1, "eldrin_hearth", Direction.EAST, 0);
+        s.furniture(-4, 0, 0, "eldrin_hearth", Direction.EAST, 1);
+        s.furniture(-4, 0, 1, "eldrin_hearth", Direction.EAST, 2);
+        s.furniture(-4, 1, 0, "eldrin_hearth", Direction.EAST, 3);
+        // the north wall: the canvas, crammed shelves either side, books heaped under the two windows
+        String[] rows = {"eldrin_canvas_low", "eldrin_canvas_mid", "eldrin_canvas_top"};
+        for (int y = 0; y < rows.length; y++)
+            for (int x = -1; x <= 2; x++) s.furniture(x, y, -2, rows[y], Direction.SOUTH, x + 1);
+        int part = 0;
+        for (int x : new int[] {-4, -2, 4})
+            for (int y = 0; y <= 1; y++) s.furniture(x, y, -2, "eldrin_shelf", Direction.SOUTH, part++ % 4);
+        s.furniture(-3, 0, -2, "eldrin_books", Direction.SOUTH, 0);
+        s.furniture(3, 0, -2, "eldrin_books", Direction.EAST, 2);
+        // his writing desk under the south window
+        s.furniture(3, 0, 2, "eldrin_desk", Direction.NORTH, 0);
+        s.furniture(3, 0, 1, "eldrin_stool", Direction.NORTH, 0);
+        s.furniture(4, 0, 2, "eldrin_books", Direction.NORTH, 1);
+        s.furniture(2, 0, 2, "eldrin_papers", Direction.NORTH, 0);
+        s.furniture(2, 0, 0, "eldrin_papers", Direction.EAST, 1);
+        s.furniture(-2, 0, 1, "eldrin_papers", Direction.WEST, 2);
+        s.furniture(-3, 0, -1, "eldrin_papers", Direction.SOUTH, 3);
+        s.furniture(-2, 1, 2, "eldrin_notes", Direction.NORTH, 0);
+        s.furniture(2, 1, 2, "eldrin_notes", Direction.NORTH, 2);
+        s.furniture(4, 1, 0, "eldrin_notes", Direction.WEST, 1);
+        s.furniture(4, 1, 1, "eldrin_notes", Direction.WEST, 3);
         s.set(0, 2, 0, s.lantern(true));
         // the ladder up
         for (int y = 0; y <= 3; y++) s.set(-4, y, 2, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
-        // upstairs: bed, books, herbs
-        s.furniture(4, 4, 1, "bed", Direction.WEST, 0);
-        s.furniture(3, 4, 1, "bed", Direction.WEST, 1);
-        s.furniture(4, 4, 0, "side_table", Direction.WEST, 0);
-        for (int x = -2; x <= 0; x++) s.furniture(x, 4, -2, "bookcase", Direction.SOUTH, 1);
-        s.furniture(2, 4, -2, "arcane_herb_rack", Direction.SOUTH, 0);
-        s.furniture(-4, 4, -2, "treasure_chest", Direction.SOUTH, 0);
-        s.furniture(0, 4, 1, "rug", Direction.NORTH, 0);
+        // upstairs: a cot, a crate, sacks, and the books that found no room below
+        s.furniture(4, 4, 1, "cot", Direction.WEST, 0);
+        s.furniture(3, 4, 1, "cot", Direction.WEST, 1);
+        s.furniture(4, 4, 0, "eldrin_books", Direction.WEST, 3);
+        for (int x = -2; x <= 0; x++) s.furniture(x, 4, -2, "eldrin_shelf", Direction.SOUTH, x + 2);
+        s.furniture(1, 4, -2, "eldrin_books", Direction.SOUTH, 1);
+        s.furniture(-4, 4, -2, "crate", Direction.SOUTH, 0);
+        s.furniture(-3, 4, -2, "sacks", Direction.SOUTH, 0);
+        s.furniture(-4, 5, 0, "eldrin_notes", Direction.EAST, 2);
+        s.furniture(0, 4, 0, "eldrin_papers", Direction.NORTH, 1);
         s.set(0, 7, 0, s.beam(Direction.Axis.X));
         s.set(0, 6, 0, s.lantern(true));
-        // the study in the tower
-        s.furniture(8, 0, -1, "desk", Direction.WEST, 0);
-        s.furniture(7, 0, -1, "chair", Direction.EAST, 0);
-        s.furniture(8, 0, -2, "arcane_orrery", Direction.WEST, 0);
-        s.furniture(6, 0, -2, "arcane_tome_stand", Direction.SOUTH, 0);
-        s.furniture(6, 0, 0, "arcane_alembic", Direction.NORTH, 0);
-        s.furniture(8, 0, 0, "arcane_crystal_ball", Direction.WEST, 0);
+        // the study in the tower: a second desk and the glass he watches the sky with
+        s.furniture(8, 0, -1, "eldrin_desk", Direction.WEST, 0);
+        s.furniture(7, 0, -1, "eldrin_stool", Direction.EAST, 0);
+        s.furniture(8, 0, -2, "telescope", Direction.WEST, 0);
+        s.furniture(6, 0, -2, "eldrin_shelf", Direction.SOUTH, 2);
+        s.furniture(6, 1, -2, "eldrin_shelf", Direction.SOUTH, 3);
+        s.furniture(6, 0, 0, "eldrin_books", Direction.NORTH, 1);
+        s.furniture(8, 0, 0, "eldrin_books", Direction.WEST, 0);
+        s.furniture(7, 0, 0, "eldrin_papers", Direction.NORTH, 3);
+        s.furniture(6, 1, 0, "eldrin_notes", Direction.NORTH, 1);
         s.set(7, 3, -1, s.lantern(true));
     }
 

@@ -771,6 +771,17 @@
     "mechanical:castle_arcane_rug",
     "mechanical:castle_arcane_tapestry",
     "mechanical:castle_arcane_chandelier",
-    "mechanical:moonwood"
+    "mechanical:moonwood",
+    "mechanical:capital_casement_clear",
+    "mechanical:castle_eldrin_shelf",
+    "mechanical:castle_eldrin_desk",
+    "mechanical:castle_eldrin_stool",
+    "mechanical:castle_eldrin_books",
+    "mechanical:castle_eldrin_papers",
+    "mechanical:castle_eldrin_notes",
+    "mechanical:castle_eldrin_hearth",
+    "mechanical:castle_eldrin_canvas_top",
+    "mechanical:castle_eldrin_canvas_mid",
+    "mechanical:castle_eldrin_canvas_low"
   ]
 }

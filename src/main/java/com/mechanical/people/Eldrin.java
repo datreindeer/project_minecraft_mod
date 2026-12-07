@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Eldrin, the old grey man of the main quest (docs/main-quest-plan.md): one per world, in his house near the World Spawn
- * (worldgen.EldrinHouse). Drawn as a grey Wizard but not of the Order: he stays by his hearth, fights nothing, cannot be
+ * (worldgen.EldrinHouse). Built on Wizard but not of the Order, and drawn as a poor old scholar: he stays by his hearth, fights nothing, cannot be
  * harmed, and tells the world's secrets and the prophecy of the World Eater.
  */
 public class Eldrin extends Wizard {

@@ -1,3 +1,4 @@
+Eldrin looks like the poor old scholar he is, and his house is full of books and papers, with a great star canvas on the wall and windows you can see out of
 Eldrin speaks: his tale is read aloud, and he mutters to himself by the fire
 /capital rebuild castle (and magic) now builds the whole castle, also the parts that stick out past its district, and its stairs, walls and fences join up
 Fixed: the server no longer freezes and shuts down while working out where far waystones stand, for the web map and the Waystone Amulet
