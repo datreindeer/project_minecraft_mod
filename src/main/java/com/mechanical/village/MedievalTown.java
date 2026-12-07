@@ -189,6 +189,7 @@ public final class MedievalTown {
         t.market();
         t.streetLamps();
         t.walls();
+        t.m.openDoorsteps();
         return t;
     }
 

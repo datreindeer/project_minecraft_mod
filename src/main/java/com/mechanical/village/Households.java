@@ -14,6 +14,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
@@ -39,6 +40,14 @@ public final class Households {
     public static void bind(Villager villager, BlockPos bed, BlockPos work) {
         villager.setData(BED, bed.asLong());
         villager.setData(WORK, work == null ? NONE : work.asLong());
+    }
+
+    /** Lane distance townsfolk plan over: vanilla's 48 ends most walks across a town short, in a blind alley. */
+    static final float PATH_LENGTH = 192;
+
+    @SubscribeEvent
+    static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getEntity() instanceof Villager villager) villager.getNavigation().setRequiredPathLength(PATH_LENGTH);
     }
 
     @SubscribeEvent
