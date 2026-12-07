@@ -6,6 +6,9 @@ import java.util.Deque;
 import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
+import com.mechanical.people.Capling;
+import com.mechanical.people.Tribesperson;
+import com.mechanical.people.Wizard;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -15,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
 
 /**
  * Spoken lines (scripts/gen_voices.py): the sound event mechanical:voice.&lt;lang key&gt; belongs to the words of that key.
@@ -38,6 +42,13 @@ final class Voices {
         if (voices.queue.isEmpty()) return null;
         voices.tick();
         return voices;
+    }
+
+    /** The prefix of {@code speaker}'s own clips. Only the wandering Wizard: not the town wizard, Guild Master or Eldrin. */
+    static String who(@Nullable Entity speaker) {
+        return speaker instanceof Tribesperson t ? t.voiceName() + "."
+                : speaker instanceof Capling c ? c.voiceName() + "."
+                : speaker != null && speaker.getClass() == Wizard.class ? "wizard." : "";
     }
 
     void tick() {

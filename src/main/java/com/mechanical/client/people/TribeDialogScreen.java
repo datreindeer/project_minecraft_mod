@@ -78,8 +78,7 @@ public class TribeDialogScreen extends Screen {
             opened = pageStart = Util.getMillis();
             // some speakers share words with others of their kind, each in a voice of their own
             var speaker = minecraft.level == null ? null : minecraft.level.getEntity(open.entity());
-            voice = Voices.play(open.text(), speaker instanceof Tribesperson t ? t.voiceName() + "."
-                    : speaker instanceof Capling c ? c.voiceName() + "." : "");
+            voice = Voices.play(open.text(), Voices.who(speaker));
             if (speaker instanceof Capling) voicedPace = 0.015F; // they chatter faster
         }
         panelW = Math.min(280, width - X * 2);

@@ -3861,5 +3861,248 @@
         "stream": true
       }
     ]
+  },
+  "voice.wizard.talk.mechanical.wizard.greet.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.greet.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.greet.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.greet.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.greet.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.greet.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.refuse": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.refuse",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.mood.hostile": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.mood.hostile",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.mood.unfriendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.mood.unfriendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.mood.neutral": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.mood.neutral",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.mood.friendly": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.mood.friendly",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.mood.honoured": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.mood.honoured",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.quest.first": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.quest.first",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.quest.next": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.quest.next",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.quest.progress": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.quest.progress",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.quest.ready": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.quest.ready",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.quest.finished": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.quest.finished",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.quest.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.quest.closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.quest.fee": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.quest.fee",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.dust": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.dust",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.shards": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.shards",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.eye": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.eye",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.core": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.core",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.guild": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.guild",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.dust.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.dust.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.shards.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.shards.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.eye.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.eye.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.core.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.core.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.quest.mechanical.wizard.guild.story": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/quest.mechanical.wizard.guild.story",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.gui.mechanical.wizard_quests.closed": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/gui.mechanical.wizard_quests.closed",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.gui.mechanical.wizard_quests.all_done": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/gui.mechanical.wizard_quests.all_done",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.seek_town": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.seek_town",
+        "stream": true
+      }
+    ]
+  },
+  "wizard.idle": {
+    "subtitle": "subtitles.mechanical.wizard.idle",
+    "sounds": [
+      "mechanical:voice/wizard/idle_0",
+      "mechanical:voice/wizard/idle_1",
+      "mechanical:voice/wizard/idle_2",
+      "mechanical:voice/wizard/idle_3",
+      "mechanical:voice/wizard/idle_4",
+      "mechanical:voice/wizard/idle_5"
+    ]
   }
 }

@@ -935,6 +935,7 @@ def data():
         "talk.mechanical.wizard.greet.0": "Well met, traveller. The road is long and the stars are patient. Is there something you need?",
         "talk.mechanical.wizard.greet.1": "Hm? Oh. You. Do not stand so near the staff, it has opinions. What is it?",
         "talk.mechanical.wizard.greet.2": "A wise wanderer asks before he walks into the dark. I sell runes, and I pay for what magic you find.",
+        "talk.mechanical.wizard.seek_town": "If you would know more of magic, seek out a Town Wizard. They keep their halls in the towns.",
         "talk.mechanical.wizard.refuse": "Not now. I have enemies to deal with, or you have wronged the Order. Either way, go.",
         "gui.mechanical.tribe_dialog.teleport": "Take me home",
         "gui.mechanical.tribe_dialog.guild": "Mage Guild",

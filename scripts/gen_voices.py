@@ -151,4 +151,23 @@ for who, voice in CAPLING.items():
         speak(text, A / "sounds/voice" / who / f"idle_{i}.ogg", (voice, TINY_SETTINGS, TINY))
     sounds[f"{who}.idle"] = {"subtitle": "subtitles.mechanical.capling.idle",
                              "sounds": [f"mechanical:voice/{who}/idle_{i}" for i in range(len(CAPLING_IDLE))]}
+# the wandering Wizard (Myrrdin), voice.wizard.<key>; the town wizard and the Guild Master are not him
+WIZARD = ("oR4uRy4fHDUGGISL0Rev", {"stability": 0.4, "similarity_boost": 0.75, "style": 0.35, "speed": 0.9}, "loudnorm")
+WIZARD_LINES = {k: v.replace(": %s.", ".").replace(" %s.", "...") for k, v in
+                lines_of("talk.mechanical.wizard.greet.", "talk.mechanical.wizard.refuse", "talk.mechanical.wizard.mood.",
+                         "talk.mechanical.wizard.quest.", "talk.mechanical.wizard.seek_town").items()}
+WIZARD_LINES["talk.mechanical.wizard.quest.fee"] = WIZARD_LINES["talk.mechanical.wizard.quest.fee"].split(" Bring %s")[0]
+WIZARD_LINES |= {k: v + "." for k, v in lines_of("quest.mechanical.wizard.").items() if k.count(".") == 3}
+WIZARD_LINES |= {k: v for k, v in lines_of("quest.mechanical.wizard.").items() if k.endswith(".story")}
+WIZARD_LINES |= {k: LANG[k].strip('"') for k in ("gui.mechanical.wizard_quests.closed", "gui.mechanical.wizard_quests.all_done")}
+for lang_key, text in WIZARD_LINES.items():
+    assert "%" not in text, lang_key
+    speak(text, A / "sounds/voice/wizard" / f"{lang_key}.ogg", WIZARD)
+    sounds["voice.wizard." + lang_key] = {"sounds": [{"name": "mechanical:voice/wizard/" + lang_key, "stream": True}]}
+WIZARD_IDLE = ["Hmm...", "The stars are patient.", "Now, where did I leave that rune?", "Hush. I was not talking to you, staff.",
+               "Curious... very curious.", "Mm. The wind smells of magic."]
+for i, text in enumerate(WIZARD_IDLE):
+    speak(text, A / "sounds/voice/wizard" / f"idle_{i}.ogg", WIZARD)
+sounds["wizard.idle"] = {"subtitle": "subtitles.mechanical.wizard.idle",
+                         "sounds": [f"mechanical:voice/wizard/idle_{i}" for i in range(len(WIZARD_IDLE))]}
 (A / "sounds.json").write_text(json.dumps(sounds, indent=2) + "\n", encoding="utf-8")

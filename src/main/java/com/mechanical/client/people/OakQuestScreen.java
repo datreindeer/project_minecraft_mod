@@ -363,7 +363,7 @@ public class OakQuestScreen extends Screen {
         if (!key.equals(reading)) {
             if (voice != null) voice.stop();
             var giver = minecraft.level == null ? null : minecraft.level.getEntity(open.entity());
-            voice = Voices.play(Component.translatable(key), giver instanceof com.mechanical.people.Tribesperson t ? t.voiceName() + "." : "");
+            voice = Voices.play(Component.translatable(key), Voices.who(giver));
             reading = key;
         } else if (voice != null) voice.tick();
     }
