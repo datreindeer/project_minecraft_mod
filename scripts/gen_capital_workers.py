@@ -163,8 +163,10 @@ def ragged(q, deep=1.0, off=0):
 
 
 def covered(m, S):
-    """Is the crown of the head under a hat, hood or headscarf (then the loose locks on top stay away)?"""
-    return S.scarf or S.hat_on and any(c["mname"].startswith("hat") and c["box"][1] <= -8.25 for c in m.by["head"]["cubes"])
+    """Is the crown of the head under a hat, hood, veil or helm (then the loose locks and bald crown stay away)?"""
+    bare = ("face", "hair", "scalp", "ear", "horseshoe", "beard", "scarf", "skin", "mouth")
+    return S.scarf or any(c["box"][1] <= -8.25 and (S.hat_on if c["mname"].startswith("hat") else not c["mname"].startswith(bare))
+                          for c in m.by["head"]["cubes"])
 
 
 def face_px(q, S):
@@ -461,10 +463,12 @@ def make_painter(S):
             if k in ("hair_curl", "hair_curl_back", "hair_curl_r", "hair_curl_l") and ragged(q, 0.5, 2):
                 return None
             return hair_px(q, S, 0.72 if k == "hair_curl_top" else 0.64)
-        if k in ("hair_long", "hair_long2"):
-            if st != "long" or under and k == "hair_long2" or ragged(q, 1.0, 5 if k == "hair_long2" else 0):
+        if k.startswith("hair_long"):
+            if st != "long" or under and k == "hair_long2" or k in ("hair_long_tip", "hair_long2") and ragged(q, 1.0, 5 if k == "hair_long2" else 0):
                 return None
-            return hair_px(q, S, 0.68 - 0.008 * q.j if k == "hair_long2" else 0.5)
+            if q.face in ("left", "right") and k == "hair_long_low" and q.j > q.fh - 2 - q.i % 3:
+                return None
+            return hair_px(q, S, {"hair_long2": 0.74 - 0.014 * q.j, "hair_long": 0.52, "hair_long_low": 0.6 - 0.012 * q.j, "hair_long_tip": 0.5}[k])
         if k.startswith("hair_front"):
             if st != "long" or ragged(q, 1.0, 1 if k.endswith("r") else 6):
                 return None
@@ -472,6 +476,11 @@ def make_painter(S):
         if k.startswith("hair_side"):
             if st not in ("long", "braid", "bun") or ragged(q, 0.6, 2):
                 return None
+            if q.face in ("left", "right"):
+                front = q.z - q.box[2]  # units back from the front edge
+                if q.y > -3.5 + front * 1.4 or front < 1.0 and q.y > -5.5:
+                    return None  # swept back off the cheek: a curved edge, not a rectangle
+                return hair_px(q, S, 0.7 if -6.5 < q.y < -5.0 else 0.55 - 0.02 * max(0.0, q.y + 4.0))
             return hair_px(q, S, 0.55)
         if k.startswith("hair_bun"):
             if st != "bun" or under:
@@ -561,6 +570,19 @@ def make_painter(S):
             return apron(q)
         if mat == "skin":
             return shade(sk(), light(q, 0.85))
+        if mat in ("scalp", "ear", "horseshoe"):
+            st = S.hair_style
+            under = getattr(S, "covered", S.hat_on or S.scarf)
+            if mat == "ear":
+                return shade(sk(-0.08 if q.face in ("left", "right") and 0 < q.i < q.fw - 1 and q.j > 0 else 0.0), light(q, 0.85)) if st in ("bald", "shaved", "cropped") else None
+            if mat == "horseshoe":
+                cut = q.face == "top" or ragged(q, 0.5, 3) or q.j == 0 and q.i % 3 == 0
+                return hair_px(q, S, 0.6 - 0.03 * q.j) if st == "bald" and not cut else None
+            if st not in ("bald", "shaved") or under or q.face == "bottom":
+                return None
+            if st == "shaved":
+                return shade(hair_px(q, S), light(q, 0.9))
+            return shade(sk(0.04 if q.face == "top" else -0.02), light(q, 0.85))
         # ---- hats
         if mat.startswith("hat"):
             if not S.hat_on:
@@ -755,7 +777,9 @@ def build_body(m, g):
     m.box("head", "face", -4, -8, -4, 8, 8, 8, key="head_face")
     m.box("head", "hair", -4.25, -8.5, -4.25, 8.5, 2.5, 8.5, key="hair_cap")
     m.box("head", "hair", -4.25, -8.25, 3.0, 8.5, 5.5, 1.5, key="hair_back")
-    m.box("head", "hair", -4.25, -8.0, 3.35, 8.5, 14, 1.5, key="hair_long")
+    m.box("head", "hair", -4.25, -8.0, 3.35, 8.5, 8, 1.5, key="hair_long")
+    m.box("head", "hair", -3.5, 0.0, 2.5, 7.0, 4.5, 2.0, key="hair_long_low")  # turns in to the back, so the side is not one slab
+    m.box("head", "hair", -2.5, 4.5, 2.25, 5.0, 2.5, 1.5, key="hair_long_tip")
     m.box("head", "hair", -4.4, -8.0, -2.0, 1.0, 8, 6.0, key="hair_side_r")  # inside the 9 px hats, or they flicker
     m.box("head", "hair", 3.4, -8.0, -2.0, 1.0, 8, 6.0, key="hair_side_l")
     m.box("head", "hair", -2, -10.5, 1.0, 4, 3, 3.5, key="hair_bun")
@@ -764,7 +788,7 @@ def build_body(m, g):
     m.box("head", "hair", -4.25, -8.5, 3.1, 8.5, 6.0, 2.0, key="hair_curl_back")
     for key, x, y, z, w, hh, d in (("hair_top", -3.5, -9.0, -3.0, 7.0, 0.5, 6.5), ("hair_lock_a", -4.5, -8.5, -4.75, 4.0, 3.0, 0.5),
                                    ("hair_lock_b", 0.0, -8.5, -4.75, 4.5, 2.5, 0.5), ("hair_front_r", -4.65, -6.0, -4.5, 1.0, 8.0, 1.0),
-                                   ("hair_front_l", 3.65, -6.0, -4.5, 1.0, 8.0, 1.0), ("hair_long2", -3.5, -6.0, 4.75, 7.0, 9.5, 1.0),
+                                   ("hair_front_l", 3.65, -6.0, -4.5, 1.0, 8.0, 1.0), ("hair_long2", -3.5, -6.5, 4.75, 7.0, 7.0, 1.5),
                                    ("hair_bun_band", -2.5, -9.25, 0.5, 5.0, 0.5, 4.5), ("hair_bun_top", -1.5, -11.5, 1.5, 3.0, 1.0, 2.5),
                                    ("hair_nape", -2.5, -3.5, 4.0, 5.0, 3.5, 2.0), ("hair_tie", -1.5, -6.0, 3.9, 3.0, 1.0, 2.5),
                                    ("hair_braid_1", -1.5, -4.0, 4.5, 3.0, 3.0, 2.0), ("hair_braid_2", -1.0, -1.0, 4.75, 2.0, 3.0, 1.5),
@@ -780,6 +804,13 @@ def build_body(m, g):
     m.box("head", "scarf", -4.75, -7.0, -4.75, 1.0, 6.0, 8.0, key="scarf_side_r")
     m.box("head", "scarf", 3.75, -7.0, -4.75, 1.0, 6.0, 8.0, key="scarf_side_l")
     m.box("head", "scarf", -1.5, -3.5, 4.5, 3.0, 3.5, 1.5, key="scarf_knot")
+    # a head without hair is still not a cube: a rounded crown, ears, and the ring of hair of a bald man
+    m.box("head", "scalp", -3.0, -8.5, -2.5, 6.0, 0.5, 5.0, key="scalp_a")
+    for key, x in (("ear_r", -4.5), ("ear_l", 4.0)):
+        m.box("head", "ear", x, -5.0, -0.5, 0.5, 2.0, 1.5, key=key)
+    for key, x in (("horseshoe_r", -4.5), ("horseshoe_l", 4.0)):
+        m.box("head", "horseshoe", x, -5.5, 1.0, 0.5, 4.0, 3.5, key=key)
+    m.box("head", "horseshoe", -4.0, -5.5, 4.0, 8.0, 5.0, 0.5, key="horseshoe_back")
     m.box("head", "beard", -3.5, -2.5, -4.5, 7, 3.5, 0.75, key="beard")
     m.box("head", "beard", -2.5, -3.25, -4.5, 5, 1, 0.5, key="stache")
     for side, nm in ((-1, "right"), (1, "left")):
