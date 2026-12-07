@@ -7,7 +7,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 public final class ServerConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
     public static final ModConfigSpec.BooleanValue DASHBOARD = BUILDER
-            .comment("Run the admin web dashboard (dedicated servers only; local only; if ever proxied, the proxy must send Host: 127.0.0.1:<port>, e.g. Caddy header_up Host 127.0.0.1:8100, and add its own login)")
+            .comment("Run the admin web dashboard (dedicated servers only; this machine and the local network; if ever proxied, the proxy must send Host: 127.0.0.1:<port>, e.g. Caddy header_up Host 127.0.0.1:8100, and add its own login)")
             .define("dashboard", true);
     public static final ModConfigSpec.IntValue DASHBOARD_PORT = BUILDER
             .comment("Port of the admin web dashboard")
