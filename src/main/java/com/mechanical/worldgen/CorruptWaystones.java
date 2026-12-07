@@ -130,6 +130,16 @@ public final class CorruptWaystones {
         });
     }
 
+    /** Adds to {@code out} the work still to do before {@link #all} answers at once. */
+    static void missing(long seed, ChunkGenerator generator, RandomState randomState, int px, int pz, int reach, java.util.List<Runnable> out) {
+        int rx0 = Math.floorDiv(px, REGION), rz0 = Math.floorDiv(pz, REGION);
+        for (int rx = rx0 - reach; rx <= rx0 + reach; rx++)
+            for (int rz = rz0 - reach; rz <= rz0 + reach; rz++) {
+                int x = rx, z = rz;
+                if (!SITES.containsKey(new Key(seed, x, z))) out.add(() -> site(seed, generator, randomState, x, z));
+            }
+    }
+
     private static int[] site(ServerLevel level, int rx, int rz) {
         var source = level.getChunkSource();
         return site(level.getSeed(), source.getGenerator(), source.randomState(), rx, rz);

@@ -1,3 +1,4 @@
+Fixed: the server no longer freezes and shuts down while working out where far waystones stand, for the web map and the Waystone Amulet
 The maps show Eldrin's house and its warded ground: in game once you have been near, always on the web map
 The Spawn Spirit has a voice: her welcome is spoken, on the first arrival and when you talk to her
 The main quest begins: the Spawn Spirit sends you to Eldrin, an old man in a warded house near the World Spawn, who tells of the World Eater; after five quests for one town every mayor tells the way to the Capital
