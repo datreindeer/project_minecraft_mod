@@ -1,0 +1,69 @@
+package com.mechanical.capital;
+
+import java.util.List;
+
+import org.jspecify.annotations.Nullable;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * The people of the King's castle (docs/capital-plan.md, "Slottets folk"): each is set by the room or yard it belongs to as
+ * that is built (CapitalCastleRooms' themes, the throne hall, CapitalCastle's yards and wall walks), so it stands where the
+ * furniture is. Everyone has a post; nobody walks a route yet.
+ */
+final class CapitalCastleFolk {
+    /** Makes someone at a post; seed picks the look (gender, skin, work). */
+    interface Who {
+        @Nullable Entity make(ServerLevelAccessor level, BlockPos at, int yaw, int seed);
+    }
+
+    static Who court(CourtKind k) {
+        return (l, p, yaw, s) -> CapitalCourt.spawn(l, k, List.of(p), yaw);
+    }
+
+    static Who guard(GuardKind k) {
+        return (l, p, yaw, s) -> CapitalGuard.postUp(l, k, p, p.getY(), yaw);
+    }
+
+    static Who worker(WorkerJob j) {
+        return (l, p, yaw, s) -> CapitalWorker.spawn(l, j, (s & 1) != 0, s >> 1, List.of(p), List.of(yaw));
+    }
+
+    static Who town(TownRole r) {
+        return (l, p, yaw, s) -> CapitalTownsperson.spawn(l, r, (s & 1) != 0, s >> 1, List.of(p), List.of(yaw));
+    }
+
+    static Who cleric(ClericKind k) {
+        return (l, p, yaw, s) -> CapitalCleric.spawn(l, k, (s & 1) != 0, s >> 1, s >> 5, List.of(p), List.of(yaw));
+    }
+
+    /** Sets who with their feet at (x, y, z) in w's coordinates, facing f, once the blocks there stand. */
+    static void set(CapitalWall w, int x, int y, int z, Direction f, Who who) {
+        BlockPos p = w.at(x, y, z);
+        int yaw = (int) f.toYRot(), seed = (int) (p.asLong() * 0x9E3779B97F4A7C15L >>> 40);
+        w.sink.op(p.getX(), p.getZ(), p.getX(), p.getZ(), (level, clip) -> who.make(level, p, yaw, seed));
+    }
+
+    /** Whether chunk c lies in the castle (plan x -430..-40, z -560..-230). */
+    private static boolean castle(BlockPos centre, ChunkPos c) {
+        int x = c.getMiddleBlockX() - centre.getX(), z = c.getMiddleBlockZ() - centre.getZ();
+        return x >= -438 && x <= -32 && z >= -568 && z <= -222;
+    }
+
+    /** Takes away the household that began in chunk c before /capital rebuild sets it again (posted guards go with the city's). */
+    static void clear(ServerLevel level, BlockPos centre, ChunkPos c) {
+        if (!castle(centre, c)) return;
+        long key = c.pack();
+        AABB box = new AABB(c.getMinBlockX() - 48, level.getMinY(), c.getMinBlockZ() - 48, c.getMaxBlockX() + 49, level.getMaxY() + 1, c.getMaxBlockZ() + 49);
+        level.getEntities((Entity) null, box, e -> e instanceof CapitalCourt k && k.origin == key || e instanceof CapitalWorker wk && wk.origin == key
+                || e instanceof CapitalCleric cl && cl.origin == key).forEach(Entity::discard);
+    }
+
+    private CapitalCastleFolk() {}
+}

@@ -134,6 +134,20 @@ public final class CapitalTest {
     }
 
     private static void blocks(GameTestHelper h) {
+        // the castle's people: every one is an op of its builders, and there are neither none nor a crowd
+        int[] folk = {0};
+        CapitalSink count = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, net.minecraft.world.level.block.state.BlockState s, CapitalSink.When when) {}
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {
+                folk[0]++;
+            }
+        };
+        for (CapitalCastle.Part part : CapitalCastle.parts()) part.build().accept(new CapitalCastle(new CapitalWall(count, BlockPos.ZERO, 0), 64));
+        com.mechanical.Mechanical.LOGGER.info("The castle's people: {}", folk[0]);
+        check(h, folk[0] >= 60 && folk[0] <= 220, "the castle should have its household, guards and workers set out (60..220): " + folk[0]);
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

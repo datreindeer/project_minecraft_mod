@@ -38,6 +38,9 @@ final class CapitalCastleRooms {
     /** Floor cells kept clear of furniture (doorways, stair feet and heads): x, z and the floor's y packed. */
     private final Set<Long> clear = new HashSet<>();
 
+    /** Those of whom the castle has one (the Steward, the Princess, the Warden...), as they are set. */
+    private final Set<Object> once = new HashSet<>();
+
     CapitalCastleRooms(CapitalCastle c) {
         this.c = c;
         w = c.w;
@@ -455,7 +458,106 @@ final class CapitalCastleRooms {
             return span(side) / 4;
         }
 
+        /** Someone of the household on the open floor nearest (a, b), facing f. */
+        void folk(int a, int b, Direction f, CapitalCastleFolk.Who who) {
+            for (int r = 0; r <= 3; r++)
+                for (int i = -r; i <= r; i++)
+                    for (int j = -r; j <= r; j++) {
+                        if (Math.max(Math.abs(i), Math.abs(j)) != r || !open(a + i, b + j)) continue;
+                        used.add((long) (a + i) << 32 | (b + j) & 0xFFFFFFFFL);
+                        CapitalCastleFolk.set(w, x(a + i, b + j), y + 1, z(a + i, b + j), f, who);
+                        return;
+                    }
+        }
+
+        /** The room's fittings, then the people who belong in it. */
         void furnish(String theme) {
+            fittings(theme);
+            people(theme);
+        }
+
+        /** Who is found in a room of this theme; the lesser rooms only now and then, the royal family and the high officers once. */
+        private void people(String theme) {
+            int ma = midA(), mb = midB(), q = Math.max(2, (a1 - a0) / 4);
+            long h = r(ma, mb, 91);
+            Direction in = db(out == 0 ? 1 : -1), back = in.getOpposite();
+            switch (theme) {
+                case "banquet" -> {
+                    folk(ma - q, mb + 2, back, CapitalCastleFolk.court(CourtKind.FOOTMAN));
+                    folk(ma + q, mb - 2, in, CapitalCastleFolk.court(CourtKind.MAID));
+                }
+                case "mess" -> {
+                    folk(ma - q, mb + 2, back, CapitalCastleFolk.town(TownRole.SOLDIER));
+                    folk(ma + q, mb - 2, in, CapitalCastleFolk.town(TownRole.SOLDIER));
+                    folk(ma, mb + 2, back, CapitalCastleFolk.town(TownRole.DICER));
+                }
+                case "kitchen" -> {
+                    folk(ma - q, mb, in, CapitalCastleFolk.worker(WorkerJob.COOK));
+                    folk(ma + q, mb, back, CapitalCastleFolk.worker(WorkerJob.COOK));
+                    folk(ma, mb + 2, in, CapitalCastleFolk.worker(WorkerJob.BAKER));
+                    folk(ma, mb - 2, back, CapitalCastleFolk.court(CourtKind.MAID));
+                }
+                case "store", "winecellar" -> {
+                    if (h % 3 == 0) folk(ma, mb, in, CapitalCastleFolk.worker(WorkerJob.CARETAKER));
+                }
+                case "armoury" -> folk(ma, mb, in, CapitalCastleFolk.guard(h % 2 == 0 ? GuardKind.HALBERDIER : GuardKind.SPEARMAN));
+                case "library" -> {
+                    folk(ma - q, mb, in, CapitalCastleFolk.town(once.add(TownRole.LIBRARIAN) ? TownRole.LIBRARIAN : TownRole.SCHOLAR));
+                    if (h % 2 == 0) folk(ma + q, mb, back, CapitalCastleFolk.worker(WorkerJob.SCRIBE));
+                }
+                case "council" -> {
+                    folk(ma - q, mb, in, CapitalCastleFolk.worker(WorkerJob.SCRIBE));
+                    if (once.add(CourtKind.STEWARD)) folk(ma, mb + 2, back, CapitalCastleFolk.court(CourtKind.STEWARD));
+                    else folk(ma, mb + 2, back, CapitalCastleFolk.town(TownRole.MAPMAKER));
+                }
+                case "solar" -> {
+                    if (once.add(CourtKind.PRINCESS)) folk(ma, mb + 2, in, CapitalCastleFolk.court(CourtKind.PRINCESS));
+                    folk(ma + q, mb, back, CapitalCastleFolk.court(h % 3 == 0 ? CourtKind.FOOTMAN : CourtKind.MAID));
+                }
+                case "royal" -> {
+                    folk(ma, mb, in, CapitalCastleFolk.guard(GuardKind.ROYAL_GUARD));
+                    folk(ma + q, mb + 2, back, CapitalCastleFolk.court(CourtKind.MAID));
+                }
+                case "chamber" -> {
+                    if (h % 4 == 0) folk(ma, mb, in, CapitalCastleFolk.worker(h % 8 == 0 ? WorkerJob.CLEANER : WorkerJob.CANDLEKEEPER));
+                }
+                case "dormitory" -> {
+                    if (h % 3 == 0) folk(ma, mb, in, CapitalCastleFolk.worker(h % 2 == 0 ? WorkerJob.LAUNDRESS : WorkerJob.CLEANER));
+                }
+                case "treasury" -> {
+                    folk(ma - q, mb, in, CapitalCastleFolk.guard(GuardKind.ROYAL_SHIELD));
+                    folk(ma + q, mb, in, CapitalCastleFolk.guard(GuardKind.ROYAL_SHIELD));
+                    folk(ma, mb + 2, back, CapitalCastleFolk.town(TownRole.MONEYCOUNTER));
+                }
+                case "guard" -> {
+                    folk(ma - q, mb + 2, back, CapitalCastleFolk.guard(once.add(GuardKind.SERGEANT) ? GuardKind.SERGEANT : GuardKind.SPEARMAN));
+                    if (h % 2 == 0) folk(ma + q, mb - 2, in, CapitalCastleFolk.guard(GuardKind.CROSSBOWMAN));
+                }
+                case "chapel" -> {
+                    folk(a1 - 4, mb, da(-1), CapitalCastleFolk.cleric(ClericKind.PRIEST));
+                    folk(ma, mb + 2, da(1), CapitalCastleFolk.cleric(ClericKind.CHORISTER));
+                    folk(ma - q, mb - 2, da(1), CapitalCastleFolk.cleric(ClericKind.SISTER));
+                }
+                case "stable" -> {
+                    folk(ma, mb, in, CapitalCastleFolk.town(TownRole.STABLEMASTER));
+                    folk(ma - q, mb, back, CapitalCastleFolk.worker(WorkerJob.STABLEHAND));
+                    folk(ma + q, mb, back, CapitalCastleFolk.worker(WorkerJob.STABLEHAND));
+                }
+                case "forge" -> {
+                    folk(ma - q, mb, in, CapitalCastleFolk.worker(WorkerJob.BLACKSMITH));
+                    folk(ma + q, mb, back, CapitalCastleFolk.worker(WorkerJob.BLACKSMITH));
+                }
+                case "dungeon" -> {
+                    folk(ma, mb, in, CapitalCastleFolk.town(once.add(TownRole.WARDEN) ? TownRole.WARDEN : TownRole.JAILER));
+                    if (h % 2 == 0) folk(ma + q, mb, back, CapitalCastleFolk.town(TownRole.JAILER));
+                }
+                case "crypt" -> folk(ma, mb, da(1), CapitalCastleFolk.cleric(ClericKind.MONK));
+                default -> {
+                }
+            }
+        }
+
+        private void fittings(String theme) {
             int la = a1 - a0 + 1, lb = b1 - b0 + 1, ma = midA(), mb = midB();
             int far = out == 0 ? 1 : 0; // the long side away from the outer wall
             switch (theme) {
@@ -1096,6 +1198,18 @@ final class CapitalCastleRooms {
             w.set(ax + side * 7, y + 2, zs - 2, CapitalBlocks.BRAZIER.get().defaultBlockState());
             w.setIf(ax + side * 9, y + 38, zn, CapitalCastle.banner(Direction.SOUTH, true), INTO_AIR); // the great banners beside the window
             w.setIf(ax + side * 16, y + 30, zn, CapitalCastle.banner(Direction.SOUTH, true), INTO_AIR);
+        }
+        // the court: the King and Queen before the throne, the General and the Champion below the dais, royal guards down the hall
+        CapitalCastleFolk.set(w, ax - 2, y + 4, -521, Direction.SOUTH, CapitalCastleFolk.court(CourtKind.KING));
+        CapitalCastleFolk.set(w, ax + 2, y + 4, -521, Direction.SOUTH, CapitalCastleFolk.court(CourtKind.QUEEN));
+        CapitalCastleFolk.set(w, ax - 5, y + 1, -513, Direction.SOUTH, CapitalCastleFolk.guard(GuardKind.ROYAL_CHAMPION));
+        CapitalCastleFolk.set(w, ax + 5, y + 1, -513, Direction.SOUTH, CapitalCastleFolk.guard(GuardKind.GENERAL));
+        for (int side = -1; side <= 1; side += 2) {
+            for (int z = -462; z >= -502; z -= 8)
+                CapitalCastleFolk.set(w, ax + side * 5, y + 1, z, side < 0 ? Direction.EAST : Direction.WEST,
+                        CapitalCastleFolk.guard(z % 16 == -14 ? GuardKind.ROYAL_GUARD : GuardKind.ROYAL_SHIELD));
+            CapitalCastleFolk.set(w, ax + side * 4, y + 1, -508, Direction.SOUTH, CapitalCastleFolk.court(CourtKind.PAGE));
+            CapitalCastleFolk.set(w, ax + side * 4, y + 1, zs - 3, Direction.NORTH, CapitalCastleFolk.court(CourtKind.FOOTMAN));
         }
         for (int z = zs; z > th + 1; z--) // the carpet: blue edged in gold, up the tiers to the throne's own steps
             for (int dx = -3; dx <= 3; dx++) w.setIf(ax + dx, y + 1 + (z <= -522 ? 3 : z <= -519 ? 2 : z <= -516 ? 1 : 0), z, CapitalFurniture.of("rug", dx < 0 ? Direction.WEST : Direction.EAST, Math.abs(dx) == 3 ? 1 : 0), STAND);

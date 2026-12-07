@@ -305,6 +305,9 @@ final class CapitalCastle {
                     if (layer == 4 && bay == 8)
                         for (int y = walk - 9; y < walk - 6; y++) set(x, y, z, pane(Blocks.IRON_BARS, outward));
                     if (layer == 2 && bay == 0) set(x, walk + 1, z, CapitalBlocks.BRAZIER.get().defaultBlockState());
+                    if (layer == 2 && bay == 6 && Math.floorMod(Math.floorDiv(along, 16), 4) == 1 && !(t < 6 || t > l - 6 || gap1 > gap0 && t > gap0 - 6 && t < gap1 + 6)
+                            && armed.add(-1 - along)) // a sentry on the walk, every fourth bay
+                        who(x, walk + 1, z, outward, CapitalCastleFolk.guard(Math.floorMod(Math.floorDiv(along, 16), 8) == 1 ? GuardKind.CROSSBOWMAN : GuardKind.SPEARMAN));
                     boolean ends = t < 6 || t > l - 6 || gap1 > gap0 && t > gap0 - 6 && t < gap1 + 6; // clear of the towers and the gate
                     if (layer == 4 && !ends && (bay == 4 || bay == 8 || bay == 12) && armed.add(along)) {
                         int n = Math.floorDiv(along, 16);
@@ -1549,6 +1552,36 @@ final class CapitalCastle {
         }
         for (int side = -1; side <= 1; side += 2) column(AXIS + side * 20, y + 1, -346);
         court();
+        folk();
+    }
+
+    private void who(int x, int y, int z, Direction f, CapitalCastleFolk.Who who) {
+        CapitalCastleFolk.set(w, x, y, z, f, who);
+    }
+
+    /** The people of the yards: the gates' guards, the men at practice in the tilt yard, the grooms, the smith, the gardeners. */
+    private void folk() {
+        int y = outer + 1;
+        for (int side = -1; side <= 1; side += 2) {
+            who(GATE_X + side * 4, y, -257, Direction.SOUTH, CapitalCastleFolk.guard(GuardKind.HALBERDIER)); // within the outer gate
+            who(AXIS + side * 4, y, -350, Direction.SOUTH, CapitalCastleFolk.guard(side < 0 ? GuardKind.ROYAL_GUARD : GuardKind.ROYAL_SHIELD)); // at the foot of the inner gate's stair
+        }
+        who(-360, y, -408, Direction.NORTH, CapitalCastleFolk.town(TownRole.DRILLSERGEANT)); // the tilt yard
+        who(-361, y, -444, Direction.WEST, CapitalCastleFolk.town(TownRole.SOLDIER));
+        who(-359, y, -436, Direction.EAST, CapitalCastleFolk.town(TownRole.SOLDIER));
+        who(-361, y, -412, Direction.WEST, CapitalCastleFolk.town(TownRole.SOLDIER));
+        who(-360, y, -455, Direction.NORTH, CapitalCastleFolk.guard(GuardKind.CROSSBOWMAN)); // shooting at the butts
+        who(-358, y, -426, Direction.WEST, CapitalCastleFolk.court(CourtKind.PRINCE)); // the Prince, watching the lists
+        who(-385, y, -300, Direction.SOUTH, CapitalCastleFolk.worker(WorkerJob.STABLEHAND)); // the paddock, the wells
+        who(-373, y, -294, Direction.WEST, CapitalCastleFolk.worker(WorkerJob.LAUNDRESS));
+        who(-344, y, -330, Direction.WEST, CapitalCastleFolk.worker(WorkerJob.WATERCARRIER));
+        who(-88, y, -344, Direction.WEST, CapitalCastleFolk.worker(WorkerJob.WATERCARRIER));
+        who(-69, y, -323, Direction.NORTH, CapitalCastleFolk.worker(WorkerJob.BLACKSMITH)); // the forge's yard
+        who(-64, y, -326, Direction.WEST, CapitalCastleFolk.worker(WorkerJob.WOODCUTTER));
+        for (int k = 2; k < WALKS[0].length; k += 3) // the gardeners on the walks
+            who(WALKS[0][k][0], y, WALKS[0][k][1], Direction.SOUTH, CapitalCastleFolk.worker(WorkerJob.GARDENER));
+        who(AXIS + 11, inner + 1, -415, Direction.WEST, CapitalCastleFolk.worker(WorkerJob.GARDENER)); // the palace court
+        who(AXIS - 11, inner + 1, -415, Direction.EAST, CapitalCastleFolk.court(CourtKind.MAID));
     }
 
     /** A well head on a square of dressed stone, its windlass under a slate roof. */

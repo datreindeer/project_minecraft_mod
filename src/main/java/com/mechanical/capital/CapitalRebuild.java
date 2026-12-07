@@ -139,6 +139,7 @@ final class CapitalRebuild {
         CapitalPlacesSpawns.clear(level, ring.centre(), c); // the special places' people, ditto
         CapitalCourtSpawns.clear(level, ring.centre(), c); // the court and servants, ditto
         CapitalCommonerSpawns.clear(level, ring.centre(), c); // the common folk, ditto
+        CapitalCastleFolk.clear(level, ring.centre(), c); // the castle's household, ditto
         ring.generate(level, c);
         if (level.getChunk(c.x(), c.z()) instanceof LevelChunk chunk) chunk.postProcessGeneration(level); // joins the fences and walls it marked
     }
