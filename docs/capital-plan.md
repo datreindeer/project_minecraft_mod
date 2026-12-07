@@ -635,3 +635,7 @@ The guild at plan landmark 12 (-295, 3). Its people are placeholders (`CapitalFi
 - **Spawns:** `CapitalMeleeSpawns`, 27 spots in one table, chunk by chunk, `/capital rebuild` re-places them. **The hall is not built: the spots are on the bare flagged yard south of the guild's plot; move them when it is.**
 - **Generator:** `scripts/gen_capital_melee.py` (geometry, key frames, skins, egg, lang; `--preview <dir>`; prints blade gaps and hands that fall short). It builds on `gen_capital_workers.py` (body, faces, arm IK).
 - **Test:** `capital_melee_kinds` (`CapitalMeleeTest`).
+
+## NPC-utplacering avstängd (2026-12-07)
+På användarens begäran sätts inga nya NPC:er ut i staden. Bara portvakterna (två Guards och en Captain) som förut.
+Allt annat finns som spawn-ägg. Slå på igen genom att anropa respektive `Spawns.man` i `CapitalRing`.
