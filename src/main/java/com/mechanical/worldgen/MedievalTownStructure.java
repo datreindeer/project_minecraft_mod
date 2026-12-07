@@ -391,6 +391,11 @@ public final class MedievalTownStructure extends Structure {
             return seat;
         }
 
+        /** A farming village, not a town. */
+        public boolean village() {
+            return size == MedievalTown.VILLAGE;
+        }
+
         public BlockPos gate() {
             return gate;
         }
@@ -542,8 +547,8 @@ public final class MedievalTownStructure extends Structure {
             if (pen != null && box.isInside(gate.offset(pen)))
                 for (int i = 0; i < 4; i++) {
                     BlockPos at = gate.offset(pen).offset(i % 2 * 2 - 1, 0, i / 2 * 2 - 1);
-                    if (i < 2) StoneAgeFeature.spawn(level, random, net.minecraft.world.entity.EntityTypes.COW, at, a -> {});
-                    else StoneAgeFeature.spawn(level, random, net.minecraft.world.entity.EntityTypes.SHEEP, at, a -> {});
+                    if (i < 2) StoneAgeFeature.spawn(level, random, net.minecraft.world.entity.EntityTypes.COW, at, a -> a.setData(com.mechanical.village.Towns.BEAST, true));
+                    else StoneAgeFeature.spawn(level, random, net.minecraft.world.entity.EntityTypes.SHEEP, at, a -> a.setData(com.mechanical.village.Towns.BEAST, true));
                 }
             // the gates' sentries, spear and shield, and a crossbowman on each stretch of the wall walk
             var arms = town.blocks().arms;

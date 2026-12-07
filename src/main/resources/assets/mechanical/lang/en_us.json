@@ -4712,6 +4712,7 @@
   "tribe.mechanical.town": "Town",
   "tribe.mechanical.temperament.town": "Townsfolk",
   "message.mechanical.town.no_trade": "The folk of %s will not trade with you",
+  "message.mechanical.village.protected": "The village's land and beasts are not yours to take",
   "item.mechanical.town_guard_spawn_egg": "Town Guard Spawn Egg",
   "entity.mechanical.town_guard": "Town Guard",
   "entity.mechanical.town_mayor": "Mayor",

@@ -62,6 +62,34 @@ public final class Towns {
     public static final Supplier<AttachmentType<Long>> MENDED = Mechanical.ATTACHMENTS.register("town_mended",
             () -> AttachmentType.builder(() -> -1L).serialize(Codec.LONG.fieldOf("day")).build());
 
+    /** A village's own beasts (set when it is built): nobody leads them off, shears, milks or harms them. */
+    public static final Supplier<AttachmentType<Boolean>> BEAST = Mechanical.ATTACHMENTS.register("village_beast",
+            () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL.fieldOf("beast")).build());
+
+    /**
+     * Inside a farming village's hedge: its ground, crops, fences and houses are not a player's to break, build on or
+     * trample (a town only thinks less of him for it; a village has no wall and no watch to keep its harvest).
+     */
+    public static boolean protectedLand(ServerLevel level, BlockPos pos) {
+        StructureStart start = townAt(level, pos);
+        return start != null && start.getPieces().getFirst() instanceof MedievalTownStructure.Piece p && p.village();
+    }
+
+    private static void refuse(Player player) {
+        if (player instanceof ServerPlayer sp) sp.sendOverlayMessage(Component.translatable("message.mechanical.village.protected"));
+    }
+
+    @SubscribeEvent
+    static void onTrample(BlockEvent.FarmlandTrampleEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && protectedLand(level, event.getPos())) event.setCanceled(true);
+    }
+
+    /** A village beast boards no boat or cart. */
+    @SubscribeEvent
+    static void onMount(net.neoforged.neoforge.event.entity.EntityMountEvent event) {
+        if (event.isMounting() && event.getEntityMounting().getData(BEAST)) event.setCanceled(true);
+    }
+
     public static UUID id(ChunkPos start) {
         return new UUID(MARK, start.pack());
     }
@@ -126,6 +154,11 @@ public final class Towns {
     @SubscribeEvent
     static void onPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!player.isCreative() && protectedLand(level, event.getPos())) {
+            event.setCanceled(true);
+            refuse(player);
+            return;
+        }
         Tribe town = tribeAt(level, event.getPos());
         if (town == null) return;
         if (event.getPlacedBlock().getBlock() instanceof BaseFireBlock) {
@@ -145,6 +178,11 @@ public final class Towns {
     @SubscribeEvent
     static void onBreak(BreakBlockEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getPlayer() instanceof ServerPlayer player) || player.isCreative()) return;
+        if (protectedLand(level, event.getPos())) {
+            event.setCanceled(true);
+            refuse(player);
+            return;
+        }
         Placed placed = Placed.get(level);
         if (placed.blocks.remove(event.getPos().asLong())) {
             placed.setDirty();
@@ -163,6 +201,8 @@ public final class Towns {
     @SubscribeEvent
     static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player)) return;
+        // in a village nothing in the hand is used on its ground (a pail of water over the crops, a hoe, a flint); doors still open
+        if (!player.isCreative() && protectedLand(level, event.getPos())) event.setUseItem(net.neoforged.neoforge.common.util.TriState.FALSE);
         if (!(level.getBlockEntity(event.getPos()) instanceof Container) || Placed.get(level).blocks.contains(event.getPos().asLong())) return;
         Tribe town = tribeAt(level, event.getPos());
         if (town != null) OPEN.put(player.getUUID(), new Object[] {town, -1});
@@ -196,6 +236,11 @@ public final class Towns {
 
     @SubscribeEvent
     static void onHurt(LivingIncomingDamageEvent event) {
+        if (event.getEntity().getData(BEAST) && event.getSource().getEntity() instanceof Player p && !p.isCreative()) {
+            event.setCanceled(true);
+            refuse(p);
+            return;
+        }
         if (!townsfolk(event.getEntity()) || !(event.getSource().getEntity() instanceof ServerPlayer player) || player.isCreative()) return;
         Tribe town = tribeAt((ServerLevel) event.getEntity().level(), event.getEntity().blockPosition());
         if (town != null) town.addReputation(player, Tribe.HIT);
@@ -211,6 +256,12 @@ public final class Towns {
     /** Below 0 the townsfolk will not trade. */
     @SubscribeEvent
     static void onInteract(PlayerInteractEvent.EntityInteract event) {
+        if (event.getTarget().getData(BEAST) && !event.getEntity().isCreative()) { // no lead, shears, pail or feed
+            refuse(event.getEntity());
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+            return;
+        }
         if (!townsfolk(event.getTarget()) || !(event.getEntity() instanceof ServerPlayer player)) return;
         Tribe town = tribeAt((ServerLevel) event.getLevel(), event.getTarget().blockPosition());
         if (town == null || town.reputation(player) >= 0) return;

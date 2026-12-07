@@ -87,6 +87,7 @@ public final class MedievalSample {
                 if (beast == null) continue;
                 BlockPos at = o.offset(town.paddock()).offset(i % 2 * 2 - 1, 0, i / 2 * 2 - 1);
                 beast.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                beast.setData(Towns.BEAST, true);
                 level.addFreshEntity(beast);
             }
         // self-check: no bare earth showing anywhere inside the wall (a dirt face beside air)

@@ -221,6 +221,11 @@ public final class MedievalTownTest {
         // a village by hand, and the town rebuilt where it stands: still the same people
         String hamlet = com.mechanical.worldgen.PlaceStructure.place(h.getLevel(), "medieval_village", x + 480, z);
         check(h, hamlet == null, "the village was refused: " + hamlet);
+        BlockPos green = new BlockPos(x + 480, mid.getY(), z);
+        check(h, Towns.protectedLand(h.getLevel(), green) && !Towns.protectedLand(h.getLevel(), mid) && !Towns.protectedLand(h.getLevel(), green.offset(0, 0, 200)),
+                "only a village's ground is shut to players' tools");
+        check(h, !h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, new net.minecraft.world.phys.AABB(green).inflate(60, 30, 60), a -> a.getData(Towns.BEAST)).isEmpty(),
+                "no beasts of its own in the village's paddock");
         String rebuilt = com.mechanical.worldgen.MedievalTownStructure.rebuild(h.getLevel(), mid);
         check(h, !rebuilt.startsWith("!"), "the town was not rebuilt: " + rebuilt);
         com.mechanical.people.Tribe after = Towns.tribeAt(h.getLevel(), mid);
