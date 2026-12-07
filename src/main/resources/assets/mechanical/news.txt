@@ -1,3 +1,5 @@
+The web map shows every waystone and corrupt waystone
+The web map zooms out until all explored land fits on screen
 The server dashboard can be opened from other computers on the home network
 The Magic Guild's hill is a hill now: no paved disc and no even cone, but turf up to the walls, an uneven fall with crags of living rock, groves, lilac, ferns and drifts of flowers; no market stalls at its gate
 Villagers, town workers and guards find their way across the whole town; workers open doors, and no house traps its family behind the door hood

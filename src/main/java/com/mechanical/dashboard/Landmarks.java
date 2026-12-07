@@ -107,9 +107,10 @@ public final class Landmarks extends SavedData {
             // shortcut: 64 chunks a tick; partner() is cached lookups, the column scan runs only in a pair's own chunks
             ChunkPos p;
             for (int i = 0; i < 64 && (p = CHECK.poll()) != null; i++) {
-                if (!level.hasChunk(p.x(), p.z()) || Waystones.partner(level, p.x(), p.z()) == null) continue;
-                BlockPos stone = Waystones.findStone(level, p.getMiddleBlockX(), p.getMiddleBlockZ());
-                if (stone != null) add(level, "waystone", stone.getX(), stone.getZ());
+                if (Waystones.partner(level, p.x(), p.z()) == null) continue;
+                // the stone stands in the chunk's middle column; a chunk already gone again (pregeneration) is taken on trust
+                if (level.hasChunk(p.x(), p.z()) && Waystones.findStone(level, p.getMiddleBlockX(), p.getMiddleBlockZ()) == null) continue;
+                add(level, "waystone", p.getMiddleBlockX(), p.getMiddleBlockZ());
             }
             // a corrupt stone: marked when the chunk it stands in loads, like the rest (the map shows it once the place is explored)
             for (int i = 0; i < 64 && (p = CORRUPT.poll()) != null; i++) {
