@@ -150,7 +150,7 @@ Beslut: marken plattas till (ingen terrassering), platsen får luta högst 16 bl
 - **Stor stad** (`PLANNED` = 3, 109 x 105): två ritade planer, var och en även spegelvänd. Plan A som ovan. Plan B: huvudgatan slutar i torget, tvärgatan går port till port längs torgets sydsida, kyrkan står söder om den med kyrkogård runt om och tornet i huvudgatans blickfång.
 - **Mindre stad** (`TOWN` = 4, 81 x 77): två planer (speglas): kyrka med kyrkbacke norr om torget, Town Hall, Inn, Watch, Bakery, smedja, Storehouse. Plan A: huvudgata port till port genom torget, bakgata på var sida. Plan B: huvudgatan svänger österut i torget och går ut genom en sidoport, södra änden är en lugn återvändsgata utan port.
 - **By** (`VILLAGE` = 5, 73 x 73): två planer (speglas): trampad väg genom en bytomt med brunn och träd, stugor som står var för sig, en gemensam lada, tegar (vete, morötter, potatis, rödbetor) innanför en gärdsgård i stället för mur. Alla hushåll är bönder. Ingen borgmästare, inget förråd, inga vakter utom en väktare, ingen trollkarl.
-- **Världsgenerering** (`MedievalTownStructure`): rutnätet (48 chunkar) ger en stor stad per grupp om fyra rutor och i var tredje annan ruta en mindre stad. Byarna ligger i ett eget, tätare rutnät (`medieval_villages`) och byggs bara 150–330 block från en stad som verkligen står där, två–tre per stad. Byn bär stadens namn, vapen, rykte och mark (`Towns.seat`). Vägnätet når byarna med stigar, inte landsvägar.
+- **Världsgenerering** (`MedievalTownStructure`): rutnätet (48 chunkar) ger en stor stad per grupp om fyra rutor och i var tredje annan ruta en mindre stad. Byarna ligger i ett eget, tätare rutnät (`medieval_villages`) och byggs bara 150–256 block från en stad som verkligen står där, två–tre per stad. Byn bär stadens namn, vapen, rykte och mark (`Towns.seat`). Vägnätet når byarna med stigar, inte landsvägar.
 - **Öken och savann:** samma ritade gator, torg och portar, men husen och kyrka, borgmästarhus, värdshus, förråd och smedja byggs i klimatets egen stil (de gamla byggarna). Övriga publika byggnader finns bara i den tempererade staden.
 - **`/town rebuild`** (gamemaster): river staden eller byn man står i och bygger den efter de nya planerna (gammal stor → stor stad, mellan → mindre stad, liten → by under gruppens stad). Huvudporten, namnet och spelarnas rykte ligger kvar, folket byts ut. Vägar som redan ritats mot gamla sidoportar ändras inte.
 - **Döda bybor ersätts:** när en villager med säng i en stad eller by dör flyttar en ny in i samma säng (och till samma arbetsblock) inom en vecka (`Households.Vacant`), när någon är i närheten.
@@ -158,3 +158,14 @@ Beslut: marken plattas till (ingen terrassering), platsen får luta högst 16 bl
 - **Trappor och inredning:** varje kithus i en stad har trappa till alla våningar (`CapitalKit.stairs`, Capital själv är oförändrad), sängarna står på övervåningen, bottenvåningen har eldstad, bord och arbetsblock. Town Hall, Guild Hall, Inn, Watch, Stables, Storehouse, Tithe Barn, Bakery och Alms House har egen inredning (`Medieval.townHall` m.fl.). Testet går varje säng till fots från gatan. Vinden nås inte.
 - **Borgmästaren** håller sig inne: högst tre steg från platsen innanför dörren (`TownMayor.REACH`).
 - **Kvar:** gatlyktor är vanilla (lykttändaren byter block), öken- och savannstäderna saknar Guild Hall, saluhall, Watch, Stables, Tithe Barn, Bakery och Alms House, vakter och borgmästare ersätts inte när de dör, hagar med djur i byarna.
+
+## Förslag: forkarl mellan by och stad (inte byggt)
+
+Idé från 2026-12-07: en bybo med häst och Cart som kör mellan byn och stadens Storehouse.
+
+- **Vem:** en ny `TownWorker.Role.CARTER` (sist i listan, rollerna sparas efter ordning), en per by, med hem i ladan.
+- **Dagen:** lastar vid ladan på morgonen, kör stigen till stadens port och Storehouse, står där mitt på dagen, är hemma före kvällen.
+- **Häst och Cart:** samma koppling som handelskaravanerna (`Caravans.animal`, `CartEntity.hitchCaravan`, `CaravanGoal`).
+- **Vägen:** 150–256 block är längre än vanlig stigfinning klarar. Han går i etapper längs stigen som `RoadNetwork` redan drar till byn. Är bitarna inte laddade flyttas han dit klockan säger att han ska vara.
+- **Skydd:** häst och Cart räknas som byns djur (`Towns.BEAST`), så de kan inte tas.
+- **Öppet:** ska han sälja eller köpa något av spelaren, eller bara synas? NPC-stigfinning sköts av en annan session, så det här bör byggas där eller efter att den är klar.

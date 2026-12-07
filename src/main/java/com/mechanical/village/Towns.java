@@ -84,6 +84,24 @@ public final class Towns {
         if (event.getLevel() instanceof ServerLevel level && protectedLand(level, event.getPos())) event.setCanceled(true);
     }
 
+    /** What is used from the hand without touching a block first (a pail of water or lava): not at a village's ground either. */
+    @SubscribeEvent
+    static void onUseItem(PlayerInteractEvent.RightClickItem event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || event.getEntity().isCreative()) return;
+        if (!(event.getEntity().pick(event.getEntity().blockInteractionRange(), 1, true) instanceof net.minecraft.world.phys.BlockHitResult hit)
+                || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return;
+        if (protectedLand(level, hit.getBlockPos()) || protectedLand(level, hit.getBlockPos().relative(hit.getDirection()))) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+        }
+    }
+
+    /** A blast breaks nothing of a village's. */
+    @SubscribeEvent
+    static void onBlast(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate event) {
+        if (event.getLevel() instanceof ServerLevel level) event.getAffectedBlocks().removeIf(p -> protectedLand(level, p));
+    }
+
     /** A village beast boards no boat or cart. */
     @SubscribeEvent
     static void onMount(net.neoforged.neoforge.event.entity.EntityMountEvent event) {
@@ -202,7 +220,7 @@ public final class Towns {
     static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player)) return;
         // in a village nothing in the hand is used on its ground (a pail of water over the crops, a hoe, a flint); doors still open
-        if (!player.isCreative() && protectedLand(level, event.getPos())) event.setUseItem(net.minecraft.util.TriState.FALSE);
+        if (!player.isCreative() && (protectedLand(level, event.getPos()) || protectedLand(level, event.getPos().relative(event.getFace())))) event.setUseItem(net.minecraft.util.TriState.FALSE);
         if (!(level.getBlockEntity(event.getPos()) instanceof Container) || Placed.get(level).blocks.contains(event.getPos().asLong())) return;
         Tribe town = tribeAt(level, event.getPos());
         if (town != null) OPEN.put(player.getUUID(), new Object[] {town, -1});
@@ -236,9 +254,11 @@ public final class Towns {
 
     @SubscribeEvent
     static void onHurt(LivingIncomingDamageEvent event) {
-        if (event.getEntity().getData(BEAST) && event.getSource().getEntity() instanceof Player p && !p.isCreative()) {
+        // a village's beast takes no harm at all (an arrow, a wolf set on it, lava poured from outside), but from a creative player or the void
+        if (event.getEntity().getData(BEAST) && !event.getSource().is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && !(event.getSource().getEntity() instanceof Player c && c.isCreative())) {
             event.setCanceled(true);
-            refuse(p);
+            if (event.getSource().getEntity() instanceof Player p) refuse(p);
             return;
         }
         if (!townsfolk(event.getEntity()) || !(event.getSource().getEntity() instanceof ServerPlayer player) || player.isCreative()) return;

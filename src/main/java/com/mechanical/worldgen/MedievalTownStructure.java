@@ -309,13 +309,12 @@ public final class MedievalTownStructure extends Structure {
     private static final Map<Long, Integer> TOWN_SITES = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * The town a village in {@code chunk} would belong to: one whose middle lies 150 to 330 blocks off along the farther
-     * axis (near, but its bank clear of the town's), and that really stands there. Two candidates in five stay empty, so
-     * a town has two or three villages, not a ring of them. Null: no village here.
+     * The town a village in {@code chunk} would belong to: one whose middle lies 150 to 256 blocks off along the farther
+     * axis (near, but its bank clear of the town's), and that really stands there: two or three villages a town.
+     * Null: no village here.
      */
     private static ChunkPos parentTown(GenerationContext context, ChunkPos chunk) {
         long seed = context.seed();
-        if (Math.floorMod(mix(seed ^ chunk.pack() * 0x9E3779B97F4A7C15L), 5) < 2) return null;
         var sets = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
         var towns = sets.get(net.minecraft.resources.ResourceKey.create(Registries.STRUCTURE_SET, Identifier.withDefaultNamespace("villages")));
         if (towns.isEmpty() || !(towns.get().value().placement() instanceof net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement spread)) return null;
@@ -324,7 +323,7 @@ public final class MedievalTownStructure extends Structure {
             for (int gz = Math.floorDiv(chunk.z(), sp) - 1; gz <= Math.floorDiv(chunk.z(), sp) + 1; gz++) {
                 ChunkPos t = spread.getPotentialStructureChunk(seed, gx * sp, gz * sp);
                 int want = size(seed, t), far = 16 * Math.max(Math.abs(t.x() - chunk.x()), Math.abs(t.z() - chunk.z()));
-                if (want < 0 || far < 150 || far > 330) continue;
+                if (want < 0 || far < 150 || far > 256) continue;
                 if (TOWN_SITES.size() > 4000) TOWN_SITES.clear();
                 int got = TOWN_SITES.computeIfAbsent(mix(seed) ^ t.pack(), k -> {
                     int[] site = townSite(context, t, want);
