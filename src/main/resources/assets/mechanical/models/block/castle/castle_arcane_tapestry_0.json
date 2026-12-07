@@ -1,0 +1,309 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "arc_crystal": "mechanical:block/castle/arc_crystal",
+  "arc_silver": "mechanical:block/castle/arc_silver",
+  "arc_tapestry_lo": "mechanical:block/castle/arc_tapestry_lo",
+  "particle": "mechanical:block/castle/arc_crystal"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    15.6
+   ],
+   "to": [
+    16.0,
+    16.0,
+    15.7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#arc_tapestry_lo",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "shade": false
+  },
+  {
+   "from": [
+    1.8,
+    1.4,
+    15.3
+   ],
+   "to": [
+    2.6,
+    3.0,
+    15.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_silver",
+     "uv": [
+      1.8,
+      15.3,
+      2.6,
+      15.8
+     ]
+    },
+    "up": {
+     "texture": "#arc_silver",
+     "uv": [
+      1.8,
+      15.3,
+      2.6,
+      15.8
+     ]
+    },
+    "north": {
+     "texture": "#arc_silver",
+     "uv": [
+      1.8,
+      13.0,
+      2.6,
+      14.6
+     ]
+    },
+    "south": {
+     "texture": "#arc_silver",
+     "uv": [
+      1.8,
+      13.0,
+      2.6,
+      14.6
+     ]
+    },
+    "west": {
+     "texture": "#arc_silver",
+     "uv": [
+      15.3,
+      13.0,
+      15.8,
+      14.6
+     ]
+    },
+    "east": {
+     "texture": "#arc_silver",
+     "uv": [
+      15.3,
+      13.0,
+      15.8,
+      14.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.95,
+    0.4,
+    15.4
+   ],
+   "to": [
+    2.45,
+    1.4,
+    15.7
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_crystal",
+     "uv": [
+      1.95,
+      15.4,
+      2.45,
+      15.7
+     ]
+    },
+    "up": {
+     "texture": "#arc_crystal",
+     "uv": [
+      1.95,
+      15.4,
+      2.45,
+      15.7
+     ]
+    },
+    "north": {
+     "texture": "#arc_crystal",
+     "uv": [
+      1.95,
+      14.6,
+      2.45,
+      15.6
+     ]
+    },
+    "south": {
+     "texture": "#arc_crystal",
+     "uv": [
+      1.95,
+      14.6,
+      2.45,
+      15.6
+     ]
+    },
+    "west": {
+     "texture": "#arc_crystal",
+     "uv": [
+      15.4,
+      14.6,
+      15.7,
+      15.6
+     ]
+    },
+    "east": {
+     "texture": "#arc_crystal",
+     "uv": [
+      15.4,
+      14.6,
+      15.7,
+      15.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.4,
+    1.4,
+    15.3
+   ],
+   "to": [
+    14.200000000000001,
+    3.0,
+    15.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_silver",
+     "uv": [
+      13.4,
+      15.3,
+      14.2,
+      15.8
+     ]
+    },
+    "up": {
+     "texture": "#arc_silver",
+     "uv": [
+      13.4,
+      15.3,
+      14.2,
+      15.8
+     ]
+    },
+    "north": {
+     "texture": "#arc_silver",
+     "uv": [
+      13.4,
+      13.0,
+      14.2,
+      14.6
+     ]
+    },
+    "south": {
+     "texture": "#arc_silver",
+     "uv": [
+      13.4,
+      13.0,
+      14.2,
+      14.6
+     ]
+    },
+    "west": {
+     "texture": "#arc_silver",
+     "uv": [
+      15.3,
+      13.0,
+      15.8,
+      14.6
+     ]
+    },
+    "east": {
+     "texture": "#arc_silver",
+     "uv": [
+      15.3,
+      13.0,
+      15.8,
+      14.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.55,
+    0.4,
+    15.4
+   ],
+   "to": [
+    14.05,
+    1.4,
+    15.7
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_crystal",
+     "uv": [
+      13.55,
+      15.4,
+      14.05,
+      15.7
+     ]
+    },
+    "up": {
+     "texture": "#arc_crystal",
+     "uv": [
+      13.55,
+      15.4,
+      14.05,
+      15.7
+     ]
+    },
+    "north": {
+     "texture": "#arc_crystal",
+     "uv": [
+      13.55,
+      14.6,
+      14.05,
+      15.6
+     ]
+    },
+    "south": {
+     "texture": "#arc_crystal",
+     "uv": [
+      13.55,
+      14.6,
+      14.05,
+      15.6
+     ]
+    },
+    "west": {
+     "texture": "#arc_crystal",
+     "uv": [
+      15.4,
+      14.6,
+      15.7,
+      15.6
+     ]
+    },
+    "east": {
+     "texture": "#arc_crystal",
+     "uv": [
+      15.4,
+      14.6,
+      15.7,
+      15.6
+     ]
+    }
+   }
+  }
+ ]
+}

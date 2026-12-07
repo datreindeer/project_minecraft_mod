@@ -753,6 +753,24 @@
     "mechanical:castle_arcane_lamp",
     "mechanical:castle_arcane_sconce",
     "mechanical:castle_arcane_target",
-    "mechanical:castle_arcane_banner_stand"
+    "mechanical:castle_arcane_banner_stand",
+    "mechanical:castle_arcane_book_arch_left",
+    "mechanical:castle_arcane_book_arch_right",
+    "mechanical:castle_arcane_book_arch_top",
+    "mechanical:castle_arcane_book_arch_veil",
+    "mechanical:castle_arcane_rite_table",
+    "mechanical:castle_arcane_gem_bench",
+    "mechanical:castle_arcane_staff_bench",
+    "mechanical:castle_arcane_teleport_plinth",
+    "mechanical:castle_arcane_herb_planter",
+    "mechanical:castle_arcane_moon_dial",
+    "mechanical:castle_arcane_practice_dummy",
+    "mechanical:castle_arcane_standing_stone",
+    "mechanical:castle_arcane_floor",
+    "mechanical:castle_arcane_wall_field",
+    "mechanical:castle_arcane_rug",
+    "mechanical:castle_arcane_tapestry",
+    "mechanical:castle_arcane_chandelier",
+    "mechanical:moonwood"
   ]
 }

@@ -188,7 +188,7 @@ final class CapitalCastle {
                     boolean shell = d > r - 2;
                     for (int y = y0; y <= top; y++) {
                         boolean floor = y <= f0 || y == top || y >= f0 + first && (y - f0 - first) % storey == 0 && y < top - 3;
-                        set(x, y, z, shell ? (y == top - 2 ? gilt() : wall()) : floor ? (y <= f0 || y == top ? wall() : Blocks.DARK_OAK_PLANKS.defaultBlockState()) : AIR);
+                        set(x, y, z, shell ? (y == top - 2 ? gilt() : wall()) : floor ? (y <= f0 || y == top ? wall() : LOOK.get() == Looks.ARCANE ? CapitalFurniture.of("arcane_floor", Direction.NORTH, 0) : Blocks.DARK_OAK_PLANKS.defaultBlockState()) : AIR);
                     }
                 } else if (d <= r + 1) {
                     for (int y = y0; y <= f0 + 1; y++) set(x, y, z, wall()); // the battered foot
@@ -230,7 +230,7 @@ final class CapitalCastle {
             cy = top + drum + 1;
         }
         cone(cx, cz, cr, cy, pitch, flag);
-        new CapitalCastleRooms(this).tower(cx, cz, r, f0, top, storey, first);
+        new CapitalCastleRooms(this).tower(cx, cz, r, f0, top, storey, first, LOOK.get() != Looks.ARCANE); // the guild fits its own towers
     }
 
     /** A steep cone of slate from radius r at y up to a gilded finial: a shell, each column topped with a stair facing in, eaves flared one out. */
@@ -1151,7 +1151,8 @@ final class CapitalCastle {
             INTO_LEAVES = (level, pos) -> level.getBlockState(pos).isAir() || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.LEAVES);
 
     static BlockState leaves(Block b) {
-        return b.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
+        BlockState s = b.defaultBlockState();
+        return s.hasProperty(BlockStateProperties.PERSISTENT) ? s.setValue(BlockStateProperties.PERSISTENT, true) : s; // the guild's moonleaf never withers
     }
 
     private void tall(int x, int y, int z, Block b) {

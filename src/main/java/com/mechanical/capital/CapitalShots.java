@@ -488,11 +488,11 @@ public final class CapitalShots {
             int G = g.ground(-190, -200) + 6;
             double[][] v = {
                     {-380, G + 90, 110, -470, G + 30, 8},
-                    {-350, G + 55, -95, -470, G + 4, 8},
-                    {-358, G - 9, 20, -470, G + 22, 8},
-                    {-415, G + 6, 108, -500, G - 4, 62},
-                    {-470, G + 150, 70, -470, G, 10}};
-            String[] names = {"guild_air", "guild_hill_ne", "guild_hill_foot", "guild_hill_south", "guild_hill_top"};
+                    {-470, G + 30, 38, -470, G, 14},
+                    {-442, G + 5, 8, -470, G + 3, 8},
+                    {-425, G + 12, 53, -432, G + 10, 45},
+                    {-538, G + 9, -10, -540, G + 1, 12}};
+            String[] names = {"guild_air", "guild_court", "guild_court_gate", "guild_corner", "guild_circle"};
             for (int i = 0; i < v.length; i++)
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             return list;

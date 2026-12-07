@@ -425,10 +425,222 @@ def _textures(flame):
     return t
 
 
+# ---------------------------------------------------------------- the second batch's textures
+
+def _veil(x, y, r):
+    """The shimmer in the book arch: a sparse scatter of pale gold and blue motes (cut-out), tiling up the opening."""
+    k = (x * 3 + y * 5) % 16
+    if k not in (0, 8):
+        return None
+    w = math.sin(y * math.pi / 8 + x * 0.8)
+    return (255, 252, 236) if k == 8 and (x + y) % 3 == 0 else (250, 230, 164) if w > 0.2 else (160, 188, 250)
+
+
+def _emblem(x, y, r):
+    """The guild's sign: a silver crescent and a star on violet."""
+    if math.hypot(x - 6.6, y - 7.5) < 5.4 and math.hypot(x - 8.8, y - 7.5) >= 4.5:
+        return (244, 246, 252) if math.hypot(x - 6.9, y - 7.2) < 5.2 else (170, 176, 204)
+    if abs(x - 10.5) + abs(y - 7.5) <= 1:
+        return (255, 255, 255)
+    if (abs(x - 10.5) < 1 and abs(y - 7.5) < 3) or (abs(y - 7.5) < 1 and abs(x - 10.5) < 3):
+        return SILVER
+    return VIOLET if (x + y) % 4 else (128, 78, 196)
+
+
+def _floor(x, y, r):
+    """A pale tile: a violet lozenge shared by the four tiles at each corner, hair lines of silver, a small one in the middle."""
+    d, m = min(x, 16 - x) + min(y, 16 - y), abs(x - 8) + abs(y - 8)
+    if d <= 2:
+        return (150, 100, 220) if d == 0 else VIOLET
+    if d == 3:
+        return (222, 226, 238)
+    if x == 0 or y == 0:
+        return (172, 176, 196)
+    if m == 0:
+        return VIOLET
+    if m in (1, 4):
+        return (190, 182, 214)
+    g = math.sin(x * 0.9 + y * 0.4) + math.sin(y * 1.3 - x * 0.5)
+    return (236, 234, 242) if g > 1.2 else (206, 204, 218) if g < -1.3 else (222, 220, 232)
+
+
+def _wall_field(x, y, r):
+    """Lilac plaster between a slim silver-grey rail above and below; tiles sideways."""
+    if y in (0, 15):
+        return (146, 150, 170)
+    if y in (1, 14):
+        return (210, 214, 228)
+    g = math.sin(x * math.pi / 4 + y * 0.8) + math.sin(y * 1.3 - x * math.pi / 8)
+    c = (232, 224, 246) if g > 1.1 else (210, 200, 232) if g < -1.2 else (221, 212, 240)
+    return tuple(v - 14 for v in c) if y in (2, 13) else c
+
+
+def _rug(x, y, r):
+    """Deep violet pile, a silver star of eight points, a lozenge about it; the corners and edges meet their neighbours'."""
+    dx, dy = abs(x - 7.5), abs(y - 7.5)
+    mx, my = min(x + 0.5, 15.5 - x), min(y + 0.5, 15.5 - y)
+    if dx + dy <= 1:
+        return (250, 252, 255)
+    if dx + dy <= 2 or (dx < 1 and dy < 5.6) or (dy < 1 and dx < 5.6):
+        return SILVER if dx + dy < 4.6 else (150, 156, 190)
+    if dx == dy == 2.5:
+        return (150, 156, 190)
+    if mx + my <= 1:
+        return SILVER
+    if dx + dy == 7 or mx + my == 4:
+        return (104, 62, 164)
+    if (dx < 1 and my < 1) or (dy < 1 and mx < 1):
+        return LILAC
+    return (62, 36, 116) if (x + y) % 4 == 0 else (46, 26, 90) if (x - y) % 4 == 2 else (54, 30, 104)
+
+
+def _tapestry():
+    """The guild's hanging, 16 x 32, the cloth at x 2..13, y 4..28 and a fringe under it: a silver crescent and star."""
+    img = Image.new("RGBA", (16, 32), (0, 0, 0, 0))
+    rng = random.Random(43)
+
+    def moon(x, y):
+        return math.hypot(x - 7.2, y - 20) < 3.9 and math.hypot(x - 8.9, y - 20.8) >= 3.3
+    star = {(10, 21), (9, 21), (11, 21), (10, 20), (10, 22)}
+    small = {(5, 25), (10, 26), (4, 15), (11, 14), (4, 8), (11, 7), (7, 16)}
+    for y in range(1, 29):
+        for x in range(2, 14):
+            if y < 4:
+                if y < 3 and x % 2:
+                    continue
+                c = (150, 156, 184) if y == 3 else SILVER if y == 2 else (250, 252, 255)
+            else:
+                m = abs(x - 7.5) + abs(y - 10.5)
+                c = VIOLET if (x + y) % 4 else (128, 78, 196)
+                if x in (2, 13) or y in (4, 28):
+                    c = SILVER if (x + y) % 3 else (250, 252, 255)
+                elif x in (3, 12) or y in (5, 27):
+                    c = (72, 36, 124)
+                elif moon(x, y):
+                    c = (240, 244, 252) if moon(x, y + 1) and moon(x - 1, y) else (176, 182, 208)
+                elif (x, y) in star:
+                    c = (255, 255, 255) if (x, y) == (10, 21) else SILVER
+                elif m == 3:
+                    c = LILAC
+                elif m == 1:
+                    c = SILVER
+                elif (x, y) in small:
+                    c = LILAC
+            n = rng.randint(-4, 4)
+            img.putpixel((x, 31 - y), tuple(max(0, min(255, v + n)) for v in c) + (255,))
+    return _halves(img)
+
+
+def _moon_dial(x, y, r):
+    """The moon dial's face: a silver disc, the hours cut round its rim, a crescent and a star engraved."""
+    d = math.hypot(x - 7.5, y - 7.5)
+    if d > 7.9:
+        return None
+    if d > 6.3:
+        return (132, 138, 168) if (math.degrees(math.atan2(y - 7.5, x - 7.5)) + 180) % 30 < 9 else (232, 236, 246)
+    if d > 5.5:
+        return (150, 156, 184)
+    if math.hypot(x - 6.8, y - 7.5) < 3.9 and math.hypot(x - 8.6, y - 7.5) >= 3.3:
+        return (104, 70, 176)
+    if (x, y) in ((10, 7), (10, 8), (9, 7), (11, 8), (10, 6), (10, 9)):
+        return (130, 96, 200)
+    return (214, 220, 234) if (x + y) % 3 else (198, 204, 222)
+
+
+def _rune_ring(x, y, r):
+    """A ring of runes (cut-out): silver, the signs violet, a fine ring of light inside it."""
+    d = math.hypot(x - 7.5, y - 7.5)
+    if d > 7.9 or d < 3.3 or 4.3 < d < 5.3:
+        return None
+    if d <= 4.3:
+        return (200, 160, 255)
+    if d > 7.2 or d < 5.9:
+        return (236, 240, 250) if (x + y) % 3 else (176, 182, 208)
+    return (140, 84, 236) if int((math.degrees(math.atan2(y - 7.5, x - 7.5)) + 180) // 22.5) % 2 else (206, 212, 226)
+
+
+def _bullseye(x, y, r):
+    """A target painted on cloth: rings of ink blue and white, a gold eye, the paint worn thin."""
+    d = math.hypot(x - 7.5, y - 7.5)
+    if d > 7.9 or (x * 7 + y * 3) % 11 == 0:
+        return None
+    if d < 1.5:
+        return (226, 190, 96)
+    return (52, 70, 150) if int((d - 1.5) / 1.6) % 2 == 0 else (228, 224, 212)
+
+
+def _earth(x, y, r):
+    k = r.random()
+    c = (96, 72, 52) if k < 0.16 else (52, 38, 30) if k < 0.4 else (74, 54, 40)
+    return (150, 142, 132) if (x * 5 + y * 11) % 37 == 0 else c
+
+
+def _moss(x, y, r):
+    k = r.random()
+    return (116, 152, 80) if k < 0.2 else (60, 92, 50) if k < 0.45 else (84, 120, 62)
+
+
+def _sprig(kind):
+    """A herb seen from the side (cut-out): 0 sage in lilac flower, 1 dark mint in white, 2 low thyme, 3 lavender."""
+    stem, leaf, lite, bloom = (((96, 128, 100), (126, 158, 126), (170, 194, 160), (196, 156, 240)), ((40, 96, 52), (58, 128, 64), (98, 170, 98), (246, 246, 238)),
+                               ((86, 140, 50), (118, 172, 60), (170, 212, 98), (226, 200, 250)), ((84, 116, 84), (108, 140, 100), (140, 170, 122), (146, 100, 226)))[kind]
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    top = (4, 2, 9, 1)[kind]
+    for i, tx in enumerate((1, 4, 7, 9, 12, 14)):
+        ty = top + (i * 5) % 4
+        mid = ((8 + tx) // 2 + (1 if tx > 8 else -1), (15 + ty) // 2 + 1)
+        d.line([(7 + i % 2, 15), mid, (tx, ty)], fill=stem + (255,))
+        for k in range(4):                                         # leaves up the stalk, on either hand
+            lx, ly = mid[0] + (tx - mid[0]) * k // 4, mid[1] + (ty - mid[1]) * k // 4
+            side = 1 if (k + i) % 2 else -1
+            d.point((lx + side, ly), fill=(lite if (i + k) % 3 == 0 else leaf) + (255,))
+            if kind != 3:
+                d.point((lx + side, ly - 1), fill=leaf + (255,))
+        if kind == 3:                                              # a spike of flowers
+            d.line([(tx, ty), (tx, ty + 3)], fill=bloom + (255,))
+            d.point((tx, ty + 1), fill=(196, 160, 250, 255))
+        elif (i + kind) % 2 == 0 or kind == 2:
+            d.point([(tx, ty), (tx, ty - 1), (tx + (1 if i % 2 else -1), ty)], fill=bloom + (255,))
+            d.point((tx, ty), fill=tuple(min(255, v + 30) for v in bloom) + (255,))
+    for x in range(4, 12):                                         # the low leaves at its foot
+        d.point((x, 14 + (x * 3) % 2), fill=(leaf if x % 3 else lite) + (255,))
+        d.point((x, 13), fill=leaf + (255,)) if x % 2 == kind % 2 else None
+    return img
+
+
+def _rune_strip():
+    """The runes down a tall standing stone, 16 x 48 (cut-out), as its three cells from the foot up: silver-violet in a dark cut."""
+    img = Image.new("RGBA", (16, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    runes = ([((0, 0), (0, 5)), ((0, 5), (3, 3)), ((3, 3), (0, 1))], [((0, 0), (4, 5)), ((4, 0), (0, 5))], [((2, 0), (2, 5)), ((0, 3), (2, 5)), ((4, 3), (2, 5))],
+             [((0, 5), (2, 0)), ((2, 0), (4, 5))], [((0, 0), (0, 5)), ((4, 0), (4, 5)), ((0, 4), (4, 1))])
+    for dx, col in ((1, (84, 80, 98)), (0, (212, 192, 255))):
+        for k, rune in enumerate(runes):
+            for a, b in rune:
+                d.line([(6 + a[0] + dx, 47 - (6 + k * 7 + a[1])), (6 + b[0] + dx, 47 - (6 + k * 7 + b[1]))], fill=col + (255,))
+    return [img.crop((0, 32 - 16 * i, 16, 48 - 16 * i)) for i in range(3)]
+
+
+def _textures2():
+    tap, strip = _tapestry(), _rune_strip()
+    t = {"arc_gold": _tex(_cloth((208, 180, 112), (160, 132, 72), (238, 216, 152)), 340), "arc_ink": _tex(_cloth((40, 52, 112), (24, 32, 78), (72, 90, 164)), 341),
+         "arc_robe": _tex(_cloth((118, 102, 152), (84, 70, 116), (152, 136, 182)), 342), "arc_veil": _tex(_veil, 343, 3), "arc_emblem": _tex(_emblem, 352, 3),
+         "arc_floor": _tex(_floor, 344, 3), "arc_wall_field": _tex(_wall_field, 345, 3), "arc_rug": _tex(_rug, 346, 3),
+         "arc_tapestry_lo": tap[0], "arc_tapestry_hi": tap[1], "arc_moon_dial": _tex(_moon_dial, 347, 3), "arc_rune_ring": _tex(_rune_ring, 348, 3),
+         "arc_bullseye": _tex(_bullseye, 349, 4), "arc_earth": _tex(_earth, 350, 4), "arc_moss": _tex(_moss, 351, 4)}
+    for i in range(4):
+        t[f"arc_sprig_{i}"] = _sprig(i)
+    for i in range(3):
+        t[f"arc_rune_strip_{i}"] = strip[i]
+    return t
+
+
 # ---------------------------------------------------------------- the pieces
 
 def register(F):
     F.mats.update(_textures(F.mats["flame"]))
+    F.mats.update(_textures2())
     B = F.box
     ST, AS, SI, CU, BR, VI, LI, WH, WV = ("arc_" + n for n in ("stone", "ashlar", "silver", "copper", "brass", "violet", "lilac", "wood_h", "wood_v"))
     CR, CB, ICE, GL, PANE, POT, PAPER, SCROLL = ("arc_" + n for n in ("crystal", "crystal_blue", "ice", "glass", "pane", "potions", "paper", "scroll"))
@@ -1055,3 +1267,355 @@ def register(F):
               B((1.5, 23, 8.3), (1.9, 27.8, 8.5), VI), B((14.1, 23, 8.3), (14.5, 27.8, 8.5), VI), sq(21.2, 22.4, 0.3, CR, 1.7, 8.4), sq(21.2, 22.4, 0.3, CR, 14.3, 8.4),
               B((1.6, 22.4, 8.35), (1.8, 23, 8.45), SI), B((14.2, 22.4, 8.35), (14.4, 23, 8.45), SI)]
     block("castle_arcane_banner_stand", "Arcane Banner Stand", tall(banner), shape=(4, 0, 5, 12, 16, 12))
+
+    # ================================================================ the second batch
+    GO, INK, RB, EARTH, MOSS = "arc_gold", "arc_ink", "arc_robe", "arc_earth", "arc_moss"
+    FLAT = ("up", "north", "south", "west", "east")
+    TRIM = {GO: INK, INK: BR, VI: SI, LI: SI, "leather": BR}
+
+    def grid():
+        """A piece drawn whole over several cells: put(lo, hi, mat) files each box under the cell (x, y) its middle lies in
+        (or the cell ``at``), in that cell's own coordinates."""
+        cells = {}
+
+        def put(lo, hi, mat, rot=None, at=None, **kw):
+            at = at or (math.floor((lo[0] + hi[0]) / 32), math.floor((lo[1] + hi[1]) / 32))
+            s = (16 * at[0], 16 * at[1], 0)
+            cells.setdefault(at, []).append(B([a - k for a, k in zip(lo, s)], [a - k for a, k in zip(hi, s)], mat,
+                                              rot=(rot[0], rot[1], [a - k for a, k in zip(rot[2], s)]) if rot else None, **kw))
+            return at
+        return cells, put
+
+    def stick(cx, y, cz, h=2.5, stem=1.6):
+        """A candle on a silver stick."""
+        return [sq(y, y + 0.4, 1, SI, cx, cz), sq(y + 0.4, y + 0.4 + stem, 0.3, SI, cx, cz), sq(y + 0.4 + stem * 0.5, y + 0.8 + stem * 0.5, 0.5, SI, cx, cz),
+                sq(y + 0.4 + stem, y + 0.8 + stem, 0.95, SI, cx, cz), candle(cx, y + 0.8 + stem, cz, h)]
+
+    def chalice(cx, y, cz):
+        return [sq(y, y + 0.4, 1.2, SI, cx, cz), sq(y + 0.4, y + 2, 0.35, SI, cx, cz), sq(y + 1, y + 1.5, 0.65, SI, cx, cz), sq(y + 2, y + 2.5, 0.8, SI, cx, cz),
+                ring(y + 2.5, y + 4.2, 1.3, 0.3, SI, cx, cz), sq(y + 2.5, y + 3.9, 1, POT, cx, cz, uv=pat(14)), ring(y + 3.5, y + 3.8, 1.36, 0.06, BR, cx, cz),
+                sq(y + 3, y + 3.5, 0.3, CR, cx - 1.3, cz), sq(y + 3, y + 3.5, 0.3, CR, cx + 1.3, cz)]
+
+    def open_book(x, y, z, w=6, d=4.6, cover=INK):
+        return [B((x, y, z), (x + w, y + 0.4, z + d), cover), B((x + 0.3, y + 0.4, z + 0.3), (x + w - 0.3, y + 1, z + d - 0.3), PAPER, faces=SIDES),
+                B((x + 0.3, y + 0.4, z + 0.3), (x + w - 0.3, y + 1, z + d - 0.3), "arc_page", faces=("up",), uv={"up": (0, 0, 16, 16)}),
+                B((x + w / 2 + 0.8, y + 1, z + 0.1), (x + w / 2 + 1.2, y + 1.06, z + d - 0.6), VI, faces=("up", "north"))]
+
+    def rune_disc(cx, y, cz, r=2.5):
+        return [rnd(y, y + 0.5, r + 0.2, SI, cx, cz), B((cx - r, y + 0.5, cz - r), (cx + r, y + 0.54, cz + r), "arc_rune_ring", faces=("up",), uv=whole("up"), shade=False),
+                sq(y + 0.5, y + 0.8, 0.55, SI, cx, cz), shard(cx, cz, y + 0.8, 1.7, 0.8)]
+
+    # ---- the book arch, three cells wide and four high: two piles of books leaning in, a great tome for its keystone, a veil
+    # of pale light in the opening. Drawn whole from the west (x 0..48); cut into the west pile, the east pile, the keystone
+    # cell and the three cells of the veil.
+    def tome(put, x, y, z, w, d, h, cover, fore=False, label=True):
+        """A closed book lying flat, its spine north (fore: turned, its pages north)."""
+        at = put((x, y, z), (x + w, y + h, z + d), cover)
+        if fore:
+            put((x + 0.5, y + 0.35, z - 0.02), (x + w + 0.02, y + h - 0.35, z + d - 0.4), PAPER, at=at, faces=("north", "east"))
+            return
+        put((x - 0.02, y + 0.35, z + 0.5), (x + w + 0.02, y + h - 0.35, z + d - 0.3), PAPER, at=at, faces=WE)
+        for bx in (x + 1, x + w - 1.7):
+            put((bx, y, z - 0.06), (bx + 0.7, y + h, z), TRIM[cover], at=at, faces=("north",))
+        if label and h >= 2.5:
+            put((x + w / 2 - 1.6, y + h * 0.3, z - 0.06), (x + w / 2 + 1.6, y + h * 0.7, z), PAPER if cover != GO else INK, at=at, faces=("north",))
+
+    def pile(put, x0, seed, inward):
+        """Books stacked 48 high in the cell column from x0, leaning ``inward`` (+1 east, -1 west) as they rise."""
+        rng = random.Random(seed)
+        covers, last, y = (GO, INK, GO, INK, GO, INK, VI, "leather"), None, 0.0
+        while y < 48:
+            h = rng.choice((2, 2.5, 3, 3, 3.5))
+            row = rng.random() < 0.16 and 4 < y < 40
+            if row:
+                h = rng.choice((5.5, 6, 6.5))
+            if 48 - (y + h) < 2:
+                h = 48 - y
+            cover = rng.choice([c for c in covers if c != last])
+            last = cover
+            shift = inward * (-1.2 + 2.6 * y / 48)
+            if row or h > 4:                                       # a row of books standing, their spines north
+                bx, z0 = x0 + 1.5 + shift + rng.random() * 0.5, 9.5
+                x_first = bx
+                while bx < x0 + 13.2 + shift:
+                    bw = rng.choice((1.5, 2, 2, 2.5))
+                    c = rng.choice(covers)
+                    at = put((bx, y, z0), (bx + bw, y + h, 15.6), c)
+                    put((bx + 0.3, y + h - 0.3, z0 + 0.4), (bx + bw - 0.3, y + h + 0.02, 15.6), PAPER, at=at, faces=("up",))
+                    for t in (0.2, 0.74):
+                        put((bx, y + h * t, z0 - 0.06), (bx + bw, y + h * t + 0.5, z0), TRIM[c], at=at, faces=("north",))
+                    bx += bw
+                put((x_first, y, 15.6), (bx, y + h, 16), WH)   # a board behind them
+            else:
+                w, d = rng.choice((11, 11.5, 12, 12.5, 13, 13.5)), rng.choice((6, 6.5, 7, 7.5))
+                x = min(max(x0 + 0.2, x0 + 8 + shift + rng.uniform(-0.8, 0.8) - w / 2), x0 + 15.8 - w)
+                z = 16 - d - rng.choice((0, 0.2, 0.5))
+                tome(put, x, y, z, w, d, h, cover, fore=rng.random() < 0.18)
+                if rng.random() < 0.3:                             # a loose leaf under the next book
+                    lx = x + rng.uniform(1, w - 4)
+                    put((lx, y + h, z - 1.3), (lx + 2.6, y + h + 0.06, z + 2.4), PAPER, rot=("y", rng.choice((-22.5, 22.5)), (lx + 1.3, y + h, z)),
+                        at=(int(x0 // 16), int((y + h - 0.01) // 16)))
+            y += h
+
+    cells, put = grid()
+    pile(put, 0, 601, 1)
+    pile(put, 32, 602, -1)
+    for x, w, y, h, cw, ce in ((1.5, 17.5, 48, 3, GO, INK), (5, 15, 51, 3, INK, "leather"), (9, 11, 54, 3.5, LI, GO), (12, 8, 57.5, 2.5, GO, INK)):
+        tome(put, x, y, 16 - 7.5 + (y - 48) * 0.08, w, 7.5 - (y - 48) * 0.08, h, cw)        # the corbels, stepping in to the keystone
+        tome(put, 48 - x - w, y, 16 - 7.2 + (y - 48) * 0.06, w, 7.2 - (y - 48) * 0.06, h, ce, fore=y == 54)
+    K = (1, 3)                                                                              # the keystone: a great tome on end, the guild's sign on it
+    put((20, 50, 9), (28, 62.5, 13.5), INK, at=K)
+    put((20.4, 50.4, 9.3), (28.02, 62.52, 13.2), PAPER, at=K, faces=("east", "up", "down"))
+    put((19.94, 50, 8.94), (20.6, 62.5, 13.56), BR, at=K)                                   # its spine
+    for cx in (20.6, 27.2):
+        for cy in (50, 61.7):
+            put((cx, cy, 8.94), (cx + 0.8, cy + 0.8, 9), BR, at=K, faces=("north",))
+    put((21.4, 51.4, 8.95), (27, 61.1, 9), VI, at=K, faces=("north",))
+    for lo, hi in (((21.4, 51.4), (27, 51.8)), ((21.4, 60.7), (27, 61.1)), ((21.4, 51.8), (21.8, 60.7)), ((26.6, 51.8), (27, 60.7)),
+                   ((22.8, 52.5), (25.6, 52.8)), ((22.8, 59.7), (25.6, 60))):
+        put((lo[0], lo[1], 8.9), (hi[0], hi[1], 8.95), SI, at=K, faces=("north",))          # a frame, a rule over and under the sign
+    put((21.8, 53.6, 8.9), (26.6, 58.4, 8.95), "arc_emblem", at=K, faces=("north",), uv=whole("north"))
+    put((23.6, 45.6, 10.6), (24.4, 50, 10.8), VI, at=K)                                     # its ribbon hanging in the opening
+    put((23.5, 45, 10.55), (24.5, 45.6, 10.85), SI, at=K)
+    put((13, 60, 9.5), (19.4, 61.6, 15.5), "leather", at=(0, 3))                            # the last books and the clutter on the top
+    put((13.3, 60.3, 9.48), (19.42, 61.3, 15), PAPER, at=(0, 3), faces=("north", "east"))
+    put((29, 60, 10), (35, 61.4, 15.6), VI, at=(2, 3))
+    put((28.98, 60.3, 10.4), (35.02, 61.1, 15.3), PAPER, at=(2, 3), faces=WE)
+    cells[(0, 3)] += flat([candle(3.4, 3, 12, 2.4), sq(3, 3.3, 1.2, "wax", 3.4, 12), scroll(5.6, 6, 10, 5, 9, 0.7), scroll(7.4, 6, 11.4, 4, 2, 0.7),
+                           B((9.3, 9.5, 9.4), (11.5, 9.56, 12.4), PAPER, rot=("y", 22.5, (10.4, 9.5, 10.9)))])      # on the west steps (their tops at 3, 6, 9.5)
+    cells[(2, 3)] += flat([scroll(11.2, 3, 9.6, 3.2, 13, 0.75, "x"), sq(6, 6.3, 1.1, SI, 9, 12), shard(9, 12, 6.3, 2.6, 1.1), candle(5.5, 9.5, 13, 1.6),
+                           B((7.4, 6, 8.6), (9.8, 6.06, 10.6), PAPER, rot=("y", -22.5, (8.6, 6, 9.6)))])            # on the east steps
+    veil = []
+    for row, leaves in enumerate((((3, 5, "y", 22.5), (11, 12, "x", 22.5)), ((9, 3, "y", -22.5), (4, 11, "x", -22.5), (12, 14, "y", 45)), ((5, 2, "x", 22.5), (11, 8, "y", 22.5)))):
+        els = [B((0, 0, 12), (16, 16, 12.05), "arc_veil", faces=NS, uv=whole(*NS), shade=False)]
+        for k, (x, y, axis, angle) in enumerate(leaves):                                    # pages adrift in it, a mote or two
+            z = 9.5 + (k * 1.7 + row) % 3
+            els += [B((x - 1.2, y, z), (x + 1.2, y + 0.08, z + 3.2), PAPER, rot=(axis, angle, (x, y, z + 1.6))),
+                    sq(y + 2.5, y + 3, 0.25, "arc_orb", (x + 6) % 14 + 1, 12.6 - k)]
+        veil.append(els)
+    assert set(cells) == {(c, r) for c in (0, 2) for r in range(4)} | {K}, sorted(cells)
+    arch = dict(shape=(0, 0, 8, 16, 16, 16))
+    block("castle_arcane_book_arch_left", "Arcane Book Arch Left Pile", [cells[(2, r)] for r in range(4)], **arch)      # left as its viewer sees it: the east
+    block("castle_arcane_book_arch_right", "Arcane Book Arch Right Pile", [cells[(0, r)] for r in range(4)], **arch)
+    block("castle_arcane_book_arch_top", "Arcane Book Arch Keystone", [cells[K]], **arch)
+    block("castle_arcane_book_arch_veil", "Arcane Book Arch Veil", veil, shape=(0, 0, 11, 16, 16, 13), collide=False)
+
+    # ---- the rite table (runs east-west): a heavy slab of pale stone on carved piers, a violet cloth edged in silver, the rite laid out
+    def rite(left, right, drop, top):
+        els = [B((0, 12.5, 1), (16, 15, 15), ST), B((0, 11.5, 2), (16, 12.5, 14), AS), B((0, 3, 6.5), (16, 5, 9.5), AS),
+               B((0, 13.4, 0.85), (16, 14, 1), SI, faces=("north", "up", "down")), B((0, 13.4, 15), (16, 14, 15.15), SI, faces=("south", "up", "down")),
+               B((0, 15, 3.5), (16, 15.1, 12.5), VI, faces=FLAT), B((0, 15, 3), (16, 15.14, 3.5), SI, faces=FLAT), B((0, 15, 12.5), (16, 15.14, 13), SI, faces=FLAT)]
+        for at, on in ((0.5, left), (12.5, right)):
+            if on:
+                els += [B((at - 0.5, 0, 2), (at + 3.5, 1.5, 14), ST), B((at, 1.5, 3.5), (at + 3, 10, 12.5), AS), B((at - 0.5, 10, 2.5), (at + 3.5, 11.5, 13.5), ST),
+                        B((at - 0.15, 5.6, 3.35), (at + 3.15, 6.4, 12.65), SI), B((at + 1, 7, 3.4), (at + 2, 9.4, 3.5), CR, faces=("north",)),
+                        B((at + 1, 7, 12.5), (at + 2, 9.4, 12.6), CR, faces=("south",)), B((at + 1, 2.4, 3.4), (at + 2, 4.8, 3.5), SI, faces=("north",)),
+                        B((at + 0.3, 1.5, 3.2), (at + 2.7, 2, 12.8), ST)]
+        if drop:                                                   # the cloth's fall down the front, the star on it, its tassels
+            els += [B((4, 15, 0.9), (12, 15.1, 3), VI, faces=FLAT), B((4, 9.6, 0.8), (12, 15.1, 1), VI, faces=("north", "west", "east", "down")),
+                    B((4, 9.6, 0.74), (12, 10.2, 0.8), SI, faces=("north",)), B((4, 10.2, 0.74), (4.5, 15.1, 0.8), SI, faces=("north", "up")),
+                    B((11.5, 10.2, 0.74), (12, 15.1, 0.8), SI, faces=("north", "up")), star(8, 12.7, 0.8, 1),
+                    [B((4.4 + k * 1.76, 8.6, 0.8), (4.8 + k * 1.76, 9.6, 1), SI) for k in range(5)]]
+        return els + top
+    block("castle_arcane_rite_table", "Arcane Rite Table", [
+        rite(True, True, True, [rune_disc(6.4, 15.1, 9.6, 2.3), chalice(2.6, 15.1, 5.4), open_book(9.4, 15.1, 4.4), stick(1.8, 15.1, 11.3, 3), stick(14.2, 15.1, 11.3, 2.2),
+                                sq(15, 15.6, 0.9, SI, 10.5, 13.8), shard(10.5, 13.8, 15.6, 1.6, 0.9, CB)]),
+        rite(True, False, False, [stick(2.6, 15.1, 5.2, 3.2, 2.4), stick(2.6, 15.1, 10.8, 2.4, 2.4), rune_disc(10, 15.1, 8), bottle(13.6, 15, 13.2, 14, 2, 1.6)]),
+        rite(False, False, True, [rnd(15.1, 15.4, 3, SI, 8, 8), chalice(8, 15.4, 8), open_book(0.8, 15.1, 5.4, 5.2, 4.2, VI), stick(13.4, 15.1, 5.6, 2.6),
+                                  sq(15.1, 15.7, 1.1, ST, 12.8, 10.6), ring(15.7, 16.3, 1.3, 0.3, ST, 12.8, 10.6), sq(15.7, 16.1, 1, POT, 12.8, 10.6, uv=pat(7))]),
+        rite(False, True, False, [open_book(1.6, 15.1, 5.6), stick(13.4, 15.1, 5.2, 2.4, 2.4), stick(13.4, 15.1, 10.8, 3.2, 2.4), chalice(9.6, 15.1, 10),
+                                  scroll(1.5, 15, 13.2, 5, 10, 0.6, "x")])],
+        shape=(0, 0, 1, 16, 15, 15), light=8)
+
+    # ---- the gem cutter's bench: trays of stones, a loupe on its arm, the little wheel in its trough
+    def tray(x0, z0, x1, z1, y=12.5):
+        return [B((x0, y, z0), (x1, y + 0.3, z1), WH), B((x0 + 0.3, y + 0.3, z0 + 0.3), (x1 - 0.3, y + 0.34, z1 - 0.3), VI, faces=("up",)),
+                B((x0, y + 0.3, z0), (x1, y + 0.9, z0 + 0.3), WH), B((x0, y + 0.3, z1 - 0.3), (x1, y + 0.9, z1), WH),
+                B((x0, y + 0.3, z0 + 0.3), (x0 + 0.3, y + 0.9, z1 - 0.3), WV), B((x1 - 0.3, y + 0.3, z0 + 0.3), (x1, y + 0.9, z1 - 0.3), WV)]
+
+    def gem(x, y, z, i, w=0.8):
+        return [B((x, y, z), (x + w, y + w * 0.6, z + w), POT, uv=pat(i)), B((x + w * 0.2, y + w * 0.6, z + w * 0.2), (x + w * 0.8, y + w * 0.9, z + w * 0.8), POT, uv=pat(i))]
+
+    gems = [[B((x, 0, z), (x + 1.6, 11, z + 1.6), WV) for x in (1, 13.4) for z in (2.6, 11.8)], [foot(x, z, 1.6) for x in (1, 13.4) for z in (2.6, 11.8)],
+            B((0.5, 11, 2), (15.5, 12.5, 14), "oak"), B((0.5, 11.5, 1.85), (15.5, 12.1, 2), SI, faces=("north", "up", "down")),
+            B((2.6, 9.5, 3), (13.4, 11, 3.8), WH), B((2.6, 9.5, 12.2), (13.4, 11, 13), WH), B((1.4, 3, 4.2), (2.2, 4, 11.8), WH), B((13.8, 3, 4.2), (14.6, 4, 11.8), WH),
+            B((2.2, 3, 7.5), (13.8, 4, 8.5), WH),
+            B((4.5, 7.4, 2.7), (11.5, 11, 11), WH), B((5, 7.9, 2.5), (11, 10.5, 2.7), WV), B((7.5, 8.9, 2.1), (8.5, 9.5, 2.5), SI),          # the drawer
+            B((0.5, 12.5, 12), (15.5, 16, 14), WH), B((0.3, 16, 11.7), (15.7, 16.6, 14), WH),                                              # the gallery of small drawers
+            [B((1 + k * 4.8, 13, 11.85), (5.4 + k * 4.8, 15.5, 12), WV) for k in range(3)], [B((2.8 + k * 4.8, 14, 11.55), (3.6 + k * 4.8, 14.6, 11.85), SI) for k in range(3)],
+            tray(1.3, 3, 7.3, 7.6), B((4.15, 12.8, 3.3), (4.45, 13.3, 7.3), WH), B((1.6, 12.8, 5.15), (7, 13.3, 5.45), WH),
+            [gem(x, 12.84, z, i, w) for x, z, i, w in ((1.9, 3.6, 1, 0.8), (3, 3.9, 5, 0.7), (2.2, 5.9, 2, 0.9), (3.2, 6.4, 10, 0.6), (4.9, 3.7, 3, 0.9), (6, 3.5, 6, 0.6),
+                                                       (5, 5.8, 4, 0.8), (6.1, 6.2, 13, 0.8), (5.6, 6.9, 12, 0.5))],
+            tray(1.3, 8.6, 5.5, 11.4), B((1.9, 12.84, 9), (3.4, 13.9, 10.4), "arc_rock"), B((2.2, 13.9, 9.3), (3.1, 14.1, 10.1), CR, faces=FLAT),               # rough stones
+            B((3.8, 12.84, 9.6), (4.9, 13.6, 10.9), "arc_rock"), shard(4.3, 10.2, 13.6, 1.2, 0.6, CB),
+            B((9.8, 12.5, 2.6), (14.2, 13.2, 6.6), WH), B((10.2, 13.2, 3), (13.8, 13.24, 6.2), POT, faces=("up",), uv=pat(5)),                                  # the wheel over its trough
+            B((9.8, 13.2, 4.2), (10.4, 16.4, 5), WV), B((13.6, 13.2, 4.2), (14.2, 16.4, 5), WV), B((9.5, 15.4, 4.4), (14.8, 15.8, 4.8), "iron"),
+            B((11.6, 13.8, 2.8), (12.4, 17.4, 6.4), AS), B((11.6, 13.8, 2.8), (12.4, 17.4, 6.4), AS, rot=("x", 45, (12, 15.6, 4.6))),
+            B((11.4, 15, 4), (12.6, 16.2, 5.2), SI), B((14.8, 15.3, 4.3), (15.2, 17.2, 4.9), "iron"), B((15.2, 16.6, 4.2), (15.5, 17.3, 5), WV),
+            rnd(12.5, 13, 1.4, SI, 13.2, 9.6), sq(13, 17.6, 0.3, SI, 13.2, 9.6), sq(17.2, 17.9, 0.5, SI, 13.2, 9.6),                                            # the loupe
+            B((9.4, 17.3, 9.4), (13.2, 17.7, 9.8), SI), ring(17.1, 17.8, 1.7, 0.4, BR, 7.8, 9.6),
+            B((6.5, 17.35, 8.3), (9.1, 17.5, 10.9), PANE, faces=UD, uv=whole(*UD)),
+            sq(12.5, 12.8, 1.6, VI, 7.8, 9.6), ring(12.5, 12.7, 1.75, 0.15, SI, 7.8, 9.6), sq(12.8, 13.5, 0.7, CR, 7.8, 9.6), sq(13.5, 13.9, 0.4, CR, 7.8, 9.6),
+            B((9.6, 12.5, 7.4), (13.4, 12.9, 7.8), "oak"), B((9.1, 12.5, 7.3), (9.7, 13.1, 7.9), POT, uv=pat(6)),                                               # a dop stick, pliers
+            B((6.4, 12.5, 11), (9.6, 12.7, 11.3), "iron", rot=("y", 22.5, (8, 12.5, 11.1))), B((6.4, 12.5, 11.2), (9.6, 12.7, 11.5), "iron", rot=("y", -22.5, (8, 12.5, 11.3))),
+            B((1.5, 16.6, 12.2), (3.5, 19, 13.6), GL), B((1.4, 19, 12.1), (3.6, 19.5, 13.7), "leather"), B((1.8, 16.6, 12.4), (3.2, 17.8, 13.4), POT, uv=pat(3)),   # a jar of chips
+            book(9.5, 16.6, 12, 4.5, 1.8, 1.1, INK), candle(13.6, 16.6, 12.8, 2.2)]
+    block("castle_arcane_gem_bench", "Arcane Gem Cutter's Bench", [gems], shape=(0.5, 0, 2, 15.5, 12.5, 14))
+
+    # ---- the staff maker's bench: a staff in the vise, half carved, its crystal waiting on a cushion, shavings everywhere
+    def curl(x, y, z, w, a):
+        return [B((x, y, z), (x + w, y + 0.25, z + 0.5), "pine", rot=("y", a, (x, y, z))), B((x, y + 0.25, z), (x + 0.4, y + 0.6, z + 0.5), "pine", rot=("y", a, (x, y, z)))]
+
+    staffb = [[B((x, 0, z), (x + 2, 11, z + 2), WV) for x in (0.5, 13.5) for z in (2.5, 11.5)], [foot(x, z) for x in (0.5, 13.5) for z in (2.5, 11.5)],
+              B((0, 11, 2), (16, 13, 14), "oak"), B((2.5, 9.5, 3), (13.5, 11, 4), WH), B((2.5, 9.5, 12), (13.5, 11, 13), WH), B((1, 3, 3.5), (15, 4, 12.5), WH),
+              B((1.5, 4, 5), (14.5, 4.9, 5.9), "pine"), B((2, 4, 6.5), (15, 5, 7.5), WV), B((1.2, 4, 8.2), (13.5, 4.8, 9), "oak"), B((2.5, 4.9, 5.7), (14, 5.7, 6.5), "walnut"),
+              B((3, 4, 10), (6, 6.4, 12), WH), B((3.3, 6.4, 10.3), (5.7, 6.5, 11.7), "pine", faces=("up",)),                                  # blanks, a box of offcuts
+              B((5, 10.6, 1.2), (8, 14.8, 2), "iron"), B((5, 13, 3), (8, 14.8, 3.8), "iron"), B((5, 13, 3.8), (8, 13.6, 5), "iron"),          # the vise
+              B((6.2, 11.4, 0.2), (6.8, 12, 1.2), "iron"), B((6.3, 10.2, 0.25), (6.7, 13.2, 0.6), WV),
+              B((2.8, 13.4, 2), (15.6, 14.4, 3), "pine"), B((11, 13, 1.9), (12.6, 13.4, 3.1), WV), B((11, 13.4, 3), (12.6, 14, 3.4), WV),       # the staff, on its rest
+              B((9, 13.3, 1.9), (9.5, 14.5, 3.1), SI), B((13.8, 13.3, 1.9), (14.3, 14.5, 3.1), SI),
+              [B((x, 14.4, 2.3), (x + 0.5, 14.45, 2.7), CR, faces=("up",)) for x in (9.9, 10.7, 12.9)],                                       # the runes cut so far
+              B((1.6, 13.2, 1.8), (2.9, 14.6, 3.2), SI), [B((0.5, y, z), (1.6, y + 0.3, z + 0.3), SI) for y in (13.25, 14.25) for z in (1.85, 2.85)],   # the empty claws
+              sq(13, 13.6, 1.5, VI, 3.4, 8.4), ring(13, 13.2, 1.65, 0.15, SI, 3.4, 8.4), shard(3.4, 8.4, 13.6, 3.2, 1.4, CR, ("z", 22.5)),
+              [curl(x, 13, z, w, a) for x, z, w, a in ((8.6, 4.6, 1.6, 22.5), (10.4, 4.2, 1.2, -22.5), (12.4, 5, 1.8, 45), (9.6, 6, 1, -45), (13.6, 3.8, 1.2, 22.5), (7, 6.2, 1.4, 0))],
+              [curl(x, 0, z, w, a) for x, z, w, a in ((6, 0.8, 1.6, 22.5), (8.4, 1.2, 1.2, -45), (10.6, 0.5, 1.4, 0), (4.6, 1.4, 1, 45))],
+              B((8.4, 13, 7.6), (12.4, 13.2, 8.2), "iron"), B((7.8, 13, 7.2), (8.4, 13.7, 9), WV), B((12.4, 13, 7.2), (13, 13.7, 9), WV),     # a drawknife
+              B((9.6, 13, 9.8), (12, 14.6, 11.4), "walnut"), B((6.2, 13.5, 10.3), (9.6, 14.1, 10.9), "oak"),                                   # a mallet
+              bottle(13.4, 13, 10, 4, 2.4, 1.8), B((6, 13, 12), (8.6, 13.2, 12.4), "iron"), B((4.8, 13, 11.9), (6, 13.5, 12.5), WV),
+              B((0.5, 13, 13.2), (15.5, 19.5, 14), WH), B((0.3, 19.5, 12.9), (15.7, 20.3, 14), WH), B((0.4, 20.3, 13), (1.8, 21.1, 14), SI), B((14.2, 20.3, 13), (15.6, 21.1, 14), SI),
+              B((1.5, 18.2, 12.8), (9.5, 18.8, 13.2), WH),
+              [[B((x, 16.6, 12.6), (x + 0.8, 19.4, 13.2), "oak"), B((x + 0.15, 14.2 - k * 0.3, 12.8), (x + 0.65, 16.6, 13.1), "iron")] for k, x in enumerate((2.2, 4.4, 6.6))],
+              B((8.2, 16.4, 12.7), (8.8, 19.4, 13.2), WV), B((7.6, 15, 12.6), (9.4, 16.4, 13.2), "iron"),
+              hoop(11.4, 17, 1.4, 0.35, 12.8, 13.1, SI), B((11.1, 18.4, 12.6), (11.7, 19, 13.2), "iron"),
+              B((13, 14.4, 13.1), (15, 18.2, 13.2), PAPER, faces=("north",)), star(14, 17, 13.1, 0.6, VI), B((13.9, 14.8, 13.05), (14.1, 16.5, 13.1), "oak", faces=("north",))]
+    block("castle_arcane_staff_bench", "Arcane Staff Maker's Bench", [staffb], shape=(0, 0, 2, 16, 13, 14))
+
+    # ---- the teleport plinth: three low steps of pale stone, a silver ring of runes, a small crystal in its heart
+    plinth = [rnd(0, 1.4, 7, ST), rnd(1.4, 2.8, 6.2, AS), rnd(2.8, 3.8, 5.4, ST),
+              [B(lo, hi, CR, faces=(f,)) for f, lo, hi in (("north", (6.4, 1.8, 2.86), (9.6, 2.4, 2.92)), ("south", (6.4, 1.8, 13.08), (9.6, 2.4, 13.14)),
+                                                          ("west", (2.86, 1.8, 6.4), (2.92, 2.4, 9.6)), ("east", (13.08, 1.8, 6.4), (13.14, 2.4, 9.6)))],
+              [sq(1.4, 2, 0.45, SI, 8 + dx * 5.2, 8 + dz * 5.2) for dx in (-1, 1) for dz in (-1, 1)],
+              B((3.7, 3.8, 3.7), (12.3, 3.84, 12.3), "arc_rune_ring", faces=("up",), uv=whole("up"), shade=False),
+              rnd(3.8, 4.2, 1.9, SI), sq(4.2, 4.6, 1, SI), sq(4.6, 5.7, 0.7, CR), sq(4.6, 5.7, 0.55, CR, rot=("y", 45, (8, 5, 8))), sq(5.7, 6.2, 0.35, CR),
+              [B((8 + dx * 0.85 - 0.15, 4.6, 8 + dz * 0.85 - 0.15), (8 + dx * 0.85 + 0.15, 5.3, 8 + dz * 0.85 + 0.15), SI) for dx in (-1, 1) for dz in (-1, 1)]]
+    block("castle_arcane_teleport_plinth", "Arcane Teleport Plinth", [plinth], shape=(1, 0, 1, 15, 4, 15), light=7)
+
+    # ---- the herb planter (runs east-west): a kerb of pale stone, dark earth, the healers' herbs in their rows
+    def planter(left, right, rows, extra):
+        x0, x1 = (1.5 if left else 0), (14.5 if right else 16)
+        els = [B((0, 0, 1), (16, 6.5, 2.5), AS), B((0, 0, 13.5), (16, 6.5, 15), AS), B((0, 6.5, 0.6), (16, 7.6, 2.9), ST), B((0, 6.5, 13.1), (16, 7.6, 15.4), ST),
+               B((0, 4.6, 0.9), (16, 5.2, 1), SI, faces=("north",)), B((0, 4.6, 15), (16, 5.2, 15.1), SI, faces=("south",)),
+               B((x0, 0, 2.5), (x1, 6.2, 13.5), EARTH, faces=("up",)), B((x0 + 2, 6.2, 4), (x1 - 3, 6.6, 6.6), EARTH), B((x0 + 3, 6.2, 9.4), (x1 - 2, 6.7, 12), EARTH),
+               B((3 if left else 0, 0, 0.9), (7 if left else 4, 1.2, 1.1), MOSS, faces=("north", "up")), B((10, 0, 15), (14, 2, 15.15), MOSS, faces=("south",))]
+        for west, on in ((True, left), (False, right)):
+            if on:
+                x, cx = (0, 1.25) if west else (14.5, 14.75)
+                els += [B((x, 0, 2.5), (x + 1.5, 6.5, 13.5), AS), B((0, 6.5, 2.9), (1.9, 7.6, 13.1), ST) if west else B((14.1, 6.5, 2.9), (16, 7.6, 13.1), ST)]
+                els += [[sq(0, 8.4, 1.25, ST, cx, z), sq(8.4, 8.9, 0.9, SI, cx, z), sq(8.9, 9.7, 0.55, SI, cx, z)] for z in (1.85, 14.15)]
+        for z, plants in zip((5.3, 10.7), rows):
+            for x, kind in plants:
+                w, h = ((6.5, 6.5), (6, 7.5), (6.5, 5), (5.5, 8.5))[kind]
+                els += F.cross((x, 6.4, z + (x * 7 % 3 - 1) * 0.5), w, h, f"arc_sprig_{kind}")
+        return els + extra
+
+    def tag(x, z):
+        return [B((x, 6.2, z), (x + 0.3, 9.2, z + 0.3), "pine"), B((x - 0.7, 8, z - 0.1), (x + 1, 9.3, z), PAPER)]
+    trowel = [B((7.7, 6.2, 7.6), (8.3, 8.4, 8), SI), B((7.75, 8.4, 7.5), (8.25, 10.6, 8.1), WV)]
+    block("castle_arcane_herb_planter", "Arcane Herb Planter", [
+        planter(True, True, (((4, 0), (8, 3), (12, 1)), ((4.5, 2), (8.5, 0), (12, 3))), tag(2.6, 3.2) + tag(13.2, 8.4)),
+        planter(True, False, (((4, 3), (8.5, 3), (13, 3)), ((4, 1), (8, 2), (12.5, 2), (15, 0))), tag(2.6, 3.2) + trowel),
+        planter(False, False, (((1.5, 0), (6, 0), (10.5, 1), (14.5, 1)), ((2, 2), (6.5, 3), (11, 3), (15, 0))), tag(8.2, 3)),
+        planter(False, True, (((1.5, 1), (6, 2), (11, 0)), ((2.5, 3), (7, 3), (11.5, 1))), tag(12.8, 3.2) + trowel)],
+        shape=(0, 0, 0.6, 16, 7.6, 15.4))
+
+    # ---- the moon dial: a garden column of pale stone, its silver face tilted to the sky, a crescent cut in it
+    tilt = ("x", -22.5, (8, 13.4, 8))
+    dial = [rnd(0, 1.5, 5.5, ST), sq(1.5, 2.5, 4, AS), sq(2.5, 10, 2.4, AS), ring(5.4, 6.2, 2.7, 0.4, SI), sq(10, 11, 3, ST), sq(11, 11.8, 2.2, SI), sq(11.8, 13.2, 1, SI),
+            [B(lo, hi, CR, faces=(f,)) for f, lo, hi in (("north", (7.5, 7, 5.5), (8.5, 9.2, 5.6)), ("south", (7.5, 7, 10.4), (8.5, 9.2, 10.5)),
+                                                        ("west", (5.5, 7, 7.5), (5.6, 9.2, 8.5)), ("east", (10.4, 7, 7.5), (10.5, 9.2, 8.5)))],
+            B((3.4, 13.1, 5.6), (12.6, 13.7, 10.4), SI, rot=tilt), B((4.6, 13.1, 4.2), (11.4, 13.7, 11.8), SI, rot=tilt), B((6, 13.1, 3.4), (10, 13.7, 12.6), SI, rot=tilt),
+            B((3.4, 13.7, 3.4), (12.6, 13.74, 12.6), "arc_moon_dial", faces=("up",), uv=whole("up"), rot=tilt),
+            B((7.75, 13.7, 7), (8.25, 16.6, 7.5), SI, rot=tilt), B((7.75, 13.7, 7.5), (8.25, 15.6, 9), SI, rot=tilt), B((7.75, 13.7, 9), (8.25, 14.6, 10.4), SI, rot=tilt),   # the gnomon
+            B((3.6, 0, 3.2), (5.8, 1.1, 3.5), MOSS, faces=("north", "up", "west", "east")), B((4.2, 1.1, 3.3), (5.2, 1.5, 3.5), MOSS, faces=("north", "up", "west", "east")),
+            B((3.2, 0, 9.6), (3.5, 1.2, 11.8), MOSS, faces=("west", "up", "north", "south")), B((5, 1.5, 3.94), (7.2, 2.5, 4), MOSS, faces=("north",)),
+            B((4, 2.5, 4.2), (6.4, 2.56, 5.6), MOSS, faces=("up",)), F.cross((12.8, 0, 3.4), 4, 4.5, "arc_sprig_2"), F.cross((3, 0, 13), 4.5, 5, "arc_sprig_0")]
+    block("castle_arcane_moon_dial", "Arcane Moon Dial", [dial], shape=(2.5, 0, 2.5, 13.5, 14, 13.5))
+
+    # ---- the practice dummy: a post and a cross-arm in an apprentice's old robe, burnt on one side and rimed on the other, a head of straw
+    dummy = [B((2.5, 0, 7), (13.5, 1.5, 9), WH), B((7, 0, 2.5), (9, 1.5, 13.5), WH),
+             B((3.6, 1.5, 7.5), (4.6, 6, 8.5), WV, rot=("z", -45, (4.1, 1.5, 8))), B((11.4, 1.5, 7.5), (12.4, 6, 8.5), WV, rot=("z", 45, (11.9, 1.5, 8))),
+             B((7, 1.5, 7), (9, 23.6, 9), "oak"), B((0.8, 20.6, 7.4), (15.2, 22, 8.6), "oak"), B((6.6, 2.6, 6.6), (9.4, 4.6, 9.4), "straw"),
+             B((4.6, 10, 6), (11.4, 22.6, 10), RB), B((3.6, 21.4, 6.3), (12.4, 23, 9.7), RB), B((4.2, 6.5, 5.7), (11.8, 12, 10.3), RB),
+             B((4.2, 5, 5.7), (6.5, 6.5, 10.3), RB), B((7.4, 4, 5.7), (9.4, 6.5, 10.3), RB), B((10.4, 5.4, 5.7), (11.8, 6.5, 10.3), RB),
+             B((1, 17.5, 6.7), (4.6, 22.6, 9.3), RB), B((11.4, 17.5, 6.7), (15, 22.6, 9.3), RB), B((1, 14.5, 6.9), (3.2, 17.5, 9.1), RB), B((12.8, 15.6, 6.9), (15, 17.5, 9.1), RB),
+             B((0, 20.4, 7.3), (1, 22.2, 8.7), "straw"), B((15, 20.4, 7.3), (16, 22.2, 8.7), "straw"), B((-0.6, 20.9, 7.6), (0, 21.3, 8), "straw"), B((16, 21.3, 8), (16.6, 21.7, 8.4), "straw"),
+             B((4.1, 12, 5.6), (11.9, 13, 10.4), "leather"), B((7.3, 11.8, 5.45), (8.7, 13.2, 5.6), SI), B((9.4, 9.4, 5.5), (10, 12, 5.7), "leather"),
+             B((4.5, 22.6, 5.9), (11.5, 23.4, 10.1), VI), B((6.3, 23, 6.3), (9.7, 24, 9.7), "leather"),                                     # a collar, the neck tied
+             sq(23.8, 28.8, 2.7, "straw"), B((5.1, 24.6, 6.4), (5.3, 27, 9.6), "straw"), B((6.6, 23.2, 5.1), (7.2, 23.9, 5.3), "straw"), B((9.2, 23, 5.1), (9.6, 23.9, 5.3), "straw"),
+             B((6.4, 26.4, 5.24), (7.2, 27.1, 5.3), "soot", faces=("north",)), B((8.8, 26.4, 5.24), (9.6, 27.1, 5.3), "soot", faces=("north",)),
+             B((6.8, 25, 5.24), (9.2, 25.3, 5.3), "soot", faces=("north",)), [B((x, 24.7, 5.24), (x + 0.25, 25.6, 5.3), "soot", faces=("north",)) for x in (7.3, 8, 8.7)],
+             B((4.2, 28.4, 4.2), (11.8, 29.1, 11.8), VI), B((5.6, 29.1, 5.6), (10.4, 29.6, 10.4), SI), B((5.8, 29.6, 5.8), (10.2, 30.6, 10.2), VI),      # the old hat
+             B((6.6, 30.6, 6.6), (9.4, 31.4, 9.4), VI), B((7.6, 31.2, 7.2), (10.4, 32, 8.8), VI), star(8, 30.1, 5.8, 0.4),
+             B((5, 13.8, 5.9), (11, 19.8, 5.95), "arc_bullseye", faces=("north",), uv=whole("north"), shade=False),
+             B((9.2, 6.5, 5.64), (11.8, 9.4, 5.69), "soot", faces=("north",)), B((10.4, 5.4, 5.64), (11.8, 6.5, 5.69), "soot", faces=("north",)),   # the burns
+             B((11.8, 6.5, 6.2), (11.86, 10, 9), "soot", faces=("east",)), B((12.2, 17.5, 6.64), (14.6, 19.6, 6.69), "soot", faces=("north",)),
+             B((13.4, 15.6, 6.84), (15, 17.5, 6.89), "soot", faces=("north",)), B((9.8, 20.2, 5.94), (10.9, 21.3, 5.99), "soot", faces=("north",)),
+             sq(15.6, 16, 0.3, "ember", 14.2, 6.8),
+             B((1, 19.4, 6.64), (4, 22.6, 6.69), ICE, faces=("north",)), B((4.6, 20.4, 5.94), (6.2, 22.6, 5.99), ICE, faces=("north",)),          # the rime
+             shard(2.4, 8, 22.6, 2.4, 1, ICE), shard(3.9, 7.4, 23, 1.6, 0.8, CB, ("z", 22.5)), shard(1.6, 8.6, 22.6, 1.4, 0.7, CB),
+             [B((x, 14.5 - h, z), (x + 0.55, 14.5, z + 0.55), ICE) for x, z, h in ((1.3, 7.6, 2.2), (2.3, 8.2, 1.2), (1.8, 7.1, 0.8))],
+             B((3.4, 17.5 - 1.6, 7.8), (3.9, 17.5, 8.3), ICE)]
+    block("castle_arcane_practice_dummy", "Arcane Practice Dummy", tall(dummy), shape=(4, 0, 5.5, 12, 16, 10.5))
+
+    # ---- the great standing stone, three blocks high: a weathered menhir narrowing as it rises, runes down its north face, moss at its foot
+    cells, put = grid()
+    M = "arc_menhir"
+    for x0, x1, y0, y1, z0, z1 in ((2.6, 13.4, 0, 8, 4.2, 12.4), (3.2, 13.2, 8, 16, 4.5, 12.2), (3, 12.4, 16, 24, 4.7, 11.6), (3.6, 12.6, 24, 32, 5, 11.6),
+                                   (4.6, 12.2, 32, 38, 5.3, 11.2), (5, 11.4, 38, 42.5, 5.6, 10.8), (6.2, 11.2, 42.5, 45.5, 6, 10.4), (7.4, 10.4, 45.5, 47.4, 6.4, 9.8)):
+        put((x0, y0, z0), (x1, y1, z1), M)
+        if y0 < 42:
+            put((5.5, max(y0, 5), z0 - 0.04), (11, y1, z0 - 0.01), f"arc_rune_strip_{int(y0 // 16)}", faces=("north",), shade=False)
+    for lo, hi, mat in (((1.9, 2, 6), (2.6, 7.5, 11), M), ((13.2, 9, 6.4), (13.9, 20, 10.6), M), ((2.3, 17, 6.4), (3, 27, 10.2), M), ((12.6, 25, 6.6), (13.2, 36, 9.8), M),
+                        ((4, 8, 12.2), (11.5, 21, 12.8), M), ((5, 30, 11.6), (10.5, 40, 12.1), M), ((3.4, 9, 4.2), (5.2, 14, 4.5), M), ((9.8, 17, 4.4), (12.4, 23, 4.7), M),
+                        ((3.9, 33, 6.4), (4.6, 41, 10), M), ((11.4, 39, 6.6), (12, 44, 9.8), M), ((5.4, 42.5, 6.4), (6.2, 44.4, 9.6), M), ((6.6, 45.5, 6.8), (7.4, 46.4, 9.4), M),
+                        ((1, 0, 2.6), (4.4, 2, 5.2), "arc_rock"), ((1.4, 2, 3), (3.8, 2.9, 4.8), "arc_rock"), ((11.4, 0, 11.6), (14.6, 2.6, 14.2), "arc_rock"),
+                        ((12.6, 0, 3.4), (14.8, 1.4, 5.4), "arc_rock"), ((1.4, 0, 11.4), (3.4, 1.2, 13.4), "arc_rock"),
+                        ((4.4, 0, 3), (9.6, 1.3, 4.2), MOSS), ((5, 1.3, 3.6), (8, 1.9, 4.2), MOSS), ((13.4, 0, 5.4), (14.6, 2, 9), MOSS), ((0.9, 0, 5.2), (2.6, 2.2, 8), MOSS),
+                        ((1.3, 2.9, 2.9), (3.9, 3.2, 4.9), MOSS), ((3.4, 0, 12.4), (11.4, 1.6, 13.6), MOSS), ((11.3, 2.6, 11.5), (14.7, 2.9, 14.3), MOSS)):
+        put(lo, hi, mat)
+    for lo, hi, f in (((2.6, 1.3, 4.14), (5.4, 5.5, 4.19), "north"), ((9.6, 1.3, 4.14), (13.4, 3.6, 4.19), "north"), ((11, 3.6, 4.14), (13.4, 6.4, 4.19), "north"),
+                      ((2.54, 7.5, 5), (2.59, 8, 12), "west"), ((1.84, 2, 6.5), (1.89, 5, 10.5), "west"), ((3.14, 8, 6), (3.19, 12.5, 11), "west"),
+                      ((5.2, 8, 4.44), (6.8, 10.5, 4.49), "north"), ((2.24, 17, 6.6), (2.29, 20, 9.6), "west")):
+        put(lo, hi, MOSS, faces=(f,))
+    cells[(0, 0)] += flat([F.cross((13.8, 0, 2), 4, 5, "arc_sprig_2"), F.cross((2.4, 0, 14.4), 4.5, 5.5, "arc_sprig_1"), F.cross((10.6, 1.3, 3.5), 3, 3.4, "arc_sprig_0")])
+    block("castle_arcane_standing_stone", "Arcane Great Standing Stone", [cells[(0, r)] for r in range(3)], shape=(2.6, 0, 4.2, 13.4, 16, 12.4))
+
+    # ---- the guild's surfaces: a tiled floor, a plastered wall field, a rug to lay in runs
+    block("castle_arcane_floor", "Arcane Floor", [[B((0, 0, 0), (16, 16, 16), "arc_floor")]])
+    block("castle_arcane_wall_field", "Arcane Wall Field", [[B((0, 0, 0), (16, 16, 16), "arc_wall_field", faces=SIDES), B((0, 0, 0), (16, 16, 16), ST, faces=UD)]])
+    block("castle_arcane_rug", "Arcane Rug", [[B((0, 0, 0), (16, 1, 16), "arc_rug", faces=("up",)), B((0, 0, 0), (16, 1, 16), VI, faces=SIDES + ("down",))]],
+          shape=(0, 0, 0, 16, 1, 16), collide=False)
+
+    # ---- the tapestry: the guild's crescent and star in silver on violet, hung by loops from a silver rod, a fringe at its foot
+    tapestry = [B((0, 0, 15.6), (16, 16, 15.7), "arc_tapestry_lo", faces=("north",), shade=False), B((0, 16, 15.6), (16, 32, 15.7), "arc_tapestry_hi", faces=("north",), shade=False),
+                B((1, 28.7, 15), (15, 29.7, 15.9), SI), [B((x, 28.4, 14.8), (x + 0.9, 30, 16), SI) for x in (0.3, 14.8)], [B((x, 28.8, 15.1), (x + 0.3, 29.6, 15.7), CR) for x in (0, 15.7)],
+                [B((x, 27.6, 14.9), (x + 1.6, 30, 15.95), VI) for x in (2.4, 7.2, 12)], [B((x, 27.6, 14.84), (x + 1.6, 28, 14.9), SI, faces=("north",)) for x in (2.4, 7.2, 12)],
+                B((4.6, 29.7, 15.5), (4.9, 31, 15.8), SI), B((11.1, 29.7, 15.5), (11.4, 31, 15.8), SI), B((4.6, 30.8, 15.5), (11.4, 31.1, 15.8), SI), B((7.5, 30.5, 15.2), (8.5, 31.5, 16), "iron"),
+                [[B((x, 1.4, 15.3), (x + 0.8, 3, 15.8), SI), B((x + 0.15, 0.4, 15.4), (x + 0.65, 1.4, 15.7), CR)] for x in (1.8, 13.4)]]
+    block("castle_arcane_tapestry", "Arcane Tapestry", tall(tapestry), shape=(1, 0, 14.5, 15, 16, 16), collide=False)
+
+    # ---- the chandelier: a silver ring hung by four chains, candles on it, violet crystals under it
+    def drop(cx, cz, y, h, w, mat=CR):
+        """A crystal hanging point down from y."""
+        return [sq(y - 0.5, y, 0.3, SI, cx, cz), sq(y - 0.5 - h * 0.7, y - 0.5, w / 2, mat, cx, cz), sq(y - 0.5 - h * 0.9, y - 0.5 - h * 0.7, w * 0.32, mat, cx, cz),
+                sq(y - 0.5 - h, y - 0.5 - h * 0.9, w * 0.15, mat, cx, cz)]
+    hub = (8, 11.4, 8)
+    chand = [sq(15.2, 16, 1.8, SI), sq(14.6, 15.2, 1, SI), sq(11.4, 14.6, 0.25, SI), sq(12.6, 13.2, 0.5, SI), sq(10.8, 11.6, 0.8, SI),
+             [B((7.8, 4.4, 7.8), (8.2, 11.4, 8.2), SI, rot=(axis, angle, hub)) for axis in ("z", "x") for angle in (-45, 45)],
+             ring(5.6, 6.4, 5.2, 0.7, SI), turn(ring(5.6, 6.4, 5.2, 0.7, SI), "y", 45, (8, 6, 8)),
+             B((3.4, 5.8, 7.75), (12.6, 6.2, 8.25), SI), B((7.75, 5.8, 3.4), (8.25, 6.2, 12.6), SI), sq(5.4, 6.6, 1.1, SI), sq(6.6, 7.2, 0.5, CR),
+             [[sq(6.4, 6.8, 0.95, SI, 8 + dx * 4.85, 8 + dz * 4.85), candle(8 + dx * 4.85, 6.8, 8 + dz * 4.85, 1.8)] for dx in (-1, 1) for dz in (-1, 1)],
+             [drop(8 + dx * 6.6, 8 + dz * 6.6, 5.6, 2.6, 1.1) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))],
+             [drop(8 + dx * 4.85, 8 + dz * 4.85, 5.6, 1.6, 0.8, CB if dx == dz else CR) for dx in (-1, 1) for dz in (-1, 1)],
+             drop(8, 8, 5.4, 4.4, 2)]
+    block("castle_arcane_chandelier", "Arcane Chandelier", [chand], shape=(2, 0, 2, 14, 16, 14), light=15, collide=False)

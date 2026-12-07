@@ -55,7 +55,14 @@ final class CapitalMageGuild {
                 list.add(part("guild corner tower " + sx + " " + sz, tx - 16, tz - 16, tx + 16, tz + 16, m -> m.corner(tx, tz)));
             }
         list.add(part("guild great tower", CX - 22, CZ - 22, CX + 22, CZ + 22, CapitalMageGuild::great));
+        list.add(part("guild court", CX - H, CZ - H, CX + H, CZ + H, CapitalMageGuild::court));
+        list.add(part("guild grounds", CX - 92, CZ - 72, CX + 72, CZ + 72, CapitalMageGuild::grounds));
         list.add(part("guild rooms", CX - H - 4, CZ - H - 4, CX + H + 4, CZ + H + 4, m -> new CapitalCastleRooms(m.c).guild(m.g, CX, CZ, H, D, T - 9)));
+        for (int sx = -1; sx <= 1; sx += 2)
+            for (int sz = -1; sz <= 1; sz += 2) {
+                int fx = sx, fz = sz;
+                list.add(part("guild corner rooms " + sx + " " + sz, CX + sx * T - 12, CZ + sz * T - 12, CX + sx * T + 12, CZ + sz * T + 12, m -> m.cornerRooms(fx, fz)));
+            }
         list.add(part("guild tower rooms", CX - 16, CZ - 16, CX + 16, CZ + 16, CapitalMageGuild::floors));
         return list;
     }
@@ -109,22 +116,153 @@ final class CapitalMageGuild {
                 } else if (r < 90) c.w.setIf(x, y + 1, z, Blocks.FERN.defaultBlockState(), onGrass);
                 else if (r >= 994 && top < TOP - 2) c.set(x, y + 1, z, (r % 2 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState()); // a stone rolled down
             }
-        for (int gx = CX - 150; gx <= CX + 150; gx += 8)
-            for (int gz = CZ - 150; gz <= CZ + 150; gz += 8) {
-                long r = CapitalCastle.hash(gx, 48, gz);
-                int x = gx + (int) (r % 6), z = gz + (int) (r / 8 % 6), dx = Math.abs(x - CX), dz = Math.abs(z - CZ);
-                boolean room = true; // open hill all round the trunk, and clear of the guild's walls and towers
-                for (int[] d : new int[][] {{0, 0}, {3, 0}, {-3, 0}, {0, 3}, {0, -3}}) room &= slope(x + d[0], z + d[1]);
-                if (!room || Math.hypot(Math.max(dx - H, 0), Math.max(dz - H, 0)) < 9 || Math.hypot(dx - T, dz - T) < 19) continue;
-                int top = CapitalPlan.PLAN.level(x, z) + rel.lift(x, z);
-                if (rel.hill(x, z) && crag(x, z, top) > 0 || CapitalCastle.noise(x, z, 26, 49) < 0.6 && r / 64 % 9 != 0) continue; // groves with open turf between, and one in nine alone
-                double scale = 0.08 + 0.2 * (r / 4096 % 100) / 100.0;
-                int kind = (int) (r / 512 % 8), y = c.town - 24 + top + 1;
-                if (kind <= 2) c.tree(x, y, z, scale, r, Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.OAK_LEAVES, Blocks.DARK_OAK_LEAVES, false);
-                else if (kind <= 4) c.tree(x, y, z, scale * 0.8, r, Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD, Blocks.BIRCH_LEAVES, Blocks.BIRCH_LEAVES, false);
-                else if (kind == 5) c.tree(x, y, z, scale * 0.8, r, Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD, Blocks.CHERRY_LEAVES, Blocks.CHERRY_LEAVES, false);
-                else c.tree(x, y, z, scale, r, Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.OAK_LEAVES, Blocks.AZALEA_LEAVES, false);
+        // a few great trees of the guild's own, not a wood: one every forty degrees round the hill where there is room, the gate's road between two
+        for (int i = 0; i < 9; i++) {
+            double ang = Math.toRadians(20 + i * 40);
+            for (double rr = 62; rr < 114; rr += 2) {
+                int x = CX + (int) Math.round(Math.cos(ang) * rr), z = CZ + (int) Math.round(Math.sin(ang) * rr), dx = Math.abs(x - CX), dz = Math.abs(z - CZ);
+                if (Math.min(Math.hypot(Math.max(dx - H, 0), Math.max(dz - H, 0)), Math.hypot(dx - T, dz - T) - 10) < 15) continue; // clear of walls and towers
+                if (x < CX - 54 && dz < 52) continue; // and of the gardens on the west terrace
+                boolean room = true;
+                for (int[] d : new int[][] {{0, 0}, {4, 0}, {-4, 0}, {0, 4}, {0, -4}}) room &= slope(x + d[0], z + d[1]);
+                if (!room) continue;
+                long r = CapitalCastle.hash(i, 48, 7);
+                moonTree(x, c.town - 24 + CapitalPlan.PLAN.level(x, z) + rel.lift(x, z) + 1, z, 0.5 + 0.22 * (r % 100) / 100.0, r);
+                break;
             }
+        }
+    }
+
+    /** One of the guild's trees: silver bark veined with light, violet leaves alight from within where it blossoms, motes falling from them. */
+    private void moonTree(int x, int y, int z, double scale, long seed) {
+        c.tree(x, y, z, scale, seed, CapitalBlocks.MOONWOOD.get(), CapitalBlocks.MOONWOOD.get(), CapitalBlocks.MOONLEAF.get(), CapitalBlocks.MOONLEAF_BLOOM.get(), false);
+    }
+
+    // ------------------------------------------------------------------------------------------------ the grounds
+
+    private static BlockState fx(String name, Direction f, int part) {
+        return CapitalFurniture.of(name, f, part);
+    }
+
+    /** A jointed piece (bench, planter) of n blocks from (x, z) stepping along {@code step}, its front looking f, standing on y. */
+    private void run(int x, int y, int z, Direction step, int n, String name, Direction f) {
+        boolean leftFirst = step == f.getClockWise();
+        for (int i = 0; i < n; i++)
+            c.set(x + step.getStepX() * i, y, z + step.getStepZ() * i, fx(name, f, n == 1 ? 0 : i > 0 && i < n - 1 ? 2 : (i == 0) == leftFirst ? 1 : 3));
+    }
+
+    private void tall(int x, int y, int z, String name, Direction f, int n) {
+        for (int k = 0; k < n; k++) c.set(x, y + k, z, fx(name, f, k));
+    }
+
+    /**
+     * The court round the great tower: rings of dressed stone, violet tile and runed silver in the paving round its foot
+     * with eight crystals set flush in the silver (sparks climb from them), walks of dressed stone from the tower's doors
+     * to the ranges, silver lines out to the corners; in the corners two round pools with a crystal on a stone in the
+     * water and two of the guild's trees in stone-kerbed beds; benches looking to the tower, lamps by the walks.
+     */
+    private void court() {
+        BlockState dressed = CapitalBlocks.ARCANE_DRESSED.get().defaultBlockState(), silver = CapitalBlocks.ARCANE_SILVERED.get().defaultBlockState(),
+                tile = CapitalBlocks.ARCANE_TILE.get().defaultBlockState(), crystal = CapitalBlocks.ARCANE_CRYSTAL.get().defaultBlockState(),
+                kerb = CapitalBlocks.ARCANE_DRESSED_SLAB.get().defaultBlockState();
+        int in = H - D - 5; // the open court, inside the arcades
+        for (int dx = -in; dx <= in; dx++)
+            for (int dz = -in; dz <= in; dz++) {
+                double d = Math.hypot(dx, dz);
+                int ax = Math.abs(dx), az = Math.abs(dz);
+                BlockState s = d < 14 ? null : d >= 15.5 && d < 16.5 ? dressed : d >= 16.5 && d < 18.5 ? tile : d >= 18.5 && d < 19.5 ? silver
+                        : Math.min(ax, az) <= 1 ? dressed : ax == az && d < 27 ? silver : null;
+                if (s != null) c.set(CX + dx, g, CZ + dz, s);
+            }
+        for (int k = 0; k < 8; k++) {
+            double a = k * Math.PI / 4 + Math.PI / 8;
+            c.set(CX + (int) Math.round(Math.cos(a) * 19), g, CZ + (int) Math.round(Math.sin(a) * 19), crystal);
+        }
+        for (int sx = -1; sx <= 1; sx += 2)
+            for (int sz = -1; sz <= 1; sz += 2) {
+                int px = CX + sx * 20, pz = CZ + sz * 20;
+                boolean pool = sx != sz;
+                for (int dx = -5; dx <= 5; dx++)
+                    for (int dz = -5; dz <= 5; dz++) {
+                        double d = Math.hypot(dx, dz);
+                        if (d <= (pool ? 3.3 : 2.6)) {
+                            c.set(px + dx, g - 1, pz + dz, pool ? tile : Blocks.DIRT.defaultBlockState());
+                            c.set(px + dx, g, pz + dz, pool ? Blocks.WATER.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState());
+                            if (!pool && d > 0.5 && CapitalCastle.hash(px + dx, 61, pz + dz) % 3 != 0)
+                                c.set(px + dx, g + 1, pz + dz, DRIFTS[(int) (CapitalCastle.hash(px + dx, 62, pz + dz) % 3)].defaultBlockState());
+                        } else if (d <= (pool ? 4.5 : 3.7)) c.set(px + dx, g + 1, pz + dz, kerb);
+                    }
+                if (pool) {
+                    c.set(px, g, pz, dressed);
+                    c.set(px, g + 1, pz, crystal);
+                } else moonTree(px, g + 1, pz, 0.2, CapitalCastle.hash(px, 63, pz));
+            }
+        for (int s = -1; s <= 1; s += 2)
+            for (int t = -1; t <= 1; t += 2) {
+                run(CX + t * 9 - (t < 0 ? 1 : 0), g + 1, CZ + s * 25, Direction.EAST, 2, "arcane_bench", s < 0 ? Direction.SOUTH : Direction.NORTH);
+                run(CX + s * 25, g + 1, CZ + t * 9 - (t < 0 ? 1 : 0), Direction.SOUTH, 2, "arcane_bench", s < 0 ? Direction.EAST : Direction.WEST);
+                tall(CX + t * 4, g + 1, CZ + s * 26, "arcane_lamp", Direction.NORTH, 3);
+                tall(CX + s * 26, g + 1, CZ + t * 4, "arcane_lamp", Direction.NORTH, 3);
+            }
+    }
+
+    /** Whether the hill's turf at (x, z) lies level at the guild's floor: something may stand on it. */
+    private static boolean level(int x, int z) {
+        return CapitalRelief.RELIEF_MAP.open(x, z) && CapitalPlan.PLAN.level(x, z) == TOP && CapitalRelief.RELIEF_MAP.lift(x, z) == 0;
+    }
+
+    /** Sets s on the turf at (x, z), dy over it, if the hill is level there. */
+    private void onTurf(int x, int dy, int z, BlockState s) {
+        if (level(x, z)) c.set(x, g + dy, z, s);
+    }
+
+    /**
+     * The grounds outside the walls: a trodden walk round the guild from the forecourt, ragged at its edges; on the level
+     * terrace west, between the guild and the city wall, the herb garden (raised beds in rows round a moon dial), the
+     * stone circle (eight standing stones round a ring of worn earth) and the practice ground (dummies in a row before
+     * a firing line marked by a brazier of fire and one of frost), with lamps and benches.
+     */
+    private void grounds() {
+        CapitalSink.When turf = (lv, pos) -> lv.getBlockState(pos).is(Blocks.GRASS_BLOCK), plant = (lv, pos) -> !lv.getBlockState(pos).isAir() && lv.getBlockState(pos).canBeReplaced();
+        BlockState trodden = com.mechanical.EarthBlocks.TRODDEN_EARTH.get().defaultBlockState(), coarse = Blocks.COARSE_DIRT.defaultBlockState(), air = Blocks.AIR.defaultBlockState();
+        for (int x = CX - 90; x <= CX + 70; x++)
+            for (int z = CZ - 70; z <= CZ + 70; z++) {
+                if (!level(x, z)) continue;
+                int dx = Math.abs(x - CX), dz = Math.abs(z - CZ);
+                double e = Math.min(Math.hypot(Math.max(dx - 52, 0), Math.max(dz - 52, 0)), Math.hypot(dx - T, dz - T) - 11);
+                double n = CapitalCastle.noise(x, z, 5, 64) + CapitalCastle.noise(x, z, 2, 65) * 0.5; // 0..1.5: the walk's ragged edge
+                double off = Math.abs(e - 4.5);
+                boolean yard = x < CX - 60 && x > CX - 84 && z > CZ + 16 && z < CZ + 46 && n > 0.45 || Math.hypot(x - (CX - 70), z - CZ) < 3.2 + n; // the practice ground, the circle's floor
+                if (off > 0.9 + n * 0.8 && !yard) continue;
+                c.w.setIf(x, g, z, off < 0.8 || yard && n > 0.7 ? trodden : coarse, turf);
+                c.w.setIf(x, g + 1, z, air, plant);
+                c.w.setIf(x, g + 2, z, air, plant);
+            }
+        // the stone circle
+        for (int k = 0; k < 8; k++) {
+            double a = k * Math.PI / 4;
+            int x = CX - 70 + (int) Math.round(Math.cos(a) * 7), z = CZ + (int) Math.round(Math.sin(a) * 7);
+            if (level(x, z)) tall(x, g + 1, z, "arcane_standing_stone", CapitalCastle.out(x, z, CX - 70, CZ).getOpposite(), 3);
+        }
+        if (level(CX - 70, CZ)) for (int i = 0; i <= 1; i++) for (int j = 0; j <= 1; j++) c.set(CX - 71 + i, g + 1, CZ - 1 + j, fx("arcane_stone_circle", Direction.NORTH, i + 2 * j));
+        // the herb garden: beds in rows, a dial in the middle walk
+        for (int row = 0; row < 4; row++)
+            for (int half = 0; half < 2; half++) {
+                int x0 = CX - 80 + half * 10, z = CZ - 44 + row * 6;
+                boolean ok = true;
+                for (int i = 0; i < 8; i++) ok &= level(x0 + i, z);
+                if (ok) run(x0, g + 1, z, Direction.EAST, 8, "arcane_herb_planter", Direction.SOUTH);
+            }
+        onTurf(CX - 71, 1, CZ - 35, fx("arcane_moon_dial", Direction.SOUTH, 0));
+        if (level(CX - 60, CZ - 35) && level(CX - 60, CZ - 34)) run(CX - 60, g + 1, CZ - 35, Direction.SOUTH, 2, "arcane_bench", Direction.WEST);
+        // the practice ground
+        for (int i = 0; i < 4; i++) if (level(CX - 82, CZ + 22 + i * 6)) tall(CX - 82, g + 1, CZ + 22 + i * 6, "arcane_practice_dummy", Direction.EAST, 2);
+        onTurf(CX - 64, 1, CZ + 24, fx("arcane_flame_brazier", Direction.NORTH, 0));
+        onTurf(CX - 64, 1, CZ + 38, fx("arcane_frost_brazier", Direction.NORTH, 0));
+        for (int[] l : new int[][] {{-60, -46}, {-60, -18}, {-60, 16}, {-60, 46}, {-84, -16}, {-84, 14}})
+            if (level(CX + l[0], CZ + l[1])) tall(CX + l[0], g + 1, CZ + l[1], "arcane_lamp", Direction.NORTH, 3);
+        who(CX - 68, 0, CZ + 30, Direction.WEST, CapitalCastleFolk.mage(MageKind.PYROMANCER));
+        who(CX - 66, 0, CZ - 32, Direction.WEST, CapitalCastleFolk.mage(MageKind.APPRENTICE));
     }
 
     /** Whether plants may grow at (x, z) as on the hill: its own open land, and the banks that run into it. */
@@ -240,8 +378,19 @@ final class CapitalMageGuild {
         put(CX + 6, 32, CZ, "arcane_tome_stand", Direction.WEST, 0);
         circle(CX - 6, 32, CZ, "arcane_rune_circle");
         who(CX + 4, 32, CZ, Direction.EAST, CapitalCastleFolk.guildMaster());
+        for (int dx = 2; dx <= 5; dx++) for (int dz = -1; dz <= 1; dz++) c.set(CX + dx, g + 33, CZ + dz, fx("arcane_rug", Direction.NORTH, 0));
+        for (int dy : new int[] {0, 32, 40}) // light enough to read the book of names by
+            for (int k = 0; k < 4; k++) c.set(CX + (k % 2 == 0 ? (k - 1) * 5 : 0), g + dy + 7, CZ + (k % 2 == 1 ? (k - 2) * 5 : 0), fx("arcane_chandelier", Direction.NORTH, 0));
         // his study: books round the walls, his desk, the table of the guild's rites
-        ring(40, "bookcase:2", "bookcase:2", "arcane_desk", "bookcase:2", RACK, "arcane_orrery:2");
+        // (the lore: a tall arch of stacked books stands against the wall, the way to The Unwritten when it opens)
+        ring(40, "bookcase:2", "bookcase:2", "arcane_desk", "bookcase:2", RACK, null, null, "bookcase:2", "arcane_orrery:2", "bookcase:2", RACK, "bookcase:2");
+        for (int row = 0; row < 4; row++) { // its two piles of books, the keystone tome over them, the veil in the opening
+            c.set(CX - 8, g + 41 + row, CZ + 1, fx("arcane_book_arch_left", Direction.EAST, row));
+            c.set(CX - 8, g + 41 + row, CZ - 1, fx("arcane_book_arch_right", Direction.EAST, row));
+            c.set(CX - 8, g + 41 + row, CZ, row == 3 ? fx("arcane_book_arch_top", Direction.EAST, 0) : fx("arcane_book_arch_veil", Direction.EAST, row));
+        }
+        run(CX - 1, g + 41, CZ + 4, Direction.EAST, 3, "arcane_rite_table", Direction.NORTH);
+        for (int dx = -4; dx <= -2; dx++) for (int dz = -1; dz <= 1; dz++) c.set(CX + dx, g + 41, CZ + dz, fx("arcane_rug", Direction.NORTH, 0));
         put(CX + 4, 40, CZ, "arcane_crystal_ball", Direction.WEST, 0);
         ring(48, "arcane_wand_case", "arcane_tome_stand", LAMP, RACK);
         circle(CX - 4, 48, CZ, "arcane_rune_circle");
@@ -266,14 +415,33 @@ final class CapitalMageGuild {
 
     /** Twelve places round the wall of the floor at dy, taken in turn from specs (null: left clear); each piece looks to the middle. */
     private void ring(int dy, String... specs) {
-        double ri = radius(dy) - 2.9;
-        for (int k = 0; k < 12; k++) {
+        ring(CX, CZ, radius(dy) - 2.9, 12, dy, specs);
+    }
+
+    /** n places round (cx, cz) at ri on the floor at dy, taken in turn from specs (null: left clear); each piece looks to the middle. */
+    private void ring(int cx, int cz, double ri, int n, int dy, String... specs) {
+        for (int k = 0; k < n; k++) {
             String spec = specs[k % specs.length];
             if (spec == null) continue;
-            double a = k * Math.PI / 6 + Math.PI / 12;
-            int x = CX + (int) Math.round(Math.cos(a) * ri), z = CZ + (int) Math.round(Math.sin(a) * ri);
-            put(x, dy, z, spec, CapitalCastle.out(x, z, CX, CZ).getOpposite(), k / specs.length);
+            double a = (k + 0.5) * Math.PI * 2 / n;
+            int x = cx + (int) Math.round(Math.cos(a) * ri), z = cz + (int) Math.round(Math.sin(a) * ri);
+            put(x, dy, z, spec, CapitalCastle.out(x, z, cx, cz).getOpposite(), k / specs.length);
         }
+    }
+
+    /**
+     * The corner towers' rooms, a stair up the middle of each: north-east the stargazers' (charts, astrolabes, the
+     * telescope under the roof), north-west the elements' stores (storm jars, ice, fire, stones), south-west the
+     * herbalists' by the garden, south-east the workshops kept for what the guild will make (the teleport dais, the
+     * staff maker's and the gem cutter's benches) and, over them, a room left empty for the one the Guild Master calls.
+     */
+    private void cornerRooms(int sx, int sz) {
+        int tx = CX + sx * T, tz = CZ + sz * T;
+        String[][] f = sx > 0 && sz < 0 ? new String[][] {{RACK, null, "arcane_desk", LAMP}, {"arcane_astrolabe", null, "arcane_orrery:2", null}, {"arcane_crystal_ball", null, "arcane_floating_books", LAMP}, {"telescope", null, "arcane_astrolabe", null}}
+                : sx < 0 && sz < 0 ? new String[][] {{"arcane_storm_jar", "arcane_lightning_rod:2", null, LAMP}, {"arcane_ice_sculpture:2", "arcane_frost_brazier", null, LAMP}, {"arcane_flame_brazier", null, "arcane_staff_rack*2", LAMP}, {"arcane_geode*2", null, "arcane_geode*2", "arcane_wand_case"}}
+                : sx < 0 ? new String[][] {{"arcane_herb_rack*4", "arcane_cauldron", null, LAMP}, {"arcane_alembic", "arcane_herb_rack*4", null, "arcane_desk"}, {"arcane_scroll_rack*4", null, "arcane_desk", LAMP}, {"arcane_floating_books", null, "arcane_chair", LAMP}}
+                : new String[][] {{"arcane_teleport_plinth", null, LAMP, null}, {"arcane_staff_bench", "arcane_staff_rack*2", null, LAMP}, {"arcane_gem_bench", "arcane_geode*2", null, LAMP}, {LAMP, null, null, null, null, null, null, null}};
+        for (int n = 0; n < 4; n++) ring(tx, tz, 5.6, 8, n == 0 ? 0 : 9 + (n - 1) * 8, f[n]);
     }
 
     /** A piece by its spec (CapitalCastleRooms' item) on the floor at dy. */
@@ -309,7 +477,7 @@ final class CapitalMageGuild {
                         int up = y - g;
                         boolean floor = up <= 0 || up % 8 == 0;
                         boolean band = up > 0 && (up % 16 == 14 || y == top - 2);
-                        c.set(x, y, z, shell ? (band ? CapitalCastle.gilt() : CapitalCastle.wall()) : floor ? (up <= 0 ? CapitalCastle.wall() : CapitalFurniture.of("parquet", Direction.NORTH, 0)) : AIR);
+                        c.set(x, y, z, shell ? (band ? CapitalCastle.gilt() : CapitalCastle.wall()) : floor ? (up <= 0 ? CapitalCastle.wall() : CapitalFurniture.of("arcane_floor", Direction.NORTH, 0)) : AIR);
                     }
                 } else if (d <= r + 1) {
                     if (foot) {

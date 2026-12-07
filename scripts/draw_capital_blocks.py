@@ -353,6 +353,60 @@ def arcane_crystal():
     return img
 
 
+MOONBARK = [(92, 88, 114), (120, 116, 144), (148, 145, 170), (176, 174, 196), (202, 200, 218), (224, 223, 236)]
+MOONLEAF = [(48, 26, 94), (70, 38, 130), (94, 54, 164), (120, 76, 194), (150, 104, 220), (184, 142, 240), (216, 190, 252)]
+
+
+def moonwood():
+    """16 x 16: the bark of the Magic Guild's trees: pale silver in long upright plates with dark seams between, and thin
+    veins of violet light climbing through the seams. Tiles in both directions."""
+    rng = random.Random(71)
+    img = blank(16, 16, MOONBARK[2])
+    coarse, fine = smooth_noise(rng, 16, 16, 4), smooth_noise(rng, 16, 16, 2)
+    lean = [rng.choice((-1, 0, 0, 1)) for _ in range(16)]
+    seams = [1, 5, 8, 12, 15]
+    for y in range(16):
+        shift = sum(lean[:y]) // 4
+        for x in range(16):
+            col = (x + shift) % 16
+            t = 2.2 + 2.4 * coarse(col * 1.0, y * 0.35 % 16) + 1.1 * fine(x, y) - 0.6
+            if col in seams:
+                t -= 1.8
+            elif (col - 1) % 16 in seams:
+                t += 0.7  # the plate's lit edge
+            put(img, x, y, MOONBARK[max(0, min(5, int(t)))])
+    for col, start, length in ((5, 2, 9), (12, 9, 10)):  # the veins
+        for k in range(length):
+            y = (start + k) % 16
+            x = (col - sum(lean[:y]) // 4 + (1 if k in (3, 4, 7) else 0)) % 16
+            put(img, x, y, CRYSTAL[5] if k % 4 == 1 else CRYSTAL[4] if k % 2 else CRYSTAL[3])
+    return img
+
+
+def moonleaf(bloom=False):
+    """16 x 16, see-through between the leaves: small pointed leaves in violets, the upper ones catching light; with
+    ``bloom`` pale gold star flowers among them. Tiles in both directions."""
+    rng = random.Random(72)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    density, tone = smooth_noise(rng, 16, 16, 4), smooth_noise(rng, 16, 16, 2)
+    for y in range(16):
+        for x in range(16):
+            d = density(x, y) * 0.6 + rng.random() * 0.4
+            if d < 0.3:
+                continue
+            t = 1.0 + 3.6 * tone(x, y) + (1.2 if (x + 2 * y) % 5 == 0 else 0) - (1.0 if (x * 3 + y) % 7 == 0 else 0)
+            put(img, x, y, MOONLEAF[max(0, min(5, int(t)))])
+    for _ in range(5):
+        put(img, rng.randrange(16), rng.randrange(16), MOONLEAF[6])
+    if bloom:
+        for cx, cy in ((3, 3), (11, 7), (6, 13)):
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                put(img, cx + dx, cy + dy, (255, 236, 190))
+            put(img, cx, cy, (255, 255, 250))
+            put(img, cx + 1, cy + 1, MOONLEAF[6])
+    return img
+
+
 def darker(c, k=1):
     """The colour k steps down its own palette (STONE or WARM), or itself if it is in neither."""
     for pal in (STONE, WARM, OCHRE):
@@ -784,6 +838,7 @@ TEXTURES = {
     "royal_leaded": royal_leaded,
     "arcane_ashlar": arcane_ashlar, "arcane_dressed": arcane_dressed, "arcane_silvered": lambda: arcane_dressed(True),
     "arcane_tile": lambda: slate(VIOLET, 65), "arcane_leaded": arcane_leaded, "arcane_crystal": arcane_crystal,
+    "moonwood": moonwood, "moonleaf": moonleaf, "moonleaf_bloom": lambda: moonleaf(True),
 }
 
 

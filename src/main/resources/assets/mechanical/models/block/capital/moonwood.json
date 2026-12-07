@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/moonwood",
+    "top": "mechanical:block/capital/moonwood",
+    "bottom": "mechanical:block/capital/moonwood"
+  }
+}

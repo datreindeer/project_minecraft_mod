@@ -29,6 +29,8 @@
     "mechanical:apricot_leaves",
     "mechanical:almond_leaves",
     "mechanical:pomegranate_leaves",
-    "mechanical:apple_leaves"
+    "mechanical:apple_leaves",
+    "mechanical:moonleaf",
+    "mechanical:moonleaf_bloom"
   ]
 }
