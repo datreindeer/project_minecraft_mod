@@ -172,6 +172,7 @@ final class CapitalGround {
         CapitalHarbour.HARBOUR.shape(level, c, centre, base);
         CapitalParade.shape(level, c, centre, base);
         CapitalStreetLife.LIFE.shape(level, c, centre, base);
+        CapitalGroves.shape(level, c, centre, base);
     }
 
     private static final Block[] FLOWERS = {Blocks.POPPY, Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.AZURE_BLUET,

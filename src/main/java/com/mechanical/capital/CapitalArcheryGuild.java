@@ -184,6 +184,16 @@ final class CapitalArcheryGuild {
         c.set(EAST_X + WING_W - 2, y, wz, fx("quiver_stand", Direction.NORTH, 0));
         c.set(EAST_X + 8, y, wz, fx("string_jig", Direction.NORTH, 0));
         who(EAST_X + 5, y, wz - 1, Direction.SOUTH, ArcherKind.FLETCHER);
+        // a ladder on a post to each wing's loft, a hatch in its floor; stores up there
+        for (int[] l : new int[][] {{WEST_X + 1, wz, 1}, {EAST_X + WING_W - 2, wz - 2, -1}}) {
+            Direction out = l[2] > 0 ? Direction.EAST : Direction.WEST;
+            for (int yy = y; yy <= y + 4; yy++) {
+                c.set(l[0], yy, l[1], log(Direction.Axis.Y));
+                c.set(l[0] + l[2], yy, l[1], Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, out));
+            }
+            c.set(l[0] + l[2] * 3, y + 5, l[1], fx("straw_bale", Direction.NORTH, 0));
+            c.set(l[0] + l[2] * 4, y + 5, l[1], fx("arrow_barrel", Direction.NORTH, 0));
+        }
         // the falconer's yard east of the fletcher's, the hunters' frames west of the bowyer's
         for (int i = 0; i < 3; i++) stand(X1 + 3, Z0 + 2 + i * 3, fx("falcon_perch", Direction.WEST, 0));
         for (int i = 0; i < 2; i++) {
@@ -214,11 +224,12 @@ final class CapitalArcheryGuild {
                 if (x >= x0 && x <= x1 && z >= LINE - 1 && z <= LINE + 3) {
                     for (int yy = top(x, z) + 1; yy <= y; yy++) c.set(x, yy, z, Blocks.DIRT.defaultBlockState()); // a floor level under the roof
                     c.set(x, y, z, trodden);
-                    for (int yy = y + 1; yy <= y + 4; yy++) c.set(x, yy, z, post && yy < y + 4 ? log(Direction.Axis.Y) : AIR);
-                    if (z == LINE - 1 || z == LINE + 3) c.set(x, y + 4, z, log(Direction.Axis.X));
-                    else if ((x - x0) % LANE_STEP == 0) c.set(x, y + 4, z, log(Direction.Axis.Z)); // a tie from post to post
+                    for (int yy = y + 1; yy <= y + 3; yy++) c.set(x, yy, z, post && yy < y + 3 ? log(Direction.Axis.Y) : AIR);
+                    if (z == LINE - 1 || z == LINE + 3) c.set(x, y + 3, z, log(Direction.Axis.X));
+                    else if ((x - x0) % LANE_STEP == 0) c.set(x, y + 3, z, log(Direction.Axis.Z)); // a tie from post to post
                 }
-                c.set(x, y + 5, z, z >= LINE + 1 ? hi : lo);
+                c.set(x, y + 4, z, z >= LINE + 1 ? hi : lo); // low: the lodge's front shows over it from the range
+                c.set(x, y + 5, z, AIR);
             }
         for (int i = 0; i < LANES; i++) {
             int x = LANE0 + i * LANE_STEP;
@@ -242,6 +253,13 @@ final class CapitalArcheryGuild {
      * a low butt; pennoned posts every ten blocks down both edges, whatever grew in the lane cut.
      */
     private void lanes() {
+        // the range master's trail from the line up the bank to the tower, between the two middle lanes
+        for (int z = TOWER_Z + 3; z < LINE - 2; z++)
+            for (int x = TOWER_X; x <= TOWER_X + 1; x++) {
+                if (x > TOWER_X && CapitalCastle.noise(x, z, 3, 84) > 0.7) continue; // two wide, ragged on one side
+                c.set(x, top(x, z), z, (CapitalCastle.noise(x, z, 2, 83) > 0.5 ? com.mechanical.EarthBlocks.TRODDEN_EARTH.get() : Blocks.COARSE_DIRT).defaultBlockState());
+                clear(x, z);
+            }
         for (int i = 0; i < LANES; i++) {
             int x = LANE0 + i * LANE_STEP, tz = LINE - 12;
             while (tz > -36 && CapitalPlan.PLAN.level(x, tz - 4) == 0 && !CapitalRelief.RELIEF_MAP.onBank(x, tz - 4)) tz--; // up to four short of the bank

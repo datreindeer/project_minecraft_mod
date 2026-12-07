@@ -79,11 +79,16 @@ final class CapitalParade {
      * broken; each tree its own by its seed.
      */
     static void tree(Put put, int x, int y, int z, long seed) {
+        tree(put, x, y, z, seed, true);
+    }
+
+    /** The same tree; without its bed it stands straight in the turf, y its ground block (CapitalGroves). */
+    static void tree(Put put, int x, int y, int z, long seed, boolean bed) {
         java.util.Random r = new java.util.Random(seed);
         BlockState kerb = s(CapitalBlocks.NOBLE_DRESSED.get()), cap = s(CapitalBlocks.NOBLE_DRESSED_SLAB.get());
         Block[] soil = {Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.ROOTED_DIRT, Blocks.MOSS_BLOCK};
         Block[] plants = {Blocks.ALLIUM, Blocks.AZURE_BLUET, Blocks.LILY_OF_THE_VALLEY, Blocks.OXEYE_DAISY, Blocks.FERN, Blocks.SHORT_GRASS, Blocks.BLUE_ORCHID};
-        for (int dx = -2; dx <= 2; dx++)
+        for (int dx = -2; bed && dx <= 2; dx++)
             for (int dz = -2; dz <= 2; dz++) {
                 boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
                 if (edge) {
