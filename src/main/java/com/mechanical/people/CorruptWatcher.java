@@ -473,6 +473,18 @@ public class CorruptWatcher extends StoneWatcher {
         return false;
     }
 
+    @Override
+    protected String idleVoice() {
+        BlockPos anchor = post();
+        if (anchor == null || stable(level(), anchor)) return "watcher";
+        return leader() ? "warden" : "watcher_strain";
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 600; // a whole ring of them
+    }
+
     private void say(Player player, String key) {
         player.sendSystemMessage(Component.translatable("chat.mechanical.tribesperson.says", getDisplayName(), Component.translatable(key)));
         // shouted aloud from where it stands (scripts/gen_voices.py)

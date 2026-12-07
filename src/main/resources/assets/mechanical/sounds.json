@@ -4104,5 +4104,38 @@
       "mechanical:voice/wizard/idle_4",
       "mechanical:voice/wizard/idle_5"
     ]
+  },
+  "watcher.idle": {
+    "subtitle": "subtitles.mechanical.watcher.idle",
+    "sounds": [
+      "mechanical:voice/watcher_idle/0",
+      "mechanical:voice/watcher_idle/1",
+      "mechanical:voice/watcher_idle/2",
+      "mechanical:voice/watcher_idle/3",
+      "mechanical:voice/watcher_idle/4",
+      "mechanical:voice/watcher_idle/5"
+    ]
+  },
+  "watcher_strain.idle": {
+    "subtitle": "subtitles.mechanical.watcher_strain.idle",
+    "sounds": [
+      "mechanical:voice/watcher_strain_idle/0",
+      "mechanical:voice/watcher_strain_idle/1",
+      "mechanical:voice/watcher_strain_idle/2",
+      "mechanical:voice/watcher_strain_idle/3",
+      "mechanical:voice/watcher_strain_idle/4",
+      "mechanical:voice/watcher_strain_idle/5"
+    ]
+  },
+  "warden.idle": {
+    "subtitle": "subtitles.mechanical.warden.idle",
+    "sounds": [
+      "mechanical:voice/warden_idle/0",
+      "mechanical:voice/warden_idle/1",
+      "mechanical:voice/warden_idle/2",
+      "mechanical:voice/warden_idle/3",
+      "mechanical:voice/warden_idle/4",
+      "mechanical:voice/warden_idle/5"
+    ]
   }
 }

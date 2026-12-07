@@ -170,4 +170,17 @@ for i, text in enumerate(WIZARD_IDLE):
     speak(text, A / "sounds/voice/wizard" / f"idle_{i}.ogg", WIZARD)
 sounds["wizard.idle"] = {"subtitle": "subtitles.mechanical.wizard.idle",
                          "sounds": [f"mechanical:voice/wizard/idle_{i}" for i in range(len(WIZARD_IDLE))]}
+# the Watch when nobody speaks to it: at its post, straining in the ring round a corrupt waystone, and the Warden
+STRAIN_SETTINGS = {"stability": 0.3, "similarity_boost": 0.75, "style": 0.55, "speed": 0.8}
+for name, lines, who in (
+        ("watcher", ["Hmmm...", "Stone remembers.", "The watch holds.", "I see you.", "So long... so long.", "The road remains."],
+         (BRIAN, STONE_SETTINGS, WATCHER)),
+        ("watcher_strain", ["Hhhnngh...", "Hold...", "Hold it!", "Nnngh... not yet!", "It pushes back...", "Aahh... hold fast!"],
+         (BRIAN, STRAIN_SETTINGS, WATCHER)),
+        ("warden", ["Hold fast.", "It still hungers...", "Not while I stand.", "The stone strains.", "Steady, all of you.", "Hmmm..."],
+         (BRIAN, STONE_SETTINGS, WARDEN))):
+    for i, text in enumerate(lines):
+        speak(text, A / "sounds/voice" / f"{name}_idle" / f"{i}.ogg", who)
+    sounds[f"{name}.idle"] = {"subtitle": f"subtitles.mechanical.{name}.idle",
+                              "sounds": [f"mechanical:voice/{name}_idle/{i}" for i in range(len(lines))]}
 (A / "sounds.json").write_text(json.dumps(sounds, indent=2) + "\n", encoding="utf-8")
