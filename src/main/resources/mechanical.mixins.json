@@ -33,6 +33,7 @@
     "defaultRequire": 1
   },
   "mixins": [
+    "StrongholdRingsMixin",
     "StructureDepthMixin",
     "StructureCapitalMixin",
     "DecorationCapitalMixin",
