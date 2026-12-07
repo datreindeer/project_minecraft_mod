@@ -102,6 +102,11 @@ public final class CapitalWall {
     /** Ashlar laid below {@code moss} (y relative to the origin) is the mossy kind, below {@code grime} the grimy kind. */
     int moss = Integer.MIN_VALUE, grime = Integer.MIN_VALUE;
 
+    /** The world's place of a position given to {@link #set}. */
+    BlockPos at(int x, int y, int z) {
+        return o.offset(x, y, z + zShift);
+    }
+
     void set(int x, int y, int z, BlockState s) {
         setIf(x, y, z, s, null);
     }

@@ -571,6 +571,17 @@ The first of the guilds' people; Melee and Archery later get theirs the same way
 - v0.365.0: Great Throne ombyggd till 7 bred, drygt 10 hög, 3 djup: tio modeller på tre block-id (`castle_great_throne`, `_mid`, `_top`), ankare 3 isär i x och y, nedersta raden ett block över golvet; ljusnivå 13. Sittplatsen är nedersta mittankarets cell. Källare (8 djupa) även under flyglarna, kapellet (kungarnas krypta, trappa från kapellets låga ände) och riddarnas matsal.
 - v0.367.0: gårdsset i `scripts/castle_furniture_yard.py`: `castle_rail` (ledat staket), `castle_rail_corner` (hörn, stängd/öppen grind, ändstolpe), `castle_mast` (fot, skaft, bandat skaft, topp), `castle_hay`, `castle_trough`, `castle_quintain`, `castle_weapon_stand`. `CapitalCastle.rails(...)` ritar en inhägnad med hörn och grind; används runt tornerbanan och hagen. Hängande lyktor är `castle_lantern`.
 
+### Slottets folk (v0.368.0)
+
+Slottets NPC:er sätts ut av rummen och gårdarna själva, inte av koordinattabeller: `CapitalCastleFolk.set(w, x, y, z, facing, who)` lägger en op i sinken som skapar NPC:n när blocken står. Alla har bara en post (ingen rutt); AI och pathing gås igenom separat.
+
+- Rum: `Room.people(theme)` i `CapitalCastleRooms` (körs efter möbleringen, `Room.folk` väljer närmaste fria golvruta). Kök: kockar, bagare, piga. Bankettsal: lakej, piga. Mäss: soldater. Bibliotek: bibliotekarie/lärd, skrivare. Rådssal: Steward (en), skrivare. Solar: Princess (en), piga. Kungliga gemak: Royal Guard, piga. Skattkammare: Royal Shield ×2, räknare. Vaktrum: Sergeant (en)/Spearman, Crossbowman. Kapell: präst, korist, syster. Stall: stallmästare, stalldrängar. Smedja: smeder. Fängelse: Warden (en), fångvaktare. Krypta: munk. Förråd, kammare och sovsalar får folk bara ibland.
+- Tronsalen (`throne()`): King och Queen framför tronen, General och Royal Champion nedanför podiet, tio royal guards längs gången, två pager, två lakejer vid dörren.
+- Gårdarna (`CapitalCastle.folk()`): vakter innanför yttre porten och vid inre portens trappa, Drill Sergeant, soldater, armborstskytt och Prince på tornerbanan, stalldräng, tvätterska, vattenbärare, smed, vedhuggare, trädgårdsmästare.
+- Murarna (`curtain()`): en vaktpost var fjärde 16-fack.
+- Totalt 162 (testet `capital_blocks` räknar dem, 60..220). `/capital rebuild` tar bort dem först (`CapitalCastleFolk.clear`, efter `origin`; postade vakter rensas redan av stadens kod).
+- De gamla gissade tabellerna (`CapitalCourtSpawns.SPOTS`, slottsposterna i `CapitalPatrols.POSTS`) används inte.
+
 ## Special places
 
 Folket på de särskilda platserna (feat/guards). En entitet, `capital_townsperson` (spawnägg: Capital Townsperson), med en `TownRole`.
