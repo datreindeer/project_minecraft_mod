@@ -32,6 +32,11 @@ public class LostWatcher extends StoneWatcher {
     }
 
     @Override
+    protected String idleVoice() {
+        return null; // it has given up: only the hum
+    }
+
+    @Override
     protected void customServerAiStep(ServerLevel level) {
         setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         // one spark, now and then: what is left of its magic

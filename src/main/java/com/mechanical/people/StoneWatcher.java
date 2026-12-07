@@ -346,12 +346,25 @@ public class StoneWatcher extends PathfinderMob implements TribeDialog.Talker {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.BEACON_AMBIENT;
+        String idle = idleVoice();
+        return idle == null ? SoundEvents.BEACON_AMBIENT
+                : SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath("mechanical", idle + ".idle"));
+    }
+
+    /** Whose mutterings these are (scripts/gen_voices.py), or null for only the hum. */
+    protected String idleVoice() {
+        return "watcher";
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (idleVoice() == null) super.playAmbientSound();
+        else playSound(getAmbientSound(), 1.0F, 1.0F); // recorded as it should sound, not pitched like the hum
     }
 
     @Override
     public int getAmbientSoundInterval() {
-        return 200;
+        return 400;
     }
 
     @Override
