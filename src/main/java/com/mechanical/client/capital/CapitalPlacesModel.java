@@ -21,7 +21,13 @@ public class CapitalPlacesModel extends CapitalWorkerModel {
     private final boolean child;
 
     public CapitalPlacesModel(ModelPart root, int role, int gender) {
-        super(root, role, gender, CapitalPlacesPoses.FRAMES, CapitalPlacesPoses.ROLES[role]);
+        this(root, role, gender, CapitalPlacesPoses.FRAMES, CapitalPlacesPoses.ROLES[role], CapitalPlacesPoses.ROLES[role].equals("urchin"));
+    }
+
+    /** For the citizens (CapitalCitizenClient): their own key frames, and whether this one is a child. */
+    CapitalPlacesModel(ModelPart root, int role, int gender, float[][][][][] frames, String name, boolean child) {
+        super(root, role, gender, frames, name);
+        this.child = child;
         bodyPart = root.getChild("body");
         headPart = bodyPart.getChild("head");
         skirtPart = bodyPart.hasChild("skirt") ? bodyPart.getChild("skirt") : null;
@@ -31,7 +37,6 @@ public class CapitalPlacesModel extends CapitalWorkerModel {
         legs[1] = root.getChild("left_leg");
         shins[0] = legs[0].getChild("right_shin");
         shins[1] = legs[1].getChild("left_shin");
-        child = CapitalPlacesPoses.ROLES[role].equals("urchin");
     }
 
     @Override

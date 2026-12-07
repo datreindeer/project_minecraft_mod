@@ -17,75 +17,95 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(82, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(50, 102).addBox(-1.0F, -10.0F, -3.0F, 2.0F, 2.0F, 1.0F)
-                .texOffs(0, 90).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 1.5F, 5.0F),
+                .texOffs(68, 125).addBox(-1.0F, -10.0F, -3.0F, 2.0F, 2.0F, 1.0F)
+                .texOffs(76, 101).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 1.5F, 5.0F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(28, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(76, 46).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(40, 81).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(60, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 32).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 32).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(32, 90).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(100, 71).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(0, 101).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(60, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 32).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 32).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(108, 101).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(24, 82).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 32).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(16, 81).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(22, 101).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(86, 92).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(106, 121).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(58, 121).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(20, 92).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(16, 92).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(96, 59).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(32, 109).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(46, 121).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(72, 109).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(70, 121).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(54, 116).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(74, 116).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(64, 116).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(42, 125).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(58, 92).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(12, 82).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 82).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(74, 82).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(74, 125).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(82, 116).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(36, 46).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(0, 59).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 32).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 32).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(114, 90).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 97).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(56, 102).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(110, 109).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(0, 116).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(96, 125).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(0, 46).addBox(-4.5F, -11.5F, -4.5F, 9.0F, 4.0F, 9.0F)
-                .texOffs(58, 97).addBox(-3.5F, -13.5F, -4.0F, 7.0F, 2.0F, 2.0F)
-                .texOffs(76, 97).addBox(-3.5F, -13.5F, 2.0F, 7.0F, 2.0F, 2.0F)
-                .texOffs(94, 97).addBox(-2.5F, -15.0F, -4.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(108, 97).addBox(-2.5F, -15.0F, 2.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(0, 102).addBox(-1.5F, -16.5F, -4.0F, 3.0F, 1.5F, 2.0F)
-                .texOffs(10, 102).addBox(-1.5F, -16.5F, 2.0F, 3.0F, 1.5F, 2.0F)
-                .texOffs(38, 102).addBox(-0.5F, -17.5F, -4.0F, 1.0F, 1.0F, 2.0F)
-                .texOffs(44, 102).addBox(-0.5F, -17.5F, 2.0F, 1.0F, 1.0F, 2.0F)
-                .texOffs(70, 90).addBox(-3.0F, -13.0F, -2.0F, 6.0F, 1.5F, 4.0F)
+                .texOffs(110, 116).addBox(-3.5F, -13.5F, -4.0F, 7.0F, 2.0F, 2.0F)
+                .texOffs(0, 121).addBox(-3.5F, -13.5F, 2.0F, 7.0F, 2.0F, 2.0F)
+                .texOffs(18, 121).addBox(-2.5F, -15.0F, -4.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(32, 121).addBox(-2.5F, -15.0F, 2.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(10, 125).addBox(-1.5F, -16.5F, -4.0F, 3.0F, 1.5F, 2.0F)
+                .texOffs(20, 125).addBox(-1.5F, -16.5F, 2.0F, 3.0F, 1.5F, 2.0F)
+                .texOffs(56, 125).addBox(-0.5F, -17.5F, -4.0F, 1.0F, 1.0F, 2.0F)
+                .texOffs(62, 125).addBox(-0.5F, -17.5F, 2.0F, 1.0F, 1.0F, 2.0F)
+                .texOffs(52, 109).addBox(-3.0F, -13.0F, -2.0F, 6.0F, 1.5F, 4.0F)
                 .texOffs(24, 59).addBox(-3.0F, -8.0F, 5.5F, 2.0F, 11.0F, 0.5F)
                 .texOffs(30, 59).addBox(1.0F, -8.0F, 5.5F, 2.0F, 11.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(112, 59).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(0, 71).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(0, 81).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(78, 81).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(0, 92).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(60, 101).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(102, 90).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(98, 109).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(96, 59).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(112, 59).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(110, 71).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(62, 81).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(104, 82).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(44, 101).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(90, 90).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(86, 109).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(68, 71).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(92, 71).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(84, 71).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(108, 71).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(36, 71).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(60, 71).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(52, 71).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(76, 71).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -98,26 +118,33 @@ final class CapitalClericGeometry {
                 .texOffs(36, 59).addBox(-5.0F, 0.0F, -3.0F, 10.0F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 97).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(34, 82).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(0, 109).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(82, 121).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(16, 109).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(94, 121).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(0, 71).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(110, 81).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(94, 81).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(48, 90).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(16, 71).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(24, 92).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(30, 116).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(0, 125).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(16, 116).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(116, 121).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(92, 116).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(4, 0).addBox(-5.5F, -0.5F, 0.0F, 11.0F, 19.0F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, -11.0F, 2.0F, 0.06F, 0.0F, 0.0F));
         PartDefinition tool_l_a0 = tool_l.addOrReplaceChild("tool_l_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-0.5F, -13.0F, -0.5F, 1.0F, 31.0F, 1.0F)
-                .texOffs(24, 102).addBox(-1.0F, -14.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(54, 97).addBox(-0.5F, -18.0F, -0.5F, 1.0F, 4.0F, 1.0F)
-                .texOffs(44, 97).addBox(-0.5F, -19.0F, -3.5F, 1.0F, 1.0F, 4.0F)
-                .texOffs(20, 102).addBox(-0.5F, -18.0F, -4.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(32, 102).addBox(-0.5F, -16.0F, -3.5F, 1.0F, 1.0F, 2.0F),
+                .texOffs(34, 125).addBox(-1.0F, -14.0F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(88, 116).addBox(-0.5F, -18.0F, -0.5F, 1.0F, 4.0F, 1.0F)
+                .texOffs(44, 116).addBox(-0.5F, -19.0F, -3.5F, 1.0F, 1.0F, 4.0F)
+                .texOffs(30, 125).addBox(-0.5F, -18.0F, -4.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(50, 125).addBox(-0.5F, -16.0F, -3.5F, 1.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 128, 160);
     }
 
     static LayerDefinition archbishopF() {
@@ -125,85 +152,105 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(80, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(36, 114).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(0, 118).addBox(-1.0F, -9.5F, -3.5F, 2.0F, 2.0F, 1.0F)
-                .texOffs(56, 100).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 1.5F, 5.0F),
+                .texOffs(72, 130).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(12, 139).addBox(-1.0F, -9.5F, -3.5F, 2.0F, 2.0F, 1.0F)
+                .texOffs(0, 117).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 1.5F, 5.0F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(26, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 58).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(64, 91).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(58, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 31).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 31).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(86, 100).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(66, 81).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(0, 109).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(58, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 31).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 31).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(30, 117).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(98, 81).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 31).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(40, 91).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(22, 109).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(94, 100).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(48, 135).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(0, 135).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(28, 100).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(24, 100).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(78, 70).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(78, 117).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(114, 130).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(0, 124).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(12, 135).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(102, 124).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(0, 130).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(112, 124).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(110, 135).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(66, 100).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(86, 81).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(74, 81).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(40, 91).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(18, 139).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(8, 130).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(60, 45).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 58).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 31).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 31).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(44, 108).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(82, 108).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(6, 118).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(38, 124).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(48, 124).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(40, 139).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(72, 58).addBox(-4.5F, -9.0F, -3.5F, 9.0F, 2.0F, 8.5F)
                 .texOffs(48, 45).addBox(-5.0F, -8.0F, 0.0F, 1.0F, 8.0F, 5.0F)
                 .texOffs(36, 45).addBox(4.0F, -8.0F, 0.0F, 1.0F, 8.0F, 5.0F)
                 .texOffs(56, 70).addBox(-4.5F, -8.5F, 4.0F, 9.0F, 9.0F, 1.5F)
                 .texOffs(0, 45).addBox(-4.5F, -11.5F, -4.5F, 9.0F, 4.0F, 9.0F)
-                .texOffs(0, 114).addBox(-3.5F, -13.5F, -4.0F, 7.0F, 2.0F, 2.0F)
-                .texOffs(18, 114).addBox(-3.5F, -13.5F, 2.0F, 7.0F, 2.0F, 2.0F)
-                .texOffs(50, 114).addBox(-2.5F, -15.0F, -4.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(64, 114).addBox(-2.5F, -15.0F, 2.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(78, 114).addBox(-1.5F, -16.5F, -4.0F, 3.0F, 1.5F, 2.0F)
-                .texOffs(88, 114).addBox(-1.5F, -16.5F, 2.0F, 3.0F, 1.5F, 2.0F)
-                .texOffs(116, 114).addBox(-0.5F, -17.5F, -4.0F, 1.0F, 1.0F, 2.0F)
-                .texOffs(122, 114).addBox(-0.5F, -17.5F, 2.0F, 1.0F, 1.0F, 2.0F)
-                .texOffs(0, 108).addBox(-3.0F, -13.0F, -2.0F, 6.0F, 1.5F, 4.0F)
+                .texOffs(36, 130).addBox(-3.5F, -13.5F, -4.0F, 7.0F, 2.0F, 2.0F)
+                .texOffs(54, 130).addBox(-3.5F, -13.5F, 2.0F, 7.0F, 2.0F, 2.0F)
+                .texOffs(86, 130).addBox(-2.5F, -15.0F, -4.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(100, 130).addBox(-2.5F, -15.0F, 2.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(78, 135).addBox(-1.5F, -16.5F, -4.0F, 3.0F, 1.5F, 2.0F)
+                .texOffs(88, 135).addBox(-1.5F, -16.5F, 2.0F, 3.0F, 1.5F, 2.0F)
+                .texOffs(0, 139).addBox(-0.5F, -17.5F, -4.0F, 1.0F, 1.0F, 2.0F)
+                .texOffs(6, 139).addBox(-0.5F, -17.5F, 2.0F, 1.0F, 1.0F, 2.0F)
+                .texOffs(98, 117).addBox(-3.0F, -13.0F, -2.0F, 6.0F, 1.5F, 4.0F)
                 .texOffs(60, 58).addBox(-3.0F, -8.0F, 5.5F, 2.0F, 11.0F, 0.5F)
                 .texOffs(66, 58).addBox(1.0F, -8.0F, 5.5F, 2.0F, 11.0F, 0.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(94, 70).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(110, 70).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(44, 100).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(102, 91).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(88, 109).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(60, 109).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(32, 108).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(26, 124).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(78, 70).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(94, 70).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(32, 100).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(86, 91).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(76, 109).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(44, 109).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(20, 108).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(14, 124).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(0, 91).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(112, 91).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(28, 91).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(12, 100).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(102, 81).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(96, 91).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(16, 91).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(0, 100).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(76, 81).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(70, 91).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(0, 70).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -212,29 +259,36 @@ final class CapitalClericGeometry {
                 .texOffs(30, 70).addBox(-4.0F, -0.5F, -2.5F, 8.0F, 6.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(36, 81).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 4.0F, 6.0F),
+                .texOffs(44, 81).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(54, 108).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(0, 91).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(46, 117).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(24, 135).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(62, 117).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(36, 135).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(0, 81).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(16, 100).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(0, 100).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(102, 100).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(0, 81).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(32, 100).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(78, 124).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(68, 135).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(64, 124).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(58, 135).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(18, 130).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(4, 0).addBox(-5.0F, -0.5F, 0.0F, 10.0F, 18.0F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, -10.5F, 2.0F, 0.06F, 0.0F, 0.0F));
         PartDefinition tool_l_a0 = tool_l.addOrReplaceChild("tool_l_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-0.5F, -13.0F, -0.5F, 1.0F, 30.0F, 1.0F)
-                .texOffs(102, 114).addBox(-1.0F, -14.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(108, 108).addBox(-0.5F, -18.0F, -0.5F, 1.0F, 4.0F, 1.0F)
-                .texOffs(98, 108).addBox(-0.5F, -19.0F, -3.5F, 1.0F, 1.0F, 4.0F)
-                .texOffs(98, 114).addBox(-0.5F, -18.0F, -4.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(110, 114).addBox(-0.5F, -16.0F, -3.5F, 1.0F, 1.0F, 2.0F),
+                .texOffs(102, 135).addBox(-1.0F, -14.0F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(14, 130).addBox(-0.5F, -18.0F, -0.5F, 1.0F, 4.0F, 1.0F)
+                .texOffs(92, 124).addBox(-0.5F, -19.0F, -3.5F, 1.0F, 1.0F, 4.0F)
+                .texOffs(98, 135).addBox(-0.5F, -18.0F, -4.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(118, 135).addBox(-0.5F, -16.0F, -3.5F, 1.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 128, 160);
     }
 
     static LayerDefinition priestM() {
@@ -246,57 +300,77 @@ final class CapitalClericGeometry {
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(56, 63).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 79).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(64, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 82).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(92, 90).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(12, 63).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 16).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(32, 63).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 82).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 82).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(12, 109).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(92, 104).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(66, 73).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(62, 73).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(60, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(34, 97).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(80, 104).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(54, 97).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(104, 104).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(28, 104).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(48, 104).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(38, 104).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(66, 109).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 82).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(0, 63).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(108, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 73).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(100, 109).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(56, 104).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 30).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(76, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(80, 79).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(0, 86).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(66, 86).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(92, 97).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(102, 97).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(0, 113).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(76, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(92, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(16, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(104, 72).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(46, 73).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(76, 90).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(68, 79).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(80, 97).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(60, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(76, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(0, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(88, 72).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(30, 73).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(60, 90).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(56, 79).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(68, 97).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(32, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(76, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(48, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(92, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(44, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(16, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(60, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -309,32 +383,39 @@ final class CapitalClericGeometry {
                 .texOffs(0, 42).addBox(-4.75F, 0.0F, -3.0F, 9.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(90, 79).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(62, 63).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(108, 90).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(116, 104).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(0, 97).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(0, 109).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(92, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(94, 63).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(78, 63).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(34, 79).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(0, 53).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(70, 73).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(14, 104).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(32, 109).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(0, 104).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(22, 109).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(62, 104).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
-                .texOffs(0, 72).addBox(-4.0F, -1.0F, -13.0F, 8.0F, 1.0F, 6.0F)
+                .texOffs(100, 82).addBox(-4.0F, -1.0F, -13.0F, 8.0F, 1.0F, 6.0F)
                 .texOffs(54, 0).addBox(-1.5F, -14.0F, -11.5F, 3.0F, 13.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition lec_top = site_a0.addOrReplaceChild("lec_top", CubeListBuilder.create()
-                .texOffs(74, 53).addBox(-6.0F, -1.0F, -4.0F, 12.0F, 1.0F, 8.0F)
-                .texOffs(40, 86).addBox(-6.0F, -2.0F, 3.0F, 12.0F, 1.0F, 1.0F)
-                .texOffs(28, 72).addBox(-5.0F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
-                .texOffs(50, 72).addBox(0.5F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
-                .texOffs(16, 79).addBox(-0.5F, -2.0F, -3.0F, 1.0F, 0.5F, 6.0F),
+                .texOffs(22, 63).addBox(-6.0F, -1.0F, -4.0F, 12.0F, 1.0F, 8.0F)
+                .texOffs(74, 109).addBox(-6.0F, -2.0F, 3.0F, 12.0F, 1.0F, 1.0F)
+                .texOffs(0, 90).addBox(-5.0F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
+                .texOffs(22, 90).addBox(0.5F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
+                .texOffs(16, 97).addBox(-0.5F, -2.0F, -3.0F, 1.0F, 0.5F, 6.0F),
                 PartPose.offsetAndRotation(0.0F, -15.0F, -10.0F, 0.5F, 0.0F, 0.0F));
         PartDefinition tool_r_a2 = tool_r.addOrReplaceChild("tool_r_a2", CubeListBuilder.create()
-                .texOffs(32, 86).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(30, 79).addBox(-0.5F, 0.5F, -0.5F, 1.0F, 6.0F, 1.0F)
-                .texOffs(16, 86).addBox(-1.0F, 6.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(72, 72).addBox(-2.0F, 7.0F, -2.0F, 4.0F, 2.5F, 4.0F)
-                .texOffs(78, 86).addBox(-1.0F, 6.5F, 1.0F, 1.0F, 0.5F, 1.0F)
-                .texOffs(24, 86).addBox(-1.0F, 9.5F, -1.0F, 2.0F, 0.5F, 2.0F),
+                .texOffs(58, 109).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(30, 97).addBox(-0.5F, 0.5F, -0.5F, 1.0F, 6.0F, 1.0F)
+                .texOffs(42, 109).addBox(-1.0F, 6.0F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(44, 90).addBox(-2.0F, 7.0F, -2.0F, 4.0F, 2.5F, 4.0F)
+                .texOffs(12, 113).addBox(-1.0F, 6.5F, 1.0F, 1.0F, 0.5F, 1.0F)
+                .texOffs(50, 109).addBox(-1.0F, 9.5F, -1.0F, 2.0F, 0.5F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -344,71 +425,91 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(66, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(44, 87).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F),
+                .texOffs(42, 110).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(80, 63).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(32, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(30, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(90, 81).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(48, 97).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(98, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(88, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(56, 63).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(0, 89).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(62, 81).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(116, 110).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(68, 110).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(108, 72).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(104, 72).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(26, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(0, 104).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(56, 110).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(20, 104).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(80, 110).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(112, 104).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(10, 110).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(0, 110).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(44, 115).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(34, 81).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(86, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(74, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(80, 63).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(78, 115).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(18, 110).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(112, 80).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(108, 87).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(58, 104).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(68, 104).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(100, 115).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(60, 30).addBox(-4.5F, -9.0F, -3.5F, 9.0F, 2.0F, 8.5F)
-                .texOffs(70, 42).addBox(-5.0F, -8.0F, 0.0F, 1.0F, 6.0F, 5.0F)
-                .texOffs(58, 42).addBox(4.0F, -8.0F, 0.0F, 1.0F, 6.0F, 5.0F)
-                .texOffs(106, 53).addBox(-4.5F, -8.5F, 4.0F, 9.0F, 7.0F, 1.5F),
+                .texOffs(86, 42).addBox(-5.0F, -8.0F, 0.0F, 1.0F, 6.0F, 5.0F)
+                .texOffs(74, 42).addBox(4.0F, -8.0F, 0.0F, 1.0F, 6.0F, 5.0F)
+                .texOffs(26, 72).addBox(-4.5F, -8.5F, 4.0F, 9.0F, 7.0F, 1.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(42, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(58, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(28, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(16, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(34, 89).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(32, 97).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(100, 80).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(46, 104).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(26, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(42, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(16, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(0, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(22, 89).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(16, 97).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(88, 80).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(34, 104).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(16, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(64, 72).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(44, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(92, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(0, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(48, 72).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(32, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(80, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(80, 53).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(0, 72).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(96, 30).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -417,35 +518,42 @@ final class CapitalClericGeometry {
                 .texOffs(0, 42).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 6.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
+                .texOffs(44, 53).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 87).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(40, 63).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(64, 97).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(92, 110).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(80, 97).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(104, 110).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(82, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(0, 72).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(102, 63).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(66, 80).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(0, 53).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(0, 81).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(98, 104).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(10, 115).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(84, 104).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(0, 115).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(24, 110).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
-                .texOffs(40, 72).addBox(-4.0F, -1.0F, -13.0F, 8.0F, 1.0F, 6.0F)
+                .texOffs(46, 89).addBox(-4.0F, -1.0F, -13.0F, 8.0F, 1.0F, 6.0F)
                 .texOffs(54, 0).addBox(-1.5F, -14.0F, -11.5F, 3.0F, 13.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition lec_top = site_a0.addOrReplaceChild("lec_top", CubeListBuilder.create()
-                .texOffs(40, 53).addBox(-6.0F, -1.0F, -4.0F, 12.0F, 1.0F, 8.0F)
-                .texOffs(82, 87).addBox(-6.0F, -2.0F, 3.0F, 12.0F, 1.0F, 1.0F)
-                .texOffs(68, 72).addBox(-5.0F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
-                .texOffs(90, 72).addBox(0.5F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
-                .texOffs(48, 80).addBox(-0.5F, -2.0F, -3.0F, 1.0F, 0.5F, 6.0F),
+                .texOffs(0, 63).addBox(-6.0F, -1.0F, -4.0F, 12.0F, 1.0F, 8.0F)
+                .texOffs(52, 115).addBox(-6.0F, -2.0F, 3.0F, 12.0F, 1.0F, 1.0F)
+                .texOffs(74, 89).addBox(-5.0F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
+                .texOffs(96, 89).addBox(0.5F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
+                .texOffs(96, 97).addBox(-0.5F, -2.0F, -3.0F, 1.0F, 0.5F, 6.0F),
                 PartPose.offsetAndRotation(0.0F, -15.0F, -10.0F, 0.5F, 0.0F, 0.0F));
         PartDefinition tool_r_a2 = tool_r.addOrReplaceChild("tool_r_a2", CubeListBuilder.create()
-                .texOffs(74, 87).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(62, 80).addBox(-0.5F, 0.5F, -0.5F, 1.0F, 6.0F, 1.0F)
-                .texOffs(58, 87).addBox(-1.0F, 6.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(112, 72).addBox(-2.0F, 7.0F, -2.0F, 4.0F, 2.5F, 4.0F)
-                .texOffs(120, 87).addBox(-1.0F, 6.5F, 1.0F, 1.0F, 0.5F, 1.0F)
-                .texOffs(66, 87).addBox(-1.0F, 9.5F, -1.0F, 2.0F, 0.5F, 2.0F),
+                .texOffs(36, 115).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(110, 97).addBox(-0.5F, 0.5F, -0.5F, 1.0F, 6.0F, 1.0F)
+                .texOffs(20, 115).addBox(-1.0F, 6.0F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(0, 97).addBox(-2.0F, 7.0F, -2.0F, 4.0F, 2.5F, 4.0F)
+                .texOffs(112, 115).addBox(-1.0F, 6.5F, 1.0F, 1.0F, 0.5F, 1.0F)
+                .texOffs(28, 115).addBox(-1.0F, 9.5F, -1.0F, 2.0F, 0.5F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -455,63 +563,83 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(66, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(32, 63).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 2.5F, 5.0F)
-                .texOffs(16, 80).addBox(-3.0F, -11.0F, 2.0F, 6.0F, 5.0F, 2.0F),
+                .texOffs(0, 82).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 2.5F, 5.0F)
+                .texOffs(16, 98).addBox(-3.0F, -11.0F, 2.0F, 6.0F, 5.0F, 2.0F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(88, 63).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(64, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(88, 82).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(0, 98).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(12, 63).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 16).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(64, 63).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(0, 90).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(60, 82).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(60, 111).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(12, 111).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(66, 73).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(62, 73).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(60, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(78, 98).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(0, 111).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(98, 98).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(24, 111).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(70, 105).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(90, 105).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(80, 105).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(90, 111).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(32, 82).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(0, 63).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(108, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 73).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(0, 115).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(98, 105).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 30).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(76, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(92, 80).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(70, 87).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(12, 105).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(26, 105).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(22, 115).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(76, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(92, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(16, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(0, 72).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(46, 73).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(38, 90).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(80, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(0, 105).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(60, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(76, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(0, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(110, 63).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(30, 73).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(22, 90).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(68, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(112, 98).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(32, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(76, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(48, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(92, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(44, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(16, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(60, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -519,30 +647,37 @@ final class CapitalClericGeometry {
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition robe = body.addOrReplaceChild("robe", CubeListBuilder.create()
                 .texOffs(32, 42).addBox(-4.5F, -0.5F, -2.5F, 9.0F, 6.0F, 5.0F)
-                .texOffs(102, 80).addBox(1.0F, 0.5F, -3.0F, 1.0F, 5.0F, 0.5F),
+                .texOffs(22, 105).addBox(1.0F, 0.5F, -3.0F, 1.0F, 5.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
                 .texOffs(0, 42).addBox(-5.0F, 0.0F, -3.0F, 10.0F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 87).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(62, 63).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(32, 98).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(36, 111).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(48, 98).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(48, 111).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(92, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(32, 72).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(16, 72).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(46, 80).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(0, 53).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(70, 73).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(56, 105).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(80, 111).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(42, 105).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(70, 111).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(104, 105).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition site_a1 = site.addOrReplaceChild("site_a1", CubeListBuilder.create()
-                .texOffs(48, 72).addBox(-4.0F, -1.0F, -13.0F, 8.0F, 1.0F, 6.0F)
+                .texOffs(54, 90).addBox(-4.0F, -1.0F, -13.0F, 8.0F, 1.0F, 6.0F)
                 .texOffs(54, 0).addBox(-1.5F, -14.0F, -11.5F, 3.0F, 13.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition lec_top = site_a1.addOrReplaceChild("lec_top", CubeListBuilder.create()
-                .texOffs(74, 53).addBox(-6.0F, -1.0F, -4.0F, 12.0F, 1.0F, 8.0F)
-                .texOffs(44, 87).addBox(-6.0F, -2.0F, 3.0F, 12.0F, 1.0F, 1.0F)
-                .texOffs(76, 72).addBox(-5.0F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
-                .texOffs(98, 72).addBox(0.5F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
-                .texOffs(32, 80).addBox(-0.5F, -2.0F, -3.0F, 1.0F, 0.5F, 6.0F),
+                .texOffs(22, 63).addBox(-6.0F, -1.0F, -4.0F, 12.0F, 1.0F, 8.0F)
+                .texOffs(98, 111).addBox(-6.0F, -2.0F, 3.0F, 12.0F, 1.0F, 1.0F)
+                .texOffs(82, 90).addBox(-5.0F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
+                .texOffs(104, 90).addBox(0.5F, -2.0F, -3.0F, 4.5F, 1.0F, 6.0F)
+                .texOffs(64, 98).addBox(-0.5F, -2.0F, -3.0F, 1.0F, 0.5F, 6.0F),
                 PartPose.offsetAndRotation(0.0F, -15.0F, -10.0F, 0.5F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -552,76 +687,96 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(78, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(54, 87).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(86, 72).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 2.0F, 5.0F),
+                .texOffs(96, 103).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(30, 90).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 2.0F, 5.0F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(64, 63).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(112, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(98, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(66, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(0, 82).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(112, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(98, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(60, 90).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(114, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 16).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(40, 63).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(22, 82).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(94, 73).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(48, 108).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(0, 108).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(28, 73).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(24, 73).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(92, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(24, 97).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(110, 103).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(80, 97).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(12, 108).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(44, 103).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(64, 103).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(54, 103).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(98, 108).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(66, 73).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(102, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(90, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(40, 64).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(106, 108).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(72, 103).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 30).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(76, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(80, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(62, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(0, 87).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(38, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(88, 87).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(118, 97).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(0, 103).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(0, 112).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(0, 42).addBox(-4.5F, -9.0F, -3.5F, 9.0F, 2.0F, 8.5F)
                 .texOffs(66, 0).addBox(-5.0F, -8.0F, 0.0F, 1.0F, 11.0F, 5.0F)
                 .texOffs(54, 0).addBox(4.0F, -8.0F, 0.0F, 1.0F, 11.0F, 5.0F)
                 .texOffs(40, 16).addBox(-4.5F, -8.5F, 4.0F, 9.0F, 12.0F, 1.5F)
-                .texOffs(68, 87).addBox(-4.5F, -8.5F, -4.5F, 9.0F, 1.5F, 1.0F)
+                .texOffs(78, 108).addBox(-4.5F, -8.5F, -4.5F, 9.0F, 1.5F, 1.0F)
                 .texOffs(112, 30).addBox(-4.5F, -7.0F, -4.5F, 1.0F, 7.0F, 4.5F)
                 .texOffs(100, 30).addBox(3.5F, -7.0F, -4.5F, 1.0F, 7.0F, 4.5F)
-                .texOffs(16, 80).addBox(-3.5F, -0.5F, -4.5F, 7.0F, 1.0F, 4.5F),
+                .texOffs(0, 97).addBox(-3.5F, -0.5F, -4.5F, 7.0F, 1.0F, 4.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(108, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(0, 53).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(44, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(102, 63).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(88, 82).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(60, 82).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(110, 80).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(106, 97).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(92, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(108, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(32, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(86, 63).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(76, 82).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(44, 82).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(98, 80).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(94, 97).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(0, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(112, 64).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(28, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(12, 73).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(102, 53).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(96, 64).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(16, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(0, 73).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(76, 53).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(70, 64).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(36, 42).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -630,23 +785,30 @@ final class CapitalClericGeometry {
                 .texOffs(66, 42).addBox(-4.0F, -0.5F, -2.5F, 8.0F, 6.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(36, 53).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 4.0F, 6.0F),
+                .texOffs(60, 53).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(10, 87).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(0, 64).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(76, 90).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(24, 108).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(92, 90).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(36, 108).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(16, 72).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(0, 72).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(40, 80).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(16, 53).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(32, 73).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(30, 103).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(68, 108).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(16, 103).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(58, 108).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(78, 103).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition aux_a1 = aux.addOrReplaceChild("aux_a1", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition hymn_read = aux_a1.addOrReplaceChild("hymn_read", CubeListBuilder.create()
-                .texOffs(56, 72).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
-                .texOffs(62, 80).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
-                .texOffs(80, 80).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
+                .texOffs(0, 90).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
+                .texOffs(44, 97).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
+                .texOffs(62, 97).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
                 PartPose.offsetAndRotation(0.0F, -1.0F, -4.0F, 0.75F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -660,57 +822,77 @@ final class CapitalClericGeometry {
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(82, 53).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(78, 63).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(16, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 72).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(62, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(56, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(78, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(58, 53).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 72).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 72).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(12, 98).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(92, 93).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(66, 63).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(62, 63).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(0, 87).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(80, 93).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(56, 87).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(104, 93).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(28, 93).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(48, 93).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(38, 93).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(42, 98).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 72).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(44, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(32, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 63).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(58, 98).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(56, 93).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(60, 71).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(98, 71).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(0, 77).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(94, 87).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(104, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(80, 98).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(32, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(42, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(62, 63).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(46, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(46, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(48, 71).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(82, 87).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(16, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(26, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(46, 63).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(30, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(30, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(36, 71).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(70, 87).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(100, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(0, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(16, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(68, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(92, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(84, 42).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(108, 42).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -723,23 +905,30 @@ final class CapitalClericGeometry {
                 .texOffs(60, 30).addBox(-4.75F, 0.0F, -3.0F, 9.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(70, 71).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(66, 53).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(78, 80).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(116, 93).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(94, 80).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(0, 98).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(32, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(0, 63).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(104, 53).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(94, 63).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(48, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(70, 63).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(14, 93).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(32, 98).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(0, 93).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(22, 98).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(62, 93).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition aux_a0 = aux.addOrReplaceChild("aux_a0", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition hymn_sing = aux_a0.addOrReplaceChild("hymn_sing", CubeListBuilder.create()
-                .texOffs(16, 63).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
-                .texOffs(0, 71).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
-                .texOffs(18, 71).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
+                .texOffs(0, 80).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
+                .texOffs(20, 87).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
+                .texOffs(38, 87).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
                 PartPose.offsetAndRotation(0.0F, -1.0F, -4.0F, 0.75F, 0.0F, 0.0F));
         PartDefinition mouth = head.addOrReplaceChild("mouth", CubeListBuilder.create()
-                .texOffs(114, 71).addBox(-1.5F, -2.5F, -4.5F, 3.0F, 2.0F, 0.5F),
+                .texOffs(50, 98).addBox(-1.5F, -2.5F, -4.5F, 3.0F, 2.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -749,67 +938,87 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(44, 77).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F),
+                .texOffs(80, 93).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(106, 53).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 70).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(98, 42).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 72).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(62, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(24, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(76, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(82, 53).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 72).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 72).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(36, 98).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(106, 93).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(86, 63).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(82, 63).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(0, 87).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(94, 93).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(56, 87).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(0, 98).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(28, 93).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(48, 93).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(38, 93).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(66, 98).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 72).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(12, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(74, 53).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(82, 98).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(56, 93).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(98, 70).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 77).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(66, 77).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(94, 87).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(104, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(104, 98).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(32, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(44, 62).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(102, 62).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(112, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(46, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(86, 70).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(82, 87).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(16, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(32, 62).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(86, 62).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(100, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(30, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(74, 70).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(70, 87).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(42, 53).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(42, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(70, 53).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(70, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(26, 53).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(26, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(58, 53).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(58, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(0, 63).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(60, 30).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -818,26 +1027,33 @@ final class CapitalClericGeometry {
                 .texOffs(90, 30).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 6.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(68, 42).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
+                .texOffs(92, 42).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 77).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(34, 53).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(78, 80).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(12, 98).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(94, 80).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(24, 98).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(32, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(16, 62).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(0, 62).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(16, 70).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(48, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(90, 63).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(14, 93).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(56, 98).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(0, 93).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(46, 98).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(62, 93).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition aux_a0 = aux.addOrReplaceChild("aux_a0", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition hymn_sing = aux_a0.addOrReplaceChild("hymn_sing", CubeListBuilder.create()
-                .texOffs(56, 62).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
-                .texOffs(38, 70).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
-                .texOffs(56, 70).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
+                .texOffs(0, 80).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
+                .texOffs(20, 87).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
+                .texOffs(38, 87).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
                 PartPose.offsetAndRotation(0.0F, -1.0F, -4.0F, 0.75F, 0.0F, 0.0F));
         PartDefinition mouth = head.addOrReplaceChild("mouth", CubeListBuilder.create()
-                .texOffs(58, 77).addBox(-1.5F, -2.5F, -4.5F, 3.0F, 2.0F, 0.5F),
+                .texOffs(74, 98).addBox(-1.5F, -2.5F, -4.5F, 3.0F, 2.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -851,57 +1067,77 @@ final class CapitalClericGeometry {
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(82, 53).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(78, 63).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(16, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 72).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(62, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(56, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(78, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(58, 53).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 72).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 72).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(12, 98).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(92, 93).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(66, 63).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(62, 63).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(0, 87).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(80, 93).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(56, 87).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(104, 93).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(28, 93).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(48, 93).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(38, 93).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(42, 98).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 72).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(44, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(32, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 63).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(58, 98).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(56, 93).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(60, 71).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(98, 71).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(0, 77).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(94, 87).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(104, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(80, 98).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(32, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(42, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(62, 63).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(46, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(46, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(48, 71).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(82, 87).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(16, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(26, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(46, 63).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(30, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(30, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(36, 71).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(70, 87).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(100, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(0, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(16, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(68, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(92, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(84, 42).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(108, 42).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -914,23 +1150,30 @@ final class CapitalClericGeometry {
                 .texOffs(60, 30).addBox(-4.75F, 0.0F, -3.0F, 9.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(70, 71).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(66, 53).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(78, 80).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(116, 93).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(94, 80).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(0, 98).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(32, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(0, 63).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(104, 53).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(94, 63).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(48, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(70, 63).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(14, 93).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(32, 98).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(0, 93).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(22, 98).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(62, 93).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition aux_a0 = aux.addOrReplaceChild("aux_a0", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition hymn_sing = aux_a0.addOrReplaceChild("hymn_sing", CubeListBuilder.create()
-                .texOffs(16, 63).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
-                .texOffs(0, 71).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
-                .texOffs(18, 71).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
+                .texOffs(0, 80).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
+                .texOffs(20, 87).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
+                .texOffs(38, 87).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
                 PartPose.offsetAndRotation(0.0F, -1.0F, -4.0F, 0.75F, 0.0F, 0.0F));
         PartDefinition mouth = head.addOrReplaceChild("mouth", CubeListBuilder.create()
-                .texOffs(114, 71).addBox(-1.5F, -2.5F, -4.5F, 3.0F, 2.0F, 0.5F),
+                .texOffs(50, 98).addBox(-1.5F, -2.5F, -4.5F, 3.0F, 2.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -940,67 +1183,87 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(44, 77).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F),
+                .texOffs(80, 93).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(106, 53).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 70).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(98, 42).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 72).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(62, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(24, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(76, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(82, 53).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 72).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 72).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(36, 98).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(106, 93).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(86, 63).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(82, 63).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(0, 87).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(94, 93).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(56, 87).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(0, 98).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(28, 93).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(48, 93).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(38, 93).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(66, 98).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 72).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(12, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(74, 53).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(82, 98).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(56, 93).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(98, 70).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 77).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(66, 77).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(94, 87).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(104, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(104, 98).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(32, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(44, 62).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(102, 62).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(112, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(46, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(86, 70).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(82, 87).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(16, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(32, 62).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(86, 62).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(100, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(30, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(74, 70).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(70, 87).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(42, 53).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(42, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(70, 53).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(70, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(26, 53).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(26, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(58, 53).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(58, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(0, 63).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(60, 30).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -1009,26 +1272,33 @@ final class CapitalClericGeometry {
                 .texOffs(90, 30).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 6.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(68, 42).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
+                .texOffs(92, 42).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 77).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(34, 53).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(78, 80).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(12, 98).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(94, 80).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(24, 98).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(32, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(16, 62).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(0, 62).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(16, 70).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(48, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(90, 63).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(14, 93).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(56, 98).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(0, 93).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(46, 98).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(62, 93).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition aux_a0 = aux.addOrReplaceChild("aux_a0", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition hymn_sing = aux_a0.addOrReplaceChild("hymn_sing", CubeListBuilder.create()
-                .texOffs(56, 62).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
-                .texOffs(38, 70).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
-                .texOffs(56, 70).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
+                .texOffs(0, 80).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
+                .texOffs(20, 87).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
+                .texOffs(38, 87).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
                 PartPose.offsetAndRotation(0.0F, -1.0F, -4.0F, 0.75F, 0.0F, 0.0F));
         PartDefinition mouth = head.addOrReplaceChild("mouth", CubeListBuilder.create()
-                .texOffs(58, 77).addBox(-1.5F, -2.5F, -4.5F, 3.0F, 2.0F, 0.5F),
+                .texOffs(74, 98).addBox(-1.5F, -2.5F, -4.5F, 3.0F, 2.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -1038,88 +1308,108 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(74, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(60, 86).addBox(-3.25F, -8.5F, -2.75F, 6.5F, 8.5F, 1.0F)
-                .texOffs(44, 115).addBox(-3.0F, -11.01F, -2.6F, 1.0F, 2.5F, 0.5F)
-                .texOffs(40, 115).addBox(2.25F, -11.01F, -2.6F, 1.0F, 2.5F, 0.5F),
+                .texOffs(76, 86).addBox(-3.25F, -8.5F, -2.75F, 6.5F, 8.5F, 1.0F)
+                .texOffs(34, 130).addBox(-3.0F, -11.01F, -2.6F, 1.0F, 2.5F, 0.5F)
+                .texOffs(30, 130).addBox(2.25F, -11.01F, -2.6F, 1.0F, 2.5F, 0.5F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(20, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(76, 62).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(82, 97).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(52, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 48).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 48).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(68, 107).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(16, 97).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(64, 107).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(52, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 48).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 48).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(68, 116).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(56, 97).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 48).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(58, 97).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(86, 107).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(36, 107).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(12, 130).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(112, 124).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(4, 107).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 107).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(28, 86).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(84, 116).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(100, 124).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(104, 116).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(0, 130).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(50, 124).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(70, 124).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(60, 124).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(38, 130).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(8, 107).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(44, 97).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(32, 97).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(66, 97).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(52, 130).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(78, 124).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 62).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(52, 74).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 48).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 48).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(108, 107).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(0, 115).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(54, 115).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(24, 124).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(34, 124).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(74, 130).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(40, 62).addBox(-4.5F, -9.5F, -4.5F, 9.0F, 3.0F, 9.0F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(44, 86).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(60, 86).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(42, 97).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(112, 97).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(96, 107).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(12, 124).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(28, 86).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(44, 86).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(26, 97).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(96, 97).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(84, 107).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(0, 124).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(108, 86).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(0, 97).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(0, 97).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(16, 97).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(76, 86).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(92, 86).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(92, 86).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(108, 86).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition apron_low = body.addOrReplaceChild("apron_low", CubeListBuilder.create()
-                .texOffs(16, 115).addBox(-3.25F, 0.0F, -2.75F, 6.5F, 3.0F, 1.0F),
+                .texOffs(84, 124).addBox(-3.25F, 0.0F, -2.75F, 6.5F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-12.0F, -46.0F, -8.0F, 2.0F, 46.0F, 2.0F)
                 .texOffs(0, 74).addBox(-12.5F, -1.5F, -12.0F, 3.0F, 1.5F, 10.0F)
                 .texOffs(8, 0).addBox(10.0F, -46.0F, -8.0F, 2.0F, 46.0F, 2.0F)
                 .texOffs(26, 74).addBox(9.5F, -1.5F, -12.0F, 3.0F, 1.5F, 10.0F)
-                .texOffs(8, 107).addBox(-13.0F, -48.5F, -9.0F, 26.0F, 2.5F, 4.0F)
-                .texOffs(32, 115).addBox(-1.0F, -46.0F, -8.0F, 2.0F, 2.0F, 2.0F)
-                .texOffs(104, 97).addBox(-2.5F, -44.0F, -9.5F, 5.0F, 3.0F, 5.0F)
-                .texOffs(0, 86).addBox(-3.5F, -41.0F, -10.5F, 7.0F, 4.0F, 7.0F)
-                .texOffs(76, 74).addBox(-4.5F, -37.0F, -11.5F, 9.0F, 2.0F, 9.0F)
-                .texOffs(16, 0).addBox(-0.5F, -41.0F, -5.5F, 1.0F, 39.0F, 1.0F)
-                .texOffs(48, 115).addBox(-0.5F, -42.0F, -6.5F, 1.0F, 1.0F, 2.0F),
+                .texOffs(8, 116).addBox(-13.0F, -48.5F, -9.0F, 26.0F, 2.5F, 4.0F)
+                .texOffs(22, 130).addBox(-5.5F, -46.0F, -8.0F, 2.0F, 2.0F, 2.0F)
+                .texOffs(108, 107).addBox(-7.0F, -44.0F, -9.5F, 5.0F, 3.0F, 5.0F)
+                .texOffs(0, 86).addBox(-8.0F, -41.0F, -10.5F, 7.0F, 4.0F, 7.0F)
+                .texOffs(76, 74).addBox(-9.0F, -37.0F, -11.5F, 9.0F, 2.0F, 9.0F)
+                .texOffs(16, 0).addBox(-5.0F, -41.0F, -5.5F, 1.0F, 39.0F, 1.0F)
+                .texOffs(46, 130).addBox(-5.0F, -42.0F, -6.5F, 1.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition sally = site_a0.addOrReplaceChild("sally", CubeListBuilder.create()
-                .texOffs(0, 107).addBox(-1.0F, -19.0F, -6.0F, 2.0F, 6.0F, 2.0F),
+                .texOffs(0, 116).addBox(-5.5F, -19.0F, -6.0F, 2.0F, 6.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 128, 160);
     }
 
     static LayerDefinition bellringerF() {
@@ -1127,92 +1417,112 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(74, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(14, 113).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(100, 86).addBox(-2.75F, -8.0F, -2.75F, 5.5F, 8.0F, 1.0F)
-                .texOffs(40, 113).addBox(-2.5F, -10.51F, -2.6F, 1.0F, 2.5F, 0.5F)
-                .texOffs(36, 113).addBox(1.75F, -10.51F, -2.6F, 1.0F, 2.5F, 0.5F),
+                .texOffs(112, 122).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(58, 97).addBox(-2.75F, -8.0F, -2.75F, 5.5F, 8.0F, 1.0F)
+                .texOffs(58, 128).addBox(-2.5F, -10.51F, -2.6F, 1.0F, 2.5F, 0.5F)
+                .texOffs(54, 128).addBox(1.75F, -10.51F, -2.6F, 1.0F, 2.5F, 0.5F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(20, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 62).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(36, 97).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(52, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 48).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 48).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(60, 106).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(32, 86).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 106).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(52, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 48).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 48).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(92, 114).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(72, 86).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 48).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(12, 97).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 106).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 106).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(36, 128).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(12, 128).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(100, 97).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(96, 97).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 86).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(108, 114).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(0, 128).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(0, 122).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(24, 128).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(64, 122).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(84, 122).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(74, 122).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(62, 128).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 106).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(60, 86).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(48, 86).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(82, 86).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(76, 128).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(92, 122).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 62).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(0, 74).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 48).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 48).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(100, 106).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(110, 106).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(50, 113).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(38, 122).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(48, 122).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(98, 128).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 86).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(32, 86).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(90, 97).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(12, 114).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(88, 106).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(26, 122).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 86).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(16, 86).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(78, 97).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(0, 114).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(76, 106).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(14, 122).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(84, 86).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(42, 97).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(0, 97).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(84, 97).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(68, 86).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(26, 97).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(114, 86).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(72, 97).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(42, 86).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(0, 97).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(60, 74).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition apron_low = body.addOrReplaceChild("apron_low", CubeListBuilder.create()
-                .texOffs(0, 113).addBox(-2.75F, 0.0F, -3.5F, 5.5F, 3.0F, 1.0F),
+                .texOffs(98, 122).addBox(-2.75F, 0.0F, -3.5F, 5.5F, 3.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-12.0F, -46.0F, -8.0F, 2.0F, 46.0F, 2.0F)
                 .texOffs(76, 62).addBox(-12.5F, -1.5F, -12.0F, 3.0F, 1.5F, 10.0F)
                 .texOffs(8, 0).addBox(10.0F, -46.0F, -8.0F, 2.0F, 46.0F, 2.0F)
                 .texOffs(102, 62).addBox(9.5F, -1.5F, -12.0F, 3.0F, 1.5F, 10.0F)
-                .texOffs(0, 106).addBox(-13.0F, -48.5F, -9.0F, 26.0F, 2.5F, 4.0F)
-                .texOffs(28, 113).addBox(-1.0F, -46.0F, -8.0F, 2.0F, 2.0F, 2.0F)
-                .texOffs(58, 97).addBox(-2.5F, -44.0F, -9.5F, 5.0F, 3.0F, 5.0F)
-                .texOffs(90, 74).addBox(-3.5F, -41.0F, -10.5F, 7.0F, 4.0F, 7.0F)
-                .texOffs(24, 74).addBox(-4.5F, -37.0F, -11.5F, 9.0F, 2.0F, 9.0F)
-                .texOffs(16, 0).addBox(-0.5F, -41.0F, -5.5F, 1.0F, 39.0F, 1.0F)
-                .texOffs(44, 113).addBox(-0.5F, -42.0F, -6.5F, 1.0F, 1.0F, 2.0F),
+                .texOffs(32, 114).addBox(-13.0F, -48.5F, -9.0F, 26.0F, 2.5F, 4.0F)
+                .texOffs(46, 128).addBox(-5.5F, -46.0F, -8.0F, 2.0F, 2.0F, 2.0F)
+                .texOffs(100, 106).addBox(-7.0F, -44.0F, -9.5F, 5.0F, 3.0F, 5.0F)
+                .texOffs(90, 74).addBox(-8.0F, -41.0F, -10.5F, 7.0F, 4.0F, 7.0F)
+                .texOffs(24, 74).addBox(-9.0F, -37.0F, -11.5F, 9.0F, 2.0F, 9.0F)
+                .texOffs(16, 0).addBox(-5.0F, -41.0F, -5.5F, 1.0F, 39.0F, 1.0F)
+                .texOffs(70, 128).addBox(-5.0F, -42.0F, -6.5F, 1.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition sally = site_a0.addOrReplaceChild("sally", CubeListBuilder.create()
-                .texOffs(102, 97).addBox(-1.0F, -19.0F, -6.0F, 2.0F, 6.0F, 2.0F),
+                .texOffs(24, 114).addBox(-5.5F, -19.0F, -6.0F, 2.0F, 6.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 128, 160);
     }
 
     static LayerDefinition gravediggerM() {
@@ -1220,83 +1530,103 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(58, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(84, 71).addBox(-3.25F, -6.0F, -2.75F, 6.5F, 6.0F, 1.0F),
+                .texOffs(94, 81).addBox(-3.25F, -6.0F, -2.75F, 6.5F, 6.0F, 1.0F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(4, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 36).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(40, 71).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(36, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 22).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 22).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(100, 71).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(96, 60).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(28, 81).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(36, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 22).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 22).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(110, 81).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(12, 71).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(82, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(16, 71).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(50, 81).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(0, 81).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(112, 95).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(76, 95).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(88, 71).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(84, 71).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 60).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(26, 89).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(64, 95).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(46, 89).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(88, 95).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(110, 89).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(20, 95).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(0, 95).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(0, 100).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(92, 71).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(0, 71).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(112, 60).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(22, 71).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(8, 100).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(28, 95).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 36).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(32, 48).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 22).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 22).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(50, 80).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(60, 80).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(0, 86).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(84, 89).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(94, 89).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(30, 100).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(76, 36).addBox(-4.5F, -10.5F, -4.5F, 9.0F, 3.0F, 9.0F)
                 .texOffs(64, 22).addBox(-5.5F, -8.0F, -5.5F, 11.0F, 0.5F, 11.0F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 60).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(32, 60).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(0, 71).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(68, 71).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(38, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(72, 89).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 60).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(16, 60).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(106, 60).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(52, 71).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(26, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(60, 89).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(64, 60).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(80, 60).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(80, 60).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(96, 60).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(32, 60).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(48, 60).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(48, 60).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(64, 60).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition apron_low = body.addOrReplaceChild("apron_low", CubeListBuilder.create()
-                .texOffs(86, 80).addBox(-3.25F, 0.0F, -2.75F, 6.5F, 2.5F, 1.0F),
+                .texOffs(34, 95).addBox(-3.25F, 0.0F, -2.75F, 6.5F, 2.5F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_r_a0 = tool_r.addOrReplaceChild("tool_r_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-0.5F, -7.0F, -0.5F, 1.0F, 21.0F, 1.0F)
-                .texOffs(12, 86).addBox(-1.5F, -8.0F, -0.5F, 3.0F, 1.0F, 1.0F)
-                .texOffs(76, 80).addBox(-2.0F, 14.0F, -0.5F, 4.0F, 4.0F, 1.0F),
+                .texOffs(42, 100).addBox(-1.5F, -8.0F, -0.5F, 3.0F, 1.0F, 1.0F)
+                .texOffs(10, 95).addBox(-2.0F, 14.0F, -0.5F, 4.0F, 4.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
                 .texOffs(56, 48).addBox(-5.0F, -0.5F, -19.0F, 10.0F, 0.5F, 10.0F)
                 .texOffs(0, 48).addBox(6.0F, -2.5F, -17.0F, 7.0F, 2.5F, 9.0F)
-                .texOffs(62, 71).addBox(7.0F, -4.5F, -15.5F, 5.0F, 2.0F, 6.0F)
-                .texOffs(116, 80).addBox(8.0F, -5.5F, -14.0F, 3.0F, 1.0F, 3.0F)
-                .texOffs(0, 80).addBox(-4.5F, -1.5F, -23.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(72, 81).addBox(7.0F, -4.5F, -15.5F, 5.0F, 2.0F, 6.0F)
+                .texOffs(100, 95).addBox(8.0F, -5.5F, -14.0F, 3.0F, 1.0F, 3.0F)
+                .texOffs(0, 89).addBox(-4.5F, -1.5F, -23.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(96, 48).addBox(-3.5F, -10.5F, -22.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(102, 80).addBox(-2.5F, -12.0F, -22.0F, 5.0F, 1.5F, 2.0F),
+                .texOffs(50, 95).addBox(-2.5F, -12.0F, -22.0F, 5.0F, 1.5F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -1306,88 +1636,108 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(58, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(14, 86).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(16, 79).addBox(-2.75F, -5.5F, -2.75F, 5.5F, 5.5F, 1.0F),
+                .texOffs(96, 95).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(40, 87).addBox(-2.75F, -5.5F, -2.75F, 5.5F, 5.5F, 1.0F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(4, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 35).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(48, 70).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(36, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 21).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 21).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 79).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(50, 59).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 79).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(36, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 21).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 21).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(24, 87).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(90, 59).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(80, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(24, 70).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 79).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 79).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(48, 101).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(12, 101).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(116, 70).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(112, 70).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(18, 59).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(80, 87).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(0, 101).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(100, 87).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(24, 101).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(38, 95).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(68, 95).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(48, 95).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(58, 101).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 79).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(78, 59).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(66, 59).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 70).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(66, 101).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(76, 95).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 35).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(32, 47).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 21).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 21).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(80, 79).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(90, 79).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(54, 86).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(12, 95).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(22, 95).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(88, 101).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(76, 35).addBox(-4.5F, -10.5F, -4.5F, 9.0F, 3.0F, 9.0F)
                 .texOffs(64, 21).addBox(-5.5F, -8.0F, -5.5F, 11.0F, 0.5F, 11.0F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(34, 59).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(50, 59).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(104, 70).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(12, 87).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(68, 79).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(0, 95).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(18, 59).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(34, 59).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(92, 70).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(0, 87).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(56, 79).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(114, 87).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(102, 59).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(72, 70).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(12, 70).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(100, 70).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(86, 59).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(56, 70).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(0, 70).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(88, 70).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(60, 59).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(30, 70).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(96, 47).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition apron_low = body.addOrReplaceChild("apron_low", CubeListBuilder.create()
-                .texOffs(0, 86).addBox(-2.75F, 0.0F, -3.5F, 5.5F, 2.5F, 1.0F),
+                .texOffs(82, 95).addBox(-2.75F, 0.0F, -3.5F, 5.5F, 2.5F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_r_a0 = tool_r.addOrReplaceChild("tool_r_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-0.5F, -7.0F, -0.5F, 1.0F, 20.0F, 1.0F)
-                .texOffs(66, 86).addBox(-1.5F, -8.0F, -0.5F, 3.0F, 1.0F, 1.0F)
-                .texOffs(106, 79).addBox(-2.0F, 13.0F, -0.5F, 4.0F, 4.0F, 1.0F),
+                .texOffs(100, 101).addBox(-1.5F, -8.0F, -0.5F, 3.0F, 1.0F, 1.0F)
+                .texOffs(58, 95).addBox(-2.0F, 13.0F, -0.5F, 4.0F, 4.0F, 1.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
                 .texOffs(56, 47).addBox(-5.0F, -0.5F, -19.0F, 10.0F, 0.5F, 10.0F)
                 .texOffs(0, 47).addBox(6.0F, -2.5F, -17.0F, 7.0F, 2.5F, 9.0F)
-                .texOffs(70, 70).addBox(7.0F, -4.5F, -15.5F, 5.0F, 2.0F, 6.0F)
-                .texOffs(42, 86).addBox(8.0F, -5.5F, -14.0F, 3.0F, 1.0F, 3.0F)
-                .texOffs(30, 79).addBox(-4.5F, -1.5F, -23.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(100, 79).addBox(7.0F, -4.5F, -15.5F, 5.0F, 2.0F, 6.0F)
+                .texOffs(36, 101).addBox(8.0F, -5.5F, -14.0F, 3.0F, 1.0F, 3.0F)
+                .texOffs(54, 87).addBox(-4.5F, -1.5F, -23.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(0, 59).addBox(-3.5F, -10.5F, -22.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(28, 86).addBox(-2.5F, -12.0F, -22.0F, 5.0F, 1.5F, 2.0F),
+                .texOffs(110, 95).addBox(-2.5F, -12.0F, -22.0F, 5.0F, 1.5F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -1397,64 +1747,84 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(98, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(74, 70).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 3.0F, 5.0F),
+                .texOffs(0, 89).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 3.0F, 5.0F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(44, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(78, 35).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(24, 80).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(76, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 21).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 21).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(94, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(32, 70).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(88, 89).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(76, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 21).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 21).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(38, 97).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(72, 70).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 21).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(0, 80).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(0, 97).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(60, 89).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(84, 116).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(12, 116).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(66, 80).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(62, 80).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(18, 59).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(26, 105).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(0, 116).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(46, 105).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(24, 116).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(42, 111).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(62, 111).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(52, 111).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(24, 120).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(32, 89).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(60, 70).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(48, 70).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 80).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(56, 120).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(76, 111).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 35).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(0, 47).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 21).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 21).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(98, 88).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 94).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(68, 99).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(84, 105).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(94, 105).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(78, 120).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(40, 35).addBox(-4.5F, -9.5F, -4.5F, 9.0F, 2.0F, 9.5F)
                 .texOffs(24, 0).addBox(-5.0F, -8.5F, -4.0F, 1.0F, 9.0F, 9.0F)
                 .texOffs(4, 0).addBox(4.0F, -8.5F, -4.0F, 1.0F, 9.0F, 9.0F)
                 .texOffs(24, 47).addBox(-4.5F, -8.5F, 4.0F, 9.0F, 9.5F, 1.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(34, 59).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(50, 59).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(58, 70).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(46, 80).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(86, 88).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(72, 105).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(18, 59).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(34, 59).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(42, 70).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(30, 80).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(74, 88).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(60, 105).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(0, 70).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(16, 70).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(16, 70).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(32, 70).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(86, 59).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(110, 59).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(102, 59).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(0, 70).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -1462,49 +1832,56 @@ final class CapitalClericGeometry {
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition robe = body.addOrReplaceChild("robe", CubeListBuilder.create()
                 .texOffs(78, 47).addBox(-4.25F, -0.5F, -2.5F, 8.5F, 6.0F, 5.0F)
-                .texOffs(74, 94).addBox(-5.0F, 0.5F, -1.0F, 0.5F, 3.0F, 2.0F),
+                .texOffs(70, 111).addBox(-5.0F, 0.5F, -1.0F, 0.5F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
                 .texOffs(46, 47).addBox(-4.75F, 0.0F, -3.0F, 9.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 94).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(82, 70).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(54, 97).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(60, 116).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(70, 97).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(72, 116).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(50, 59).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(78, 80).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(62, 80).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(52, 88).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(66, 59).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(70, 80).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(28, 111).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(104, 116).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(14, 111).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(94, 116).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(82, 111).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition tool_r_a0 = tool_r.addOrReplaceChild("tool_r_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-0.5F, -8.0F, -0.5F, 1.0F, 20.0F, 1.0F)
-                .texOffs(12, 99).addBox(-1.0F, 11.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(60, 94).addBox(-2.5F, 12.0F, -1.0F, 5.0F, 3.0F, 2.0F),
+                .texOffs(114, 116).addBox(-1.0F, 11.0F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(0, 111).addBox(-2.5F, 12.0F, -1.0F, 5.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
-                .texOffs(0, 88).addBox(-4.5F, -1.5F, -18.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(98, 97).addBox(-4.5F, -1.5F, -18.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(106, 47).addBox(-3.5F, -10.5F, -17.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(80, 94).addBox(-2.5F, -12.0F, -17.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(52, 99).addBox(-3.0F, -2.0F, -13.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(20, 99).addBox(-3.5F, -3.0F, -13.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(56, 99).addBox(-1.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(28, 99).addBox(-1.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(60, 99).addBox(1.5F, -2.0F, -13.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(36, 99).addBox(1.0F, -3.0F, -13.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(44, 94).addBox(-11.0F, -1.0F, -9.0F, 4.0F, 1.0F, 4.0F)
-                .texOffs(110, 80).addBox(-10.5F, -5.0F, -8.5F, 3.0F, 4.0F, 3.0F)
-                .texOffs(44, 99).addBox(-10.0F, -6.0F, -8.0F, 2.0F, 1.0F, 2.0F),
+                .texOffs(100, 111).addBox(-2.5F, -12.0F, -17.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(40, 120).addBox(-3.0F, -2.0F, -13.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(0, 120).addBox(-3.5F, -3.0F, -13.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(44, 120).addBox(-1.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(8, 120).addBox(-1.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(48, 120).addBox(1.5F, -2.0F, -13.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(16, 120).addBox(1.0F, -3.0F, -13.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(110, 105).addBox(-11.0F, -1.0F, -9.0F, 4.0F, 1.0F, 4.0F)
+                .texOffs(86, 97).addBox(-10.5F, -5.0F, -8.5F, 3.0F, 4.0F, 3.0F)
+                .texOffs(32, 120).addBox(-10.0F, -6.0F, -8.0F, 2.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_l_a1 = tool_l.addOrReplaceChild("tool_l_a1", CubeListBuilder.create()
-                .texOffs(64, 99).addBox(-0.5F, -0.5F, -0.5F, 1.0F, 2.0F, 1.0F)
-                .texOffs(0, 99).addBox(-1.5F, 1.5F, -1.5F, 3.0F, 1.0F, 3.0F)
-                .texOffs(46, 80).addBox(-2.0F, 2.5F, -2.0F, 4.0F, 4.0F, 4.0F)
-                .texOffs(108, 94).addBox(-1.5F, 6.5F, -1.5F, 3.0F, 0.5F, 3.0F),
+                .texOffs(52, 120).addBox(-0.5F, -0.5F, -0.5F, 1.0F, 2.0F, 1.0F)
+                .texOffs(48, 116).addBox(-1.5F, 1.5F, -1.5F, 3.0F, 1.0F, 3.0F)
+                .texOffs(22, 97).addBox(-2.0F, 2.5F, -2.0F, 4.0F, 4.0F, 4.0F)
+                .texOffs(36, 116).addBox(-1.5F, 6.5F, -1.5F, 3.0F, 0.5F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a1 = site.addOrReplaceChild("site_a1", CubeListBuilder.create()
-                .texOffs(26, 88).addBox(-4.5F, -1.5F, -18.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(0, 105).addBox(-4.5F, -1.5F, -18.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(0, 59).addBox(-3.5F, -10.5F, -17.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(94, 94).addBox(-2.5F, -12.0F, -17.0F, 5.0F, 1.5F, 2.0F),
+                .texOffs(114, 111).addBox(-2.5F, -12.0F, -17.0F, 5.0F, 1.5F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -1514,121 +1891,148 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(98, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(90, 93).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(82, 69).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 3.0F, 5.0F),
+                .texOffs(30, 117).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(34, 88).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 3.0F, 5.0F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(44, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(78, 34).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(24, 78).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(76, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 20).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 20).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 86).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(116, 58).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(0, 96).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(76, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 20).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 20).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(84, 96).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(54, 69).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 20).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(0, 78).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(22, 96).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(92, 88).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(36, 122).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(84, 117).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(116, 79).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(112, 79).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(18, 58).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(80, 104).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(72, 117).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(100, 104).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(96, 117).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(96, 111).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(116, 111).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(106, 111).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(98, 122).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(64, 88).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(42, 69).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(30, 69).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 79).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(4, 126).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(6, 117).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 34).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(0, 46).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 20).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 20).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(0, 93).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(38, 93).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(94, 99).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(12, 111).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(22, 111).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(26, 126).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(40, 34).addBox(-4.5F, -9.5F, -4.5F, 9.0F, 2.0F, 9.5F)
                 .texOffs(24, 0).addBox(-5.0F, -8.5F, -4.0F, 1.0F, 9.0F, 9.0F)
                 .texOffs(4, 0).addBox(4.0F, -8.5F, -4.0F, 1.0F, 9.0F, 9.0F)
                 .texOffs(24, 46).addBox(-4.5F, -8.5F, 4.0F, 9.0F, 9.5F, 1.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(34, 58).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(50, 58).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(106, 78).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(72, 96).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(114, 86).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(0, 111).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(18, 58).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(34, 58).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(94, 78).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(60, 96).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(102, 86).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(114, 104).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(42, 69).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(72, 79).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(70, 69).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(100, 79).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(26, 69).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(56, 79).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(58, 69).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(88, 79).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(0, 69).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(30, 79).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(46, 46).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition robe = body.addOrReplaceChild("robe", CubeListBuilder.create()
                 .texOffs(76, 46).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 6.0F, 5.0F)
-                .texOffs(84, 93).addBox(-4.5F, 0.5F, -1.0F, 0.5F, 3.0F, 2.0F),
+                .texOffs(0, 117).addBox(-4.5F, 0.5F, -1.0F, 0.5F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(86, 58).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
+                .texOffs(0, 69).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(10, 93).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(64, 69).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(100, 96).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(12, 122).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(0, 104).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(24, 122).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(50, 58).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(78, 78).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(62, 78).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(80, 86).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(66, 58).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(0, 88).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(82, 111).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(56, 122).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(68, 111).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(46, 122).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(12, 117).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition tool_r_a0 = tool_r.addOrReplaceChild("tool_r_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-0.5F, -8.0F, -0.5F, 1.0F, 19.0F, 1.0F)
-                .texOffs(38, 99).addBox(-1.0F, 10.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(70, 93).addBox(-2.5F, 11.0F, -1.0F, 5.0F, 3.0F, 2.0F),
+                .texOffs(66, 122).addBox(-1.0F, 10.0F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(54, 111).addBox(-2.5F, 11.0F, -1.0F, 5.0F, 3.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
-                .texOffs(28, 86).addBox(-4.5F, -1.5F, -18.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(28, 104).addBox(-4.5F, -1.5F, -18.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(102, 46).addBox(-3.5F, -10.5F, -17.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(104, 93).addBox(-2.5F, -12.0F, -17.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(78, 99).addBox(-3.0F, -2.0F, -13.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(46, 99).addBox(-3.5F, -3.0F, -13.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(82, 99).addBox(-1.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(54, 99).addBox(-1.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(86, 99).addBox(1.5F, -2.0F, -13.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(62, 99).addBox(1.0F, -3.0F, -13.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(54, 93).addBox(-11.0F, -1.0F, -9.0F, 4.0F, 1.0F, 4.0F)
-                .texOffs(16, 86).addBox(-10.5F, -5.0F, -8.5F, 3.0F, 4.0F, 3.0F)
-                .texOffs(70, 99).addBox(-10.0F, -6.0F, -8.0F, 2.0F, 1.0F, 2.0F),
+                .texOffs(44, 117).addBox(-2.5F, -12.0F, -17.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(114, 122).addBox(-3.0F, -2.0F, -13.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(74, 122).addBox(-3.5F, -3.0F, -13.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(118, 122).addBox(-1.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(82, 122).addBox(-1.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(122, 122).addBox(1.5F, -2.0F, -13.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(90, 122).addBox(1.0F, -3.0F, -13.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(38, 111).addBox(-11.0F, -1.0F, -9.0F, 4.0F, 1.0F, 4.0F)
+                .texOffs(16, 104).addBox(-10.5F, -5.0F, -8.5F, 3.0F, 4.0F, 3.0F)
+                .texOffs(106, 122).addBox(-10.0F, -6.0F, -8.0F, 2.0F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_l_a1 = tool_l.addOrReplaceChild("tool_l_a1", CubeListBuilder.create()
-                .texOffs(90, 99).addBox(-0.5F, -0.5F, -0.5F, 1.0F, 2.0F, 1.0F)
-                .texOffs(26, 99).addBox(-1.5F, 1.5F, -1.5F, 3.0F, 1.0F, 3.0F)
-                .texOffs(46, 78).addBox(-2.0F, 2.5F, -2.0F, 4.0F, 4.0F, 4.0F)
-                .texOffs(14, 99).addBox(-1.5F, 6.5F, -1.5F, 3.0F, 0.5F, 3.0F),
+                .texOffs(0, 126).addBox(-0.5F, -0.5F, -0.5F, 1.0F, 2.0F, 1.0F)
+                .texOffs(0, 122).addBox(-1.5F, 1.5F, -1.5F, 3.0F, 1.0F, 3.0F)
+                .texOffs(44, 96).addBox(-2.0F, 2.5F, -2.0F, 4.0F, 4.0F, 4.0F)
+                .texOffs(108, 117).addBox(-1.5F, 6.5F, -1.5F, 3.0F, 0.5F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a1 = site.addOrReplaceChild("site_a1", CubeListBuilder.create()
-                .texOffs(54, 86).addBox(-4.5F, -1.5F, -18.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(54, 104).addBox(-4.5F, -1.5F, -18.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(0, 58).addBox(-3.5F, -10.5F, -17.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(0, 99).addBox(-2.5F, -12.0F, -17.0F, 5.0F, 1.5F, 2.0F),
+                .texOffs(58, 117).addBox(-2.5F, -12.0F, -17.0F, 5.0F, 1.5F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 128, 160);
     }
 
     static LayerDefinition mournerM() {
@@ -1636,60 +2040,80 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(74, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(16, 63).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 3.0F, 5.0F),
+                .texOffs(58, 74).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 3.0F, 5.0F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(72, 63).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 72).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(100, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(28, 83).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(72, 83).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(24, 64).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 16).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(48, 63).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(50, 83).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(0, 83).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(74, 102).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(26, 102).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(20, 74).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(16, 74).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(96, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(52, 91).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(14, 102).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(72, 91).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(38, 102).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(44, 97).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(74, 97).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(54, 97).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(32, 106).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(90, 74).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(12, 64).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 64).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(74, 64).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(64, 106).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(82, 97).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 30).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(76, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(114, 72).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 79).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(40, 84).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(110, 91).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(0, 97).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(86, 106).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(112, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(0, 53).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(0, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(0, 74).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(102, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(98, 91).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(96, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(112, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(110, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(104, 64).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(90, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(86, 91).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(68, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(92, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(84, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(108, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(36, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(60, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(52, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(76, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -1702,42 +2126,49 @@ final class CapitalClericGeometry {
                 .texOffs(0, 42).addBox(-4.75F, 0.0F, -3.0F, 9.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 79).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(34, 64).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(88, 83).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(50, 102).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(104, 83).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(62, 102).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(110, 63).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(94, 63).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(68, 72).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(16, 53).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(24, 74).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(30, 97).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(94, 102).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(16, 97).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(84, 102).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(88, 97).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-4.5F, -0.5F, 0.0F, 9.0F, 15.0F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, -11.0F, 2.0F, 0.05F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
-                .texOffs(16, 72).addBox(-4.5F, -1.5F, -17.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(0, 91).addBox(-4.5F, -1.5F, -17.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(60, 42).addBox(-3.5F, -10.5F, -16.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(54, 79).addBox(-2.5F, -12.0F, -16.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(16, 84).addBox(-3.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(90, 79).addBox(-3.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(24, 84).addBox(-1.0F, -2.0F, -11.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(106, 79).addBox(-1.5F, -3.0F, -11.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(32, 84).addBox(1.5F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(0, 84).addBox(1.0F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F),
+                .texOffs(106, 97).addBox(-2.5F, -12.0F, -16.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(40, 106).addBox(-3.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(112, 102).addBox(-3.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(48, 106).addBox(-1.0F, -2.0F, -11.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(0, 106).addBox(-1.5F, -3.0F, -11.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(56, 106).addBox(1.5F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(16, 106).addBox(1.0F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a1 = site.addOrReplaceChild("site_a1", CubeListBuilder.create()
-                .texOffs(42, 72).addBox(-4.5F, -1.5F, -17.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(26, 91).addBox(-4.5F, -1.5F, -17.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(78, 42).addBox(-3.5F, -10.5F, -16.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(68, 79).addBox(-2.5F, -12.0F, -16.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(20, 84).addBox(-3.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(98, 79).addBox(-3.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(28, 84).addBox(-1.0F, -2.0F, -11.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(114, 79).addBox(-1.5F, -3.0F, -11.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(36, 84).addBox(1.5F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(8, 84).addBox(1.0F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F),
+                .texOffs(0, 102).addBox(-2.5F, -12.0F, -16.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(44, 106).addBox(-3.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(120, 102).addBox(-3.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(52, 106).addBox(-1.0F, -2.0F, -11.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(8, 106).addBox(-1.5F, -3.0F, -11.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(60, 106).addBox(1.5F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(24, 106).addBox(1.0F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_r_a1 = tool_r.addOrReplaceChild("tool_r_a1", CubeListBuilder.create()
-                .texOffs(44, 79).addBox(-0.5F, -0.5F, -4.0F, 0.5F, 0.5F, 4.0F)
-                .texOffs(82, 79).addBox(-1.0F, -1.0F, -5.5F, 1.5F, 1.5F, 1.5F),
+                .texOffs(64, 97).addBox(-0.5F, -0.5F, -4.0F, 0.5F, 0.5F, 4.0F)
+                .texOffs(104, 102).addBox(-1.0F, -1.0F, -5.5F, 1.5F, 1.5F, 1.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -1747,70 +2178,90 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(72, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(54, 87).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(82, 64).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 3.0F, 5.0F),
+                .texOffs(76, 105).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(0, 83).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 3.0F, 5.0F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(24, 73).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(102, 73).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(98, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(86, 83).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(46, 91).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(24, 64).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 16).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(0, 73).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(0, 91).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(58, 83).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(60, 110).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(12, 110).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(86, 74).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(82, 74).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 53).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(26, 99).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(0, 110).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(46, 99).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(24, 110).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(14, 105).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(44, 105).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(24, 105).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(24, 114).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(30, 83).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(12, 64).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 64).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(74, 64).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(56, 114).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(52, 105).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 30).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(76, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(98, 81).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(48, 92).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(84, 99).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(94, 99).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(78, 114).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(0, 42).addBox(-4.5F, -9.0F, -3.5F, 9.0F, 2.0F, 8.5F)
                 .texOffs(106, 0).addBox(-5.0F, -8.0F, 0.0F, 1.0F, 10.0F, 5.0F)
                 .texOffs(94, 0).addBox(4.0F, -8.0F, 0.0F, 1.0F, 10.0F, 5.0F)
                 .texOffs(104, 16).addBox(-4.5F, -8.5F, 4.0F, 9.0F, 11.0F, 1.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 53).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(32, 53).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(90, 73).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(34, 91).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(86, 81).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(72, 99).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(16, 53).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(78, 73).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(22, 91).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(74, 81).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(60, 99).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(42, 64).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(42, 74).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(70, 64).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(70, 74).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(26, 64).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(26, 74).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(58, 64).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(58, 74).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(0, 64).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(0, 74).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(36, 42).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -1819,45 +2270,52 @@ final class CapitalClericGeometry {
                 .texOffs(66, 42).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 6.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(68, 53).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
+                .texOffs(92, 53).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 87).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(34, 64).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(62, 91).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(36, 110).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(78, 91).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(48, 110).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(32, 53).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(62, 73).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(46, 73).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(52, 81).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(48, 53).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(90, 74).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(0, 105).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(80, 110).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(110, 99).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(70, 110).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(58, 105).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-4.0F, -0.5F, 0.0F, 8.0F, 14.5F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, -10.5F, 2.0F, 0.05F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
-                .texOffs(0, 81).addBox(-4.5F, -1.5F, -17.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(94, 91).addBox(-4.5F, -1.5F, -17.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(92, 42).addBox(-3.5F, -10.5F, -16.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(68, 87).addBox(-2.5F, -12.0F, -16.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(24, 92).addBox(-3.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(104, 87).addBox(-3.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(32, 92).addBox(-1.0F, -2.0F, -11.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(120, 87).addBox(-1.5F, -3.0F, -11.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(40, 92).addBox(1.5F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(8, 92).addBox(1.0F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F),
+                .texOffs(90, 105).addBox(-2.5F, -12.0F, -16.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(32, 114).addBox(-3.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(98, 110).addBox(-3.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(40, 114).addBox(-1.0F, -2.0F, -11.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(114, 110).addBox(-1.5F, -3.0F, -11.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(48, 114).addBox(1.5F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(8, 114).addBox(1.0F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a1 = site.addOrReplaceChild("site_a1", CubeListBuilder.create()
-                .texOffs(26, 81).addBox(-4.5F, -1.5F, -17.0F, 9.0F, 1.5F, 4.0F)
+                .texOffs(0, 99).addBox(-4.5F, -1.5F, -17.0F, 9.0F, 1.5F, 4.0F)
                 .texOffs(110, 42).addBox(-3.5F, -10.5F, -16.0F, 7.0F, 9.0F, 2.0F)
-                .texOffs(82, 87).addBox(-2.5F, -12.0F, -16.0F, 5.0F, 1.5F, 2.0F)
-                .texOffs(28, 92).addBox(-3.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(112, 87).addBox(-3.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(36, 92).addBox(-1.0F, -2.0F, -11.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(0, 92).addBox(-1.5F, -3.0F, -11.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(44, 92).addBox(1.5F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
-                .texOffs(16, 92).addBox(1.0F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F),
+                .texOffs(104, 105).addBox(-2.5F, -12.0F, -16.0F, 5.0F, 1.5F, 2.0F)
+                .texOffs(36, 114).addBox(-3.0F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(106, 110).addBox(-3.5F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(44, 114).addBox(-1.0F, -2.0F, -11.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(0, 114).addBox(-1.5F, -3.0F, -11.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(52, 114).addBox(1.5F, -2.0F, -12.0F, 0.5F, 2.0F, 0.5F)
+                .texOffs(16, 114).addBox(1.0F, -3.0F, -12.5F, 1.5F, 1.0F, 1.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_r_a1 = tool_r.addOrReplaceChild("tool_r_a1", CubeListBuilder.create()
-                .texOffs(44, 87).addBox(-0.5F, -0.5F, -4.0F, 0.5F, 0.5F, 4.0F)
-                .texOffs(96, 87).addBox(-1.0F, -1.0F, -5.5F, 1.5F, 1.5F, 1.5F),
+                .texOffs(34, 105).addBox(-0.5F, -0.5F, -4.0F, 0.5F, 0.5F, 4.0F)
+                .texOffs(90, 110).addBox(-1.0F, -1.0F, -5.5F, 1.5F, 1.5F, 1.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -1867,65 +2325,85 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(0, 29).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(74, 81).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 3.0F, 5.0F)
-                .texOffs(78, 91).addBox(3.5F, -3.0F, -2.0F, 2.0F, 4.0F, 4.0F)
-                .texOffs(0, 99).addBox(-4.5F, -12.5F, 2.5F, 9.0F, 2.5F, 2.5F),
+                .texOffs(34, 100).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 3.0F, 5.0F)
+                .texOffs(44, 108).addBox(3.5F, -3.0F, -2.0F, 2.0F, 4.0F, 4.0F)
+                .texOffs(104, 108).addBox(-4.5F, -12.5F, 2.5F, 9.0F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 58).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(24, 91).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(86, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(14, 44).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 44).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(90, 91).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(32, 81).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(0, 108).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(86, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(14, 44).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(0, 44).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(56, 108).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(88, 81).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(44, 29).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(0, 91).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(22, 108).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(94, 100).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(102, 122).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(54, 122).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(106, 91).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(102, 91).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(28, 70).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(0, 116).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(42, 122).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(20, 116).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(66, 122).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(112, 116).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(10, 122).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(0, 122).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(26, 127).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(66, 100).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(76, 81).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(64, 81).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(40, 91).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(40, 127).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(18, 122).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(76, 44).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(72, 58).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(102, 29).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(84, 29).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(70, 99).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(108, 99).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(22, 105).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(58, 116).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(68, 116).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(62, 127).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(36, 58).addBox(-4.5F, -10.5F, -4.5F, 9.0F, 3.0F, 9.0F)
                 .texOffs(28, 44).addBox(-6.0F, -8.0F, -6.0F, 12.0F, 0.5F, 12.0F)
-                .texOffs(16, 105).addBox(-1.0F, -9.5F, -5.0F, 2.0F, 1.5F, 0.5F),
+                .texOffs(34, 127).addBox(-1.0F, -9.5F, -5.0F, 2.0F, 1.5F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(44, 70).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(60, 70).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(58, 81).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(86, 91).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(58, 99).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(46, 116).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(28, 70).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(44, 70).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(42, 81).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(70, 91).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(46, 99).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(34, 116).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(0, 81).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(32, 81).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(16, 81).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(48, 81).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(96, 70).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(0, 81).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(112, 70).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(16, 81).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -1938,26 +2416,33 @@ final class CapitalClericGeometry {
                 .texOffs(96, 58).addBox(-4.75F, 0.0F, -3.0F, 9.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(80, 99).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(0, 91).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(72, 108).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(78, 122).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(88, 108).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(90, 122).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(60, 70).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(62, 91).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(46, 91).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(24, 99).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(76, 70).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(0, 100).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(98, 116).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(0, 127).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(84, 116).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(112, 122).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(24, 122).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(24, 29).addBox(-4.5F, -0.5F, 0.0F, 9.0F, 14.0F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, -11.0F, 2.0F, 0.08F, 0.0F, 0.0F));
         PartDefinition tool_r_a1 = tool_r.addOrReplaceChild("tool_r_a1", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-0.5F, -10.0F, -0.5F, 1.0F, 28.0F, 1.0F)
-                .texOffs(0, 105).addBox(-1.0F, -11.5F, -1.0F, 2.0F, 2.0F, 2.0F),
+                .texOffs(10, 127).addBox(-1.0F, -11.5F, -1.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
                 .texOffs(4, 0).addBox(-11.0F, -1.0F, -16.0F, 1.0F, 1.0F, 24.0F)
-                .texOffs(8, 105).addBox(-11.5F, -2.0F, -18.0F, 2.0F, 2.0F, 2.0F),
+                .texOffs(18, 127).addBox(-11.5F, -2.0F, -18.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 128, 160);
     }
 
     static LayerDefinition pilgrimF() {
@@ -1965,71 +2450,91 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(0, 28).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(16, 105).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(92, 80).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 3.0F, 5.0F)
-                .texOffs(102, 90).addBox(3.0F, -3.0F, -2.0F, 2.0F, 4.0F, 4.0F)
-                .texOffs(16, 98).addBox(-4.0F, -12.0F, 2.5F, 8.0F, 2.5F, 2.5F),
+                .texOffs(66, 121).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(34, 99).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 3.0F, 5.0F)
+                .texOffs(68, 107).addBox(3.0F, -3.0F, -2.0F, 2.0F, 4.0F, 4.0F)
+                .texOffs(0, 115).addBox(-4.0F, -12.0F, 2.5F, 8.0F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 57).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(24, 90).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(86, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(14, 43).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 43).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 98).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(0, 80).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(0, 107).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(86, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(14, 43).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(0, 43).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(80, 107).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(54, 80).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(40, 28).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(0, 90).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(22, 107).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(92, 99).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(12, 126).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(92, 121).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(116, 90).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(112, 90).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(26, 69).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(22, 115).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(80, 121).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(42, 115).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(104, 121).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(14, 121).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(34, 121).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(24, 121).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(58, 126).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(64, 99).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(42, 80).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(30, 80).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 90).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(72, 126).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(42, 121).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(76, 43).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(72, 57).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(98, 28).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(80, 28).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(84, 98).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(0, 105).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(52, 105).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(80, 115).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(90, 115).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(94, 126).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
                 .texOffs(36, 57).addBox(-4.5F, -10.5F, -4.5F, 9.0F, 3.0F, 9.0F)
                 .texOffs(28, 43).addBox(-6.0F, -8.0F, -6.0F, 12.0F, 0.5F, 12.0F)
-                .texOffs(46, 105).addBox(-1.0F, -9.5F, -5.0F, 2.0F, 1.5F, 0.5F),
+                .texOffs(66, 126).addBox(-1.0F, -9.5F, -5.0F, 2.0F, 1.5F, 0.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(42, 69).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(58, 69).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(90, 90).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(56, 107).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(72, 98).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(68, 115).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(26, 69).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(42, 69).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(78, 90).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(44, 107).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(60, 98).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(56, 115).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(52, 80).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(72, 90).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(80, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(100, 90).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(36, 80).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(56, 90).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(68, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(88, 90).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(10, 80).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(30, 90).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(96, 57).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -2038,29 +2543,36 @@ final class CapitalClericGeometry {
                 .texOffs(0, 69).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 6.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(94, 69).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
+                .texOffs(0, 80).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(94, 98).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(64, 80).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(96, 107).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(116, 121).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(112, 107).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(0, 126).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(58, 69).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(62, 90).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(46, 90).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(38, 98).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(74, 69).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(0, 99).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(0, 121).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(32, 126).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(106, 115).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(22, 126).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(48, 121).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(22, 28).addBox(-4.0F, -0.5F, 0.0F, 8.0F, 13.5F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, -10.5F, 2.0F, 0.08F, 0.0F, 0.0F));
         PartDefinition tool_r_a1 = tool_r.addOrReplaceChild("tool_r_a1", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-0.5F, -10.0F, -0.5F, 1.0F, 27.0F, 1.0F)
-                .texOffs(30, 105).addBox(-1.0F, -11.5F, -1.0F, 2.0F, 2.0F, 2.0F),
+                .texOffs(42, 126).addBox(-1.0F, -11.5F, -1.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
                 .texOffs(4, 0).addBox(-11.0F, -1.0F, -16.0F, 1.0F, 1.0F, 24.0F)
-                .texOffs(38, 105).addBox(-11.5F, -2.0F, -18.0F, 2.0F, 2.0F, 2.0F),
+                .texOffs(50, 126).addBox(-11.5F, -2.0F, -18.0F, 2.0F, 2.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 128, 160);
     }
 
     static LayerDefinition paladinM() {
@@ -2068,72 +2580,92 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(72, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(104, 66).addBox(-3.0F, -11.5F, -2.5F, 6.0F, 1.5F, 5.0F)
+                .texOffs(96, 77).addBox(-3.0F, -11.5F, -2.5F, 6.0F, 1.5F, 5.0F)
                 .texOffs(74, 44).addBox(-3.0F, -10.5F, -3.0F, 6.0F, 10.5F, 1.0F)
                 .texOffs(60, 44).addBox(-3.0F, -10.5F, 2.0F, 6.0F, 10.5F, 0.5F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(18, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 44).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(24, 66).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(50, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 17).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 17).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(0, 74).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(84, 56).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(28, 77).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(50, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 17).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 17).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(0, 85).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(0, 67).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 17).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(0, 66).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
-                .texOffs(68, 31).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
+                .texOffs(50, 77).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(0, 77).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(116, 92).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(92, 92).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(76, 67).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(72, 67).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(88, 44).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(44, 85).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(80, 92).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(96, 85).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(104, 92).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(38, 92).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(58, 92).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(48, 92).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(16, 98).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(80, 67).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(112, 56).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(100, 56).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(10, 67).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(24, 98).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(66, 92).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
+                .texOffs(74, 31).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 44).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 17).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 17).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(68, 74).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(78, 74).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(32, 81).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(12, 92).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(22, 92).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(78, 98).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(110, 44).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F)
-                .texOffs(46, 66).addBox(-2.5F, -2.5F, -2.5F, 4.5F, 2.5F, 5.0F),
+                .texOffs(0, 56).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F)
+                .texOffs(64, 85).addBox(-2.25F, -2.5F, -2.0F, 4.0F, 2.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(110, 56).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(56, 67).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(56, 74).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(0, 92).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(94, 44).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F)
-                .texOffs(66, 66).addBox(-2.0F, -2.5F, -2.5F, 4.5F, 2.5F, 5.0F),
+                .texOffs(104, 44).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F)
+                .texOffs(80, 85).addBox(-1.75F, -2.5F, -2.0F, 4.0F, 2.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(94, 56).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(40, 67).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(44, 74).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(110, 85).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(52, 56).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(68, 56).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(68, 56).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(84, 56).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(20, 56).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(36, 56).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(36, 56).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(52, 56).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition robe = body.addOrReplaceChild("robe", CubeListBuilder.create()
-                .texOffs(16, 74).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 5.5F, 0.5F)
-                .texOffs(30, 74).addBox(-3.0F, 0.0F, 2.5F, 6.0F, 5.5F, 0.5F),
+                .texOffs(16, 85).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 5.5F, 0.5F)
+                .texOffs(30, 85).addBox(-3.0F, 0.0F, 2.5F, 6.0F, 5.5F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, 0.0F, 0.0F, 8.0F, 16.0F, 0.5F),
@@ -2142,20 +2674,20 @@ final class CapitalClericGeometry {
                 .texOffs(0, 31).addBox(-4.5F, -10.0F, -4.5F, 9.0F, 3.5F, 9.0F)
                 .texOffs(52, 31).addBox(-5.0F, -6.5F, -1.5F, 1.0F, 6.0F, 6.5F)
                 .texOffs(36, 31).addBox(4.0F, -6.5F, -1.5F, 1.0F, 6.0F, 6.5F)
-                .texOffs(86, 66).addBox(-4.0F, -6.5F, 4.0F, 8.0F, 6.5F, 1.0F)
-                .texOffs(0, 56).addBox(-0.5F, -11.0F, -4.5F, 1.0F, 1.0F, 9.0F),
+                .texOffs(72, 77).addBox(-4.0F, -6.5F, 4.0F, 8.0F, 6.5F, 1.0F)
+                .texOffs(16, 56).addBox(-0.5F, -11.0F, -4.5F, 1.0F, 1.0F, 9.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_r_a0 = tool_r.addOrReplaceChild("tool_r_a0", CubeListBuilder.create()
-                .texOffs(94, 74).addBox(-0.5F, -2.5F, -0.5F, 1.0F, 3.5F, 1.0F)
-                .texOffs(102, 74).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 1.5F, 2.0F)
-                .texOffs(0, 81).addBox(-3.5F, 1.0F, -0.5F, 7.0F, 1.0F, 1.0F)
-                .texOffs(96, 0).addBox(-1.0F, 2.0F, -0.5F, 2.0F, 14.0F, 0.5F),
+                .texOffs(72, 92).addBox(-0.5F, -2.5F, -0.5F, 1.0F, 3.5F, 1.0F)
+                .texOffs(0, 98).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 1.5F, 2.0F)
+                .texOffs(46, 98).addBox(-3.5F, 1.0F, -0.5F, 7.0F, 1.0F, 1.0F)
+                .texOffs(68, 31).addBox(-1.0F, 2.0F, -0.5F, 2.0F, 12.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_r_a1 = tool_r.addOrReplaceChild("tool_r_a1", CubeListBuilder.create()
-                .texOffs(98, 74).addBox(-0.5F, -2.5F, -0.5F, 1.0F, 3.5F, 1.0F)
-                .texOffs(110, 74).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 1.5F, 2.0F)
-                .texOffs(16, 81).addBox(-3.5F, 1.0F, -0.5F, 7.0F, 1.0F, 1.0F)
-                .texOffs(88, 44).addBox(-1.0F, 2.0F, -0.5F, 2.0F, 11.0F, 0.5F),
+                .texOffs(76, 92).addBox(-0.5F, -2.5F, -0.5F, 1.0F, 3.5F, 1.0F)
+                .texOffs(8, 98).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 1.5F, 2.0F)
+                .texOffs(62, 98).addBox(-3.5F, 1.0F, -0.5F, 7.0F, 1.0F, 1.0F)
+                .texOffs(90, 77).addBox(-1.0F, 2.0F, -0.5F, 2.0F, 7.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -2165,77 +2697,97 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(70, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(24, 84).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(24, 76).addBox(-3.0F, -11.0F, -2.5F, 6.0F, 1.5F, 5.0F)
-                .texOffs(14, 56).addBox(-3.0F, -10.0F, -3.5F, 6.0F, 10.0F, 1.0F)
-                .texOffs(0, 56).addBox(-3.0F, -10.0F, 2.0F, 6.0F, 10.0F, 0.5F),
+                .texOffs(106, 91).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(0, 84).addBox(-3.0F, -11.0F, -2.5F, 6.0F, 1.5F, 5.0F)
+                .texOffs(30, 56).addBox(-3.0F, -10.0F, -3.5F, 6.0F, 10.0F, 1.0F)
+                .texOffs(16, 56).addBox(-3.0F, -10.0F, 2.0F, 6.0F, 10.0F, 0.5F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(16, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 44).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(48, 67).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(48, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 17).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 17).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(46, 76).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(54, 56).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(28, 76).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(48, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 17).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 17).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(22, 84).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(88, 56).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 17).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(24, 67).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(50, 76).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(0, 76).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(36, 97).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(12, 97).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(86, 67).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(82, 67).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(96, 44).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(72, 84).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(0, 97).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(0, 91).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(24, 97).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(64, 91).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(84, 91).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(74, 91).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(62, 97).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(90, 67).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(76, 56).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(64, 56).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(98, 56).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(70, 97).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(92, 91).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(68, 31).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 44).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 17).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 17).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(114, 76).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(0, 84).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(86, 84).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(38, 91).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(48, 91).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(0, 101).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(106, 44).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F)
-                .texOffs(70, 67).addBox(-2.5F, -2.5F, -2.5F, 4.5F, 2.5F, 5.0F),
+                .texOffs(0, 56).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F)
+                .texOffs(92, 84).addBox(-2.25F, -2.5F, -2.0F, 4.0F, 2.0F, 4.0F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(12, 76).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(102, 76).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(102, 76).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(26, 91).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(90, 44).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F)
-                .texOffs(90, 67).addBox(-2.0F, -2.5F, -2.5F, 4.5F, 2.5F, 5.0F),
+                .texOffs(112, 44).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F)
+                .texOffs(108, 84).addBox(-1.75F, -2.5F, -2.0F, 4.0F, 2.0F, 4.0F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(0, 76).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(90, 76).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(90, 76).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(14, 91).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(106, 56).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(42, 67).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(12, 67).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(70, 67).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(90, 56).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(26, 67).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(0, 67).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(58, 67).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(64, 56).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
-                .texOffs(60, 44).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
+                .texOffs(0, 67).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(66, 44).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition robe = body.addOrReplaceChild("robe", CubeListBuilder.create()
-                .texOffs(62, 76).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 5.5F, 0.5F)
-                .texOffs(76, 76).addBox(-3.0F, 0.0F, 2.5F, 6.0F, 5.5F, 0.5F),
+                .texOffs(38, 84).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 5.5F, 0.5F)
+                .texOffs(52, 84).addBox(-3.0F, 0.0F, 2.5F, 6.0F, 5.5F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-3.5F, 0.0F, 0.0F, 7.0F, 15.5F, 0.5F),
@@ -2244,20 +2796,20 @@ final class CapitalClericGeometry {
                 .texOffs(0, 31).addBox(-4.5F, -10.0F, -4.5F, 9.0F, 3.5F, 9.0F)
                 .texOffs(52, 31).addBox(-5.0F, -6.5F, -1.5F, 1.0F, 6.0F, 6.5F)
                 .texOffs(36, 31).addBox(4.0F, -6.5F, -1.5F, 1.0F, 6.0F, 6.5F)
-                .texOffs(110, 67).addBox(-4.0F, -6.5F, 4.0F, 8.0F, 6.5F, 1.0F)
-                .texOffs(34, 56).addBox(-0.5F, -11.0F, -4.5F, 1.0F, 1.0F, 9.0F),
+                .texOffs(72, 76).addBox(-4.0F, -6.5F, 4.0F, 8.0F, 6.5F, 1.0F)
+                .texOffs(44, 56).addBox(-0.5F, -11.0F, -4.5F, 1.0F, 1.0F, 9.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_r_a0 = tool_r.addOrReplaceChild("tool_r_a0", CubeListBuilder.create()
-                .texOffs(16, 84).addBox(-0.5F, -2.5F, -0.5F, 1.0F, 3.5F, 1.0F)
-                .texOffs(38, 84).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 1.5F, 2.0F)
-                .texOffs(54, 84).addBox(-3.5F, 1.0F, -0.5F, 7.0F, 1.0F, 1.0F)
-                .texOffs(104, 17).addBox(-1.0F, 2.0F, -0.5F, 2.0F, 13.0F, 0.5F),
+                .texOffs(98, 91).addBox(-0.5F, -2.5F, -0.5F, 1.0F, 3.5F, 1.0F)
+                .texOffs(46, 97).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 1.5F, 2.0F)
+                .texOffs(92, 97).addBox(-3.5F, 1.0F, -0.5F, 7.0F, 1.0F, 1.0F)
+                .texOffs(60, 44).addBox(-1.0F, 2.0F, -0.5F, 2.0F, 11.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_r_a1 = tool_r.addOrReplaceChild("tool_r_a1", CubeListBuilder.create()
-                .texOffs(20, 84).addBox(-0.5F, -2.5F, -0.5F, 1.0F, 3.5F, 1.0F)
-                .texOffs(46, 84).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 1.5F, 2.0F)
-                .texOffs(70, 84).addBox(-3.5F, 1.0F, -0.5F, 7.0F, 1.0F, 1.0F)
-                .texOffs(28, 56).addBox(-1.0F, 2.0F, -0.5F, 2.0F, 10.0F, 0.5F),
+                .texOffs(102, 91).addBox(-0.5F, -2.5F, -0.5F, 1.0F, 3.5F, 1.0F)
+                .texOffs(54, 97).addBox(-1.0F, -4.0F, -1.0F, 2.0F, 1.5F, 2.0F)
+                .texOffs(108, 97).addBox(-3.5F, 1.0F, -0.5F, 7.0F, 1.0F, 1.0F)
+                .texOffs(66, 84).addBox(-1.0F, 2.0F, -0.5F, 2.0F, 6.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -2267,68 +2819,88 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(84, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(16, 79).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 3.0F, 5.0F)
-                .texOffs(68, 96).addBox(-1.5F, -10.5F, -3.5F, 2.5F, 3.0F, 0.5F),
+                .texOffs(74, 89).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 3.0F, 5.0F)
+                .texOffs(102, 120).addBox(-1.5F, -10.5F, -3.5F, 2.5F, 3.0F, 0.5F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(30, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 46).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(72, 79).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(62, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 32).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 32).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(32, 88).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(100, 69).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 98).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(62, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 32).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 32).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(16, 106).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(40, 79).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 32).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(48, 79).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 98).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 98).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(72, 120).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(12, 120).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(36, 89).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(32, 89).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(60, 58).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(64, 106).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(0, 120).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(84, 106).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(24, 120).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(54, 114).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(74, 114).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(64, 114).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(8, 124).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 98).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(28, 79).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(16, 79).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(90, 79).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(24, 124).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(82, 114).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 46).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(76, 46).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 32).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 32).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(94, 88).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 96).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(108, 96).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
-                .texOffs(92, 58).addBox(-4.5F, -7.5F, -4.5F, 9.0F, 1.0F, 9.0F)
-                .texOffs(32, 101).addBox(-4.0F, -8.0F, -5.0F, 1.0F, 1.0F, 0.5F)
-                .texOffs(36, 101).addBox(-2.0F, -7.5F, -5.0F, 1.0F, 1.0F, 0.5F)
-                .texOffs(40, 101).addBox(1.0F, -8.0F, -5.0F, 1.0F, 1.0F, 0.5F)
-                .texOffs(44, 101).addBox(3.0F, -7.5F, -5.0F, 1.0F, 1.0F, 0.5F),
+                .texOffs(0, 114).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(10, 114).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(46, 124).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(44, 69).addBox(-4.5F, -7.5F, -4.5F, 9.0F, 1.0F, 9.0F)
+                .texOffs(90, 124).addBox(-4.0F, -8.0F, -5.0F, 1.0F, 1.0F, 0.5F)
+                .texOffs(94, 124).addBox(-2.0F, -7.5F, -5.0F, 1.0F, 1.0F, 0.5F)
+                .texOffs(98, 124).addBox(1.0F, -8.0F, -5.0F, 1.0F, 1.0F, 0.5F)
+                .texOffs(102, 124).addBox(3.0F, -7.5F, -5.0F, 1.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(76, 58).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(92, 58).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(0, 79).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(110, 79).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(16, 89).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(0, 106).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(82, 88).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(110, 106).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(60, 58).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(76, 58).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(110, 69).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(94, 79).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(0, 89).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(100, 98).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(70, 88).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(98, 106).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(68, 69).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(112, 69).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(84, 69).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(0, 79).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(36, 69).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(80, 69).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(52, 69).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(96, 69).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -2341,37 +2913,44 @@ final class CapitalClericGeometry {
                 .texOffs(0, 58).addBox(-5.0F, 0.0F, -3.0F, 10.0F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 96).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(50, 79).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(32, 106).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(36, 120).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(48, 106).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(48, 120).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(0, 69).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(16, 88).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(0, 88).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(48, 88).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(0, 69).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(40, 89).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(40, 114).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(92, 120).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(26, 114).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(82, 120).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(88, 114).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(8, 0).addBox(-5.0F, -0.5F, 0.0F, 10.0F, 18.0F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, -11.0F, 2.0F, 0.06F, 0.0F, 0.0F));
         PartDefinition long_beard = head.addOrReplaceChild("long_beard", CubeListBuilder.create()
-                .texOffs(44, 96).addBox(-2.5F, 0.5F, -4.5F, 5.0F, 3.0F, 0.5F)
-                .texOffs(92, 96).addBox(-1.5F, 3.5F, -4.5F, 3.0F, 2.0F, 0.5F),
+                .texOffs(106, 114).addBox(-2.5F, 0.5F, -4.5F, 5.0F, 3.0F, 0.5F)
+                .texOffs(0, 124).addBox(-1.5F, 3.5F, -4.5F, 3.0F, 2.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition tool_l_a1 = tool_l.addOrReplaceChild("tool_l_a1", CubeListBuilder.create()
                 .texOffs(4, 0).addBox(-0.5F, -13.0F, -0.5F, 1.0F, 31.0F, 1.0F)
-                .texOffs(10, 101).addBox(-2.0F, -17.0F, -0.5F, 4.0F, 1.0F, 1.0F)
-                .texOffs(84, 96).addBox(-2.0F, -16.0F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(88, 96).addBox(1.0F, -16.0F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(26, 101).addBox(-1.0F, -13.5F, -0.5F, 2.0F, 1.0F, 1.0F)
-                .texOffs(104, 96).addBox(-0.5F, -16.0F, -0.25F, 1.0F, 2.0F, 0.5F),
+                .texOffs(68, 124).addBox(-2.0F, -17.0F, -0.5F, 4.0F, 1.0F, 1.0F)
+                .texOffs(118, 120).addBox(-2.0F, -16.0F, -0.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(122, 120).addBox(1.0F, -16.0F, -0.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(84, 124).addBox(-1.0F, -13.5F, -0.5F, 2.0F, 1.0F, 1.0F)
+                .texOffs(20, 124).addBox(-0.5F, -16.0F, -0.25F, 1.0F, 2.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(8.5F, -31.0F, 1.5F, 1.0F, 31.0F, 1.0F)
-                .texOffs(0, 101).addBox(7.0F, -35.0F, 1.5F, 4.0F, 1.0F, 1.0F)
-                .texOffs(76, 96).addBox(7.0F, -34.0F, 1.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(80, 96).addBox(10.0F, -34.0F, 1.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(20, 101).addBox(8.0F, -31.5F, 1.5F, 2.0F, 1.0F, 1.0F)
-                .texOffs(100, 96).addBox(8.5F, -34.0F, 1.75F, 1.0F, 2.0F, 0.5F)
-                .texOffs(56, 96).addBox(7.5F, -1.0F, 0.5F, 3.0F, 1.0F, 3.0F),
+                .texOffs(58, 124).addBox(7.0F, -35.0F, 1.5F, 4.0F, 1.0F, 1.0F)
+                .texOffs(110, 120).addBox(7.0F, -34.0F, 1.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(114, 120).addBox(10.0F, -34.0F, 1.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(78, 124).addBox(8.0F, -31.5F, 1.5F, 2.0F, 1.0F, 1.0F)
+                .texOffs(16, 124).addBox(8.5F, -34.0F, 1.75F, 1.0F, 2.0F, 0.5F)
+                .texOffs(60, 120).addBox(7.5F, -1.0F, 0.5F, 3.0F, 1.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -2381,74 +2960,94 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(82, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(78, 96).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(40, 79).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 3.0F, 5.0F)
-                .texOffs(104, 96).addBox(-1.5F, -10.0F, -3.5F, 2.5F, 3.0F, 0.5F),
+                .texOffs(18, 120).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(98, 89).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 3.0F, 5.0F)
+                .texOffs(10, 124).addBox(-1.5F, -10.0F, -3.5F, 2.5F, 3.0F, 0.5F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(28, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(40, 46).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(94, 79).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(60, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(90, 32).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(76, 32).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(88, 88).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(66, 69).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 98).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(60, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(90, 32).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(76, 32).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(40, 106).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(12, 79).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(0, 32).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(70, 79).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 98).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 98).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(104, 120).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(44, 120).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(60, 89).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(56, 89).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(56, 58).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(88, 106).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(32, 120).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(108, 106).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(56, 120).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(78, 114).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(98, 114).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(88, 114).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(34, 124).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 98).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(0, 79).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(110, 69).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(62, 79).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(50, 124).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(106, 114).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(0, 46).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(76, 46).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(58, 32).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(40, 32).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(24, 96).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(62, 96).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(8, 102).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
-                .texOffs(88, 58).addBox(-4.5F, -7.5F, -4.5F, 9.0F, 1.0F, 9.0F)
-                .texOffs(52, 102).addBox(-4.0F, -8.0F, -5.0F, 1.0F, 1.0F, 0.5F)
-                .texOffs(56, 102).addBox(-2.0F, -7.5F, -5.0F, 1.0F, 1.0F, 0.5F)
-                .texOffs(60, 102).addBox(1.0F, -8.0F, -5.0F, 1.0F, 1.0F, 0.5F)
-                .texOffs(64, 102).addBox(3.0F, -7.5F, -5.0F, 1.0F, 1.0F, 0.5F),
+                .texOffs(24, 114).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(34, 114).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(72, 124).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(44, 69).addBox(-4.5F, -7.5F, -4.5F, 9.0F, 1.0F, 9.0F)
+                .texOffs(116, 124).addBox(-4.0F, -8.0F, -5.0F, 1.0F, 1.0F, 0.5F)
+                .texOffs(120, 124).addBox(-2.0F, -7.5F, -5.0F, 1.0F, 1.0F, 0.5F)
+                .texOffs(124, 124).addBox(1.0F, -8.0F, -5.0F, 1.0F, 1.0F, 0.5F)
+                .texOffs(0, 128).addBox(3.0F, -7.5F, -5.0F, 1.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(72, 58).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(88, 58).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(76, 88).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(16, 88).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(28, 106).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(0, 106).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(12, 96).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(12, 114).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(56, 58).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(72, 58).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(64, 88).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(0, 88).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
+                .texOffs(16, 106).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(100, 98).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 4.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(0, 96).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(0, 114).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(0, 79).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(16, 89).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(28, 79).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(44, 89).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(102, 69).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(0, 89).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(16, 79).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(32, 89).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(76, 69).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(92, 79).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(0, 58).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -2457,38 +3056,45 @@ final class CapitalClericGeometry {
                 .texOffs(30, 58).addBox(-4.0F, -0.5F, -2.5F, 8.0F, 6.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(36, 69).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 4.0F, 6.0F),
+                .texOffs(80, 69).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(34, 96).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(22, 79).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(56, 106).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(68, 120).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(72, 106).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(80, 120).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(0, 69).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(48, 88).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(32, 88).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(104, 88).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(0, 69).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(64, 89).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(64, 114).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(0, 124).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(50, 114).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(114, 120).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(0, 120).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition cape = body.addOrReplaceChild("cape", CubeListBuilder.create()
                 .texOffs(8, 0).addBox(-4.5F, -0.5F, 0.0F, 9.0F, 17.0F, 1.0F),
                 PartPose.offsetAndRotation(0.0F, -10.5F, 2.0F, 0.06F, 0.0F, 0.0F));
         PartDefinition tool_l_a1 = tool_l.addOrReplaceChild("tool_l_a1", CubeListBuilder.create()
                 .texOffs(4, 0).addBox(-0.5F, -14.0F, -0.5F, 1.0F, 31.0F, 1.0F)
-                .texOffs(30, 102).addBox(-2.0F, -18.0F, -0.5F, 4.0F, 1.0F, 1.0F)
-                .texOffs(120, 96).addBox(-2.0F, -17.0F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(124, 96).addBox(1.0F, -17.0F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(46, 102).addBox(-1.0F, -14.5F, -0.5F, 2.0F, 1.0F, 1.0F)
-                .texOffs(4, 102).addBox(-0.5F, -17.0F, -0.25F, 1.0F, 2.0F, 0.5F),
+                .texOffs(94, 124).addBox(-2.0F, -18.0F, -0.5F, 4.0F, 1.0F, 1.0F)
+                .texOffs(26, 124).addBox(-2.0F, -17.0F, -0.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(30, 124).addBox(1.0F, -17.0F, -0.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(110, 124).addBox(-1.0F, -14.5F, -0.5F, 2.0F, 1.0F, 1.0F)
+                .texOffs(46, 124).addBox(-0.5F, -17.0F, -0.25F, 1.0F, 2.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(8.5F, -31.0F, 1.5F, 1.0F, 31.0F, 1.0F)
-                .texOffs(20, 102).addBox(7.0F, -35.0F, 1.5F, 4.0F, 1.0F, 1.0F)
-                .texOffs(112, 96).addBox(7.0F, -34.0F, 1.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(116, 96).addBox(10.0F, -34.0F, 1.5F, 1.0F, 3.0F, 1.0F)
-                .texOffs(40, 102).addBox(8.0F, -31.5F, 1.5F, 2.0F, 1.0F, 1.0F)
-                .texOffs(0, 102).addBox(8.5F, -34.0F, 1.75F, 1.0F, 2.0F, 0.5F)
-                .texOffs(92, 96).addBox(7.5F, -1.0F, 0.5F, 3.0F, 1.0F, 3.0F),
+                .texOffs(84, 124).addBox(7.0F, -35.0F, 1.5F, 4.0F, 1.0F, 1.0F)
+                .texOffs(18, 124).addBox(7.0F, -34.0F, 1.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(22, 124).addBox(10.0F, -34.0F, 1.5F, 1.0F, 3.0F, 1.0F)
+                .texOffs(104, 124).addBox(8.0F, -31.5F, 1.5F, 2.0F, 1.0F, 1.0F)
+                .texOffs(42, 124).addBox(8.5F, -34.0F, 1.75F, 1.0F, 2.0F, 0.5F)
+                .texOffs(92, 120).addBox(7.5F, -1.0F, 0.5F, 3.0F, 1.0F, 3.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 128, 128);
+        return LayerDefinition.create(mesh, 128, 160);
     }
 
     static LayerDefinition temple_priestM() {
@@ -2496,63 +3102,83 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(16, 63).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 2.0F, 5.0F)
-                .texOffs(16, 77).addBox(-1.5F, -10.5F, -3.5F, 2.5F, 3.0F, 0.5F),
+                .texOffs(0, 80).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 2.0F, 5.0F)
+                .texOffs(66, 99).addBox(-1.5F, -10.5F, -3.5F, 2.5F, 3.0F, 0.5F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(82, 53).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(110, 63).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(16, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 72).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(94, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(56, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(78, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(58, 53).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 72).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 72).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(36, 99).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(108, 94).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(66, 63).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(62, 63).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(16, 87).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(96, 94).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(72, 87).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(0, 99).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(44, 94).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(64, 94).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(54, 94).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(74, 99).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 72).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(44, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(32, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 63).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(82, 99).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(72, 94).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(82, 71).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(0, 77).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(24, 77).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(110, 87).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(0, 94).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(104, 99).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(32, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(42, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(94, 63).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(46, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(78, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(70, 71).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(98, 87).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(16, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(26, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(78, 63).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(30, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(62, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(58, 71).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(86, 87).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(100, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(0, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(16, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(68, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(92, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(84, 42).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(108, 42).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -2565,20 +3191,27 @@ final class CapitalClericGeometry {
                 .texOffs(60, 30).addBox(-4.75F, 0.0F, -3.0F, 9.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(92, 71).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(66, 53).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(110, 80).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(12, 99).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(0, 87).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(24, 99).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(32, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(0, 63).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(104, 53).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(0, 71).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(48, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(70, 63).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(30, 94).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(56, 99).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(16, 94).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(46, 99).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(78, 94).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition aux_a2 = aux.addOrReplaceChild("aux_a2", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition hymn_read = aux_a2.addOrReplaceChild("hymn_read", CubeListBuilder.create()
-                .texOffs(48, 63).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
-                .texOffs(22, 71).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
-                .texOffs(40, 71).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
+                .texOffs(32, 80).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
+                .texOffs(36, 87).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
+                .texOffs(54, 87).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
                 PartPose.offsetAndRotation(0.0F, -1.0F, -4.0F, 0.75F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -2588,70 +3221,90 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(16, 84).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(30, 71).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 2.0F, 5.0F)
-                .texOffs(30, 84).addBox(-1.5F, -10.0F, -3.5F, 2.5F, 3.0F, 0.5F),
+                .texOffs(18, 101).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(76, 80).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 2.0F, 5.0F)
+                .texOffs(0, 105).addBox(-1.5F, -10.0F, -3.5F, 2.5F, 3.0F, 0.5F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(24, 63).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(92, 71).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(30, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(90, 72).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(16, 88).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(54, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(76, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(0, 63).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(0, 80).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(62, 72).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(92, 101).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(44, 101).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(116, 63).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(112, 63).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(64, 88).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(32, 101).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(0, 95).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(56, 101).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(92, 95).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(112, 95).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(102, 95).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(8, 105).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(34, 72).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(42, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(30, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 63).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(16, 105).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(120, 95).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(82, 78).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(0, 84).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(38, 84).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
-                .texOffs(32, 42).addBox(-4.5F, -7.5F, -4.5F, 9.0F, 0.5F, 9.0F),
+                .texOffs(38, 95).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(48, 95).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(38, 105).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F)
+                .texOffs(92, 42).addBox(-4.5F, -7.5F, -4.5F, 9.0F, 0.5F, 9.0F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(32, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(90, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(76, 71).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(34, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(0, 88).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(70, 78).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(26, 95).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(16, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(78, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(60, 71).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(22, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(106, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(58, 78).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(14, 95).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(82, 53).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(72, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(110, 53).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(100, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(66, 53).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(56, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(98, 53).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(88, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(40, 53).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(30, 63).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(60, 30).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -2663,20 +3316,27 @@ final class CapitalClericGeometry {
                 .texOffs(0, 53).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(92, 78).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(64, 53).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(32, 88).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(68, 101).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(48, 88).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(80, 101).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(68, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(62, 63).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(46, 63).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(0, 78).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(48, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(0, 72).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(78, 95).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(112, 101).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(64, 95).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(102, 101).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(0, 101).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition aux_a2 = aux.addOrReplaceChild("aux_a2", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition hymn_read = aux_a2.addOrReplaceChild("hymn_read", CubeListBuilder.create()
-                .texOffs(0, 71).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
-                .texOffs(22, 78).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
-                .texOffs(40, 78).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
+                .texOffs(46, 80).addBox(-4.5F, 0.0F, -3.0F, 9.0F, 0.5F, 5.5F)
+                .texOffs(84, 88).addBox(-4.0F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F)
+                .texOffs(102, 88).addBox(0.5F, -0.5F, -2.5F, 3.5F, 0.5F, 4.5F),
                 PartPose.offsetAndRotation(0.0F, -1.0F, -4.0F, 0.75F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -2690,55 +3350,75 @@ final class CapitalClericGeometry {
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(82, 53).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(16, 63).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(16, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 72).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(100, 72).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(56, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(78, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(58, 53).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 72).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 72).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(36, 92).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(112, 87).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(66, 63).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(62, 63).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(32, 80).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(100, 87).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(72, 80).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(0, 92).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(44, 87).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(64, 87).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(54, 87).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(76, 92).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 72).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(44, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(32, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 63).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(92, 92).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(72, 87).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(98, 63).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 71).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(66, 71).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(110, 80).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(0, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(114, 92).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(32, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(42, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(46, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(86, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(98, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(16, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(26, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(30, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(74, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(86, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(100, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(0, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(16, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(68, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(92, 42).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(84, 42).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(108, 42).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -2746,24 +3426,31 @@ final class CapitalClericGeometry {
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition robe = body.addOrReplaceChild("robe", CubeListBuilder.create()
                 .texOffs(92, 30).addBox(-4.25F, -0.5F, -2.5F, 8.5F, 6.0F, 5.0F)
-                .texOffs(44, 71).addBox(-2.0F, 0.0F, -3.0F, 1.0F, 4.0F, 0.5F),
+                .texOffs(78, 87).addBox(-2.0F, 0.0F, -3.0F, 1.0F, 4.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
                 .texOffs(60, 30).addBox(-4.75F, 0.0F, -3.0F, 9.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 71).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(66, 53).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(0, 80).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(12, 92).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(16, 80).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(24, 92).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(32, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(0, 63).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(104, 53).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(32, 63).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(48, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(70, 63).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(30, 87).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(56, 92).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(16, 87).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(46, 92).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(82, 87).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition aux_a1 = aux.addOrReplaceChild("aux_a1", CubeListBuilder.create()
-                .texOffs(54, 63).addBox(-3.0F, 0.5F, -5.5F, 6.0F, 1.5F, 4.0F)
-                .texOffs(58, 71).addBox(-2.0F, -0.5F, -4.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(48, 71).addBox(0.0F, -0.5F, -5.0F, 2.5F, 1.0F, 2.0F),
+                .texOffs(52, 80).addBox(-3.0F, 0.5F, -5.5F, 6.0F, 1.5F, 4.0F)
+                .texOffs(84, 92).addBox(-2.0F, -0.5F, -4.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(66, 92).addBox(0.0F, -0.5F, -5.0F, 2.5F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -2773,89 +3460,116 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(70, 70).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F),
+                .texOffs(110, 87).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(106, 53).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(56, 62).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(98, 42).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 72).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(0, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(24, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(76, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(82, 53).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 72).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 72).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(60, 93).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(12, 93).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(86, 63).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(82, 63).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(0, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(48, 80).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(0, 93).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(88, 80).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(24, 93).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(54, 87).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(74, 87).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(64, 87).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(100, 93).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 72).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(12, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(74, 53).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(0, 97).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(82, 87).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(12, 70).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(50, 70).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(102, 70).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(0, 87).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(10, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(22, 97).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(16, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(32, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(44, 62).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(112, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(0, 70).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(114, 80).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(0, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(16, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(32, 62).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
+                .texOffs(100, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(114, 62).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(102, 80).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(42, 53).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(42, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(70, 53).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(70, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(26, 53).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(26, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(58, 53).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(58, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(0, 63).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(60, 30).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition robe = body.addOrReplaceChild("robe", CubeListBuilder.create()
                 .texOffs(90, 30).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 6.0F, 5.0F)
-                .texOffs(66, 70).addBox(-2.0F, 0.0F, -3.0F, 1.0F, 4.0F, 0.5F),
+                .texOffs(88, 87).addBox(-2.0F, 0.0F, -3.0F, 1.0F, 4.0F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(68, 42).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
+                .texOffs(92, 42).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(22, 70).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(34, 53).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(16, 80).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(36, 93).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(32, 80).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(48, 93).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(32, 42).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(16, 62).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(0, 62).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(72, 62).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(48, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(90, 63).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(40, 87).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(80, 93).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(26, 87).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(70, 93).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(92, 87).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition aux_a1 = aux.addOrReplaceChild("aux_a1", CubeListBuilder.create()
-                .texOffs(94, 62).addBox(-3.0F, 0.5F, -5.5F, 6.0F, 1.5F, 4.0F)
-                .texOffs(94, 70).addBox(-2.0F, -0.5F, -4.5F, 1.5F, 1.0F, 1.5F)
-                .texOffs(84, 70).addBox(0.0F, -0.5F, -5.0F, 2.5F, 1.0F, 2.0F),
+                .texOffs(68, 80).addBox(-3.0F, 0.5F, -5.5F, 6.0F, 1.5F, 4.0F)
+                .texOffs(108, 93).addBox(-2.0F, -0.5F, -4.5F, 1.5F, 1.0F, 1.5F)
+                .texOffs(90, 93).addBox(0.0F, -0.5F, -5.0F, 2.5F, 1.0F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -2865,63 +3579,83 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-4.0F, -11.0F, -2.0F, 8.0F, 11.0F, 4.0F)
-                .texOffs(32, 72).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 2.0F, 5.0F)
-                .texOffs(70, 87).addBox(-1.5F, -10.5F, -3.5F, 2.5F, 3.0F, 0.5F),
+                .texOffs(0, 90).addBox(-5.5F, -11.5F, -2.5F, 11.0F, 2.0F, 5.0F)
+                .texOffs(90, 109).addBox(-1.5F, -10.5F, -3.5F, 2.5F, 3.0F, 0.5F),
                 PartPose.offset(0.0F, 13.0F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(98, 63).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(112, 72).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(100, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 82).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(80, 90).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(0, 63).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(78, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(74, 63).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 82).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 82).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(60, 109).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(12, 109).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(66, 73).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(62, 73).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(28, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(60, 97).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(0, 109).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(80, 97).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(24, 109).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(70, 104).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(90, 104).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(80, 104).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(8, 113).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 82).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(116, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(104, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(0, 73).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(32, 113).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(98, 104).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(106, 80).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(28, 87).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(8, 92).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(118, 97).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(0, 104).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(54, 113).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -11.0F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(44, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(60, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(-6.0F, -9.0F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(58, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(96, 72).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(46, 73).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(64, 90).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(94, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(106, 97).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(28, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
+                .texOffs(44, 42).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 7.0F, 4.0F),
                 PartPose.offset(6.0F, -9.0F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(42, 63).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
-                .texOffs(80, 72).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(30, 73).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 5.0F, 3.5F)
+                .texOffs(48, 90).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.75F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(82, 80).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
+                .texOffs(94, 97).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 2.5F, 3.0F),
                 PartPose.offset(0.0F, 4.25F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(68, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(72, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(-2.0F, 13.0F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(84, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(88, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(36, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
+                .texOffs(40, 53).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.5F, 4.0F),
                 PartPose.offset(2.0F, 13.0F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(52, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
+                .texOffs(56, 53).addBox(-1.75F, -0.5F, -1.75F, 3.5F, 6.0F, 3.5F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.5F, -3.5F));
@@ -2934,40 +3668,47 @@ final class CapitalClericGeometry {
                 .texOffs(80, 30).addBox(-4.75F, 0.0F, -3.0F, 9.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(0, 87).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(68, 63).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(96, 90).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(36, 109).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(112, 90).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(48, 109).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(16, 72).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(0, 72).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(60, 80).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(76, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(70, 73).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(30, 104).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(80, 109).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(16, 104).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(70, 109).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(104, 104).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition tool_r_a1 = tool_r.addOrReplaceChild("tool_r_a1", CubeListBuilder.create()
-                .texOffs(106, 87).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(12, 80).addBox(-0.5F, 0.5F, -0.5F, 1.0F, 6.0F, 1.0F)
-                .texOffs(90, 87).addBox(-1.0F, 6.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(64, 72).addBox(-2.0F, 7.0F, -2.0F, 4.0F, 2.5F, 4.0F)
-                .texOffs(20, 92).addBox(-1.0F, 6.5F, 1.0F, 1.0F, 0.5F, 1.0F)
-                .texOffs(98, 87).addBox(-1.0F, 9.5F, -1.0F, 2.0F, 0.5F, 2.0F),
+                .texOffs(0, 113).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(12, 97).addBox(-0.5F, 0.5F, -0.5F, 1.0F, 6.0F, 1.0F)
+                .texOffs(110, 109).addBox(-1.0F, 6.0F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(32, 90).addBox(-2.0F, 7.0F, -2.0F, 4.0F, 2.5F, 4.0F)
+                .texOffs(66, 113).addBox(-1.0F, 6.5F, 1.0F, 1.0F, 0.5F, 1.0F)
+                .texOffs(118, 109).addBox(-1.0F, 9.5F, -1.0F, 2.0F, 0.5F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
-                .texOffs(60, 42).addBox(-6.0F, -1.5F, -15.0F, 12.0F, 1.5F, 8.0F)
+                .texOffs(0, 53).addBox(-6.0F, -1.5F, -15.0F, 12.0F, 1.5F, 8.0F)
                 .texOffs(60, 30).addBox(-3.0F, -9.0F, -13.0F, 6.0F, 7.5F, 4.0F)
-                .texOffs(0, 63).addBox(-7.0F, -10.5F, -14.0F, 14.0F, 1.5F, 6.5F)
-                .texOffs(118, 53).addBox(-7.0F, -18.5F, -15.0F, 1.5F, 8.0F, 1.5F)
-                .texOffs(110, 53).addBox(5.5F, -18.5F, -15.0F, 1.5F, 8.0F, 1.5F)
-                .texOffs(16, 80).addBox(-9.0F, -20.0F, -16.0F, 18.0F, 1.5F, 4.0F)
-                .texOffs(0, 80).addBox(-2.5F, -18.5F, -15.0F, 5.0F, 6.0F, 1.0F)
-                .texOffs(44, 87).addBox(-5.5F, -12.0F, -11.5F, 4.0F, 1.5F, 3.0F)
-                .texOffs(114, 87).addBox(-5.0F, -13.0F, -11.0F, 1.5F, 1.0F, 1.5F)
-                .texOffs(0, 92).addBox(-3.5F, -12.5F, -10.5F, 1.5F, 0.5F, 1.5F)
-                .texOffs(58, 87).addBox(2.0F, -12.5F, -11.5F, 3.0F, 2.0F, 3.0F)
-                .texOffs(78, 87).addBox(2.5F, -15.5F, -10.5F, 0.5F, 3.0F, 0.5F)
-                .texOffs(24, 92).addBox(2.5F, -16.0F, -10.5F, 0.5F, 0.5F, 0.5F)
-                .texOffs(82, 87).addBox(3.5F, -15.5F, -10.0F, 0.5F, 3.0F, 0.5F)
-                .texOffs(28, 92).addBox(3.5F, -16.0F, -10.0F, 0.5F, 0.5F, 0.5F)
-                .texOffs(86, 87).addBox(4.0F, -15.5F, -10.5F, 0.5F, 3.0F, 0.5F)
-                .texOffs(32, 92).addBox(4.0F, -16.0F, -10.5F, 0.5F, 0.5F, 0.5F),
+                .texOffs(26, 63).addBox(-7.0F, -10.5F, -14.0F, 14.0F, 1.5F, 6.5F)
+                .texOffs(18, 63).addBox(-7.0F, -18.5F, -15.0F, 1.5F, 8.0F, 1.5F)
+                .texOffs(10, 63).addBox(5.5F, -18.5F, -15.0F, 1.5F, 8.0F, 1.5F)
+                .texOffs(16, 97).addBox(-9.0F, -20.0F, -16.0F, 18.0F, 1.5F, 4.0F)
+                .texOffs(0, 97).addBox(-2.5F, -18.5F, -15.0F, 5.0F, 6.0F, 1.0F)
+                .texOffs(44, 104).addBox(-5.5F, -12.0F, -11.5F, 4.0F, 1.5F, 3.0F)
+                .texOffs(16, 113).addBox(-5.0F, -13.0F, -11.0F, 1.5F, 1.0F, 1.5F)
+                .texOffs(24, 113).addBox(-3.5F, -12.5F, -10.5F, 1.5F, 0.5F, 1.5F)
+                .texOffs(58, 104).addBox(2.0F, -12.5F, -11.5F, 3.0F, 2.0F, 3.0F)
+                .texOffs(98, 109).addBox(2.5F, -15.5F, -10.5F, 0.5F, 3.0F, 0.5F)
+                .texOffs(70, 113).addBox(2.5F, -16.0F, -10.5F, 0.5F, 0.5F, 0.5F)
+                .texOffs(102, 109).addBox(3.5F, -15.5F, -10.0F, 0.5F, 3.0F, 0.5F)
+                .texOffs(74, 113).addBox(3.5F, -16.0F, -10.0F, 0.5F, 0.5F, 0.5F)
+                .texOffs(106, 109).addBox(4.0F, -15.5F, -10.5F, 0.5F, 3.0F, 0.5F)
+                .texOffs(78, 113).addBox(4.0F, -16.0F, -10.5F, 0.5F, 0.5F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }
@@ -2977,69 +3718,89 @@ final class CapitalClericGeometry {
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
                 .texOffs(54, 0).addBox(-3.5F, -10.5F, -2.0F, 7.0F, 10.5F, 4.0F)
-                .texOffs(42, 93).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
-                .texOffs(0, 80).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 2.0F, 5.0F)
-                .texOffs(56, 93).addBox(-1.5F, -10.0F, -3.5F, 2.5F, 3.0F, 0.5F),
+                .texOffs(0, 108).addBox(-2.75F, -8.5F, -3.0F, 5.5F, 2.5F, 1.0F)
+                .texOffs(0, 89).addBox(-5.0F, -11.0F, -2.5F, 10.0F, 2.0F, 5.0F)
+                .texOffs(104, 108).addBox(-1.5F, -10.0F, -3.5F, 2.5F, 3.0F, 0.5F),
                 PartPose.offset(0.0F, 13.5F, 0.0F));
         PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F)
                 .texOffs(0, 30).addBox(-4.25F, -8.5F, -4.25F, 8.5F, 2.5F, 8.5F)
-                .texOffs(24, 72).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
-                .texOffs(32, 0).addBox(-4.5F, -8.0F, 3.5F, 9.0F, 14.0F, 1.5F)
-                .texOffs(50, 16).addBox(-4.5F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(36, 16).addBox(3.75F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
-                .texOffs(78, 80).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
-                .texOffs(66, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
+                .texOffs(56, 81).addBox(-4.25F, -8.25F, 3.0F, 8.5F, 5.5F, 1.5F)
+                .texOffs(32, 0).addBox(-4.25F, -8.0F, 3.35F, 8.5F, 14.0F, 1.5F)
+                .texOffs(50, 16).addBox(-4.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(36, 16).addBox(3.4F, -8.0F, -2.0F, 1.0F, 8.0F, 6.0F)
+                .texOffs(78, 89).addBox(-2.0F, -10.5F, 1.0F, 4.0F, 3.0F, 3.5F)
+                .texOffs(94, 53).addBox(-1.25F, -7.5F, 4.0F, 2.5F, 8.0F, 2.0F)
                 .texOffs(76, 0).addBox(-4.75F, -8.75F, -4.75F, 9.5F, 3.5F, 9.5F)
-                .texOffs(0, 72).addBox(-4.75F, -8.5F, 3.0F, 9.5F, 6.0F, 2.0F)
+                .texOffs(78, 81).addBox(-4.25F, -8.5F, 3.1F, 8.5F, 6.0F, 2.0F)
+                .texOffs(28, 81).addBox(-3.5F, -9.0F, -3.0F, 7.0F, 0.5F, 6.5F)
+                .texOffs(74, 108).addBox(-4.5F, -8.5F, -4.75F, 4.0F, 3.0F, 0.5F)
+                .texOffs(26, 108).addBox(0.0F, -8.5F, -4.75F, 4.5F, 2.5F, 0.5F)
+                .texOffs(86, 72).addBox(-4.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(82, 72).addBox(3.65F, -6.0F, -4.5F, 1.0F, 8.0F, 1.0F)
+                .texOffs(26, 42).addBox(-3.5F, -6.0F, 4.75F, 7.0F, 9.5F, 1.0F)
+                .texOffs(60, 96).addBox(-2.5F, -9.25F, 0.5F, 5.0F, 0.5F, 4.5F)
+                .texOffs(14, 108).addBox(-1.5F, -11.5F, 1.5F, 3.0F, 1.0F, 2.5F)
+                .texOffs(80, 96).addBox(-2.5F, -3.5F, 4.0F, 5.0F, 3.5F, 2.0F)
+                .texOffs(38, 108).addBox(-1.5F, -6.0F, 3.9F, 3.0F, 1.0F, 2.5F)
+                .texOffs(70, 103).addBox(-1.5F, -4.0F, 4.5F, 3.0F, 3.0F, 2.0F)
+                .texOffs(90, 103).addBox(-1.0F, -1.0F, 4.75F, 2.0F, 3.0F, 1.5F)
+                .texOffs(80, 103).addBox(-1.5F, 2.0F, 4.75F, 3.0F, 3.0F, 1.5F)
+                .texOffs(24, 112).addBox(-1.0F, 5.0F, 4.75F, 2.0F, 1.0F, 1.5F)
+                .texOffs(0, 81).addBox(-3.5F, -9.5F, -3.5F, 7.0F, 1.0F, 7.0F)
+                .texOffs(82, 53).addBox(-5.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(70, 53).addBox(4.25F, -7.5F, -1.5F, 1.0F, 5.0F, 4.5F)
+                .texOffs(82, 63).addBox(-3.5F, -9.75F, -3.5F, 7.0F, 1.0F, 7.5F)
+                .texOffs(48, 112).addBox(-5.0F, -7.25F, -5.0F, 10.0F, 1.0F, 1.0F)
+                .texOffs(98, 103).addBox(-1.0F, 0.0F, 5.0F, 2.0F, 4.0F, 1.0F)
                 .texOffs(64, 16).addBox(-4.75F, -9.0F, -4.75F, 9.5F, 2.0F, 9.5F)
                 .texOffs(36, 30).addBox(-4.75F, -9.0F, 2.75F, 9.5F, 10.0F, 2.0F)
                 .texOffs(18, 16).addBox(-4.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
                 .texOffs(0, 16).addBox(3.75F, -7.0F, -4.75F, 1.0F, 6.0F, 8.0F)
-                .texOffs(90, 87).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
-                .texOffs(0, 93).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
-                .texOffs(116, 93).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
+                .texOffs(118, 96).addBox(-1.5F, -3.5F, 4.5F, 3.0F, 3.5F, 1.5F)
+                .texOffs(0, 103).addBox(-3.5F, -2.5F, -4.5F, 7.0F, 3.5F, 1.0F)
+                .texOffs(70, 112).addBox(-2.5F, -3.25F, -4.5F, 5.0F, 1.0F, 0.5F),
                 PartPose.offset(0.0F, -10.5F, 0.0F));
         PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create()
-                .texOffs(42, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(58, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(-5.25F, -8.5F, 0.0F));
         PartDefinition right_fore = right_arm.addOrReplaceChild("right_fore", CubeListBuilder.create()
-                .texOffs(90, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(62, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(112, 81).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(62, 89).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition right_hand = right_fore.addOrReplaceChild("right_hand", CubeListBuilder.create()
-                .texOffs(78, 87).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(106, 96).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_r = right_hand.addOrReplaceChild("tool_r", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create()
-                .texOffs(26, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
+                .texOffs(42, 42).addBox(-1.75F, -2.0F, -1.75F, 3.5F, 7.0F, 3.5F),
                 PartPose.offset(5.25F, -8.5F, 0.0F));
         PartDefinition left_fore = left_arm.addOrReplaceChild("left_fore", CubeListBuilder.create()
-                .texOffs(78, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
-                .texOffs(46, 80).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
+                .texOffs(100, 81).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 4.5F, 3.0F)
+                .texOffs(46, 89).addBox(-2.0F, 0.0F, -1.5F, 4.0F, 3.0F, 4.0F),
                 PartPose.offset(0.0F, 4.5F, 0.0F));
         PartDefinition left_hand = left_fore.addOrReplaceChild("left_hand", CubeListBuilder.create()
-                .texOffs(66, 87).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
+                .texOffs(94, 96).addBox(-1.25F, -0.5F, -1.25F, 2.5F, 2.5F, 2.5F),
                 PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition tool_l = left_hand.addOrReplaceChild("tool_l", CubeListBuilder.create(),
                 PartPose.offset(0.0F, 0.75F, 0.0F));
         PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
-                .texOffs(84, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(42, 72).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(-1.75F, 13.5F, 0.0F));
         PartDefinition right_shin = right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create()
-                .texOffs(112, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(70, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
-                .texOffs(68, 63).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
+                .texOffs(26, 72).addBox(-1.75F, 0.0F, -1.75F, 3.5F, 5.0F, 3.5F),
                 PartPose.offset(1.75F, 13.5F, 0.0F));
         PartDefinition left_shin = left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create()
-                .texOffs(100, 63).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
+                .texOffs(58, 72).addBox(-1.5F, -0.5F, -1.5F, 3.0F, 6.0F, 3.0F),
                 PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition aux = body.addOrReplaceChild("aux", CubeListBuilder.create(),
                 PartPose.offset(0.0F, -5.25F, -3.5F));
         PartDefinition skirt = body.addOrReplaceChild("skirt", CubeListBuilder.create()
-                .texOffs(42, 63).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
+                .texOffs(0, 72).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 3.5F, 5.0F)
                 .texOffs(80, 30).addBox(-4.25F, 3.0F, -3.0F, 8.5F, 4.5F, 6.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site = root.addOrReplaceChild("site", CubeListBuilder.create(),
@@ -3048,43 +3809,50 @@ final class CapitalClericGeometry {
                 .texOffs(0, 42).addBox(-3.75F, -0.5F, -2.5F, 7.5F, 6.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition robe_low = robe.addOrReplaceChild("robe_low", CubeListBuilder.create()
-                .texOffs(36, 53).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
+                .texOffs(40, 53).addBox(-4.25F, 0.0F, -3.0F, 8.5F, 4.0F, 6.0F),
                 PartPose.offset(0.0F, 5.5F, 0.0F));
         PartDefinition pool = root.addOrReplaceChild("pool", CubeListBuilder.create()
-                .texOffs(100, 87).addBox(-5.0F, -1.0F, -3.5F, 10.0F, 1.0F, 4.0F),
+                .texOffs(42, 63).addBox(-6.0F, -1.0F, -3.5F, 12.0F, 1.0F, 8.0F)
+                .texOffs(94, 89).addBox(-4.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(50, 108).addBox(-4.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F)
+                .texOffs(110, 89).addBox(0.5F, -2.5F, -6.5F, 4.0F, 2.5F, 4.0F)
+                .texOffs(62, 108).addBox(1.0F, -3.0F, -5.5F, 3.0F, 0.5F, 2.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition lap = root.addOrReplaceChild("lap", CubeListBuilder.create()
-                .texOffs(0, 53).addBox(-5.0F, -2.0F, -6.0F, 10.0F, 2.0F, 8.0F)
-                .texOffs(62, 72).addBox(-7.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(46, 72).addBox(4.5F, -2.5F, -5.0F, 3.0F, 2.5F, 5.0F)
-                .texOffs(44, 87).addBox(-3.0F, -3.0F, -4.0F, 6.0F, 1.0F, 5.0F),
+                .texOffs(74, 42).addBox(-6.5F, -1.0F, -5.5F, 13.0F, 1.0F, 9.0F)
+                .texOffs(90, 72).addBox(-5.0F, -2.0F, -4.5F, 10.0F, 1.0F, 7.0F)
+                .texOffs(30, 103).addBox(-7.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(94, 108).addBox(-7.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(16, 103).addBox(4.5F, -2.0F, -4.0F, 3.0F, 1.0F, 4.0F)
+                .texOffs(84, 108).addBox(5.0F, -2.5F, -3.5F, 2.0F, 0.5F, 3.0F)
+                .texOffs(104, 103).addBox(-3.5F, -2.0F, -6.5F, 7.0F, 2.0F, 1.5F),
                 PartPose.offset(0.0F, 24.0F, 0.0F));
         PartDefinition tool_r_a1 = tool_r.addOrReplaceChild("tool_r_a1", CubeListBuilder.create()
-                .texOffs(92, 93).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(106, 80).addBox(-0.5F, 0.5F, -0.5F, 1.0F, 6.0F, 1.0F)
-                .texOffs(76, 93).addBox(-1.0F, 6.0F, -1.0F, 2.0F, 1.0F, 2.0F)
-                .texOffs(30, 80).addBox(-2.0F, 7.0F, -2.0F, 4.0F, 2.5F, 4.0F)
-                .texOffs(0, 98).addBox(-1.0F, 6.5F, 1.0F, 1.0F, 0.5F, 1.0F)
-                .texOffs(84, 93).addBox(-1.0F, 9.5F, -1.0F, 2.0F, 0.5F, 2.0F),
+                .texOffs(16, 112).addBox(-1.0F, -0.5F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(12, 96).addBox(-0.5F, 0.5F, -0.5F, 1.0F, 6.0F, 1.0F)
+                .texOffs(0, 112).addBox(-1.0F, 6.0F, -1.0F, 2.0F, 1.0F, 2.0F)
+                .texOffs(30, 89).addBox(-2.0F, 7.0F, -2.0F, 4.0F, 2.5F, 4.0F)
+                .texOffs(82, 112).addBox(-1.0F, 6.5F, 1.0F, 1.0F, 0.5F, 1.0F)
+                .texOffs(8, 112).addBox(-1.0F, 9.5F, -1.0F, 2.0F, 0.5F, 2.0F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         PartDefinition site_a0 = site.addOrReplaceChild("site_a0", CubeListBuilder.create()
-                .texOffs(58, 42).addBox(-6.0F, -1.5F, -15.0F, 12.0F, 1.5F, 8.0F)
+                .texOffs(0, 53).addBox(-6.0F, -1.5F, -15.0F, 12.0F, 1.5F, 8.0F)
                 .texOffs(60, 30).addBox(-3.0F, -9.0F, -13.0F, 6.0F, 7.5F, 4.0F)
                 .texOffs(0, 63).addBox(-7.0F, -10.5F, -14.0F, 14.0F, 1.5F, 6.5F)
-                .texOffs(84, 53).addBox(-7.0F, -18.5F, -15.0F, 1.5F, 8.0F, 1.5F)
-                .texOffs(76, 53).addBox(5.5F, -18.5F, -15.0F, 1.5F, 8.0F, 1.5F)
-                .texOffs(0, 87).addBox(-9.0F, -20.0F, -16.0F, 18.0F, 1.5F, 4.0F)
-                .texOffs(94, 80).addBox(-2.5F, -18.5F, -15.0F, 5.0F, 6.0F, 1.0F)
-                .texOffs(16, 93).addBox(-5.5F, -12.0F, -11.5F, 4.0F, 1.5F, 3.0F)
-                .texOffs(100, 93).addBox(-5.0F, -13.0F, -11.0F, 1.5F, 1.0F, 1.5F)
-                .texOffs(108, 93).addBox(-3.5F, -12.5F, -10.5F, 1.5F, 0.5F, 1.5F)
-                .texOffs(30, 93).addBox(2.0F, -12.5F, -11.5F, 3.0F, 2.0F, 3.0F)
-                .texOffs(64, 93).addBox(2.5F, -15.5F, -10.5F, 0.5F, 3.0F, 0.5F)
-                .texOffs(4, 98).addBox(2.5F, -16.0F, -10.5F, 0.5F, 0.5F, 0.5F)
-                .texOffs(68, 93).addBox(3.5F, -15.5F, -10.0F, 0.5F, 3.0F, 0.5F)
-                .texOffs(8, 98).addBox(3.5F, -16.0F, -10.0F, 0.5F, 0.5F, 0.5F)
-                .texOffs(72, 93).addBox(4.0F, -15.5F, -10.5F, 0.5F, 3.0F, 0.5F)
-                .texOffs(12, 98).addBox(4.0F, -16.0F, -10.5F, 0.5F, 0.5F, 0.5F),
+                .texOffs(112, 53).addBox(-7.0F, -18.5F, -15.0F, 1.5F, 8.0F, 1.5F)
+                .texOffs(104, 53).addBox(5.5F, -18.5F, -15.0F, 1.5F, 8.0F, 1.5F)
+                .texOffs(16, 96).addBox(-9.0F, -20.0F, -16.0F, 18.0F, 1.5F, 4.0F)
+                .texOffs(0, 96).addBox(-2.5F, -18.5F, -15.0F, 5.0F, 6.0F, 1.0F)
+                .texOffs(44, 103).addBox(-5.5F, -12.0F, -11.5F, 4.0F, 1.5F, 3.0F)
+                .texOffs(32, 112).addBox(-5.0F, -13.0F, -11.0F, 1.5F, 1.0F, 1.5F)
+                .texOffs(40, 112).addBox(-3.5F, -12.5F, -10.5F, 1.5F, 0.5F, 1.5F)
+                .texOffs(58, 103).addBox(2.0F, -12.5F, -11.5F, 3.0F, 2.0F, 3.0F)
+                .texOffs(112, 108).addBox(2.5F, -15.5F, -10.5F, 0.5F, 3.0F, 0.5F)
+                .texOffs(86, 112).addBox(2.5F, -16.0F, -10.5F, 0.5F, 0.5F, 0.5F)
+                .texOffs(116, 108).addBox(3.5F, -15.5F, -10.0F, 0.5F, 3.0F, 0.5F)
+                .texOffs(90, 112).addBox(3.5F, -16.0F, -10.0F, 0.5F, 0.5F, 0.5F)
+                .texOffs(120, 108).addBox(4.0F, -15.5F, -10.5F, 0.5F, 3.0F, 0.5F)
+                .texOffs(94, 112).addBox(4.0F, -16.0F, -10.5F, 0.5F, 0.5F, 0.5F),
                 PartPose.offset(0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 128, 128);
     }

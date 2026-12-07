@@ -652,3 +652,22 @@ The guild at plan landmark 12 (-295, 3). Its people are placeholders (`CapitalFi
 ## NPC-utplacering avstängd (2026-12-07)
 På användarens begäran sätts inga nya NPC:er ut i staden. Bara portvakterna (två Guards och en Captain) som förut.
 Allt annat finns som spawn-ägg. Slå på igen genom att anropa respektive `Spawns.man` i `CapitalRing`.
+
+## Nobles, shops, forecourt and catacombs
+
+En entitet, `capital_citizen` (spawnägg: Capital Citizen, slumpad roll och kön), med en `CitizenRole`. Samma sort som Special places:
+en `CapitalWorker` i allt utom utseende och repliker, oskadlig platshållare, högerklick ger en av två repliker. 4 skinn per roll och kön.
+**De sätts inte ut någonstans** (ingen spawntabell, ingen koppling till `CapitalRing`/`CapitalRebuild`): bara spawnägg.
+
+| Del (landmärke) | Roller |
+|---|---|
+| Adelskvarteret (24) | Lord / lady (samma roll, kön avgör), young noble, noble child, valet / lady's companion, house guard (husets egna färger, inget stadsvapen) |
+| Butiker och saluhallen (6) | Jeweller, bookseller, furrier, hatter, spice merchant, curio dealer, weapon shop keeper, toymaker, chandler, cheese and wine merchant, market porter |
+| Förgården utanför Kungsporten (26) | Petitioner, refugee, refugee child, travelling pedlar, waiting mercenary, tent dweller |
+| Katakomber och kloaker (27, 29) | Rat catcher (utan hund), tomb keeper, sewer cleaner, grave robber |
+
+- **Generator:** `scripts/gen_capital_citizens.py` (bygger på `gen_capital_places.py` och `gen_capital_workers.py`, så rättningar där
+  följer med vid nästa körning). Skriver `CapitalCitizenGeometry`, `CapitalCitizenPoses`, `textures/entity/capital/citizens/`, ägget och
+  replikerna. `--preview <dir>` ger bilder.
+- **Rekvisita** (diskar, ställ, tält, gryta, sarkofag, fälla) är delar av personens modell utan kollision, och sjunker undan när den går.
+- **Test:** `capital_citizens_people` (`CapitalCitizenTest`).

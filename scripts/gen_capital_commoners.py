@@ -114,7 +114,7 @@ HAIR_STYLES = {
     "plait2": dict(fr=2.0, sd=4.0, sb=4.5, bk=5.5, fringe="parted", braid=True),
     "cloth": dict(fr=1.5, sd=3.0, sb=3.0, bk=4.0, fringe="straight"),  # a kerchief or cap covers most
 }
-BEARDS = ["none", "stubble", "full", "goatee", "stache", "mutton", "stache_big"]
+BEARDS = ["none", "stubble", "full", "goatee", "stache", "mutton", "stache_big", "long"]
 HATS_M = ["flatcap", "woolcap", "felt", "straw", "beret", "sou"]
 
 
@@ -185,8 +185,10 @@ def make_spec(group, skin):
         pools = [["none", "stubble", "stubble", "stache", "full", "mutton", "none"], ["none", "stache", "goatee", "full", "none", "stubble", "stache_big"],
                  ["none", "goatee", "stache_big", "stache", "full", "none"]][tier]
         beard = pools[(n + rng.randrange(len(pools))) % len(pools)]
+        if beard == "full" and n % 2:
+            beard = "long"
         if elder:
-            beard = rng.choice(["full", "stache_big", "goatee", "full"])
+            beard = rng.choice(["long", "stache_big", "goatee", "full", "long"])
     S["beard"] = beard
     # hats: (name, colour, second colour)
     hat = None
@@ -358,6 +360,12 @@ def build(group, S):
     m.box("head", "hair", -4.5, -8.5, -4.5, 9, 9, 9)
     m.box("head", "crown", -5, -10, -5, 10, 4, 10)
     m.box("head", "brim", -7, -6.5, -7, 14, 0.5, 14)
+    m.box("head", "dome", -3.5, -11, -3.5, 7, 1, 7)          # steps a hat's top in, so it is not a cube
+    m.box("head", "volume", -3.5, -9.5, -3.5, 7, 1, 7)   # the same for a bare head of hair
+    for x0 in (-5.0, 3.5):
+        m.box("head", "lock", x0, -3, -3, 1.5, 6.5, 2)       # long hair falling before the shoulders
+    m.box("head", "beard1", -3, -1.25, -4.9, 6, 3, 1)
+    m.box("head", "beard2", -2, 1.75, -4.75, 4, 2.5, 1)
     m.part("bun", "head", (0, 0, 0))
     m.box("bun", "bun", -2, -11, 1, 4, 3, 3)
     m.part("hair_back", "body", (0, neck, 0))
@@ -471,7 +479,7 @@ def hair_cover(S, q):
 
 
 def beard_cover(S, q):
-    b = S["beard"]
+    b = "full" if S["beard"] == "long" else S["beard"]
     if b in ("none", "stubble"):
         return False
     f, x, y, z = q.face, q.x, q.y, q.z
@@ -688,6 +696,10 @@ def head_px(S, q, over):
             return beard_px(S, q)
         if S["hat"] in ("kerchief", "bonnet", "veil") and hat_cloth_cover(S, q):
             return hat_cloth_px(S, q)
+        if q.face == "top" and abs(q.x) > 3.5 and abs(q.z) > 3.5:
+            return None  # the shell's corners cut: the crown rounds off
+        if q.face in ("front", "back", "left", "right") and q.y < -8.0 and max(abs(q.x), abs(q.z)) > 3.5 and min(abs(q.x), abs(q.z)) > 3.5:
+            return None
         if hair_cover(S, q):
             if S.get("hair_hidden"):
                 return None
@@ -1186,7 +1198,7 @@ def hairback_px(S, q):
     L = ln - 1
     if rel > L + (h(q.i, 2, S["salt"]) - 0.5) * 1.6:
         return None
-    if q.face == "top":
+    if q.face == "top" or abs(q.x) > 4.6 - 0.7 * max(0.0, rel - L + 3.0):
         return None
     v = hair_colour(S, q)
     if rel > L - 1.2:
@@ -1239,6 +1251,45 @@ def pig_px(S, q):
     return mul(S["hair"], 1.0 + strand_v(S, s))
 
 
+def extra_px(S, q, mat):
+    """The small boxes that break the cube outline: hat dome, hair volume, front locks, hanging beard."""
+    hat, st, b = S["hat"], S["style"], S["beard"]
+    if mat == "dome":
+        if hat not in ("woolcap", "felt", "straw", "sou", "beret") or q.face == "bottom":
+            return None
+        c = S["hatcol"]
+        if hat == "woolcap":
+            return mul(c, 1.07 if q.i % 2 == 0 else 0.97)
+        if hat == "straw":
+            return mul(c, 0.92 + 0.22 * (((q.i + q.j) % 3) == 0))
+        return mul(cloth(S, q, c, 0.05), 1.04)
+    if mat == "volume":
+        if hat not in (None, "circlet") or st in ("bald", "crop", "cloth") or q.face == "bottom":
+            return None
+        return hair_colour(S, q)
+    if mat == "lock":
+        if st not in ("long", "loose") or hat in ("bonnet", "kerchief"):
+            return None
+        if q.y > 2.0 + 1.5 * h(q.i, 4, S["salt"]):
+            return None
+        return hair_colour(S, q)
+    if mat == "beard1":
+        if b not in ("full", "long", "goatee"):
+            return None
+        if b == "goatee" and (abs(q.x) > 1.5 or q.y > 0.5):
+            return None
+        if q.face == "front" and q.y < -0.5 and abs(q.x) < 1.5:
+            return None  # the mouth stays clear
+        if b == "full" and q.y > 0.25 + 0.8 * (abs(q.x) < 2):
+            return None
+        if q.y > 0.75 and abs(q.x) > 2.4:
+            return None
+        return beard_px(S, q)
+    if b != "long" or q.y > 3.25 + (abs(q.x) < 1.0):
+        return None
+    return beard_px(S, q)
+
+
 def make_colour(S, group):
     kid = group >= 2
 
@@ -1279,6 +1330,8 @@ def make_colour(S, group):
             return leg_px(S, q, kid)
         if mat == "foot":
             return foot_px(S, q, kid)
+        if mat in ("dome", "volume", "lock", "beard1", "beard2"):
+            return extra_px(S, q, mat)
         raise ValueError(mat)
 
     return colour

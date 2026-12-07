@@ -52,8 +52,8 @@ C = dict(white=(226, 220, 205), cream=(212, 198, 160), flax=(188, 168, 118), tan
          purple=(98, 62, 112), plum=(84, 44, 72), teal=(52, 112, 114), rose=(176, 96, 100), oat=(200, 180, 140), black=(34, 32, 36),
          yellow=(214, 178, 56), crimson=(120, 28, 40), sand=(190, 166, 120), leather=(96, 64, 40), bark=(82, 62, 44))
 TONES = [(236, 196, 164), (222, 176, 140), (200, 150, 108), (170, 118, 80), (130, 86, 58), (92, 58, 40)]  # pale .. dark
-HAIRS = {"copper": (190, 100, 52), "ash": (128, 114, 100), "black": (30, 26, 28), "dark": (54, 38, 30), "brown": (96, 64, 40), "chestnut": (120, 72, 40), "auburn": (140, 66, 38), "blond": (206, 164, 84),
-         "fair": (230, 204, 140), "grey": (150, 150, 156), "white": (214, 214, 220), "ginger": (176, 84, 38)}
+HAIRS = {"copper": (142, 84, 54), "ash": (128, 114, 100), "black": (30, 26, 28), "dark": (54, 38, 30), "brown": (96, 64, 40), "chestnut": (120, 72, 40), "auburn": (112, 62, 44), "blond": (170, 138, 90),
+         "fair": (188, 164, 118), "grey": (134, 132, 134), "white": (186, 183, 180), "ginger": (138, 78, 46)}
 EYES = [(84, 108, 150), (92, 62, 36), (70, 108, 80), (110, 110, 104), (60, 44, 32), (96, 120, 130)]
 LEATHER = ramp(C["leather"])
 WOOD = ramp((120, 84, 52))
@@ -61,7 +61,7 @@ DWOOD = ramp((84, 58, 38))
 IRON = ramp((92, 96, 108))
 STEEL = ramp((150, 156, 170))
 BRASS = ramp((190, 150, 60))
-STRAW = ramp((196, 168, 92))
+STRAW = ramp((166, 144, 94))
 ROPE = ramp((176, 150, 100))
 LINEN = ramp(C["white"])
 PAPER = ramp((230, 218, 184))
@@ -139,18 +139,32 @@ def variant(job, gi, idx):
 # ------------------------------------------------------------------------------------------------ painting
 
 def hair_px(q, S, base=0.62):
-    """Hair: clean strands in three tones (running down the sides and back, front to back on top), curls as a two-texel check, shaved as a stubble."""
+    """Hair: wavy locks that shift every few rows (front to back on top), curls as uneven clumps, shaved as a stubble. Pale hair is quieter."""
     if S.hair_style == "shaved":
-        return lerp(S.sk(-0.04), at(S.hairr, 0.4), 0.5)
-    k = q.j if q.face == "top" else q.i
-    v = base + (0.10, 0.0, -0.08)[(k * 5 + k // 3) % 3]
-    if q.face == "top":
-        v += 0.08
-    elif q.face == "bottom":
-        v -= 0.25
+        return lerp(S.sk(-0.04), at(S.hairr, 0.2), 0.4 + 0.35 * h(q.i, q.j, 23))  # stubble
+    c = S.hairr[2]
+    soft = 0.65 if sum(c) > 330 else 1.0
     if S.hair_style == "curly":
-        v += 0.14 if ((q.i // 2 + q.j // 2) % 2) else -0.06
-    return at(S.hairr, v)
+        v = (h((q.i + q.j // 2 % 2) // 2, q.j // 2, 21) - 0.5) * 0.34 - (0.07 if q.j % 2 else 0.0)
+    elif q.face == "top":
+        v = (0.08, 0.02, -0.03, -0.11, 0.05, -0.05)[(q.j + q.i // 5) % 6]
+    else:
+        v = (0.10, 0.03, -0.02, -0.14, 0.05, -0.06)[(q.i + q.j // 4) % 6]
+    f = 1.0 + (base - 0.62) * 0.8 + v * soft + (0.06 if q.face == "top" else -0.2 if q.face == "bottom" else 0.0)
+    return shade(c, f)
+
+
+RAG = (0, 1, 3, 2, 0, 2, 4, 1)  # texels cut from the lower edge, column by column
+
+
+def ragged(q, deep=1.0, off=0):
+    """True where a hanging piece of hair is cut away, so that it ends in locks and not in a straight edge."""
+    return q.face == "bottom" or q.face != "top" and q.j >= q.fh - int(RAG[(q.i + off) % 8] * deep)
+
+
+def covered(m, S):
+    """Is the crown of the head under a hat, hood or headscarf (then the loose locks on top stay away)?"""
+    return S.scarf or S.hat_on and any(c["mname"].startswith("hat") and c["box"][1] <= -8.25 for c in m.by["head"]["cubes"])
 
 
 def face_px(q, S):
@@ -163,9 +177,13 @@ def face_px(q, S):
     if fc == "bottom":
         return sk(-0.3)
     if fc == "back":
-        return hair_px(q, S, 0.55 + 0.2 * (1 - j / 16)) if j < S.back else sk(-0.25)
+        if S.hair_style == "bald" and 5 <= j <= 11 - (i % 3 == 0):
+            return hair_px(q, S, 0.6)
+        return hair_px(q, S, 0.55 + 0.2 * (1 - j / 16)) if j < S.back else sk(-0.25 if S.hair_style != "bald" else -0.1)
     if fc in ("left", "right"):
         z = q.z
+        if S.hair_style == "bald" and 6 <= j <= 10 and z > 1.5 - (j % 2):
+            return hair_px(q, S, 0.6)
         if S.beard == "full" and j >= 9 and z < 0.5:
             return hair_px(q, S, 0.5)
         if j < S.side and z > -3.2:
@@ -226,7 +244,9 @@ def face_px(q, S):
     if px is None and S.stache and ((j == 10 and 5 <= i <= 10 and i not in (7, 8)) or (j == 11 and 4 <= i <= 11)):
         px = hair_px(q, S, 0.5 if j == 11 else 0.6)
     if px is None and S.beard != "none" and ((j >= 10 and (i <= 3 or i >= 12)) or j >= 13 or (j == 12 and (i <= 5 or i >= 10)) or (j == 11 and (i <= 3 or i >= 12))):
-        px = hair_px(q, S, 0.55)
+        px = hair_px(q, S, 0.52 - 0.03 * (j - 10))
+        if S.beard == "short":
+            px = lerp(sk(-0.1), px, 0.5 if j < 12 else 0.68 if j < 14 else 0.82)  # thin on the cheeks, thick on the chin
     if px is None and S.stubble and j >= 11 and (i * 5 + j * 3) % 7 == 0:
         px = lerp(sk(), at(S.hairr, 0.4), 0.22)
     # the mouth, over any beard
@@ -420,35 +440,98 @@ def make_painter(S):
     def hair(q):
         st = S.hair_style
         k = q.key
+        under = getattr(S, "covered", S.hat_on or S.scarf)
+        if st == "shaved":
+            return None  # the stubble is on the head itself
         if st == "bald":
+            return None  # the horseshoe is painted on the head itself
+        if st == "scarf" and k not in ("hair_cap", "hair_back"):
             return None
+        if k in ("hair_top", "hair_lock_a", "hair_lock_b"):
+            if under or st == "cropped" and (k != "hair_top" or "monk" in S.job.id):
+                return None
+            if k != "hair_top" and ragged(q, 1.0, 0 if k.endswith("a") else 3):
+                return None
+            if k == "hair_top" and q.face == "top" and q.i == q.fw // 2 - 3:
+                return hair_px(q, S, 0.36)  # the parting
+            return hair_px(q, S, 0.74 if k == "hair_top" else 0.68 - 0.03 * q.j)
         if k.startswith("hair_curl"):
-            return hair_px(q, S, 0.66) if st == "curly" else None
-        if k == "hair_long":
-            return hair_px(q, S, 0.6) if st in ("long", "braid") else None
+            if st != "curly" or under and k != "hair_curl_back":
+                return None
+            if k in ("hair_curl", "hair_curl_back", "hair_curl_r", "hair_curl_l") and ragged(q, 0.5, 2):
+                return None
+            return hair_px(q, S, 0.72 if k == "hair_curl_top" else 0.64)
+        if k in ("hair_long", "hair_long2"):
+            if st != "long" or under and k == "hair_long2" or ragged(q, 1.0, 5 if k == "hair_long2" else 0):
+                return None
+            return hair_px(q, S, 0.68 - 0.008 * q.j if k == "hair_long2" else 0.5)
+        if k.startswith("hair_front"):
+            if st != "long" or ragged(q, 1.0, 1 if k.endswith("r") else 6):
+                return None
+            return hair_px(q, S, 0.64)
         if k.startswith("hair_side"):
-            return hair_px(q, S, 0.55) if st in ("long", "braid", "bun") else None
-        if k == "hair_bun":
-            return hair_px(q, S, 0.7) if st == "bun" else None
+            if st not in ("long", "braid", "bun") or ragged(q, 0.6, 2):
+                return None
+            return hair_px(q, S, 0.55)
+        if k.startswith("hair_bun"):
+            if st != "bun" or under:
+                return None
+            return hair_px(q, S, 0.38 if k == "hair_bun_band" else 0.78 if k == "hair_bun_top" else 0.66 - 0.12 * (q.j % 3 == 2))
+        if k == "hair_nape":
+            return hair_px(q, S, 0.62 - 0.14 * (q.j % 3 == 2)) if st == "bun" and under else None
         if k == "hair_tail":
-            return hair_px(q, S, 0.55) if st in ("tail", "braid") else None
+            return hair_px(q, S, 0.55) if st == "tail" and not ragged(q, 0.8) else None
+        if k.startswith("hair_braid"):
+            if st != "braid":
+                return None
+            if k == "hair_braid_tie":
+                return shade(S.accent, 0.8 + 0.3 * light(q))
+            return hair_px(q, S, 0.76 if (q.j + abs(q.i - q.fw // 2)) % 4 < 2 else 0.4)  # the plait's chevrons
+        if k == "hair_tie":
+            return shade(S.accent, 0.7 + 0.3 * light(q)) if st == "tail" else None
         if k == "hair_back" and st in ("cropped",):
+            return None
+        if k == "hair_back" and ragged(q, 0.5, 4):
             return None
         return hair_px(q, S, 0.62)
 
     def beard(q):
         k = q.key
         if k == "stache":
-            return hair_px(q, S, 0.55) if S.stache else None
-        if S.beard == "none":
+            if not S.stache or q.face == "top" or q.face == "front" and (q.j == 0 and not 3 <= q.i <= 6 or q.j and q.i not in (1, 2, 7, 8)):
+                return None  # drooping ends, the lips stay free
+            return hair_px(q, S, 0.48 - 0.06 * q.j)
+        if S.beard == "none" or k == "beard" and S.beard != "full":
             return None
-        if S.beard == "short" and k == "beard" and q.face in ("front",) and q.j >= 3 and False:
-            return None
-        return hair_px(q, S, 0.5)
+        if k == "beard":
+            side = min(q.i, q.fw - 1 - q.i)
+            if q.face in ("front", "back"):
+                if q.j < 2 and 4 <= q.i <= q.fw - 5 or q.j == 2 and 5 <= q.i <= q.fw - 6:
+                    return None  # the mouth shows
+                if side < (0, 0, 0, 0, 1, 2, 4)[min(q.j, 6)] or q.j == q.fh - 1 and q.i % 3 == 0:
+                    return None  # a rounded, uneven lower edge
+                if q.j == 2 and 3 <= q.i <= q.fw - 4 or q.j == 3 and 5 <= q.i <= q.fw - 6:
+                    return hair_px(q, S, 0.3)  # shadow under the lip
+            elif q.face == "bottom" and (side < 4 or q.j > 0):
+                return None
+            elif q.face in ("left", "right") and q.j > 3:
+                return None
+            return hair_px(q, S, 0.62 - 0.04 * q.j)
+        return hair_px(q, S, 0.55)
 
     def hat_col(q, base=None, tex=True):
         b = base or S.hat_c
         return cloth(b, q, weave=tex, fold=False)
+
+    def crease(px, q):
+        """What keeps a hat from reading as a box: a turned hem, a soft crown, slanting folds."""
+        if q.face == "top":
+            return shade(px, 0.86) if q.i in (0, q.fw - 1) or q.j in (0, q.fh - 1) else px
+        if q.face != "bottom" and q.fh > 1 and q.j == q.fh - 1:
+            return shade(px, 0.76)
+        if q.face != "bottom" and (q.i + q.j * 2) % 11 == 0:
+            return shade(px, 0.86)
+        return px
 
     def colour(mat, q):
         fc = q.face
@@ -483,19 +566,29 @@ def make_painter(S):
             if not S.hat_on:
                 return None
             if mat == "hat":
-                return hat_col(q)
+                return crease(hat_col(q), q)
             if mat == "hat2":
-                return hat_col(q, S.accent)
+                return crease(hat_col(q, S.accent), q)
             if mat == "hat_white":
-                return cloth(C["white"], q, weave=True, fold=False)
+                px = cloth(C["white"], q, weave=True, fold=False)
+                if q.face not in ("top", "bottom") and q.i % 4 == 3:
+                    px = shade(px, 0.86)  # pleats
+                return crease(px, q)
             if mat == "hat_straw":
-                return shade(at(STRAW, 0.55 + 0.25 * light(q)), 1.0 if (q.i + q.j // 2) % 3 else 0.88)
+                v = 0.5 + 0.25 * light(q) + (0.12 if (q.i + q.j) % 4 < 2 else -0.06)
+                if q.key == "hat_brim" and q.face in ("top", "bottom"):
+                    ring = min(q.i, q.fw - 1 - q.i, q.j, q.fh - 1 - q.j)
+                    v += -0.22 if ring == 0 or ring % 3 == 2 else 0.0  # the plaited rings
+                return crease(at(STRAW, v), q)
             if mat == "hat_felt":
-                return hat_col(q, shade(S.hat_c, 0.85))
+                px = hat_col(q, shade(S.hat_c, 0.85))
+                if q.key == "hat_crown2" and q.face == "top" and abs(q.i - q.fw // 2) < 2 and 1 < q.j < q.fh - 2:
+                    px = shade(px, 0.76)  # the dent in the crown
+                return crease(px, q)
             if mat == "hat_band":
                 return shade(C["dbrown"], 0.8 + 0.3 * light(q))
             if mat == "hat_oil":
-                return shade((214, 176, 50), 0.62 + 0.4 * light(q))
+                return crease(shade((164, 136, 62), 0.62 + 0.4 * light(q)), q)
             if mat == "hat_feather":
                 return at(FEATHER, 0.3 + 0.55 * light(q) + (0.2 if q.i == 0 else 0))
             if mat == "hat_soot":
@@ -612,8 +705,10 @@ def make_painter(S):
         if mat == "wax":
             return at(ramp((226, 214, 176)), 0.5 + 0.45 * f)
         if mat == "scarf":
-            if not S.scarf:
+            if not S.scarf or q.key == "scarf_tail" and ragged(q, 0.5):
                 return None
+            if q.key == "scarf_fold":
+                return shade(S.accent if S.accent != S.shirt else S.hat_c, 0.7)
             if q.i % 5 == 0 and q.face != "top":
                 return cloth(shade(S.accent, 1.35), q)
             return cloth(S.accent if S.accent != S.shirt else S.hat_c, q)
@@ -660,13 +755,26 @@ def build_body(m, g):
     m.box("head", "face", -4, -8, -4, 8, 8, 8, key="head_face")
     m.box("head", "hair", -4.25, -8.5, -4.25, 8.5, 2.5, 8.5, key="hair_cap")
     m.box("head", "hair", -4.25, -8.25, 3.0, 8.5, 5.5, 1.5, key="hair_back")
-    m.box("head", "hair", -4.5, -8.0, 3.5, 9, 14, 1.5, key="hair_long")
-    m.box("head", "hair", -4.5, -8.0, -2.0, 0.75, 8, 6.0, key="hair_side_r")
-    m.box("head", "hair", 3.75, -8.0, -2.0, 0.75, 8, 6.0, key="hair_side_l")
+    m.box("head", "hair", -4.25, -8.0, 3.35, 8.5, 14, 1.5, key="hair_long")
+    m.box("head", "hair", -4.4, -8.0, -2.0, 1.0, 8, 6.0, key="hair_side_r")  # inside the 9 px hats, or they flicker
+    m.box("head", "hair", 3.4, -8.0, -2.0, 1.0, 8, 6.0, key="hair_side_l")
     m.box("head", "hair", -2, -10.5, 1.0, 4, 3, 3.5, key="hair_bun")
     m.box("head", "hair", -1.25, -7.5, 4.0, 2.5, 8, 2.0, key="hair_tail")
     m.box("head", "hair", -4.75, -8.75, -4.75, 9.5, 3.5, 9.5, key="hair_curl")
-    m.box("head", "hair", -4.75, -8.5, 3.0, 9.5, 6.0, 2.0, key="hair_curl_back")
+    m.box("head", "hair", -4.25, -8.5, 3.1, 8.5, 6.0, 2.0, key="hair_curl_back")
+    for key, x, y, z, w, hh, d in (("hair_top", -3.5, -9.0, -3.0, 7.0, 0.5, 6.5), ("hair_lock_a", -4.5, -8.5, -4.75, 4.0, 3.0, 0.5),
+                                   ("hair_lock_b", 0.0, -8.5, -4.75, 4.5, 2.5, 0.5), ("hair_front_r", -4.65, -6.0, -4.5, 1.0, 8.0, 1.0),
+                                   ("hair_front_l", 3.65, -6.0, -4.5, 1.0, 8.0, 1.0), ("hair_long2", -3.5, -6.0, 4.75, 7.0, 9.5, 1.0),
+                                   ("hair_bun_band", -2.5, -9.25, 0.5, 5.0, 0.5, 4.5), ("hair_bun_top", -1.5, -11.5, 1.5, 3.0, 1.0, 2.5),
+                                   ("hair_nape", -2.5, -3.5, 4.0, 5.0, 3.5, 2.0), ("hair_tie", -1.5, -6.0, 3.9, 3.0, 1.0, 2.5),
+                                   ("hair_braid_1", -1.5, -4.0, 4.5, 3.0, 3.0, 2.0), ("hair_braid_2", -1.0, -1.0, 4.75, 2.0, 3.0, 1.5),
+                                   ("hair_braid_3", -1.5, 2.0, 4.75, 3.0, 3.0, 1.5), ("hair_braid_tie", -1.0, 5.0, 4.75, 2.0, 1.0, 1.5),
+                                   ("hair_curl_top", -3.5, -9.5, -3.5, 7.0, 1.0, 7.0), ("hair_curl_r", -5.25, -7.5, -1.5, 1.0, 5.0, 4.5),
+                                   ("hair_curl_l", 4.25, -7.5, -1.5, 1.0, 5.0, 4.5)):
+        m.box("head", "hair", x, y, z, w, hh, d, key=key)
+    m.box("head", "scarf", -3.5, -9.75, -3.5, 7.0, 1.0, 7.5, key="scarf_dome")
+    m.box("head", "scarf", -5.0, -7.25, -5.0, 10.0, 1.0, 1.0, key="scarf_fold")
+    m.box("head", "scarf", -1.0, 0.0, 5.0, 2.0, 4.0, 1.0, key="scarf_tail")
     m.box("head", "scarf", -4.75, -9.0, -4.75, 9.5, 2.0, 9.5, key="scarf_top")
     m.box("head", "scarf", -4.75, -9.0, 2.75, 9.5, 10.0, 2.0, key="scarf_back")
     m.box("head", "scarf", -4.75, -7.0, -4.75, 1.0, 6.0, 8.0, key="scarf_side_r")
@@ -898,45 +1006,60 @@ def apron(m, g, drop=3.0, top=2.5, strap=True):
 
 
 def hat_cap(m, mat="hat", rise=1.5, brim=False):
-    box(m, "head", mat, -4.5, -8.0 - rise, -4.5, 9, rise + 1.5, 9, key="hat_cap")
+    box(m, "head", mat, -4.5, -8.75, -4.5, 9, 2.25, 9, key="hat_cap")
+    box(m, "head", "hat_band" if mat == "hat" else mat, -4.75, -7.25, -4.75, 9.5, 1.0, 9.5, key="hatc_band")
+    top = -8.75 - max(1.0, rise)
+    box(m, "head", mat, -4.0, top, -3.5, 8, -8.75 - top, 8, key="hatc_mid")
+    box(m, "head", mat, -3.0, top - 0.5, -2.0, 6, 0.5, 5.5, key="hatc_top")
     if brim:
-        box(m, "head", mat, -4.5, -7.2, -6.0, 9, 0.5, 1.75, key="hat_peak")
+        box(m, "head", mat, -4.5, -7.0, -6.25, 9, 0.5, 2.0, key="hat_peak")
+        box(m, "head", mat, -3.0, -7.0, -7.25, 6, 0.5, 1.0, key="hatc_peak")
 
 
 def hat_straw(m):
-    box(m, "head", "hat_straw", -4.75, -10.5, -4.75, 9.5, 3.0, 9.5, key="hat_crown")
+    box(m, "head", "hat_straw", -4.75, -9.75, -4.75, 9.5, 2.5, 9.5, key="hat_crown")
+    box(m, "head", "hat_straw", -3.75, -11.25, -3.75, 7.5, 1.5, 7.5, key="hat_crown2")
     box(m, "head", "hat_straw", -7.0, -7.75, -7.0, 14, 0.5, 14, key="hat_brim")
-    box(m, "head", "hat_band", -4.9, -8.5, -4.9, 9.8, 0.75, 9.8, key="hat_band")
+    for key, x in (("hat_lip_r", -7.0), ("hat_lip_l", 6.5)):
+        box(m, "head", "hat_straw", x, -8.25, -4.5, 0.5, 0.5, 9.0, key=key)
+    box(m, "head", "hat_band", -4.9, -8.75, -4.9, 9.8, 1.0, 9.8, key="hat_band")
 
 
 def hat_band(m):
     box(m, "head", "hat2", -4.5, -6.75, -4.5, 9, 1.25, 9, key="hat_head")
-    box(m, "head", "hat2", -4.5, -8.4, -4.5, 9, 1.0, 9, key="hat_head2")
+    box(m, "head", "hat2", -1.25, -7.0, 4.25, 2.5, 2.0, 1.25, key="hat_head_knot")
+    box(m, "head", "hat2", -1.75, -5.25, 4.5, 1.0, 3.5, 0.5, key="hat_head_tail")
 
 
 def hat_knit(m):
-    box(m, "head", "hat", -4.5, -10.0, -4.5, 9, 4.25, 9, key="hat_cap")
-    box(m, "head", "hat2", -4.6, -7.0, -4.6, 9.2, 1.25, 9.2, key="hat_roll")
-    box(m, "head", "hat", -1.5, -11.5, -1.5, 3, 1.5, 3, key="hat_bob")
+    box(m, "head", "hat", -4.5, -9.25, -4.5, 9, 3.5, 9, key="hat_cap")
+    box(m, "head", "hat", -3.75, -10.5, -3.5, 7.5, 1.25, 7.5, key="hat_knit2")
+    box(m, "head", "hat2", -4.75, -7.25, -4.75, 9.5, 1.5, 9.5, key="hat_roll")
+    box(m, "head", "hat", -1.5, -11.75, -0.5, 3, 1.5, 3, key="hat_bob")
 
 
 def hat_toque(m):
-    box(m, "head", "hat_white", -4.25, -9.0, -4.25, 8.5, 2.5, 8.5, key="hat_band")
-    box(m, "head", "hat_white", -4.75, -13.5, -4.75, 9.5, 4.5, 9.5, key="hat_puff")
-    box(m, "head", "hat_white", -3.5, -14.25, -3.5, 7, 0.75, 7, key="hat_top")
+    box(m, "head", "hat_white", -4.5, -9.0, -4.5, 9.0, 2.5, 9.0, key="hat_band")
+    box(m, "head", "hat_white", -4.75, -11.75, -4.75, 9.5, 3.0, 9.5, key="hat_puff")
+    box(m, "head", "hat_white", -5.25, -13.0, -4.0, 10.0, 1.5, 8.5, key="hat_puff2")
+    box(m, "head", "hat_white", -3.5, -14.0, -3.0, 7, 1.0, 6.5, key="hat_top")
 
 
-def hat_hood(m):
+def hat_hood(m, bh=11):
     box(m, "head", "hat", -4.75, -9.25, -4.75, 9.5, 2.0, 9.5, key="hood_top")
+    box(m, "head", "hat", -3.75, -10.25, -3.0, 7.5, 1.0, 7.5, key="hood_crown")
+    box(m, "head", "hat", -2.0, -8.75, 4.5, 4.0, 5.0, 1.5, key="hood_point")
     box(m, "head", "hat", -4.75, -9.25, 3.0, 9.5, 11.5, 1.75, key="hood_back")
     box(m, "head", "hat", -4.75, -7.5, -4.75, 1.0, 7.5, 8.5, key="hood_r")
     box(m, "head", "hat", 3.75, -7.5, -4.75, 1.0, 7.5, 8.5, key="hood_l")
     box(m, "head", "hat2", -4.75, -7.5, -5.25, 9.5, 0.75, 0.5, key="hood_lip")
-    box(m, "body", "hat", -5.25, -BODY[0]["bh"] + 0.0, -3.0, 10.5, 3.0, 6.0, key="hood_mantle")
+    box(m, "body", "hat", -5.25, -bh, -3.0, 10.5, 3.0, 6.0, key="hood_mantle")
 
 
 def hat_oilskin(m):
-    box(m, "head", "hat_oil", -4.75, -10.0, -4.75, 9.5, 3.75, 9.5, key="hat_cap")
+    box(m, "head", "hat_oil", -4.75, -9.25, -4.75, 9.5, 3.0, 9.5, key="hat_cap")
+    box(m, "head", "hat_oil", -3.75, -10.5, -3.5, 7.5, 1.25, 7.5, key="hat_oil2")
+    box(m, "head", "hat_band", -4.9, -7.5, -4.9, 9.8, 0.75, 9.8, key="hat_band")
     box(m, "head", "hat_oil", -4.75, -6.75, -6.75, 9.5, 0.6, 2.25, key="hat_peak")
     box(m, "head", "hat_oil", -4.75, -6.5, 4.0, 9.5, 5.5, 0.75, key="hat_flap")
     box(m, "head", "hat_oil", -4.9, -6.5, 1.5, 0.6, 3.5, 3.0, key="hat_flap_r")
@@ -944,9 +1067,12 @@ def hat_oilskin(m):
 
 
 def hat_felt_brim(m, plume=False):
-    box(m, "head", "hat_felt", -4.75, -10.5, -4.75, 9.5, 3.0, 9.5, key="hat_crown")
+    box(m, "head", "hat_felt", -4.75, -9.75, -4.75, 9.5, 2.25, 9.5, key="hat_crown")
+    box(m, "head", "hat_felt", -4.0, -11.25, -4.0, 8.0, 1.5, 8.0, key="hat_crown2")
     box(m, "head", "hat_felt", -6.0, -7.75, -6.0, 12, 0.5, 12, key="hat_brim")
-    box(m, "head", "hat_band", -4.9, -8.5, -4.9, 9.8, 0.75, 9.8, key="hat_band")
+    for key, x in (("hat_curl_r", -6.5), ("hat_curl_l", 6.0)):
+        box(m, "head", "hat_felt", x, -8.5, -4.0, 0.5, 1.0, 8.5, key=key)
+    box(m, "head", "hat_band", -4.9, -8.75, -4.9, 9.8, 1.0, 9.8, key="hat_band")
     if plume:
         m.part("plume", "head", (3.5, -10.0, 0.0), (0.0, 0.0, 0.55))
         box(m, "plume", "hat_feather", -0.5, -7.0, -0.5, 1.0, 7.5, 1.0, key="plume_a")
@@ -955,20 +1081,31 @@ def hat_felt_brim(m, plume=False):
 
 
 def hat_beret(m):
-    box(m, "head", "hat", -4.75, -9.75, -4.75, 9.5, 2.5, 9.5, key="hat_cap")
-    box(m, "head", "hat", -5.5, -8.25, -3.5, 1.0, 2.5, 7.0, key="hat_side")
-    box(m, "head", "hat", -1.0, -11.0, -1.0, 2.0, 1.25, 2.0, key="hat_nub")
+    box(m, "head", "hat", -5.5, -9.5, -4.75, 10.5, 1.5, 9.5, key="hat_cap")
+    box(m, "head", "hat", -4.75, -10.5, -3.5, 7.5, 1.0, 7.0, key="hat_beret2")
+    box(m, "head", "hat_band", -4.5, -8.25, -4.5, 9.0, 1.5, 9.0, key="hat_beret_band")
+    box(m, "head", "hat", -5.75, -8.25, -3.0, 1.5, 2.0, 6.5, key="hat_side")
+    box(m, "head", "hat", -2.0, -11.0, -0.75, 1.0, 0.5, 1.0, key="hat_nub")
 
 
 def hat_bandana(m):
-    box(m, "head", "hat2", -4.5, -8.75, -4.5, 9, 3.0, 9, key="hat_cap")
-    box(m, "head", "hat2", -1.5, -7.0, 4.25, 3.0, 3.5, 1.5, key="hat_knot")
+    box(m, "head", "hat2", -4.5, -8.75, -4.5, 9, 2.5, 9, key="hat_cap")
+    box(m, "head", "hat2", -3.5, -9.5, -3.0, 7, 0.75, 7.0, key="hat_dome")
+    box(m, "head", "hat2", -4.75, -7.0, -4.75, 9.5, 1.0, 9.5, key="hat_fold")
+    box(m, "head", "hat2", -1.5, -7.25, 4.25, 3.0, 2.0, 1.5, key="hat_knot")
+    box(m, "head", "hat2", -2.0, -5.5, 4.75, 1.5, 3.5, 0.5, key="hat_tail_a")
+    box(m, "head", "hat2", 0.5, -5.5, 4.75, 1.5, 2.5, 0.5, key="hat_tail_b")
 
 
 def hat_kerchief(m):
-    box(m, "head", "hat2", -4.5, -8.75, -4.5, 9, 2.5, 9, key="hat_cap")
+    box(m, "head", "hat2", -4.5, -8.75, -4.5, 9, 2.25, 9, key="hat_cap")
+    box(m, "head", "hat2", -3.5, -9.75, -2.5, 7, 1.0, 7.0, key="hat_dome")
+    box(m, "head", "hat2", -4.75, -7.25, -5.0, 9.5, 1.0, 1.0, key="hat_fold")
+    for key, x in (("hat_ear_r", -4.75), ("hat_ear_l", 4.25)):
+        box(m, "head", "hat2", x, -6.75, 0.0, 0.5, 3.0, 4.5, key=key)
     box(m, "head", "hat2", -4.5, -8.0, 3.0, 9, 4.5, 1.5, key="hat_back")
-    box(m, "head", "hat2", -1.75, -5.0, 4.25, 3.5, 3, 1.5, key="hat_tie")
+    box(m, "head", "hat2", -1.75, -4.0, 4.25, 3.5, 2.0, 1.5, key="hat_tie")
+    box(m, "head", "hat2", -1.25, -2.0, 4.5, 2.5, 3.0, 0.5, key="hat_tail_a")
 
 
 # -- the tools (hand at the origin; 'up' tools stand along -y with their head at the top, 'arm' tools run along +y from the hand)
@@ -1261,7 +1398,7 @@ def b_cleaner(m, g):
     B = BODY[g]
     hat_kerchief(m)
     apron(m, g, drop=7.0, top=2.5)
-    box(m, "tool_r", "wood", -0.5, -10.0, -0.5, 1.0, 20.0, 1.0, key="mop_handle")
+    box(m, "tool_r", "wood", -0.5, -7.5, -0.5, 1.0, 17.5, 1.0, key="mop_handle")
     box(m, "tool_r", "linen", -3.0, 7.0, -2.0, 6.0, 7.0, 4.0, key="mop_head")
     box(m, "tool_r", "cloth_b", -2.6, 6.5, -1.6, 5.2, 1.0, 3.2, key="mop_band")
 
@@ -1649,19 +1786,19 @@ add("docker", "Docker", PALS["docker"], b_docker,
     tool_r="arm", tool_l="arm", idle="stretch", free=None, rolled=True, sleeveless=True, shirt_style="vest", gloves=True)
 
 add("shipwright", "Shipwright", PALS["shipwright"], b_shipwright,
-    rest=hands((-6.0, -4.0, -3.5), (5.5, -4.5, -4.0), wr=0.0),
-    work=[F(7, **hands((-2.5, -8.0, -5.5), (6.0, -4.5, -8.0), lean=0.28, hx=0.4, wr=0.2, legs=ST)),
-          F(7, **hands((-2.5, -7.5, -9.0), (6.0, -4.5, -8.0), lean=0.34, hx=0.45, wr=0.2, legs=ST)),
-          F(7, **hands((-2.5, -8.0, -5.5), (6.0, -4.5, -8.0), lean=0.28, hx=0.4, wr=0.2, legs=ST)),
-          F(7, **hands((-2.5, -7.5, -9.0), (6.0, -4.5, -8.0), lean=0.34, hx=0.45, wr=0.2, legs=ST))],
-    tool_r="arm", tool_l="arm", idle="wipe", free="l", rolled=True, apron_cloth=True, patches=True)
+    rest=hands((-6.0, -4.0, -3.5), (5.5, -4.5, -4.0), tr=(-0.7, 0)),
+    work=[F(7, **hands((-2.5, -8.0, -5.5), (6.0, -4.5, -8.0), lean=0.28, hx=0.1, tr=(-0.9, 0), legs=ST)),
+          F(7, **hands((-2.5, -7.5, -9.0), (6.0, -4.5, -8.0), lean=0.34, hx=0.12, tr=(-0.9, 0), legs=ST)),
+          F(7, **hands((-2.5, -8.0, -5.5), (6.0, -4.5, -8.0), lean=0.28, hx=0.1, tr=(-0.9, 0), legs=ST)),
+          F(7, **hands((-2.5, -7.5, -9.0), (6.0, -4.5, -8.0), lean=0.34, hx=0.12, tr=(-0.9, 0), legs=ST))],
+    tool_r="up", tool_l="arm", idle="wipe", free="l", rolled=True, apron_cloth=True, patches=True)
 
 add("stonemason", "Stonemason", PALS["stonemason"], b_stonemason,
     rest=hands((-6.0, -4.0, -3.5), (5.5, -4.0, -3.5), tr=(0.2, 0)),
-    work=[F(7, **hands((-5.0, -13.0, -6.5), (3.2, -7.5, -8.0), tr=(-0.3, 0), lean=0.1, hx=0.35, legs=ST, wl=0.1)),
-          F(3, **hands((-3.4, -7.8, -8.6), (3.2, -7.5, -8.0), tr=(0.4, 0), lean=0.2, dy=0.35, hx=0.4, legs=ST, wl=0.1)),
-          F(4, **hands((-4.4, -11.0, -7.0), (3.2, -7.5, -8.0), tr=(-0.1, 0), lean=0.12, hx=0.35, legs=ST, wl=0.1)),
-          F(3, **hands((-3.4, -7.8, -8.6), (3.2, -7.5, -8.0), tr=(0.4, 0), lean=0.2, dy=0.35, hx=0.4, legs=ST, wl=0.1))],
+    work=[F(7, **hands((-7.0, -11.5, -5.5), (3.2, -7.5, -8.0), tr=(-0.3, 0), lean=0.1, hx=0.08, legs=ST, wl=0.1)),
+          F(3, **hands((-3.4, -7.8, -8.6), (3.2, -7.5, -8.0), tr=(0.4, 0), lean=0.2, dy=0.35, hx=0.12, legs=ST, wl=0.1)),
+          F(4, **hands((-6.0, -9.5, -7.0), (3.2, -7.5, -8.0), tr=(-0.1, 0), lean=0.12, hx=0.08, legs=ST, wl=0.1)),
+          F(3, **hands((-3.4, -7.8, -8.6), (3.2, -7.5, -8.0), tr=(0.4, 0), lean=0.2, dy=0.35, hx=0.12, legs=ST, wl=0.1))],
     tool_r="up", tool_l="arm", idle="wipe", free="r", rolled=True, soot=0.9, apron_cloth=True, gloves=True)
 
 add("tailor", "Tailor", PALS["tailor"], b_tailor,
@@ -1726,8 +1863,8 @@ add("watercarrier", "Water carrier", PALS["watercarrier"], b_watercarrier,
 add("sweeper", "Street sweeper", PALS["sweeper"], b_sweeper,
     rest=two((-1.4, -4.5, -5.0), -0.1, 8.0),
     carry=two((-6.0, -6.0, -2.0), 0.0, 8.0),
-    work=[F(14, **two((-2.4, -3.5, -5.5), -0.4, 8.0, lean=0.18, yaw=0.3, hx=0.35, legs=ST)),
-          F(14, **two((-0.4, -3.5, -5.5), -0.4, 8.0, lean=0.18, yaw=-0.3, hx=0.35, legs=ST))],
+    work=[F(14, **two((-2.4, -3.5, -5.5), -0.4, 8.0, lean=0.18, yaw=0.3, hx=0.1, legs=ST)),
+          F(14, **two((-0.4, -3.5, -5.5), -0.4, 8.0, lean=0.18, yaw=-0.3, hx=0.1, legs=ST))],
     tool_r="up", tool_l="arm", idle="stretch", free=None, rolled=True, shirt_style="plain", patches=True, apron_stain=True)
 
 add("lamplighter", "Lamplighter", PALS["lamplighter"], b_lamplighter,
@@ -1739,13 +1876,13 @@ add("lamplighter", "Lamplighter", PALS["lamplighter"], b_lamplighter,
     tool_r="up", tool_l="arm", idle="wipe", free="l", cuffs=True, shirt_style="vest")
 
 add("crier", "Town crier", PALS["crier"], b_crier,
-    rest=hands((-5.5, -5.5, -4.5), (5.0, -5.0, -6.5), tr=(0.2, 0), tl=(0.5, 0)),
-    work=[F(12, **hands((-5.5, -14.0, -4.5), (4.5, -5.5, -7.5), tr=(-0.5, -0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
-          F(3, **hands((-5.5, -14.5, -4.5), (4.5, -5.5, -7.5), tr=(0.5, 0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
-          F(3, **hands((-5.5, -14.0, -4.5), (4.5, -5.5, -7.5), tr=(-0.5, -0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
-          F(3, **hands((-5.5, -14.5, -4.5), (4.5, -5.5, -7.5), tr=(0.5, 0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
-          F(14, **hands((-5.5, -9.0, -5.5), (3.5, -7.0, -7.0), tr=(0.3, 0), tl=(0.9, 0), hx=0.35, lean=0.05)),
-          F(26, **hands((-5.5, -9.0, -5.5), (3.5, -7.0, -7.0), tr=(0.3, 0), tl=(0.9, 0), hx=0.35, lean=0.05))],
+    rest=hands((-5.5, -5.5, -4.5), (5.0, -3.5, -6.0), tr=(0.2, 0), tl=(0.5, 0)),
+    work=[F(12, **hands((-5.5, -14.0, -4.5), (4.5, -3.5, -7.0), tr=(-0.5, -0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
+          F(3, **hands((-5.5, -14.5, -4.5), (4.5, -3.5, -7.0), tr=(0.5, 0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
+          F(3, **hands((-5.5, -14.0, -4.5), (4.5, -3.5, -7.0), tr=(-0.5, -0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
+          F(3, **hands((-5.5, -14.5, -4.5), (4.5, -3.5, -7.0), tr=(0.5, 0.1), tl=(0.8, 0), hx=-0.15, lean=-0.06)),
+          F(14, **hands((-5.5, -9.0, -5.5), (3.5, -5.0, -7.0), tr=(0.3, 0), tl=(0.9, 0), hx=0.35, lean=0.05)),
+          F(26, **hands((-5.5, -9.0, -5.5), (3.5, -5.0, -7.0), tr=(0.3, 0), tl=(0.9, 0), hx=0.35, lean=0.05))],
     tool_r="up", tool_l="up", idle="look", free=None, cuffs=True, shirt_style="vest", sash=True)
 
 add("carter", "Carter", PALS["carter"], b_carter,
@@ -1766,10 +1903,10 @@ add("caretaker", "Caretaker", PALS["lamplighter"], b_caretaker,
     tool_r="up", tool_l="arm", idle="look", free=None, cuffs=True, shirt_style="vest", sash=True)
 
 add("cleaner", "Scrubber", PALS["sweeper"], b_cleaner,
-    rest=two((-1.4, -4.5, -5.0), -0.1, 8.0),
-    carry=two((-6.0, -6.0, -2.0), 0.0, 8.0),
-    work=[F(12, **two((-2.4, -3.0, -7.0), -0.5, 8.0, lean=0.32, dy=0.3, yaw=0.25, hx=0.45, legs=ST)),
-          F(12, **two((-0.4, -3.0, -7.0), -0.5, 8.0, lean=0.32, dy=0.3, yaw=-0.25, hx=0.45, legs=ST))],
+    rest=two((-1.4, -4.5, -5.0), -0.1, 5.5),
+    carry=two((-6.0, -6.0, -2.0), 0.0, 5.5),
+    work=[F(12, **two((-2.4, -3.0, -7.0), -0.5, 5.5, lean=0.32, dy=0.3, yaw=0.25, hx=0.05, legs=ST)),
+          F(12, **two((-0.4, -3.0, -7.0), -0.5, 5.5, lean=0.32, dy=0.3, yaw=-0.25, hx=0.05, legs=ST))],
     tool_r="up", tool_l="arm", idle="stretch", free=None, rolled=True, shirt_style="plain", apron_stain=True, patches=True)
 
 add("cook", "Cook", PALS["baker"], b_cook,
@@ -1880,18 +2017,6 @@ LINES = {
 }
 assert set(LINES) == set(JOB_INDEX), set(JOB_INDEX) ^ set(LINES)
 
-_PAINT_PATCHED = False
-
-
-def hat_hood(m, bh=11):  # noqa: F811  (the body-height aware version)
-    box(m, "head", "hat", -4.75, -9.25, -4.75, 9.5, 2.0, 9.5, key="hood_top")
-    box(m, "head", "hat", -4.75, -9.25, 3.0, 9.5, 11.5, 1.75, key="hood_back")
-    box(m, "head", "hat", -4.75, -7.5, -4.75, 1.0, 7.5, 8.5, key="hood_r")
-    box(m, "head", "hat", 3.75, -7.5, -4.75, 1.0, 7.5, 8.5, key="hood_l")
-    box(m, "head", "hat2", -4.75, -7.5, -5.25, 9.5, 0.75, 0.5, key="hood_lip")
-    box(m, "body", "hat", -5.25, -bh, -3.0, 10.5, 3.0, 6.0, key="hood_mantle")
-
-
 class QModel(Model):
     """Box sizes snap to whole texels (halves of a unit at k = 2)."""
 
@@ -1946,6 +2071,7 @@ def prepare():
 def paint_skin(job, g, n):
     m, uv = MODELS[(job.id, g)]
     S = variant(job, g, n)
+    S.covered = covered(m, S)
     m.painter = make_painter(S)
     return paint(m.parts, uv, m.size, K), S
 
