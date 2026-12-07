@@ -3,11 +3,15 @@ package com.mechanical.village;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.mechanical.capital.CapitalFurniture;
+import com.mechanical.capital.CapitalKit;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -62,6 +66,8 @@ public final class Medieval {
     public Medieval at(BlockPos o, Rotation r) {
         origin = o;
         rotation = r;
+        kit = null;
+        stair = null;
         return this;
     }
 
@@ -667,8 +673,13 @@ public final class Medieval {
     public int beds, jobs;
 
     private void bed(int x, int y, int z, String colour) { // head against the back wall (+z), foot toward the street
-        put(x, y, z, colour + "_bed[part=head,facing=south]");
-        put(x, y, z - 1, colour + "_bed[part=foot,facing=south]");
+        bed(x, y, z, colour, Direction.SOUTH);
+    }
+
+    /** A bed with its head at x,y,z, the sleeper's head toward {@code facing}. */
+    private void bed(int x, int y, int z, String colour, Direction facing) {
+        put(x, y, z, colour + "_bed[part=head,facing=" + facing.getName() + "]");
+        put(x - facing.getStepX(), y, z - facing.getStepZ(), colour + "_bed[part=foot,facing=" + facing.getName() + "]");
         beds++;
         home().beds().add(origin.offset(new BlockPos(x, y, z).rotate(rotation)));
     }
@@ -1386,14 +1397,23 @@ public final class Medieval {
     }
 
     private boolean clear(int x, int y, int z) {
-        BlockState s = blocks.get(world(x, y, z));
-        return s == null || s.isAir();
+        BlockPos p = world(x, y, z);
+        BlockState s = blocks.get(p);
+        return (s == null || s.isAir()) && !kept.contains(p);
     }
+
+    /** The kit building drawn at this origin and its stair (null: none). */
+    private CapitalKit.Spec kit;
+    private CapitalKit.Stair stair;
+    /** Cells no furniture may take: the way in at a door, the stairs' wells, landings and the way round them. */
+    private final java.util.Set<BlockPos> kept = new java.util.HashSet<>();
+    /** The head of every kit building's stair, on its top floor: a villager must be able to walk there. */
+    public final java.util.List<BlockPos> landings = new java.util.ArrayList<>();
 
     /** A building of the Capital's house kit on a stone footing: its front at z 0, x 0..w-1, as the kit draws it. */
     public Medieval kit(com.mechanical.capital.CapitalKit.Spec k) {
         for (int x = 0; x < k.w(); x++) for (int z = 0; z < k.d(); z++) stone(x, -1, z);
-        com.mechanical.capital.CapitalKit.build(k, new com.mechanical.capital.CapitalKit.Canvas() {
+        CapitalKit.Canvas canvas = new CapitalKit.Canvas() {
             @Override
             public void put(int x, int y, int z, BlockState s) {
                 set(x, y, z, s);
@@ -1403,7 +1423,24 @@ public final class Medieval {
             public BlockState get(int x, int y, int z) {
                 return blocks.get(world(x, y, z));
             }
-        });
+        };
+        CapitalKit.build(k, canvas);
+        kit = k;
+        stair = CapitalKit.stairs(k, canvas);
+        kept.add(world(CapitalKit.doorX(k), 0, 1));
+        if (stair == null) return this;
+        int sx = stair.x(), in = stair.in(), top = stair.top(), ty = stair.y(k.storeys());
+        Direction into = sx < in ? Direction.EAST : Direction.WEST;
+        for (int y = 0; y <= 1; y++) set(in, y, stair.z(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()); // the way onto the lowest step
+        piece(sx, 0, top, "crate", into).piece(sx, 0, top - 1, "sacks", into); // what a house keeps under its stair
+        for (int f = 0; f <= k.storeys(); f++)
+            for (int z = stair.z(); z <= top; z++)
+                for (int x : new int[] {sx, in}) if (stair.takes(f, x, z)) kept.add(world(x, stair.y(f), z));
+        // a rail round the well on the top floor, open at the stair's head
+        for (int z = top - 3; z < top; z++) part(in, ty, z, "rail", Direction.EAST, 2);
+        part(in, ty, top - 4, "rail_corner", sx < in ? Direction.NORTH : Direction.WEST, 0);
+        part(sx, ty, top - 4, "rail", Direction.NORTH, 2);
+        landings.add(world(sx, ty, top));
         return this;
     }
 
@@ -1424,20 +1461,243 @@ public final class Medieval {
         return this;
     }
 
+    // ---- furnishing a kit building: columns counted from the stair's side wall (the stair in column 1, the far wall
+    // ---- in w - 2), floors from the ground (0); nothing is put on a cell that is taken or kept free
+
+    /** Pieces that come in several looks, one picked by where the piece stands. */
+    private static final Map<String, Integer> LOOKS = Map.ofEntries(Map.entry("keg", 4), Map.entry("hay", 4), Map.entry("street_crates", 4),
+            Map.entry("street_barrels", 4), Map.entry("street_sacks", 3), Map.entry("side_table", 4), Map.entry("eldrin_shelf", 4),
+            Map.entry("eldrin_books", 4), Map.entry("worktable", 4), Map.entry("tapestry", 4), Map.entry("weapon_rack", 2), Map.entry("street_stall_counter", 4));
+    /** Pieces that would wall up a window behind them. */
+    private static final java.util.Set<String> SOLID = java.util.Set.of("cabinet", "eldrin_shelf", "larder", "wine_rack", "crate", "armour", "weapon_stand");
+    private static final Direction N = Direction.NORTH, S = Direction.SOUTH, E = Direction.EAST, WE = Direction.WEST;
+
+    private boolean flipped() {
+        return stair != null && stair.x() != 1;
+    }
+
+    private int fx(int x) {
+        return flipped() ? kit.w() - 1 - x : x;
+    }
+
+    private Direction fd(Direction d) {
+        return flipped() && d.getAxis() == Direction.Axis.X ? d.getOpposite() : d;
+    }
+
+    private int fy(int f) {
+        return f == 0 ? 0 : kit.ground() + CapitalKit.STOREY * (f - 1) + 1;
+    }
+
+    /** The first row inside the front wall of floor f: a jettied storey reaches further out. */
+    private int front(int f) {
+        return f == 0 ? 1 : 1 - Math.min(f, kit.jetty());
+    }
+
+    /** The floors over the ground that can be walked to. */
+    private int ups() {
+        return stair == null ? 0 : kit.storeys();
+    }
+
+    /** The row the stair starts in (past the back wall where there is none). */
+    private int stairZ() {
+        return stair == null ? kit.d() : stair.z();
+    }
+
+    private boolean open(int x, int f, int z) {
+        return x >= 1 && x <= kit.w() - 2 && z >= front(f) && z <= kit.d() - 2 && clear(fx(x), fy(f), z);
+    }
+
+    private boolean pane(int x, int y, int z) {
+        BlockState s = blocks.get(world(x, y, z));
+        return s != null && (s.is(com.mechanical.capital.CapitalBlocks.CASEMENT.get()) || s.is(com.mechanical.capital.CapitalBlocks.CASEMENT_LIT.get()));
+    }
+
+    private boolean seat(int x, int f, int z, String name, Direction facing, int look) {
+        if (!open(x, f, z)) return false;
+        set(fx(x), fy(f), z, CapitalFurniture.of(name, fd(facing), look >= 0 ? look : noise(x + origin.getX(), f + 11, z + origin.getZ()) % LOOKS.getOrDefault(name, 1)));
+        return true;
+    }
+
+    private boolean seat(int x, int f, int z, String name, Direction facing) {
+        return seat(x, f, z, name, facing, -1);
+    }
+
     /**
-     * The household of a kit house, on its ground floor (the kit has no stair): beds against the back wall, a work block by
-     * a side wall, a table with two chairs and a cabinet.
+     * A piece with its back to a wall. A bookcase or wardrobe stands two blocks high; it, or any piece that would wall up
+     * a window behind it, gives way to a coffer under the window.
+     */
+    private boolean lean(int x, int f, int z, String name, Direction facing) {
+        boolean two = name.equals("bookcase") || name.equals("wardrobe");
+        Direction back = fd(facing).getOpposite();
+        for (int up = 0; up < (two ? 2 : SOLID.contains(name) ? 1 : 0); up++)
+            if (pane(fx(x) + back.getStepX(), fy(f) + up, z + back.getStepZ())) return seat(x, f, z, "coffer", facing);
+        if (!two) return seat(x, f, z, name, facing);
+        if (!open(x, f, z) || !clear(fx(x), fy(f) + 1, z)) return false;
+        for (int up = 0; up <= 1; up++) set(fx(x), fy(f) + up, z, CapitalFurniture.of(name, fd(facing), up));
+        return true;
+    }
+
+    /** A piece hung {@code up} blocks over the floor (a rack or hanging on the wall behind it, a thing from the ceiling), never over a window. */
+    private void hang(int x, int f, int z, int up, String name, Direction facing) {
+        Direction back = fd(facing).getOpposite();
+        if (x < 1 || x > kit.w() - 2 || z < front(f) || z > kit.d() - 2 || !clear(fx(x), fy(f) + up, z) || pane(fx(x) + back.getStepX(), fy(f) + up, z + back.getStepZ())) return;
+        if (name.equals("tapestry") && !clear(fx(x), fy(f) + up - 1, z)) return; // it hangs down past its own block
+        set(fx(x), fy(f) + up, z, CapitalFurniture.of(name, fd(facing), noise(x + origin.getX(), f + 13, z + origin.getZ()) % LOOKS.getOrDefault(name, 1)));
+    }
+
+    /** A jointed piece (table, bench) of n cells from x,z stepping dx,dz: each unbroken stretch of free floor gets its ends and middles. */
+    private void line(int x, int f, int z, int dx, int dz, int n, String name, Direction facing) {
+        if (n < 1) return;
+        Direction right = fd(facing).getClockWise();
+        boolean leftFirst = right.getStepX() == fx(x + dx) - fx(x) && right.getStepZ() == dz;
+        boolean[] ok = new boolean[n];
+        for (int i = 0; i < n; i++) ok[i] = open(x + i * dx, f, z + i * dz);
+        for (int i = 0; i < n; i++) {
+            if (!ok[i]) continue;
+            boolean first = i == 0 || !ok[i - 1], last = i == n - 1 || !ok[i + 1];
+            set(fx(x + i * dx), fy(f), z + i * dz, CapitalFurniture.of(name, fd(facing), first && last ? 0 : first ? (leftFirst ? 1 : 3) : last ? (leftFirst ? 3 : 1) : 2));
+        }
+    }
+
+    /** A long table along x from x0 to x1 in row z, benches (or a chair or stool a place) either side, and what stands on it ({@code ware}: the tableware's look). */
+    private void board(int f, int x0, int x1, int z, String seats, int ware) {
+        line(x0, f, z, 1, 0, x1 - x0 + 1, "table", N);
+        for (int side = -1; side <= 1; side += 2)
+            if (seats.equals("bench")) line(x0, f, z + side, 1, 0, x1 - x0 + 1, "bench", N);
+            else for (int x = x0; x <= x1; x++) seat(x, f, z + side, seats, side < 0 ? S : N);
+        for (int x = x0; x <= x1; x++) {
+            BlockState s = blocks.get(world(fx(x), fy(f), z));
+            if (s != null && s.is(CapitalFurniture.of("table", N, 0).getBlock()) && clear(fx(x), fy(f) + 1, z) && (x - x0) % 3 != 2)
+                set(fx(x), fy(f) + 1, z, CapitalFurniture.of("tableware", (x & 1) == 0 ? N : S, (x - x0) % 3 == 1 ? 2 : ware)); // a candlestick between the places
+        }
+    }
+
+    /** A rug over x0..x1, z0..z1 where all of it is bare floor: its field, edges and corners. */
+    private void rug(int f, int x0, int z0, int x1, int z1) {
+        if (x1 <= x0 || z1 <= z0) return;
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (!open(x, f, z)) return;
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++) {
+                Direction ea = x == x0 ? fd(WE) : x == x1 ? fd(E) : null, eb = z == z0 ? N : z == z1 ? S : null;
+                // a corner's borders are its facing and the side to its left
+                set(fx(x), fy(f), z, ea == null && eb == null ? CapitalFurniture.of("rug", N, 0) : ea == null || eb == null ? CapitalFurniture.of("rug", ea == null ? eb : ea, 1)
+                        : CapitalFurniture.of("rug", ea.getCounterClockWise() == eb ? ea : eb, 2));
+            }
+    }
+
+    /** The row of the chimney's breast in the far side wall of the ground floor, or -1. */
+    private int breast() {
+        for (int z = 1; z <= kit.d() - 2; z++) {
+            BlockState s = blocks.get(world(fx(kit.w() - 2), 0, z));
+            if (s != null && s.is(Blocks.BRICKS)) return z;
+        }
+        return -1;
+    }
+
+    /**
+     * A fireplace in the far side wall of the ground floor: opened in the foot of the chimney's breast where there is one,
+     * else mid wall; jambs either side where there is room, the mantel over them. Returns its row.
+     */
+    private int fireplace() {
+        int b = breast(), x = kit.w() - 2, z = b < 0 ? kit.d() / 2 : b;
+        Direction out = fd(WE);
+        if (b < 0 && !open(x, 0, z)) return z;
+        for (int k = -1; k <= 1; k++) {
+            if (k != 0 && !(open(x, 0, z + k) && clear(fx(x), 1, z + k))) continue;
+            set(fx(x), 0, z + k, CapitalFurniture.of("fireplace", out, k == 0 ? 1 : out.getCounterClockWise().getStepZ() == k ? 0 : 2));
+            set(fx(x), 1, z + k, CapitalFurniture.of("fireplace", out, 3));
+        }
+        return z;
+    }
+
+    /** Up to n beds on floor f, their heads to the far side wall with a side table between, then along the back wall: how many stand. */
+    private int sleep(int f, int n, String colour) {
+        int W = kit.w() - 2, D = kit.d() - 2, done = 0;
+        for (int z = D; z >= front(f) && done < n; z -= 2) {
+            if (!open(W, f, z) || !open(W - 1, f, z)) {
+                z++; // the next row down instead
+                continue;
+            }
+            bed(fx(W), fy(f), z, colour, fd(E));
+            seat(W, f, z - 1, "side_table", WE);
+            done++;
+        }
+        for (int x = W - 3; x >= 5 && done < n; x -= 2) { // the stair's head and the way from it stay free
+            if (!open(x, f, D) || !open(x, f, D - 1)) {
+                x++;
+                continue;
+            }
+            bed(fx(x), fy(f), D, colour);
+            done++;
+        }
+        return done;
+    }
+
+    /** A coffer at the foot of every bed along the far side wall of floor f. */
+    private void feet(int f) {
+        for (int z = front(f); z <= kit.d() - 2; z++) {
+            BlockState s = blocks.get(world(fx(kit.w() - 3), fy(f), z));
+            if (s != null && s.getBlock() instanceof net.minecraft.world.level.block.BedBlock) seat(kit.w() - 4, f, z, "coffer", WE);
+        }
+    }
+
+    /**
+     * A floor given over to stores: along the far side wall, the back wall past the stair's head, the front wall and the
+     * wall before the stair, two spots in three taken, and a row down the middle of a broad floor.
+     */
+    private void store(int f, int seed, String... names) {
+        int W = kit.w() - 2, D = kit.d() - 2, zf = front(f), n = 0;
+        for (int z = zf; z <= D; z++) if (noise(seed + f, 41, z) < 70) lean(W, f, z, names[n++ % names.length], WE);
+        for (int x = 5; x < W; x++) if (noise(seed + f, 42, x) < 70) lean(x, f, D, names[n++ % names.length], N);
+        for (int x = 3; x < W; x++) if (noise(seed + f, 43, x) < 50) lean(x, f, zf, names[n++ % names.length], S);
+        for (int z = zf; z < stairZ(); z++) lean(1, f, z, names[n++ % names.length], E);
+        if (W >= 9) for (int z = zf + 2; z <= D - 2; z++) if (noise(seed + f, 44, z) < 70) lean(W - 3, f, z, names[n++ % names.length], WE);
+    }
+
+    /**
+     * The household of a kit house. With a stair: the beds upstairs, their heads to the wall across from it, a wardrobe,
+     * a coffer and a rug; below, the hearth in the chimney's foot with its pot and firewood, a table and chairs, a
+     * cabinet, the work block in the back corner; a second storey holds the stores. Without one, all on the ground
+     * floor: beds against the back wall, a work block by a side wall, a table with two chairs and a cabinet.
      */
     public Medieval household(int w, int d, int beds, int seed, boolean work, int doorX) {
         String colour = BEDS[noise(seed, 16, 0) % BEDS.length];
-        for (int x = 1, n = 0; x < w - 1 && n < beds; x += 2)
+        int n = stair == null ? 0 : sleep(1, beds, colour);
+        for (int x = 1; x < w - 1 && n < beds; x += 2)
             if (clear(x, 0, d - 2) && clear(x, 0, d - 3)) {
                 bed(x, 0, d - 2, colour);
                 n++;
             }
+        if (stair != null) {
+            int W = w - 2, D = d - 2, tx = w >= 9 ? 4 : 3, zf = front(1);
+            if (work && open(W, 0, D)) {
+                put(fx(W), 0, D, job(seed));
+                home().work()[0] = world(fx(W), 0, D);
+                jobs++;
+            }
+            int b = breast();
+            if (b >= 0) {
+                fireplace();
+                seat(W - 1, 0, b, "cooking_pot", WE);
+                if (!seat(W, 0, b + 2, "street_woodpile", WE)) seat(W, 0, b - 2, "street_woodpile", WE);
+            } else for (int x = 2; x <= W - 1; x++) { // a chimney standing free before the back wall: the pot before it
+                BlockState s = blocks.get(world(fx(x), 0, d - 3));
+                if (s != null && s.is(Blocks.BRICKS)) seat(x, 0, d - 4, "cooking_pot", N);
+            }
+            board(0, tx, tx + (w >= 10 ? 1 : 0), d / 2, "chair", 0);
+            lean(3, 0, D, "cabinet", N);
+            if (w >= 9) seat(4, 0, D, "coffer", N);
+            seat(1, 0, 1, "street_barrels", E);
+            lean(3, 1, zf, "wardrobe", S);
+            seat(4, 1, zf, "coffer", S);
+            seat(1, 1, zf, "washstand", E);
+            rug(1, 3, D - 3, W - 2, D - 1);
+            for (int f = 2; f <= ups(); f++) store(f, seed, "crate", "sacks", "coffer", "street_crates", "keg");
+            return this;
+        }
         int side = doorX < w / 2 ? w - 2 : 1, z = Math.max(3, d / 2 - 1);
         if (work && clear(side, 0, z)) {
-            put(side, 0, z, JOBS[noise(seed, 18, 0) % JOBS.length]);
+            put(side, 0, z, job(seed));
             home().work()[0] = world(side, 0, z);
             jobs++;
         }
@@ -1447,6 +1707,343 @@ public final class Medieval {
         piece(tx + 1, 0, z, "chair", net.minecraft.core.Direction.WEST);
         piece(side == 1 ? w - 2 : 1, 0, z, "cabinet", side == 1 ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.EAST);
         return this;
+    }
+
+    // ---- the planned town's public buildings, each called on its kit building (at(..).kit(k)) ----
+
+    /**
+     * The Town Hall: the council's table down the hall, the mayor's desk at the back wall between candle stands, shelves
+     * and coffers, the town's banners by the door, a bench for those who wait; upstairs the clerks' desks, a map table
+     * and the shelves of the archive. The cell inside the door (door column, row 2) stays free: the mayor stands there.
+     */
+    public Medieval townHall(CapitalKit.Spec k, int seed) {
+        int W = k.w() - 2, D = k.d() - 2, m = (W + 2) / 2;
+        kept.add(world(CapitalKit.doorX(k), 0, 2));
+        board(0, 4, W - 2, k.d() / 2, "chair", 3);
+        seat(m, 0, D, "desk", N);
+        seat(m, 0, D - 1, "chair", S);
+        for (int x = 3; x <= W; x++)
+            if (Math.abs(x - m) == 1) seat(x, 0, D, "candelabra", N);
+            else if (x != m && lean(x, 0, D, (x - m) % 2 == 0 ? "bookcase" : "coffer", N)) hang(x, 0, D, 2, "tapestry", N);
+        for (int z = 3; z < D; z++)
+            if (z % 2 == 1) lean(W, 0, z, z % 4 == 3 ? "cabinet" : "coffer", WE);
+            else hang(W, 0, z, 2, "tapestry", WE);
+        for (int x : new int[] {1, W}) if (open(x, 0, 1) && clear(fx(x), 1, 1)) for (int up = 0; up <= 1; up++) set(fx(x), up, 1, CapitalFurniture.of("banner_stand", S, up));
+        line(1, 0, 2, 0, 1, stairZ() - 2, "bench", E);
+        if (ups() < 1) return this;
+        int zf = front(1);
+        for (int z = D - 1; z > zf; z -= 2) { // a clerk's desk and chair, shelves between
+            seat(W, 1, z, "desk", WE);
+            seat(W - 1, 1, z, "chair", E);
+            lean(W, 1, z - 1, "bookcase", WE);
+        }
+        seat(W, 1, D, "globe", WE);
+        for (int x = 5; x < W; x++) lean(x, 1, D, x % 3 == 0 ? "eldrin_shelf" : "bookcase", N);
+        for (int z = zf; z < stairZ(); z++) lean(1, 1, z, "eldrin_shelf", E);
+        for (int x = 3; x < W; x += 2) seat(x, 1, zf, x % 4 == 3 ? "coffer" : "eldrin_books", S);
+        line(5, 1, zf + 2, 1, 0, Math.min(3, W - 7), "map_table", N);
+        rug(1, 3, D - 3, Math.min(5, W - 2), D - 2);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "bookcase", "coffer", "eldrin_shelf", "bookcase", "eldrin_books");
+        return this;
+    }
+
+    /**
+     * The guildhall: the long table and its benches before the fire, the clerk's counter by the door with the guild's
+     * chest behind it, cabinets and coffers along the walls under hangings; upstairs the masters' meeting room.
+     */
+    public Medieval guildHall(CapitalKit.Spec k, int seed) {
+        int W = k.w() - 2, D = k.d() - 2, fire = fireplace();
+        if (!seat(W, 0, fire + 2, "street_woodpile", WE)) seat(W, 0, fire - 2, "street_woodpile", WE);
+        board(0, 4, W - 3, k.d() / 2, "bench", 1);
+        for (int z = 1; z <= stairZ() - 2; z++) { // the counter, its front to the hall
+            seat(2, 0, z, "street_stall_counter", E);
+            seat(1, 0, z, z == 1 ? "stool" : "treasure_chest", E);
+        }
+        for (int x = 3; x < W; x++) {
+            String name = new String[] {"cabinet", "coffer", "bookcase", "coffer", "candelabra"}[x % 5];
+            if (lean(x, 0, D, name, N) && !name.equals("candelabra") && clear(fx(x), 1, D)) hang(x, 0, D, 2, "tapestry", N);
+        }
+        for (int z = 2; z < D; z++) if (Math.abs(z - fire) > 2) lean(W, 0, z, z % 2 == 0 ? "cabinet" : "coffer", WE);
+        if (ups() < 1) return this;
+        int zf = front(1), zm = (zf + D) / 2;
+        board(1, 5, W - 2, zm, "chair", 3);
+        seat(W - 1, 1, zm, "chair", WE); // the master's, at the table's head
+        for (int x = 5; x < W; x++) lean(x, 1, D, x % 2 == 1 ? "bookcase" : "cabinet", N);
+        for (int x = 3; x < W; x += 2) seat(x, 1, zf, "coffer", S);
+        for (int z = zf; z < stairZ(); z++) lean(1, 1, z, "cabinet", E);
+        seat(W, 1, zf, "candelabra", N);
+        seat(W, 1, D, "candelabra", N);
+        for (int z = zf + 2; z < D; z += 2) if (Math.abs(z - zm) > 1) hang(W, 1, z, 1, "tapestry", WE);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "crate", "coffer", "street_crates", "sacks", "treasure_chest");
+        return this;
+    }
+
+    /**
+     * The inn: the taproom, its bar before the kegs and tuns along the back wall with stools at it, a long table and
+     * benches, the fire with the dog's bed before it, a settle by the door; upstairs four guest beds (homes, like any
+     * bed) with a coffer at each foot, a wardrobe and a washstand; the stores above.
+     */
+    public Medieval inn(CapitalKit.Spec k, int seed) {
+        int W = k.w() - 2, D = k.d() - 2, fire = fireplace();
+        seat(W - 1, 0, fire, "dog_bed", WE);
+        if (!seat(W, 0, fire - 2, "street_woodpile", WE)) seat(W, 0, fire + 2, "street_woodpile", WE);
+        for (int x = 4; x <= W - 3; x++) {
+            seat(x, 0, D - 1, "street_stall_counter", N);
+            if (x % 2 == 0) seat(x, 0, D - 2, "stool", S);
+            if (x % 3 == 2) hang(x, 0, D - 1, k.ground() - 1, "hanging_food", N);
+        }
+        for (int x = 3; x <= W - 2; x++) lean(x, 0, D, new String[] {"keg", "tun", "keg", "wine_rack"}[x % 4], N);
+        for (int z = D - 4; z >= 3; z -= 3) board(0, 4, W - 4, z, "bench", z == D - 4 ? 1 : 0);
+        line(1, 0, 1, 0, 1, stairZ() - 1, "bench", E);
+        seat(W, 0, 1, "keg", WE);
+        if (ups() < 1) return this;
+        int zf = front(1);
+        sleep(1, 4, BEDS[noise(seed, 16, 0) % BEDS.length]);
+        feet(1);
+        lean(3, 1, zf, "wardrobe", S);
+        seat(5, 1, zf, "washstand", S);
+        seat(1, 1, zf, "washstand", E);
+        rug(1, 4, zf + 2, Math.min(6, W - 4), zf + 3);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "keg", "crate", "sacks", "wardrobe", "coffer");
+        return this;
+    }
+
+    /**
+     * The watch house: the guard's table, harness on its stands and coffers under the weapon racks along the back wall, a
+     * lock-up of bars in the far back corner with its cot and shackles; upstairs the watch's cots (no homes: nobody lives
+     * here) and their coffers.
+     */
+    public Medieval watchHouse(CapitalKit.Spec k, int seed) {
+        int W = k.w() - 2, D = k.d() - 2, tz = k.d() / 2;
+        // the lock-up: bars on two sides of the corner, its door toward the room
+        for (int up = 0; up <= 2; up++) {
+            for (int z = D - 1; z <= D; z++) if (clear(fx(W - 2), up, z)) set(fx(W - 2), up, z, CapitalFurniture.of("cell_bars", fd(WE), up == 0 ? 0 : 1));
+            if (clear(fx(W), up, D - 2)) set(fx(W), up, D - 2, CapitalFurniture.of("cell_bars", N, up == 0 ? 0 : 1));
+            if (clear(fx(W - 1), up, D - 2)) set(fx(W - 1), up, D - 2, up == 2 ? CapitalFurniture.of("cell_bars", N, 1) : CapitalFurniture.of("cell_door", N, up));
+        }
+        if (open(W, 0, D) && open(W, 0, D - 1)) {
+            set(fx(W), 0, D, CapitalFurniture.of("prison_cot", S, 1));
+            set(fx(W), 0, D - 1, CapitalFurniture.of("prison_cot", S, 0));
+        }
+        hang(W - 1, 0, D, 1, "shackles", N);
+        kept.add(world(fx(W - 1), 0, D)); // the prisoner's floor
+        kept.add(world(fx(W - 1), 0, D - 1));
+        seat(4, 0, tz, "guard_table", N);
+        seat(5, 0, tz, "stool", WE);
+        seat(4, 0, tz + 1, "stool", N);
+        for (int x = 3; x <= W - 3; x++)
+            if (x % 2 == 0) lean(x, 0, D, "armour", N);
+            else if (seat(x, 0, D, "coffer", N)) hang(x, 0, D, 1, "weapon_rack", N);
+        seat(1, 0, 1, "arrow_barrel", E);
+        if (stairZ() > 2) lean(1, 0, 2, "weapon_stand", E);
+        seat(W, 0, 1, "arrow_barrel", WE);
+        lean(W, 0, 2, "weapon_stand", WE);
+        int b = breast();
+        if (b >= 0) seat(W - 1, 0, b, "cooking_pot", WE);
+        if (ups() < 1) return this;
+        int zf = front(1);
+        for (int z = D, n = 0; z > zf && n < 3; z -= 2)
+            if (open(W, 1, z) && open(W - 1, 1, z)) {
+                set(fx(W), fy(1), z, CapitalFurniture.of("cot", fd(E), 1));
+                set(fx(W - 1), fy(1), z, CapitalFurniture.of("cot", fd(E), 0));
+                seat(W - 2, 1, z, "coffer", WE);
+                n++;
+            }
+        for (int x = 5; x <= W - 3; x++) lean(x, 1, D, x % 2 == 1 ? "armour" : "cabinet", N);
+        seat(3, 1, zf, "guard_table", S);
+        seat(4, 1, zf, "stool", WE);
+        seat(1, 1, zf, "washstand", E);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "crate", "coffer", "arrow_barrel");
+        return this;
+    }
+
+    /**
+     * The stables: stalls along the back wall, each between its partitions with a hay rack, a trough and straw underfoot,
+     * a saddle on the wall of every other; hay and sacks by the side wall, a handcart and a barrow inside the cart door,
+     * the mounting block and tack before the stair; the hayloft above. No animals.
+     */
+    public Medieval stables(CapitalKit.Spec k, int seed) {
+        int W = k.w() - 2, D = k.d() - 2;
+        BlockState straw = Blocks.HAY_BLOCK.defaultBlockState();
+        for (int px = W - 2, n = 0; px >= 2; px -= 3, n++) {
+            for (int j = 0; j < 3; j++) if (open(px, 0, D - j)) set(fx(px), 0, D - j, CapitalFurniture.of("stall", N, j == 2 ? 1 : 0)); // its post at the aisle
+            seat(px + 1, 0, D, "trough", N, 0);
+            seat(px + 2, 0, D, "hay_rack", N);
+            if (n % 2 == 0) hang(px + 1, 0, D, 1, "saddle_rack", N);
+            for (int x = px + 1; x <= px + 2; x++)
+                for (int z = D - 2; z <= D; z++) if (noise(seed + x, 45, z) < 60) set(fx(x), -1, z, straw);
+        }
+        for (int z = 3; z <= D - 3; z++) seat(W, 0, z, z % 2 == 1 ? "hay" : "sacks", WE);
+        seat(W - 1, 0, 1, "street_handcart", N, 0);
+        seat(W, 0, 1, "wheelbarrow", N);
+        seat(1, 0, 1, "mounting_block", E);
+        hang(1, 0, 1, 1, "saddle_rack", E);
+        for (int f = 1; f <= ups(); f++) store(f, seed, "hay", "hay", "sacks", "street_sacks", "hay");
+        return this;
+    }
+
+    /**
+     * The storehouse: the workers' three chests at local 1,0,4..6 (facing east) with the floor before them free, then
+     * crates (some stacked), sacks and kegs in rows either side of the cart way, a cross aisle every third row, the back
+     * wall stacked full; more of the same upstairs.
+     */
+    public Medieval storehouse(CapitalKit.Spec k, int seed) {
+        int w = k.w(), d = k.d(), ow = w >= 11 ? 5 : 3, ox = (w - ow) / 2, sz = stairZ();
+        for (int z = 4; z <= 6; z++) {
+            if (clear(1, 0, z)) put(1, 0, z, "chest[facing=east]");
+            kept.add(world(2, 0, z));
+        }
+        kept.add(world(3, 0, 4));
+        String[] goods = {"crate", "sacks", "keg", "street_crates", "crate", "street_barrels"};
+        for (int z = 3; z <= d - 2; z++)
+            for (int x = 1; x <= w - 2; x++) {
+                boolean back = z >= d - 3, way = x >= ox && x < ox + ow;
+                if (!back && (way || z % 3 == 0) || x <= 2 && z >= sz - 1 || x < ox && (z == sz - 1 || z == sz)) continue;
+                if (fx(x) < ox && z >= 4 && z <= 6 && fx(x) > 1) continue; // the way to the chests
+                String g = goods[noise(seed + x, 46, z) % goods.length];
+                if (seat(x, 0, z, g, x < w / 2 ? E : WE) && g.equals("crate") && noise(seed + x, 47, z) < 50 && clear(fx(x), 1, z))
+                    set(fx(x), 1, z, CapitalFurniture.of("crate", N, 0));
+            }
+        for (int f = 1; f <= ups(); f++) store(f, seed, "crate", "street_crates", "sacks", "keg", "crate");
+        return this;
+    }
+
+    /**
+     * The tithe barn: a threshing floor of beaten earth down the middle from the cart door, sheaves and a fork on it, a
+     * barrow and the grindstone at its edge; hay stacked to the walls either side with sheaves and sacks before it, sacks
+     * across the back; the hayloft above.
+     */
+    public Medieval titheBarn(CapitalKit.Spec k, int seed) {
+        int w = k.w(), W = w - 2, D = k.d() - 2, ow = w >= 11 ? 5 : 3, ox = (w - ow) / 2, sz = stairZ();
+        BlockState hay = Blocks.HAY_BLOCK.defaultBlockState(), earth = Blocks.PACKED_MUD.defaultBlockState();
+        for (int z = 1; z <= D; z++)
+            for (int x = 1; x <= W; x++) {
+                if (x >= ox && x < ox + ow) {
+                    if (z <= D - 2) set(fx(x), -1, z, earth);
+                    else seat(x, 0, z, z == D ? "sacks" : "street_sacks", N);
+                    continue;
+                }
+                if (z < 3 || x <= 2 && z >= sz - 1 || x < ox && z == sz - 1) continue;
+                if (x == 1 || x == W) { // bales to the wall, not over its window
+                    int out = fx(x == 1 ? 0 : w - 1);
+                    for (int y = 0; y <= noise(seed + x, 48, z) % 3 && clear(fx(x), y, z) && !pane(out, y, z); y++) set(fx(x), y, z, hay);
+                } else if (noise(seed + x, 49, z) < 75) seat(x, 0, z, noise(seed + x, 50, z) < 60 ? "hay" : "sacks", x < w / 2 ? E : WE);
+            }
+        seat(ox, 0, 3, "hay", N, 2); // a heap with the fork in it
+        seat(ox + ow - 1, 0, D - 2, "hay", N, 3);
+        seat(ox, 0, D - 2, "wheelbarrow", N);
+        seat(ox + ow - 1, 0, 4, "grindstone", WE);
+        for (int f = 1; f <= ups(); f++) store(f, seed, "hay", "hay", "sacks", "hay", "street_sacks");
+        return this;
+    }
+
+    /**
+     * The bakehouse: the shop's counter behind its window, the bread oven in the chimney's foot with firewood by it,
+     * worktables down the middle under hanging provisions, flour sacks, kegs and the larder along the back wall; the flour
+     * store upstairs.
+     */
+    public Medieval bakehouse(CapitalKit.Spec k, int seed) {
+        int W = k.w() - 2, D = k.d() - 2, b = breast(), oz = b < 0 ? k.d() / 2 : b;
+        for (int x = 1; x <= W; x++) { // the kit's counter of planks along the shop window, made the baker's
+            BlockState s = blocks.get(world(fx(x), 0, 1));
+            if (s == null || !s.is(Blocks.SPRUCE_PLANKS)) continue;
+            set(fx(x), 0, 1, CapitalFurniture.of("street_stall_counter", N, noise(seed, 51, x) % 4));
+            set(fx(x), 1, 1, Blocks.AIR.defaultBlockState());
+        }
+        if (b >= 0) set(fx(W), 0, b, CapitalFurniture.of("bread_oven", fd(WE), 0));
+        else seat(W, 0, oz, "bread_oven", WE);
+        if (!seat(W, 0, oz + 1, "street_woodpile", WE)) seat(W, 0, oz - 1, "street_woodpile", WE);
+        for (int x = 4; x <= W - 3; x++) {
+            seat(x, 0, D - 2, "worktable", N);
+            if (x % 2 == 1) hang(x, 0, D - 2, k.ground() - 1, "hanging_food", N);
+        }
+        seat(W - 2, 0, D - 2, "stool", WE);
+        for (int x = 3; x <= W; x++) {
+            String name = new String[] {"sacks", "larder", "street_sacks", "larder", "keg"}[x % 5];
+            if (lean(x, 0, D, name, N) && name.equals("larder") && clear(fx(x), 1, D) && !pane(fx(x), 1, D + 1)) set(fx(x), 1, D, CapitalFurniture.of("larder", N, 0));
+        }
+        if (stairZ() > 2) seat(1, 0, 2, "sacks", E);
+        for (int f = 1; f <= ups(); f++) store(f, seed, "sacks", "street_sacks", "keg", "crate", "sacks");
+        return this;
+    }
+
+    /**
+     * The almshouse: a plain dormitory of four beds upstairs (homes, like any bed) with a coffer at each foot; below, the
+     * fire with its pot, a long table and benches, coffers and a cabinet along the back wall, a bench by the door.
+     */
+    public Medieval almsHouse(CapitalKit.Spec k, int seed) {
+        int W = k.w() - 2, D = k.d() - 2;
+        String colour = BEDS[noise(seed, 16, 0) % BEDS.length];
+        int n = stair == null ? 0 : sleep(1, 4, colour);
+        for (int x = W - 1; x >= 3 && n < 4; x -= 2) // those that found no room upstairs
+            if (open(x, 0, D) && open(x, 0, D - 1)) {
+                bed(fx(x), 0, D, colour);
+                n++;
+            }
+        int fire = fireplace();
+        seat(W - 1, 0, fire, "cooking_pot", WE);
+        if (!seat(W, 0, fire + 2, "street_woodpile", WE)) seat(W, 0, fire - 2, "street_woodpile", WE);
+        board(0, 4, W - 3, k.d() / 2, "bench", 0);
+        for (int x = 3; x < W; x++) if (x % 4 != 2) lean(x, 0, D, x % 4 == 0 ? "cabinet" : "coffer", N);
+        line(1, 0, 1, 0, 1, stairZ() - 1, "bench", E);
+        if (ups() < 1) return this;
+        feet(1);
+        seat(1, 1, front(1), "washstand", E);
+        seat(3, 1, front(1), "coffer", S);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "coffer", "crate", "sacks");
+        return this;
+    }
+
+    /**
+     * The beds and stair heads drawn so far that nobody can walk to from {@code starts}: a step of a block at most either
+     * way, two blocks of room to stand in, three to step a whole block up or down. {@code ground} says whether a cell
+     * nothing was drawn in is solid. Doors count as open.
+     */
+    public java.util.List<BlockPos> unreached(java.util.Collection<BlockPos> starts, java.util.function.Predicate<BlockPos> ground) {
+        java.util.function.ToDoubleFunction<BlockPos> top = p -> {
+            BlockState s = blocks.get(p);
+            if (s == null) return ground.test(p) ? 1 : 0;
+            if (s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock) return 0;
+            var shape = s.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+            return shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y);
+        };
+        java.util.function.ToDoubleFunction<BlockPos> floor = p -> { // the height a walker stands at in a cell, NaN where he cannot
+            double here = top.applyAsDouble(p), below = top.applyAsDouble(p.below());
+            if (here > 0.5 || top.applyAsDouble(p.above()) > 0) return Double.NaN;
+            return here > 0 ? p.getY() + here : below > 0.5 && below <= 1 ? p.getY() - 1 + below : Double.NaN;
+        };
+        int[] box = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE}; // no further than what is drawn, and a step round it
+        for (BlockPos p : blocks.keySet()) {
+            box[0] = Math.min(box[0], p.getX() - 2);
+            box[1] = Math.min(box[1], p.getZ() - 2);
+            box[2] = Math.max(box[2], p.getX() + 2);
+            box[3] = Math.max(box[3], p.getZ() + 2);
+        }
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        java.util.Deque<BlockPos> open = new java.util.ArrayDeque<>();
+        for (BlockPos p : starts) if (!Double.isNaN(floor.applyAsDouble(p)) && seen.add(p)) open.add(p);
+        while (!open.isEmpty()) {
+            BlockPos a = open.poll();
+            double from = floor.applyAsDouble(a);
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = 1; dy >= -1; dy--) {
+                    BlockPos b = a.relative(d).above(dy);
+                    if (b.getX() < box[0] || b.getZ() < box[1] || b.getX() > box[2] || b.getZ() > box[3]) continue;
+                    double rise = floor.applyAsDouble(b) - from;
+                    if (!(Math.abs(rise) <= 1.125) || rise > 0.6 && top.applyAsDouble(a.above(2)) > 0 || rise < -0.6 && top.applyAsDouble(b.above(2)) > 0) continue;
+                    if (seen.add(b)) open.add(b);
+                }
+        }
+        java.util.List<BlockPos> lost = new java.util.ArrayList<>(landings);
+        lost.removeIf(seen::contains);
+        for (Home home : homes.values())
+            for (BlockPos bed : home.beds()) {
+                BlockPos foot = bed.relative(blocks.get(bed).getValue(net.minecraft.world.level.block.BedBlock.FACING).getOpposite());
+                boolean near = false;
+                for (Direction d : Direction.Plane.HORIZONTAL) near |= seen.contains(bed.relative(d)) || seen.contains(foot.relative(d));
+                if (!near) lost.add(bed);
+            }
+        return lost;
     }
 
     /** A hanging sign before the front wall, as the shops have. */
@@ -1764,34 +2361,18 @@ public final class Medieval {
         return at(o, turn);
     }
 
-    /**
-     * The household of a kit house; {@code farm}: a village's, its head a farmer whatever the draw (the composter by the
-     * side wall), since the village lives off its fields.
-     */
-    public Medieval household(com.mechanical.capital.CapitalKit.Spec k, int beds, int seed, boolean work, boolean farm) {
-        int w = k.w(), d = k.d(), doorX = com.mechanical.capital.CapitalKit.doorX(k);
-        household(w, d, beds, seed, work && !farm, doorX);
-        int side = doorX < w / 2 ? w - 2 : 1, z = Math.max(3, d / 2 - 1);
-        if (farm && clear(side, 0, z)) {
-            put(side, 0, z, "composter");
-            home().work()[0] = world(side, 0, z);
-            jobs++;
-        }
-        return this;
+    /** Set while a village's household is furnished: its work block is the farmer's, whatever the draw. */
+    private boolean farm;
+
+    private String job(int seed) {
+        return farm ? "composter" : JOBS[noise(seed, 18, 0) % JOBS.length];
     }
 
-    // STUBS-BEGIN (until the furnished interiors are merged)
-    public Medieval townHall(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "desk", "cabinet", "coffer", "bench", "chair"); }
-    public Medieval guildHall(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "bench", "coffer", "cabinet", "desk", "table"); }
-    public Medieval inn(com.mechanical.capital.CapitalKit.Spec k, int seed) { return household(k.w(), k.d(), 4, seed, true, com.mechanical.capital.CapitalKit.doorX(k)); }
-    public Medieval watchHouse(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "armour", "guard_table", "coffer", "stool", "crate"); }
-    public Medieval stables(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "hay", "trough", "sacks", "hay", "crate"); }
-    public Medieval storehouse(com.mechanical.capital.CapitalKit.Spec k, int seed) {
-        for (int z = 4; z <= 6; z++) block(1, 0, z, "chest[facing=east]");
-        return stock(k.w(), k.d(), seed, "crate", "sacks", "crate", "keg");
+    /** The household of a kit house; {@code farm}: a village's, its head a farmer, since the village lives off its fields. */
+    public Medieval household(com.mechanical.capital.CapitalKit.Spec k, int beds, int seed, boolean work, boolean farm) {
+        this.farm = farm;
+        household(k.w(), k.d(), beds, seed, work, com.mechanical.capital.CapitalKit.doorX(k));
+        this.farm = false;
+        return this;
     }
-    public Medieval titheBarn(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "hay", "sacks", "hay", "crate"); }
-    public Medieval bakehouse(com.mechanical.capital.CapitalKit.Spec k, int seed) { return stock(k.w(), k.d(), seed, "bread_oven", "keg", "sacks", "worktable", "larder"); }
-    public Medieval almsHouse(com.mechanical.capital.CapitalKit.Spec k, int seed) { return household(k.w(), k.d(), 4, seed, false, 5); }
-    // STUBS-END
 }

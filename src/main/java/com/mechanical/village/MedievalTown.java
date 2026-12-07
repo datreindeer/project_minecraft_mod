@@ -335,7 +335,8 @@ public final class MedievalTown {
             pits.removeAll(back);
             pits.removeIf(p -> {
                 int x = p.getX() - origin.getX(), z = p.getZ() - origin.getZ();
-                return x <= xw || x >= xe || z <= 0 || z >= depth;
+                // an upper floor at a stair's head is no pit: its ways on were never scanned (the scan stops four over the ground)
+                return x <= xw || x >= xe || z <= 0 || z >= depth || p.getY() - origin.getY() > surface(x, z) + 4;
             });
             return List.copyOf(pits);
         }
@@ -1840,5 +1841,16 @@ public final class MedievalTown {
                 int n = (int) (lattice(x * 5 + 1, z * 3 + 9) * 65535);
                 at(x, 0, z, Rotation.NONE).block(0, -1, 0, "grass_block").block(0, 0, 0, n % 3 == 0 ? "oak_leaves[persistent=true]" : "spruce_fence");
             }
+    }
+
+    /**
+     * The beds and stair heads of the kit houses that nobody can walk to from the street before the doors
+     * ({@link Medieval#unreached}).
+     */
+    List<BlockPos> unreached() {
+        List<BlockPos> starts = new ArrayList<>();
+        for (int[] d : doors) for (int y = -1; y <= 1; y++) starts.add(origin.offset(d[0], surface(d[0], d[1]) + y, d[1]));
+        return m.unreached(starts, p -> p.getY() - origin.getY() < Math.min(land(p.getX() - origin.getX(), p.getZ() - origin.getZ()),
+                surface(p.getX() - origin.getX(), p.getZ() - origin.getZ())));
     }
 }

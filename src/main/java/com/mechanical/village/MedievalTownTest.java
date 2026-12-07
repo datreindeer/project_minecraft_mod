@@ -115,6 +115,8 @@ public final class MedievalTownTest {
                         "a village household that does not farm: " + r);
             } else check(h, t.storehouse() != null && t.mayorHall() != null && t.lamps().size() >= 6 && t.beat().size() >= 12, "no storehouse, mayor's hall, lamps or round: " + r);
             check(h, t.pits().isEmpty(), "a pit nobody gets out of at " + t.pits() + ": " + r);
+            check(h, t.unreached().isEmpty(), "a bed or a stair's head nobody can walk to: " + t.unreached() + ": " + r);
+            check(h, t.blocks().landings.size() >= (size == MedievalTown.PLANNED ? t.houses + 9 : village ? 0 : t.houses + 5), "kit houses without a stair (" + t.blocks().landings.size() + " stairs): " + r);
             // a block the villagers take for a place of work stands only where a household works, or as the priest's in the church:
             // any other would be claimed by whoever passes (the lamp of a street stall, a barrel of goods)
             java.util.Set<BlockPos> work = new java.util.HashSet<>();
@@ -145,6 +147,43 @@ public final class MedievalTownTest {
                     check(h, size == MedievalTown.VILLAGE || r.contains("church@") && r.contains("mayor@") && r.contains("storehouse@"), "no church, mayor or storehouse: " + r);
                     check(h, t.pits().isEmpty(), "a pit nobody gets out of at " + t.pits() + ": " + r);
                 }
+        // every kit building as the planned town furnishes it, at every size: its stair's head on the top floor and every bed
+        // can be walked to from the cell before its door, and the beds are as many as asked for
+        var K = com.mechanical.capital.CapitalKit.Front.HOME;
+        int built = 0;
+        for (int w = 7; w <= 17; w++)
+            for (int d = 8; d <= 17; d++)
+                for (int v = 0; v < 12; v++) {
+                    boolean house = v >= 9, cart = v >= 4 && v <= 6, shop = v == 7 || v == 11;
+                    if (house ? w > 11 || d > 9 : w < 9 || d < 9) continue;
+                    var front = cart ? com.mechanical.capital.CapitalKit.Front.CART : shop ? com.mechanical.capital.CapitalKit.Front.SHOP : K;
+                    var k = new com.mechanical.capital.CapitalKit.Spec(w, d, v < 3 || v == 10 ? 2 : 1, cart ? 5 : 4, v == 5 || v == 6 || v == 9 && w <= 9, v != 9,
+                            v == 1 ? 2 : (w + d + v) % 2, 1, v % 3, front, v == 5 || v == 6, !cart && w >= 9, !cart, v == 0, 0, w * 131L + d * 17 + v,
+                            v == 0 || v == 3 || v == 8 ? com.mechanical.capital.CapitalKit.Style.STONE : com.mechanical.capital.CapitalKit.Style.TIMBER);
+                    Medieval m = new Medieval().at(BlockPos.ZERO, net.minecraft.world.level.block.Rotation.values()[(w + d + v) % 4]).kit(k);
+                    int seed = w * 7 + d * 3 + v, beds = v == 2 || v == 8 ? 4 : house ? 1 + (w + d) % 3 : 0;
+                    switch (v) {
+                        case 0 -> m.townHall(k, seed);
+                        case 1 -> m.guildHall(k, seed);
+                        case 2 -> m.inn(k, seed);
+                        case 3 -> m.watchHouse(k, seed);
+                        case 4 -> m.stables(k, seed);
+                        case 5 -> m.storehouse(k, seed);
+                        case 6 -> m.titheBarn(k, seed);
+                        case 7 -> m.bakehouse(k, seed);
+                        case 8 -> m.almsHouse(k, seed);
+                        default -> m.household(w, d, beds, seed, true, com.mechanical.capital.CapitalKit.doorX(k));
+                    }
+                    String what = "kit building " + v + " of " + w + "x" + d;
+                    BlockPos door = new BlockPos(com.mechanical.capital.CapitalKit.doorX(k), 0, -1).rotate(net.minecraft.world.level.block.Rotation.values()[(w + d + v) % 4]);
+                    var lost = m.unreached(List.of(door), p -> p.getY() < 0);
+                    check(h, m.landings.size() == 1 && lost.isEmpty(), what + ": no stair, or its head or a bed nobody can walk to: " + lost);
+                    check(h, m.beds == beds, what + ": " + m.beds + " beds of " + beds);
+                    if (v == 0) check(h, !m.blocks.containsKey(new BlockPos(com.mechanical.capital.CapitalKit.doorX(k), 0, 2).rotate(net.minecraft.world.level.block.Rotation.values()[(w + d + v) % 4]))
+                            || m.blocks.get(new BlockPos(com.mechanical.capital.CapitalKit.doorX(k), 0, 2).rotate(net.minecraft.world.level.block.Rotation.values()[(w + d + v) % 4])).isAir(), what + ": the mayor's cell is taken");
+                    built++;
+                }
+        com.mechanical.Mechanical.LOGGER.info("TOWN kit buildings walked: {}", built);
         // the structure itself, far from the other tests
         BlockPos from = h.absolutePos(BlockPos.ZERO);
         int x = (from.getX() >> 4 << 4) + 8 - 3600, z = (from.getZ() >> 4 << 4) + 8 + 3600;
