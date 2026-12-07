@@ -86,7 +86,7 @@ final class CapitalGround {
         byte[][] what = new byte[18][18];
         BlockState[][] pave = paving(bx, bz);
         CapitalWays.Col[][] way = new CapitalWays.Col[18][18];
-        boolean[][] bank = new boolean[18][18];
+        boolean[][] bank = new boolean[18][18], rock = new boolean[18][18];
         byte[][] wild = new byte[18][18]; // 1 open ground, 2 green: plants grow
         boolean[][] parapetSlab = new boolean[18][18], moved = new boolean[18][18], mark = new boolean[18][18], pier = new boolean[18][18];
         BlockState[][] plot = new BlockState[18][18];
@@ -104,6 +104,7 @@ final class CapitalGround {
                 floor[u][v] += off;
                 moved[u][v] = off != 0;
                 bank[u][v] = CapitalRelief.RELIEF_MAP.onBank(p[0], p[1]);
+                rock[u][v] = CapitalRelief.RELIEF_MAP.hill(p[0], p[1]); // the guild's hill: where it must step, living rock, not a mason's wall
                 int pd = PLAN.plotDistrict(p[0], p[1]);
                 if (built) plot[u][v] = CapitalHouses.yard(bx + u, bz + v);
                 else if (pd >= 0 && off == 0) { // a plot's part the glacis moved (castle towers' feet) stays grass, not stepped colour
@@ -148,13 +149,14 @@ final class CapitalGround {
                 for (int y = sky; y > s; y--) if (!level.getBlockState(p.set(X, y, Z)).isAir()) level.setBlock(p, air, Block.UPDATE_CLIENTS);
                 // filled up from the old top, or three under a cut so no cave opens beneath it
                 for (int y = Math.min(top + 1, s - 3); y < s; y++) level.setBlock(p.set(X, y, Z), dirt, Block.UPDATE_CLIENTS);
-                BlockState cap = wet ? Blocks.GRAVEL.defaultBlockState() : edge ? coping : w != null ? wayTop(w, X, Z, false, at) : pave[u][v] != null ? pave[u][v]
+                boolean crag = edge && w == null && rock[u][v];
+                BlockState cap = wet ? Blocks.GRAVEL.defaultBlockState() : crag ? outcrop(X, Z, grass) : edge ? coping : w != null ? wayTop(w, X, Z, false, at) : pave[u][v] != null ? pave[u][v]
                         : plot[u][v] != null ? plot[u][v] : bank[u][v] && low < s ? outcrop(X, Z, grass) : grass;
                 level.setBlock(p.set(X, s, Z), cap, Block.UPDATE_CLIENTS);
                 if (w != null && w.type() == CapitalWays.FLOOR && (w.y2() & 1) == 1) level.setBlock(p.set(X, s + 1, Z), wayTop(w, X, Z, true, at), Block.UPDATE_CLIENTS);
                 if (mark[u][v] && cap == plot[u][v]) level.setBlock(p.set(X, s + 1, Z), Blocks.LODESTONE.defaultBlockState(), Block.UPDATE_CLIENTS);
                 if (parapetSlab[u][v]) level.setBlock(p.set(X, s + 1, Z), CapitalBlocks.COPING_SLAB.get().defaultBlockState(), Block.UPDATE_CLIENTS);
-                if (edge) for (int y = low + 1; y < s; y++) level.setBlock(p.set(X, y, Z), AshlarBlock.at(ashlar, p.set(X, y, Z)), Block.UPDATE_CLIENTS);
+                if (edge) for (int y = low + 1; y < s; y++) level.setBlock(p.set(X, y, Z), crag ? rock(X, y, Z) : AshlarBlock.at(ashlar, p.set(X, y, Z)), Block.UPDATE_CLIENTS);
                 if (cap == grass && !edge && w == null && wild[u][v] != 0) {
                     BlockState plant = plant(X, Z, wild[u][v] == 2, low < s || high > s);
                     if (plant != null) {
@@ -190,6 +192,12 @@ final class CapitalGround {
         }
         if (r > (step ? 0.45 : 0.2) + (park ? 0.05 : 0)) return null;
         return (kind < 0.8 ? Blocks.SHORT_GRASS : kind < 0.88 ? Blocks.TALL_GRASS : kind < 0.94 ? Blocks.FERN : kind < 0.97 ? Blocks.LARGE_FERN : Blocks.BUSH).defaultBlockState();
+    }
+
+    /** Living rock at world x, y, z: stone and andesite in broad beds, cobbles and moss where it has broken up. */
+    static BlockState rock(int x, int y, int z) {
+        double bed = MOSS.get(x / 11.0 + 9.1, z / 11.0 + y * 0.35), f = CapitalRelief.hash(x * 31 + y, z * 17 - y);
+        return (f < 0.08 ? Blocks.MOSSY_COBBLESTONE : f < 0.2 ? Blocks.COBBLESTONE : bed > 0.25 ? Blocks.ANDESITE : bed < -0.55 ? Blocks.TUFF : Blocks.STONE).defaultBlockState();
     }
 
     /** A bank's step at world x, z: now and then a stone or a patch of bare earth showing through the grass. */
@@ -239,7 +247,7 @@ final class CapitalGround {
         int n = 18 + 2 * R, ox = bx - R - centre.getX(), oz = bz - R - centre.getZ();
         int[][] k = new int[n][n];
         for (int i = 0; i < n; i++)
-            for (int j = 0; j < n; j++) k[i][j] = CapitalHouses.HOUSES.harbourQuay(ox + i, oz + j) ? QUAY : CapitalHouses.HOUSES.lane(ox + i, oz + j) ? LANE : PLAN.kind(ox + i, oz + j);
+            for (int j = 0; j < n; j++) k[i][j] = CapitalHouses.HOUSES.harbourQuay(ox + i, oz + j) ? QUAY : CapitalHouses.HOUSES.lane(ox + i, oz + j) ? LANE : CapitalRelief.turf(PLAN, ox + i, oz + j) ? GROUND : PLAN.kind(ox + i, oz + j);
         BlockState[][] out = new BlockState[18][18];
         BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
         for (int u = 0; u < 18; u++)

@@ -9,7 +9,8 @@ package com.mechanical.capital;
  * down; each open block stands at (A + B) / 2, so an edge between open terraces becomes a bank of about 1 in 3, shared half
  * and half between the upper and the lower terrace. Round the castle the land rises as a glacis, {@link #GLACIS} under the
  * bailey's edge at its foot and falling a block in three, unevenly (a slow wobble), so the castle stands on a green hill
- * over a low wall. Within {@link #CLEAR} blocks of anything that keeps its level (streets, squares, quays, plots, ways,
+ * over a low wall. The Magic Guild's hill ({@link #hillAt}) is shaped the same way, as a field the land may not lie under: a shelf
+ * round the guild of uneven breadth, then a fall of uneven length, rounded at the shoulder and the foot. Within {@link #CLEAR} blocks of anything that keeps its level (streets, squares, quays, plots, ways,
  * water, bridges) nothing moves, and past that a bank may move the land at most a half block per block further (so 1 in 2
  * where there is no room), so the retaining wall there sinks into the bank a block at a time. Relief is a broad smooth
  * noise of up to {@link #RELIEF} blocks, kept the same way clear of the fixed things and of the banks. The wall's line
@@ -34,7 +35,7 @@ final class CapitalRelief {
     /** Per plan block from (x0, z0): the bank's offset, the whole blocks the land is moved, whether it is open land, and wild (open ground or green, clear of the wall's band and of fixed ground: plants may grow). */
     private final float[] bank;
     private final byte[] lift;
-    private final boolean[] open, wild;
+    private final boolean[] open, wild, hill;
 
     private CapitalRelief(CapitalPlan plan, CapitalWays ways) {
         this.plan = plan;
@@ -42,7 +43,9 @@ final class CapitalRelief {
         h = plan.height;
         int n = w * h, ground = plan.kinds.indexOf("ground"), building = plan.kinds.indexOf("building"), green = plan.kinds.indexOf("green"), castle = plan.districts.indexOf("castle");
         open = new boolean[n];
-        float[] a = new float[n], b = new float[n], g = new float[n], fixed = new float[n], foot = new float[n];
+        hill = new boolean[n];
+        int magic = plan.districts.indexOf("magic");
+        float[] a = new float[n], b = new float[n], g = new float[n], fixed = new float[n], foot = new float[n], hf = new float[n], up = new float[n], dn = new float[n], out = new float[n];
         boolean[] plot = new boolean[n];
         for (int j = 0; j < h; j++)
             for (int i = 0; i < w; i++) {
@@ -56,16 +59,30 @@ final class CapitalRelief {
                 int x = i + plan.x0, z = j + plan.z0, k = j * w + i, l = plan.level(x, z), kd = plan.kind(x, z);
                 boolean in = l >= 0, high = in && plan.district(x, z) == castle;
                 // a castle tower's foot outside the bailey takes the glacis, not a pit in it (the tower will stand over both)
-                open[k] = in && (kd == ground || kd == green || !high && foot[k] < INF) && ways.at(x, z) == null;
-                a[k] = open[k] ? l : INF;
-                b[k] = open[k] ? -l : INF; // B and the glacis by their negatives, so all are a least-cost spread
+                open[k] = in && (kd == ground || kd == green || turf(plan, x, z) || !high && foot[k] < INF) && ways.at(x, z) == null;
+                // the guild's hill top counts as the town's level under it: its fall is the hill's own field, not a bank from a terrace's edge
+                int le = open[k] && l == CapitalMageGuild.TOP && plan.district(x, z) == magic ? CapitalMageGuild.FOOT : l;
+                hf[k] = open[k] ? hillAt(x, z) : INF;
+                hill[k] = hf[k] < INF;
+                a[k] = open[k] ? le : INF;
+                b[k] = open[k] ? -le : INF; // B and the glacis by their negatives, so all are a least-cost spread
                 g[k] = high ? GLACIS - l : INF;
                 fixed[k] = !in ? -WALL : open[k] || high ? INF : 0; // the castle is no bar to its own glacis
+                // for the guild's hill: what keeps its level (paving, plots, a way's own floor), and the wall's line
+                CapitalWays.Col way = in ? ways.at(x, z) : null;
+                float held = way != null ? way.y2() / 2f : l;
+                up[k] = in && !open[k] ? held : INF;
+                dn[k] = in && !open[k] ? -held : INF;
+                out[k] = in ? INF : 0;
             }
         spread(a, open, 2f / 3);
         spread(b, open, 2f / 3);
         spread(g, open, 1f / 3);
         spread(fixed, null, 1);
+        spread(hf, hill, 0.85f); // no steeper than a block's step, so the turf holds
+        spread(up, null, 0.5f);
+        spread(dn, null, 0.5f);
+        spread(out, null, 1);
         bank = new float[n];
         float[] still = new float[n]; // like fixed, but the banks count as fixed too
         for (int k = 0; k < n; k++) {
@@ -74,7 +91,14 @@ final class CapitalRelief {
             if (l < 0 || !open[k]) continue;
             float cap = Math.max(0, (fixed[k] - CLEAR) / 2);
             float glacis = g[k] < INF ? (float) (-g[k] + 4 * (noise(k % w / 14.0 + 5.1, k / w / 14.0 - 7.7) - 0.5)) : -INF;
-            bank[k] = Math.clamp(Math.max((a[k] - b[k]) / 2, glacis) - l, -cap, cap);
+            hill[k] &= hf[k] > (a[k] - b[k]) / 2 - 0.5f;
+            if (hill[k]) {
+                // the hill meets whatever keeps its level at that thing's own level (the guild's paving over it, the houses
+                // under it, a stair's floor beside it), not at the plan's terrace: half a block a block from each, as a bank does
+                float hi = up[k] - CLEAR / 2f, lo = -dn[k] + CLEAR / 2f, s = lo > hi ? (lo + hi) / 2 : Math.clamp(Math.max(hf[k], (a[k] - b[k]) / 2), lo, hi);
+                float off = Math.max(0, (out[k] - WALL - CLEAR) / 2); // but by the wall as all land: at its plan level
+                bank[k] = Math.clamp(s - l, -off, off);
+            } else bank[k] = Math.clamp(Math.max((a[k] - b[k]) / 2, glacis) - l, -cap, cap);
             still[k] = Math.abs(bank[k]) > 0.01f ? 0 : INF;
         }
         spread(still, null, 1);
@@ -91,7 +115,7 @@ final class CapitalRelief {
             top[k] = l + Math.round(off);
             moved[k] = Math.abs(off) > 0.01f;
             int kd = plan.kind(x, z);
-            wild[k] = (kd == ground || kd == green) && fixed[k] > 1;
+            wild[k] = (kd == ground || kd == green || turf(plan, x, z)) && fixed[k] > 1;
         }
         for (int pass = 0; pass < 2; pass++) top = tidy(top, moved);
         lift = new byte[n];
@@ -137,6 +161,43 @@ final class CapitalRelief {
     boolean onBank(int x, int z) {
         int i = x - plan.x0, j = z - plan.z0;
         return i >= 0 && j >= 0 && i < w && j < h && Math.abs(bank[j * w + i]) > 0.25f;
+    }
+
+    /**
+     * Whether the plan's paved hill top at (x, z) is turf instead: the plan draws a round paved disc, but only the guild's
+     * own square, its towers' feet and a forecourt before the gate are paved, so grass runs up to the walls.
+     */
+    static boolean turf(CapitalPlan plan, int x, int z) {
+        if (!"square".equals(plan.kindName(x, z)) || !"magic".equals(plan.districtName(x, z))) return false;
+        int dx = Math.abs(x - CapitalMageGuild.CX), dz = Math.abs(z - CapitalMageGuild.CZ);
+        if (dx <= 52 && dz <= 52 || Math.hypot(dx - CapitalMageGuild.T, dz - CapitalMageGuild.T) <= 11) return false;
+        double fx = (x - CapitalMageGuild.CX - 55) / 13.0, fz = (z - CapitalMageGuild.CZ - 7) / 17.0;
+        return fx * fx + fz * fz > 1;
+    }
+
+    /** Whether (x, z) is open land of the Magic Guild's hill: its shelf and its fall. */
+    boolean hill(int x, int z) {
+        int i = x - plan.x0, j = z - plan.z0;
+        return i >= 0 && j >= 0 && i < w && j < h && hill[j * w + i];
+    }
+
+    /**
+     * How high the Magic Guild's hill stands at (x, z), in plan levels (INF off it): the guild's level on a shelf round
+     * its walls 3 to 16 blocks broad, then a fall 30 to 46 long to the town's level, rounded at both ends, with a spur
+     * east under the street to the gate and a slow wobble on the fall. So its outline is no circle and no two sides fall alike.
+     */
+    static float hillAt(int x, int z) {
+        double dx = Math.abs(x - CapitalMageGuild.CX), dz = Math.abs(z - CapitalMageGuild.CZ);
+        if (dx > 150 || dz > 150) return INF;
+        double e = Math.min(Math.hypot(Math.max(dx - 52, 0), Math.max(dz - 52, 0)), Math.hypot(dx - CapitalMageGuild.T, dz - CapitalMageGuild.T) - 11);
+        double off = (z - CapitalMageGuild.CZ - 12) / 13.0;
+        if (x > CapitalMageGuild.CX) e -= 22 * Math.exp(-off * off / 2);
+        double shelf = 3 + 13 * noise(x / 37.0 + 3.3, z / 37.0 + 8.1), width = 30 + 16 * noise(x / 53.0 - 9.2, z / 53.0 + 1.7);
+        double u = (e - shelf) / width;
+        if (u >= 1) return INF;
+        u = Math.max(u, 0);
+        int fall = CapitalMageGuild.TOP - CapitalMageGuild.FOOT;
+        return (float) (CapitalMageGuild.TOP - fall * u * u * (3 - 2 * u) + 3 * (noise(x / 16.0 + 40.4, z / 16.0 - 3.1) - 0.5) * 4 * u * (1 - u));
     }
 
     boolean open(int x, int z) {

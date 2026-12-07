@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -17,7 +18,7 @@ final class CapitalMageGuild {
     /** The hill's middle (the plan's landmark 14), where the great tower stands. */
     static final int CX = -470, CZ = 8;
     /** The square: its outer faces lie H from the middle, the ranges are D deep, the corner towers stand T out. */
-    private static final int H = 49, D = 15, T = 42;
+    static final int H = 49, D = 15, T = 42;
     private static final double[] STAGE_R = {13.3, 10.8, 8.3};
     /** The stages' tops over the hill's floor: every eighth is a floor, so the stair runs through them all. */
     private static final int[] STAGE_TOP = {40, 72, 104};
@@ -27,6 +28,9 @@ final class CapitalMageGuild {
     private final CapitalCastle c;
     /** The hill's floor (the plan's level +30): the paving's y. */
     private final int g;
+
+    /** The plan's levels of the hill's top and of the town at its foot. */
+    static final int TOP = 30, FOOT = 14;
 
     private CapitalMageGuild(CapitalCastle c) {
         this.c = c;
@@ -43,6 +47,7 @@ final class CapitalMageGuild {
             }
         }
         List<CapitalCastle.Part> list = new ArrayList<>();
+        list.add(part("guild hill", CX - 150, CZ - 150, CX + 150, CZ + 150, CapitalMageGuild::hill));
         list.add(part("guild ranges", CX - H - 8, CZ - H - 8, CX + H + 8, CZ + H + 8, CapitalMageGuild::ranges));
         for (int sx = -1; sx <= 1; sx += 2)
             for (int sz = -1; sz <= 1; sz += 2) {
@@ -65,6 +70,74 @@ final class CapitalMageGuild {
                 CapitalCastle.LOOK.remove();
             }
         });
+    }
+
+    // ------------------------------------------------------------------------------------------------ the hill
+
+    private static final Block[] DRIFTS = {Blocks.ALLIUM, Blocks.CORNFLOWER, Blocks.AZURE_BLUET, Blocks.LILY_OF_THE_VALLEY, Blocks.OXEYE_DAISY};
+
+    /**
+     * What makes the hill (CapitalRelief.hill) a hill and not a mound of turf: crags of living rock breaking out of its fall
+     * (rounded masses up to six blocks, moss on their heads), trees in loose groves on the slopes and a few alone, bushes,
+     * ferns and lilac under them, flowers in drifts of one kind. Only on the hill's open land, clear of paving, ways and plots.
+     */
+    private void hill() {
+        CapitalRelief rel = CapitalRelief.RELIEF_MAP;
+        CapitalSink.When onGrass = (level, pos) -> level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK) && level.getBlockState(pos).isAir();
+        CapitalSink.When plant = (level, pos) -> !level.getBlockState(pos).isAir() && level.getBlockState(pos).canBeReplaced();
+        for (int x = CX - 150; x <= CX + 150; x++)
+            for (int z = CZ - 150; z <= CZ + 150; z++) {
+                if (!slope(x, z)) continue;
+                int top = CapitalPlan.PLAN.level(x, z) + rel.lift(x, z), y = c.town - 24 + top;
+                int crag = rel.hill(x, z) ? crag(x, z, top) : 0;
+                if (crag > 0) {
+                    for (int yy = y; yy < y + crag; yy++) c.set(x, yy, z, CapitalGround.rock(x, yy, z));
+                    long r = CapitalCastle.hash(x, 45, z) % 10;
+                    if (r < 3) c.set(x, y + crag, z, Blocks.MOSS_CARPET.defaultBlockState());
+                    else c.w.setIf(x, y + crag, z, Blocks.AIR.defaultBlockState(), plant);
+                    c.w.setIf(x, y + crag + 1, z, Blocks.AIR.defaultBlockState(), plant);
+                    continue;
+                }
+                long r = CapitalCastle.hash(x, 46, z) % 1000;
+                Block flower = DRIFTS[(int) (CapitalCastle.noise(x, z, 30, 47) * 0.999 * DRIFTS.length)];
+                if (CapitalCastle.noise(x, z, 11, 44) > 0.64 && r < 380) c.w.setIf(x, y + 1, z, flower.defaultBlockState(), onGrass);
+                else if (r < 22) c.w.setIf(x, y + 1, z, CapitalCastle.leaves(r % 3 == 0 ? Blocks.FLOWERING_AZALEA_LEAVES : r % 3 == 1 ? Blocks.AZALEA_LEAVES : Blocks.OAK_LEAVES), onGrass);
+                else if (r < 34) {
+                    c.w.setIf(x, y + 1, z, Blocks.LILAC.defaultBlockState(), (level, pos) -> onGrass.test(level, pos) && level.getBlockState(pos.above()).isAir());
+                    c.w.setIf(x, y + 2, z, Blocks.LILAC.defaultBlockState().setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER),
+                            (level, pos) -> level.getBlockState(pos.below()).is(Blocks.LILAC) && level.getBlockState(pos).isAir());
+                } else if (r < 90) c.w.setIf(x, y + 1, z, Blocks.FERN.defaultBlockState(), onGrass);
+                else if (r >= 994 && top < TOP - 2) c.set(x, y + 1, z, (r % 2 == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).defaultBlockState()); // a stone rolled down
+            }
+        for (int gx = CX - 150; gx <= CX + 150; gx += 8)
+            for (int gz = CZ - 150; gz <= CZ + 150; gz += 8) {
+                long r = CapitalCastle.hash(gx, 48, gz);
+                int x = gx + (int) (r % 6), z = gz + (int) (r / 8 % 6), dx = Math.abs(x - CX), dz = Math.abs(z - CZ);
+                boolean room = true; // open hill all round the trunk, and clear of the guild's walls and towers
+                for (int[] d : new int[][] {{0, 0}, {3, 0}, {-3, 0}, {0, 3}, {0, -3}}) room &= slope(x + d[0], z + d[1]);
+                if (!room || Math.hypot(Math.max(dx - H, 0), Math.max(dz - H, 0)) < 9 || Math.hypot(dx - T, dz - T) < 19) continue;
+                int top = CapitalPlan.PLAN.level(x, z) + rel.lift(x, z);
+                if (rel.hill(x, z) && crag(x, z, top) > 0 || CapitalCastle.noise(x, z, 26, 49) < 0.6 && r / 64 % 9 != 0) continue; // groves with open turf between, and one in nine alone
+                double scale = 0.08 + 0.2 * (r / 4096 % 100) / 100.0;
+                int kind = (int) (r / 512 % 8), y = c.town - 24 + top + 1;
+                if (kind <= 2) c.tree(x, y, z, scale, r, Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.OAK_LEAVES, Blocks.DARK_OAK_LEAVES, false);
+                else if (kind <= 4) c.tree(x, y, z, scale * 0.8, r, Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD, Blocks.BIRCH_LEAVES, Blocks.BIRCH_LEAVES, false);
+                else if (kind == 5) c.tree(x, y, z, scale * 0.8, r, Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD, Blocks.CHERRY_LEAVES, Blocks.CHERRY_LEAVES, false);
+                else c.tree(x, y, z, scale, r, Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.OAK_LEAVES, Blocks.AZALEA_LEAVES, false);
+            }
+    }
+
+    /** Whether plants may grow at (x, z) as on the hill: its own open land, and the banks that run into it. */
+    private static boolean slope(int x, int z) {
+        CapitalRelief rel = CapitalRelief.RELIEF_MAP;
+        return rel.wild(x, z) && (rel.hill(x, z) || rel.onBank(x, z) && Math.hypot(x - CX, z - CZ) < 140);
+    }
+
+    /** How many blocks of rock stand on the hill's turf at (x, z) (0: none): rounded masses on the fall, none on the shelf or at the very foot. */
+    private static int crag(int x, int z, int top) {
+        if (top > TOP - 2 || top < FOOT + 1) return 0;
+        double m = CapitalCastle.noise(x, z, 11, 41) * 0.7 + CapitalCastle.noise(x, z, 4, 42) * 0.3;
+        return m < 0.64 ? 0 : 1 + (int) ((m - 0.64) * 24);
     }
 
     // ------------------------------------------------------------------------------------------------ the square

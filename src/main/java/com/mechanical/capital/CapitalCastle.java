@@ -141,7 +141,7 @@ final class CapitalCastle {
                 for (int y = y0; y <= y1; y++) set(x, y, z, s);
     }
 
-    private static long hash(int a, int b, int c) {
+    static long hash(int a, int b, int c) {
         long h = a * 0x9E3779B97F4A7C15L ^ b * 0xC2B2AE3D27D4EB4FL ^ c * 0x165667B19E3779F9L;
         h ^= h >>> 29;
         h *= 0xBF58476D1CE4E5B9L;
@@ -1092,7 +1092,7 @@ final class CapitalCastle {
     }
 
     /** Smooth noise 0..1 over cells of {@code cell} blocks. */
-    private static double noise(double x, double z, int cell, int salt) {
+    static double noise(double x, double z, int cell, int salt) {
         double fx = x / cell, fz = z / cell;
         int ix = (int) Math.floor(fx), iz = (int) Math.floor(fz);
         double tx = fx - ix, tz = fz - iz;
@@ -1150,7 +1150,7 @@ final class CapitalCastle {
     private static final CapitalSink.When INTO_AIR = (level, pos) -> level.getBlockState(pos).isAir(),
             INTO_LEAVES = (level, pos) -> level.getBlockState(pos).isAir() || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.LEAVES);
 
-    private static BlockState leaves(Block b) {
+    static BlockState leaves(Block b) {
         return b.defaultBlockState().setValue(BlockStateProperties.PERSISTENT, true);
     }
 
