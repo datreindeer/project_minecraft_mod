@@ -274,7 +274,7 @@ def tiles(colour, seed):
 
 def casement_clear():
     """Plain old glass: nothing but a few glints, so one looks straight out."""
-    img = blank(16, 16)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))     # not blank(): that is opaque
     for x, y in ((3, 6), (4, 5), (5, 4), (4, 7), (5, 6), (10, 12), (11, 11), (12, 10)):
         img.putpixel((x, y), (214, 232, 236, 150))
     return img

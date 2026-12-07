@@ -2745,6 +2745,8 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
     ("mage_guild", "atlas_charm", "guild_master_spawn_egg", C, "One of Us",
      "Finish the Wizard Order's last task: travel to the capital, speak to the Guild Master of the Mage Guild and pay him twenty gold. "
      "You are a member of the Mage Guild", by_code()),
+    ("archery_guild", "atlas_charm", "horn_bow", C, "On the Roll",
+     "Reach Archery level 50 and join the Archery Guild: speak to its Guildmaster", by_code()),
     ("magic_gem", "arcane_dust", "seers_eye", G, "Eye of the Seer",
      "Hold a magic gem: Seer's Eye, Emberheart, Dawnstone or Nightglass", has("seers_eye", "emberheart", "dawnstone", "nightglass")),
     # Fulgurite (worldgen/Fulgurite): lightning on sand at night, or the old ones in desert, badlands and beach sand

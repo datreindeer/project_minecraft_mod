@@ -469,7 +469,7 @@ public final class EldrinHouse {
         s.set(-6, 14, 0, CapitalBlocks.CHIMNEY_POT.get());
     }
 
-    /** The study tower on the east end: stone, corners cut, under a violet spire with a crystal. Open to the ground floor. */
+    /** The study tower on the east end: stone, corners cut, under a pointed roof of the house's tiles. Open to the ground floor. */
     private static void tower(Site s) {
         int cx = 7, cz = -1;
         for (int dx = -2; dx <= 2; dx++)
@@ -494,20 +494,20 @@ public final class EldrinHouse {
         spire(s, cx, cz, 15, 3);
         spire(s, cx, cz, 16, 2);
         for (int dx = -1; dx <= 1; dx++)
-            for (int dz = -1; dz <= 1; dz++) s.set(cx + dx, 17, cz + dz, CapitalBlocks.ARCANE_TILE.get());
+            for (int dz = -1; dz <= 1; dz++) s.set(cx + dx, 17, cz + dz, CapitalBlocks.UMBER_TILES.full().get());
         spire(s, cx, cz, 18, 1);
-        s.set(cx, 18, cz, CapitalBlocks.ARCANE_TILE.get());
-        s.set(cx, 19, cz, CapitalBlocks.ARCANE_TILE.get());
-        s.set(cx, 20, cz, CapitalBlocks.ARCANE_CRYSTAL.get());
+        s.set(cx, 18, cz, CapitalBlocks.UMBER_TILES.full().get());
+        s.set(cx, 19, cz, CapitalBlocks.UMBER_TILES.full().get());
+        s.set(cx, 20, cz, Blocks.SPRUCE_FENCE);
     }
 
-    /** A ring of violet tile stairs {@code r} out from the tower's middle. */
+    /** A ring of roof tile stairs {@code r} out from the tower's middle. */
     private static void spire(Site s, int cx, int cz, int y, int r) {
         for (int dx = -r; dx <= r; dx++)
             for (int dz = -r; dz <= r; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != r || r > 1 && Math.abs(dx) == r && Math.abs(dz) == r) continue;
                 Direction in = Math.abs(dx) == r ? (dx > 0 ? Direction.WEST : Direction.EAST) : (dz > 0 ? Direction.NORTH : Direction.SOUTH);
-                s.set(cx + dx, y, cz + dz, CapitalBlocks.ARCANE_TILE_STAIRS.get().defaultBlockState().setValue(StairBlock.FACING, in));
+                s.set(cx + dx, y, cz + dz, s.tile(in));
             }
     }
 

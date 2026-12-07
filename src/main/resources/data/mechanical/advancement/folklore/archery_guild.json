@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:folklore/atlas_charm",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:horn_bow"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.archery_guild.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.archery_guild.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

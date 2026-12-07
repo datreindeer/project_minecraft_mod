@@ -1,11 +1,13 @@
 Wizards no longer cackle like witches: the wandering one mutters to himself, town wizards go hrmm
 A Wizard met in the wild sends you to a Town Wizard to learn more of magic
 The wandering Wizard speaks, greetings, tasks and all
+The Archery Guild is open: at Archery level 50 its Guildmaster lets you join, and members get a Guild Shop (still empty)
 The Oak Folk and their Keeper speak, greetings, quests and all
 The Caplings have tiny voices of their own, and chirp to themselves in the forest
 The tribespeople speak, men and women each in their own voice, and say "our people" rather than their tribe's name
 The Stone Watchers, the Warden and the lost Watcher in the Rift speak, and the Warden's shouts are heard from where they stand
 Villagers, town workers, mayors and town wizards go "hrmm" as they talk, each in their own pitch
+Fixed: the windows of Eldrin's house can be seen through; his tower has the same tiled roof as the house
 /structure eldrin update rebuilds Eldrin's house where it stands
 Eldrin looks like the poor old scholar he is, and his house is full of books and papers, with a great star canvas on the wall and windows you can see out of
 Eldrin speaks: his tale is read aloud, and he mutters to himself by the fire
