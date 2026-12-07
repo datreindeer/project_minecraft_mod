@@ -76,6 +76,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
         super(type, level);
         setPersistenceRequired();
         getNavigation().setRequiredPathLength(Households.PATH_LENGTH); // his post may be across the town
+        getNavigation().setCanOpenDoors(true);
     }
 
     @Override
@@ -169,6 +170,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         goalSelector.addGoal(1, new com.mechanical.people.KeepAwayGoal(this, () -> (bowman() || crossbowman()) && duty != Duty.WALL));
         goalSelector.addGoal(2, new RangedBowAttackGoal<>(this, 1.0, 20, 15.0F) {
             @Override

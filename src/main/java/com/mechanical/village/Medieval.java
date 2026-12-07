@@ -251,11 +251,8 @@ public final class Medieval {
         }
         // the door, set back a block in a timber frame
         if (w >= 7) for (int x : new int[] {doorX - 1, doorX + 1}) for (int y = 0; y <= 2; y++) put(x, y, 0, POST);
-        put(doorX, 0, 0, "air");
-        put(doorX, 1, 0, "air");
-        door(doorX, 0, 1, noise(seed, 3, 0) < 50 ? "dark_oak" : "spruce");
+        houseDoor(doorX, noise(seed, 3, 0) < 50 ? "dark_oak" : "spruce");
         put(doorX, 2, 0, beam('x'));
-        put(doorX, 2, 1, "dark_oak_planks");
         if (h.ground() < 2) for (int x = 0; x < w; x++) if (x != doorX && flush[x]) put(x, 0, -1, (h.ground() == 0 ? "cobblestone" : "brick") + "_stairs[facing=south]");
         // ivy creeping up the stone and brick fronts of the older houses
         if (h.ground() < 2 && noise(seed, 11, 0) < 30)
@@ -448,9 +445,7 @@ public final class Medieval {
         put(w / 2, 2, d - 1, "glass_pane[east=true,west=true]");
         // the door, deep in the wall under a keystone or a timber lintel, dressed jambs on a broad front
         if (w >= 7) for (int x : new int[] {doorX - 1, doorX + 1}) for (int y = 0; y <= 2; y++) put(x, y, 0, c.trim());
-        put(doorX, 0, 0, "air");
-        put(doorX, 1, 0, "air");
-        door(doorX, 0, 1, DESERT_DOORS[noise(seed, 3, 0) % DESERT_DOORS.length]);
+        houseDoor(doorX, DESERT_DOORS[noise(seed, 3, 0) % DESERT_DOORS.length]);
         put(doorX, 2, 0, c.lintel().contains("log") ? c.lintel() : c.trim().contains("red") ? "chiseled_red_sandstone" : "chiseled_sandstone");
         if (h.shop() || noise(seed, 25, 0) < 60) // a cloth over the door
             for (int x = Math.max(0, doorX - 1); x <= Math.min(w - 1, doorX + 1); x++) {
@@ -733,6 +728,15 @@ public final class Medieval {
     }
 
     /**
+     * A house's door in column x of the front wall, its leaf at the back of the opening so it sits deep. It must be in the
+     * wall: a leaf standing free inside swings across the way of whoever comes at it from the side, and pins him there.
+     */
+    private void houseDoor(int x, String kind) {
+        put(x, 0, 0, kind + "_door[facing=north,half=lower,hinge=left]");
+        put(x, 1, 0, kind + "_door[facing=north,half=upper,hinge=left]");
+    }
+
+    /**
      * Takes down the hood over a door where the way out is a step up: villagers only plan a step, even half of one, with
      * three blocks of room over where they stand, so under the hood they never left the house again. Run once all is drawn.
      */
@@ -741,11 +745,13 @@ public final class Medieval {
         blocks.forEach((p, s) -> {
             if (!(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)
                     || s.getValue(net.minecraft.world.level.block.DoorBlock.HALF) != net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) return;
-            var out = s.getValue(net.minecraft.world.level.block.DoorBlock.FACING).getOpposite();
-            BlockState step = blocks.get(p.relative(out, 3)); // the door sits back in its frame: frame, doorstep, then the lane
-            if (step == null || !(step.getBlock() instanceof net.minecraft.world.level.block.SlabBlock
-                    || step.getBlock() instanceof net.minecraft.world.level.block.StairBlock)) return;
-            for (int side = -1; side <= 1; side++) hoods.add(p.relative(out, 2).relative(out.getClockWise(), side).above(2));
+            var facing = s.getValue(net.minecraft.world.level.block.DoorBlock.FACING);
+            for (var out : new net.minecraft.core.Direction[] {facing, facing.getOpposite()}) { // either way: the doorstep, then the lane
+                BlockState step = blocks.get(p.relative(out, 2));
+                if (step == null || !(step.getBlock() instanceof net.minecraft.world.level.block.SlabBlock
+                        || step.getBlock() instanceof net.minecraft.world.level.block.StairBlock)) continue;
+                for (int side = -1; side <= 1; side++) hoods.add(p.relative(out).relative(out.getClockWise(), side).above(2));
+            }
         });
         for (BlockPos p : hoods) {
             BlockState s = blocks.get(p);
@@ -1335,6 +1341,23 @@ public final class Medieval {
                 if (Math.abs(x) == 2 && n < 35) put(x, -1, z, "coarse_dirt");
                 else put(x, -1, z, n < 40 ? "cobblestone" : n < 62 ? "gravel" : n < 80 ? "andesite" : n < 90 ? "mossy_cobblestone" : "stone");
             }
+        return this;
+    }
+
+    /** The market bell on its own little gabled frame: the townsfolk's meeting point (the church's hangs out of reach). */
+    public Medieval bellPost() {
+        for (int x : new int[] {-1, 1}) {
+            put(x, 0, 0, "cobblestone_wall[up=true]");
+            put(x, 1, 0, "dark_oak_fence");
+            put(x, 2, 0, "dark_oak_fence");
+        }
+        for (int x = -1; x <= 1; x++) {
+            put(x, 3, -1, "dark_oak_stairs[facing=south]");
+            put(x, 3, 0, "dark_oak_log[axis=x]");
+            put(x, 3, 1, "dark_oak_stairs[facing=north]");
+            put(x, 4, 0, "dark_oak_slab");
+        }
+        put(0, 2, 0, "bell[attachment=ceiling,facing=north]");
         return this;
     }
 
