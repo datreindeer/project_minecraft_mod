@@ -92,6 +92,13 @@ final class MapArt {
                 {"M-5.5 8 L-5 -6 L-2 -12 L-0.8 -3 L-2 1 L0 8 Z M1.4 8 L0.4 1 L1.8 -3 L1 -9 L4.5 -7 L5.5 8 Z", "241419"},
                 {"M-0.8 -3 L1 -9 L1.8 -3 L0.4 1 L1.4 8 L0 8 L-2 1 Z", "e8321c"}});
         // the world spawn: a stepped platform between two pillars, an orb of light on each and a bright one between them
+        shapes("eldrin", new String[][] {
+                {"M-10 12 L-10 3 L3 3 L3 12 Z", "e6dcc4"},
+                {"M-11.5 3.5 L-3.5 -5 L3 2 L3 3.5 Z", "8a5636"},
+                {"M3 12 L3 -4 L10 -4 L10 12 Z", "a59d8f"},
+                {"M1.5 -4 L6.5 -13 L11.5 -4 Z", "8a5fd6"},
+                {"M-5.5 12 L-5.5 7.5 C-5.5 5 -1.5 5 -1.5 7.5 L-1.5 12 Z", "3b2a1c"},
+                {"M5.3 -1 L7.7 -1 L7.7 2.5 L5.3 2.5 Z", "ffd978"}});
         shapes("world_spawn", new String[][] {
                 {"M-11 12 L-11 9 L-8 9 L-8 6 L8 6 L8 9 L11 9 L11 12 Z", "a9a294"},
                 {"M-7 6 L-7 -4 L-4 -4 L-4 6 Z M4 6 L4 -4 L7 -4 L7 6 Z", "d6cfbf"},

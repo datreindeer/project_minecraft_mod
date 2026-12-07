@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Landmarks extends SavedData {
-    /** One place: kind (tribe_village, ancient_oak, waystone, town, world_spawn, capital, meteor_crater, ember_vent, dawn_stones) and block x, z. */
+    /** One place: kind (tribe_village, ancient_oak, waystone, town, world_spawn, capital, meteor_crater, ember_vent, dawn_stones, eldrin) and block x, z. */
     public record Mark(String kind, int x, int z) {
         static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("kind").forGetter(Mark::kind),
@@ -70,6 +70,13 @@ public final class Landmarks extends SavedData {
     public static void add(ServerLevel level, String kind, int x, int z) {
         Landmarks data = get(level);
         if (data.marks.add(new Mark(kind, x, z))) data.setDirty();
+    }
+
+    /** Records the one place of a kind there is, dropping where it stood before. */
+    public static void only(ServerLevel level, String kind, int x, int z) {
+        Landmarks data = get(level);
+        if (data.marks.removeIf(m -> m.kind.equals(kind) && (m.x != x || m.z != z))) data.setDirty();
+        add(level, kind, x, z);
     }
 
     /** Records a place found off the server thread (worldgen), on the next overworld tick. */

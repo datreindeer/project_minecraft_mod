@@ -20,6 +20,8 @@ TALE = [
 
 KEYS = {
     "entity.mechanical.eldrin": "Eldrin",
+    "gui.mechanical.map.place.eldrin": "Eldrin's House",
+    "gui.mechanical.map.places.eldrin": "Eldrin's House",
     **{f"talk.mechanical.eldrin.tale.{i}": line for i, line in enumerate(TALE)},
     "talk.mechanical.eldrin.again": "The World Eater will not wait for you. Find the King in the Capital. "
                                     "The Watchers, the Order, the folk of the Oak and the mayors can help you get there.",

@@ -15,7 +15,7 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
 
     enum Kind { TRIBE, TRIBE_VILLAGE, TRIBE_CAMP, VILLAGE, SPAWN }
     /** The spirit/orb light blue of the World Spawn ground. */
-    static final int SPAWN_BLUE = 0x9FE8FF;
+    static final int SPAWN_BLUE = 0x9FE8FF, WARD_VIOLET = 0xB48CFF;
 
     /** A rectangle in blocks, from (x0, z0) up to (x1, z1). */
     record Rect(int x0, int z0, int x1, int z1) {}
@@ -109,12 +109,12 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
             int[] wall = p.has("wall") ? p.getAsJsonArray("wall").asList().stream().mapToInt(JsonElement::getAsInt).toArray() : null;
             places.add(new Place(p.get("kind").getAsString(), p.get("x").getAsInt(), p.get("z").getAsInt(), wall));
         }
-        // the World Spawn ground: the 3 x 3 chunks round the monument's chunk, drawn under every other land
+        // the World Spawn ground and Eldrin's ward: the 3 x 3 chunks round the middle chunk, drawn under every other land
         for (Place p : places)
-            if (p.kind().equals("world_spawn")) {
+            if (p.kind().equals("world_spawn") || p.kind().equals("eldrin")) {
                 int x0 = ((p.x() >> 4) - 1) * 16, z0 = ((p.z() >> 4) - 1) * 16, x1 = x0 + 48, z1 = z0 + 48;
-                lands.add(0, new Land(Kind.SPAWN, "world_spawn", net.minecraft.network.chat.Component.translatable("gui.mechanical.map.place.world_spawn").getString(),
-                        SPAWN_BLUE, 9, Shape.of(List.of(new int[] {x0, z0, x1, z0, x1, z1, x0, z1})), null, p.x(), p.z()));
+                lands.add(0, new Land(Kind.SPAWN, p.kind(), net.minecraft.network.chat.Component.translatable("gui.mechanical.map.place." + p.kind()).getString(),
+                        p.kind().equals("eldrin") ? WARD_VIOLET : SPAWN_BLUE, 9, Shape.of(List.of(new int[] {x0, z0, x1, z0, x1, z1, x0, z1})), null, p.x(), p.z()));
             }
         List<Area> areas = new ArrayList<>();
         for (JsonElement e : array(o, "areas")) {

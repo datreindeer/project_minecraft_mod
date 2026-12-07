@@ -8213,5 +8213,7 @@
   "advancements.mechanical.main_quest.the_king.title": "Word for the King",
   "advancements.mechanical.main_quest.the_king.description": "The World Eater is about to wake. Find the King in the Capital. The Stone Watchers, the Wizard Order, the folk of the Ancient Oak and the mayors can help you get there",
   "advancements.mechanical.main_quest.mayors_road.title": "Every Mayor Knows",
-  "advancements.mechanical.main_quest.mayors_road.description": "Do five of one town's mayor quests: from then on every mayor will tell you which way the Capital lies"
+  "advancements.mechanical.main_quest.mayors_road.description": "Do five of one town's mayor quests: from then on every mayor will tell you which way the Capital lies",
+  "gui.mechanical.map.place.eldrin": "Eldrin's House",
+  "gui.mechanical.map.places.eldrin": "Eldrin's House"
 }

@@ -122,7 +122,10 @@ public final class EldrinHouse {
     static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || level.getGameTime() % 4 != 0) return;
         BlockPos c = data(level).centre;
-        if (c == null || !level.isLoaded(c)) return;
+        if (c == null) return;
+        // marked from here, not when built, so a house from before the map knew it shows too
+        com.mechanical.dashboard.Landmarks.only(level, "eldrin", c.getX(), c.getZ());
+        if (!level.isLoaded(c)) return;
         AABB ward = ward(c);
         for (Mob mob : level.getEntitiesOfClass(Mob.class, ward, m -> m.isAlive() && SpawnGround.hostile(m))) repel(level, ward, mob);
     }
