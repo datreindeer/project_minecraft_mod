@@ -88,11 +88,17 @@ public final class Towns {
     @SubscribeEvent
     static void onUseItem(PlayerInteractEvent.RightClickItem event) {
         if (!(event.getLevel() instanceof ServerLevel level) || event.getEntity().isCreative()) return;
-        if (!(event.getEntity().pick(event.getEntity().blockInteractionRange(), 1, true) instanceof net.minecraft.world.phys.BlockHitResult hit)
-                || hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return;
-        if (protectedLand(level, hit.getBlockPos()) || protectedLand(level, hit.getBlockPos().relative(hit.getDirection()))) {
-            event.setCanceled(true);
-            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+        Player player = event.getEntity();
+        net.minecraft.world.phys.Vec3 eye = player.getEyePosition(), end = eye.add(player.getViewVector(1).scale(player.blockInteractionRange()));
+        // a bucket, a boat and a bottle each aim with their own fluid rule: every one of them must miss the village
+        for (var fluid : net.minecraft.world.level.ClipContext.Fluid.values()) {
+            var hit = level.clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.OUTLINE, fluid, player));
+            if (hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) continue;
+            if (protectedLand(level, hit.getBlockPos()) || protectedLand(level, hit.getBlockPos().relative(hit.getDirection()))) {
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+                return;
+            }
         }
     }
 
