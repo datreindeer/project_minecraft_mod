@@ -38,15 +38,22 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
     private final ModelPart body, head, rightArm, rightFore, rightHand, leftArm, leftFore, leftHand, rightLeg, leftLeg, rightShin, leftShin, toolR, toolL, aux;
     private final ModelPart apronLow, skirt, site, siteWork; // null where the job has none
     private final ModelPart[][] tasks = new ModelPart[4][4]; // tool_r, tool_l, aux, site: per task (null where the job has none)
-    private final float[] v = new float[CapitalWorkerPoses.FIELDS];
+    final float[] v = new float[CapitalWorkerPoses.FIELDS]; // the mixed key frame of the last setupAnim
+    private final float[][][][][] frames;
     private final float[] tmp = new float[CapitalWorkerPoses.FIELDS];
 
     public CapitalWorkerModel(ModelPart root, int job, int gender) {
+        this(root, job, gender, CapitalWorkerPoses.FRAMES, CapitalWorkerPoses.JOBS[job]);
+    }
+
+    /** For other people built the same way (CapitalPlacesModel): their key frames and what the job is called. */
+    CapitalWorkerModel(ModelPart root, int job, int gender, float[][][][][] frames, String name) {
         super(root);
+        this.frames = frames;
         this.job = job;
         this.gender = gender;
         legLen = gender == 0 ? 11.0F : 10.5F;
-        yoke = CapitalWorkerPoses.JOBS[job].equals("watercarrier");
+        yoke = name.equals("watercarrier");
         body = root.getChild("body");
         head = body.getChild("head");
         rightArm = body.getChild("right_arm");
@@ -113,13 +120,13 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
         for (int m = 0; m < 3; m++) {
             if (w[m] > w[lead]) lead = m;
             if (w[m] < 1.0E-3F) continue;
-            sample(CapitalWorkerPoses.FRAMES[gender][job][m], m == 2 ? t * tempo : t, tmp);
+            sample(frames[gender][job][m], m == 2 ? t * tempo : t, tmp);
             float k = w[m] / sum;
             for (int i = 1; i < v.length; i++) v[i] += tmp[i] * k;
             if (m == lead || task == 0) task = tmp[29];
         }
         if (w[lead] > 0.5F) { // the dominant mode's tool set, not an average of the sets
-            sample(CapitalWorkerPoses.FRAMES[gender][job][lead], lead == 2 ? t * tempo : t, tmp);
+            sample(frames[gender][job][lead], lead == 2 ? t * tempo : t, tmp);
             task = tmp[29];
         }
         float walk = Mth.clamp(s.walkAnimationSpeed, 0.0F, 1.0F) * Mth.clamp(w[1] / sum * 1.5F, 0.0F, 1.0F);
