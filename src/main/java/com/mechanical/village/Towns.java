@@ -202,7 +202,7 @@ public final class Towns {
     static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer player)) return;
         // in a village nothing in the hand is used on its ground (a pail of water over the crops, a hoe, a flint); doors still open
-        if (!player.isCreative() && protectedLand(level, event.getPos())) event.setUseItem(net.neoforged.neoforge.common.util.TriState.FALSE);
+        if (!player.isCreative() && protectedLand(level, event.getPos())) event.setUseItem(net.minecraft.util.TriState.FALSE);
         if (!(level.getBlockEntity(event.getPos()) instanceof Container) || Placed.get(level).blocks.contains(event.getPos().asLong())) return;
         Tribe town = tribeAt(level, event.getPos());
         if (town != null) OPEN.put(player.getUUID(), new Object[] {town, -1});
