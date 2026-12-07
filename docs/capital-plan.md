@@ -558,6 +558,51 @@ Known limits: no fingers; props are boxes; the worksite belongs to the worker (a
 
 `/capital rebuild` takes them away by the chunk they began in (`CapitalCommonerSpawns.clear`, within 20 blocks of the chunk; those standing in unloaded chunks are missed) and sets them again. Test: `capital_commoners` (`CapitalCommonerTest`: every group, harm, children smaller, ranges of random variants, stay near home).
 
+## Magic Guild: bygget (plan 2026-12-07)
+
+Magikullen (distrikt `magic`, plan x −558..−383, z −74..89, en enda nivå +30, landmärke 14 i (−470, 8)) byggs för hand som slottet. Vald form: **ett mycket högt magikertorn med skolor runt en gård**, i ljus sten med lila och silver, så att det skiljer sig tydligt från slottets svarta sten med blått och guld.
+
+**Upplägg**
+- **Stora tornet** mitt på kullen (−470, 8): runt, i avsmalnande våningar, klart högre än slottets torn, lila spira med en lysande kristall överst. Syns över hela staden. Inne: Guild Masters sal, arkivet, spådomssalen, observatoriet högst upp.
+- **Fyrkanten runt gården:** fyra längor i kvadrat (cirka 100×100) med klostergång mot gården, ett skoltorn i varje hörn och porthus mot öster (mot staden). Två skolor per länga: eld och jord (söder), is och storm (norr), alkemi och läkning (öster, vid porten), illusion och besvärjelse/åkallan (väster), spådom och arkiv i tornet.
+- **Gården:** stenlagd med en runcirkel runt tornets fot, speldamm, bänkar och silverlyktor.
+- **Utanför fyrkanten på platån:** örtagård (alkemi/läkning), stencirkel för åkallarna, övningsplan för eld och storm med brända/frusna mål, lund med lila träd, låg mur med lyktor längs platåns kant.
+
+**Egna block (familj `arcane_*`)**: ashlar, dressed (+slab, stairs, wall), silvered (bård med silverrunor), violett takskiffer (+slab, stairs), blyinfattat fönster med lila ton (lyser), kristall (lyser).
+
+**Egna möbler (`scripts/castle_furniture_arcane.py`, id `guild_*` via samma pipeline)**: alkemibänk, destillator, trolldryckshylla, kristallkula, stjärnkarta, orrery, teleskop (finns), runcirkel/åkallningscirkel i golvet, fokuskristall på sockel, stavställ, rullhylla, läspulpet (finns), örttork, isskulptur, eldfat med magisk låga, åskledare, läkarbädd, m.m.
+
+**Teknik**: slottets byggdelar återanvänds (torn, hallar, rum med `fit`, tak, trädgård) genom att `CapitalCastle` får en utbytbar palett (`Look`: wall, trim, gilt, tak, glas); ny byggare `CapitalMageGuild` med egna `Part`-steg i `CapitalRing`. Nya rumsteman per skola i `CapitalCastleRooms`. Magikerna sätts ut av rummen/gårdarna (`CapitalCastleFolk`-mönstret, ny `mage(kind)`), Guild Master i tornets sal; de gissade platserna i `CapitalMageSpawns.SPOTS` används inte.
+
+**Krav från användaren (2026-12-07)**: magiska partiklar och animationer över området där det går (lysande kristaller som pulserar, runcirklar som glöder, gnistor kring tornets spets, svävande föremål); egna block och modeller genomgående, inte vanilla-block som låtsas; och gillet ska stämma med loren om trollkarlsorden (`docs/wizard-quest-plan.md`, `docs/caplings-and-wizards-plan.md`, Guild Masters dialog).
+
+**Ur loren (`docs/lore/wizard-order.md`, Guild Masters dialog, `MageKind`): det här ska finnas i bygget**
+- **Guild Masters sal** i stora tornet med **namnboken** på en pulpet vid hans post ("Twenty years I have kept this book").
+- **Hans arbetsrum bakom salen**, med en bokhyllevägg och **en hög båge av staplade böcker** (porten till The Unwritten, öppnas senare; färger blekt guld och blått bläck, inte lila/rött). Här står också **gillets ritbord** (Unwritten Atlas Charm görs där).
+- **Biblioteket/arkivet** ("seventeen thousand volumes"), stängt för utomstående tills vidare.
+- **Helarnas sal** vid porten, öppen för sårade ("my door is never locked to the wounded").
+- **Bevakad port** med wardens ("wards hold only as long as someone watches them").
+- **Ett tomt rum för spelaren** ("Keeper of the Book" får eget rum i gillet), och lediga platser för senare: stavverkstad (Verdant Staff-uppgradering), magisk slipbänk för Wizards' stones (enchanter/geomancer), en ankomstalkov för teleport/waystone på gården.
+- **Orden tror att magin kommer från stjärnorna**: observatoriet överst, stjärnkartor, Starfall Shards/meteorit som motiv. Emblem saknas i loren; jag använder **halvmåne och stjärna i silver på violett** (motiven finns redan på trollkarlarnas kläder).
+- **Skolornas färger** (ur magikernas dräkter): eld orange, is isblå, storm gul, jord ockra, illusion turkos, besvärjelse ljuslila, alkemi gulgrön, läkning blekgrön, åkallan violett, spådom blåvit, arkiv varmt guld. Rummens kristaller, lågor och partiklar följer skolans färg. Rött och svart undviks (mörk magi).
+- **Partiklar**: modens `rune_mote` och `rune_orbit` (färgade, `StoneWatchers.mote/orbit`) används för kristaller, runcirklar och tornspetsen; mall är waystonens `animateTick`.
+- Spelet säger "Mage Guild" i dialog och uppdrag och "Magic Guild" på kartan; bygget ändrar inte namnen.
+
+**Faser**
+1. Palett + `arcane`-block, platåns markplan, stora tornet och fyrkantens skal med tak. Bildrunda.
+2. Interiörer: rumsteman per skola, möbelsetet.
+3. Gården och platån utanför (örtagård, stencirkel, övningsplan, lund, kantmur).
+4. Magikerna och Guild Master på plats; `/capital rebuild magic`.
+
+**Läge v0.370.0 (fas 1 och första omgången av fas 2 och 4 byggda)**
+- `CapitalMageGuild`: stora tornet (tre steg, radie 13,3/10,8/8,3, toppar +40/+72/+104 över kullens golv, golv var åttonde, en trappa genom alla, kristaller infällda i väggen på diagonalerna, spira med kristallspets), fyra längor (två våningar, arkad mot gården), fyra hörntorn, portaler genom östra längan. Delar: `guild ranges`, `guild corner tower`, `guild great tower`, `guild rooms`, `guild tower rooms`.
+- Palett: `CapitalCastle.Look` (`Looks.ROYAL`, `Looks.ARCANE`) i en `ThreadLocal`; gillets delar sätter `ARCANE` medan de byggs.
+- Rum (`CapitalCastleRooms.guild` + `Room.guild(theme)`): norr frost, storm, kök; söder pyro, geo, förråd; väster illusion, matsal, summon, enchant; öster alchemy, gateway (porthallen), healing ×2. Övervåning: scriptorium, lecture, library, chamber, dormitory. Hjälpare: `item` (spec `namn`, `namn*4`, `namn#1`, `namn:2`), `along`, `hang`, `circle`, `lamps`, `school`.
+- Tornets våningar (`CapitalMageGuild.floors`): 0 entréhall, 8–24 arkiv och skrivsal, 32 Guild Masters sal med namnboken, 40 arbetsrum, 48 besvärjelse, 56 spådom, 64 stavkammare, 72–88 stjärnrum och tornets hjärta, 96 observatorium.
+- Folk: `CapitalCastleFolk.mage(kind)` och `guildMaster()`; cirka 25 magiker och Guild Master, alla med fast post. `CapitalMageSpawns.SPOTS` används inte.
+- Partiklar: `CapitalFurniture.GLOWS` (färgade `rune_mote`/`rune_orbit` per möbel) och `CapitalBlocks.CrystalBlock` (kretsande motes, gnistor som syns på håll när blocket har luft över sig).
+- **Kvar:** bokbågen (porten till The Unwritten) och ritbordet i arbetsrummet som egna möbler; hörntornens rum (skoltorn, observatoriekupol); gården (runcirkel runt tornet, speldamm, bänkar, lyktor) och platån utanför (örtagård, stencirkel, övningsplan, lund, kantmur); spelarens rum; marknadsstånden från gatulivet står kvar vid porten; tätare och varmare interiörer (egna golv och väggfält i stället för slottets), nattbild av hela tornet.
+
 ## Mage Guild
 
 The first of the guilds' people; Melee and Archery later get theirs the same way. The guild's head is the old **Guild Master** (`people.GuildMaster`, unchanged look and join-the-guild talk): the Capital sets one at the guild, and that one (`keepPost`, saved) stays on his spot, fights nothing and only /kill harms him; one from a spawn egg behaves as before. The mages (`CapitalMage`, entity `capital_mage`, one spawn egg) are placeholders that stand and work: invulnerable (only /kill), persistent, not pushed, no monster targets them, closed-doors talk (2 lines per kind).

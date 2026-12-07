@@ -86,6 +86,7 @@
     "mechanical:deep_rock_tile_wall",
     "mechanical:polished_deep_rock_wall",
     "mechanical:mossy_deep_rock_brick_wall",
-    "mechanical:royal_dressed_wall"
+    "mechanical:royal_dressed_wall",
+    "mechanical:arcane_dressed_wall"
   ]
 }

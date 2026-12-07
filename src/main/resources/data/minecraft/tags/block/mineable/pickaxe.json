@@ -745,6 +745,17 @@
     "mechanical:royal_dressed_stairs",
     "mechanical:royal_dressed_wall",
     "mechanical:royal_gilded",
-    "mechanical:royal_leaded_pane"
+    "mechanical:royal_leaded_pane",
+    "mechanical:arcane_ashlar",
+    "mechanical:arcane_dressed",
+    "mechanical:arcane_dressed_slab",
+    "mechanical:arcane_dressed_stairs",
+    "mechanical:arcane_dressed_wall",
+    "mechanical:arcane_silvered",
+    "mechanical:arcane_leaded_pane",
+    "mechanical:arcane_tile",
+    "mechanical:arcane_tile_slab",
+    "mechanical:arcane_tile_stairs",
+    "mechanical:arcane_crystal"
   ]
 }

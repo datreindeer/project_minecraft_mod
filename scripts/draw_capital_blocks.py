@@ -240,6 +240,119 @@ def royal_leaded():
     return img
 
 
+# the Magic Guild's stone: pale moon-white with a lilac cast, darkest first; its joints a soft lilac grey; silver for
+# its runed fillet, violet for its veins, roof tiles and crystal
+ARCANE = [(120, 115, 140), (144, 139, 163), (165, 161, 183), (184, 180, 200), (200, 197, 214), (214, 212, 226), (226, 225, 236), (237, 236, 245)]
+ARCANE_MORTAR = (134, 127, 156)
+SILVER = [(78, 84, 104), (122, 130, 152), (164, 172, 192), (240, 244, 252)]
+VEIN = [(150, 118, 196), (176, 152, 212)]
+VIOLET = [(30, 18, 54), (42, 26, 74), (56, 36, 96), (72, 48, 120), (90, 62, 144), (112, 82, 168), (138, 108, 192)]
+CRYSTAL = [(48, 16, 92), (72, 28, 132), (100, 44, 172), (132, 68, 208), (166, 104, 234), (202, 152, 248), (232, 204, 255), (252, 244, 255)]
+
+
+def arcane_ashlar():
+    """N x N: the Magic Guild's walls, pale moon-white stone with a lilac cast: tall courses of long stones banded with
+    thin ones, fine soft joints, and a faint violet vein wandering across a stone here and there."""
+    rng = random.Random(61)
+    img = blank(N, N, ARCANE_MORTAR)
+    noise = smooth_noise(rng, N, N, 7)
+    y, prev = 0, ()
+    for h in (20, 12, 21, 11, 20, 12, 21, 11):
+        cuts = joints(rng, N, 18, 34, prev, gap=5)
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + N]):
+            stone_face(img, rng, a, y, b - a, h, rng.choice((3.9, 4.3, 4.6, 4.9, 5.2, 5.5)), ARCANE, noise, chips=False)
+        prev, y = cuts, y + h
+    for sx, sy, n, lean in ((9, 3, 13, 1), (70, 37, 15, -1), (112, 66, 14, 1), (38, 99, 16, -1), (96, 4, 9, -1)):
+        x = sx  # a vein: a thin broken thread, stopped at the joints so it stays inside its stone
+        for k in range(n):
+            if img.getpixel((x % N, (sy + k) % N))[:3] == ARCANE_MORTAR:
+                break
+            if rng.random() < 0.85:
+                put(img, x, sy + k, VEIN[0] if rng.random() < 0.35 else VEIN[1])
+            x += lean * rng.choice((0, 1, 1))
+    return img
+
+
+def arcane_dressed(silver=False):
+    """16 x 16: one big dressed block of the guild's stone with a drafted margin; ``silver``: a silver fillet across its
+    middle engraved with four small runes, violet in the cuts, for string courses."""
+    rng = random.Random(62)
+    img = blank(16, 16, ARCANE_MORTAR)
+    noise = smooth_noise(rng, 16, 16, 4)
+    stone_face(img, rng, 0, 0, 16, 16, 5.3, ARCANE, noise, chips=False)
+    for i in range(2, 13):
+        for x, y in ((i, 2), (2, i), (i, 12), (12, i)):
+            if 2 <= x <= 12 and 2 <= y <= 12:
+                put(img, x, y, ARCANE[2] if y == 12 or x == 12 else ARCANE[7])
+    if silver:
+        glyphs = [("X..", "XX.", "X.X", "X.."), (".X.", "XXX", ".X.", ".X."), ("X.X", ".X.", ".X.", "X.X"), ("XX.", ".X.", ".X.", ".XX")]
+        for x in range(16):
+            put(img, x, 4, ARCANE[1])
+            put(img, x, 5, SILVER[3] if x % 5 != 3 else SILVER[2])
+            for y in (6, 7, 8, 9):
+                put(img, x, y, SILVER[2])
+            put(img, x, 10, SILVER[1])
+            put(img, x, 11, SILVER[0])
+        for g, glyph in enumerate(glyphs):
+            for gy, line in enumerate(glyph):
+                for gx, ch in enumerate(line):
+                    if ch == "X":
+                        put(img, g * 4 + gx, 6 + gy, (150, 108, 222) if (gx, gy) == (1, 1) else (74, 62, 118))
+    return img
+
+
+def arcane_leaded():
+    """16 x 16: the guild's leaded glass: silver cames in small lozenges, the quarries a soft violet, every other one
+    paler, a glint here and there. Tiles in both directions."""
+    rng = random.Random(63)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            u, v = (x + y) % 8, (x - y) % 8
+            if u == 0 or v == 0:
+                img.putpixel((x, y), (222, 228, 240, 255) if (x + 3 * y) % 5 else (138, 146, 170, 255))
+            elif u == 1 and v in (2, 3) and rng.random() < 0.6:
+                img.putpixel((x, y), (250, 244, 255, 190))
+            elif ((x + y) // 8 + (x - y) // 8) % 2:
+                img.putpixel((x, y), (176, 138, 236, 128))
+            else:
+                img.putpixel((x, y), (212, 190, 246, 112))
+    return img
+
+
+def arcane_crystal():
+    """16 x 16: a block of glowing violet crystal: angular facets, each shading along its own lean from deep violet to a
+    bright edge, white glints where facets meet. Tiles in both directions."""
+    rng = random.Random(64)
+    seeds = [(3, 2, 2.4, 1, 1), (11, 3, 4.1, -1, 1), (7, 9, 3.2, 1, -1), (14, 11, 2.2, 1, 1), (2, 12, 4.4, -1, -1)]
+
+    def cell(x, y):
+        best = None
+        for i, (sx, sy, *_) in enumerate(seeds):
+            dx, dy = min((x - sx) % 16, (sx - x) % 16), min((y - sy) % 16, (sy - y) % 16)
+            d = max(dx, dy) + 0.5 * min(dx, dy) + 0.01 * i  # an eight-sided measure: straight and diagonal facet edges
+            if best is None or d < best[0]:
+                best = (d, i)
+        return best[1]
+    img = blank(16, 16, CRYSTAL[2])
+    for y in range(16):
+        for x in range(16):
+            i = cell(x, y)
+            sx, sy, tone, lx, ly = seeds[i]
+            ox, oy = (x - sx + 8) % 16 - 8, (y - sy + 8) % 16 - 8
+            t = tone + (ox * lx + oy * ly) * 0.14  # each facet shades gently along its own lean
+            if cell(x, y - 1) != i or cell(x - 1, y) != i:
+                t = max(t + 1.0, 4.6)  # the lit arris of a facet
+            elif cell(x, y + 1) != i or cell(x + 1, y) != i:
+                t -= 1.0
+            put(img, x, y, CRYSTAL[max(0, min(6, round(t)))])
+    for x, y in ((12, 4), (3, 13)):  # a glint in the two brightest facets
+        put(img, x, y, CRYSTAL[7])
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            put(img, x + dx, y + dy, CRYSTAL[6])
+    return img
+
+
 def darker(c, k=1):
     """The colour k steps down its own palette (STONE or WARM), or itself if it is in neither."""
     for pal in (STONE, WARM, OCHRE):
@@ -628,9 +741,9 @@ def corbel():
     return img
 
 
-def slate():
-    """Fish-scale slates: rounded tails, each row half a slate over."""
-    rng = random.Random(51)
+def slate(SLATE=SLATE, seed=51):
+    """Fish-scale slates: rounded tails, each row half a slate over. Also the guild's violet tiles (its palette)."""
+    rng = random.Random(seed)
     img = blank(16, 16, SLATE[0])
     for row in range(4):
         y0 = row * 4
@@ -669,6 +782,8 @@ TEXTURES = {
     "noble_ashlar": noble_ashlar, "noble_dressed": noble_dressed,
     "royal_ashlar": royal_ashlar, "royal_dressed": royal_dressed, "royal_gilded": lambda: royal_dressed(True),
     "royal_leaded": royal_leaded,
+    "arcane_ashlar": arcane_ashlar, "arcane_dressed": arcane_dressed, "arcane_silvered": lambda: arcane_dressed(True),
+    "arcane_tile": lambda: slate(VIOLET, 65), "arcane_leaded": arcane_leaded, "arcane_crystal": arcane_crystal,
 }
 
 

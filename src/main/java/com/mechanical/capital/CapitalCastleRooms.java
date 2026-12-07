@@ -30,7 +30,7 @@ final class CapitalCastleRooms {
             STAND = (level, pos) -> level.getBlockState(pos).isAir()
                     && (level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP) || level.getBlockState(pos.below()).getBlock() instanceof CapitalFurniture.Piece),
             HANG = (level, pos) -> level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isFaceSturdy(level, pos.above(), Direction.DOWN),
-            LINE = (level, pos) -> level.getBlockState(pos).is(CapitalBlocks.ROYAL_ASHLAR.get());
+            LINE = (level, pos) -> level.getBlockState(pos).is(CapitalBlocks.ROYAL_ASHLAR.get()) || level.getBlockState(pos).is(CapitalBlocks.ARCANE_ASHLAR.get());
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     private final CapitalCastle c;
@@ -470,6 +470,13 @@ final class CapitalCastleRooms {
                     }
         }
 
+        /** n mages of a school at work in its hall. */
+        private void mages(MageKind kind, int n) {
+            int q = Math.max(2, (a1 - a0) / 4);
+            folk(midA() - q, midB() + 1, da(1), CapitalCastleFolk.mage(kind));
+            if (n > 1) folk(midA() + q, midB() - 1, da(-1), CapitalCastleFolk.mage(kind));
+        }
+
         /** The room's fittings, then the people who belong in it. */
         void furnish(String theme) {
             fittings(theme);
@@ -552,12 +559,182 @@ final class CapitalCastleRooms {
                     if (h % 2 == 0) folk(ma + q, mb, back, CapitalCastleFolk.town(TownRole.JAILER));
                 }
                 case "crypt" -> folk(ma, mb, da(1), CapitalCastleFolk.cleric(ClericKind.MONK));
+                case "pyro" -> mages(MageKind.PYROMANCER, 2);
+                case "frost" -> mages(MageKind.CRYOMANCER, 2);
+                case "storm" -> mages(MageKind.STORMCALLER, 2);
+                case "geo" -> mages(MageKind.GEOMANCER, 2);
+                case "illusion" -> mages(MageKind.ILLUSIONIST, 2);
+                case "summon" -> mages(MageKind.SUMMONER, 2);
+                case "enchant" -> mages(MageKind.ENCHANTER, 2);
+                case "alchemy" -> mages(MageKind.ALCHEMIST, 2);
+                case "healing" -> mages(MageKind.HEALER, 1);
+                case "scriptorium" -> {
+                    mages(MageKind.ARCHIVIST, 1);
+                    folk(ma + q, mb, back, CapitalCastleFolk.mage(MageKind.APPRENTICE));
+                }
+                case "lecture" -> {
+                    folk(a0 + 3, mb, da(1), CapitalCastleFolk.mage(MageKind.DIVINER));
+                    for (int k = -1; k <= 1; k++) folk(ma + k * 2, mb + k, da(-1), CapitalCastleFolk.mage(MageKind.APPRENTICE));
+                }
+                case "gateway" -> {
+                    folk(ma, b0 + 1, db(1), CapitalCastleFolk.mage(MageKind.WARDEN));
+                    folk(ma, b1 - 1, db(-1), CapitalCastleFolk.mage(MageKind.WARDEN));
+                }
                 default -> {
                 }
             }
         }
 
+        /**
+         * A piece by its spec at (a, b), its front looking f: "name" (part 0), "name*4" (one of 4 looks, by idx), "name#1" (that
+         * part), "name:2" (two or three cells tall, parts from the floor up).
+         */
+        void item(int a, int b, String spec, Direction f, int idx) {
+            int i = spec.indexOf(':');
+            if (i >= 0) {
+                String n = spec.substring(0, i);
+                if (!open(a, b)) return;
+                for (int k = 0; k < spec.charAt(i + 1) - '0'; k++) on(a, 1 + k, b, pc(n, f, k));
+                return;
+            }
+            i = Math.max(spec.indexOf('*'), spec.indexOf('#'));
+            if (i < 0) piece(a, b, spec, f, 0);
+            else piece(a, b, spec.substring(0, i), f, spec.charAt(i) == '#' ? spec.charAt(i + 1) - '0' : idx % (spec.charAt(i + 1) - '0'));
+        }
+
+        /** Pieces down wall {@code side}, one every third block, taken in turn from specs (null: a gap). */
+        void along(int side, String... specs) {
+            for (int t = 2, k = 0; t <= span(side) - 3; t += 3, k++) {
+                String spec = specs[k % specs.length];
+                int[] p = wall(side, t, 0);
+                if (spec != null) item(p[0], p[1], spec, into(side), k / specs.length + k);
+            }
+        }
+
+        /** Hung pieces down wall {@code side} at dy, one every {@code every}, a look each in turn. */
+        void hang(int side, int every, int dy, String name, int looks) {
+            for (int t = 3, k = 0; t <= span(side) - 3; t += every, k++) hung(side, t, dy, name, k % looks);
+        }
+
+        /** A circle drawn on the floor, 2n by 2n blocks with its middle at the corner of (a, b): the piece's four quadrants. */
+        void circle(int a, int b, String name) {
+            int wx = Math.min(x(a, b), x(a - 1, b - 1)), wz = Math.min(z(a, b), z(a - 1, b - 1));
+            for (int i = 0; i <= 1; i++)
+                for (int j = 0; j <= 1; j++) w.setIf(wx + i, y + 1, wz + j, pc(name, Direction.NORTH, i + 2 * j), STAND);
+            for (int i = -1; i <= 0; i++) for (int j = -1; j <= 0; j++) used.add((long) (a + i) << 32 | (b + j) & 0xFFFFFFFFL);
+        }
+
+        /** Standing lamps in the room's corners and by its long walls' middles. */
+        void lamps() {
+            for (int[] p : new int[][] {{a0, b0}, {a0, b1}, {a1, b0}, {a1, b1}}) item(p[0], p[1], "arcane_lamp:3", Direction.NORTH, 0);
+        }
+
+        /**
+         * A school's hall: its circle in the middle of the floor with {@code heart} beside it, what the school works with down
+         * the outer wall, its books and desks down the inner, charts over them, lamps in the corners.
+         */
+        void school(String circle, String heart, String[] outer, String[] inner) {
+            int ma = midA(), mb = midB(), far = out == 0 ? 1 : 0;
+            lamps();
+            if (circle != null) circle(ma, mb, circle);
+            if (heart != null) {
+                item(ma - 3, mb, heart, da(1), 0);
+                item(ma + 2, mb, heart, da(-1), 1);
+            }
+            along(out, outer);
+            along(far, inner);
+            for (int side = -1; side <= 1; side += 2) { // a master's desk and a bench for those who watch, either side of the circle
+                int a = ma + side * 6;
+                if (a - 1 <= a0 + 1 || a + 1 >= a1 - 1) continue;
+                item(a, mb - 1, "arcane_desk", da(-side), 0);
+                item(a + side, mb - 1, "arcane_chair", da(-side), 0);
+                line(a, mb + 1, 0, 1, 2, "arcane_bench", da(-side), 1);
+            }
+            for (int side = 2; side <= 3; side++) { // the guild's banner either side of each end wall's middle
+                int[] p = wall(side, span(side) / 2 - 2, 0), q = wall(side, span(side) / 2 + 2, 0);
+                item(p[0], p[1], "arcane_banner_stand:2", into(side), 0);
+                item(q[0], q[1], "arcane_banner_stand:2", into(side), 0);
+            }
+            hang(far, 4, 3, "arcane_star_chart", 4);
+            hang(2, 4, 3, "arcane_sconce", 1);
+            hang(3, 4, 3, "arcane_sconce", 1);
+        }
+
+        /** The guild's rooms; false if theme is not one of them. */
+        boolean guild(String theme) {
+            int ma = midA(), mb = midB(), far = out == 0 ? 1 : 0;
+            String rack = "arcane_scroll_rack*4", desk = "arcane_desk", staffs = "arcane_staff_rack*2";
+            switch (theme) {
+                case "pyro" -> school("arcane_rune_circle", "arcane_flame_brazier", new String[] {"arcane_target#0", "arcane_flame_brazier", staffs}, new String[] {rack, desk, rack});
+                case "frost" -> school("arcane_rune_circle", "arcane_ice_sculpture:2", new String[] {"arcane_target#1", "arcane_frost_brazier", "arcane_ice_sculpture:2"}, new String[] {rack, desk, staffs});
+                case "storm" -> school("arcane_rune_circle", "arcane_lightning_rod:2", new String[] {"arcane_storm_jar", "arcane_lightning_rod:2", "arcane_target#0"}, new String[] {rack, desk, staffs});
+                case "geo" -> school(null, null, new String[] {"arcane_geode*2", "arcane_wand_case", "arcane_geode*2"}, new String[] {rack, desk, staffs});
+                case "illusion" -> school("arcane_rune_circle", "arcane_floating_books", new String[] {"arcane_mirror:2", "arcane_crystal_ball", "arcane_mirror:2"}, new String[] {"arcane_mirror:2", desk, rack});
+                case "summon" -> school("arcane_summoning_circle", "arcane_tome_stand", new String[] {"arcane_stone_circle:2", "arcane_flame_brazier", "arcane_stone_circle:2"}, new String[] {rack, "arcane_tome_stand", staffs});
+                case "enchant" -> school("arcane_rune_circle", "arcane_focus:2", new String[] {"arcane_wand_case", "arcane_tome_stand", staffs}, new String[] {rack, desk, "arcane_floating_books"});
+                case "alchemy" -> {
+                    lamps();
+                    for (int t = 2; t + 3 <= span(out) - 3; t += 6) { // benches of glass down the outer wall, a still between them
+                        int[] p = wall(out, t, 0), q = wall(out, t + 4, 0);
+                        line(p[0], p[1], 1, 0, 4, "arcane_alchemy_bench", into(out), 1);
+                        item(q[0], q[1], "arcane_alembic", into(out), 0);
+                    }
+                    along(far, "arcane_herb_rack*4", "arcane_cauldron", rack);
+                    hang(far, 3, 3, "arcane_potion_shelf", 4);
+                    hang(out, 3, 3, "arcane_potion_shelf", 4);
+                    item(ma, mb, "arcane_cauldron", Direction.NORTH, 0);
+                    item(ma + 2, mb, "arcane_crystal_ball", Direction.NORTH, 0);
+                }
+                case "healing" -> {
+                    lamps();
+                    for (int t = 2; t <= span(out) - 3; t += 3) bed(out, t, "arcane_healer_bed");
+                    along(far, "arcane_herb_rack*4", "arcane_alembic", desk);
+                    hang(far, 3, 3, "arcane_potion_shelf", 4);
+                    hang(2, 4, 3, "arcane_sconce", 1);
+                    hang(3, 4, 3, "arcane_sconce", 1);
+                    rug(a0 + 2, a1 - 2, mb, mb + 1);
+                }
+                case "lecture" -> { // benches in rows before the master's book, charts on the walls
+                    lamps();
+                    item(a0 + 2, mb, "arcane_tome_stand", da(1), 0);
+                    item(a0 + 1, mb - 2, "arcane_orrery:2", da(1), 0);
+                    item(a0 + 1, mb + 2, "arcane_banner_stand:2", da(1), 0);
+                    for (int a = a0 + 5; a <= a1 - 2; a += 2)
+                        for (int side = -1; side <= 1; side += 2)
+                            line(a, side < 0 ? b0 + 1 : mb + 2, 0, 1, side < 0 ? mb - 2 - b0 : b1 - mb - 2, "arcane_bench", da(-1), 1);
+                    hang(0, 4, 3, "arcane_star_chart", 4);
+                    hang(1, 4, 3, "arcane_star_chart", 4);
+                }
+                case "scriptorium" -> { // writing desks down both walls, the racks at the ends, books that will not lie still
+                    lamps();
+                    for (int side = 0; side <= 1; side++)
+                        for (int t = 2; t <= span(side) - 3; t += 3) {
+                            int[] p = wall(side, t, 0), q = wall(side, t, 1);
+                            item(p[0], p[1], desk, into(side), 0);
+                            item(q[0], q[1], "arcane_chair", into(side).getOpposite(), 0);
+                        }
+                    along(3, rack, rack);
+                    item(ma, mb, "arcane_floating_books", Direction.NORTH, 0);
+                    item(ma + 4, mb, "arcane_astrolabe", Direction.NORTH, 0);
+                    rug(a0 + 2, a1 - 2, mb - 1, mb + 1);
+                }
+                case "gateway" -> { // the way through: banners and lamps along its sides, nothing in the way
+                    for (int side = 2; side <= 3; side++) {
+                        for (int t = 1; t <= span(side) - 2; t += 3) {
+                            int[] p = wall(side, t, 0);
+                            item(p[0], p[1], t % 2 == 1 ? "arcane_banner_stand:2" : "arcane_lamp:3", into(side), 0);
+                        }
+                    }
+                }
+                default -> {
+                    return false;
+                }
+            }
+            return true;
+        }
+
         private void fittings(String theme) {
+            if (guild(theme)) return;
             int la = a1 - a0 + 1, lb = b1 - b0 + 1, ma = midA(), mb = midB();
             int far = out == 0 ? 1 : 0; // the long side away from the outer wall
             switch (theme) {
@@ -1273,6 +1450,19 @@ final class CapitalCastleRooms {
         gate();
     }
 
+    /** The Magic Guild's ranges round its court (CapitalMageGuild): a school a hall on the ground floor, the masters' and apprentices' rooms over them. */
+    void guild(int g, int cx, int cz, int h, int d, int in) {
+        int[] st = {9, 8};
+        fit(cx - in, cz - h, cx + in, cz - h + d - 1, g, st, true, 7, cx - in + 2, cx + in - 2, 1, 1, true, // north: frost and storm
+                new String[] {"frost", "stairs", "storm", "kitchen"}, new String[] {"scriptorium", "stairs", "chamber", "dormitory"});
+        fit(cx - in, cz + h - d + 1, cx + in, cz + h, g, st, true, 7, cx - in + 2, cx + in - 2, 1, 1, true, // south: fire and earth
+                new String[] {"pyro", "stairs", "geo", "store"}, new String[] {"lecture", "stairs", "chamber", "dormitory"});
+        fit(cx - h, cz - in, cx - h + d - 1, cz + in, g, st, false, 7, cz - in + 2, cz + in - 2, 1, 1, true, // west: illusion, summoning, enchantment
+                new String[] {"illusion", "stairs", "banquet", "summon", "enchant"}, new String[] {"library", "stairs", "library", "scriptorium", "chamber"});
+        fit(cx + h - d + 1, cz - in, cx + h, cz + in, g, st, false, 7, cz - in + 2, cz + in - 2, 1, 1, true, // east: the gate between alchemy and the healers
+                new String[] {"alchemy", "stairs", "gateway", "healing", "healing"}, new String[] {"alchemy", "stairs", "lecture", "chamber", "dormitory"});
+    }
+
     /** The rooms over the gate: a guard room reached down three steps from each gate tower, a store over it up a flight. */
     private void gate() {
         int gx = CapitalCastle.GATE_X, y = c.outer + 24;
@@ -1313,6 +1503,11 @@ final class CapitalCastleRooms {
      * under every floor, and stores, straw and a table round its walls.
      */
     void tower(int cx, int cz, double r, int f0, int top, int storey, int first) {
+        tower(cx, cz, r, f0, top, storey, first, true);
+    }
+
+    /** {@code stores}: crates, sacks and barrels round its walls on every floor (a guild's tower is fitted by its own builder). */
+    void tower(int cx, int cz, double r, int f0, int top, int storey, int first, boolean stores) {
         double ri = r - 2;
         if (ri < 3.2) return;
         int last = f0;
@@ -1331,7 +1526,7 @@ final class CapitalCastleRooms {
                 int ceil = y == f0 ? f0 + first : Math.min(y + storey, top);
                 if (k % 2 == n % 2) w.setIf(lx, ceil - 1, lz, CapitalFurniture.of("lantern", Direction.NORTH, 0), HANG);
             }
-            for (int k = 0; k < 12; k++) { // round the wall
+            for (int k = 0; k < 12 && stores; k++) { // round the wall
                 double a = k * Math.PI / 6 + n;
                 int x = cx + (int) Math.round(Math.cos(a) * (ri - 0.8)), z = cz + (int) Math.round(Math.sin(a) * (ri - 0.8));
                 long h = hash(x, y, z) % 9;

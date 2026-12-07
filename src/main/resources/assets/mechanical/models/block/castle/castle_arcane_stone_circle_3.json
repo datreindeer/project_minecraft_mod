@@ -1,0 +1,308 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "arc_glyph_b_hi": "mechanical:block/castle/arc_glyph_b_hi",
+  "arc_menhir": "mechanical:block/castle/arc_menhir",
+  "particle": "mechanical:block/castle/arc_glyph_b_hi"
+ },
+ "elements": [
+  {
+   "from": [
+    5.2,
+    0.0,
+    6.0
+   ],
+   "to": [
+    12.5,
+    6.0,
+    10.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_menhir",
+     "uv": [
+      5.2,
+      6,
+      12.5,
+      10.6
+     ]
+    },
+    "up": {
+     "texture": "#arc_menhir",
+     "uv": [
+      5.2,
+      6,
+      12.5,
+      10.6
+     ]
+    },
+    "north": {
+     "texture": "#arc_menhir",
+     "uv": [
+      5.2,
+      10,
+      12.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#arc_menhir",
+     "uv": [
+      5.2,
+      10,
+      12.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#arc_menhir",
+     "uv": [
+      6,
+      10,
+      10.6,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#arc_menhir",
+     "uv": [
+      6,
+      10,
+      10.6,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.8,
+    6.0,
+    6.2
+   ],
+   "to": [
+    12.0,
+    10.5,
+    10.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_menhir",
+     "uv": [
+      5.8,
+      6.2,
+      12.0,
+      10.4
+     ]
+    },
+    "up": {
+     "texture": "#arc_menhir",
+     "uv": [
+      5.8,
+      6.2,
+      12.0,
+      10.4
+     ]
+    },
+    "north": {
+     "texture": "#arc_menhir",
+     "uv": [
+      5.8,
+      5.5,
+      12.0,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#arc_menhir",
+     "uv": [
+      5.8,
+      5.5,
+      12.0,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#arc_menhir",
+     "uv": [
+      6.2,
+      5.5,
+      10.4,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#arc_menhir",
+     "uv": [
+      6.2,
+      5.5,
+      10.4,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.6,
+    10.5,
+    6.5
+   ],
+   "to": [
+    11.8,
+    13.0,
+    10.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_menhir",
+     "uv": [
+      7.6,
+      6.5,
+      11.8,
+      10.2
+     ]
+    },
+    "up": {
+     "texture": "#arc_menhir",
+     "uv": [
+      7.6,
+      6.5,
+      11.8,
+      10.2
+     ]
+    },
+    "north": {
+     "texture": "#arc_menhir",
+     "uv": [
+      7.6,
+      3.0,
+      11.8,
+      5.5
+     ]
+    },
+    "south": {
+     "texture": "#arc_menhir",
+     "uv": [
+      7.6,
+      3.0,
+      11.8,
+      5.5
+     ]
+    },
+    "west": {
+     "texture": "#arc_menhir",
+     "uv": [
+      6.5,
+      3.0,
+      10.2,
+      5.5
+     ]
+    },
+    "east": {
+     "texture": "#arc_menhir",
+     "uv": [
+      6.5,
+      3.0,
+      10.2,
+      5.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8.0,
+    13.0,
+    6.8
+   ],
+   "to": [
+    10.6,
+    15.399999999999999,
+    9.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_menhir",
+     "uv": [
+      8.0,
+      6.8,
+      10.6,
+      9.8
+     ]
+    },
+    "up": {
+     "texture": "#arc_menhir",
+     "uv": [
+      8.0,
+      6.8,
+      10.6,
+      9.8
+     ]
+    },
+    "north": {
+     "texture": "#arc_menhir",
+     "uv": [
+      8.0,
+      0.6,
+      10.6,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#arc_menhir",
+     "uv": [
+      8.0,
+      0.6,
+      10.6,
+      3
+     ]
+    },
+    "west": {
+     "texture": "#arc_menhir",
+     "uv": [
+      6.8,
+      0.6,
+      9.8,
+      3
+     ]
+    },
+    "east": {
+     "texture": "#arc_menhir",
+     "uv": [
+      6.8,
+      0.6,
+      9.8,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.0,
+    5.95
+   ],
+   "to": [
+    16.0,
+    16.0,
+    5.99
+   ],
+   "faces": {
+    "north": {
+     "texture": "#arc_glyph_b_hi",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "shade": false
+  }
+ ]
+}

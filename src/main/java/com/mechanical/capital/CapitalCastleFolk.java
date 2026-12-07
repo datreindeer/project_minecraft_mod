@@ -43,6 +43,15 @@ final class CapitalCastleFolk {
         return (l, p, yaw, s) -> CapitalCleric.spawn(l, k, (s & 1) != 0, s >> 1, s >> 5, List.of(p), List.of(yaw));
     }
 
+    static Who mage(MageKind k) {
+        return (l, p, yaw, s) -> CapitalMage.spawn(l, k, (s & 1) != 0, s >> 1, List.of(p), List.of(yaw));
+    }
+
+    /** The Guild Master, at his post. */
+    static Who guildMaster() {
+        return (l, p, yaw, s) -> CapitalMageSpawns.master(l, p, yaw, ChunkPos.containing(p));
+    }
+
     /** Sets who with their feet at (x, y, z) in w's coordinates, facing f, once the blocks there stand. */
     static void set(CapitalWall w, int x, int y, int z, Direction f, Who who) {
         BlockPos p = w.at(x, y, z);
@@ -54,10 +63,10 @@ final class CapitalCastleFolk {
         });
     }
 
-    /** Whether chunk c lies in the castle (plan x -430..-40, z -560..-230). */
+    /** Whether chunk c lies in the castle (plan x -430..-40, z -560..-230) or on the guild's hill. */
     private static boolean castle(BlockPos centre, ChunkPos c) {
         int x = c.getMiddleBlockX() - centre.getX(), z = c.getMiddleBlockZ() - centre.getZ();
-        return x >= -438 && x <= -32 && z >= -568 && z <= -222;
+        return x >= -438 && x <= -32 && z >= -568 && z <= -222 || Math.abs(x - CapitalMageGuild.CX) <= 100 && Math.abs(z - CapitalMageGuild.CZ) <= 100; // or on the Magic Guild's hill
     }
 
     /** Takes away the household that began in chunk c before /capital rebuild sets it again (posted guards go with the city's). */
@@ -66,7 +75,8 @@ final class CapitalCastleFolk {
         long key = c.pack();
         AABB box = new AABB(c.getMinBlockX() - 48, level.getMinY(), c.getMinBlockZ() - 48, c.getMaxBlockX() + 49, level.getMaxY() + 1, c.getMaxBlockZ() + 49);
         level.getEntities((Entity) null, box, e -> e instanceof CapitalCourt k && k.origin == key || e instanceof CapitalWorker wk && wk.origin == key
-                || e instanceof CapitalCleric cl && cl.origin == key).forEach(Entity::discard);
+                || e instanceof CapitalCleric cl && cl.origin == key || e instanceof CapitalMage m && m.origin == key
+                || e instanceof com.mechanical.people.GuildMaster gm && gm.setBy(key)).forEach(Entity::discard);
     }
 
     private CapitalCastleFolk() {}

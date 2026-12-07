@@ -323,7 +323,8 @@ public final class CapitalShots {
                 mc.getSingleplayerServer().execute(() -> {
                     var lv = mc.getSingleplayerServer().overworld();
                     for (var e : lv.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(eye, eye).inflate(70, 60, 70),
-                            e -> e instanceof CapitalGuard || e instanceof CapitalCourt || e instanceof CapitalWorker || e instanceof CapitalCleric))
+                            e -> e instanceof CapitalGuard || e instanceof CapitalCourt || e instanceof CapitalWorker || e instanceof CapitalCleric || e instanceof CapitalMage
+                                    || e instanceof com.mechanical.people.GuildMaster))
                         result.add("who " + v[0] + " " + e.getType().getDescriptionId() + " " + (e.getBlockX() - cx0) + " " + e.getBlockY() + " " + (e.getBlockZ() - cz0));
                 });
             }
@@ -482,6 +483,21 @@ public final class CapitalShots {
             list.add(new Object[] {"parade_road", new Vec3(cx0 - 189.5, g.ground(-190, -60) + 2.6, cz0 - 60.5), new Vec3(cx0 - 189.5, g.ground(-190, -200) + 4, cz0 - 200.5)});
             list.add(new Object[] {"parade_avenue", new Vec3(cx0 - 210.5, g.ground(-211, -70) + 2.6, cz0 - 70.5), new Vec3(cx0 - 203.5, g.ground(-203, -150) + 5, cz0 - 150.5)});
             list.add(new Object[] {"parade_over", new Vec3(cx0 - 150.5, g.ground(-150, -20) + 40, cz0 - 20.5), new Vec3(cx0 - 190.5, g.ground(-190, -130), cz0 - 130.5)});
+        }
+        if (only.contains("guild")) { // the Magic Guild on its hill: from the street, from the air, in its court
+            int G = g.ground(-190, -200) + 6;
+            double[][] v = {
+                    {-380, G + 90, 110, -470, G + 30, 8},
+                    {-488, G + 4, 50, -500, G + 2, 50},
+                    {-428, G + 4, -12, -428, G + 2, -22},
+                    {-476, G + 36, 13, -465, G + 34, 8},
+                    {-412, G + 4, 8, -440, G + 3, 8},
+                    {-512, G + 4, 22, -512, G + 2, 12},
+                    {-440, G + 110, 40, -470, G + 142, 8}};
+            String[] names = {"guild_air", "guild_pyro", "guild_alchemy", "guild_master", "guild_gate", "guild_summon", "night_guild_spire"};
+            for (int i = 0; i < v.length; i++)
+                list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
+            return list;
         }
         if (only.contains("castle")) { // the King's castle: from the parade, from the air, in its bailey, at its portal
             int T = g.ground(-190, -200), O = T + 12, I = T + 22;
