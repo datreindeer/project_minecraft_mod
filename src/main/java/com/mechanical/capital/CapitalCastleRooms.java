@@ -30,7 +30,7 @@ final class CapitalCastleRooms {
             STAND = (level, pos) -> level.getBlockState(pos).isAir()
                     && (level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP) || level.getBlockState(pos.below()).getBlock() instanceof CapitalFurniture.Piece),
             HANG = (level, pos) -> level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isFaceSturdy(level, pos.above(), Direction.DOWN),
-            LINE = (level, pos) -> level.getBlockState(pos).is(CapitalBlocks.ROYAL_ASHLAR.get());
+            LINE = (level, pos) -> level.getBlockState(pos).is(CapitalBlocks.ROYAL_ASHLAR.get()) || level.getBlockState(pos).is(CapitalBlocks.ARCANE_ASHLAR.get());
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
     private final CapitalCastle c;

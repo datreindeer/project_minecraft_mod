@@ -61,40 +61,56 @@ final class CapitalCastle {
 
     static final BlockState AIR = Blocks.AIR.defaultBlockState();
 
+    /** The stone a builder works in: the castle's blackened stone, slate and gold, or the Magic Guild's pale stone, violet tile and silver. */
+    record Look(Block wall, Block trim, Block gilt, Block post, Block slab, Block stairs, Block roof, Block roofSlab, Block roofStairs, Block pane, Block finial) {}
+
+    /** Made on first use: the blocks are not registered yet when this class is first loaded. */
+    static final class Looks {
+        static final Look ROYAL = new Look(CapitalBlocks.ROYAL_ASHLAR.get(), CapitalBlocks.ROYAL_DRESSED.get(), CapitalBlocks.ROYAL_GILDED.get(), CapitalBlocks.ROYAL_DRESSED_WALL.get(),
+                CapitalBlocks.ROYAL_DRESSED_SLAB.get(), CapitalBlocks.ROYAL_DRESSED_STAIRS.get(), CapitalBlocks.SLATE.get(), CapitalBlocks.SLATE_SLAB.get(), CapitalBlocks.SLATE_STAIRS.get(),
+                CapitalBlocks.ROYAL_LEADED_PANE.get(), Blocks.GOLD_BLOCK);
+        static final Look ARCANE = new Look(CapitalBlocks.ARCANE_ASHLAR.get(), CapitalBlocks.ARCANE_DRESSED.get(), CapitalBlocks.ARCANE_SILVERED.get(), CapitalBlocks.ARCANE_DRESSED_WALL.get(),
+                CapitalBlocks.ARCANE_DRESSED_SLAB.get(), CapitalBlocks.ARCANE_DRESSED_STAIRS.get(), CapitalBlocks.ARCANE_TILE.get(), CapitalBlocks.ARCANE_TILE_SLAB.get(),
+                CapitalBlocks.ARCANE_TILE_STAIRS.get(), CapitalBlocks.ARCANE_LEADED_PANE.get(), CapitalBlocks.ARCANE_CRYSTAL.get());
+    }
+
+    /** The look of what the thread is building now (a step is built on one thread): the castle's unless a builder says otherwise. */
+    static final ThreadLocal<Look> LOOK = ThreadLocal.withInitial(() -> Looks.ROYAL);
+
     static BlockState wall() {
-        return CapitalBlocks.ROYAL_ASHLAR.get().defaultBlockState();
+        return LOOK.get().wall.defaultBlockState();
     }
 
     static BlockState trim() {
-        return CapitalBlocks.ROYAL_DRESSED.get().defaultBlockState();
+        return LOOK.get().trim.defaultBlockState();
     }
 
     static BlockState gilt() {
-        return CapitalBlocks.ROYAL_GILDED.get().defaultBlockState();
+        return LOOK.get().gilt.defaultBlockState();
     }
 
     static BlockState post() {
-        return CapitalBlocks.ROYAL_DRESSED_WALL.get().defaultBlockState();
+        return LOOK.get().post.defaultBlockState();
     }
 
     static BlockState slab(boolean top) {
-        return CapitalBlocks.ROYAL_DRESSED_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, top ? SlabType.TOP : SlabType.BOTTOM);
+        return LOOK.get().slab.defaultBlockState().setValue(SlabBlock.TYPE, top ? SlabType.TOP : SlabType.BOTTOM);
     }
 
     static BlockState step(Direction facing, boolean inverted) {
-        return CapitalWall.stairs(CapitalBlocks.ROYAL_DRESSED_STAIRS.get().defaultBlockState(), facing, inverted);
+        return CapitalWall.stairs(LOOK.get().stairs.defaultBlockState(), facing, inverted);
     }
 
     static BlockState slate() {
-        return CapitalBlocks.SLATE.get().defaultBlockState();
+        return LOOK.get().roof.defaultBlockState();
     }
 
     static BlockState slateStep(Direction facing) {
-        return CapitalWall.stairs(CapitalBlocks.SLATE_STAIRS.get().defaultBlockState(), facing, false);
+        return CapitalWall.stairs(LOOK.get().roofStairs.defaultBlockState(), facing, false);
     }
 
     static BlockState slateSlab() {
-        return CapitalBlocks.SLATE_SLAB.get().defaultBlockState();
+        return LOOK.get().roofSlab.defaultBlockState();
     }
 
     /** A pane (glass or bars) joined along the wall it stands in, which faces f. */
@@ -108,7 +124,7 @@ final class CapitalCastle {
 
     /** A pane of clear leaded glass in the wall being glazed. */
     BlockState glass() {
-        return pane(CapitalBlocks.ROYAL_LEADED_PANE.get(), glaze);
+        return pane(LOOK.get().pane, glaze);
     }
 
     static BlockState banner(Direction f, boolean large) {
@@ -133,13 +149,13 @@ final class CapitalCastle {
     }
 
     /** Facing out from (cx, cz) at (x, z), by the larger offset. */
-    private static Direction out(int x, int z, int cx, int cz) {
+    static Direction out(int x, int z, int cx, int cz) {
         return CapitalWall.out(x, z, cx, cz);
     }
 
     /** A gilded finial: a ball of gold on the point, a rod over it, and on the great spires a pennant. */
     void finial(int x, int y, int z, boolean flag) {
-        set(x, y, z, Blocks.GOLD_BLOCK.defaultBlockState());
+        set(x, y, z, LOOK.get().finial.defaultBlockState());
         set(x, y + 1, z, Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
         if (flag) w.flag(x, y + 1, z);
     }
@@ -336,7 +352,7 @@ final class CapitalCastle {
     static final int NONE = 0, LOOP = 1, PAIR = 2, TALL = 3;
 
     /** Shapes other buildings fill: no window, pier or dormer is set where it would look into one. */
-    private static final List<double[]> SOLIDS = new ArrayList<>();
+    static final List<double[]> SOLIDS = new ArrayList<>();
 
     private static boolean solid(int x, int z) {
         for (double[] s : SOLIDS)
@@ -729,7 +745,7 @@ final class CapitalCastle {
                     int[] p = at(f, c + j, d);
                     int roof = roofY(p[0], p[1]);
                     for (int y = Math.max(eave + 1, roof); y <= eave + 3; y++)
-                        set(p[0], y, p[1], d == 0 ? (j == 0 && y > eave + 1 ? pane(CapitalBlocks.ROYAL_LEADED_PANE.get(), f) : trim()) : j == 0 ? AIR : wall());
+                        set(p[0], y, p[1], d == 0 ? (j == 0 && y > eave + 1 ? pane(LOOK.get().pane, f) : trim()) : j == 0 ? AIR : wall());
                     if (eave + 4 >= roof) set(p[0], eave + 4, p[1], j == 0 ? (d == 0 ? trim() : slate()) : slateStep(j < 0 ? a : a.getOpposite()));
                     if (j == 0 && eave + 5 >= roof) set(p[0], eave + 5, p[1], d == 0 ? post() : slateSlab());
                 }
@@ -750,7 +766,7 @@ final class CapitalCastle {
                 set(x, y - 1, z, d <= 1.5 ? wall() : step(out(x, z, cx, cz).getOpposite(), true));
                 for (int yy = y; yy < y + h; yy++) set(x, yy, z, yy == y + h - 2 ? gilt() : wall());
             }
-        for (Direction f : Direction.Plane.HORIZONTAL) set(cx + f.getStepX() * 2, y + h - 4, cz + f.getStepZ() * 2, pane(CapitalBlocks.ROYAL_LEADED_PANE.get(), f));
+        for (Direction f : Direction.Plane.HORIZONTAL) set(cx + f.getStepX() * 2, y + h - 4, cz + f.getStepZ() * 2, pane(LOOK.get().pane, f));
         cone(cx, cz, 3.2, y + h, 2.4, false);
     }
 

@@ -483,6 +483,18 @@ public final class CapitalShots {
             list.add(new Object[] {"parade_avenue", new Vec3(cx0 - 210.5, g.ground(-211, -70) + 2.6, cz0 - 70.5), new Vec3(cx0 - 203.5, g.ground(-203, -150) + 5, cz0 - 150.5)});
             list.add(new Object[] {"parade_over", new Vec3(cx0 - 150.5, g.ground(-150, -20) + 40, cz0 - 20.5), new Vec3(cx0 - 190.5, g.ground(-190, -130), cz0 - 130.5)});
         }
+        if (only.contains("guild")) { // the Magic Guild on its hill: from the street, from the air, in its court
+            int G = g.ground(-190, -200) + 6;
+            double[][] v = {
+                    {-372, G + 8, 20, -470, G + 40, 8},
+                    {-380, G + 90, 110, -470, G + 30, 8},
+                    {-446, G + 3, 30, -470, G + 22, 8},
+                    {-640, G + 60, -110, -470, G + 50, 8}};
+            String[] names = {"guild_street", "guild_air", "guild_court", "guild_far"};
+            for (int i = 0; i < v.length; i++)
+                list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
+            return list;
+        }
         if (only.contains("castle")) { // the King's castle: from the parade, from the air, in its bailey, at its portal
             int T = g.ground(-190, -200), O = T + 12, I = T + 22;
             double[][] v = {

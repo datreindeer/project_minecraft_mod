@@ -132,6 +132,34 @@ public final class CapitalBlocks {
     public static final DeferredBlock<StairBlock> SLATE_STAIRS = block("royal_slate_stairs",
             p -> new StairBlock(SLATE.get().defaultBlockState(), p), slate());
 
+    private static Supplier<Properties> arcane() {
+        return () -> Properties.of().mapColor(MapColor.CLAY).strength(2.5F, 8.0F).requiresCorrectToolForDrops().sound(SoundType.CALCITE);
+    }
+
+    private static Supplier<Properties> arcaneTile() {
+        return () -> Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES);
+    }
+
+    /** The Magic Guild: pale moon-white stone with a lilac cast (connected like the ashlar), dressed blocks of it, one with a runed silver fillet. */
+    public static final DeferredBlock<AshlarBlock> ARCANE_ASHLAR = block("arcane_ashlar", AshlarBlock::new, arcane());
+    public static final DeferredBlock<Block> ARCANE_DRESSED = block("arcane_dressed", Block::new, arcane());
+    public static final DeferredBlock<SlabBlock> ARCANE_DRESSED_SLAB = block("arcane_dressed_slab", SlabBlock::new, arcane());
+    public static final DeferredBlock<StairBlock> ARCANE_DRESSED_STAIRS = block("arcane_dressed_stairs",
+            p -> new StairBlock(ARCANE_DRESSED.get().defaultBlockState(), p), arcane());
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> ARCANE_DRESSED_WALL = block("arcane_dressed_wall", net.minecraft.world.level.block.WallBlock::new, arcane());
+    public static final DeferredBlock<Block> ARCANE_SILVERED = block("arcane_silvered", Block::new, arcane());
+    /** The guild's windows: violet glass in silver cames, lit from within like the castle's. */
+    public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> ARCANE_LEADED_PANE = block("arcane_leaded_pane", net.minecraft.world.level.block.IronBarsBlock::new,
+            () -> Properties.of().strength(0.4F).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 12));
+    /** The guild's violet roof tiles. */
+    public static final DeferredBlock<Block> ARCANE_TILE = block("arcane_tile", Block::new, arcaneTile());
+    public static final DeferredBlock<SlabBlock> ARCANE_TILE_SLAB = block("arcane_tile_slab", SlabBlock::new, arcaneTile());
+    public static final DeferredBlock<StairBlock> ARCANE_TILE_STAIRS = block("arcane_tile_stairs",
+            p -> new StairBlock(ARCANE_TILE.get().defaultBlockState(), p), arcaneTile());
+    /** A full, opaque block of glowing violet crystal. */
+    public static final DeferredBlock<Block> ARCANE_CRYSTAL = block("arcane_crystal", Block::new,
+            () -> Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F).sound(SoundType.GLASS).lightLevel(s -> 15));
+
     // ---------------------------------------------------------------- the houses (draw_capital_houses.py, gen_capital_houses.py)
 
     private static Supplier<Properties> wood(MapColor c) {
