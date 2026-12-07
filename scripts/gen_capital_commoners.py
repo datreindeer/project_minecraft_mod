@@ -28,7 +28,7 @@ A = ROOT / "src/main/resources/assets/mechanical"
 JAVA = ROOT / "src/main/java/com/mechanical/client/capital"
 JAVA_SERVER = ROOT / "src/main/java/com/mechanical/capital"
 K = 2
-SIZE = (128, 64)
+SIZE = (128, 128)
 GROUPS = ["man", "woman", "boy", "girl"]
 PREFIX = ["m_", "w_", "b_", "g_"]
 PER_TIER, TIERS = 12, 3
@@ -358,9 +358,9 @@ def build(group, S):
     m.part("head", "body", (0, neck, 0))
     m.box("head", "head", -4, -8, -4, 8, 8, 8)
     m.box("head", "hair", -4.5, -8.5, -4.5, 9, 9, 9)
-    m.box("head", "crown", -5, -10, -5, 10, 4, 10)
-    m.box("head", "brim", -7, -6.5, -7, 14, 0.5, 14)
-    m.box("head", "dome", -3.5, -11, -3.5, 7, 1, 7)          # steps a hat's top in, so it is not a cube
+    m.box("head", "crown", -4.75, -9.5, -4.75, 9.5, 3.5, 9.5)
+    m.box("head", "brim", -6, -6.5, -6, 12, 0.5, 12)
+    m.box("head", "dome", -4, -10.5, -3, 8, 1, 6)          # steps a hat's top in, so it is not a cube
     m.box("head", "volume", -3.5, -9.5, -3.5, 7, 1, 7)   # the same for a bare head of hair
     for x0 in (-5.0, 3.5):
         m.box("head", "lock", x0, -3, -3, 1.5, 6.5, 2)       # long hair falling before the shoulders
@@ -369,9 +369,21 @@ def build(group, S):
     m.part("bun", "head", (0, 0, 0))
     m.box("bun", "bun", -2, -11, 1, 4, 3, 3)
     m.part("hair_back", "body", (0, neck, 0))
-    m.box("hair_back", "hairback", -4.5, 0.5, 2, 9, 11, 2.5)
+    m.box("hair_back", "hairback", -4.5, 0.5, 2, 9, 4.5, 3)  # three tapering layers: from the side not one slab
+    m.box("hair_back", "hairback", -4, 5, 2, 8, 3.5, 2)
+    m.box("hair_back", "hairback", -3, 8.5, 2, 6, 3, 1)
     m.part("braid", "body", (0, neck - 2, 4.5))
     m.box("braid", "braid", -1, 0, 0, 2, 10, 2)
+    m.box("head", "crown", -5.25, -9, -3.5, 10.5, 3, 7)  # three crossed boxes: an eight-sided hat, no square corners
+    m.box("head", "dome", -3, -11, -4, 6, 1.5, 8)
+    m.box("head", "scalp", -3.5, -9, -3, 7, 0.5, 6)
+    m.box("head", "scalp", -2.5, -9.5, -2, 5, 0.5, 4)
+    for x0 in (-5.0, 4.5):
+        m.box("head", "ear", x0, -5, -0.5, 0.5, 2, 1.5)
+    m.box("head", "crown", -3.5, -9.05, -5.25, 7, 3, 10.5)
+    m.box("head", "dome", -3.5, -10.75, -3.5, 7, 1, 7)
+    m.box("head", "brim", -7, -6.55, -4.5, 14, 0.5, 9)
+    m.box("head", "brim", -4.5, -6.45, -7, 9, 0.5, 14)
     px, py = (pivots[0][0], pivots[0][1]), 0
     m.part("right_arm", "body", pivots[0])
     m.box("right_arm", "arm", *arm)
@@ -1200,6 +1212,8 @@ def hairback_px(S, q):
         return None
     if q.face == "top" or abs(q.x) > 4.6 - 0.7 * max(0.0, rel - L + 3.0):
         return None
+    if q.face in ("left", "right") and rel > L - 2.5 - (q.i % 3):
+        return None
     v = hair_colour(S, q)
     if rel > L - 1.2:
         v = mul(v, 0.82)
@@ -1330,6 +1344,10 @@ def make_colour(S, group):
             return leg_px(S, q, kid)
         if mat == "foot":
             return foot_px(S, q, kid)
+        if mat in ("scalp", "ear"):
+            if S["style"] != "bald" or (mat == "scalp" and (S["hat"] is not None or q.face == "bottom")):
+                return None
+            return skin_c(S, 0.05 if q.face == "top" else -0.08 if mat == "ear" and 0 < q.j else -0.02)
         if mat in ("dome", "volume", "lock", "beard1", "beard2"):
             return extra_px(S, q, mat)
         raise ValueError(mat)

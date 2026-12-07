@@ -1,3 +1,4 @@
+The world starts much faster: strongholds are no longer moved to a preferred biome while it loads
 The King's castle is peopled: the King and Queen before the Great Throne with the royal guard down the hall, cooks in the kitchens, grooms in the stables, smiths at the forge, soldiers at practice in the tilt yard, sentries on the walls, and servants, scribes and gardeners about their rooms and walks
 The castle yards have their own fittings: railed fences with corner posts and gates around the tilt yard and the paddock, tall banner masts by the great fountain, hay bales, a horse trough, quintains and a weapon stand
 The King's Great Throne is far larger, seven blocks wide and ten high under a crowned canopy, and stands in its own light; the kings' crypt lies under the castle chapel, and there are cellars under both wings and the knights' mess

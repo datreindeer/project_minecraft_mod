@@ -29,7 +29,7 @@ at, ramp, light, F = W.at, W.ramp, W.light, W.F
 BLACK, IVORY, CRIMSON = (36, 33, 38), (214, 206, 186), (108, 28, 36)
 GOLD, SILVER, STEEL = (166, 134, 72), (170, 172, 180), (138, 142, 154)
 LINEN, MOSS, SAGE, BRONZE = (196, 182, 150), (74, 92, 56), (128, 140, 108), (140, 100, 62)
-HABIT, UNDYED, SLATE, MOURN = (92, 66, 46), (128, 112, 92), (70, 70, 78), (28, 26, 30)
+HABIT, UNDYED, SLATE, MOURN = (92, 66, 46), (128, 112, 92), (70, 70, 78), (44, 40, 52)
 
 # ------------------------------------------------------------------------------------------------ kinds
 # id: (genders 1 m | 2 f | 3 both, activities, scale, head scale)
@@ -238,12 +238,14 @@ def make_painter(S):
             if k == "elder" and f == "front" and t < 5 and abs(abs(x) - (1.4 - t * 0.25)) < 0.4:
                 px = at(W.WOOD, 0.75 if q.j % 2 else 0.3)  # wooden beads
         elif k == "sister":
-            if f == "front" and t < 3.5 and abs(x) < 3.2 - max(0.0, t - 1.5):
+            if f == "front" and t < 6.0 and abs(x) < 3.4 - max(0.0, t - 3.0) * 0.8:
                 px = folds(IVORY, q, 0.35)  # the wimple over the breast
             elif bh - t < 1.5 and f not in ("top", "bottom"):
                 px = shade(HABIT, light(q))
         elif k == "mourner":
-            if f == "front" and abs(x) < 0.45:
+            if f == "front" and t < 2.5 and abs(x) < 3.0 - t:
+                px = folds((150, 144, 152), q, 0.35)  # a grey kerchief at the neck
+            elif f == "front" and abs(x) < 0.45:
                 px = shade(over, 1.1)
         elif k == "gravekeeper":
             if f == "front" and abs(x) < 0.5:
@@ -265,6 +267,8 @@ def make_painter(S):
             return shade(sk(-0.02), light(q, 0.85))  # rolled up for the rope
         c = over if k in ("chorister", "choirchild", "priest") else over if k == "archbishop" and not fore else robe
         px = folds(c, q, 0.5)
+        if q.face == "front" and q.i == 0:
+            px = shade(px, 1.3)  # an edge of light parts the arm from the body
         if fore and q.y > B["b"] - 2.5:
             if k in ("archbishop",):
                 return shade(trim, light(q))
@@ -376,6 +380,8 @@ def make_painter(S):
             return metal(shade(STEEL, 0.85), q)
         if mat == "garment":
             return garment(q)
+        if mat == "pool" and "pool_knee" in q.key and (q.face == "front" and q.j == 0 or q.face == "top"):
+            return shade(folds(robe, q, 0.6), 1.5 if q.face == "front" else 1.3)  # the knees catch the light
         if mat == "pool":
             return shade(folds(robe, q, 1.2), (1.1 if "pool_knee" in q.key else 0.78) if q.face == "top" else 0.92)  # the knees catch the light if q.face != "bottom" else shade(robe, 0.5)
         if mat == "cuff":
@@ -384,7 +390,11 @@ def make_painter(S):
             c = over if k in ("chorister", "choirchild", "priest") else robe
             px = folds(c, q, 0.8)
             if q.y > q.box[1] + q.box[4] - 0.75:
-                return shade(trim if k in ("archbishop", "elder") else c, 0.9)
+                if k in ("sister", "mourner"):
+                    return shade((176, 170, 166), light(q))  # the linen sleeve under
+                return shade(trim, 0.9) if k in ("archbishop", "elder") else shade(c, 1.3)
+            if q.face == "front" and q.i in (0, q.fw - 1):
+                return shade(px, 1.28)
             return px
         if mat == "mantle":  # hoods, capes, shawls
             px = folds(over, q, 0.7)
@@ -604,7 +614,7 @@ def build_kind(m, g, kind):
     if kind not in LEGGED:
         long_robe(m, g, 0.5 if kind in ("archbishop", "elder", "monk", "sister") else 0.0)
     if kind in ("archbishop", "priest", "monk", "sister", "elder", "temple_priest", "chorister", "choirchild", "shrinekeeper"):
-        cuffs(m, g, 4.0 if kind in ("archbishop", "elder", "monk", "sister") else 3.0)
+        cuffs(m, g, 4.0 if kind in ("archbishop", "elder") else 2.5 if kind in ("monk", "sister") else 3.0)
 
     if kind == "archbishop":
         if g == 1:
@@ -824,7 +834,7 @@ def H(rh, lh, **kw):
 
 
 CLASP = H((-0.9, -6.0, -4.6), (0.9, -6.0, -4.6), wr=-0.3, wl=-0.3)
-PRAY = H((-0.7, -7.4, -5.0), (0.7, -7.4, -5.0), wr=-0.9, wl=-0.9)
+PRAY = H((-1.0, -7.0, -5.4), (1.0, -7.0, -5.4), wr=1.8, wl=1.8, pr=(-0.5, 1.0, 0.1), pl=(0.5, 1.0, 0.1))  # elbows in
 SIDES = H((-6.4, -1.4, -0.3), (6.4, -1.4, -0.3))
 BOOKH = H((-3.8, -5.5, -6.2), (3.8, -5.5, -6.2))
 LAP = H((-2.0, -2.0, -5.0), (2.0, -2.0, -5.0), wr=-0.4, wl=-0.4)
@@ -1015,6 +1025,7 @@ def paint_skin(kind, g, n):
     S = variant(kind, g, n)
     if helmed(kind, n):
         S.hair_style, S.fringe, S.sb, S.side, S.back = "bald", 0, 0, 0, 0
+    S.covered = W.covered(m, S)
     inner = make_painter(S)
     if kind == "paladin":  # helmets on three skins, bare heads on two
         m.painter = lambda mat, q: None if mat == "helm" and not helmed(kind, n) else inner(mat, q)
