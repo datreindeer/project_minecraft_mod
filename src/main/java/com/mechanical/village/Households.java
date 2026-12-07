@@ -70,6 +70,7 @@ public final class Households {
         long work = villager.getData(WORK) != NONE ? villager.getData(WORK) : villager.getBrain().getMemory(MemoryModuleType.JOB_SITE)
                 .map(g -> g.pos().asLong()).orElse(NONE);
         Vacant vacant = level.getDataStorage().computeIfAbsent(Vacant.TYPE);
+        for (int i = 0; i < vacant.slots.size(); i += 3) if (vacant.slots.get(i) == bed.asLong()) return; // one newcomer to a bed
         vacant.slots.addAll(java.util.List.of(bed.asLong(), work, level.getGameTime() + 24000 + level.getRandom().nextInt(WEEK - 24000)));
         vacant.setDirty();
     }
@@ -88,7 +89,9 @@ public final class Households {
             long work = vacant.slots.get(i + 1);
             vacant.slots.subList(i, i + 3).clear();
             vacant.setDirty();
-            if (!level.getBlockState(bed).is(net.minecraft.tags.BlockTags.BEDS)) continue; // the bed is gone: nobody comes
+            // the bed is gone, or someone has taken it meanwhile: nobody comes
+            if (!level.getBlockState(bed).is(net.minecraft.tags.BlockTags.BEDS) || level.getPoiManager().getType(bed).isPresent()
+                    && level.getPoiManager().findAll(t -> true, q -> q.equals(bed), bed, 1, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.HAS_SPACE).findAny().isEmpty()) continue;
             Villager v = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
             if (v == null) continue;
             v.snapTo(bed.getX() + 0.5, bed.getY() + 0.6, bed.getZ() + 0.5, 0, 0);

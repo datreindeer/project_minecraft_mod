@@ -142,4 +142,17 @@ Byggda 2026-11-30, **väntar på godkännande**. Kod: `village/Medieval.java` (b
 - **Torget:** fontän, åtta marknadsstånd och varor ur Capitals gatuset, Capitals stenläggning.
 - **Arbetsblock:** bara hushållens egna, prästens brewing stand i kyrkan och smedens tre block i smedjan. Gametestet `medieval_town` underkänner alla andra block som villagers tar som arbetsplats.
 - **Folk i teststaden:** borgmästaren i Town Hall, en villager per säng, vakter på post vid portarna, framför Town Hall och vid torgets infarter, armborstskyttar på muren.
-- **Kvar:** in i världsgenereringen (`MedievalTownStructure` väljer bara storlek 0–2), terrasser eller krav på plan mark, fler planer per storlek och en plan för små byar, övervåningar utan trappa, möbler i de nya byggnaderna är bara varor längs väggarna, öken- och savannvarianter, gatlyktor är vanilla (lykttändaren byter block), kommandon som tar bort och bygger om gamla städer.
+
+### Tre storlekar, i världen (v0.382.0, 2026-12-07)
+
+Beslut: marken plattas till (ingen terrassering), platsen får luta högst 16 block (by 12) och staden möter landskapet med en mjuk slänt. Byarna är fattigare jordbruksbyar utan egen borgmästare och utan viktiga byggnader: de hör till grannstaden.
+
+- **Stor stad** (`PLANNED` = 3, 109 x 105): två ritade planer, var och en även spegelvänd. Plan A som ovan. Plan B: huvudgatan slutar i torget, tvärgatan går port till port längs torgets sydsida, kyrkan står söder om den med kyrkogård runt om och tornet i huvudgatans blickfång.
+- **Mindre stad** (`TOWN` = 4, 81 x 77): en plan (speglas): huvudgata port till port genom torget, bakgata på var sida, kyrka med kyrkbacke norr om torget, Town Hall, Inn, Watch, Bakery, smedja, Storehouse.
+- **By** (`VILLAGE` = 5, 73 x 73): två planer (speglas): trampad väg genom en bytomt med brunn och träd, stugor som står var för sig, en gemensam lada, tegar (vete, morötter, potatis, rödbetor) innanför en gärdsgård i stället för mur. Alla hushåll är bönder. Ingen borgmästare, inget förråd, inga vakter utom en väktare, ingen trollkarl.
+- **Världsgenerering** (`MedievalTownStructure`): rutnätet (48 chunkar) ger en stor stad per grupp om fyra rutor och i var tredje annan ruta en mindre stad. Byarna ligger i ett eget, tätare rutnät (`medieval_villages`) och byggs bara 150–330 block från en stad som verkligen står där, två–tre per stad. Byn bär stadens namn, vapen, rykte och mark (`Towns.seat`). Vägnätet når byarna med stigar, inte landsvägar.
+- **Öken och savann:** samma ritade gator, torg och portar, men husen och kyrka, borgmästarhus, värdshus, förråd och smedja byggs i klimatets egen stil (de gamla byggarna). Övriga publika byggnader finns bara i den tempererade staden.
+- **`/town rebuild`** (gamemaster): river staden eller byn man står i och bygger den efter de nya planerna (gammal stor → stor stad, mellan → mindre stad, liten → by under gruppens stad). Huvudporten, namnet och spelarnas rykte ligger kvar, folket byts ut. Vägar som redan ritats mot gamla sidoportar ändras inte.
+- **Döda bybor ersätts:** när en villager med säng i en stad eller by dör flyttar en ny in i samma säng (och till samma arbetsblock) inom en vecka (`Households.Vacant`), när någon är i närheten.
+- **Trappor och inredning:** se nedan när de är inlagda.
+- **Kvar:** en andra plan för den mindre staden, gatlyktor är vanilla (lykttändaren byter block), öken- och savannstäderna saknar Guild Hall, saluhall, Watch, Stables, Tithe Barn, Bakery och Alms House, vakter och borgmästare ersätts inte när de dör, hagar med djur i byarna.

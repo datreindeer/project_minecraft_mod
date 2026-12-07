@@ -81,6 +81,14 @@ public final class MedievalSample {
                     level.addFreshEntity(v);
                 }
         }
+        if (town.paddock() != null)
+            for (int i = 0; i < 4; i++) {
+                var beast = (i < 2 ? net.minecraft.world.entity.EntityTypes.COW : net.minecraft.world.entity.EntityTypes.SHEEP).create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                if (beast == null) continue;
+                BlockPos at = o.offset(town.paddock()).offset(i % 2 * 2 - 1, 0, i / 2 * 2 - 1);
+                beast.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                level.addFreshEntity(beast);
+            }
         // self-check: no bare earth showing anywhere inside the wall (a dirt face beside air)
         List<String> bare = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(o.offset(town.xw + 1, -8, 1), o.offset(town.xe - 1, 20, town.depth - 1))) {
@@ -173,6 +181,8 @@ public final class MedievalSample {
                                         com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seed"), Medieval.Style.TEMPERATE))
                                 .then(styleArg().executes(ctx -> sample(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "size"),
                                         com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seed"), style(ctx))))))
+                .then(Commands.literal("find").executes(ctx -> find(ctx.getSource(), com.mechanical.worldgen.MedievalTownStructure.ID))
+                        .then(Commands.literal("village").executes(ctx -> find(ctx.getSource(), com.mechanical.worldgen.MedievalTownStructure.VILLAGE_ID))))
                 .then(Commands.literal("town").executes(ctx -> town(ctx.getSource(), 0, 40, Medieval.Style.TEMPERATE))
                         .then(Commands.argument("ring", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 40)).executes(ctx -> {
                             int ring = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "ring");
@@ -228,6 +238,28 @@ public final class MedievalSample {
                         .then(styleArg().executes(ctx -> houses(ctx.getSource(), false, style(ctx)))))
                 .then(Commands.literal("cut").executes(ctx -> houses(ctx.getSource(), true, Medieval.Style.TEMPERATE))
                         .then(styleArg().executes(ctx -> houses(ctx.getSource(), true, style(ctx))))));
+    }
+
+    /** "/medievalsample find [village]": the nearest town (or village) worldgen puts down; its middle becomes the spot DecorShots' "last" looks at. */
+    private static int find(net.minecraft.commands.CommandSourceStack source, net.minecraft.resources.Identifier id) {
+        ServerLevel level = source.getLevel();
+        var structure = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(id).orElseThrow();
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, net.minecraft.core.HolderSet.direct(structure), BlockPos.containing(source.getPosition()), 100, false);
+        if (found == null) {
+            Mechanical.LOGGER.info("medievalsample find {}: none", id);
+            return 0;
+        }
+        BlockPos p = found.getFirst();
+        var start = level.getChunk(p.getX() >> 4, p.getZ() >> 4, net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure.value());
+        BlockPos mid = start.getBoundingBox().getCenter();
+        level.getChunk(mid.getX() >> 4, mid.getZ() >> 4);
+        BlockPos at = new BlockPos(mid.getX(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mid.getX(), mid.getZ()), mid.getZ());
+        com.mechanical.worldgen.Decor.lastPlaced = at;
+        com.mechanical.worldgen.Decor.placedCount++;
+        var piece = (com.mechanical.worldgen.MedievalTownStructure.Piece) start.getPieces().getFirst();
+        Mechanical.LOGGER.info("medievalsample find {}: middle {}, gate {}, seat {}", id, at.toShortString(), piece.gate().toShortString(), piece.seat());
+        source.sendSuccess(() -> Component.literal("Found at " + at.toShortString()), true);
+        return 1;
     }
 
     /**

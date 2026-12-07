@@ -188,7 +188,7 @@ public final class MedievalTown {
             if (size == PLANNED && v == 1) { // the cross street runs gate to gate
                 out.add(new int[] {EAST, 60});
                 out.add(new int[] {WEST, 60});
-            } else if (size == VILLAGE && v == 1) out.add(new int[] {side, 36});
+            } else if (size == VILLAGE && v == 1) out.add(new int[] {side, 46});
             else {
                 out.add(new int[] {SOUTH, 0});
                 if (size == PLANNED) out.add(new int[] {side, 52});
@@ -230,7 +230,7 @@ public final class MedievalTown {
     private static int[] dims(Random random, int size) {
         if (size == PLANNED) return new int[] {-54, 54, 104};
         if (size == TOWN) return new int[] {-40, 40, 76};
-        if (size == VILLAGE) return new int[] {-36, 36, 72};
+        if (size == VILLAGE) return new int[] {-46, 46, 92};
         int[][] ranges = {{22, 27, 48, 56}, {32, 40, 64, 76}, {44, 52, 88, 100}}; // half width range, depth range
         int[] r = ranges[Math.max(0, Math.min(2, size))];
         int xw = -(r[0] + random.nextInt(r[1] - r[0] + 1)), xe = r[0] + random.nextInt(r[1] - r[0] + 1);
@@ -1463,18 +1463,28 @@ public final class MedievalTown {
      * east at the green, and the fields lie to the south and west.
      */
     private void layoutVillage() {
-        start(0, 36, 8, 7);
-        rect(-33, 5, -13, 67, FIELD, false);
+        start(0, 46, 10, 8);
+        rect(-43, 5, -16, 87, FIELD, false);
         if (variant == 0) {
-            rect(13, 5, 33, 67, FIELD, false);
-            street(-1, Z0, 1, Z1, false);
+            rect(16, 5, 43, 87, FIELD, false);
+            street(-3, Z0, 3, Z1, false); // the track, three wide, between grass verges
+            pen = new int[] {18, 40, 28, 50};
         } else {
-            rect(13, 5, 33, 23, FIELD, false);
-            rect(13, 48, 33, 67, FIELD, false);
-            rect(-12, 57, 12, 67, FIELD, false);
-            street(-1, Z0, 1, 37, false);
-            street(2, 35, X1, 37, false);
+            rect(16, 5, 43, 31, FIELD, false);
+            rect(16, 61, 43, 87, FIELD, false);
+            rect(-15, 68, 15, 87, FIELD, false);
+            street(-3, Z0, 3, 49, false);
+            street(4, 43, X1, 49, false);
+            pen = new int[] {-28, 40, -18, 50};
         }
+    }
+
+    /** The village's paddock (unmirrored x0, z0, x1, z1), fenced off from its fields. */
+    private int[] pen = {0, 0, -1, -1};
+
+    /** The middle of the village's paddock (local), where its few beasts are put; null in a town. */
+    public BlockPos paddock() {
+        return pen[2] < pen[0] ? null : new BlockPos(mx((pen[0] + pen[2]) / 2), 0, (pen[1] + pen[3]) / 2);
     }
 
     /**
@@ -1545,8 +1555,8 @@ public final class MedievalTown {
         if (kind == VILLAGE) { // only the barn all the village shares
             CapitalKit.Spec barn = new CapitalKit.Spec(9, 11, 0, 5, true, false, 0, 1, CapitalKit.UMBER, cart, false, false, false, false, 0, q + 7, timber);
             java.util.function.Consumer<Medieval> inside = at -> at.stock(9, 11, q + 7, "hay", "sacks", "hay", "crate", "hay_rack");
-            if (variant == 0) kit(-12, 50, EAST, barn, "barn", inside);
-            else kit(-4, 44, NORTH, barn, "barn", inside);
+            if (variant == 0) kit(-14, 62, EAST, barn, "barn", inside);
+            else kit(-4, 55, NORTH, barn, "barn", inside);
             return;
         }
         boolean b = kind == PLANNED && variant == 1, town = kind == TOWN;
@@ -1663,7 +1673,7 @@ public final class MedievalTown {
                         take(x, z, r, w, d, 0);
                         if (village) // cottages stand apart, a strip of garden between them
                             for (int gz = 0; gz < d; gz++)
-                                for (int gx : new int[] {-3, -2, -1, w, w + 1, w + 2}) {
+                                for (int gx : new int[] {-4, -3, -2, -1, w, w + 1, w + 2, w + 3}) {
                                     BlockPos g = turned(x, z, r, gx, gz);
                                     if (cell(g.getX(), g.getZ()) == FREE) cells[g.getX() - X0][g.getZ() - Z0] = YARD;
                                 }
@@ -1761,16 +1771,22 @@ public final class MedievalTown {
      */
     private void villageGround(int x, int z, int c) {
         Medieval at = at(x, 0, z, Rotation.NONE);
-        int n = (int) (lattice(x * 7 + 3, z * 13 + 1) * 65535);
-        boolean track = c == STREET || c == SQUARE && (Math.abs(x) <= 1 && (variant == 0 || z <= sz + 1) || variant == 1 && Math.abs(z - sz) <= 1 && mx(x) >= 0);
+        int n = (int) (lattice(x * 7 + 3, z * 13 + 1) * 65535), ux = mx(x);
+        boolean track = (c == STREET || c == SQUARE) && (Math.abs(x) <= 1 && (variant == 0 || z <= sz + 1) || variant == 1 && Math.abs(z - sz) <= 1 && ux >= 0);
         if (c == TAKEN) { // the strip under the hedge, and the track out through its gaps
             boolean gap = false;
             for (int[] g : gates) gap |= Math.abs(fromGate(g, x, z)[0]) <= 1;
             at.block(0, -1, 0, gap ? "mechanical:trodden_earth" : "grass_block");
         } else if (track) at.block(0, -1, 0, n % 11 == 0 ? "coarse_dirt" : "mechanical:trodden_earth");
-        else if (c == SQUARE) {
+        else if (c == SQUARE || c == STREET) { // the green, and the verges of the track
             at.block(0, -1, 0, "grass_block");
             if (n % 6 == 0 && !m.blocks.containsKey(origin.offset(x, 0, z))) at.block(0, 0, 0, n % 12 == 0 ? "dandelion" : "short_grass");
+        } else if (c == FIELD && ux >= pen[0] && ux <= pen[2] && z >= pen[1] && z <= pen[3]) { // the paddock: trampled turf inside a fence, hay and water by it
+            boolean edge = ux == pen[0] || ux == pen[2] || z == pen[1] || z == pen[3];
+            at.block(0, -1, 0, !edge && n % 4 == 0 ? "coarse_dirt" : "grass_block");
+            if (edge) at.block(0, 0, 0, "spruce_fence");
+            else if (ux == pen[0] + 1 && z == pen[1] + 1) at.part(0, 0, 0, "hay_rack", Direction.SOUTH, 0);
+            else if (ux == pen[2] - 1 && z == pen[1] + 1) at.part(0, 0, 0, "trough", Direction.SOUTH, 0);
         } else if (c == FIELD) {
             int row = Math.floorMod(z - 5, 8), band = Math.floorDiv(z - 5, 8) + (x > 0 ? 3 : 0);
             if (row == 7) {
@@ -1788,17 +1804,17 @@ public final class MedievalTown {
     /** The village green: the well, a tree with a bench under it, a cart and hay left standing, a lamp at either end. */
     private void green() {
         Medieval g = at(sx, 0, sz, Rotation.NONE);
-        at(sx + mx(-5), 0, sz + 3, Rotation.NONE).well();
-        trees.add(new int[] {sx + mx(-5), sz - 3});
+        at(sx + mx(-6), 0, sz + 4, Rotation.NONE).well();
+        trees.add(new int[] {sx + mx(-6), sz - 4});
         com.mechanical.capital.CapitalParade.tree((tx, ty, tz, s) -> {
             BlockPos p = new BlockPos(tx, ty, tz);
             if (s.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) m.blocks.putIfAbsent(p, s);
             else m.blocks.put(p, s);
-        }, origin.getX() + sx + mx(-5), origin.getY() - 1, origin.getZ() + sz - 3, seed, false);
-        g.run(mx(-5) - 1, 0, -1, 2, "street_bench", Direction.SOUTH);
-        g.part(mx(5), 0, -4, "street_handcart", Direction.NORTH, 0);
-        g.part(mx(6), 0, 4, "hay", Direction.NORTH, 0).part(mx(5), 0, 5, "street_sacks", Direction.NORTH, 0).part(mx(6), 0, 5, "trough", Direction.NORTH, 0);
-        for (int[] lamp : new int[][] {{mx(3), -6}, {mx(-3), 6}}) {
+        }, origin.getX() + sx + mx(-6), origin.getY() - 1, origin.getZ() + sz - 4, seed, false);
+        g.run(mx(-6) - 1, 0, -2, 2, "street_bench", Direction.SOUTH);
+        g.part(mx(6), 0, -5, "street_handcart", Direction.NORTH, 0);
+        g.part(mx(7), 0, 5, "hay", Direction.NORTH, 0).part(mx(6), 0, 6, "street_sacks", Direction.NORTH, 0).part(mx(7), 0, 6, "trough", Direction.NORTH, 0);
+        for (int[] lamp : new int[][] {{mx(4), -7}, {mx(-4), 7}}) {
             at(sx + lamp[0], 0, sz + lamp[1], Rotation.NONE).lampPost();
             lamps.add(new BlockPos(sx + lamp[0], 3, sz + lamp[1]));
         }

@@ -537,6 +537,14 @@ public final class MedievalTownStructure extends Structure {
                     });
                 }
             }
+            // a village's few beasts, in its paddock
+            BlockPos pen = town.paddock();
+            if (pen != null && box.isInside(gate.offset(pen)))
+                for (int i = 0; i < 4; i++) {
+                    BlockPos at = gate.offset(pen).offset(i % 2 * 2 - 1, 0, i / 2 * 2 - 1);
+                    if (i < 2) StoneAgeFeature.spawn(level, random, net.minecraft.world.entity.EntityTypes.COW, at, a -> {});
+                    else StoneAgeFeature.spawn(level, random, net.minecraft.world.entity.EntityTypes.SHEEP, at, a -> {});
+                }
             // the gates' sentries, spear and shield, and a crossbowman on each stretch of the wall walk
             var arms = town.blocks().arms;
             for (var sentry : town.sentries()) {

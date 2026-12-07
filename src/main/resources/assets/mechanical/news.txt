@@ -1,3 +1,5 @@
+Towns are now built from drawn plans in newly explored land: large towns, smaller towns, and poor farming villages with fields that lie near a town and belong to it; houses have stairs and furnished rooms
+A villager who dies is replaced within a week by a newcomer who takes the same bed and work; /town rebuild rebuilds an old town to the new plans
 A test of the new planned town (/medievalsample 3): streets and a square from a drawn plan, bigger houses with yards, a new church, market hall and public buildings
 Far fewer towns in newly explored land: one large town with a few small villages round it to every 1500 blocks or so
 Trees and shrubs grow on the Capital's bare banks and behind its houses; the Archery Guild has a trail up to its tower, ladders to the workshop lofts and a lower roof over the shooting line
