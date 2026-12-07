@@ -184,6 +184,36 @@ public class TownWorker extends PathfinderMob implements com.mechanical.people.T
         return path != null ? getNavigation().moveTo(path, speed) : getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, speed);
     }
 
+    /** Bare rock, soil, sand, gravel, clay or ore: never a paving, a trodden path or anything shaped. */
+    private static boolean naturalGround(BlockState s) {
+        if (s.is(com.mechanical.EarthBlocks.TRODDEN_EARTH.get()) || s.is(com.mechanical.EarthBlocks.TRODDEN_MUD.get())
+                || s.getBlock() instanceof com.mechanical.TrampledPathBlock) return false;
+        return s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.SUBSTRATE_OVERWORLD) || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND)
+                || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE)
+                || s.is(net.neoforged.neoforge.common.Tags.Blocks.ORES);
+    }
+
+    /** May the miner take this block: natural ground, off the roads and outside every structure (a town's whole earthwork too). */
+    static boolean diggable(ServerLevel level, BlockPos p) {
+        return naturalGround(level.getBlockState(p)) && !level.getBlockState(p.above()).is(BlockTags.LOGS)
+                && !com.mechanical.Mechanical.roadBed(level, p) && !level.structureManager().getStructureWithPieceAt(p, s -> true).isValid();
+    }
+
+    /** Room for a pit at q (the surface): nothing but open natural ground and trees under it and a step beyond its rim. */
+    static boolean quarrySite(ServerLevel level, BlockPos q) {
+        for (int dx = -5; dx <= 5; dx++)
+            for (int dz = -5; dz <= 5; dz++) {
+                BlockPos column = q.offset(dx, 0, dz);
+                if (!level.isLoaded(column)) return false;
+                BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below();
+                for (int h = 0; h < 40 && level.getBlockState(top).is(BlockTags.LOGS); h++) top = top.below();
+                if (level.getBlockState(top).is(Blocks.SNOW)) top = top.below();
+                if (!naturalGround(level.getBlockState(top)) || com.mechanical.Mechanical.roadBed(level, top)
+                        || level.structureManager().getStructureWithPieceAt(top, s -> true).isValid()) return false;
+            }
+        return true;
+    }
+
     boolean near(BlockPos p, double reach) {
         return distanceToSqr(Vec3.atBottomCenterOf(p)) <= reach * reach;
     }
@@ -364,18 +394,19 @@ public class TownWorker extends PathfinderMob implements com.mechanical.people.T
         // ---- miner ----
 
         /**
-         * The quarry: a 7 x 7 pit beside the spot outside the gate, dug in steps (each layer one ring smaller, so he can walk
-         * down into it) six deep; when done, the next pit is opened beside it.
+         * The quarry: a 7 x 7 pit out past everything the town built, dug in steps (each layer one ring smaller, so he can
+         * walk down into it) six deep; when done, the next pit is opened. Only ground that {@link #diggable} allows goes.
          */
         private BlockPos nextQuarryBlock(ServerLevel level) {
             if (outside == null) return null;
-            for (int tries = 0; tries < 4; tries++) {
+            for (int tries = 0; tries < 24; tries++) {
                 if (quarry == null) {
-                    BlockPos q = outside.offset(getRandom().nextInt(25) - 12, 0, getRandom().nextInt(25) - 12);
+                    int dx = getRandom().nextInt(97) - 48, dz = getRandom().nextInt(97) - 48;
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) < 20) continue; // nearer lies the town's own earthwork
+                    BlockPos q = outside.offset(dx, 0, dz);
+                    if (!level.isLoaded(q)) continue;
                     q = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q);
-                    boolean clear = true;
-                    for (int dx = -4; dx <= 4 && clear; dx++) for (int dz = -4; dz <= 4 && clear; dz++) clear = Towns.townAt(level, q.offset(dx, 0, dz)) == null;
-                    if (!clear) continue;
+                    if (Math.abs(q.getY() - outside.getY()) > 12 || !quarrySite(level, q)) continue;
                     quarry = q;
                 }
                 for (int depth = 1; depth <= 6; depth++) {
@@ -383,12 +414,10 @@ public class TownWorker extends PathfinderMob implements com.mechanical.people.T
                     for (int dx = -r; dx <= r; dx++)
                         for (int dz = -r; dz <= r; dz++) {
                             BlockPos p = quarry.offset(dx, -depth, dz);
-                            BlockState s = level.getBlockState(p);
-                            if (s.isAir() || !s.getFluidState().isEmpty() || s.getDestroySpeed(level, p) < 0 || s.hasBlockEntity()) continue;
-                            return p;
+                            if (diggable(level, p)) return p;
                         }
                 }
-                quarry = null; // this pit is dug out: open the next
+                quarry = null; // dug out, or (a pit saved by an older version) somewhere he may not dig: open another
             }
             return null;
         }
@@ -396,7 +425,7 @@ public class TownWorker extends PathfinderMob implements com.mechanical.people.T
         private void dig(ServerLevel level) {
             if (ticks % 12 != 0) return;
             BlockState s = level.getBlockState(target);
-            if (s.isAir()) {
+            if (!diggable(level, target)) {
                 target = null;
                 return;
             }

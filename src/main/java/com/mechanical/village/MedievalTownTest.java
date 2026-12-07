@@ -46,6 +46,11 @@ public final class MedievalTownTest {
         if (!ok) throw h.assertionException("medieval_town: " + what);
     }
 
+    private static BlockPos surface(GameTestHelper h, BlockPos column) {
+        h.getLevel().getChunk(column);
+        return h.getLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column).below();
+    }
+
     private static void test(GameTestHelper h) {
         java.util.function.IntBinaryOperator flat = (x, z) -> 0;
         java.util.function.IntBinaryOperator hills = (x, z) -> (int) Math.round(9 * Math.sin(x / 13.0) * Math.cos(z / 17.0));
@@ -66,7 +71,20 @@ public final class MedievalTownTest {
                     for (Medieval.Home home : t.blocks().homes.values()) if (home.work()[0] != null) work.add(home.work()[0]);
                     t.blocks().blocks.forEach((p, s) -> check(h, !s.is(net.minecraft.world.level.block.Blocks.BARREL) || work.contains(p),
                             "a vanilla barrel that is no work block at " + p.toShortString() + ": " + r));
+                    check(h, t.pits().isEmpty(), "a pit nobody gets out of at " + t.pits() + ": " + r);
+                    var doorstep = t.blocks().blocks;
+                    doorstep.forEach((p, s) -> {
+                        if (!(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)) return;
+                        var facing = s.getValue(net.minecraft.world.level.block.DoorBlock.FACING);
+                        for (var way : new net.minecraft.core.Direction[] {facing, facing.getOpposite()})
+                            for (int side = -1; side <= 1; side++) {
+                                var beside = doorstep.get(p.relative(way).relative(way.getClockWise(), side));
+                                check(h, beside == null || !beside.is(net.minecraft.world.level.block.Blocks.HAY_BLOCK), "hay on a doorstep at " + p.toShortString());
+                            }
+                    });
                     check(h, !t.blocks().signs.containsValue("Goods"), "a shop sign over a house with no trade: " + r);
+                    check(h, t.blocks().blocks.entrySet().stream().anyMatch(e -> e.getValue().is(net.minecraft.world.level.block.Blocks.BELL)
+                            && e.getKey().getY() == t.squareY() + 2), "no bell within reach on the square: " + r);
                     if (style == Medieval.Style.TEMPERATE) continue;
                     // nothing of the temperate town left over: no slate, grey stone brick or white plaster
                     for (var s : t.blocks().blocks.values()) {
@@ -85,6 +103,14 @@ public final class MedievalTownTest {
         BlockPos mid = new BlockPos(x, h.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         com.mechanical.people.Tribe town = Towns.tribeAt(h.getLevel(), mid);
         check(h, town != null, "no town found inside its wall at " + mid.toShortString());
+        // the miner takes nothing of the town's, in its streets or on its earthwork outside the wall; open land is his
+        int out = 0;
+        while (Towns.townAt(h.getLevel(), mid.offset(0, 0, -out)) != null) out++; // out through the north wall
+        for (int back : new int[] {0, out - 3, out + 10}) {
+            BlockPos ground = surface(h, mid.offset(0, 0, -back));
+            check(h, !TownWorker.diggable(h.getLevel(), ground), "the miner may dig the town's ground " + back + " blocks out at " + ground.toShortString());
+        }
+        check(h, TownWorker.diggable(h.getLevel(), surface(h, mid.offset(400, 0, 400))), "the miner may not dig open land");
         check(h, Towns.isTown(town.id) && town.temperament == com.mechanical.people.Tribe.Temperament.TOWN, "the town is not a town people: " + town.temperament);
         check(h, town.temperament.start == 0 && town.temperament.minTrade == 0, "a town should start at 0 and trade from 0");
         check(h, Towns.tribeAt(h.getLevel(), mid.offset(400, 0, 400)) == null, "a town found where none stands");

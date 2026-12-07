@@ -59,6 +59,7 @@ public class TownMayor extends PathfinderMob implements com.mechanical.people.Tr
     public TownMayor(EntityType<? extends TownMayor> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+        getNavigation().setCanOpenDoors(true);
     }
 
     @Override
@@ -87,6 +88,7 @@ public class TownMayor extends PathfinderMob implements com.mechanical.people.Tr
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         goalSelector.addGoal(1, new PanicGoal(this, 0.75));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 0.5));
         goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.35));

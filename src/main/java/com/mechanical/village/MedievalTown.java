@@ -1,12 +1,23 @@
 package com.mechanical.village;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.IntBinaryOperator;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Rotation;
 
 /**
@@ -188,9 +199,88 @@ public final class MedievalTown {
         t.ground();
         t.market();
         t.streetLamps();
+        t.bell(); // after the lamps, so none lands in its frame
         t.walls();
         t.m.openDoorsteps();
+        t.fillPits();
         return t;
+    }
+
+    /** Raises the floor of every pit {@link #pits} finds, until the townsfolk can step out of it again. */
+    private void fillPits() {
+        BlockState fill = (m.style == Medieval.Style.DESERT ? Blocks.SANDSTONE : Blocks.COBBLESTONE).defaultBlockState();
+        for (int pass = 0; pass < 3; pass++) {
+            List<BlockPos> pits = pits();
+            if (pits.isEmpty()) return;
+            pits.forEach(p -> m.blocks.put(p, fill));
+        }
+    }
+
+    /**
+     * Spots inside the walls a villager can drop into from the square's side but never walk back from (a church bay under a
+     * higher terrace, a gap behind hay bales): strolling villagers piled up in them for good.
+     */
+    List<BlockPos> pits() {
+        Map<BlockPos, List<BlockPos>> out = new HashMap<>(), in = new HashMap<>();
+        for (int x = xw + 1; x < xe; x++)
+            for (int z = 1; z < depth; z++)
+                for (int y = surface(x, z) - 3; y <= surface(x, z) + 4; y++) {
+                    BlockPos a = origin.offset(x, y, z);
+                    double from = floor(a);
+                    if (Double.isNaN(from)) continue;
+                    for (Direction d : Direction.Plane.HORIZONTAL)
+                        for (int dy = 1; dy >= -3; dy--) {
+                            BlockPos b = a.relative(d).above(dy);
+                            double rise = floor(b) - from;
+                            if (!(rise <= 1.125 && rise >= -3) || rise > 0.6 && top(a.above(2)) > 0) continue;
+                            boolean clear = true;
+                            for (int up = b.getY() + 1; up <= a.getY() + 1; up++) clear &= top(b.atY(up)) == 0;
+                            if (!clear) continue;
+                            out.computeIfAbsent(a, k -> new ArrayList<>()).add(b);
+                            in.computeIfAbsent(b, k -> new ArrayList<>()).add(a);
+                        }
+                }
+        for (int[] c : squareCells()) {
+            BlockPos start = origin.offset(c[0], squareY(), c[1]);
+            if (Double.isNaN(floor(start)) || !out.containsKey(start)) continue;
+            Set<BlockPos> pits = flood(out, start);
+            Set<BlockPos> back = flood(in, start);
+            if (back.size() < 100) continue; // a nook of the square, not the town
+            pits.removeAll(back);
+            pits.removeIf(p -> {
+                int x = p.getX() - origin.getX(), z = p.getZ() - origin.getZ();
+                return x <= xw || x >= xe || z <= 0 || z >= depth;
+            });
+            return List.copyOf(pits);
+        }
+        return List.of();
+    }
+
+    private static Set<BlockPos> flood(Map<BlockPos, List<BlockPos>> ways, BlockPos start) {
+        Set<BlockPos> seen = new LinkedHashSet<>(List.of(start));
+        Deque<BlockPos> open = new ArrayDeque<>(seen);
+        while (!open.isEmpty()) for (BlockPos next : ways.getOrDefault(open.poll(), List.of())) if (seen.add(next)) open.add(next);
+        return seen;
+    }
+
+    /** How high the block at p stands in the planned town (0 open, doors open); where it plans nothing, the land. */
+    private double top(BlockPos p) {
+        BlockState s = m.blocks.get(p);
+        if (s == null) {
+            int x = p.getX() - origin.getX(), z = p.getZ() - origin.getZ();
+            return p.getY() - origin.getY() < Math.min(land(x, z), surface(x, z)) ? 1 : 0;
+        }
+        if (s.getBlock() instanceof DoorBlock) return 0;
+        var shape = s.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+        return shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y);
+    }
+
+    /** The height a villager stands at in cell p, NaN where it cannot. */
+    private double floor(BlockPos p) {
+        double here = top(p), below = top(p.below());
+        if (here > 0.5 || top(p.above()) > 0) return Double.NaN;
+        if (here > 0) return p.getY() + here;
+        return below > 0.5 && below <= 1 ? p.getY() - 1 + below : Double.NaN;
     }
 
     public Medieval blocks() {
@@ -975,7 +1065,10 @@ public final class MedievalTown {
                 else {
                     boolean edge = h(x - 1, z) < g || h(x + 1, z) < g || h(x, z - 1) < g || h(x, z + 1) < g;
                     at.paving(c == SQUARE, edge);
-                    if (c == FREE && random.nextInt(7) == 0) at.yardThing(random.nextInt(6));
+                    if (c == FREE && random.nextInt(7) == 0) {
+                        int thing = random.nextInt(6);
+                        if (!byDoor(x, z)) at.yardThing(thing);
+                    }
                 }
             }
         // the gateways' own floor, 5 wide through the wall: the road beyond it is the road network's (worldgen/Trails)
@@ -986,6 +1079,11 @@ public final class MedievalTown {
                     int z = g[0] == NORTH ? -v : g[0] == SOUTH ? depth + v : g[1] + u;
                     at(x, outside(x, z), z, Rotation.NONE).paving(false);
                 }
+    }
+
+    /** Within two of the ground before a door: a log or barrel there, under the hood, catches whoever comes out. */
+    private boolean byDoor(int x, int z) {
+        return doors.stream().anyMatch(d -> Math.abs(d[0] - x) <= 2 && Math.abs(d[1] - z) <= 2);
     }
 
     private void market() {
@@ -1000,6 +1098,24 @@ public final class MedievalTown {
             int lx = sx + (int) Math.round(lamp[0] * kx), lz = sz + (int) Math.round(lamp[1] * kz);
             at(lx, y, lz, Rotation.NONE).lampPost();
             lamps.add(new BlockPos(lx, y + 3, lz));
+        }
+    }
+
+    /** The bell frame on the square, as near the well as there is clear ground round it. */
+    private void bell() {
+        int y = square / 2;
+        List<int[]> spots = squareCells();
+        spots.sort(java.util.Comparator.comparingInt(c -> (c[0] - sx) * (c[0] - sx) + (c[1] - sz) * (c[1] - sz)));
+        for (int[] c : spots) {
+            boolean clear = true;
+            for (int dx = -2; dx <= 2 && clear; dx++)
+                for (int dz = -2; dz <= 2 && clear; dz++) {
+                    clear = open(c[0] + dx, c[1] + dz) && h(c[0] + dx, c[1] + dz) == square;
+                    for (int dy = 0; dy <= 4 && clear; dy++) clear = !m.blocks.containsKey(origin.offset(c[0] + dx, y + dy, c[1] + dz));
+                }
+            if (!clear) continue;
+            at(c[0], y, c[1], Rotation.NONE).bellPost();
+            return;
         }
     }
 

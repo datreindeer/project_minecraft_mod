@@ -14,6 +14,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -27,19 +29,23 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 public final class TownPathingTest {
     private static final Identifier LONG = Identifier.fromNamespaceAndPath(MODID, "town_long_way");
     private static final Identifier STEP = Identifier.fromNamespaceAndPath(MODID, "town_doorstep");
+    private static final Identifier MINER = Identifier.fromNamespaceAndPath(MODID, "town_miner_ground");
+    private static final Identifier SIDE = Identifier.fromNamespaceAndPath(MODID, "town_door_from_the_side");
     private static final Identifier DOOR = Identifier.fromNamespaceAndPath(MODID, "town_worker_door");
 
     @SubscribeEvent
     static void functions(RegisterEvent event) {
         event.register(Registries.TEST_FUNCTION, LONG, () -> TownPathingTest::longWay);
         event.register(Registries.TEST_FUNCTION, DOOR, () -> TownPathingTest::workerDoor);
+        event.register(Registries.TEST_FUNCTION, SIDE, () -> TownPathingTest::doorFromTheSide);
+        event.register(Registries.TEST_FUNCTION, MINER, () -> TownPathingTest::minerGround);
         event.register(Registries.TEST_FUNCTION, STEP, () -> TownPathingTest::doorstep);
     }
 
     @SubscribeEvent
     static void tests(RegisterGameTestsEvent event) {
         var env = event.registerEnvironment(LONG, new TestEnvironmentDefinition.AllOf(List.of()));
-        for (Identifier id : List.of(LONG, DOOR, STEP)) {
+        for (Identifier id : List.of(LONG, DOOR, STEP, MINER, SIDE)) {
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, id);
             event.registerTest(id, new FunctionGameTestInstance(key, com.mechanical.TestArea.of(env, 400, true)));
         }
@@ -102,6 +108,64 @@ public final class TownPathingTest {
         var path = villager.getNavigation().createPath(h.absolutePos(new BlockPos(7, 2, 1)), 0);
         if (path == null || !path.canReach()) throw h.assertionException("no way out of the door onto the higher lane");
         h.succeed();
+    }
+
+    /** The miner takes natural ground only: never a road (marked, or trodden earth) or anything shaped, nor opens a pit by one. */
+    private static void minerGround(GameTestHelper h) {
+        floor(h);
+        var level = h.getLevel();
+        BlockPos q = new BlockPos(8, 1, 8), spot = new BlockPos(8, 0, 8);
+        if (!TownWorker.diggable(level, h.absolutePos(spot)) || !TownWorker.quarrySite(level, h.absolutePos(q)))
+            throw h.assertionException("open stone should be a quarry");
+        for (var built : List.of(com.mechanical.EarthBlocks.TRODDEN_EARTH.get(), com.mechanical.EarthBlocks.TRODDEN_MUD.get(),
+                Blocks.COBBLESTONE, Blocks.COBBLESTONE_SLAB, Blocks.STONE_BRICKS, Blocks.SPRUCE_PLANKS, Blocks.DIRT_PATH)) {
+            h.setBlock(spot, built);
+            if (TownWorker.diggable(level, h.absolutePos(spot)) || TownWorker.quarrySite(level, h.absolutePos(q)))
+                throw h.assertionException("the miner would dig up " + built.getName().getString());
+        }
+        h.setBlock(spot, Blocks.DIRT);
+        BlockPos road = h.absolutePos(spot);
+        var chunk = level.getChunkAt(road);
+        long[] had = chunk.getData(com.mechanical.Mechanical.ROAD_BED).clone(), bed = had.clone();
+        int bit = (road.getZ() & 15) * 16 + (road.getX() & 15);
+        bed[bit >> 6] |= 1L << (bit & 63);
+        chunk.setData(com.mechanical.Mechanical.ROAD_BED, bed);
+        boolean dug = TownWorker.diggable(level, road) || TownWorker.quarrySite(level, h.absolutePos(q));
+        chunk.setData(com.mechanical.Mechanical.ROAD_BED, had);
+        if (dug) throw h.assertionException("the miner would dig up a road");
+        h.succeed();
+    }
+
+    /** A villager standing indoors on either side of the house door gets out through it. */
+    private static void doorFromTheSide(GameTestHelper h) {
+        floor(h);
+        Medieval m = new Medieval().at(h.absolutePos(new BlockPos(4, 1, 5)), net.minecraft.world.level.block.Rotation.NONE);
+        m.house(new Medieval.House(7, 9, 1, 0, false, false, true, "spruce", "calcite"), false, 7, 3, new boolean[7]);
+        m.blocks.forEach((p, s) -> h.getLevel().setBlock(p, s, net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE));
+        Runnable open = () -> m.blocks.forEach((p, s) -> { // left standing open, as the last one through often does
+            if (s.getBlock() instanceof DoorBlock) h.getLevel().setBlock(p, s.setValue(DoorBlock.OPEN, true), net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE);
+        });
+        open.run();
+        BlockPos out = h.absolutePos(new BlockPos(7, 1, 1));
+        int front = h.absolutePos(new BlockPos(0, 1, 5)).getZ();
+        // one side after the other: two shoving into the doorway at once can wedge each other, which is not what this checks
+        var villager = new net.minecraft.world.entity.npc.villager.Villager[] {h.spawn(EntityTypes.VILLAGER, new BlockPos(6, 1, 6))};
+        boolean[] second = {false};
+        h.onEachTick(() -> {
+            var v = villager[0];
+            var target = v.getBrain().getMemory(MemoryModuleType.WALK_TARGET);
+            if (target.isEmpty() || !target.get().getTarget().currentBlockPosition().equals(out))
+                v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(out, 0.5F, 1));
+            if (!second[0] && v.blockPosition().getZ() < front) {
+                v.discard();
+                open.run();
+                villager[0] = h.spawn(EntityTypes.VILLAGER, new BlockPos(8, 1, 6));
+                second[0] = true;
+            }
+        });
+        h.succeedWhen(() -> {
+            if (!second[0] || villager[0].blockPosition().getZ() >= front) throw h.assertionException("a villager is still indoors by the door, second side " + second[0]);
+        });
     }
 
     private TownPathingTest() {}
