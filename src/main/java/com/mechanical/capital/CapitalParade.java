@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * fourth place (where the drawing has its banners), a lamp post half way between. Each writes only its chunk's blocks;
  * nothing stands where the strip is not level green (a crossing street, the terrace's stair).
  */
-final class CapitalParade {
+public final class CapitalParade {
     private static final CapitalPlan PLAN = CapitalPlan.PLAN;
     private static final int GREEN = PLAN.kinds.indexOf("green");
     /** The strips' middles (plan x) and the parade's reach (plan z), as gen_capital_map.py draws them. */
@@ -64,7 +64,7 @@ final class CapitalParade {
             }
     }
 
-    interface Put {
+    public interface Put {
         void at(int x, int y, int z, BlockState s);
     }
 
@@ -83,7 +83,7 @@ final class CapitalParade {
     }
 
     /** The same tree; without its bed it stands straight in the turf, y its ground block (CapitalGroves). */
-    static void tree(Put put, int x, int y, int z, long seed, boolean bed) {
+    public static void tree(Put put, int x, int y, int z, long seed, boolean bed) {
         java.util.Random r = new java.util.Random(seed);
         BlockState kerb = s(CapitalBlocks.NOBLE_DRESSED.get()), cap = s(CapitalBlocks.NOBLE_DRESSED_SLAB.get());
         Block[] soil = {Blocks.GRASS_BLOCK, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.ROOTED_DIRT, Blocks.MOSS_BLOCK};

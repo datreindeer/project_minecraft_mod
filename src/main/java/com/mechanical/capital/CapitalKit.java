@@ -28,30 +28,30 @@ import net.minecraft.world.level.block.state.properties.Half;
  * jettied further out), the house running back to z d-1; y 0 is the ground's first block of air. A {@link Canvas} takes
  * the blocks (the world, or a generator's model, turned).
  */
-final class CapitalKit {
+public final class CapitalKit {
     /** Where the blocks go, in the kit's frame. */
-    interface Canvas {
+    public interface Canvas {
         void put(int x, int y, int z, BlockState s);
 
         @Nullable BlockState get(int x, int y, int z);
     }
 
-    enum Front { HOME, SHOP, CART, FORGE }
+    public enum Front { HOME, SHOP, CART, FORGE }
 
     /** Timber storeys (most houses), all grey stone (scholars' halls), all white stone (the nobles' town houses), or a slum's patched shack. */
-    enum Style { TIMBER, STONE, SHACK, WHITE }
+    public enum Style { TIMBER, STONE, SHACK, WHITE }
 
-    static final int STOREY = 4;
+    public static final int STOREY = 4;
     /** Party bits: a neighbour against the left (-x), right (+x) or back (+z) wall. */
-    static final int LEFT = 1, RIGHT = 2, BACK = 4;
-    static final int RED = 0, UMBER = 1, SLATE = 2, GREEN = 3;
+    public static final int LEFT = 1, RIGHT = 2, BACK = 4;
+    public static final int RED = 0, UMBER = 1, SLATE = 2, GREEN = 3;
 
     /**
      * w x d blocks; {@code storeys} timber storeys over a ground floor {@code ground} high (4, or 5 for a cart door), of
      * stone or (4 high) timber; the roof's ridge square to the front (a gable to the street) or along it; jettied over
      * 0, 1 or 2 steps; roof pitch 1 or 2 blocks up per block in.
      */
-    record Spec(int w, int d, int storeys, int ground, boolean gable, boolean stone, int jetty, int pitch, int roof, Front front,
+    public record Spec(int w, int d, int storeys, int ground, boolean gable, boolean stone, int jetty, int pitch, int roof, Front front,
                 boolean hoist, boolean dormers, boolean chimney, boolean rich, int party, long seed, Style style) {
         int eave() {
             return ground + STOREY * storeys;
@@ -108,8 +108,14 @@ final class CapitalKit {
         };
     }
 
-    static void build(Spec k, Canvas c) {
+    public static void build(Spec k, Canvas c) {
         new CapitalKit(k, c).build();
+    }
+
+    /** The column of the house's door, or the middle of its cart door or forge front. */
+    public static int doorX(Spec k) {
+        int x = new CapitalKit(k, null).doorX;
+        return x < 0 ? k.w() / 2 : x;
     }
 
     /** How high the house reaches over its ground (the chimney's top included), for a model's size. */

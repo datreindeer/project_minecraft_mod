@@ -78,8 +78,10 @@ public final class Medieval {
             throw new IllegalArgumentException(spec, e);
         }
         BlockPos p = origin.offset(new BlockPos(x, y, z).rotate(rotation));
+        state = state.rotate(rotation);
+        if (state.getBlock() instanceof com.mechanical.capital.CapitalBlocks.AshlarBlock) state = com.mechanical.capital.CapitalBlocks.AshlarBlock.at(state, p);
         blocks.remove(p); // re-inserted, so the later block is also placed later
-        blocks.put(p, state.rotate(rotation));
+        blocks.put(p, state);
     }
 
     private void box(int x0, int y0, int z0, int x1, int y1, int z1, String spec) {
@@ -1367,5 +1369,398 @@ public final class Medieval {
         put(0, 2, 0, "dark_oak_fence");
         put(0, 3, 0, "lantern");
         return this;
+    }
+
+    // ---- the planned town (docs/villages-plan.md, "Planstaden"): the Capital's house kit and its furniture ----
+
+    private BlockPos world(int x, int y, int z) {
+        return origin.offset(new BlockPos(x, y, z).rotate(rotation));
+    }
+
+    private void set(int x, int y, int z, BlockState s) {
+        BlockPos p = world(x, y, z);
+        BlockState st = s.rotate(rotation);
+        if (st.getBlock() instanceof com.mechanical.capital.CapitalBlocks.AshlarBlock) st = com.mechanical.capital.CapitalBlocks.AshlarBlock.at(st, p);
+        blocks.remove(p);
+        blocks.put(p, st);
+    }
+
+    private boolean clear(int x, int y, int z) {
+        BlockState s = blocks.get(world(x, y, z));
+        return s == null || s.isAir();
+    }
+
+    /** A building of the Capital's house kit on a stone footing: its front at z 0, x 0..w-1, as the kit draws it. */
+    public Medieval kit(com.mechanical.capital.CapitalKit.Spec k) {
+        for (int x = 0; x < k.w(); x++) for (int z = 0; z < k.d(); z++) stone(x, -1, z);
+        com.mechanical.capital.CapitalKit.build(k, new com.mechanical.capital.CapitalKit.Canvas() {
+            @Override
+            public void put(int x, int y, int z, BlockState s) {
+                set(x, y, z, s);
+            }
+
+            @Override
+            public BlockState get(int x, int y, int z) {
+                return blocks.get(world(x, y, z));
+            }
+        });
+        return this;
+    }
+
+    /** A piece of the Capital's furniture on a clear spot, its front looking {@code facing} (before the plot's turn). */
+    public Medieval piece(int x, int y, int z, String name, net.minecraft.core.Direction facing) {
+        if (clear(x, y, z)) set(x, y, z, com.mechanical.capital.CapitalFurniture.of(name, facing, 0));
+        return this;
+    }
+
+    /** Goods and furniture along the back wall and up both side walls of a kit building, two in three spots taken. */
+    public Medieval stock(int w, int d, int seed, String... names) {
+        for (int x = 1; x < w - 1; x++)
+            if (noise(seed, 31, x) < 66) piece(x, 0, d - 2, names[noise(seed, 32, x) % names.length], net.minecraft.core.Direction.NORTH);
+        for (int z = 4; z < d - 2; z++) {
+            if (noise(seed, 33, z) < 66) piece(1, 0, z, names[noise(seed, 34, z) % names.length], net.minecraft.core.Direction.EAST);
+            if (noise(seed, 35, z) < 66) piece(w - 2, 0, z, names[noise(seed, 36, z) % names.length], net.minecraft.core.Direction.WEST);
+        }
+        return this;
+    }
+
+    /**
+     * The household of a kit house, on its ground floor (the kit has no stair): beds against the back wall, a work block by
+     * a side wall, a table with two chairs and a cabinet.
+     */
+    public Medieval household(int w, int d, int beds, int seed, boolean work, int doorX) {
+        String colour = BEDS[noise(seed, 16, 0) % BEDS.length];
+        for (int x = 1, n = 0; x < w - 1 && n < beds; x += 2)
+            if (clear(x, 0, d - 2) && clear(x, 0, d - 3)) {
+                bed(x, 0, d - 2, colour);
+                n++;
+            }
+        int side = doorX < w / 2 ? w - 2 : 1, z = Math.max(3, d / 2 - 1);
+        if (work && clear(side, 0, z)) {
+            put(side, 0, z, JOBS[noise(seed, 18, 0) % JOBS.length]);
+            home().work()[0] = world(side, 0, z);
+            jobs++;
+        }
+        int tx = Math.max(2, Math.min(w - 3, w / 2));
+        piece(tx, 0, z, "table", net.minecraft.core.Direction.NORTH);
+        piece(tx - 1, 0, z, "chair", net.minecraft.core.Direction.EAST);
+        piece(tx + 1, 0, z, "chair", net.minecraft.core.Direction.WEST);
+        piece(side == 1 ? w - 2 : 1, 0, z, "cabinet", side == 1 ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.EAST);
+        return this;
+    }
+
+    /** A hanging sign before the front wall, as the shops have. */
+    public Medieval label(int x, int y, String words) {
+        sign(x, y, -1, "spruce", words);
+        return this;
+    }
+
+    /** The inn's name on a sign at each end of its front, w wide. */
+    public Medieval innSigns(int w) {
+        String name = INNS[noise(origin.getX(), 21, origin.getZ()) % INNS.length];
+        sign(1, 2, -1, "spruce", name);
+        sign(w - 2, 2, -1, "spruce", name);
+        return this;
+    }
+
+    /** The town's banners either side of a door in column x. */
+    public Medieval banners(int x, int y) {
+        for (int bx : new int[] {x - 2, x + 3}) flag(bx, y, -1, "_wall_banner[facing=north]");
+        return this;
+    }
+
+    /** A piece in a given part (a jointed piece's end or middle, a tall one's upper block), whatever stands there. */
+    public Medieval part(int x, int y, int z, String name, net.minecraft.core.Direction facing, int part) {
+        set(x, y, z, com.mechanical.capital.CapitalFurniture.of(name, facing, part));
+        return this;
+    }
+
+    /** A jointed piece n long along x from x,y,z (a bench, a row of pews, an awning), its ends and middles joined. */
+    public Medieval run(int x, int y, int z, int n, String name, net.minecraft.core.Direction facing) {
+        boolean leftFirst = facing.getClockWise() == net.minecraft.core.Direction.EAST;
+        for (int i = 0; i < n; i++) part(x + i, y, z, name, facing, n == 1 ? 0 : i == 0 ? (leftFirst ? 1 : 3) : i == n - 1 ? (leftFirst ? 3 : 1) : 2);
+        return this;
+    }
+
+    /** One block of the Capital's paving at local 0,-1,0: 0 fan setts, 1 cobbles, 2 flagstones; wear 0 plain, 1 worn, 2 mossy. */
+    public Medieval capitalPaving(int kind, int wear) {
+        BlockPos p = world(0, -1, 0);
+        blocks.remove(p);
+        blocks.put(p, com.mechanical.capital.CapitalBlocks.paving(com.mechanical.capital.CapitalBlocks.Paving.values()[kind], wear, p));
+        return this;
+    }
+
+    /** A market stall of the Capital's street set, 4 long along x, its counter to -z under a striped awning, goods behind it. */
+    public Medieval marketStall(int ox, int oz, int seed) {
+        var n = net.minecraft.core.Direction.NORTH;
+        String[] goods = {"street_barrels", "street_crates", "street_sacks"};
+        for (int k = 0; k <= 3; k++) {
+            part(ox + k, 0, oz, "street_stall_counter", n, noise(seed, 51, k) % 4);
+            String g = goods[noise(seed, 52, k) % 3];
+            if (noise(seed, 53, k) < 66) part(ox + k, 0, oz + 1, g, n, noise(seed, 54, k) % 3);
+        }
+        return run(ox, 1, oz, 4, "street_stall_awning", n);
+    }
+
+    /** The square's fountain round local 0,0: a kerb of dressed stone, water in it, the carved stem and bowl in the middle. */
+    public Medieval fountain() {
+        for (int x = -3; x <= 3; x++)
+            for (int z = -3; z <= 3; z++) {
+                double d = Math.hypot(x, z);
+                if (d > 3.3) continue;
+                put(x, -1, z, "mechanical:rampart_coping");
+                put(x, 0, z, d > 2.4 || d < 0.5 ? "mechanical:rampart_coping" : "water"); // a full kerb: over a slab the water runs out
+            }
+        part(0, 1, 0, "fountain", net.minecraft.core.Direction.NORTH, 0);
+        return part(0, 2, 0, "fountain", net.minecraft.core.Direction.NORTH, 1);
+    }
+
+    private BlockState tile(com.mechanical.capital.CapitalBlocks.Tiles t, String facing) {
+        return facing == null ? t.full().get().defaultBlockState() : t.stairs().get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.byName(facing));
+    }
+
+    /**
+     * The market hall, an arcade along one side of the square, open all round: stone-footed oak posts every four blocks
+     * (none in the middle bay, where the street runs through), braces under the beam, and a tiled roof along the hall.
+     * w x 7, front to -z.
+     */
+    public Medieval marketHall(int w, int seed) {
+        int d = 7, mid = w / 2;
+        var tiles = com.mechanical.capital.CapitalBlocks.RED_TILES;
+        var beamX = com.mechanical.capital.CapitalBlocks.BEAM.get().defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, net.minecraft.core.Direction.Axis.X);
+        var beamZ = beamX.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, net.minecraft.core.Direction.Axis.Z);
+        var beamY = beamX.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.AXIS, net.minecraft.core.Direction.Axis.Y);
+        for (int x = 0; x < w; x++)
+            for (int z = 0; z < d; z++) {
+                BlockPos under = world(x, -1, z);
+                blocks.put(under, com.mechanical.capital.CapitalBlocks.paving(com.mechanical.capital.CapitalBlocks.Paving.FLAG, noise(x, 3, z) < 25 ? 1 : 0, under));
+                boolean post = x % 4 == 0 && x != mid && (z == 0 || z == d - 1);
+                if (post) {
+                    put(x, 0, z, "mechanical:rampart_coping");
+                    for (int y = 1; y <= 3; y++) set(x, y, z, beamY);
+                    for (int side = -1; side <= 1; side += 2) // a brace each way along the hall
+                        if (x + side >= 0 && x + side < w) put(x + side, 3, z, "spruce_stairs[half=top,facing=" + (side < 0 ? "east" : "west") + "]");
+                    put(x, 3, z == 0 ? 1 : d - 2, "spruce_stairs[half=top,facing=" + (z == 0 ? "north" : "south") + "]");
+                }
+                if (z == 0 || z == d - 1) set(x, 4, z, beamX);
+                else if (x % 4 == 0) set(x, 4, z, beamZ); // tie beams across
+            }
+        for (int x = -1; x <= w; x++) { // the roof, its eaves a block out all round
+            for (int i = 0; i <= 3; i++) {
+                set(x, 5 + i, -1 + i, tile(tiles, "south"));
+                set(x, 5 + i, d - i, tile(tiles, "north"));
+            }
+            set(x, 8, 3, tile(tiles, null));
+            set(x, 9, 3, tiles.slab().get().defaultBlockState());
+        }
+        for (int x : new int[] {0, w - 1}) // the gables, boarded
+            for (int i = 1; i <= 3; i++) for (int z = i; z <= d - 1 - i; z++) put(x, 4 + i, z, "spruce_planks");
+        for (int x = 1; x + 3 < w; x += 4) // a stall in every bay but the street's
+            if (x + 3 < mid - 2 || x > mid + 2) marketStall(x, 3, seed + x);
+        for (int x = 2; x < w - 1; x += 4) if (Math.abs(x - mid) > 2) put(x, 3, 3, "lantern[hanging=true]");
+        put(mid, 3, 3, "lantern[hanging=true]");
+        return this;
+    }
+
+    private static final String ASHLAR = "mechanical:rampart_ashlar_weathered", COPING = "mechanical:rampart_coping", SLATE = "mechanical:royal_slate";
+    private static final String[] GLASS = {"light_blue", "yellow", "red", "light_blue", "white", "green"};
+
+    private void ashlar(int x, int y, int z) {
+        put(x, y, z, y <= 0 ? "mechanical:rampart_ashlar_mossy" : ASHLAR);
+    }
+
+    /** Coping stairs under a head: an arch's shoulder, its full side toward {@code facing}. */
+    private void shoulder(int x, int y, int z, String facing) {
+        put(x, y, z, COPING + "_stairs[half=top,facing=" + facing + "]");
+    }
+
+    /** A pointed three-light window in a wall along z (in the face x), its sill at y: stained glass under coping shoulders. */
+    private void lancetsZ(int x, int y, int z, int n) {
+        String pane = GLASS[noise(x, y, z + n) % GLASS.length] + "_stained_glass_pane[north=true,south=true]";
+        for (int dz = -1; dz <= 1; dz++) for (int dy = 0; dy < (dz == 0 ? 3 : 2); dy++) put(x, y + dy, z + dz, pane);
+        shoulder(x, y + 2, z - 1, "north");
+        shoulder(x, y + 2, z + 1, "south");
+        put(x, y - 1, z, COPING);
+        put(x, y + 3, z, COPING);
+    }
+
+    /**
+     * The parish church of the planned town, 17 x 25, in the Capital's ashlar under slate: a west tower with a deep
+     * arched doorway, a great window over it, string courses, a louvred belfry, battlements on corbels with pinnacles and
+     * a tall spire; a nave with a clerestory over arcades, lean-to aisles with buttresses between pointed windows, and a
+     * lower chancel with its east window. Inside: pews, font, lectern, the altar on its step, candles and chandeliers.
+     */
+    public Medieval parishChurch() {
+        BlockPos o = origin;
+        Rotation turn = rotation;
+        int c = 8, nave0 = 7, nave1 = 19, ch1 = 24;
+        var north = net.minecraft.core.Direction.NORTH;
+        // floors; round the walls turf, and a paved forecourt before the door
+        for (int x = 0; x <= 16; x++)
+            for (int z = 0; z <= ch1; z++) {
+                boolean in = x >= 1 && x <= 15 && z >= 1 && (z <= 7 ? Math.abs(x - c) <= 3 : z <= nave1 || Math.abs(x - c) <= 3);
+                put(x, -1, z, in ? (x + z) % 2 == 0 ? "polished_andesite" : COPING : z <= 1 || z <= 6 && Math.abs(x - c) <= 5 ? COPING : "grass_block");
+            }
+        // aisles: outer walls with windows, buttresses outside every pier, lean-to roofs up to the clerestory
+        for (int side = -1; side <= 1; side += 2) {
+            int wall = c + side * 7, but = c + side * 8;
+            String in = side < 0 ? "east" : "west";
+            for (int z = nave0; z <= nave1; z++) {
+                for (int y = 0; y <= 4; y++) ashlar(wall, y, z);
+                for (int i = 0; i <= 2; i++) { // the roof: three courses of slate rising to the nave wall
+                    put(wall + -side * i, 5 + i, z, SLATE + "_stairs[facing=" + in + "]");
+                    if (z == nave0 || z == nave1) for (int y = 0; y < 5 + i; y++) if (i > 0) ashlar(wall - side * i, y, z);
+                }
+                if ((z - nave0) % 4 == 0) { // a buttress, stepped back twice
+                    for (int y = 0; y <= 3; y++) ashlar(but, y, z);
+                    put(but, 4, z, COPING + "_stairs[facing=" + in + "]");
+                }
+            }
+            for (int z = nave0 + 2; z < nave1; z += 4) lancetsZ(wall, 1, z, side);
+            // the nave wall: piers and arches below, the clerestory above
+            int nw = c + side * 4;
+            for (int z = nave0; z <= nave1; z++) {
+                boolean pier = (z - nave0) % 4 == 0;
+                for (int y = 0; y <= 11; y++) {
+                    if (y <= 3 && !pier) continue;
+                    if (y == 4 && !pier) put(nw, y, z, COPING);
+                    else ashlar(nw, y, z);
+                }
+                if ((z - nave0) % 4 == 1) shoulder(nw, 3, z, "north");
+                if ((z - nave0) % 4 == 3) shoulder(nw, 3, z, "south");
+                if ((z - nave0) % 4 == 2) for (int y = 9; y <= 10; y++) put(nw, y, z, "white_stained_glass_pane[north=true,south=true]");
+            }
+        }
+        // the nave's roof and its east gable, the chancel arch through it
+        for (int z = nave0; z <= nave1 + 1; z++) {
+            for (int i = 0; i <= 4; i++) {
+                if (z == nave0 && i >= 2) continue; // the tower stands there
+                put(c - 5 + i, 12 + i, z, SLATE + "_stairs[facing=east]");
+                put(c + 5 - i, 12 + i, z, SLATE + "_stairs[facing=west]");
+            }
+            if (z == nave0) continue;
+            put(c, 16, z, SLATE);
+            put(c, 17, z, SLATE + "_slab");
+        }
+        for (int x = c - 4; x <= c + 4; x++)
+            for (int y = 0; y <= Math.min(15, 16 - Math.abs(x - c)); y++) if (Math.abs(x - c) > 2 || y > 4) ashlar(x, y, nave1);
+        shoulder(c - 2, 4, nave1, "west");
+        shoulder(c + 2, 4, nave1, "east");
+        // the chancel: lower, its side windows and the great east window
+        for (int z = nave1 + 1; z <= ch1; z++)
+            for (int x = c - 3; x <= c + 3; x++) {
+                boolean edge = Math.abs(x - c) == 3 || z == ch1;
+                if (edge) for (int y = 0; y <= (z == ch1 ? Math.min(9, 10 - Math.abs(x - c)) : 6); y++) ashlar(x, y, z);
+                int i = 3 - Math.abs(x - c);
+                if (x == c) {
+                    put(x, 10, z, SLATE);
+                    put(x, 11, z, SLATE + "_slab");
+                } else {
+                    put(x, 8 + i, z, SLATE + "_stairs[facing=" + (x < c ? "east" : "west") + "]");
+                    if (i == 0) put(x + (x < c ? -1 : 1), 7, z, SLATE + "_stairs[facing=" + (x < c ? "east" : "west") + "]");
+                }
+            }
+        for (int side = -1; side <= 1; side += 2) lancetsZ(c + side * 3, 2, nave1 + 3, side + 5);
+        for (int x = c - 1; x <= c + 1; x++) for (int y = 2; y <= (x == c ? 6 : 5); y++) put(x, y, ch1, "light_blue_stained_glass_pane[east=true,west=true]");
+        shoulder(c - 1, 5, ch1, "west");
+        shoulder(c + 1, 5, ch1, "east");
+        for (int x = c - 1; x <= c + 1; x++) put(x, 1, ch1, COPING);
+        for (int x : new int[] {c - 4, c + 4}) { // buttresses on the east corners
+            for (int y = 0; y <= 3; y++) ashlar(x, y, ch1);
+            put(x, 4, ch1, COPING + "_stairs[facing=" + (x < c ? "east" : "west") + "]");
+        }
+        // the tower, seven square
+        int top = 24;
+        for (int y = 0; y <= top; y++)
+            for (int x = c - 3; x <= c + 3; x++)
+                for (int z = 1; z <= 7; z++) {
+                    boolean edge = Math.abs(x - c) == 3 || z == 1 || z == 7;
+                    if (!edge) continue;
+                    if (y == 6 || y == 16) put(x, y, z, COPING); // string courses
+                    else ashlar(x, y, z);
+                }
+        for (int x : new int[] {c - 4, c + 4}) // clasping buttresses on the west corners, stepped
+            for (int z : new int[] {1, 2}) {
+                for (int y = 0; y <= (z == 1 ? 11 : 7); y++) ashlar(x, y, z);
+                put(x, z == 1 ? 12 : 8, z, COPING + "_stairs[facing=" + (x < c ? "east" : "west") + "]");
+            }
+        for (int x : new int[] {c - 3, c + 3}) {
+            for (int y = 0; y <= 9; y++) ashlar(x, y, 0);
+            put(x, 10, 0, COPING + "_stairs[facing=south]");
+        }
+        for (int x = c - 1; x <= c + 1; x++) { // the west doorway, and the arch into the nave
+            for (int y = 0; y <= 3; y++) {
+                put(x, y, 1, "air");
+                put(x, y, 7, "air");
+            }
+            put(x, 4, 1, COPING);
+            put(x, -1, 0, COPING);
+        }
+        for (int z : new int[] {1, 7}) {
+            shoulder(c - 1, 3, z, "west");
+            shoulder(c + 1, 3, z, "east");
+        }
+        put(c, 4, 7, "air");
+        for (int x = c - 1; x <= c + 1; x++) for (int y = 8; y <= (x == c ? 12 : 11); y++) put(x, y, 1, "yellow_stained_glass_pane[east=true,west=true]"); // the west window
+        shoulder(c - 1, 11, 1, "west");
+        shoulder(c + 1, 11, 1, "east");
+        for (int x = c - 1; x <= c + 1; x++) put(x, 7, 1, COPING);
+        for (int x = c - 2; x <= c + 2; x++) for (int z = 2; z <= 6; z++) put(x, 17, z, "spruce_planks"); // the ringing floor
+        for (int y = 18; y <= 21; y++) // the belfry: louvred openings on all four sides
+            for (int k = -1; k <= 1; k++) {
+                boolean head = y == 21;
+                for (int z : new int[] {1, 7}) put(c + k, y, z, head ? k == 0 ? "air" : COPING + "_stairs[half=top,facing=" + (k < 0 ? "west" : "east") + "]"
+                        : "spruce_trapdoor[open=true,facing=" + (z == 1 ? "south" : "north") + "]");
+                for (int x : new int[] {c - 3, c + 3}) put(x, y, 4 + k, head ? k == 0 ? "air" : COPING + "_stairs[half=top,facing=" + (k < 0 ? "north" : "south") + "]"
+                        : "spruce_trapdoor[open=true,facing=" + (x < c ? "east" : "west") + "]");
+            }
+        put(c, 21, 4, "dark_oak_planks");
+        put(c, 20, 4, "bell[attachment=ceiling,facing=north]");
+        for (int x = c - 4; x <= c + 4; x++) // the parapet out on corbels, merlons and a pinnacle on each corner
+            for (int z = 0; z <= 8; z++) {
+                boolean rim = Math.abs(x - c) == 4 || z == 0 || z == 8, corner = Math.abs(x - c) == 4 && (z == 0 || z == 8);
+                if (!rim) {
+                    put(x, top, z, SLATE);
+                    continue;
+                }
+                String f = x == c - 4 ? "east" : x == c + 4 ? "west" : z == 0 ? "south" : "north";
+                put(x, top, z, COPING + "_stairs[half=top,facing=" + f + "]");
+                put(x, top + 1, z, COPING);
+                if (corner) {
+                    put(x, top + 2, z, COPING);
+                    put(x, top + 3, z, "stone_brick_wall[up=true]");
+                    put(x, top + 4, z, "stone_brick_wall[up=true]");
+                } else if ((x + z) % 2 == 0) put(x, top + 2, z, COPING + "_slab");
+            }
+        // inside: pews either side of the aisle, the font under the tower, the altar on its step
+        for (int z = 9; z <= 17; z += 2) {
+            run(c - 3, 0, z, 3, "pew", net.minecraft.core.Direction.SOUTH);
+            run(c + 1, 0, z, 3, "pew", net.minecraft.core.Direction.SOUTH);
+        }
+        part(c - 2, 0, 3, "font", north, 0);
+        for (int x = c - 2; x <= c + 2; x++) for (int z = 22; z <= 23; z++) put(x, 0, z, z == 22 ? COPING + "_slab" : COPING);
+        run(c - 1, 1, 23, 3, "altar", north);
+        part(c - 2, 0, 21, "lectern", north, 0);
+        put(c + 2, 0, 21, "brewing_stand"); // the priest's work
+        for (int x : new int[] {c - 2, c + 2}) part(x, 1, 23, "candelabra", north, 0);
+        for (int z : new int[] {11, 16}) {
+            for (int y = 12; y <= 15; y++) put(c, y, z, "iron_chain");
+            part(c, 11, z, "chandelier", north, 0);
+        }
+        for (int side = -1; side <= 1; side += 2) for (int z = 9; z <= 17; z += 4) put(c + side * 6, 5, z, "lantern[hanging=true]");
+        // the spire: slate, eight sided, tapering to its vane
+        at(o.offset(new BlockPos(c, 0, 4).rotate(turn)), turn);
+        int y = top + 1;
+        for (double rr = 3.2; rr > 0.5; rr -= 0.2, y++) {
+            int level = y;
+            double radius = rr;
+            ring(radius, 1.2, (x, z) -> put(x, level, z, SLATE + "_stairs[facing=" + inward(x, z) + "]"));
+            ring(radius - 1.0, 1.0, (x, z) -> put(x, level, z, SLATE));
+        }
+        put(0, y, 0, SLATE);
+        put(0, y + 1, 0, "iron_bars");
+        put(0, y + 2, 0, "lightning_rod");
+        return at(o, turn);
     }
 }

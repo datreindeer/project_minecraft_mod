@@ -94,6 +94,34 @@ public final class MedievalTownTest {
                     }
                 }
         }
+        // the planned town: every building of the drawn plan stands, either way round, and everyone has a home and a way to it
+        for (int seed = 7; seed <= 12; seed++) {
+            MedievalTown t = MedievalTown.plan(BlockPos.ZERO, seed, MedievalTown.PLANNED, flat, Medieval.Style.TEMPERATE);
+            String r = "planned " + t.report().getFirst();
+            com.mechanical.Mechanical.LOGGER.info("TOWN {}", r);
+            for (String b : List.of("church", "smithy", "market", "mayor", "guildhall", "inn", "watch", "stable", "storehouse", "barn", "bakehouse", "almshouse"))
+                check(h, r.contains(b + "@"), "the planned town has no " + b + ": " + r);
+            check(h, r.contains("steep joints 0,") && r.contains("doors cut off 0/"), "a step or a door nobody can reach in the planned town: " + r);
+            check(h, t.houses >= 30 && t.beds() >= t.houses, "too few houses or beds in the planned town: " + r);
+            check(h, t.storehouse() != null && t.mayorHall() != null && t.lamps().size() >= 6 && t.beat().size() >= 12, "no storehouse, mayor's hall, lamps or round: " + r);
+            check(h, t.pits().isEmpty(), "a pit nobody gets out of at " + t.pits() + ": " + r);
+            // a block the villagers take for a place of work stands only where a household works, or as the priest's in the church:
+            // any other would be claimed by whoever passes (the lamp of a street stall, a barrel of goods)
+            java.util.Set<BlockPos> work = new java.util.HashSet<>();
+            for (Medieval.Home home : t.blocks().homes.values()) if (home.work()[0] != null) work.add(home.work()[0]);
+            java.util.List<String> stray = new java.util.ArrayList<>();
+            int[] priest = {0}, smith = {0};
+            t.blocks().blocks.forEach((p, s) -> {
+                var poi = net.minecraft.world.entity.ai.village.poi.PoiTypes.forState(s);
+                if (poi.isEmpty() || poi.get().is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME) || poi.get().is(net.minecraft.world.entity.ai.village.poi.PoiTypes.MEETING)
+                        || poi.get().is(net.minecraft.world.entity.ai.village.poi.PoiTypes.LIGHTNING_ROD) || work.contains(p)) return;
+                if (s.is(net.minecraft.world.level.block.Blocks.BLAST_FURNACE) || s.is(net.minecraft.world.level.block.Blocks.SMITHING_TABLE)
+                        || s.is(net.minecraft.world.level.block.Blocks.GRINDSTONE)) smith[0]++; // the smithy's three smiths
+                else if (s.is(net.minecraft.world.level.block.Blocks.BREWING_STAND)) priest[0]++;
+                else stray.add(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath() + "@" + p.toShortString());
+            });
+            check(h, stray.isEmpty() && priest[0] == 1 && smith[0] == 3, "work blocks out of place in the planned town (priest's stands " + priest[0] + ", smith's " + smith[0] + "): " + stray);
+        }
         // the structure itself, far from the other tests
         BlockPos from = h.absolutePos(BlockPos.ZERO);
         int x = (from.getX() >> 4 << 4) + 8 - 3600, z = (from.getZ() >> 4 << 4) + 8 + 3600;

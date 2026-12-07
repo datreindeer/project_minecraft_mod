@@ -132,3 +132,14 @@ Byggda 2026-11-30, **väntar på godkännande**. Kod: `village/Medieval.java` (b
 - Guards and Wizards attack monsters, bosses of any class and anything going for people; whatever hurts a person is set on by those within 48 blocks.
 - A townsperson hurt by a mob raises the alarm: the nearest bell rings for 8 seconds and 4 reserve guards (2 with bows) turn out for 3 minutes. One alarm per town per 3 minutes. Advancement: To Arms!
 - Bowmen, crossbowmen (not on the wall walk) and Wizards back away from a foe closer than 7 blocks.
+
+## Planstaden (teststad v0.381.0, 2026-12-07)
+
+Önskemål: städerna var för slumpade. Nu ungefär dubbel yta, en ritad grundplan innanför muren som Capital, slumpade hus, egna block och möbler. Inte fler hus än förut, i stället större hus och fler byggnader som ingen bor i.
+
+- **Byggt:** `MedievalTown.PLANNED` (storlek 3), provas med `/medievalsample 3 <seed>`. 109 x 105, plan mark, tre portar (norr, söder och en sidoport; planen speglas öst–väst efter seed). Huvudgata port till port genom torget, tvärgata från sidoporten, en bakgata på var sida, gränd under muren. Husen (Capitals huskit, `CapitalKit`) står vägg i vägg längs gatorna och torget, aldrig mot murgränden, så varje kvarter har gårdar i mitten (gräs, staket, träd, ved, bärbuskar).
+- **Byggnader på ritade tomter:** ny kyrka (`Medieval.parishChurch`: torn, sidoskepp, kor, spira) med kyrkogård, Town Hall, Guild Hall, Inn, saluhall som arkad över huvudgatan (`marketHall`), Watch, Bakery, Stables, smedja, Storehouse, Tithe Barn, Alms House.
+- **Torget:** fontän, åtta marknadsstånd och varor ur Capitals gatuset, Capitals stenläggning.
+- **Arbetsblock:** bara hushållens egna, prästens brewing stand i kyrkan och smedens tre block i smedjan. Gametestet `medieval_town` underkänner alla andra block som villagers tar som arbetsplats.
+- **Folk i teststaden:** borgmästaren i Town Hall, en villager per säng, vakter på post vid portarna, framför Town Hall och vid torgets infarter, armborstskyttar på muren.
+- **Kvar:** in i världsgenereringen (`MedievalTownStructure` väljer bara storlek 0–2), terrasser eller krav på plan mark, fler planer per storlek och en plan för små byar, övervåningar utan trappa, möbler i de nya byggnaderna är bara varor längs väggarna, öken- och savannvarianter, gatlyktor är vanilla (lykttändaren byter block), kommandon som tar bort och bygger om gamla städer.

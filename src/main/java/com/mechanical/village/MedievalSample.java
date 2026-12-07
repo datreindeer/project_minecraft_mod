@@ -62,6 +62,25 @@ public final class MedievalSample {
             g.setupWall(a, b);
             level.addFreshEntity(g);
         }
+        if (size == MedievalTown.PLANNED) { // the planned town comes with its people: the mayor in his hall, a villager to every bed
+            BlockPos hall = town.mayorHall();
+            TownMayor mayor = hall == null ? null : TownFolk.MAYOR.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            if (mayor != null) {
+                BlockPos at = o.offset(hall);
+                mayor.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                mayor.setup(at);
+                level.addFreshEntity(mayor);
+            }
+            for (var home : m.homes.values())
+                for (int i = 0; i < home.beds().size(); i++) {
+                    BlockPos bed = home.beds().get(i);
+                    var v = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+                    if (v == null) continue;
+                    v.snapTo(bed.getX() + 0.5, bed.getY() + 0.6, bed.getZ() + 0.5, 0, 0);
+                    Households.bind(v, bed, i == 0 ? home.work()[0] : null);
+                    level.addFreshEntity(v);
+                }
+        }
         // self-check: no bare earth showing anywhere inside the wall (a dirt face beside air)
         List<String> bare = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(o.offset(town.xw + 1, -8, 1), o.offset(town.xe - 1, 20, town.depth - 1))) {
@@ -147,7 +166,7 @@ public final class MedievalSample {
     static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("medievalsample").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(ctx -> sample(ctx.getSource(), 1, 7, Medieval.Style.TEMPERATE))
-                .then(Commands.argument("size", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 2))
+                .then(Commands.argument("size", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, MedievalTown.PLANNED))
                         .executes(ctx -> sample(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "size"), 7, Medieval.Style.TEMPERATE))
                         .then(Commands.argument("seed", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
                                 .executes(ctx -> sample(ctx.getSource(), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "size"),
