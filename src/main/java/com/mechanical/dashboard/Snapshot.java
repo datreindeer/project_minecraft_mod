@@ -515,6 +515,8 @@ public final class Snapshot {
             if (seen != null && m.kind().equals("tribe_village") && !seen.been(circle(new BlockPos(m.x(), 0, m.z()), TribeVillageStructure.WALL_R + 2))) continue;
             landmarks.add(mark(m.kind(), m.x(), m.z()));
         }
+        // the admin map shows every stone, been to or not; shortcut: 2 regions (8-12k blocks) round 0,0, widen for a bigger world
+        if (seen == null) com.mechanical.map.MapNetwork.addStones(overworld, landmarks, 0, 0, 2);
         o.add("landmarks", landmarks);
         return o.toString();
     }

@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * The admin web dashboard: a small HTTP server inside the dedicated server, on 127.0.0.1 only (local only; if ever proxied, the proxy must send Host: 127.0.0.1:<port> and add its own login).
+ * The admin web dashboard: a small HTTP server inside the dedicated server, for this machine and the home network (if ever proxied, the proxy must send Host: 127.0.0.1:<port> and add its own login).
  * Serves the page from assets/mechanical/dashboard, the JSON {@link Snapshot} rebuilt once a second on the server thread, and the {@link MapTiles} PNGs.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
@@ -75,8 +75,7 @@ public final class Dashboard {
     public static synchronized void bind(int port) {
         stop();
         try {
-            // 127.0.0.1 itself: getLoopbackAddress() is ::1 when the JVM prefers IPv6, and the proxy in front dials 127.0.0.1
-            HttpServer s = HttpServer.create(new InetSocketAddress(InetAddress.getByAddress(new byte[] {127, 0, 0, 1}), port), 0);
+            HttpServer s = HttpServer.create(new InetSocketAddress(port), 0); // all interfaces; handle() turns away anything off the LAN
             s.createContext("/", Dashboard::handle);
             s.setExecutor(Executors.newFixedThreadPool(2, r -> {
                 Thread t = new Thread(r, "mechanical-dashboard");
@@ -85,9 +84,9 @@ public final class Dashboard {
             }));
             s.start();
             http = s;
-            LOGGER.info("Mechanical dashboard on http://127.0.0.1:{}", port);
+            LOGGER.info("Mechanical dashboard on port {} (this machine and the local network)", port);
         } catch (IOException e) {
-            LOGGER.warn("Mechanical dashboard could not listen on 127.0.0.1:{} ({}), it stays off", port, e.getMessage());
+            LOGGER.warn("Mechanical dashboard could not listen on port {} ({}), it stays off", port, e.getMessage());
         }
     }
 
@@ -95,9 +94,18 @@ public final class Dashboard {
         return http != null;
     }
 
-    /** Only our own loopback names may talk to us: a web page that rebinds its domain to 127.0.0.1 sends its own Host and gets 403 (DNS rebinding). */
+    private static final Pattern LAN_IP = Pattern.compile("(?:127\\.0\\.0\\.1|10(?:\\.\\d{1,3}){3}|192\\.168(?:\\.\\d{1,3}){2}|172\\.(?:1[6-9]|2\\d|3[01])(?:\\.\\d{1,3}){2})");
+
+    /** Only loopback names and private IP literals: a web page that rebinds its domain to us sends its own Host and gets 403 (DNS rebinding). */
     static boolean allowedHost(String host, int port) {
-        return host != null && (host.equals("127.0.0.1:" + port) || host.equals("localhost:" + port) || host.equals("[::1]:" + port));
+        if (host == null || !host.endsWith(":" + port)) return false;
+        String name = host.substring(0, host.lastIndexOf(':'));
+        return name.equals("localhost") || name.equals("[::1]") || LAN_IP.matcher(name).matches();
+    }
+
+    /** The caller is on this machine or the local network, so a forwarded port still shows nothing to the internet. */
+    static boolean allowedPeer(InetAddress a) {
+        return a.isLoopbackAddress() || a.isSiteLocalAddress() || a.isLinkLocalAddress();
     }
 
     public static synchronized void stop() {
@@ -110,10 +118,12 @@ public final class Dashboard {
     private static void handle(HttpExchange ex) throws IOException {
         try (ex) {
             String path = ex.getRequestURI().getPath();
-            if (!allowedHost(ex.getRequestHeaders().getFirst("Host"), ex.getLocalAddress().getPort())) {
+            if (!allowedPeer(ex.getRemoteAddress().getAddress()) || !allowedHost(ex.getRequestHeaders().getFirst("Host"), ex.getLocalAddress().getPort())) {
                 send(ex, 403, "text/plain", "forbidden");
             } else if (!ex.getRequestMethod().equals("GET")) {
                 send(ex, 405, "text/plain", "method not allowed");
+            } else if (path.equals("/api/regions")) {
+                send(ex, 200, "application/json", MapTiles.index());
             } else if (path.startsWith("/api/")) {
                 Snapshot.Json j = latest;
                 String body = switch (path) {

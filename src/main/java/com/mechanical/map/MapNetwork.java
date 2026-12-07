@@ -223,20 +223,22 @@ public final class MapNetwork {
     /** The marks with every waystone and corrupt stone round the wearer added, explored or not: only the wearer is told. */
     static String withStones(MinecraftServer server, ServerPlayer wearer, String json) {
         JsonObject o = JsonParser.parseString(json).getAsJsonObject();
-        JsonArray marks = o.getAsJsonArray("landmarks");
+        addStones(server.overworld(), o.getAsJsonArray("landmarks"), wearer.getBlockX(), wearer.getBlockZ(), AMULET_REACH);
+        return o.toString();
+    }
+
+    /** Adds every waystone and corrupt stone within {@code reach} regions of (x, z) that the marks lack, worked out from the seed. */
+    public static void addStones(ServerLevel level, JsonArray marks, int x, int z, int reach) {
         List<int[]> known = new ArrayList<>();
         for (JsonElement e : marks) {
             JsonObject m = e.getAsJsonObject();
             if (m.get("kind").getAsString().equals("waystone")) known.add(new int[] {m.get("x").getAsInt(), m.get("z").getAsInt()});
         }
-        ServerLevel level = server.overworld();
-        int x = wearer.getBlockX(), z = wearer.getBlockZ();
-        for (BlockPos stone : Waystones.all(level, x, z, AMULET_REACH))
+        for (BlockPos stone : Waystones.all(level, x, z, reach))
             if (known.stream().noneMatch(k -> Math.abs(k[0] - stone.getX()) < 24 && Math.abs(k[1] - stone.getZ()) < 24))
                 marks.add(mark("waystone", stone));
-        for (BlockPos stone : CorruptWaystones.all(level, x, z, AMULET_REACH))
+        for (BlockPos stone : CorruptWaystones.all(level, x, z, reach))
             if (!hasMark(marks, "corrupt_waystone", stone)) marks.add(mark("corrupt_waystone", stone));
-        return o.toString();
     }
 
     /** Landmarks marks the stone's chunk centre column, so match within a chunk. */
