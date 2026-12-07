@@ -27,7 +27,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
@@ -52,7 +51,7 @@ public class TribeDialogScreen extends Screen {
     private static final int X = 8, Y = 18, PORTRAIT_W = 68, PORTRAIT_H = 88, TEXT_X = 84, LINE = 10, HEAD = 37, ROW = 18, STEP = 20;
     private static final long SLIDE_MS = 220;
     /** Letters per millisecond: with the murmur, and at the pace of a spoken line. */
-    private static final float CHARS_PER_MS = 0.055F, VOICED_CHARS_PER_MS = 0.013F;
+    private static final float CHARS_PER_MS = 0.055F, VOICED_CHARS_PER_MS = 0.011F;
 
     private final TribeDialog.Open open;
     private final List<Answer> answers = new ArrayList<>();
@@ -61,7 +60,8 @@ public class TribeDialogScreen extends Screen {
     private int panelW, panelH, textTop, perPage, page, columns;
     private long opened, pageStart, lastBlip;
 
-    private SoundInstance voice;
+    private Voices voice;
+    private boolean hurried; // the player clicked ahead: pages are theirs to turn
 
     public TribeDialogScreen(TribeDialog.Open open) {
         super(open.name());
@@ -148,6 +148,7 @@ public class TribeDialogScreen extends Screen {
 
     /** Show the rest of this page at once, or turn to the next. */
     private boolean advance() {
+        hurried = true;
         if (typed() < pageChars()) pageStart = Util.getMillis() - 600_000;
         else if (page + 1 < pages()) {
             page++;
@@ -266,9 +267,20 @@ public class TribeDialogScreen extends Screen {
         return 0xD89848;
     }
 
+    /** Spoken words go on by themselves, and the pages turn with them. */
+    @Override
+    public void tick() {
+        if (voice == null) return;
+        voice.tick();
+        if (!hurried && page + 1 < pages() && typed() > pageChars() + 12) {
+            page++;
+            pageStart = Util.getMillis();
+        }
+    }
+
     @Override
     public void removed() {
-        Voices.stop(voice);
+        if (voice != null) voice.stop();
     }
 
     @Override

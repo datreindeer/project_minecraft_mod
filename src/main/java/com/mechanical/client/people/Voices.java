@@ -1,5 +1,8 @@
 package com.mechanical.client.people;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
@@ -7,37 +10,47 @@ import com.mechanical.Mechanical;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
-/** Spoken lines (scripts/gen_voices.py): the sound event mechanical:voice.&lt;lang key&gt; belongs to the words of that key. */
+/**
+ * Spoken lines (scripts/gen_voices.py): the sound event mechanical:voice.&lt;lang key&gt; belongs to the words of that key.
+ * One instance reads some words aloud, their clips one after the other; call {@link #tick} while it is on screen.
+ */
 final class Voices {
-    /** Starts the voice for these words: the last of their lang keys that has a clip, so a longer speech wins. Null if none. */
-    static @Nullable SoundInstance play(Component words) {
-        Identifier clip = find(words);
-        if (clip == null) return null;
-        SoundInstance sound = SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(clip), 1.0F, 1.0F);
-        Minecraft.getInstance().getSoundManager().play(sound);
-        return sound;
+    private final Deque<Identifier> queue = new ArrayDeque<>();
+    private @Nullable SoundInstance sound;
+
+    /** Starts reading these words, or null if none of their lang keys has a clip. */
+    static @Nullable Voices play(Component words) {
+        Voices voices = new Voices();
+        voices.find(words);
+        if (voices.queue.isEmpty()) return null;
+        voices.tick();
+        return voices;
     }
 
-    static void stop(@Nullable SoundInstance sound) {
+    void tick() {
+        SoundManager sounds = Minecraft.getInstance().getSoundManager();
+        if (queue.isEmpty() || sound != null && sounds.isActive(sound)) return;
+        sound = SimpleSoundInstance.forUI(SoundEvent.createVariableRangeEvent(queue.poll()), 1.0F, 1.0F);
+        sounds.play(sound);
+    }
+
+    void stop() {
+        queue.clear();
         if (sound != null) Minecraft.getInstance().getSoundManager().stop(sound);
     }
 
-    private static @Nullable Identifier find(Component words) {
-        Identifier found = null;
+    private void find(Component words) {
         if (words.getContents() instanceof TranslatableContents t) {
             Identifier id = Identifier.fromNamespaceAndPath(Mechanical.MODID, "voice." + t.getKey());
-            if (Minecraft.getInstance().getSoundManager().getSoundEvent(id) != null) found = id;
+            if (Minecraft.getInstance().getSoundManager().getSoundEvent(id) != null) queue.add(id);
         }
-        for (Component part : words.getSiblings()) {
-            Identifier id = find(part);
-            if (id != null) found = id;
-        }
-        return found;
+        for (Component part : words.getSiblings()) find(part);
     }
 
     private Voices() {}

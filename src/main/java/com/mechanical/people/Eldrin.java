@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -85,6 +86,7 @@ public class Eldrin extends Wizard {
         if (level().isClientSide()) return InteractionResult.SUCCESS;
         if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) return InteractionResult.CONSUME;
         getLookControl().setLookAt(player);
+        ambientSoundTime = -1200; // no muttering over his own tale
         var done = sp.level().getServer().getAdvancements().get(net.minecraft.resources.Identifier.fromNamespaceAndPath("mechanical", "main_quest/eldrin"));
         boolean heard = done != null && sp.getAdvancements().getOrStartProgress(done).isDone();
         TribeDialog.open(sp, this, heard ? Component.translatable("talk.mechanical.eldrin.again") : tale(), 0);
@@ -102,6 +104,23 @@ public class Eldrin extends Wizard {
 
     @Override
     public void answer(ServerPlayer player, int choice) {}
+
+    // ---- what he mutters by the fire (scripts/gen_voices.py)
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath("mechanical", "eldrin.idle"));
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 300;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 1.0F;
+    }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {

@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.sounds.SoundEvents;
@@ -40,7 +39,7 @@ public class SpawnIntroScreen extends Screen {
     private final int[] points = new int[SKILLS.length];
     private final ItemStack[] icons = new ItemStack[SKILLS.length];
     private int page;
-    private SoundInstance voice;
+    private Voices voice;
     private boolean spoke;
     private int left, top, w, h, cols, rows, colW, rowH, gridX, gridY;
     private int[] button = new int[4]; // the Continue / Confirm button: x, y, w, h
@@ -91,7 +90,7 @@ public class SpawnIntroScreen extends Screen {
 
     @Override
     public void removed() {
-        Voices.stop(voice);
+        if (voice != null) voice.stop();
     }
 
     @Override
@@ -140,7 +139,7 @@ public class SpawnIntroScreen extends Screen {
     private boolean advance() {
         if (page == 0) {
             page = 1;
-            Voices.stop(voice);
+            if (voice != null) voice.stop();
             click(1.0F);
             rebuildWidgets();
             return true;

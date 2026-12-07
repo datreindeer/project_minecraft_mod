@@ -8191,6 +8191,7 @@
   "block.mechanical.castle_arcane_tapestry": "Arcane Tapestry",
   "block.mechanical.castle_arcane_chandelier": "Arcane Chandelier",
   "entity.mechanical.eldrin": "Eldrin",
+  "subtitles.mechanical.eldrin.idle": "Eldrin mutters",
   "talk.mechanical.eldrin.tale.0": "So she called you. Sit, the fire is warm. I am Eldrin, and I have waited longer than I care to count.",
   "talk.mechanical.eldrin.tale.1": "This world is older than it looks, and it keeps its secrets badly. The Stone Watchers guard the waystones. They will not tell you what they guard them against.",
   "talk.mechanical.eldrin.tale.2": "The Wizard Order gathers what was once written down. The folk of the Ancient Oak remember what was never written at all.",

@@ -225,5 +225,88 @@
         "stream": true
       }
     ]
+  },
+  "voice.talk.mechanical.eldrin.tale.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.eldrin.tale.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.eldrin.tale.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.eldrin.tale.3": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.3",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.eldrin.tale.4": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.4",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.eldrin.tale.5": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.5",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.eldrin.tale.6": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.6",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.eldrin.tale.7": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.7",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.eldrin.again": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.again",
+        "stream": true
+      }
+    ]
+  },
+  "eldrin.idle": {
+    "subtitle": "subtitles.mechanical.eldrin.idle",
+    "sounds": [
+      "mechanical:voice/eldrin_idle/0",
+      "mechanical:voice/eldrin_idle/1",
+      "mechanical:voice/eldrin_idle/2",
+      "mechanical:voice/eldrin_idle/3",
+      "mechanical:voice/eldrin_idle/4",
+      "mechanical:voice/eldrin_idle/5"
+    ]
   }
 }
