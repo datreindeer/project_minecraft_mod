@@ -768,7 +768,7 @@ final class CapitalCastleRooms {
                                     if (r(q[0], q[1], 13) % 3 != 0 && free(q[0], q[1])) put(q[0], 0, q[1], Blocks.HAY_BLOCK.defaultBlockState());
                                 }
                         }
-                    for (int a = a0 + 1; a <= a0 + 2; a++) stack(a, mb + 3, Blocks.HAY_BLOCK.defaultBlockState(), 3 - (a - a0));
+                    for (int k = 0; k < 4; k++) piece(a0 + 1 + k % 2, mb + 3 + k / 2, "hay", Direction.from2DDataValue(k), k);
                     stores(a0 + 1, mb - 3, 28);
                     stores(a0 + 1, mb - 4, 29);
                 }
@@ -986,9 +986,10 @@ final class CapitalCastleRooms {
                 int a = even ? r.a0 + 1 : r.a1 - 1;
                 flight(r.x(a, r.b0), r.z(a, r.b0), r.da(even ? 1 : -1), alongX ? 0 : 1, alongX ? 1 : 0, y, h);
             }
-            if (under && s == 0 && stairCol >= 0) { // down to the cellars, against the stair hall's inner wall
-                Room r = rooms[stairCol];
-                flight(r.x(r.a1 - 1, r.b1), r.z(r.a1 - 1, r.b1), r.da(-1), alongX ? 0 : -1, alongX ? -1 : 0, y - CELLAR, CELLAR);
+            if (under && s == 0) { // down to the cellars: against the stair hall's inner wall, or in a hall of one room from its low end
+                Room r = rooms[Math.max(0, stairCol)];
+                int a = stairCol >= 0 ? r.a1 - 1 : r.a0 + 1;
+                flight(r.x(a, r.b1), r.z(a, r.b1), r.da(stairCol >= 0 ? -1 : 1), alongX ? 0 : -1, alongX ? -1 : 0, y - CELLAR, CELLAR);
             }
             if (digging) // squat piers under the vault, a gilded band on each
                 for (Room r : rooms)
@@ -1063,29 +1064,24 @@ final class CapitalCastleRooms {
                 for (int z = zn; z <= tiers[t][0]; z++) w.setIf(x, y + 1 + t, z, z == tiers[t][0] || Math.abs(x - ax) == tiers[t][1] ? gilt : trim, INTO_AIR);
                 w.setIf(x, y + 1 + t, tiers[t][0] + 1, CapitalCastle.slab(false), INTO_AIR);
             }
-        int ty = y + 4, tz = -526; // the great throne before a tall niche of pale stone framed in black and gold
-        for (int dx = -5; dx <= 5; dx++) {
-            int a = Math.abs(dx), top = ty + (a <= 3 ? 13 : a == 4 ? 12 : 9);
+        int ty = y + 4, tz = -526, th = tz + 2; // the Great Throne (seven wide, ten high) before a tall niche of pale stone framed in black and gold
+        for (int dx = -7; dx <= 7; dx++) {
+            int a = Math.abs(dx), top = ty + (a <= 4 ? 16 : a == 5 ? 15 : 11);
             for (int yy = ty; yy <= top + 1; yy++)
-                w.set(ax + dx, yy, tz - 1, yy == top + 1 ? CapitalCastle.slab(false) : yy == top || a == 4 && yy == ty + 9 ? gilt : a >= 4 ? trim : yy == ty + 12 ? gilt : pale());
+                w.set(ax + dx, yy, tz - 1, yy == top + 1 ? CapitalCastle.slab(false) : yy == top || a == 5 && yy == ty + 11 ? gilt : a >= 5 ? trim : yy == ty + 15 ? gilt : pale());
         }
-        w.set(ax, ty + 15, tz - 1, Blocks.GOLD_BLOCK.defaultBlockState());
-        w.set(ax, ty + 16, tz - 1, Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
-        for (int dx = -3; dx <= 3; dx++) { // its own plinth, two more steps up over the dais
-            for (int z = tz; z <= tz + 2; z++) {
-                w.set(ax + dx, ty, z, trim);
-                w.set(ax + dx, ty + 1, z, z == tz + 2 ? CapitalCastle.step(Direction.NORTH, false) : Math.abs(dx) == 3 ? gilt : trim);
-            }
-            w.set(ax + dx, ty, tz + 3, CapitalCastle.step(Direction.NORTH, false));
-        }
-        w.set(ax, ty + 2, tz, CapitalFurniture.of("great_throne", Direction.SOUTH, 0));
-        w.set(ax, ty + 3, tz, AIR);
-        w.set(ax, ty + 4, tz, CapitalFurniture.of("great_throne", Direction.SOUTH, 1));
+        w.set(ax, ty + 18, tz - 1, Blocks.GOLD_BLOCK.defaultBlockState());
+        w.set(ax, ty + 19, tz - 1, Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
+        for (int dx = -3; dx <= 3; dx++) for (int z = tz; z <= th + 1; z++) for (int yy = ty; yy <= ty + 11; yy++) w.set(ax + dx, yy, z, AIR);
+        String[] tier = {"great_throne", "great_throne_mid", "great_throne_top"}; // its models hang from anchors three apart; it looks south, so its west part stands east
+        for (int t = 0; t < 3; t++)
+            for (int part = 0; part < 3; part++)
+                w.set(ax + (part == 0 ? 0 : part == 1 ? 3 : -3), ty + 1 + t * 3, th, CapitalFurniture.of(tier[t], Direction.SOUTH, part));
+        w.set(ax, ty + 10, th, CapitalFurniture.of("great_throne_top", Direction.SOUTH, 3));
         for (int side = -1; side <= 1; side += 2) {
-            w.set(ax + side * 3, ty + 2, tz, CapitalFurniture.of("candelabra", Direction.NORTH, 0));
+            w.set(ax + side * 5, ty, th + 1, CapitalFurniture.of("candelabra", Direction.NORTH, 0));
+            w.set(ax + side * 6, ty, th + 2, CapitalFurniture.of("armour", Direction.SOUTH, 0)); // a harness on guard each side
             for (int i = 0; i <= 1; i++) w.set(ax + side * 7, ty + i, tz, CapitalFurniture.of("banner_stand", Direction.SOUTH, i));
-            w.set(ax + side * 3, ty + 9, tz, CapitalFurniture.of("tapestry", Direction.SOUTH, side < 0 ? 0 : 2));
-            w.set(ax + side * 4, ty, tz + 1, CapitalFurniture.of("armour", Direction.SOUTH, 0)); // a harness on guard each side
             for (int z = -460; z >= -514; z -= 8) { // light and seats up on the galleries
                 int wall = side < 0 ? x0 : x1;
                 w.setIf(wall - side * 2, y + 13, z - 4, CapitalFurniture.of("candelabra", Direction.NORTH, 0), STAND);
@@ -1101,7 +1097,7 @@ final class CapitalCastleRooms {
             w.setIf(ax + side * 9, y + 38, zn, CapitalCastle.banner(Direction.SOUTH, true), INTO_AIR); // the great banners beside the window
             w.setIf(ax + side * 16, y + 30, zn, CapitalCastle.banner(Direction.SOUTH, true), INTO_AIR);
         }
-        for (int z = zs; z >= zn; z--) // the carpet: blue edged in gold, up the tiers to the throne
+        for (int z = zs; z > th + 1; z--) // the carpet: blue edged in gold, up the tiers to the throne's own steps
             for (int dx = -3; dx <= 3; dx++) w.setIf(ax + dx, y + 1 + (z <= -522 ? 3 : z <= -519 ? 2 : z <= -516 ? 1 : 0), z, CapitalFurniture.of("rug", dx < 0 ? Direction.WEST : Direction.EAST, Math.abs(dx) == 3 ? 1 : 0), STAND);
     }
 
@@ -1124,18 +1120,22 @@ final class CapitalCastleRooms {
                 new String[] {"kitchen", "stairs", "banquet", "guard"}, new String[] {"library", "stairs", "council", "solar"},
                 new String[] {"royal", "stairs", "solar", "chamber"}, new String[] {"chamber", "stairs", "chamber", "treasury"},
                 new String[] {"dormitory", "stairs", "store", "dormitory"});
-        cellar = new String[] {"landing", "store", "crypt", "winecellar"};
+        cellar = new String[] {"landing", "store", "armoury", "winecellar"};
         fit(-302, -504, -162, -452, f, KEEP, true, 7, -209, -164, 2, 0, true,
                 new String[] {"stairs", "store", "guard", "banquet"}, new String[] {"stairs", "armoury", "library", "council"},
                 new String[] {"stairs", "chamber", "royal", "solar"}, new String[] {"stairs", "chamber", "chamber", "chamber"},
                 new String[] {"stairs", "dormitory", "dormitory", "store"});
+        cellar = new String[] {"store", "landing", "armoury", "store"};
         fit(-334, -470, -303, -388, f, WING, false, 7, -468, -390, 1, 1, true,
                 new String[] {"library", "stairs", "library", "solar"}, new String[] {"chamber", "stairs", "chamber", "chamber"},
                 new String[] {"chamber", "stairs", "solar", "chamber"}, new String[] {"dormitory", "stairs", "store", "dormitory"});
+        cellar = new String[] {"store", "landing", "dungeon", "winecellar"};
         fit(-161, -470, -130, -388, f, WING, false, 7, -468, -390, 1, 1, true,
                 new String[] {"armoury", "stairs", "guard", "banquet"}, new String[] {"chamber", "stairs", "armoury", "chamber"},
                 new String[] {"dormitory", "stairs", "chamber", "chamber"}, new String[] {"store", "stairs", "dormitory", "dormitory"});
+        cellar = new String[] {"crypt"}; // the kings lie under the chapel
         fit(-302, -396, -262, -378, f, new int[] {18}, true, 6, -300, -264, 1, -1, true, new String[] {"chapel"});
+        cellar = new String[] {"winecellar"};
         fit(-202, -396, -162, -378, f, new int[] {18}, true, 6, -200, -164, 1, -1, true, new String[] {"mess"});
         for (int x = -194; x <= -170; x += 12) chandelier(x, f + 18, -387, 7);
     }
