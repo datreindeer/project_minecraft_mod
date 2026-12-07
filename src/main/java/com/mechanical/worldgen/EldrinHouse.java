@@ -261,11 +261,13 @@ public final class EldrinHouse {
 
     /**
      * /structure eldrin: for worlds made before it, builds the house where a new world would have had it, passing over ground
-     * players have used. /structure eldrin x z: builds it there, also if it already stands elsewhere.
+     * players have used. /structure eldrin update: rebuilds the house where it stands. /structure eldrin x z: builds it there, also
+     * if it already stands elsewhere.
      */
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         return Commands.literal("eldrin")
                 .executes(ctx -> run(ctx.getSource(), null))
+                .then(Commands.literal("update").executes(ctx -> run(ctx.getSource(), centre(ctx.getSource().getLevel()))))
                 .then(Commands.argument("x", IntegerArgumentType.integer(-29999000, 29999000))
                         .then(Commands.argument("z", IntegerArgumentType.integer(-29999000, 29999000))
                                 .executes(ctx -> run(ctx.getSource(), new BlockPos(IntegerArgumentType.getInteger(ctx, "x"), 0, IntegerArgumentType.getInteger(ctx, "z"))))));
@@ -279,7 +281,7 @@ public final class EldrinHouse {
         }
         BlockPos old = data(level).centre;
         if (at == null && old != null) {
-            source.sendFailure(Component.literal("Eldrin's house already stands at " + old.getX() + " " + old.getY() + " " + old.getZ()));
+            source.sendFailure(Component.literal("Eldrin's house already stands at " + old.getX() + " " + old.getY() + " " + old.getZ() + " (/structure eldrin update rebuilds it)"));
             return 0;
         }
         BlockPos monument = SpawnMonument.centre(level);
