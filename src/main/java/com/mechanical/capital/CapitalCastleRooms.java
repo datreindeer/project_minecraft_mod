@@ -48,8 +48,13 @@ final class CapitalCastleRooms {
 
     // ------------------------------------------------------------------------------------------------ blocks
 
+    /** Whether the Magic Guild is being fitted out: its own pale stone, wall fields, floor and silver, not the castle's. */
+    private static boolean arcane() {
+        return CapitalCastle.LOOK.get() == CapitalCastle.Looks.ARCANE;
+    }
+
     private static BlockState pale() {
-        return CapitalBlocks.NOBLE_ASHLAR.get().defaultBlockState();
+        return (arcane() ? CapitalBlocks.ARCANE_ASHLAR : CapitalBlocks.NOBLE_ASHLAR).get().defaultBlockState();
     }
 
     private static BlockState dressed() {
@@ -85,11 +90,11 @@ final class CapitalCastleRooms {
     }
 
     private static BlockState panel() {
-        return CapitalFurniture.of("panelling", Direction.NORTH, 0);
+        return CapitalFurniture.of(arcane() ? "arcane_wall_field" : "panelling", Direction.NORTH, 0);
     }
 
     private static BlockState planks() {
-        return Blocks.DARK_OAK_PLANKS.defaultBlockState();
+        return arcane() ? CapitalBlocks.ARCANE_SILVERED.get().defaultBlockState() : Blocks.DARK_OAK_PLANKS.defaultBlockState();
     }
 
     private static long hash(int a, int b, int c) {
@@ -656,6 +661,8 @@ final class CapitalCastleRooms {
                 item(q[0], q[1], "arcane_banner_stand:2", into(side), 0);
             }
             hang(far, 4, 3, "arcane_star_chart", 4);
+            for (int side = 2; side <= 3; side++) // the guild's moon and star on each end wall, over the banners' heads
+                for (int k = 0; k <= 1; k++) hung(side, span(side) / 2, 4 + k, "arcane_tapestry", k);
             hang(2, 4, 3, "arcane_sconce", 1);
             hang(3, 4, 3, "arcane_sconce", 1);
         }
@@ -1166,7 +1173,7 @@ final class CapitalCastleRooms {
                 for (int b = b0 + 3, j = 0; b <= b1 - 2; b += 6, j++) {
                     if (i % 2 != j % 2) continue;
                     boolean great = h >= 8 && (i + j) % 4 == 0 && a - a0 >= 3 && a1 - a >= 3;
-                    w.setIf(x(a, b), y + dy, z(a, b), pc(great ? "chandelier" : "lantern", Direction.NORTH, 0), HANG);
+                    w.setIf(x(a, b), y + dy, z(a, b), pc(great ? arcane() ? "arcane_chandelier" : "chandelier" : "lantern", Direction.NORTH, 0), HANG);
                 }
         }
     }
@@ -1224,7 +1231,7 @@ final class CapitalCastleRooms {
             String[] t = themes[Math.min(s, themes.length - 1)];
             int n = t.length / rows;
             Room all = new Room(aLo, aHi, b0, b1, y, h, alongX, 0);
-            if (s > 0) for (int a = aLo; a <= aHi; a++) for (int b = b0; b <= b1; b++) all.put(a, 0, b, CapitalFurniture.of("parquet", Direction.NORTH, 0)); // the upper floors
+            if (s > 0 || arcane()) for (int a = aLo; a <= aHi; a++) for (int b = b0; b <= b1; b++) all.put(a, 0, b, CapitalFurniture.of(arcane() ? "arcane_floor" : "parquet", Direction.NORTH, 0)); // the upper floors; in the guild its own floor throughout
             if (digging) // a cellar's walls and the vault's piers, in the castle's dark stone
                 for (int a = aLo - 1; a <= aHi + 1; a++)
                     for (int b = b0 - 1; b <= b1 + 1; b++)

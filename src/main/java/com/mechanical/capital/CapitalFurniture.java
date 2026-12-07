@@ -60,7 +60,10 @@ public final class CapitalFurniture {
             Map.entry("castle_arcane_tome_stand", new Glow(0xFFCE82, 1.2, 5, false, -1)), Map.entry("castle_arcane_floating_books", new Glow(0xD696F0, 0.9, 4, true, -1)),
             Map.entry("castle_arcane_geode", new Glow(0xC078FF, 0.6, 8, false, -1)), Map.entry("castle_arcane_mirror", new Glow(0x82E6D7, 0.5, 8, false, -1)),
             Map.entry("castle_arcane_lamp", new Glow(0xC082FF, 0.5, 6, false, 2)), Map.entry("castle_arcane_sconce", new Glow(0xC082FF, 0.5, 9, false, -1)),
-            Map.entry("castle_arcane_stone_circle", new Glow(0xAA82FF, 0.5, 8, false, -1)), Map.entry("castle_arcane_ice_sculpture", new Glow(0xA0DCFF, 0.5, 10, false, -1)));
+            Map.entry("castle_arcane_stone_circle", new Glow(0xAA82FF, 0.5, 8, false, -1)), Map.entry("castle_arcane_ice_sculpture", new Glow(0xA0DCFF, 0.5, 10, false, -1)),
+            Map.entry("castle_arcane_book_arch_veil", new Glow(0xFFE2A0, 0.3, 3, false, -1)), Map.entry("castle_arcane_teleport_plinth", new Glow(0xB08CFF, 0.4, 2, true, -1)),
+            Map.entry("castle_arcane_standing_stone", new Glow(0xB9A0FF, 0.5, 14, false, -1)), Map.entry("castle_arcane_rite_table", new Glow(0xD2B4FF, 1.1, 10, false, -1)),
+            Map.entry("castle_arcane_chandelier", new Glow(0xC89BFF, 0.3, 12, false, -1)), Map.entry("castle_arcane_moon_dial", new Glow(0xDCE6FF, 1.0, 12, false, -1)));
 
     public static final class Piece extends CapitalBlocks.Facing {
         private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);

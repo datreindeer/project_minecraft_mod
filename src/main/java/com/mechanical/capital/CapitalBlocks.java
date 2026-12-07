@@ -177,6 +177,36 @@ public final class CapitalBlocks {
     public static final DeferredBlock<CrystalBlock> ARCANE_CRYSTAL = block("arcane_crystal", CrystalBlock::new,
             () -> Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F).sound(SoundType.GLASS).lightLevel(s -> 15));
 
+    /** The bark of the trees on the Magic Guild's hill: pale silver with veins of violet light, the same on every face (trunk and limb alike). */
+    public static final DeferredBlock<Block> MOONWOOD = block("moonwood", Block::new,
+            () -> Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).sound(SoundType.CHERRY_WOOD).ignitedByLava().lightLevel(s -> 3));
+
+    /** Those trees' leaves: violet, faintly alight, and letting fall motes of light now and then (the blossoming ones more, and brighter). */
+    public static class MoonLeaves extends Block {
+        private final int rarity, rgb;
+
+        public MoonLeaves(Properties p, int rarity, int rgb) {
+            super(p);
+            this.rarity = rarity;
+            this.rgb = rgb;
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (random.nextInt(rarity) != 0 || !level.getBlockState(pos.below()).isAir()) return;
+            level.addParticle(com.mechanical.people.StoneWatchers.mote(rgb), pos.getX() + random.nextDouble(), pos.getY() - 0.05, pos.getZ() + random.nextDouble(),
+                    (random.nextDouble() - 0.5) * 0.02, -0.02 - random.nextDouble() * 0.03, (random.nextDouble() - 0.5) * 0.02);
+        }
+    }
+
+    private static Supplier<Properties> moonLeaves(int light) {
+        return () -> Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.2F).sound(SoundType.CHERRY_LEAVES).noOcclusion().ignitedByLava()
+                .isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false).lightLevel(s -> light);
+    }
+
+    public static final DeferredBlock<MoonLeaves> MOONLEAF = block("moonleaf", p -> new MoonLeaves(p, 40, 0xC89BFF), moonLeaves(5));
+    public static final DeferredBlock<MoonLeaves> MOONLEAF_BLOOM = block("moonleaf_bloom", p -> new MoonLeaves(p, 10, 0xFFE9B4), moonLeaves(11));
+
     // ---------------------------------------------------------------- the houses (draw_capital_houses.py, gen_capital_houses.py)
 
     private static Supplier<Properties> wood(MapColor c) {

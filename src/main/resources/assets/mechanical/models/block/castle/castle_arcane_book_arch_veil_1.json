@@ -1,0 +1,481 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "arc_orb": "mechanical:block/castle/arc_orb",
+  "arc_paper": "mechanical:block/castle/arc_paper",
+  "arc_veil": "mechanical:block/castle/arc_veil",
+  "particle": "mechanical:block/castle/arc_orb"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    12.05
+   ],
+   "faces": {
+    "north": {
+     "texture": "#arc_veil",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#arc_veil",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "shade": false
+  },
+  {
+   "from": [
+    7.8,
+    3.0,
+    10.5
+   ],
+   "to": [
+    10.2,
+    3.08,
+    13.7
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_paper",
+     "uv": [
+      7.8,
+      10.5,
+      10.2,
+      13.7
+     ]
+    },
+    "up": {
+     "texture": "#arc_paper",
+     "uv": [
+      7.8,
+      10.5,
+      10.2,
+      13.7
+     ]
+    },
+    "north": {
+     "texture": "#arc_paper",
+     "uv": [
+      7.8,
+      12.92,
+      10.2,
+      13
+     ]
+    },
+    "south": {
+     "texture": "#arc_paper",
+     "uv": [
+      7.8,
+      12.92,
+      10.2,
+      13
+     ]
+    },
+    "west": {
+     "texture": "#arc_paper",
+     "uv": [
+      10.5,
+      12.92,
+      13.7,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#arc_paper",
+     "uv": [
+      10.5,
+      12.92,
+      13.7,
+      13
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     9.0,
+     3.0,
+     12.1
+    ],
+    "axis": "y",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    1.75,
+    5.5,
+    12.35
+   ],
+   "to": [
+    2.25,
+    6.0,
+    12.85
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_orb",
+     "uv": [
+      1.75,
+      12.35,
+      2.25,
+      12.85
+     ]
+    },
+    "up": {
+     "texture": "#arc_orb",
+     "uv": [
+      1.75,
+      12.35,
+      2.25,
+      12.85
+     ]
+    },
+    "north": {
+     "texture": "#arc_orb",
+     "uv": [
+      1.75,
+      10.0,
+      2.25,
+      10.5
+     ]
+    },
+    "south": {
+     "texture": "#arc_orb",
+     "uv": [
+      1.75,
+      10.0,
+      2.25,
+      10.5
+     ]
+    },
+    "west": {
+     "texture": "#arc_orb",
+     "uv": [
+      12.35,
+      10.0,
+      12.85,
+      10.5
+     ]
+    },
+    "east": {
+     "texture": "#arc_orb",
+     "uv": [
+      12.35,
+      10.0,
+      12.85,
+      10.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.8,
+    11.0,
+    12.2
+   ],
+   "to": [
+    5.2,
+    11.08,
+    15.399999999999999
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_paper",
+     "uv": [
+      2.8,
+      12.2,
+      5.2,
+      15.4
+     ]
+    },
+    "up": {
+     "texture": "#arc_paper",
+     "uv": [
+      2.8,
+      12.2,
+      5.2,
+      15.4
+     ]
+    },
+    "north": {
+     "texture": "#arc_paper",
+     "uv": [
+      2.8,
+      4.92,
+      5.2,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#arc_paper",
+     "uv": [
+      2.8,
+      4.92,
+      5.2,
+      5
+     ]
+    },
+    "west": {
+     "texture": "#arc_paper",
+     "uv": [
+      12.2,
+      4.92,
+      15.4,
+      5
+     ]
+    },
+    "east": {
+     "texture": "#arc_paper",
+     "uv": [
+      12.2,
+      4.92,
+      15.4,
+      5
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     4.0,
+     11.0,
+     13.799999999999999
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    10.75,
+    13.5,
+    11.35
+   ],
+   "to": [
+    11.25,
+    14.0,
+    11.85
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_orb",
+     "uv": [
+      10.75,
+      11.35,
+      11.25,
+      11.85
+     ]
+    },
+    "up": {
+     "texture": "#arc_orb",
+     "uv": [
+      10.75,
+      11.35,
+      11.25,
+      11.85
+     ]
+    },
+    "north": {
+     "texture": "#arc_orb",
+     "uv": [
+      10.75,
+      2.0,
+      11.25,
+      2.5
+     ]
+    },
+    "south": {
+     "texture": "#arc_orb",
+     "uv": [
+      10.75,
+      2.0,
+      11.25,
+      2.5
+     ]
+    },
+    "west": {
+     "texture": "#arc_orb",
+     "uv": [
+      11.35,
+      2.0,
+      11.85,
+      2.5
+     ]
+    },
+    "east": {
+     "texture": "#arc_orb",
+     "uv": [
+      11.35,
+      2.0,
+      11.85,
+      2.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.8,
+    14.0,
+    10.9
+   ],
+   "to": [
+    13.2,
+    14.08,
+    14.100000000000001
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_paper",
+     "uv": [
+      10.8,
+      10.9,
+      13.2,
+      14.1
+     ]
+    },
+    "up": {
+     "texture": "#arc_paper",
+     "uv": [
+      10.8,
+      10.9,
+      13.2,
+      14.1
+     ]
+    },
+    "north": {
+     "texture": "#arc_paper",
+     "uv": [
+      10.8,
+      1.92,
+      13.2,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#arc_paper",
+     "uv": [
+      10.8,
+      1.92,
+      13.2,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#arc_paper",
+     "uv": [
+      10.9,
+      1.92,
+      14.1,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#arc_paper",
+     "uv": [
+      10.9,
+      1.92,
+      14.1,
+      2
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     12.0,
+     14.0,
+     12.5
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    4.75,
+    16.5,
+    10.35
+   ],
+   "to": [
+    5.25,
+    17.0,
+    10.85
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arc_orb",
+     "uv": [
+      4.75,
+      10.35,
+      5.25,
+      10.85
+     ]
+    },
+    "up": {
+     "texture": "#arc_orb",
+     "uv": [
+      4.75,
+      10.35,
+      5.25,
+      10.85
+     ]
+    },
+    "north": {
+     "texture": "#arc_orb",
+     "uv": [
+      4.75,
+      15.0,
+      5.25,
+      15.5
+     ]
+    },
+    "south": {
+     "texture": "#arc_orb",
+     "uv": [
+      4.75,
+      15.0,
+      5.25,
+      15.5
+     ]
+    },
+    "west": {
+     "texture": "#arc_orb",
+     "uv": [
+      10.35,
+      15.0,
+      10.85,
+      15.5
+     ]
+    },
+    "east": {
+     "texture": "#arc_orb",
+     "uv": [
+      10.35,
+      15.0,
+      10.85,
+      15.5
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -184,7 +184,7 @@ final class CapitalRelief {
     /**
      * How high the Magic Guild's hill stands at (x, z), in plan levels (INF off it): the guild's level on a shelf round
      * its walls 3 to 16 blocks broad, then a fall 30 to 46 long to the town's level, rounded at both ends, with a spur
-     * east under the street to the gate and a slow wobble on the fall. So its outline is no circle and no two sides fall alike.
+     * east under the street to the gate, a level terrace west to the city wall (the gardens) and a slow wobble on the fall. So its outline is no circle and no two sides fall alike.
      */
     static float hillAt(int x, int z) {
         double dx = Math.abs(x - CapitalMageGuild.CX), dz = Math.abs(z - CapitalMageGuild.CZ);
@@ -192,6 +192,9 @@ final class CapitalRelief {
         double e = Math.min(Math.hypot(Math.max(dx - 52, 0), Math.max(dz - 52, 0)), Math.hypot(dx - CapitalMageGuild.T, dz - CapitalMageGuild.T) - 11);
         double off = (z - CapitalMageGuild.CZ - 12) / 13.0;
         if (x > CapitalMageGuild.CX) e -= 22 * Math.exp(-off * off / 2);
+        double west = Math.clamp((CapitalMageGuild.CX - 30 - x) / 30.0, 0, 1); // west the hill runs level into the city wall: the guild's gardens
+        double span = Math.clamp((82 - dz) / 24.0, 0, 1); // as long as the guild is, no further
+        e -= 60 * west * west * (3 - 2 * west) * span * span * (3 - 2 * span);
         double shelf = 3 + 13 * noise(x / 37.0 + 3.3, z / 37.0 + 8.1), width = 30 + 16 * noise(x / 53.0 - 9.2, z / 53.0 + 1.7);
         double u = (e - shelf) / width;
         if (u >= 1) return INF;

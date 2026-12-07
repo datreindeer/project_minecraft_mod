@@ -33,6 +33,8 @@
     "mechanical:reed_thatch",
     "mechanical:reed_thatch_slab",
     "mechanical:reed_thatch_stairs",
-    "mechanical:reed_thatch_roof"
+    "mechanical:reed_thatch_roof",
+    "mechanical:moonleaf",
+    "mechanical:moonleaf_bloom"
   ]
 }

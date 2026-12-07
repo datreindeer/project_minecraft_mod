@@ -65,6 +65,7 @@ NAMES = {
     "arcane_dressed_stairs": "Arcane Dressed Stone Stairs", "arcane_dressed_wall": "Arcane Dressed Stone Wall", "arcane_silvered": "Silvered Arcane Stone",
     "arcane_leaded_pane": "Arcane Leaded Glass Pane", "arcane_tile": "Arcane Roof Tiles", "arcane_tile_slab": "Arcane Roof Tile Slab",
     "arcane_tile_stairs": "Arcane Roof Tile Stairs", "arcane_crystal": "Arcane Crystal",
+    "moonwood": "Moonwood", "moonleaf": "Moonleaf", "moonleaf_bloom": "Moonleaf Blossom",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
     "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
 }
@@ -489,6 +490,11 @@ def shapes():
         plain("royal_gilded", "royal_gilded", "royal_dressed")
         plain("arcane_silvered", "arcane_silvered", "arcane_dressed")
         plain("arcane_crystal", "arcane_crystal", "arcane_crystal")
+        plain("moonwood", "moonwood", "moonwood")
+        for leaf in ("moonleaf", "moonleaf_bloom"):  # the guild's trees: leaves seen through, like any tree's
+            write(A / f"models/block/capital/{leaf}.json", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout_mipped", "textures": {"all": T + leaf}})
+            write(A / f"blockstates/{leaf}.json", {"variants": {"": {"model": S + f"block/capital/{leaf}"}}})
+            item(leaf, f"capital/{leaf}")
         state = jar.read("assets/minecraft/blockstates/glass_pane.json").decode()
         for fam, edge in (("royal", "gold_block"), ("arcane", "iron_block")):  # the pane's edge: its cames' metal
             for ref in sorted(set(re.findall(r'"minecraft:block/(glass_pane_[a-z_]+)"', state))):
@@ -530,8 +536,10 @@ def data():
         if new:
             old["values"] += new
             write(file, old)
-    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch")])
-    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch"])
+    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch") and not b.startswith("moon")])
+    tag("minecraft/tags/block/leaves.json", [S + "moonleaf", S + "moonleaf_bloom"])
+    tag("minecraft/tags/block/mineable/hoe.json", [S + "moonleaf", S + "moonleaf_bloom"])
+    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood"])
     tag("minecraft/tags/block/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/item/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/block/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
