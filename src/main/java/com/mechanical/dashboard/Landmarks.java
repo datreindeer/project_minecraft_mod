@@ -113,14 +113,17 @@ public final class Landmarks extends SavedData {
             for (Mark m; (m = FOUND.poll()) != null;) add(level, m.kind, m.x, m.z);
             // shortcut: 64 chunks a tick; partner() is cached lookups, the column scan runs only in a pair's own chunks
             ChunkPos p;
-            for (int i = 0; i < 64 && (p = CHECK.poll()) != null; i++) {
+            // a chunk waits in the queue until its stones are worked out in the background (Waystones.ready)
+            for (int i = 0; i < 64 && (p = CHECK.peek()) != null && Waystones.ready(level, p.getMiddleBlockX(), p.getMiddleBlockZ(), Waystones.REACH); i++) {
+                CHECK.poll();
                 if (Waystones.partner(level, p.x(), p.z()) == null) continue;
                 // the stone stands in the chunk's middle column; a chunk already gone again (pregeneration) is taken on trust
                 if (level.hasChunk(p.x(), p.z()) && Waystones.findStone(level, p.getMiddleBlockX(), p.getMiddleBlockZ()) == null) continue;
                 add(level, "waystone", p.getMiddleBlockX(), p.getMiddleBlockZ());
             }
             // a corrupt stone: marked when the chunk it stands in loads, like the rest (the map shows it once the place is explored)
-            for (int i = 0; i < 64 && (p = CORRUPT.poll()) != null; i++) {
+            for (int i = 0; i < 64 && (p = CORRUPT.peek()) != null && Waystones.ready(level, p.getMiddleBlockX(), p.getMiddleBlockZ(), 0); i++) {
+                CORRUPT.poll();
                 for (BlockPos s : CorruptWaystones.all(level, p.getMiddleBlockX(), p.getMiddleBlockZ(), 0))
                     if (s.getX() >> 4 == p.x() && s.getZ() >> 4 == p.z()) add(level, "corrupt_waystone", s.getX(), s.getZ());
             }

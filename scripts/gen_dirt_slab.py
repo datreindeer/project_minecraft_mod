@@ -253,6 +253,23 @@ w(D / "mechanical/worldgen/placed_feature/smooth_ground.json", {"feature": M + "
 w(D / "mechanical/neoforge/biome_modifier/smooth_ground.json", {"type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",
                                                                   "features": M + "smooth_ground", "step": "top_layer_modification"})
 
+# Corrupted Earth Slab and Stairs (the rot round a corrupt stone, rift.RiftStones): the block's three looks (gen_rift_end.py)
+ce = "corrupted_earth"
+for i in range(3):
+    slab_models(f"{ce}_slab_{i}", cube(M + f"block/{ce}_{i}"))
+w(A / f"blockstates/{ce}_slab.json", {"variants": {f"type={t}": [{"model": M + f"block/{m.format(i)}"} for i in range(3)] for t, m in
+                                                  (("bottom", ce + "_slab_{}"), ("top", ce + "_slab_{}_top"), ("double", ce + "_{}"))}})
+w(A / f"items/{ce}_slab.json", {"model": {"type": "minecraft:model", "model": M + f"block/{ce}_slab_0"}})
+stair_models(f"{ce}_stairs", cube(M + f"block/{ce}_0"))
+w(A / f"blockstates/{ce}_stairs.json", {"variants": stair_variants(f"{ce}_stairs")})
+w(A / f"items/{ce}_stairs.json", {"model": {"type": "minecraft:model", "model": M + f"block/{ce}_stairs"}})
+recipe(f"{ce}_slab", ["###"], M + ce, 6)
+recipe(f"{ce}_stairs", ["#  ", "## ", "###"], M + ce, 4)
+w(D / f"mechanical/loot_table/blocks/{ce}_slab.json", slab_loot(f"{ce}_slab", f"{ce}_slab"))
+w(D / f"mechanical/loot_table/blocks/{ce}_stairs.json", self_loot(f"{ce}_stairs", f"{ce}_stairs"))
+new_slabs.append(ce + "_slab")
+new_stairs.append(ce + "_stairs")
+
 slabs = [M + b for b in ("dirt_slab", "grass_slab", "dirt_path_slab")] + [M + b for b in new_slabs]
 stairs = [M + b for b in new_stairs]
 tag_add("minecraft/tags/block/mineable/shovel.json", slabs + stairs)

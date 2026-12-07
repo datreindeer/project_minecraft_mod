@@ -501,6 +501,8 @@
     "mechanical:corrupt_tile",
     "mechanical:corrupt_waystone",
     "mechanical:corrupted_earth",
+    "mechanical:corrupted_earth_slab",
+    "mechanical:corrupted_earth_stairs",
     "mechanical:corrupted_stone",
     "mechanical:counting_table",
     "mechanical:cracked_alabaster_bricks",

@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "mechanical:block/corrupted_earth_slab_0"
+      },
+      {
+        "model": "mechanical:block/corrupted_earth_slab_1"
+      },
+      {
+        "model": "mechanical:block/corrupted_earth_slab_2"
+      }
+    ],
+    "type=top": [
+      {
+        "model": "mechanical:block/corrupted_earth_slab_0_top"
+      },
+      {
+        "model": "mechanical:block/corrupted_earth_slab_1_top"
+      },
+      {
+        "model": "mechanical:block/corrupted_earth_slab_2_top"
+      }
+    ],
+    "type=double": [
+      {
+        "model": "mechanical:block/corrupted_earth_0"
+      },
+      {
+        "model": "mechanical:block/corrupted_earth_1"
+      },
+      {
+        "model": "mechanical:block/corrupted_earth_2"
+      }
+    ]
+  }
+}

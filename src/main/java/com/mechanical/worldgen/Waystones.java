@@ -94,7 +94,7 @@ public final class Waystones {
     public static final int REGION = 4096, MIN = 1000, MAX = 10000;
     static final int REGION_CHUNKS = REGION / 16, TRIES = 12, COOLDOWN_TICKS = 100;
     /** Regions round a chunk that can hold an end in it: the partner is at most MAX away from an anchor anywhere in its region. */
-    static final int REACH = MAX / REGION + 1;
+    public static final int REACH = MAX / REGION + 1;
 
     public enum Look implements StringRepresentable {
         MOSSY(0x7CFFB0, Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_STONE_BRICK_SLAB, Blocks.MOSSY_COBBLESTONE),
@@ -410,7 +410,8 @@ public final class Waystones {
     public static void tendAround(ServerLevel level, BlockPos at) {
         if (level.dimension() != Level.OVERWORLD) return;
         int cx = at.getX() >> 4, cz = at.getZ() >> 4;
-        for (int x = cx - 3; x <= cx + 3; x++)
+        // one region more than a partner needs: the chunks round the player may lie in the next one
+        if (ready(level, at.getX(), at.getZ(), REACH + 1)) for (int x = cx - 3; x <= cx + 3; x++)
             for (int z = cz - 3; z <= cz + 3; z++)
                 if (level.hasChunk(x, z) && partner(level, x, z) != null) tendColumn(level, x * 16 + 8, z * 16 + 8);
         for (long key : List.copyOf(Links.get(level).ends.keySet())) {

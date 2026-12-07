@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "top": "mechanical:block/corrupted_earth_1",
+    "side": "mechanical:block/corrupted_earth_1",
+    "bottom": "mechanical:block/corrupted_earth_1",
+    "particle": "mechanical:block/corrupted_earth_1"
+  }
+}

@@ -141,6 +141,7 @@
     "mechanical:royal_dressed_slab",
     "mechanical:arcane_dressed_slab",
     "mechanical:arcane_tile_slab",
-    "mechanical:capital_roof_tiles_green_slab"
+    "mechanical:capital_roof_tiles_green_slab",
+    "mechanical:corrupted_earth_slab"
   ]
 }

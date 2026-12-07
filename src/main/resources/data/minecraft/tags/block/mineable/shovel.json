@@ -54,6 +54,8 @@
     "mechanical:trodden_mud_slab",
     "mechanical:scorched_sand",
     "mechanical:scorched_red_sand",
-    "mechanical:scorched_gravel"
+    "mechanical:scorched_gravel",
+    "mechanical:corrupted_earth_slab",
+    "mechanical:corrupted_earth_stairs"
   ]
 }
