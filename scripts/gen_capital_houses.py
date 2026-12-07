@@ -26,7 +26,7 @@ TINTS = {"": "", "_ochre": "Ochre ", "_rose": "Rose ", "_sage": "Sage "}
 NAMES = {f"capital_timber_frame{t}": f"{n}Timber Frame" for t, n in TINTS.items()}
 NAMES |= {"capital_beam": "Capital Beam", "capital_chimney_pot": "Chimney Pot",
          "capital_casement": "Leaded Casement", "capital_casement_lit": "Lit Leaded Casement"}
-COLOURS = {"red": "Red", "umber": "Umber"}
+COLOURS = {"red": "Red", "umber": "Umber", "green": "Green"}
 for c, n in COLOURS.items():
     NAMES |= {f"capital_roof_tiles_{c}": f"{n} Roof Tiles", f"capital_roof_tiles_{c}_slab": f"{n} Roof Tile Slab",
               f"capital_roof_tiles_{c}_stairs": f"{n} Roof Tile Stairs"}

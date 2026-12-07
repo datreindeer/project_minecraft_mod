@@ -243,7 +243,8 @@ public final class CapitalBlocks {
         }
     }
 
-    public static final Tiles RED_TILES = Tiles.of("red", MapColor.TERRACOTTA_RED), UMBER_TILES = Tiles.of("umber", MapColor.TERRACOTTA_BROWN);
+    public static final Tiles RED_TILES = Tiles.of("red", MapColor.TERRACOTTA_RED), UMBER_TILES = Tiles.of("umber", MapColor.TERRACOTTA_BROWN),
+            GREEN_TILES = Tiles.of("green", MapColor.TERRACOTTA_GREEN);
 
     /**
      * One block of a timber-framed bay 4 blocks wide and 4 high: {@link #PATTERN} picks the bay's bracing (0 a V under a

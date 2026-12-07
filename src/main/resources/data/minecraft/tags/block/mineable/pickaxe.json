@@ -756,6 +756,9 @@
     "mechanical:arcane_tile",
     "mechanical:arcane_tile_slab",
     "mechanical:arcane_tile_stairs",
-    "mechanical:arcane_crystal"
+    "mechanical:arcane_crystal",
+    "mechanical:capital_roof_tiles_green",
+    "mechanical:capital_roof_tiles_green_slab",
+    "mechanical:capital_roof_tiles_green_stairs"
   ]
 }

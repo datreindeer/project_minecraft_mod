@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:block/block",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "render_type": "minecraft:cutout",
  "textures": {
   "food": "mechanical:block/castle/food",

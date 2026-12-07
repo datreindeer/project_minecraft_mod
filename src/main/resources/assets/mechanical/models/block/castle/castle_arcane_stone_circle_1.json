@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:block/block",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "render_type": "minecraft:cutout",
  "textures": {
   "arc_glyph_a_hi": "mechanical:block/castle/arc_glyph_a_hi",
@@ -302,7 +302,8 @@
      ]
     }
    },
-   "shade": false
+   "shade": false,
+   "light_emission": 15
   }
  ]
 }

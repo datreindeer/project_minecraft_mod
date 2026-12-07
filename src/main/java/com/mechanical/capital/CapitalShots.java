@@ -511,6 +511,23 @@ public final class CapitalShots {
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             return list;
         }
+        if (only.contains("archery")) { // the Archery Guild: from the air, down the lanes, the lodge's front, its hall, a workshop, the tower
+            int B = g.ground(-190, -200) - 24, G = B + 30;
+            double[][] v = {
+                    {562, B + 48, 84, 520, B, 28},
+                    {500, B + 9, 12, 524, B + 1, 40},
+                    {521, B + 2.7, 40, 525, B + 2, 14},
+                    {520, B + 6, 40, 520, B + 4, 50},
+                    {509, B + 3.6, 52, 528, B + 3, 60},
+                    {494, B + 3.4, 52, 500, B + 1.5, 59},
+                    {546, B + 3.4, 52, 540, B + 1.5, 59},
+                    {556, B + 5, 48, 551, B + 1, 56}};
+            if (only.contains("streets")) v = new double[][] {v[0], v[1]};
+            String[] names = {"archery_air", "archery_range", "archery_line", "archery_lodge", "archery_hall", "archery_bowyer", "archery_fletcher", "archery_mews"};
+            for (int i = 0; i < v.length; i++)
+                list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
+            if (!only.contains("streets")) return list;
+        }
         if (only.contains("castle")) { // the King's castle: from the parade, from the air, in its bailey, at its portal
             int T = g.ground(-190, -200), O = T + 12, I = T + 22;
             double[][] v = {
@@ -540,7 +557,7 @@ public final class CapitalShots {
                 }
             }
         }
-        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only.stream().filter(q -> !q.equals("parade") && !q.equals("life")).toList()) {
+        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only.stream().filter(q -> !q.equals("parade") && !q.equals("life") && !q.equals("archery") && !q.equals("streets")).toList()) {
             var hs = H.houses.stream().filter(h -> h.district().equals(d) && h.floors() >= 2).toList();
             if (hs.isEmpty()) continue;
             double mx0 = hs.stream().mapToDouble(h -> h.x0()).average().orElse(0), mz0 = hs.stream().mapToDouble(h -> h.z0()).average().orElse(0);

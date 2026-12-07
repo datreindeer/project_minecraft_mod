@@ -657,6 +657,8 @@ public final class CapitalRing {
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         for (CapitalCastle.Part part : CapitalMageGuild.parts()) // the Magic Guild on its hill
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
+        for (CapitalCastle.Part part : CapitalArcheryGuild.parts()) // the Archery Guild and its range
+            st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         return List.copyOf(st);
     }
 

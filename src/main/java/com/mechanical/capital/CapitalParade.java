@@ -158,10 +158,6 @@ final class CapitalParade {
 
     /** A lamp post: dark oak post on a stone foot, a lantern hung from a short arm. */
     private static void lamp(Put put, int x, int y, int z) {
-        put.at(x, y, z, s(Blocks.STONE_BRICK_WALL));
-        for (int i = 1; i <= 3; i++) put.at(x, y + i, z, s(Blocks.DARK_OAK_FENCE));
-        put.at(x, y + 4, z, s(Blocks.DARK_OAK_SLAB));
-        put.at(x, y + 3, z + 1, s(Blocks.LANTERN).setValue(BlockStateProperties.HANGING, true));
-        put.at(x, y + 4, z + 1, s(Blocks.DARK_OAK_SLAB).setValue(BlockStateProperties.SLAB_TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+        for (int i = 0; i < 4; i++) put.at(x, y + i, z, CapitalFurniture.of("street_lamp_post", net.minecraft.core.Direction.NORTH, i == 0 ? 0 : i == 3 ? 3 : 1));
     }
 }

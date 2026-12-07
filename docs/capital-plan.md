@@ -658,6 +658,22 @@ galler är delar av personens modell (ingen kollision) tills riktiga rum byggs; 
 - Resekajens landmärke (455, 278) ligger i vattnet; folket står på land runt x 476-484.
 - `/capital rebuild` tar bort och sätter ut dem igen.
 
+## Archery Guild: bygget (v0.377.0)
+Landmärke 13 (plan 512, 5) ligger mitt i en lång grön yta (x 461..562, z −62..67) som korsas snett av slänten mellan nivå +6 (nordväst) och +0 (sydost). Gillets tomt är rektangeln x 491..548, z 50..62 på nivå 0. Kod: `CapitalArcheryGuild` (delar som slottets, hakas in i `CapitalRing` efter Magic Guild).
+- **Stil:** jaktslott i korsvirke under gröna takpannor (`capital_roof_tiles_green`, ny färg i `CapitalKit.GREEN`), mörkt timmer, brons, läder och halm. Husen är stadens egen byggsats (`CapitalKit`), inte slottets hallar.
+- **Huset:** hallen i mitten (27×13, öppen upp till övervåningens fönster med bindbjälkar och hornkronor), bågmakarens verkstad väster och pilmakarens öster som lägre gavelflyglar. Gården av Trodden Earth.
+- **Banan:** skjutlinje under ett skärmtak på z 37..41 (`LINE` = 38), sex banor (x 499..539, var åttonde) norrut till tavlor vid släntens fot. Slänten går snett, så tavlorna står på 12 till cirka 30 blocks avstånd. Halmbalar och låg vall bakom varje tavla, vimpelstolpar längs banorna och ett rep mellan stolpar framför linjen.
+- **Tornet:** utkikstorn i timmer uppe på slänten (519, 1).
+- **Runt om:** falkenerarens gård öster om huset (sittpinnar, burar), jägarnas hudramar väster.
+- **Möbler:** `scripts/castle_furniture_archery.py`, 20 block `castle_archery_*` (target, clout_butt, bow_rack, arrow_barrel, quiver_stand, bowyer_bench, fletcher_bench, string_jig, falcon_perch, mews_cage, line_post, banner, trophy, pavise, hide_rack, arrow_table, lodge_bench, lodge_chandelier, lodge_lantern, straw_bale).
+- **Folk:** Guildmaster, Bowyer, Fletcher, Falconer, Hunter, sex skyttar på linjen, Instructor, tre Keepers vid tavlorna och en Instructor i tornet, satta av bygget (`CapitalCastleFolk.set`); tabellen i `CapitalArcherSpawns` används inte.
+- **Kvar:** trappa eller stig upp för slänten till tornet; övervåningarna i flyglarna nås inte; gilleshusets framsida skyms delvis av skärmtaket; AI.
+
+## Gatusetet (v0.377.0)
+`scripts/castle_furniture_street.py`, 20 block `castle_street_*`: lamp_post (fot, skaft, huvud med en eller två lyktor), wall_lantern, bench, well, pump, trough, hitching_post, signpost, notice_board, crates, barrels, sacks, planter, handcart, woodpile, stall_counter, stall_awning, bollard, cellar_hatch, gutter_barrel. `CapitalStreetLife` använder dem i stället för vanilla-block (lyktstolpe, bänk, varor, vedbod, stånd) och har fem nya slag: PUMP, TROUGH (ho med bindbom), NOTICE (anslagstavla eller vägvisare), PLANTERS, HANDCART. Paradgatans lyktor är samma stolpe med dubbelt huvud. Ännu oanvända: well, wall_lantern, bollard, cellar_hatch, gutter_barrel (tänkta för husuppgraderingen).
+
+Ljus i möbler: modeller med ljus får `ambientocclusion` och bara oskuggade delar (lågor, glödande rutor) får `light_emission` 15, så att inte hela pjäsen lyser.
+
 ## Archery Guild
 
 NPCs of the guild with its shooting range (landmark 13, plan 512, 5). Placeholders like the mages: invulnerable (only /kill), persistent, not pushed, no monster targets them, right-click opens a short `TribeDialog` (2 lines per kind, `entity.mechanical.capital_archer.<kind>.line.a/.b`). The **Guildmaster** takes no new members while the Capital is closed. No real projectiles: nothing flies.

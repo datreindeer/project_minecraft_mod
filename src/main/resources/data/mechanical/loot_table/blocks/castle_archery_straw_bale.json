@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:block",
+ "random_sequence": "mechanical:blocks/castle_archery_straw_bale",
+ "pools": [
+  {
+   "rolls": 1,
+   "condition": {
+    "type": "minecraft:survives_explosion"
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "mechanical:castle_archery_straw_bale"
+    }
+   ]
+  }
+ ]
+}

@@ -310,7 +310,10 @@ def generate(F):
             tex = {n: b["extra"].get(n, S + TEX + n) for n in names}
             tex["particle"] = tex[names[0]]
             model = f"block/castle/{bid}" + (f"_{i}" if len(b["parts"]) > 1 else "")
-            write(A / f"models/{model}.json", {"parent": "minecraft:block/block", "ambientocclusion": False, "render_type": "minecraft:cutout",
+            lit = b["light"] > 0
+            if lit:  # only what burns shines: the flames and glowing panes (drawn unshaded) at full light, the rest
+                els = [dict(e, light_emission=15) if e.get("shade") is False else e for e in els]   # shaded by what stands round it
+            write(A / f"models/{model}.json", {"parent": "minecraft:block/block", "ambientocclusion": lit, "render_type": "minecraft:cutout",
                                                 "textures": tex, "elements": els})
             models.append(S + model)
         variants = {}

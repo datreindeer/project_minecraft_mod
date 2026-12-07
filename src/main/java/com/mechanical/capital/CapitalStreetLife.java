@@ -32,7 +32,7 @@ final class CapitalStreetLife {
             STREET = PLAN.kinds.indexOf("street"), MAIN = PLAN.kinds.indexOf("main_street"), SQUARE = PLAN.kinds.indexOf("square");
 
     enum Type {
-        LAMP(1, 1), CART(3, 2), WAGON(4, 3), BARRELS(3, 1), FIREWOOD(5, 2), BENCH(4, 1), STALL(4, 3);
+        LAMP(1, 1), CART(3, 2), WAGON(4, 3), BARRELS(3, 1), FIREWOOD(5, 2), BENCH(4, 1), STALL(4, 3), PUMP(1, 1), TROUGH(4, 1), NOTICE(1, 1), PLANTERS(3, 1), HANDCART(2, 1);
 
         /** Footprint along the edge (k up to len, from -2 for shafts, arms and the woodshed's logs) and in from it. */
         final int len, depth;
@@ -118,9 +118,9 @@ final class CapitalStreetLife {
     /** What to put at an edge: stalls and carts on squares, wagons on main streets, the rest in the streets. */
     private static Type pick(int kind, long h) {
         int q = (int) Math.floorMod(h, 100);
-        if (kind == SQUARE) return q < 45 ? Type.STALL : q < 60 ? Type.CART : q < 72 ? Type.BARRELS : q < 85 ? Type.BENCH : Type.LAMP;
-        if (kind == MAIN) return q < 30 ? Type.LAMP : q < 50 ? Type.WAGON : q < 68 ? Type.CART : q < 82 ? Type.BARRELS : Type.BENCH;
-        return q < 32 ? Type.LAMP : q < 50 ? Type.CART : q < 66 ? Type.BARRELS : q < 82 ? Type.FIREWOOD : q < 92 ? Type.BENCH : Type.WAGON;
+        if (kind == SQUARE) return q < 40 ? Type.STALL : q < 50 ? Type.CART : q < 60 ? Type.BARRELS : q < 70 ? Type.BENCH : q < 80 ? Type.LAMP : q < 86 ? Type.PUMP : q < 92 ? Type.NOTICE : Type.PLANTERS;
+        if (kind == MAIN) return q < 28 ? Type.LAMP : q < 42 ? Type.WAGON : q < 54 ? Type.CART : q < 66 ? Type.BARRELS : q < 76 ? Type.BENCH : q < 84 ? Type.TROUGH : q < 90 ? Type.PLANTERS : q < 95 ? Type.NOTICE : Type.HANDCART;
+        return q < 28 ? Type.LAMP : q < 40 ? Type.CART : q < 54 ? Type.BARRELS : q < 68 ? Type.FIREWOOD : q < 77 ? Type.BENCH : q < 82 ? Type.WAGON : q < 88 ? Type.HANDCART : q < 93 ? Type.PLANTERS : q < 97 ? Type.TROUGH : Type.PUMP;
     }
 
     /** Plan cell k along the edge and d in from it. */
@@ -263,43 +263,44 @@ final class CapitalStreetLife {
             java.util.Random r = new java.util.Random(p.seed);
             Direction a = p.along(), in = p.in(), wall = p.wall;
             switch (p.type) {
-                case LAMP -> { // a stone foot, a post four high, an arm out over the street, a lantern on a chain under it
-                    at(0, 0, 0, s(Blocks.STONE_BRICK_WALL));
-                    for (int h = 1; h <= 4; h++) at(0, 0, h, s(Blocks.DARK_OAK_FENCE));
-                    at(0, 0, 5, s(Blocks.DARK_OAK_SLAB));
-                    at(0, 1, 5, s(Blocks.DARK_OAK_SLAB).setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP));
-                    at(0, 1, 4, s(Blocks.IRON_CHAIN));
-                    at(0, 1, 3, s(Blocks.LANTERN).setValue(BlockStateProperties.HANGING, true));
-                    at(0, 0, 4, board(Blocks.DARK_OAK_TRAPDOOR, in).setValue(BlockStateProperties.HALF, Half.TOP)); // the arm's brace
+                case LAMP -> { // the city's own lamp: a stone foot, an iron shaft, the lantern on top (two on a cross arm now and then)
+                    at(0, 0, 0, fx("lamp_post", 0));
+                    at(0, 0, 1, fx("lamp_post", 1));
+                    at(0, 0, 2, fx("lamp_post", 1));
+                    at(0, 0, 3, fx("lamp_post", r.nextInt(6) == 0 ? 3 : 2));
+                }
+                case PUMP -> at(0, 0, 0, fx("pump", 0));
+                case NOTICE -> {
+                    boolean sign = r.nextBoolean();
+                    at(0, 0, 0, fx(sign ? "signpost" : "notice_board", 0));
+                    at(0, 0, 1, fx(sign ? "signpost" : "notice_board", 1));
+                }
+                case TROUGH -> { // a horse trough, a rail to tie up at beside it
+                    run(0, 2, 0, "trough");
+                    run(2, 2, 0, "hitching_post");
+                }
+                case PLANTERS -> {
+                    for (int k = 0; k <= 2; k++) if (k != 1 || r.nextBoolean()) at(k, 0, 0, fx("planter", r.nextInt(4)));
+                }
+                case HANDCART -> {
+                    if (r.nextInt(3) == 0) at(0, 0, 0, fx("handcart", 0));
+                    else {
+                        at(0, 0, 0, fx("handcart", r.nextBoolean() ? 2 : 3)); // its bed towards -k... the frame's east is -k
+                        at(1, 0, 0, fx("handcart", 1));
+                    }
                 }
                 case CART, WAGON -> { // the vehicle itself (spawned by shape): only the chocks under its wheels here
                 }
-                case BARRELS -> { // goods set out by a door: barrels upright and lying, a sack of meal, a pot, a lantern on top
-                    at(0, 0, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP));
-                    at(0, 0, 1, r.nextBoolean() ? s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP) : s(Blocks.LANTERN));
-                    if (r.nextBoolean()) at(0, 0, 2, s(Blocks.LANTERN));
-                    at(1, 0, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, a));
-                    at(1, 0, 1, s(Blocks.SPRUCE_SLAB));
-                    Block[] small = {Blocks.DECORATED_POT, Blocks.DECORATED_POT, Blocks.HAY_BLOCK, Blocks.FLOWER_POT};
-                    at(2, 0, 0, s(small[r.nextInt(small.length)]));
-                    if (r.nextBoolean()) at(-1, 0, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, a.getOpposite()));
+                case BARRELS -> { // goods set out by a door: barrels, crates, sacks
+                    String[] goods = {"barrels", "crates", "sacks", "barrels", "crates"};
+                    for (int k = -1; k <= 2; k++) {
+                        if (k == -1 && r.nextBoolean()) continue;
+                        String g = goods[r.nextInt(goods.length)];
+                        at(k, 0, 0, fx(g, r.nextInt(g.equals("sacks") ? 3 : 4)));
+                    }
                 }
-                case FIREWOOD -> { // a woodshed: split firewood under a lean-to on two posts, rough logs piled beside, a chopping block
-                    String[] woods = {"oak", "spruce", "birch", "oak"};
-                    for (int k = 0; k <= 2; k++) {
-                        Block pile = com.mechanical.Mechanical.FIREWOOD_PILES.get(woods[r.nextInt(woods.length)]).get();
-                        Direction.Axis ax = in.getAxis();
-                        at(k, 0, 0, s(pile).setValue(com.mechanical.FirewoodPileBlock.AXIS, ax).setValue(com.mechanical.FirewoodPileBlock.LAYERS, 8));
-                        at(k, 0, 1, s(pile).setValue(com.mechanical.FirewoodPileBlock.AXIS, ax).setValue(com.mechanical.FirewoodPileBlock.LAYERS, 8));
-                        at(k, 0, 2, s(pile).setValue(com.mechanical.FirewoodPileBlock.AXIS, ax).setValue(com.mechanical.FirewoodPileBlock.LAYERS, 3 + r.nextInt(5)));
-                    }
-                    for (int k : new int[] {-1, 3}) for (int h = 0; h <= 2; h++) at(k, 1, h, s(Blocks.SPRUCE_FENCE));
-                    for (int k = -1; k <= 3; k++) {
-                        at(k, 0, 3, facing(Blocks.SPRUCE_STAIRS, wall));
-                        at(k, 1, 3, s(Blocks.SPRUCE_SLAB));
-                    }
-                    for (int k : new int[] {-1, 3}) at(k, 0, 1, s(Blocks.SPRUCE_LOG)); // the back posts, bedded in the wall's foot
-                    for (int k : new int[] {-1, 3}) { at(k, 0, 0, s(Blocks.SPRUCE_LOG)); at(k, 0, 2, s(Blocks.SPRUCE_LOG)); }
+                case FIREWOOD -> { // a woodshed: split firewood under a lean-to, rough logs piled beside, a chopping block
+                    run(0, 3, 0, "woodpile");
                     BlockState rough = s(com.mechanical.Mechanical.ROUGH_LOG_PILE.get()).setValue(com.mechanical.RoughLogPileBlock.AXIS, a.getAxis());
                     at(-2, 0, 0, rough.setValue(com.mechanical.RoughLogPileBlock.LOGS, 4));
                     at(-2, 1, 0, rough.setValue(com.mechanical.RoughLogPileBlock.LOGS, 2 + r.nextInt(3)));
@@ -307,44 +308,34 @@ final class CapitalStreetLife {
                     at(4, 1, 0, s(Blocks.STRIPPED_OAK_LOG)); // the chopping block
                     at(4, 0, 0, s(pileOf("birch")).setValue(com.mechanical.FirewoodPileBlock.AXIS, a.getAxis()).setValue(com.mechanical.FirewoodPileBlock.LAYERS, 1 + r.nextInt(3)));
                 }
-                case BENCH -> { // a bench against the wall, arms at its ends, a tub of flowers beside it
-                    for (int k = 0; k <= 1; k++) at(k, 0, 0, facing(Blocks.SPRUCE_STAIRS, wall));
-                    at(-1, 0, 0, board(Blocks.SPRUCE_TRAPDOOR, a));
-                    at(2, 0, 0, board(Blocks.SPRUCE_TRAPDOOR, a.getOpposite()));
-                    Block[] flowers = {Blocks.POTTED_RED_TULIP, Blocks.POTTED_ALLIUM, Blocks.POTTED_FERN, Blocks.POTTED_AZURE_BLUET, Blocks.POTTED_CORNFLOWER};
-                    at(3, 0, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP));
-                    at(3, 0, 1, s(flowers[r.nextInt(flowers.length)]));
+                case BENCH -> { // a bench against the wall, a tub of flowers beside it
+                    run(0, 2, 0, "bench");
+                    at(3, 0, 0, fx("planter", r.nextInt(4)));
                 }
-                case STALL -> { // corner posts, a counter in front with wares on it, goods behind, a striped awning stepping down to a valance
-                    DyeColor[][] stripes = {{DyeColor.RED, DyeColor.WHITE}, {DyeColor.BLUE, DyeColor.WHITE}, {DyeColor.GREEN, DyeColor.YELLOW},
-                            {DyeColor.ORANGE, DyeColor.WHITE}, {DyeColor.PURPLE, DyeColor.LIGHT_GRAY}};
-                    DyeColor[] st = stripes[r.nextInt(stripes.length)];
-                    for (int k : new int[] {0, 3}) {
-                        for (int h = 0; h <= 2; h++) at(k, 0, h, s(Blocks.SPRUCE_FENCE));
-                        for (int h = 0; h <= 1; h++) at(k, 2, h, s(Blocks.SPRUCE_FENCE));
-                    }
-                    Block[] wares = {Blocks.POTTED_RED_TULIP, Blocks.CANDLE, Blocks.FLOWER_POT, Blocks.LANTERN, Blocks.POTTED_FERN, Blocks.CAKE};
-                    for (int k = 1; k <= 2; k++) {
-                        at(k, 2, 0, s(com.mechanical.village.StorageBarrel.BLOCK.get()).setValue(BlockStateProperties.FACING, Direction.UP));
-                        at(k, 2, 1, s(wares[r.nextInt(wares.length)]));
-                    }
-                    Block[] goods = {com.mechanical.village.StorageBarrel.BLOCK.get(), Blocks.HAY_BLOCK, Blocks.PUMPKIN, Blocks.MELON, Blocks.CHEST, Blocks.DECORATED_POT};
-                    for (int k = 1; k <= 2; k++) {
-                        Block g = goods[r.nextInt(goods.length)];
-                        at(k, 0, 0, g == com.mechanical.village.StorageBarrel.BLOCK.get() ? s(g).setValue(BlockStateProperties.FACING, Direction.UP) : g == Blocks.CHEST ? facing(g, in) : s(g));
-                    }
-                    at(1, 1, 2, s(Blocks.IRON_CHAIN));
-                    at(1, 1, 1, s(Blocks.LANTERN).setValue(BlockStateProperties.HANGING, true));
+                case STALL -> { // goods against the wall, the counter with its wares before them under a striped awning
+                    String[] goods = {"barrels", "crates", "sacks"};
                     for (int k = 0; k <= 3; k++) {
-                        BlockState wool = s(Blocks.WOOL.pick(k % 2 == 0 ? st[0] : st[1]));
-                        at(k, 0, 3, wool);
-                        at(k, 1, 3, wool);
-                        at(k, 2, 2, wool);
-                        at(k, 3, 2, board(Blocks.SPRUCE_TRAPDOOR, wall)); // the valance hanging off the awning's front
+                        at(k, 1, 0, fx("stall_counter", r.nextInt(4)));
+                        String g = goods[r.nextInt(goods.length)];
+                        if (r.nextInt(3) > 0) at(k, 0, 0, fx(g, r.nextInt(g.equals("sacks") ? 3 : 4)));
                     }
-                    at(1, 1, 2, s(Blocks.IRON_CHAIN));
+                    run(0, 4, 1, 1, "stall_awning");
                 }
             }
+        }
+
+        /** A piece of the street set, its front to the street. */
+        BlockState fx(String name, int part) {
+            return CapitalFurniture.of("street_" + name, p.in(), part);
+        }
+
+        /** A jointed piece n long from k along the edge, at the wall. */
+        void run(int k, int n, int h, String name) {
+            run(k, n, 0, h, name);
+        }
+
+        void run(int k, int n, int d, int h, String name) { // facing the street, the piece's own east is -k: the first cell is its east end
+            for (int i = 0; i < n; i++) at(k + i, d, h, fx(name, n == 1 ? 0 : i == 0 ? 3 : i == n - 1 ? 1 : 2));
         }
 
         private static Block pileOf(String wood) {

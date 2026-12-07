@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:block/block",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "render_type": "minecraft:cutout",
  "textures": {
   "black_steel": "mechanical:block/castle/black_steel",
@@ -1651,7 +1651,8 @@
      ]
     }
    },
-   "shade": false
+   "shade": false,
+   "light_emission": 15
   },
   {
    "from": [

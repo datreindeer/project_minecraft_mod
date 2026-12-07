@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:block/block",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "render_type": "minecraft:cutout",
  "textures": {
   "arc_summon_1": "mechanical:block/castle/arc_summon_1",
@@ -33,7 +33,8 @@
      ]
     }
    },
-   "shade": false
+   "shade": false,
+   "light_emission": 15
   },
   {
    "from": [
@@ -279,7 +280,8 @@
       16
      ]
     }
-   }
+   },
+   "light_emission": 15
   },
   {
    "from": [
@@ -321,7 +323,8 @@
       16
      ]
     }
-   }
+   },
+   "light_emission": 15
   },
   {
    "from": [
@@ -635,7 +638,8 @@
       16
      ]
     }
-   }
+   },
+   "light_emission": 15
   },
   {
    "from": [
@@ -677,7 +681,8 @@
       16
      ]
     }
-   }
+   },
+   "light_emission": 15
   },
   {
    "from": [

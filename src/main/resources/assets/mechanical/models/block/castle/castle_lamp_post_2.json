@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:block/block",
- "ambientocclusion": false,
+ "ambientocclusion": true,
  "render_type": "minecraft:cutout",
  "textures": {
   "garden_glow": "mechanical:block/castle/garden_glow",
@@ -1690,7 +1690,8 @@
      ]
     }
    },
-   "shade": false
+   "shade": false,
+   "light_emission": 15
   },
   {
    "from": [
@@ -3237,7 +3238,8 @@
      ]
     }
    },
-   "shade": false
+   "shade": false,
+   "light_emission": 15
   },
   {
    "from": [

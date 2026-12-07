@@ -113,6 +113,7 @@
     "mechanical:noble_dressed_stairs",
     "mechanical:royal_dressed_stairs",
     "mechanical:arcane_dressed_stairs",
-    "mechanical:arcane_tile_stairs"
+    "mechanical:arcane_tile_stairs",
+    "mechanical:capital_roof_tiles_green_stairs"
   ]
 }

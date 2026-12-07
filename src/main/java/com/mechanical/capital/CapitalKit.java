@@ -44,7 +44,7 @@ final class CapitalKit {
     static final int STOREY = 4;
     /** Party bits: a neighbour against the left (-x), right (+x) or back (+z) wall. */
     static final int LEFT = 1, RIGHT = 2, BACK = 4;
-    static final int RED = 0, UMBER = 1, SLATE = 2;
+    static final int RED = 0, UMBER = 1, SLATE = 2, GREEN = 3;
 
     /**
      * w x d blocks; {@code storeys} timber storeys over a ground floor {@code ground} high (4, or 5 for a cart door), of
@@ -206,7 +206,7 @@ final class CapitalKit {
     }
 
     private CapitalBlocks.Tiles tiles(int x, int y, int z) {
-        return k.roof() == RED && !mended(x, y, z) ? CapitalBlocks.RED_TILES : CapitalBlocks.UMBER_TILES;
+        return k.roof() == GREEN ? CapitalBlocks.GREEN_TILES : k.roof() == RED && !mended(x, y, z) ? CapitalBlocks.RED_TILES : CapitalBlocks.UMBER_TILES;
     }
 
     private BlockState roofFull(int x, int y, int z) {
