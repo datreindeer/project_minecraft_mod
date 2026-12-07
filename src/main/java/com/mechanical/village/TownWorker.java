@@ -96,6 +96,8 @@ public class TownWorker extends PathfinderMob implements com.mechanical.people.T
     public TownWorker(EntityType<? extends TownWorker> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+        getNavigation().setCanOpenDoors(true); // he lives in the storehouse, behind its doors
+        getNavigation().setRequiredPathLength(Households.PATH_LENGTH);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -165,6 +167,7 @@ public class TownWorker extends PathfinderMob implements com.mechanical.people.T
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new PanicGoal(this, 0.75));
+        goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
         goalSelector.addGoal(2, new HomeGoal());
         goalSelector.addGoal(3, new DeliverGoal());
         goalSelector.addGoal(4, new WorkGoal());

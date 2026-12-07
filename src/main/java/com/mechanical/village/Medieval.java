@@ -732,6 +732,27 @@ public final class Medieval {
         put(x, y + 1, z, kind + "_door[facing=south,half=upper,hinge=left]");
     }
 
+    /**
+     * Takes down the hood over a door where the way out is a step up: villagers only plan a step, even half of one, with
+     * three blocks of room over where they stand, so under the hood they never left the house again. Run once all is drawn.
+     */
+    void openDoorsteps() {
+        var hoods = new java.util.ArrayList<BlockPos>();
+        blocks.forEach((p, s) -> {
+            if (!(s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)
+                    || s.getValue(net.minecraft.world.level.block.DoorBlock.HALF) != net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) return;
+            var out = s.getValue(net.minecraft.world.level.block.DoorBlock.FACING).getOpposite();
+            BlockState step = blocks.get(p.relative(out, 3)); // the door sits back in its frame: frame, doorstep, then the lane
+            if (step == null || !(step.getBlock() instanceof net.minecraft.world.level.block.SlabBlock
+                    || step.getBlock() instanceof net.minecraft.world.level.block.StairBlock)) return;
+            for (int side = -1; side <= 1; side++) hoods.add(p.relative(out, 2).relative(out.getClockWise(), side).above(2));
+        });
+        for (BlockPos p : hoods) {
+            BlockState s = blocks.get(p);
+            if (s != null && s.getBlock() instanceof net.minecraft.world.level.block.SlabBlock) blocks.remove(p);
+        }
+    }
+
     /** A chimney against a wall, from the ground past the roof, smoking. */
     private void chimney(int x, int z, int height) {
         for (int y = 0; y < height; y++) stone(x, y, z);

@@ -75,6 +75,7 @@ public class TownGuard extends PathfinderMob implements RangedAttackMob, Npc {
     public TownGuard(EntityType<? extends TownGuard> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+        getNavigation().setRequiredPathLength(Households.PATH_LENGTH); // his post may be across the town
     }
 
     @Override
