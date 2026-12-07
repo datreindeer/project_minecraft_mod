@@ -201,5 +201,29 @@
         "stream": true
       }
     ]
+  },
+  "voice.talk.mechanical.spawn_spirit.welcome": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.spawn_spirit.welcome",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.spawn_spirit.eldrin": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.spawn_spirit.eldrin",
+        "stream": true
+      }
+    ]
+  },
+  "voice.gui.mechanical.spawn_intro.body_1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/gui.mechanical.spawn_intro.body_1",
+        "stream": true
+      }
+    ]
   }
 }

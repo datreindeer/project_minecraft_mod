@@ -27,6 +27,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
@@ -50,7 +51,8 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 public class TribeDialogScreen extends Screen {
     private static final int X = 8, Y = 18, PORTRAIT_W = 68, PORTRAIT_H = 88, TEXT_X = 84, LINE = 10, HEAD = 37, ROW = 18, STEP = 20;
     private static final long SLIDE_MS = 220;
-    private static final float CHARS_PER_MS = 0.055F;
+    /** Letters per millisecond: with the murmur, and at the pace of a spoken line. */
+    private static final float CHARS_PER_MS = 0.055F, VOICED_CHARS_PER_MS = 0.013F;
 
     private final TribeDialog.Open open;
     private final List<Answer> answers = new ArrayList<>();
@@ -59,6 +61,8 @@ public class TribeDialogScreen extends Screen {
     private int panelW, panelH, textTop, perPage, page, columns;
     private long opened, pageStart, lastBlip;
 
+    private SoundInstance voice;
+
     public TribeDialogScreen(TribeDialog.Open open) {
         super(open.name());
         this.open = open;
@@ -66,7 +70,10 @@ public class TribeDialogScreen extends Screen {
 
     @Override
     protected void init() {
-        if (opened == 0) opened = pageStart = Util.getMillis();
+        if (opened == 0) {
+            opened = pageStart = Util.getMillis();
+            voice = Voices.play(open.text());
+        }
         panelW = Math.min(280, width - X * 2);
         int textW = panelW - TEXT_X - 8;
         names = font.split(open.name(), textW);
@@ -136,7 +143,7 @@ public class TribeDialogScreen extends Screen {
     }
 
     private int typed() {
-        return (int) Math.max(0, (Util.getMillis() - pageStart - (page == 0 ? SLIDE_MS / 2 : 0)) * CHARS_PER_MS);
+        return (int) Math.max(0, (Util.getMillis() - pageStart - (page == 0 ? SLIDE_MS / 2 : 0)) * (voice == null ? CHARS_PER_MS : VOICED_CHARS_PER_MS));
     }
 
     /** Show the rest of this page at once, or turn to the next. */
@@ -212,7 +219,7 @@ public class TribeDialogScreen extends Screen {
             y += LINE;
         }
         if (!talking && page + 1 < pages() && Util.getMillis() / 400 % 2 == 0) graphics.text(font, "▼", x + panelW - 14, Y + panelH - 14, HideUi.GOLD);
-        if (talking && typed > 0 && Util.getMillis() - lastBlip > 90) {
+        if (voice == null && talking && typed > 0 && Util.getMillis() - lastBlip > 90) {
             lastBlip = Util.getMillis();
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS.value(), 0.7F + (float) Math.random() * 0.35F, 0.12F));
         }
@@ -257,6 +264,11 @@ public class TribeDialogScreen extends Screen {
         if (speaker instanceof SpawnSpirit) return 0xD8ECFF;
         if (speaker instanceof Capling || speaker instanceof Tribesperson t && t.role().oak()) return 0x68B850;
         return 0xD89848;
+    }
+
+    @Override
+    public void removed() {
+        Voices.stop(voice);
     }
 
     @Override

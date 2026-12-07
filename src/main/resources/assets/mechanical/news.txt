@@ -1,4 +1,5 @@
 The maps show Eldrin's house and its warded ground: in game once you have been near, always on the web map
+The Spawn Spirit has a voice: her welcome is spoken, on the first arrival and when you talk to her
 The main quest begins: the Spawn Spirit sends you to Eldrin, an old man in a warded house near the World Spawn, who tells of the World Eater; after five quests for one town every mayor tells the way to the Capital
 The Magic Guild's hill bears a few great Moonwood trees, silver-barked with violet leaves that glow and let fall motes of light; its court has rune rings round the tower, pools and benches; west of it lie a herb garden, a stone circle and a practice ground, with a trodden walk round the walls; inside, the guild has its own floors, walls and chandeliers, the Guild Master's study its arch of books and rite table, and the corner towers their rooms
 The web map shows every waystone and corrupt waystone
