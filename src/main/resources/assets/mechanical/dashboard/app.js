@@ -308,7 +308,7 @@ $("npc-rows").addEventListener("keydown", e => { if (e.key === "Enter" || e.key 
 const map = (() => {
   const canvas = $("map-canvas"), ctx = canvas.getContext("2d");
   const hit = document.createElement("canvas").getContext("2d"); // identity transform, for point-in-territory tests in block space
-  const REGION = 512, MIN = .25, MAX = 8, RELOAD = 10e3, RETRY = 30e3, FORGET = 180e3;
+  const REGION = 512, MIN = .25, SMALL = 128, MAX = 8, RELOAD = 10e3, RETRY = 30e3, FORGET = 180e3;
   const HALO = "rgba(18, 13, 9, .9)";
   const SPAWN_BLUE = "#9fe8ff"; // the Spawn Spirit's light
   const SAND = "#e8dcc0"; // every village in one neutral colour, so villages never read as a tribe
@@ -319,6 +319,18 @@ const map = (() => {
   let mapData = {}, paths = new Map(), loadedPaths = new Map(), villagePaths = [], touched = false, dirty = false, mouse = null;
   const tiles = new Map(); // url -> {img, at, missingAt, loading, used}
   let sans = "";
+  let drawn = null, extent = null; // "x.z" of every drawn region, and their [x0, z0, x1, z1] in blocks
+
+  async function regions() {
+    try {
+      const list = await (await fetch("/api/regions")).json();
+      if (!list.length) return;
+      drawn = new Set(list.map(r => r[0] + "." + r[1]));
+      extent = list.reduce((b, [x, z]) => [Math.min(b[0], x * REGION), Math.min(b[1], z * REGION),
+        Math.max(b[2], (x + 1) * REGION), Math.max(b[3], (z + 1) * REGION)], [Infinity, Infinity, -Infinity, -Infinity]);
+      redraw();
+    } catch (e) { /* server away: keep the old list */ }
+  }
 
   function resize() {
     const r = canvas.getBoundingClientRect();
@@ -374,7 +386,9 @@ const map = (() => {
     anchor = null;
     redraw();
   }
-  const clamp = v => Math.max(MIN, Math.min(MAX, v));
+  /* furthest out: everything drawn fits on screen */
+  const minZoom = () => extent && w ? Math.min(MIN, w / (extent[2] - extent[0]), h / (extent[3] - extent[1])) : MIN;
+  const clamp = v => Math.max(minZoom(), Math.min(MAX, v));
 
   function fitAll() {
     const b = bounds(mapData.tribes || []);
@@ -409,11 +423,19 @@ const map = (() => {
     let t = tiles.get(url);
     if (!t) tiles.set(url, t = { img: null, at: 0, missingAt: 0, loading: false });
     t.used = now;
-    const stale = t.img ? now - t.at > RELOAD : t.missingAt ? now - t.missingAt > RETRY : true;
+    const side = s < MIN ? SMALL : REGION; // far out: hundreds of regions, so keep small copies and reload them seldom
+    const stale = t.img ? t.img.width < side || now - t.at > (s < MIN ? RELOAD * 12 : RELOAD) : t.missingAt ? now - t.missingAt > RETRY : true;
     if (stale && !t.loading) {
       t.loading = true;
       const img = new Image();
-      img.onload = () => { t.img = img; t.at = Date.now(); t.missingAt = 0; t.loading = false; redraw(); };
+      img.onload = () => {
+        let kept = img;
+        if (side < REGION) {
+          kept = document.createElement("canvas");
+          kept.width = kept.height = side;
+          kept.getContext("2d").drawImage(img, 0, 0, side, side);
+        }
+        t.img = kept; t.at = Date.now(); t.missingAt = 0; t.loading = false; redraw(); };
       img.onerror = () => { if (!t.img) t.missingAt = Date.now(); else t.at = Date.now(); t.loading = false; };
       img.src = url + "?v=" + now; // path is what the server matches; the query only defeats the browser's image cache
     }
@@ -442,6 +464,7 @@ const map = (() => {
     ctx.imageSmoothingEnabled = s < 1; // crisp block pixels when zoomed in, smooth when shrunk
     for (let rx = Math.floor(bx0 / REGION); rx <= Math.floor(bx1 / REGION); rx++)
       for (let rz = Math.floor(bz0 / REGION); rz <= Math.floor(bz1 / REGION); rz++) {
+        if (drawn && !drawn.has(rx + "." + rz)) continue;
         const img = tile(rx, rz);
         if (!img) continue;
         const [x0, y0] = toScreen(rx * REGION, rz * REGION), [x1, y1] = toScreen((rx + 1) * REGION, (rz + 1) * REGION);
@@ -461,7 +484,7 @@ const map = (() => {
     fires();
     players();
     labels();
-    $("zoom-level").textContent = (s >= 1 ? s.toFixed(s % 1 ? 1 : 0) : s.toFixed(2)) + "×";
+    $("zoom-level").textContent = (s >= 1 ? s.toFixed(s % 1 ? 1 : 0) : s.toFixed(s < .1 ? 3 : 2)) + "×";
     readout();
   }
 
@@ -685,6 +708,10 @@ const map = (() => {
       ["M-8 12 L-6 8 L6 8 L8 12 Z", "#6f675b"],
       ["M-5 8 L-4.5 -7 L0 -12 L4.5 -7 L5 8 Z", "#b9b1a2"],
       ["M0 -7 L2.8 -3 L0 1 L-2.8 -3 Z M-1 2 L1 2 L1 6 L-1 6 Z", "#7fe0e0"]] },
+    corrupt_waystone: { name: "Corrupt Waystone", plural: "Corrupt Waystones", parts: [
+      ["M-8 12 L-6 8 L6 8 L8 12 Z", "#3a2a2e"],
+      ["M-5.5 8 L-5 -6 L-2 -12 L-0.8 -3 L-2 1 L0 8 Z M1.4 8 L0.4 1 L1.8 -3 L1 -9 L4.5 -7 L5.5 8 Z", "#241419"],
+      ["M-0.8 -3 L1 -9 L1.8 -3 L0.4 1 L1.4 8 L0 8 L-2 1 Z", "#e8321c"]] },
     meteor_crater: { name: "Meteor Crater", plural: "Meteor Craters", parts: [
       ["M-11.5 4 C-11.5 -3.5 11.5 -3.5 11.5 4 C11.5 11.5 -11.5 11.5 -11.5 4 Z", "#7a6650"],
       ["M-8.5 4.6 C-8.5 -0.4 8.5 -0.4 8.5 4.6 C8.5 9 -8.5 9 -8.5 4.6 Z", "#2f2723"],
@@ -951,6 +978,8 @@ const map = (() => {
   $("zoom-fit").onclick = () => { touched = false; fitAll(); touched = true; };
 
   setInterval(redraw, RELOAD); // keeps visible tiles fresh even when nothing moves
+  regions();
+  setInterval(regions, RETRY);
   return { resize, setData, centre, fitTribe };
 })();
 

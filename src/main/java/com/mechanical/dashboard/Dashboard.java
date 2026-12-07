@@ -122,6 +122,8 @@ public final class Dashboard {
                 send(ex, 403, "text/plain", "forbidden");
             } else if (!ex.getRequestMethod().equals("GET")) {
                 send(ex, 405, "text/plain", "method not allowed");
+            } else if (path.equals("/api/regions")) {
+                send(ex, 200, "application/json", MapTiles.index());
             } else if (path.startsWith("/api/")) {
                 Snapshot.Json j = latest;
                 String body = switch (path) {

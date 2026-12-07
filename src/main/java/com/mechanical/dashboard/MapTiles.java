@@ -447,6 +447,19 @@ public final class MapTiles {
 
     // ---------------------------------------------------------------- web threads
 
+    /** Every drawn region as [[x,z],...], so the page knows how far it can zoom out and which tiles exist. */
+    static String index() {
+        Path f = folder;
+        if (f == null || !running()) return "[]";
+        try (var files = Files.list(f)) {
+            return files.map(p -> p.getFileName().toString()).filter(n -> n.matches("-?[0-9]+[.]-?[0-9]+[.]png"))
+                    .map(n -> "[" + n.substring(0, n.length() - 4).replace('.', ',') + "]")
+                    .collect(java.util.stream.Collectors.joining(",", "[", "]"));
+        } catch (IOException e) {
+            return "[]";
+        }
+    }
+
     /** The region PNG's bytes, or null when the map is off or that region was never drawn. */
     static byte[] tile(int rx, int rz) throws IOException {
         Path f = folder;
