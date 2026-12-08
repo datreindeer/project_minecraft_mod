@@ -1,0 +1,624 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cath_rope": "mechanical:block/castle/cath_rope",
+  "cath_worn_v": "mechanical:block/castle/cath_worn_v",
+  "particle": "mechanical:block/castle/cath_rope"
+ },
+ "elements": [
+  {
+   "from": [
+    1.4,
+    0.0,
+    2.0
+   ],
+   "to": [
+    14.6,
+    0.5,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_rope",
+     "uv": [
+      1.4,
+      2,
+      14.6,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#cath_rope",
+     "uv": [
+      1.4,
+      2,
+      14.6,
+      14
+     ]
+    },
+    "north": {
+     "texture": "#cath_rope",
+     "uv": [
+      1.4,
+      15.5,
+      14.6,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_rope",
+     "uv": [
+      1.4,
+      15.5,
+      14.6,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.5,
+      14,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.5,
+      14,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.4,
+    0.5,
+    2.0
+   ],
+   "to": [
+    1.9,
+    0.62,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_rope",
+     "uv": [
+      1.4,
+      2,
+      1.9,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#cath_rope",
+     "uv": [
+      1.4,
+      2,
+      1.9,
+      14
+     ]
+    },
+    "north": {
+     "texture": "#cath_rope",
+     "uv": [
+      1.4,
+      15.38,
+      1.9,
+      15.5
+     ]
+    },
+    "south": {
+     "texture": "#cath_rope",
+     "uv": [
+      1.4,
+      15.38,
+      1.9,
+      15.5
+     ]
+    },
+    "west": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.38,
+      14,
+      15.5
+     ]
+    },
+    "east": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.38,
+      14,
+      15.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    0.5,
+    2.0
+   ],
+   "to": [
+    6.0,
+    0.62,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_rope",
+     "uv": [
+      5.5,
+      2,
+      6.0,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#cath_rope",
+     "uv": [
+      5.5,
+      2,
+      6.0,
+      14
+     ]
+    },
+    "north": {
+     "texture": "#cath_rope",
+     "uv": [
+      5.5,
+      15.38,
+      6.0,
+      15.5
+     ]
+    },
+    "south": {
+     "texture": "#cath_rope",
+     "uv": [
+      5.5,
+      15.38,
+      6.0,
+      15.5
+     ]
+    },
+    "west": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.38,
+      14,
+      15.5
+     ]
+    },
+    "east": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.38,
+      14,
+      15.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.0,
+    0.5,
+    2.0
+   ],
+   "to": [
+    10.5,
+    0.62,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_rope",
+     "uv": [
+      10,
+      2,
+      10.5,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#cath_rope",
+     "uv": [
+      10,
+      2,
+      10.5,
+      14
+     ]
+    },
+    "north": {
+     "texture": "#cath_rope",
+     "uv": [
+      10,
+      15.38,
+      10.5,
+      15.5
+     ]
+    },
+    "south": {
+     "texture": "#cath_rope",
+     "uv": [
+      10,
+      15.38,
+      10.5,
+      15.5
+     ]
+    },
+    "west": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.38,
+      14,
+      15.5
+     ]
+    },
+    "east": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.38,
+      14,
+      15.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    14.1,
+    0.5,
+    2.0
+   ],
+   "to": [
+    14.6,
+    0.62,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_rope",
+     "uv": [
+      14.1,
+      2,
+      14.6,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#cath_rope",
+     "uv": [
+      14.1,
+      2,
+      14.6,
+      14
+     ]
+    },
+    "north": {
+     "texture": "#cath_rope",
+     "uv": [
+      14.1,
+      15.38,
+      14.6,
+      15.5
+     ]
+    },
+    "south": {
+     "texture": "#cath_rope",
+     "uv": [
+      14.1,
+      15.38,
+      14.6,
+      15.5
+     ]
+    },
+    "west": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.38,
+      14,
+      15.5
+     ]
+    },
+    "east": {
+     "texture": "#cath_rope",
+     "uv": [
+      2,
+      15.38,
+      14,
+      15.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.4,
+    0.5,
+    4.0
+   ],
+   "to": [
+    6.2,
+    0.9,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      4.4,
+      4,
+      6.2,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      4.4,
+      4,
+      6.2,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      4.4,
+      15.1,
+      6.2,
+      15.5
+     ]
+    },
+    "south": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      4.4,
+      15.1,
+      6.2,
+      15.5
+     ]
+    },
+    "west": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      4,
+      15.1,
+      8.4,
+      15.5
+     ]
+    },
+    "east": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      4,
+      15.1,
+      8.4,
+      15.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.6000000000000005,
+    0.9,
+    5.4
+   ],
+   "to": [
+    6.0,
+    1.3,
+    6.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_rope",
+     "uv": [
+      4.6,
+      5.4,
+      6.0,
+      6.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_rope",
+     "uv": [
+      4.6,
+      5.4,
+      6.0,
+      6.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_rope",
+     "uv": [
+      4.6,
+      14.7,
+      6.0,
+      15.1
+     ]
+    },
+    "south": {
+     "texture": "#cath_rope",
+     "uv": [
+      4.6,
+      14.7,
+      6.0,
+      15.1
+     ]
+    },
+    "west": {
+     "texture": "#cath_rope",
+     "uv": [
+      5.4,
+      14.7,
+      6.0,
+      15.1
+     ]
+    },
+    "east": {
+     "texture": "#cath_rope",
+     "uv": [
+      5.4,
+      14.7,
+      6.0,
+      15.1
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.4,
+    0.5,
+    4.0
+   ],
+   "to": [
+    9.200000000000001,
+    0.9,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      7.4,
+      4,
+      9.2,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      7.4,
+      4,
+      9.2,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      7.4,
+      15.1,
+      9.2,
+      15.5
+     ]
+    },
+    "south": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      7.4,
+      15.1,
+      9.2,
+      15.5
+     ]
+    },
+    "west": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      4,
+      15.1,
+      8.4,
+      15.5
+     ]
+    },
+    "east": {
+     "texture": "#cath_worn_v",
+     "uv": [
+      4,
+      15.1,
+      8.4,
+      15.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.6000000000000005,
+    0.9,
+    5.4
+   ],
+   "to": [
+    9.0,
+    1.3,
+    6.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.6,
+      5.4,
+      9.0,
+      6.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.6,
+      5.4,
+      9.0,
+      6.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.6,
+      14.7,
+      9.0,
+      15.1
+     ]
+    },
+    "south": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.6,
+      14.7,
+      9.0,
+      15.1
+     ]
+    },
+    "west": {
+     "texture": "#cath_rope",
+     "uv": [
+      5.4,
+      14.7,
+      6.0,
+      15.1
+     ]
+    },
+    "east": {
+     "texture": "#cath_rope",
+     "uv": [
+      5.4,
+      14.7,
+      6.0,
+      15.1
+     ]
+    }
+   }
+  }
+ ]
+}

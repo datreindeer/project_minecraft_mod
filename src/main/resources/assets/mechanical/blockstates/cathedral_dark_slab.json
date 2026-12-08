@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/capital/cathedral_dark_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/capital/cathedral_dark"
+    },
+    "type=top": {
+      "model": "mechanical:block/capital/cathedral_dark_slab_top"
+    }
+  }
+}

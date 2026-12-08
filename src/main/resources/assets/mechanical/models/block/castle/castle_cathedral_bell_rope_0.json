@@ -1,0 +1,79 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cath_rope": "mechanical:block/castle/cath_rope",
+  "particle": "mechanical:block/castle/cath_rope"
+ },
+ "elements": [
+  {
+   "from": [
+    7.5,
+    0.0,
+    7.5
+   ],
+   "to": [
+    8.5,
+    16.0,
+    8.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ]
+    },
+    "up": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ]
+    },
+    "north": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_rope",
+     "uv": [
+      7.5,
+      0,
+      8.5,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

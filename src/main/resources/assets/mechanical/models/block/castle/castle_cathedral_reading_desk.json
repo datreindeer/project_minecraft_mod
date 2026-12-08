@@ -1,0 +1,1310 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cath_bits": "mechanical:block/castle/cath_bits",
+  "cath_carved": "mechanical:block/castle/cath_carved",
+  "cath_chain": "mechanical:block/castle/cath_chain",
+  "cath_crimson_d": "mechanical:block/castle/cath_crimson_d",
+  "cath_flatbooks": "mechanical:block/castle/cath_flatbooks",
+  "cath_iron": "mechanical:block/castle/cath_iron",
+  "cath_linen": "mechanical:block/castle/cath_linen",
+  "cath_oak_h": "mechanical:block/castle/cath_oak_h",
+  "cath_oak_v": "mechanical:block/castle/cath_oak_v",
+  "cath_page": "mechanical:block/castle/cath_page",
+  "cath_sable": "mechanical:block/castle/cath_sable",
+  "cath_worn_h": "mechanical:block/castle/cath_worn_h",
+  "particle": "mechanical:block/castle/cath_bits"
+ },
+ "elements": [
+  {
+   "from": [
+    0.6,
+    0.0,
+    3.0
+   ],
+   "to": [
+    2.0,
+    13.0,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_oak_v",
+     "uv": [
+      0.6,
+      3,
+      2.0,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#cath_oak_v",
+     "uv": [
+      0.6,
+      3,
+      2.0,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#cath_oak_v",
+     "uv": [
+      0.6,
+      3,
+      2.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_oak_v",
+     "uv": [
+      0.6,
+      3,
+      2.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_carved",
+     "uv": [
+      3,
+      3,
+      13,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_carved",
+     "uv": [
+      3,
+      3,
+      13,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    14.0,
+    0.0,
+    3.0
+   ],
+   "to": [
+    15.4,
+    13.0,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_oak_v",
+     "uv": [
+      14,
+      3,
+      15.4,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#cath_oak_v",
+     "uv": [
+      14,
+      3,
+      15.4,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#cath_oak_v",
+     "uv": [
+      14,
+      3,
+      15.4,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_oak_v",
+     "uv": [
+      14,
+      3,
+      15.4,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_carved",
+     "uv": [
+      3,
+      3,
+      13,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_carved",
+     "uv": [
+      3,
+      3,
+      13,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.39999999999999997,
+    0.0,
+    2.6
+   ],
+   "to": [
+    2.2,
+    1.2,
+    13.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      0.4,
+      2.6,
+      2.2,
+      13.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      0.4,
+      2.6,
+      2.2,
+      13.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      0.4,
+      14.8,
+      2.2,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      0.4,
+      14.8,
+      2.2,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2.6,
+      14.8,
+      13.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2.6,
+      14.8,
+      13.4,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.8,
+    0.0,
+    2.6
+   ],
+   "to": [
+    15.6,
+    1.2,
+    13.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      13.8,
+      2.6,
+      15.6,
+      13.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      13.8,
+      2.6,
+      15.6,
+      13.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      13.8,
+      14.8,
+      15.6,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      13.8,
+      14.8,
+      15.6,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2.6,
+      14.8,
+      13.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2.6,
+      14.8,
+      13.4,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    5.0,
+    4.0
+   ],
+   "to": [
+    14.0,
+    6.0,
+    12.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2,
+      4,
+      14,
+      12.6
+     ]
+    },
+    "up": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2,
+      4,
+      14,
+      12.6
+     ]
+    },
+    "north": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2,
+      10,
+      14,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2,
+      10,
+      14,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      4,
+      10,
+      12.6,
+      11
+     ]
+    },
+    "east": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      4,
+      10,
+      12.6,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.4,
+    6.0,
+    4.6
+   ],
+   "to": [
+    9.0,
+    9.0,
+    12.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      2.4,
+      4.6,
+      9.0,
+      12.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      2.4,
+      4.6,
+      9.0,
+      12.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      2.4,
+      7,
+      9.0,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      2.4,
+      7,
+      9.0,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      4.6,
+      7,
+      12.0,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      4.6,
+      7,
+      12.0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.0,
+    6.0,
+    5.0
+   ],
+   "to": [
+    13.6,
+    8.0,
+    11.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      10,
+      5,
+      13.6,
+      11.6
+     ]
+    },
+    "up": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      10,
+      5,
+      13.6,
+      11.6
+     ]
+    },
+    "north": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      10,
+      8,
+      13.6,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      10,
+      8,
+      13.6,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      5,
+      8,
+      11.6,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#cath_flatbooks",
+     "uv": [
+      5,
+      8,
+      11.6,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    1.6,
+    12.0
+   ],
+   "to": [
+    14.0,
+    12.0,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2,
+      12,
+      14,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2,
+      12,
+      14,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2,
+      4.0,
+      14,
+      14.4
+     ]
+    },
+    "south": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      2,
+      4.0,
+      14,
+      14.4
+     ]
+    },
+    "west": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      12,
+      4.0,
+      13,
+      14.4
+     ]
+    },
+    "east": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      12,
+      4.0,
+      13,
+      14.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.2,
+    13.0,
+    1.6
+   ],
+   "to": [
+    15.8,
+    14.2,
+    13.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_worn_h",
+     "uv": [
+      0.2,
+      1.6,
+      15.8,
+      13.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_worn_h",
+     "uv": [
+      0.2,
+      1.6,
+      15.8,
+      13.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_worn_h",
+     "uv": [
+      0.2,
+      1.8,
+      15.8,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#cath_worn_h",
+     "uv": [
+      0.2,
+      1.8,
+      15.8,
+      3
+     ]
+    },
+    "west": {
+     "texture": "#cath_worn_h",
+     "uv": [
+      1.6,
+      1.8,
+      13.4,
+      3
+     ]
+    },
+    "east": {
+     "texture": "#cath_worn_h",
+     "uv": [
+      1.6,
+      1.8,
+      13.4,
+      3
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     13.0,
+     7.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    0.2,
+    14.2,
+    12.6
+   ],
+   "to": [
+    15.8,
+    15.0,
+    13.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      0.2,
+      12.6,
+      15.8,
+      13.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      0.2,
+      12.6,
+      15.8,
+      13.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      0.2,
+      1.0,
+      15.8,
+      1.8
+     ]
+    },
+    "south": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      0.2,
+      1.0,
+      15.8,
+      1.8
+     ]
+    },
+    "west": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      12.6,
+      1.0,
+      13.4,
+      1.8
+     ]
+    },
+    "east": {
+     "texture": "#cath_oak_h",
+     "uv": [
+      12.6,
+      1.0,
+      13.4,
+      1.8
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     13.0,
+     7.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    1.4,
+    14.2,
+    5.0
+   ],
+   "to": [
+    7.4,
+    14.5,
+    12.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_crimson_d",
+     "uv": [
+      1.4,
+      5,
+      7.4,
+      12.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_crimson_d",
+     "uv": [
+      1.4,
+      5,
+      7.4,
+      12.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_crimson_d",
+     "uv": [
+      1.4,
+      1.5,
+      7.4,
+      1.8
+     ]
+    },
+    "south": {
+     "texture": "#cath_crimson_d",
+     "uv": [
+      1.4,
+      1.5,
+      7.4,
+      1.8
+     ]
+    },
+    "west": {
+     "texture": "#cath_crimson_d",
+     "uv": [
+      5,
+      1.5,
+      12.4,
+      1.8
+     ]
+    },
+    "east": {
+     "texture": "#cath_crimson_d",
+     "uv": [
+      5,
+      1.5,
+      12.4,
+      1.8
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     13.0,
+     7.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    1.7,
+    14.5,
+    5.3
+   ],
+   "to": [
+    7.1000000000000005,
+    14.899999999999999,
+    12.1
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cath_linen",
+     "uv": [
+      1.7,
+      1.1,
+      7.1,
+      1.5
+     ]
+    },
+    "south": {
+     "texture": "#cath_linen",
+     "uv": [
+      1.7,
+      1.1,
+      7.1,
+      1.5
+     ]
+    },
+    "west": {
+     "texture": "#cath_linen",
+     "uv": [
+      5.3,
+      1.1,
+      12.1,
+      1.5
+     ]
+    },
+    "east": {
+     "texture": "#cath_linen",
+     "uv": [
+      5.3,
+      1.1,
+      12.1,
+      1.5
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     13.0,
+     7.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    1.7,
+    14.899999999999999,
+    5.3
+   ],
+   "to": [
+    4.4,
+    14.899999999999999,
+    12.1
+   ],
+   "faces": {
+    "up": {
+     "texture": "#cath_page",
+     "uv": [
+      0,
+      0,
+      8,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     13.0,
+     7.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    4.4,
+    14.899999999999999,
+    5.3
+   ],
+   "to": [
+    7.1000000000000005,
+    14.899999999999999,
+    12.1
+   ],
+   "faces": {
+    "up": {
+     "texture": "#cath_page",
+     "uv": [
+      8,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     13.0,
+     7.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    8.8,
+    14.2,
+    5.6
+   ],
+   "to": [
+    14.4,
+    15.6,
+    12.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_sable",
+     "uv": [
+      8.8,
+      5.6,
+      14.4,
+      12.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_sable",
+     "uv": [
+      8.8,
+      5.6,
+      14.4,
+      12.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_sable",
+     "uv": [
+      8.8,
+      0.4,
+      14.4,
+      1.8
+     ]
+    },
+    "south": {
+     "texture": "#cath_sable",
+     "uv": [
+      8.8,
+      0.4,
+      14.4,
+      1.8
+     ]
+    },
+    "west": {
+     "texture": "#cath_sable",
+     "uv": [
+      5.6,
+      0.4,
+      12.4,
+      1.8
+     ]
+    },
+    "east": {
+     "texture": "#cath_sable",
+     "uv": [
+      5.6,
+      0.4,
+      12.4,
+      1.8
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     13.0,
+     7.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    9.0,
+    14.399999999999999,
+    5.58
+   ],
+   "to": [
+    14.200000000000001,
+    15.4,
+    5.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cath_linen",
+     "uv": [
+      9.0,
+      0.6,
+      14.2,
+      1.6
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     13.0,
+     7.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    11.040000000000001,
+    14.399999999999999,
+    5.4799999999999995
+   ],
+   "to": [
+    12.16,
+    15.4,
+    5.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_bits",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "up": {
+     "texture": "#cath_bits",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "north": {
+     "texture": "#cath_bits",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#cath_bits",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#cath_bits",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#cath_bits",
+     "uv": [
+      0,
+      0,
+      4,
+      4
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     13.0,
+     7.5
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    0.6,
+    9.4,
+    1.8
+   ],
+   "to": [
+    15.4,
+    10.0,
+    2.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_iron",
+     "uv": [
+      0.6,
+      1.8,
+      15.4,
+      2.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_iron",
+     "uv": [
+      0.6,
+      1.8,
+      15.4,
+      2.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_iron",
+     "uv": [
+      0.6,
+      6.0,
+      15.4,
+      6.6
+     ]
+    },
+    "south": {
+     "texture": "#cath_iron",
+     "uv": [
+      0.6,
+      6.0,
+      15.4,
+      6.6
+     ]
+    },
+    "west": {
+     "texture": "#cath_iron",
+     "uv": [
+      1.8,
+      6.0,
+      2.4,
+      6.6
+     ]
+    },
+    "east": {
+     "texture": "#cath_iron",
+     "uv": [
+      1.8,
+      6.0,
+      2.4,
+      6.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.2,
+    2.0,
+    1.9
+   ],
+   "to": [
+    4.6000000000000005,
+    9.4,
+    2.3
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_chain",
+     "uv": [
+      4.2,
+      1.9,
+      4.6,
+      2.3
+     ]
+    },
+    "up": {
+     "texture": "#cath_chain",
+     "uv": [
+      4.2,
+      1.9,
+      4.6,
+      2.3
+     ]
+    },
+    "north": {
+     "texture": "#cath_chain",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_chain",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_chain",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_chain",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    11.4,
+    2.0,
+    1.9
+   ],
+   "to": [
+    11.8,
+    9.4,
+    2.3
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_chain",
+     "uv": [
+      11.4,
+      1.9,
+      11.8,
+      2.3
+     ]
+    },
+    "up": {
+     "texture": "#cath_chain",
+     "uv": [
+      11.4,
+      1.9,
+      11.8,
+      2.3
+     ]
+    },
+    "north": {
+     "texture": "#cath_chain",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_chain",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_chain",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_chain",
+     "uv": [
+      6,
+      0,
+      10,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

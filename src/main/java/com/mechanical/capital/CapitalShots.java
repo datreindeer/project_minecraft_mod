@@ -193,7 +193,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(only.contains("castle") ? 28 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -330,7 +330,7 @@ public final class CapitalShots {
                 }
                 return;
             }
-            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
             if (ticks == wait && only.contains("castle")) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
@@ -527,6 +527,67 @@ public final class CapitalShots {
             for (int i = 0; i < v.length; i++)
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             if (!only.contains("streets")) return list;
+        }
+        if (only.contains("cathedral")) { // the Cathedral: from the air, from the ground round it, and within
+            int G = g.ground(60, -300) - 1;
+            double eye = G + 2.7, in = G + 4.7;
+            double low = G - 10 + 2.7;
+            if (!only.contains("close")) { // this round: the furniture, within and without ("cathedral,close" for the close's own views below)
+                double up = G + 9.7, crypt = G - 5.4;
+                Object[][] w = { // this round: the bell cage, the organ's stairs and front, the reader's pulpit, the oratory, and the people at their posts
+                        {"belfry_walk", 27, G + 70.7, -348, 36, G + 67, -339}, {"belfry_trebles", 45, G + 70.7, -339.4, 36, G + 71.3, -339.5}, {"belfry_floor", 44, G + 64.7, -334.5, 34, G + 66.5, -341},
+                        {"belfry_bourdon", 40, G + 64.6, -337.1, 36, G + 66, -339}, {"belfry_east", 76, G + 70.7, -330, 86, G + 66, -340},
+                        {"organ_stair", 54, in, -356, 49, G + 9, -345}, {"organ_front", 60, G + 6, -366, 60, G + 23, -334}, {"organ_parapet", 62, G + 14, -348, 58, G + 13.5, -342},
+                        {"refectory_pulpit", -7, eye, -413, -1, G + 3.6, -418}, {"refectory_side", -2, eye, -411, -9, G + 3.5, -423}, {"oratory", -7.5, G + 9.7, -389.5, -3, G + 8.8, -383},
+                        {"folk_archbishop", 55, G + 5.7, -493, 52, G + 5, -499}, {"folk_pulpit", 55, G + 4.9, -421, 50, G + 5.2, -423}, {"folk_blessing", 61.5, G + 4.7, -441.5, 60, G + 4, -446},
+                        {"folk_censing", 60.5, G + 4.7, -405.5, 64, G + 4, -402}, {"folk_choir_west", 60, G + 4.7, -480, 54, G + 4, -485}, {"folk_choir_east", 60, G + 4.7, -480, 66.5, G + 3.8, -485},
+                        {"folk_organist", 62.5, G + 14.6, -339.8, 60, G + 14, -337.6}, {"folk_ringers_west", 36, G + 4.7, -341.5, 32.5, G + 4.2, -339}, {"folk_ringers_east", 86, G + 4.7, -341.5, 89.5, G + 4.2, -339},
+                        {"folk_monk_altar", 25, G + 4.5, -469.5, 22, G + 3.8, -473}, {"folk_monk_lectern", 20.5, G + 4.6, -451.5, 18, G + 4, -448.3}, {"folk_sister_altar", 95, G + 4.5, -469.5, 98, G + 3.8, -473},
+                        {"folk_sister_lectern", 99.5, G + 4.6, -451.5, 102, G + 4, -448.3}, {"folk_paladins", 60, G + 4.7, -319.5, 60, G + 4.3, -327}, {"folk_vigil", 84.7, G + 4.9, -496.9, 86.3, G + 3.9, -494},
+                        {"folk_pilgrim_staff", 61.5, G + 2.7, -312, 60, G + 2, -308}, {"folk_pilgrim_kneel", 49.5, G + 2.5, -312, 48, G + 1.7, -308}, {"folk_gravedigger", 141.5, low, -379.5, 145, G - 8.2, -382},
+                        {"folk_keeper_lantern", 101, eye, -371, 104, G + 2, -373}, {"folk_keeper_broom", 110.5, eye, -403.5, 112, G + 2, -400}, {"folk_mourner_1", 100, eye, -379.5, 103, G + 2, -381},
+                        {"folk_mourner_2", 132.5, low - 0.2, -408.5, 136, G - 8.4, -410}, {"folk_mourner_3", 144.5, low, -396.5, 148, G - 8.1, -398}, {"folk_mourner_4", 157, low - 0.1, -424.3, 160, G - 8.4, -423.2}};
+                for (Object[] q : w)
+                    list.add(new Object[] {q[0], new Vec3(cx0 + ((Number) q[1]).doubleValue() + 0.5, ((Number) q[2]).doubleValue(), cz0 + ((Number) q[3]).doubleValue() + 0.5),
+                            new Vec3(cx0 + ((Number) q[4]).doubleValue() + 0.5, ((Number) q[5]).doubleValue(), cz0 + ((Number) q[6]).doubleValue() + 0.5)});
+                return list;
+            }
+            // the close round the church, from the air and at eye level along each of its edges
+            double[][] v = {
+                    {-45, G + 80, -255, 50, G, -400},
+                    {185, G + 75, -260, 85, G - 3, -410},
+                    {200, G + 80, -585, 95, G - 5, -440},
+                    {-50, G + 80, -590, 45, G, -440},
+                    {60, eye, -287, 60, G + 6, -326},
+                    {30, eye, -292, 75, G + 3, -312},
+                    {24, eye + 0.5, -290, 64, G + 12, -327}, // from the south street up at the front (it looked along the verge)
+                    {14, eye, -397, 13, G + 4, -420},
+                    {14, G + 22, -394, 14, G, -412},
+                    {-9, eye, -346, 12, G + 9, -370},
+                    {-24, eye, -398, -8, G + 7, -412},
+                    {-16, eye, -332, -11, G + 2, -380},
+                    {-10, eye, -486, 10, G + 2, -500},
+                    {106, eye, -356, 106, G + 2, -410},
+                    {118, G + 3.9, -362, 121, G + 1, -410},
+                    {84, G + 3.5, -306, 108, G + 1, -334}, // from out on the parvis (it stood at the steps' foot and saw only them)
+                    {118, G + 3.9, -503, 106, G + 5, -489},
+                    {27, eye, -536, 60, G + 3, -548},
+                    {60, eye, -549, 20, G + 1, -545},
+                    {140, low, -427, 123, G - 3, -456},
+                    {160, low, -352, 158, G - 7, -420},
+                    {160, low, -340, 160, G - 7, -356},
+                    {175, low, -470, 150, G - 8, -499},
+                    {165, low, -440, 181, G - 8, -427},
+                    {150, low, -372, 128, G - 7, -360},
+                    {140, low, -480, 126, G - 7, -489},
+                    {158, low - 1, -390, 161.5, G - 9.6, -397},
+                    {134, G + 1, -434, 133.9, G - 10, -431}};
+            String[] names = {"close_air_sw", "close_air_se", "close_air_ne", "close_air_nw", "parvis_axis", "parvis", "edge_south", "cloister_garth", "cloister_above", "chapter_house",
+                    "west_range", "edge_west", "edge_north_west", "upper_churchyard", "edge_terrace", "edge_south_east", "sacristy", "canons_walk", "edge_north", "terrace_perron",
+                    "graveyard_lych", "lych_gate", "graveyard_north", "graveyard_east", "graveyard_hut", "graveyard_tombs", "path_edge", "path_above"};
+            for (int i = 0; i < v.length; i++)
+                list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
+            return list;
         }
         if (only.contains("melee")) { // the Melee Guild
             int G = g.ground(-300, 50) - 1;

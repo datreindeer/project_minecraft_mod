@@ -981,6 +981,467 @@ def slate_top():
     return img
 
 
+# the Cathedral's stone: warm ivory limestone, darkest first, its joints a soft umber; the black stone of its plinth and
+# its black slates; the faith's deep crimson, ivory and amber glass in dark leads; a little dull gold
+CATH = [(118, 104, 82), (143, 128, 103), (166, 151, 124), (186, 172, 145), (203, 190, 164), (217, 206, 182), (229, 220, 199), (240, 233, 215)]
+CATH_MORTAR = (124, 110, 88)
+CATH_DARK = [(22, 21, 24), (31, 30, 33), (41, 39, 42), (52, 50, 52), (64, 61, 62), (77, 73, 73), (91, 86, 85), (106, 101, 98)]
+CATH_SLATE = [(13, 14, 18), (19, 20, 26), (26, 28, 35), (34, 36, 45), (43, 46, 56), (54, 57, 68), (67, 71, 83)]
+CATH_SLATE_WET = [(int(r * 0.8), int(g * 0.84), int(b * 0.9)) for r, g, b in CATH_SLATE]
+CATH_SLATE_GREY = [(r + 9, g + 10, b + 9) for r, g, b in CATH_SLATE]
+CRIMSON = [(60, 6, 14), (92, 10, 22), (124, 16, 30), (156, 24, 38), (190, 40, 50)]
+AMBER = [(150, 84, 14), (196, 124, 24), (232, 166, 44), (250, 206, 96)]
+IVORY_GLASS = [(178, 166, 132), (212, 202, 168), (236, 228, 198), (250, 246, 226)]
+DULL_GOLD = [(84, 60, 20), (124, 92, 30), (160, 124, 44), (196, 160, 70)]
+LEAD = (24, 22, 26)
+
+
+def cathedral_ashlar():
+    """N x N: the Cathedral's walls: tall courses of long ivory stones with a thin weathered course between each pair,
+    darker and browner, and rain stains running down from those courses over the stone below."""
+    rng = random.Random(121)
+    img = blank(N, N, CATH_MORTAR)
+    noise = smooth_noise(rng, N, N, 8)
+    y, prev = 0, ()
+    for h in (21, 11, 22, 10, 20, 12, 21, 11):
+        thin = h < 14
+        cuts = joints(rng, N, 12 if thin else 22, 24 if thin else 44, prev, gap=4)
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + N]):
+            tone = rng.choice((2.2, 2.6, 3.0, 3.3)) if thin else rng.choice((4.6, 5.0, 5.3, 5.6, 5.9))
+            stone_face(img, rng, a, y, b - a, h, tone, CATH, noise, chips=False)
+        if thin:  # stains: the weathered course bleeds down over the pale stones under it
+            for _ in range(14):
+                x, n = rng.randrange(N), rng.randint(3, 9)
+                for k in range(n):
+                    px = img.getpixel((x % N, (y + h + k) % N))[:3]
+                    if px in CATH and CATH.index(px) > 1:
+                        put(img, x, y + h + k, CATH[CATH.index(px) - 1])
+        prev, y = cuts, y + h
+    return img
+
+
+def cathedral_dressed(band=False):
+    """16 x 16: one cut block of the ivory stone, a drafted margin; ``band``: a string course across it, a lit roll over
+    a deep shadowed hollow."""
+    rng = random.Random(122)
+    img = blank(16, 16, CATH_MORTAR)
+    noise = smooth_noise(rng, 16, 16, 4)
+    stone_face(img, rng, 0, 0, 16, 16, 5.7, CATH, noise, chips=False)
+    for i in range(2, 13):
+        for x, y in ((i, 2), (2, i), (i, 12), (12, i)):
+            if 2 <= x <= 12 and 2 <= y <= 12:
+                put(img, x, y, CATH[4] if y == 12 or x == 12 else CATH[7])
+    if band:
+        for x in range(16):
+            for y, t in ((4, 4), (5, 7), (6, 7), (7, 6), (8, 5), (9, 3), (10, 1), (11, 2), (12, 4)):
+                put(img, x, y, CATH[t - (1 if t > 2 and (x * 7 + y) % 11 == 0 else 0)])
+    return img
+
+
+def cathedral_dark():
+    """16 x 16: the plinth's black stone: two courses of weathered blocks, a pale bloom along their upper arrises."""
+    rng = random.Random(123)
+    img = blank(16, 16, CATH_DARK[0])
+    noise = smooth_noise(rng, 16, 16, 4)
+    for y0, cuts in ((0, (0, 9)), (8, (5, 16))):
+        for a, b in zip(cuts, (cuts[1], cuts[0] + 16)):
+            stone_face(img, rng, a, y0, b - a, 8, rng.choice((3.4, 3.9, 4.4)), CATH_DARK, noise, chips=False)
+    return img
+
+
+def cath_leads(img, rng, pal, seed_glint=0.12):
+    """Leaded quarries over the whole picture: a lozenge lattice of dark lead, each quarry its own tone of the glass."""
+    for y in range(16):
+        for x in range(16):
+            u, v = (x + y) % 8, (x - y) % 8
+            if u == 0 or v == 0:
+                img.putpixel((x, y), LEAD + (255,))
+            else:
+                q = ((x + y) // 8 * 3 + (x - y) // 8 * 5) % len(pal)
+                t = max(0, min(len(pal) - 1, q - (1 if rng.random() < 0.18 else 0) + (1 if rng.random() < seed_glint else 0)))
+                img.putpixel((x, y), pal[t] + (236,))
+    return img
+
+
+def cathedral_glass(pal, seed, eye=None):
+    """16 x 16: the Cathedral's glass, thick with colour: lozenge quarries in dark leads, a lead border left and right
+    (a light is one block wide); ``eye``: a small roundel of another glass in the middle."""
+    rng = random.Random(seed)
+    img = cath_leads(Image.new("RGBA", (16, 16), (0, 0, 0, 0)), rng, pal)
+    for y in range(16):
+        for x in (0, 15):
+            img.putpixel((x, y), LEAD + (255,))
+    if eye:
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if d < 3.2:
+                    img.putpixel((x, y), eye[min(len(eye) - 1, int(3.4 - d))] + (240,))
+                elif d < 4.2:
+                    img.putpixel((x, y), LEAD + (255,))
+    return img
+
+
+def cathedral_tracery(part):
+    """16 x 16, seen from the south (east on the right): stone bars four texels wide over crimson glass (amber in the
+    quatrefoil). 0 a mullion, 1 an arch's haunch rising to the east and 2 to the west (stone outside the curve),
+    3 a quatrefoil pierced in a stone field, 4 a transom, 5 a bar rising to the east and 6 to the west, 7 a light's
+    pointed head."""
+    rng = random.Random(130 + part)
+    img = cath_leads(Image.new("RGBA", (16, 16), (0, 0, 0, 0)), rng, AMBER if part == 3 else CRIMSON)
+    noise = smooth_noise(rng, 16, 16, 4)
+
+    def depth(x, y):  # > 0 inside the stone, the distance to its edge; <= 0 glass
+        cx, cy = x + 0.5, y + 0.5
+        if part == 0:
+            return 2 - abs(cx - 8)
+        if part == 4:
+            return 2 - abs(cy - 8)
+        if part in (1, 2):
+            d = math.hypot(cx - (16 if part == 1 else 0), cy - 16)
+            return d - 12
+        if part in (5, 6):
+            return 2.2 - abs((cx - 8) + (cy - 8) * (1 if part == 5 else -1)) / 1.414
+        if part == 7:
+            return min(math.hypot(cx - 16, cy - 16), math.hypot(cx, cy - 16)) - 12.6 if cy < 13 else 1.5 - min(cx, 16 - cx)
+        lobes = min(math.hypot(cx - 8 + dx, cy - 8 + dy) for dx, dy in ((3.2, 0), (-3.2, 0), (0, 3.2), (0, -3.2)))
+        return min(lobes - 2.9, math.hypot(cx - 8, cy - 8) - 2.2)
+    for y in range(16):
+        for x in range(16):
+            d = depth(x, y)
+            if d <= 0:
+                if d > -1:  # the glass's lead against the stone
+                    img.putpixel((x, y), LEAD + (255,))
+                continue
+            t = 5.4 + (noise(x, y) - 0.5) * 1.4
+            if d <= 1:  # the bar's moulded edge: lit where it faces up or west, shadowed otherwise
+                t += 1.6 if depth(x, y - 1) <= 0 or depth(x - 1, y) <= 0 else -2.4
+            elif d <= 2:
+                t -= 0.6
+            put(img, x, y, CATH[max(0, min(7, round(t)))])
+    return img
+
+
+def cathedral_pier(part):
+    """16 x 16: a clustered pier seen from one side: a round core with three shafts standing off it, each lit on its
+    left and shadowed on its right; 0 the moulded base on a dark plinth, 1 the shafts, 2 the capital of curled leaves
+    under a square abacus."""
+    rng = random.Random(140 + part)
+    img = blank(16, 16, CATH[1])
+    noise = smooth_noise(rng, 16, 16, 4)
+    shaft = [(0, 4), (6, 4), (12, 4)]  # x0, width; the core shows between
+    for y in range(16):
+        for x in range(16):
+            t = 3.2 + (noise(x, y) - 0.5)  # the core, in shadow between the shafts
+            for x0, w in shaft:
+                if x0 <= x < x0 + w:
+                    t = (6.6, 5.8, 4.8, 3.6)[x - x0] + (noise(x, y) - 0.5) * 0.8
+            if (x + 3 * y) % 23 == 0:
+                t -= 0.6
+            put(img, x, y, CATH[max(0, min(7, round(t)))])
+    if part == 0:
+        for x in range(16):
+            for y, t in ((6, 3), (7, 7), (8, 6), (9, 4), (10, 2), (11, 6), (12, 5), (13, 3)):
+                put(img, x, y, CATH[t - (1 if x % 5 == 4 else 0)])
+            put(img, x, 14, CATH_DARK[5 if x % 6 else 4])
+            put(img, x, 15, CATH_DARK[3])
+    if part == 2:  # a deep square abacus, two tiers of broad curled leaves each casting a shadow, a necking roll
+        leaf = ((2, 7, 7, 2), (5, 7, 6, 3), (4, 6, 5, 2), (1, 2, 2, 1))
+        for x in range(16):
+            for y, t in ((0, 7), (1, 7), (2, 6), (3, 1)):
+                put(img, x, y, CATH[t])
+            for y in range(4, 12):
+                put(img, x, y, CATH[leaf[(y - 4) % 4][(x + (2 if y >= 8 else 0)) % 4]])
+            for y, t in ((12, 7), (13, 5), (14, 1)):
+                put(img, x, y, CATH[t])
+    return img
+
+
+def cathedral_rib():
+    """16 x 16: a vault rib's stone, all sides alike: a deep roll moulding between two hollows, both ways (a cross of
+    mouldings), so ribs running any way read as moulded."""
+    rng = random.Random(151)
+    img = blank(16, 16, CATH[3])
+    prof = (2, 3, 5, 6, 7, 7, 6, 5, 4, 3, 2, 1, 2, 4, 5, 3)
+    for y in range(16):
+        for x in range(16):
+            t = (prof[x] + prof[y]) / 2 + (0.6 if rng.random() < 0.08 else 0)
+            put(img, x, y, CATH[max(0, min(7, round(t)))])
+    return img
+
+
+def cathedral_boss():
+    """16 x 16: the keystone where ribs meet: a carved rosette of eight leaves, its heart dull gold, on crimson ground."""
+    img = blank(16, 16, CATH[4])
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            d, a = math.hypot(dx, dy), math.atan2(dy, dx)
+            if d < 2:
+                c = DULL_GOLD[3 if dx + dy < -1 else 2 if d < 1.5 else 1]
+            elif d < 6.2 + 1.0 * math.cos(a * 8):
+                c = CATH[max(1, min(7, round(5.5 + 1.6 * math.cos(a * 8 + 0.9) - (d - 2) * 0.35 - (0.9 if dx + dy > 3 else 0))))]
+            elif d < 7.6:
+                c = CRIMSON[1 if (x + y) % 3 else 2]
+            else:
+                c = CATH[6 if y < 2 or x < 2 else 3]
+            put(img, x, y, c)
+    return img
+
+
+def cathedral_floor(kind):
+    """16 x 16: the church floor, polished: one square tile set on its corner with four corner pieces, a hair joint;
+    0 ivory, 1 black, 2 crimson (the processional bands)."""
+    rng = random.Random(160 + kind)
+    pal = (CATH[3:], CATH_DARK[1:6], [(74, 12, 20), (96, 16, 26), (118, 22, 32), (138, 30, 40), (156, 42, 50)])[kind]
+    joint = (CATH[1], CATH_DARK[0], (48, 8, 14))[kind]
+    noise = smooth_noise(rng, 16, 16, 5)
+    img = blank(16, 16, joint)
+    for y in range(16):
+        for x in range(16):
+            if x == 15 or y == 15:
+                continue
+            inner = abs(x - 7) + abs(y - 7) <= 6
+            if abs(x - 7) + abs(y - 7) == 7:
+                continue  # the joint round the middle tile
+            t = (3.0 if inner else 1.8) + (noise(x, y) - 0.5) * 1.6 + (0.9 if inner and abs(x - 7) + abs(y - 7) == 6 and x + y < 14 else 0)
+            put(img, x, y, pal[max(0, min(len(pal) - 1, round(t)))])
+    return img
+
+
+def cathedral_paving(kind):
+    """16 x 16: the close's paving, out in the weather: a long flag over a course of two short ones; 0 ivory, 1 black,
+    2 ivory trodden grey, its joints filled with dirt and a crack through one flag."""
+    rng = random.Random(170 + kind)
+    pal = (CATH, CATH_DARK, CATH)[kind]
+    img = blank(16, 16, (CATH[1], CATH_DARK[0], CATH[0])[kind])
+    noise = smooth_noise(rng, 16, 16, 4)
+    tones = ((4.4, 4.8, 5.2), (3.0, 3.5, 4.0), (2.8, 3.2, 3.6))[kind]
+    for x0, y0, w, h in ((0, 0, 16, 10), (0, 10, 9, 6), (9, 10, 7, 6)):  # a long flag over a course of two short ones
+        stone_face(img, rng, x0, y0, w, h, rng.choice(tones), pal, noise, chips=False, bevel=kind != 2)
+    if kind == 2:
+        for x, y in ((9, 1), (10, 2), (10, 3), (11, 4), (12, 5), (12, 6), (13, 7), (13, 8)):
+            put(img, x, y, CATH[0])
+    return img
+
+
+def cathedral_carpet(kind):
+    """16 x 16, seen from above with north up: the crimson runner woven into the floor. 0 its field (a small diaper of
+    dull gold), 1 a border along the north side (black, a gold band, black), 2 borders north and west (a corner),
+    3 borders north and south (a runner one block wide)."""
+    rng = random.Random(190)
+    noise = smooth_noise(rng, 16, 16, 4)
+    img = blank(16, 16, CRIMSON[2])
+    for y in range(16):
+        for x in range(16):
+            c = CRIMSON[2 if noise(x, y) < 0.6 else 3]
+            if (x % 8, y % 8) in ((2, 2), (6, 6)):
+                c = DULL_GOLD[2]
+            elif (x + y) % 8 == 0 or (x - y) % 8 == 4:
+                c = CRIMSON[1]
+            put(img, x, y, c)
+    band = [CATH_DARK[1], DULL_GOLD[3], DULL_GOLD[1], CATH_DARK[1]]
+    sides = ((), ("n",), ("n", "w"), ("n", "s"))[kind]
+    for i, c in enumerate(band):
+        for t in range(16):
+            if "n" in sides and ("w" not in sides or t >= i):
+                put(img, t, i, c if not (i in (1, 2) and t % 4 == 1) else CRIMSON[3])
+            if "s" in sides:
+                put(img, t, 15 - i, c if not (i in (1, 2) and t % 4 == 1) else CRIMSON[3])
+            if "w" in sides and t >= i:
+                put(img, i, t, c if not (i in (1, 2) and t % 4 == 1) else CRIMSON[3])
+    return img
+
+
+def cathedral_inlay(kind):
+    """16 x 16, north up: the crossing's floor of cut marbles round the sigil. 0 the ring's band (black, a gold line
+    each side, crimson studs), 1 a diagonal ray (ivory and crimson from the south-west corner to the north-east),
+    2 a ray pointing north (a long crimson point edged in gold on ivory), 3 a lozenge of crimson in black."""
+    rng = random.Random(194 + kind)
+    noise = smooth_noise(rng, 16, 16, 5)
+    ivory, black = CATH[5:], CATH_DARK[1:5]
+    img = blank(16, 16, black[1])
+    for y in range(16):
+        for x in range(16):
+            n = noise(x, y)
+            iv, bl, cr = ivory[min(2, int(n * 3))], black[min(3, int(n * 4))], CRIMSON[1 + min(2, int(n * 3))]
+            if kind == 0:
+                c = DULL_GOLD[2] if x in (2, 13) or y in (2, 13) else cr if 6 <= x <= 9 and 6 <= y <= 9 else bl
+            elif kind == 1:
+                d = abs(x - (15 - y))
+                c = cr if d <= 2 else DULL_GOLD[2] if d == 3 else iv if d <= 6 else bl
+            elif kind == 2:
+                half = (y + 1) * 6 / 16
+                d = abs(x - 7.5)
+                c = cr if d < half - 1 else DULL_GOLD[2] if d < half else iv
+            else:
+                d = abs(x - 7.5) + abs(y - 7.5)
+                c = cr if d < 5 else DULL_GOLD[2] if d < 6.5 else iv if d < 8 else bl
+            put(img, x, y, c)
+    return img
+
+
+def cathedral_gravel():
+    """16 x 16: raked chippings of the ivory stone: small pale stones of many tones, a dark gap here and there."""
+    rng = random.Random(174)
+    noise = smooth_noise(rng, 16, 16, 4)
+    img = blank(16, 16, CATH[3])
+    for y in range(16):
+        for x in range(16):
+            r = rng.random()
+            t = 3.6 + (noise(x, y) - 0.5) * 1.4 + (1.6 if r > 0.86 else -2.2 if r < 0.1 else 0.8 if r > 0.6 else -0.6 if r < 0.3 else 0)
+            put(img, x, y, CATH[max(0, min(len(CATH) - 1, round(t)))])
+    return img
+
+
+CATH_EARTH = [(58, 45, 31), (71, 56, 39), (84, 67, 47), (97, 79, 56), (110, 91, 66), (150, 136, 112)]
+
+
+def cathedral_earth():
+    """16 x 16: bare earth trodden hard under the yews: brown clods of a few tones, a pale chip of the stone now and then."""
+    rng = random.Random(175)
+    noise = smooth_noise(rng, 16, 16, 4)
+    img = blank(16, 16, CATH_EARTH[2])
+    for y in range(16):
+        for x in range(16):
+            r = rng.random()
+            t = 2.2 + (noise(x, y) - 0.5) * 2.2 + (1 if r > 0.85 else -1 if r < 0.15 else 0)
+            put(img, x, y, CATH_EARTH[5] if r > 0.985 else CATH_EARTH[max(0, min(4, round(t)))])
+    return img
+
+
+def path_fringe(base, seed, kind):
+    """16 x 16, see-through but for the fringe a path block lays over the soil beside it (CapitalBlocks.PathBlock); the
+    block's own edge is the picture's row 8 (edge) or the point (8, 8) (corners), the soil lies above it.
+    ``edge``: over the block to the north, rows 0..7: the block's own stuff a ragged one to four texels deep along the
+    line, wrapping east to west, then single stones thinning out. ``corner``: over the block to the north-east,
+    columns 8..15 of rows 0..7: a little heap in the angle where two frayed sides meet. ``inner``: the same place, where
+    the soil pokes into an angle of the path: filled a round six texels out, so the angle is a curve."""
+    rng = random.Random(seed)
+    src = base()
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    noise = smooth_noise(rng, 16, 16, 4)
+    for y in range(8):
+        for x in range(16) if kind == "edge" else range(8, 16):
+            if kind == "edge":
+                d = 7 - y  # texels out from the line
+                reach = 0.6 + noise(x, 0) * 3.4
+            else:
+                d = math.hypot(x - 7.5, 7.5 - y)
+                reach = (6.2 if kind == "inner" else 2.4) + (noise(x, y) - 0.5) * 1.6
+            if d <= reach or rng.random() < 0.5 * max(0.0, 1 - (d - reach) / 4):
+                img.putpixel((x, y), src.getpixel((x, (y + 8) % 16)))
+    return img
+
+
+def cathedral_louvre():
+    """16 x 16: black slate slats (the model's boards take their rows from it)."""
+    img = blank(16, 16, CATH_SLATE[0])
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, CATH_SLATE[(5, 4, 3, 2, 1)[y % 5] - (1 if (x * 5 + y * 3) % 13 == 0 else 0)])
+    return img
+
+
+def cathedral_railing():
+    """16 x 16, cut out: the ridge's cresting of black iron: a rail at the foot, an upright with a dull gold fleuron in
+    the middle, trefoil loops either side that meet their neighbours'."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    iron = [(16, 16, 20), (30, 30, 36), (48, 48, 56)]
+    for x in range(16):
+        put(img, x, 15, iron[1])
+        put(img, x, 14, iron[2])
+    for y in range(5, 14):
+        put(img, 7, y, iron[2])
+        put(img, 8, y, iron[0])
+    for cx in (-0.5, 15.5):  # loops shared with the neighbours
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - cx, y - 9.5)
+                if 3.4 <= d < 4.6:
+                    put(img, x, y, iron[2 if y < 9 else 1])
+    for x, y, c in ((7, 1, 3), (8, 1, 2), (6, 2, 3), (7, 2, 3), (8, 2, 2), (9, 2, 1), (5, 3, 2), (6, 3, 3), (7, 3, 2), (8, 3, 2), (9, 3, 1), (10, 3, 1),
+                    (7, 4, 2), (8, 4, 1), (7, 0, 3), (8, 0, 2)):
+        put(img, x, y, DULL_GOLD[c])
+    return img
+
+
+def cathedral_door(part):
+    """16 x 16: a great door's dark oak boards, four to the block, studded with iron; part 1 is crossed by a black iron
+    strap hinge that ends in scrolls at both edges (a leaf is any number of blocks wide and stands either way)."""
+    rng = random.Random(181 + part)
+    oak = [(38, 26, 16), (52, 36, 22), (66, 46, 28), (80, 57, 35)]
+    iron = [(14, 14, 18), (30, 30, 36), (54, 54, 62)]
+    img = blank(16, 16, oak[1])
+    for x in range(16):
+        board = x // 4
+        for y in range(16):
+            t = 1.6 + (board % 2) * 0.5 + (rng.random() - 0.5) * 1.1 + (0.6 if (y + board * 5) % 11 == 0 else 0)
+            put(img, x, y, oak[0] if x % 4 == 0 else oak[max(1, min(3, round(t)))])
+    for board in range(4):  # a stud in every board, top and bottom
+        for y in ((2, 13) if part == 0 else (1, 14)):
+            put(img, board * 4 + 2, y, iron[2])
+            put(img, board * 4 + 2, y + 1, iron[0])
+    if part == 1:
+        for x in range(16):
+            put(img, x, 7, iron[2])
+            put(img, x, 8, iron[1])
+            put(img, x, 9, iron[0])
+        for x0, way in ((0, 1), (15, -1)):  # the scrolls curl up and down off the strap's ends
+            for k, (dx, dy) in enumerate(((2, -1), (3, -2), (4, -3), (5, -3), (6, -2), (5, -1), (2, 3), (3, 4), (4, 5), (5, 5), (6, 4), (5, 3))):
+                put(img, x0 + way * dx, 8 + dy, iron[2 if dy < 0 else 1])
+        for x in (3, 8, 12):
+            put(img, x, 8, iron[2])
+    return img
+
+
+def cathedral_gilt():
+    """16 x 16: dull gold leaf over iron, worn dark in the hollows: the finials."""
+    rng = random.Random(171)
+    img = blank(16, 16, DULL_GOLD[1])
+    noise = smooth_noise(rng, 16, 16, 4)
+    for y in range(16):
+        for x in range(16):
+            t = 1.9 + (noise(x, y) - 0.5) * 2.2 + (0.9 if x % 4 == 0 else 0) - (0.9 if x % 4 == 3 else 0)
+            put(img, x, y, DULL_GOLD[max(0, min(3, round(t)))])
+    return img
+
+
+def cathedral_weathered():
+    """16 x 16: carved stone long out in the rain: the ivory stone gone grey-brown, streaked dark from above (the
+    pinnacles and gargoyles)."""
+    rng = random.Random(172)
+    img = blank(16, 16, CATH[2])
+    noise = smooth_noise(rng, 16, 16, 4)
+    streak = [rng.random() for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            t = 4.3 + (noise(x, y) - 0.5) * 1.8 - (1.3 if streak[x] < 0.3 and y < 4 + streak[x] * 30 else 0) + (0.8 if y == 0 else 0)
+            put(img, x, y, CATH[max(0, min(7, round(t)))])
+    return img
+
+
+def cath_sigil():
+    """16 x 16: the faith's sign carved in the ivory stone: a pointed arch standing open at its foot, cut in black, and
+    a flame standing in it, crimson with a dull gold heart."""
+    img = cathedral_dressed()
+    for y in range(16):
+        for x in range(16):
+            cx, cy = x + 0.5, y + 0.5
+            d = min(math.hypot(cx - 12.5, cy - 9.5), math.hypot(cx - 3.5, cy - 9.5)) if cy < 9.5 else None
+            arch = (d is not None and 7.9 <= max(math.hypot(cx - 12.5, cy - 9.5), math.hypot(cx - 3.5, cy - 9.5)) < 9.6) or (cy >= 9.5 and cy < 14 and (3 <= x <= 4 or 11 <= x <= 12))
+            if arch:
+                put(img, x, y, CATH_DARK[1 if x < 8 else 2])
+    flame = ("....X...", "...XX...", "...XXX..", "..XXOX..", "..XOOXX.", ".XXOOOX.", ".XXOOOX.", "..XXOX..", "...XX...")
+    for j, row in enumerate(flame):
+        for i, ch in enumerate(row):
+            if ch == "X":
+                put(img, 4 + i, 5 + j, CRIMSON[3 if i < 4 else 2])
+            elif ch == "O":
+                put(img, 4 + i, 5 + j, DULL_GOLD[3 if j < 6 else 2])
+    return img
+
+
 TEXTURES = {
     "rampart_ashlar": ashlar, "rampart_ashlar_weathered": lambda: ashlar(1), "rampart_ashlar_mossy": lambda: ashlar(2), "capital_pennant": pennant, "capital_pennant_cloth": pennant_cloth, "capital_banner_cloth": lambda: banner_cloth(3, 10, 2), "capital_banner_cloth_large": lambda: banner_cloth(5, 14, 3), "capital_banner_rod": banner_rod, "window_glow": window_glow,"rampart_flagstones": flagstones, "rampart_dressed": dressed,
     "rampart_coping": coping_side, "rampart_coping_top": coping_top,
@@ -996,6 +1457,17 @@ TEXTURES = {
     "martial_rubble": martial_rubble, "martial_dressed": martial_dressed, "martial_dressed_block": martial_cut, "martial_banded": lambda: martial_cut(True),
     "martial_iron": martial_iron, "martial_panel": martial_panel, "martial_leaded": martial_leaded, "martial_tile": lambda: slate(OXBLOOD, 86), "martial_tile_b": lambda: slate(OXBLOOD_SOOT, 87), "martial_tile_c": lambda: slate(OXBLOOD_PALE, 88),
     "moonwood": moonwood, "moonleaf": moonleaf, "moonleaf_bloom": lambda: moonleaf(True),
+    "cathedral_ashlar": cathedral_ashlar, "cathedral_dressed": cathedral_dressed, "cathedral_banded": lambda: cathedral_dressed(True), "cathedral_dark": cathedral_dark,
+    "cathedral_slate": lambda: slate(CATH_SLATE, 111), "cathedral_slate_b": lambda: slate(CATH_SLATE_WET, 112), "cathedral_slate_c": lambda: slate(CATH_SLATE_GREY, 113),
+    **{f"cathedral_tracery_{k}": (lambda k: lambda: cathedral_tracery(k))(k) for k in range(8)},
+    "cathedral_glass_crimson": lambda: cathedral_glass(CRIMSON, 114), "cathedral_glass_ivory": lambda: cathedral_glass(IVORY_GLASS, 115), "cathedral_glass_amber": lambda: cathedral_glass(AMBER, 116),
+    **{f"cathedral_pier_{k}": (lambda k: lambda: cathedral_pier(k))(k) for k in range(3)}, **{f"cathedral_floor_{k}": (lambda k: lambda: cathedral_floor(k))(k) for k in range(3)},
+    "cathedral_rib": cathedral_rib, "cathedral_boss": cathedral_boss, "cathedral_louvre": cathedral_louvre, "cathedral_railing": cathedral_railing, "cathedral_door_0": lambda: cathedral_door(0), "cathedral_door_1": lambda: cathedral_door(1),
+    **{f"cathedral_paving_{k}": (lambda k: lambda: cathedral_paving(k))(k) for k in range(3)}, "cathedral_gravel": cathedral_gravel, "cathedral_earth": cathedral_earth,
+    **{f"cathedral_{b}_{k}": (lambda f, s, k: lambda: path_fringe(f, s, k))(f, s + i, k) for b, f, s in (("gravel", cathedral_gravel, 176), ("earth", cathedral_earth, 180))
+       for i, k in enumerate(("edge", "corner", "inner"))},
+    **{f"cathedral_carpet_{k}": (lambda k: lambda: cathedral_carpet(k))(k) for k in range(4)}, **{f"cathedral_inlay_{k}": (lambda k: lambda: cathedral_inlay(k))(k) for k in range(4)},
+    "cathedral_gilt": cathedral_gilt, "cathedral_weathered": cathedral_weathered, "cath_sigil": cath_sigil,
 }
 
 

@@ -1,0 +1,118 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_edge"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_edge",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_edge",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_edge",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_corner"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "north_east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_inner"
+      }
+    },
+    {
+      "when": {
+        "south_east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_inner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south_west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_inner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "north_west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/cathedral_earth_inner",
+        "y": 270
+      }
+    }
+  ]
+}

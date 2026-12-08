@@ -1,0 +1,331 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cath_moss": "mechanical:block/castle/cath_moss",
+  "cath_stone": "mechanical:block/castle/cath_stone",
+  "cath_weathered": "mechanical:block/castle/cath_weathered",
+  "particle": "mechanical:block/castle/cath_moss"
+ },
+ "elements": [
+  {
+   "from": [
+    1.6,
+    0.0,
+    1.6
+   ],
+   "to": [
+    14.4,
+    2.0,
+    14.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_weathered",
+     "uv": [
+      1.6,
+      1.6,
+      14.4,
+      14.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_weathered",
+     "uv": [
+      1.6,
+      1.6,
+      14.4,
+      14.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_weathered",
+     "uv": [
+      1.6,
+      14,
+      14.4,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_weathered",
+     "uv": [
+      1.6,
+      14,
+      14.4,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_weathered",
+     "uv": [
+      1.6,
+      14,
+      14.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_weathered",
+     "uv": [
+      1.6,
+      14,
+      14.4,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.2,
+    2.0,
+    3.2
+   ],
+   "to": [
+    12.8,
+    4.0,
+    12.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_stone",
+     "uv": [
+      3.2,
+      3.2,
+      12.8,
+      12.8
+     ]
+    },
+    "up": {
+     "texture": "#cath_stone",
+     "uv": [
+      3.2,
+      3.2,
+      12.8,
+      12.8
+     ]
+    },
+    "north": {
+     "texture": "#cath_stone",
+     "uv": [
+      3.2,
+      12,
+      12.8,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#cath_stone",
+     "uv": [
+      3.2,
+      12,
+      12.8,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#cath_stone",
+     "uv": [
+      3.2,
+      12,
+      12.8,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#cath_stone",
+     "uv": [
+      3.2,
+      12,
+      12.8,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.8,
+    4.0,
+    4.8
+   ],
+   "to": [
+    11.2,
+    6.0,
+    11.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_weathered",
+     "uv": [
+      4.8,
+      4.8,
+      11.2,
+      11.2
+     ]
+    },
+    "up": {
+     "texture": "#cath_weathered",
+     "uv": [
+      4.8,
+      4.8,
+      11.2,
+      11.2
+     ]
+    },
+    "north": {
+     "texture": "#cath_weathered",
+     "uv": [
+      4.8,
+      10,
+      11.2,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#cath_weathered",
+     "uv": [
+      4.8,
+      10,
+      11.2,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#cath_weathered",
+     "uv": [
+      4.8,
+      10,
+      11.2,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#cath_weathered",
+     "uv": [
+      4.8,
+      10,
+      11.2,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.4,
+    6.0,
+    6.6
+   ],
+   "to": [
+    9.6,
+    13.0,
+    9.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_stone",
+     "uv": [
+      6.4,
+      6.6,
+      9.6,
+      9.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_stone",
+     "uv": [
+      6.4,
+      6.6,
+      9.6,
+      9.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_stone",
+     "uv": [
+      6.4,
+      3,
+      9.6,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#cath_stone",
+     "uv": [
+      6.4,
+      3,
+      9.6,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#cath_stone",
+     "uv": [
+      6.6,
+      3,
+      9.4,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#cath_stone",
+     "uv": [
+      6.6,
+      3,
+      9.4,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.6,
+    0.0,
+    1.55
+   ],
+   "to": [
+    14.4,
+    2.0,
+    1.55
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cath_moss",
+     "uv": [
+      1,
+      14,
+      13.8,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.4,
+    6.0,
+    6.55
+   ],
+   "to": [
+    9.6,
+    10.0,
+    6.55
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cath_moss",
+     "uv": [
+      4,
+      12,
+      7.2,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

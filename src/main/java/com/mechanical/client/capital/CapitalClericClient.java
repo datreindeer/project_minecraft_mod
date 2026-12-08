@@ -71,6 +71,7 @@ public final class CapitalClericClient {
             state.gender = cleric.female() ? 1 : 0;
             state.skin = Math.floorMod(cleric.skin(), ClericKind.SKINS);
             state.activity = Math.floorMod(cleric.activity(), state.kind.activities);
+            state.placed = cleric.placed();
             state.phase = (cleric.getId() * 0.6180339F) % 1.0F;
             float age = cleric.tickCount + partialTicks;
             int mode = Mth.clamp(cleric.mode(), 0, 2);

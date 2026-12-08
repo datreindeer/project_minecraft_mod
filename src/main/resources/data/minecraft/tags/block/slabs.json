@@ -144,6 +144,9 @@
     "mechanical:capital_roof_tiles_green_slab",
     "mechanical:corrupted_earth_slab",
     "mechanical:martial_dressed_slab",
-    "mechanical:martial_tile_slab"
+    "mechanical:martial_tile_slab",
+    "mechanical:cathedral_dressed_slab",
+    "mechanical:cathedral_dark_slab",
+    "mechanical:cathedral_slate_slab"
   ]
 }

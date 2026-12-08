@@ -60,6 +60,11 @@ final class CapitalStreetLife {
     final List<Prop> props = new ArrayList<>();
     private final Map<Long, List<Prop>> index = new HashMap<>();
 
+    /** Whether the street at plan (x, z) runs along the Cathedral's ground: nothing is set out against its side. */
+    private static boolean cathedral(int x, int z) {
+        return CapitalCathedral.plot(x + 1, z) || CapitalCathedral.plot(x - 1, z) || CapitalCathedral.plot(x, z + 1) || CapitalCathedral.plot(x, z - 1);
+    }
+
     private CapitalStreetLife() {
         Set<Long> doors = new HashSet<>(), taken = new HashSet<>();
         for (CapitalHouses.House h : CapitalHouses.HOUSES.houses) {
@@ -70,7 +75,7 @@ final class CapitalStreetLife {
         for (int z = PLAN.z0; z < PLAN.z0 + PLAN.height; z++)
             for (int x = PLAN.x0; x < PLAN.x0 + PLAN.width; x++) {
                 int kind = PLAN.kind(x, z);
-                if (kind != STREET && kind != MAIN && kind != SQUARE || kind == SQUARE && "magic".equals(PLAN.districtName(x, z)) || CapitalMeleeGuild.plot(x, z)) continue; // no market on the Magic Guild's hill or in the Melee Guild's yard
+                if (kind != STREET && kind != MAIN && kind != SQUARE || kind == SQUARE && "magic".equals(PLAN.districtName(x, z)) || CapitalMeleeGuild.plot(x, z) || cathedral(x, z)) continue; // no market on the Magic Guild's hill or in the Melee Guild's yard
                 Direction wall = null;
                 for (Direction d : Direction.Plane.HORIZONTAL) {
                     int k = PLAN.kind(x + d.getStepX(), z + d.getStepZ());

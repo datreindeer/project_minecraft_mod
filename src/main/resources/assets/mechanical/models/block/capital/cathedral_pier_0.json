@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/cathedral_pier_0",
+    "top": "mechanical:block/capital/cathedral_dressed",
+    "bottom": "mechanical:block/capital/cathedral_dressed"
+  }
+}

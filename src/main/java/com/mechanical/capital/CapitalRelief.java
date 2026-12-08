@@ -59,7 +59,8 @@ final class CapitalRelief {
                 int x = i + plan.x0, z = j + plan.z0, k = j * w + i, l = plan.level(x, z), kd = plan.kind(x, z);
                 boolean in = l >= 0, high = in && plan.district(x, z) == castle;
                 // a castle tower's foot outside the bailey takes the glacis, not a pit in it (the tower will stand over both)
-                open[k] = in && (kd == ground || kd == green || turf(plan, x, z) || !high && foot[k] < INF) && ways.at(x, z) == null;
+                open[k] = in && (kd == ground || kd == green || turf(plan, x, z) || !high && foot[k] < INF) && ways.at(x, z) == null
+                        && !CapitalCathedral.plot(x, z); // the Cathedral's ground is level: no bank, rise or wild plant on it
                 // the guild's hill top counts as the town's level under it: its fall is the hill's own field, not a bank from a terrace's edge
                 int le = open[k] && l == CapitalMageGuild.TOP && plan.district(x, z) == magic ? CapitalMageGuild.FOOT : l;
                 hf[k] = open[k] ? hillAt(x, z) : INF;

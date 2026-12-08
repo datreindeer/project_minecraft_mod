@@ -96,7 +96,8 @@ INNER = [(-352, -380), (-345, -500), (-272, -524), (-160, -520), (-112, -466), (
 LEVELS = [  # height above river, colour, terrace polygon (clipped to the wall); no street runs along an edge, each crosses it
     (6, (186, 171, 138), [(-620, -640), (620, -640), (620, -40), (320, 110), (80, 200), (-150, 330), (-400, 440), (-620, 340)]),
     (14, (198, 184, 152), [(-620, -640), (230, -640), (240, -300), (130, -70), (-40, 40), (-230, 150), (-620, 150)]),
-    (24, (211, 199, 170), [(-620, -640), (130, -640), (110, -330), (-40, -140), (-300, -80), (-620, -90)]),
+    # its east edge runs straight down x 121/122 past the cathedral (the terrace wall under its east transept gable)
+    (24, (211, 199, 170), [(-620, -640), (121.5, -640), (121.5, -350), (110, -330), (-40, -140), (-300, -80), (-620, -90)]),
     (30, (190, 178, 190), ring(-470, 8, 88, 82)),
     (36, (220, 210, 188), CASTLE),
     (46, (232, 224, 204), INNER),
@@ -310,11 +311,13 @@ for k in range(5):
     a = -math.pi / 2 + k * 2 * math.pi / 5; circle(-470 + 56 * math.cos(a), 8 + 56 * math.sin(a), 9, (96, 70, 150), reserve=0)
 road([(-410, 20), (-352, 20)], 6); lab(-470, 8, 14)
 # cathedral and churchyard
-rect(60, -400, 46, 128, (212, 206, 196)); rect(60, -420, 96, 32, (212, 206, 196))
-circle(60, -460, 23, (196, 190, 182)); circle(43, -332, 13, (150, 146, 150)); circle(77, -332, 13, (150, 146, 150))
-yard(box(150, -415, 56, 118), (116, 134, 90))
-for gx in range(130, 174, 9):
-    for gy in range(-466, -362, 10): d.rectangle([*p(gx, gy), *p(gx + 3, gy + 5)], fill=(205, 205, 200))
+# (CapitalCathedral's footprint: nave and choir, transept, chevet with its ring of chapels, the two towers; the lower graveyard)
+circle(60.5, -500, 36.5, (196, 190, 182)); rect(60.5, -529.5, 11, 26, (196, 190, 182))
+rect(60.5, -425.5, 61, 149, (212, 206, 196)); rect(60.5, -455.5, 121, 45, (212, 206, 196))
+rect(60.5, -339.5, 23, 23, (212, 206, 196)); rect(36.5, -338.5, 25, 25, (150, 146, 150)); rect(84.5, -338.5, 25, 25, (150, 146, 150))
+yard(box(152.5, -426.5, 59, 147), (116, 134, 90))
+for gx in range(130, 176, 9):
+    for gy in range(-490, -362, 10): d.rectangle([*p(gx, gy), *p(gx + 3, gy + 5)], fill=(205, 205, 200))
 lab(60, -380, 15)
 # temple in its park
 yard(spline([(300, -470), (420, -420), (498, -310), (470, -225), (370, -210), (292, -260), (292, -390)], 10, True), GREEN)

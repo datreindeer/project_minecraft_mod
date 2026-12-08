@@ -1,0 +1,245 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "slat": "mechanical:block/capital/cathedral_louvre",
+    "stone": "mechanical:block/capital/cathedral_dressed",
+    "particle": "mechanical:block/capital/cathedral_louvre"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        1,
+        16,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#stone",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#stone",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#stone"
+        },
+        "south": {
+          "texture": "#stone"
+        },
+        "east": {
+          "texture": "#stone"
+        },
+        "west": {
+          "texture": "#stone",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        16,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#stone",
+          "cullface": "down"
+        },
+        "up": {
+          "texture": "#stone",
+          "cullface": "up"
+        },
+        "north": {
+          "texture": "#stone"
+        },
+        "south": {
+          "texture": "#stone"
+        },
+        "east": {
+          "texture": "#stone",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#stone"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        1,
+        5
+      ],
+      "to": [
+        15,
+        2.5,
+        11
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          1.75,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "down": {
+          "texture": "#slat"
+        },
+        "up": {
+          "texture": "#slat"
+        },
+        "north": {
+          "texture": "#slat"
+        },
+        "south": {
+          "texture": "#slat"
+        },
+        "east": {
+          "texture": "#slat"
+        },
+        "west": {
+          "texture": "#slat"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        5,
+        5
+      ],
+      "to": [
+        15,
+        6.5,
+        11
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          5.75,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "down": {
+          "texture": "#slat"
+        },
+        "up": {
+          "texture": "#slat"
+        },
+        "north": {
+          "texture": "#slat"
+        },
+        "south": {
+          "texture": "#slat"
+        },
+        "east": {
+          "texture": "#slat"
+        },
+        "west": {
+          "texture": "#slat"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        9,
+        5
+      ],
+      "to": [
+        15,
+        10.5,
+        11
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          9.75,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "down": {
+          "texture": "#slat"
+        },
+        "up": {
+          "texture": "#slat"
+        },
+        "north": {
+          "texture": "#slat"
+        },
+        "south": {
+          "texture": "#slat"
+        },
+        "east": {
+          "texture": "#slat"
+        },
+        "west": {
+          "texture": "#slat"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        13,
+        5
+      ],
+      "to": [
+        15,
+        14.5,
+        11
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          13.75,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "down": {
+          "texture": "#slat"
+        },
+        "up": {
+          "texture": "#slat"
+        },
+        "north": {
+          "texture": "#slat"
+        },
+        "south": {
+          "texture": "#slat"
+        },
+        "east": {
+          "texture": "#slat"
+        },
+        "west": {
+          "texture": "#slat"
+        }
+      }
+    }
+  ]
+}

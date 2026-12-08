@@ -1,0 +1,450 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cath_brocade": "mechanical:block/castle/cath_brocade",
+  "cath_carved_stone": "mechanical:block/castle/cath_carved_stone",
+  "cath_dark": "mechanical:block/castle/cath_dark",
+  "cath_fringe": "mechanical:block/castle/cath_fringe",
+  "cath_linen": "mechanical:block/castle/cath_linen",
+  "cath_orphrey": "mechanical:block/castle/cath_orphrey",
+  "cath_stone": "mechanical:block/castle/cath_stone",
+  "sigil": "mechanical:block/capital/cath_sigil",
+  "particle": "mechanical:block/castle/cath_brocade"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    1.6
+   ],
+   "to": [
+    16.0,
+    1.4,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      1.6,
+      16,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      1.6,
+      16,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      14.6,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      14.6,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#cath_dark",
+     "uv": [
+      1.6,
+      14.6,
+      16.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#cath_dark",
+     "uv": [
+      1.6,
+      14.6,
+      16.0,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    1.4,
+    2.6
+   ],
+   "to": [
+    16.0,
+    13.6,
+    15.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_stone",
+     "uv": [
+      0,
+      2.6,
+      16,
+      15.4
+     ]
+    },
+    "up": {
+     "texture": "#cath_stone",
+     "uv": [
+      0,
+      2.6,
+      16,
+      15.4
+     ]
+    },
+    "north": {
+     "texture": "#cath_stone",
+     "uv": [
+      0,
+      2.4,
+      16,
+      14.6
+     ]
+    },
+    "south": {
+     "texture": "#cath_carved_stone",
+     "uv": [
+      0,
+      2.4,
+      16,
+      14.6
+     ]
+    },
+    "west": {
+     "texture": "#cath_carved_stone",
+     "uv": [
+      2.6,
+      2.4,
+      15.4,
+      14.6
+     ]
+    },
+    "east": {
+     "texture": "#cath_carved_stone",
+     "uv": [
+      2.6,
+      2.4,
+      15.4,
+      14.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    13.6,
+    1.2
+   ],
+   "to": [
+    16.0,
+    15.7,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_stone",
+     "uv": [
+      0,
+      1.2,
+      16,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_stone",
+     "uv": [
+      0,
+      1.2,
+      16,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_stone",
+     "uv": [
+      0,
+      0.3,
+      16,
+      2.4
+     ]
+    },
+    "south": {
+     "texture": "#cath_stone",
+     "uv": [
+      0,
+      0.3,
+      16,
+      2.4
+     ]
+    },
+    "west": {
+     "texture": "#cath_stone",
+     "uv": [
+      1.2,
+      0.3,
+      16.0,
+      2.4
+     ]
+    },
+    "east": {
+     "texture": "#cath_stone",
+     "uv": [
+      1.2,
+      0.3,
+      16.0,
+      2.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    13.0,
+    1.6
+   ],
+   "to": [
+    16.0,
+    13.6,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      1.6,
+      16,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      1.6,
+      16,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      2.4,
+      16,
+      3
+     ]
+    },
+    "south": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      2.4,
+      16,
+      3
+     ]
+    },
+    "west": {
+     "texture": "#cath_dark",
+     "uv": [
+      1.6,
+      2.4,
+      16.0,
+      3
+     ]
+    },
+    "east": {
+     "texture": "#cath_dark",
+     "uv": [
+      1.6,
+      2.4,
+      16.0,
+      3
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    15.7,
+    1.2
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_linen",
+     "uv": [
+      0,
+      1.2,
+      16,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_linen",
+     "uv": [
+      0,
+      1.2,
+      16,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_linen",
+     "uv": [
+      0,
+      0.0,
+      16,
+      0.3
+     ]
+    },
+    "south": {
+     "texture": "#cath_linen",
+     "uv": [
+      0,
+      0.0,
+      16,
+      0.3
+     ]
+    },
+    "west": {
+     "texture": "#cath_linen",
+     "uv": [
+      1.2,
+      0.0,
+      16.0,
+      0.3
+     ]
+    },
+    "east": {
+     "texture": "#cath_linen",
+     "uv": [
+      1.2,
+      0.0,
+      16.0,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    1.4,
+    2.5
+   ],
+   "to": [
+    16.0,
+    10.4,
+    2.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cath_brocade",
+     "uv": [
+      0,
+      5.6,
+      16,
+      14.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    10.4,
+    2.4
+   ],
+   "to": [
+    16.0,
+    13.0,
+    2.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cath_orphrey",
+     "uv": [
+      0,
+      3.0,
+      16,
+      5.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    9.4,
+    2.38
+   ],
+   "to": [
+    16.0,
+    10.4,
+    2.38
+   ],
+   "faces": {
+    "north": {
+     "texture": "#cath_fringe",
+     "uv": [
+      0,
+      5.6,
+      16,
+      6.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.0,
+    1.6,
+    2.4
+   ],
+   "to": [
+    12.0,
+    9.4,
+    2.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#sigil",
+     "uv": [
+      1,
+      1,
+      15,
+      15
+     ]
+    }
+   }
+  }
+ ]
+}

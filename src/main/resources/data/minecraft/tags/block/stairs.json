@@ -117,6 +117,9 @@
     "mechanical:capital_roof_tiles_green_stairs",
     "mechanical:corrupted_earth_stairs",
     "mechanical:martial_dressed_stairs",
-    "mechanical:martial_tile_stairs"
+    "mechanical:martial_tile_stairs",
+    "mechanical:cathedral_dressed_stairs",
+    "mechanical:cathedral_dark_stairs",
+    "mechanical:cathedral_slate_stairs"
   ]
 }

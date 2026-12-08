@@ -88,6 +88,7 @@
     "mechanical:mossy_deep_rock_brick_wall",
     "mechanical:royal_dressed_wall",
     "mechanical:arcane_dressed_wall",
-    "mechanical:martial_dressed_wall"
+    "mechanical:martial_dressed_wall",
+    "mechanical:cathedral_dressed_wall"
   ]
 }

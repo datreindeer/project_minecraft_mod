@@ -1,0 +1,353 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "cath_carved_stone": "mechanical:block/castle/cath_carved_stone",
+  "cath_dark": "mechanical:block/castle/cath_dark",
+  "cath_stone": "mechanical:block/castle/cath_stone",
+  "particle": "mechanical:block/castle/cath_carved_stone"
+ },
+ "elements": [
+  {
+   "from": [
+    5.6,
+    3.0,
+    13.0
+   ],
+   "to": [
+    10.4,
+    5.4,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_stone",
+     "uv": [
+      5.6,
+      13,
+      10.4,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#cath_stone",
+     "uv": [
+      5.6,
+      13,
+      10.4,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#cath_carved_stone",
+     "uv": [
+      5.6,
+      10.6,
+      10.4,
+      13
+     ]
+    },
+    "south": {
+     "texture": "#cath_stone",
+     "uv": [
+      5.6,
+      10.6,
+      10.4,
+      13
+     ]
+    },
+    "west": {
+     "texture": "#cath_stone",
+     "uv": [
+      13,
+      10.6,
+      16,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#cath_stone",
+     "uv": [
+      13,
+      10.6,
+      16,
+      13
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.0,
+    5.4,
+    10.6
+   ],
+   "to": [
+    12.0,
+    7.800000000000001,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_stone",
+     "uv": [
+      4,
+      10.6,
+      12,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_stone",
+     "uv": [
+      4,
+      10.6,
+      12,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_carved_stone",
+     "uv": [
+      4,
+      8.2,
+      12,
+      10.6
+     ]
+    },
+    "south": {
+     "texture": "#cath_stone",
+     "uv": [
+      4,
+      8.2,
+      12,
+      10.6
+     ]
+    },
+    "west": {
+     "texture": "#cath_stone",
+     "uv": [
+      10.6,
+      8.2,
+      16.0,
+      10.6
+     ]
+    },
+    "east": {
+     "texture": "#cath_stone",
+     "uv": [
+      10.6,
+      8.2,
+      16.0,
+      10.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.2,
+    7.8,
+    8.0
+   ],
+   "to": [
+    13.8,
+    10.2,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_stone",
+     "uv": [
+      2.2,
+      8,
+      13.8,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#cath_stone",
+     "uv": [
+      2.2,
+      8,
+      13.8,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#cath_carved_stone",
+     "uv": [
+      2.2,
+      5.8,
+      13.8,
+      8.2
+     ]
+    },
+    "south": {
+     "texture": "#cath_stone",
+     "uv": [
+      2.2,
+      5.8,
+      13.8,
+      8.2
+     ]
+    },
+    "west": {
+     "texture": "#cath_stone",
+     "uv": [
+      8,
+      5.8,
+      16,
+      8.2
+     ]
+    },
+    "east": {
+     "texture": "#cath_stone",
+     "uv": [
+      8,
+      5.8,
+      16,
+      8.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.40000000000000036,
+    10.2,
+    5.6
+   ],
+   "to": [
+    15.6,
+    12.6,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_stone",
+     "uv": [
+      0.4,
+      5.6,
+      15.6,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_stone",
+     "uv": [
+      0.4,
+      5.6,
+      15.6,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_carved_stone",
+     "uv": [
+      0.4,
+      3.4,
+      15.6,
+      5.8
+     ]
+    },
+    "south": {
+     "texture": "#cath_stone",
+     "uv": [
+      0.4,
+      3.4,
+      15.6,
+      5.8
+     ]
+    },
+    "west": {
+     "texture": "#cath_stone",
+     "uv": [
+      5.6,
+      3.4,
+      16.0,
+      5.8
+     ]
+    },
+    "east": {
+     "texture": "#cath_stone",
+     "uv": [
+      5.6,
+      3.4,
+      16.0,
+      5.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    12.6,
+    4.6
+   ],
+   "to": [
+    16.0,
+    14.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      4.6,
+      16,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      4.6,
+      16,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      2.0,
+      16,
+      3.4
+     ]
+    },
+    "south": {
+     "texture": "#cath_dark",
+     "uv": [
+      0,
+      2.0,
+      16,
+      3.4
+     ]
+    },
+    "west": {
+     "texture": "#cath_dark",
+     "uv": [
+      4.6,
+      2.0,
+      16.0,
+      3.4
+     ]
+    },
+    "east": {
+     "texture": "#cath_dark",
+     "uv": [
+      4.6,
+      2.0,
+      16.0,
+      3.4
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -53,8 +53,9 @@ import net.neoforged.neoforge.registries.DeferredItem;
 /**
  * The clergy of the Cathedral and the Temple (docs/capital-plan.md, "Cathedral and Temple"; type {@code capital_cleric}, a
  * {@link ClericKind} each): placeholders like the guards: only /kill harms them, no monster takes them for prey, nobody can push them.
- * {@link #variant()} packs kind (bits 0-7), gender (bit 8), skin (bits 9-11) and activity (bits 12+, which of the kind's works it does:
- * pray, read, ring...); {@link #mode()} is 0 resting, 1 walking, 2 at work. One stop is a post (work, rest, work), two or more a loop.
+ * {@link #variant()} packs kind (bits 0-7), gender (bit 8), skin (bits 9-11), activity (bits 12-15, which of the kind's works it does:
+ * pray, read, ring...) and whether the Cathedral's build set it at real furniture, so its model's own standing props are left out (bit 16,
+ * {@link #placed()}); {@link #mode()} is 0 resting, 1 walking, 2 at work. One stop is a post (work, rest, work), two or more a loop.
  * Model, skins and poses: scripts/gen_capital_clerics.py; set by {@link CapitalClericSpawns}.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
@@ -96,7 +97,14 @@ public class CapitalCleric extends PathfinderMob {
     }
 
     public int activity() {
-        return variant() >> 12;
+        return variant() >> 12 & 15;
+    }
+
+    private static final int PLACED = 1 << 16;
+
+    /** Whether the build set it at a real lectern, rope, grave or kneeler: the model then shows none of its own. */
+    public boolean placed() {
+        return (variant() & PLACED) != 0;
     }
 
     public int mode() {
@@ -314,12 +322,17 @@ public class CapitalCleric extends PathfinderMob {
      * route walked in a loop. Null if it could not be made.
      */
     public static @Nullable CapitalCleric spawn(ServerLevelAccessor level, ClericKind kind, boolean female, int skin, int activity, List<BlockPos> stops, List<Integer> yaws) {
+        return spawn(level, kind, female, skin, activity, stops, yaws, false);
+    }
+
+    /** The same; {@code placed} for one the Cathedral's build sets at real furniture (see {@link #placed()}). */
+    static @Nullable CapitalCleric spawn(ServerLevelAccessor level, ClericKind kind, boolean female, int skin, int activity, List<BlockPos> stops, List<Integer> yaws, boolean placed) {
         BlockPos column = stops.get(0), at = column;
         for (int i = 0; i < 8 && !level.getBlockState(at).getCollisionShape(level, at).isEmpty(); i++) at = at.above();
         while (at.getY() > column.getY() - 6 && level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) at = at.below();
         CapitalCleric w = TYPE.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (w == null) return null;
-        w.entityData.set(VARIANT, encode(kind, female, skin, activity));
+        w.entityData.set(VARIANT, encode(kind, female, skin, activity) | (placed ? PLACED : 0));
         w.post = at.immutable();
         w.postYaw = yaws.isEmpty() ? 0 : yaws.get(0);
         w.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, w.postYaw, 0);

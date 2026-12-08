@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mechanical:block/capital/cathedral_slate_c",
+    "side": "mechanical:block/capital/cathedral_slate_c",
+    "top": "mechanical:block/capital/cathedral_slate_c"
+  }
+}

@@ -27,6 +27,7 @@ final class CapitalGroves {
         if (PLAN.kind(x, z) != GROUND || !CapitalRelief.RELIEF_MAP.wild(x, z) || PLAN.plotDistrict(x, z) >= 0 || NOT.contains(PLAN.districtName(x, z))) return false;
         if (CapitalHouses.HOUSES.built(x, z) || CapitalHouses.HOUSES.lane(x, z) || CapitalHouses.HOUSES.harbourQuay(x, z)) return false;
         if (CapitalMeleeGuild.plot(x - 6, z - 6) || CapitalMeleeGuild.plot(x + 6, z - 6) || CapitalMeleeGuild.plot(x - 6, z + 6) || CapitalMeleeGuild.plot(x + 6, z + 6)) return false; // no crown over the Melee Guild's yard
+        if (CapitalCathedral.plot(x - 6, z - 6) || CapitalCathedral.plot(x + 6, z - 6) || CapitalCathedral.plot(x - 6, z + 6) || CapitalCathedral.plot(x + 6, z + 6)) return false; // nor over the Cathedral's
         return x < CapitalArcheryGuild.X0 - 20 || x > CapitalArcheryGuild.X1 + 20 || z < -46 || z > CapitalArcheryGuild.Z1 + 10;
     }
 

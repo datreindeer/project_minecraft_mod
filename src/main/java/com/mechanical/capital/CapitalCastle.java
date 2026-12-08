@@ -76,6 +76,10 @@ final class CapitalCastle {
         static final Look MARTIAL = new Look(CapitalBlocks.MARTIAL_RUBBLE.get(), CapitalBlocks.MARTIAL_DRESSED.get(), CapitalBlocks.MARTIAL_BANDED.get(), CapitalBlocks.MARTIAL_DRESSED_WALL.get(),
                 CapitalBlocks.MARTIAL_DRESSED_SLAB.get(), CapitalBlocks.MARTIAL_DRESSED_STAIRS.get(), CapitalBlocks.MARTIAL_TILE.get(), CapitalBlocks.MARTIAL_TILE_SLAB.get(),
                 CapitalBlocks.MARTIAL_TILE_STAIRS.get(), CapitalBlocks.MARTIAL_LEADED_PANE.get(), CapitalBlocks.MARTIAL_IRON.get());
+        /** The Cathedral's: warm ivory limestone, a moulded string course, black slates, dull gold on its points (its glass is its own, CapitalCathedral). */
+        static final Look SACRED = new Look(CapitalBlocks.CATHEDRAL_ASHLAR.get(), CapitalBlocks.CATHEDRAL_DRESSED.get(), CapitalBlocks.CATHEDRAL_BANDED.get(), CapitalBlocks.CATHEDRAL_DRESSED_WALL.get(),
+                CapitalBlocks.CATHEDRAL_DRESSED_SLAB.get(), CapitalBlocks.CATHEDRAL_DRESSED_STAIRS.get(), CapitalBlocks.CATHEDRAL_SLATE.get(), CapitalBlocks.CATHEDRAL_SLATE_SLAB.get(),
+                CapitalBlocks.CATHEDRAL_SLATE_STAIRS.get(), Blocks.GLASS_PANE, CapitalBlocks.CATHEDRAL_FINIAL.get());
     }
 
     /** The look of what the thread is building now (a step is built on one thread): the castle's unless a builder says otherwise. */

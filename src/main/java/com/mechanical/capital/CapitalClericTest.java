@@ -68,11 +68,25 @@ public final class CapitalClericTest {
         }
         for (CapitalClericSpawns.Spot s : CapitalClericSpawns.SPOTS)
             check(h, s.activity() >= 0 && s.activity() < s.kind().activities && s.stops().length == s.yaws().length, "bad spot for " + s.kind());
-        for (ClericKind one : new ClericKind[] {ClericKind.ARCHBISHOP, ClericKind.ELDER})
-            check(h, CapitalClericSpawns.SPOTS.stream().filter(s -> s.kind() == one).count() == 1, "there should be exactly one " + one);
+        check(h, CapitalClericSpawns.SPOTS.stream().filter(s -> s.kind() == ClericKind.ELDER).count() == 1, "there should be exactly one elder");
+        // the Cathedral's people: every post can be stood at (CapitalCathedral checks each against the furniture), one archbishop; and set
+        // as the build sets them each is its own kind at its own work, its model's props left out where furniture stands in, feet on the floor
+        check(h, CapitalCathedral.unposted().isEmpty(), "the Cathedral's posts: " + CapitalCathedral.unposted());
+        check(h, CapitalCathedral.POSTS.stream().filter(s -> s.kind() == ClericKind.ARCHBISHOP).count() == 1, "there should be exactly one archbishop");
+        for (int x = -2; x <= 36; x++)
+            for (int z = 11; z <= 14; z++) level.setBlock(h.absolutePos(new BlockPos(x, 0, z)), Blocks.STONE.defaultBlockState(), 3);
+        List<CapitalCleric> set = new java.util.ArrayList<>();
+        for (int n = 0; n < CapitalCathedral.POSTS.size(); n++) {
+            CapitalCathedral.Post s = CapitalCathedral.POSTS.get(n);
+            check(h, s.activity() >= 0 && s.activity() < s.kind().activities && s.near() < 0.6, "bad post for " + s.kind());
+            CapitalCleric m = (CapitalCleric) CapitalCathedral.cleric(level, n, h.absolutePos(new BlockPos(1 + n, 1, 12)), 180);
+            check(h, m != null && m.kind() == s.kind() && m.activity() == s.activity() && m.placed() == s.placed(), "the Cathedral's " + s + " should be set as itself: " + m);
+            set.add(m);
+        }
         CapitalCleric priest = first;
         h.runAfterDelay(40, () -> {
             check(h, priest.mode() == 2, "a priest at his post should be at work (mode 2)");
+            for (CapitalCleric m : set) check(h, m.isAlive() && m.onGround() && Math.abs(m.getY() - h.absolutePos(new BlockPos(0, 1, 12)).getY()) < 0.01, "one of the Cathedral's people should stand on the floor: " + m.kind() + " at " + m.position());
             h.succeed();
         });
     }

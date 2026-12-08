@@ -203,6 +203,130 @@ public final class CapitalTest {
                         check(h, at == null || at.isAir() || at.is(net.minecraft.world.level.block.Blocks.LADDER), "the way at " + x + " " + (y - mg) + " " + z + " should be free: " + at);
                     }
 
+        // the Cathedral's shell: its pieces each inside their own box, the way in from the south door to the ambulatory and
+        // down to the crypt, the vault closed over the nave, the spires' tips where the plan has them, no house on its ground
+        java.util.Map<BlockPos, BlockState> church = new java.util.HashMap<>();
+        java.util.List<String> pieces = new java.util.ArrayList<>(), lost = new java.util.ArrayList<>();
+        CapitalSink churchSink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) lost.add(pieces.getLast() + " " + x + " " + y + " " + z);
+                church.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalCathedral.parts()) {
+            pieces.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(churchSink, BlockPos.ZERO, 0), 64));
+        }
+        int cg = 64 + CapitalCathedral.LEVEL;
+        com.mechanical.Mechanical.LOGGER.info("The Cathedral: {} parts, {} blocks", pieces.size(), church.size());
+        check(h, pieces.size() == 45 && pieces.getLast().equals("cathedral people") && pieces.subList(0, 33).equals(java.util.stream.Stream.concat(CapitalCathedralShape.pieces().stream().map(CapitalCathedralShape.Piece::name),
+                CapitalCathedralGrounds.pieces().stream().map(CapitalCathedralGrounds.Piece::name)).toList()) && pieces.subList(33, 44).stream().allMatch(n -> n.endsWith(" furniture") || n.endsWith(" lamps")),
+                "the Cathedral's parts: " + pieces);
+        check(h, lost.isEmpty(), "the Cathedral's parts should build inside their boxes: " + lost.size() + ", first " + (lost.isEmpty() ? "" : lost.getFirst()));
+        check(h, church.size() > 300_000 && church.size() < 450_000, "the Cathedral and its close should be some 370,000 blocks: " + church.size());
+        // unwritten cells are the ground up to the plan's level there and air over it; plants and lamps' lights stop no one
+        java.util.function.Predicate<BlockPos> open = q -> {
+            BlockState at = church.get(q);
+            return at == null ? q.getY() > 64 + CapitalPlan.PLAN.level(q.getX(), q.getZ())
+                    : at.is(net.minecraft.world.level.block.Blocks.LADDER) || at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> stand = q -> !open.test(q.below()) && !(church.get(q.below()) != null && church.get(q.below()).getBlock() instanceof CapitalBlocks.PlaneBlock) && open.test(q) && open.test(q.above());
+        java.util.Set<BlockPos> walked = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> walk = new java.util.ArrayDeque<>();
+        BlockPos door = new BlockPos(60, cg + 2, -320);
+        check(h, stand.test(door), "the steps before the Cathedral's middle door: " + church.get(door.below()));
+        walked.add(door);
+        walk.add(door);
+        while (!walk.isEmpty()) {
+            BlockPos q = walk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (n.getX() >= -16 && n.getX() <= 185 && n.getZ() >= -556 && n.getZ() <= -286 && stand.test(n) && walked.add(n)) walk.add(n);
+                }
+        }
+        for (int[] q : new int[][] {{60, 3, -340}, {60, 3, -456}, {60, 3, -520}, {60, 3, -530}, {60, 3, -480}, {60, 4, -498}, {34, 3, -378}, {86, 3, -408}, {14, 3, -474}, {10, 3, -456}, {110, 3, -456}, {36, 3, -400}, {34, 3, -338}, {86, 3, -338}})
+            check(h, walked.contains(new BlockPos(q[0], cg + q[1], q[2])), "the Cathedral's floor at " + java.util.Arrays.toString(q) + " should be reached on foot from the south door");
+        check(h, walked.stream().anyMatch(q -> q.getY() == cg - 7), "the crypt should be reached on foot from the church");
+        for (int x = 47; x <= 73; x++) {
+            boolean closed = false;
+            for (int y = cg + 43; y <= cg + 61 && !closed; y++) closed = church.get(new BlockPos(x, y, -400)) != null && !open.test(new BlockPos(x, y, -400));
+            check(h, closed, "the nave's vault should be closed over x " + x);
+        }
+        check(h, church.get(new BlockPos(60, cg + 59, -400)) != null && !open.test(new BlockPos(60, cg + 59, -400)), "the vault's crown at +59: " + church.get(new BlockPos(60, cg + 59, -400)));
+        for (int x : new int[] {36, 84})
+            check(h, church.get(new BlockPos(x, cg + 135, -339)) != null && church.get(new BlockPos(x, cg + 135, -339)).is(CapitalBlocks.CATHEDRAL_FINIAL.get()), "a spire's finial at +135 over x " + x);
+        check(h, church.keySet().stream().noneMatch(q -> q.getY() > cg + 135), "nothing of the Cathedral over +135");
+        check(h, church.get(new BlockPos(60, cg + 2, -456)).is(CapitalBlocks.CATHEDRAL_SIGIL.get()), "the sigil under the crossing");
+        check(h, walked.contains(new BlockPos(124, cg - 9, -474)) && walked.contains(new BlockPos(124, cg - 9, -438)), "the perron's two flights should lead from the east portal down to the lower graveyard");
+        // the close: from the parvis to the cloister, the chapter house, the sacristy, round the chevet, and down to the lych gate and out of both gates
+        for (int[] q : new int[][] {{60, 1, -300}, {3, 1, -410}, {14, 1, -400}, {-5, 1, -406}, {14, 1, -366}, {98, 3, -488}, {105, 1, -400}, {60, 1, -548}, {-12, 1, -346},
+                {160, -9, -400}, {160, -9, -354}, {160, -9, -349}, {182, -9, -427}})
+            check(h, walked.contains(new BlockPos(q[0], cg + q[1], q[2])), "the close at " + java.util.Arrays.toString(q) + " should be reached on foot from the south door");
+        check(h, CapitalCathedral.spots().size() > 300, "the close's places for furniture: " + CapitalCathedral.spots().size());
+        // the furniture: every piece of the set stands somewhere, each has its floor, wall or chain (CapitalCathedralRooms checks as it sets: nothing left out), the
+        // ways are free, the floor has light, the great pieces are where the plan has them, and no unseen light is left where a piece now stands
+        java.util.List<CapitalCathedralRooms.Put> puts = CapitalCathedral.furniture();
+        check(h, CapitalCathedral.unfurnished().isEmpty(), "the Cathedral's furniture: " + CapitalCathedral.unfurnished().size() + " not set or dark, first " + (CapitalCathedral.unfurnished().isEmpty() ? "" : CapitalCathedral.unfurnished().getFirst()));
+        java.util.Set<String> placed = new java.util.HashSet<>();
+        for (CapitalCathedralRooms.Put p : puts) placed.add("castle_" + p.id());
+        for (CapitalFurnitureList.Def d : CapitalFurnitureList.DEFS)
+            if (d.name().startsWith("castle_cathedral_")) check(h, placed.contains(d.name()), "the Cathedral should use " + d.name());
+        com.mechanical.Mechanical.LOGGER.info("The Cathedral's furniture: {} pieces of {} kinds", puts.size(), placed.size());
+        check(h, puts.size() > 3000, "the Cathedral's furniture: " + puts.size());
+        for (CapitalCathedralRooms.Put p : puts) {
+            BlockPos q = new BlockPos(p.x(), cg + p.y(), p.z());
+            check(h, church.get(q) == CapitalFurniture.of(p.id(), Direction.from2DDataValue((p.facing() + 2) % 4), p.part()), "the Cathedral's " + p.id() + " at " + q + ": " + church.get(q));
+            if (p.hold() == CapitalCathedralRooms.STANDS) {
+                BlockState under = church.get(q.below());
+                check(h, under != null && !under.isAir() && !under.is(net.minecraft.world.level.block.Blocks.LIGHT), "nothing under the Cathedral's " + p.id() + " at " + q);
+            } else if (p.hold() == CapitalCathedralRooms.LEANS) {
+                BlockState behind = church.get(q.relative(Direction.from2DDataValue(p.facing() % 4)));
+                check(h, behind != null && !behind.isAir() && !behind.is(net.minecraft.world.level.block.Blocks.LIGHT), "no wall behind the Cathedral's " + p.id() + " at " + q + ": " + behind);
+            } else if (p.hold() == CapitalCathedralRooms.HUNG) {
+                BlockState over = church.get(q.above());
+                check(h, over != null && !over.isAir() && !over.is(net.minecraft.world.level.block.Blocks.LIGHT), "nothing over the Cathedral's " + p.id() + " at " + q);
+            }
+        }
+        for (int[] b : CapitalCathedralRooms.CLEAR) // centre alley, cross alley, aisles, transept, chapel ways, crypt stairs, portals, ladders, cloister walks, doors
+            for (int x = b[0]; x <= b[3]; x++)
+                for (int z = b[2]; z <= b[4]; z++)
+                    for (int y = cg + b[1]; y <= cg + b[1] + 1; y++) {
+                        BlockState at = church.get(new BlockPos(x, y, z));
+                        check(h, at == null || at.isAir() || at.is(net.minecraft.world.level.block.Blocks.LADDER) || at.is(net.minecraft.world.level.block.Blocks.LIGHT)
+                                || at == CapitalFurniture.of("cathedral_ledger", at.hasProperty(CapitalBlocks.Facing.FACING) ? at.getValue(CapitalBlocks.Facing.FACING) : Direction.NORTH, at.hasProperty(CapitalFurniture.PART) ? at.getValue(CapitalFurniture.PART) : 0),
+                                "the Cathedral's way at " + x + " " + (y - cg) + " " + z + " should be free: " + at);
+                    }
+        for (CapitalCathedralRooms.Put p : puts) // every chapel's gate: the cell left in its iron screen, and no piece on the graveyard's gravel walks
+            if (p.id().equals("cathedral_grille") && p.part() == 0 && p.y() == 3) {
+                boolean alongZ = p.facing() % 2 == 1;
+                BlockPos q = new BlockPos(p.x(), cg + 3, p.z());
+                boolean gap = false;
+                for (int d = -6; d <= 6 && !gap; d++) {
+                    BlockPos g = alongZ ? q.north(d) : q.east(d);
+                    gap = open.test(g) && open.test(g.above()) && !open.test(g.below());
+                }
+                check(h, gap, "the chapel's screen at " + q + " should have its gate open");
+            } else if (!p.id().equals("cathedral_kneeler") && !p.id().equals("cathedral_bier") && p.y() < 0 && p.y() > -11 && p.x() > 122 && // the kneeler before the high cross and the bier in the hut's yard stand on the gravel on purpose
+                     church.get(new BlockPos(p.x(), cg + p.y() - 1, p.z())) != null)
+                check(h, !church.get(new BlockPos(p.x(), cg + p.y() - 1, p.z())).is(CapitalBlocks.CATHEDRAL_GRAVEL.get()), "the graveyard's walk at " + p.x() + " " + p.z() + " should be free of " + p.id());
+        check(h, church.get(new BlockPos(60, cg + 5, -506)) == CapitalFurniture.of("cathedral_altar", Direction.SOUTH, 2), "the high altar: " + church.get(new BlockPos(60, cg + 5, -506)));
+        check(h, church.get(new BlockPos(51, cg + 4, -499)) == CapitalFurniture.of("cathedral_cathedra", Direction.EAST, 0), "the cathedra: " + church.get(new BlockPos(51, cg + 4, -499)));
+        check(h, church.get(new BlockPos(60, cg + 13, -337)) == CapitalFurniture.of("cathedral_organ_console", Direction.NORTH, 0), "the organ's console on its gallery: " + church.get(new BlockPos(60, cg + 13, -337)));
+        check(h, church.get(new BlockPos(31, cg + 65, -344)) == CapitalFurniture.of("cathedral_great_bell", Direction.NORTH, 0), "a bell in the west tower: " + church.get(new BlockPos(31, cg + 65, -344)));
+        check(h, CapitalCathedral.unposted().isEmpty(), "the Cathedral's posts: " + CapitalCathedral.unposted());
+        check(h, church.get(new BlockPos(60, cg + 2, -400)).is(CapitalBlocks.CATHEDRAL_CARPET.get()) && church.get(new BlockPos(60, cg + 2, -450)).is(CapitalBlocks.CATHEDRAL_INLAY.get()), "the runner and the crossing's marbles");
+        check(h, CapitalCathedral.plot(60, -400) && CapitalCathedral.plot(-10, -400) && CapitalCathedral.plot(150, -420) && !CapitalCathedral.plot(-30, -400) && !CapitalCathedral.plot(60, -280), "the Cathedral's ground");
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses) {
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalCathedral.plot(q[0], q[1]) && !CapitalCathedral.skirt(q[0], q[1]), "no house on the Cathedral's ground or against the graveyard's wall: " + house.x0() + " " + house.z0());
+        }
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

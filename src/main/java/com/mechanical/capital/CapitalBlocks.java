@@ -207,6 +207,76 @@ public final class CapitalBlocks {
     public static final DeferredBlock<StairBlock> MARTIAL_TILE_STAIRS = block("martial_tile_stairs",
             p -> new StairBlock(MARTIAL_TILE.get().defaultBlockState(), p), martialTile());
 
+    private static Supplier<Properties> sacred() {
+        return () -> Properties.of().mapColor(MapColor.SAND).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
+    private static Supplier<Properties> sacredSlate() {
+        return () -> Properties.of().mapColor(MapColor.COLOR_BLACK).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES);
+    }
+
+    private static Supplier<Properties> sacredGlass() {
+        return () -> Properties.of().mapColor(MapColor.COLOR_RED).strength(0.4F).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 12);
+    }
+
+    /** The Cathedral: warm ivory limestone in tall courses with weathered darker ones between (connected like the ashlar), its cut stone, a moulded string course, the black plinth stone and the black slates. */
+    public static final DeferredBlock<AshlarBlock> CATHEDRAL_ASHLAR = block("cathedral_ashlar", AshlarBlock::new, sacred());
+    public static final DeferredBlock<Block> CATHEDRAL_DRESSED = block("cathedral_dressed", Block::new, sacred());
+    public static final DeferredBlock<SlabBlock> CATHEDRAL_DRESSED_SLAB = block("cathedral_dressed_slab", SlabBlock::new, sacred());
+    public static final DeferredBlock<StairBlock> CATHEDRAL_DRESSED_STAIRS = block("cathedral_dressed_stairs",
+            p -> new StairBlock(CATHEDRAL_DRESSED.get().defaultBlockState(), p), sacred());
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> CATHEDRAL_DRESSED_WALL = block("cathedral_dressed_wall", net.minecraft.world.level.block.WallBlock::new, sacred());
+    public static final DeferredBlock<Block> CATHEDRAL_BANDED = block("cathedral_banded", Block::new, sacred());
+    public static final DeferredBlock<Block> CATHEDRAL_DARK = block("cathedral_dark", Block::new, sacredSlate());
+    public static final DeferredBlock<SlabBlock> CATHEDRAL_DARK_SLAB = block("cathedral_dark_slab", SlabBlock::new, sacredSlate());
+    public static final DeferredBlock<StairBlock> CATHEDRAL_DARK_STAIRS = block("cathedral_dark_stairs",
+            p -> new StairBlock(CATHEDRAL_DARK.get().defaultBlockState(), p), sacredSlate());
+    public static final DeferredBlock<Block> CATHEDRAL_SLATE = block("cathedral_slate", Block::new, sacredSlate());
+    public static final DeferredBlock<SlabBlock> CATHEDRAL_SLATE_SLAB = block("cathedral_slate_slab", SlabBlock::new, sacredSlate());
+    public static final DeferredBlock<StairBlock> CATHEDRAL_SLATE_STAIRS = block("cathedral_slate_stairs",
+            p -> new StairBlock(CATHEDRAL_SLATE.get().defaultBlockState(), p), sacredSlate());
+    /** Stone tracery with its glass, a thin plane in a window: {@link PlaneBlock#PART} picks the bar (mullion, arch sides, quatrefoil, transom, diagonals, a light's pointed head). */
+    public static final DeferredBlock<PlaneBlock> CATHEDRAL_TRACERY = block("cathedral_tracery", PlaneBlock::new, () -> sacred().get().noOcclusion().lightLevel(s -> 8));
+    /** The Cathedral's leaded glass, lit from within: deep crimson fields, ivory bands, amber eyes. */
+    public static final DeferredBlock<PlaneBlock> CATHEDRAL_GLASS_CRIMSON = block("cathedral_glass_crimson", PlaneBlock::new, sacredGlass());
+    public static final DeferredBlock<PlaneBlock> CATHEDRAL_GLASS_IVORY = block("cathedral_glass_ivory", PlaneBlock::new, sacredGlass());
+    public static final DeferredBlock<PlaneBlock> CATHEDRAL_GLASS_AMBER = block("cathedral_glass_amber", PlaneBlock::new, sacredGlass());
+    /** The belfries' slate louvres and the ridges' iron cresting. */
+    public static final DeferredBlock<PlaneBlock> CATHEDRAL_LOUVRE = block("cathedral_louvre", PlaneBlock::new, () -> sacredSlate().get().noOcclusion());
+    public static final DeferredBlock<PlaneBlock> CATHEDRAL_RAILING = block("cathedral_railing", PlaneBlock::new, () -> sacredSlate().get().noOcclusion().sound(SoundType.METAL));
+    /** A leaf of the Cathedral's great doors, a plane of studded oak boards: {@link PlaneBlock#PART} 1 wears a strap hinge. They stand open. */
+    public static final DeferredBlock<PlaneBlock> CATHEDRAL_DOOR = block("cathedral_door", PlaneBlock::new,
+            () -> Properties.of().mapColor(MapColor.COLOR_BROWN).strength(3.0F).sound(SoundType.WOOD).noOcclusion());
+    /** A voussoir of a pointed arch's head: the cube with the arch's curve cut out under it. {@link Facing#FACING} is the jamb's side; {@link ArchBlock#KIND} 0 a haunch (a block up in a block), 1 and 2 the lower and upper of a steep pair, 3 the point. */
+    public static final DeferredBlock<ArchBlock> CATHEDRAL_ARCH = block("cathedral_arch", ArchBlock::new, () -> sacred().get().noOcclusion());
+    /** A buttress's weathering: a sloped cap with a drip, {@link Facing#FACING} its high side (the wall's). */
+    public static final DeferredBlock<WeatheringBlock> CATHEDRAL_WEATHERING = block("cathedral_weathering", WeatheringBlock::new, () -> sacred().get().noOcclusion());
+    /** A clustered pier: {@link KindBlock#KIND} 0 its base, 1 its shafts, 2 its leafed capital. */
+    public static final DeferredBlock<KindBlock> CATHEDRAL_PIER = block("cathedral_pier", KindBlock::new, sacred());
+    /** The church floor: {@link KindBlock#KIND} 0 ivory, 1 black, 2 crimson tiles. */
+    public static final DeferredBlock<KindBlock> CATHEDRAL_FLOOR = block("cathedral_floor", KindBlock::new, sacred());
+    /** The crimson runner woven into the floor: {@link ArchBlock#KIND} 0 its field, 1 a border on the facing side, 2 on it and the side to its left, 3 on it and the far side. */
+    public static final DeferredBlock<ArchBlock> CATHEDRAL_CARPET = block("cathedral_carpet", ArchBlock::new, sacred());
+    /** The crossing's cut marbles round the sigil: kind 0 the ring's band, 1 a diagonal ray, 2 a ray pointing to facing, 3 a lozenge. */
+    public static final DeferredBlock<ArchBlock> CATHEDRAL_INLAY = block("cathedral_inlay", ArchBlock::new, sacred());
+    /** The close's paving, weathered out of doors: kind 0 ivory flags, 1 black flags (borders, bands), 2 ivory worn grey by feet. */
+    public static final DeferredBlock<KindBlock> CATHEDRAL_PAVING = block("cathedral_paving", KindBlock::new, sacred());
+    /** The close's walks, raked chippings of the ivory stone, and its bare trodden earth: both fray out over the soil beside them ({@link PathBlock}). */
+    public static final DeferredBlock<PathBlock> CATHEDRAL_GRAVEL = block("cathedral_gravel", p -> new PathBlock(p, false),
+            () -> Properties.of().mapColor(MapColor.SAND).strength(0.6F).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<PathBlock> CATHEDRAL_EARTH = block("cathedral_earth", p -> new PathBlock(p, true),
+            () -> Properties.of().mapColor(MapColor.DIRT).strength(0.6F).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> CATHEDRAL_RIB = block("cathedral_rib", Block::new, sacred());
+    public static final DeferredBlock<Block> CATHEDRAL_BOSS = block("cathedral_boss", Block::new, sacred());
+    /** A crocketed pinnacle two blocks tall: {@link KindBlock#KIND} 0 its foot, 1 its spirelet. */
+    public static final DeferredBlock<KindBlock> CATHEDRAL_PINNACLE = block("cathedral_pinnacle", KindBlock::new, () -> sacred().get().noOcclusion());
+    // shortcut: the gargoyle wears the corbel's outline, its own when players get to build with it
+    public static final DeferredBlock<CorbelBlock> CATHEDRAL_GARGOYLE = block("cathedral_gargoyle", CorbelBlock::new, () -> sacredSlate().get().noOcclusion());
+    public static final DeferredBlock<Block> CATHEDRAL_FINIAL = block("cathedral_finial", Block::new,
+            () -> Properties.of().mapColor(MapColor.GOLD).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
+    /** The faith's sign, a flame standing in an arch open below: set in few places. */
+    public static final DeferredBlock<Block> CATHEDRAL_SIGIL = block("cathedral_sigil", Block::new, sacred());
+
     /** The bark of the trees on the Magic Guild's hill: pale silver with veins of violet light, the same on every face (trunk and limb alike). */
     public static final DeferredBlock<Block> MOONWOOD = block("moonwood", Block::new,
             () -> Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).sound(SoundType.CHERRY_WOOD).ignitedByLava().lightLevel(s -> 3));
@@ -462,6 +532,70 @@ public final class CapitalBlocks {
         }
     }
 
+    /**
+     * Ground that joins what lies round it: toward a side where soil lies level with it under open air its top frays out
+     * over that soil (north, east, south, west), and where two of its own meet at a corner the soil pokes into, it fills
+     * that corner (the diagonals). Toward its own kind, a kerb, a wall or a drop its edge is plain. The earth joins the
+     * gravel as its own kind, so only the gravel frays where they meet.
+     */
+    public static class PathBlock extends Block {
+        public static final BooleanProperty NORTH = BlockStateProperties.NORTH, EAST = BlockStateProperties.EAST, SOUTH = BlockStateProperties.SOUTH, WEST = BlockStateProperties.WEST;
+        public static final BooleanProperty NE = BooleanProperty.create("north_east"), SE = BooleanProperty.create("south_east"), SW = BooleanProperty.create("south_west"),
+                NW = BooleanProperty.create("north_west");
+        /** What lies at a block beside a path block: its own kind, soil with its top in the open, or anything else. */
+        public static final int OWN = 0, SOIL = 1, OTHER = 2;
+        private final boolean joinsAll;
+
+        /** What lies dx east and dz south of a path block (see {@link #OWN}). */
+        public interface Around {
+            int at(int dx, int dz);
+        }
+
+        public PathBlock(Properties p, boolean joinsAll) {
+            super(p);
+            this.joinsAll = joinsAll;
+            registerDefaultState(joined(stateDefinition.any(), (dx, dz) -> OWN));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(NORTH, EAST, SOUTH, WEST, NE, SE, SW, NW);
+        }
+
+        public static BlockState joined(BlockState state, Around a) {
+            int n = a.at(0, -1), e = a.at(1, 0), s = a.at(0, 1), w = a.at(-1, 0);
+            return state.setValue(NORTH, n == SOIL).setValue(EAST, e == SOIL).setValue(SOUTH, s == SOIL).setValue(WEST, w == SOIL)
+                    .setValue(NE, n == OWN && e == OWN && a.at(1, -1) == SOIL).setValue(SE, s == OWN && e == OWN && a.at(1, 1) == SOIL)
+                    .setValue(SW, s == OWN && w == OWN && a.at(-1, 1) == SOIL).setValue(NW, n == OWN && w == OWN && a.at(-1, -1) == SOIL);
+        }
+
+        /** Whether this block treats {@code other} as its own kind. */
+        public boolean joins(Block other) {
+            return other == this || joinsAll && other instanceof PathBlock;
+        }
+
+        // shortcut: a change at a diagonal neighbour or over a neighbour tells no one, so that corner stays as it was until a side neighbour changes
+        public BlockState joined(BlockState state, BlockGetter level, BlockPos pos) {
+            return joined(state, (dx, dz) -> {
+                BlockPos q = pos.offset(dx, 0, dz);
+                BlockState there = level.getBlockState(q);
+                if (joins(there.getBlock())) return OWN;
+                return there.is(net.minecraft.tags.BlockTags.DIRT) && there.isCollisionShapeFullBlock(level, q) && !level.getBlockState(q.above()).isSolidRender() ? SOIL : OTHER;
+            });
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return joined(defaultBlockState(), context.getLevel(), context.getClickedPos());
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction toNeighbour,
+                BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
+            return toNeighbour.getAxis() == Direction.Axis.Y ? state : joined(state, level, pos);
+        }
+    }
+
     /** Paving whose top shows its part of an 8 x 8 block picture, chosen by where it lies (like {@link AshlarBlock}). */
     public static class PavingBlock extends Block {
         public static final IntegerProperty PX = AshlarBlock.PX, PZ = AshlarBlock.PZ;
@@ -710,6 +844,82 @@ public final class CapitalBlocks {
             if (random.nextInt(3) == 0)
                 level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, x, pos.getY() + 1.6, z, 0, 0.04, 0);
             if (random.nextInt(10) == 0) level.addParticle(net.minecraft.core.particles.ParticleTypes.LAVA, x, y, z, 0, 0, 0);
+        }
+    }
+
+    /** A thin upright plane along {@link #AXIS} in the middle of its block (window glass, tracery, louvres, cresting); {@link #PART} picks its picture where it has several. */
+    public static class PlaneBlock extends Block {
+        public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+        public static final IntegerProperty PART = IntegerProperty.create("part", 0, 7);
+        private static final VoxelShape X = Block.box(0, 0, 7, 16, 16, 9), Z = Block.box(7, 0, 0, 9, 16, 16);
+
+        public PlaneBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(PART, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(AXIS, PART);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getClockWise().getAxis());
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return state.getValue(AXIS) == Direction.Axis.X ? X : Z;
+        }
+
+        @Override
+        protected BlockState rotate(BlockState state, Rotation rotation) {
+            return rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90
+                    ? state.setValue(AXIS, state.getValue(AXIS) == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X) : state;
+        }
+    }
+
+    /** A piece of an arch's head. shortcut: collides as a full cube, give it its curve's shape if anyone ever has to walk under one closely. */
+    public static class ArchBlock extends Facing {
+        public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 3);
+
+        public ArchBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(KIND, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, KIND);
+        }
+    }
+
+    /** A sloped cap. shortcut: collides as a full cube, like the arch. */
+    public static class WeatheringBlock extends Facing {
+        public WeatheringBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+    }
+
+    /** A block in three kinds (a pier's base, shaft and capital; the floor's three tiles). */
+    public static class KindBlock extends Block {
+        public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 2);
+
+        public KindBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(KIND, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(KIND);
         }
     }
 

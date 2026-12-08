@@ -684,6 +684,260 @@ NPCs of the guild with its shooting range (landmark 13, plan 512, 5). Placeholde
 - **Spawns:** `CapitalArcherSpawns`, one table at the top (chunk by chunk; `/capital rebuild` re-places them): 25 people and 12 targets. Firing line on z 0 from x 484 to 528 facing north (4 recruits, 5 longbows, 3 crossbows), targets on z -22, 3 keepers walking between a butt and behind the line, 2 instructors, 2 fletchers and 2 bowyers along x 478, 2 hunters and the falconer behind the line, Guildmaster at (512, 5). **The range is not built: all spots are on the bare level 6 ground; move them when it is.** The landmark sits by a 6-block step down to the south-east, so the range runs north from it.
 - **Test:** `capital_archer_kinds` (`CapitalArcherTest`).
 
+## Cathedral: bygget (plan 2026-12-08)
+
+Landmärke 15 (plan 60, −380), distrikt `scholar`. Folket finns redan (se "Cathedral and Temple", `CapitalClericSpawns`, `ClericKind`). Tron är **Church of the First Light**: svart, elfenben, djupt karmin och lite matt guld.
+
+Användaren (2026-12-08): den ska läsas som en **katedral, inte en kyrka**, och husmarken runt om får tas fritt. Beslutat: två torn med spiror och takryttare över korsningen; klostergård, kapitelhus och västlänga; två kyrkogårdar med terrassmur och Mourners' Stair; kryptan byggs nu med en gallerförsedd blind båge mot katakomberna.
+
+Form: **en hög gotisk katedral i blek kalksten under svart skiffer**. Långhus med sidoskepp och en rad sidokapell mellan strävpelarna, tvärskepp med egna portaler och rosfönster, kor med koromgång och en krans av sju kapell, två torn med spiror i sydfasaden. Den ska skilja sig från slottets svarta sten med blått och guld, från Magic Guilds ljusa torn med lila och från adelns vita hus: varmare elfenbensfärgad sten i stora skift, svart tak, färgat glas (slottet har aldrig färgat glas).
+
+Bilder från undersökningen, i samma scratchpad-mapp som den här filen: `plan_crop.png` (planen runt den gamla tomten med de 27 gissade platserna) och `cathedral_layout.png` (det nya förslaget ritat över planen, x −60..200, z −585..−270).
+
+**Marken (ur `plan.png`)**
+- **Planens tomt** (kind building, 8 974 block, nivå +24): ett kors x 12..107, z −483..−320. Långhus x 37..82, tvärskepp z −436..−405, två runda tornfötter i söder. Den nya katedralen är större än tomten åt alla håll utom söder.
+- **Planens kyrkogård** (kind green, nivå +14): x 122..177, z −474..−357, tio block lägre än katedralen.
+- **Nivåkanten +24/+14:** x 121..124 norr om z −500, x 116 vid z −420, x 112 vid z −350, x 110 vid z −330. Söder därom viker den snett åt sydväst och korsar gatan vid x 72..77.
+- **Huvudgatan från norra porten (D i (40, −572))** går snett: x 21..35 vid z −560, x 4..16 vid z −540, x −9..2 vid z −520, x −22..−13 vid z −480, x −24..−15 vid z −460..−340, x −30..−20 vid z −300.
+- **Gatan i söder:** z −288..−281 vid x 60 (nivå +24), z −292..−285 vid x 30. Den går ner till nivå +14 vid x 72..77, där `CapitalWays` lägger en trappa.
+- **Stadsmuren i norr:** planen är "utanför" från z −567 vid x 60, z −558 vid x 90, z −575 vid x 22. Husen håller 14 block från murlinjen (`WALL_KEEP`).
+- **Kvarteret:** all mark på nivå +24 mellan huvudgatan, murens band, nivåkanten och gatan i söder är ett enda kvarter. Katedralen tar hela det.
+- **Långaxeln är nord–syd** (portarna i söder, koret i norr), som planens kors och spawn-tabellen. Axeln ligger kvar på x = 60.
+
+**Höjder att hålla sig under** (b = stadens bas, flodens vattenlinje; katedralens mark g = b + 24)
+- Slottets två norrtorn: spets cirka b + 184. Magic Guilds stora torn: cirka b + 173. Tronsalens takryttare b + 154, dess nock b + 122. Keepens fyra hörntorn b + 135.
+- **Katedralen: spiror b + 159, takryttare b + 139, nock b + 104.** Högst i nedre staden, över keepens hörntorn, under magikertornet och slottets spiror.
+- Världen går till y 319 (min_y −256, height 576, havsnivå 63). Spirornas spets hamnar runt y 222 om b ligger nära 63, så bygghöjden begränsar inte.
+
+**Upplägg** (alla mått är ytterväggar; kyrkogolvet ligger på g + 2)
+- **Mått i stort:** 216 lång (z −542..−327), 61 bred över långhuset, 73 över tornfasaden och koravslutningen, 121 över tvärskeppet. Förra förslaget var 170 × 45 × 95.
+- **Snittet** (x, spegelvänt kring 60): mittskepp fritt x 49..71 (23), pelare x 46..48 och 72..74 (3×3), sidoskepp x 37..45 och 75..83 (9), kapellens skärmlinje x 36 och 84, sidokapell x 32..35 och 85..88 (4 djupa, mellan strävpelarnas väggar), ytterväggar x 30..31 och 89..90. **Fack om 10 block.**
+- **Sydfasaden:** två fyrkantiga torn, väst x 24..48 och öst x 72..96, z −351..−327 (25×25, mitt i (36, −339) och (84, −339)). De står utanför långhusets väggar, så fasaden blir 73 bred. Mellan dem portfacket x 49..71 med fasaden indragen till z −329: huvudportal (9 bred, hjässa g + 22) med `cathedral_sigil` i tympanon, ett galleri med nischer, ett **rosfönster med radie 9** (mitt g + 46) och en spetsig gavel. En sidoportal i varje tornfot. Tre breda trappsteg ned till förgården.
+- **Långhuset:** x 30..90, z −441..−352, nio fack. Sidodörrar i fack fem: väst till klostergången, öst till övre kyrkogården (z −397).
+- **Korsningen:** x 46..74, z −470..−442 (29×29), fyra pelare 5×5, takryttare över den.
+- **Tvärskeppet:** x 0..120, z −478..−434 (121 × 45, mitt z −456). Mittskepp fritt z −467..−445 (23), pelare z −444..−442 och −470..−468, sidoskepp 6 breda på båda sidor. Tre fack per arm. Varje gavel har en portal, ett rosfönster med radie 8 (mitt g + 46) och två trapptorn i hörnen.
+  - **Västgaveln** (x 0) ligger 13 block från huvudgatans kantsten: en stenlagd förgård x −13..−1, z −478..−434.
+  - **Östgaveln** (x 119..120) står **på terrassmuren**: väggen går ned till g − 10 med en hög sockel, och gaveln reser sig 90 block rakt ur nedre kyrkogården.
+- **Koret:** x 30..90, z −500..−479, tre fack med sidoskepp och kapell som långhuset.
+- **Koravslutningen:** halvcirkel med mitt (60, −500). Korets pelarkrans radie 13, koromgång radie 15..24, yttervägg radie 26. **Sju kapell i krans** ut till radie 36 (rundade, med egna tak). Det mittersta, Chapel of the First Light, är rakt och djupare: x 55..65, till z −542. Strävbågar i två språng över kapellen.
+- **Sakristia med skattkammare över:** x 92..112, z −497..−480, i vinkeln mellan östra tvärskeppet och koret, dörr från östra korsidoskeppet.
+- **Krypta:** under kor och korsning (x 49..71, z −500..−442), golv g − 8, tre skepp på låga pelare. Trappor ned från båda korsidoskeppen vid z −481. Biskoparnas gravar. I sydväggen en **blind båge med galler i (60, g − 8, −441)**, mot katakomberna.
+- **Klostergården** (väster om långhuset, söder om västra tvärskeppet): x −11..29, z −433..−386. Gräsgård x 1..24, z −428..−391 (24 × 38) med brunn och en idegran; gångar 5 breda med arkad på norr-, öst- och sydsidan.
+- **Västlängan** (matsal nere, sovsal uppe, för munkar och systrar): x −11..0, z −433..−380. Den västra klostergången är längans arkad mot gården. Fasaden mot huvudgatan (x −11) har port, burspråk och fönsterrad, med en stenlagd gångbana tre block bred (x −14..−12) fram till kantstenen.
+- **Kapitelhuset:** åttkant med mitt (14, −370), radie 10, förstuga från södra klostergången. Mellan det och västtornet en örtagård.
+- **Övre kyrkogården** (nivå g, de gamla gravarna): x 92..119, z −433..−354, mellan långhuset, östra tvärskeppet och terrassmuren.
+- **Terrassmuren:** rak stödmur x 121..122 från z −545 till z −350, i stället för gräsbanken. Planens kant avviker högst nio block från den (mest i söder, där marken fylls upp). Från (121, −350) går muren snett till (110, −328) och följer sedan planens kant ned till gatans trappa. Bröstvärn upptill.
+- **Mourners' Stair:** framför östra tvärskeppsportalen en avsats på valv (x 121..128, z −462..−450, höjd g + 2) och två trapplopp längs muren ned till nedre kyrkogården, norrut (z −474..−463) och söderut (z −449..−438), sex block breda.
+- **Nedre kyrkogården** (nivå g − 10): x 123..181, z −500..−354, bakom en låg mur med järnstaket. Planens park plus en remsa norrut till z −500.
+  - Gångkors: nord–syd längs x 151..152 och öst–väst längs z −428..−427, med en stor idegran och ett högt gravkors i mitten.
+  - Gravrader öst–väst var fjärde z, med huvudändan i väster.
+  - Fem mausoleer längs norra muren (7×7). Benhus i nordöstra hörnet (x 170..180, z −499..−488).
+  - Dödgrävarens stuga och redskapsskjul i sydvästra hörnet (x 124..131, z −364..−357).
+  - En öppen grav med bår vid (142, −381). Fattighörna med träkors i sydost.
+  - **Lych gate** i södra muren vid (160, −354), med en trampad stig ned till gatan vid z −336. En liten grind i östra muren vid (181, −427).
+- **Förgården:** z −326..−290, **36 djup** på axeln (33 vid x 30, där gatan ligger längre norrut). Stenlagd x 12..100 vid tornen, smalnande längs terrassmuren i sydost (till x ~70 vid z −290). Pilgrimskors vid (48, −312), två rader lindar (`CapitalParade.tree`), lyktstolpar. Väster om x 12 gräs med lindar fram till huvudgatan. Gatans trappa med sina sidomurar vid x 66..84 rörs inte.
+- **Resten av kvarteret:** gräs, lindar och en stenlagd gång runt hela katedralen. Norr om kapellkransen en gång och en trädrad innanför murens band. I den nordvästra kilen mellan koret och huvudgatan en muromgärdad trädgård. Inga hus i kvarteret.
+- **Katakomberna (27, inte i det här jobbet):** ytan x 57..63, z −299..−291 på förgården hålls fri från träd och pjäser, för en nedsänkt trappa senare. Kryptans blinda båge ligger 146 block norr om den; en gång kan dras under mittskeppets mittlinje. Ett andra läge för en mynning är terrassmuren mot nivå +14 vid cirka (82, −296).
+
+**Höjder** (över g)
+| Del | Höjd |
+|---|---|
+| Kyrkogolv | +2 |
+| Sidokapell: takfot | +18 |
+| Sidoskepp och koromgång: arkadbågens hjässa / valv / takfot | +24 / +26 / +27 |
+| Triforium | +30..+37 |
+| Klerestorium: fönsterbänk / takfot | +39 / +61 |
+| Valvens hjässa (mittskepp, tvärskepp, kor) | +58 |
+| Nock | +80 |
+| Takryttare över korsningen, spets | +115 |
+| Tornen: portvåning / rosvåning / klockvåning | till +30 / +30..+61 / +61..+88 |
+| Tornens bröstvärn / hörnfialer | +90 / +100 |
+| Klockkammarens golv, klockorna | +62, +72 |
+| Spirorna (åttkantiga, svart skiffer), spets med knopp | +135 |
+| Kapellkransen: takfot / takspets | +18 / +28 |
+| Tvärskeppets trapptorn, spets | +78 |
+| Sakristia: takfot / nock | +14 / +24 |
+| Klostergång takfot / västlängan takfot och nock | +6 / +13, +22 |
+| Kapitelhuset: takfot / spets | +14 / +32 |
+| Kryptans golv | −8 |
+| Nedre kyrkogården | −10 |
+
+**Proportioner** (så att inget blir en sträckt tom vägg)
+- Mittskeppet är 23 brett och 56 högt inne (1 : 2,4). Ett fack är 10 långt, med pelare 3×3 och en arkadöppning 7 bred och 22 hög.
+- Varje fack har tre våningar som alla har öppningar: arkad, triforium (tre små bågar) och ett klerestoriefönster 5 brett och 20 högt med spröjsverk.
+- Varje sidokapell har ett fönster 5 brett och 12 högt. Strävpelarnas väggar mellan kapellen fortsätter upp som pelare med fial (till g + 36) och bär en strävbåge till klerestoriet (landar g + 50).
+- Tornen är 25 breda och 90 höga till bröstvärnet (1 : 3,6), delade i tre våningar med gesims, och klockvåningen har två höga ljudöppningar per sida.
+
+**Var de 27 står** (axeln ligger kvar, men korsningen har flyttat 36 block norrut, så alla poster är nya; alla står på fast post vid det riktiga blocket, och ingen går en rutt förrän AI:n är gjord)
+| Vem | Plats |
+|---|---|
+| Archbishop | framför `cathedra` vid högaltaret, (60, −494), vänd söderut |
+| Priest (läser) | i `pulpit` vid korsningens nordvästra pelare, (50, −466) |
+| Priest (välsignar) | innanför huvudportalen, (60, −345) |
+| Priest (rökelse) | i mittgången, (60, −400), vid `censer_stand` |
+| Monk ×2 | västra tvärskeppet: en på `kneeler` (20, −460), en vid `lectern` (18, −450) |
+| Sister ×2 | östra tvärskeppet: en på `kneeler` (100, −460), en vid `lectern` (102, −450) |
+| Chorister ×3 | på korets trappsteg, (54 / 60 / 66, −474), mellan `choir_stall`-raderna |
+| Choir child ×3 | ett steg framför dem, (57 / 60 / 63, −472) |
+| Bell ringer ×2 | ringkammaren i varje tornfot, (36, −339) och (84, −339), vid `bell_rope` |
+| Paladin ×2 (vakt) | på trappan utanför huvudportalen, (55, −326) och (65, −326) |
+| Paladin (vaka) | vid `reliquary` i östra koromgången, (80, −505) |
+| Pilgrim (stav) | på förgården på väg mot porten, (60, −308) |
+| Pilgrim (knäböjer) | vid pilgrimskorset, (48, −313) |
+| Gravedigger | vid den öppna graven på nedre kyrkogården, (142, −382) |
+| Grave keeper (lykta) | vid en `headstone` i övre kyrkogården, (104, −372) |
+| Grave keeper (sopar) | vid en `table_tomb` i övre kyrkogården, (112, −400) |
+| Mourner (står) | övre kyrkogården, (100, −380) |
+| Mourner (knäböjer) | nedre kyrkogården vid en ny grav, (140, −402) |
+| Mourner (står) | vid mittkorset under idegranen, (150, −425) |
+
+**Det befintliga räcker till**
+- `CapitalCastle.Hall`: väggar två tjocka, strävpelare ett till två block ut, spetsiga ljus (`light`), stort spröjsat fönster med stenposter (`great`), portal i tre språng (`portal`), brant tak med valfri lutning, gavlar med krön och knopp, fialer, nockkam, `clear()` och `blind()`. Bra för sakristian, västlängan och som mall för portalerna.
+- `Look`/`Looks` i en `ThreadLocal`: ny palett `Looks.SACRED`. `Part`-stegen, `CapitalRing.steps()`, `/capital rebuild`.
+- `cone` (trapptorn, kapitelhuset, kapellens tak), flyglarnas arkadgång (mall för klostergången), `CapitalMeleeRooms.arcade`/`joists`/`floor`, Melee Guilds fyrkantiga torn (mall för tornkroppen), slottets källare (mall för kryptan), `rails`, trädgårdsgångar (`WALKS`), `CapitalParade.tree`, `CapitalCastleFolk.set`.
+
+**Måste skrivas nytt** (i `CapitalCathedral`)
+- **Basilikesnitt** (`vessel`): mittskepp, sidoskepp och kapellrad i tre takhöjder, med arkad, triforium och klerestorium, längs valfri axel. `Hall` har bara ett rum under ett tak, lägger plankgolv i takfotshöjd och har ingen inre arkad. Används för långhus, kor och tvärskepp.
+- **Koravslutning** i polära koordinater: pelarkrans, koromgång, kapellkrans (`Hall` är bara rätvinklig).
+- **Ribbvalv** per fack (kryssvalv ur en höjdfunktion, ribbor och slutsten av egna block), korsningens valv, koromgångens valv.
+- **Strävbågar**, raka över långhuset och radiella i två språng runt koret, med fial på varje pelare.
+- **Rosfönster** (radie 9 och 8) av spröjsverksblock, och färgat glas i mönster efter position.
+- **Fyrkantigt torn** i tre våningar med klockvåning och **åttkantig spira** med hörnfialer och gavelkupor. `tower()` är runt, med krenelering och kon.
+- **Klostergård** med kapitelhus, **terrassmur med avsats och dubbeltrappa**, kyrkogårdens mur, gravfält och idegranar.
+
+**Egna block (familj `cathedral_*`, `scripts/draw_capital_blocks.py` + `gen_capital_blocks.py`)**
+- `cathedral_ashlar` (`AshlarBlock`, sammanhängande textur): blek elfenbensfärgad kalksten i stora skift, lite sotigare nedtill. Tydligt varmare och grövre än Noble Ashlar.
+- `cathedral_dressed` (+ `_slab`, `_stairs`, `_wall`): huggen sten för poster, bågar, lister, fialer.
+- `cathedral_banded`: gesimsband med huggen fyrpassfris (palettens `gilt`-plats). Ingen sigill här.
+- `cathedral_dark` (+ `_slab`, `_stairs`): svart polerad sten för socklar, kolonnskaft och trappsteg.
+- `cathedral_slate` (+ `_slab`, `_stairs`): svart skiffer, tre slumpade varianter som `martial_tile`. Slottets `SLATE` är blå.
+- `cathedral_tracery`: spröjsverk i sten som pane (post, båghuvud vänster/höger, fyrpass, ekrar till rosorna).
+- `cathedral_glass_crimson`, `_ivory`, `_amber`: blyinfattat färgat glas (pane, ljus 12). Mönster utan figurer: karminfält med elfenbensbårder och enstaka bärnstensrutor.
+- `cathedral_pier`: knippepelare som känner av grannar (bas, skaft, kapitäl).
+- `cathedral_rib` och `cathedral_boss`: valvribba (rak och diagonal) och slutsten.
+- `cathedral_pinnacle` (två hög) och `cathedral_gargoyle` (riktad, sticker ut som `CorbelBlock`).
+- `cathedral_louvre`: ljudlucka av sneda skifferblad till klockvåningen (pane).
+- `cathedral_floor`: golv i schack av svart och elfenben efter position, med en karminbård.
+- `cathedral_finial`: matt guldknopp med spets (palettens `finial`).
+- `cathedral_railing`: järnstaket med spjutspetsar (pane).
+- `cathedral_sigil`: **det enda blocket med sigillen** (lågan i den öppna bågen, huggen i sten). Sitter i huvudportalens tympanon, i korsningens golv och över högaltaret. Tillsammans med möblerna `great_banner` och `altar` är det fyra ställen ur en textur (`cath_sigil.png`), lätta att byta om loren ändras.
+- Utomhus återanvänds stadens `Paving.FLAG` på förgård och gångar, med band av `cathedral_dressed`. Mot gatans trappa och stadens stödmur söder om z −328 används stadens `ASHLAR` och `COPING`, så skarven ligger i en hörnpelare. `BEAM` till takstolar och klockstol. Yew Log och Yew Leaves finns redan i modden och används till idegranarna (egen trädform: bred, mörk, flerstammig).
+
+**Passar inte** (stadens blått och guld, eller ett gilles färger)
+- `royal_*`, `SLATE`, `BANNER`, `PENNANT`, `castle_banner_stand`, `castle_tapestry`.
+- `castle_altar` (blå sammetsfront med guld), `castle_sarcophagus` (blå och guld sköldar), `castle_candelabra`, `castle_chandelier`, `castle_lamp_post` (mycket guld).
+- `castle_pew`, `castle_organ`, `castle_font`, `castle_lectern`, `castle_bell` är slottskapellets små pjäser. Jag har inte granskat deras texturer; katedralen behöver ändå större, egna.
+- Alla `arcane_*`, `martial_*` och `castle_melee_*`. Noble Ashlar och Noble Dressed Stone.
+- **Passar:** `castle_wheelbarrow`, `castle_street_bench`, `castle_street_wall_lantern`, `castle_street_well`, och `castle_street_lamp_post` om den inte har guld (kontrollera).
+
+**Egna möbler (`scripts/castle_furniture_cathedral.py`, id `castle_cathedral_*`, texturer `cath_*`)**
+- **Kyrkorummet:** pew (löpande, gavel i varje ände), kneeler, altar (löpande tre delar, karmin front med sigillen), altar_rail, cathedra (två hög), pulpit (två hög med ljudtak), lectern, choir_stall (löpande, hög rygg med baldakin), organ (konsol + pipverk, 5 bred och 6 hög på flera block-id som Great Throne), font (med lock), confessional (två hög, tre delar), reliquary (skrin på sockel, lyser svagt), bier, censer_stand, offering_box, holy_water_stoup, tomb_effigy (två lång), bishop_slab, chapel_screen (genombrutet galler, löpande, till kapellens skärmlinje), great_banner (1 bred, 4 hög, svart och karmin med sigillen), hanging_lamp, candle_stand, great_candelabrum (två hög), votive_rack, corona (ljuskrona i järnring), great_door (portblad med järnbeslag, två hög).
+- **Tornen:** bell (stor klocka i två block), bell_frame, bell_rope (löpande nedåt genom golven).
+- **Sakristia, kloster:** vestment_press, chalice_cabinet, scriptorium_desk, refectory_table och refectory_bench (löpande), cot, cloister_bench.
+- **Kyrkogården:** headstone (part 0–5: rundad, spetsig, kors i ring, lutande, bruten, barnsten), grave_cross (sten, två hög), wooden_cross, table_tomb (två lång), grave_slab, grave_mound, open_grave (två lång), grave_lantern, lych_gate (stolpe, takdel, grind), spade_rack, coffin_trestle, urn_plinth, yew_bench.
+- **Ljus:** bara lågor och glödande rutor får `light_emission`. Ljusnivå: corona 15, great_candelabrum 14, candle_stand 12, votive_rack 10, grave_lantern 10.
+- **Prästernas rekvisita:** när folket sätts ut av bygget ska modellens egen stående rekvisita döljas (pulpet, gravsten, klockstol, grav), som `CapitalFighter.placed()`. `CapitalCleric` har ingen sådan flagga än: en ledig bit i varianten, `placed()`, och `scripts/gen_capital_clerics.py` + `CapitalClericModel` lämnar bort delarna. Det de håller i händerna visas som förut.
+
+**Planen eller kodundantag?**
+Katedralen står nu till största delen utanför planens tomt. Två saker hör hemma i planen, resten i kod.
+- **Ändra i `scripts/gen_capital_map.py` (rekommenderas för just detta):** nivåkanten rak på x 121/122 mellan z −545 och z −350 (och den korta sneda biten till (110, −328)), och landmärke 15:s tomt omritad till det nya fotavtrycket. Nivån läses av många (`CapitalGround`, `CapitalRelief`, `CapitalRing.ground`, regionmotorns terräng, `CapitalPatrols.floor`), och en kodöverstyrning på alla de ställena blir fler och skörare ändringar än en omritad kant. Ingen gata korsar den ändrade kanten, så `CapitalWays` påverkas inte. Kostnad: `plan.png` skrivs om (samordna med den som arbetar i trädet nu), kartbilden i `docs/concept` görs om, och husraderna i grannkvarteren kan flytta sig. Jag har inte läst skriptet.
+- **I kod, med en enda `CapitalCathedral.plot(x, z)`** (hela kvarteret på nivå +24 plus nedre kyrkogården x 119..185, z −504..−350 och stigen till gatan), som Melee Guild:
+  - `CapitalHouses.buildable`: inga hus i `plot`. `free()`: `CapitalCathedral.skirt` håller husen öster om nedre kyrkogårdens mur fyra block undan.
+  - `CapitalHouses.lanes`: inga gränder i `plot`. Kontrollera att grändnätet (var 42:a block) inte dras genom området när det inte längre är kvartersmark, och att husen norr och öster om nedre kyrkogården fortfarande når en väg.
+  - `CapitalRelief`: `plot` är fast mark (ingen gräsbank, inga kullar). `CapitalGround`: inga växter, ingen färgad tomtmark, ingen kantmur i tomtens mörka sten; lodestone i (60, −380) tas bort av bygget.
+  - `CapitalGroves.turf`: inga träd inom 6 block från `plot`.
+  - `CapitalStreetLife`: inga pjäser längs gatans norra kant framför förgården (x 12..70), och inga på huvudgatans östra kant framför västgavelns förgård (z −478..−434) och västlängan (z −433..−380).
+- **Om planen inte ändras:** då måste dessutom `CapitalGround` och `CapitalRelief` få en nivåöverstyrning för remsan x 112..122, z −545..−328, och bygget fylla upp till tio block där.
+
+**Storlek och generering**
+- Fotavtrycket med grunder är ungefär 97 × 216 block och 145 högt (från kryptan till spetsarna). Marken runt om är cirka 200 × 265, ungefär 220 chunkar. Slottet täcker ungefär 400 × 340.
+- Uppskattat antal blockskrivningar (inte mätt): långhus och kor cirka 135 000, tvärskepp 55 000, koravslutning 50 000, torn och spiror 50 000, krypta 15 000, kloster, västlänga, kapitelhus och sakristia 40 000, mark, murar och kyrkogårdar 60 000, inredning 25 000. **Omkring 430 000**, med osäkerhet åt båda håll.
+- Slottet är större: bara tronsalens `clear()` skriver cirka 240 000 luftblock och keepens grund cirka 100 000. Katedralen bör hamna på en tredjedel till hälften av slottet, om skalet skrivs utan att först tömma volymen (marken är redan tömd av `CapitalGround`).
+- **`Part`-schemat räcker, men delarna måste vara små.** Ett steg spelas in en gång och sparas per chunk (6 byte per skrivning), och ett steg som släpps ur minnet spelas in igen om en chunk behöver det. Dela därför efter z: långhuset i tre delar om tre fack, tvärskeppet i tre (väst, korsning, öst), koret, koravslutningen i två, varje torn i två (kropp, spira), och valv och tak som egna delar. Sikta på högst cirka 60 000 skrivningar per del, omkring 25 delar. Inget nytt behövs i `CapitalSink` eller `CapitalRing`.
+- Två saker att se upp med: använd inte `clear()` på hela mittskeppet, och låt valvfunktionen räkna per fack (inte en global sökning per block), annars blir inspelningen långsam.
+
+**Teknik**: som Melee Guild. Tre klasser: `CapitalCathedral` (skal, `parts()`, `plot`, `skirt`), `CapitalCathedralRooms` (inredning), `CapitalCathedralYard` (förgård, klostergård, kyrkogårdar, folk). `/capital rebuild cathedral`.
+
+**Faser**
+1. **Block och skal.** Palett `Looks.SACRED` och `cathedral_*`-blocken; planändringen och `plot`; marken (terrassmur, förgård, kyrkogårdarnas nivåer); långhus, tvärskepp, kor och koravslutning med valv, strävbågar, fönster och tak; tornen med spiror; takryttaren; skalen till sakristia, klostergård, västlänga och kapitelhus; kryptans rum. Inga möbler. *Bildrunda:* fasaden från förgården, snett från sydost med strävbågarna, västgaveln från huvudgatan, östgaveln nedifrån kyrkogården, kapellkransen från norr, från luften, från stadsmuren med slottet i bakgrunden (höjdjämförelsen), mittskeppet inifrån mot koret, valven, korsningen, ett sidoskepp med kapell, koromgången.
+2. **Möbelsetet.** `castle_furniture_cathedral.py`, alla pjäser. *Bild:* modellbladet (`sheet.png`, `sheet_far.png`) utan spelet, sedan en vy i spelet av de största (organ, altar, choir_stall, bell).
+3. **Interiörer.** Långhus (bänkrader, pelarnas ljus, fanor), sidokapellen (18 stycken, ett tema var: gravkapell, ljuskapell, relikkapell, dopkapell med flera), kor (stallar, högaltare, cathedra, altarskrank), kapellkransen, tvärskeppen (biktstolar, gravar), orgelläktare över huvudportalen, tornen (ringkammare, klockvåning), sakristia och skattkammare, krypta, kapitelhus, västlängan. *Bildrunda:* cirka 14 vyer inne.
+4. **Kyrkogårdar, förgård, kloster och folket.** Gravfält, mausoleer, benhus, dödgrävarens stuga, lych gate, idegranar, murar, Mourners' Stair, förgårdens kors och lindar, klostergårdens brunn, örtagården, trädgården i nordväst; de 27 på plats. *Bildrunda:* cirka 10 vyer ute, och en kontroll av att rekvisitan är dold.
+
+**Övriga hakar**
+- `CapitalRing.steps()`: `CapitalCathedral.parts()` efter Melee Guild.
+- `CapitalRebuild`: `cathedral` som eget val (som `melee`), med delarnas egna chunkar.
+- `CapitalCastleFolk.castle()`: katedralens ruta (x −30..190, z −560..−280), så `clear` tar bort folket vid ombyggnad. `CapitalCleric` rensas redan där.
+- `CapitalClericSpawns.SPOTS`: de 27 första raderna blir bara rollistan (sort, handling; kön och skin efter radnummer). `man` anropas redan inte.
+- `CapitalWays`: gatans trappa vid x 66..84 står kvar; förgårdens kant och terrassmuren ansluter till dess sidomurar.
+- `CapitalShots`: läget `cathedral`.
+- `CapitalFurniture.GLOWS`: lågpartiklar för ljusen om det ser bra ut (fas 3).
+- Lang, loot, registret (`docs/registry.html`), advancement för att ha besökt katedralen, `mod_version`, `news.txt`.
+
+**Tester att utöka**
+- `CapitalTest.blocks()`: bygg `CapitalCathedral.parts()` i räknesinken och kontrollera: 27 utsättningar; `cathedral_slate` på nocken; färgat glas i de tre rosorna; högaltaret, cathedra, orgeln och en klocka på sin plats; fria vägar (`CLEAR`-lista som Melee: de fem portalerna, mittgången, sidodörrarna, trapporna till krypta och klockvåning, Mourners' Stair); inget block över g + 137; ingen del över cirka 80 000 skrivningar.
+- `CapitalClericTest`: `placed`-flaggan, och fortfarande exakt en ärkebiskop.
+- Testet för hus: inget hus i `CapitalCathedral.plot`, och varje hus runt om når fortfarande en väg.
+- Testet för slänter: `plot` flyttas inte av `CapitalRelief`.
+- Om planen ändras: testerna som räknar tomter, tomtkanter och korsningar körs om; inga nya korsningar ska uppstå.
+
+**Avvikelser från målen**
+- **Tvärskeppet är 121 brett** (mål 120–125). Axeln flyttades inte: östgaveln står på terrassmuren, som föreslaget. En flytt västerut hade tagit klostergårdens plats mot huvudgatan.
+- **Sidoskepp plus kapellrad** i stället för dubbla sidoskepp: kapellen ger rum att inreda och strävpelare att bära strävbågarna, och 6 block breda dubbla sidoskepp hade blivit trånga.
+- **Tornfasaden är 73 bred**, bredare än långhusets 61, eftersom tornen står utanför sidoväggarna. Det behövs för att 25 breda torn ska bära 90 höga murar.
+- **Förgården är 36 djup på axeln men 33 vid x 30**, där gatan böjer norrut.
+- **Klostergårdens gräsgård är 24 × 38**, smalare än lång. Västlängan står tre block från huvudgatans kantsten, utan egen förgård; fasaden får i stället port och burspråk direkt mot gatan.
+- **Tvärskeppets sidoskepp är 6 breda** (långhusets 9), för att hålla tvärskeppet på 45 block djup.
+- Mellan axialkapellets nordspets (z −542) och murlinjen (z −567) finns 25 block: murens band på 14 och en gång på 11.
+
+### Läge (2026-12-08, fas 1 och inredningen i fas 3 byggda, inte committat)
+
+Kyrkans skal står: `CapitalCathedralShape` (ren geometri, 22 delar, cirka 320 000 block) och `CapitalCathedral` (block, delar, tomten). Byggt: långhus med nio travéer, sidoskepp, sidokapell, triforium, klerestorium, strävpelare med strävbågar och pinnacles, tvärskepp med gavelportaler och rosfönster, korsmitt med flèche till +115, kor, chevet med koromgång och sju kapell, sydfasad med tre portaler, ros, galleri och två torn med svarta spiror till +135, krypta med trappa, terrassmur under östra gaveln. Stenfamiljen `cathedral_*` finns (26 block). Tomten (`CapitalCathedral.plot`) är hela kvarteret på nivå 24 plus nedre kyrkogården: inga hus, gränder, dungar, slänter eller gatuliv där. `plan.png` är omritad bara inom katedralens ruta (nivåkanten vid x 121/122). `/capital rebuild cathedral` bygger om den. Putsomgång 2026-12-08 (två omgångar): sockeln är två svarta skift i liv med muren under en avfasad `cathedral_dressed`-trappa (inget svart sticker ut); chevets kapell är månghörniga med smala hörnsträvor, genombruten räcke på en list och valmat skiffertak upp mot koromgångens mur; sidoskeppens tak är låga (+28 till +32, ett halvt block per rad) och muren däröver upp till klerestoriets bänk (+39) är en blindarkad; portalerna har gavlar med lutande krön av trappor, krabbor och korsblomma, släta fält med en rosett, och dörrblad av `cathedral_door` (ny, del 0 plankor, del 1 gångjärnsband) som står öppna inåt; strävbågarna lutar ett block per rad från +48; korset på sydgaveln är sju högt och fem brett; perrong med dubbeltrappa från östra terrassen ned till nedre kyrkogården; pelare med bas, ringar och kapitäl; valvets nock har en ribba med en slutsten per travé. Skalet är cirka 320 000 block. Sista skalomgången: `cathedral_arch` (valvsten med utskuren båge, facing + kind 0 anfang, 1 och 2 brant par, 3 spets) bär alla portalers bågar, tornportalerna har spetsbågig öppning, `cathedral_weathering` (sluttande avtäckning med droppnäsa) sitter på alla strävpelares avsatser, tornens båge mot sidoskeppet är lika bred som skeppet. Offline-bilder av skalet: en strålföljare över `CapitalCathedralShape` (kvartsblock, trappor och hällar med) låg i sessionens scratchpad och är inte incheckad.
+
+Avvikelser från planen: tvärskeppets armar har fyra travéer om tio (inte tre), klerestoriets fönster är 19 höga, 20 sidokapell (16 i långhuset, 4 i koret), glas och masverk är tunna plan (`PlaneBlock`) i stället för rutor av glasrutetyp. Insidan lystes av osynliga ljusblock; med inredningen är de låga borta där lampor ger ljuset, de höga under valven står kvar (se inredningens stycke). Fem av prästerskapets platser i `CapitalClericSpawns` flyttades ur de nya murarna, resten av tabellen står kvar.
+
+Kvar: folkets platser (de 27 i prästerskapet står ännu inte vid möblerna). Marken runt kyrkan och inredningen är byggda, se de två nästa styckena.
+
+**Läge, kyrkans omgivning (2026-12-08, byggd, inte committad).** `CapitalCathedralGrounds` är ren geometri som skalet (elva delar, cirka 46 000 skrivningar, störst `cathedral west range` med 9 700) och frågar staden genom `Land` (`CapitalCathedral.LAND`: tomt, nivå, öppen mark). `CapitalCathedral.parts()` ger nu 33 delar: skalets 22 och sedan `cathedral parvis`, `cathedral west close`, `cathedral cloister`, `cathedral west range`, `cathedral chapter house`, `cathedral sacristy`, `cathedral upper churchyard`, `cathedral graveyard`, `cathedral graveyard walls`, `cathedral canons walk`, `cathedral precinct`. Omgivningen byggs efter skalet, eftersom den tar upp dörrar i kyrkans murar. `/capital rebuild cathedral` tar alla.
+- **Parvis** (x 13..108, z −326 till gatan): `cathedral_paving` i fält om tio block med svarta ramar och en sliten ruta i mitten, mittgången x 54..66 bandad var femte rad med en karmosinröd sten på axeln, svart kant med `street_bollard` mot gatan, tio lindar i bäddar med stenkant (`BEDS`), bänkar, åtta lyktstolpar, predikokors vid (48, −312). Gatan är stadens egen kullersten.
+- **Väster**: flaggad gångbana x −14..−12 längs huvudgatan; förplats framför västportalen (x −11..−1, z −478..−434); korsgång med arkader (kolonnetter, spetsbågar av `cathedral_arch`, bröstmur), pulpettak av skiffer, bjälklag och vägglyktor, gräsgård x 6..22, z −425..−393 med brunn vid (14, −409), gruskors, tre örtbäddar och en idegran; västlänga x −11..0, z −431..−381 (refektorium z −430..−409, slype z −407..−405 med port mot gatan, parlatorium z −403..−392, trapphall z −390..−382, dormitorium ovanpå, burspråk z −420..−417, strävpelare var tionde); åttkantigt kapitelhus vid (14, −370) med mittpelare, ribbor, tre stora fönster och spira till +33, förbundet med södra gången genom en passage x 12..16; låg mur med järnräcke från västlängan till z −331 med grind vid z −347..−345, gräsmatta med lindar och grusgång till parvisen, kantsten mot gatan i sydväst. Dörr från östra korsgången in i långhuset vid x 30..31, z −398..−396.
+- **Öster**: sakristia x 94..112, z −497..−482 i två våningar med dörr till koret (x 89..90, z −485..−484) och till gården i öster; övre kyrkogården x 94..120, z −431..−354 med grusgång, fyra idegranar, sex tumbor av sten, fundament för gravstenar och dörr från långhuset (x 89..90, z −398..−396); terrassmuren har järnräcke mellan strävpelarnas huvuden och en vattenkastare i varje fack, perrongen svart kant och järnräcke.
+- **Nedre kyrkogården** (x 123..181, z −500..−354): låg mur med krön och räcke, lych gate vid (160, −354) med skiffertak och bänkar och en trampad väg ned till gatan, östgrind vid z −428..−426, gruskors med högkors vid (160, −427), gravrader var fjärde block med fundament, hällar, en öppen grav vid (142, −382) och ett fattighörn, åtta idegranar och fyra lutande lindar, gravgrävarens hus x 125..132, z −364..−357 med redskapsskjul, gravkor och benhus mot terrassmuren (x 124..130, z −494 och −484).
+- **Norr**: kanikernas gång i en båge med radie 48,5 runt (60, −500) från västra förplatsen till sakristians dörr, kantsten på utsidan, pelaridegranar mellan kapellen, lyktstolpar, låg mur mot gatan i nordväst. Murens band på 14 block är fritt.
+- **Kanter**: bröstning med räcke längs fallet i sydost (`cathedral precinct`). `CapitalCathedral.skirt` håller husen från nedre kyrkogårdens mur (två till tre block), från terrassmurens fot norr om den och från vägen x 158..162 mellan lych gate och gatan; `CapitalHouses.free` läser den. Tomten har fått remsan x 122 vid murfoten.
+- **Nya block**: `cathedral_paving` (kind 0 elfenben, 1 svart, 2 sliten), `cathedral_gravel` och `cathedral_earth`. De två sista är `CapitalBlocks.PathBlock`: mot en sida där jord eller gräs ligger i samma höjd under fri luft lägger blocket en trasig frans över grannens topp (north, east, south, west), i ytterhörn en liten hög och i innerhörn en fyllning (north_east och så vidare), så att en gång får mjuk kant i stället för fyrkanter. Mot sin egen sort, kantsten, mur eller fall är kanten rak. Jorden räknar gruset som sin egen sort. Vid bygget räknas sidorna ur allt som katedralen skriver (`CapitalCathedral.beside`), i spelet ur grannarna (`updateShape`; ett diagonalt grannbyte uppdaterar inte hörnet). Gångarna läggs med långsamt växlande bredd som bara blir bredare, aldrig med ensamma rutor. Träden är modens Yew och Linden med `persistent` löv.
+- **Platser för möbler**: `CapitalCathedral.spots()` ger 356 platser (vad, x, höjd över kyrkans mark, z, riktning) med namn ur `castle_furniture_cathedral.py`: nedre kyrkogården 169 `headstone`, 23 `grave_cross`, 23 `ledger`, 12 `grave_marker`, `bier` (två), `street_bench`, `open_grave`; vid muren `kneeler`, `tool_rack`, `tomb_effigy`, `figure`; övre kyrkogården 65 `headstone`, 6 `table_tomb`, `grave_lantern`; korsgången 8 `cloister_bench`, `stoup`; kapitelhuset `cathedra`, 6 `cloister_bench`, `lectern`; västlängan 18 `cot`, `refectory_table`, 2 `bench`, `lectern`, `scriptorium_desk`, `cloister_bench`; sakristian 3 `vestment_press`, 2 `chalice_cupboard`, `reliquary`, `alms_box`; parvisen `kneeler`. Alla platserna är fyllda av `CapitalCathedralRooms` (se inredningens stycke).
+- **Avvikelser**: gatorna runt tomten är stadens kullersten, inte trampad mark; korsgångens gräsgård är 17 × 33 (planen 24 × 38) för att gångarna ska bli fyra breda; övre kyrkogården börjar vid x 94 (strävpelarna står till x 93); gravgrävarens hus står ett block från muren; parvisens träd är lindar, inga idegranar; ingen fontän (predikokorset valdes).
+- **Test**: `CapitalTest.blocks()` bygger alla 44 delar (33 för skal och mark, 11 för inredning och lampor), kontrollerar att ingen skriver utanför sin ruta, att parvis, korsgång, gräsgård, slype, kapitelhus, sakristia, övre kyrkogården, kanikernas gång, västgrinden, nedre kyrkogården, lych gate och östgrinden nås till fots från sydporten, och att inget hus står på tomten eller i `skirt`. Bilder: `CapitalShots`-läget `cathedral` tar 26 vyer av inredning och gravar (`cw_in_*`, `cw_out_*`); med `cathedral close` på flaggans tredje rad tas i stället de 28 vyerna av omgivningen.
+
+**Läge, kyrkans inredning (2026-12-08, byggd, inte committad).** `CapitalCathedralRooms` är ren geometri som skalet: den läser allt skal och mark har skrivit genom `World.at` och ger `puts` (område, möbel, cell, riktning, del, hur den hålls: `STANDS`, `LEANS`, `HUNG`, `TOLD`, `LOOSE`), `laid` (golvblock per område) och `errors` (ska vara tom; en möbel utan golv, vägg eller fäste hamnar där och i testet). `CapitalCathedral.parts()` lägger elva delar sist: `cathedral nave furniture`, `chapels`, `crossing`, `choir`, `transept`, `chevet`, `crypt`, `towers`, `close`, `graveyard` och `cathedral lamps`. Cirka 4 000 möbelceller av alla 74 `castle_cathedral_*` plus `cot`, `street_bench` och `wheelbarrow`; inga slottsmöbler i blått eller guld, inga möbler av vanilla-block.
+- **Långhuset**: karmosinröd löpare på axeln och tvärs vid sidodörrarna, bänkrader med mittgång, predikstol med ljudtak vid västra pelarraden, dopfunt på egen matta mellan fyra ljus i första travén, vigvattenskar och offerbössor vid dörrarna, psalmtavlor, ljuskronor från valvet varannan travé, baner i två höjder på pelarna, gravhällar i golvet.
+- **Kapellen**: 20 sidokapell med järngaller (grindens cell öppen) och var sitt tema (ljus, grav, helgonbild, bikt, skrå, relik, minnestavlor, bibliotek, botgörare, sakrament, chantry, baner), sju kapell i chevet där axialkapellet är rikast (altare på podium, retabel, relikskrin, knäfall).
+- **Korsmitten och koret**: stjärna av `cathedral_inlay` runt sigillet, ljuskrona, baner i tre höjder på de fyra stora pelarna, korskrank vid z −468 med dörröppning x 59..61 och triumfkors mellan fyra ljus ovanpå, korstolar i två rader per sida (bakre raden ett steg upp under baldakiner), läspulpet, orgel på en fyra block hög svart sockel i västra arkaden med spelbord framför, altarskrank, högaltare på två steg med retabel, tabernakel, kredens, biskopsstol och sedilia.
+- **Tvärskepp, koromgång, krypta, torn**: altare, biktstolar, bår, processionskors och baner i tvärskeppens sidoskepp, två ljuskronor och baner på gavelväggen i varje arm; minnestavlor, hällar och ljus i koromgången; kryptan med sarkofager, bennischer och vägglampor; tre klockor per torn i klockstol på +63 med rep ned till ringkammaren.
+- **Husen och gravarna**: kapitelhus, refektorium, parlatorium, dormitorium, sakristia och skattkammare möblerade; de 356 platserna fyllda med blandade `headstone` och `headstone_old` (lutade efter ålder), kors, hällar, markörer, tumbor; den öppna graven är mark (grop, jordhög, plankor) med bår, skottkärra och gravmarkör.
+- **Nya block**: `cathedral_carpet` (kind 0 fält, 1 bård på en sida, 2 hörn, 3 bård mot bortre sidan) och `cathedral_inlay` (0 ringband, 1 diagonal stråle, 2 rak stråle, 3 romb), båda `ArchBlock` med facing. Korstegens kant är befintliga `cathedral_dark`-trappor, inget eget block.
+- **Ljus**: `CapitalFurniture.LIT_PART` tänder läspulpet, ståljus, kandelaber, relikskrin och spelbord i del 1; rökelsekaret ryker (`GLOWS`). `lamps()` tar bort 95 låga osynliga ljusblock där lamporna håller golvet på minst 7; 1 044 står kvar högre upp. Testet kontrollerar att inget golv blir mörkt.
+- **Kvar och kända brister**: stora pjäser (klocka, ljuskrona, baldakiner) har krock bara i sin egen cell, eftersom möblerna saknar flercellskrock.
+
+**Läge, putsrundan (2026-12-08, byggd, inte committad).** 4 755 möbelceller av 97 sorter; 20 nya `castle_cathedral_*` från `_polish(K)` i `scripts/castle_furniture_cathedral.py`: `organ_base`, `organ_rank`, `organ_round`, `organ_crown`, `gallery_front`, `bourdon`, `treble_bell`, `wainscot`, `brace`, `refectory_pulpit`, `serving_hatch`, `cell_partition`, `chest`, `mat`, `peg_rail`, `blind_arcade`, `wall_tomb`, `rood`, `screen_door`, `spoil_heap`.
+- **Ljus**: de mörka fläckarna kom av att skalet bara hade ljus 15 på axeln och 7 ut, var 14:e i höjd, så pelarsidorna däremellan fick 0 till 3. `lamps()` flodfyller nu insidan, tar bort skalets ljus där och lägger ett rymdcentrerat gitter av `LIGHT` nivå 12 (celler där x, y, z alla är 0 eller alla är 2 modulo 4), räknar riktigt ljus (`shine`) och fyller på där en yta hamnar under 8. Cirka 21 600 ljusceller; `dim(lights, 8)` ska vara tom och står i testet.
+- **Orgeln**: läktare (`tribune()`) över västportalen, golv på +12 från x 49 till 71, två stenpelare, stentrappor längs sidoväggarna, bröstning `gallery_front`; orgelhus 19 brett mot västväggen med fem runda torn (höjd 9 till 14) och flata fält emellan, ryggpositiv i bröstningen, spelbord på (60, +13, −337). Den gamla orgeln i koret är borta.
+- **Klockvåningen**: klockstol av hela bjälkar (16 stolpar, +63 till +72, bjälklag på +67 och +72) som fyller kammaren, sex stora klockor med hjul och en `bourdon` i mitten på +65, åtta `treble_bell` på +71, gångbord runt väggarna på +68 med räcke, stege. Rep bara från yttersta klockraden: x 32 (väst) och x 90 (öst), z −344, −339, −335, undan portalgången.
+- **Refektoriet**: två långbord med bänkar på båda sidor, högbord på mörkt podium, läsarstol i östväggen, serveringslucka, panel (`wainscot`), synliga bjälkar på `brace`, två ljuskronor.
+- **Dormitoriet**: brädat innertak med åsar och hängstolpar (takrummet stängt), celler var fjärde block med `cell_partition`, bädd, kista, matta, klädhängare, nattljus, bönehörna i sydöst.
+- **Övrigt**: kapitelhuset har stenbänk runt alla väggar med blindarkad över och biskopsstolen som mittsäte; koromgången väggravar (`wall_tomb`), tumbor, ståljus vid varje kapell och fler hällar; korskranket är fem högt med dörrbåge och `rood` ovanpå, fyra ljuskronor runt korsmitten i stället för en på axeln; kryptan har grundarens grav längst in i mittgången; den öppna gravens jordhög är `spoil_heap` med spade.
+- **Bilder**: `CapitalShots` läge `cathedral` tar 38 vyer (`cw_<namn>.png`).
+- **Kända brister**: dormitoriets tak är platt.
+
+**Läge, tredje rundan (2026-12-08, byggd, inte committad).** 5 947 möbelceller av 100 sorter; tre nya `castle_cathedral_*`: `bell_cage` (0 knut där stolpe och bjälkar möts, 1 sträva, 2 stolpfot på syll, 3 stolpe med bjälke åt ett håll), `handrail` (run, träräcke vid en golvkant) och `stair_rail` (0 räcke på cellens västkant, 1 östkant; står i cellen bredvid ett trappsteg och ett upp).
+- **Klockstolen** är nu smäckert virke (8 px, järnband): `bell_frame` 0 som stolpar och 2 som bjälkar, `bell_cage` i knutar, fötter och strävor, så att man ser klockorna genom stommen. Klockornas axeltappar ligger på bärbjälkar på +66 (väst x0+3 och x0+7, öst x0+11 och x0+15), gångbordet har `handrail`. Västtornets rep står på x 33, östtornets på x 89.
+- **Orgeln**: fem block högre (tornen 14 till 19, fortfarande under rosen som börjar på +39), `stair_rail` på båda trapporna, bröstningen `gallery_front` är en hel cell hög med öppen arkad.
+- **Refektoriet**: läsarstolen har två trappsteg längs väggen (z −416, −417), öppning mot trappan och baldakin (tre delar, `tall3`); bonader på långväggarna mellan strävorna.
+- **Dormitoriet**: bönehörnan är ett avskärmat oratorium (x −5..−1, z −386..−382) bakom `gallery_front`, ingång vid östväggen.
+- **Folket**: `CapitalCathedral.POSTS` (33 poster: ärkebiskop, tre präster, tre munkar varav en organist, två systrar, tre korsångare, tre korbarn, sex ringare, tre paladiner, två pilgrimer, dödgrävare, två gravvaktare, fyra sörjande) sätts sist av delen `cathedral people` genom `CapitalCastleFolk.set`, alla står stilla på sin post. `CapitalCleric.placed()` (bit 16 i varianten) gömmer modellens egna rekvisita (del `site`: pulpet, klockställning, gravsten, grop) där möbeln finns på riktigt. `CapitalClericSpawns.SPOTS` har bara Templet kvar; `man` anropas inte, så inga dubbletter, och `/capital rebuild cathedral` tar bort dem genom `CapitalCastleFolk.clear` innan de sätts igen. Varje post kontrolleras mot möbleringen (`CapitalCathedral.unposted()`: ledig cell, golv, inte i en gång) i `capital_clerics` och `capital`.
+- **Bilder**: `CapitalShots` läge `cathedral` tar 35 vyer (klockstol, orgel, läsarstol, oratorium och `folk_*`).
+
 ## Cathedral and Temple
 
 The people of landmark 15 (the Cathedral and its graveyard, plan 60, -380) and 16 (the Temple and its park, 397, -330). One entity type, `CapitalCleric` (`capital_cleric`, one spawn egg), a `ClericKind` each: invulnerable placeholders (only /kill), persistent, not pushed, no monster targets them, two lines each on right-click.
@@ -696,7 +950,7 @@ The people of landmark 15 (the Cathedral and its graveyard, plan 60, -380) and 1
 - **Variant (synced int):** kind | female << 8 | skin << 9 | activity << 12; **mode:** 0 rest, 1 walking, 2 at work.
 - **Activities:** kneeling prayer, blessing (the hand drawn in an arch), reading at a lectern or from a held book, singing (mouth opens, the choir keeps one time), swinging a censer (a thread of smoke), digging, sweeping a grave, a lantern held over a stone, ringing (a bell in its own wooden frame), standing and kneeling mourning, a pilgrim's staff, a paladin's watch and vigil over a planted sword, meditating cross-legged, offering, tending a shrine.
 - **Look and poses:** `scripts/gen_capital_clerics.py` (on the workers' body, face painter and arm solver) writes `CapitalClericGeometry`, `CapitalClericPoses`, `textures/entity/capital/cleric/`, the egg and, once, the lang lines; `--preview <dir>` for pictures. `CapitalClericModel` mirrors its `posed()`.
-- **Spawns:** `CapitalClericSpawns`, one table of 36 (27 cathedral and graveyard, 9 temple), chunk by chunk, `/capital rebuild` re-places them. The head of each house is one: the archbishop at the north end of the nave, the elder (a woman) at the back of the temple circle. **Neither building exists yet: the spots are on the bare plots; move them when they are built.**
+- **Spawns:** the Cathedral's 33 people stand at posts by its furniture (`CapitalCathedral.POSTS`, set by the build; see "Läge, tredje rundan"). `CapitalClericSpawns` keeps the Temple's table of 9 (not called yet): the elder (a woman) at the back of the temple circle. **The Temple does not exist yet: its spots are on the bare plot; move them when it is built.**
 - **Known limits:** standing props (lectern, headstone, bell frame, shrine, grave) belong to the person and are not real blocks: they clip into walls if a post is close to one and sink away when it walks; the bell makes no sound; kneeling and sitting do not change the hitbox.
 - **Test:** `capital_clerics` (`CapitalClericTest`).
 

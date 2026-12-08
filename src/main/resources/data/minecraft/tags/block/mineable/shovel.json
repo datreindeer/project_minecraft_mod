@@ -56,6 +56,8 @@
     "mechanical:scorched_red_sand",
     "mechanical:scorched_gravel",
     "mechanical:corrupted_earth_slab",
-    "mechanical:corrupted_earth_stairs"
+    "mechanical:corrupted_earth_stairs",
+    "mechanical:cathedral_gravel",
+    "mechanical:cathedral_earth"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/cathedral_slate_c",
+    "top": "mechanical:block/capital/cathedral_slate_c",
+    "bottom": "mechanical:block/capital/cathedral_slate_c"
+  }
+}

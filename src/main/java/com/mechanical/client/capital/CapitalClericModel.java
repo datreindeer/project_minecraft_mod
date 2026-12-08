@@ -24,6 +24,8 @@ public class CapitalClericModel extends EntityModel<CapitalClericModel.State> {
     public static class State extends LivingEntityRenderState {
         public ClericKind kind = ClericKind.ARCHBISHOP;
         public int gender, skin, activity;
+        /** Set at real furniture: the standing props are left out. */
+        public boolean placed;
         /** A stable per-person phase in 0..1, so neighbours do not move in step. */
         public float phase;
         /** Smoothed weights of the three modes (rest, walking, work); they add up to 1. */
@@ -209,7 +211,7 @@ public class CapitalClericModel extends EntityModel<CapitalClericModel.State> {
         for (ModelPart[] row : acts)
             for (int a = 0; a < row.length; a++) if (row[a] != null) row[a].visible = a == s.activity;
         float grown = smooth((1.0F - walking - 0.25F) / 0.5F); // the standing props rise when it settles and sink when it walks off
-        site.visible = grown > 0.01F;
+        site.visible = grown > 0.01F && !s.placed;
         site.yScale = Math.max(grown, 0.01F);
     }
 }
