@@ -1,3 +1,4 @@
+Fixed: towns taken away by /town clear no longer stay on the map (run /town clear once more to tidy up earlier ones)
 New players no longer choose a starting biome: everyone begins at the World Spawn Monument
 Fixed: /town clear, /town generate and /town rebuild no longer crash the server while a town is planned, and a waystone that fails to build no longer hangs world generation
 New commands for worlds made before the new towns: /town clear takes every old town away (the land is left bare), /town generate builds the towns and villages of today in land already explored

@@ -243,6 +243,17 @@ public final class MedievalTownStructure extends Structure {
                 return false;
             });
         }
+        // names the map still holds for towns that are gone (clearing before v0.384.1 left them)
+        for (var village : List.copyOf(com.mechanical.dashboard.Villages.get(level).all())) {
+            JOBS.add(() -> {
+                ChunkPos c = ChunkPos.unpack(village.start());
+                var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+                if (level.getChunk(c.x(), c.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().entrySet().stream()
+                        .noneMatch(e -> e.getValue().isValid() && registry.wrapAsHolder(e.getKey()).is(net.minecraft.tags.StructureTags.VILLAGE)))
+                    com.mechanical.dashboard.Villages.get(level).remove(village.start());
+                return false;
+            });
+        }
         JOBS.add(() -> {
             if (source != null) source.sendSuccess(() -> Component.literal("Town clearing done: " + n[1] + " taken away, " + (n[0] - n[1]) + " left standing"), true);
             return false;
@@ -289,6 +300,7 @@ public final class MedievalTownStructure extends Structure {
         }
         BlockPos c = box.getCenter();
         com.mechanical.dashboard.Landmarks.remove(level, "town", c.getX(), c.getZ());
+        com.mechanical.dashboard.Villages.get(level).remove(at.pack()); // its name and outline on the map
     }
 
     /** Razes the town or village whose ground holds pos (tests); false when none stands there. */
