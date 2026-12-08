@@ -147,6 +147,8 @@ public final class StoneWatchers {
     public static StoneWatcher spawn(ServerLevelAccessor into, ServerLevel level, BlockPos base, EntitySpawnReason reason) {
         StoneWatcher w = STONE_WATCHER.get().create(level, reason);
         if (w == null) return null;
+        // the stone may not have taken in worldgen; throwing there leaves the chunk unfinished and hangs the server
+        if (!into.getBlockState(base).is(Waystones.WAYSTONE.get())) return null;
         Direction face = into.getBlockState(base).getValue(HorizontalDirectionalBlock.FACING);
         w.setUp(base, into.getBlockState(base).getValue(Waystones.LOOK));
         // it starts beside the stone: the spot in front of the runes is where travellers arrive

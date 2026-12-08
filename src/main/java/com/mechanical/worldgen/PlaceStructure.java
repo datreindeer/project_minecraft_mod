@@ -68,6 +68,16 @@ public final class PlaceStructure {
         return Identifier.fromNamespaceAndPath(Mechanical.MODID, kind);
     }
 
+    /** What the structure would be in this chunk; no block is touched. */
+    static StructureStart start(ServerLevel level, String kind, ChunkPos at) {
+        Holder<Structure> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(id(kind)).orElseThrow();
+        var generator = level.getChunkSource().getGenerator();
+        var randomState = level.getChunkSource().randomState();
+        return holder.value().generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
+                randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), level.getSeed(),
+                at, 0, level, b -> true);
+    }
+
     /** Builds the structure; null when it stands, otherwise why not (and then no block has changed). */
     public static String place(ServerLevel level, String kind, int x, int z) {
         return place(level, kind, x, z, true);
@@ -82,17 +92,13 @@ public final class PlaceStructure {
         var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         Holder<Structure> holder = registry.get(id(kind)).orElseThrow();
         Structure structure = holder.value();
-        var source = level.getChunkSource();
-        var generator = source.getGenerator();
-        var randomState = source.randomState();
+        var generator = level.getChunkSource().getGenerator();
         ChunkPos at = new ChunkPos(x >> 4, z >> 4);
         boolean village = kind.equals("tribe_village");
         MedievalTownStructure.BY_HAND.set(byHand);
         StructureStart start;
         try {
-            start = village ? villageStart(level, structure, x, z) : structure.generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
-                randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), level.getSeed(),
-                at, 0, level, b -> true);
+            start = village ? villageStart(level, structure, x, z) : start(level, kind, at);
         } finally {
             MedievalTownStructure.BY_HAND.set(false);
         }
