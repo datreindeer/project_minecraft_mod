@@ -11,7 +11,6 @@ import com.mechanical.Mechanical;
 import com.mechanical.skills.Skill;
 import com.mechanical.skills.Skills;
 import com.mechanical.worldgen.SpawnMonument;
-import com.mechanical.worldgen.SpawnPoints;
 import com.mojang.serialization.Codec;
 
 import net.minecraft.commands.Commands;
@@ -57,10 +56,10 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class SpawnIntro {
     public static final int POINTS = 10, TIMEOUT = 20 * 60 * 5, RESEND = 40;
-    static final int NEVER = 0, PENDING = 1, DONE = 2, CHOOSING = 3, FRESH_TICKS = 20 * 60;
+    static final int NEVER = 0, PENDING = 1, DONE = 2, FRESH_TICKS = 20 * 60;
     static final double NEAR = 32;
 
-    /** 0 never seen, 1 pending, 2 done, 3 skills given and the starting biome still to choose. Survives death. */
+    /** 0 never seen, 1 pending, 2 done (3: saved by the removed biome choice, counts as done). Survives death. */
     public static final Supplier<AttachmentType<Integer>> STATE = Mechanical.ATTACHMENTS.register("spawn_intro", () -> AttachmentType
             .<Integer>builder(() -> NEVER).serialize(Codec.INT.fieldOf("state")).copyOnDeath().build());
 
@@ -72,29 +71,6 @@ public final class SpawnIntro {
 
         @Override
         public Type<Open> type() {
-            return TYPE;
-        }
-    }
-
-    /** Server to client: pick a starting biome. Blocks away for [here, desert, snow, jungle]; -1 none found, -2 still searching, empty closes. */
-    public record ChoiceOpen(List<Integer> blocks) implements CustomPacketPayload {
-        public static final Type<ChoiceOpen> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "spawn_choice"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, ChoiceOpen> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(8)), ChoiceOpen::blocks, ChoiceOpen::new);
-
-        @Override
-        public Type<ChoiceOpen> type() {
-            return TYPE;
-        }
-    }
-
-    /** Client to server: the chosen start, 0 here, 1 desert, 2 snow, 3 jungle. */
-    public record Choose(int index) implements CustomPacketPayload {
-        public static final Type<Choose> TYPE = new Type<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "spawn_choose"));
-        public static final StreamCodec<RegistryFriendlyByteBuf, Choose> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Choose::index, Choose::new);
-
-        @Override
-        public Type<Choose> type() {
             return TYPE;
         }
     }
@@ -115,9 +91,6 @@ public final class SpawnIntro {
     static final class Session {
         final Vec3 anchor;
         int ticks;
-        /** Choosing the start: where the nearest desert, snow and jungle are (null none), see {@link SpawnPoints}. */
-        BlockPos[] found;
-        SpawnPoints.Search search;
 
         Session(Vec3 anchor) {
             this.anchor = anchor;
@@ -132,14 +105,7 @@ public final class SpawnIntro {
     @SubscribeEvent
     static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").optional().playToClient(Open.TYPE, Open.CODEC).playToServer(Confirm.TYPE, Confirm.CODEC,
-                (payload, context) -> onConfirm(payload, context)).playToClient(ChoiceOpen.TYPE, ChoiceOpen.CODEC)
-                .playToServer(Choose.TYPE, Choose.CODEC, (payload, context) -> {
-                    // only someone who is choosing may answer; a refused answer re-shows the same results, no new search
-                    if (context.player() instanceof ServerPlayer player && !choose(player, payload.index())) {
-                        Session s = SESSIONS.get(player.getUUID());
-                        if (s != null && s.found != null && player.getData(STATE.get()) == CHOOSING) sendChoice(player, s);
-                    }
-                });
+                (payload, context) -> onConfirm(payload, context));
     }
 
     private static void onConfirm(Confirm payload, IPayloadContext context) {
@@ -165,8 +131,8 @@ public final class SpawnIntro {
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         int state = player.getData(STATE.get());
         if (state == DONE) return;
-        if (state == CHOOSING) {
-            startChoice(player);
+        if (state > DONE) { // left while choosing a biome, which no longer is asked
+            finish(player);
             return;
         }
         if (state == NEVER && !isNew(player)) {
@@ -207,15 +173,13 @@ public final class SpawnIntro {
         Session s = SESSIONS.get(player.getUUID());
         if (s == null) return;
         if (++s.ticks > TIMEOUT) {
-            if (s.found != null) choose(player, 0);
-            else timeout(player);
+            timeout(player);
             return;
         }
-        if (s.search != null && !s.search.finished() && (s.search.advance(4) || s.search.finished())) sendChoice(player, s);
         player.setDeltaMovement(Vec3.ZERO);
         if (!(player instanceof FakePlayer) && player.position().distanceToSqr(s.anchor) > 0.01)
             player.connection.teleport(s.anchor.x, s.anchor.y, s.anchor.z, player.getYRot(), player.getXRot());
-        if (s.ticks % RESEND == 0 && s.found == null) send(player, POINTS); // the client keeps its screen if it still has it, else it comes back
+        if (s.ticks % RESEND == 0) send(player, POINTS); // the client keeps its screen if it still has it, else it comes back
     }
 
     @SubscribeEvent
@@ -254,50 +218,14 @@ public final class SpawnIntro {
             int n = points.get(i);
             if (n > 0) Skills.addXp(player, skills[i], Skills.xpForLevel(Skills.level(player, skills[i]) + n) - Skills.xp(player, skills[i]));
         }
-        startChoice(player);
+        finish(player);
         return true;
     }
 
     /** Five minutes without an answer: the points go evenly over every skill (a bit under half a level each). */
     static void timeout(ServerPlayer player) {
         for (Skill s : Skill.values()) Skills.addXp(player, s, POINTS * 100 / Skill.values().length);
-        startChoice(player);
-    }
-
-    // ------------------------------------------------------------------ the starting biome
-
-    /** After the points: look for the nearest desert, snow and jungle, and ask where the player's road begins. */
-    static void startChoice(ServerPlayer player) {
-        player.setData(STATE.get(), CHOOSING);
-        Session s = SESSIONS.computeIfAbsent(player.getUUID(), k -> new Session(player.position()));
-        s.found = null; // a resend after a refused answer looks again
-        if (player instanceof FakePlayer) { // nobody to answer: stay where you are
-            s.found = new BlockPos[3];
-            choose(player, 0);
-            return;
-        }
-        s.ticks = 0;
-        s.search = new SpawnPoints.Search(player);
-        s.found = s.search.out;
-        sendChoice(player, s); // all "searching" at once; the search fills in over the next ticks (tick)
-    }
-
-    private static void sendChoice(ServerPlayer player, Session s) {
-        List<Integer> blocks = new java.util.ArrayList<>(List.of(0));
-        boolean over = s.search == null || s.search.finished();
-        for (BlockPos f : s.found) blocks.add(f == null ? (over ? -1 : -2) : (int) Math.round(Math.hypot(f.getX() - player.getX(), f.getZ() - player.getZ())));
-        PacketDistributor.sendToPlayer(player, new ChoiceOpen(blocks));
-    }
-
-    /** The chosen start (0 here, 1 desert, 2 snow, 3 jungle): false and nothing happens unless the player is choosing and it was found. */
-    public static boolean choose(ServerPlayer player, int index) {
-        Session s = SESSIONS.get(player.getUUID());
-        if (player.getData(STATE.get()) != CHOOSING || s == null || s.found == null || index < 0 || index > s.found.length || index > 0 && s.found[index - 1] == null) return false;
-        SESSIONS.remove(player.getUUID()); // free to move before the teleport
-        if (index > 0) SpawnPoints.go(player, index - 1, s.found[index - 1]);
-        if (!(player instanceof FakePlayer)) PacketDistributor.sendToPlayer(player, new ChoiceOpen(List.of()));
         finish(player);
-        return true;
     }
 
     private static void finish(ServerPlayer player) {

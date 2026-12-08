@@ -998,7 +998,6 @@ public final class GuiShots {
                     }
                     ServerPlayer p = server.getPlayerList().getPlayers().get(0);
                     com.mechanical.people.SpawnIntro.confirm(p, java.util.Collections.nCopies(com.mechanical.skills.Skill.values().length, 0)); // its screen would cover the shots
-                    com.mechanical.people.SpawnIntro.choose(p, 0);
                     int ground = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
                     stand = new Vec3(0.5, ground, 0.5);
                     spot = BlockPos.containing(0.5, ground, 2.5);

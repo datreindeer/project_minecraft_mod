@@ -50,13 +50,6 @@ public final class PeopleClient {
                 if (gui.screen() instanceof SpawnIntroScreen) gui.setScreen(null);
             } else if (!(gui.screen() instanceof SpawnIntroScreen)) gui.setScreen(new SpawnIntroScreen(payload.world(), payload.points()));
         });
-        event.register(com.mechanical.people.SpawnIntro.ChoiceOpen.TYPE, (payload, context) -> {
-            var gui = Minecraft.getInstance().gui;
-            if (payload.blocks().isEmpty()) {
-                if (gui.screen() instanceof SpawnChoiceScreen) gui.setScreen(null);
-            } else if (gui.screen() instanceof SpawnChoiceScreen s) s.update(payload.blocks());
-            else gui.setScreen(new SpawnChoiceScreen(payload.blocks()));
-        });
         event.register(com.mechanical.people.CaravanTrade.Open.TYPE, (payload, context) -> {
             if (Minecraft.getInstance().gui.screen() instanceof CaravanTradeScreen s && s.entity() == payload.entity()) s.update(payload);
             else Minecraft.getInstance().gui.setScreen(new CaravanTradeScreen(payload));
