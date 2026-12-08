@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/capital/martial_tile",
+        "weight": 5
+      },
+      {
+        "model": "mechanical:block/capital/martial_tile_b",
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/capital/martial_tile_c",
+        "weight": 2
+      }
+    ]
+  }
+}

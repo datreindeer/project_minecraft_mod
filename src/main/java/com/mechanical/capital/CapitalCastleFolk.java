@@ -67,7 +67,8 @@ final class CapitalCastleFolk {
     private static boolean castle(BlockPos centre, ChunkPos c) {
         int x = c.getMiddleBlockX() - centre.getX(), z = c.getMiddleBlockZ() - centre.getZ();
         return x >= -438 && x <= -32 && z >= -568 && z <= -222 || Math.abs(x - CapitalMageGuild.CX) <= 100 && Math.abs(z - CapitalMageGuild.CZ) <= 100 // or on the Magic Guild's hill
-                || x >= CapitalArcheryGuild.X0 - 28 && x <= CapitalArcheryGuild.X1 + 28 && z >= -56 && z <= CapitalArcheryGuild.Z1 + 18; // or at the Archery Guild
+                || x >= CapitalArcheryGuild.X0 - 28 && x <= CapitalArcheryGuild.X1 + 28 && z >= -56 && z <= CapitalArcheryGuild.Z1 + 18 // or at the Archery Guild
+                || x >= CapitalMeleeGuild.X0 - 16 && x <= CapitalMeleeGuild.X1 + 16 && z >= CapitalMeleeGuild.Z0 - 16 && z <= CapitalMeleeGuild.Z1 + 16; // or at the Melee Guild
     }
 
     /** Takes away the household that began in chunk c before /capital rebuild sets it again (posted guards go with the city's). */
@@ -76,7 +77,7 @@ final class CapitalCastleFolk {
         long key = c.pack();
         AABB box = new AABB(c.getMinBlockX() - 48, level.getMinY(), c.getMinBlockZ() - 48, c.getMaxBlockX() + 49, level.getMaxY() + 1, c.getMaxBlockZ() + 49);
         level.getEntities((Entity) null, box, e -> e instanceof CapitalCourt k && k.origin == key || e instanceof CapitalWorker wk && wk.origin == key
-                || e instanceof CapitalCleric cl && cl.origin == key || e instanceof CapitalArcher ar && ar.origin == key || e instanceof CapitalMage m && m.origin == key
+                || e instanceof CapitalCleric cl && cl.origin == key || e instanceof CapitalArcher ar && ar.origin == key || e instanceof CapitalFighter f && f.origin == key || e instanceof CapitalMage m && m.origin == key
                 || e instanceof com.mechanical.people.GuildMaster gm && gm.setBy(key)).forEach(Entity::discard);
     }
 

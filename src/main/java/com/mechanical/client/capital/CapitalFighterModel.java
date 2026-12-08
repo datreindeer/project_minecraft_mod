@@ -24,7 +24,7 @@ public class CapitalFighterModel extends EntityModel<CapitalFighterModel.State> 
 
     public static class State extends LivingEntityRenderState {
         public int kind, gender, skin, act;
-        public boolean inStep;
+        public boolean inStep, placed;
         public float phase, clock;
         /** Smoothed weights of break, walking and work; they add up to 1. */
         public float w0 = 1.0F, w1, w2;
@@ -172,9 +172,11 @@ public class CapitalFighterModel extends EntityModel<CapitalFighterModel.State> 
         show(siteDummy, (props & DUMMY) != 0);
         show(siteLift, (props & LIFT) != 0);
         show(siteBench, (props & BENCH) != 0);
+        // set by the build at real furniture: none of its own; and it leans in to the real bench, which stands a cell off, not half
+        if (s.placed && (props & BENCH) != 0) root.z -= 8.0F * w[2] / sum;
         if (site != null) { // the props grow out of the ground when it settles and sink back when it walks off
             float g = Mth.clamp((1.0F - w[1] / sum - 0.25F) / 0.5F, 0.0F, 1.0F);
-            site.visible = g > 0.01F;
+            site.visible = g > 0.01F && !s.placed;
             site.yScale = Math.max(g, 0.01F);
         }
     }

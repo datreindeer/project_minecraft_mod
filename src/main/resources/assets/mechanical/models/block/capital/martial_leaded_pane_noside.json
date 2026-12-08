@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_glass_pane_noside",
+  "textures": {
+    "pane": "mechanical:block/capital/martial_leaded"
+  },
+  "render_type": "minecraft:translucent"
+}

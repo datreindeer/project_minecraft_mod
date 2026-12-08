@@ -1,0 +1,1540 @@
+{
+  "variants": {
+    "px=0,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_000"
+    },
+    "px=0,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_001"
+    },
+    "px=0,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_002"
+    },
+    "px=0,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_003"
+    },
+    "px=0,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_004"
+    },
+    "px=0,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_005"
+    },
+    "px=0,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_006"
+    },
+    "px=0,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_007"
+    },
+    "px=0,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_010"
+    },
+    "px=0,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_011"
+    },
+    "px=0,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_012"
+    },
+    "px=0,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_013"
+    },
+    "px=0,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_014"
+    },
+    "px=0,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_015"
+    },
+    "px=0,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_016"
+    },
+    "px=0,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_017"
+    },
+    "px=0,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_020"
+    },
+    "px=0,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_021"
+    },
+    "px=0,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_022"
+    },
+    "px=0,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_023"
+    },
+    "px=0,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_024"
+    },
+    "px=0,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_025"
+    },
+    "px=0,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_026"
+    },
+    "px=0,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_027"
+    },
+    "px=0,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_030"
+    },
+    "px=0,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_031"
+    },
+    "px=0,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_032"
+    },
+    "px=0,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_033"
+    },
+    "px=0,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_034"
+    },
+    "px=0,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_035"
+    },
+    "px=0,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_036"
+    },
+    "px=0,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_037"
+    },
+    "px=0,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_040"
+    },
+    "px=0,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_041"
+    },
+    "px=0,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_042"
+    },
+    "px=0,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_043"
+    },
+    "px=0,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_044"
+    },
+    "px=0,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_045"
+    },
+    "px=0,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_046"
+    },
+    "px=0,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_047"
+    },
+    "px=0,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_050"
+    },
+    "px=0,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_051"
+    },
+    "px=0,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_052"
+    },
+    "px=0,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_053"
+    },
+    "px=0,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_054"
+    },
+    "px=0,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_055"
+    },
+    "px=0,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_056"
+    },
+    "px=0,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_057"
+    },
+    "px=0,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_060"
+    },
+    "px=0,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_061"
+    },
+    "px=0,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_062"
+    },
+    "px=0,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_063"
+    },
+    "px=0,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_064"
+    },
+    "px=0,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_065"
+    },
+    "px=0,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_066"
+    },
+    "px=0,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_067"
+    },
+    "px=0,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_070"
+    },
+    "px=0,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_071"
+    },
+    "px=0,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_072"
+    },
+    "px=0,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_073"
+    },
+    "px=0,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_074"
+    },
+    "px=0,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_075"
+    },
+    "px=0,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_076"
+    },
+    "px=0,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_077"
+    },
+    "px=1,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_100"
+    },
+    "px=1,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_101"
+    },
+    "px=1,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_102"
+    },
+    "px=1,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_103"
+    },
+    "px=1,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_104"
+    },
+    "px=1,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_105"
+    },
+    "px=1,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_106"
+    },
+    "px=1,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_107"
+    },
+    "px=1,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_110"
+    },
+    "px=1,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_111"
+    },
+    "px=1,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_112"
+    },
+    "px=1,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_113"
+    },
+    "px=1,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_114"
+    },
+    "px=1,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_115"
+    },
+    "px=1,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_116"
+    },
+    "px=1,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_117"
+    },
+    "px=1,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_120"
+    },
+    "px=1,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_121"
+    },
+    "px=1,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_122"
+    },
+    "px=1,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_123"
+    },
+    "px=1,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_124"
+    },
+    "px=1,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_125"
+    },
+    "px=1,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_126"
+    },
+    "px=1,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_127"
+    },
+    "px=1,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_130"
+    },
+    "px=1,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_131"
+    },
+    "px=1,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_132"
+    },
+    "px=1,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_133"
+    },
+    "px=1,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_134"
+    },
+    "px=1,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_135"
+    },
+    "px=1,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_136"
+    },
+    "px=1,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_137"
+    },
+    "px=1,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_140"
+    },
+    "px=1,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_141"
+    },
+    "px=1,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_142"
+    },
+    "px=1,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_143"
+    },
+    "px=1,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_144"
+    },
+    "px=1,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_145"
+    },
+    "px=1,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_146"
+    },
+    "px=1,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_147"
+    },
+    "px=1,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_150"
+    },
+    "px=1,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_151"
+    },
+    "px=1,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_152"
+    },
+    "px=1,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_153"
+    },
+    "px=1,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_154"
+    },
+    "px=1,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_155"
+    },
+    "px=1,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_156"
+    },
+    "px=1,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_157"
+    },
+    "px=1,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_160"
+    },
+    "px=1,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_161"
+    },
+    "px=1,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_162"
+    },
+    "px=1,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_163"
+    },
+    "px=1,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_164"
+    },
+    "px=1,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_165"
+    },
+    "px=1,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_166"
+    },
+    "px=1,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_167"
+    },
+    "px=1,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_170"
+    },
+    "px=1,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_171"
+    },
+    "px=1,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_172"
+    },
+    "px=1,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_173"
+    },
+    "px=1,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_174"
+    },
+    "px=1,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_175"
+    },
+    "px=1,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_176"
+    },
+    "px=1,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_177"
+    },
+    "px=2,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_200"
+    },
+    "px=2,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_201"
+    },
+    "px=2,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_202"
+    },
+    "px=2,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_203"
+    },
+    "px=2,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_204"
+    },
+    "px=2,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_205"
+    },
+    "px=2,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_206"
+    },
+    "px=2,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_207"
+    },
+    "px=2,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_210"
+    },
+    "px=2,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_211"
+    },
+    "px=2,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_212"
+    },
+    "px=2,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_213"
+    },
+    "px=2,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_214"
+    },
+    "px=2,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_215"
+    },
+    "px=2,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_216"
+    },
+    "px=2,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_217"
+    },
+    "px=2,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_220"
+    },
+    "px=2,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_221"
+    },
+    "px=2,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_222"
+    },
+    "px=2,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_223"
+    },
+    "px=2,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_224"
+    },
+    "px=2,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_225"
+    },
+    "px=2,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_226"
+    },
+    "px=2,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_227"
+    },
+    "px=2,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_230"
+    },
+    "px=2,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_231"
+    },
+    "px=2,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_232"
+    },
+    "px=2,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_233"
+    },
+    "px=2,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_234"
+    },
+    "px=2,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_235"
+    },
+    "px=2,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_236"
+    },
+    "px=2,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_237"
+    },
+    "px=2,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_240"
+    },
+    "px=2,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_241"
+    },
+    "px=2,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_242"
+    },
+    "px=2,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_243"
+    },
+    "px=2,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_244"
+    },
+    "px=2,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_245"
+    },
+    "px=2,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_246"
+    },
+    "px=2,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_247"
+    },
+    "px=2,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_250"
+    },
+    "px=2,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_251"
+    },
+    "px=2,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_252"
+    },
+    "px=2,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_253"
+    },
+    "px=2,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_254"
+    },
+    "px=2,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_255"
+    },
+    "px=2,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_256"
+    },
+    "px=2,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_257"
+    },
+    "px=2,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_260"
+    },
+    "px=2,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_261"
+    },
+    "px=2,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_262"
+    },
+    "px=2,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_263"
+    },
+    "px=2,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_264"
+    },
+    "px=2,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_265"
+    },
+    "px=2,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_266"
+    },
+    "px=2,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_267"
+    },
+    "px=2,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_270"
+    },
+    "px=2,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_271"
+    },
+    "px=2,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_272"
+    },
+    "px=2,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_273"
+    },
+    "px=2,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_274"
+    },
+    "px=2,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_275"
+    },
+    "px=2,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_276"
+    },
+    "px=2,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_277"
+    },
+    "px=3,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_300"
+    },
+    "px=3,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_301"
+    },
+    "px=3,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_302"
+    },
+    "px=3,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_303"
+    },
+    "px=3,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_304"
+    },
+    "px=3,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_305"
+    },
+    "px=3,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_306"
+    },
+    "px=3,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_307"
+    },
+    "px=3,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_310"
+    },
+    "px=3,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_311"
+    },
+    "px=3,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_312"
+    },
+    "px=3,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_313"
+    },
+    "px=3,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_314"
+    },
+    "px=3,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_315"
+    },
+    "px=3,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_316"
+    },
+    "px=3,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_317"
+    },
+    "px=3,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_320"
+    },
+    "px=3,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_321"
+    },
+    "px=3,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_322"
+    },
+    "px=3,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_323"
+    },
+    "px=3,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_324"
+    },
+    "px=3,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_325"
+    },
+    "px=3,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_326"
+    },
+    "px=3,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_327"
+    },
+    "px=3,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_330"
+    },
+    "px=3,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_331"
+    },
+    "px=3,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_332"
+    },
+    "px=3,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_333"
+    },
+    "px=3,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_334"
+    },
+    "px=3,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_335"
+    },
+    "px=3,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_336"
+    },
+    "px=3,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_337"
+    },
+    "px=3,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_340"
+    },
+    "px=3,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_341"
+    },
+    "px=3,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_342"
+    },
+    "px=3,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_343"
+    },
+    "px=3,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_344"
+    },
+    "px=3,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_345"
+    },
+    "px=3,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_346"
+    },
+    "px=3,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_347"
+    },
+    "px=3,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_350"
+    },
+    "px=3,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_351"
+    },
+    "px=3,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_352"
+    },
+    "px=3,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_353"
+    },
+    "px=3,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_354"
+    },
+    "px=3,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_355"
+    },
+    "px=3,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_356"
+    },
+    "px=3,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_357"
+    },
+    "px=3,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_360"
+    },
+    "px=3,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_361"
+    },
+    "px=3,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_362"
+    },
+    "px=3,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_363"
+    },
+    "px=3,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_364"
+    },
+    "px=3,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_365"
+    },
+    "px=3,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_366"
+    },
+    "px=3,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_367"
+    },
+    "px=3,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_370"
+    },
+    "px=3,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_371"
+    },
+    "px=3,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_372"
+    },
+    "px=3,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_373"
+    },
+    "px=3,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_374"
+    },
+    "px=3,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_375"
+    },
+    "px=3,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_376"
+    },
+    "px=3,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_377"
+    },
+    "px=4,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_400"
+    },
+    "px=4,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_401"
+    },
+    "px=4,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_402"
+    },
+    "px=4,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_403"
+    },
+    "px=4,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_404"
+    },
+    "px=4,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_405"
+    },
+    "px=4,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_406"
+    },
+    "px=4,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_407"
+    },
+    "px=4,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_410"
+    },
+    "px=4,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_411"
+    },
+    "px=4,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_412"
+    },
+    "px=4,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_413"
+    },
+    "px=4,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_414"
+    },
+    "px=4,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_415"
+    },
+    "px=4,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_416"
+    },
+    "px=4,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_417"
+    },
+    "px=4,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_420"
+    },
+    "px=4,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_421"
+    },
+    "px=4,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_422"
+    },
+    "px=4,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_423"
+    },
+    "px=4,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_424"
+    },
+    "px=4,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_425"
+    },
+    "px=4,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_426"
+    },
+    "px=4,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_427"
+    },
+    "px=4,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_430"
+    },
+    "px=4,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_431"
+    },
+    "px=4,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_432"
+    },
+    "px=4,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_433"
+    },
+    "px=4,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_434"
+    },
+    "px=4,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_435"
+    },
+    "px=4,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_436"
+    },
+    "px=4,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_437"
+    },
+    "px=4,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_440"
+    },
+    "px=4,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_441"
+    },
+    "px=4,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_442"
+    },
+    "px=4,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_443"
+    },
+    "px=4,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_444"
+    },
+    "px=4,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_445"
+    },
+    "px=4,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_446"
+    },
+    "px=4,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_447"
+    },
+    "px=4,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_450"
+    },
+    "px=4,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_451"
+    },
+    "px=4,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_452"
+    },
+    "px=4,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_453"
+    },
+    "px=4,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_454"
+    },
+    "px=4,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_455"
+    },
+    "px=4,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_456"
+    },
+    "px=4,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_457"
+    },
+    "px=4,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_460"
+    },
+    "px=4,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_461"
+    },
+    "px=4,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_462"
+    },
+    "px=4,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_463"
+    },
+    "px=4,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_464"
+    },
+    "px=4,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_465"
+    },
+    "px=4,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_466"
+    },
+    "px=4,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_467"
+    },
+    "px=4,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_470"
+    },
+    "px=4,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_471"
+    },
+    "px=4,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_472"
+    },
+    "px=4,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_473"
+    },
+    "px=4,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_474"
+    },
+    "px=4,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_475"
+    },
+    "px=4,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_476"
+    },
+    "px=4,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_477"
+    },
+    "px=5,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_500"
+    },
+    "px=5,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_501"
+    },
+    "px=5,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_502"
+    },
+    "px=5,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_503"
+    },
+    "px=5,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_504"
+    },
+    "px=5,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_505"
+    },
+    "px=5,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_506"
+    },
+    "px=5,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_507"
+    },
+    "px=5,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_510"
+    },
+    "px=5,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_511"
+    },
+    "px=5,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_512"
+    },
+    "px=5,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_513"
+    },
+    "px=5,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_514"
+    },
+    "px=5,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_515"
+    },
+    "px=5,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_516"
+    },
+    "px=5,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_517"
+    },
+    "px=5,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_520"
+    },
+    "px=5,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_521"
+    },
+    "px=5,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_522"
+    },
+    "px=5,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_523"
+    },
+    "px=5,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_524"
+    },
+    "px=5,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_525"
+    },
+    "px=5,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_526"
+    },
+    "px=5,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_527"
+    },
+    "px=5,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_530"
+    },
+    "px=5,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_531"
+    },
+    "px=5,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_532"
+    },
+    "px=5,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_533"
+    },
+    "px=5,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_534"
+    },
+    "px=5,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_535"
+    },
+    "px=5,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_536"
+    },
+    "px=5,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_537"
+    },
+    "px=5,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_540"
+    },
+    "px=5,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_541"
+    },
+    "px=5,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_542"
+    },
+    "px=5,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_543"
+    },
+    "px=5,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_544"
+    },
+    "px=5,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_545"
+    },
+    "px=5,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_546"
+    },
+    "px=5,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_547"
+    },
+    "px=5,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_550"
+    },
+    "px=5,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_551"
+    },
+    "px=5,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_552"
+    },
+    "px=5,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_553"
+    },
+    "px=5,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_554"
+    },
+    "px=5,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_555"
+    },
+    "px=5,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_556"
+    },
+    "px=5,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_557"
+    },
+    "px=5,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_560"
+    },
+    "px=5,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_561"
+    },
+    "px=5,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_562"
+    },
+    "px=5,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_563"
+    },
+    "px=5,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_564"
+    },
+    "px=5,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_565"
+    },
+    "px=5,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_566"
+    },
+    "px=5,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_567"
+    },
+    "px=5,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_570"
+    },
+    "px=5,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_571"
+    },
+    "px=5,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_572"
+    },
+    "px=5,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_573"
+    },
+    "px=5,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_574"
+    },
+    "px=5,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_575"
+    },
+    "px=5,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_576"
+    },
+    "px=5,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_577"
+    },
+    "px=6,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_600"
+    },
+    "px=6,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_601"
+    },
+    "px=6,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_602"
+    },
+    "px=6,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_603"
+    },
+    "px=6,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_604"
+    },
+    "px=6,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_605"
+    },
+    "px=6,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_606"
+    },
+    "px=6,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_607"
+    },
+    "px=6,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_610"
+    },
+    "px=6,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_611"
+    },
+    "px=6,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_612"
+    },
+    "px=6,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_613"
+    },
+    "px=6,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_614"
+    },
+    "px=6,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_615"
+    },
+    "px=6,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_616"
+    },
+    "px=6,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_617"
+    },
+    "px=6,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_620"
+    },
+    "px=6,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_621"
+    },
+    "px=6,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_622"
+    },
+    "px=6,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_623"
+    },
+    "px=6,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_624"
+    },
+    "px=6,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_625"
+    },
+    "px=6,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_626"
+    },
+    "px=6,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_627"
+    },
+    "px=6,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_630"
+    },
+    "px=6,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_631"
+    },
+    "px=6,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_632"
+    },
+    "px=6,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_633"
+    },
+    "px=6,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_634"
+    },
+    "px=6,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_635"
+    },
+    "px=6,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_636"
+    },
+    "px=6,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_637"
+    },
+    "px=6,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_640"
+    },
+    "px=6,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_641"
+    },
+    "px=6,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_642"
+    },
+    "px=6,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_643"
+    },
+    "px=6,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_644"
+    },
+    "px=6,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_645"
+    },
+    "px=6,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_646"
+    },
+    "px=6,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_647"
+    },
+    "px=6,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_650"
+    },
+    "px=6,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_651"
+    },
+    "px=6,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_652"
+    },
+    "px=6,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_653"
+    },
+    "px=6,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_654"
+    },
+    "px=6,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_655"
+    },
+    "px=6,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_656"
+    },
+    "px=6,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_657"
+    },
+    "px=6,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_660"
+    },
+    "px=6,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_661"
+    },
+    "px=6,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_662"
+    },
+    "px=6,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_663"
+    },
+    "px=6,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_664"
+    },
+    "px=6,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_665"
+    },
+    "px=6,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_666"
+    },
+    "px=6,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_667"
+    },
+    "px=6,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_670"
+    },
+    "px=6,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_671"
+    },
+    "px=6,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_672"
+    },
+    "px=6,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_673"
+    },
+    "px=6,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_674"
+    },
+    "px=6,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_675"
+    },
+    "px=6,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_676"
+    },
+    "px=6,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_677"
+    },
+    "px=7,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_700"
+    },
+    "px=7,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_701"
+    },
+    "px=7,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_702"
+    },
+    "px=7,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_703"
+    },
+    "px=7,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_704"
+    },
+    "px=7,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_705"
+    },
+    "px=7,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_706"
+    },
+    "px=7,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_707"
+    },
+    "px=7,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_710"
+    },
+    "px=7,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_711"
+    },
+    "px=7,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_712"
+    },
+    "px=7,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_713"
+    },
+    "px=7,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_714"
+    },
+    "px=7,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_715"
+    },
+    "px=7,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_716"
+    },
+    "px=7,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_717"
+    },
+    "px=7,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_720"
+    },
+    "px=7,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_721"
+    },
+    "px=7,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_722"
+    },
+    "px=7,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_723"
+    },
+    "px=7,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_724"
+    },
+    "px=7,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_725"
+    },
+    "px=7,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_726"
+    },
+    "px=7,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_727"
+    },
+    "px=7,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_730"
+    },
+    "px=7,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_731"
+    },
+    "px=7,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_732"
+    },
+    "px=7,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_733"
+    },
+    "px=7,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_734"
+    },
+    "px=7,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_735"
+    },
+    "px=7,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_736"
+    },
+    "px=7,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_737"
+    },
+    "px=7,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_740"
+    },
+    "px=7,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_741"
+    },
+    "px=7,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_742"
+    },
+    "px=7,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_743"
+    },
+    "px=7,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_744"
+    },
+    "px=7,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_745"
+    },
+    "px=7,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_746"
+    },
+    "px=7,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_747"
+    },
+    "px=7,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_750"
+    },
+    "px=7,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_751"
+    },
+    "px=7,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_752"
+    },
+    "px=7,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_753"
+    },
+    "px=7,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_754"
+    },
+    "px=7,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_755"
+    },
+    "px=7,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_756"
+    },
+    "px=7,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_757"
+    },
+    "px=7,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_760"
+    },
+    "px=7,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_761"
+    },
+    "px=7,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_762"
+    },
+    "px=7,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_763"
+    },
+    "px=7,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_764"
+    },
+    "px=7,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_765"
+    },
+    "px=7,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_766"
+    },
+    "px=7,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_767"
+    },
+    "px=7,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_dressed_770"
+    },
+    "px=7,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_dressed_771"
+    },
+    "px=7,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_dressed_772"
+    },
+    "px=7,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_dressed_773"
+    },
+    "px=7,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_dressed_774"
+    },
+    "px=7,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_dressed_775"
+    },
+    "px=7,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_dressed_776"
+    },
+    "px=7,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_dressed_777"
+    }
+  }
+}

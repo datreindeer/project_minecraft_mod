@@ -63,7 +63,7 @@ public final class CapitalMeleeTest {
                 BlockPos at = h.absolutePos(new BlockPos(1 + kind.ordinal() * 2, 1, 2 + g * 4));
                 MeleeKind.Act act = acts[kind.ordinal() % acts.length];
                 CapitalFighter m = CapitalFighter.spawn(level, kind, g == 1, 4, act, List.of(at), List.of(180));
-                check(h, m != null && m.kind() == kind && m.female() == (g == 1) && m.skin() == 4 && m.act() == act, kind + " (" + g + ") should spawn as itself");
+                check(h, m != null && m.kind() == kind && m.female() == (g == 1) && m.skin() == 4 && m.act() == act && !m.placed(), kind + " (" + g + ") should spawn as itself");
                 float hp = m.getHealth();
                 check(h, !m.hurtServer(level, level.damageSources().generic(), 10) && m.getHealth() == hp, kind + " should take no harm");
             }
@@ -76,6 +76,9 @@ public final class CapitalMeleeTest {
             check(h, CapitalMeleeSpawns.SPOTS.stream().anyMatch(b -> b.act() == MeleeKind.Act.SPAR_B && b.stops()[0][0] == a.stops()[0][0] + gap
                     && b.stops()[0][1] == a.stops()[0][1] && a.yaws()[0] == 270 && b.yaws()[0] == 90), a.kind() + " has no partner face to face");
         }
+        // one set by the guild's build stands at real furniture: it is itself, and its model's own props are left out
+        CapitalFighter set = CapitalMeleeYard.fighter(level, 23, h.absolutePos(new BlockPos(30, 1, 2)), 180);
+        check(h, set != null && set.placed() && set.kind() == MeleeKind.ARMOURER && set.act() == MeleeKind.Act.OWN && !set.female(), "the armourer set by the build: " + set);
         BlockPos left = h.absolutePos(new BlockPos(26, 1, 10));
         CapitalFighter a = CapitalFighter.spawn(level, MeleeKind.RECRUIT, false, 0, MeleeKind.Act.SPAR_A, List.of(left), List.of(270));
         CapitalFighter b = CapitalFighter.spawn(level, MeleeKind.RECRUIT, true, 1, MeleeKind.Act.SPAR_B, List.of(left.east(2)), List.of(90));

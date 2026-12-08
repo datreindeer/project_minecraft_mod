@@ -1,3 +1,4 @@
+The Melee Guild is built west in the Capital: a stronghold of rough grey stone with a gate tower, corner towers and a red tiled roof, a Hall of Arms, mess, kitchen, armoury, smithy and dormitories, and a walled yard with roped sparring rings, a drill square, pells, weights and a duelling piste, all with the guild's own furniture
 New commands for worlds made before the new towns: /town clear takes every old town away (the land is left bare), /town generate builds the towns and villages of today in land already explored
 Villages lie closer to their town (150 to 256 blocks); village land is also safe from buckets and explosions, and the farm animals cannot be hurt
 Towns are now built from drawn plans in newly explored land: large towns, smaller towns, and poor farming villages with fields that lie near a town and belong to it; houses have stairs and furnished rooms

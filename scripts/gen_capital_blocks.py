@@ -28,6 +28,9 @@ in build/). Then gen_heightmap.py.
   arcane_ashlar, arcane_dressed (+ slab, stairs, wall), arcane_silvered, arcane_tile (+ slab, stairs),
   arcane_leaded_pane    the Magic Guild's pale stone, silver and violet: the royal family's siblings, made the same way
   arcane_crystal        a plain cube of glowing violet crystal
+  martial_rubble (512 states, like the ashlar), martial_dressed (+ slab, stairs, wall), martial_banded, martial_iron,
+  martial_tile (+ slab, stairs), martial_leaded_pane   the Melee Guild's rough grey rubble, cut stone, iron and
+                        red-brown tiles: the same family again
   capital_paving_fan/_cobble/_flag (+ _worn, _mossy)   64 states px, pz: the street paving, connected like the ashlar
                         (textures from draw_capital_paving.py)
   capital_paving_fan/_worn/_mossy_slab   type, px, pz: fan sett slabs for the main streets' ramps
@@ -65,6 +68,10 @@ NAMES = {
     "arcane_dressed_stairs": "Arcane Dressed Stone Stairs", "arcane_dressed_wall": "Arcane Dressed Stone Wall", "arcane_silvered": "Silvered Arcane Stone",
     "arcane_leaded_pane": "Arcane Leaded Glass Pane", "arcane_tile": "Arcane Roof Tiles", "arcane_tile_slab": "Arcane Roof Tile Slab",
     "arcane_tile_stairs": "Arcane Roof Tile Stairs", "arcane_crystal": "Arcane Crystal",
+    "martial_rubble": "Martial Rubble", "martial_dressed": "Martial Dressed Stone", "martial_dressed_slab": "Martial Dressed Stone Slab",
+    "martial_dressed_stairs": "Martial Dressed Stone Stairs", "martial_dressed_wall": "Martial Dressed Stone Wall", "martial_banded": "Iron-Banded Martial Stone",
+    "martial_iron": "Martial Iron Plate", "martial_panel": "Martial Oak Panelling", "martial_leaded_pane": "Martial Grilled Glass Pane", "martial_tile": "Martial Roof Tiles",
+    "martial_tile_slab": "Martial Roof Tile Slab", "martial_tile_stairs": "Martial Roof Tile Stairs",
     "moonwood": "Moonwood", "moonleaf": "Moonleaf", "moonleaf_bloom": "Moonleaf Blossom",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
     "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
@@ -478,36 +485,60 @@ def copied(jar, ours, theirs, side, top, full):
     item(ours, f"capital/{ours}")
 
 
+def varied(blocks, tex, alts):
+    """Each of the blocks drawn at random with ``tex`` or one of its ``alts`` (tex_b, ...): a big roof is not one even plane."""
+    for block in blocks:
+        path = A / f"blockstates/{block}.json"
+        state = json.loads(path.read_text(encoding="utf-8"))
+        models = sorted({v["model"] for v in state["variants"].values()})
+        state["variants"] = {k: [dict(v, weight=5)] + [dict(v, model=v["model"] + "_" + a, weight=2) for a in alts] for k, v in state["variants"].items()}
+        write(path, state)
+        for m in models:
+            src = (A / f"models/{m.split(':')[1]}.json").read_text(encoding="utf-8")
+            for a in alts:
+                write(A / f"models/{m.split(':')[1]}_{a}.json", json.loads(src.replace(f'{T}{tex}"', f'{T}{tex}_{a}"')))
+
+
 def shapes():
     jar_path = next(p for p in (ROOT / "build/moddev/artifacts").glob("minecraft-patched-*.jar") if "sources" not in p.name)
     with zipfile.ZipFile(jar_path) as jar:
         for base, side, top in (("rampart_coping", "rampart_coping", "rampart_coping_top"), ("royal_slate", "royal_slate", "royal_slate"),
                                 ("noble_dressed", "noble_dressed", "noble_dressed"), ("royal_dressed", "royal_dressed", "royal_dressed"),
-                                ("arcane_dressed", "arcane_dressed", "arcane_dressed"), ("arcane_tile", "arcane_tile", "arcane_tile")):
-            plain(base, side, top)
-            copied(jar, base + "_slab", "stone_brick_slab", side, top, base)
+                                ("arcane_dressed", "arcane_dressed", "arcane_dressed"), ("arcane_tile", "arcane_tile", "arcane_tile"),
+                                ("martial_dressed", "martial_dressed_block", "martial_dressed_block"), ("martial_tile", "martial_tile", "martial_tile")):
+            full = base
+            if base == "martial_dressed":  # connected by position (ashlar below); its shapes wear the jointless stone
+                full = base + "_000"
+            else:
+                plain(base, side, top)
+            copied(jar, base + "_slab", "stone_brick_slab", side, top, full)
             copied(jar, base + "_stairs", "stone_brick_stairs", side, top, base)
         plain("royal_gilded", "royal_gilded", "royal_dressed")
         plain("arcane_silvered", "arcane_silvered", "arcane_dressed")
         plain("arcane_crystal", "arcane_crystal", "arcane_crystal")
+        plain("martial_banded", "martial_banded", "martial_dressed_block")
+        varied(("martial_tile", "martial_tile_slab", "martial_tile_stairs"), "martial_tile", ("b", "c"))
+        plain("martial_iron", "martial_iron", "martial_iron")
+        plain("martial_panel", "martial_panel", "martial_panel")
         plain("moonwood", "moonwood", "moonwood")
         for leaf in ("moonleaf", "moonleaf_bloom"):  # the guild's trees: leaves seen through, like any tree's
             write(A / f"models/block/capital/{leaf}.json", {"parent": "minecraft:block/cube_all", "render_type": "minecraft:cutout_mipped", "textures": {"all": T + leaf}})
             write(A / f"blockstates/{leaf}.json", {"variants": {"": {"model": S + f"block/capital/{leaf}"}}})
             item(leaf, f"capital/{leaf}")
         state = jar.read("assets/minecraft/blockstates/glass_pane.json").decode()
-        for fam, edge in (("royal", "gold_block"), ("arcane", "iron_block")):  # the pane's edge: its cames' metal
+        for fam, edge in (("royal", "minecraft:block/gold_block"), ("arcane", "minecraft:block/iron_block"), ("martial", T + "martial_iron")):  # the pane's edge: its cames' metal
             for ref in sorted(set(re.findall(r'"minecraft:block/(glass_pane_[a-z_]+)"', state))):
                 model = json.loads(jar.read(f"assets/minecraft/models/block/{ref}.json").decode())
-                model["textures"] = {k: T + f"{fam}_leaded" if k == "pane" else f"minecraft:block/{edge}" for k in model["textures"]}
+                model["textures"] = {k: T + f"{fam}_leaded" if k == "pane" else edge for k in model["textures"]}
                 model["render_type"] = "minecraft:translucent"
                 write(A / f"models/block/capital/{ref.replace('glass_pane', f'{fam}_leaded_pane', 1)}.json", model)
             write(A / f"blockstates/{fam}_leaded_pane.json", json.loads(state.replace('"minecraft:block/glass_pane', f'"{S}block/capital/{fam}_leaded_pane')))
             write(A / f"models/item/{fam}_leaded_pane.json", {"parent": "minecraft:item/generated", "textures": {"layer0": T + f"{fam}_leaded"}})
             write(A / f"items/{fam}_leaded_pane.json", {"model": {"type": "minecraft:model", "model": S + f"item/{fam}_leaded_pane"}})
-            copied(jar, f"{fam}_dressed_wall", "stone_brick_wall", f"{fam}_dressed", f"{fam}_dressed", f"{fam}_dressed")
+            cut = "martial_dressed_block" if fam == "martial" else f"{fam}_dressed"
+            copied(jar, f"{fam}_dressed_wall", "stone_brick_wall", cut, cut, f"{fam}_dressed")
             inv = json.loads(jar.read("assets/minecraft/models/block/stone_brick_wall_inventory.json").decode())
-            inv["textures"] = {k: T + f"{fam}_dressed" for k in inv["textures"]}
+            inv["textures"] = {k: T + cut for k in inv["textures"]}
             write(A / f"models/block/capital/{fam}_dressed_wall_inventory.json", inv)
             item(f"{fam}_dressed_wall", f"capital/{fam}_dressed_wall_inventory")
 
@@ -536,10 +567,10 @@ def data():
         if new:
             old["values"] += new
             write(file, old)
-    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch") and not b.startswith("moon")])
+    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel") and not b.startswith("moon")])
     tag("minecraft/tags/block/leaves.json", [S + "moonleaf", S + "moonleaf_bloom"])
     tag("minecraft/tags/block/mineable/hoe.json", [S + "moonleaf", S + "moonleaf_bloom"])
-    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood"])
+    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood", S + "martial_panel"])
     tag("minecraft/tags/block/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/item/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/block/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
@@ -555,6 +586,8 @@ if __name__ == "__main__":
     ashlar("noble_ashlar", "noble_ashlar")
     ashlar("royal_ashlar", "royal_ashlar")
     ashlar("arcane_ashlar", "arcane_ashlar")
+    ashlar("martial_rubble", "martial_rubble")
+    ashlar("martial_dressed", "martial_dressed")
     pennant()
     banner()
     brazier()

@@ -27,11 +27,15 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 public final class CapitalFurniture {
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
     private static final Map<String, DeferredBlock<Piece>> PIECES = new LinkedHashMap<>();
+    /** Pieces that shine in one part only: the timber post's length with the lantern on it. */
+    private static final Map<String, Integer> LIT_PART = Map.of("castle_melee_post", 2);
 
     static {
         for (CapitalFurnitureList.Def d : CapitalFurnitureList.DEFS)
             PIECES.put(d.name(), CapitalBlocks.block(d.name(), p -> new Piece(p, d), () -> {
-                Properties p = Properties.of().mapColor(MapColor.WOOD).strength(1.5F, 3.0F).sound(SoundType.WOOD).noOcclusion().lightLevel(s -> d.light());
+                Integer lit = LIT_PART.get(d.name());
+                Properties p = Properties.of().mapColor(MapColor.WOOD).strength(1.5F, 3.0F).sound(SoundType.WOOD).noOcclusion()
+                        .lightLevel(s -> lit == null || s.getValue(PART) == lit ? d.light() : 0);
                 return d.collide() ? p : p.noCollision();
             }));
     }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mechanical:block/capital/martial_tile",
+    "side": "mechanical:block/capital/martial_tile",
+    "top": "mechanical:block/capital/martial_tile"
+  }
+}

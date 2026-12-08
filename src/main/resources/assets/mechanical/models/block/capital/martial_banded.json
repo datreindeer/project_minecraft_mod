@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/martial_banded",
+    "top": "mechanical:block/capital/martial_dressed_block",
+    "bottom": "mechanical:block/capital/martial_dressed_block"
+  }
+}

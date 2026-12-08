@@ -406,6 +406,161 @@ def moonleaf(bloom=False):
             put(img, cx + 1, cy + 1, MOONLEAF[6])
     return img
 
+# the Melee Guild's stone: a rough cool grey rubble, darkest first, with rust-warm stones mixed in; a lighter cut stone
+# for its quoins and sills; dark wrought iron for its bands; deep red-brown for its roof tiles
+MARTIAL = [(36, 38, 44), (51, 54, 61), (67, 70, 78), (83, 87, 94), (99, 103, 110), (115, 119, 125), (132, 135, 140), (149, 152, 156)]
+MARTIAL_WARM = [(42, 39, 39), (59, 54, 53), (77, 70, 68), (94, 87, 82), (110, 102, 96), (126, 118, 110), (142, 133, 124), (157, 148, 138)]
+MARTIAL_MORTAR = (33, 33, 37)
+MARTIAL_CUT = [(62, 63, 68), (80, 81, 86), (99, 100, 105), (117, 118, 122), (134, 135, 138), (150, 151, 153), (166, 167, 168), (181, 182, 182)]
+IRON = [(18, 19, 23), (30, 32, 38), (46, 49, 56), (68, 72, 80), (98, 103, 112)]
+OXBLOOD = [(36, 15, 13), (52, 22, 18), (70, 30, 24), (90, 40, 31), (110, 51, 38), (130, 64, 47), (150, 81, 59)]
+OXBLOOD_SOOT = [tuple(int(v * 0.86) for v in c) for c in OXBLOOD]  # one tile in a few is sootier, one weathered paler: no even plane
+OXBLOOD_PALE = [(int(r * 0.97 + 10), int(g * 1.05 + 9), int(b * 1.05 + 8)) for r, g, b in OXBLOOD]
+
+
+def martial_rubble():
+    """N x N: the Melee Guild's walls, rough coursed rubble: twelve uneven courses of short stones in the game's own
+    chunky hand, cool grey with every fourth or fifth stone a rust-warm one, dark sunk joints, a small stone wedged in
+    here and there."""
+    rng = random.Random(81)
+    img = blank(N, N, MARTIAL_MORTAR)
+    noise = smooth_noise(rng, N, N, 5)
+    hue = random.Random(82)
+    y, prev = 0, ()
+    for h in (10, 12, 9, 11, 13, 9, 10, 12, 9, 11, 10, 12):
+        cuts = joints(rng, N, 7, 17, prev, gap=3)
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + N]):
+            warm = hue.random() < 0.16
+            pal = MARTIAL_WARM if warm else MARTIAL
+            tone = hue.choice((3.0, 3.4, 3.8, 4.1) if warm else (2.3, 2.8, 3.2, 3.6, 4.0, 4.4, 4.9))
+            stone_face(img, rng, a, y, b - a, h, tone, pal, noise, chips=False, chunky=True)
+            if b - a >= 12 and h >= 11 and hue.random() < 0.4:  # a pinning stone: the lower corner of a big one is its own small stone
+                for yy in range(h - 5, h - 1):
+                    put(img, a + 5, y + yy, MARTIAL_MORTAR)
+                for xx in range(0, 6):
+                    put(img, a + xx, y + h - 6, MARTIAL_MORTAR)
+            for cx, cy in ((a, y), (b - 2, y), (a, y + h - 2), (b - 2, y + h - 2)):  # knocked corners: rubble is not squared
+                if hue.random() < 0.5:
+                    put(img, cx, cy, MARTIAL_MORTAR)
+        prev, y = cuts, y + h
+    return img
+
+
+def martial_dressed():
+    """N x N: the Melee Guild's cut stone, connected by position like the rubble: eight courses a block high of big
+    plain stones two blocks long or so, the joints staggered, a thin dark joint between stones only: a quoin, a bay's
+    front or a kerb reads as masonry, not as one framed tile a block."""
+    rng = random.Random(83)
+    img = blank(N, N, MARTIAL_MORTAR)
+    noise = smooth_noise(rng, N, N, 6)
+    hue = random.Random(87)
+    prev = ()
+    for row in range(8):
+        cuts = joints(rng, N, 26, 38, prev, gap=6)
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + N]):
+            stone_face(img, rng, a, row * 16, b - a, 16, hue.choice((3.5, 3.8, 4.0, 4.3)), MARTIAL_CUT, noise, chips=False, bevel=False)
+        prev = cuts
+    return img
+
+
+def martial_cut(band=False):
+    """16 x 16: the same cut stone without a joint, for the slabs, stairs and walls that sit with it;
+    ``band``: a dark wrought-iron band across its middle, a round-headed rivet every four texels."""
+    rng = random.Random(83)
+    img = blank(16, 16, MARTIAL_MORTAR)
+    noise = smooth_noise(rng, 16, 16, 4)
+    stone_face(img, rng, 0, 0, 17, 17, 3.9, MARTIAL_CUT, noise, chips=False, bevel=False)
+    if band:
+        for x in range(16):
+            put(img, x, 4, MARTIAL_CUT[1])
+            put(img, x, 5, IRON[3])
+            for y in (6, 7, 8, 9):
+                put(img, x, y, IRON[2] if (x * 7 + y * 3) % 5 else IRON[1])
+            put(img, x, 10, IRON[1])
+            put(img, x, 11, IRON[0])
+        for x in (1, 5, 9, 13):
+            put(img, x, 7, IRON[4])
+            put(img, x + 1, 7, IRON[3])
+            put(img, x, 8, IRON[3])
+            put(img, x + 1, 8, IRON[0])
+    return img
+
+
+def martial_iron():
+    """16 x 16: a plate of dark wrought iron, hammered, a raised rim and a rivet in each corner: finials, straps."""
+    rng = random.Random(84)
+    img = blank(16, 16, IRON[0])
+    noise = smooth_noise(rng, 16, 16, 4)
+    for y in range(16):
+        for x in range(16):
+            t = 1.9 + (noise(x // 2 * 2, y // 2 * 2) - 0.5) * 1.6 + (rng.random() < 0.08) * rng.choice((-1, 1))
+            edge = min(x, y, 15 - x, 15 - y)
+            if edge == 0:
+                t = 3 if y == 0 or x == 0 else 0
+            elif edge == 1:
+                t = 2.6 if y == 1 or x == 1 else 1
+            put(img, x, y, IRON[max(0, min(4, round(t)))])
+    for x, y in ((3, 3), (11, 3), (3, 11), (11, 11)):
+        put(img, x, y, IRON[4])
+        put(img, x + 1, y, IRON[3])
+        put(img, x, y + 1, IRON[3])
+        put(img, x + 1, y + 1, IRON[0])
+    return img
+
+
+def martial_panel():
+    """16 x 16: the guild's wainscot: a dark oak panel of three upright boards in a frame, a rail over it with two iron
+    studs, a shadow under the rail and along the foot. Tiles sideways (a stile where two meet) and stacks in tiers."""
+    rng = random.Random(88)
+    oak = [(40, 31, 25), (54, 42, 34), (68, 54, 43), (82, 66, 52), (98, 80, 63)]
+    img = blank(16, 16, oak[2])
+    noise = smooth_noise(rng, 16, 16, 3)
+    for y in range(16):
+        for x in range(16):
+            t = 2.0 + (noise(x, y * 0.3 % 16) - 0.5) * 1.6 + (rng.random() < 0.1) * rng.choice((-1, 1))
+            if y <= 2:                                   # the rail
+                t += 1.0 if y == 0 else 0.3 if y == 1 else -0.6
+            elif x in (0, 15):                           # the stiles
+                t += 0.5
+            elif y == 3 or x in (1, 14) or y == 15:      # the frame's shadow round the field
+                t -= 1.4
+            elif x in (5, 10):                           # the boards' seams
+                t -= 1.0
+            elif x in (6, 11):
+                t += 0.4
+            put(img, x, y, oak[max(0, min(4, round(t)))])
+    for x in (3, 11):                                    # the studs
+        put(img, x, 0, IRON[4])
+        put(img, x + 1, 0, IRON[3])
+        put(img, x, 1, IRON[2])
+        put(img, x + 1, 1, IRON[0])
+    return img
+
+
+def martial_leaded():
+    """16 x 16: the guild's window: clear glass in small lead lozenges behind an iron grille of two upright bars and
+    one across. Tiles in both directions."""
+    rng = random.Random(85)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            u, v = (x + y) % 8, (x - y) % 8
+            if x in (4, 11):
+                img.putpixel((x, y), IRON[2] + (255,) if y % 4 else IRON[3] + (255,))
+            elif x in (5, 12):
+                img.putpixel((x, y), IRON[0] + (255,))
+            elif y == 7:
+                img.putpixel((x, y), IRON[3] + (255,))
+            elif y == 8:
+                img.putpixel((x, y), IRON[1] + (255,))
+            elif u == 0 or v == 0:
+                img.putpixel((x, y), (108, 112, 122, 255) if (x + 3 * y) % 5 else (78, 82, 92, 255))
+            elif u == 1 and v in (2, 3) and rng.random() < 0.5:
+                img.putpixel((x, y), (244, 248, 252, 170))
+            else:
+                img.putpixel((x, y), (206, 222, 232, 96))
+    return img
+
 
 def darker(c, k=1):
     """The colour k steps down its own palette (STONE or WARM), or itself if it is in neither."""
@@ -838,6 +993,8 @@ TEXTURES = {
     "royal_leaded": royal_leaded,
     "arcane_ashlar": arcane_ashlar, "arcane_dressed": arcane_dressed, "arcane_silvered": lambda: arcane_dressed(True),
     "arcane_tile": lambda: slate(VIOLET, 65), "arcane_leaded": arcane_leaded, "arcane_crystal": arcane_crystal,
+    "martial_rubble": martial_rubble, "martial_dressed": martial_dressed, "martial_dressed_block": martial_cut, "martial_banded": lambda: martial_cut(True),
+    "martial_iron": martial_iron, "martial_panel": martial_panel, "martial_leaded": martial_leaded, "martial_tile": lambda: slate(OXBLOOD, 86), "martial_tile_b": lambda: slate(OXBLOOD_SOOT, 87), "martial_tile_c": lambda: slate(OXBLOOD_PALE, 88),
     "moonwood": moonwood, "moonleaf": moonleaf, "moonleaf_bloom": lambda: moonleaf(True),
 }
 

@@ -52,10 +52,11 @@ import net.neoforged.neoforge.registries.DeferredItem;
 /**
  * The Melee Guild's people (docs/capital-plan.md, "Melee Guild"; type {@code capital_fighter}, a {@link MeleeKind} each): placeholders
  * like the guards: only /kill harms them, no monster takes them for prey, nobody can push them. {@link #variant()} packs kind (bits
- * 0-7), gender (bit 8), skin (bits 9-11) and the {@link MeleeKind.Act} done at work (bits 12+); {@link #mode()} is 0 resting, 1 walking,
+ * 0-7), gender (bit 8), skin (bits 9-11), the {@link MeleeKind.Act} done at work (bits 12-15) and whether the guild's build set it at
+ * real furniture, so its model's own standing props are left out (bit 16, {@link #placed()}); {@link #mode()} is 0 resting, 1 walking,
  * 2 at work. One with one stop stays at its post (works 30-90 s, rests 5-15 s), with two or more walks them in a loop. Sparring pairs and
  * the drill line work and rest by the world's clock, so partners never fall out of step. Model, skins and motion:
- * scripts/gen_capital_melee.py; set by {@link CapitalMeleeSpawns}.
+ * scripts/gen_capital_melee.py; set by {@link CapitalMeleeYard#people()}.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public class CapitalFighter extends PathfinderMob {
@@ -95,8 +96,16 @@ public class CapitalFighter extends PathfinderMob {
 
     public MeleeKind.Act act() {
         MeleeKind.Act[] all = MeleeKind.Act.values();
-        return all[Math.floorMod(variant() >> 12, all.length)];
+        return all[Math.floorMod(variant() >> 12 & 15, all.length)];
     }
+
+    private static final int PLACED = 1 << 16;
+
+    /** Whether the build set it before a real straw man, grindstone, desk or weights: the model then shows none of its own. */
+    public boolean placed() {
+        return (variant() & PLACED) != 0;
+    }
+
 
     /** Whether this one keeps time with others (a sparring partner, the drill line). */
     public boolean inStep() {
@@ -293,12 +302,19 @@ public class CapitalFighter extends PathfinderMob {
      */
     public static @Nullable CapitalFighter spawn(ServerLevelAccessor level, MeleeKind kind, boolean female, int skin, MeleeKind.Act act, List<BlockPos> stops,
             List<Integer> yaws) {
+        return spawn(level, kind, female, skin, act, stops, yaws, false);
+    }
+
+    /** The same; {@code placed} for one the guild's build sets at real furniture (see {@link #placed()}). */
+    static @Nullable CapitalFighter spawn(ServerLevelAccessor level, MeleeKind kind, boolean female, int skin, MeleeKind.Act act, List<BlockPos> stops,
+            List<Integer> yaws, boolean placed) {
         BlockPos column = stops.get(0), at = column;
         for (int i = 0; i < 8 && !level.getBlockState(at).getCollisionShape(level, at).isEmpty(); i++) at = at.above();
         while (at.getY() > column.getY() - 6 && level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty()) at = at.below();
         CapitalFighter w = TYPE.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (w == null) return null;
-        w.entityData.set(VARIANT, encode(kind, female, skin, act));
+        // all of it before it is added: a chunk still being made keeps the entity as it was written at that moment
+        w.entityData.set(VARIANT, encode(kind, female, skin, act) | (placed ? PLACED : 0));
         w.post = at.immutable();
         w.postYaw = yaws.isEmpty() ? 0 : yaws.get(0);
         w.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, w.postYaw, 0);

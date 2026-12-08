@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "mel_dark_h": "mechanical:block/castle/mel_dark_h",
+  "mel_oak_h": "mechanical:block/castle/mel_oak_h",
+  "particle": "mechanical:block/castle/mel_dark_h"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    7.0,
+    4.5
+   ],
+   "to": [
+    16.0,
+    8.6,
+    11.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      0,
+      4.5,
+      16,
+      11.5
+     ]
+    },
+    "up": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      0,
+      4.5,
+      16,
+      11.5
+     ]
+    },
+    "north": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      0,
+      7.4,
+      16,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      0,
+      7.4,
+      16,
+      9
+     ]
+    },
+    "west": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      4.5,
+      7.4,
+      11.5,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      4.5,
+      7.4,
+      11.5,
+      9
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    3.0,
+    7.3
+   ],
+   "to": [
+    16.0,
+    4.4,
+    8.7
+   ],
+   "faces": {
+    "down": {
+     "texture": "#mel_dark_h",
+     "uv": [
+      0,
+      7.3,
+      16,
+      8.7
+     ]
+    },
+    "up": {
+     "texture": "#mel_dark_h",
+     "uv": [
+      0,
+      7.3,
+      16,
+      8.7
+     ]
+    },
+    "north": {
+     "texture": "#mel_dark_h",
+     "uv": [
+      0,
+      11.6,
+      16,
+      13
+     ]
+    },
+    "south": {
+     "texture": "#mel_dark_h",
+     "uv": [
+      0,
+      11.6,
+      16,
+      13
+     ]
+    },
+    "west": {
+     "texture": "#mel_dark_h",
+     "uv": [
+      7.3,
+      11.6,
+      8.7,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#mel_dark_h",
+     "uv": [
+      7.3,
+      11.6,
+      8.7,
+      13
+     ]
+    }
+   }
+  }
+ ]
+}

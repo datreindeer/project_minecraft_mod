@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * Trees and shrubs on the town's open turf (docs/capital-plan.md): the banks between terraces and the strips behind the
  * houses were bare grass. One place to each {@link #CELL}-block cell, by position alone so every chunk agrees: a tree
  * of the parade's kind without its bed where the turf is wide enough and no house or wall is in its crown's way, else a
- * shrub or two. Not in the parks (their own planting), the castle, the Mage Guild's hill or the Archery Guild's range.
+ * shrub or two. Not in the parks (their own planting), the castle, the Mage Guild's hill, the Archery Guild's range or the Melee Guild's yard.
  */
 final class CapitalGroves {
     private static final CapitalPlan PLAN = CapitalPlan.PLAN;
@@ -26,6 +26,7 @@ final class CapitalGroves {
     private static boolean turf(int x, int z) {
         if (PLAN.kind(x, z) != GROUND || !CapitalRelief.RELIEF_MAP.wild(x, z) || PLAN.plotDistrict(x, z) >= 0 || NOT.contains(PLAN.districtName(x, z))) return false;
         if (CapitalHouses.HOUSES.built(x, z) || CapitalHouses.HOUSES.lane(x, z) || CapitalHouses.HOUSES.harbourQuay(x, z)) return false;
+        if (CapitalMeleeGuild.plot(x - 6, z - 6) || CapitalMeleeGuild.plot(x + 6, z - 6) || CapitalMeleeGuild.plot(x - 6, z + 6) || CapitalMeleeGuild.plot(x + 6, z + 6)) return false; // no crown over the Melee Guild's yard
         return x < CapitalArcheryGuild.X0 - 20 || x > CapitalArcheryGuild.X1 + 20 || z < -46 || z > CapitalArcheryGuild.Z1 + 10;
     }
 

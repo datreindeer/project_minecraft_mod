@@ -60,7 +60,8 @@ final class CapitalRebuild {
 
     @SubscribeEvent
     static void register(RegisterCommandsEvent event) {
-        var districts = CapitalPlan.PLAN.districts.subList(1, CapitalPlan.PLAN.districts.size());
+        var districts = new java.util.ArrayList<>(CapitalPlan.PLAN.districts.subList(1, CapitalPlan.PLAN.districts.size()));
+        districts.add("melee");
         event.getDispatcher().register(Commands.literal("capital").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("rebuild").executes(ctx -> start(ctx.getSource(), null))
                         .then(Commands.argument("district", StringArgumentType.word()).suggests((ctx, b) -> SharedSuggestionProvider.suggest(districts, b))
@@ -73,8 +74,9 @@ final class CapitalRebuild {
             source.sendFailure(Component.literal("The Capital is already being rebuilt: chunk " + running.next + " of " + running.chunks.length));
             return 0;
         }
+        boolean melee = "melee".equals(district); // not a district of the plan: the Melee Guild's own chunks alone
         int d = district == null ? -1 : CapitalPlan.PLAN.districts.indexOf(district);
-        if (district != null && d < 1) {
+        if (district != null && d < 1 && !melee) {
             source.sendFailure(Component.literal("No such district: " + district));
             return 0;
         }
@@ -85,12 +87,12 @@ final class CapitalRebuild {
             return 0;
         }
         // the castle and the Magic Guild stick out past their district on the plan: their own chunks too, or they stand cut off
-        List<CapitalCastle.Part> parts = "castle".equals(district) ? CapitalCastle.parts() : "magic".equals(district) ? CapitalMageGuild.parts() : List.of();
+        List<CapitalCastle.Part> parts = "castle".equals(district) ? CapitalCastle.parts() : "magic".equals(district) ? CapitalMageGuild.parts() : melee ? CapitalMeleeGuild.parts() : List.of();
         LongOpenHashSet own = new LongOpenHashSet();
         parts.forEach(p -> own.addAll(ring.chunks(p.x0(), p.z0(), p.x1(), p.z1())));
-        long[] chunks = ring.chunks().longStream().filter(c -> d < 0 || own.contains(c) || has(ring.centre(), ChunkPos.unpack(c), d)).sorted().toArray();
+        long[] chunks = ring.chunks().longStream().filter(c -> district == null || own.contains(c) || d > 0 && has(ring.centre(), ChunkPos.unpack(c), d)).sorted().toArray();
         job = new Job(level, ring, chunks, source);
-        source.sendSuccess(() -> Component.literal("Rebuilding the Capital" + (district == null ? "" : "'s " + district + " district") + ": " + chunks.length + " chunks"), true);
+        source.sendSuccess(() -> Component.literal("Rebuilding the Capital" + (district == null ? "" : melee ? "'s Melee Guild" : "'s " + district + " district") + ": " + chunks.length + " chunks"), true);
         return chunks.length;
     }
 

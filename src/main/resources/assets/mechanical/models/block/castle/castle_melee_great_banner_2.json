@@ -1,0 +1,44 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "mel_great_banner_2": "mechanical:block/castle/mel_great_banner_2",
+  "particle": "mechanical:block/castle/mel_great_banner_2"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    15.6
+   ],
+   "to": [
+    16.0,
+    16.0,
+    15.7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#mel_great_banner_2",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#mel_great_banner_2",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "shade": false
+  }
+ ]
+}

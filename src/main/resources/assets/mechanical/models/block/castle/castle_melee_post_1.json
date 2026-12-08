@@ -1,0 +1,303 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "mel_dark_v": "mechanical:block/castle/mel_dark_v",
+  "mel_oak_h": "mechanical:block/castle/mel_oak_h",
+  "mel_oak_v": "mechanical:block/castle/mel_oak_v",
+  "particle": "mechanical:block/castle/mel_dark_v"
+ },
+ "elements": [
+  {
+   "from": [
+    5.0,
+    0.0,
+    5.0
+   ],
+   "to": [
+    11.0,
+    16.0,
+    11.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#mel_oak_v",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#mel_oak_v",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "north": {
+     "texture": "#mel_oak_v",
+     "uv": [
+      5,
+      0,
+      11,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#mel_oak_v",
+     "uv": [
+      5,
+      0,
+      11,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#mel_oak_v",
+     "uv": [
+      5,
+      0,
+      11,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#mel_oak_v",
+     "uv": [
+      5,
+      0,
+      11,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.0,
+    3.0,
+    7.0
+   ],
+   "to": [
+    6.0,
+    19.0,
+    9.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      4,
+      7,
+      6,
+      9
+     ]
+    },
+    "up": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      4,
+      7,
+      6,
+      9
+     ]
+    },
+    "north": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      4,
+      0,
+      6,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      4,
+      0,
+      6,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     5.0,
+     3.0,
+     8.0
+    ],
+    "axis": "z",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    10.0,
+    3.0,
+    7.0
+   ],
+   "to": [
+    12.0,
+    19.0,
+    9.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      10,
+      7,
+      12,
+      9
+     ]
+    },
+    "up": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      10,
+      7,
+      12,
+      9
+     ]
+    },
+    "north": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      10,
+      0,
+      12,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      10,
+      0,
+      12,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#mel_dark_v",
+     "uv": [
+      7,
+      0,
+      9,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     11.0,
+     3.0,
+     8.0
+    ],
+    "axis": "z",
+    "angle": -45
+   }
+  },
+  {
+   "from": [
+    4.5,
+    14.5,
+    4.5
+   ],
+   "to": [
+    11.5,
+    16.0,
+    11.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      4.5,
+      4.5,
+      11.5,
+      11.5
+     ]
+    },
+    "up": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      4.5,
+      4.5,
+      11.5,
+      11.5
+     ]
+    },
+    "north": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      4.5,
+      0.0,
+      11.5,
+      1.5
+     ]
+    },
+    "south": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      4.5,
+      0.0,
+      11.5,
+      1.5
+     ]
+    },
+    "west": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      4.5,
+      0.0,
+      11.5,
+      1.5
+     ]
+    },
+    "east": {
+     "texture": "#mel_oak_h",
+     "uv": [
+      4.5,
+      0.0,
+      11.5,
+      1.5
+     ]
+    }
+   }
+  }
+ ]
+}

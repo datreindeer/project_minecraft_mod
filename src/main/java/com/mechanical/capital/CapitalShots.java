@@ -330,7 +330,7 @@ public final class CapitalShots {
                 }
                 return;
             }
-            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
             if (ticks == wait && only.contains("castle")) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
@@ -527,6 +527,32 @@ public final class CapitalShots {
             for (int i = 0; i < v.length; i++)
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             if (!only.contains("streets")) return list;
+        }
+        if (only.contains("melee")) { // the Melee Guild
+            int G = g.ground(-300, 50) - 1;
+            double lo = G + 2.7, up = G + 10.7;
+            // this round: the four sides from the air and from the street, the way in, and what was changed within
+            double[][] v = {
+                    {-398, G + 44, 22, -358, G + 2, 14},
+                    {-362, lo, 1, -361, G + 1.5, 22},
+                    {-366, lo, 20, -340, G + 2, 20},
+                    {-300, G + 52, -58, -297, G + 3, -13},
+                    {-353, lo, -16, -300, G + 2, -15},
+                    {-188, G + 46, 40, -231, G + 2, 40},
+                    {-228, lo, 96, -228, G + 2, 30},
+                    {-282, G + 40, 132, -282, G + 3, 92},
+                    {-268, lo, 96, -283, G + 4, 93},
+                    {-336, lo + 0.5, 2, -347, G + 3, -8},
+                    {-271, up + 0.4, 9, -260, G + 10, 13},
+                    {-289, lo + 1, 38, -296, G + 2.5, 45},
+                    {-316, G + 3.2, 60, -324, G + 1.8, 64},
+                    {-251, lo, -4, -255, G + 2, -8},
+                    {-290, G + 5, 70, -282, G + 3.5, 92}};
+            String[] names = {"melee_west_air", "melee_west_walk", "melee_west_entrance", "melee_north_air", "melee_north_lane", "melee_east_air", "melee_east_lane",
+                    "melee_south_air", "melee_south_street", "melee_kitchen", "melee_cubicles", "melee_ring_shelter", "melee_weights", "melee_armourer", "night_melee_south_gate"};
+            for (int i = 0; i < v.length; i++)
+                list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
+            return list;
         }
         if (only.contains("castle")) { // the King's castle: from the parade, from the air, in its bailey, at its portal
             int T = g.ground(-190, -200), O = T + 12, I = T + 22;

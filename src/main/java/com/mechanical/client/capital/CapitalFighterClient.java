@@ -71,6 +71,7 @@ public final class CapitalFighterClient {
             state.skin = Math.floorMod(fighter.skin(), MeleeKind.SKINS);
             state.act = fighter.act().ordinal();
             state.inStep = fighter.inStep();
+            state.placed = fighter.placed();
             state.clock = fighter.level().getGameTime() % 4800 + partialTicks; // 4800: a whole number of the 48-tick loops
             state.phase = (fighter.getId() * 0.6180339F) % 1.0F;
             float age = fighter.tickCount + partialTicks;

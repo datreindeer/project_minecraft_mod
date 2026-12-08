@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side_alt",
+  "textures": {
+    "edge": "mechanical:block/capital/martial_iron",
+    "pane": "mechanical:block/capital/martial_leaded"
+  },
+  "render_type": "minecraft:translucent"
+}

@@ -148,6 +148,61 @@ public final class CapitalTest {
         for (CapitalCastle.Part part : CapitalCastle.parts()) part.build().accept(new CapitalCastle(new CapitalWall(count, BlockPos.ZERO, 0), 64));
         com.mechanical.Mechanical.LOGGER.info("The castle's people: {}", folk[0]);
         check(h, folk[0] >= 60 && folk[0] <= 220, "the castle should have its household, guards and workers set out (60..220): " + folk[0]);
+        // the Melee Guild: its ten parts, each writing inside its own box (what falls outside a part's chunks is lost), and
+        // the wall, the roof, a ring's sand and its kerb where the plan has them
+        java.util.Map<BlockPos, BlockState> melee = new java.util.HashMap<>();
+        int[] cast = {0}; // its people: an op each, set once by the build
+        int[] box = new int[4];
+        java.util.List<String> names = new java.util.ArrayList<>(), astray = new java.util.ArrayList<>();
+        CapitalSink record = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) astray.add(names.getLast() + " " + x + " " + y + " " + z);
+                if (when == null) melee.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {
+                cast[0]++;
+            }
+        };
+        for (CapitalCastle.Part part : CapitalMeleeGuild.parts()) {
+            names.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(record, BlockPos.ZERO, 0), 64));
+        }
+        int mg = 64 + CapitalMeleeGuild.LEVEL;
+        com.mechanical.Mechanical.LOGGER.info("The Melee Guild: {} parts, {} blocks", names.size(), melee.size());
+        check(h, names.equals(List.of("melee yard", "melee hall", "melee wing", "melee gate tower", "melee west tower", "melee east tower", "melee rooms", "melee furniture", "melee yard props", "melee surrounds")), "the Melee Guild's parts: " + names);
+        check(h, cast[0] == CapitalMeleeSpawns.SPOTS.size() && cast[0] == 27, "the Melee Guild's build should set its 27 people once each: " + cast[0]);
+        check(h, astray.isEmpty(), "the Melee Guild's parts should build inside their boxes: " + astray.size() + ", first " + (astray.isEmpty() ? "" : astray.getFirst()));
+        for (int[] p : new int[][] {{-330, mg + 5, CapitalMeleeGuild.HZ1}, {CapitalMeleeGuild.WX0, mg + 3, 50}, {CapitalMeleeGuild.GATE_X + 4, mg + 30, CapitalMeleeGuild.GATE[3]}})
+            check(h, melee.getOrDefault(new BlockPos(p[0], p[1], p[2]), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()).is(CapitalBlocks.MARTIAL_RUBBLE.get()), "rubble wall at " + java.util.Arrays.toString(p) + ": " + melee.get(new BlockPos(p[0], p[1], p[2])));
+        boolean tiled = false;
+        for (int y = mg + CapitalMeleeGuild.EAVE; y < mg + 40 && !tiled; y++) {
+            BlockState r = melee.get(new BlockPos(-330, y, 10));
+            tiled = r != null && (r.is(CapitalBlocks.MARTIAL_TILE.get()) || r.is(CapitalBlocks.MARTIAL_TILE_STAIRS.get()) || r.is(CapitalBlocks.MARTIAL_TILE_SLAB.get()));
+        }
+        check(h, tiled, "the hall should be roofed with martial tile over (-330, 10)");
+        int[] ring = CapitalMeleeGuild.RINGS[0];
+        BlockState middle = melee.get(new BlockPos(ring[0], mg, ring[1])), kerb = melee.get(new BlockPos(ring[0] + 10, mg, ring[1]));
+        check(h, middle != null && (middle.is(com.mechanical.EarthBlocks.PACKED_SAND.get()) || middle.is(com.mechanical.EarthBlocks.TRODDEN_EARTH.get())), "a ring's middle should be sand or trodden earth: " + middle);
+        check(h, kerb != null && kerb.is(CapitalBlocks.MARTIAL_DRESSED.get()), "a ring's kerb should be dressed stone: " + kerb);
+        check(h, !CapitalHouses.HOUSES.built(-345, 50) && !CapitalHouses.HOUSES.built(-300, 5), "no town house on the Melee Guild's plot");
+        // its furniture: the high seat on its dais, the forge at the stack's mouth, and no piece in a doorway or on a stair's foot
+        check(h, melee.get(new BlockPos(-295, mg + 2, -7)) == CapitalFurniture.of("melee_high_seat", Direction.SOUTH, 0), "the high seat on the dais: " + melee.get(new BlockPos(-295, mg + 2, -7)));
+        check(h, melee.get(new BlockPos(CapitalMeleeGuild.GATE_X, mg + 11, CapitalMeleeGuild.GATE[3] + 1)) == CapitalFurniture.of("melee_great_banner", Direction.SOUTH, 0), "the war banner over the gate");
+        check(h, melee.get(new BlockPos(-311, mg + 1, 49)) == CapitalFurniture.of("melee_ring_post", Direction.NORTH, 2), "a ring's post: " + melee.get(new BlockPos(-311, mg + 1, 49)));
+        check(h, melee.get(new BlockPos(CapitalMeleeGuild.WX1 + 1, mg + 7, 40)).is(CapitalBlocks.MARTIAL_TILE_STAIRS.get()), "the lean-to's roof along the wing");
+        check(h, melee.get(new BlockPos(-240, mg + 1, 3)) == CapitalFurniture.of("melee_forge_hearth", Direction.WEST, 0), "the forge hearth: " + melee.get(new BlockPos(-240, mg + 1, 3)));
+        for (int[] b : CapitalMeleeRooms.CLEAR)
+            for (int x = b[0]; x <= b[3]; x++)
+                for (int z = b[2]; z <= b[4]; z++)
+                    for (int y = mg + b[1] + 1; y <= mg + b[1] + 2; y++) {
+                        BlockState at = melee.get(new BlockPos(x, y, z));
+                        check(h, at == null || at.isAir() || at.is(net.minecraft.world.level.block.Blocks.LADDER), "the way at " + x + " " + (y - mg) + " " + z + " should be free: " + at);
+                    }
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

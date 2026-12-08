@@ -72,6 +72,10 @@ final class CapitalCastle {
         static final Look ARCANE = new Look(CapitalBlocks.ARCANE_ASHLAR.get(), CapitalBlocks.ARCANE_DRESSED.get(), CapitalBlocks.ARCANE_SILVERED.get(), CapitalBlocks.ARCANE_DRESSED_WALL.get(),
                 CapitalBlocks.ARCANE_DRESSED_SLAB.get(), CapitalBlocks.ARCANE_DRESSED_STAIRS.get(), CapitalBlocks.ARCANE_TILE.get(), CapitalBlocks.ARCANE_TILE_SLAB.get(),
                 CapitalBlocks.ARCANE_TILE_STAIRS.get(), CapitalBlocks.ARCANE_LEADED_PANE.get(), CapitalBlocks.ARCANE_CRYSTAL.get());
+        /** The Melee Guild's: rough grey rubble, cut stone, an iron-banded course, red-brown tiles, iron on its points. */
+        static final Look MARTIAL = new Look(CapitalBlocks.MARTIAL_RUBBLE.get(), CapitalBlocks.MARTIAL_DRESSED.get(), CapitalBlocks.MARTIAL_BANDED.get(), CapitalBlocks.MARTIAL_DRESSED_WALL.get(),
+                CapitalBlocks.MARTIAL_DRESSED_SLAB.get(), CapitalBlocks.MARTIAL_DRESSED_STAIRS.get(), CapitalBlocks.MARTIAL_TILE.get(), CapitalBlocks.MARTIAL_TILE_SLAB.get(),
+                CapitalBlocks.MARTIAL_TILE_STAIRS.get(), CapitalBlocks.MARTIAL_LEADED_PANE.get(), CapitalBlocks.MARTIAL_IRON.get());
     }
 
     /** The look of what the thread is building now (a step is built on one thread): the castle's unless a builder says otherwise. */
@@ -127,6 +131,11 @@ final class CapitalCastle {
         return pane(LOOK.get().pane, glaze);
     }
 
+    /** The rod on a point or along a ridge: the castle's and the Magic Guild's of bright metal, the Melee Guild's an iron spike. */
+    static BlockState rod() {
+        return LOOK.get() == Looks.MARTIAL ? Blocks.IRON_BARS.defaultBlockState() : Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState();
+    }
+
     static BlockState banner(Direction f, boolean large) {
         return CapitalBlocks.BANNER.get().defaultBlockState().setValue(CapitalBlocks.BannerBlock.FACING, f).setValue(CapitalBlocks.BannerBlock.LARGE, large);
     }
@@ -157,7 +166,7 @@ final class CapitalCastle {
     void finial(int x, int y, int z, boolean flag) {
         set(x, y, z, LOOK.get().finial.defaultBlockState());
         if (LOOK.get().finial instanceof CapitalBlocks.CrystalBlock) set(x, y + 1, z, LOOK.get().finial.defaultBlockState()); // the guild's points are crystal, two high
-        else set(x, y + 1, z, Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
+        else set(x, y + 1, z, rod());
         if (flag) w.flag(x, y + 1, z);
     }
 
@@ -461,7 +470,7 @@ final class CapitalCastle {
             return across;
         }
 
-        private int roofY(int x, int z) {
+        int roofY(int x, int z) {
             return eave + 1 + (int) Math.floor(in(x, z) * pitch);
         }
 
@@ -714,7 +723,7 @@ final class CapitalCastle {
             if (crest) // gilded rods along the ridge
                 for (int t = a0 + 2; t <= a1 - 2; t += 3) {
                     int x = ridgeX ? t : mid, z = ridgeX ? mid : t;
-                    if (roofY(x, z) >= ridge - 1) set(x, roofY(x, z) + 1, z, Blocks.LIGHTNING_ROD.waxed().unaffected().defaultBlockState());
+                    if (roofY(x, z) >= ridge - 1) set(x, roofY(x, z) + 1, z, rod());
                 }
             for (int k = 0; k < chimneys; k++) { // stacks of dressed stone a third down the slope, either side by turns
                 int t = a0 + (int) ((k + 0.5) * (a1 - a0) / chimneys), off = (k % 2 == 0 ? -1 : 1) * Math.max(3, (ridgeX ? z1 - z0 : x1 - x0) / 6);
@@ -738,7 +747,7 @@ final class CapitalCastle {
         }
 
         /** A stone dormer over the eaves at c along the face looking f: a gold-lit window under its own little gable. */
-        private void dormer(Direction f, int c) {
+        void dormer(Direction f, int c) {
             Direction a = f.getClockWise();
             int depth = (int) Math.ceil(4 / pitch) + 1;
             for (int d = 0; d >= -depth; d--)

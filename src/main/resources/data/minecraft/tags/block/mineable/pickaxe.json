@@ -759,6 +759,17 @@
     "mechanical:arcane_crystal",
     "mechanical:capital_roof_tiles_green",
     "mechanical:capital_roof_tiles_green_slab",
-    "mechanical:capital_roof_tiles_green_stairs"
+    "mechanical:capital_roof_tiles_green_stairs",
+    "mechanical:martial_rubble",
+    "mechanical:martial_dressed",
+    "mechanical:martial_dressed_slab",
+    "mechanical:martial_dressed_stairs",
+    "mechanical:martial_dressed_wall",
+    "mechanical:martial_banded",
+    "mechanical:martial_iron",
+    "mechanical:martial_leaded_pane",
+    "mechanical:martial_tile",
+    "mechanical:martial_tile_slab",
+    "mechanical:martial_tile_stairs"
   ]
 }

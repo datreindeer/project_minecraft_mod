@@ -177,6 +177,36 @@ public final class CapitalBlocks {
     public static final DeferredBlock<CrystalBlock> ARCANE_CRYSTAL = block("arcane_crystal", CrystalBlock::new,
             () -> Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(1.5F).sound(SoundType.GLASS).lightLevel(s -> 15));
 
+    private static Supplier<Properties> martial() {
+        return () -> Properties.of().mapColor(MapColor.STONE).strength(2.5F, 8.0F).requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
+    private static Supplier<Properties> martialTile() {
+        return () -> Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES);
+    }
+
+    /** The Melee Guild: rough coursed rubble, cool grey with rust-warm stones (connected like the ashlar), cut blocks of paler stone, one bound with a riveted iron band. */
+    public static final DeferredBlock<AshlarBlock> MARTIAL_RUBBLE = block("martial_rubble", AshlarBlock::new, martial());
+    public static final DeferredBlock<AshlarBlock> MARTIAL_DRESSED = block("martial_dressed", AshlarBlock::new, martial());
+    public static final DeferredBlock<SlabBlock> MARTIAL_DRESSED_SLAB = block("martial_dressed_slab", SlabBlock::new, martial());
+    public static final DeferredBlock<StairBlock> MARTIAL_DRESSED_STAIRS = block("martial_dressed_stairs",
+            p -> new StairBlock(MARTIAL_DRESSED.get().defaultBlockState(), p), martial());
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> MARTIAL_DRESSED_WALL = block("martial_dressed_wall", net.minecraft.world.level.block.WallBlock::new, martial());
+    public static final DeferredBlock<Block> MARTIAL_BANDED = block("martial_banded", Block::new, martial());
+    /** A plate of dark wrought iron: the guild's finials and straps. */
+    public static final DeferredBlock<Block> MARTIAL_IRON = block("martial_iron", Block::new,
+            () -> Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL));
+    /** Dark oak panelling with iron studs: the wainscot and the screens of the guild's lived-in rooms. */
+    public static final DeferredBlock<Block> MARTIAL_PANEL = block("martial_panel", Block::new, wood(MapColor.COLOR_BROWN));
+    /** The guild's windows: clear glass in lead lozenges behind an iron grille, lit from within like the castle's. */
+    public static final DeferredBlock<net.minecraft.world.level.block.IronBarsBlock> MARTIAL_LEADED_PANE = block("martial_leaded_pane", net.minecraft.world.level.block.IronBarsBlock::new,
+            () -> Properties.of().strength(0.4F).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 12));
+    /** The guild's deep red-brown roof tiles. */
+    public static final DeferredBlock<Block> MARTIAL_TILE = block("martial_tile", Block::new, martialTile());
+    public static final DeferredBlock<SlabBlock> MARTIAL_TILE_SLAB = block("martial_tile_slab", SlabBlock::new, martialTile());
+    public static final DeferredBlock<StairBlock> MARTIAL_TILE_STAIRS = block("martial_tile_stairs",
+            p -> new StairBlock(MARTIAL_TILE.get().defaultBlockState(), p), martialTile());
+
     /** The bark of the trees on the Magic Guild's hill: pale silver with veins of violet light, the same on every face (trunk and limb alike). */
     public static final DeferredBlock<Block> MOONWOOD = block("moonwood", Block::new,
             () -> Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).sound(SoundType.CHERRY_WOOD).ignitedByLava().lightLevel(s -> 3));

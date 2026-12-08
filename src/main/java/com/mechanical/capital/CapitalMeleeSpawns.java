@@ -52,11 +52,11 @@ final class CapitalMeleeSpawns {
             post(SURGEON, OWN, -330, 60, E), post(RECRUIT, WRAP, -329, 63, N));
 
     /** Gender and skin from the spot itself, so every world has the same people. */
-    private static boolean female(int i) {
+    static boolean female(int i) {
         return i == 0 || (i * 5 / 3 & 1) != 0;
     }
 
-    private static int skin(int i) {
+    static int skin(int i) {
         return i * 3 % MeleeKind.SKINS;
     }
 

@@ -1,0 +1,1540 @@
+{
+  "variants": {
+    "px=0,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_000"
+    },
+    "px=0,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_001"
+    },
+    "px=0,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_002"
+    },
+    "px=0,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_003"
+    },
+    "px=0,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_004"
+    },
+    "px=0,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_005"
+    },
+    "px=0,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_006"
+    },
+    "px=0,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_007"
+    },
+    "px=0,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_010"
+    },
+    "px=0,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_011"
+    },
+    "px=0,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_012"
+    },
+    "px=0,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_013"
+    },
+    "px=0,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_014"
+    },
+    "px=0,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_015"
+    },
+    "px=0,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_016"
+    },
+    "px=0,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_017"
+    },
+    "px=0,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_020"
+    },
+    "px=0,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_021"
+    },
+    "px=0,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_022"
+    },
+    "px=0,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_023"
+    },
+    "px=0,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_024"
+    },
+    "px=0,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_025"
+    },
+    "px=0,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_026"
+    },
+    "px=0,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_027"
+    },
+    "px=0,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_030"
+    },
+    "px=0,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_031"
+    },
+    "px=0,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_032"
+    },
+    "px=0,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_033"
+    },
+    "px=0,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_034"
+    },
+    "px=0,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_035"
+    },
+    "px=0,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_036"
+    },
+    "px=0,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_037"
+    },
+    "px=0,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_040"
+    },
+    "px=0,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_041"
+    },
+    "px=0,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_042"
+    },
+    "px=0,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_043"
+    },
+    "px=0,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_044"
+    },
+    "px=0,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_045"
+    },
+    "px=0,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_046"
+    },
+    "px=0,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_047"
+    },
+    "px=0,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_050"
+    },
+    "px=0,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_051"
+    },
+    "px=0,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_052"
+    },
+    "px=0,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_053"
+    },
+    "px=0,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_054"
+    },
+    "px=0,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_055"
+    },
+    "px=0,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_056"
+    },
+    "px=0,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_057"
+    },
+    "px=0,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_060"
+    },
+    "px=0,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_061"
+    },
+    "px=0,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_062"
+    },
+    "px=0,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_063"
+    },
+    "px=0,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_064"
+    },
+    "px=0,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_065"
+    },
+    "px=0,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_066"
+    },
+    "px=0,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_067"
+    },
+    "px=0,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_070"
+    },
+    "px=0,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_071"
+    },
+    "px=0,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_072"
+    },
+    "px=0,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_073"
+    },
+    "px=0,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_074"
+    },
+    "px=0,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_075"
+    },
+    "px=0,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_076"
+    },
+    "px=0,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_077"
+    },
+    "px=1,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_100"
+    },
+    "px=1,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_101"
+    },
+    "px=1,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_102"
+    },
+    "px=1,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_103"
+    },
+    "px=1,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_104"
+    },
+    "px=1,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_105"
+    },
+    "px=1,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_106"
+    },
+    "px=1,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_107"
+    },
+    "px=1,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_110"
+    },
+    "px=1,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_111"
+    },
+    "px=1,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_112"
+    },
+    "px=1,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_113"
+    },
+    "px=1,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_114"
+    },
+    "px=1,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_115"
+    },
+    "px=1,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_116"
+    },
+    "px=1,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_117"
+    },
+    "px=1,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_120"
+    },
+    "px=1,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_121"
+    },
+    "px=1,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_122"
+    },
+    "px=1,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_123"
+    },
+    "px=1,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_124"
+    },
+    "px=1,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_125"
+    },
+    "px=1,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_126"
+    },
+    "px=1,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_127"
+    },
+    "px=1,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_130"
+    },
+    "px=1,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_131"
+    },
+    "px=1,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_132"
+    },
+    "px=1,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_133"
+    },
+    "px=1,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_134"
+    },
+    "px=1,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_135"
+    },
+    "px=1,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_136"
+    },
+    "px=1,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_137"
+    },
+    "px=1,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_140"
+    },
+    "px=1,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_141"
+    },
+    "px=1,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_142"
+    },
+    "px=1,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_143"
+    },
+    "px=1,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_144"
+    },
+    "px=1,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_145"
+    },
+    "px=1,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_146"
+    },
+    "px=1,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_147"
+    },
+    "px=1,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_150"
+    },
+    "px=1,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_151"
+    },
+    "px=1,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_152"
+    },
+    "px=1,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_153"
+    },
+    "px=1,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_154"
+    },
+    "px=1,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_155"
+    },
+    "px=1,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_156"
+    },
+    "px=1,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_157"
+    },
+    "px=1,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_160"
+    },
+    "px=1,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_161"
+    },
+    "px=1,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_162"
+    },
+    "px=1,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_163"
+    },
+    "px=1,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_164"
+    },
+    "px=1,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_165"
+    },
+    "px=1,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_166"
+    },
+    "px=1,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_167"
+    },
+    "px=1,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_170"
+    },
+    "px=1,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_171"
+    },
+    "px=1,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_172"
+    },
+    "px=1,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_173"
+    },
+    "px=1,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_174"
+    },
+    "px=1,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_175"
+    },
+    "px=1,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_176"
+    },
+    "px=1,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_177"
+    },
+    "px=2,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_200"
+    },
+    "px=2,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_201"
+    },
+    "px=2,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_202"
+    },
+    "px=2,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_203"
+    },
+    "px=2,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_204"
+    },
+    "px=2,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_205"
+    },
+    "px=2,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_206"
+    },
+    "px=2,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_207"
+    },
+    "px=2,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_210"
+    },
+    "px=2,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_211"
+    },
+    "px=2,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_212"
+    },
+    "px=2,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_213"
+    },
+    "px=2,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_214"
+    },
+    "px=2,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_215"
+    },
+    "px=2,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_216"
+    },
+    "px=2,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_217"
+    },
+    "px=2,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_220"
+    },
+    "px=2,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_221"
+    },
+    "px=2,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_222"
+    },
+    "px=2,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_223"
+    },
+    "px=2,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_224"
+    },
+    "px=2,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_225"
+    },
+    "px=2,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_226"
+    },
+    "px=2,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_227"
+    },
+    "px=2,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_230"
+    },
+    "px=2,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_231"
+    },
+    "px=2,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_232"
+    },
+    "px=2,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_233"
+    },
+    "px=2,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_234"
+    },
+    "px=2,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_235"
+    },
+    "px=2,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_236"
+    },
+    "px=2,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_237"
+    },
+    "px=2,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_240"
+    },
+    "px=2,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_241"
+    },
+    "px=2,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_242"
+    },
+    "px=2,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_243"
+    },
+    "px=2,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_244"
+    },
+    "px=2,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_245"
+    },
+    "px=2,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_246"
+    },
+    "px=2,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_247"
+    },
+    "px=2,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_250"
+    },
+    "px=2,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_251"
+    },
+    "px=2,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_252"
+    },
+    "px=2,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_253"
+    },
+    "px=2,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_254"
+    },
+    "px=2,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_255"
+    },
+    "px=2,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_256"
+    },
+    "px=2,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_257"
+    },
+    "px=2,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_260"
+    },
+    "px=2,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_261"
+    },
+    "px=2,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_262"
+    },
+    "px=2,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_263"
+    },
+    "px=2,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_264"
+    },
+    "px=2,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_265"
+    },
+    "px=2,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_266"
+    },
+    "px=2,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_267"
+    },
+    "px=2,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_270"
+    },
+    "px=2,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_271"
+    },
+    "px=2,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_272"
+    },
+    "px=2,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_273"
+    },
+    "px=2,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_274"
+    },
+    "px=2,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_275"
+    },
+    "px=2,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_276"
+    },
+    "px=2,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_277"
+    },
+    "px=3,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_300"
+    },
+    "px=3,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_301"
+    },
+    "px=3,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_302"
+    },
+    "px=3,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_303"
+    },
+    "px=3,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_304"
+    },
+    "px=3,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_305"
+    },
+    "px=3,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_306"
+    },
+    "px=3,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_307"
+    },
+    "px=3,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_310"
+    },
+    "px=3,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_311"
+    },
+    "px=3,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_312"
+    },
+    "px=3,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_313"
+    },
+    "px=3,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_314"
+    },
+    "px=3,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_315"
+    },
+    "px=3,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_316"
+    },
+    "px=3,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_317"
+    },
+    "px=3,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_320"
+    },
+    "px=3,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_321"
+    },
+    "px=3,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_322"
+    },
+    "px=3,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_323"
+    },
+    "px=3,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_324"
+    },
+    "px=3,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_325"
+    },
+    "px=3,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_326"
+    },
+    "px=3,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_327"
+    },
+    "px=3,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_330"
+    },
+    "px=3,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_331"
+    },
+    "px=3,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_332"
+    },
+    "px=3,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_333"
+    },
+    "px=3,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_334"
+    },
+    "px=3,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_335"
+    },
+    "px=3,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_336"
+    },
+    "px=3,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_337"
+    },
+    "px=3,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_340"
+    },
+    "px=3,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_341"
+    },
+    "px=3,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_342"
+    },
+    "px=3,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_343"
+    },
+    "px=3,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_344"
+    },
+    "px=3,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_345"
+    },
+    "px=3,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_346"
+    },
+    "px=3,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_347"
+    },
+    "px=3,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_350"
+    },
+    "px=3,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_351"
+    },
+    "px=3,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_352"
+    },
+    "px=3,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_353"
+    },
+    "px=3,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_354"
+    },
+    "px=3,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_355"
+    },
+    "px=3,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_356"
+    },
+    "px=3,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_357"
+    },
+    "px=3,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_360"
+    },
+    "px=3,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_361"
+    },
+    "px=3,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_362"
+    },
+    "px=3,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_363"
+    },
+    "px=3,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_364"
+    },
+    "px=3,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_365"
+    },
+    "px=3,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_366"
+    },
+    "px=3,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_367"
+    },
+    "px=3,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_370"
+    },
+    "px=3,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_371"
+    },
+    "px=3,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_372"
+    },
+    "px=3,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_373"
+    },
+    "px=3,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_374"
+    },
+    "px=3,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_375"
+    },
+    "px=3,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_376"
+    },
+    "px=3,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_377"
+    },
+    "px=4,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_400"
+    },
+    "px=4,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_401"
+    },
+    "px=4,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_402"
+    },
+    "px=4,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_403"
+    },
+    "px=4,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_404"
+    },
+    "px=4,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_405"
+    },
+    "px=4,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_406"
+    },
+    "px=4,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_407"
+    },
+    "px=4,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_410"
+    },
+    "px=4,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_411"
+    },
+    "px=4,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_412"
+    },
+    "px=4,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_413"
+    },
+    "px=4,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_414"
+    },
+    "px=4,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_415"
+    },
+    "px=4,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_416"
+    },
+    "px=4,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_417"
+    },
+    "px=4,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_420"
+    },
+    "px=4,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_421"
+    },
+    "px=4,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_422"
+    },
+    "px=4,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_423"
+    },
+    "px=4,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_424"
+    },
+    "px=4,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_425"
+    },
+    "px=4,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_426"
+    },
+    "px=4,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_427"
+    },
+    "px=4,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_430"
+    },
+    "px=4,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_431"
+    },
+    "px=4,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_432"
+    },
+    "px=4,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_433"
+    },
+    "px=4,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_434"
+    },
+    "px=4,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_435"
+    },
+    "px=4,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_436"
+    },
+    "px=4,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_437"
+    },
+    "px=4,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_440"
+    },
+    "px=4,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_441"
+    },
+    "px=4,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_442"
+    },
+    "px=4,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_443"
+    },
+    "px=4,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_444"
+    },
+    "px=4,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_445"
+    },
+    "px=4,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_446"
+    },
+    "px=4,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_447"
+    },
+    "px=4,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_450"
+    },
+    "px=4,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_451"
+    },
+    "px=4,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_452"
+    },
+    "px=4,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_453"
+    },
+    "px=4,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_454"
+    },
+    "px=4,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_455"
+    },
+    "px=4,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_456"
+    },
+    "px=4,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_457"
+    },
+    "px=4,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_460"
+    },
+    "px=4,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_461"
+    },
+    "px=4,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_462"
+    },
+    "px=4,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_463"
+    },
+    "px=4,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_464"
+    },
+    "px=4,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_465"
+    },
+    "px=4,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_466"
+    },
+    "px=4,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_467"
+    },
+    "px=4,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_470"
+    },
+    "px=4,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_471"
+    },
+    "px=4,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_472"
+    },
+    "px=4,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_473"
+    },
+    "px=4,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_474"
+    },
+    "px=4,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_475"
+    },
+    "px=4,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_476"
+    },
+    "px=4,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_477"
+    },
+    "px=5,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_500"
+    },
+    "px=5,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_501"
+    },
+    "px=5,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_502"
+    },
+    "px=5,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_503"
+    },
+    "px=5,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_504"
+    },
+    "px=5,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_505"
+    },
+    "px=5,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_506"
+    },
+    "px=5,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_507"
+    },
+    "px=5,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_510"
+    },
+    "px=5,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_511"
+    },
+    "px=5,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_512"
+    },
+    "px=5,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_513"
+    },
+    "px=5,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_514"
+    },
+    "px=5,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_515"
+    },
+    "px=5,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_516"
+    },
+    "px=5,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_517"
+    },
+    "px=5,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_520"
+    },
+    "px=5,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_521"
+    },
+    "px=5,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_522"
+    },
+    "px=5,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_523"
+    },
+    "px=5,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_524"
+    },
+    "px=5,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_525"
+    },
+    "px=5,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_526"
+    },
+    "px=5,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_527"
+    },
+    "px=5,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_530"
+    },
+    "px=5,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_531"
+    },
+    "px=5,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_532"
+    },
+    "px=5,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_533"
+    },
+    "px=5,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_534"
+    },
+    "px=5,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_535"
+    },
+    "px=5,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_536"
+    },
+    "px=5,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_537"
+    },
+    "px=5,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_540"
+    },
+    "px=5,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_541"
+    },
+    "px=5,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_542"
+    },
+    "px=5,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_543"
+    },
+    "px=5,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_544"
+    },
+    "px=5,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_545"
+    },
+    "px=5,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_546"
+    },
+    "px=5,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_547"
+    },
+    "px=5,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_550"
+    },
+    "px=5,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_551"
+    },
+    "px=5,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_552"
+    },
+    "px=5,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_553"
+    },
+    "px=5,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_554"
+    },
+    "px=5,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_555"
+    },
+    "px=5,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_556"
+    },
+    "px=5,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_557"
+    },
+    "px=5,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_560"
+    },
+    "px=5,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_561"
+    },
+    "px=5,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_562"
+    },
+    "px=5,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_563"
+    },
+    "px=5,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_564"
+    },
+    "px=5,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_565"
+    },
+    "px=5,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_566"
+    },
+    "px=5,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_567"
+    },
+    "px=5,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_570"
+    },
+    "px=5,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_571"
+    },
+    "px=5,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_572"
+    },
+    "px=5,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_573"
+    },
+    "px=5,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_574"
+    },
+    "px=5,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_575"
+    },
+    "px=5,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_576"
+    },
+    "px=5,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_577"
+    },
+    "px=6,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_600"
+    },
+    "px=6,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_601"
+    },
+    "px=6,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_602"
+    },
+    "px=6,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_603"
+    },
+    "px=6,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_604"
+    },
+    "px=6,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_605"
+    },
+    "px=6,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_606"
+    },
+    "px=6,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_607"
+    },
+    "px=6,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_610"
+    },
+    "px=6,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_611"
+    },
+    "px=6,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_612"
+    },
+    "px=6,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_613"
+    },
+    "px=6,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_614"
+    },
+    "px=6,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_615"
+    },
+    "px=6,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_616"
+    },
+    "px=6,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_617"
+    },
+    "px=6,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_620"
+    },
+    "px=6,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_621"
+    },
+    "px=6,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_622"
+    },
+    "px=6,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_623"
+    },
+    "px=6,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_624"
+    },
+    "px=6,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_625"
+    },
+    "px=6,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_626"
+    },
+    "px=6,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_627"
+    },
+    "px=6,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_630"
+    },
+    "px=6,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_631"
+    },
+    "px=6,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_632"
+    },
+    "px=6,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_633"
+    },
+    "px=6,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_634"
+    },
+    "px=6,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_635"
+    },
+    "px=6,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_636"
+    },
+    "px=6,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_637"
+    },
+    "px=6,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_640"
+    },
+    "px=6,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_641"
+    },
+    "px=6,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_642"
+    },
+    "px=6,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_643"
+    },
+    "px=6,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_644"
+    },
+    "px=6,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_645"
+    },
+    "px=6,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_646"
+    },
+    "px=6,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_647"
+    },
+    "px=6,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_650"
+    },
+    "px=6,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_651"
+    },
+    "px=6,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_652"
+    },
+    "px=6,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_653"
+    },
+    "px=6,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_654"
+    },
+    "px=6,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_655"
+    },
+    "px=6,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_656"
+    },
+    "px=6,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_657"
+    },
+    "px=6,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_660"
+    },
+    "px=6,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_661"
+    },
+    "px=6,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_662"
+    },
+    "px=6,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_663"
+    },
+    "px=6,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_664"
+    },
+    "px=6,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_665"
+    },
+    "px=6,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_666"
+    },
+    "px=6,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_667"
+    },
+    "px=6,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_670"
+    },
+    "px=6,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_671"
+    },
+    "px=6,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_672"
+    },
+    "px=6,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_673"
+    },
+    "px=6,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_674"
+    },
+    "px=6,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_675"
+    },
+    "px=6,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_676"
+    },
+    "px=6,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_677"
+    },
+    "px=7,py=0,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_700"
+    },
+    "px=7,py=0,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_701"
+    },
+    "px=7,py=0,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_702"
+    },
+    "px=7,py=0,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_703"
+    },
+    "px=7,py=0,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_704"
+    },
+    "px=7,py=0,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_705"
+    },
+    "px=7,py=0,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_706"
+    },
+    "px=7,py=0,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_707"
+    },
+    "px=7,py=1,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_710"
+    },
+    "px=7,py=1,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_711"
+    },
+    "px=7,py=1,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_712"
+    },
+    "px=7,py=1,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_713"
+    },
+    "px=7,py=1,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_714"
+    },
+    "px=7,py=1,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_715"
+    },
+    "px=7,py=1,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_716"
+    },
+    "px=7,py=1,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_717"
+    },
+    "px=7,py=2,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_720"
+    },
+    "px=7,py=2,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_721"
+    },
+    "px=7,py=2,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_722"
+    },
+    "px=7,py=2,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_723"
+    },
+    "px=7,py=2,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_724"
+    },
+    "px=7,py=2,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_725"
+    },
+    "px=7,py=2,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_726"
+    },
+    "px=7,py=2,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_727"
+    },
+    "px=7,py=3,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_730"
+    },
+    "px=7,py=3,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_731"
+    },
+    "px=7,py=3,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_732"
+    },
+    "px=7,py=3,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_733"
+    },
+    "px=7,py=3,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_734"
+    },
+    "px=7,py=3,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_735"
+    },
+    "px=7,py=3,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_736"
+    },
+    "px=7,py=3,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_737"
+    },
+    "px=7,py=4,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_740"
+    },
+    "px=7,py=4,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_741"
+    },
+    "px=7,py=4,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_742"
+    },
+    "px=7,py=4,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_743"
+    },
+    "px=7,py=4,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_744"
+    },
+    "px=7,py=4,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_745"
+    },
+    "px=7,py=4,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_746"
+    },
+    "px=7,py=4,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_747"
+    },
+    "px=7,py=5,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_750"
+    },
+    "px=7,py=5,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_751"
+    },
+    "px=7,py=5,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_752"
+    },
+    "px=7,py=5,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_753"
+    },
+    "px=7,py=5,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_754"
+    },
+    "px=7,py=5,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_755"
+    },
+    "px=7,py=5,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_756"
+    },
+    "px=7,py=5,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_757"
+    },
+    "px=7,py=6,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_760"
+    },
+    "px=7,py=6,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_761"
+    },
+    "px=7,py=6,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_762"
+    },
+    "px=7,py=6,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_763"
+    },
+    "px=7,py=6,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_764"
+    },
+    "px=7,py=6,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_765"
+    },
+    "px=7,py=6,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_766"
+    },
+    "px=7,py=6,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_767"
+    },
+    "px=7,py=7,pz=0": {
+      "model": "mechanical:block/capital/martial_rubble_770"
+    },
+    "px=7,py=7,pz=1": {
+      "model": "mechanical:block/capital/martial_rubble_771"
+    },
+    "px=7,py=7,pz=2": {
+      "model": "mechanical:block/capital/martial_rubble_772"
+    },
+    "px=7,py=7,pz=3": {
+      "model": "mechanical:block/capital/martial_rubble_773"
+    },
+    "px=7,py=7,pz=4": {
+      "model": "mechanical:block/capital/martial_rubble_774"
+    },
+    "px=7,py=7,pz=5": {
+      "model": "mechanical:block/capital/martial_rubble_775"
+    },
+    "px=7,py=7,pz=6": {
+      "model": "mechanical:block/capital/martial_rubble_776"
+    },
+    "px=7,py=7,pz=7": {
+      "model": "mechanical:block/capital/martial_rubble_777"
+    }
+  }
+}
