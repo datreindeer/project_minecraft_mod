@@ -1,3 +1,4 @@
+Ancient Oaks are much rarer in newly explored land
 Fixed: towns taken away by /town clear no longer stay on the map (run /town clear once more to tidy up earlier ones)
 New players no longer choose a starting biome: everyone begins at the World Spawn Monument
 Fixed: /town clear, /town generate and /town rebuild no longer crash the server while a town is planned, and a waystone that fails to build no longer hangs world generation
