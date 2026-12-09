@@ -6034,6 +6034,8 @@
   "subtitles.mechanical.watcher.idle": "Stone Watcher murmurs",
   "subtitles.mechanical.watcher_strain.idle": "Stone Watcher strains",
   "subtitles.mechanical.warden.idle": "Warden murmurs",
+  "subtitles.mechanical.gate_guard.greet": "Gate guard greets",
+  "subtitles.mechanical.gate_guard.idle": "Gate guard mutters",
   "subtitles.mechanical.eldrin.idle": "Eldrin mutters",
   "subtitles.mechanical.capling.idle": "Capling chirps",
   "talk.mechanical.eldrin.tale.0": "So she called you. Sit, the fire is warm. I am Eldrin, and I have waited longer than I care to count.",

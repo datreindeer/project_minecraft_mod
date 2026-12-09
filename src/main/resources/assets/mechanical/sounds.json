@@ -4145,5 +4145,50 @@
         "stream": true
       }
     ]
+  },
+  "voice.entity.mechanical.capital_guard.gate.halt": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/entity.mechanical.capital_guard.gate.halt",
+        "stream": true
+      }
+    ]
+  },
+  "voice.entity.mechanical.capital_guard.gate.paper": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/entity.mechanical.capital_guard.gate.paper",
+        "stream": true
+      }
+    ]
+  },
+  "voice.entity.mechanical.capital_guard.gate.pass": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/entity.mechanical.capital_guard.gate.pass",
+        "stream": true
+      }
+    ]
+  },
+  "gate_guard.greet": {
+    "subtitle": "subtitles.mechanical.gate_guard.greet",
+    "sounds": [
+      "mechanical:voice/gate_guard_greet/0",
+      "mechanical:voice/gate_guard_greet/1",
+      "mechanical:voice/gate_guard_greet/2",
+      "mechanical:voice/gate_guard_greet/3",
+      "mechanical:voice/gate_guard_greet/4"
+    ]
+  },
+  "gate_guard.idle": {
+    "subtitle": "subtitles.mechanical.gate_guard.idle",
+    "sounds": [
+      "mechanical:voice/gate_guard_idle/0",
+      "mechanical:voice/gate_guard_idle/1",
+      "mechanical:voice/gate_guard_idle/2",
+      "mechanical:voice/gate_guard_idle/3",
+      "mechanical:voice/gate_guard_idle/4",
+      "mechanical:voice/gate_guard_idle/5"
+    ]
   }
 }

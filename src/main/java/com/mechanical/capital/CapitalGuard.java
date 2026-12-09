@@ -114,7 +114,7 @@ public class CapitalGuard extends PathfinderMob implements com.mechanical.people
     boolean gate;
     /** Entity tag of whoever may enter the castle: later given by the signed paper of a higher rank. */
     public static final String CASTLE_PASS = "capital_castle_pass";
-    private final java.util.Map<UUID, Integer> asked = new java.util.HashMap<>();
+    private final java.util.Map<UUID, Integer> asked = new java.util.HashMap<>(), greeted = new java.util.HashMap<>();
 
     public CapitalGuard(EntityType<? extends CapitalGuard> type, Level level) {
         super(type, level);
@@ -186,7 +186,11 @@ public class CapitalGuard extends PathfinderMob implements com.mechanical.people
         Vec3 out = Vec3.directionFromRotation(0, postYaw), side = new Vec3(-out.z, 0, out.x), at = Vec3.atBottomCenterOf(post == null ? blockPosition() : post);
         asked.values().removeIf(t -> tickCount - t > 6000);
         for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(6, 4, 6))) {
-            if (p.isCreative() || p.isSpectator() || p.entityTags().contains(CASTLE_PASS)) continue;
+            if (p.isCreative() || p.isSpectator()) continue;
+            if (p.entityTags().contains(CASTLE_PASS)) {
+                greet(level, p);
+                continue;
+            }
             Vec3 d = p.position().subtract(at);
             double along = d.dot(out);
             if (along < -0.6 || along > 1.4 || Math.abs(d.dot(side)) > 8) continue; // only the passage itself
@@ -198,6 +202,33 @@ public class CapitalGuard extends PathfinderMob implements com.mechanical.people
                 halt(p);
             }
         }
+    }
+
+    /** Whoever has a pass gets a word from the keeper nearest them, now and then (scripts/gen_voices.py). */
+    private void greet(ServerLevel level, ServerPlayer p) {
+        greeted.values().removeIf(t -> tickCount - t > 2400);
+        if (greeted.containsKey(p.getUUID()) || distanceToSqr(p) > 36) return;
+        for (CapitalGuard other : level.getEntitiesOfClass(CapitalGuard.class, getBoundingBox().inflate(12)))
+            if (other != this && other.gate && other.distanceToSqr(p) < distanceToSqr(p)) return; // his mate is nearer
+        greeted.put(p.getUUID(), tickCount);
+        getLookControl().setLookAt(p);
+        playSound(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "gate_guard.greet")), 1.5F, 1.0F);
+    }
+
+    @Override
+    protected net.minecraft.sounds.SoundEvent getAmbientSound() {
+        return gate ? net.minecraft.sounds.SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath(Mechanical.MODID, "gate_guard.idle")) : null;
+    }
+
+    @Override
+    public void playAmbientSound() {
+        if (gate) playSound(getAmbientSound(), 1.0F, 1.0F); // as recorded, not pitched
+        else super.playAmbientSound();
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 600;
     }
 
     private void halt(ServerPlayer p) {

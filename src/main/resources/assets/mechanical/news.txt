@@ -1,3 +1,4 @@
+The halberdiers at the castle's outer gate speak: they stop you, greet those with a pass, and mutter at their post
 The Captain of the Guard at the Capital's gate speaks
 The Capital grows: the Cathedral, Temple, Library, Great Square, Market Hall, Craft Streets, Bank, Order Hall and Arena are built, each with its people at their places (/capital rebuild <place> adds one to an existing world)
 Ancient Oaks are much rarer in newly explored land

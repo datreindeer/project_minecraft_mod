@@ -188,4 +188,17 @@ CAPTAIN = ("qQ6yw8h6WDUGtFoZPHRq", {"stability": 0.5, "similarity_boost": 0.75, 
 CAPTAIN_KEY = "entity.mechanical.capital_guard_captain.closed"
 speak(LANG[CAPTAIN_KEY], A / "sounds/voice" / f"{CAPTAIN_KEY}.ogg", CAPTAIN)
 sounds["voice." + CAPTAIN_KEY] = {"sounds": [{"name": "mechanical:voice/" + CAPTAIN_KEY, "stream": True}]}
+# the two keepers of the castle's outer gate (Callum): their talk, a word for those with a pass, and what they mutter at their post
+GATE = ("N2lVS1w4EtoT3dr4eOWO", {"stability": 0.45, "similarity_boost": 0.75, "style": 0.35, "speed": 0.95},
+        "highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80,loudnorm")
+for lang_key in ("halt", "paper", "pass"):
+    key = "entity.mechanical.capital_guard.gate." + lang_key
+    speak(LANG[key], A / "sounds/voice" / f"{key}.ogg", GATE)
+    sounds["voice." + key] = {"sounds": [{"name": "mechanical:voice/" + key, "stream": True}]}
+for name, lines in (("greet", ["Welcome, friend.", "Good day to you.", "The King's gate is open to you.", "Pass, and mind your manners.", "Go on in."]),
+                    ("idle", ["Eyes front.", "Papers, please.", "Quiet today.", "The gate stands.", "State your business.", "Hmph."])):
+    for i, text in enumerate(lines):
+        speak(text, A / "sounds/voice" / f"gate_guard_{name}" / f"{i}.ogg", GATE)
+    sounds[f"gate_guard.{name}"] = {"subtitle": f"subtitles.mechanical.gate_guard.{name}",
+                                    "sounds": [f"mechanical:voice/gate_guard_{name}/{i}" for i in range(len(lines))]}
 (A / "sounds.json").write_text(json.dumps(sounds, indent=2) + "\n", encoding="utf-8")
