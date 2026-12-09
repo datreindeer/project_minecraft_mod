@@ -122,12 +122,19 @@ public final class MedievalTownStructure extends Structure {
         static void register(RegisterCommandsEvent event) {
             event.getDispatcher().register(Commands.literal("town").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                     .then(Commands.literal("rebuild").executes(ctx -> {
-                        String why = rebuild(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()));
-                        if (why.startsWith("!")) {
-                            ctx.getSource().sendFailure(Component.literal(why.substring(1)));
-                            return 0;
-                        }
-                        ctx.getSource().sendSuccess(() -> Component.literal(why), true);
+                        ServerLevel level = ctx.getSource().getLevel();
+                        BlockPos pos = BlockPos.containing(ctx.getSource().getPosition());
+                        java.util.function.BooleanSupplier build = () -> {
+                            String why = rebuild(level, pos);
+                            if (why.startsWith("!")) ctx.getSource().sendFailure(Component.literal(why.substring(1)));
+                            else say(ctx.getSource(), why);
+                            return true;
+                        };
+                        var start = townAt(level, pos);
+                        if (start.isValid() && start.getPieces().getFirst() instanceof Piece old) {
+                            say(ctx.getSource(), "Planning the town, it is rebuilt in a moment");
+                            whenPlanned(level, renewed(level, start.getChunkPos(), old), build);
+                        } else build.getAsBoolean();
                         return 1;
                     }))
                     .then(Commands.literal("clear").executes(ctx -> say(ctx.getSource(), clear(ctx.getSource().getLevel(), ctx.getSource(), false)))
@@ -174,6 +181,24 @@ public final class MedievalTownStructure extends Structure {
         if (!on) forced = null;
     }
 
+    /** Plans the town on a worker thread (a plan can outlast the watchdog's 60 s tick), then does the job on the server thread. */
+    private static void whenPlanned(ServerLevel level, Piece piece, java.util.function.BooleanSupplier then) {
+        ChunkGenerator generator = level.getChunkSource().getGenerator();
+        var plan = java.util.concurrent.CompletableFuture.runAsync(
+                () -> planned(piece.seed, piece.gate, piece.size, piece.style, piece.seat, generator, level), net.minecraft.util.Util.backgroundExecutor());
+        JOBS.addFirst(new java.util.function.BooleanSupplier() {
+            @Override
+            public boolean getAsBoolean() {
+                if (!plan.isDone()) {
+                    JOBS.addFirst(this);
+                    return true;
+                }
+                plan.join();
+                return then.getAsBoolean();
+            }
+        });
+    }
+
     /** Every town start whose ground reaches into this chunk. */
     private static List<net.minecraft.world.level.levelgen.structure.StructureStart> startsAt(ServerLevel level, ChunkPos chunk) {
         List<net.minecraft.world.level.levelgen.structure.StructureStart> found = new ArrayList<>();
@@ -206,7 +231,7 @@ public final class MedievalTownStructure extends Structure {
                     BoundingBox box = start.getBoundingBox();
                     force(level, box, true);
                     wait = 40;
-                    JOBS.addFirst(() -> {
+                    whenPlanned(level, piece, () -> {
                         raze(level, start);
                         force(level, null, false);
                         n[1]++;
@@ -215,6 +240,17 @@ public final class MedievalTownStructure extends Structure {
                     });
                     return true;
                 }
+                return false;
+            });
+        }
+        // names the map still holds for towns that are gone (clearing before v0.384.1 left them)
+        for (var village : List.copyOf(com.mechanical.dashboard.Villages.get(level).all())) {
+            JOBS.add(() -> {
+                ChunkPos c = ChunkPos.unpack(village.start());
+                var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+                if (level.getChunk(c.x(), c.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getAllStarts().entrySet().stream()
+                        .noneMatch(e -> e.getValue().isValid() && registry.wrapAsHolder(e.getKey()).is(net.minecraft.tags.StructureTags.VILLAGE)))
+                    com.mechanical.dashboard.Villages.get(level).remove(village.start());
                 return false;
             });
         }
@@ -264,6 +300,7 @@ public final class MedievalTownStructure extends Structure {
         }
         BlockPos c = box.getCenter();
         com.mechanical.dashboard.Landmarks.remove(level, "town", c.getX(), c.getZ());
+        com.mechanical.dashboard.Villages.get(level).remove(at.pack()); // its name and outline on the map
     }
 
     /** Razes the town or village whose ground holds pos (tests); false when none stands there. */
@@ -330,14 +367,26 @@ public final class MedievalTownStructure extends Structure {
                 if (!regions.contains(ChunkPos.pack(c.x() >> 5, c.z() >> 5))) continue;
                 if (grid[1].equals("medieval_town") && size(level.getSeed(), c) < 0) continue;
                 n[0]++;
-                JOBS.add(() -> {
+                java.util.function.BooleanSupplier build = () -> {
                     String why = PlaceStructure.place(level, grid[1], c.getMiddleBlockX(), c.getMiddleBlockZ(), false);
                     if (why == null) {
                         n[1]++;
                         Mechanical.LOGGER.info("{} built at {} {} ({} so far)", grid[1], c.getMiddleBlockX(), c.getMiddleBlockZ(), n[1]);
                     }
-                    else if (why.startsWith("Buildings") || why.startsWith("A player")) refused.add(c.getMiddleBlockX() + " " + c.getMiddleBlockZ() + ": " + why);
+                    else {
+                        Mechanical.LOGGER.info("{} not built at {} {}: {}", grid[1], c.getMiddleBlockX(), c.getMiddleBlockZ(), why);
+                        if (why.startsWith("Buildings") || why.startsWith("A player")) refused.add(c.getMiddleBlockX() + " " + c.getMiddleBlockZ() + ": " + why);
+                    }
                     return why == null;
+                };
+                JOBS.add(() -> {
+                    // asked before planning, which takes seconds: most sites in an explored region are not generated themselves
+                    if (!level.getChunk(c.x(), c.z(), net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS).getPersistedStatus()
+                            .isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FULL)) return false;
+                    var start = PlaceStructure.start(level, grid[1], c);
+                    if (!start.isValid() || !(start.getPieces().getFirst() instanceof Piece piece)) return build.getAsBoolean();
+                    whenPlanned(level, piece, build);
+                    return true;
                 });
             }
         }
@@ -350,12 +399,14 @@ public final class MedievalTownStructure extends Structure {
         return "Looking at " + n[0] + " sites in " + regions.size() + " explored regions, building one at a time";
     }
 
-    /** Rebuilds the town whose ground holds pos; what was done, or "!" and why not. */
-    public static String rebuild(ServerLevel level, BlockPos pos) {
-        var start = level.structureManager().getStructureWithPieceAt(pos, net.minecraft.tags.StructureTags.VILLAGE);
-        if (!start.isValid() || !(start.getPieces().getFirst() instanceof Piece old)) return "!Stand inside a town or village (one of the walled towns) to rebuild it";
+    private static net.minecraft.world.level.levelgen.structure.StructureStart townAt(ServerLevel level, BlockPos pos) {
+        return level.structureManager().getStructureWithPieceAt(pos, net.minecraft.tags.StructureTags.VILLAGE);
+    }
+
+    /** The piece a rebuild of this town puts in its place: today's size for it, and the town it belongs to. */
+    private static Piece renewed(ServerLevel level, ChunkPos at, Piece old) {
         long worldSeed = level.getSeed();
-        ChunkPos at = start.getChunkPos(), seat = old.seat != null ? old.seat : at;
+        ChunkPos seat = old.seat != null ? old.seat : at;
         int size = old.size;
         if (!MedievalTown.planned(size)) {
             size = size >= 2 ? MedievalTown.PLANNED : size == 1 ? MedievalTown.TOWN : MedievalTown.VILLAGE;
@@ -372,7 +423,16 @@ public final class MedievalTownStructure extends Structure {
                         }
             }
         }
-        Piece piece = new Piece(old.seed, old.gate, size, old.style, seat);
+        return new Piece(old.seed, old.gate, size, old.style, seat);
+    }
+
+    /** Rebuilds the town whose ground holds pos; what was done, or "!" and why not. */
+    public static String rebuild(ServerLevel level, BlockPos pos) {
+        var start = townAt(level, pos);
+        if (!start.isValid() || !(start.getPieces().getFirst() instanceof Piece old)) return "!Stand inside a town or village (one of the walled towns) to rebuild it";
+        ChunkPos at = start.getChunkPos();
+        Piece piece = renewed(level, at, old);
+        int size = piece.size;
         BoundingBox box = piece.getBoundingBox().encapsulate(old.getBoundingBox());
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         List<net.minecraft.world.level.chunk.LevelChunk> chunks = new ArrayList<>();

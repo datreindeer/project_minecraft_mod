@@ -74,7 +74,7 @@ public final class Villages extends SavedData {
         return true;
     }
 
-    void remove(long start) {
+    public void remove(long start) {
         if (villages.remove(start) != null) setDirty();
     }
 
