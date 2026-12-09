@@ -76,3 +76,10 @@ Ja, medelsvårt. Vägnät och stadsnamn går att räkna ut från seeden utan att
    Spirit pekar ut riktning och avstånd, och quest-sidan visar det.)*
 3. **Hur hittar man huset?** *(förslag: rök från skorstenen och en stig från monumentet)*
 4. **Efter profetian:** vad händer när Kungen har fått höra den?
+
+## Slottets port (v0.395.0)
+
+- De två hallebardiererna vid yttre porten (`CapitalCastleFolk.gateKeeper`) stoppar den som saknar pass: spelaren flyttas tillbaka ut ur passagen och vakten öppnar samtalsrutan *"State your business"* med knappen *"I must speak with the King"*.
+- Svaret: han kan inte släppa förbi någon utan ett papper underskrivet av högre rang. Spelaren får själv lista ut hur man får det.
+- Passet är än så länge en spelar-tagg, `capital_castle_pass` (`/tag <spelare> add capital_castle_pass`). Det riktiga pappret och vägen dit är **inte byggt**.
+- Creative och spectator släpps igenom. Befintliga världar: `/capital rebuild` för att få in flaggan på vakterna.

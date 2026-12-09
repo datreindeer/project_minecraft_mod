@@ -31,6 +31,15 @@ final class CapitalCastleFolk {
         return (l, p, yaw, s) -> CapitalGuard.postUp(l, k, p, p.getY(), yaw);
     }
 
+    /** One of the outer gate's two keepers: stops anyone without a pass from going on into the castle. */
+    static Who gateKeeper() {
+        return (l, p, yaw, s) -> {
+            CapitalGuard g = CapitalGuard.postUp(l, GuardKind.HALBERDIER, p, p.getY(), yaw);
+            if (g != null) g.gate = true;
+            return g;
+        };
+    }
+
     static Who worker(WorkerJob j) {
         return (l, p, yaw, s) -> CapitalWorker.spawn(l, j, (s & 1) != 0, s >> 1, List.of(p), List.of(yaw));
     }

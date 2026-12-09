@@ -1,4 +1,6 @@
 A fisher family (father, mother, child) lives in a cottage with a jetty by the lake nearest the World Spawn (old worlds: /structure fisherman). By day they fish, tend the racks and the garden; at night they bolt the door and throw out guests. The father asks for fish for coins, ten errands in all
+The halberdiers at the castle's outer gate speak: they stop you, greet those with a pass, and mutter at their post
+The Captain of the Guard at the Capital's gate speaks
 The Capital grows: the Cathedral, Temple, Library, Great Square, Market Hall, Craft Streets, Bank, Order Hall and Arena are built, each with its people at their places (/capital rebuild <place> adds one to an existing world)
 Ancient Oaks are much rarer in newly explored land
 Fixed: towns taken away by /town clear no longer stay on the map (run /town clear once more to tidy up earlier ones)

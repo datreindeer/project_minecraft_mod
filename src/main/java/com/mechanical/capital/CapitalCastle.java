@@ -1594,7 +1594,7 @@ final class CapitalCastle {
     private void folk() {
         int y = outer + 1;
         for (int side = -1; side <= 1; side += 2) {
-            who(GATE_X + side * 4, y, -257, Direction.SOUTH, CapitalCastleFolk.guard(GuardKind.HALBERDIER)); // within the outer gate
+            who(GATE_X + side * 4, y, -257, Direction.SOUTH, CapitalCastleFolk.gateKeeper()); // within the outer gate
             who(AXIS + side * 4, y, -350, Direction.SOUTH, CapitalCastleFolk.guard(side < 0 ? GuardKind.ROYAL_GUARD : GuardKind.ROYAL_SHIELD)); // at the foot of the inner gate's stair
         }
         who(-360, y, -408, Direction.NORTH, CapitalCastleFolk.town(TownRole.DRILLSERGEANT)); // the tilt yard

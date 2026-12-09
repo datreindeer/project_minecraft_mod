@@ -310,7 +310,7 @@ public class FisherModel extends EntityModel<FisherModel.State> {
             r.net.xRot = -netPitch - (restBodyX + bx + walkLean + r.lArm.xRot + r.lFore.xRot) + Mth.sin(t * 0.06F + ph) * 0.04F;
             r.net.zRot = -(r.lArm.zRot + r.lFore.zRot) * 0.5F;
         }
-        if (r.hat != null) {
+        if (r.hat != null && r.flap != null) {
             r.flap.xRot += Mth.sin(t * 0.05F + ph) * 0.03F + Mth.sin(stride) * 0.12F * moving + (task == FisherFolk.Task.DIG ? 0.25F : 0.0F);
             r.hat.zRot += Mth.sin(stride * 2.0F) * 0.02F * moving;
         }
