@@ -1,0 +1,601 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "prison_old_straw": "mechanical:block/castle/prison_old_straw",
+  "straw": "mechanical:block/castle/straw",
+  "particle": "mechanical:block/castle/prison_old_straw"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    0.0,
+    2.0
+   ],
+   "to": [
+    9.0,
+    1.2,
+    12.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      1,
+      2,
+      9,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      1,
+      2,
+      9,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      1,
+      14.8,
+      9,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      1,
+      14.8,
+      9,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      2,
+      14.8,
+      12,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      2,
+      14.8,
+      12,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.0,
+    0.0,
+    6.0
+   ],
+   "to": [
+    15.0,
+    0.9,
+    15.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      7,
+      6,
+      15,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      7,
+      6,
+      15,
+      15
+     ]
+    },
+    "north": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      7,
+      15.1,
+      15,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      7,
+      15.1,
+      15,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      6,
+      15.1,
+      15,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      6,
+      15.1,
+      15,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    0.0,
+    10.0
+   ],
+   "to": [
+    11.0,
+    0.6,
+    15.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      3,
+      10,
+      11,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      3,
+      10,
+      11,
+      15
+     ]
+    },
+    "north": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      3,
+      15.4,
+      11,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      3,
+      15.4,
+      11,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      10,
+      15.4,
+      15,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      10,
+      15.4,
+      15,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    0.0,
+    1.0
+   ],
+   "to": [
+    5.5,
+    0.3,
+    1.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      2,
+      1,
+      5.5,
+      1.4
+     ]
+    },
+    "up": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      2,
+      1,
+      5.5,
+      1.4
+     ]
+    },
+    "north": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      2,
+      15.7,
+      5.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      2,
+      15.7,
+      5.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      1,
+      15.7,
+      1.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      1,
+      15.7,
+      1.4,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     2.0,
+     0.0,
+     1.0
+    ],
+    "axis": "y",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    12.0,
+    0.0,
+    3.0
+   ],
+   "to": [
+    15.5,
+    0.3,
+    3.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#straw",
+     "uv": [
+      12,
+      3,
+      15.5,
+      3.4
+     ]
+    },
+    "up": {
+     "texture": "#straw",
+     "uv": [
+      12,
+      3,
+      15.5,
+      3.4
+     ]
+    },
+    "north": {
+     "texture": "#straw",
+     "uv": [
+      12,
+      15.7,
+      15.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#straw",
+     "uv": [
+      12,
+      15.7,
+      15.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#straw",
+     "uv": [
+      3,
+      15.7,
+      3.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#straw",
+     "uv": [
+      3,
+      15.7,
+      3.4,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     12.0,
+     0.0,
+     3.0
+    ],
+    "axis": "y",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    5.0,
+    0.0,
+    14.0
+   ],
+   "to": [
+    8.5,
+    0.3,
+    14.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      5,
+      14,
+      8.5,
+      14.4
+     ]
+    },
+    "up": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      5,
+      14,
+      8.5,
+      14.4
+     ]
+    },
+    "north": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      5,
+      15.7,
+      8.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      5,
+      15.7,
+      8.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      14,
+      15.7,
+      14.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      14,
+      15.7,
+      14.4,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     5.0,
+     0.0,
+     14.0
+    ],
+    "axis": "y",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    14.0,
+    0.0,
+    11.0
+   ],
+   "to": [
+    17.5,
+    0.3,
+    11.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#straw",
+     "uv": [
+      12.5,
+      11,
+      16.0,
+      11.4
+     ]
+    },
+    "up": {
+     "texture": "#straw",
+     "uv": [
+      12.5,
+      11,
+      16.0,
+      11.4
+     ]
+    },
+    "north": {
+     "texture": "#straw",
+     "uv": [
+      12.5,
+      15.7,
+      16.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#straw",
+     "uv": [
+      12.5,
+      15.7,
+      16.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#straw",
+     "uv": [
+      11,
+      15.7,
+      11.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#straw",
+     "uv": [
+      11,
+      15.7,
+      11.4,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     14.0,
+     0.0,
+     11.0
+    ],
+    "axis": "y",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    8.0,
+    0.0,
+    7.0
+   ],
+   "to": [
+    11.5,
+    0.3,
+    7.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      8,
+      7,
+      11.5,
+      7.4
+     ]
+    },
+    "up": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      8,
+      7,
+      11.5,
+      7.4
+     ]
+    },
+    "north": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      8,
+      15.7,
+      11.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      8,
+      15.7,
+      11.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      7,
+      15.7,
+      7.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#prison_old_straw",
+     "uv": [
+      7,
+      15.7,
+      7.4,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     0.0,
+     7.0
+    ],
+    "axis": "y",
+    "angle": -22.5
+   }
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "black_steel": "mechanical:block/castle/black_steel",
+  "walnut": "mechanical:block/castle/walnut",
+  "particle": "mechanical:block/castle/black_steel"
+ },
+ "elements": [
+  {
+   "from": [
+    6.5,
+    0.0,
+    6.5
+   ],
+   "to": [
+    9.5,
+    16.0,
+    9.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      6.5,
+      6.5,
+      9.5,
+      9.5
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      6.5,
+      0,
+      9.5,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.3,
+    9.0,
+    6.3
+   ],
+   "to": [
+    9.7,
+    9.6,
+    9.7
+   ],
+   "faces": {
+    "down": {
+     "texture": "#black_steel",
+     "uv": [
+      6.3,
+      6.3,
+      9.7,
+      9.7
+     ]
+    },
+    "up": {
+     "texture": "#black_steel",
+     "uv": [
+      6.3,
+      6.3,
+      9.7,
+      9.7
+     ]
+    },
+    "north": {
+     "texture": "#black_steel",
+     "uv": [
+      6.3,
+      6.4,
+      9.7,
+      7
+     ]
+    },
+    "south": {
+     "texture": "#black_steel",
+     "uv": [
+      6.3,
+      6.4,
+      9.7,
+      7
+     ]
+    },
+    "west": {
+     "texture": "#black_steel",
+     "uv": [
+      6.3,
+      6.4,
+      9.7,
+      7
+     ]
+    },
+    "east": {
+     "texture": "#black_steel",
+     "uv": [
+      6.3,
+      6.4,
+      9.7,
+      7
+     ]
+    }
+   }
+  }
+ ]
+}

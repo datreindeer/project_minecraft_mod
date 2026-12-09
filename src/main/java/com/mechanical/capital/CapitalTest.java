@@ -475,6 +475,135 @@ public final class CapitalTest {
                 check(h, !CapitalBarracks.plot(q[0], q[1]) && !CapitalBarracks.skirt(q[0], q[1]), "no house on the barracks' ground or against it: " + house.x0() + " " + house.z0());
     }
 
+    /**
+     * The gaol: pieces inside their boxes, all on its own ground; every room (the gatehouse's, the keep's halls and corridors,
+     * every cell, the debtors' rooms, the dungeon) reached on foot from the street (a locked cell through its cell door);
+     * every piece of furniture as set and held, every castle_prison_* used; light 7 or more on every floor; the people at
+     * their posts, each once; level ground with no ramp; no house on it.
+     */
+    private static void prison(GameTestHelper h) {
+        Direction[] face = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        int[] box = new int[4];
+        java.util.Map<BlockPos, BlockState> em = new java.util.HashMap<>();
+        java.util.List<String> parts = new java.util.ArrayList<>(), lost = new java.util.ArrayList<>();
+        CapitalSink sink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) lost.add(parts.getLast() + " " + x + " " + y + " " + z);
+                em.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalPrison.parts()) {
+            parts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(sink, BlockPos.ZERO, 0), 64));
+        }
+        java.util.function.ToIntFunction<BlockPos> ground = q -> 64 + CapitalPrison.LEVEL;
+        java.util.List<CapitalCraftsShape.Spot> spots = CapitalPrison.spots();
+        com.mechanical.Mechanical.LOGGER.info("The gaol: {} parts, {} blocks, {} pieces of furniture, {} people", parts.size(), em.size(), spots.size(), CapitalPrison.POSTS.size());
+        check(h, parts.subList(0, parts.size() - 1).equals(CapitalPrison.pieces().stream().map(CapitalCraftsShape.Piece::name).toList()) && parts.contains("prison gatehouse")
+                && parts.contains("prison dungeon") && parts.contains("prison yard") && parts.getLast().equals("prison people"), "the gaol' parts: " + parts);
+        check(h, lost.isEmpty(), "the gaol' parts should build inside their boxes: " + lost.size() + ", first " + (lost.isEmpty() ? "" : lost.getFirst()));
+        java.util.List<String> off = em.keySet().stream().filter(q -> !CapitalPrison.plot(q.getX(), q.getZ())).map(BlockPos::toShortString).sorted().toList();
+        check(h, em.size() > 15_000 && off.isEmpty(), "the gaol should be built on their own ground only: " + em.size() + ", off " + off.size() + " " + off.subList(0, Math.min(12, off.size())));
+        net.minecraft.world.level.block.Block cellDoor = CapitalFurniture.of("cell_door", Direction.NORTH, 0).getBlock();
+        java.util.function.Predicate<BlockPos> open = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() > ground.applyAsInt(q) : at.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || at.getBlock() == cellDoor || at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> stand = q -> !open.test(q.below()) && open.test(q) && open.test(q.above());
+        java.util.Set<BlockPos> trod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> walk = new java.util.ArrayDeque<>();
+        for (int x = CapitalPrisonShape.PX0 - 1; x <= CapitalPrisonShape.PX1 + 1; x++) { // from the street before the gate
+            BlockPos q = new BlockPos(x, 64 + CapitalPrison.LEVEL + 1, CapitalPrisonShape.Z0);
+            if (stand.test(q) && trod.add(q)) walk.add(q);
+        }
+        while (!walk.isEmpty()) {
+            BlockPos q = walk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalPrison.plot(n.getX(), n.getZ()) && stand.test(n) && trod.add(n)) walk.add(n);
+                }
+        }
+        java.util.List<BlockPos> floors = new java.util.ArrayList<>();
+        java.util.Set<String> roomsSeen = new java.util.HashSet<>();
+        for (CapitalPrisonShape.Room r : CapitalPrisonShape.rooms())
+            for (int x = r.x0(); x <= r.x1(); x++)
+                for (int z = r.z0(); z <= r.z1(); z++) {
+                    BlockPos q = new BlockPos(x, 64 + CapitalPrison.LEVEL + r.y() + 1, z);
+                    if (stand.test(q)) {
+                        floors.add(q);
+                        roomsSeen.add(r.name());
+                    }
+                }
+        java.util.List<String> cut = floors.stream().filter(q -> !trod.contains(q)).map(BlockPos::toShortString).toList();
+        check(h, roomsSeen.size() == CapitalPrisonShape.rooms().size() && cut.isEmpty(), "every room of the gaol should have floor and be reached on foot from the street: " + roomsSeen.size() + " of " + CapitalPrisonShape.rooms().size()
+                + " rooms, " + floors.size() + " floor cells, cut off " + cut.size() + " " + cut.subList(0, Math.min(8, cut.size())));
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> used = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> there = q -> em.get(q) == null ? q.getY() <= ground.applyAsInt(q) : !em.get(q).isAir();
+        for (CapitalCraftsShape.Spot sp : spots) {
+            BlockPos q = new BlockPos(sp.x(), 64 + CapitalPrison.LEVEL + sp.y(), sp.z());
+            BlockState want1 = CapitalFurniture.of(sp.what(), face[sp.facing()], sp.part());
+            used.add(want1.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalCraftsShape.STANDS -> there.test(q.below());
+                case CapitalCraftsShape.LEANS -> there.test(q.relative(face[sp.facing()].getOpposite()));
+                case CapitalCraftsShape.HUNG -> there.test(q.above());
+                default -> true;
+            };
+            if (!CapitalPrison.plot(sp.x(), sp.z()) || em.get(q) != want1 || !held) bad.add(sp.what() + " " + q.toShortString() + " " + em.get(q) + (held ? "" : " not held"));
+        }
+        check(h, spots.size() > 500 && bad.isEmpty(), "the gaol' furniture should stand as set, each piece held: " + spots.size() + ", wrong " + bad.size() + " " + bad.subList(0, Math.min(8, bad.size())));
+        java.util.List<String> unused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_prison_") && !used.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, unused.isEmpty(), "every piece of the gaol' own furniture should be set somewhere: unused " + unused);
+        check(h, em.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the gaol' real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> light = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> glow = new java.util.ArrayDeque<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : em.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                light.put(e.getKey(), e.getValue().getLightEmission());
+                glow.add(e.getKey());
+            }
+        java.util.function.Predicate<BlockPos> shut = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() <= ground.applyAsInt(q) : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!glow.isEmpty()) {
+            BlockPos q = glow.poll();
+            int v = light.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (shut.test(n) || light.getOrDefault(n, 0) >= v) continue;
+                light.put(n, v);
+                glow.add(n);
+            }
+        }
+        java.util.List<String> dark = floors.stream().filter(q -> light.getOrDefault(q, 0) < 7).map(q -> q.toShortString() + " " + light.getOrDefault(q, 0)).toList();
+        check(h, dark.isEmpty(), "nothing dark in the gaol (light 7 or more on every floor): " + floors.size() + " cells, dark " + dark.size() + " " + dark.subList(0, Math.min(8, dark.size())));
+        java.util.Set<BlockPos> posts = new java.util.HashSet<>();
+        java.util.List<String> pbad = new java.util.ArrayList<>();
+        for (CapitalPrison.Post post : CapitalPrison.POSTS) {
+            BlockPos q = new BlockPos(post.x(), 64 + CapitalPrison.LEVEL + post.y(), post.z());
+            if (!posts.add(q) || !trod.contains(q) || light.getOrDefault(q, 0) < 4) pbad.add(post.who() + " " + q.toShortString() + " light " + light.getOrDefault(q, 0) + (trod.contains(q) ? "" : " not reached"));
+        }
+        check(h, pbad.isEmpty() && CapitalPrison.POSTS.size() >= 35, "the gaol' people should each have a free, lit post: " + CapitalPrison.POSTS.size() + " " + pbad);
+        java.util.List<String> ways = new java.util.ArrayList<>();
+        for (int x = CapitalPrisonShape.X0; x <= CapitalPrisonShape.X1; x++)
+            for (int z = CapitalPrisonShape.Z0; z <= CapitalPrisonShape.Z1; z++)
+                if (CapitalPrison.plot(x, z) && (CapitalPlan.PLAN.level(x, z) != CapitalPrison.LEVEL || CapitalWays.WAYS.at(x, z) != null)) ways.add(x + " " + z + " " + CapitalPlan.PLAN.level(x, z) + (CapitalWays.WAYS.at(x, z) != null ? "w" : ""));
+        check(h, ways.isEmpty(), "the gaol' ground should be level and cross no ramp or stair: " + ways.size() + " " + ways.subList(0, Math.min(12, ways.size())));
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalPrison.plot(q[0], q[1]) && !CapitalPrison.skirt(q[0], q[1]), "no house on the gaol' ground or against it: " + house.x0() + " " + house.z0());
+    }
+
     private static void guardKinds(GameTestHelper h) {
         net.minecraft.server.level.ServerLevel level = h.getLevel();
         for (int x = -4; x <= 20; x++)
@@ -1373,6 +1502,7 @@ public final class CapitalTest {
         eastMarket(h);
         inns(h);
         barracks(h);
+        prison(h);
 
         // the Bank: pieces inside their boxes; every room from the street to the vault reached on foot; every piece of furniture as set and held, every
         // castle_bank_* used; light 7 or more on every floor of the house, the vault's too; its people at their posts, each once

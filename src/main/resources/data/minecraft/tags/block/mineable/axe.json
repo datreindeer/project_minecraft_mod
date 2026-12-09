@@ -1565,6 +1565,17 @@
     "mechanical:castle_barracks_mast",
     "mechanical:castle_barracks_portcullis",
     "mechanical:castle_barracks_banner",
-    "mechanical:castle_barracks_door_shield"
+    "mechanical:castle_barracks_door_shield",
+    "mechanical:castle_prison_gate_leaf",
+    "mechanical:castle_prison_straw",
+    "mechanical:castle_prison_bucket",
+    "mechanical:castle_prison_chains",
+    "mechanical:castle_prison_ledger",
+    "mechanical:castle_prison_rushlight",
+    "mechanical:castle_prison_grate",
+    "mechanical:castle_prison_tally",
+    "mechanical:castle_prison_gallows",
+    "mechanical:castle_prison_gallows_trap",
+    "mechanical:castle_prison_pillory"
   ]
 }

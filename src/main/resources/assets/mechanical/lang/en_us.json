@@ -9193,5 +9193,16 @@
   "block.mechanical.castle_barracks_mast": "Barracks Flag Mast",
   "block.mechanical.castle_barracks_portcullis": "Portcullis (Raised)",
   "block.mechanical.castle_barracks_banner": "Guard Banner",
-  "block.mechanical.castle_barracks_door_shield": "Guard Shield (Over a Door)"
+  "block.mechanical.castle_barracks_door_shield": "Guard Shield (Over a Door)",
+  "block.mechanical.castle_prison_gate_leaf": "Gaol Gate Leaf (Open)",
+  "block.mechanical.castle_prison_straw": "Strewn Straw",
+  "block.mechanical.castle_prison_bucket": "Slop Bucket",
+  "block.mechanical.castle_prison_chains": "Wall Chains",
+  "block.mechanical.castle_prison_ledger": "Gaoler's Ledger Desk",
+  "block.mechanical.castle_prison_rushlight": "Caged Rushlight",
+  "block.mechanical.castle_prison_grate": "Oubliette Grate",
+  "block.mechanical.castle_prison_tally": "Scratched Tally",
+  "block.mechanical.castle_prison_gallows": "Gallows",
+  "block.mechanical.castle_prison_gallows_trap": "Gallows Trap",
+  "block.mechanical.castle_prison_pillory": "Gaol Pillory"
 }
