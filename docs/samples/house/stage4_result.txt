@@ -1,0 +1,5 @@
+stage 1: 37 blocks
+stage 2: 28 blocks
+stage 3: 161 blocks
+stage 4: 2107 blocks, 0 overlaps
+unlit torch at camp-local BlockPos{x=11, y=3, z=18}

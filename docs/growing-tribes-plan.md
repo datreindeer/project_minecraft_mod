@@ -142,3 +142,13 @@ Varje fas får också advancements, uppdaterad registry och ages-docs (stenålde
 - Hela planen, innan fas 1 börjar.
 - Bilder av provbyggen till steg 4 (fas 8).
 - Förslagen som fortfarande är märkta *(förslag)*: relationernas avstånd och startvärden, -30 för att slå ett barn, och 1 trader per 6 invånare.
+
+## Houses reworked (v0.397.0, StageFour.house, camp stage 4)
+
+Prototype of Stone Age houses that look hand-built, using only existing blocks (no new registry entries):
+- Same 9 x 7 plan, door and furnishing spots, but a low silhouette: walls are two courses (was three), the roof is stepped Reed Thatch stairs (the spruce house: Turf stairs patched with thatch) that comes down to an eave of slabs one block outside the wall, ragged (gaps, odd stairs, hash-varied). Ridge is a thatch block with a Turf Slab cap.
+- Walls are lashed-pole: upright log posts every few blocks, between them Wattle and Daub with Packed Mud patches (hash-mixed; Framed Wattle and Daub was tried and reads as half-timbered windows, so not used), on a footing of field stone laid unevenly (stone in about 3 of 5 base blocks, a few at the second course).
+- Gables: ridge pole end sticks out under the overhang with a thin fence-pole cross over it (full-log cross poles and rafter ends were tried and look like chunky ears). No jetties, dormers, chimney, glass, planks or door.
+- Doorway: a low gap between two posts under a lintel pole (no door; a hide flap block is not built yet).
+- Smoke hole: the ridge is open over the hearth, Soot (stage 3) on the roof underside round it, hearth ringed with field stone in the floor.
+Open: a hide flap for the doorway, the village longhouse and round hut (TribeVillageStructure) still use the old look.

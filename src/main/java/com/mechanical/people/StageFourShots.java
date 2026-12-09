@@ -51,6 +51,8 @@ public final class StageFourShots {
     private static final List<String> result = new ArrayList<>();
     private static BlockPos c;
     private static volatile boolean built;
+    /** Line 2 of the flag file is "house": only the house shots. */
+    private static boolean houseOnlyFlag;
     /** The burnt-out wall torch's close-up: eye and target, camp-local. */
     private static double[] unlit;
     /** The shots: name, time of day, eye (camp-local x, y above the camp floor, z), target (same). */
@@ -66,7 +68,9 @@ public final class StageFourShots {
                     stage = -2;
                     return;
                 }
-                out = new File(Files.readAllLines(flag.toPath()).get(0).trim());
+                var flagLines = Files.readAllLines(flag.toPath());
+                out = new File(flagLines.get(0).trim());
+                houseOnlyFlag = flagLines.size() > 1 && flagLines.get(1).trim().equals("house");
                 out.mkdirs();
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
                 if (dir.exists()) try (var walk = Files.walk(dir.toPath())) {
@@ -304,28 +308,31 @@ public final class StageFourShots {
 
     private static void shots() {
         int day = 3000, dusk = 12700;
+        boolean houseOnly = houseOnlyFlag;
         double R = StageFour.WALL_R;
-        shot("overview", day, 36, 31, 31, -2, 0, -1);
-        shot("overview_back", day, -34, 27, -31, 1, 0, 1);
-        shot("wall_gate", day, R + 14, 1.7, 12, R, 3, 0);
-        shot("gate_close", day, R + 9, 1.8, -4.5, R, 4, 0);
-        shot("wall_slope", day, -33, 2.4, -8, -16, 5.0, -16);
-        shot("fire_pit", day, 5.0, 3.6, -2.5, 0.5, 0.3, 0.8);
+        if (!houseOnly) shot("overview", day, 36, 31, 31, -2, 0, -1);
+        if (!houseOnly) shot("overview_back", day, -34, 27, -31, 1, 0, 1);
+        if (!houseOnly) shot("wall_gate", day, R + 14, 1.7, 12, R, 3, 0);
+        if (!houseOnly) shot("gate_close", day, R + 9, 1.8, -4.5, R, 4, 0);
+        if (!houseOnly) shot("wall_slope", day, -33, 2.4, -8, -16, 5.0, -16);
+        if (!houseOnly) shot("fire_pit", day, 5.0, 3.6, -2.5, 0.5, 0.3, 0.8);
         shot("house", day, 11.5, 2.6, 11.5, 4, 2, 16);
         shot("house_inside", day, 3.4, 1.6, 15.0, -2.5, 0.5, 17.6);
+        shot("house_side", day, -1, 2.6, 6.5, 1, 2.6, 16);
+        shot("house_door", day, 8.6, 1.7, 17.2, 4, 1.2, 16);
         shot("house_b", day, 11.5, 2.6, -10.5, 4, 2, -16);
         shot("gable_door_end", day, 12, 2.4, 16.5, 4, 4.5, 16.5);
-        shot("gable_back_end", day, -11, 2.4, 17.5, -4, 4.5, 16.5);
-        shot("gable_inside", day, -1.5, 1.6, 16.5, 4, 4.8, 16.5);
-        shot("storehouse_gable", day, -16, 2.4, 8, -16, 6, 2);
-        shot("storehouse", day, -11.0, 2.8, 7.5, -16, 3, -0.5);
-        shot("hide_works", day, -7.0, 2.0, 14.0, -11.5, 1.0, 10.5);
-        shot("knapping", day, -6.5, 2.0, -14.0, -11.5, 1.5, -10.5);
-        shot("dusk_gate", dusk, R + 12, 1.7, 6, R, 3, 0);
-        if (unlit != null) {
-            shot("unlit_torch", day, unlit[0], 3.0, unlit[2], unlit[3], unlit[4], unlit[5]);
+        if (!houseOnly) shot("gable_back_end", day, -11, 2.4, 17.5, -4, 4.5, 16.5);
+        if (!houseOnly) shot("gable_inside", day, -1.5, 1.6, 16.5, 4, 4.8, 16.5);
+        if (!houseOnly) shot("storehouse_gable", day, -16, 2.4, 8, -16, 6, 2);
+        if (!houseOnly) shot("storehouse", day, -11.0, 2.8, 7.5, -16, 3, -0.5);
+        if (!houseOnly) shot("hide_works", day, -7.0, 2.0, 14.0, -11.5, 1.0, 10.5);
+        if (!houseOnly) shot("knapping", day, -6.5, 2.0, -14.0, -11.5, 1.5, -10.5);
+        if (!houseOnly) shot("dusk_gate", dusk, R + 12, 1.7, 6, R, 3, 0);
+        if (unlit != null && !houseOnly) {
+            if (!houseOnly) shot("unlit_torch", day, unlit[0], 3.0, unlit[2], unlit[3], unlit[4], unlit[5]);
         }
-        shot("dusk_wall_inside", dusk, 17, 1.7, -2, 15, 3, 15);
+        if (!houseOnly) shot("dusk_wall_inside", dusk, 17, 1.7, -2, 15, 3, 15);
     }
 
     private static void take(Minecraft mc, String name) {
