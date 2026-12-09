@@ -154,6 +154,7 @@
     "mechanical:library_dressed_slab",
     "mechanical:library_slate_slab",
     "mechanical:library_copper_slab",
-    "mechanical:library_planks_slab"
+    "mechanical:library_planks_slab",
+    "mechanical:square_dressed_slab"
   ]
 }

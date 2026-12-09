@@ -1,0 +1,696 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "linen": "mechanical:block/castle/linen",
+  "square_cloth_madder": "mechanical:block/castle/square_cloth_madder",
+  "square_cloth_moss": "mechanical:block/castle/square_cloth_moss",
+  "square_cloth_ochre": "mechanical:block/castle/square_cloth_ochre",
+  "street_oak_h": "mechanical:block/castle/street_oak_h",
+  "street_oak_v": "mechanical:block/castle/street_oak_v",
+  "particle": "mechanical:block/castle/linen"
+ },
+ "elements": [
+  {
+   "from": [
+    0.5,
+    11.0,
+    2.0
+   ],
+   "to": [
+    16.0,
+    12.2,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_oak_h",
+     "uv": [
+      0.5,
+      2,
+      16.0,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#street_oak_h",
+     "uv": [
+      0.5,
+      2,
+      16.0,
+      14
+     ]
+    },
+    "north": {
+     "texture": "#street_oak_h",
+     "uv": [
+      0.5,
+      3.8,
+      16.0,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#street_oak_h",
+     "uv": [
+      0.5,
+      3.8,
+      16.0,
+      5
+     ]
+    },
+    "west": {
+     "texture": "#street_oak_h",
+     "uv": [
+      2,
+      3.8,
+      14,
+      5
+     ]
+    },
+    "east": {
+     "texture": "#street_oak_h",
+     "uv": [
+      2,
+      3.8,
+      14,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.5,
+    4.5,
+    1.8
+   ],
+   "to": [
+    16.0,
+    12.3,
+    2.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#linen",
+     "uv": [
+      0.5,
+      3.7,
+      16.0,
+      11.5
+     ]
+    },
+    "south": {
+     "texture": "#linen",
+     "uv": [
+      0.5,
+      3.7,
+      16.0,
+      11.5
+     ]
+    },
+    "west": {
+     "texture": "#linen",
+     "uv": [
+      1.8,
+      3.7,
+      2.0,
+      11.5
+     ]
+    },
+    "east": {
+     "texture": "#linen",
+     "uv": [
+      1.8,
+      3.7,
+      2.0,
+      11.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.2,
+    0.0,
+    3.4
+   ],
+   "to": [
+    2.4,
+    11.0,
+    4.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_oak_v",
+     "uv": [
+      1.2,
+      3.4,
+      2.4,
+      4.6
+     ]
+    },
+    "up": {
+     "texture": "#street_oak_v",
+     "uv": [
+      1.2,
+      3.4,
+      2.4,
+      4.6
+     ]
+    },
+    "north": {
+     "texture": "#street_oak_v",
+     "uv": [
+      1.2,
+      5,
+      2.4,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#street_oak_v",
+     "uv": [
+      1.2,
+      5,
+      2.4,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#street_oak_v",
+     "uv": [
+      3.4,
+      5,
+      4.6,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#street_oak_v",
+     "uv": [
+      3.4,
+      5,
+      4.6,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     1.2,
+     11.0,
+     4.0
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    1.2,
+    0.0,
+    11.4
+   ],
+   "to": [
+    2.4,
+    11.0,
+    12.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_oak_v",
+     "uv": [
+      1.2,
+      11.4,
+      2.4,
+      12.6
+     ]
+    },
+    "up": {
+     "texture": "#street_oak_v",
+     "uv": [
+      1.2,
+      11.4,
+      2.4,
+      12.6
+     ]
+    },
+    "north": {
+     "texture": "#street_oak_v",
+     "uv": [
+      1.2,
+      5,
+      2.4,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#street_oak_v",
+     "uv": [
+      1.2,
+      5,
+      2.4,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#street_oak_v",
+     "uv": [
+      11.4,
+      5,
+      12.6,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#street_oak_v",
+     "uv": [
+      11.4,
+      5,
+      12.6,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     1.2,
+     11.0,
+     12.0
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    1.2,
+    5.0,
+    4.0
+   ],
+   "to": [
+    2.4,
+    6.0,
+    12.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_oak_h",
+     "uv": [
+      1.2,
+      4,
+      2.4,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#street_oak_h",
+     "uv": [
+      1.2,
+      4,
+      2.4,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#street_oak_h",
+     "uv": [
+      1.2,
+      10,
+      2.4,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#street_oak_h",
+     "uv": [
+      1.2,
+      10,
+      2.4,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#street_oak_h",
+     "uv": [
+      4,
+      10,
+      12,
+      11
+     ]
+    },
+    "east": {
+     "texture": "#street_oak_h",
+     "uv": [
+      4,
+      10,
+      12,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    12.2,
+    3.0
+   ],
+   "to": [
+    5.0,
+    15.2,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_cloth_madder",
+     "uv": [
+      2,
+      3,
+      5,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#square_cloth_madder",
+     "uv": [
+      2,
+      3,
+      5,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#square_cloth_madder",
+     "uv": [
+      2,
+      0.8,
+      5,
+      3.8
+     ]
+    },
+    "south": {
+     "texture": "#square_cloth_madder",
+     "uv": [
+      2,
+      0.8,
+      5,
+      3.8
+     ]
+    },
+    "west": {
+     "texture": "#square_cloth_madder",
+     "uv": [
+      3,
+      0.8,
+      13,
+      3.8
+     ]
+    },
+    "east": {
+     "texture": "#square_cloth_madder",
+     "uv": [
+      3,
+      0.8,
+      13,
+      3.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.4,
+    12.2,
+    3.0
+   ],
+   "to": [
+    8.4,
+    15.2,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      5.4,
+      3,
+      8.4,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      5.4,
+      3,
+      8.4,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      5.4,
+      0.8,
+      8.4,
+      3.8
+     ]
+    },
+    "south": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      5.4,
+      0.8,
+      8.4,
+      3.8
+     ]
+    },
+    "west": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      3,
+      0.8,
+      13,
+      3.8
+     ]
+    },
+    "east": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      3,
+      0.8,
+      13,
+      3.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.7,
+    15.2,
+    3.4
+   ],
+   "to": [
+    6.7,
+    18.0,
+    12.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_cloth_moss",
+     "uv": [
+      3.7,
+      3.4,
+      6.7,
+      12.6
+     ]
+    },
+    "up": {
+     "texture": "#square_cloth_moss",
+     "uv": [
+      3.7,
+      3.4,
+      6.7,
+      12.6
+     ]
+    },
+    "north": {
+     "texture": "#square_cloth_moss",
+     "uv": [
+      3.7,
+      0.0,
+      6.7,
+      2.8
+     ]
+    },
+    "south": {
+     "texture": "#square_cloth_moss",
+     "uv": [
+      3.7,
+      0.0,
+      6.7,
+      2.8
+     ]
+    },
+    "west": {
+     "texture": "#square_cloth_moss",
+     "uv": [
+      3.4,
+      0.0,
+      12.6,
+      2.8
+     ]
+    },
+    "east": {
+     "texture": "#square_cloth_moss",
+     "uv": [
+      3.4,
+      0.0,
+      12.6,
+      2.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.0,
+    12.2,
+    4.0
+   ],
+   "to": [
+    14.4,
+    13.2,
+    12.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#linen",
+     "uv": [
+      10,
+      4,
+      14.4,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#linen",
+     "uv": [
+      10,
+      4,
+      14.4,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#linen",
+     "uv": [
+      10,
+      2.8,
+      14.4,
+      3.8
+     ]
+    },
+    "south": {
+     "texture": "#linen",
+     "uv": [
+      10,
+      2.8,
+      14.4,
+      3.8
+     ]
+    },
+    "west": {
+     "texture": "#linen",
+     "uv": [
+      4,
+      2.8,
+      12,
+      3.8
+     ]
+    },
+    "east": {
+     "texture": "#linen",
+     "uv": [
+      4,
+      2.8,
+      12,
+      3.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.3,
+    13.2,
+    4.3
+   ],
+   "to": [
+    14.1,
+    14.2,
+    11.7
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      10.3,
+      4.3,
+      14.1,
+      11.7
+     ]
+    },
+    "up": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      10.3,
+      4.3,
+      14.1,
+      11.7
+     ]
+    },
+    "north": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      10.3,
+      1.8,
+      14.1,
+      2.8
+     ]
+    },
+    "south": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      10.3,
+      1.8,
+      14.1,
+      2.8
+     ]
+    },
+    "west": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      4.3,
+      1.8,
+      11.7,
+      2.8
+     ]
+    },
+    "east": {
+     "texture": "#square_cloth_ochre",
+     "uv": [
+      4.3,
+      1.8,
+      11.7,
+      2.8
+     ]
+    }
+   }
+  }
+ ]
+}

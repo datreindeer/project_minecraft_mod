@@ -1162,3 +1162,40 @@ en `CapitalWorker` i allt utom utseende och repliker, oskadlig platshållare, h�
   replikerna. `--preview <dir>` ger bilder.
 - **Rekvisita** (diskar, ställ, tält, gryta, sarkofag, fälla) är delar av personens modell utan kollision, och sjunker undan när den går.
 - **Test:** `capital_citizens_people` (`CapitalCitizenTest`).
+
+## Great Square: bygget (plan 2026-12-09)
+
+Landmärke 5, stadens stora torg, mitt på planens (−58, 132), nivå +6. Planens torgyta är en avrundad oval på 13 927 rutor (x −132..17, z 76..189) där fyra huvudgator löper in: slottsvägen från norr vid (−88, 78), östra vägen vid (16, 121), södra vid (−62, 188) och västra vid (−131, 136). Torget bygger bara på planens torgrutor. Inga tomter har tagits från husen runt om, så `CapitalHouses`, `CapitalRelief`, `CapitalGround` och `CapitalGroves` är orörda. Stadens egen kantsten (de två yttersta rutorna mot husen) ligger kvar.
+
+**Mittpunkten** är en upphöjd rund terrass (radie 26, tre steg upp till +2) med låg balustrad, öppen i de fyra väderstrecken. På terrassen en ring av tolv lindar (radie 18) vars stammar går rakt ned i stenlagda trädgropar, bänkar och åtta lyktor parvis vid ingångarna. Mitt på står fontänen, skulpterad som en rotationskropp i egna modeller (skivor om 1/16 ruta, riktiga rundningar och inga trappstegskurvor), 1,75 gånger bredare och 1,6 gånger högre än första omgången: bassängkant, vattenspegel, trumma med lejonmasker i brons, stor och liten skål på balusterfötter och överst en **kolonn** (`castle_square_finial`, tre rutor): profilerad bas, kannelerat skaft som smalnar lite uppåt, kapitäl under en fyrkantig abakus och ett klot i ärgad brons med förgyllt band och en liten krona. Där södra vägen kommer in står två släta kvadersocklar med var sin **bronsurna** (`castle_square_urn`). Kolonn och urnor är runda i halvpixelskivor. Terrass och fontän genereras som en kvart som vrids runt: 59 fontänblock och 62 terrassblock, tabellerna i `CapitalSquareFountain`.
+
+**Stenläggningen** är lugn i ögonhöjd. Inga ringkonturer längre:
+- Egen sten `square_paving` i tre sorter: blek kalksten, mörk smågatsten och röd sandsten.
+- Under terrassen blek platta. Från varje gatumynning ett rakt blekt band med fransade kanter in till terrassen, med en röd sten här och där, och ett solfjädersfält (`Paving.FAN`) runt terrassfoten.
+- Marknadsfälten i kullersten, promenaden längs husen i kullersten med fransad kant, resten stadens flags med `CapitalGround.wear`.
+
+**Kanterna.** Fem arkader på de rakare sidorna i egen sten (`square_ashlar`, `square_dressed`, `square_dressed_slab`, `square_column`, `square_arch`, ljus kalksten): bakvägg i kvader som nu dras ända fram till husen (inga glipor), tre rutor bred gång, rundbågar på kolonner, bjälklag och pulpettak i skiffer. Framför arkaderna en allé (träd var sjätte ruta), stammarna rakt ned i små stenlagda gropar utan liggande rotstockar. I de rundade hörnen promenaden med träd, lyktor och bänkar.
+
+**Livet på torget:**
+- **Marknaden** fyller östra och västra halvan: 96 stånd i par längs riktiga gångar, fyra sorter under markiser i krapprött, ockra och mossgrönt, varor, lådor, tunnor, säckar och handkärror vid gångarnas ändar. Mellanstånden har en lykta i markisen (`castle_square_awning_lantern_*`, ljus 13).
+- **Marknadshallen** i östra halvan: tak på åtta ekstolpar (`castle_square_pavilion_post`, stenfot, stolpe och huvud med fyra strävor), bjälklag, trappat skiffertak, ett långt handelsbord med varor, två lyktor.
+- **Härolds-estraden** i nordväst, **brunnen** och **skampålen** i sydväst som förut.
+- Vid varje gatumynning (7 rutor in) två fanstänger som ramar in gatan med planteringskärl bredvid. Den tippade gatulivskärran vid rampen är borta.
+
+**Slottsvägens ramp.** Slottsvägen kommer ned från terrassen (nivå 14) på en ramp, 28 × 16 rutor, som ligger på torgets norra planrutor. De rutorna räknas som gata (`CapitalWays.WAYS`), inte torg. Norra arkaden börjar därför vid x −71, och hillebardiärerna står vid rampens fot.
+
+**Ljus.** Riktiga lyktor i linjer, ungefär hälften så många som förut: en ring om åtta vid terrassfoten, åtta på terrassen vid ingångarna, par längs gatubanden var elfte ruta, promenaden var sjuttonde, rampfoten, två i marknadshallen och lyktorna i markiserna. `street_wall_lantern` i arkaderna. Inga osynliga ljusblock.
+
+**Folk** (bara på post, `CapitalSquare.POSTS`, sista delen "square people"): 38 personer. En försäljare eller bagare bakom vart femte stånd och två i hallen, utroparen, vattenbärare, sopare, lykttändare, kärrkarl, två hillebardiärer vid rampens fot, sergeant och vakter, resande, en bard, en gatunge och en tiggare. Bara befintliga roller.
+
+**Kod:** `CapitalSquareShape` (fontän, arkader, estrad, brunn, skampåle), `CapitalSquareGrounds` (stenläggning, marknad, promenad), `CapitalSquare` (block, delar, poster), `scripts/castle_furniture_square.py` (möbler och fontän). Kopplat i `CapitalRing.steps()`, `CapitalStreetLife` (inget gatuliv på torget), `CapitalRebuild` (`/capital rebuild square`), `CapitalCastleFolk`, `CapitalShots` (läge `square`) och `CapitalTest`.
+
+### Läge (2026-12-09, tredje omgången, byggt, inte committat)
+
+Torget står: 13 delar (12 byggdelar och "square people"), ungefär 35 500 block, drygt 3 400 möbler och 38 personer på post. Andra omgången gav terrassen, den större fontänen, 96 stånd i två marknadshalvor, marknadshallen, allén, lugnare stenläggning, hälften så många lyktor i linjer, egen arkadsten och arkadväggar ända fram till husen. Tredje omgången: bronskungen är borttagen. Fontänen har en kannelerad kolonn med bronsklot och krona (`castle_square_finial`), södra vägen har bronsurnor på släta socklar (`castle_square_urn`), och träden har inte längre liggande rotstockar vid foten. Nya block sedan första omgången: 59 fontän- och 62 terrassblock, `castle_square_finial`, `castle_square_urn`, `castle_square_pavilion_post`, tre `castle_square_awning_lantern_*` och fem stenblock (`square_ashlar`, `square_dressed`, `square_dressed_slab`, `square_column`, `square_arch`). `capital*` och `heightmap*` går igenom.
+
+Kvar att putsa:
+- Arkadtaken och hallens tak använder fortfarande Library-skiffer och -bjälkar (`library_*`).
+- Terrassens översta steg visar tunna mörka skarvar mellan skivorna.
+- Inga fruktpyramider på marken, bara varor i stånden och i hallen.
+- Riktiga vagnar och folkets AI saknas: folket står bara på post.

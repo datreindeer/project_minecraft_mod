@@ -1,0 +1,353 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "gold": "mechanical:block/castle/gold",
+  "square_bronze": "mechanical:block/castle/square_bronze",
+  "square_stone": "mechanical:block/castle/square_stone",
+  "particle": "mechanical:block/castle/gold"
+ },
+ "elements": [
+  {
+   "from": [
+    3.6,
+    10.0,
+    5.5
+   ],
+   "to": [
+    12.4,
+    11.0,
+    10.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_stone",
+     "uv": [
+      3.6,
+      5.5,
+      12.4,
+      10.5
+     ]
+    },
+    "up": {
+     "texture": "#square_stone",
+     "uv": [
+      3.6,
+      5.5,
+      12.4,
+      10.5
+     ]
+    },
+    "north": {
+     "texture": "#square_stone",
+     "uv": [
+      3.6,
+      5,
+      12.4,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#square_stone",
+     "uv": [
+      3.6,
+      5,
+      12.4,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#square_stone",
+     "uv": [
+      5.5,
+      5,
+      10.5,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#square_stone",
+     "uv": [
+      5.5,
+      5,
+      10.5,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.6,
+    11.0,
+    5.5
+   ],
+   "to": [
+    11.4,
+    12.0,
+    10.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_stone",
+     "uv": [
+      4.6,
+      5.5,
+      11.4,
+      10.5
+     ]
+    },
+    "up": {
+     "texture": "#square_stone",
+     "uv": [
+      4.6,
+      5.5,
+      11.4,
+      10.5
+     ]
+    },
+    "north": {
+     "texture": "#square_stone",
+     "uv": [
+      4.6,
+      4,
+      11.4,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#square_stone",
+     "uv": [
+      4.6,
+      4,
+      11.4,
+      5
+     ]
+    },
+    "west": {
+     "texture": "#square_stone",
+     "uv": [
+      5.5,
+      4,
+      10.5,
+      5
+     ]
+    },
+    "east": {
+     "texture": "#square_stone",
+     "uv": [
+      5.5,
+      4,
+      10.5,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    12.0,
+    5.5
+   ],
+   "to": [
+    10.0,
+    12.8,
+    10.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_stone",
+     "uv": [
+      6,
+      5.5,
+      10,
+      10.5
+     ]
+    },
+    "up": {
+     "texture": "#square_stone",
+     "uv": [
+      6,
+      5.5,
+      10,
+      10.5
+     ]
+    },
+    "north": {
+     "texture": "#square_stone",
+     "uv": [
+      6,
+      3.2,
+      10,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#square_stone",
+     "uv": [
+      6,
+      3.2,
+      10,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#square_stone",
+     "uv": [
+      5.5,
+      3.2,
+      10.5,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#square_stone",
+     "uv": [
+      5.5,
+      3.2,
+      10.5,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.4,
+    6.800000000000001,
+    5.1
+   ],
+   "to": [
+    9.6,
+    10.0,
+    5.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#square_bronze",
+     "uv": [
+      6.4,
+      5.1,
+      9.6,
+      5.5
+     ]
+    },
+    "up": {
+     "texture": "#square_bronze",
+     "uv": [
+      6.4,
+      5.1,
+      9.6,
+      5.5
+     ]
+    },
+    "north": {
+     "texture": "#square_bronze",
+     "uv": [
+      6.4,
+      6.0,
+      9.6,
+      9.2
+     ]
+    },
+    "south": {
+     "texture": "#square_bronze",
+     "uv": [
+      6.4,
+      6.0,
+      9.6,
+      9.2
+     ]
+    },
+    "west": {
+     "texture": "#square_bronze",
+     "uv": [
+      5.1,
+      6.0,
+      5.5,
+      9.2
+     ]
+    },
+    "east": {
+     "texture": "#square_bronze",
+     "uv": [
+      5.1,
+      6.0,
+      5.5,
+      9.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.2,
+    7.600000000000001,
+    4.9
+   ],
+   "to": [
+    8.8,
+    9.2,
+    5.1
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      7.2,
+      4.9,
+      8.8,
+      5.1
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      7.2,
+      4.9,
+      8.8,
+      5.1
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      7.2,
+      6.8,
+      8.8,
+      8.4
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      7.2,
+      6.8,
+      8.8,
+      8.4
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      4.9,
+      6.8,
+      5.1,
+      8.4
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      4.9,
+      6.8,
+      5.1,
+      8.4
+     ]
+    }
+   }
+  }
+ ]
+}

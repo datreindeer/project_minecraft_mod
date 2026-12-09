@@ -193,7 +193,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") || only.contains("square") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -330,14 +330,14 @@ public final class CapitalShots {
                 }
                 return;
             }
-            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") || only.contains("square") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
-            if (ticks == wait && (only.contains("castle") || only.contains("library"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
+            if (ticks == wait && (only.contains("castle") || only.contains("library") || only.contains("square"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
                 mc.getSingleplayerServer().execute(() -> {
                     var lv = mc.getSingleplayerServer().overworld();
                     for (var e : lv.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(eye, eye).inflate(70, 60, 70),
-                            e -> e instanceof CapitalGuard || e instanceof CapitalCourt || e instanceof CapitalWorker || e instanceof CapitalCleric || e instanceof CapitalMage
+                            e -> e instanceof CapitalGuard || e instanceof CapitalCourt || e instanceof CapitalWorker || e instanceof CapitalTownsperson || e instanceof CapitalCleric || e instanceof CapitalMage
                                     || e instanceof com.mechanical.people.GuildMaster))
                         result.add("who " + v[0] + " " + e.getType().getDescriptionId() + " " + (e.getBlockX() - cx0) + " " + e.getBlockY() + " " + (e.getBlockZ() - cz0));
                 });
@@ -610,6 +610,43 @@ public final class CapitalShots {
                     {"night_temple_court", 397, G + 3.7, -316, 397, G + 7, -334}};
             for (Object[] v : w)
                 list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
+            return list;
+        }
+        if (only.contains("square")) { // the Great Square: from the air, in from each of its four roads, the fountain, the market, the arcades, its people and by night
+            int G = g.ground(-58, 120) - 1;
+            Object[][] w = {
+                    {"square_air", -58, G + 95, 225, -58, G, 128},
+                    {"square_air_down", -58, G + 70, 150, -58, G, 131},
+                    {"square_from_north", -82, G + 9, 80, -62, G + 2, 128},
+                    {"square_from_east", 14, G + 2.7, 121, -58, G + 3, 131},
+                    {"square_from_south", -62, G + 2.7, 186, -58, G + 3, 132},
+                    {"square_from_west", -129, G + 2.7, 136, -58, G + 3, 132},
+                    {"square_in_north", -74, G + 2.7, 96, -58, G + 5, 132},
+                    {"square_in_east", -4, G + 2.7, 125, -58, G + 5, 132},
+                    {"square_in_south", -61, G + 2.7, 168, -58, G + 5, 132},
+                    {"square_in_west", -111, G + 2.7, 135, -58, G + 5, 132},
+                    {"square_fountain", -42, G + 5.5, 148, -58, G + 8, 132},
+                    {"square_fountain_close", -51, G + 4.7, 120, -58, G + 6, 132},
+                    {"square_fountain_top", -58, G + 4.7, 156, -58, G + 15, 132},
+                    {"square_urns", -62, G + 2.9, 184, -60, G + 2.5, 174},
+                    {"square_terrace_steps", -28, G + 2.7, 141, -36, G + 2, 132},
+                    {"square_market", -36, G + 6, 146, -8, G + 1, 160},
+                    {"square_market_aisle", -33, G + 2.7, 152, 10, G + 2, 152},
+                    {"square_market_west", -80, G + 6, 146, -108, G + 1, 160},
+                    {"square_pavilion", -29, G + 3, 131, -16, G + 2.5, 139},
+                    {"square_arcade_north", -55, G + 2.7, 94, -62, G + 3, 80},
+                    {"square_arcade_walk", -68, G + 2.7, 82, -40, G + 2.5, 82},
+                    {"square_arcade_east", 2, G + 2.7, 124, 14, G + 4, 134},
+                    {"square_arcade_back", -2, G + 16, 150, 14, G + 5, 134},
+                    {"square_crier", -107, G + 3.2, 117, -116, G + 2.8, 114},
+                    {"square_well_pillory", -98, G + 2.7, 157, -109, G + 2, 148},
+                    {"square_halberdiers", -81, G + 2.7, 104, -81, G + 3, 90},
+                    {"night_square_fountain", -40, G + 6, 152, -58, G + 6, 132},
+                    {"night_square_market", -36, G + 4, 146, -8, G + 2, 158},
+                    {"night_square_air", -58, G + 70, 215, -58, G, 128}};
+            for (Object[] v : w)
+                if (only.size() == 1 || only.contains((String) v[0])) // "square,square_in_south,...": just those views
+                    list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
             return list;
         }
         if (only.contains("library")) { // the Library: its four sides, forecourt, court and garden, from the air, and through the reading hall, galleries, stairs, wings and cellar

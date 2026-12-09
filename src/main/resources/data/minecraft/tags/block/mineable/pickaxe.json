@@ -843,6 +843,12 @@
     "mechanical:library_finial",
     "mechanical:library_paving",
     "mechanical:library_armillary",
-    "mechanical:library_plinth"
+    "mechanical:library_plinth",
+    "mechanical:square_paving",
+    "mechanical:square_ashlar",
+    "mechanical:square_dressed",
+    "mechanical:square_dressed_slab",
+    "mechanical:square_column",
+    "mechanical:square_arch"
   ]
 }

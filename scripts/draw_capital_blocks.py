@@ -1975,6 +1975,9 @@ PARQUET = [(92, 60, 30), (110, 74, 38), (127, 88, 47), (143, 102, 57), (158, 116
 LIB_SLATE = [(34, 43, 41), (45, 56, 53), (57, 70, 66), (70, 85, 79), (84, 100, 93), (100, 116, 107), (118, 133, 123)]
 LIB_SLATE_WET = [(int(r * 0.82), int(g * 0.86), int(b * 0.88)) for r, g, b in LIB_SLATE]
 LIB_SLATE_MOSS = [(r + 4, g + 10, b + 1) for r, g, b in LIB_SLATE]
+SQ_PALE = [(150, 138, 112), (188, 176, 148), (204, 192, 164), (216, 205, 178), (226, 216, 192)]
+SQ_DARK = [(46, 42, 40), (66, 61, 58), (80, 74, 70), (94, 88, 83), (108, 101, 96)]
+SQ_RED = [(96, 52, 40), (132, 76, 58), (152, 90, 68), (168, 104, 80), (182, 120, 94)]
 LIB_COPPER = [(62, 38, 26), (86, 52, 33), (110, 68, 42), (133, 86, 54), (154, 106, 70), (174, 128, 90)]
 LIB_PATINA = [(58, 104, 88), (82, 132, 112)]
 LIB_LEAD = (112, 96, 72)
@@ -1983,6 +1986,23 @@ PALE_AMBER = [(222, 190, 112), (234, 206, 134), (244, 222, 160)]
 BRASS = [(92, 66, 22), (134, 100, 34), (176, 140, 54), (214, 182, 88), (240, 220, 140)]
 BOOKS = [[(96, 28, 24), (124, 38, 30), (150, 52, 40)], [(30, 54, 40), (42, 74, 54), (58, 96, 70)], [(84, 58, 30), (110, 78, 40), (136, 100, 54)], [(44, 40, 56), (60, 56, 76), (80, 76, 100)],
          [(120, 96, 52), (150, 124, 70), (178, 152, 92)], [(60, 30, 26), (80, 40, 34), (102, 54, 44)], [(170, 156, 124), (196, 182, 150), (216, 204, 174)], [(52, 44, 34), (70, 60, 46), (90, 78, 60)]]
+
+
+SQ_STONE = [(112, 106, 94), (138, 131, 117), (160, 153, 137), (178, 171, 155), (193, 187, 171), (206, 200, 185), (218, 213, 199), (229, 225, 212)]
+SQ_STONE_MORTAR = (124, 117, 103)
+
+
+def square_stone(fn):
+    """The Great Square's own arcade stone: the Library's cut of stone drawn in a pale grey limestone, cooler than its honey."""
+    def run():
+        global HONEY, HONEY_MORTAR
+        old = HONEY, HONEY_MORTAR
+        HONEY, HONEY_MORTAR = SQ_STONE, SQ_STONE_MORTAR
+        try:
+            return fn()
+        finally:
+            HONEY, HONEY_MORTAR = old
+    return run
 
 
 def library_ashlar():
@@ -2181,6 +2201,23 @@ def library_paving(kind):
     return img
 
 
+def square_paving(kind):
+    """16 x 16, the Great Square's inlay, calm: 0 a pale warm limestone flag, one to a block, a fine joint on two sides;
+    1 four dark setts; 2 a flag of red sandstone."""
+    rng = random.Random(461 + kind)
+    noise = smooth_noise(rng, 16, 16, 4)
+    pal = (SQ_PALE, SQ_DARK, SQ_RED)[kind]
+    img = blank(16, 16, pal[0])
+    n = 8 if kind == 1 else 16
+    for y in range(16):
+        for x in range(16):
+            if x % n == n - 1 or y % n == n - 1:
+                continue
+            stone = (x // n * 3 + y // n * 5) % 4 * 0.3 if kind == 1 else 0
+            put(img, x, y, tone(pal, 2.6 + stone + (noise(x, y) - 0.5) * 1.6 + (0.6 if y % n == 0 or x % n == 0 else 0)))
+    return img
+
+
 def library_gravel():
     """16 x 16: fine rolled gravel of the honey stone: small warm stones of many tones, duller than the flags."""
     rng = random.Random(418)
@@ -2374,6 +2411,8 @@ TEXTURES = {
     "library_column": library_column, **{f"library_paving_{k}": (lambda k: lambda: library_paving(k))(k) for k in range(3)}, "library_gravel": library_gravel,
     **{f"library_gravel_{k}": (lambda s, k: lambda: path_fringe(library_gravel, s, k))(444 + i, k) for i, k in enumerate(("edge", "corner", "inner"))},
     "library_beam": library_beam, "library_beam_end": lambda: library_beam(True), "library_planks": library_planks, "library_parquet": library_parquet, "library_panel": library_panel,
+    **{f"square_paving_{k}": (lambda k: lambda: square_paving(k))(k) for k in range(3)},
+    "square_ashlar": square_stone(library_ashlar), "square_dressed": square_stone(library_dressed), "square_column": square_stone(library_column),
     "library_balustrade": library_balustrade, **{f"library_shelf_{k}_{v}": (lambda k, v: lambda: library_shelf(k, v))(k, v) for k in range(4) for v in range(3)}, "library_brass": library_brass,
 }
 

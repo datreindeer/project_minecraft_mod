@@ -382,6 +382,14 @@ public final class CapitalBlocks {
     public static final DeferredBlock<KindBlock> LIBRARY_COLUMN = block("library_column", KindBlock::new, () -> learned().get().noOcclusion());
     public static final DeferredBlock<Block> LIBRARY_FINIAL = block("library_finial", Block::new, () -> learned().get().noOcclusion());
     /** The floors: {@link KindBlock#KIND} 0 honey flags, 1 the same worn by feet, 2 a dark inset; oak parquet in herringbone; and the garden's fine gravel ({@link PathBlock}). */
+    /** The Great Square's inlay (docs/capital-plan.md, "Great Square: bygget"): kind 0 pale limestone bands, 1 dark setts, 2 red sandstone. */
+    public static final DeferredBlock<KindBlock> SQUARE_PAVING = block("square_paving", KindBlock::new, stone());
+    // the Great Square's arcade stone, cut as the Library's in a pale grey limestone
+    public static final DeferredBlock<AshlarBlock> SQUARE_ASHLAR = block("square_ashlar", AshlarBlock::new, stone());
+    public static final DeferredBlock<Block> SQUARE_DRESSED = block("square_dressed", Block::new, stone());
+    public static final DeferredBlock<SlabBlock> SQUARE_DRESSED_SLAB = block("square_dressed_slab", SlabBlock::new, stone());
+    public static final DeferredBlock<KindBlock> SQUARE_COLUMN = block("square_column", KindBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<RoundArchBlock> SQUARE_ARCH = block("square_arch", RoundArchBlock::new, () -> stone().get().noOcclusion());
     public static final DeferredBlock<KindBlock> LIBRARY_PAVING = block("library_paving", KindBlock::new, learned());
     public static final DeferredBlock<Block> LIBRARY_PARQUET = block("library_parquet", Block::new, wood(MapColor.WOOD));
     public static final DeferredBlock<PathBlock> LIBRARY_GRAVEL = block("library_gravel", p -> new PathBlock(p, false),

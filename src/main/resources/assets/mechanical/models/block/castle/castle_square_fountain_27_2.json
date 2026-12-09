@@ -1,0 +1,63 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "square_fall": "mechanical:block/castle/square_fall",
+  "particle": "mechanical:block/castle/square_fall"
+ },
+ "elements": [
+  {
+   "from": [
+    9.0,
+    0.0,
+    4.5
+   ],
+   "to": [
+    10.399999999999999,
+    16.0,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#square_fall",
+     "uv": [
+      0,
+      0,
+      7.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#square_fall",
+     "uv": [
+      0,
+      0,
+      7.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#square_fall",
+     "uv": [
+      0,
+      0,
+      7.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#square_fall",
+     "uv": [
+      0,
+      0,
+      7.0,
+      16
+     ]
+    }
+   },
+   "shade": false,
+   "light_emission": 15
+  }
+ ]
+}

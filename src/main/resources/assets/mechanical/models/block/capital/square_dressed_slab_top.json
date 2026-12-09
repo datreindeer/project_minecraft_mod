@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mechanical:block/capital/square_dressed",
+    "side": "mechanical:block/capital/square_dressed",
+    "top": "mechanical:block/capital/square_dressed"
+  }
+}

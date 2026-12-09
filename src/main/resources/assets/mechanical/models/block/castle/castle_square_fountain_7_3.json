@@ -1,0 +1,156 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "square_bronze": "mechanical:block/castle/square_bronze",
+  "square_fall": "mechanical:block/castle/square_fall",
+  "square_water": "mechanical:block/castle/square_water",
+  "particle": "mechanical:block/castle/square_bronze"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    1.3440000000000012,
+    0.0
+   ],
+   "to": [
+    16.0,
+    1.6000000000000014,
+    16.0
+   ],
+   "faces": {
+    "up": {
+     "texture": "#square_water",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -0.6000000000000085,
+    6.400000000000002,
+    4.5
+   ],
+   "to": [
+    4.719999999999999,
+    9.600000000000001,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "texture": "#square_bronze",
+     "uv": [
+      10.68,
+      6.4,
+      16.0,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "#square_bronze",
+     "uv": [
+      10.68,
+      6.4,
+      16.0,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "#square_bronze",
+     "uv": [
+      4.5,
+      6.4,
+      11.5,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "#square_bronze",
+     "uv": [
+      4.5,
+      6.4,
+      11.5,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "#square_bronze",
+     "uv": [
+      10.68,
+      4.5,
+      16.0,
+      11.5
+     ]
+    },
+    "down": {
+     "texture": "#square_bronze",
+     "uv": [
+      10.68,
+      4.5,
+      16.0,
+      11.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.719999999999999,
+    1.6000000000000014,
+    6.25
+   ],
+   "to": [
+    6.3999999999999915,
+    8.0,
+    9.75
+   ],
+   "faces": {
+    "north": {
+     "texture": "#square_fall",
+     "uv": [
+      0,
+      0,
+      3.5,
+      6.399999999999999
+     ]
+    },
+    "south": {
+     "texture": "#square_fall",
+     "uv": [
+      0,
+      0,
+      3.5,
+      6.399999999999999
+     ]
+    },
+    "west": {
+     "texture": "#square_fall",
+     "uv": [
+      0,
+      0,
+      3.5,
+      6.399999999999999
+     ]
+    },
+    "east": {
+     "texture": "#square_fall",
+     "uv": [
+      0,
+      0,
+      3.5,
+      6.399999999999999
+     ]
+    }
+   },
+   "shade": false,
+   "light_emission": 15
+  }
+ ]
+}

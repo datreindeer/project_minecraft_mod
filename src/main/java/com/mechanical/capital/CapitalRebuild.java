@@ -65,6 +65,7 @@ final class CapitalRebuild {
         districts.add("cathedral");
         districts.add("temple");
         districts.add("library");
+        districts.add("square");
         event.getDispatcher().register(Commands.literal("capital").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("rebuild").executes(ctx -> start(ctx.getSource(), null))
                         .then(Commands.argument("district", StringArgumentType.word()).suggests((ctx, b) -> SharedSuggestionProvider.suggest(districts, b))
@@ -77,7 +78,7 @@ final class CapitalRebuild {
             source.sendFailure(Component.literal("The Capital is already being rebuilt: chunk " + running.next + " of " + running.chunks.length));
             return 0;
         }
-        boolean melee = "melee".equals(district) || "cathedral".equals(district) || "temple".equals(district) || "library".equals(district); // not districts of the plan: the Melee Guild's or the Cathedral's own chunks alone
+        boolean melee = "melee".equals(district) || "cathedral".equals(district) || "temple".equals(district) || "library".equals(district) || "square".equals(district); // not districts of the plan: the Melee Guild's or the Cathedral's own chunks alone
         int d = district == null ? -1 : CapitalPlan.PLAN.districts.indexOf(district);
         if (district != null && d < 1 && !melee) {
             source.sendFailure(Component.literal("No such district: " + district));
@@ -90,12 +91,12 @@ final class CapitalRebuild {
             return 0;
         }
         // the castle and the Magic Guild stick out past their district on the plan: their own chunks too, or they stand cut off
-        List<CapitalCastle.Part> parts = "castle".equals(district) ? CapitalCastle.parts() : "magic".equals(district) ? CapitalMageGuild.parts() : "cathedral".equals(district) ? CapitalCathedral.parts() : "temple".equals(district) ? CapitalTemple.parts() : "library".equals(district) ? CapitalLibrary.parts() : melee ? CapitalMeleeGuild.parts() : List.of();
+        List<CapitalCastle.Part> parts = "castle".equals(district) ? CapitalCastle.parts() : "magic".equals(district) ? CapitalMageGuild.parts() : "cathedral".equals(district) ? CapitalCathedral.parts() : "temple".equals(district) ? CapitalTemple.parts() : "library".equals(district) ? CapitalLibrary.parts() : "square".equals(district) ? CapitalSquare.parts() : melee ? CapitalMeleeGuild.parts() : List.of();
         LongOpenHashSet own = new LongOpenHashSet();
         parts.forEach(p -> own.addAll(ring.chunks(p.x0(), p.z0(), p.x1(), p.z1())));
         long[] chunks = ring.chunks().longStream().filter(c -> district == null || own.contains(c) || d > 0 && has(ring.centre(), ChunkPos.unpack(c), d)).sorted().toArray();
         job = new Job(level, ring, chunks, source);
-        source.sendSuccess(() -> Component.literal("Rebuilding the Capital" + (district == null ? "" : "cathedral".equals(district) ? "'s Cathedral" : "temple".equals(district) ? "'s Temple" : "library".equals(district) ? "'s Library" : melee ? "'s Melee Guild" : "'s " + district + " district") + ": " + chunks.length + " chunks"), true);
+        source.sendSuccess(() -> Component.literal("Rebuilding the Capital" + (district == null ? "" : "cathedral".equals(district) ? "'s Cathedral" : "temple".equals(district) ? "'s Temple" : "library".equals(district) ? "'s Library" : "square".equals(district) ? "'s Great Square" : melee ? "'s Melee Guild" : "'s " + district + " district") + ": " + chunks.length + " chunks"), true);
         return chunks.length;
     }
 

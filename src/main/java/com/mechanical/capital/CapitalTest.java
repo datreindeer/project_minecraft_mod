@@ -608,6 +608,124 @@ public final class CapitalTest {
             for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
                 check(h, !CapitalLibrary.plot(q[0], q[1]) && !CapitalLibrary.skirt(q[0], q[1]), "no house on the Library's ground or against its walls: " + house.x0() + " " + house.z0());
 
+        // the Great Square: its pieces each inside their own box; the way on foot from each of its four roads to the others, round the fountain, onto the
+        // dais, to the well, through every arcade and behind every booth; every piece of furniture as set and held; lit by its own lamps; its people
+        java.util.Map<BlockPos, BlockState> square = new java.util.HashMap<>();
+        java.util.List<String> qparts = new java.util.ArrayList<>(), qlost = new java.util.ArrayList<>();
+        CapitalSink squareSink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) qlost.add(qparts.getLast() + " " + x + " " + y + " " + z);
+                square.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalSquare.parts()) {
+            qparts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(squareSink, BlockPos.ZERO, 0), 64));
+        }
+        int qg = 64 + CapitalSquare.LEVEL;
+        java.util.List<CapitalSquareShape.Spot> qspots = CapitalSquare.spots();
+        com.mechanical.Mechanical.LOGGER.info("The Great Square: {} parts, {} blocks, {} pieces of furniture, {} people", qparts.size(), square.size(), qspots.size(), CapitalSquare.POSTS.size());
+        check(h, qparts.size() == CapitalSquare.pieces().size() + 1 && qparts.subList(0, qparts.size() - 1).equals(CapitalSquare.pieces().stream().map(CapitalSquareShape.Piece::name).toList()) && qparts.contains("square fountain") && qparts.contains("square terrace")
+                && qparts.getLast().equals("square people"), "the Great Square's parts: " + qparts);
+        check(h, qlost.isEmpty(), "the Great Square's parts should build inside their boxes: " + qlost.size() + ", first " + (qlost.isEmpty() ? "" : qlost.getFirst()));
+        java.util.List<String> qoff = square.entrySet().stream().filter(e -> !CapitalSquare.plot(e.getKey().getX(), e.getKey().getZ()) && !e.getValue().is(net.minecraft.tags.BlockTags.LEAVES))
+                .map(e -> e.getKey().toShortString() + " " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getValue().getBlock()).getPath()).sorted().toList();
+        check(h, square.size() > 15_000 && qoff.isEmpty(), "the Great Square should be built on its own ground only (but for its trees' crowns): " + square.size() + ", off " + qoff.size() + " " + qoff.subList(0, Math.min(12, qoff.size())));
+        java.util.function.Predicate<BlockPos> qopen = q -> {
+            BlockState at = square.get(q);
+            return at == null ? q.getY() > qg : at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> qstand = q -> !qopen.test(q.below()) && qopen.test(q) && qopen.test(q.above());
+        java.util.Set<BlockPos> qtrod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> qwalk = new java.util.ArrayDeque<>();
+        java.util.List<BlockPos> qwant = new java.util.ArrayList<>();
+        for (int[] m : CapitalSquareGrounds.MOUTHS) qwant.add(new BlockPos(m[0] + Integer.signum(CapitalSquareShape.CX - m[0]) * 3, qg + 1, m[1] + Integer.signum(CapitalSquareShape.CZ - m[1]) * 3));
+        qwant.add(new BlockPos(CapitalSquareShape.CX + 20, qg + 3, CapitalSquareShape.CZ)); // up the terrace's steps, by its east way and its north
+        qwant.add(new BlockPos(CapitalSquareShape.CX, qg + 3, CapitalSquareShape.CZ - 20));
+        qwant.add(new BlockPos(CapitalSquareShape.DAIS[0], qg + 2, CapitalSquareShape.DAIS[1]));
+        qwant.add(new BlockPos(CapitalSquareShape.WELL[0] + 1, qg + 1, CapitalSquareShape.WELL[1]));
+        Direction[] qface = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        for (int[] a : CapitalSquareShape.ARCADES) // under each arcade's roof
+            qwant.add(new BlockPos(a[0] + a[3] * 4, qg + 1, a[1] + (1 - a[3]) * 4).relative(qface[a[4]], 2));
+        for (int[] b : CapitalSquareGrounds.booths(CapitalSquare.LAND)) qwant.add(new BlockPos(b[0] + 1, qg + 1, b[1] + (b[2] == 0 ? 1 : -1)));
+        qtrod.add(qwant.getFirst());
+        qwalk.add(qwant.getFirst());
+        while (!qwalk.isEmpty()) {
+            BlockPos q = qwalk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalSquare.plot(n.getX(), n.getZ()) && qstand.test(n) && qtrod.add(n)) qwalk.add(n);
+                }
+        }
+        for (BlockPos q : qwant) check(h, qtrod.contains(q), "the Great Square at " + q.toShortString() + " should be reached on foot from the castle road: " + square.get(q) + " over " + square.get(q.below()));
+        java.util.List<String> qbad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> qused = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> qthere = q -> square.get(q) == null ? q.getY() <= qg : !square.get(q).isAir();
+        for (CapitalSquareShape.Spot sp : qspots) {
+            BlockPos q = new BlockPos(sp.x(), qg + sp.y(), sp.z());
+            BlockState want = CapitalFurniture.of(sp.what(), qface[sp.facing()], sp.part());
+            qused.add(want.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalSquareShape.STANDS -> qthere.test(q.below());
+                case CapitalSquareShape.LEANS -> qthere.test(q.relative(qface[sp.facing()].getOpposite()));
+                default -> true;
+            };
+            if (square.get(q) != want || !held) qbad.add(sp.what() + " " + q.toShortString() + " " + square.get(q) + (held ? "" : " not held"));
+        }
+        check(h, qspots.size() > 1000 && qbad.isEmpty(), "the Great Square's furniture should stand as set, each piece held: " + qspots.size() + ", wrong " + qbad.size() + " " + qbad.subList(0, Math.min(8, qbad.size())));
+        java.util.List<String> qunused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_square_") && !qused.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, qunused.isEmpty(), "every piece of the Great Square's furniture should be set somewhere: " + qused.size() + " kinds, unused " + qunused);
+        check(h, square.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT) || st.is(net.minecraft.world.level.block.Blocks.WATER)), "real lamps and a sculpted fountain: no unseen lights, no water blocks");
+        // light: what the lamps give, spreading one less a block; out of doors, so the measure is that hardly any walked cell is left black
+        java.util.Map<BlockPos, Integer> qlight = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> qglow = new java.util.ArrayDeque<>();
+        int qlamps = 0;
+        for (java.util.Map.Entry<BlockPos, BlockState> e : square.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                qlight.put(e.getKey(), e.getValue().getLightEmission());
+                qglow.add(e.getKey());
+                qlamps++;
+            }
+        while (!qglow.isEmpty()) {
+            BlockPos q = qglow.poll();
+            int v = qlight.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                BlockState at = square.get(n);
+                if (n.getY() > qg + 14 || (at == null ? n.getY() <= qg : at.isSolidRender()) || qlight.getOrDefault(n, 0) >= v) continue;
+                qlight.put(n, v);
+                qglow.add(n);
+            }
+        }
+        long qdark = qtrod.stream().filter(q -> qlight.getOrDefault(q, 0) < 2).count();
+        check(h, qtrod.size() > 11_000 && qlamps > 150 && qdark * 25 < qtrod.size(), "the Great Square by night should be lit by its lamps (under 4% of its walked ground at light 0 or 1): " + qtrod.size() + " cells, " + qlamps + " lamp blocks, dark " + qdark);
+        // its people: each a post of their own on walked ground (the sellers behind their tables), none black dark
+        java.util.Set<BlockPos> qposts = new java.util.HashSet<>();
+        java.util.List<String> qpbad = new java.util.ArrayList<>();
+        for (CapitalSquare.Post post : CapitalSquare.POSTS) {
+            BlockPos q = new BlockPos(post.x(), qg + post.y(), post.z());
+            if (!qposts.add(q) || !qtrod.contains(q) || qlight.getOrDefault(q, 0) < 4) qpbad.add(post.who() + " " + q.toShortString() + " light " + qlight.getOrDefault(q, 0) + (qtrod.contains(q) ? "" : " not reached"));
+        }
+        check(h, qpbad.isEmpty(), "the Great Square's people should each have a free, lit post: " + qpbad);
+        check(h, CapitalSquare.POSTS.size() >= 30 && CapitalSquare.POSTS.stream().filter(q -> q.kind() instanceof GuardKind).count() == 6, "the Great Square's people: " + CapitalSquare.POSTS.size());
+        java.util.List<String> qways = new java.util.ArrayList<>();
+        for (int x = CapitalSquareShape.X0; x <= CapitalSquareShape.X1; x++)
+            for (int z = CapitalSquareShape.Z0; z <= CapitalSquareShape.Z1; z++)
+                if (CapitalSquare.plot(x, z) && (CapitalPlan.PLAN.level(x, z) != CapitalSquare.LEVEL || CapitalWays.WAYS.at(x, z) != null)) qways.add(x + " " + z + " " + CapitalPlan.PLAN.level(x, z) + (CapitalWays.WAYS.at(x, z) != null ? "w" : ""));
+        check(h, qways.isEmpty(), "the Great Square's ground should be level and cross no ramp or stair: " + qways.size() + " " + qways);
+        check(h, CapitalSquare.plot(-58, 132) && CapitalSquare.plot(-100, 140) && !CapitalSquare.plot(-58, 60) && !CapitalSquare.plot(40, 132), "the Great Square's ground");
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalSquare.plot(q[0], q[1]), "no house on the Great Square: " + house.x0() + " " + house.z0());
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

@@ -125,6 +125,8 @@ NAMES = {
     "library_finial": "Library Finial", "library_paving": "Library Paving", "library_parquet": "Library Parquet", "library_gravel": "Library Gravel", "library_beam": "Library Beam",
     "library_planks": "Library Boards", "library_planks_slab": "Library Board Slab", "library_planks_stairs": "Library Board Stairs", "library_panel": "Library Panelling",
     "library_bracket": "Library Bracket", "library_balustrade": "Library Balustrade", "library_shelf": "Library Bookcase", "library_armillary": "Library Armillary Sphere",
+    "square_paving": "Great Square Paving", "square_ashlar": "Great Square Ashlar", "square_dressed": "Great Square Dressed Stone", "square_dressed_slab": "Great Square Dressed Stone Slab",
+    "square_column": "Great Square Column", "square_arch": "Great Square Arch Stone",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
     "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
 }
@@ -781,6 +783,33 @@ def round_curve(k, u):
     return max(0, min(1, y))
 
 
+def square_stone():
+    """The Great Square's arcade stone: ashlar, dressed stone and its slab, a column and arch stones, cut as the Library's."""
+    ashlar("square_ashlar", "square_dressed")
+    plain("square_dressed", "square_dressed", "square_dressed")
+    jar_path = next(p for p in (ROOT / "build/moddev/artifacts").glob("minecraft-patched-*.jar") if "sources" not in p.name)
+    with zipfile.ZipFile(jar_path) as jar:
+        copied(jar, "square_dressed_slab", "stone_brick_slab", "square_dressed", "square_dressed", "square_dressed")
+    st = "stone"
+    drum = lambda y0, y1: [element((3, y0, 5), (13, y1, 11), st), element((5, y0, 3), (11, y1, 13), st), element((4, y0, 4), (12, y1, 12), st)]
+    kind_models("square_column", {st: "square_column", "cut": "square_dressed"}, (
+        [element((0, 0, 0), (16, 3, 16), "cut"), element((1, 3, 1), (15, 5, 15), "cut"), element((2, 5, 2), (14, 6, 14), "cut")] + drum(6, 16),
+        drum(0, 16),
+        drum(0, 9) + [element((2, 9, 2), (14, 10, 14), "cut"), element((1, 10, 1), (15, 13, 15), "cut"), element((0, 13, 0), (16, 16, 16), "cut")]))
+    variants = {}
+    for k in range(6):
+        els = []
+        for i in range(16):
+            foot = round(round_curve(k, (2 * i + 1) / 32) * 64) / 4
+            if foot < 16:
+                els.append(element((0, foot, i), (16, 16, i + 1), st))
+        write(A / f"models/block/capital/square_arch_{k}.json", {"parent": "minecraft:block/block", "textures": {st: T + "square_dressed", "particle": T + "square_dressed"}, "elements": els})
+        for way, y in TURN_Y.items():
+            variants[f"facing={way},kind={k}"] = {"model": S + f"block/capital/square_arch_{k}", "y": y} if y else {"model": S + f"block/capital/square_arch_{k}"}
+    write(A / "blockstates/square_arch.json", {"variants": variants})
+    item("square_arch", "capital/square_arch_2")
+
+
 def library():
     ashlar("library_ashlar", "library_dressed")
     ashlar("library_brick", "library_brick")
@@ -1058,6 +1087,8 @@ if __name__ == "__main__":
     cathedral()
     temple()
     library()
+    kinds("square_paving", None)   # the Great Square's inlay: kind 0 pale limestone, 1 dark setts, 2 red sandstone
+    square_stone()
     pennant()
     banner()
     brazier()
