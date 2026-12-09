@@ -1,0 +1,309 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_brass": "mechanical:block/castle/bank_brass",
+  "bank_bronze": "mechanical:block/castle/bank_bronze",
+  "bank_portrait_1_1": "mechanical:block/castle/bank_portrait_1_1",
+  "walnut": "mechanical:block/castle/walnut",
+  "particle": "mechanical:block/castle/bank_brass"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    15.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      15,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      15,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      15,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      15,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.0,
+    14.6
+   ],
+   "to": [
+    16.0,
+    16.0,
+    15.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bank_portrait_1_1",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    14.4,
+    13.6
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      13.6,
+      16,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      13.6,
+      16,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      0.0,
+      16,
+      1.6
+     ]
+    },
+    "south": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      0.0,
+      16,
+      1.6
+     ]
+    },
+    "west": {
+     "texture": "#bank_brass",
+     "uv": [
+      13.6,
+      0.0,
+      16.0,
+      1.6
+     ]
+    },
+    "east": {
+     "texture": "#bank_brass",
+     "uv": [
+      13.6,
+      0.0,
+      16.0,
+      1.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    13.8,
+    14.2
+   ],
+   "to": [
+    16.0,
+    14.4,
+    14.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_bronze",
+     "uv": [
+      0,
+      14.2,
+      16,
+      14.6
+     ]
+    },
+    "up": {
+     "texture": "#bank_bronze",
+     "uv": [
+      0,
+      14.2,
+      16,
+      14.6
+     ]
+    },
+    "north": {
+     "texture": "#bank_bronze",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.2
+     ]
+    },
+    "south": {
+     "texture": "#bank_bronze",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.2
+     ]
+    },
+    "west": {
+     "texture": "#bank_bronze",
+     "uv": [
+      14.2,
+      1.6,
+      14.6,
+      2.2
+     ]
+    },
+    "east": {
+     "texture": "#bank_bronze",
+     "uv": [
+      14.2,
+      1.6,
+      14.6,
+      2.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    15.0,
+    13.2
+   ],
+   "to": [
+    10.0,
+    17.6,
+    15.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_brass",
+     "uv": [
+      6,
+      13.2,
+      10,
+      15.4
+     ]
+    },
+    "up": {
+     "texture": "#bank_brass",
+     "uv": [
+      6,
+      13.2,
+      10,
+      15.4
+     ]
+    },
+    "north": {
+     "texture": "#bank_brass",
+     "uv": [
+      6,
+      0.0,
+      10,
+      2.6
+     ]
+    },
+    "south": {
+     "texture": "#bank_brass",
+     "uv": [
+      6,
+      0.0,
+      10,
+      2.6
+     ]
+    },
+    "west": {
+     "texture": "#bank_brass",
+     "uv": [
+      13.2,
+      0.0,
+      15.4,
+      2.6
+     ]
+    },
+    "east": {
+     "texture": "#bank_brass",
+     "uv": [
+      13.2,
+      0.0,
+      15.4,
+      2.6
+     ]
+    }
+   }
+  }
+ ]
+}

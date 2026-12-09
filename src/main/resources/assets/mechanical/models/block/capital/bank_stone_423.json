@@ -1,0 +1,84 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "mechanical:block/capital/bank_stone",
+    "top": "mechanical:block/capital/bank_dressed",
+    "particle": "mechanical:block/capital/bank_stone"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "uv": [
+            8,
+            10,
+            10,
+            12
+          ],
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#side",
+          "uv": [
+            8,
+            10,
+            10,
+            12
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            10,
+            10,
+            12,
+            12
+          ],
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            6,
+            10,
+            8,
+            12
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#top",
+          "uv": [
+            8,
+            6,
+            10,
+            8
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#top",
+          "uv": [
+            8,
+            6,
+            10,
+            8
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

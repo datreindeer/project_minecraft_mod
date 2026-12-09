@@ -859,6 +859,21 @@
     "mechanical:market_arch",
     "mechanical:market_rake",
     "mechanical:market_finial",
-    "mechanical:market_plaster"
+    "mechanical:market_plaster",
+    "mechanical:bank_rustic",
+    "mechanical:bank_stone",
+    "mechanical:bank_dressed",
+    "mechanical:bank_dressed_slab",
+    "mechanical:bank_dressed_stairs",
+    "mechanical:bank_cornice",
+    "mechanical:bank_column",
+    "mechanical:bank_arch",
+    "mechanical:bank_rake",
+    "mechanical:bank_lead",
+    "mechanical:bank_lead_slab",
+    "mechanical:bank_lead_slope",
+    "mechanical:bank_marble",
+    "mechanical:bank_grille",
+    "mechanical:bank_paving"
   ]
 }

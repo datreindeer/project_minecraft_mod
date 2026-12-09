@@ -970,6 +970,127 @@ public final class CapitalTest {
             for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
                 check(h, !CapitalCrafts.plot(q[0], q[1]) && !CapitalCrafts.skirt(q[0], q[1]), "no house on the Craft Streets' ground or against it: " + house.x0() + " " + house.z0());
 
+        // the Bank: pieces inside their boxes; every room from the street to the vault reached on foot; every piece of furniture as set and held, every
+        // castle_bank_* used; light 7 or more on every floor of the house, the vault's too; its people at their posts, each once
+        java.util.Map<BlockPos, BlockState> bank = new java.util.HashMap<>();
+        java.util.List<String> bparts = new java.util.ArrayList<>(), blost = new java.util.ArrayList<>();
+        CapitalSink bankSink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) blost.add(bparts.getLast() + " " + x + " " + y + " " + z);
+                bank.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalBank.parts()) {
+            bparts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(bankSink, BlockPos.ZERO, 0), 64));
+        }
+        int bg = 64 + CapitalBank.LEVEL;
+        java.util.List<CapitalBankShape.Spot> bspots = CapitalBank.spots();
+        com.mechanical.Mechanical.LOGGER.info("The Bank: {} parts, {} blocks, {} pieces of furniture, {} people", bparts.size(), bank.size(), bspots.size(), CapitalBank.POSTS.size());
+        check(h, bparts.subList(0, bparts.size() - 1).equals(CapitalBank.pieces().stream().map(CapitalBankShape.Piece::name).toList()) && bparts.contains("bank vault") && bparts.contains("bank hall")
+                && bparts.getLast().equals("bank people"), "the Bank's parts: " + bparts);
+        check(h, blost.isEmpty(), "the Bank's parts should build inside their boxes: " + blost.size() + ", first " + (blost.isEmpty() ? "" : blost.getFirst()));
+        java.util.List<String> boff = bank.keySet().stream().filter(q -> !CapitalBank.plot(q.getX(), q.getZ())).map(BlockPos::toShortString).sorted().toList();
+        check(h, bank.size() > 12_000 && boff.isEmpty(), "the Bank should be built on its own ground only: " + bank.size() + ", off " + boff.size() + " " + boff.subList(0, Math.min(12, boff.size())));
+        java.util.function.Predicate<BlockPos> bopen = q -> {
+            BlockState at = bank.get(q);
+            return at == null ? q.getY() > bg : at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> bstand = q -> !bopen.test(q.below()) && bopen.test(q) && bopen.test(q.above());
+        java.util.Set<BlockPos> btrod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> bwalk = new java.util.ArrayDeque<>();
+        BlockPos bstreet = new BlockPos(CapitalBankGrounds.east(CapitalBankShape.ZC), bg + 1, CapitalBankShape.ZC);
+        btrod.add(bstreet);
+        bwalk.add(bstreet);
+        while (!bwalk.isEmpty()) {
+            BlockPos q = bwalk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalBank.plot(n.getX(), n.getZ()) && bstand.test(n) && btrod.add(n)) bwalk.add(n);
+                }
+        }
+        int fl = bg + CapitalBankShape.FL + 1, up = bg + CapitalBankShape.UP + 1, vf = bg + CapitalBankShape.VF + 1;
+        java.util.List<BlockPos> bwant = new java.util.ArrayList<>(java.util.List.of( // a cell in every room: the hall, the exchange, the guard room, the counting room, the guards' room, the stair hall,
+                new BlockPos(-139, fl, 62), new BlockPos(-139, fl, 50), new BlockPos(-133, fl, 50), new BlockPos(-140, fl, 73), new BlockPos(-150, fl, 50), new BlockPos(-151, fl, 60), // the receiving room;
+                new BlockPos(-151, fl, 74), new BlockPos(-138, up, 53), new BlockPos(-151, up, 50), new BlockPos(-150, up, 62), new BlockPos(-151, up, 73), new BlockPos(-145, up, 73), // the records room and its
+                new BlockPos(-138, up, 71), new BlockPos(-151, vf, 52), new BlockPos(-144, vf, 51), new BlockPos(-137, vf, 50), new BlockPos(-137, vf, 54), // annex, the boardroom, the director's rooms; the vault's
+                new BlockPos(CapitalBankShape.PX0, fl, CapitalBankShape.ZC), new BlockPos(-145, bg + 1, 80)));
+        java.util.List<BlockPos> bfloors = new java.util.ArrayList<>();
+        for (int x = CapitalBankShape.X0 + 1; x < CapitalBankShape.X1; x++)
+            for (int z = CapitalBankShape.Z0 + 1; z < CapitalBankShape.Z1; z++)
+                for (int y = vf; y < bg + CapitalBankShape.TOP; y++) {
+                    BlockPos q = new BlockPos(x, y, z);
+                    if (bstand.test(q) && !(bank.get(q.below()) != null && bank.get(q.below()).getBlock() instanceof CapitalFurniture.Piece)) bfloors.add(q);
+                }
+        bwant.addAll(bfloors);
+        java.util.List<String> bcut = bwant.stream().filter(q -> !btrod.contains(q)).map(BlockPos::toShortString).toList();
+        check(h, bfloors.size() > 800 && bcut.isEmpty(), "every room of the Bank, the vault too, should be reached on foot from the street: " + bfloors.size() + " floor cells, cut off " + bcut.size() + " " + bcut.subList(0, Math.min(8, bcut.size())));
+        java.util.List<String> bbad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> bused = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> bthere = q -> bank.get(q) == null ? q.getY() <= bg : !bank.get(q).isAir();
+        for (CapitalBankShape.Spot sp : bspots) {
+            BlockPos q = new BlockPos(sp.x(), bg + sp.y(), sp.z());
+            BlockState want = CapitalFurniture.of(sp.what(), qface[sp.facing()], sp.part());
+            bused.add(want.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalBankShape.STANDS -> bthere.test(q.below());
+                case CapitalBankShape.LEANS -> bthere.test(q.relative(qface[sp.facing()].getOpposite()));
+                case CapitalBankShape.HUNG -> bthere.test(q.above());
+                default -> true;
+            };
+            if (!CapitalBank.plot(sp.x(), sp.z()) || bank.get(q) != want || !held) bbad.add(sp.what() + " " + q.toShortString() + " " + bank.get(q) + (held ? "" : " not held"));
+        }
+        check(h, bspots.size() > 500 && bbad.isEmpty(), "the Bank's furniture should stand as set, each piece held: " + bspots.size() + ", wrong " + bbad.size() + " " + bbad.subList(0, Math.min(8, bbad.size())));
+        java.util.List<String> bunused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_bank_") && !bused.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, bunused.isEmpty() && bused.size() == CapitalBankShape.F_SET.length, "every piece of the Bank's furniture should be set somewhere: " + bused.size() + " kinds, unused " + bunused);
+        check(h, bank.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the Bank's real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> blight = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> bglow = new java.util.ArrayDeque<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : bank.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                blight.put(e.getKey(), e.getValue().getLightEmission());
+                bglow.add(e.getKey());
+            }
+        java.util.function.Predicate<BlockPos> bshut = q -> {
+            BlockState at = bank.get(q);
+            return at == null ? q.getY() <= bg : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!bglow.isEmpty()) {
+            BlockPos q = bglow.poll();
+            int v = blight.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (bshut.test(n) || blight.getOrDefault(n, 0) >= v) continue;
+                blight.put(n, v);
+                bglow.add(n);
+            }
+        }
+        java.util.List<String> bdark = bfloors.stream().filter(q -> blight.getOrDefault(q, 0) < 7).map(q -> q.toShortString() + " " + blight.getOrDefault(q, 0)).toList();
+        check(h, bdark.isEmpty() && bfloors.stream().anyMatch(q -> q.getY() == vf), "no dark floor in the Bank, the vault's included (light 7 or more): " + bfloors.size() + " cells, dark " + bdark.size() + " " + bdark.subList(0, Math.min(8, bdark.size())));
+        java.util.Set<BlockPos> bposts = new java.util.HashSet<>();
+        java.util.List<String> bpbad = new java.util.ArrayList<>();
+        for (CapitalBank.Post post : CapitalBank.POSTS) {
+            BlockPos q = new BlockPos(post.x(), bg + post.y(), post.z());
+            if (!bposts.add(q) || !btrod.contains(q) || blight.getOrDefault(q, 0) < 4) bpbad.add(post.who() + " " + q.toShortString() + " light " + blight.getOrDefault(q, 0) + (btrod.contains(q) ? "" : " not reached"));
+        }
+        check(h, bpbad.isEmpty() && CapitalBank.POSTS.size() >= 15, "the Bank's people should each have a free, lit post: " + CapitalBank.POSTS.size() + " " + bpbad);
+        java.util.List<String> bways = new java.util.ArrayList<>();
+        for (int x = CapitalBankGrounds.GX0; x <= -99; x++)
+            for (int z = CapitalBankGrounds.GZ0; z <= CapitalBankGrounds.GZ1; z++)
+                if (CapitalBank.plot(x, z) && (CapitalPlan.PLAN.level(x, z) != CapitalBank.LEVEL || CapitalWays.WAYS.at(x, z) != null)) bways.add(x + " " + z + " " + CapitalPlan.PLAN.level(x, z) + (CapitalWays.WAYS.at(x, z) != null ? "w" : ""));
+        check(h, bways.isEmpty(), "the Bank's ground should be level and cross no ramp or stair: " + bways.size() + " " + bways.subList(0, Math.min(12, bways.size())));
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalBank.plot(q[0], q[1]) && !CapitalBank.skirt(q[0], q[1]), "no house on the Bank's ground or against it: " + house.x0() + " " + house.z0());
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

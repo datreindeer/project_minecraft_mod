@@ -1,0 +1,70 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_rug_0": "mechanical:block/castle/bank_rug_0",
+  "particle": "mechanical:block/castle/bank_rug_0"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "to": [
+    16.0,
+    0.8,
+    16.0
+   ],
+   "faces": {
+    "up": {
+     "texture": "#bank_rug_0",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_rug_0",
+     "uv": [
+      0,
+      15.2,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#bank_rug_0",
+     "uv": [
+      0,
+      15.2,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#bank_rug_0",
+     "uv": [
+      0,
+      15.2,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#bank_rug_0",
+     "uv": [
+      0,
+      15.2,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

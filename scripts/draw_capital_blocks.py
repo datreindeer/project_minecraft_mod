@@ -2419,6 +2419,218 @@ def market_shingle(pal=MKT_SHINGLE, seed=470):
     return img
 
 
+# ---------------------------------------------------------------- the Bank: dark granite, silver granite, lead, marble, walnut, bronze
+BANK_GRANITE = [(44, 42, 42), (56, 54, 53), (68, 65, 63), (80, 77, 74), (92, 88, 84), (105, 100, 95), (119, 113, 107), (134, 128, 121)]
+BANK_GRANITE_JOINT = (30, 28, 28)
+BANK_SILVER = [(112, 110, 106), (130, 127, 122), (146, 143, 137), (160, 157, 150), (172, 169, 162), (183, 180, 173), (194, 191, 185), (206, 203, 197)]
+BANK_SILVER_MORTAR = (122, 118, 112)
+BANK_WALNUT = [(34, 22, 15), (46, 30, 20), (60, 40, 26), (74, 50, 33), (88, 61, 40), (104, 73, 48)]
+BANK_LEAD = [(58, 58, 56), (68, 68, 66), (78, 78, 75), (88, 88, 85), (98, 97, 94), (110, 109, 105)]
+BANK_BRONZE = [(70, 48, 22), (96, 68, 32), (124, 90, 44), (152, 112, 56), (182, 138, 72), (212, 170, 98)]
+
+
+def bank_speckle(img, rng, x0, y0, w, h, pal):
+    """A granite's grain: a dark fleck and a pale one here and there over the stone."""
+    for y in range(h):
+        for x in range(w):
+            r = rng.random()
+            if r < 0.035:
+                put(img, x0 + x, y0 + y, pal[2])
+            elif r > 0.988:
+                put(img, x0 + x, y0 + y, pal[-1])
+
+
+def bank_rustic():
+    """N x N: banded rusticated granite: courses one block high, stones two blocks long breaking joint, each face
+    rock-pitched in broad clouds and proud; a deep chamfered channel under every course (its lit upper arris, its
+    shadowed lower one) and only a fine upright joint between the stones of a course."""
+    rng = random.Random(480)
+    img = blank(N, N, BANK_GRANITE_JOINT)
+    noise, cloud = smooth_noise(rng, N, N, 5), smooth_noise(rng, N, N, 14)
+    for row in range(8):
+        y0, off = row * 16, (row % 2) * 16 + (8 if row % 4 == 3 else 0)
+        for k in range(4):
+            x0 = (off + k * 32) % N
+            base = rng.choice((3.1, 3.5, 3.9))
+            for y in range(13):
+                for x in range(31):
+                    t = base + (noise((x0 + x) % N, y0 + y) - 0.5) * 1.1 + (cloud((x0 + x) % N, y0 + y) - 0.5) * 1.8 + (rng.random() - 0.5) * 0.7
+                    t += 2.2 if y == 0 else 1.2 if y == 1 else -1.4 if y == 12 else -0.6 if y == 11 else 0
+                    t += 0.6 if x == 0 else -0.8 if x == 30 else 0
+                    put(img, x0 + x, y0 + y, tone(BANK_GRANITE, t))
+            for x in range(32):  # the channel: shadow up under the course, a glint of the lower stone's arris at its foot
+                put(img, x0 + x, y0 + 13, BANK_GRANITE[0])
+                put(img, x0 + x, y0 + 14, BANK_GRANITE_JOINT)
+                put(img, x0 + x, y0 + 15, BANK_GRANITE[1])
+            bank_speckle(img, rng, x0 + 1, y0 + 2, 29, 9, BANK_GRANITE)
+    return img
+
+
+def bank_stone():
+    """N x N: the upper storey's smooth silver-grey granite: long even courses, hair joints, a fine speckle."""
+    rng = random.Random(481)
+    img = blank(N, N, BANK_SILVER_MORTAR)
+    noise = smooth_noise(rng, N, N, 8)
+    y, prev = 0, ()
+    for h in (16, 16, 16, 16, 16, 16, 16, 16):
+        cuts = joints(rng, N, 24, 44, prev, gap=6)
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + N]):
+            stone_face(img, rng, a, y, b - a, h, rng.choice((3.8, 4.1, 4.4, 4.7)), BANK_SILVER, noise, chips=False)
+            bank_speckle(img, rng, a + 1, y + 1, b - a - 2, h - 2, BANK_SILVER)
+        prev, y = cuts, y + h
+    return img
+
+
+def bank_dressed(kind=0):
+    """16 x 16: the silver granite cut smooth: 0 a block with a fine drafted margin, 1 a cornice (a lit roll and ovolo
+    over a row of dentils in shade), 2 the column's drum, fluted: shallow hollows lit on their left."""
+    rng = random.Random(482 + kind)
+    img = blank(16, 16, BANK_SILVER[4])
+    noise = smooth_noise(rng, 16, 16, 4)
+    for y in range(16):
+        for x in range(16):
+            t = 4.6 + (noise(x, y) - 0.5) * 1.0 + (rng.random() - 0.5) * 0.4
+            if kind == 0 and (x in (1, 14) or y in (1, 14)) and 0 < x < 15 and 0 < y < 15:
+                t += -0.8 if x == 14 or y == 14 else 0.8
+            if kind == 1:
+                t = {0: 6.5, 1: 6.0, 2: 5.0, 3: 3.4, 4: 6.2, 5: 5.4, 6: 4.4, 7: 2.4}.get(y, 4.6) if y < 8 else (5.4 if x % 4 < 2 else 1.4) if y < 12 else {12: 2.6, 13: 5.8, 14: 5.0, 15: 3.6}[y]
+            if kind == 2:
+                f = x % 4
+                t = 4.8 + (0.9 if f == 0 else -1.2 if f == 3 else -0.4 if f == 2 else 0.2) + (1.0 if x < 4 else -0.8 if x > 11 else 0) + (noise(x, y) - 0.5) * 0.8
+            put(img, x, y, tone(BANK_SILVER, t))
+    if kind == 0:
+        bank_speckle(img, rng, 2, 2, 12, 12, BANK_SILVER)
+    return img
+
+
+def bank_lead():
+    """16 x 16: sheet lead dressed over rolls: two sheets with a rounded seam down each, dull and softly mottled."""
+    rng = random.Random(483)
+    img = blank(16, 16, BANK_LEAD[2])
+    noise = smooth_noise(rng, 16, 16, 5)
+    for y in range(16):
+        for x in range(16):
+            s = x % 8
+            t = 2.6 + (noise(x, y) - 0.5) * 1.6 + (rng.random() - 0.5) * 0.5 + (1.8 if s == 0 else -1.2 if s == 1 else 0.6 if s == 7 else 0)
+            put(img, x, y, tone(BANK_LEAD, t))
+    return img
+
+
+def bank_marble(kind):
+    """16 x 16, polished: 0 white marble with soft grey veins, 1 a green-black marble with pale veins, 2 a grey border
+    stone with a fine line inlaid near one edge."""
+    rng = random.Random(484 + kind)
+    noise, vein = smooth_noise(rng, 16, 16, 6), smooth_noise(rng, 16, 16, 3)
+    pal = ([(176, 174, 168), (196, 194, 188), (212, 210, 204), (226, 224, 218), (236, 234, 229), (244, 243, 239)],
+           [(18, 26, 24), (26, 36, 33), (34, 46, 42), (44, 58, 52), (60, 76, 70), (150, 160, 152)],
+           [(96, 94, 90), (112, 110, 105), (126, 124, 118), (140, 137, 131), (154, 151, 145), (182, 160, 110)])[kind]
+    img = blank(16, 16, pal[3])
+    for y in range(16):
+        for x in range(16):
+            v = abs(vein(x, y) - 0.5 + (x - y) * 0.02)
+            t = 3.0 + (noise(x, y) - 0.5) * 1.4
+            if kind == 0 and v < 0.05:
+                t -= 2.0
+            if kind == 1:
+                t = 1.8 + (noise(x, y) - 0.5) * 1.6 + (3.2 if v < 0.035 else 0)
+            if kind == 2:
+                t = 2.6 + (noise(x, y) - 0.5) * 1.2 + (2.4 if y == 2 else -1.0 if y in (1, 3) else 0)
+            if x == 15 or y == 15:
+                t -= 0.8
+            put(img, x, y, tone(pal, t))
+    return img
+
+
+def bank_coffer():
+    """16 x 16: a coffer of the hall's ceiling: a moulded frame of pale plaster stepping in to a sunk field of deep
+    green, a gilt rosette in its middle."""
+    rng = random.Random(487)
+    img = blank(16, 16, (214, 206, 190))
+    for y in range(16):
+        for x in range(16):
+            d = min(x, y, 15 - x, 15 - y)
+            c = (226, 220, 206) if d == 0 else (198, 190, 174) if d == 1 else (236, 230, 216) if d == 2 else (170, 160, 142) if d == 3 else (40, 58, 50)
+            r = math.hypot(x - 7.5, y - 7.5)
+            if d > 3 and r < 2.6:
+                a = math.degrees(math.atan2(y - 7.5, x - 7.5)) % 45
+                c = (226, 186, 92) if r < 1.2 or a < 26 else (168, 126, 52)
+            if d == 3 and (x + y) % 3 == 0:
+                c = (184, 174, 156)
+            put(img, x, y, tuple(max(0, min(255, v + rng.randint(-3, 3))) for v in c))
+    return img
+
+
+def bank_parquet():
+    """16 x 16: walnut parquet in herringbone, waxed, a hair joint between the strips."""
+    rng = random.Random(488)
+    img = blank(16, 16, BANK_WALNUT[1])
+    tones = {}
+    for y in range(16):
+        for x in range(16):
+            u = (x + y) % 16
+            band = (x - y) // 4
+            k = (band, u // 8)
+            if k not in tones:
+                tones[k] = rng.choice((2.4, 2.9, 3.3, 3.7, 4.1))
+            t = tones[k] + 0.4 * math.sin(u * 0.9) + (rng.random() - 0.5) * 0.5 - (1.6 if (x - y) % 4 == 0 else 0)
+            put(img, x, y, tone(BANK_WALNUT, t))
+    return img
+
+
+def bank_panel():
+    """16 x 16: walnut wainscot: a raised field in stiles and rails, its bevel lit above and left, a bronze bead."""
+    rng = random.Random(489)
+    img = blank(16, 16, BANK_WALNUT[3])
+    grain = [rng.choice((2.6, 3.0, 3.4)) for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            frame = x < 3 or x > 12 or y < 3 or y > 12
+            t = (grain[y] if frame and (y < 3 or y > 12) else grain[x]) + (rng.random() - 0.5) * 0.6
+            if not frame:
+                t += 0.5 + (1.3 if y == 3 or x == 3 else -1.4 if y == 12 or x == 12 else 0)
+            elif x in (0, 15) or y in (0, 15):
+                t -= 1.4
+            put(img, x, y, tone(BANK_WALNUT, t))
+    for x in range(16):
+        put(img, x, 1, BANK_BRONZE[3 + (x % 3 == 0)])
+    return img
+
+
+def bank_grille():
+    """16 x 16, seen through: bronze bars, three upright and two across with bosses where they cross, over dark glass."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            bar = x in (2, 7, 8, 13) or y in (5, 10)
+            boss = x in (1, 2, 3, 6, 7, 8, 9, 12, 13, 14) and y in (4, 5, 6, 9, 10, 11) and (abs(x - 2) <= 1 or abs(x - 7.5) <= 1.5 or abs(x - 13) <= 1)
+            if x in (0, 15) or y in (0, 15):
+                img.putpixel((x, y), BANK_BRONZE[1] + (255,))
+            elif bar or boss:
+                img.putpixel((x, y), BANK_BRONZE[4 if x in (2, 7, 13) or y in (5, 10) and x % 2 else 3] + (255,))
+            else:
+                img.putpixel((x, y), (40, 46, 44, 120))
+    return img
+
+
+def bank_paving(kind):
+    """16 x 16, the forecourt: 0 a grey granite flag, two to a block; 1 four dark granite setts; 2 a pale band flag."""
+    rng = random.Random(490 + kind)
+    noise = smooth_noise(rng, 16, 16, 4)
+    pal = (BANK_GRANITE[2:], BANK_GRANITE[:6], BANK_SILVER[2:])[kind]
+    img = blank(16, 16, pal[0])
+    for y in range(16):
+        for x in range(16):
+            if kind == 0 and (y == 7 or y == 15 or x == 15 or (y < 8 and x == 9)):
+                continue
+            if kind == 1 and (x % 8 == 7 or y % 8 == 7):
+                continue
+            if kind == 2 and (x == 15 or y == 15):
+                continue
+            base = 3.0 if kind != 1 else 2.6 + (x // 8 * 3 + y // 8 * 5) % 4 * 0.4
+            put(img, x, y, tone(pal, base + (noise(x, y) - 0.5) * 1.5 + (rng.random() - 0.5) * 0.6 + (0.6 if y % 8 == 0 else 0)))
+    return img
+
+
 def market_plaster():
     """16 x 16: lime plaster, warm white, softly uneven, a hair crack here and there."""
     rng = random.Random(473)
@@ -2498,6 +2710,9 @@ TEXTURES = {
     "market_column": market_stone(library_column), "market_beam": market_oak(library_beam), "market_beam_end": market_oak(lambda: library_beam(True)),
     "market_planks": market_oak(library_planks), "market_shingle": market_shingle, "market_shingle_b": lambda: market_shingle(MKT_SHINGLE_WET, 471),
     "market_shingle_c": lambda: market_shingle(MKT_SHINGLE_SILVER, 472), "market_plaster": market_plaster, "market_louvre": market_louvre,
+    "bank_rustic": bank_rustic, "bank_stone": bank_stone, "bank_dressed": bank_dressed, "bank_cornice": lambda: bank_dressed(1), "bank_column": lambda: bank_dressed(2),
+    "bank_lead": bank_lead, **{f"bank_marble_{k}": (lambda k: lambda: bank_marble(k))(k) for k in range(3)}, "bank_coffer": bank_coffer, "bank_parquet": bank_parquet,
+    "bank_panel": bank_panel, "bank_grille": bank_grille, **{f"bank_paving_{k}": (lambda k: lambda: bank_paving(k))(k) for k in range(3)},
     "library_balustrade": library_balustrade, **{f"library_shelf_{k}_{v}": (lambda k, v: lambda: library_shelf(k, v))(k, v) for k in range(4) for v in range(3)}, "library_brass": library_brass,
 }
 

@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mechanical:block/capital/bank_grille"
+    },
+    "axis=z": {
+      "model": "mechanical:block/capital/bank_grille",
+      "y": 90
+    }
+  }
+}

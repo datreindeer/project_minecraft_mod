@@ -1,0 +1,420 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_oxblood": "mechanical:block/castle/bank_oxblood",
+  "walnut": "mechanical:block/castle/walnut",
+  "particle": "mechanical:block/castle/bank_oxblood"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    6.0,
+    2.0
+   ],
+   "to": [
+    16.0,
+    7.2,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      2,
+      16,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      2,
+      16,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      8.8,
+      16,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      8.8,
+      16,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      2,
+      8.8,
+      13,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      2,
+      8.8,
+      13,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    7.2,
+    2.4
+   ],
+   "to": [
+    16.0,
+    8.6,
+    12.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      0,
+      2.4,
+      16,
+      12.6
+     ]
+    },
+    "up": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      0,
+      2.4,
+      16,
+      12.6
+     ]
+    },
+    "north": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      0,
+      7.4,
+      16,
+      8.8
+     ]
+    },
+    "south": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      0,
+      7.4,
+      16,
+      8.8
+     ]
+    },
+    "west": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      2.4,
+      7.4,
+      12.6,
+      8.8
+     ]
+    },
+    "east": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      2.4,
+      7.4,
+      12.6,
+      8.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    8.0,
+    13.0
+   ],
+   "to": [
+    16.0,
+    18.0,
+    14.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      13,
+      16,
+      14.4
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      13,
+      16,
+      14.4
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      0,
+      16,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      0,
+      16,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      13,
+      0,
+      14.4,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      13,
+      0,
+      14.4,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    10.0,
+    12.6
+   ],
+   "to": [
+    16.0,
+    17.0,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      0,
+      12.6,
+      16,
+      13.0
+     ]
+    },
+    "up": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      0,
+      12.6,
+      16,
+      13.0
+     ]
+    },
+    "north": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      0,
+      0,
+      16,
+      7
+     ]
+    },
+    "south": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      0,
+      0,
+      16,
+      7
+     ]
+    },
+    "west": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      12.6,
+      0,
+      13.0,
+      7
+     ]
+    },
+    "east": {
+     "texture": "#bank_oxblood",
+     "uv": [
+      12.6,
+      0,
+      13.0,
+      7
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    18.0,
+    12.6
+   ],
+   "to": [
+    16.0,
+    19.0,
+    14.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      12.6,
+      16,
+      14.8
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      12.6,
+      16,
+      14.8
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      12.6,
+      13,
+      14.8,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      12.6,
+      13,
+      14.8,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    1.0,
+    7.0
+   ],
+   "to": [
+    16.0,
+    2.0,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      7,
+      16,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      7,
+      16,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      14,
+      16,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      14,
+      16,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      7,
+      14,
+      8.4,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      7,
+      14,
+      8.4,
+      15
+     ]
+    }
+   }
+  }
+ ]
+}

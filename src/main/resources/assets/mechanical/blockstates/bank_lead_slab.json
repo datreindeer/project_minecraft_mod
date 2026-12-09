@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/capital/bank_lead_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/capital/bank_lead"
+    },
+    "type=top": {
+      "model": "mechanical:block/capital/bank_lead_slab_top"
+    }
+  }
+}

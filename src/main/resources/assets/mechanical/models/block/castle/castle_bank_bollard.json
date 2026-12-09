@@ -1,0 +1,737 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_bronze": "mechanical:block/castle/bank_bronze",
+  "bank_granite": "mechanical:block/castle/bank_granite",
+  "particle": "mechanical:block/castle/bank_bronze"
+ },
+ "elements": [
+  {
+   "from": [
+    5.54,
+    0.0,
+    5.54
+   ],
+   "to": [
+    10.46,
+    2.0,
+    10.46
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      5.54,
+      10.46,
+      10.46
+     ]
+    },
+    "up": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      5.54,
+      10.46,
+      10.46
+     ]
+    },
+    "north": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      14,
+      10.46,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      14,
+      10.46,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      14,
+      10.46,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      14,
+      10.46,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.54,
+    0.0,
+    5.54
+   ],
+   "to": [
+    10.46,
+    2.0,
+    10.46
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      5.54,
+      10.46,
+      10.46
+     ]
+    },
+    "up": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      5.54,
+      10.46,
+      10.46
+     ]
+    },
+    "north": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      14,
+      10.46,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      14,
+      10.46,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      14,
+      10.46,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.54,
+      14,
+      10.46,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     0.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    6.032,
+    2.0,
+    6.032
+   ],
+   "to": [
+    9.968,
+    9.0,
+    9.968
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      6.032,
+      9.968,
+      9.968
+     ]
+    },
+    "up": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      6.032,
+      9.968,
+      9.968
+     ]
+    },
+    "north": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      7,
+      9.968,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      7,
+      9.968,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      7,
+      9.968,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      7,
+      9.968,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.032,
+    2.0,
+    6.032
+   ],
+   "to": [
+    9.968,
+    9.0,
+    9.968
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      6.032,
+      9.968,
+      9.968
+     ]
+    },
+    "up": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      6.032,
+      9.968,
+      9.968
+     ]
+    },
+    "north": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      7,
+      9.968,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      7,
+      9.968,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      7,
+      9.968,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.032,
+      7,
+      9.968,
+      14
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     2.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    5.704000000000001,
+    9.0,
+    5.704000000000001
+   ],
+   "to": [
+    10.296,
+    10.0,
+    10.296
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      5.704,
+      10.296,
+      10.296
+     ]
+    },
+    "up": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      5.704,
+      10.296,
+      10.296
+     ]
+    },
+    "north": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      6,
+      10.296,
+      7
+     ]
+    },
+    "south": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      6,
+      10.296,
+      7
+     ]
+    },
+    "west": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      6,
+      10.296,
+      7
+     ]
+    },
+    "east": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      6,
+      10.296,
+      7
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.704000000000001,
+    9.0,
+    5.704000000000001
+   ],
+   "to": [
+    10.296,
+    10.0,
+    10.296
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      5.704,
+      10.296,
+      10.296
+     ]
+    },
+    "up": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      5.704,
+      10.296,
+      10.296
+     ]
+    },
+    "north": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      6,
+      10.296,
+      7
+     ]
+    },
+    "south": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      6,
+      10.296,
+      7
+     ]
+    },
+    "west": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      6,
+      10.296,
+      7
+     ]
+    },
+    "east": {
+     "texture": "#bank_granite",
+     "uv": [
+      5.704,
+      6,
+      10.296,
+      7
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     9.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    6.36,
+    10.0,
+    6.36
+   ],
+   "to": [
+    9.64,
+    11.4,
+    9.64
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      6.36,
+      9.64,
+      9.64
+     ]
+    },
+    "up": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      6.36,
+      9.64,
+      9.64
+     ]
+    },
+    "north": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      4.6,
+      9.64,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      4.6,
+      9.64,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      4.6,
+      9.64,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      4.6,
+      9.64,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.36,
+    10.0,
+    6.36
+   ],
+   "to": [
+    9.64,
+    11.4,
+    9.64
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      6.36,
+      9.64,
+      9.64
+     ]
+    },
+    "up": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      6.36,
+      9.64,
+      9.64
+     ]
+    },
+    "north": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      4.6,
+      9.64,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      4.6,
+      9.64,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      4.6,
+      9.64,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#bank_granite",
+     "uv": [
+      6.36,
+      4.6,
+      9.64,
+      6
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     10.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    6.852,
+    11.4,
+    6.852
+   ],
+   "to": [
+    9.148,
+    12.4,
+    9.148
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      6.852,
+      9.148,
+      9.148
+     ]
+    },
+    "up": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      6.852,
+      9.148,
+      9.148
+     ]
+    },
+    "north": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      3.6,
+      9.148,
+      4.6
+     ]
+    },
+    "south": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      3.6,
+      9.148,
+      4.6
+     ]
+    },
+    "west": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      3.6,
+      9.148,
+      4.6
+     ]
+    },
+    "east": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      3.6,
+      9.148,
+      4.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.852,
+    11.4,
+    6.852
+   ],
+   "to": [
+    9.148,
+    12.4,
+    9.148
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      6.852,
+      9.148,
+      9.148
+     ]
+    },
+    "up": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      6.852,
+      9.148,
+      9.148
+     ]
+    },
+    "north": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      3.6,
+      9.148,
+      4.6
+     ]
+    },
+    "south": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      3.6,
+      9.148,
+      4.6
+     ]
+    },
+    "west": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      3.6,
+      9.148,
+      4.6
+     ]
+    },
+    "east": {
+     "texture": "#bank_bronze",
+     "uv": [
+      6.852,
+      3.6,
+      9.148,
+      4.6
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     11.4,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  }
+ ]
+}

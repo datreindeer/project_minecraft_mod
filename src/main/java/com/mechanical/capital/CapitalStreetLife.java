@@ -66,7 +66,8 @@ final class CapitalStreetLife {
                 || CapitalTemple.plot(x + 1, z) || CapitalTemple.plot(x - 1, z) || CapitalTemple.plot(x, z + 1) || CapitalTemple.plot(x, z - 1)
                 || CapitalLibrary.plot(x + 1, z) || CapitalLibrary.plot(x - 1, z) || CapitalLibrary.plot(x, z + 1) || CapitalLibrary.plot(x, z - 1)
                 || CapitalMarket.plot(x + 1, z) || CapitalMarket.plot(x - 1, z) || CapitalMarket.plot(x, z + 1) || CapitalMarket.plot(x, z - 1)
-                || CapitalCrafts.plot(x + 1, z) || CapitalCrafts.plot(x - 1, z) || CapitalCrafts.plot(x, z + 1) || CapitalCrafts.plot(x, z - 1); // nor against the Temple's wall
+                || CapitalCrafts.plot(x + 1, z) || CapitalCrafts.plot(x - 1, z) || CapitalCrafts.plot(x, z + 1) || CapitalCrafts.plot(x, z - 1)
+                || CapitalBank.plot(x + 1, z) || CapitalBank.plot(x - 1, z) || CapitalBank.plot(x, z + 1) || CapitalBank.plot(x, z - 1); // nor against the Temple's wall
     }
 
     private CapitalStreetLife() {

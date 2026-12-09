@@ -1,0 +1,490 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_ledgers": "mechanical:block/castle/bank_ledgers",
+  "leather": "mechanical:block/castle/leather",
+  "parchment": "mechanical:block/castle/parchment",
+  "walnut": "mechanical:block/castle/walnut",
+  "particle": "mechanical:block/castle/bank_ledgers"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    11.8,
+    1.0
+   ],
+   "to": [
+    16.0,
+    13.2,
+    15.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      1,
+      16,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      1,
+      16,
+      15
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      2.8,
+      16,
+      4.2
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      2.8,
+      16,
+      4.2
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      1,
+      2.8,
+      15,
+      4.2
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      1,
+      2.8,
+      15,
+      4.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    10.0,
+    1.6
+   ],
+   "to": [
+    16.0,
+    11.8,
+    2.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.6
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.6
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      4.2,
+      16,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      4.2,
+      16,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      1.6,
+      4.2,
+      2.6,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      1.6,
+      4.2,
+      2.6,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    10.0,
+    13.4
+   ],
+   "to": [
+    16.0,
+    11.8,
+    14.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      13.4,
+      16,
+      14.4
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      13.4,
+      16,
+      14.4
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      4.2,
+      16,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      4.2,
+      16,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      13.4,
+      4.2,
+      14.4,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      13.4,
+      4.2,
+      14.4,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    13.2,
+    3.0
+   ],
+   "to": [
+    12.0,
+    13.8,
+    10.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#leather",
+     "uv": [
+      2,
+      3,
+      12,
+      10
+     ]
+    },
+    "up": {
+     "texture": "#leather",
+     "uv": [
+      2,
+      3,
+      12,
+      10
+     ]
+    },
+    "north": {
+     "texture": "#leather",
+     "uv": [
+      2,
+      2.2,
+      12,
+      2.8
+     ]
+    },
+    "south": {
+     "texture": "#leather",
+     "uv": [
+      2,
+      2.2,
+      12,
+      2.8
+     ]
+    },
+    "west": {
+     "texture": "#leather",
+     "uv": [
+      3,
+      2.2,
+      10,
+      2.8
+     ]
+    },
+    "east": {
+     "texture": "#leather",
+     "uv": [
+      3,
+      2.2,
+      10,
+      2.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.4,
+    13.8,
+    3.4
+   ],
+   "to": [
+    6.8,
+    14.4,
+    9.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#parchment",
+     "uv": [
+      2.4,
+      3.4,
+      6.8,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "#parchment",
+     "uv": [
+      2.4,
+      3.4,
+      6.8,
+      9.6
+     ]
+    },
+    "north": {
+     "texture": "#parchment",
+     "uv": [
+      2.4,
+      1.6,
+      6.8,
+      2.2
+     ]
+    },
+    "south": {
+     "texture": "#parchment",
+     "uv": [
+      2.4,
+      1.6,
+      6.8,
+      2.2
+     ]
+    },
+    "west": {
+     "texture": "#parchment",
+     "uv": [
+      3.4,
+      1.6,
+      9.6,
+      2.2
+     ]
+    },
+    "east": {
+     "texture": "#parchment",
+     "uv": [
+      3.4,
+      1.6,
+      9.6,
+      2.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.2,
+    13.8,
+    3.4
+   ],
+   "to": [
+    11.6,
+    14.4,
+    9.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#parchment",
+     "uv": [
+      7.2,
+      3.4,
+      11.6,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "#parchment",
+     "uv": [
+      7.2,
+      3.4,
+      11.6,
+      9.6
+     ]
+    },
+    "north": {
+     "texture": "#parchment",
+     "uv": [
+      7.2,
+      1.6,
+      11.6,
+      2.2
+     ]
+    },
+    "south": {
+     "texture": "#parchment",
+     "uv": [
+      7.2,
+      1.6,
+      11.6,
+      2.2
+     ]
+    },
+    "west": {
+     "texture": "#parchment",
+     "uv": [
+      3.4,
+      1.6,
+      9.6,
+      2.2
+     ]
+    },
+    "east": {
+     "texture": "#parchment",
+     "uv": [
+      3.4,
+      1.6,
+      9.6,
+      2.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.0,
+    13.2,
+    9.0
+   ],
+   "to": [
+    15.0,
+    16.0,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_ledgers",
+     "uv": [
+      12,
+      9,
+      15,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#bank_ledgers",
+     "uv": [
+      12,
+      9,
+      15,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#bank_ledgers",
+     "uv": [
+      12,
+      0.0,
+      15,
+      2.8
+     ]
+    },
+    "south": {
+     "texture": "#bank_ledgers",
+     "uv": [
+      12,
+      0.0,
+      15,
+      2.8
+     ]
+    },
+    "west": {
+     "texture": "#bank_ledgers",
+     "uv": [
+      9,
+      0.0,
+      13,
+      2.8
+     ]
+    },
+    "east": {
+     "texture": "#bank_ledgers",
+     "uv": [
+      9,
+      0.0,
+      13,
+      2.8
+     ]
+    }
+   }
+  }
+ ]
+}

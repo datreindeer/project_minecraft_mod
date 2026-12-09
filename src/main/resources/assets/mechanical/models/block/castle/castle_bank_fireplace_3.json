@@ -1,0 +1,79 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_brass": "mechanical:block/castle/bank_brass",
+  "particle": "mechanical:block/castle/bank_brass"
+ },
+ "elements": [
+  {
+   "from": [
+    6.0,
+    6.0,
+    13.2
+   ],
+   "to": [
+    7.0,
+    16.0,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_brass",
+     "uv": [
+      6,
+      13.2,
+      7,
+      14.0
+     ]
+    },
+    "up": {
+     "texture": "#bank_brass",
+     "uv": [
+      6,
+      13.2,
+      7,
+      14.0
+     ]
+    },
+    "north": {
+     "texture": "#bank_brass",
+     "uv": [
+      6,
+      0,
+      7,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#bank_brass",
+     "uv": [
+      6,
+      0,
+      7,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#bank_brass",
+     "uv": [
+      13.2,
+      0,
+      14.0,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#bank_brass",
+     "uv": [
+      13.2,
+      0,
+      14.0,
+      10
+     ]
+    }
+   }
+  }
+ ]
+}

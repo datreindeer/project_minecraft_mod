@@ -39,9 +39,7 @@ final class CapitalPlacesSpawns {
 
     // ==================== THE ONE TABLE: move these when the places are built ====================
     private static final List<Spot> SPOTS = List.of(
-            // bank / exchange (landmark 8 at -138, 62)
-            post(BANKER, -138, 60, S), post(CLERK, -143, 61, S), post(CLERK, -133, 61, S), post(MONEYCOUNTER, -140, 65, S),
-            post(BANKGUARD, -141, 70, S), post(BANKGUARD, -135, 70, S),
+            // the Bank's people are set by its build at their posts (CapitalBank.POSTS)
             // ordering hall (9 at -118, 190)
             post(ORDERCLERK, -121, 190, S), post(ORDERCLERK, -115, 190, S),
             // the Library's people are set by its build at their furniture (CapitalLibrary.POSTS)

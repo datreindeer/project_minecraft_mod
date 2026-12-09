@@ -73,7 +73,8 @@ final class CapitalCastleFolk {
                 || x >= CapitalLibraryGrounds.X0 - 16 && x <= CapitalLibraryGrounds.X1 + 16 && z >= CapitalLibraryGrounds.Z0 - 16 && z <= CapitalLibraryGrounds.Z1 + 16 // or at the Library
                 || x >= CapitalSquareShape.X0 - 8 && x <= CapitalSquareShape.X1 + 8 && z >= CapitalSquareShape.Z0 - 8 && z <= CapitalSquareShape.Z1 + 8 // or on the Great Square
                 || x >= CapitalMarketGrounds.X0 - 8 && x <= CapitalMarketGrounds.X1 + 8 && z >= CapitalMarketGrounds.Z0 - 8 && z <= CapitalMarketGrounds.Z1 + 8 // or at the Market Hall
-                || x >= CapitalCraftsGrounds.X0 - 8 && x <= CapitalCraftsGrounds.X1 + 8 && z >= CapitalCraftsGrounds.NZ0 - 8 && z <= CapitalCraftsGrounds.SZ1 + 8; // or in the Craft Streets
+                || x >= CapitalCraftsGrounds.X0 - 8 && x <= CapitalCraftsGrounds.X1 + 8 && z >= CapitalCraftsGrounds.NZ0 - 8 && z <= CapitalCraftsGrounds.SZ1 + 8 // or in the Craft Streets
+                || x >= CapitalBankGrounds.GX0 - 8 && x <= -91 && z >= CapitalBankGrounds.GZ0 - 8 && z <= CapitalBankGrounds.GZ1 + 8; // or at the Bank
     }
 
     /** Takes away the household that began in chunk c before /capital rebuild sets it again (posted guards go with the city's). */

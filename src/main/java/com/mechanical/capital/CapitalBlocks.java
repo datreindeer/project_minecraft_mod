@@ -415,6 +415,34 @@ public final class CapitalBlocks {
             () -> Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.STONE));
     public static final DeferredBlock<Block> MARKET_LOUVRE = block("market_louvre", Block::new, wood(MapColor.COLOR_BROWN));
     public static final DeferredBlock<WeatheringBlock> MARKET_BRACKET = block("market_bracket", WeatheringBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+    /**
+     * The Bank (docs/capital-plan.md, "Bank: bygget"): dark rusticated granite and a smooth silver-grey granite cut as
+     * the Library's, its dressed stone and cornice, a fluted column, arch stones, half slopes for the pediment's coping and
+     * the lead roof ({@link RoundArchBlock#KIND} 0 the lower half, 1 the upper), lead, marble floors, a ceiling with parquet
+     * on top and coffers under, walnut panelling, bronze window grilles and the forecourt's paving.
+     */
+    public static final DeferredBlock<AshlarBlock> BANK_RUSTIC = block("bank_rustic", AshlarBlock::new, stone());
+    public static final DeferredBlock<AshlarBlock> BANK_STONE = block("bank_stone", AshlarBlock::new, stone());
+    public static final DeferredBlock<Block> BANK_DRESSED = block("bank_dressed", Block::new, stone());
+    public static final DeferredBlock<SlabBlock> BANK_DRESSED_SLAB = block("bank_dressed_slab", SlabBlock::new, stone());
+    public static final DeferredBlock<StairBlock> BANK_DRESSED_STAIRS = block("bank_dressed_stairs",
+            p -> new StairBlock(BANK_DRESSED.get().defaultBlockState(), p), stone());
+    public static final DeferredBlock<Block> BANK_CORNICE = block("bank_cornice", Block::new, stone());
+    public static final DeferredBlock<KindBlock> BANK_COLUMN = block("bank_column", KindBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<RoundArchBlock> BANK_ARCH = block("bank_arch", RoundArchBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<RoundArchBlock> BANK_RAKE = block("bank_rake", RoundArchBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<Block> BANK_LEAD = block("bank_lead", Block::new,
+            () -> Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.METAL));
+    public static final DeferredBlock<SlabBlock> BANK_LEAD_SLAB = block("bank_lead_slab", SlabBlock::new,
+            () -> Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.METAL));
+    public static final DeferredBlock<RoundArchBlock> BANK_LEAD_SLOPE = block("bank_lead_slope", RoundArchBlock::new,
+            () -> Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<KindBlock> BANK_MARBLE = block("bank_marble", KindBlock::new, stone());
+    public static final DeferredBlock<Block> BANK_CEILING = block("bank_ceiling", Block::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> BANK_PANEL = block("bank_panel", Block::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<PlaneBlock> BANK_GRILLE = block("bank_grille", PlaneBlock::new,
+            () -> Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL).noOcclusion());
+    public static final DeferredBlock<KindBlock> BANK_PAVING = block("bank_paving", KindBlock::new, stone());
     public static final DeferredBlock<KindBlock> LIBRARY_PAVING = block("library_paving", KindBlock::new, learned());
     public static final DeferredBlock<Block> LIBRARY_PARQUET = block("library_parquet", Block::new, wood(MapColor.WOOD));
     public static final DeferredBlock<PathBlock> LIBRARY_GRAVEL = block("library_gravel", p -> new PathBlock(p, false),

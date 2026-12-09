@@ -193,7 +193,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("bank") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -330,9 +330,9 @@ public final class CapitalShots {
                 }
                 return;
             }
-            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("bank") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
-            if (ticks == wait && (only.contains("castle") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
+            if (ticks == wait && (only.contains("castle") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("bank"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
                 mc.getSingleplayerServer().execute(() -> {
                     var lv = mc.getSingleplayerServer().overworld();
@@ -610,6 +610,30 @@ public final class CapitalShots {
                     {"night_temple_court", 397, G + 3.7, -316, 397, G + 7, -334}};
             for (Object[] v : w)
                 list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
+            return list;
+        }
+        if (only.contains("bank")) { // the Bank: from the air, its front, from the castle road and from the Great Square, the hall, the exchange, the counting room, the director, the vault, people at their posts, by night
+            int G = g.ground(-122, 62) - 1;
+            Object[][] w = {
+                    {"bank_air", -95, G + 55, 105, -140, G + 8, 60},
+                    {"bank_front", -108, G + 7, 62, -135, G + 13, 62},
+                    {"bank_from_road", -104, G + 5, 38, -132, G + 12, 60},
+                    {"bank_from_square", -100, G + 4, 92, -132, G + 12, 62},
+                    {"bank_hall_door", -131, G + 4.6, 62, -147, G + 5, 62},
+                    {"bank_hall_counter", -146, G + 4.6, 67, -134, G + 4, 58},
+                    {"bank_changers", -139, G + 4.6, 54, -139, G + 4, 48},
+                    {"bank_counting", -132, G + 5, 72, -146, G + 3.5, 75},
+                    {"bank_director", -140, G + 15, 76, -136, G + 14.5, 70},
+                    {"bank_boardroom", -150, G + 14.6, 57, -155, G + 14, 63},
+                    {"bank_vault_door", -153, G - 3.4, 55, -148, G - 4.2, 52},
+                    {"bank_vault", -147, G - 3.6, 52, -136, G - 4.5, 52},
+                    {"bank_people_tellers", -141, G + 4.6, 61, -144, G + 4.4, 58},
+                    {"bank_people_door", -121, G + 3.6, 60, -128, G + 4, 60},
+                    {"bank_people_yard", -140, G + 3.6, 80, -148, G + 2, 80},
+                    {"night_bank_front", -108, G + 7, 62, -135, G + 13, 62}};
+            for (Object[] v : w)
+                if (only.size() == 1 || only.contains((String) v[0])) // "bank,bank_vault,...": just those views
+                    list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
             return list;
         }
         if (only.contains("crafts")) { // the Craft Streets: from the air, down Craft Street both ways, each lane, the well, six workshops front and inside, the guild hall, people at their posts, by night

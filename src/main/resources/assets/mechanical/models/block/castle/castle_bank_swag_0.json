@@ -1,0 +1,1938 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_brass": "mechanical:block/castle/bank_brass",
+  "bank_silverstone": "mechanical:block/castle/bank_silverstone",
+  "particle": "mechanical:block/castle/bank_brass"
+ },
+ "elements": [
+  {
+   "from": [
+    1.4,
+    8.4,
+    13.0
+   ],
+   "to": [
+    2.6,
+    11.6,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      1.4,
+      13,
+      2.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      1.4,
+      13,
+      2.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      1.4,
+      4.4,
+      2.6,
+      7.6
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      1.4,
+      4.4,
+      2.6,
+      7.6
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      4.4,
+      16,
+      7.6
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      4.4,
+      16,
+      7.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.8,
+    7.8,
+    12.6
+   ],
+   "to": [
+    3.2,
+    9.6,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.8,
+      12.6,
+      3.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.8,
+      12.6,
+      3.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.8,
+      6.4,
+      3.2,
+      8.2
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.8,
+      6.4,
+      3.2,
+      8.2
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      6.4,
+      13.2,
+      8.2
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      6.4,
+      13.2,
+      8.2
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     2.0,
+     8.7,
+     12.9
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    0.8,
+    10.4,
+    12.6
+   ],
+   "to": [
+    3.2,
+    12.2,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.8,
+      12.6,
+      3.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.8,
+      12.6,
+      3.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.8,
+      3.8,
+      3.2,
+      5.6
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.8,
+      3.8,
+      3.2,
+      5.6
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      3.8,
+      13.2,
+      5.6
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      3.8,
+      13.2,
+      5.6
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     2.0,
+     11.3,
+     12.9
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    2.4,
+    7.866942148760332,
+    13.0
+   ],
+   "to": [
+    3.6,
+    11.066942148760331,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      2.4,
+      13,
+      3.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      2.4,
+      13,
+      3.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      2.4,
+      4.933,
+      3.6,
+      8.133
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      2.4,
+      4.933,
+      3.6,
+      8.133
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      4.933,
+      16,
+      8.133
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      4.933,
+      16,
+      8.133
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.4,
+    7.358677685950413,
+    13.0
+   ],
+   "to": [
+    4.6,
+    10.558677685950412,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.4,
+      13,
+      4.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.4,
+      13,
+      4.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.4,
+      5.441,
+      4.6,
+      8.641
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.4,
+      5.441,
+      4.6,
+      8.641
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      5.441,
+      16,
+      8.641
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      5.441,
+      16,
+      8.641
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.4,
+    6.875206611570247,
+    13.0
+   ],
+   "to": [
+    5.6,
+    10.075206611570247,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      4.4,
+      13,
+      5.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      4.4,
+      13,
+      5.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      4.4,
+      5.925,
+      5.6,
+      9.125
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      4.4,
+      5.925,
+      5.6,
+      9.125
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      5.925,
+      16,
+      9.125
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      5.925,
+      16,
+      9.125
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.8,
+    6.275206611570247,
+    12.6
+   ],
+   "to": [
+    6.2,
+    8.075206611570247,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.8,
+      12.6,
+      6.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.8,
+      12.6,
+      6.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.8,
+      7.925,
+      6.2,
+      9.725
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.8,
+      7.925,
+      6.2,
+      9.725
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      7.925,
+      13.2,
+      9.725
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      7.925,
+      13.2,
+      9.725
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     5.0,
+     7.175206611570247,
+     12.9
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    3.8,
+    8.875206611570247,
+    12.6
+   ],
+   "to": [
+    6.2,
+    10.675206611570246,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.8,
+      12.6,
+      6.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.8,
+      12.6,
+      6.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.8,
+      5.325,
+      6.2,
+      7.125
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      3.8,
+      5.325,
+      6.2,
+      7.125
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      5.325,
+      13.2,
+      7.125
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      5.325,
+      13.2,
+      7.125
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     5.0,
+     9.775206611570248,
+     12.9
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    5.4,
+    6.416528925619835,
+    13.0
+   ],
+   "to": [
+    6.6,
+    9.616528925619834,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      5.4,
+      13,
+      6.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      5.4,
+      13,
+      6.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      5.4,
+      6.383,
+      6.6,
+      9.583
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      5.4,
+      6.383,
+      6.6,
+      9.583
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      6.383,
+      16,
+      9.583
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      6.383,
+      16,
+      9.583
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.4,
+    5.982644628099173,
+    13.0
+   ],
+   "to": [
+    7.6,
+    9.182644628099172,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.4,
+      13,
+      7.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.4,
+      13,
+      7.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.4,
+      6.817,
+      7.6,
+      10.017
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.4,
+      6.817,
+      7.6,
+      10.017
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      6.817,
+      16,
+      10.017
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      6.817,
+      16,
+      10.017
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.4,
+    5.573553719008265,
+    13.0
+   ],
+   "to": [
+    8.6,
+    8.773553719008264,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      7.4,
+      13,
+      8.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      7.4,
+      13,
+      8.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      7.4,
+      7.226,
+      8.6,
+      10.426
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      7.4,
+      7.226,
+      8.6,
+      10.426
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      7.226,
+      16,
+      10.426
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      7.226,
+      16,
+      10.426
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.8,
+    4.973553719008264,
+    12.6
+   ],
+   "to": [
+    9.2,
+    6.773553719008264,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.8,
+      12.6,
+      9.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.8,
+      12.6,
+      9.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.8,
+      9.226,
+      9.2,
+      11.026
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.8,
+      9.226,
+      9.2,
+      11.026
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      9.226,
+      13.2,
+      11.026
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      9.226,
+      13.2,
+      11.026
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     5.873553719008265,
+     12.9
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    6.8,
+    7.573553719008265,
+    12.6
+   ],
+   "to": [
+    9.2,
+    9.373553719008264,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.8,
+      12.6,
+      9.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.8,
+      12.6,
+      9.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.8,
+      6.626,
+      9.2,
+      8.426
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      6.8,
+      6.626,
+      9.2,
+      8.426
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      6.626,
+      13.2,
+      8.426
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      6.626,
+      13.2,
+      8.426
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.473553719008265,
+     12.9
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    8.4,
+    5.189256198347108,
+    13.0
+   ],
+   "to": [
+    9.6,
+    8.389256198347107,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      8.4,
+      13,
+      9.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      8.4,
+      13,
+      9.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      8.4,
+      7.611,
+      9.6,
+      10.811
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      8.4,
+      7.611,
+      9.6,
+      10.811
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      7.611,
+      16,
+      10.811
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      7.611,
+      16,
+      10.811
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.4,
+    4.829752066115702,
+    13.0
+   ],
+   "to": [
+    10.6,
+    8.029752066115702,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.4,
+      13,
+      10.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.4,
+      13,
+      10.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.4,
+      7.97,
+      10.6,
+      11.17
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.4,
+      7.97,
+      10.6,
+      11.17
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      7.97,
+      16,
+      11.17
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      7.97,
+      16,
+      11.17
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.4,
+    4.49504132231405,
+    13.0
+   ],
+   "to": [
+    11.6,
+    7.695041322314049,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      10.4,
+      13,
+      11.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      10.4,
+      13,
+      11.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      10.4,
+      8.305,
+      11.6,
+      11.505
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      10.4,
+      8.305,
+      11.6,
+      11.505
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      8.305,
+      16,
+      11.505
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      8.305,
+      16,
+      11.505
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.8,
+    3.895041322314049,
+    12.6
+   ],
+   "to": [
+    12.2,
+    5.695041322314049,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.8,
+      12.6,
+      12.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.8,
+      12.6,
+      12.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.8,
+      10.305,
+      12.2,
+      12.105
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.8,
+      10.305,
+      12.2,
+      12.105
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      10.305,
+      13.2,
+      12.105
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      10.305,
+      13.2,
+      12.105
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     11.0,
+     4.79504132231405,
+     12.9
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    9.8,
+    6.49504132231405,
+    12.6
+   ],
+   "to": [
+    12.2,
+    8.295041322314049,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.8,
+      12.6,
+      12.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.8,
+      12.6,
+      12.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.8,
+      7.705,
+      12.2,
+      9.505
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      9.8,
+      7.705,
+      12.2,
+      9.505
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      7.705,
+      13.2,
+      9.505
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      7.705,
+      13.2,
+      9.505
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     11.0,
+     7.395041322314049,
+     12.9
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    11.4,
+    4.1851239669421485,
+    13.0
+   ],
+   "to": [
+    12.6,
+    7.385123966942148,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      11.4,
+      13,
+      12.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      11.4,
+      13,
+      12.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      11.4,
+      8.615,
+      12.6,
+      11.815
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      11.4,
+      8.615,
+      12.6,
+      11.815
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      8.615,
+      16,
+      11.815
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      8.615,
+      16,
+      11.815
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.4,
+    3.9,
+    13.0
+   ],
+   "to": [
+    13.6,
+    7.1,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.4,
+      13,
+      13.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.4,
+      13,
+      13.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.4,
+      8.9,
+      13.6,
+      12.1
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.4,
+      8.9,
+      13.6,
+      12.1
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      8.9,
+      16,
+      12.1
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      8.9,
+      16,
+      12.1
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.4,
+    3.639669421487603,
+    13.0
+   ],
+   "to": [
+    14.6,
+    6.839669421487603,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13.4,
+      13,
+      14.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13.4,
+      13,
+      14.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13.4,
+      9.16,
+      14.6,
+      12.36
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13.4,
+      9.16,
+      14.6,
+      12.36
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      9.16,
+      16,
+      12.36
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      9.16,
+      16,
+      12.36
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.8,
+    3.039669421487603,
+    12.6
+   ],
+   "to": [
+    15.2,
+    4.839669421487603,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.8,
+      12.6,
+      15.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.8,
+      12.6,
+      15.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.8,
+      11.16,
+      15.2,
+      12.96
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.8,
+      11.16,
+      15.2,
+      12.96
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      11.16,
+      13.2,
+      12.96
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      11.16,
+      13.2,
+      12.96
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     14.0,
+     3.9396694214876034,
+     12.9
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    12.8,
+    5.6396694214876035,
+    12.6
+   ],
+   "to": [
+    15.2,
+    7.439669421487603,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.8,
+      12.6,
+      15.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.8,
+      12.6,
+      15.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.8,
+      8.56,
+      15.2,
+      10.36
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.8,
+      8.56,
+      15.2,
+      10.36
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      8.56,
+      13.2,
+      10.36
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      8.56,
+      13.2,
+      10.36
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     14.0,
+     6.539669421487603,
+     12.9
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    14.4,
+    3.4041322314049585,
+    13.0
+   ],
+   "to": [
+    15.6,
+    6.604132231404959,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      14.4,
+      13,
+      15.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      14.4,
+      13,
+      15.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      14.4,
+      9.396,
+      15.6,
+      12.596
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      14.4,
+      9.396,
+      15.6,
+      12.596
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      9.396,
+      16,
+      12.596
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13,
+      9.396,
+      16,
+      12.596
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.10000000000000009,
+    9.6,
+    12.6
+   ],
+   "to": [
+    4.9,
+    14.4,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.1,
+      12.6,
+      4.9,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.1,
+      12.6,
+      4.9,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.1,
+      1.6,
+      4.9,
+      6.4
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      0.1,
+      1.6,
+      4.9,
+      6.4
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      1.6,
+      16.0,
+      6.4
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      12.6,
+      1.6,
+      16.0,
+      6.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.3,
+    10.8,
+    12.0
+   ],
+   "to": [
+    3.7,
+    13.2,
+    12.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_brass",
+     "uv": [
+      1.3,
+      12.0,
+      3.7,
+      12.6
+     ]
+    },
+    "up": {
+     "texture": "#bank_brass",
+     "uv": [
+      1.3,
+      12.0,
+      3.7,
+      12.6
+     ]
+    },
+    "north": {
+     "texture": "#bank_brass",
+     "uv": [
+      1.3,
+      2.8,
+      3.7,
+      5.2
+     ]
+    },
+    "south": {
+     "texture": "#bank_brass",
+     "uv": [
+      1.3,
+      2.8,
+      3.7,
+      5.2
+     ]
+    },
+    "west": {
+     "texture": "#bank_brass",
+     "uv": [
+      12.0,
+      2.8,
+      12.6,
+      5.2
+     ]
+    },
+    "east": {
+     "texture": "#bank_brass",
+     "uv": [
+      12.0,
+      2.8,
+      12.6,
+      5.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.1,
+    2.0,
+    13.4
+   ],
+   "to": [
+    2.9,
+    9.6,
+    14.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      2.1,
+      13.4,
+      2.9,
+      14.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      2.1,
+      13.4,
+      2.9,
+      14.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      2.1,
+      6.4,
+      2.9,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      2.1,
+      6.4,
+      2.9,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13.4,
+      6.4,
+      14.2,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#bank_silverstone",
+     "uv": [
+      13.4,
+      6.4,
+      14.2,
+      14
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,240 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_brass": "mechanical:block/castle/bank_brass",
+  "bank_rates_1": "mechanical:block/castle/bank_rates_1",
+  "walnut": "mechanical:block/castle/walnut",
+  "particle": "mechanical:block/castle/bank_brass"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    2.0,
+    14.6
+   ],
+   "to": [
+    15.0,
+    14.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      14.6,
+      15,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      14.6,
+      15,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      2,
+      15,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      2,
+      15,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#walnut",
+     "uv": [
+      14.6,
+      2,
+      16.0,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#walnut",
+     "uv": [
+      14.6,
+      2,
+      16.0,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    2.4,
+    14.4
+   ],
+   "to": [
+    15.0,
+    13.6,
+    14.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bank_rates_1",
+     "uv": [
+      0,
+      2.4,
+      15,
+      13.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    13.6,
+    14.0
+   ],
+   "to": [
+    15.0,
+    14.4,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      14,
+      15,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      14,
+      15,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      1.6,
+      15,
+      2.4
+     ]
+    },
+    "south": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      1.6,
+      15,
+      2.4
+     ]
+    },
+    "west": {
+     "texture": "#bank_brass",
+     "uv": [
+      14,
+      1.6,
+      16,
+      2.4
+     ]
+    },
+    "east": {
+     "texture": "#bank_brass",
+     "uv": [
+      14,
+      1.6,
+      16,
+      2.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    1.6,
+    14.0
+   ],
+   "to": [
+    15.0,
+    2.4,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      14,
+      15,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      14,
+      15,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      13.6,
+      15,
+      14.4
+     ]
+    },
+    "south": {
+     "texture": "#bank_brass",
+     "uv": [
+      0,
+      13.6,
+      15,
+      14.4
+     ]
+    },
+    "west": {
+     "texture": "#bank_brass",
+     "uv": [
+      14,
+      13.6,
+      16,
+      14.4
+     ]
+    },
+    "east": {
+     "texture": "#bank_brass",
+     "uv": [
+      14,
+      13.6,
+      16,
+      14.4
+     ]
+    }
+   }
+  }
+ ]
+}

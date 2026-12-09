@@ -1,0 +1,217 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_embers": "mechanical:block/castle/bank_embers",
+  "bank_granite": "mechanical:block/castle/bank_granite",
+  "black_steel": "mechanical:block/castle/black_steel",
+  "particle": "mechanical:block/castle/bank_embers"
+ },
+ "elements": [
+  {
+   "from": [
+    -16.0,
+    0.0,
+    0.0
+   ],
+   "to": [
+    32.0,
+    1.2,
+    8.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_granite",
+     "uv": [
+      0,
+      0,
+      16,
+      8
+     ]
+    },
+    "up": {
+     "texture": "#bank_granite",
+     "uv": [
+      0,
+      0,
+      16,
+      8
+     ]
+    },
+    "north": {
+     "texture": "#bank_granite",
+     "uv": [
+      0,
+      14.8,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#bank_granite",
+     "uv": [
+      0,
+      14.8,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#bank_granite",
+     "uv": [
+      0,
+      14.8,
+      8,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#bank_granite",
+     "uv": [
+      0,
+      14.8,
+      8,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -6.0,
+    0.0,
+    14.4
+   ],
+   "to": [
+    22.0,
+    14.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#black_steel",
+     "uv": [
+      0,
+      14.4,
+      16,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#black_steel",
+     "uv": [
+      0,
+      14.4,
+      16,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#black_steel",
+     "uv": [
+      0,
+      2,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#black_steel",
+     "uv": [
+      0,
+      2,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#black_steel",
+     "uv": [
+      14.4,
+      2,
+      16.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#black_steel",
+     "uv": [
+      14.4,
+      2,
+      16.0,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -2.0,
+    1.2,
+    9.0
+   ],
+   "to": [
+    18.0,
+    3.4,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_embers",
+     "uv": [
+      0,
+      9,
+      16,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#bank_embers",
+     "uv": [
+      0,
+      9,
+      16,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#bank_embers",
+     "uv": [
+      0,
+      12.6,
+      16,
+      14.8
+     ]
+    },
+    "south": {
+     "texture": "#bank_embers",
+     "uv": [
+      0,
+      12.6,
+      16,
+      14.8
+     ]
+    },
+    "west": {
+     "texture": "#bank_embers",
+     "uv": [
+      9,
+      12.6,
+      13,
+      14.8
+     ]
+    },
+    "east": {
+     "texture": "#bank_embers",
+     "uv": [
+      9,
+      12.6,
+      13,
+      14.8
+     ]
+    }
+   }
+  }
+ ]
+}

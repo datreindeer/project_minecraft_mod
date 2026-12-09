@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/bank_panel",
+    "top": "mechanical:block/capital/bank_panel",
+    "bottom": "mechanical:block/capital/bank_panel"
+  }
+}

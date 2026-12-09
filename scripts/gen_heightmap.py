@@ -42,7 +42,7 @@ NO_COLLISION |= {"mechanical:" + m for m in _re.findall(r'new Def\("(\w+)", new 
                  (Path(__file__).resolve().parent.parent / "src/main/java/com/mechanical/capital/CapitalFurnitureList.java").read_text(encoding="utf-8"))}
 # blocks drawn only by a block entity renderer (empty model), or with a slim model on a full cube, that still collide: solid
 # (the two terrace step pieces: a model narrower than half the cell, but a full half-height collision box)
-SOLID = {"mechanical:" + b for b in "water_wheel wooden_shaft rift_chain rift_chain_winch castle_rail castle_street_sacks library_finial market_finial castle_square_terrace_18 castle_square_terrace_27 castle_craft_dye_vat".split()}
+SOLID = {"mechanical:" + b for b in "water_wheel wooden_shaft rift_chain rift_chain_winch castle_rail castle_street_sacks library_finial market_finial castle_square_terrace_18 castle_square_terrace_27 castle_craft_dye_vat castle_bank_vault_leaf_c".split()}
 # names (suffixes) of blocks drawn as crosses that still have a collision shape, like vanilla's amethyst clusters: solid
 SOLID_SUFFIXES = ("_crystal",)
 

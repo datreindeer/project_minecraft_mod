@@ -1,0 +1,1540 @@
+{
+  "variants": {
+    "px=0,py=0,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_000"
+    },
+    "px=0,py=0,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_001"
+    },
+    "px=0,py=0,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_002"
+    },
+    "px=0,py=0,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_003"
+    },
+    "px=0,py=0,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_004"
+    },
+    "px=0,py=0,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_005"
+    },
+    "px=0,py=0,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_006"
+    },
+    "px=0,py=0,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_007"
+    },
+    "px=0,py=1,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_010"
+    },
+    "px=0,py=1,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_011"
+    },
+    "px=0,py=1,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_012"
+    },
+    "px=0,py=1,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_013"
+    },
+    "px=0,py=1,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_014"
+    },
+    "px=0,py=1,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_015"
+    },
+    "px=0,py=1,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_016"
+    },
+    "px=0,py=1,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_017"
+    },
+    "px=0,py=2,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_020"
+    },
+    "px=0,py=2,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_021"
+    },
+    "px=0,py=2,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_022"
+    },
+    "px=0,py=2,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_023"
+    },
+    "px=0,py=2,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_024"
+    },
+    "px=0,py=2,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_025"
+    },
+    "px=0,py=2,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_026"
+    },
+    "px=0,py=2,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_027"
+    },
+    "px=0,py=3,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_030"
+    },
+    "px=0,py=3,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_031"
+    },
+    "px=0,py=3,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_032"
+    },
+    "px=0,py=3,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_033"
+    },
+    "px=0,py=3,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_034"
+    },
+    "px=0,py=3,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_035"
+    },
+    "px=0,py=3,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_036"
+    },
+    "px=0,py=3,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_037"
+    },
+    "px=0,py=4,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_040"
+    },
+    "px=0,py=4,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_041"
+    },
+    "px=0,py=4,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_042"
+    },
+    "px=0,py=4,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_043"
+    },
+    "px=0,py=4,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_044"
+    },
+    "px=0,py=4,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_045"
+    },
+    "px=0,py=4,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_046"
+    },
+    "px=0,py=4,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_047"
+    },
+    "px=0,py=5,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_050"
+    },
+    "px=0,py=5,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_051"
+    },
+    "px=0,py=5,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_052"
+    },
+    "px=0,py=5,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_053"
+    },
+    "px=0,py=5,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_054"
+    },
+    "px=0,py=5,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_055"
+    },
+    "px=0,py=5,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_056"
+    },
+    "px=0,py=5,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_057"
+    },
+    "px=0,py=6,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_060"
+    },
+    "px=0,py=6,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_061"
+    },
+    "px=0,py=6,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_062"
+    },
+    "px=0,py=6,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_063"
+    },
+    "px=0,py=6,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_064"
+    },
+    "px=0,py=6,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_065"
+    },
+    "px=0,py=6,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_066"
+    },
+    "px=0,py=6,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_067"
+    },
+    "px=0,py=7,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_070"
+    },
+    "px=0,py=7,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_071"
+    },
+    "px=0,py=7,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_072"
+    },
+    "px=0,py=7,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_073"
+    },
+    "px=0,py=7,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_074"
+    },
+    "px=0,py=7,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_075"
+    },
+    "px=0,py=7,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_076"
+    },
+    "px=0,py=7,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_077"
+    },
+    "px=1,py=0,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_100"
+    },
+    "px=1,py=0,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_101"
+    },
+    "px=1,py=0,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_102"
+    },
+    "px=1,py=0,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_103"
+    },
+    "px=1,py=0,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_104"
+    },
+    "px=1,py=0,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_105"
+    },
+    "px=1,py=0,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_106"
+    },
+    "px=1,py=0,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_107"
+    },
+    "px=1,py=1,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_110"
+    },
+    "px=1,py=1,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_111"
+    },
+    "px=1,py=1,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_112"
+    },
+    "px=1,py=1,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_113"
+    },
+    "px=1,py=1,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_114"
+    },
+    "px=1,py=1,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_115"
+    },
+    "px=1,py=1,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_116"
+    },
+    "px=1,py=1,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_117"
+    },
+    "px=1,py=2,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_120"
+    },
+    "px=1,py=2,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_121"
+    },
+    "px=1,py=2,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_122"
+    },
+    "px=1,py=2,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_123"
+    },
+    "px=1,py=2,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_124"
+    },
+    "px=1,py=2,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_125"
+    },
+    "px=1,py=2,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_126"
+    },
+    "px=1,py=2,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_127"
+    },
+    "px=1,py=3,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_130"
+    },
+    "px=1,py=3,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_131"
+    },
+    "px=1,py=3,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_132"
+    },
+    "px=1,py=3,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_133"
+    },
+    "px=1,py=3,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_134"
+    },
+    "px=1,py=3,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_135"
+    },
+    "px=1,py=3,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_136"
+    },
+    "px=1,py=3,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_137"
+    },
+    "px=1,py=4,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_140"
+    },
+    "px=1,py=4,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_141"
+    },
+    "px=1,py=4,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_142"
+    },
+    "px=1,py=4,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_143"
+    },
+    "px=1,py=4,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_144"
+    },
+    "px=1,py=4,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_145"
+    },
+    "px=1,py=4,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_146"
+    },
+    "px=1,py=4,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_147"
+    },
+    "px=1,py=5,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_150"
+    },
+    "px=1,py=5,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_151"
+    },
+    "px=1,py=5,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_152"
+    },
+    "px=1,py=5,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_153"
+    },
+    "px=1,py=5,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_154"
+    },
+    "px=1,py=5,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_155"
+    },
+    "px=1,py=5,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_156"
+    },
+    "px=1,py=5,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_157"
+    },
+    "px=1,py=6,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_160"
+    },
+    "px=1,py=6,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_161"
+    },
+    "px=1,py=6,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_162"
+    },
+    "px=1,py=6,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_163"
+    },
+    "px=1,py=6,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_164"
+    },
+    "px=1,py=6,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_165"
+    },
+    "px=1,py=6,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_166"
+    },
+    "px=1,py=6,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_167"
+    },
+    "px=1,py=7,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_170"
+    },
+    "px=1,py=7,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_171"
+    },
+    "px=1,py=7,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_172"
+    },
+    "px=1,py=7,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_173"
+    },
+    "px=1,py=7,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_174"
+    },
+    "px=1,py=7,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_175"
+    },
+    "px=1,py=7,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_176"
+    },
+    "px=1,py=7,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_177"
+    },
+    "px=2,py=0,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_200"
+    },
+    "px=2,py=0,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_201"
+    },
+    "px=2,py=0,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_202"
+    },
+    "px=2,py=0,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_203"
+    },
+    "px=2,py=0,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_204"
+    },
+    "px=2,py=0,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_205"
+    },
+    "px=2,py=0,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_206"
+    },
+    "px=2,py=0,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_207"
+    },
+    "px=2,py=1,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_210"
+    },
+    "px=2,py=1,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_211"
+    },
+    "px=2,py=1,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_212"
+    },
+    "px=2,py=1,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_213"
+    },
+    "px=2,py=1,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_214"
+    },
+    "px=2,py=1,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_215"
+    },
+    "px=2,py=1,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_216"
+    },
+    "px=2,py=1,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_217"
+    },
+    "px=2,py=2,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_220"
+    },
+    "px=2,py=2,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_221"
+    },
+    "px=2,py=2,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_222"
+    },
+    "px=2,py=2,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_223"
+    },
+    "px=2,py=2,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_224"
+    },
+    "px=2,py=2,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_225"
+    },
+    "px=2,py=2,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_226"
+    },
+    "px=2,py=2,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_227"
+    },
+    "px=2,py=3,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_230"
+    },
+    "px=2,py=3,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_231"
+    },
+    "px=2,py=3,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_232"
+    },
+    "px=2,py=3,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_233"
+    },
+    "px=2,py=3,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_234"
+    },
+    "px=2,py=3,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_235"
+    },
+    "px=2,py=3,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_236"
+    },
+    "px=2,py=3,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_237"
+    },
+    "px=2,py=4,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_240"
+    },
+    "px=2,py=4,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_241"
+    },
+    "px=2,py=4,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_242"
+    },
+    "px=2,py=4,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_243"
+    },
+    "px=2,py=4,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_244"
+    },
+    "px=2,py=4,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_245"
+    },
+    "px=2,py=4,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_246"
+    },
+    "px=2,py=4,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_247"
+    },
+    "px=2,py=5,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_250"
+    },
+    "px=2,py=5,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_251"
+    },
+    "px=2,py=5,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_252"
+    },
+    "px=2,py=5,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_253"
+    },
+    "px=2,py=5,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_254"
+    },
+    "px=2,py=5,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_255"
+    },
+    "px=2,py=5,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_256"
+    },
+    "px=2,py=5,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_257"
+    },
+    "px=2,py=6,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_260"
+    },
+    "px=2,py=6,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_261"
+    },
+    "px=2,py=6,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_262"
+    },
+    "px=2,py=6,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_263"
+    },
+    "px=2,py=6,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_264"
+    },
+    "px=2,py=6,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_265"
+    },
+    "px=2,py=6,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_266"
+    },
+    "px=2,py=6,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_267"
+    },
+    "px=2,py=7,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_270"
+    },
+    "px=2,py=7,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_271"
+    },
+    "px=2,py=7,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_272"
+    },
+    "px=2,py=7,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_273"
+    },
+    "px=2,py=7,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_274"
+    },
+    "px=2,py=7,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_275"
+    },
+    "px=2,py=7,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_276"
+    },
+    "px=2,py=7,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_277"
+    },
+    "px=3,py=0,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_300"
+    },
+    "px=3,py=0,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_301"
+    },
+    "px=3,py=0,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_302"
+    },
+    "px=3,py=0,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_303"
+    },
+    "px=3,py=0,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_304"
+    },
+    "px=3,py=0,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_305"
+    },
+    "px=3,py=0,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_306"
+    },
+    "px=3,py=0,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_307"
+    },
+    "px=3,py=1,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_310"
+    },
+    "px=3,py=1,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_311"
+    },
+    "px=3,py=1,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_312"
+    },
+    "px=3,py=1,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_313"
+    },
+    "px=3,py=1,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_314"
+    },
+    "px=3,py=1,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_315"
+    },
+    "px=3,py=1,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_316"
+    },
+    "px=3,py=1,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_317"
+    },
+    "px=3,py=2,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_320"
+    },
+    "px=3,py=2,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_321"
+    },
+    "px=3,py=2,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_322"
+    },
+    "px=3,py=2,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_323"
+    },
+    "px=3,py=2,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_324"
+    },
+    "px=3,py=2,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_325"
+    },
+    "px=3,py=2,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_326"
+    },
+    "px=3,py=2,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_327"
+    },
+    "px=3,py=3,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_330"
+    },
+    "px=3,py=3,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_331"
+    },
+    "px=3,py=3,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_332"
+    },
+    "px=3,py=3,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_333"
+    },
+    "px=3,py=3,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_334"
+    },
+    "px=3,py=3,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_335"
+    },
+    "px=3,py=3,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_336"
+    },
+    "px=3,py=3,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_337"
+    },
+    "px=3,py=4,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_340"
+    },
+    "px=3,py=4,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_341"
+    },
+    "px=3,py=4,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_342"
+    },
+    "px=3,py=4,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_343"
+    },
+    "px=3,py=4,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_344"
+    },
+    "px=3,py=4,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_345"
+    },
+    "px=3,py=4,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_346"
+    },
+    "px=3,py=4,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_347"
+    },
+    "px=3,py=5,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_350"
+    },
+    "px=3,py=5,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_351"
+    },
+    "px=3,py=5,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_352"
+    },
+    "px=3,py=5,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_353"
+    },
+    "px=3,py=5,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_354"
+    },
+    "px=3,py=5,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_355"
+    },
+    "px=3,py=5,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_356"
+    },
+    "px=3,py=5,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_357"
+    },
+    "px=3,py=6,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_360"
+    },
+    "px=3,py=6,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_361"
+    },
+    "px=3,py=6,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_362"
+    },
+    "px=3,py=6,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_363"
+    },
+    "px=3,py=6,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_364"
+    },
+    "px=3,py=6,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_365"
+    },
+    "px=3,py=6,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_366"
+    },
+    "px=3,py=6,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_367"
+    },
+    "px=3,py=7,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_370"
+    },
+    "px=3,py=7,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_371"
+    },
+    "px=3,py=7,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_372"
+    },
+    "px=3,py=7,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_373"
+    },
+    "px=3,py=7,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_374"
+    },
+    "px=3,py=7,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_375"
+    },
+    "px=3,py=7,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_376"
+    },
+    "px=3,py=7,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_377"
+    },
+    "px=4,py=0,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_400"
+    },
+    "px=4,py=0,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_401"
+    },
+    "px=4,py=0,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_402"
+    },
+    "px=4,py=0,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_403"
+    },
+    "px=4,py=0,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_404"
+    },
+    "px=4,py=0,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_405"
+    },
+    "px=4,py=0,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_406"
+    },
+    "px=4,py=0,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_407"
+    },
+    "px=4,py=1,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_410"
+    },
+    "px=4,py=1,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_411"
+    },
+    "px=4,py=1,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_412"
+    },
+    "px=4,py=1,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_413"
+    },
+    "px=4,py=1,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_414"
+    },
+    "px=4,py=1,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_415"
+    },
+    "px=4,py=1,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_416"
+    },
+    "px=4,py=1,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_417"
+    },
+    "px=4,py=2,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_420"
+    },
+    "px=4,py=2,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_421"
+    },
+    "px=4,py=2,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_422"
+    },
+    "px=4,py=2,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_423"
+    },
+    "px=4,py=2,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_424"
+    },
+    "px=4,py=2,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_425"
+    },
+    "px=4,py=2,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_426"
+    },
+    "px=4,py=2,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_427"
+    },
+    "px=4,py=3,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_430"
+    },
+    "px=4,py=3,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_431"
+    },
+    "px=4,py=3,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_432"
+    },
+    "px=4,py=3,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_433"
+    },
+    "px=4,py=3,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_434"
+    },
+    "px=4,py=3,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_435"
+    },
+    "px=4,py=3,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_436"
+    },
+    "px=4,py=3,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_437"
+    },
+    "px=4,py=4,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_440"
+    },
+    "px=4,py=4,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_441"
+    },
+    "px=4,py=4,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_442"
+    },
+    "px=4,py=4,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_443"
+    },
+    "px=4,py=4,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_444"
+    },
+    "px=4,py=4,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_445"
+    },
+    "px=4,py=4,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_446"
+    },
+    "px=4,py=4,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_447"
+    },
+    "px=4,py=5,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_450"
+    },
+    "px=4,py=5,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_451"
+    },
+    "px=4,py=5,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_452"
+    },
+    "px=4,py=5,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_453"
+    },
+    "px=4,py=5,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_454"
+    },
+    "px=4,py=5,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_455"
+    },
+    "px=4,py=5,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_456"
+    },
+    "px=4,py=5,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_457"
+    },
+    "px=4,py=6,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_460"
+    },
+    "px=4,py=6,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_461"
+    },
+    "px=4,py=6,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_462"
+    },
+    "px=4,py=6,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_463"
+    },
+    "px=4,py=6,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_464"
+    },
+    "px=4,py=6,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_465"
+    },
+    "px=4,py=6,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_466"
+    },
+    "px=4,py=6,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_467"
+    },
+    "px=4,py=7,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_470"
+    },
+    "px=4,py=7,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_471"
+    },
+    "px=4,py=7,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_472"
+    },
+    "px=4,py=7,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_473"
+    },
+    "px=4,py=7,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_474"
+    },
+    "px=4,py=7,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_475"
+    },
+    "px=4,py=7,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_476"
+    },
+    "px=4,py=7,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_477"
+    },
+    "px=5,py=0,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_500"
+    },
+    "px=5,py=0,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_501"
+    },
+    "px=5,py=0,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_502"
+    },
+    "px=5,py=0,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_503"
+    },
+    "px=5,py=0,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_504"
+    },
+    "px=5,py=0,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_505"
+    },
+    "px=5,py=0,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_506"
+    },
+    "px=5,py=0,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_507"
+    },
+    "px=5,py=1,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_510"
+    },
+    "px=5,py=1,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_511"
+    },
+    "px=5,py=1,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_512"
+    },
+    "px=5,py=1,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_513"
+    },
+    "px=5,py=1,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_514"
+    },
+    "px=5,py=1,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_515"
+    },
+    "px=5,py=1,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_516"
+    },
+    "px=5,py=1,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_517"
+    },
+    "px=5,py=2,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_520"
+    },
+    "px=5,py=2,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_521"
+    },
+    "px=5,py=2,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_522"
+    },
+    "px=5,py=2,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_523"
+    },
+    "px=5,py=2,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_524"
+    },
+    "px=5,py=2,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_525"
+    },
+    "px=5,py=2,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_526"
+    },
+    "px=5,py=2,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_527"
+    },
+    "px=5,py=3,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_530"
+    },
+    "px=5,py=3,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_531"
+    },
+    "px=5,py=3,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_532"
+    },
+    "px=5,py=3,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_533"
+    },
+    "px=5,py=3,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_534"
+    },
+    "px=5,py=3,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_535"
+    },
+    "px=5,py=3,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_536"
+    },
+    "px=5,py=3,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_537"
+    },
+    "px=5,py=4,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_540"
+    },
+    "px=5,py=4,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_541"
+    },
+    "px=5,py=4,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_542"
+    },
+    "px=5,py=4,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_543"
+    },
+    "px=5,py=4,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_544"
+    },
+    "px=5,py=4,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_545"
+    },
+    "px=5,py=4,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_546"
+    },
+    "px=5,py=4,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_547"
+    },
+    "px=5,py=5,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_550"
+    },
+    "px=5,py=5,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_551"
+    },
+    "px=5,py=5,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_552"
+    },
+    "px=5,py=5,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_553"
+    },
+    "px=5,py=5,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_554"
+    },
+    "px=5,py=5,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_555"
+    },
+    "px=5,py=5,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_556"
+    },
+    "px=5,py=5,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_557"
+    },
+    "px=5,py=6,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_560"
+    },
+    "px=5,py=6,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_561"
+    },
+    "px=5,py=6,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_562"
+    },
+    "px=5,py=6,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_563"
+    },
+    "px=5,py=6,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_564"
+    },
+    "px=5,py=6,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_565"
+    },
+    "px=5,py=6,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_566"
+    },
+    "px=5,py=6,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_567"
+    },
+    "px=5,py=7,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_570"
+    },
+    "px=5,py=7,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_571"
+    },
+    "px=5,py=7,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_572"
+    },
+    "px=5,py=7,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_573"
+    },
+    "px=5,py=7,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_574"
+    },
+    "px=5,py=7,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_575"
+    },
+    "px=5,py=7,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_576"
+    },
+    "px=5,py=7,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_577"
+    },
+    "px=6,py=0,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_600"
+    },
+    "px=6,py=0,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_601"
+    },
+    "px=6,py=0,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_602"
+    },
+    "px=6,py=0,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_603"
+    },
+    "px=6,py=0,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_604"
+    },
+    "px=6,py=0,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_605"
+    },
+    "px=6,py=0,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_606"
+    },
+    "px=6,py=0,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_607"
+    },
+    "px=6,py=1,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_610"
+    },
+    "px=6,py=1,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_611"
+    },
+    "px=6,py=1,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_612"
+    },
+    "px=6,py=1,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_613"
+    },
+    "px=6,py=1,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_614"
+    },
+    "px=6,py=1,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_615"
+    },
+    "px=6,py=1,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_616"
+    },
+    "px=6,py=1,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_617"
+    },
+    "px=6,py=2,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_620"
+    },
+    "px=6,py=2,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_621"
+    },
+    "px=6,py=2,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_622"
+    },
+    "px=6,py=2,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_623"
+    },
+    "px=6,py=2,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_624"
+    },
+    "px=6,py=2,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_625"
+    },
+    "px=6,py=2,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_626"
+    },
+    "px=6,py=2,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_627"
+    },
+    "px=6,py=3,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_630"
+    },
+    "px=6,py=3,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_631"
+    },
+    "px=6,py=3,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_632"
+    },
+    "px=6,py=3,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_633"
+    },
+    "px=6,py=3,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_634"
+    },
+    "px=6,py=3,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_635"
+    },
+    "px=6,py=3,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_636"
+    },
+    "px=6,py=3,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_637"
+    },
+    "px=6,py=4,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_640"
+    },
+    "px=6,py=4,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_641"
+    },
+    "px=6,py=4,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_642"
+    },
+    "px=6,py=4,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_643"
+    },
+    "px=6,py=4,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_644"
+    },
+    "px=6,py=4,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_645"
+    },
+    "px=6,py=4,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_646"
+    },
+    "px=6,py=4,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_647"
+    },
+    "px=6,py=5,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_650"
+    },
+    "px=6,py=5,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_651"
+    },
+    "px=6,py=5,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_652"
+    },
+    "px=6,py=5,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_653"
+    },
+    "px=6,py=5,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_654"
+    },
+    "px=6,py=5,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_655"
+    },
+    "px=6,py=5,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_656"
+    },
+    "px=6,py=5,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_657"
+    },
+    "px=6,py=6,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_660"
+    },
+    "px=6,py=6,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_661"
+    },
+    "px=6,py=6,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_662"
+    },
+    "px=6,py=6,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_663"
+    },
+    "px=6,py=6,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_664"
+    },
+    "px=6,py=6,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_665"
+    },
+    "px=6,py=6,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_666"
+    },
+    "px=6,py=6,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_667"
+    },
+    "px=6,py=7,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_670"
+    },
+    "px=6,py=7,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_671"
+    },
+    "px=6,py=7,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_672"
+    },
+    "px=6,py=7,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_673"
+    },
+    "px=6,py=7,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_674"
+    },
+    "px=6,py=7,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_675"
+    },
+    "px=6,py=7,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_676"
+    },
+    "px=6,py=7,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_677"
+    },
+    "px=7,py=0,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_700"
+    },
+    "px=7,py=0,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_701"
+    },
+    "px=7,py=0,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_702"
+    },
+    "px=7,py=0,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_703"
+    },
+    "px=7,py=0,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_704"
+    },
+    "px=7,py=0,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_705"
+    },
+    "px=7,py=0,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_706"
+    },
+    "px=7,py=0,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_707"
+    },
+    "px=7,py=1,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_710"
+    },
+    "px=7,py=1,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_711"
+    },
+    "px=7,py=1,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_712"
+    },
+    "px=7,py=1,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_713"
+    },
+    "px=7,py=1,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_714"
+    },
+    "px=7,py=1,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_715"
+    },
+    "px=7,py=1,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_716"
+    },
+    "px=7,py=1,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_717"
+    },
+    "px=7,py=2,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_720"
+    },
+    "px=7,py=2,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_721"
+    },
+    "px=7,py=2,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_722"
+    },
+    "px=7,py=2,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_723"
+    },
+    "px=7,py=2,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_724"
+    },
+    "px=7,py=2,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_725"
+    },
+    "px=7,py=2,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_726"
+    },
+    "px=7,py=2,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_727"
+    },
+    "px=7,py=3,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_730"
+    },
+    "px=7,py=3,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_731"
+    },
+    "px=7,py=3,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_732"
+    },
+    "px=7,py=3,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_733"
+    },
+    "px=7,py=3,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_734"
+    },
+    "px=7,py=3,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_735"
+    },
+    "px=7,py=3,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_736"
+    },
+    "px=7,py=3,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_737"
+    },
+    "px=7,py=4,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_740"
+    },
+    "px=7,py=4,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_741"
+    },
+    "px=7,py=4,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_742"
+    },
+    "px=7,py=4,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_743"
+    },
+    "px=7,py=4,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_744"
+    },
+    "px=7,py=4,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_745"
+    },
+    "px=7,py=4,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_746"
+    },
+    "px=7,py=4,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_747"
+    },
+    "px=7,py=5,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_750"
+    },
+    "px=7,py=5,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_751"
+    },
+    "px=7,py=5,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_752"
+    },
+    "px=7,py=5,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_753"
+    },
+    "px=7,py=5,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_754"
+    },
+    "px=7,py=5,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_755"
+    },
+    "px=7,py=5,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_756"
+    },
+    "px=7,py=5,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_757"
+    },
+    "px=7,py=6,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_760"
+    },
+    "px=7,py=6,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_761"
+    },
+    "px=7,py=6,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_762"
+    },
+    "px=7,py=6,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_763"
+    },
+    "px=7,py=6,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_764"
+    },
+    "px=7,py=6,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_765"
+    },
+    "px=7,py=6,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_766"
+    },
+    "px=7,py=6,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_767"
+    },
+    "px=7,py=7,pz=0": {
+      "model": "mechanical:block/capital/bank_stone_770"
+    },
+    "px=7,py=7,pz=1": {
+      "model": "mechanical:block/capital/bank_stone_771"
+    },
+    "px=7,py=7,pz=2": {
+      "model": "mechanical:block/capital/bank_stone_772"
+    },
+    "px=7,py=7,pz=3": {
+      "model": "mechanical:block/capital/bank_stone_773"
+    },
+    "px=7,py=7,pz=4": {
+      "model": "mechanical:block/capital/bank_stone_774"
+    },
+    "px=7,py=7,pz=5": {
+      "model": "mechanical:block/capital/bank_stone_775"
+    },
+    "px=7,py=7,pz=6": {
+      "model": "mechanical:block/capital/bank_stone_776"
+    },
+    "px=7,py=7,pz=7": {
+      "model": "mechanical:block/capital/bank_stone_777"
+    }
+  }
+}

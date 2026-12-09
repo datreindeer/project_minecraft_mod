@@ -155,6 +155,8 @@
     "mechanical:square_dressed_slab",
     "mechanical:market_dressed_slab",
     "mechanical:market_shingle_slab",
-    "mechanical:market_planks_slab"
+    "mechanical:market_planks_slab",
+    "mechanical:bank_dressed_slab",
+    "mechanical:bank_lead_slab"
   ]
 }

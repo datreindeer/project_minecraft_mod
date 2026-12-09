@@ -1,0 +1,703 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "bank_brass": "mechanical:block/castle/bank_brass",
+  "bank_heap_gold": "mechanical:block/castle/bank_heap_gold",
+  "iron": "mechanical:block/castle/iron",
+  "oak": "mechanical:block/castle/oak",
+  "particle": "mechanical:block/castle/bank_brass"
+ },
+ "elements": [
+  {
+   "from": [
+    1.5,
+    0.0,
+    3.0
+   ],
+   "to": [
+    14.5,
+    8.0,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#oak",
+     "uv": [
+      1.5,
+      3,
+      14.5,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#oak",
+     "uv": [
+      1.5,
+      3,
+      14.5,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#oak",
+     "uv": [
+      1.5,
+      8,
+      14.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#oak",
+     "uv": [
+      1.5,
+      8,
+      14.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#oak",
+     "uv": [
+      3,
+      8,
+      13,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#oak",
+     "uv": [
+      3,
+      8,
+      13,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    8.0,
+    3.0
+   ],
+   "to": [
+    14.5,
+    8.6,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#iron",
+     "uv": [
+      1.5,
+      3,
+      14.5,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [
+      1.5,
+      3,
+      14.5,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#iron",
+     "uv": [
+      1.5,
+      7.4,
+      14.5,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [
+      1.5,
+      7.4,
+      14.5,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#iron",
+     "uv": [
+      3,
+      7.4,
+      13,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [
+      3,
+      7.4,
+      13,
+      8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.4,
+    0.0,
+    2.8
+   ],
+   "to": [
+    3.4,
+    8.2,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#iron",
+     "uv": [
+      2.4,
+      2.8,
+      3.4,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [
+      2.4,
+      2.8,
+      3.4,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#iron",
+     "uv": [
+      2.4,
+      7.8,
+      3.4,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [
+      2.4,
+      7.8,
+      3.4,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#iron",
+     "uv": [
+      2.8,
+      7.8,
+      13.2,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [
+      2.8,
+      7.8,
+      13.2,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    0.0,
+    2.8
+   ],
+   "to": [
+    8.5,
+    8.2,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#iron",
+     "uv": [
+      7.5,
+      2.8,
+      8.5,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [
+      7.5,
+      2.8,
+      8.5,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#iron",
+     "uv": [
+      7.5,
+      7.8,
+      8.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [
+      7.5,
+      7.8,
+      8.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#iron",
+     "uv": [
+      2.8,
+      7.8,
+      13.2,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [
+      2.8,
+      7.8,
+      13.2,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.6,
+    0.0,
+    2.8
+   ],
+   "to": [
+    13.6,
+    8.2,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#iron",
+     "uv": [
+      12.6,
+      2.8,
+      13.6,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [
+      12.6,
+      2.8,
+      13.6,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#iron",
+     "uv": [
+      12.6,
+      7.8,
+      13.6,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [
+      12.6,
+      7.8,
+      13.6,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#iron",
+     "uv": [
+      2.8,
+      7.8,
+      13.2,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [
+      2.8,
+      7.8,
+      13.2,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.2,
+    7.4,
+    3.6
+   ],
+   "to": [
+    13.8,
+    9.6,
+    12.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      2.2,
+      3.6,
+      13.8,
+      12.4
+     ]
+    },
+    "up": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      2.2,
+      3.6,
+      13.8,
+      12.4
+     ]
+    },
+    "north": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      2.2,
+      6.4,
+      13.8,
+      8.6
+     ]
+    },
+    "south": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      2.2,
+      6.4,
+      13.8,
+      8.6
+     ]
+    },
+    "west": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      3.6,
+      6.4,
+      12.4,
+      8.6
+     ]
+    },
+    "east": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      3.6,
+      6.4,
+      12.4,
+      8.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.2,
+    9.6,
+    5.2
+   ],
+   "to": [
+    7.8,
+    10.6,
+    8.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      4.2,
+      5.2,
+      7.8,
+      8.8
+     ]
+    },
+    "up": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      4.2,
+      5.2,
+      7.8,
+      8.8
+     ]
+    },
+    "north": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      4.2,
+      5.4,
+      7.8,
+      6.4
+     ]
+    },
+    "south": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      4.2,
+      5.4,
+      7.8,
+      6.4
+     ]
+    },
+    "west": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      5.2,
+      5.4,
+      8.8,
+      6.4
+     ]
+    },
+    "east": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      5.2,
+      5.4,
+      8.8,
+      6.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.8,
+    9.6,
+    7.8
+   ],
+   "to": [
+    12.2,
+    10.2,
+    10.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      9.8,
+      7.8,
+      12.2,
+      10.2
+     ]
+    },
+    "up": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      9.8,
+      7.8,
+      12.2,
+      10.2
+     ]
+    },
+    "north": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      9.8,
+      5.8,
+      12.2,
+      6.4
+     ]
+    },
+    "south": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      9.8,
+      5.8,
+      12.2,
+      6.4
+     ]
+    },
+    "west": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      7.8,
+      5.8,
+      10.2,
+      6.4
+     ]
+    },
+    "east": {
+     "texture": "#bank_heap_gold",
+     "uv": [
+      7.8,
+      5.8,
+      10.2,
+      6.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    8.6,
+    12.6
+   ],
+   "to": [
+    14.5,
+    18.0,
+    14.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#oak",
+     "uv": [
+      1.5,
+      12.6,
+      14.5,
+      14.2
+     ]
+    },
+    "up": {
+     "texture": "#oak",
+     "uv": [
+      1.5,
+      12.6,
+      14.5,
+      14.2
+     ]
+    },
+    "north": {
+     "texture": "#oak",
+     "uv": [
+      1.5,
+      0.0,
+      14.5,
+      9.4
+     ]
+    },
+    "south": {
+     "texture": "#oak",
+     "uv": [
+      1.5,
+      0.0,
+      14.5,
+      9.4
+     ]
+    },
+    "west": {
+     "texture": "#oak",
+     "uv": [
+      12.6,
+      0.0,
+      14.2,
+      9.4
+     ]
+    },
+    "east": {
+     "texture": "#oak",
+     "uv": [
+      12.6,
+      0.0,
+      14.2,
+      9.4
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.6,
+     13.4
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    7.0,
+    4.0,
+    2.6
+   ],
+   "to": [
+    9.0,
+    6.4,
+    3.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#bank_brass",
+     "uv": [
+      7,
+      2.6,
+      9,
+      3.0
+     ]
+    },
+    "up": {
+     "texture": "#bank_brass",
+     "uv": [
+      7,
+      2.6,
+      9,
+      3.0
+     ]
+    },
+    "north": {
+     "texture": "#bank_brass",
+     "uv": [
+      7,
+      9.6,
+      9,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#bank_brass",
+     "uv": [
+      7,
+      9.6,
+      9,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#bank_brass",
+     "uv": [
+      2.6,
+      9.6,
+      3.0,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#bank_brass",
+     "uv": [
+      2.6,
+      9.6,
+      3.0,
+      12
+     ]
+    }
+   }
+  }
+ ]
+}
