@@ -53,12 +53,6 @@ final class CapitalPlacesSpawns {
             post(STABLEMASTER, -515, 184, S),
             // travel quay (11 at 455, 278 is the water off it; the landing is about x 475, the river to the west)
             post(FERRYMAN, 477, 266, W), post(FERRYMAN, 476, 290, W), post(CAPTAIN, 480, 260, W), post(BOATCLERK, 484, 284, W),
-            // inns (20): the first has everyone, the others a few each
-            post(BARD, 52, 241, S), post(CARDPLAYER, 48, 246, S), post(CARDPLAYER, 48, 248, N), post(DRUNK, 56, 248, W),
-            walk(SERVER, 50, 244, W, 55, 245, E), post(TRAVELLER, 57, 241, W),
-            post(BARD, -70, 411, S), walk(SERVER, -72, 414, W, -66, 415, E), post(DRUNK, -65, 418, W), post(TRAVELLER, -75, 417, E),
-            post(CARDPLAYER, -524, 233, S), post(CARDPLAYER, -524, 235, N), walk(SERVER, -521, 232, W, -527, 230, E), post(DRUNK, -519, 236, W),
-            post(BARD, 452, -108, S), post(TRAVELLER, 449, -104, E), post(CARDPLAYER, 455, -104, S), post(CARDPLAYER, 455, -102, N),
             // thieves' market (28 at 80, 348), a back alley for now
             post(FENCE, 78, 346, S), post(DEALER, 83, 348, W), post(SMUGGLER, 76, 352, E), walk(PICKPOCKET, 74, 345, E, 86, 351, W),
             post(DEALER, 84, 354, N),

@@ -98,8 +98,8 @@ final class CapitalCraftsShape {
         throw new IllegalArgumentException("no such piece: " + id);
     }
 
-    /** The pieces other places built with this kit set (the East Craft Market's), numbered on after F_SET's. */
-    static final String[] MORE = CapitalEastMarketShape.F_SET;
+    /** The pieces other places built with this kit set (the East Craft Market's, then the Inns'), numbered on after F_SET's. */
+    static final String[] MORE = java.util.stream.Stream.concat(java.util.Arrays.stream(CapitalEastMarketShape.F_SET), java.util.Arrays.stream(CapitalInnShape.F_SET)).toArray(String[]::new);
 
     /** The piece of a FURN code. */
     static String piece(int code) {
@@ -183,17 +183,17 @@ final class CapitalCraftsShape {
         return hs.north() ? (f + 2) & 3 : f;
     }
 
-    private int wx(int lx, int lz) {
+    int wx(int lx, int lz) {
         int x = mirror ? w - 1 - lx : lx;
         return rot == 0 ? ox + x : rot == 2 ? ox - x : rot == 1 ? ox - lz : ox + lz;
     }
 
-    private int wz(int lx, int lz) {
+    int wz(int lx, int lz) {
         int x = mirror ? w - 1 - lx : lx;
         return rot == 0 ? oz + lz : rot == 2 ? oz - lz : rot == 1 ? oz + x : oz - x;
     }
 
-    private int f(int f) {
+    int f(int f) {
         if (mirror && (f == E || f == W)) f ^= 2;
         return (f + rot) & 3;
     }
@@ -203,7 +203,7 @@ final class CapitalCraftsShape {
         return (rot & 1) == 1 && a > 0 ? 3 - a : a;
     }
 
-    private boolean air(int lx, int y, int lz) {
+    boolean air(int lx, int y, int lz) {
         return cells.getOrDefault((long) wx(lx, lz) << 40 ^ (long) y << 20 ^ (wz(lx, lz) & 0xFFFFF), AIR) == AIR;
     }
 
@@ -234,20 +234,23 @@ final class CapitalCraftsShape {
         }
     }
 
-    private int timber(int tint, int pat, int u, int v, int axis) {
+    int timber(int tint, int pat, int u, int v, int axis) {
         return TIMBER | tint << 8 | pat << 12 | (Math.floorMod(u, 4) | Math.floorMod(v, 4) << 2) << 16 | (ax(axis) == 2 ? 1 : 0) << 20;
     }
 
-    private int beam(int a) {
+    int beam(int a) {
         return c(BEAM, ax(a));
     }
 
-    private int stairW(int facing, boolean top, boolean dark) {
+    int stairW(int facing, boolean top, boolean dark) {
         return c(WSTAIR, f(facing), top ? 1 : 0, dark ? 1 : 0);
     }
 
-    private int casement(int facing, int seed, boolean upper) {
-        return c(CASE, f(facing), upper ? 1 : 0, Math.floorMod(seed * 31 + 7, 9) < 2 ? 1 : 0);
+    /** Of every nine windows, how many glow at night (the inns' more). */
+    int lit = 2;
+
+    int casement(int facing, int seed, boolean upper) {
+        return c(CASE, f(facing), upper ? 1 : 0, Math.floorMod(seed * 31 + 7, 9) < lit ? 1 : 0);
     }
 
     // per house
@@ -335,6 +338,35 @@ final class CapitalCraftsShape {
         workshop();
     }
 
+    /**
+     * One of the kit's houses set anywhere as a closed house (no shop front): its frame and a closed ground-floor front,
+     * {@code d} deep; then {@code inside} furnishes it (see {@link #workshop(House, int, int, int, Consumer)} for the origin and turn).
+     */
+    void house(House h, int ox, int oz, int rot, int d, Consumer<CapitalCraftsShape> inside) {
+        begin(h, ox, oz, rot, h.doorRight(), h.w(), d);
+        frame(false);
+        if (h.stone()) {
+            for (int y = 1; y <= G; y++) for (int x = 0; x < w; x++) p(x, y, 0, x == 0 || x == w - 1 ? COPING : c(ASHLAR, y == 1 ? 1 : 0));
+            for (int x = 2; x < w - 2; x += 4) stoneWindow(x, 0, N);
+        } else wallX(0, 0, w - 1, 1, G, pats(w), true, N);
+        for (int x = 1; x < w - 1; x++) p(x, 0, 0, COPING);
+        inside.accept(this);
+    }
+
+    /** The eaves' height of the house being built (the attic floor). */
+    int eaves() {
+        return E0;
+    }
+
+    /** How far forward the top storey stands (negative local z), and the roof's ridge axis (true: along local x). */
+    int topFront() {
+        return zt;
+    }
+
+    boolean ridgeAlongX() {
+        return ridgeX;
+    }
+
     /** Ground walls, storeys, roof, dormers, chimney. */
     private void frame(boolean openFront) {
         ground();
@@ -343,7 +375,7 @@ final class CapitalCraftsShape {
         if (hs.dormers() && ridgeX && p2 == 1 && hs.storeys() > 0) dormers();
     }
 
-    private void wallX(int z, int x0, int x1, int yb, int hh, int[] pats, boolean windows, int out) {
+    void wallX(int z, int x0, int x1, int yb, int hh, int[] pats, boolean windows, int out) {
         for (int x = x0; x <= x1; x++)
             for (int y = yb; y < yb + hh; y++) {
                 if (x == x0 || x == x1) {
@@ -358,7 +390,7 @@ final class CapitalCraftsShape {
             }
     }
 
-    private void wallZ(int x, int z0, int z1, int yb, int hh, int[] pats, boolean windows, int out) {
+    void wallZ(int x, int z0, int z1, int yb, int hh, int[] pats, boolean windows, int out) {
         for (int z = z0; z <= z1; z++)
             for (int y = yb; y < yb + hh; y++) {
                 if (z == z0 || z == z1) {
@@ -373,7 +405,7 @@ final class CapitalCraftsShape {
             }
     }
 
-    private int[] pats(int n) {
+    int[] pats(int n) {
         int[] a = new int[n / 4 + 1];
         boolean win = r.nextInt(3) > 0;
         for (int i = 0; i < a.length; i++) {
@@ -412,7 +444,7 @@ final class CapitalCraftsShape {
         for (int x = 1; x < w - 1; x++) for (int z = 1; z < d - 1; z++) p(x, 0, z, c(PLANK, dark ? 1 : 0));
     }
 
-    private void stoneWindow(int x, int z, int out) {
+    void stoneWindow(int x, int z, int out) {
         p(x, 2, z, casement(out, x + z, false));
         p(x, 3, z, casement(out, x + z, true));
     }
@@ -445,7 +477,7 @@ final class CapitalCraftsShape {
         return ridgeX ? t : s;
     }
 
-    private int stairY(int t) {
+    int stairY(int t) {
         int kk = Math.min(t - tA, tB - t);
         return E0 + kk * p2 + (p2 == 2 ? 1 : 0);
     }

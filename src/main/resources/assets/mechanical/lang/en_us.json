@@ -9178,5 +9178,13 @@
   "block.mechanical.eastmarket_shingle": "Russet Oak Shingles",
   "block.mechanical.eastmarket_shingle_slab": "Russet Oak Shingle Slab",
   "block.mechanical.eastmarket_shingle_stairs": "Russet Oak Shingle Stairs",
-  "block.mechanical.eastmarket_verge": "Russet Oak Verge"
+  "block.mechanical.eastmarket_verge": "Russet Oak Verge",
+  "block.mechanical.castle_inn_sign": "Inn Sign (Anchor, Coach Wheel, Crossed Swords, Golden Pear)",
+  "block.mechanical.castle_inn_bottle_shelf": "Bottle Shelf",
+  "block.mechanical.castle_inn_settle": "Settle",
+  "block.mechanical.castle_inn_card_table": "Card Table",
+  "block.mechanical.castle_inn_stall": "Stall Partition",
+  "block.mechanical.castle_inn_anchor": "Ship Things (Anchor, Ship's Wheel)",
+  "block.mechanical.castle_inn_slate": "Fare Slate",
+  "block.mechanical.castle_inn_window_box": "Window Box"
 }

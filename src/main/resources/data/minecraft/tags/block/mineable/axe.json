@@ -1550,6 +1550,14 @@
     "mechanical:eastmarket_shingle",
     "mechanical:eastmarket_shingle_slab",
     "mechanical:eastmarket_shingle_stairs",
-    "mechanical:eastmarket_verge"
+    "mechanical:eastmarket_verge",
+    "mechanical:castle_inn_sign",
+    "mechanical:castle_inn_bottle_shelf",
+    "mechanical:castle_inn_settle",
+    "mechanical:castle_inn_card_table",
+    "mechanical:castle_inn_stall",
+    "mechanical:castle_inn_anchor",
+    "mechanical:castle_inn_slate",
+    "mechanical:castle_inn_window_box"
   ]
 }
