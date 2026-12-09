@@ -183,4 +183,9 @@ for name, lines, who in (
         speak(text, A / "sounds/voice" / f"{name}_idle" / f"{i}.ogg", who)
     sounds[f"{name}.idle"] = {"subtitle": f"subtitles.mechanical.{name}.idle",
                               "sounds": [f"mechanical:voice/{name}_idle/{i}" for i in range(len(lines))]}
+# the Capital's Guard Captain at the gate (Jacob L.); the key is his alone, so no prefix
+CAPTAIN = ("qQ6yw8h6WDUGtFoZPHRq", {"stability": 0.5, "similarity_boost": 0.75, "style": 0.3, "speed": 0.95}, "loudnorm")
+CAPTAIN_KEY = "entity.mechanical.capital_guard_captain.closed"
+speak(LANG[CAPTAIN_KEY], A / "sounds/voice" / f"{CAPTAIN_KEY}.ogg", CAPTAIN)
+sounds["voice." + CAPTAIN_KEY] = {"sounds": [{"name": "mechanical:voice/" + CAPTAIN_KEY, "stream": True}]}
 (A / "sounds.json").write_text(json.dumps(sounds, indent=2) + "\n", encoding="utf-8")

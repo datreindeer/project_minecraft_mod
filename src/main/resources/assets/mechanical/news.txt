@@ -1,3 +1,4 @@
+The Captain of the Guard at the Capital's gate speaks
 The Capital grows: the Cathedral, Temple, Library, Great Square, Market Hall, Craft Streets, Bank, Order Hall and Arena are built, each with its people at their places (/capital rebuild <place> adds one to an existing world)
 Ancient Oaks are much rarer in newly explored land
 Fixed: towns taken away by /town clear no longer stay on the map (run /town clear once more to tidy up earlier ones)
