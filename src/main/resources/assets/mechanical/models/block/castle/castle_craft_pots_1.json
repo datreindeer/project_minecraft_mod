@@ -1,0 +1,446 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "craft_terracotta": "mechanical:block/castle/craft_terracotta",
+  "particle": "mechanical:block/castle/craft_terracotta"
+ },
+ "elements": [
+  {
+   "from": [
+    4.3919999999999995,
+    0.0,
+    4.3919999999999995
+   ],
+   "to": [
+    11.608,
+    8.399999999999999,
+    11.608
+   ],
+   "faces": {
+    "down": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      4.392,
+      11.608,
+      11.608
+     ]
+    },
+    "up": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      4.392,
+      11.608,
+      11.608
+     ]
+    },
+    "north": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      7.6,
+      11.608,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      7.6,
+      11.608,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      7.6,
+      11.608,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      7.6,
+      11.608,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.3919999999999995,
+    0.0,
+    4.3919999999999995
+   ],
+   "to": [
+    11.608,
+    8.399999999999999,
+    11.608
+   ],
+   "faces": {
+    "down": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      4.392,
+      11.608,
+      11.608
+     ]
+    },
+    "up": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      4.392,
+      11.608,
+      11.608
+     ]
+    },
+    "north": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      7.6,
+      11.608,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      7.6,
+      11.608,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      7.6,
+      11.608,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      4.392,
+      7.6,
+      11.608,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     0.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    6.0156,
+    8.399999999999999,
+    6.0156
+   ],
+   "to": [
+    9.9844,
+    12.0,
+    9.9844
+   ],
+   "faces": {
+    "down": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      6.016,
+      9.984,
+      9.984
+     ]
+    },
+    "up": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      6.016,
+      9.984,
+      9.984
+     ]
+    },
+    "north": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      4.0,
+      9.984,
+      7.6
+     ]
+    },
+    "south": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      4.0,
+      9.984,
+      7.6
+     ]
+    },
+    "west": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      4.0,
+      9.984,
+      7.6
+     ]
+    },
+    "east": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      4.0,
+      9.984,
+      7.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.0156,
+    8.399999999999999,
+    6.0156
+   ],
+   "to": [
+    9.9844,
+    12.0,
+    9.9844
+   ],
+   "faces": {
+    "down": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      6.016,
+      9.984,
+      9.984
+     ]
+    },
+    "up": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      6.016,
+      9.984,
+      9.984
+     ]
+    },
+    "north": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      4.0,
+      9.984,
+      7.6
+     ]
+    },
+    "south": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      4.0,
+      9.984,
+      7.6
+     ]
+    },
+    "west": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      4.0,
+      9.984,
+      7.6
+     ]
+    },
+    "east": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      6.016,
+      4.0,
+      9.984,
+      7.6
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.399999999999999,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    11.032,
+    0.0,
+    1.0320000000000003
+   ],
+   "to": [
+    14.968,
+    2.0,
+    4.968
+   ],
+   "faces": {
+    "down": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      11.032,
+      1.032,
+      14.968,
+      4.968
+     ]
+    },
+    "up": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      11.032,
+      1.032,
+      14.968,
+      4.968
+     ]
+    },
+    "north": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      11.032,
+      14,
+      14.968,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      11.032,
+      14,
+      14.968,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      1.032,
+      14,
+      4.968,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      1.032,
+      14,
+      4.968,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    11.032,
+    0.0,
+    1.0320000000000003
+   ],
+   "to": [
+    14.968,
+    2.0,
+    4.968
+   ],
+   "faces": {
+    "down": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      11.032,
+      1.032,
+      14.968,
+      4.968
+     ]
+    },
+    "up": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      11.032,
+      1.032,
+      14.968,
+      4.968
+     ]
+    },
+    "north": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      11.032,
+      14,
+      14.968,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      11.032,
+      14,
+      14.968,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      1.032,
+      14,
+      4.968,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#craft_terracotta",
+     "uv": [
+      1.032,
+      14,
+      4.968,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     13.0,
+     0.0,
+     3.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  }
+ ]
+}

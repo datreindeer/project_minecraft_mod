@@ -852,6 +852,124 @@ public final class CapitalTest {
             for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
                 check(h, !CapitalMarket.plot(q[0], q[1]) && !CapitalMarket.skirt(q[0], q[1]), "no house on the Market Hall's ground or against it: " + house.x0() + " " + house.z0());
 
+        // the Craft Streets: pieces inside their boxes; both ends of Craft Street, both lanes and every workshop floor reached on foot; every piece of
+        // furniture as set and held, every castle_craft_* used; light 7 or more on every workshop floor; its people at their posts, each once
+        java.util.Map<BlockPos, BlockState> crafts = new java.util.HashMap<>();
+        java.util.List<String> kparts = new java.util.ArrayList<>(), klost = new java.util.ArrayList<>();
+        CapitalSink craftsSink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) klost.add(kparts.getLast() + " " + x + " " + y + " " + z);
+                crafts.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalCrafts.parts()) {
+            kparts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(craftsSink, BlockPos.ZERO, 0), 64));
+        }
+        int kg = 64 + CapitalCrafts.LEVEL;
+        java.util.List<CapitalCraftsShape.Spot> kspots = CapitalCrafts.spots();
+        com.mechanical.Mechanical.LOGGER.info("The Craft Streets: {} parts, {} blocks, {} pieces of furniture, {} people", kparts.size(), crafts.size(), kspots.size(), CapitalCrafts.POSTS.size());
+        check(h, kparts.subList(0, kparts.size() - 1).equals(CapitalCrafts.pieces().stream().map(CapitalCraftsShape.Piece::name).toList()) && kparts.contains("crafts blacksmith") && kparts.contains("crafts guild hall")
+                && kparts.getLast().equals("crafts people"), "the Craft Streets' parts: " + kparts);
+        check(h, klost.isEmpty(), "the Craft Streets' parts should build inside their boxes: " + klost.size() + ", first " + (klost.isEmpty() ? "" : klost.getFirst()));
+        java.util.List<String> koff = crafts.keySet().stream().filter(q -> !CapitalCrafts.plot(q.getX(), q.getZ())).map(BlockPos::toShortString).sorted().toList();
+        check(h, crafts.size() > 20_000 && koff.isEmpty(), "the Craft Streets should be built on their own ground only: " + crafts.size() + ", off " + koff.size() + " " + koff.subList(0, Math.min(12, koff.size())));
+        java.util.function.Predicate<BlockPos> kopen = q -> {
+            BlockState at = crafts.get(q);
+            return at == null ? q.getY() > kg : at.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> kstand = q -> !kopen.test(q.below()) && kopen.test(q) && kopen.test(q.above());
+        java.util.Set<BlockPos> ktrod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> kwalk = new java.util.ArrayDeque<>();
+        BlockPos kstreet = new BlockPos(-320, kg + 1, (CapitalCraftsShape.RZ0 + CapitalCraftsShape.RZ1) / 2);
+        ktrod.add(kstreet);
+        kwalk.add(kstreet);
+        while (!kwalk.isEmpty()) {
+            BlockPos q = kwalk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalCrafts.plot(n.getX(), n.getZ()) && kstand.test(n) && ktrod.add(n)) kwalk.add(n);
+                }
+        }
+        java.util.List<BlockPos> kwant = new java.util.ArrayList<>(java.util.List.of(new BlockPos(CapitalCraftsGrounds.X1 - 1, kg + 1, 269), new BlockPos(CapitalCraftsGrounds.HX0, kg + 1, 269),
+                new BlockPos(-336, kg + 1, CapitalCraftsGrounds.NZ0), new BlockPos(-336, kg + 1, CapitalCraftsGrounds.SZ1), new BlockPos(CapitalCraftsShape.GX - 3, kg + 1, 269)));
+        java.util.List<BlockPos> kfloors = new java.util.ArrayList<>();
+        for (CapitalCraftsShape.House hs : CapitalCraftsShape.HOUSES)
+            for (int lx = 1; lx < hs.w() - 1; lx++)
+                for (int lz = 1; lz < CapitalCraftsShape.D - 1; lz++) {
+                    int[] p = CapitalCraftsShape.at(hs, lx, lz);
+                    BlockPos q = new BlockPos(p[0], kg + 1, p[1]);
+                    if (kstand.test(q)) kfloors.add(q);
+                }
+        kwant.addAll(kfloors);
+        java.util.List<String> kcut = kwant.stream().filter(q -> !ktrod.contains(q)).map(BlockPos::toShortString).toList();
+        check(h, kfloors.size() > 400 && kcut.isEmpty(), "the Craft Streets, both lanes and every workshop floor should be reached on foot: " + kfloors.size() + " floor cells, cut off " + kcut.size() + " " + kcut.subList(0, Math.min(8, kcut.size())));
+        java.util.List<String> kbad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> kused = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> kthere = q -> crafts.get(q) == null ? q.getY() <= kg : !crafts.get(q).isAir();
+        for (CapitalCraftsShape.Spot sp : kspots) {
+            BlockPos q = new BlockPos(sp.x(), kg + sp.y(), sp.z());
+            BlockState want = CapitalFurniture.of(sp.what(), qface[sp.facing()], sp.part());
+            kused.add(want.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalCraftsShape.STANDS -> kthere.test(q.below());
+                case CapitalCraftsShape.LEANS -> kthere.test(q.relative(qface[sp.facing()].getOpposite()));
+                case CapitalCraftsShape.HUNG -> kthere.test(q.above());
+                default -> true;
+            };
+            if (!CapitalCrafts.plot(sp.x(), sp.z()) || crafts.get(q) != want || !held) kbad.add(sp.what() + " " + q.toShortString() + " " + crafts.get(q) + (held ? "" : " not held"));
+        }
+        check(h, kspots.size() > 400 && kbad.isEmpty(), "the Craft Streets' furniture should stand as set, each piece held: " + kspots.size() + ", wrong " + kbad.size() + " " + kbad.subList(0, Math.min(8, kbad.size())));
+        java.util.List<String> kunused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_craft_") && !kused.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, kunused.isEmpty() && kused.size() == CapitalCraftsShape.F_SET.length, "every piece of the Craft Streets' furniture should be set somewhere: " + kused.size() + " kinds, unused " + kunused);
+        check(h, crafts.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the Craft Streets' real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> klight = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> kglow = new java.util.ArrayDeque<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : crafts.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                klight.put(e.getKey(), e.getValue().getLightEmission());
+                kglow.add(e.getKey());
+            }
+        java.util.function.Predicate<BlockPos> kshut = q -> {
+            BlockState at = crafts.get(q);
+            return at == null ? q.getY() <= kg : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!kglow.isEmpty()) {
+            BlockPos q = kglow.poll();
+            int v = klight.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (kshut.test(n) || klight.getOrDefault(n, 0) >= v) continue;
+                klight.put(n, v);
+                kglow.add(n);
+            }
+        }
+        java.util.List<String> kdark = kfloors.stream().filter(q -> klight.getOrDefault(q, 0) < 7).map(q -> q.toShortString() + " " + klight.getOrDefault(q, 0)).toList();
+        check(h, kdark.isEmpty(), "no dark workshop floor in the Craft Streets (light 7 or more): " + kfloors.size() + " cells, dark " + kdark.size() + " " + kdark.subList(0, Math.min(8, kdark.size())));
+        java.util.Set<BlockPos> kposts = new java.util.HashSet<>();
+        java.util.List<String> kpbad = new java.util.ArrayList<>();
+        for (CapitalCrafts.Post post : CapitalCrafts.POSTS) {
+            BlockPos q = new BlockPos(post.x(), kg + post.y(), post.z());
+            if (!kposts.add(q) || !ktrod.contains(q) || klight.getOrDefault(q, 0) < 4) kpbad.add(post.who() + " " + q.toShortString() + " light " + klight.getOrDefault(q, 0) + (ktrod.contains(q) ? "" : " not reached"));
+        }
+        check(h, kpbad.isEmpty() && CapitalCrafts.POSTS.size() >= 30, "the Craft Streets' people should each have a free, lit post: " + CapitalCrafts.POSTS.size() + " " + kpbad);
+        java.util.List<String> kways = new java.util.ArrayList<>();
+        for (int x = CapitalCraftsGrounds.X0; x <= CapitalCraftsGrounds.X1; x++)
+            for (int z = CapitalCraftsGrounds.NZ0; z <= CapitalCraftsGrounds.SZ1; z++)
+                if (CapitalCrafts.plot(x, z) && (CapitalPlan.PLAN.level(x, z) != CapitalCrafts.LEVEL || CapitalWays.WAYS.at(x, z) != null)) kways.add(x + " " + z + " " + CapitalPlan.PLAN.level(x, z) + (CapitalWays.WAYS.at(x, z) != null ? "w" : ""));
+        check(h, kways.isEmpty(), "the Craft Streets' ground should be level and cross no ramp or stair: " + kways.size() + " " + kways.subList(0, Math.min(12, kways.size())));
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalCrafts.plot(q[0], q[1]) && !CapitalCrafts.skirt(q[0], q[1]), "no house on the Craft Streets' ground or against it: " + house.x0() + " " + house.z0());
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

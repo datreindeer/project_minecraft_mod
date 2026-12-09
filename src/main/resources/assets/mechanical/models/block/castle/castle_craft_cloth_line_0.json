@@ -1,0 +1,79 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "street_rope": "mechanical:block/castle/street_rope",
+  "particle": "mechanical:block/castle/street_rope"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    14.6,
+    7.8
+   ],
+   "to": [
+    16.0,
+    15.0,
+    8.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_rope",
+     "uv": [
+      0,
+      7.8,
+      16,
+      8.2
+     ]
+    },
+    "up": {
+     "texture": "#street_rope",
+     "uv": [
+      0,
+      7.8,
+      16,
+      8.2
+     ]
+    },
+    "north": {
+     "texture": "#street_rope",
+     "uv": [
+      0,
+      1.0,
+      16,
+      1.4
+     ]
+    },
+    "south": {
+     "texture": "#street_rope",
+     "uv": [
+      0,
+      1.0,
+      16,
+      1.4
+     ]
+    },
+    "west": {
+     "texture": "#street_rope",
+     "uv": [
+      7.8,
+      1.0,
+      8.2,
+      1.4
+     ]
+    },
+    "east": {
+     "texture": "#street_rope",
+     "uv": [
+      7.8,
+      1.0,
+      8.2,
+      1.4
+     ]
+    }
+   }
+  }
+ ]
+}

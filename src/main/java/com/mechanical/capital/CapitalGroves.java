@@ -30,6 +30,7 @@ final class CapitalGroves {
         if (CapitalCathedral.plot(x - 6, z - 6) || CapitalCathedral.plot(x + 6, z - 6) || CapitalCathedral.plot(x - 6, z + 6) || CapitalCathedral.plot(x + 6, z + 6)) return false; // nor over the Cathedral's
         if (CapitalLibrary.plot(x - 6, z - 6) || CapitalLibrary.plot(x + 6, z - 6) || CapitalLibrary.plot(x - 6, z + 6) || CapitalLibrary.plot(x + 6, z + 6)) return false; // nor over the Library's
         if (CapitalMarket.plot(x - 6, z - 6) || CapitalMarket.plot(x + 6, z - 6) || CapitalMarket.plot(x - 6, z + 6) || CapitalMarket.plot(x + 6, z + 6)) return false; // nor over the Market Hall's
+        if (CapitalCrafts.plot(x - 6, z - 6) || CapitalCrafts.plot(x + 6, z - 6) || CapitalCrafts.plot(x - 6, z + 6) || CapitalCrafts.plot(x + 6, z + 6)) return false; // nor the Craft Streets'
         return x < CapitalArcheryGuild.X0 - 20 || x > CapitalArcheryGuild.X1 + 20 || z < -46 || z > CapitalArcheryGuild.Z1 + 10;
     }
 

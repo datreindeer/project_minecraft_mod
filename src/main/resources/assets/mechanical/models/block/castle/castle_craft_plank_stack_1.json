@@ -1,0 +1,396 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "street_pine_v": "mechanical:block/castle/street_pine_v",
+  "particle": "mechanical:block/castle/street_pine_v"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    0.0,
+    9.0
+   ],
+   "to": [
+    3.4,
+    14.0,
+    10.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_pine_v",
+     "uv": [
+      1.0,
+      9.0,
+      3.4,
+      10.4
+     ]
+    },
+    "up": {
+     "texture": "#street_pine_v",
+     "uv": [
+      1.0,
+      9.0,
+      3.4,
+      10.4
+     ]
+    },
+    "north": {
+     "texture": "#street_pine_v",
+     "uv": [
+      1.0,
+      2,
+      3.4,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#street_pine_v",
+     "uv": [
+      1.0,
+      2,
+      3.4,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#street_pine_v",
+     "uv": [
+      9.0,
+      2,
+      10.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#street_pine_v",
+     "uv": [
+      9.0,
+      2,
+      10.4,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     1.0,
+     -16.0,
+     9.0
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    3.6,
+    0.0,
+    9.6
+   ],
+   "to": [
+    6.0,
+    14.0,
+    11.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_pine_v",
+     "uv": [
+      3.6,
+      9.6,
+      6.0,
+      11.0
+     ]
+    },
+    "up": {
+     "texture": "#street_pine_v",
+     "uv": [
+      3.6,
+      9.6,
+      6.0,
+      11.0
+     ]
+    },
+    "north": {
+     "texture": "#street_pine_v",
+     "uv": [
+      3.6,
+      2,
+      6.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#street_pine_v",
+     "uv": [
+      3.6,
+      2,
+      6.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#street_pine_v",
+     "uv": [
+      9.6,
+      2,
+      11.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#street_pine_v",
+     "uv": [
+      9.6,
+      2,
+      11.0,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     1.0,
+     -16.0,
+     9.6
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    6.2,
+    0.0,
+    10.2
+   ],
+   "to": [
+    8.6,
+    14.0,
+    11.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_pine_v",
+     "uv": [
+      6.2,
+      10.2,
+      8.6,
+      11.6
+     ]
+    },
+    "up": {
+     "texture": "#street_pine_v",
+     "uv": [
+      6.2,
+      10.2,
+      8.6,
+      11.6
+     ]
+    },
+    "north": {
+     "texture": "#street_pine_v",
+     "uv": [
+      6.2,
+      2,
+      8.6,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#street_pine_v",
+     "uv": [
+      6.2,
+      2,
+      8.6,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#street_pine_v",
+     "uv": [
+      10.2,
+      2,
+      11.6,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#street_pine_v",
+     "uv": [
+      10.2,
+      2,
+      11.6,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     1.0,
+     -16.0,
+     10.2
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    8.8,
+    0.0,
+    10.8
+   ],
+   "to": [
+    11.200000000000001,
+    14.0,
+    12.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_pine_v",
+     "uv": [
+      8.8,
+      10.8,
+      11.2,
+      12.2
+     ]
+    },
+    "up": {
+     "texture": "#street_pine_v",
+     "uv": [
+      8.8,
+      10.8,
+      11.2,
+      12.2
+     ]
+    },
+    "north": {
+     "texture": "#street_pine_v",
+     "uv": [
+      8.8,
+      2,
+      11.2,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#street_pine_v",
+     "uv": [
+      8.8,
+      2,
+      11.2,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#street_pine_v",
+     "uv": [
+      10.8,
+      2,
+      12.2,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#street_pine_v",
+     "uv": [
+      10.8,
+      2,
+      12.2,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     1.0,
+     -16.0,
+     10.8
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    11.4,
+    0.0,
+    11.4
+   ],
+   "to": [
+    13.8,
+    14.0,
+    12.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_pine_v",
+     "uv": [
+      11.4,
+      11.4,
+      13.8,
+      12.8
+     ]
+    },
+    "up": {
+     "texture": "#street_pine_v",
+     "uv": [
+      11.4,
+      11.4,
+      13.8,
+      12.8
+     ]
+    },
+    "north": {
+     "texture": "#street_pine_v",
+     "uv": [
+      11.4,
+      2,
+      13.8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#street_pine_v",
+     "uv": [
+      11.4,
+      2,
+      13.8,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#street_pine_v",
+     "uv": [
+      11.4,
+      2,
+      12.8,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#street_pine_v",
+     "uv": [
+      11.4,
+      2,
+      12.8,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     1.0,
+     -16.0,
+     11.4
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  }
+ ]
+}
