@@ -105,6 +105,7 @@ public class TribeDialogScreen extends Screen {
         if (has(TribeDialog.CAPITAL)) add("gui.mechanical.tribe_dialog.capital", Items.COMPASS, TribeDialog.CHOOSE_CAPITAL);
         if (has(TribeDialog.JOIN_GUILD)) add("gui.mechanical.tribe_dialog.join_guild", Items.BOW, TribeDialog.CHOOSE_JOIN_GUILD);
         if (has(TribeDialog.SHOP)) add("gui.mechanical.tribe_dialog.shop", Coins.SILVER_COIN.get(), TribeDialog.CHOOSE_SHOP);
+        if (has(TribeDialog.AUDIENCE)) add("gui.mechanical.tribe_dialog.audience", Items.GOLDEN_HELMET, TribeDialog.CHOOSE_AUDIENCE);
         add("gui.mechanical.tribe_dialog.farewell", Items.OAK_DOOR, -1);
 
         // a long list goes in two columns; words that still don't fit are paged

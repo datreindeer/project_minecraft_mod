@@ -53,7 +53,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
  * for now. Model and skins: scripts/gen_capital_guard.py; set at the gates by {@link CapitalGate}.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
-public class CapitalGuard extends PathfinderMob {
+public class CapitalGuard extends PathfinderMob implements com.mechanical.people.TribeDialog.Talker {
     /** One entity type and one spawn egg per {@link GuardKind}. */
     public static final java.util.Map<GuardKind, DeferredHolder<EntityType<?>, EntityType<CapitalGuard>>> TYPES = new java.util.EnumMap<>(GuardKind.class);
     public static final java.util.Map<GuardKind, DeferredItem<SpawnEggItem>> EGGS = new java.util.EnumMap<>(GuardKind.class);
@@ -110,6 +110,11 @@ public class CapitalGuard extends PathfinderMob {
     /** The chunk he was set in (what /capital rebuild takes away with it), or Long.MIN_VALUE. */
     long origin = Long.MIN_VALUE;
     private Vec3 lastPos = Vec3.ZERO;
+    /** Keeps the castle's outer gate: nobody without a pass goes by (see {@link #keepGate}). */
+    boolean gate;
+    /** Entity tag of whoever may enter the castle: later given by the signed paper of a higher rank. */
+    public static final String CASTLE_PASS = "capital_castle_pass";
+    private final java.util.Map<UUID, Integer> asked = new java.util.HashMap<>();
 
     public CapitalGuard(EntityType<? extends CapitalGuard> type, Level level) {
         super(type, level);
@@ -150,6 +155,7 @@ public class CapitalGuard extends PathfinderMob {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (gate) keepGate(level);
         switch (mode()) {
             case 1 -> walk(level);
             case 2 -> {
@@ -173,6 +179,37 @@ public class CapitalGuard extends PathfinderMob {
             }
             default -> stand(level);
         }
+    }
+
+    /** The gate stops whoever walks at it: back out of the passage, and the guard asks their business (at most every 5 s). */
+    private void keepGate(ServerLevel level) {
+        Vec3 out = Vec3.directionFromRotation(0, postYaw), side = new Vec3(-out.z, 0, out.x), at = Vec3.atBottomCenterOf(post == null ? blockPosition() : post);
+        asked.values().removeIf(t -> tickCount - t > 6000);
+        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(6, 4, 6))) {
+            if (p.isCreative() || p.isSpectator() || p.entityTags().contains(CASTLE_PASS)) continue;
+            Vec3 d = p.position().subtract(at);
+            double along = d.dot(out);
+            if (along < -0.6 || along > 1.4 || Math.abs(d.dot(side)) > 8) continue; // only the passage itself
+            Vec3 back = at.add(out.scale(1.8)).add(side.scale(d.dot(side)));
+            p.connection.teleport(back.x, p.getY(), back.z, p.getYRot(), p.getXRot());
+            Integer last = asked.get(p.getUUID());
+            if (last == null || tickCount - last > 100) {
+                asked.put(p.getUUID(), tickCount);
+                halt(p);
+            }
+        }
+    }
+
+    private void halt(ServerPlayer p) {
+        getLookControl().setLookAt(p);
+        com.mechanical.people.TribeDialog.open(p, this, Component.translatable("entity.mechanical.capital_guard.gate.halt"), com.mechanical.people.TribeDialog.AUDIENCE);
+        level().playSound(null, blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.NEUTRAL, 0.8F, 0.7F);
+    }
+
+    @Override
+    public void answer(ServerPlayer player, int choice) {
+        if (gate && choice == com.mechanical.people.TribeDialog.CHOOSE_AUDIENCE)
+            com.mechanical.people.TribeDialog.open(player, this, Component.translatable("entity.mechanical.capital_guard.gate.paper"), 0);
     }
 
     private void stand(ServerLevel level) {
@@ -335,6 +372,11 @@ public class CapitalGuard extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         GuardKind k = kind();
+        if (gate && player instanceof ServerPlayer sp) {
+            if (sp.entityTags().contains(CASTLE_PASS)) com.mechanical.people.TribeDialog.open(sp, this, Component.translatable("entity.mechanical.capital_guard.gate.pass"), 0);
+            else halt(sp);
+            return InteractionResult.SUCCESS;
+        }
         if (k != GuardKind.CAPTAIN && k != GuardKind.SERGEANT && k != GuardKind.ROYAL_CHAMPION && k != GuardKind.GENERAL) return InteractionResult.PASS;
         if (player instanceof ServerPlayer sp) {
             if (mode() != 0 && slot() == 0) pause = Math.max(pause, 100); // halts to hear him out
@@ -357,6 +399,7 @@ public class CapitalGuard extends PathfinderMob {
         output.putInt("step", step);
         if (leader != null) output.store("leader", UUIDUtil.CODEC, leader);
         output.putLong("origin", origin);
+        output.putBoolean("gate", gate);
     }
 
     @Override
@@ -369,6 +412,7 @@ public class CapitalGuard extends PathfinderMob {
         step = input.getIntOr("step", 1) < 0 ? -1 : 1;
         leader = input.read("leader", UUIDUtil.CODEC).orElse(null);
         origin = input.getLongOr("origin", Long.MIN_VALUE);
+        gate = input.getBooleanOr("gate", false);
         setMode(input.getIntOr("mode", 0), input.getIntOr("slot", 0));
     }
 
