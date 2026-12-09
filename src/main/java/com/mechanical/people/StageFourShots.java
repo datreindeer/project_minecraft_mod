@@ -149,7 +149,7 @@ public final class StageFourShots {
                         double[] e = (double[]) s[2], t = (double[]) s[3];
                         Vec3 eye = local(e);
                         int over = StageFour.ground(level, BlockPos.containing(eye)).getY() - c.getY();
-                        look(eye.add(0, over > 4 ? 0 : over, 0), local(t)); // eye height over the ground there (not over a roof: inside a house)
+                        look(eye.add(0, over > (houseOnlyFlag ? 2 : 4) ? 0 : over, 0), local(t)); // eye height over the ground there (not over a roof: inside a house)
                     });
                     if (ticks < 50) return;
                     take(mc, (String) s[0]);
@@ -318,7 +318,7 @@ public final class StageFourShots {
         if (!houseOnly) shot("fire_pit", day, 5.0, 3.6, -2.5, 0.5, 0.3, 0.8);
         shot("house", day, 11.5, 2.6, 11.5, 4, 2, 16);
         shot("house_inside", day, 3.4, 1.6, 15.0, -2.5, 0.5, 17.6);
-        shot("house_side", day, -1, 2.6, 6.5, 1, 2.6, 16);
+        shot("house_side", day, -2, 9, 8, 1, 2.5, 16);
         shot("house_door", day, 8.6, 1.7, 17.2, 4, 1.2, 16);
         shot("house_b", day, 11.5, 2.6, -10.5, 4, 2, -16);
         shot("gable_door_end", day, 12, 2.4, 16.5, 4, 4.5, 16.5);

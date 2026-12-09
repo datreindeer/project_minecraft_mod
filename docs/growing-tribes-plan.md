@@ -152,3 +152,8 @@ Prototype of Stone Age houses that look hand-built, using only existing blocks (
 - Doorway: a low gap between two posts under a lintel pole (no door; a hide flap block is not built yet).
 - Smoke hole: the ridge is open over the hearth, Soot (stage 3) on the roof underside round it, hearth ringed with field stone in the floor.
 Open: a hide flap for the doorway, the village longhouse and round hut (TribeVillageStructure) still use the old look.
+
+### Houses, second pass (v0.398.0)
+- Long walls are one course; the roof starts on them and the eave is a straight row of slabs resting on the ground (no isolated hanging slabs; the ground under is filled). Stairs step up F+1..F+3 to a ridge block with a cap; the gable ends are hipped one step lower.
+- One material per house: oak house reed thatch with a turf-slab cap, spruce house turf stairs with a thatch cap. No custom turf edge blocks were added: the turf stairs show grass top and dirt side, which still reads as a grassy stepped pyramid. A proper sod-roof model is the next step if wanted.
+- Doorway: a Hide Canvas block rolled up over the opening between two posts. Soot patch (stages 1-3) over the hearth, ridge and inner slopes.

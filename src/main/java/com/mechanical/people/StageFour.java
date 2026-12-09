@@ -313,10 +313,11 @@ public final class StageFour {
     /**
      * A family house, 9 long and 7 deep (inside 7 by 5), its long side toward {@code front}, the door in the gable end to
      * the right of that (front.getClockWise()). Built as a Stone Age tribe would: a footing of field stone laid unevenly,
-     * two courses of lashed-pole walls (upright posts between wattle and daub, mixed and patched), and a low roof that
-     * comes almost to the ground: stepped reed thatch (the spruce house turf, patched with thatch), ragged at the eaves,
-     * a turf-capped ridge, the ridge pole sticking out at each gable with a thin cross pole over it. A smoke hole in the ridge over the hearth, sooted round it, no chimney. The doorway is a low gap between
-     * two posts under a lintel pole, no door. Inside: a hearth ringed with stones, two furred straw beds, a rug, jars, a
+     * one course of lashed-pole wall on the long sides (upright posts between wattle and daub and packed mud), the gables
+     * rising under the roof, and a low roof of one material (reed thatch; the spruce house turf) in stairs from an eave of
+     * slabs on the ground, hipped at the gable ends, a ridge capped with turf (thatch on the turf house), the ridge pole
+     * sticking out of each end under a thin cross pole. A smoke hole in the ridge over the hearth with soot round it, no
+     * chimney. The doorway is a low gap between two posts with a hide rolled up over it, no door. Inside: a hearth ringed with stones, two furred straw beds, a rug, jars, a
      * rack of drying meat and some firewood. Its floor is the highest ground under it; stone and earth make up the rest.
      */
     static List<Placement> house(ServerLevel level, BlockPos m, Direction front, boolean spruce) {
@@ -337,40 +338,44 @@ public final class StageFour {
                 if (wall) houseWall(out, col, F, a, b, front, side, spruce);
             }
         }
-        // the roof: stepped, low, its gables overhanging one block
+        // the roof: one material per house, stairs stepping up from an eave of slabs that nearly touches the ground; the
+        // gable ends are hipped (lower, rounded), the ridge pole sticks out of them under a thin cross pole
         for (int a = -4; a <= 4; a++) {
-            for (int b = -6; b <= 6; b++) {
+            for (int b = -5; b <= 5; b++) {
                 BlockPos col = m.relative(front, a).relative(side, b);
-                int x = Math.abs(a), ab = Math.abs(b), h = hash(col.atY(F + 40));
+                int x = Math.abs(a), ab = Math.abs(b);
                 Direction up = a > 0 ? front.getOpposite() : front;
-                if (x == 0) { // the ridge: thatch with a turf cap, the ridge pole out at each end
+                if (x == 0) {
                     if (ab == 5) {
-                        put(out, col.atY(F + 4), log(spruce, side.getAxis())); // the ridge pole's end
-                        put(out, col.atY(F + 5), fence(spruce)); // crossed with a thin pole
-                    }
-                    else if (b != smoke) {
-                        put(out, col.atY(F + 4), com.mechanical.EarthBlocks.REED_THATCH.get().defaultBlockState());
-                        if (h % 9 != 0) put(out, col.atY(F + 5), com.mechanical.EarthBlocks.TURF_SLAB.get().defaultBlockState());
+                        put(out, col.atY(F + 3), log(spruce, side.getAxis())); // the ridge pole's end
+                        put(out, col.atY(F + 4), fence(spruce));
+                    } else if (b != smoke) {
+                        put(out, col.atY(F + 3), com.mechanical.EarthBlocks.REED_THATCH.get().defaultBlockState());
+                        put(out, col.atY(F + 4), (spruce ? com.mechanical.EarthBlocks.REED_THATCH_SLAB : com.mechanical.EarthBlocks.TURF_SLAB).get().defaultBlockState());
                     }
                     continue;
                 }
-                if (x == 1 && ab == 5) put(out, col.atY(F + 5), fence(spruce)); // the cross pole over the ridge pole's end
-                if (ab == 6) continue;
-                if (x == 4) { // the eave: slabs, an odd stair, a gap now and then
-                    if (ab == 5 && h % 3 != 0 || h % 7 == 0) continue;
-                    put(out, col.atY(F + 1), h % 7 == 1 ? roofStairs(spruce, h, up) : roofSlab(spruce, h));
-                    continue;
-                }
-                int y = F + 5 - x;
-                put(out, col.atY(y), roofStairs(spruce, h, up));
+                if (x == 1 && ab == 5) put(out, col.atY(F + 4), fence(spruce)); // the cross pole
+                int y = ab == 5 ? F + 3 - x : F + 4 - x; // the hipped end sits one step lower
+                if (y < F || y > F + 3 || x == 4 && ab == 5) continue;
+                put(out, col.atY(y), x == 4 ? roofSlab(spruce) : roofStairs(spruce, up));
+                if (y == F) for (int yy = ground(level, col).getY(); yy < F; yy++) put(out, col.atY(yy), Blocks.COARSE_DIRT.defaultBlockState()); // the eave rests on the ground
             }
         }
         // inside
         BlockPos fl = m.atY(F);
         put(out, fl.relative(side, smoke), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        // soot on the roof underside round the smoke hole
-        BlockState soot = Mechanical.SOOT.get().defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.UP), true).setValue(SootBlock.STAGE, 3);
-        for (int[] s : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) put(out, fl.relative(front, s[0]).relative(side, smoke + s[1]).above(3), soot);
+        // a patch of soot on the roof underside round the smoke hole (ridge and inner slopes, a little on the outer ones)
+        for (int da = -2; da <= 2; da++) {
+            for (int db = -2; db <= 2; db++) {
+                int d = Math.abs(da) + Math.abs(db);
+                if (d > 3 || da == 0 && db == 0 || Math.abs(da) == 2 && Math.abs(db) > 1) continue;
+                int sy = Math.abs(da) == 2 ? F + 1 : F + 2; // just under the roof there
+                BlockPos at = fl.relative(front, da).relative(side, smoke + db).atY(sy);
+                if (hash(at) % 5 == 0 && d > 1) continue;
+                put(out, at, Mechanical.SOOT.get().defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.UP), true).setValue(SootBlock.STAGE, d <= 1 ? 3 : d == 2 ? 2 : 1));
+            }
+        }
         bed(out, fl.relative(front, -1).relative(side, 3), front.getOpposite());
         bed(out, fl.relative(front, -1).relative(side, 1), front.getOpposite());
         put(out, fl.relative(front, -2).relative(side, 2), com.mechanical.Pottery.STORAGE_JAR.get().defaultBlockState());
@@ -385,20 +390,24 @@ public final class StageFour {
         return out;
     }
 
-    /** One column of a house wall: footing of field stone, lashed posts and daub between, the gable filled up under the roof. */
+    /**
+     * One column of a house wall: field-stone footing, lashed posts and daub between. The long walls are one course
+     * (the roof starts on them), the gables rise under the roof; the doorway has a hide rolled up over it.
+     */
     private static void houseWall(List<Placement> out, BlockPos col, int F, int a, int b, Direction front, Direction side, boolean spruce) {
         int x = Math.abs(a), ab = Math.abs(b);
         boolean door = a == 0 && b == 4, gable = ab == 4;
         boolean post = x == 3 && ab == 4 || gable && x == 1 || x == 3 && (b == -1 || b == 2);
-        if (post) {
-            for (int h = 0; h < 2; h++) put(out, col.atY(F + h), log(spruce, Direction.Axis.Y));
-        } else if (!door) {
-            put(out, col.atY(F), hash(col) % 5 < 3 ? stone(col.atY(F)) : daub(col.atY(F)));
-            put(out, col.atY(F + 1), hash(col.atY(F + 1)) % 9 == 0 ? stone(col.atY(F + 1)) : daub(col.atY(F + 1)));
+        int top = x == 3 ? 0 : !gable ? 0 : x == 2 || x == 1 ? 1 : 2;
+        if (door) {
+            put(out, col.atY(F + 2), com.mechanical.people.People.HIDE_CANVAS.get().defaultBlockState()); // the flap, rolled up
+            return;
         }
-        boolean lintel = door || gable && x == 1; // the lintel pole over the doorway, and the beam over the posts beside it
-        if (lintel) put(out, col.atY(F + 2), log(spruce, front.getAxis()));
-        if (gable && x <= 2) for (int y = F + (lintel ? 3 : 2); y < F + (x == 2 ? 3 : 4); y++) put(out, col.atY(y), daub(col.atY(y)));
+        for (int h = 0; h <= top; h++) {
+            BlockPos p = col.atY(F + h);
+            put(out, p, post ? log(spruce, Direction.Axis.Y) : h == 0 ? (hash(col) % 5 < 3 ? stone(p) : daub(p)) : hash(p) % 9 == 0 ? stone(p) : daub(p));
+        }
+        if (gable && x == 1) put(out, col.atY(F + 2), log(spruce, front.getAxis())); // the beam over the posts beside the doorway
     }
 
     /** Lashed-pole wall between the posts: mostly daub, some packed mud. */
@@ -411,17 +420,13 @@ public final class StageFour {
         return (spruce ? Blocks.SPRUCE_FENCE : Blocks.OAK_FENCE).defaultBlockState();
     }
 
-    private static boolean turf(boolean spruce, int h) {
-        return spruce ? h % 5 != 0 : h % 4 == 0;
-    }
-
-    private static BlockState roofStairs(boolean spruce, int h, Direction up) {
-        var b = turf(spruce, h) ? com.mechanical.EarthBlocks.TURF_STAIRS.get() : com.mechanical.EarthBlocks.REED_THATCH_STAIRS.get();
+    private static BlockState roofStairs(boolean turf, Direction up) {
+        var b = turf ? com.mechanical.EarthBlocks.TURF_STAIRS.get() : com.mechanical.EarthBlocks.REED_THATCH_STAIRS.get();
         return b.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, up);
     }
 
-    private static BlockState roofSlab(boolean spruce, int h) {
-        return (turf(spruce, h) ? com.mechanical.EarthBlocks.TURF_SLAB.get() : com.mechanical.EarthBlocks.REED_THATCH_SLAB.get()).defaultBlockState();
+    private static BlockState roofSlab(boolean turf) {
+        return (turf ? com.mechanical.EarthBlocks.TURF_SLAB.get() : com.mechanical.EarthBlocks.REED_THATCH_SLAB.get()).defaultBlockState();
     }
 
     /** A furred straw bed, its foot at {@code foot}, the head toward {@code toward}. */
