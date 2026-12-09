@@ -1558,6 +1558,13 @@
     "mechanical:castle_inn_stall",
     "mechanical:castle_inn_anchor",
     "mechanical:castle_inn_slate",
-    "mechanical:castle_inn_window_box"
+    "mechanical:castle_inn_window_box",
+    "mechanical:castle_barracks_footlocker",
+    "mechanical:castle_barracks_kit_pegs",
+    "mechanical:castle_barracks_roster",
+    "mechanical:castle_barracks_mast",
+    "mechanical:castle_barracks_portcullis",
+    "mechanical:castle_barracks_banner",
+    "mechanical:castle_barracks_door_shield"
   ]
 }

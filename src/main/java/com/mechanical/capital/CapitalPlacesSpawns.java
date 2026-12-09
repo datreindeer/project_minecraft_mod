@@ -46,9 +46,7 @@ final class CapitalPlacesSpawns {
             // prison (22 at -125, 484)
             post(WARDEN, -125, 478, S), walk(JAILER, -132, 484, N, -118, 484, N), post(PRISONER, -131, 489, N), post(PRISONER, -127, 489, N),
             post(PRISONER, -123, 489, N), post(PRISONER, -119, 489, N),
-            // barracks (21 at 88, 492): two tables, eating and dicing, facing each other across them
-            walk(DRILLSERGEANT, 80, 484, S, 96, 484, S), post(SOLDIER, 82, 492, S), post(SOLDIER, 82, 494, N), post(SOLDIER, 85, 492, S),
-            post(DICER, 93, 492, S), post(DICER, 93, 494, N),
+            // the barracks' people are set by its build at their posts (CapitalBarracks.POSTS)
             // stables (23 at -515, 181)
             post(STABLEMASTER, -515, 184, S),
             // travel quay (11 at 455, 278 is the water off it; the landing is about x 475, the river to the west)

@@ -9186,5 +9186,12 @@
   "block.mechanical.castle_inn_stall": "Stall Partition",
   "block.mechanical.castle_inn_anchor": "Ship Things (Anchor, Ship's Wheel)",
   "block.mechanical.castle_inn_slate": "Fare Slate",
-  "block.mechanical.castle_inn_window_box": "Window Box"
+  "block.mechanical.castle_inn_window_box": "Window Box",
+  "block.mechanical.castle_barracks_footlocker": "Footlocker",
+  "block.mechanical.castle_barracks_kit_pegs": "Kit Pegs (Helmet and Sword, Crossbow and Quiver)",
+  "block.mechanical.castle_barracks_roster": "Duty Roster",
+  "block.mechanical.castle_barracks_mast": "Barracks Flag Mast",
+  "block.mechanical.castle_barracks_portcullis": "Portcullis (Raised)",
+  "block.mechanical.castle_barracks_banner": "Guard Banner",
+  "block.mechanical.castle_barracks_door_shield": "Guard Shield (Over a Door)"
 }

@@ -86,7 +86,8 @@ final class CapitalCastleFolk {
                 || x >= CapitalEastMarketGrounds.X0 - 8 && x <= CapitalEastMarketGrounds.X1 + 8 && z >= CapitalEastMarketGrounds.Z0 - 8 && z <= CapitalEastMarketGrounds.Z1 + 8 // or at the East Craft Market
                 || x >= CapitalBankGrounds.GX0 - 8 && x <= -91 && z >= CapitalBankGrounds.GZ0 - 8 && z <= CapitalBankGrounds.GZ1 + 8 // or at the Bank
                 || x >= CapitalOrdersGrounds.GX0 - 8 && x <= CapitalOrdersGrounds.GX1 + 8 && z >= CapitalOrdersGrounds.GZ0 - 8 && z <= CapitalOrdersGrounds.GZ1 + 8 // or at the Order Hall
-                || CapitalInns.plot(x, z) || CapitalInns.skirt(x, z); // or at one of the inns
+                || CapitalInns.plot(x, z) || CapitalInns.skirt(x, z) // or at one of the inns
+                || CapitalBarracks.plot(x, z) || CapitalBarracks.skirt(x, z); // or at the barracks
     }
 
     /** Takes away the household that began in chunk c before /capital rebuild sets it again (posted guards go with the city's). */

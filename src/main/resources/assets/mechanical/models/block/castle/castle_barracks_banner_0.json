@@ -1,0 +1,43 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "barracks_banner_lo": "mechanical:block/castle/barracks_banner_lo",
+  "particle": "mechanical:block/castle/barracks_banner_lo"
+ },
+ "elements": [
+  {
+   "from": [
+    2.0,
+    0.0,
+    14.6
+   ],
+   "to": [
+    14.0,
+    16.0,
+    14.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#barracks_banner_lo",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#barracks_banner_lo",
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}
