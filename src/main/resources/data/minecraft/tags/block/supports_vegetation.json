@@ -1,6 +1,9 @@
 {
   "values": [
     "mechanical:burnt_soil",
-    "mechanical:cathedral_earth"
+    "mechanical:cathedral_earth",
+    "mechanical:temple_earth",
+    "mechanical:temple_litter",
+    "mechanical:temple_moss"
   ]
 }

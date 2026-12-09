@@ -938,6 +938,77 @@ Kvar: folkets platser (de 27 i prästerskapet står ännu inte vid möblerna). M
 - **Folket**: `CapitalCathedral.POSTS` (33 poster: ärkebiskop, tre präster, tre munkar varav en organist, två systrar, tre korsångare, tre korbarn, sex ringare, tre paladiner, två pilgrimer, dödgrävare, två gravvaktare, fyra sörjande) sätts sist av delen `cathedral people` genom `CapitalCastleFolk.set`, alla står stilla på sin post. `CapitalCleric.placed()` (bit 16 i varianten) gömmer modellens egna rekvisita (del `site`: pulpet, klockställning, gravsten, grop) där möbeln finns på riktigt. `CapitalClericSpawns.SPOTS` har bara Templet kvar; `man` anropas inte, så inga dubbletter, och `/capital rebuild cathedral` tar bort dem genom `CapitalCastleFolk.clear` innan de sätts igen. Varje post kontrolleras mot möbleringen (`CapitalCathedral.unposted()`: ledig cell, golv, inte i en gång) i `capital_clerics` och `capital`.
 - **Bilder**: `CapitalShots` läge `cathedral` tar 35 vyer (klockstol, orgel, läsarstol, oratorium och `folk_*`).
 
+## Temple: bygget (plan 2026-12-08)
+
+Landmärke 16 (plan 397, −330), öster om floden. Folket finns redan (se "Cathedral and Temple", `CapitalClericSpawns`, `ClericKind`). Tron är den äldre, tysta tron på lund och vatten: olinnat lin, mossgrönt, trä och brons, sigill ett löv i en ring.
+
+Användarens riktning (2026-12-08): templet ska vara **katedralens motsats, inte en andra kyrka**. Lågt, gammalt, lugnt och invuxet i sin park. En rund tempelring med pelargång av vittrad sten och tungt mörkt timmer under ett brett, lågt, ärgat bronstak som är öppet i mitten mot himlen, runt en helig källa och ett mycket gammalt träd. Parken är minst lika viktig som byggnaden. Fas 1 är skalet och parken; möbler och folk kommer efter granskning.
+
+**Marken (ur `plan.png`)**
+- **Parken** är planens gröna yta (kind green och building, 42 487 block, nivå +6): x 286..499, z −471..−209, cirka 213 × 262. Det är stadens största landmärkestomt, så **inget togs från grannarna**.
+- **Floden** ligger strax väster om parken (kajkant vid x cirka 282, vatten på nivå 0, sex block under parken). Mellan kajen och parkens mur finns en remsa mark på tre till sex block.
+- **Gator**: bron över floden (gatan från (180, −335)) når parkens västkant vid x 287..290, z −350..−340. Samma gata fortsätter från parkens nordöstra kant vid x 393..407, z −437..−429 mot muren. Planens park ligger alltså över gatan, och parkens grusgångar är förbindelsen. Inga gator i söder eller öster.
+- **Grannar**: husmark (kind ground) runt om, ett brunnstorg vid (390, −480) i norr, stadsmuren 20 till 25 block öster om parken.
+- **Förut**: gräs med vilda växter, inga träd (parkerna hade ingen egen plantering), och en tomtfärgad cirkel med radie 30 där templet skulle stå.
+- **Omritat i `gen_capital_map.py`**: tempelringen (radie 24,5) med den öppna gården, offerhallen, källhuset, väktarstugan, dammens två flikar och gångarna. `plan.png` ändras bara inom x 367..439, z −401..−280, och tomtens yta är densamma.
+
+**Form (alla höjder över parkens markblock g = b + 6)**
+- **Tempelringen**, mitt (397, −330). Sockel i ett steg (golv på +1) ut till radie 23,5 med en halv trappstegsring utanför. Gården innanför radie 9,5 ligger ett steg lägre, på marken.
+  - **Gården**: det stora trädets ö (radie 3,4), källans damm runt den (radie 3,4..6,6, ett block djup), en krans av mossiga stenar, gräs och mossa, ett halvsteg upp till golvet.
+  - **Tolv timmerstolpar** (`temple_post`) på radie 11, åtta höga, under en ringbjälke på +10 med knäsnedsträvor (`temple_bracket`).
+  - **Tjugofyra stenkolonner** (`temple_column`) på radie 20, fyra höga, under en ringbjälke på +6. Mellan kolonnerna en låg mur av `temple_stone` utom vid de fyra axlarna.
+  - **Taket**: ett enda lågt tak av `temple_roof_slab` som faller utåt ett halvt block per rad, från gårdens kant (+12,5) till takfoten på radie 24,5 (+5,5). Takfoten skjuter ut 4,5 block utanför kolonnerna. Inga trappade helblock.
+  - **Det stora trädet** är en ask (modens Ash): stam tre block tvärs med rötter över ön, sju grenar ut över gårdens kant, krona cirka 35 tvärs och topp på +31. Det går upp genom takets öppning.
+- **Offerhallen** söder om ringen: x 388..406, z −304..−283, dörr mot omgången och en mot söder.
+- **Källhuset** (badhus) öster om ringen: x 424..436, z −336..−324, med ett nedsänkt bad (radie 2,6) som källan matar.
+- Båda husen och **väktarstugan** (x 378..390, z −398..−389, nordväst om norra gången) byggs av samma `hall()`: ett skift gammal sten, timmerstolpar var tredje block med bräder eller galler (`temple_lattice`) emellan, hammarband, bindbjälkar och valmat bronstak med två blocks takfot.
+- **Gongpaviljongen** vid (428, −368) och **meditationspaviljongen** på dammen vid (322, −370): fem block i kvadrat, fyra snidade stolpar, bjälkring på snedsträvor, lågt pyramidtak med bronsknopp. Den på dammen står på pålar med brädgolv (`temple_planks_slab`, vattenfylld) och har en spång från norra stranden.
+
+**Parken**
+- **Mur**: låg torrmur längs hela tomtgränsen (ett block `temple_stone` eller `temple_stone_mossy` och en täckhäll, mossa här och där), ingen järnräcke. Två **timmerportar** (två stolpar på sigillstenar, tvärbjälke på snedsträvor, litet bronstak): västporten vid (288, −345) mot bron och norrporten vid (400, −430).
+- **Gångar**: två grusgångar (`temple_gravel`) från portarna till ringens väst- och nordaxel. Jordstigar (`temple_earth`) genom lunden till stenringen, från offerhallens söderdörr, österut förbi mossträdgården till norra gången, över bron och runt dammen, till klivstenarna, spången, stugan och gongen. Båda är `PathBlock` med fransad kant.
+- **Vattnet**: rännilen (`temple_channel`) lämnar källans damm västerut, går in under golvet, kommer fram under sockeln vid (373, −338), går genom ett runt kar vid (364, −341) och ut i dammens lilla flik. Dammen har en stor flik runt (322, −370), en liten runt (350, −356) och en hals emellan. Över halsen en **låg välvd bro** av tunna hällar (x 337..339, z −368..−356, hjässa +3), över lilla fliken **klivstenar** (`temple_stepping_stone`), näckrosor, vass av högt gräs och ormbunkar på stranden.
+- **Rännilen är ett block, inte rinnande vatten**: riktigt vatten finns bara i dammen, karet, källans damm och badet, alltid som stillastående källblock med fast mark eller sten på alla sidor.
+- **Lunden** i sydväst (x under 388, z över −322): höga bokar och kastanjer tätt, mörk mark av podsol och mossa, ormbunkar. I övrigt glesare blandat (bok, ask, lind, tall, rönn, hassel), pilar och alar vid dammen, rönn och hassel i mossträdgården. 192 träd.
+- **Mossträdgården** öster om ringen runt (458, −316): mossa med en ström av småsten, bumlingar, ormbunkar.
+- **Stenringen** vid (405, −246): nio resta stenar (`temple_monolith`, två till fyra höga) på radie 8 runt en flat offersten, i en glänta av barr och mossa. Åtta ensamma resta stenar i parken.
+- **Sju vägkapell** vid stigarna: mossig fot, sigillsten (`temple_sigil`), bronshäll och en offerhäll framför.
+
+**Nya block (`temple_*`, 24 stycken, genom `draw_capital_blocks.py` och `gen_capital_blocks.py`)**
+`temple_stone` och `temple_stone_mossy` (sammanhängande som ashlar), `temple_dressed` (+ slab, stairs, wall), `temple_paving` (kind 0 vittrad, 1 mossa i fogarna, 2 sliten), `temple_gravel` och `temple_earth` (`PathBlock`), `temple_roof` (+ slab, stairs, tre varianter), `temple_bronze`, `temple_sigil`, `temple_timber` (bjälke med axis), `temple_planks` (+ slab), `temple_post` och `temple_column` (kind 0 fot, 1 skaft, 2 huvud; modeller), `temple_bracket` (facing), `temple_lattice` (plan), `temple_channel` (ny `ChannelBlock`: north, east, south, west), `temple_stepping_stone` (ny `SteppingStoneBlock`, waterlogged), `temple_monolith` (kind 0 fot, 1 mitt med sigill, 2 topp). Mossa på marken är vanilla Moss Block och Moss Carpet, som såg bra ut.
+
+**Koden**
+- `CapitalTempleShape` (ren geometri: ringen, taket, offerhallen, källhuset, det stora trädet; `hall()`, `hip()`, `tree()`), `CapitalTempleGrounds` (parken; frågar staden genom `Land.plot`), `CapitalTemple` (block per kod, tomten, delarna, `spots()`). 12 delar i `CapitalRing.steps()` efter katedralen: `temple circle`, `temple roof`, `temple hall of offerings`, `temple spring house`, `temple great tree`, `temple park ground`, `temple park water`, `temple park gates`, `temple park stones`, `temple keepers lodge`, `temple gong pavilion`, `temple park trees`.
+- Tomten (`CapitalTemple.plot`): inga hus (`CapitalHouses.buildable`), ingen slänt eller vild växt (`CapitalRelief`), ingen tomtfärg (`CapitalGround`), inget gatuliv mot muren (`CapitalStreetLife`). `/capital rebuild temple` bygger om den.
+- `CapitalShots`: läget `temple` på flaggans tredje rad (23 vyer, `cw_temple_*.png`).
+- En strålföljare för offline-bilder låg i sessionens scratchpad (`temple1/prev/Render.java`) och är inte incheckad. Den kontrollerar också att inget vatten kan rinna ut.
+
+**Platser för möbler (kommande `castle_temple_*`)**: `CapitalTemple.spots()` ger 76 platser: 22 `stone_lantern`, 8 `seat`, 7 `wayside_shrine`, 16 `offering_bowl`, 3 `offering_table`, 2 `offering_stone`, 2 `offering_box` vid portarna, `bronze_bowl`, 4 `bath_bench`, `linen_rack`, `gong`, `gong_mallet`, 2 `prayer_mat`, och i stugan 4 `cot`, `table`, `bench`, `chest`, `hearth`.
+
+**Folket (inte flyttat i fas 1)**: de nio platserna i `CapitalClericSpawns.SPOTS` står kvar som gissningar och anropas inte. De bör flyttas så här när möblerna finns: äldsten mediterande i omgången vid gårdens kant framför trädet (cirka (397, +2, −342), vänd mot söder mot trädet); en präst välsignande på västra tröskeln (374, +2, −330), en läsande i offerhallen vid offerbordet (397, +2, −288), en som går mellan gongpaviljongen (428, −366) och norra gången; två akolyter mediterande på paviljongen på dammen (322, −370), en som bär offer mellan offerhallens norra dörr (397, −302) och offerstenen i gården; en kapellväktare vid vägkapellet (318, −347) och en som går med rökelsekar mellan stenringen (405, −250) och kapellet vid (340, −268).
+
+### Läge (2026-12-09, skal, park, möbler och folk byggda, inte committat)
+
+Templet är byggt i två omgångar: skal och park (fas 1), sedan en omgång som rättade det svaga, möblerade och ställde ut folket. `CapitalTemple.parts()` ger 13 delar: skalets fem, parkens sju och sist `temple people`. Testet räknar cirka 165 000 skilda block.
+
+**Rättat i omgång 2**
+- **Stigar:** vägarna är splines (`curved`), grus 3 brett och jord 2 till 3 brett utan brus i bredden. Trodden Grove Earth är ljusare, en trampad brun. Fransen mot gräs fanns redan (`PathBlock`), den syntes bara inte mot den nästan svarta jorden.
+- **Det stora trädet (omgång 3):** egen bark, Old Oak Bark (`temple_bark`, fåror längs axeln) och Mossy Old Oak Bark (`temple_bark_mossy`) nedtill. Stammen är cirka sex bred vid foten, har ny kontur i varje lager och sväller ut i ett stöd mot varje rot. Sju rötter är egna modeller (`castle_temple_root` rakt, `castle_temple_root_diag` snett; del 0 hög, 1 lägre, 2 spetsen) som faller ut i dammen och dess kant. Sex grenar går i en båge, två gånger två block tjocka närmast stammen och ett block i spetsarna, och delar sig i två; varje cell följer på den förra över en sida och allt trä som inte hänger ihop med stammen byggs inte. Kronan sveper om grenarnas yttre halvor, har en kupol överst och lämnar himmel över gården. `castle_temple_hanging_moss` under de tunna grenarna. 14 osynliga ljus (nivå 14) runt dammen och under kronan.
+- **Flyglarna:** hall, källhus och stuga har valmat tak nedtill och sadeltak upptill (`roofed`) med gavelspetsar av bräder, rygg, `castle_temple_finial` i nockändarna, takfot tre block ut med `castle_temple_rafter`, veranda med stolpar (hallen i söder, stugan i öster), dörrblad (`castle_temple_door`) och galler över dörren.
+- **Bron (omgång 3):** ett tunt valv, fem brett: ett block tjockt vid anfangen och ett halvt i hjässan, öppet under, däck som en mjuk puckel i halva steg, en halv blocks kant längs sidorna som löper ut på bankarna.
+- **Mossträdgården (omgång 3):** vid (453, -317) med oregelbunden kant, mark av Temple Garden Moss, två större bäddar av Raked Temple Gravel (`temple_raked`, en `PathBlock` vars kant fransar ut över mossan) med mjuk kontur och en mossö med stengrupp (`castle_temple_boulder`) i varje, rundade buskar (`castle_temple_shrub`, sju tunna lager), stenlyktor, fågelbad, trampstenar av Temple Paving. Stigen går öster om den.
+- **Podzol** är bytt mot Grove Leaf Litter (`temple_litter`).
+- **Parken:** ormbunksdrev i lunden, blomsterängar med en sort per fläck, vass (`castle_temple_reeds`) i klungor vid vattnet, fallna stockar, klippta buskar längs de två grusvägarna in, lutande träd och tvillingstammar, tallar utan grenkors.
+- **Smått:** takknoppen är `castle_temple_finial`, plintens steg är Temple Dressed Stone Stairs där ringen går rakt, rännilen faller ur plinten genom `castle_temple_spout` vid (373, -338).
+
+**Möbler:** 42 delar `castle_temple_*` i `scripts/castle_furniture_temple.py`. Geometrin lägger dem som koden `FURN` (index i `CapitalTempleShape.F`, riktning, del), så de går samma väg som blocken och de gamla reserverade platserna finns inte kvar. Ljus: `castle_temple_hanging_lamp` under båda bjälkringarna (24) och under hallarnas bindbjälkar, `castle_temple_stone_lantern` i gården, i trädgården och längs alla vägar, `castle_temple_hearth` i stugan. Osynliga ljus (nivå 11) sitter kvar under ringtaket utom precis vid en lampa, och under takfoten.
+
+**Folk:** `CapitalTemple.POSTS` (9), satta av `temple people` genom `CapitalCastleFolk.set`; `CapitalClericSpawns.SPOTS` är tom. Elder vid offerstenen i gården, Temple Priest och prästinna vid hallens offerbord, Acolyte på matta i gången och vid bassängen, Shrine Keeper vid gongen, i paviljongen på vattnet, i stenringen och vid stugans dörr. Bara poster, ingen dialog eller AI.
+
+**Tester:** varje `castle_temple_*` står någonstans och har golv, tak eller vägg; ljus minst 3 på varje golv under ringtaket; nio poster på fritt golv; vattnet instängt; allt nås till fots från västra porten.
+
+**Kända brister:** hallens tak är stort och går ihop med ringtaket till en T-form uppifrån; gavelspetsarnas kant är trappad; det stora trädets stöd vid foten är fortfarande staplade block och grenen närmast stammen är en fyrkantig balk sedd från gården; brons ändar och däck är trappade i hela och halva block (valvet är öppet men bron är ingen mjuk båge); mossträdgården är platt; `capital_clerics` (katedralens munk "should stand on the floor") och `capital_mage_kinds` föll någon gång av tio körningar i omgång 2 och gick igenom i nästa (inte sett i omgång 3, orsaken inte utredd); `/capital rebuild temple` är inte kört i en riktig värld.
+
 ## Cathedral and Temple
 
 The people of landmark 15 (the Cathedral and its graveyard, plan 60, -380) and 16 (the Temple and its park, 397, -330). One entity type, `CapitalCleric` (`capital_cleric`, one spawn egg), a `ClericKind` each: invulnerable placeholders (only /kill), persistent, not pushed, no monster targets them, two lines each on right-click.

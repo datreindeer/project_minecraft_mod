@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "mechanical:block/capital/temple_roof_c",
+    "side": "mechanical:block/capital/temple_roof_c",
+    "top": "mechanical:block/capital/temple_roof_c"
+  }
+}

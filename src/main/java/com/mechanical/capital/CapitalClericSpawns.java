@@ -36,12 +36,7 @@ final class CapitalClericSpawns {
     // activities (scripts/gen_capital_clerics.py KINDS): priest 0 read 1 bless 2 censer; monk, sister 0 pray 1 read;
     // gravekeeper 0 sweep 1 lantern; mourner 0 stand 1 kneel; pilgrim 0 kneel 1 staff; paladin 0 guard 1 vigil;
     // elder 0 meditate 1 bless; temple priest 0 bless 1 meditate 2 read; acolyte 0 meditate 1 offering; shrine keeper 0 shrine 1 censer
-    static final List<Spot> SPOTS = List.of(
-            // the Temple in its park
-            post(ELDER, 0, 397, -345, S),
-            post(TEMPLE_PRIEST, 0, 397, -298, S), post(TEMPLE_PRIEST, 2, 386, -340, E), walk(TEMPLE_PRIEST, 1, 408, -340, W, 418, -300, S),
-            post(ACOLYTE, 0, 393, -337, N), post(ACOLYTE, 0, 401, -337, N), walk(ACOLYTE, 1, 397, -310, N, 397, -332, N),
-            post(SHRINEKEEPER, 0, 397, -354, N), walk(SHRINEKEEPER, 1, 376, -310, S, 376, -345, N));
+    static final List<Spot> SPOTS = List.of(); // the Temple's nine now have posts by its furniture: CapitalTemple.POSTS
 
     /** Gender from the spot itself, so every world has the same people; the head of each house is a set one. */
     private static boolean female(Spot s, int i) {

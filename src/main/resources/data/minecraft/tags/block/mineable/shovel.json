@@ -58,6 +58,11 @@
     "mechanical:corrupted_earth_slab",
     "mechanical:corrupted_earth_stairs",
     "mechanical:cathedral_gravel",
-    "mechanical:cathedral_earth"
+    "mechanical:cathedral_earth",
+    "mechanical:temple_gravel",
+    "mechanical:temple_earth",
+    "mechanical:temple_litter",
+    "mechanical:temple_moss",
+    "mechanical:temple_raked"
   ]
 }

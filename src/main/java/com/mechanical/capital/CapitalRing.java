@@ -663,6 +663,8 @@ public final class CapitalRing {
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         for (CapitalCastle.Part part : CapitalCathedral.parts()) // the Cathedral
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
+        for (CapitalCastle.Part part : CapitalTemple.parts()) // the Temple and its park
+            st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         return List.copyOf(st);
     }
 

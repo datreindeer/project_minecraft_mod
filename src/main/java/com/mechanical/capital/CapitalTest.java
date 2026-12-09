@@ -327,6 +327,150 @@ public final class CapitalTest {
                 check(h, !CapitalCathedral.plot(q[0], q[1]) && !CapitalCathedral.skirt(q[0], q[1]), "no house on the Cathedral's ground or against the graveyard's wall: " + house.x0() + " " + house.z0());
         }
 
+        // the Temple and its park: its pieces each inside their own box, the ways from the west gate into the circle, its court, both halls,
+        // the lodge, over the bridge, out on the pavilion and to the north gate; its water closed in; the court open to the sky; no house in the park
+        java.util.Map<BlockPos, BlockState> temple = new java.util.HashMap<>();
+        java.util.List<String> tparts = new java.util.ArrayList<>(), tlost = new java.util.ArrayList<>();
+        CapitalSink templeSink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) tlost.add(tparts.getLast() + " " + x + " " + y + " " + z);
+                temple.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalTemple.parts()) {
+            tparts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(templeSink, BlockPos.ZERO, 0), 64));
+        }
+        int tg = 64 + CapitalTemple.LEVEL, tx = CapitalTempleShape.CX, tz = CapitalTempleShape.CZ;
+        com.mechanical.Mechanical.LOGGER.info("The Temple: {} parts, {} blocks, {} people", tparts.size(), temple.size(), CapitalTemple.POSTS.size());
+        check(h, java.util.stream.Stream.concat(CapitalTempleShape.pieces().stream().map(CapitalTempleShape.Piece::name), CapitalTempleGrounds.pieces().stream().map(CapitalTempleGrounds.Piece::name)).toList().equals(tparts.subList(0, 12))
+                && tparts.size() == 13 && tparts.getLast().equals("temple people"), "the Temple's parts: " + tparts);
+        check(h, tlost.isEmpty(), "the Temple's parts should build inside their boxes: " + tlost.size() + ", first " + (tlost.isEmpty() ? "" : tlost.getFirst()));
+        check(h, temple.size() > 120_000 && temple.size() < 400_000, "the Temple and its park should be some 200,000 blocks: " + temple.size());
+        java.util.function.Predicate<BlockPos> topen = q -> {
+            BlockState at = temple.get(q);
+            return at == null ? q.getY() > tg : at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> tstand = q -> !topen.test(q.below()) && topen.test(q) && topen.test(q.above());
+        java.util.Set<BlockPos> trod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> twalk = new java.util.ArrayDeque<>();
+        BlockPos tgate = new BlockPos(291, tg + 1, -345);
+        check(h, tstand.test(tgate), "the way in under the Temple's west gate: " + temple.get(tgate) + " over " + temple.get(tgate.below()));
+        trod.add(tgate);
+        twalk.add(tgate);
+        while (!twalk.isEmpty()) {
+            BlockPos q = twalk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalTemple.plot(n.getX(), n.getZ()) && tstand.test(n) && trod.add(n)) twalk.add(n);
+                }
+        }
+        for (int[] q : new int[][] {{375, 2, -330}, {tx + 15, 2, tz}, {tx - 8, 1, tz + 1}, {tx, 2, -294}, {427, 2, tz - 3}, {400, 1, -432}, {385, 2, -394}, {338, 3, -362}, {322, 1, -370}, {429, 1, -368}, {405, 1, -250}, {460, 1, -318}})
+            check(h, trod.contains(new BlockPos(q[0], tg + q[1], q[2])), "the Temple's ground at " + java.util.Arrays.toString(q) + " should be reached on foot from the west gate");
+        check(h, trod.stream().noneMatch(q -> !CapitalTemple.plot(q.getX() + 1, q.getZ()) || !CapitalTemple.plot(q.getX() - 1, q.getZ()) || !CapitalTemple.plot(q.getX(), q.getZ() + 1) || !CapitalTemple.plot(q.getX(), q.getZ() - 1))
+                || trod.stream().filter(q -> !CapitalTemple.plot(q.getX() + 1, q.getZ()) || !CapitalTemple.plot(q.getX() - 1, q.getZ()) || !CapitalTemple.plot(q.getX(), q.getZ() + 1) || !CapitalTemple.plot(q.getX(), q.getZ() - 1))
+                        .allMatch(q -> CapitalTempleGrounds.gate(q.getX(), q.getZ())), "the park's wall should be crossed at its two gates only");
+        int wet = 0;
+        for (java.util.Map.Entry<BlockPos, BlockState> e : temple.entrySet()) { // water, and what stands in water: closed in below and on its four sides
+            if (e.getValue().getFluidState().isEmpty()) continue;
+            wet++;
+            for (Direction d : new Direction[] {Direction.DOWN, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+                BlockPos q = e.getKey().relative(d);
+                BlockState by = temple.get(q);
+                check(h, by == null ? q.getY() <= tg : !by.getFluidState().isEmpty() || by.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO),
+                        "the Temple's water at " + e.getKey() + " should be held in toward " + d + ": " + by);
+            }
+        }
+        check(h, wet > 900, "the Temple's pond, pools and basin: " + wet + " blocks of water");
+        boolean roofed = false, sky = true;
+        java.util.function.Predicate<BlockState> tbark = st -> st.is(CapitalBlocks.TEMPLE_BARK.get()) || st.is(CapitalBlocks.TEMPLE_BARK_MOSSY.get());
+        for (int y = tg + 2; y <= tg + 13; y++) {
+            roofed |= temple.get(new BlockPos(tx + 15, y, tz)) != null && temple.get(new BlockPos(tx + 15, y, tz)).is(CapitalBlocks.TEMPLE_ROOF_SLAB.get());
+            BlockState over = temple.get(new BlockPos(tx + 6, y, tz + 5));
+            sky &= over == null || over.isAir() || over.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() || over.is(net.minecraft.tags.BlockTags.LEAVES) || tbark.test(over);
+        }
+        check(h, roofed && sky, "the ambulatory should be under the bronze roof and the court open to the sky: " + roofed + " " + sky);
+        check(h, temple.entrySet().stream().noneMatch(e -> e.getKey().getY() > tg + 13 && !e.getValue().is(net.minecraft.tags.BlockTags.LEAVES) && !e.getValue().is(net.minecraft.tags.BlockTags.LOGS) && !tbark.test(e.getValue()) && !(e.getValue().getBlock() instanceof CapitalFurniture.Piece)), "nothing built of the Temple over +13");
+        check(h, temple.get(new BlockPos(tx, tg + 10, tz)) != null && tbark.test(temple.get(new BlockPos(tx, tg + 10, tz))), "the great tree in the court: " + temple.get(new BlockPos(tx, tg + 10, tz)));
+        // the great tree's wood is one piece: from its bole every cell of bark is reached over faces; its boughs reach far and high; no leaf of it far from wood
+        java.util.Set<BlockPos> bark = new java.util.HashSet<>(), reached = new java.util.HashSet<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : temple.entrySet()) if (tbark.test(e.getValue())) bark.add(e.getKey());
+        java.util.ArrayDeque<BlockPos> grow = new java.util.ArrayDeque<>(List.of(new BlockPos(tx, tg + 10, tz)));
+        reached.add(grow.peek());
+        while (!grow.isEmpty()) {
+            BlockPos q = grow.poll();
+            for (Direction d : Direction.values()) if (bark.contains(q.relative(d)) && reached.add(q.relative(d))) grow.add(q.relative(d));
+        }
+        check(h, reached.size() == bark.size() && bark.size() > 600, "the great tree's wood should be one piece, every cell joined to the bole over a face: " + reached.size() + " of " + bark.size());
+        check(h, bark.stream().anyMatch(q -> Math.hypot(q.getX() - tx, q.getZ() - tz) > 15) && bark.stream().anyMatch(q -> q.getY() >= tg + 26), "its boughs should reach out over the roof and its bole up into the crown");
+        check(h, temple.entrySet().stream().filter(e -> net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(e.getValue().getBlock()).getPath().startsWith("castle_temple_root")
+                && Math.hypot(e.getKey().getX() - tx, e.getKey().getZ() - tz) <= 8).count() >= 10,
+                "the great tree's roots should run out from its foot");
+        // the bridge: a thin arch with water and air under its crown, a low kerb; the garden's gravel raked in beds
+        check(h, temple.get(new BlockPos(338, tg + 2, -362)).is(CapitalBlocks.TEMPLE_DRESSED_SLAB.get()) && temple.get(new BlockPos(338, tg + 1, -362)).isAir() && temple.get(new BlockPos(338, tg + 1, -364)).isAir()
+                && temple.get(new BlockPos(336, tg + 3, -362)).is(CapitalBlocks.TEMPLE_DRESSED_SLAB.get()) && temple.get(new BlockPos(336, tg + 4, -362)).isAir(),
+                "the park's bridge should be a thin arch, open under its crown, its kerb half a block: " + temple.get(new BlockPos(338, tg + 2, -362)) + " " + temple.get(new BlockPos(338, tg + 1, -362)));
+        check(h, temple.values().stream().filter(st -> st.is(CapitalBlocks.TEMPLE_RAKED.get())).count() > 60 && temple.get(new BlockPos(451, tg, -326)).is(CapitalBlocks.TEMPLE_MOSS.get()),
+                "the moss garden's raked beds, an island of moss under the stones in them");
+        check(h, temple.get(new BlockPos(tx - 8, tg, tz)).is(CapitalBlocks.TEMPLE_CHANNEL.get()) && temple.get(new BlockPos(367, tg, -340)).is(CapitalBlocks.TEMPLE_CHANNEL.get()), "the rill in its channel, in the court and in the park");
+        check(h, temple.get(new BlockPos(350, tg, -357)).is(CapitalBlocks.TEMPLE_STEPPING_STONE.get()) && temple.get(new BlockPos(322, tg, -378)).is(CapitalBlocks.TEMPLE_PLANKS_SLAB.get()), "the stepping stones and the boardwalk");
+        // the furniture: every piece of the set stands somewhere; each on a floor, under a ceiling or bough, or against a wall, as it is made
+        java.util.function.Function<BlockState, String> tpiece = st -> {
+            String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath();
+            return id.startsWith("castle_temple_") ? id.substring(14) : null;
+        };
+        java.util.function.Predicate<BlockPos> tsolid = q -> temple.get(q) == null ? q.getY() <= tg : !temple.get(q).getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        java.util.Set<String> tplaced = new java.util.TreeSet<>(), hung = java.util.Set.of("hanging_lamp", "hanging_moss"), leans = java.util.Set.of("rafter", "spout", "jar_shelf", "garden_tools", "linen_hanging");
+        java.util.List<String> tbad = new java.util.ArrayList<>();
+        java.util.List<int[]> tlit = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : temple.entrySet()) {
+            BlockState st = e.getValue();
+            BlockPos q = e.getKey();
+            if (st.getLightEmission() > 0) tlit.add(new int[] {q.getX(), q.getY(), q.getZ(), st.getLightEmission()});
+            String id = tpiece.apply(st);
+            if (id == null) continue;
+            tplaced.add(id);
+            BlockState below = temple.get(q.below());
+            boolean ok = hung.contains(id) ? tsolid.test(q.above())
+                    : leans.contains(id) ? tsolid.test(q.relative(st.getValue(CapitalBlocks.Facing.FACING).getOpposite())) || below != null && id.equals(tpiece.apply(below))
+                    : id.equals("tea_set") || id.equals("finial") ? below != null : id.startsWith("root") ? tsolid.test(q.below()) || below != null && below.is(net.minecraft.world.level.block.Blocks.WATER) : tsolid.test(q.below()) || below != null && id.equals(tpiece.apply(below));
+            if (!ok || !CapitalTemple.plot(q.getX(), q.getZ())) tbad.add(id + " " + q.toShortString());
+        }
+        check(h, tplaced.equals(java.util.Arrays.stream(CapitalTempleShape.F).map(n -> n.substring(7)).collect(java.util.stream.Collectors.toCollection(java.util.TreeSet::new))),
+                "every piece of the Temple's furniture should stand somewhere: " + tplaced.size() + " of " + CapitalTempleShape.F.length + " " + tplaced);
+        check(h, tbad.isEmpty(), "the Temple's furniture should each have its floor, ceiling or wall: " + tbad.size() + " " + tbad.subList(0, Math.min(12, tbad.size())));
+        // nothing dark under the roofs: light of 3 or more on every floor of the circle (as the crow flies through air: lamps hang free there)
+        java.util.List<String> tdark = new java.util.ArrayList<>();
+        for (int x = tx - 24; x <= tx + 24; x++)
+            for (int z = tz - 24; z <= tz + 24; z++) {
+                double d = Math.hypot(x - tx, z - tz);
+                if (d <= CapitalTempleShape.COURT || d > CapitalTempleShape.PLINTH) continue;
+                int best = 0;
+                for (int[] l : tlit) best = Math.max(best, l[3] - Math.abs(l[0] - x) - Math.abs(l[1] - tg - 2) - Math.abs(l[2] - z));
+                if (best < 3) tdark.add(x + " " + z + " " + best);
+            }
+        check(h, tdark.isEmpty(), "no dark floor under the Temple's roof: " + tdark.size() + " " + tdark.subList(0, Math.min(8, tdark.size())));
+        check(h, tlit.size() > 100, "the Temple's lamps and lanterns: " + tlit.size());
+        // the people: nine, each at a post that is free, on a floor, in the park
+        check(h, CapitalTemple.POSTS.size() == 9 && CapitalTemple.POSTS.stream().filter(s -> s.kind() == ClericKind.ELDER).count() == 1 && CapitalClericSpawns.SPOTS.isEmpty(), "the Temple's nine people, one elder, none set twice");
+        for (CapitalTemple.Post s : CapitalTemple.POSTS) {
+            BlockPos q = new BlockPos(s.x(), tg + s.y(), s.z());
+            check(h, CapitalTemple.plot(s.x(), s.z()) && tsolid.test(q.below()) && (s.placed() || topen.test(q)) && topen.test(q.above()),
+                    "the Temple's post of the " + s.kind() + " at " + q.toShortString() + ": " + temple.get(q) + " over " + temple.get(q.below()));
+            BlockState faced = temple.get(q.relative(Direction.from2DDataValue((s.facing() + 2) % 4)));
+            if (s.kind() != ClericKind.SHRINEKEEPER && s.kind() != ClericKind.ACOLYTE) check(h, faced != null && tpiece.apply(faced) != null, "the " + s.kind() + " at " + q.toShortString() + " should face a piece of furniture: " + faced);
+        }
+        check(h, CapitalTemple.plot(397, -330) && CapitalTemple.plot(320, -370) && CapitalTemple.plot(460, -300) && !CapitalTemple.plot(275, -345) && !CapitalTemple.plot(400, -445), "the Temple's ground");
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalTemple.plot(q[0], q[1]), "no house in the Temple's park: " + house.x0() + " " + house.z0());
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

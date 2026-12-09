@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "kind=0": {
+      "model": "mechanical:block/capital/temple_post_0"
+    },
+    "kind=1": {
+      "model": "mechanical:block/capital/temple_post_1"
+    },
+    "kind=2": {
+      "model": "mechanical:block/capital/temple_post_2"
+    }
+  }
+}

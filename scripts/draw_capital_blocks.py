@@ -9,6 +9,7 @@ Rampart Ashlar Weathered and Mossy are the same picture grimy and mossy (the low
 Run: python scripts/draw_capital_blocks.py [preview]   (writes the textures; "preview" also draws a wall elevation
 to docs/concept/capital_wall_textures.png)
 """
+import json
 import math
 import random
 import sys
@@ -1442,6 +1443,530 @@ def cath_sigil():
     return img
 
 
+# ---------------------------------------------------------------- the Temple: an old faith of grove and water
+# its stone grey-green and weathered, darkest first; heavy dark timber; bronze gone green; moss. No blue, crimson or gold.
+TEMPLE = [(45, 51, 45), (59, 66, 58), (74, 82, 72), (89, 97, 85), (103, 111, 98), (117, 125, 111), (132, 139, 125), (147, 153, 139)]
+TEMPLE_MORTAR = (37, 42, 37)
+TEMPLE_MOSS = [(42, 58, 34), (56, 76, 41), (74, 96, 50), (95, 117, 61)]
+TEMPLE_LICHEN = [(126, 136, 104), (146, 152, 116), (110, 122, 100)]
+BRONZE = [(40, 27, 16), (61, 41, 22), (84, 58, 30), (108, 77, 40), (132, 98, 54), (156, 121, 72)]
+VERDIGRIS = [(32, 58, 48), (43, 76, 62), (56, 95, 77), (72, 115, 93), (92, 135, 111), (117, 154, 130), (144, 172, 150)]
+VERDIGRIS_WET = [(int(r * 0.78), int(g * 0.84), int(b * 0.84)) for r, g, b in VERDIGRIS]
+VERDIGRIS_CHALK = [(int(r * 0.78 + 36), int(g * 0.78 + 40), int(b * 0.78 + 36)) for r, g, b in VERDIGRIS]
+TIMBER = [(27, 20, 14), (38, 28, 19), (50, 37, 25), (62, 46, 31), (75, 57, 39), (89, 69, 48)]
+GROVE_EARTH = [(66, 53, 37), (78, 63, 44), (90, 74, 52), (102, 85, 61), (114, 96, 70)]  # trodden brown, a shade greyer than the close's
+GROVE_LITTER = [(52, 58, 34), (64, 66, 38), (76, 72, 42), (88, 78, 46), (100, 86, 52)]  # last year's leaves gone olive-brown in the grass
+
+
+def tone(pal, t):
+    return pal[max(0, min(len(pal) - 1, round(t)))]
+
+
+def temple_face(img, rng, x0, y0, w, h, t0, noise, damp, joint=True):
+    """One old stone, w x h texels with its joint on the right and bottom: broad clouds of tone, no tooling left on it,
+    its arrises worn soft (a faint light along the top, the corners rounded off), and the damp that sits in the joints
+    darkening it from the foot and here and there round its edge."""
+    fw, fh = (w - 1, h - 1) if joint else (w, h)
+    for y in range(fh):
+        for x in range(fw):
+            gx, gy = x0 + x, y0 + y
+            t = t0 + (noise(gx, gy) - 0.5) * 2.0
+            r = rng.random()
+            t += -1 if r < 0.05 else 0.7 if r < 0.09 else 0
+            edge = min(x, y, fw - 1 - x, fh - 1 - y)
+            t += 0.8 if y == 0 else 0.35 if x == 0 else 0
+            t -= 1.3 if y == fh - 1 else 0.6 if y == fh - 2 else 0
+            t -= 0.6 if x == fw - 1 else 0
+            if edge <= 2 and damp(gx, gy) > 0.56:
+                t -= 0.9 - edge * 0.25
+            if x in (0, fw - 1) and y in (0, fh - 1):
+                t -= 1.4  # a corner long since knocked round
+            put(img, gx, gy, tone(TEMPLE, t))
+    if fw > 9 and fh > 9 and rng.random() < 0.35:  # a hairline check wandering down the stone
+        x, y = x0 + rng.randrange(3, fw - 3), y0 + rng.randrange(1, fh - 7)
+        for k in range(rng.randint(4, 7)):
+            put(img, x, y + k, tone(TEMPLE, t0 - 2))
+            x += rng.choice((-1, 0, 0, 1)) if x0 + 2 < x < x0 + fw - 3 else 0
+    if fw > 5 and fh > 5 and rng.random() < 0.5:  # a pit, its lower lip catching the light
+        px, py = x0 + rng.randrange(2, fw - 2), y0 + rng.randrange(2, fh - 3)
+        put(img, px, py, tone(TEMPLE, t0 - 2))
+        put(img, px, py + 1, tone(TEMPLE, t0 + 1))
+
+
+def lichen(img, rng, count, size=(2, 5)):
+    """Flecks of pale lichen on the stone (never in a joint)."""
+    w, h = img.size
+    for _ in range(count):
+        cx, cy, c = rng.randrange(w), rng.randrange(h), rng.choice(TEMPLE_LICHEN)
+        for _ in range(rng.randint(*size)):
+            x, y = (cx + rng.randint(-1, 1)) % w, (cy + rng.randint(-1, 1)) % h
+            if img.getpixel((x, y))[:3] in TEMPLE[2:]:
+                put(img, x, y, c)
+
+
+def temple_stone(mossy=False):
+    """N x N: the Temple's walls: uneven courses of big old blocks, some long and some near square, grey-green, damp in
+    the joints, flecked with lichen. ``mossy``: the same stones (same joints), moss filling the joints and creeping down
+    from the tops of the stones in patches."""
+    rng = random.Random(231)
+    img = blank(N, N, TEMPLE_MORTAR)
+    noise, damp = smooth_noise(rng, N, N, 8), smooth_noise(rng, N, N, 16)
+    y, prev = 0, ()
+    for h in (19, 13, 17, 21, 12, 18, 15, 13):
+        cuts = joints(rng, N, 13, 40, prev, gap=4)
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + N]):
+            temple_face(img, rng, a, y, b - a, h, rng.choice((2.7, 3.1, 3.5, 3.8, 4.1, 4.4, 4.8, 5.2)), noise, damp)
+        prev, y = cuts, y + h
+    lichen(img, rng, 40)
+    if not mossy:
+        return img
+    m = random.Random(232)
+    patch, fine = smooth_noise(m, N, N, 16), smooth_noise(m, N, N, 4)
+    out = img.copy()
+    joint = lambda x, y: img.getpixel((x % N, y % N))[:3] == TEMPLE_MORTAR
+    for y in range(N):
+        for x in range(N):
+            p = patch(x, y)
+            if joint(x, y):
+                if m.random() < 0.25 + p * 0.9:
+                    put(out, x, y, TEMPLE_MOSS[m.choice((0, 0, 1))])
+                continue
+            d = next((k - 1 for k in range(1, 8) if joint(x, y - k)), 9)  # texels down from the joint over this stone
+            reach = (p - 0.44) * 16 + (fine(x, y) - 0.5) * 3
+            if d < reach:
+                put(out, x, y, TEMPLE_MOSS[max(0, min(3, round(2.6 - d * 0.5 + (m.random() - 0.5) * 1.6)))])
+            elif d < reach + 1.5 and m.random() < 0.3:
+                put(out, x, y, TEMPLE_MOSS[1])  # the ragged hem
+            elif p > 0.5 and (joint(x - 1, y) or joint(x + 1, y)) and m.random() < 0.45:
+                put(out, x, y, TEMPLE_MOSS[1])  # and out of the upright joints
+            elif p > 0.4:
+                c = out.getpixel((x, y))[:3]
+                if c in TEMPLE and m.random() < 0.6:
+                    put(out, x, y, TEMPLE[max(0, TEMPLE.index(c) - 1)])  # the stone round the moss stays wet
+    return out
+
+
+def temple_dressed():
+    """16 x 16: one cut block of the same stone, calm: a soft margin worn nearly away, a shallow joint."""
+    rng = random.Random(240)
+    img = blank(16, 16, TEMPLE[1])
+    noise = smooth_noise(rng, 16, 16, 5)
+    temple_face(img, rng, 0, 0, 16, 16, 4.5, noise, lambda x, y: 0)
+    for i in range(2, 13):
+        if rng.random() < 0.7:
+            put(img, i, 2, TEMPLE[6])
+        if rng.random() < 0.55:
+            put(img, 2, i, TEMPLE[5])
+        if rng.random() < 0.6:
+            put(img, i, 12, TEMPLE[3])
+        if rng.random() < 0.6:
+            put(img, 12, i, TEMPLE[3])
+    return img
+
+
+def temple_paving(kind):
+    """16 x 16: the grove's flags: 0 weathered grey-green, 1 the same with moss in the joints, 2 worn smooth by feet."""
+    rng = random.Random(245)  # one laying for all three, so they change into each other without a seam
+    img = blank(16, 16, TEMPLE[1] if kind == 2 else TEMPLE_MORTAR)
+    noise = smooth_noise(rng, 16, 16, 4)
+    for x0, y0, w, h in ((0, 0, 10, 7), (10, 0, 6, 7), (0, 7, 6, 9), (6, 7, 10, 9)):
+        t0 = rng.choice((3.3, 3.8, 4.3))
+        temple_face(img, rng, x0, y0, w, h, t0, noise, lambda x, y: 0)
+        if kind == 2:  # the middle of each flag polished paler, its edges no longer standing
+            for y in range(h - 1):
+                for x in range(w - 1):
+                    edge = min(x, y, w - 2 - x, h - 2 - y)
+                    put(img, x0 + x, y0 + y, tone(TEMPLE, t0 + 1.2 - (0.7 if edge == 0 else 0) + (noise(x0 + x, y0 + y) - 0.5) * 1.5))
+    if kind == 1:
+        m = random.Random(246)
+        for y in range(16):
+            for x in range(16):
+                if img.getpixel((x, y))[:3] == TEMPLE_MORTAR:
+                    if m.random() < 0.85:
+                        put(img, x, y, TEMPLE_MOSS[m.choice((0, 1, 1, 2))])
+                    for dx, dy in ((0, -1), (-1, 0), (0, 1), (1, 0)):
+                        if m.random() < 0.16 and img.getpixel(((x + dx) % 16, (y + dy) % 16))[:3] in TEMPLE:
+                            put(img, x + dx, y + dy, TEMPLE_MOSS[m.choice((1, 2, 3))])
+    else:
+        lichen(img, rng, 2 if kind == 0 else 0, (2, 3))
+    return img
+
+
+def pebbles(seed, pal, gap, count=5, tones=(1.8, 2.5, 3.1, 3.6, 4.2, 4.9)):
+    """16 x 16: rounded pebbles lying close, each its own tone, lit from the upper left, dark between."""
+    rng = random.Random(seed)
+    pts = [((i + 0.5 + (rng.random() - 0.5) * 0.8) * 16 / count, (j + 0.5 + (rng.random() - 0.5) * 0.8) * 16 / count, rng.choice(tones), rng.random())
+           for i in range(count) for j in range(count)]
+    img = blank(16, 16, gap)
+    for y in range(16):
+        for x in range(16):
+            ds = sorted((math.hypot((x - px + 8) % 16 - 8, (y - py + 8) % 16 - 8), k) for k, (px, py, _, _) in enumerate(pts))
+            px, py, t, hue = pts[ds[0][1]]
+            if ds[1][0] - ds[0][0] < 0.3:
+                continue
+            lean = ((x - px + 8) % 16 - 8) + ((y - py + 8) % 16 - 8)
+            r, g, b = tone(pal, t + (0.6 if lean < -1.0 else -0.6 if lean > 1.6 else 0))
+            if hue < 0.2:  # a browner pebble among the grey-green
+                r, g, b = r + 9, g + 1, b - 7
+            put(img, x, y, (r, g, b))
+    return img
+
+
+def temple_gravel():
+    """16 x 16: river pebbles, grey-green and wet-dark: the grove's walks."""
+    return pebbles(250, TEMPLE[:7], TEMPLE[1], tones=(2.4, 2.9, 3.4, 3.8, 4.3, 4.9))
+
+
+def temple_earth():
+    """16 x 16: dark forest earth, trodden: clods of a few tones, a few scraps of dead leaf and fallen needles."""
+    rng = random.Random(255)
+    noise = smooth_noise(rng, 16, 16, 4)
+    img = blank(16, 16, GROVE_EARTH[2])
+    for y in range(16):
+        for x in range(16):
+            r = rng.random()
+            put(img, x, y, tone(GROVE_EARTH, 2.0 + (noise(x // 2 * 2, y) - 0.5) * 2.6 + (1 if r > 0.86 else -1 if r < 0.16 else 0)))
+    for x, y, c in ((3, 4, (88, 70, 40)), (11, 10, (78, 60, 34))):  # leaf scraps
+        put(img, x, y, c)
+        put(img, x + 1, y, tuple(v - 16 for v in c))
+        put(img, x + 1, y + 1, tuple(v - 8 for v in c))
+    for x, y, dx, dy, c in ((12, 2, 1, 1, (70, 62, 38)), (1, 9, 1, 0, (54, 62, 38)), (7, 14, 1, -1, (72, 62, 40))):  # needles
+        for k in range(3):
+            put(img, x + dx * k, y + dy * k, c)
+    return img
+
+
+def temple_litter():
+    """16 x 16: leaf litter under old trees: olive-brown scraps of leaf lying every way on dark mould, a few green blades through it."""
+    rng = random.Random(270)
+    noise = smooth_noise(rng, 16, 16, 4)
+    img = blank(16, 16, GROVE_LITTER[1])
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, tone(GROVE_LITTER, 1.2 + (noise(x, y) - 0.5) * 2.0 + (rng.random() - 0.5) * 1.2))
+    for _ in range(11):  # leaves: two or three texels, lit one end
+        x, y, dx, dy = rng.randrange(16), rng.randrange(16), rng.choice((1, 0, 1)), rng.choice((0, 1, 1))
+        c = tone(GROVE_LITTER, 3.0 + rng.random() * 1.4)
+        for k in range(rng.choice((2, 2, 3))):
+            put(img, (x + dx * k) % 16, (y + dy * k) % 16, tuple(v - 10 * k for v in c))
+    for _ in range(7):  # grass coming through
+        put(img, rng.randrange(16), rng.randrange(16), (70, 96, 44))
+    return img
+
+
+OAK_BARK = [(27, 20, 15), (41, 30, 21), (56, 42, 29), (72, 55, 38), (89, 69, 48), (106, 84, 60)]  # an old oak's bark: dark and warm
+
+
+def temple_bark(mossy=False):
+    """16 x 16: the great tree's bark: thick plates three texels wide between deep furrows that wander as they climb,
+    each plate cracked across here and there, its crest lit; wraps both ways. ``mossy``: moss in the furrows and over
+    the plates from the foot, as low on the trunk and on the roots."""
+    rng = random.Random(275)
+    noise = smooth_noise(rng, 16, 16, 4)
+    shift = (0, 0, 1, 1, 1, 0, 0, -1, -1, 0, 0, 1, 1, 0, -1, 0)
+    img = blank(16, 16, OAK_BARK[2])
+    for y in range(16):
+        for x in range(16):
+            u = (x + shift[y]) % 16
+            plate, k = u // 4, u % 4
+            t = (0.0, 2.0, 3.9, 2.9)[k] + (noise(x, y) - 0.5) * 1.2 + (rng.random() - 0.5) * 0.5
+            cracks = ((3 + 5 * plate) % 16,) + (((11 + 3 * plate) % 16,) if plate % 2 else ())
+            if k and y in cracks:  # a crack across the plate
+                t = 0.7
+            elif k and (y - 1) % 16 in cracks:  # the lip under it catches the light
+                t += 0.8
+            put(img, x, y, tone(OAK_BARK, t))
+    if mossy:
+        mrng = random.Random(276)
+        cloud = smooth_noise(mrng, 16, 16, 4)
+        for y in range(16):
+            for x in range(16):
+                k = (x + shift[y]) % 4
+                if cloud(x, y) + (0.22 if k == 0 else 0) + y * 0.012 + (mrng.random() - 0.5) * 0.25 > 0.62:
+                    put(img, x, y, tone(TEMPLE_MOSS, 0.6 + cloud(x + 5, y + 3) * 2.6 + (0 if k == 0 else 0.5)))
+    return img
+
+
+def temple_raked():
+    """16 x 16: the moss garden's pale gravel, raked in lines running east to west, a stray leaf on it."""
+    return temple_moss(2)
+
+
+def temple_moss(kind):
+    """16 x 16: the moss garden's ground. 0 deep cushion moss in low swells, 1 the same with paler tufts and a few
+    star flowers, 2 pale gravel raked in lines running east to west, a stray leaf on it."""
+    rng = random.Random(271 + kind)
+    noise = smooth_noise(rng, 16, 16, 4)
+    img = blank(16, 16, TEMPLE_MOSS[1])
+    if kind == 2:
+        pal = TEMPLE[3:8]
+        for y in range(16):
+            for x in range(16):
+                ridge = (1.2, 0.3, -1.0, 0.0)[(y + (1 if noise(x, 0) > 0.72 else 0)) % 4]
+                put(img, x, y, tone(pal, 2.2 + ridge + (rng.random() - 0.5) * 1.0))
+        put(img, 5, 9, TEMPLE_MOSS[2])
+        put(img, 6, 9, TEMPLE_MOSS[1])
+        return img
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, tone(TEMPLE_MOSS, 1.3 + (noise(x, y) - 0.5) * 2.4 + (rng.random() - 0.5) * 0.9))
+    for _ in range(5 if kind == 0 else 12):  # cushions: a lit texel over a dark one
+        x, y = rng.randrange(16), rng.randrange(16)
+        put(img, x, y, TEMPLE_MOSS[3])
+        put(img, x, (y + 1) % 16, TEMPLE_MOSS[0])
+    if kind == 1:
+        for _ in range(3):
+            put(img, rng.randrange(16), rng.randrange(16), (188, 194, 160))
+    return img
+
+
+def temple_roof(pal=VERDIGRIS, seed=260):
+    """16 x 16: bronze roofing gone green: long sheets with standing seams running down the slope (two to the block),
+    each sheet lapped over the next below, the patina streaked by rain and the brown metal showing where it wears."""
+    rng = random.Random(seed)
+    noise = smooth_noise(rng, 16, 16, 4)
+    streak = [rng.random() for _ in range(16)]
+    img = blank(16, 16, pal[3])
+    for y in range(16):
+        for x in range(16):
+            s = x % 8
+            t = 3.3 + (noise(x, y) - 0.5) * 1.5 + (streak[x] - 0.5) * 1.5 + (rng.random() < 0.07) * rng.choice((-1, 1))
+            lap = 5 if 4 <= x < 12 else 12
+            t += -1.8 if y == lap else 0.9 if y == (lap + 1) % 16 else 0
+            t = t + 1.5 if s == 3 else 0.9 if s == 4 else t  # the seam: its lit side, its shadow
+            c = tone(pal, t)
+            if s == 3 and rng.random() < 0.16:
+                c = BRONZE[rng.choice((2, 3))]  # worn through to the metal along the seam's crest
+            elif s == 5 and rng.random() < 0.5:
+                c = tone(pal, t - 0.8)  # dirt lying against the seam
+            elif noise(x, y) > 0.86 and rng.random() < 0.4:
+                c = BRONZE[2]
+            put(img, x, y, c)
+    return img
+
+
+def temple_bronze():
+    """16 x 16: cast bronze, brown and smooth, a dull shine where hands rub it, green patina lying in its pits and
+    along its foot where the wet stands."""
+    rng = random.Random(270)
+    noise = smooth_noise(rng, 16, 16, 8)
+    img = blank(16, 16, BRONZE[2])
+    for y in range(16):
+        for x in range(16):
+            t = 2.0 + noise(x, y) * 2.0 + (0.5 if (x + y) % 16 in (5, 6) else 0) + (rng.random() < 0.1) * rng.choice((-1, 1))
+            put(img, x, y, tone(BRONZE[:5], t))
+    for cx, cy, n in ((3, 4, 5), (11, 2, 3), (12, 9, 6), (5, 11, 4)):  # pits
+        for _ in range(n):
+            put(img, cx + rng.randint(-1, 1), cy + rng.randint(-1, 1), VERDIGRIS[rng.choice((1, 2, 2, 3))])
+    for x in range(16):
+        if rng.random() < 0.6:
+            put(img, x, 15, VERDIGRIS[rng.choice((1, 2))])
+            if rng.random() < 0.35:
+                put(img, x, 14, VERDIGRIS[2])
+    return img
+
+
+def carve_ring(img, r0, r1, colour):
+    """A ring about the picture's middle; ``colour(x, y)`` gives each texel's."""
+    for y in range(16):
+        for x in range(16):
+            if r0 <= math.hypot(x - 7.5, y - 7.5) < r1:
+                put(img, x, y, colour(x, y))
+
+
+LEAF = ("....G..", "...GGg.", "..GGBg.", ".GGGBgg", ".GGBggg", "GGGBggg", ".GGBgg.", ".GGBg..", "..GB...", "..B....")  # a leaf standing, its tip leaning
+
+
+def temple_sigil():
+    """16 x 16: the faith's sign set in the stone: a ring of bronze, and one leaf standing in it, green with a bronze midrib."""
+    img = temple_dressed()
+    carve_ring(img, 5.0, 6.9, lambda x, y: TEMPLE[2])  # the stone cut back round the ring: a shadow
+    carve_ring(img, 5.2, 6.4, lambda x, y: BRONZE[4 if x + y < 12 else 2 if x + y > 18 else 3])
+    for x, y in ((3, 4), (11, 2), (13, 10)):
+        put(img, x, y, VERDIGRIS[3])  # patina on the ring
+    for j, row in enumerate(LEAF):
+        for i, ch in enumerate(row):
+            if ch != ".":
+                put(img, 4 + i, 3 + j, {"G": VERDIGRIS[4], "g": VERDIGRIS[2], "B": BRONZE[4 if j < 6 else 3]}[ch])
+    return img
+
+
+def temple_timber():
+    """16 x 16: a heavy dark beam's side: long grain, drying checks, the scallops the adze left."""
+    rng = random.Random(280)
+    col, phase = [rng.choice((1.5, 1.9, 2.3, 2.6, 3.0)) for _ in range(16)], [rng.random() for _ in range(16)]
+    img = blank(16, 16, TIMBER[2])
+    for y in range(16):
+        for x in range(16):
+            t = col[x] + 0.6 * math.sin(2 * math.pi * (y / 16 + phase[x])) + (rng.random() - 0.5) * 0.7
+            put(img, x, y, tone(TIMBER, t + (0.5 if x == 0 else -0.7 if x == 15 else 0)))
+    for x, y, n in ((4, 1, 7), (11, 9, 5)):  # checks
+        for k in range(n):
+            put(img, x, y + k, TIMBER[0])
+    for x, y in ((7, 3), (0, 7), (12, 4), (6, 11), (1, 13)):  # adze marks: a lit lip over a shadowed hollow
+        for k in range(3):
+            c = img.getpixel(((x + k) % 16, y % 16))[:3]
+            put(img, x + k, y, TIMBER[min(5, TIMBER.index(c) + (2 if k == 1 else 1))])
+            c = img.getpixel(((x + k) % 16, (y + 1) % 16))[:3]
+            put(img, x + k, y + 1, TIMBER[max(0, TIMBER.index(c) - 1)])
+    return img
+
+
+def temple_timber_end():
+    """16 x 16: the beam's sawn end: growth rings about an off-centre heart, a check running out from it."""
+    rng = random.Random(281)
+    img = blank(16, 16, TIMBER[1])
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 6.6, (y - 8.4) * 1.15)
+            t = 1.6 + (1.5 if int(d * 0.8) % 2 == 0 else 0) + min(d, 8) * 0.12 + (rng.random() - 0.5) * 0.8
+            put(img, x, y, TIMBER[1 if min(x, y, 15 - x, 15 - y) == 0 else max(1, min(5, round(t)))])
+    for k in range(8):
+        put(img, 7 + k, 8 - k // 3, TIMBER[0])
+    return img
+
+
+def temple_planks():
+    """16 x 16: dark boards, four to the block, butted end to end, a peg at each end."""
+    rng = random.Random(285)
+    img = blank(16, 16, TIMBER[0])
+    for b in range(4):
+        base, butt = rng.choice((2.4, 2.8, 3.2)), (3 + b * 5) % 16
+        run = [rng.random() for _ in range(3)]
+        for y in range(3):
+            for x in range(16):
+                t = base + (run[y] - 0.5) * 1.2 + (0.7 if y == 0 else 0) + 0.5 * math.sin((x + b * 3) * 0.8 + y) + (rng.random() - 0.5) * 0.6
+                put(img, x, b * 4 + y, TIMBER[0] if x == butt else tone(TIMBER[1:], t))
+        put(img, butt + 2, b * 4 + 1, TIMBER[1])
+        put(img, butt - 2, b * 4 + 1, TIMBER[1])
+    return img
+
+
+def temple_lattice():
+    """16 x 16, cut out: a screen of square timber bars crossed close, sixteen small lights, a frame round it."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    rng = random.Random(288)
+    for y in range(16):
+        for x in range(16):
+            up, across = x % 4 in (3, 0), y % 4 in (3, 0)
+            if not (up or across):
+                continue
+            if x in (0, 15) or y in (0, 15):
+                t = 1.2 + (rng.random() < 0.3)
+            elif up:
+                t = 4 if x % 4 == 3 else 2  # the uprights lie over the rails
+            else:
+                t = 3.4 if y % 4 == 3 else 1.4
+            put(img, x, y, tone(TIMBER, t + (rng.random() - 0.5) * 0.8))
+    return img
+
+
+def temple_column():
+    """16 x 16: a column's drum of the grey-green stone: rounded (light on its left, shade on its right), streaked by
+    rain down its length, lichen on it, a joint at its foot."""
+    rng = random.Random(300)
+    noise = smooth_noise(rng, 16, 16, 4)
+    streak = [rng.random() for _ in range(16)]
+    round_ = (0, 0, -0.5, -0.1, 0.8, 0.9, 0.6, 0.4, 0.2, 0, -0.3, -0.6, -1.1, -1.5, 0, 0)
+    img = blank(16, 16, TEMPLE[3])
+    for y in range(16):
+        for x in range(16):
+            t = 4.3 + round_[x] + (noise(x, y) - 0.5) * 1.2 + (streak[x] - 0.5) * 1.3 + (rng.random() < 0.08) * rng.choice((-1, 1))
+            put(img, x, y, tone(TEMPLE, t - (1.6 if y == 15 else 0) + (0.5 if y == 0 else 0)))
+    lichen(img, rng, 4)
+    return img
+
+
+def temple_boulder():
+    """16 x 16: a rounded stone standing in water: moss over its top edge, dark and wet toward its foot."""
+    rng = random.Random(310)
+    noise, fine = smooth_noise(rng, 16, 16, 4), smooth_noise(rng, 16, 16, 2)
+    img = blank(16, 16, TEMPLE[3])
+    for y in range(16):
+        for x in range(16):
+            t = 5.0 - y * 0.12 - max(0, y - 9) * 0.38 + (noise(x // 2 * 2, y // 2 * 2) - 0.5) * 1.8 + (rng.random() < 0.1) * rng.choice((-1, 1))
+            c = tone(TEMPLE, t)
+            if y < 0.6 + fine(x, 0) * 4.2:
+                c = TEMPLE_MOSS[max(0, min(3, round(2.7 - y * 0.6 + (rng.random() - 0.5))))]
+            elif y in (11, 12) and rng.random() < 0.3:
+                c = TEMPLE_MOSS[0]  # the green line the water leaves
+            put(img, x, y, c)
+    return img
+
+
+def temple_boulder_top():
+    """16 x 16: the top of such a stone: worn pale, cushions of moss on it."""
+    rng = random.Random(311)
+    noise, patch = smooth_noise(rng, 16, 16, 4), smooth_noise(rng, 16, 16, 5)
+    img = blank(16, 16, TEMPLE[4])
+    for y in range(16):
+        for x in range(16):
+            p = patch(x, y)
+            c = tone(TEMPLE, 4.7 + (noise(x // 2 * 2, y // 2 * 2) - 0.5) * 1.8 + (rng.random() < 0.1) * rng.choice((-1, 1)))
+            if p > 0.66 or (p > 0.6 and rng.random() < 0.5):
+                c = TEMPLE_MOSS[max(0, min(2, round(0.4 + (p - 0.62) * 9 + (rng.random() - 0.5))))]
+            put(img, x, y, c)
+    lichen(img, rng, 3)
+    return img
+
+
+def temple_monolith(sigil=False):
+    """16 x 16: a standing stone's face, never dressed: blotched, pitted, rain-streaked, lichened. ``sigil``: the leaf in
+    its ring pecked into it, pale where the crust was broken, no metal."""
+    rng = random.Random(320)
+    noise = smooth_noise(rng, 16, 16, 4)
+    streak = [rng.random() for _ in range(16)]
+    img = blank(16, 16, TEMPLE[3])
+    for y in range(16):
+        for x in range(16):
+            t = 3.9 + (noise(x // 2 * 2, y // 2 * 2) - 0.5) * 2.0 + (streak[x] - 0.5) * 1.2 + (rng.random() < 0.12) * rng.choice((-1, 1))
+            put(img, x, y, tone(TEMPLE, t))
+    for _ in range(4):
+        x, y = rng.randrange(16), rng.randrange(16)
+        put(img, x, y, TEMPLE[1])
+        put(img, x, y + 1, TEMPLE[6])
+    lichen(img, rng, 5)
+    if sigil:
+        peck = random.Random(321)
+        mark = lambda x, y: put(img, x, y, TEMPLE[7 if peck.random() < 0.75 else 6])
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if 4.0 <= d < 5.0:
+                    mark(x, y)
+                elif d < 6.2:
+                    put(img, x, y, TEMPLE[max(1, TEMPLE.index(img.getpixel((x, y))[:3]) - 1)] if img.getpixel((x, y))[:3] in TEMPLE else img.getpixel((x, y))[:3])  # the crust darker round the cut
+        for j, row in enumerate(("...PP", "..PsP", ".PsPP", ".PsP.", "PsPP.", "sP...", "P....")):
+            for i, ch in enumerate(row):
+                if ch == "P":
+                    mark(5 + i, 4 + j)
+                elif ch == "s":
+                    put(img, 5 + i, 4 + j, TEMPLE[2])
+    return img
+
+
+def temple_water():
+    """16 x 64, four frames (temple_water.png.mcmeta): clear shallow water running over pebbles, green more than blue,
+    a few pale ripple lines drifting down it."""
+    bed = pebbles(330, [(46, 76, 64), (51, 84, 70), (56, 92, 76), (62, 100, 82), (68, 108, 88), (75, 116, 95)], (44, 72, 61), count=4, tones=(1.6, 2.2, 2.8, 3.4))
+    rng = random.Random(331)
+    lines = [(1, 2, 5), (9, 7, 6), (4, 13, 4)]
+    img = Image.new("RGBA", (16, 64), (0, 0, 0, 255))
+    for f in range(4):
+        img.paste(bed, (0, f * 16))
+        for x0, y0, n in lines:
+            for k in range(n):
+                x, y = (x0 + k) % 16, (y0 + f * 4) % 16
+                r, g, b = bed.getpixel((x, y))[:3]
+                img.putpixel((x, f * 16 + y), (r + 40 - 14 * (k in (0, n - 1)), g + 44 - 14 * (k in (0, n - 1)), b + 38 - 12 * (k in (0, n - 1)), 255))
+                r, g, b = bed.getpixel((x, (y + 1) % 16))[:3]
+                img.putpixel((x, f * 16 + (y + 1) % 16), (r - 8, g - 10, b - 8, 255))
+    return img
+
+
+MCMETA = {"temple_water": {"animation": {"frametime": 8, "interpolate": True}}}
+
+
 TEXTURES = {
     "rampart_ashlar": ashlar, "rampart_ashlar_weathered": lambda: ashlar(1), "rampart_ashlar_mossy": lambda: ashlar(2), "capital_pennant": pennant, "capital_pennant_cloth": pennant_cloth, "capital_banner_cloth": lambda: banner_cloth(3, 10, 2), "capital_banner_cloth_large": lambda: banner_cloth(5, 14, 3), "capital_banner_rod": banner_rod, "window_glow": window_glow,"rampart_flagstones": flagstones, "rampart_dressed": dressed,
     "rampart_coping": coping_side, "rampart_coping_top": coping_top,
@@ -1468,6 +1993,16 @@ TEXTURES = {
        for i, k in enumerate(("edge", "corner", "inner"))},
     **{f"cathedral_carpet_{k}": (lambda k: lambda: cathedral_carpet(k))(k) for k in range(4)}, **{f"cathedral_inlay_{k}": (lambda k: lambda: cathedral_inlay(k))(k) for k in range(4)},
     "cathedral_gilt": cathedral_gilt, "cathedral_weathered": cathedral_weathered, "cath_sigil": cath_sigil,
+    "temple_stone": temple_stone, "temple_stone_mossy": lambda: temple_stone(True), "temple_dressed": temple_dressed,
+    **{f"temple_paving_{k}": (lambda k: lambda: temple_paving(k))(k) for k in range(3)}, "temple_gravel": temple_gravel, "temple_earth": temple_earth,
+    "temple_litter": temple_litter, **{f"temple_moss_{k}": (lambda k: lambda: temple_moss(k))(k) for k in range(3)},
+    "temple_bark": temple_bark, "temple_bark_mossy": lambda: temple_bark(True), "temple_raked": temple_raked,
+    **{f"temple_{b}_{k}": (lambda f, s, k: lambda: path_fringe(f, s, k))(f, s + i, k) for b, f, s in (("gravel", temple_gravel, 251), ("earth", temple_earth, 256), ("raked", temple_raked, 277))
+       for i, k in enumerate(("edge", "corner", "inner"))},
+    "temple_roof": temple_roof, "temple_roof_b": lambda: temple_roof(VERDIGRIS_WET, 261), "temple_roof_c": lambda: temple_roof(VERDIGRIS_CHALK, 262),
+    "temple_bronze": temple_bronze, "temple_sigil": temple_sigil, "temple_timber": temple_timber, "temple_timber_end": temple_timber_end,
+    "temple_planks": temple_planks, "temple_lattice": temple_lattice, "temple_column": temple_column, "temple_boulder": temple_boulder,
+    "temple_boulder_top": temple_boulder_top, "temple_monolith": temple_monolith, "temple_monolith_sigil": lambda: temple_monolith(True), "temple_water": temple_water,
 }
 
 
@@ -1477,6 +2012,8 @@ def paint():
     for name, f in TEXTURES.items():
         img = f()
         img.save(TEX / f"{name}.png")
+        if name in MCMETA:
+            (TEX / f"{name}.png.mcmeta").write_text(json.dumps(MCMETA[name], indent=2) + "\n", encoding="utf-8")
         out[name] = img
     banner_item().save(TEX.parent.parent / "item/capital_banner.png")
     return out

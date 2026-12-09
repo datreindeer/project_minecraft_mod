@@ -193,7 +193,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -330,7 +330,7 @@ public final class CapitalShots {
                 }
                 return;
             }
-            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
             if (ticks == wait && only.contains("castle")) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
@@ -589,6 +589,29 @@ public final class CapitalShots {
                 list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
             return list;
         }
+        if (only.contains("temple")) { // the Temple and its park: from the air, from its ways, in the circle, and round the park
+            int G = g.ground(330, -300) - 1;
+            Object[][] w = {
+                    {"temple_tree_west", 352, G + 6, -345, 397, G + 16, -330},
+                    {"temple_tree_west_way", 345, G + 3, -338, 397, G + 14, -330},
+                    {"temple_tree_court", 397, G + 3.7, -317, 397, G + 9, -334},
+                    {"temple_tree_above", 375, G + 48, -300, 397, G + 14, -330},
+                    {"temple_tree_roots", 403, G + 4, -321, 397, G + 1, -330},
+                    {"temple_tree_roots_low", 391, G + 2.7, -322, 397, G + 1.5, -330},
+                    {"temple_bridge_east", 347, G + 2.8, -357, 338, G + 2, -362},
+                    {"temple_bridge_west", 329, G + 2.8, -366, 338, G + 2, -362},
+                    {"temple_bridge_deck", 338, G + 3.2, -351, 338, G + 2.5, -362},
+                    {"temple_moss_eye", 444, G + 3, -332, 455, G + 0, -316},
+                    {"temple_moss_air", 453, G + 30, -300, 453, G + 0, -317},
+                    {"temple_moss_bed", 448, G + 3, -312, 457, G + 0.5, -309},
+                    {"temple_spring_house", 448, G + 4, -330, 430, G + 3, -330},
+                    {"temple_spring_house_south", 430, G + 4, -312, 430, G + 3, -330},
+                    {"temple_gong", 428.5, G + 2.7, -362, 428.5, G + 2.4, -368},
+                    {"night_temple_court", 397, G + 3.7, -316, 397, G + 7, -334}};
+            for (Object[] v : w)
+                list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
+            return list;
+        }
         if (only.contains("melee")) { // the Melee Guild
             int G = g.ground(-300, 50) - 1;
             double lo = G + 2.7, up = G + 10.7;
@@ -644,7 +667,7 @@ public final class CapitalShots {
                 }
             }
         }
-        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only.stream().filter(q -> !q.equals("parade") && !q.equals("life") && !q.equals("archery") && !q.equals("streets")).toList()) {
+        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only.stream().filter(q -> !q.equals("parade") && !q.equals("life") && !q.equals("archery") && !q.equals("streets") && !q.equals("temple")).toList()) {
             var hs = H.houses.stream().filter(h -> h.district().equals(d) && h.floors() >= 2).toList();
             if (hs.isEmpty()) continue;
             double mx0 = hs.stream().mapToDouble(h -> h.x0()).average().orElse(0), mz0 = hs.stream().mapToDouble(h -> h.z0()).average().orElse(0);

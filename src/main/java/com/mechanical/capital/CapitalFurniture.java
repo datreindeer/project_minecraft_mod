@@ -29,7 +29,8 @@ public final class CapitalFurniture {
     private static final Map<String, DeferredBlock<Piece>> PIECES = new LinkedHashMap<>();
     /** Pieces that shine in one part only: the timber post's length with the lantern on it. */
     private static final Map<String, Integer> LIT_PART = Map.of("castle_melee_post", 2, "castle_cathedral_lectern", 1,
-            "castle_cathedral_standing_candle", 1, "castle_cathedral_candelabrum", 1, "castle_cathedral_reliquary", 1, "castle_cathedral_organ_console", 1);
+            "castle_cathedral_standing_candle", 1, "castle_cathedral_candelabrum", 1, "castle_cathedral_reliquary", 1, "castle_cathedral_organ_console", 1,
+            "castle_temple_stone_lantern", 0);
 
     static {
         for (CapitalFurnitureList.Def d : CapitalFurnitureList.DEFS)
@@ -69,6 +70,7 @@ public final class CapitalFurniture {
             Map.entry("castle_arcane_book_arch_veil", new Glow(0xFFE2A0, 0.3, 3, false, -1)), Map.entry("castle_arcane_teleport_plinth", new Glow(0xB08CFF, 0.4, 2, true, -1)),
             Map.entry("castle_arcane_standing_stone", new Glow(0xB9A0FF, 0.5, 14, false, -1)), Map.entry("castle_arcane_rite_table", new Glow(0xD2B4FF, 1.1, 10, false, -1)),
             Map.entry("castle_cathedral_censer_stand", new Glow(0xC8C8C8, 0.9, 3, false, 1)),
+            Map.entry("castle_temple_incense_burner", new Glow(0xC8C8C8, 0.9, 3, false, -1)),
             Map.entry("castle_arcane_chandelier", new Glow(0xC89BFF, 0.3, 12, false, -1)), Map.entry("castle_arcane_moon_dial", new Glow(0xDCE6FF, 1.0, 12, false, -1)));
 
     public static final class Piece extends CapitalBlocks.Facing {

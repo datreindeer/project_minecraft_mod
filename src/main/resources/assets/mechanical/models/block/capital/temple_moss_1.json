@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/temple_moss_1",
+    "top": "mechanical:block/capital/temple_moss_1",
+    "bottom": "mechanical:block/capital/temple_moss_1"
+  }
+}

@@ -802,6 +802,22 @@
     "mechanical:cathedral_weathering",
     "mechanical:cathedral_paving",
     "mechanical:cathedral_carpet",
-    "mechanical:cathedral_inlay"
+    "mechanical:cathedral_inlay",
+    "mechanical:temple_stone",
+    "mechanical:temple_stone_mossy",
+    "mechanical:temple_dressed",
+    "mechanical:temple_dressed_slab",
+    "mechanical:temple_dressed_stairs",
+    "mechanical:temple_dressed_wall",
+    "mechanical:temple_paving",
+    "mechanical:temple_roof",
+    "mechanical:temple_roof_slab",
+    "mechanical:temple_roof_stairs",
+    "mechanical:temple_bronze",
+    "mechanical:temple_sigil",
+    "mechanical:temple_column",
+    "mechanical:temple_channel",
+    "mechanical:temple_stepping_stone",
+    "mechanical:temple_monolith"
   ]
 }

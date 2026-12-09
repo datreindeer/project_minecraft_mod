@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/capital/temple_roof",
+        "weight": 5
+      },
+      {
+        "model": "mechanical:block/capital/temple_roof_b",
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/capital/temple_roof_c",
+        "weight": 2
+      }
+    ]
+  }
+}

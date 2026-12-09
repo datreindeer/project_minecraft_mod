@@ -1,0 +1,257 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "tem_reed": "mechanical:block/castle/tem_reed",
+  "particle": "mechanical:block/castle/tem_reed"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0,
+    8
+   ],
+   "to": [
+    16.0,
+    8,
+    8
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": 45
+   },
+   "faces": {
+    "north": {
+     "texture": "#tem_reed",
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tem_reed",
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0,
+    8
+   ],
+   "to": [
+    16.0,
+    8,
+    8
+   ],
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": -45
+   },
+   "faces": {
+    "north": {
+     "texture": "#tem_reed",
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tem_reed",
+     "uv": [
+      0,
+      8,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.5999999999999996,
+    0,
+    10.6
+   ],
+   "to": [
+    8.6,
+    7,
+    10.6
+   ],
+   "rotation": {
+    "origin": [
+     4.6,
+     0,
+     10.6
+    ],
+    "axis": "y",
+    "angle": 45
+   },
+   "faces": {
+    "north": {
+     "texture": "#tem_reed",
+     "uv": [
+      0,
+      9,
+      8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tem_reed",
+     "uv": [
+      0,
+      9,
+      8,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.5999999999999996,
+    0,
+    10.6
+   ],
+   "to": [
+    8.6,
+    7,
+    10.6
+   ],
+   "rotation": {
+    "origin": [
+     4.6,
+     0,
+     10.6
+    ],
+    "axis": "y",
+    "angle": -45
+   },
+   "faces": {
+    "north": {
+     "texture": "#tem_reed",
+     "uv": [
+      0,
+      9,
+      8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tem_reed",
+     "uv": [
+      0,
+      9,
+      8,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.6,
+    0,
+    5.2
+   ],
+   "to": [
+    15.6,
+    6,
+    5.2
+   ],
+   "rotation": {
+    "origin": [
+     11.6,
+     0,
+     5.2
+    ],
+    "axis": "y",
+    "angle": 45
+   },
+   "faces": {
+    "north": {
+     "texture": "#tem_reed",
+     "uv": [
+      8,
+      10,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tem_reed",
+     "uv": [
+      8,
+      10,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.6,
+    0,
+    5.2
+   ],
+   "to": [
+    15.6,
+    6,
+    5.2
+   ],
+   "rotation": {
+    "origin": [
+     11.6,
+     0,
+     5.2
+    ],
+    "axis": "y",
+    "angle": -45
+   },
+   "faces": {
+    "north": {
+     "texture": "#tem_reed",
+     "uv": [
+      8,
+      10,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#tem_reed",
+     "uv": [
+      8,
+      10,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

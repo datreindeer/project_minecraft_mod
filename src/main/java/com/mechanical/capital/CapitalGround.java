@@ -107,7 +107,7 @@ final class CapitalGround {
                 rock[u][v] = CapitalRelief.RELIEF_MAP.hill(p[0], p[1]); // the guild's hill: where it must step, living rock, not a mason's wall
                 int pd = PLAN.plotDistrict(p[0], p[1]);
                 if (built) plot[u][v] = CapitalHouses.yard(bx + u, bz + v);
-                else if (pd >= 0 && off == 0 && !CapitalCathedral.plot(p[0], p[1])) { // a plot's part the glacis moved (castle towers' feet) stays grass, not stepped colour
+                else if (pd >= 0 && off == 0 && !CapitalCathedral.plot(p[0], p[1]) && !CapitalTemple.plot(p[0], p[1])) { // a plot's part the glacis moved (castle towers' feet) stays grass, not stepped colour
                     plot[u][v] = PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
                     mark[u][v] = MARKS.contains(key(p[0], p[1]));
                 }

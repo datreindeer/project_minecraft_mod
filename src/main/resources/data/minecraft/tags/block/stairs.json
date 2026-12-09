@@ -120,6 +120,8 @@
     "mechanical:martial_tile_stairs",
     "mechanical:cathedral_dressed_stairs",
     "mechanical:cathedral_dark_stairs",
-    "mechanical:cathedral_slate_stairs"
+    "mechanical:cathedral_slate_stairs",
+    "mechanical:temple_dressed_stairs",
+    "mechanical:temple_roof_stairs"
   ]
 }

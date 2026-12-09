@@ -277,6 +277,67 @@ public final class CapitalBlocks {
     /** The faith's sign, a flame standing in an arch open below: set in few places. */
     public static final DeferredBlock<Block> CATHEDRAL_SIGIL = block("cathedral_sigil", Block::new, sacred());
 
+    private static Supplier<Properties> grove() {
+        return () -> Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
+    private static Supplier<Properties> groveRoof() {
+        return () -> Properties.of().mapColor(MapColor.WARPED_NYLIUM).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.COPPER);
+    }
+
+    /** The Temple, an old faith of grove and water: weathered grey-green stone in uneven courses (connected like the ashlar), the same stone mossy, and a cut block of it. */
+    public static final DeferredBlock<AshlarBlock> TEMPLE_STONE = block("temple_stone", AshlarBlock::new, grove());
+    public static final DeferredBlock<AshlarBlock> TEMPLE_STONE_MOSSY = block("temple_stone_mossy", AshlarBlock::new, grove());
+    public static final DeferredBlock<Block> TEMPLE_DRESSED = block("temple_dressed", Block::new, grove());
+    public static final DeferredBlock<SlabBlock> TEMPLE_DRESSED_SLAB = block("temple_dressed_slab", SlabBlock::new, grove());
+    public static final DeferredBlock<StairBlock> TEMPLE_DRESSED_STAIRS = block("temple_dressed_stairs",
+            p -> new StairBlock(TEMPLE_DRESSED.get().defaultBlockState(), p), grove());
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> TEMPLE_DRESSED_WALL = block("temple_dressed_wall", net.minecraft.world.level.block.WallBlock::new, grove());
+    /** The grove's flags: {@link KindBlock#KIND} 0 weathered, 1 moss in the joints, 2 worn smooth by feet. */
+    public static final DeferredBlock<KindBlock> TEMPLE_PAVING = block("temple_paving", KindBlock::new, grove());
+    /** The grove's walks of river pebbles and its dark trodden earth: both fray out over the soil beside them ({@link PathBlock}). */
+    public static final DeferredBlock<PathBlock> TEMPLE_GRAVEL = block("temple_gravel", p -> new PathBlock(p, false),
+            () -> Properties.of().mapColor(MapColor.STONE).strength(0.6F).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<PathBlock> TEMPLE_EARTH = block("temple_earth", p -> new PathBlock(p, true),
+            () -> Properties.of().mapColor(MapColor.PODZOL).strength(0.6F).sound(SoundType.GRAVEL));
+    /** Leaf litter under the grove's trees, and the moss garden's ground: {@link KindBlock#KIND} 0 cushion moss, 1 tufted, 2 raked gravel. Plants stand on both. */
+    public static final DeferredBlock<Block> TEMPLE_LITTER = block("temple_litter", Block::new, () -> Properties.of().mapColor(MapColor.PODZOL).strength(0.6F).sound(SoundType.ROOTED_DIRT));
+    public static final DeferredBlock<KindBlock> TEMPLE_MOSS = block("temple_moss", KindBlock::new, () -> Properties.of().mapColor(MapColor.COLOR_GREEN).strength(0.6F).sound(SoundType.MOSS));
+    /** The moss garden's raked gravel, its edge frayed over the moss ({@link PathBlock}); the great tree's bark, furrows along its axis, and the same mossed over. */
+    public static final DeferredBlock<PathBlock> TEMPLE_RAKED = block("temple_raked", p -> new PathBlock(p, false),
+            () -> Properties.of().mapColor(MapColor.STONE).strength(0.6F).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> TEMPLE_BARK = block("temple_bark",
+            net.minecraft.world.level.block.RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> TEMPLE_BARK_MOSSY = block("temple_bark_mossy", Block::new, wood(MapColor.COLOR_BROWN));
+    /** Bronze roofing gone green: long sheets with standing seams down the slope. */
+    public static final DeferredBlock<Block> TEMPLE_ROOF = block("temple_roof", Block::new, groveRoof());
+    public static final DeferredBlock<SlabBlock> TEMPLE_ROOF_SLAB = block("temple_roof_slab", SlabBlock::new, groveRoof());
+    public static final DeferredBlock<StairBlock> TEMPLE_ROOF_STAIRS = block("temple_roof_stairs",
+            p -> new StairBlock(TEMPLE_ROOF.get().defaultBlockState(), p), groveRoof());
+    /** Cast bronze, patina in its hollows: fittings and bowls. */
+    public static final DeferredBlock<Block> TEMPLE_BRONZE = block("temple_bronze", Block::new,
+            () -> Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.COPPER));
+    /** The faith's sign, a leaf standing in a ring of bronze, on the four sides of a cut stone. */
+    public static final DeferredBlock<Block> TEMPLE_SIGIL = block("temple_sigil", Block::new, grove());
+    /** Heavy dark timber: a beam along its axis, boards, and a screen of crossed bars (a {@link PlaneBlock}). */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> TEMPLE_TIMBER = block("temple_timber",
+            net.minecraft.world.level.block.RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> TEMPLE_PLANKS = block("temple_planks", Block::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<SlabBlock> TEMPLE_PLANKS_SLAB = block("temple_planks_slab", SlabBlock::new, wood(MapColor.COLOR_BROWN));
+    /** A carved timber post ten texels square: {@link KindBlock#KIND} 0 its foot in a bronze shoe, 1 its shaft, 2 its head, a bolster for the beam. */
+    public static final DeferredBlock<KindBlock> TEMPLE_POST = block("temple_post", KindBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+    /** A stone column: {@link KindBlock#KIND} 0 its base, 1 a drum, 2 its capital. */
+    public static final DeferredBlock<KindBlock> TEMPLE_COLUMN = block("temple_column", KindBlock::new, () -> grove().get().noOcclusion());
+    /** A timber knee brace from a post up to a beam: {@link Facing#FACING} points away from the post. */
+    public static final DeferredBlock<WeatheringBlock> TEMPLE_BRACKET = block("temple_bracket", WeatheringBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+    public static final DeferredBlock<PlaneBlock> TEMPLE_LATTICE = block("temple_lattice", PlaneBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+    /** A rill: cut stone with running water in a gutter in its top ({@link ChannelBlock}). noOcclusion: its gutter is open, so it must not darken or cull like a full cube. */
+    public static final DeferredBlock<ChannelBlock> TEMPLE_CHANNEL = block("temple_channel", ChannelBlock::new, () -> grove().get().noOcclusion());
+    /** A rounded stone a block high to step on across a pond; stands in water ({@link SteppingStoneBlock}). */
+    public static final DeferredBlock<SteppingStoneBlock> TEMPLE_STEPPING_STONE = block("temple_stepping_stone", SteppingStoneBlock::new, () -> grove().get().noOcclusion());
+    /** A standing stone: {@link KindBlock#KIND} 0 its foot, 1 its middle with the sign pecked into its north and south faces, 2 its uneven point. */
+    public static final DeferredBlock<KindBlock> TEMPLE_MONOLITH = block("temple_monolith", KindBlock::new, () -> grove().get().noOcclusion());
+
     /** The bark of the trees on the Magic Guild's hill: pale silver with veins of violet light, the same on every face (trunk and limb alike). */
     public static final DeferredBlock<Block> MOONWOOD = block("moonwood", Block::new,
             () -> Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).sound(SoundType.CHERRY_WOOD).ignitedByLava().lightLevel(s -> 3));
@@ -920,6 +981,87 @@ public final class CapitalBlocks {
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(KIND);
+        }
+    }
+
+    /**
+     * A rill in the Temple's grove: its gutter runs out through each side that is set ({@link #NORTH} ...), toward another
+     * rill or water; the other sides are closed by a rim.
+     */
+    // shortcut: collides as a full cube; give it the gutter's shape if things should ever float along it
+    public static class ChannelBlock extends Block {
+        public static final BooleanProperty NORTH = BlockStateProperties.NORTH, EAST = BlockStateProperties.EAST, SOUTH = BlockStateProperties.SOUTH, WEST = BlockStateProperties.WEST;
+
+        public ChannelBlock(Properties p) {
+            super(p);
+            registerDefaultState(joined(stateDefinition.any(), false, false, false, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(NORTH, EAST, SOUTH, WEST);
+        }
+
+        public static BlockState joined(BlockState s, boolean n, boolean e, boolean so, boolean w) {
+            return s.setValue(NORTH, n).setValue(EAST, e).setValue(SOUTH, so).setValue(WEST, w);
+        }
+
+        private static boolean runs(BlockGetter level, BlockPos q) {
+            BlockState there = level.getBlockState(q);
+            return there.getBlock() instanceof ChannelBlock || there.getFluidState().getType().isSame(Fluids.WATER);
+        }
+
+        public static BlockState joined(BlockState s, BlockGetter level, BlockPos pos) {
+            return joined(s, runs(level, pos.north()), runs(level, pos.east()), runs(level, pos.south()), runs(level, pos.west()));
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return joined(defaultBlockState(), context.getLevel(), context.getClickedPos());
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction toNeighbour,
+                BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
+            return toNeighbour.getAxis() == Direction.Axis.Y ? state : joined(state, level, pos);
+        }
+    }
+
+    /** A stepping stone: a rounded boulder a block high, narrower than its block, that can stand in water. */
+    public static class SteppingStoneBlock extends Block implements SimpleWaterloggedBlock {
+        public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+        private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 16, 14);
+
+        public SteppingStoneBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(WATERLOGGED, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(WATERLOGGED);
+        }
+
+        @Override
+        protected FluidState getFluidState(BlockState state) {
+            return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+                BlockPos neighbourPos, BlockState neighbourState, RandomSource random) {
+            if (state.getValue(WATERLOGGED)) ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighbourState, random);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(WATERLOGGED, context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
         }
     }
 

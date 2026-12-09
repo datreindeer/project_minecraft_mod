@@ -321,15 +321,23 @@ for gx in range(130, 176, 9):
 lab(60, -380, 15)
 # temple in its park
 yard(spline([(300, -470), (420, -420), (498, -310), (470, -225), (370, -210), (292, -260), (292, -390)], 10, True), GREEN)
-for c in ([(310, -250), (360, -300), (395, -330), (450, -380)], [(330, -430), (395, -330), (480, -290)]):
-    stroke(spline(c), 6, (206, 190, 156))
-d.ellipse([*p(305, -380), *p(352, -340)], fill=(76, 124, 164), outline=(60, 80, 56), width=4)
+# (CapitalTemple's park: the gravel ways from the west and north gates, the earth paths, the pond's two lobes; CapitalTempleGrounds)
+for c in ([(288, -345), (312, -344), (340, -337), (372, -331)], [(400, -433), (399, -405), (397, -380), (397, -355)]):
+    stroke(c, 4, (206, 190, 156))
+for c in ([(372, -331), (356, -316), (336, -292), (345, -263), (374, -249), (394, -247)], [(397, -282), (399, -268), (404, -258)],
+          [(416, -246), (440, -257), (461, -284), (466, -315), (456, -346), (441, -372), (426, -393), (410, -408), (400, -414)],
+          [(338, -369), (342, -380), (330, -391), (310, -389), (299, -372), (302, -353), (312, -344)]):
+    stroke(c, 2, (170, 150, 112))
+for q in ((308, -383, 336, -357), (342, -363, 358, -349)): d.ellipse([*p(q[0], q[1]), *p(q[2], q[3])], fill=(76, 124, 164), outline=(60, 80, 56), width=3)
+d.line(pts([(334, -364), (343, -360)]), fill=(76, 124, 164), width=5 * S)
 for _ in range(110):
     x, y = rnd.uniform(298, 490), rnd.uniform(-460, -218)
     if abs(x - 397) + abs(y + 330) > 55 and not (300 < x < 357 and -385 < y < -335):
         if wmask.getpixel(tuple(map(int, p(x, y)))) and img.getpixel(tuple(map(int, p(x, y)))) == GREEN: circle(x, y, rnd.uniform(4, 7), (74, 112, 54), (46, 74, 34), 0)
-circle(397, -330, 30, (232, 224, 196))
-for k in range(10): circle(397 + 38 * math.cos(k * math.pi / 5), -330 + 38 * math.sin(k * math.pi / 5), 4, (244, 240, 224), reserve=0)
+# (CapitalTempleShape: the circle's roof with the court open in its middle, the hall of offerings south, the spring house east; the keepers' lodge)
+VERDIGRIS = (112, 168, 150)
+rect(397, -293.5, 23, 26, VERDIGRIS); rect(430, -330, 17, 17, VERDIGRIS); rect(384, -393.5, 17, 14, VERDIGRIS)
+circle(397, -330, 24.5, VERDIGRIS); circle(397, -330, 9.5, (86, 122, 70), (60, 80, 56), reserve=0); circle(397, -330, 5, (58, 92, 50), (46, 74, 34), reserve=0)
 lab(397, -330, 16)
 rect(55, -185, 86, 36, (150, 110, 84)); rect(55, -158, 30, 28, (150, 110, 84)); lab(55, -185, 17)
 # arena

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "kind=0": {
+      "model": "mechanical:block/capital/temple_moss_0"
+    },
+    "kind=1": {
+      "model": "mechanical:block/capital/temple_moss_1"
+    },
+    "kind=2": {
+      "model": "mechanical:block/capital/temple_moss_2"
+    }
+  }
+}

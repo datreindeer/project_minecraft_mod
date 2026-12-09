@@ -1,0 +1,352 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "tem_timber_h": "mechanical:block/castle/tem_timber_h",
+  "tem_worn_h": "mechanical:block/castle/tem_worn_h",
+  "particle": "mechanical:block/castle/tem_timber_h"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    14.4,
+    1.6
+   ],
+   "to": [
+    16.0,
+    16.0,
+    7.9
+   ],
+   "faces": {
+    "down": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      0,
+      1.6,
+      16,
+      7.9
+     ]
+    },
+    "up": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      0,
+      1.6,
+      16,
+      7.9
+     ]
+    },
+    "north": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      0,
+      0.0,
+      16,
+      1.6
+     ]
+    },
+    "south": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      0,
+      0.0,
+      16,
+      1.6
+     ]
+    },
+    "west": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      1.6,
+      0.0,
+      7.9,
+      1.6
+     ]
+    },
+    "east": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      1.6,
+      0.0,
+      7.9,
+      1.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    14.4,
+    8.1
+   ],
+   "to": [
+    16.0,
+    16.0,
+    14.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      0,
+      8.1,
+      16,
+      14.4
+     ]
+    },
+    "up": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      0,
+      8.1,
+      16,
+      14.4
+     ]
+    },
+    "north": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      0,
+      0.0,
+      16,
+      1.6
+     ]
+    },
+    "south": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      0,
+      0.0,
+      16,
+      1.6
+     ]
+    },
+    "west": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      8.1,
+      0.0,
+      14.4,
+      1.6
+     ]
+    },
+    "east": {
+     "texture": "#tem_worn_h",
+     "uv": [
+      8.1,
+      0.0,
+      14.4,
+      1.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    13.4,
+    2.6
+   ],
+   "to": [
+    16.0,
+    14.4,
+    3.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      2.6,
+      16,
+      3.4
+     ]
+    },
+    "up": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      2.6,
+      16,
+      3.4
+     ]
+    },
+    "north": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.6
+     ]
+    },
+    "south": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.6
+     ]
+    },
+    "west": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      2.6,
+      1.6,
+      3.4,
+      2.6
+     ]
+    },
+    "east": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      2.6,
+      1.6,
+      3.4,
+      2.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    13.4,
+    12.6
+   ],
+   "to": [
+    16.0,
+    14.4,
+    13.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      12.6,
+      16,
+      13.4
+     ]
+    },
+    "up": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      12.6,
+      16,
+      13.4
+     ]
+    },
+    "north": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.6
+     ]
+    },
+    "south": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.6
+     ]
+    },
+    "west": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      12.6,
+      1.6,
+      13.4,
+      2.6
+     ]
+    },
+    "east": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      12.6,
+      1.6,
+      13.4,
+      2.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    3.4,
+    7.3
+   ],
+   "to": [
+    16.0,
+    4.8,
+    8.7
+   ],
+   "faces": {
+    "down": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      7.3,
+      16,
+      8.7
+     ]
+    },
+    "up": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      7.3,
+      16,
+      8.7
+     ]
+    },
+    "north": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      11.2,
+      16,
+      12.6
+     ]
+    },
+    "south": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      0,
+      11.2,
+      16,
+      12.6
+     ]
+    },
+    "west": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      7.3,
+      11.2,
+      8.7,
+      12.6
+     ]
+    },
+    "east": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      7.3,
+      11.2,
+      8.7,
+      12.6
+     ]
+    }
+   }
+  }
+ ]
+}

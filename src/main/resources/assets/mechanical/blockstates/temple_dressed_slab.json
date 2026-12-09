@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/capital/temple_dressed_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/capital/temple_dressed"
+    },
+    "type=top": {
+      "model": "mechanical:block/capital/temple_dressed_slab_top"
+    }
+  }
+}

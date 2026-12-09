@@ -4,6 +4,9 @@
     "mechanical:trodden_path",
     "mechanical:trodden_earth",
     "mechanical:trodden_mud",
-    "mechanical:cathedral_earth"
+    "mechanical:cathedral_earth",
+    "mechanical:temple_earth",
+    "mechanical:temple_litter",
+    "mechanical:temple_moss"
   ]
 }

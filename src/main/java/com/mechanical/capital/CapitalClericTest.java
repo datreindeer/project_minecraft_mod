@@ -68,7 +68,8 @@ public final class CapitalClericTest {
         }
         for (CapitalClericSpawns.Spot s : CapitalClericSpawns.SPOTS)
             check(h, s.activity() >= 0 && s.activity() < s.kind().activities && s.stops().length == s.yaws().length, "bad spot for " + s.kind());
-        check(h, CapitalClericSpawns.SPOTS.stream().filter(s -> s.kind() == ClericKind.ELDER).count() == 1, "there should be exactly one elder");
+        check(h, CapitalTemple.POSTS.stream().filter(s -> s.kind() == ClericKind.ELDER).count() == 1, "there should be exactly one elder");
+        for (CapitalTemple.Post s : CapitalTemple.POSTS) check(h, s.activity() >= 0 && s.activity() < s.kind().activities && s.kind().has(s.female()), "bad post for the Temple's " + s.kind());
         // the Cathedral's people: every post can be stood at (CapitalCathedral checks each against the furniture), one archbishop; and set
         // as the build sets them each is its own kind at its own work, its model's props left out where furniture stands in, feet on the floor
         check(h, CapitalCathedral.unposted().isEmpty(), "the Cathedral's posts: " + CapitalCathedral.unposted());

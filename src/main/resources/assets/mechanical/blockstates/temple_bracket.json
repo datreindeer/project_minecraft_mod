@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/capital/temple_bracket"
+    },
+    "facing=east": {
+      "model": "mechanical:block/capital/temple_bracket",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/capital/temple_bracket",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/capital/temple_bracket",
+      "y": 270
+    }
+  }
+}

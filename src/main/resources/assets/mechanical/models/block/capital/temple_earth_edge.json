@@ -1,0 +1,34 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "t": "mechanical:block/capital/temple_earth_edge",
+    "particle": "mechanical:block/capital/temple_earth"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        16.05,
+        -8
+      ],
+      "to": [
+        16,
+        16.05,
+        0
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            8
+          ],
+          "texture": "#t"
+        }
+      }
+    }
+  ]
+}

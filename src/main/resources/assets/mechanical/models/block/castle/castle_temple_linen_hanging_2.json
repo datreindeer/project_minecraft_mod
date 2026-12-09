@@ -1,0 +1,112 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "tem_hang_lo": "mechanical:block/castle/tem_hang_lo",
+  "tem_timber_h": "mechanical:block/castle/tem_timber_h",
+  "particle": "mechanical:block/castle/tem_hang_lo"
+ },
+ "elements": [
+  {
+   "from": [
+    2.0,
+    2.0,
+    7.85
+   ],
+   "to": [
+    14.0,
+    16.0,
+    8.15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#tem_hang_lo",
+     "uv": [
+      2,
+      0,
+      14,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#tem_hang_lo",
+     "uv": [
+      2,
+      0,
+      14,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.6,
+    1.4,
+    7.6499999999999995
+   ],
+   "to": [
+    14.4,
+    2.2,
+    8.35
+   ],
+   "faces": {
+    "down": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      1.6,
+      7.65,
+      14.4,
+      8.35
+     ]
+    },
+    "up": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      1.6,
+      7.65,
+      14.4,
+      8.35
+     ]
+    },
+    "north": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      1.6,
+      13.8,
+      14.4,
+      14.6
+     ]
+    },
+    "south": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      1.6,
+      13.8,
+      14.4,
+      14.6
+     ]
+    },
+    "west": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      7.65,
+      13.8,
+      8.35,
+      14.6
+     ]
+    },
+    "east": {
+     "texture": "#tem_timber_h",
+     "uv": [
+      7.65,
+      13.8,
+      8.35,
+      14.6
+     ]
+    }
+   }
+  }
+ ]
+}

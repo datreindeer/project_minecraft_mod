@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/temple_bark_mossy",
+    "top": "mechanical:block/capital/temple_bark",
+    "bottom": "mechanical:block/capital/temple_bark"
+  }
+}

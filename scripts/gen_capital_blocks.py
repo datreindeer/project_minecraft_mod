@@ -40,6 +40,13 @@ in build/). Then gen_heightmap.py.
   cathedral_inlay (facing, kind 0 band, 1 diagonal ray, 2 ray pointing to facing, 3 lozenge): the crimson runner and the crossing's marbles
   cathedral_paving (kind 0 ivory flags, 1 black, 2 worn), cathedral_gravel, cathedral_earth (PathBlock: fringes over the soil beside them): the close's paving, walks and bare earth
   cathedral_rib, _boss, _sigil (cubes), cathedral_pinnacle (kind 0 foot, 1 spirelet), cathedral_gargoyle (facing), cathedral_finial
+  temple_stone, temple_stone_mossy (512 states), temple_dressed (+ slab, stairs, wall), temple_paving (kind 0 flags, 1 mossy,
+                        2 worn), temple_gravel, temple_earth (PathBlock), temple_roof (+ slab, stairs), temple_bronze, temple_sigil,
+                        temple_timber (axis), temple_planks (+ slab), temple_lattice (a plane): the Temple's grey-green stone,
+                        verdigris bronze and dark timber
+  temple_post, temple_column, temple_monolith   kind 0 foot, 1 shaft, 2 head: a carved timber post, a stone column, a standing stone
+  temple_bracket (facing: the post behind it), temple_channel (north, east, south, west: the rill runs out that side),
+  temple_stepping_stone (waterlogged)
   capital_paving_fan/_cobble/_flag (+ _worn, _mossy)   64 states px, pz: the street paving, connected like the ashlar
                         (textures from draw_capital_paving.py)
   capital_paving_fan/_worn/_mossy_slab   type, px, pz: fan sett slabs for the main streets' ramps
@@ -48,6 +55,7 @@ in build/). Then gen_heightmap.py.
 Run: python scripts/gen_capital_blocks.py
 """
 import json
+import math
 import re
 import zipfile
 from pathlib import Path
@@ -91,9 +99,16 @@ NAMES = {
     "cathedral_carpet": "Cathedral Carpet", "cathedral_inlay": "Cathedral Floor Inlay",
     "cathedral_pier": "Cathedral Pier", "cathedral_floor": "Cathedral Floor Tiles", "cathedral_paving": "Cathedral Paving", "cathedral_gravel": "Cathedral Gravel", "cathedral_earth": "Trodden Churchyard Earth", "cathedral_rib": "Cathedral Vault Rib", "cathedral_boss": "Cathedral Vault Boss",
     "cathedral_pinnacle": "Cathedral Pinnacle", "cathedral_gargoyle": "Cathedral Gargoyle", "cathedral_finial": "Cathedral Finial", "cathedral_sigil": "Cathedral Sigil Stone",
+    "temple_stone": "Temple Stone", "temple_stone_mossy": "Mossy Temple Stone", "temple_dressed": "Temple Dressed Stone", "temple_dressed_slab": "Temple Dressed Stone Slab",
+    "temple_dressed_stairs": "Temple Dressed Stone Stairs", "temple_dressed_wall": "Temple Colonnette", "temple_paving": "Temple Paving", "temple_gravel": "Temple River Gravel",
+    "temple_earth": "Trodden Grove Earth", "temple_litter": "Grove Leaf Litter", "temple_moss": "Temple Garden Moss", "temple_bark": "Old Oak Bark", "temple_bark_mossy": "Mossy Old Oak Bark", "temple_raked": "Raked Temple Gravel", "temple_roof": "Verdigris Temple Roofing", "temple_roof_slab": "Verdigris Temple Roofing Slab", "temple_roof_stairs": "Verdigris Temple Roofing Stairs",
+    "temple_bronze": "Temple Bronze", "temple_sigil": "Temple Sigil Stone", "temple_timber": "Temple Timber", "temple_planks": "Temple Boards", "temple_planks_slab": "Temple Board Slab",
+    "temple_post": "Temple Post", "temple_column": "Temple Column", "temple_bracket": "Temple Bracket", "temple_lattice": "Temple Lattice", "temple_channel": "Temple Rill",
+    "temple_stepping_stone": "Temple Stepping Stone", "temple_monolith": "Temple Standing Stone",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
     "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
 }
+TEMPLE_WOOD = ("temple_bark", "temple_bark_mossy", "temple_timber", "temple_planks", "temple_planks_slab", "temple_post", "temple_bracket", "temple_lattice")
 PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
 
 
@@ -515,6 +530,22 @@ def kinds(block, top):
     item(block, f"capital/{block}_{1 if top else 0}")
 
 
+def path(block):
+    """A PathBlock: a cube, and fringes laid over the soil beside it."""
+    write(A / f"models/block/capital/{block}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": T + block}})
+    parts = [{"apply": {"model": S + f"block/capital/{block}"}}]
+    for kind, box, when in (("edge", ([0, -8], [16, 0], [0, 0, 16, 8]), ("north",)), ("corner", ([16, -8], [24, 0], [8, 0, 16, 8]), ("north", "east")),
+                            ("inner", ([16, -8], [24, 0], [8, 0, 16, 8]), ("north_east",))):
+        (x0, z0), (x1, z1), uv = box
+        h = 16.05 if kind == "edge" else 16.07
+        write(A / f"models/block/capital/{block}_{kind}.json", {"ambientocclusion": False, "render_type": "minecraft:cutout", "textures": {"t": T + f"{block}_{kind}", "particle": T + block},
+              "elements": [{"from": [x0, h, z0], "to": [x1, h, z1], "shade": False, "faces": {"up": {"uv": uv, "texture": "#t"}}}]})
+        for turn in range(4):  # the model is the north side's (north-east corner's): turned a quarter for each next one
+            parts.append({"when": {turned_side(w, turn): "true" for w in when}, "apply": {"model": S + f"block/capital/{block}_{kind}", **({"y": turn * 90} if turn else {})}})
+    write(A / f"blockstates/{block}.json", {"multipart": parts})
+    item(block, f"capital/{block}")
+
+
 def cathedral():
     plane("cathedral_tracery", 8)
     for glass in ("crimson", "ivory", "amber"):
@@ -558,19 +589,8 @@ def cathedral():
     kinds("cathedral_pier", "cathedral_dressed")
     kinds("cathedral_floor", None)
     kinds("cathedral_paving", None)
-    for block in ("cathedral_gravel", "cathedral_earth"):  # PathBlock: a cube, and fringes laid over the soil beside it
-        write(A / f"models/block/capital/{block}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": T + block}})
-        parts = [{"apply": {"model": S + f"block/capital/{block}"}}]
-        for kind, box, when in (("edge", ([0, -8], [16, 0], [0, 0, 16, 8]), ("north",)), ("corner", ([16, -8], [24, 0], [8, 0, 16, 8]), ("north", "east")),
-                                ("inner", ([16, -8], [24, 0], [8, 0, 16, 8]), ("north_east",))):
-            (x0, z0), (x1, z1), uv = box
-            h = 16.05 if kind == "edge" else 16.07
-            write(A / f"models/block/capital/{block}_{kind}.json", {"ambientocclusion": False, "render_type": "minecraft:cutout", "textures": {"t": T + f"{block}_{kind}", "particle": T + block},
-                  "elements": [{"from": [x0, h, z0], "to": [x1, h, z1], "shade": False, "faces": {"up": {"uv": uv, "texture": "#t"}}}]})
-            for turn in range(4):  # the model is the north side's (north-east corner's): turned a quarter for each next one
-                parts.append({"when": {turned_side(w, turn): "true" for w in when}, "apply": {"model": S + f"block/capital/{block}_{kind}", **({"y": turn * 90} if turn else {})}})
-        write(A / f"blockstates/{block}.json", {"multipart": parts})
-        item(block, f"capital/{block}")
+    path("cathedral_gravel")
+    path("cathedral_earth")
     plain("cathedral_rib", "cathedral_rib", "cathedral_rib")
     plain("cathedral_boss", "cathedral_boss", "cathedral_boss")
     plain("cathedral_sigil", "cath_sigil", "cathedral_dressed")
@@ -620,6 +640,114 @@ def cathedral():
     write(A / "models/block/capital/cathedral_finial.json", {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {g: T + "cathedral_gilt", "particle": T + "cathedral_gilt"}, "elements": els})
     write(A / "blockstates/cathedral_finial.json", {"variants": {"": {"model": S + "block/capital/cathedral_finial"}}})
     item("cathedral_finial", "capital/cathedral_finial")
+
+
+# ---------------------------------------------------------------- the Temple: grove and water
+
+def solid(name, textures, els, **extra):
+    """An element model with its particle the first texture."""
+    write(A / f"models/block/capital/{name}.json", {"parent": "minecraft:block/block", **extra,
+                                                   "textures": {**{k: T + v for k, v in textures.items()}, "particle": T + next(iter(textures.values()))}, "elements": els})
+
+
+def capped(els, tex="top"):
+    """The boxes with their upward faces in another texture (a stone's mossy top)."""
+    for e in els:
+        if "up" in e["faces"]:
+            e["faces"]["up"]["texture"] = "#" + tex
+    return els
+
+
+def kind_models(block, textures, kinds3, shown=1):
+    """Three element models picked by kind (0 foot, 1 shaft, 2 head)."""
+    for k, els in enumerate(kinds3):
+        solid(f"{block}_{k}", textures, els)
+    write(A / f"blockstates/{block}.json", {"variants": {f"kind={k}": {"model": S + f"block/capital/{block}_{k}"} for k in range(3)}})
+    item(block, f"capital/{block}_{shown}")
+
+
+def temple():
+    ashlar("temple_stone", "temple_stone")
+    ashlar("temple_stone_mossy", "temple_stone_mossy")
+    kinds("temple_paving", None)
+    path("temple_gravel")
+    path("temple_earth")
+    plain("temple_litter", "temple_litter", "temple_litter")
+    kinds("temple_moss", None)
+    path("temple_raked")
+    plain("temple_bark_mossy", "temple_bark_mossy", "temple_bark")
+    write(A / "models/block/capital/temple_bark.json", {"parent": "minecraft:block/cube_all", "textures": {"all": T + "temple_bark"}})
+    write(A / "blockstates/temple_bark.json", {"variants": {  # bark all round: the furrows run along the axis
+        "axis=y": {"model": S + "block/capital/temple_bark"}, "axis=x": {"model": S + "block/capital/temple_bark", "x": 90, "y": 90},
+        "axis=z": {"model": S + "block/capital/temple_bark", "x": 90}}})
+    item("temple_bark", "capital/temple_bark")
+    plain("temple_bronze", "temple_bronze", "temple_bronze")
+    plain("temple_sigil", "temple_sigil", "temple_dressed")
+    plane("temple_lattice", render="minecraft:cutout")
+
+    # timber: a beam lying along its axis, like a log
+    write(A / "models/block/capital/temple_timber.json", {"parent": "minecraft:block/cube_column", "textures": {"end": T + "temple_timber_end", "side": T + "temple_timber"}})
+    write(A / "blockstates/temple_timber.json", {"variants": {
+        "axis=y": {"model": S + "block/capital/temple_timber"}, "axis=x": {"model": S + "block/capital/temple_timber", "x": 90, "y": 90},
+        "axis=z": {"model": S + "block/capital/temple_timber", "x": 90}}})
+    item("temple_timber", "capital/temple_timber")
+
+    # post: ten texels square; a bronze shoe at its foot, a carved collar round its shaft, a bolster under the beam
+    w, b = "wood", "bronze"
+    shaft = lambda y0, y1: element((3, y0, 3), (13, y1, 13), w)
+    kind_models("temple_post", {w: "temple_timber", b: "temple_bronze"}, (
+        [shaft(0, 16), element((2, 0, 2), (14, 4, 14), b)],
+        [shaft(0, 16), element((2.5, 7, 2.5), (13.5, 9, 13.5), w)],
+        [shaft(0, 10), element((1, 10, 1), (15, 13, 15), w), element((0, 13, 0), (16, 16, 16), w)]))
+
+    # column: eight-sided from two crossed boxes; a plinth and torus, the drum, a capital under a square abacus
+    st = "stone"
+    drum = lambda y0, y1: [element((2, y0, 4), (14, y1, 12), st), element((4, y0, 2), (12, y1, 14), st)]
+    kind_models("temple_column", {st: "temple_column"}, (
+        [element((0, 0, 0), (16, 3, 16), st), element((1, 3, 1), (15, 5, 15), st)] + drum(5, 16),
+        drum(0, 16),
+        drum(0, 11) + [element((1, 11, 1), (15, 13, 15), st), element((0, 13, 0), (16, 16, 16), st)]))
+
+    # standing stone: never dressed, tapering to an uneven point; the sign pecked into its middle, north and south
+    middle = element((3, 0, 4), (13, 16, 12), st)
+    for f in ("north", "south"):
+        middle["faces"][f]["texture"] = "#sigil"
+    kind_models("temple_monolith", {st: "temple_monolith", "foot": "temple_boulder", "sigil": "temple_monolith_sigil", "top": "temple_boulder_top"}, (
+        capped([element((2, 0, 4), (14, 16, 12), st), element((1, 0, 3), (15, 4, 13), "foot")]),
+        [middle],
+        capped([element((3, 0, 5), (13, 9, 11), st), element((4, 9, 5), (12, 13, 11), st), element((6, 13, 5), (11, 16, 11), st)])))
+
+    # bracket: made facing north with the post behind it at z 16: a knee brace curving from low on the post up and out
+    # to under the beam, six stepped boxes along a quarter curve, and a pad under the beam
+    els = []
+    for i in range(6):
+        a = math.radians(8.13 + i * 14.75)
+        z, y, r = 14.142 * math.cos(a), 14.142 * math.sin(a), 2 if i in (0, 5) else 2.5
+        els.append(element((6, max(0, round((y - r) * 2) / 2), max(0, round((z - r) * 2) / 2)), (10, min(16, round((y + r) * 2) / 2), min(16, round((z + r) * 2) / 2)), w))
+    els.append(element((5, 14, 0), (11, 16, 6), w))
+    solid("temple_bracket", {w: "temple_timber"}, els)
+    write(A / "blockstates/temple_bracket.json", {"variants": turned("temple_bracket", "capital/temple_bracket")})
+    item("temple_bracket", "capital/temple_bracket")
+
+    # rill: dressed stone with a gutter in its top; the water stands three texels deep in it and runs out through the
+    # open sides (the model is the north side's, turned for the others); a closed side wears a rim
+    tex = {st: "temple_dressed", "water": "temple_water"}
+    solid("temple_channel", tex, [element((0, 0, 0), (16, 11, 16), st), element((5, 11, 5), (11, 14, 11), "water", faces=("up",))]
+          + [element((x, 11, z), (x + 5, 16, z + 5), st) for x in (0, 11) for z in (0, 11)])
+    solid("temple_channel_open", tex, [element((5, 11, 0), (11, 14, 5), "water", faces=("up", "north"))])
+    solid("temple_channel_rim", tex, [element((5, 11, 0), (11, 16, 5), st)])
+    parts = [{"apply": {"model": S + "block/capital/temple_channel"}}]
+    for turn, side in enumerate(TURN_Y):
+        for open_, model in (("true", "temple_channel_open"), ("false", "temple_channel_rim")):
+            parts.append({"when": {side: open_}, "apply": {"model": S + f"block/capital/{model}", **({"y": turn * 90} if turn else {})}})
+    write(A / "blockstates/temple_channel.json", {"multipart": parts})
+    item("temple_channel", "capital/temple_channel")
+
+    # stepping stone: a rounded boulder standing a block high in the pond
+    solid("temple_stepping_stone", {st: "temple_boulder", "top": "temple_boulder_top"}, capped([
+        element((2, 0, 2), (14, 14, 14), st), element((3, 14, 3), (13, 16, 13), st), element((1, 0, 4), (15, 13, 12), st), element((4, 0, 1), (12, 13, 15), st)]))
+    write(A / "blockstates/temple_stepping_stone.json", {"variants": {"": {"model": S + "block/capital/temple_stepping_stone"}}})
+    item("temple_stepping_stone", "capital/temple_stepping_stone")
 
 
 # ---------------------------------------------------------------- plain cubes, slabs and stairs
@@ -673,7 +801,8 @@ def shapes():
                                 ("arcane_dressed", "arcane_dressed", "arcane_dressed"), ("arcane_tile", "arcane_tile", "arcane_tile"),
                                 ("martial_dressed", "martial_dressed_block", "martial_dressed_block"), ("martial_tile", "martial_tile", "martial_tile"),
                                 ("cathedral_dressed", "cathedral_dressed", "cathedral_dressed"), ("cathedral_dark", "cathedral_dark", "cathedral_dark"),
-                                ("cathedral_slate", "cathedral_slate", "cathedral_slate")):
+                                ("cathedral_slate", "cathedral_slate", "cathedral_slate"), ("temple_dressed", "temple_dressed", "temple_dressed"),
+                                ("temple_roof", "temple_roof", "temple_roof")):
             full = base
             if base == "martial_dressed":  # connected by position (ashlar below); its shapes wear the jointless stone
                 full = base + "_000"
@@ -687,11 +816,15 @@ def shapes():
         plain("martial_banded", "martial_banded", "martial_dressed_block")
         varied(("martial_tile", "martial_tile_slab", "martial_tile_stairs"), "martial_tile", ("b", "c"))
         varied(("cathedral_slate", "cathedral_slate_slab", "cathedral_slate_stairs"), "cathedral_slate", ("b", "c"))
-        copied(jar, "cathedral_dressed_wall", "stone_brick_wall", "cathedral_dressed", "cathedral_dressed", "cathedral_dressed")
-        inv = json.loads(jar.read("assets/minecraft/models/block/stone_brick_wall_inventory.json").decode())
-        inv["textures"] = {k: T + "cathedral_dressed" for k in inv["textures"]}
-        write(A / "models/block/capital/cathedral_dressed_wall_inventory.json", inv)
-        item("cathedral_dressed_wall", "capital/cathedral_dressed_wall_inventory")
+        varied(("temple_roof", "temple_roof_slab", "temple_roof_stairs"), "temple_roof", ("b", "c"))
+        plain("temple_planks", "temple_planks", "temple_planks")
+        copied(jar, "temple_planks_slab", "stone_brick_slab", "temple_planks", "temple_planks", "temple_planks")
+        for fam in ("cathedral", "temple"):
+            copied(jar, f"{fam}_dressed_wall", "stone_brick_wall", f"{fam}_dressed", f"{fam}_dressed", f"{fam}_dressed")
+            inv = json.loads(jar.read("assets/minecraft/models/block/stone_brick_wall_inventory.json").decode())
+            inv["textures"] = {k: T + f"{fam}_dressed" for k in inv["textures"]}
+            write(A / f"models/block/capital/{fam}_dressed_wall_inventory.json", inv)
+            item(f"{fam}_dressed_wall", f"capital/{fam}_dressed_wall_inventory")
         plain("martial_iron", "martial_iron", "martial_iron")
         plain("martial_panel", "martial_panel", "martial_panel")
         plain("moonwood", "moonwood", "moonwood")
@@ -741,13 +874,13 @@ def data():
         if new:
             old["values"] += new
             write(file, old)
-    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth") and not b.startswith("moon")])
-    tag("minecraft/tags/block/mineable/shovel.json", [S + "cathedral_gravel", S + "cathedral_earth"])
-    tag("minecraft/tags/block/dirt.json", [S + "cathedral_earth"])  # plants stand on it
-    tag("minecraft/tags/block/supports_vegetation.json", [S + "cathedral_earth"])
+    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth", "temple_gravel", "temple_earth", "temple_litter", "temple_moss", "temple_raked") + TEMPLE_WOOD and not b.startswith("moon")])
+    tag("minecraft/tags/block/mineable/shovel.json", [S + "cathedral_gravel", S + "cathedral_earth", S + "temple_gravel", S + "temple_earth", S + "temple_litter", S + "temple_moss", S + "temple_raked"])
+    tag("minecraft/tags/block/dirt.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])  # plants stand on it
+    tag("minecraft/tags/block/supports_vegetation.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])
     tag("minecraft/tags/block/leaves.json", [S + "moonleaf", S + "moonleaf_bloom"])
     tag("minecraft/tags/block/mineable/hoe.json", [S + "moonleaf", S + "moonleaf_bloom"])
-    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood", S + "martial_panel"])
+    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood", S + "martial_panel"] + [S + b for b in TEMPLE_WOOD])
     tag("minecraft/tags/block/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/item/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/block/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
@@ -767,6 +900,7 @@ if __name__ == "__main__":
     ashlar("martial_dressed", "martial_dressed")
     ashlar("cathedral_ashlar", "cathedral_ashlar")
     cathedral()
+    temple()
     pennant()
     banner()
     brazier()
