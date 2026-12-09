@@ -223,6 +223,7 @@ public final class SpawnMonument {
         BlockPos c = establish(level, at.getX(), at.getZ());
         Mechanical.LOGGER.info("World spawn monument built at {}", c);
         Mechanical.LOGGER.info("Eldrin's house built at {}", EldrinHouse.establishNear(level, c));
+        Mechanical.LOGGER.info("Fisherman's Landing built at {}", FisherLanding.establishNear(level, c));
         com.mechanical.LoadStatus.clear();
     }
 

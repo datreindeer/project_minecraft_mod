@@ -57,8 +57,10 @@ public final class Wizards {
 
     public static void init(IEventBus modEventBus) {
         MagicGoods.init();
+        FisherFolk.init();
         WizardTest.init(modEventBus);
         com.mechanical.worldgen.EldrinTest.init(modEventBus);
+        com.mechanical.worldgen.FisherLandingTest.init(modEventBus);
     }
 
     @SubscribeEvent

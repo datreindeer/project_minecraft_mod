@@ -31,7 +31,7 @@ import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /**
- * The rules of guarded ground ({@link #guarded}: the World Spawn, docs/spawn-monument.md, and Eldrin's ward): no hostile mob appears
+ * The rules of guarded ground ({@link #guarded}: the World Spawn, docs/spawn-monument.md, Eldrin's ward and the Fisherman's Landing): no hostile mob appears
  * there (the Spawn Spirit turns any that is there anyway to light, SpawnSpirit#sweep), and nothing in it can be broken,
  * placed over, blown up, pushed or grabbed, except by creative players and ops. Not covered (no event to hook): fire that
  * spreads by itself and fluid that flows over loose blocks; lightning is stopped and flint, fire charges and buckets are refused.
@@ -40,7 +40,8 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 public final class SpawnGround {
     /** Whether {@code pos} is held by old magic: the World Spawn ground or the ward round Eldrin's house. */
     public static boolean guarded(LevelAccessor level, BlockPos pos) {
-        return SpawnMonument.isProtected(level, pos) || EldrinHouse.warded(level, Vec3.atCenterOf(pos));
+        return SpawnMonument.isProtected(level, pos) || EldrinHouse.warded(level, Vec3.atCenterOf(pos))
+                || FisherLanding.warded(level, Vec3.atCenterOf(pos));
     }
 
     /** Anything hostile: a monster by category or an Enemy (the mod's Rift, deep folk and folklore ones are). */
@@ -85,6 +86,13 @@ public final class SpawnGround {
     @SubscribeEvent
     static void onUse(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
+        // the fisher family's catch is theirs: nothing is taken off their racks
+        var block = event.getLevel().getBlockState(event.getPos()).getBlock();
+        if ((block instanceof com.mechanical.DryingRackBlock || block instanceof com.mechanical.SmokingRackBlock)
+                && FisherLanding.warded(event.getLevel(), Vec3.atCenterOf(event.getPos())) && refuses(event.getEntity(), event.getPos())) {
+            event.setCanceled(true);
+            return;
+        }
         if (!(stack.getItem() instanceof FlintAndSteelItem || stack.getItem() instanceof FireChargeItem || stack.getItem() instanceof BucketItem)) return;
         BlockPos at = event.getPos();
         Direction face = event.getFace() == null ? Direction.UP : event.getFace();

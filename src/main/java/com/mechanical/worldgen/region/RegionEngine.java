@@ -149,6 +149,14 @@ public final class RegionEngine {
         return c.river.dist < within;
     }
 
+    /** Lake middles (or river stretches at least {@code minWidth} wide) within {@code radius} of x, z, nearest first, as {x, z, level}. */
+    public java.util.List<int[]> waters(int x, int z, int radius, boolean lakes, double minWidth) {
+        return rivers.near(x - radius, z - radius, x + radius, z + radius, 0).spots(lakes, minWidth).stream()
+                .filter(s -> Math.hypot(s[0] - x, s[1] - z) <= radius)
+                .sorted(java.util.Comparator.<int[]>comparingDouble(s -> Math.hypot(s[0] - x, s[1] - z)).thenComparingInt(s -> s[0]))
+                .toList();
+    }
+
     private static void add(RouterValues.Column out, RegionMap m, double x, double z, double w) {
         out.height += (float) (w * m.at(m.height, x, z));
         out.mountain += (float) (w * m.at(m.mountain, x, z));

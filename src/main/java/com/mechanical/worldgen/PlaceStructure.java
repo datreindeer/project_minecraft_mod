@@ -374,6 +374,7 @@ public final class PlaceStructure {
                                 IntegerArgumentType.getInteger(ctx, "x2"), IntegerArgumentType.getInteger(ctx, "z2"))))))));
         root.then(SpawnMonument.command());
         root.then(EldrinHouse.command());
+        root.then(FisherLanding.command());
         event.getDispatcher().register(root);
     }
 

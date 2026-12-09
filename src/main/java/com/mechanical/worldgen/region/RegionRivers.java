@@ -147,6 +147,17 @@ final class RegionRivers {
         return hit.dist < 4 + hit.width * 0.5 ? Math.max(hit.level + 1, v) : v;
     }
 
+    /** Every lake's middle, or every stretch of river at least {@code minWidth} wide, as {x, z, water level}. */
+    List<int[]> spots(boolean lakes, double minWidth) {
+        List<int[]> out = new ArrayList<>();
+        for (double[] s : segs) {
+            if (lakes ? s[7] != 0 : s[7] == 0 && width(s[6]) >= minWidth)
+                out.add(lakes ? new int[] {(int) s[0], (int) s[1], (int) s[4]}
+                        : new int[] {(int) ((s[0] + s[2]) / 2), (int) ((s[1] + s[3]) / 2), (int) Math.round((s[4] + s[5]) / 2)});
+        }
+        return out;
+    }
+
     boolean isEmpty() {
         return segs.isEmpty();
     }

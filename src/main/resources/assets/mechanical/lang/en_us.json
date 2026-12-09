@@ -9120,5 +9120,9 @@
   "block.mechanical.castle_arena_sand_cart": "Sand Barrow",
   "block.mechanical.castle_arena_lance_rack": "Tournament Lance Rack",
   "block.mechanical.castle_arena_shields": "Tournament Shields",
-  "block.mechanical.castle_arena_brazier": "Arena Brazier"
+  "block.mechanical.castle_arena_brazier": "Arena Brazier",
+  "entity.mechanical.fisher_folk": "Fisher Folk",
+  "entity.mechanical.fisher_folk.0": "Torsten the Fisherman",
+  "entity.mechanical.fisher_folk.1": "Signe",
+  "entity.mechanical.fisher_folk.2": "Lill"
 }

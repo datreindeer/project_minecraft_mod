@@ -214,7 +214,7 @@ public final class EldrinHouse {
      * Whether nobody has made the ward round {@code p} theirs: no block with contents or workings near the ground (chests,
      * furnaces, a town's) and no chunk lived in for half an hour. For worlds already played in.
      */
-    private static boolean untouched(ServerLevel level, BlockPos p, int lo, int hi) {
+    static boolean untouched(ServerLevel level, BlockPos p, int lo, int hi) {
         for (int cx = -1; cx <= 1; cx++)
             for (int cz = -1; cz <= 1; cz++) {
                 var chunk = level.getChunk((p.getX() >> 4) + cx, (p.getZ() >> 4) + cz);
