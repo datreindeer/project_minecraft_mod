@@ -8,6 +8,7 @@ import com.mechanical.Preserving;
 import com.mechanical.SmokingRackBlock;
 import com.mechanical.capital.CapitalBlocks;
 import com.mechanical.capital.CapitalFurniture;
+import com.mechanical.people.FisherFolk;
 import com.mechanical.worldgen.region.RegionCheck;
 import com.mechanical.worldgen.region.RegionEngine;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -19,7 +20,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -70,17 +73,21 @@ public final class FisherLanding {
     private static final class Data extends SavedData {
         private static final Codec<Data> CODEC = RecordCodecBuilder.create(i -> i.group(
                 BlockPos.CODEC.optionalFieldOf("centre").forGetter((Data d) -> Optional.ofNullable(d.centre)),
-                Direction.CODEC.optionalFieldOf("water", Direction.SOUTH).forGetter((Data d) -> d.water))
-                .apply(i, (c, w) -> new Data(c.orElse(null), w)));
+                Direction.CODEC.optionalFieldOf("water", Direction.SOUTH).forGetter((Data d) -> d.water),
+                Codec.INT.optionalFieldOf("jetty", JETTY).forGetter((Data d) -> d.jetty))
+                .apply(i, (c, w, j) -> new Data(c.orElse(null), w, j)));
         private static final SavedDataType<Data> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "fisher_landing"),
-                () -> new Data(null, Direction.SOUTH), CODEC);
+                () -> new Data(null, Direction.SOUTH, JETTY), CODEC);
 
         @Nullable BlockPos centre;
         Direction water;
+        /** Where the jetty's head ends, in the drawing's z. */
+        int jetty;
 
-        private Data(@Nullable BlockPos centre, Direction water) {
+        private Data(@Nullable BlockPos centre, Direction water, int jetty) {
             this.centre = centre;
             this.water = water;
+            this.jetty = jetty;
         }
     }
 
@@ -92,6 +99,58 @@ public final class FisherLanding {
     static void forget(ServerLevel level) {
         data(level).centre = null;
     }
+
+    /** The middle of the cottage at floor height, or null in a world without it. */
+    public static @Nullable BlockPos centre(ServerLevel level) {
+        return data(level).centre;
+    }
+
+    /** The block at drawing coordinates x, y, z (x along the shore, z towards the water; y 0 is the ground floor), or null without a landing. */
+    public static @Nullable BlockPos at(ServerLevel level, int x, int y, int z) {
+        Data d = data(level);
+        return d.centre == null ? null : at(d.centre, d.water, x, y, z);
+    }
+
+    private static BlockPos at(BlockPos c, Direction water, int x, int y, int z) {
+        return c.offset(new BlockPos(x, y, z).rotate(turn(water)));
+    }
+
+    private static Rotation turn(Direction water) {
+        return switch (water) {
+            case WEST -> Rotation.CLOCKWISE_90;
+            case NORTH -> Rotation.CLOCKWISE_180;
+            case EAST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+    }
+
+    /** Drawing z of the jetty's head (its far row). */
+    public static int jettyEnd(ServerLevel level) {
+        return data(level).jetty;
+    }
+
+    /** The cottage's floor: the room its family sleeps in. */
+    public static @Nullable AABB interior(ServerLevel level) {
+        Data d = data(level);
+        if (d.centre == null) return null;
+        BlockPos a = at(d.centre, d.water, -8, 0, -5), b = at(d.centre, d.water, 0, 0, -1);
+        return new AABB(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ()), Math.max(a.getX(), b.getX()) + 1, a.getY() + 3, Math.max(a.getZ(), b.getZ()) + 1);
+    }
+
+    /** Tests: night (true) or day (false) whatever the clock says; null: the clock decides. */
+    static @Nullable Boolean nightOverride;
+
+    /** Night, or a storm: the family is indoors. */
+    public static boolean night(ServerLevel level) {
+        return nightOverride != null ? nightOverride : !level.isBrightOutside() || level.isThundering();
+    }
+
+    /** The cottage's door is bolted: it is night and someone of the family is inside. Players cannot open it. */
+    public static boolean locked(ServerLevel level) {
+        return data(level).centre != null && locked.contains(level.dimension()) && night(level);
+    }
+
+    private static final java.util.Set<net.minecraft.resources.ResourceKey<Level>> locked = new java.util.HashSet<>();
 
     private static AABB ward(Data d) {
         BlockPos m = d.centre.relative(d.water, MID);
@@ -111,6 +170,95 @@ public final class FisherLanding {
         if (d.centre == null || !level.isLoaded(d.centre)) return;
         AABB ward = ward(d);
         for (Mob mob : level.getEntitiesOfClass(Mob.class, ward, m -> m.isAlive() && SpawnGround.hostile(m))) EldrinHouse.repel(level, ward, mob);
+        nightWatch(level, d);
+    }
+
+    /** Where to stand at drawing x, z: the floor indoors, else the top of whatever is there (jetty, grass). */
+    public static BlockPos spot(ServerLevel level, int x, int z, boolean inside) {
+        BlockPos p = at(level, x, 0, z);
+        return inside ? p : level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p);
+    }
+
+    /** Who has been asked to leave, and the game time they were asked. */
+    private static final java.util.Map<java.util.UUID, Long> asked = new java.util.HashMap<>();
+    public static final int PATIENCE = 300;
+
+    private static void nightWatch(ServerLevel level, Data d) {
+        AABB in = interior(level);
+        boolean home = in != null && !level.getEntitiesOfClass(FisherFolk.class, in, Mob::isAlive).isEmpty();
+        boolean bolt = home && night(level);
+        if (bolt) locked.add(level.dimension()); else locked.remove(level.dimension());
+        long now = level.getGameTime();
+        for (ServerPlayer p : level.players()) {
+            if (!bolt || p.isSpectator() || !in.contains(p.position())) {
+                asked.remove(p.getUUID());
+                continue;
+            }
+            Long since = asked.putIfAbsent(p.getUUID(), now);
+            if (since == null) p.sendSystemMessage(Component.translatable("message.mechanical.fisher.leave"));
+            else if (now - since >= PATIENCE) {
+                asked.remove(p.getUUID());
+                eject(level, p);
+            }
+        }
+    }
+
+    /** Out the door, and the family will not speak to them for days. */
+    static void eject(ServerLevel level, ServerPlayer p) {
+        BlockPos out = spot(level, -4, 3, false);
+        p.teleportTo(level, out.getX() + 0.5, out.getY(), out.getZ() + 0.5, java.util.Set.of(), p.getYRot(), p.getXRot(), true);
+        com.mechanical.people.FisherQuests.anger(level, p);
+        p.sendSystemMessage(Component.translatable("message.mechanical.fisher.thrown"));
+    }
+
+    @SubscribeEvent
+    static void door(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD || event.getEntity().isCreative()
+                || !locked(level)) return;
+        BlockPos lower = at(level, -4, 0, 0), pos = event.getPos();
+        if (!pos.equals(lower) && !pos.equals(lower.above())) return;
+        event.setCanceled(true);
+        if (event.getEntity() instanceof ServerPlayer p) p.sendSystemMessage(Component.translatable("message.mechanical.fisher.locked"), true);
+    }
+
+    /** Villagers and townsfolk, now and then, mention the family: a direction and a rough distance, no marker. */
+    @SubscribeEvent
+    static void rumour(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof ServerPlayer p)
+                || !(event.getTarget() instanceof net.minecraft.world.entity.npc.villager.Villager v) || event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND
+                || level.dimension() != Level.OVERWORLD || v.getRandom().nextInt(6) != 0) return;
+        BlockPos c = data(level).centre;
+        if (c == null || c.distSqr(v.blockPosition()) > 1200.0 * 1200.0) return;
+        double dx = c.getX() - v.getX(), dz = c.getZ() - v.getZ();
+        Direction way = Direction.getApproximateNearest(dx, 0, dz);
+        int far = (int) Math.hypot(dx, dz) / 100 * 100;
+        p.sendSystemMessage(Component.translatable("message.mechanical.fisher.rumour." + way.getName(), Math.max(100, far)));
+    }
+
+    /** One of each kind lives here: any missing is made (at their beds) once the place is loaded. */
+    static void ensureFamily(ServerLevel level, Data d) {
+        if (d.centre == null || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(d.centre))) return;
+        AABB ward = ward(d);
+        List<FisherFolk> here = level.getEntitiesOfClass(FisherFolk.class, ward, Mob::isAlive);
+        int[][] bed = {{-2, -3}, {-4, -2}, {-5, -3}};
+        for (int kind = FisherFolk.FISHERMAN; kind <= FisherFolk.CHILD; kind++) {
+            final int k = kind;
+            if (here.stream().anyMatch(f -> f.kind() == k)) continue;
+            FisherFolk f = FisherFolk.TYPE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+            if (f == null) continue;
+            BlockPos p = at(d.centre, d.water, bed[kind][0], 0, bed[kind][1]);
+            f.setKind(kind);
+            f.setPos(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
+            level.addFreshEntity(f);
+        }
+    }
+
+    @SubscribeEvent
+    static void tend(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 60 != 17 || player.level().dimension() != Level.OVERWORLD) return;
+        ServerLevel level = (ServerLevel) player.level();
+        Data d = data(level);
+        if (d.centre != null && d.centre.distSqr(player.blockPosition()) < 64 * 64) ensureFamily(level, d);
     }
 
     // ------------------------------------------------------------------ where
@@ -203,11 +351,14 @@ public final class FisherLanding {
     /** Builds it on that shore and records it. */
     static BlockPos establish(ServerLevel level, Shore s) {
         BlockPos c = new BlockPos(s.x, s.surface + 1, s.z);
-        build(new Site(level, c, s.water, RandomSource.create(BlockPos.asLong(s.x, 0, s.z) ^ 0x46495348L)));
+        int end = build(new Site(level, c, s.water, RandomSource.create(BlockPos.asLong(s.x, 0, s.z) ^ 0x46495348L)));
         Data d = data(level);
         d.centre = c;
         d.water = s.water;
+        d.jetty = end;
         d.setDirty();
+        level.getEntitiesOfClass(FisherFolk.class, ward(d), e -> true).forEach(FisherFolk::discard);
+        ensureFamily(level, d);
         return c;
     }
 
@@ -265,12 +416,7 @@ public final class FisherLanding {
     /** One build, drawn with the water to the south and turned to face it. */
     private record Site(ServerLevel level, BlockPos c, Direction water, @Nullable RandomSource r) {
         Rotation turn() {
-            return switch (water) {
-                case WEST -> Rotation.CLOCKWISE_90;
-                case NORTH -> Rotation.CLOCKWISE_180;
-                case EAST -> Rotation.COUNTERCLOCKWISE_90;
-                default -> Rotation.NONE;
-            };
+            return FisherLanding.turn(water);
         }
 
         BlockPos at(int x, int y, int z) {
@@ -327,14 +473,15 @@ public final class FisherLanding {
         }
     }
 
-    private static void build(Site s) {
+    private static int build(Site s) {
         ground(s);
         cottage(s);
         inside(s);
         shed(s);
         yard(s);
-        jetty(s);
+        int end = jetty(s);
         settle(s);
+        return end;
     }
 
     /** Trees gone and the bank laid level just above the water, sloping off behind; the water is left as it was. */
@@ -524,7 +671,7 @@ public final class FisherLanding {
     }
 
     /** Out from the door as far as the water allows, a head across its end, posts to the bed, a rowboat alongside. */
-    private static void jetty(Site s) {
+    private static int jetty(Site s) {
         int end = SHORE;
         while (end < JETTY && s.wet(-4, end + 1)) end++;
         BlockState deck = Blocks.SPRUCE_SLAB.defaultBlockState();
@@ -541,7 +688,7 @@ public final class FisherLanding {
         // the rowboat, moored east of the jetty, where there is water for all of it
         int bow = end - 3;
         for (int z = bow - 4; z <= bow; z++)
-            if (!s.wet(0, z) || !s.wet(2, z)) return;
+            if (!s.wet(0, z) || !s.wet(2, z)) return end;
         for (int z = bow - 4; z <= bow; z++) {
             if (z == bow - 4 || z == bow) {
                 s.set(1, 0, z, s.stairs(Blocks.DARK_OAK_STAIRS, z == bow ? Direction.NORTH : Direction.SOUTH));
@@ -552,6 +699,7 @@ public final class FisherLanding {
             s.set(1, -1, z, Blocks.DARK_OAK_PLANKS);
             if (z == bow - 2) s.set(1, 0, z, Blocks.SPRUCE_PRESSURE_PLATE);
         }
+        return end;
     }
 
     /** A mooring post: a log from the bed up to the deck's side. */

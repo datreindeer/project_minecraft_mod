@@ -54,6 +54,7 @@ public final class FisherLandingTest {
                     level.setBlock(new BlockPos(at.getX() + dx, y, at.getZ() + dz),
                             (dx >= FisherLanding.SHORE && y > surface - 3 ? Blocks.WATER : Blocks.STONE).defaultBlockState(), 2);
         BlockPos c = FisherLanding.establish(level, new FisherLanding.Shore(at.getX(), at.getZ(), surface, Direction.EAST));
+        FisherLanding.nightOverride = true;
         h.runAfterDelay(40, () -> {
             // drawn (x, z) turned east lands at (z, -x)
             h.assertTrue(level.getBlockState(c.offset(0, 0, 4)).is(Blocks.SPRUCE_DOOR), "the door faces the water");
@@ -61,10 +62,36 @@ public final class FisherLandingTest {
             h.assertTrue(SpawnGround.guarded(level, c.offset(15, 0, 4)), "the jetty is guarded");
             h.assertFalse(SpawnGround.guarded(level, c.offset(-30, 0, 0)), "the land behind is free");
             dump(level, c);
+            life(h, level, c);
             FisherLanding.forget(level); // the ward must not spill into other tests
             h.succeed();
         });
     }
+
+    /** Part of fisher_landing (the two share the world's one landing): the family lives there, errands pay once and then wait, the door is bolted at night and a trespasser is thrown out. */
+    private static void life(GameTestHelper h, ServerLevel level, BlockPos c) {
+        net.minecraft.server.level.ServerPlayer p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "fisher-life-test"));
+        FisherLanding.nightOverride = true;
+        {
+            var folk = level.getEntitiesOfClass(com.mechanical.people.FisherFolk.class, new net.minecraft.world.phys.AABB(c).inflate(25), e -> true);
+            h.assertTrue(folk.size() == 3, "father, mother and child live here, found " + folk.size());
+            // an errand: four cod for six copper, then a wait
+            var q = com.mechanical.people.FisherQuests.QUESTS.get(0);
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(q.fish().get(), q.count()));
+            com.mechanical.people.FisherQuests.pay(p, com.mechanical.people.FisherQuests.progress(p), q);
+            h.assertTrue(com.mechanical.people.FisherQuests.stage(p) == 1, "the first errand is done");
+            h.assertTrue(com.mechanical.people.FisherQuests.progress(p).ready() > level.getGameTime() / 24000, "the next errand waits");
+            // night: bolted while someone is home; the trespasser is thrown out and angers them
+            h.assertTrue(FisherLanding.locked(level) || folk.stream().noneMatch(f -> FisherLanding.interior(level).contains(f.position())),
+                    "the door is bolted when someone is home");
+            FisherLanding.eject(level, p);
+            h.assertTrue(com.mechanical.people.FisherQuests.angry(level, p), "they are angry");
+            h.assertFalse(FisherLanding.interior(level).contains(p.position()), "outside");
+            FisherLanding.nightOverride = null;
+        }
+    }
+
 
     /** The block list lands in the game directory, turned back to face south, for a look at the shape without a client. */
     private static void dump(ServerLevel level, BlockPos c) {

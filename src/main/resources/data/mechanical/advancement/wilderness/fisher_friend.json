@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:wilderness/fisher_family",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:bone_hook_fishing_rod"
+    },
+    "title": {
+      "translate": "advancements.mechanical.wilderness.fisher_friend.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.wilderness.fisher_friend.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

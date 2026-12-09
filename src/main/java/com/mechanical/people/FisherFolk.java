@@ -12,7 +12,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -148,6 +151,38 @@ public class FisherFolk extends PathfinderMob implements TribeDialog.Talker {
 
     @Override
     public void answer(ServerPlayer player, int choice) {}
+
+    private long talkUntil;
+
+    /** Someone is talking to them: they stand still for a few seconds. */
+    public boolean talking() {
+        return tickCount < talkUntil;
+    }
+
+    @Override
+    protected void registerGoals() {
+        if (getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation nav) nav.setCanOpenDoors(true);
+        goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.FloatGoal(this));
+        goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
+        goalSelector.addGoal(5, new FisherLife(this));
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!isAlive()) return InteractionResult.PASS;
+        if (level().isClientSide()) return InteractionResult.SUCCESS;
+        if (hand != InteractionHand.MAIN_HAND || !(player instanceof ServerPlayer sp)) return InteractionResult.CONSUME;
+        talkUntil = tickCount + 100;
+        getNavigation().stop();
+        getLookControl().setLookAt(player);
+        if (kind() == FISHERMAN) FisherQuests.talk(sp, this);
+        else if (FisherQuests.angry((ServerLevel) level(), sp)) TribeDialog.open(sp, this, Component.translatable("talk.mechanical.fisher.angry"), 0);
+        else {
+            com.mechanical.FirePit.award(sp, "wilderness/fisher_family");
+            TribeDialog.open(sp, this, Component.translatable("talk.mechanical.fisher." + (kind() == WIFE ? "wife." : "child.") + random.nextInt(3)), 0);
+        }
+        return InteractionResult.SUCCESS_SERVER;
+    }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
