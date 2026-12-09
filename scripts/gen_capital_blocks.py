@@ -136,6 +136,9 @@ NAMES = {
     "bank_rustic": "Bank Rusticated Granite", "bank_stone": "Bank Granite Ashlar", "bank_dressed": "Bank Dressed Granite", "bank_dressed_slab": "Bank Dressed Granite Slab",
     "bank_dressed_stairs": "Bank Dressed Granite Stairs", "bank_cornice": "Bank Cornice", "bank_column": "Bank Fluted Column", "bank_arch": "Bank Arch Stone",
     "bank_rake": "Bank Pediment Coping", "bank_lead": "Roofing Lead", "bank_lead_slab": "Roofing Lead Slab", "bank_lead_slope": "Roofing Lead Slope",
+    "order_stone": "Ironstone Ashlar", "order_dressed": "Buff Sandstone", "order_dressed_slab": "Buff Sandstone Slab", "order_dressed_stairs": "Buff Sandstone Stairs",
+    "order_arch": "Order Hall Arch Stone", "order_frame": "Black-and-White Timber Frame", "order_beam": "Tarred Oak Beam", "order_plaster": "White Lime Plaster", "order_barge": "Tarred Bargeboard",
+    "order_floor": "Order Hall Floor", "order_planks": "Order Hall Boards", "order_planks_slab": "Order Hall Board Slab",
     "bank_marble": "Bank Marble", "bank_ceiling": "Bank Coffered Ceiling", "bank_panel": "Walnut Panelling", "bank_grille": "Bronze Window Grille", "bank_paving": "Bank Paving",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
     "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
@@ -144,6 +147,7 @@ TEMPLE_WOOD = ("temple_bark", "temple_bark_mossy", "temple_timber", "temple_plan
 LIBRARY_WOOD = ("library_parquet", "library_beam", "library_planks", "library_planks_slab", "library_planks_stairs", "library_panel", "library_bracket", "library_balustrade", "library_shelf")
 MARKET_WOOD = ("market_shingle", "market_shingle_slab", "market_shingle_stairs", "market_beam", "market_planks", "market_planks_slab", "market_planks_stairs", "market_louvre", "market_bracket")
 BANK_WOOD = ("bank_ceiling", "bank_panel")
+ORDER_WOOD = ("order_frame", "order_beam", "order_barge", "order_planks", "order_planks_slab")
 PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
 
 
@@ -921,6 +925,55 @@ def bank():
         item(block, f"capital/{block}_0")
 
 
+def order():
+    """The Order Hall: ironstone (connected like the ashlar), the buff sandstone's arch stones in sixteen slices, the
+    black-and-white frame in 4 x 4 bays (as capital_timber_frame), the tarred beam, plaster and the hall's floor. The
+    sandstone's and boards' slabs and stairs are in shapes()."""
+    ashlar("order_stone", "order_dressed")
+    plain("order_plaster", "order_plaster", "order_plaster")
+    kinds("order_floor", None)
+    st = "stone"
+    variants = {}
+    for k in range(6):
+        els = []
+        for i in range(16):
+            foot = round(round_curve(k, (2 * i + 1) / 32) * 64) / 4
+            if foot < 16:
+                els.append(element((0, foot, i), (16, 16, i + 1), st))
+        write(A / f"models/block/capital/order_arch_{k}.json", {"parent": "minecraft:block/block", "textures": {st: T + "order_dressed", "particle": T + "order_dressed"}, "elements": els})
+        for way, y in TURN_Y.items():
+            variants[f"facing={way},kind={k}"] = {"model": S + f"block/capital/order_arch_{k}", "y": y} if y else {"model": S + f"block/capital/order_arch_{k}"}
+    write(A / "blockstates/order_arch.json", {"variants": variants})
+    item("order_arch", "capital/order_arch_2")
+    write(A / "models/block/capital/order_beam.json", {"parent": "minecraft:block/cube_column", "textures": {"end": T + "order_beam_end", "side": T + "order_beam"}})
+    write(A / "blockstates/order_beam.json", {"variants": {"axis=y": {"model": S + "block/capital/order_beam"}, "axis=x": {"model": S + "block/capital/order_beam", "x": 90, "y": 90},
+                                                       "axis=z": {"model": S + "block/capital/order_beam", "x": 90}}})
+    item("order_beam", "capital/order_beam")
+    variants = {}
+    for p in range(3):
+        for u in range(4):
+            for v in range(4):
+                fwd, back = [u * 4, v * 4, u * 4 + 4, v * 4 + 4], [u * 4 + 4, v * 4, u * 4, v * 4 + 4]
+                faces = {"south": {"texture": "#bay", "uv": fwd, "cullface": "south"}, "north": {"texture": "#bay", "uv": back, "cullface": "north"}}
+                for f in ("east", "west", "up", "down"):
+                    faces[f] = {"texture": "#beam", "cullface": f}
+                name = f"capital/order_frame_{p}_{u}{v}"
+                write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block", "textures": {"bay": T + f"order_frame_{p}", "beam": T + "order_beam", "particle": T + f"order_frame_{p}"},
+                                                         "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
+                variants[f"axis=x,pattern={p},u={u},v={v}"] = {"model": S + "block/" + name}
+                variants[f"axis=z,pattern={p},u={u},v={v}"] = {"model": S + "block/" + name, "y": 90}
+    write(A / "blockstates/order_frame.json", {"variants": variants})
+    item("order_frame", "capital/order_frame_0_11")
+    # the bargeboard along a gable's 45 degree rake: a tarred board ten texels deep in sixteen slices, its top on the line
+    # through the stair roof's upper corners (so the steps hide behind it), made with its high side north
+    wd = "wood"
+    els = [element((5, 24 - i - 0.5 - 10, i), (11, 24 - i - 0.5, i + 1), wd) for i in range(16)]
+    write(A / "models/block/capital/order_barge.json", {"parent": "minecraft:block/block", "textures": {wd: T + "order_beam", "particle": T + "order_beam"}, "elements": els})
+    write(A / "blockstates/order_barge.json", {"variants": {f"facing={way},kind={k}": ({"model": S + "block/capital/order_barge", "y": y} if y else {"model": S + "block/capital/order_barge"})
+                                                          for way, y in TURN_Y.items() for k in range(6)}})
+    item("order_barge", "capital/order_barge")
+
+
 def library():
     ashlar("library_ashlar", "library_dressed")
     ashlar("library_brick", "library_brick")
@@ -1097,7 +1150,7 @@ def shapes():
                                 ("temple_roof", "temple_roof", "temple_roof"), ("library_dressed", "library_dressed", "library_dressed"),
                                 ("library_slate", "library_slate", "library_slate"), ("library_planks", "library_planks", "library_planks"),
                                 ("market_dressed", "market_dressed", "market_dressed"), ("market_shingle", "market_shingle", "market_shingle"), ("market_planks", "market_planks", "market_planks"),
-                                ("bank_dressed", "bank_dressed", "bank_dressed")):
+                                ("bank_dressed", "bank_dressed", "bank_dressed"), ("order_dressed", "order_dressed", "order_dressed")):
             full = base
             if base == "martial_dressed":  # connected by position (ashlar below); its shapes wear the jointless stone
                 full = base + "_000"
@@ -1114,6 +1167,8 @@ def shapes():
         varied(("market_shingle", "market_shingle_slab", "market_shingle_stairs"), "market_shingle", ("b", "c"))
         varied(("temple_roof", "temple_roof_slab", "temple_roof_stairs"), "temple_roof", ("b", "c"))
         varied(("library_slate", "library_slate_slab", "library_slate_stairs"), "library_slate", ("b", "c"))
+        plain("order_planks", "order_planks", "order_planks")
+        copied(jar, "order_planks_slab", "stone_brick_slab", "order_planks", "order_planks", "order_planks")
         copied(jar, "bank_lead_slab", "stone_brick_slab", "bank_lead", "bank_lead", "bank_lead")
         plain("library_copper", "library_copper", "library_copper")
         copied(jar, "library_copper_slab", "stone_brick_slab", "library_copper", "library_copper", "library_copper")
@@ -1174,13 +1229,13 @@ def data():
         if new:
             old["values"] += new
             write(file, old)
-    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth", "temple_gravel", "temple_earth", "temple_litter", "temple_moss", "temple_raked", "library_gravel") + TEMPLE_WOOD + LIBRARY_WOOD + MARKET_WOOD + BANK_WOOD and not b.startswith("moon")])
+    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth", "temple_gravel", "temple_earth", "temple_litter", "temple_moss", "temple_raked", "library_gravel") + TEMPLE_WOOD + LIBRARY_WOOD + MARKET_WOOD + BANK_WOOD + ORDER_WOOD and not b.startswith("moon")])
     tag("minecraft/tags/block/mineable/shovel.json", [S + "cathedral_gravel", S + "cathedral_earth", S + "temple_gravel", S + "temple_earth", S + "temple_litter", S + "temple_moss", S + "temple_raked", S + "library_gravel"])
     tag("minecraft/tags/block/dirt.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])  # plants stand on it
     tag("minecraft/tags/block/supports_vegetation.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])
     tag("minecraft/tags/block/leaves.json", [S + "moonleaf", S + "moonleaf_bloom"])
     tag("minecraft/tags/block/mineable/hoe.json", [S + "moonleaf", S + "moonleaf_bloom"])
-    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood", S + "martial_panel"] + [S + b for b in TEMPLE_WOOD + LIBRARY_WOOD + MARKET_WOOD + BANK_WOOD])
+    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood", S + "martial_panel"] + [S + b for b in TEMPLE_WOOD + LIBRARY_WOOD + MARKET_WOOD + BANK_WOOD + ORDER_WOOD])
     tag("minecraft/tags/block/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/item/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/block/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
@@ -1206,6 +1261,7 @@ if __name__ == "__main__":
     square_stone()
     market()
     bank()
+    order()
     pennant()
     banner()
     brazier()

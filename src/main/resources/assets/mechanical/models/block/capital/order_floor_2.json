@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/order_floor_2",
+    "top": "mechanical:block/capital/order_floor_2",
+    "bottom": "mechanical:block/capital/order_floor_2"
+  }
+}

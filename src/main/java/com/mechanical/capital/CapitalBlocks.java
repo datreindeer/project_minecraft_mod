@@ -443,6 +443,26 @@ public final class CapitalBlocks {
     public static final DeferredBlock<PlaneBlock> BANK_GRILLE = block("bank_grille", PlaneBlock::new,
             () -> Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL).noOcclusion());
     public static final DeferredBlock<KindBlock> BANK_PAVING = block("bank_paving", KindBlock::new, stone());
+    /**
+     * The Order Hall (docs/capital-plan.md, "Order Hall: bygget"): rust-brown ironstone cut as the Library's ashlar, buff
+     * sandstone dressings, round-arch stones, a black-and-white timber frame in 4 x 4 bays (as {@link TimberFrameBlock}),
+     * black oak beams, lime plaster, the hall's floor (0 pale flag, 1 dark border flag, 2 oak boards) and oak boards.
+     */
+    public static final DeferredBlock<AshlarBlock> ORDER_STONE = block("order_stone", AshlarBlock::new, stone());
+    public static final DeferredBlock<Block> ORDER_DRESSED = block("order_dressed", Block::new, stone());
+    public static final DeferredBlock<SlabBlock> ORDER_DRESSED_SLAB = block("order_dressed_slab", SlabBlock::new, stone());
+    public static final DeferredBlock<StairBlock> ORDER_DRESSED_STAIRS = block("order_dressed_stairs",
+            p -> new StairBlock(ORDER_DRESSED.get().defaultBlockState(), p), stone());
+    public static final DeferredBlock<RoundArchBlock> ORDER_ARCH = block("order_arch", RoundArchBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<TimberFrameBlock> ORDER_FRAME = block("order_frame", TimberFrameBlock::new, wood(MapColor.SNOW));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> ORDER_BEAM = block("order_beam",
+            net.minecraft.world.level.block.RotatedPillarBlock::new, wood(MapColor.COLOR_BLACK));
+    public static final DeferredBlock<Block> ORDER_PLASTER = block("order_plaster", Block::new,
+            () -> Properties.of().mapColor(MapColor.SNOW).strength(1.5F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.STONE));
+    public static final DeferredBlock<RoundArchBlock> ORDER_BARGE = block("order_barge", RoundArchBlock::new, () -> wood(MapColor.COLOR_BLACK).get().noOcclusion());
+    public static final DeferredBlock<KindBlock> ORDER_FLOOR = block("order_floor", KindBlock::new, stone());
+    public static final DeferredBlock<Block> ORDER_PLANKS = block("order_planks", Block::new, wood(MapColor.WOOD));
+    public static final DeferredBlock<SlabBlock> ORDER_PLANKS_SLAB = block("order_planks_slab", SlabBlock::new, wood(MapColor.WOOD));
     public static final DeferredBlock<KindBlock> LIBRARY_PAVING = block("library_paving", KindBlock::new, learned());
     public static final DeferredBlock<Block> LIBRARY_PARQUET = block("library_parquet", Block::new, wood(MapColor.WOOD));
     public static final DeferredBlock<PathBlock> LIBRARY_GRAVEL = block("library_gravel", p -> new PathBlock(p, false),

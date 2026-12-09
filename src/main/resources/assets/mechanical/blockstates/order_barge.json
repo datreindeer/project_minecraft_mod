@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,kind=0": {
+      "model": "mechanical:block/capital/order_barge"
+    },
+    "facing=north,kind=1": {
+      "model": "mechanical:block/capital/order_barge"
+    },
+    "facing=north,kind=2": {
+      "model": "mechanical:block/capital/order_barge"
+    },
+    "facing=north,kind=3": {
+      "model": "mechanical:block/capital/order_barge"
+    },
+    "facing=north,kind=4": {
+      "model": "mechanical:block/capital/order_barge"
+    },
+    "facing=north,kind=5": {
+      "model": "mechanical:block/capital/order_barge"
+    },
+    "facing=east,kind=0": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 90
+    },
+    "facing=east,kind=1": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 90
+    },
+    "facing=east,kind=2": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 90
+    },
+    "facing=east,kind=3": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 90
+    },
+    "facing=east,kind=4": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 90
+    },
+    "facing=east,kind=5": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 90
+    },
+    "facing=south,kind=0": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 180
+    },
+    "facing=south,kind=1": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 180
+    },
+    "facing=south,kind=2": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 180
+    },
+    "facing=south,kind=3": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 180
+    },
+    "facing=south,kind=4": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 180
+    },
+    "facing=south,kind=5": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 180
+    },
+    "facing=west,kind=0": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 270
+    },
+    "facing=west,kind=1": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 270
+    },
+    "facing=west,kind=2": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 270
+    },
+    "facing=west,kind=3": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 270
+    },
+    "facing=west,kind=4": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 270
+    },
+    "facing=west,kind=5": {
+      "model": "mechanical:block/capital/order_barge",
+      "y": 270
+    }
+  }
+}

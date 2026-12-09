@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "kind=0": {
+      "model": "mechanical:block/capital/order_floor_0"
+    },
+    "kind=1": {
+      "model": "mechanical:block/capital/order_floor_1"
+    },
+    "kind=2": {
+      "model": "mechanical:block/capital/order_floor_2"
+    }
+  }
+}

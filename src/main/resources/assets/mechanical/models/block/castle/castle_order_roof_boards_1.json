@@ -1,0 +1,166 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "oak": "mechanical:block/castle/oak",
+  "order_oak_v": "mechanical:block/castle/order_oak_v",
+  "particle": "mechanical:block/castle/oak"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    7.25,
+    -3.313708498984761
+   ],
+   "to": [
+    16.0,
+    8.75,
+    19.31370849898476
+   ],
+   "faces": {
+    "down": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      7.25,
+      16,
+      8.75
+     ]
+    },
+    "south": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      7.25,
+      16,
+      8.75
+     ]
+    },
+    "west": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      7.25,
+      16,
+      8.75
+     ]
+    },
+    "east": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      7.25,
+      16,
+      8.75
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "axis": "x",
+    "angle": -45
+   }
+  },
+  {
+   "from": [
+    6.75,
+    4.25,
+    -3.313708498984761
+   ],
+   "to": [
+    9.25,
+    7.25,
+    19.31370849898476
+   ],
+   "faces": {
+    "down": {
+     "texture": "#order_oak_v",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#order_oak_v",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#order_oak_v",
+     "uv": [
+      6.75,
+      8.75,
+      9.25,
+      11.75
+     ]
+    },
+    "south": {
+     "texture": "#order_oak_v",
+     "uv": [
+      6.75,
+      8.75,
+      9.25,
+      11.75
+     ]
+    },
+    "west": {
+     "texture": "#order_oak_v",
+     "uv": [
+      0,
+      8.75,
+      16,
+      11.75
+     ]
+    },
+    "east": {
+     "texture": "#order_oak_v",
+     "uv": [
+      0,
+      8.75,
+      16,
+      11.75
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "axis": "x",
+    "angle": -45
+   }
+  }
+ ]
+}

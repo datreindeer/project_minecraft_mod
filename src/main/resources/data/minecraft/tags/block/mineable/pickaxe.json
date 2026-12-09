@@ -874,6 +874,13 @@
     "mechanical:bank_lead_slope",
     "mechanical:bank_marble",
     "mechanical:bank_grille",
-    "mechanical:bank_paving"
+    "mechanical:bank_paving",
+    "mechanical:order_stone",
+    "mechanical:order_dressed",
+    "mechanical:order_dressed_slab",
+    "mechanical:order_dressed_stairs",
+    "mechanical:order_arch",
+    "mechanical:order_plaster",
+    "mechanical:order_floor"
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanical:block/capital/order_beam"
+    },
+    "axis=x": {
+      "model": "mechanical:block/capital/order_beam",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "mechanical:block/capital/order_beam",
+      "x": 90
+    }
+  }
+}

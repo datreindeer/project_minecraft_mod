@@ -85,7 +85,7 @@ final class CapitalSquareGrounds {
             for (int[] p : round) {
                 double d = edge(p[0], p[1]);
                 if (d >= 4 && d < 5 && lane(p[0], p[1]) >= 9 && !kept(p[0], p[1], 5) && !near(p[0], p[1], 3) && far(trees, p, 10) && kind(p[0] - 3, p[1] - 3) != 2 && kind(p[0] + 3, p[1] - 3) != 2
-                        && kind(p[0] - 3, p[1] + 3) != 2 && kind(p[0] + 3, p[1] + 3) != 2) trees.add(p); // clear of the ramp too
+                        && kind(p[0] - 3, p[1] + 3) != 2 && kind(p[0] + 3, p[1] + 3) != 2 && !ordersDoor(p[0], p[1])) trees.add(p); // clear of the ramp too
             }
             for (int[] p : round) {
                 double d = edge(p[0], p[1]);
@@ -188,6 +188,11 @@ final class CapitalSquareGrounds {
     }
 
     /** Whether the dais, the well or the pillory stands within {@code margin} of (x, z). */
+    /** Before the Order Hall's great door: no tree hides it from the square. */
+    static boolean ordersDoor(int x, int z) {
+        return Math.abs(x - CapitalOrdersShape.XC) <= 5 && z >= CapitalOrdersShape.Z0 - 30 && z < CapitalOrdersShape.Z0;
+    }
+
     static boolean civic(int x, int z, int margin) {
         return Math.abs(x - DAIS[0]) <= 4 + margin && Math.abs(z - DAIS[1]) <= 6 + margin || x >= WELL[0] - 3 - margin && x <= WELL[0] + 5 + margin && Math.abs(z - WELL[1]) <= 5 + margin
                 || Math.abs(x - PILLORY[0]) <= 1 + margin && Math.abs(z - PILLORY[1]) <= 1 + margin;
@@ -369,7 +374,7 @@ final class CapitalSquareGrounds {
                 boolean clear = true; // of the ramp, crown and pit
                 for (int ddx = -3; ddx <= 3; ddx++)
                     for (int ddz = -3; ddz <= 3; ddz++) clear &= f.kind(x + ddx, z + ddz) != 2;
-                if (!clear || f.edge(x, z) < 3 || lane(x, z) < 5 || f.near(x, z, 1) || civic(x, z, 5)) continue;
+                if (!clear || f.edge(x, z) < 3 || lane(x, z) < 5 || f.near(x, z, 1) || civic(x, z, 5) || ordersDoor(x, z)) continue;
                 for (int ddx = -1; ddx <= 1; ddx++)
                     for (int ddz = -1; ddz <= 1; ddz++) s.put(x + ddx, 0, z + ddz, ddx == 0 && ddz == 0 ? COARSE : PALE);
                 tree(s, x, 0, z, n % 4 == 1 ? CHESTNUT : LINDEN, 5 + n % 2, 3.2 + (n * 7 % 4) * 0.12, 400 + n * 13);

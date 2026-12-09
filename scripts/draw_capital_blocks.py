@@ -2661,7 +2661,129 @@ def market_louvre():
 MCMETA = {"temple_water": {"animation": {"frametime": 8, "interpolate": True}}}
 
 
+# ---------------------------------------------------------------- the Order Hall: ironstone, buff sandstone, black-and-white frame, black oak
+ORD_IRON = [(58, 38, 28), (74, 49, 36), (89, 60, 44), (103, 70, 51), (117, 81, 59), (131, 93, 68), (145, 106, 79), (160, 121, 92)]
+ORD_IRON_MORTAR = (92, 76, 62)
+ORD_BUFF = [(132, 112, 82), (152, 131, 98), (170, 149, 113), (186, 165, 128), (199, 179, 142), (210, 191, 155), (220, 203, 168), (230, 215, 182)]
+ORD_BUFF_MORTAR = (150, 130, 98)
+ORD_BLACK = [(14, 12, 11), (20, 17, 15), (27, 23, 20), (34, 29, 25), (42, 36, 31), (52, 45, 38), (64, 56, 47)]
+ORD_OAK = [(66, 44, 26), (86, 59, 35), (106, 74, 44), (126, 90, 54), (146, 106, 65), (164, 122, 77)]
+ORD_PLASTER = [(158, 154, 146), (180, 177, 169), (198, 196, 189), (212, 210, 204), (224, 222, 217), (233, 232, 227), (240, 239, 235), (246, 245, 242)]
+
+
+def order_stone(fn, pal=None, mortar=None):
+    """The Order Hall's stone: the Library's cut drawn in rust-brown ironstone, or (pal given) in buff sandstone."""
+    def run():
+        global HONEY, HONEY_MORTAR
+        old = HONEY, HONEY_MORTAR
+        HONEY, HONEY_MORTAR = pal or ORD_IRON, mortar or ORD_IRON_MORTAR
+        try:
+            return fn()
+        finally:
+            HONEY, HONEY_MORTAR = old
+    return run
+
+
+def order_oak(fn, pal):
+    def run():
+        global LIB_OAK
+        old = LIB_OAK
+        LIB_OAK = pal
+        try:
+            return fn()
+        finally:
+            LIB_OAK = old
+    return run
+
+
+def order_layout(pattern):
+    """A bay of the hall's frame, 4 x 4 blocks (64 texels): the post on the left, plate and sill; 0 four quatrefoil
+    panels about a rail and a stud, 1 the window bay (studs either side of blocks 1-2 of rows 1-2, a head and a rail,
+    two raking braces under it), 2 close studs with herringbone braces."""
+    import draw_capital_houses as H
+    f = H.Frame()
+    f.rect(0, 0, 3, 63)
+    f.rect(0, 0, 63, 3)
+    f.rect(0, 60, 63, 63)
+    if pattern == 0:
+        f.rect(4, 30, 63, 33)
+        f.rect(30, 4, 33, 29)
+        f.rect(30, 34, 33, 59)
+        for cx, cy in ((17, 17), (47, 17), (17, 47), (47, 47)):
+            for lx, ly, a0, a1 in ((5.5, 0, 270, 360), (5.5, 0, 0, 90), (-5.5, 0, 90, 270), (0, 5.5, 0, 180), (0, -5.5, 180, 360)):
+                f.arc(cx + lx, cy + ly, 5.4, a0, a1, width=3.2)
+            f.pegs += [(cx - 1, cy - 12), (cx + 12, cy)]
+        f.pegs += [(31, 2), (31, 31), (2, 31), (31, 61)]
+    elif pattern == 1:
+        f.rect(12, 4, 15, 47)
+        f.rect(48, 4, 51, 47)
+        f.rect(16, 12, 47, 15)
+        f.rect(4, 48, 63, 51)
+        f.rect(30, 52, 33, 59)
+        f.line(16, 59.5, 30, 52.5, width=3.4)
+        f.line(48, 59.5, 34, 52.5, width=3.4)
+        f.pegs += [(13, 2), (49, 2), (13, 49), (49, 49), (31, 61), (2, 49)]
+    else:
+        f.rect(4, 30, 63, 33)
+        xs = [4, 14, 18, 30, 34, 46, 50, 64]
+        for x in (14, 30, 46):
+            f.rect(x, 4, x + 3, 59)
+        for i in range(4):
+            a, b = xs[2 * i], xs[2 * i + 1]
+            if i % 2 == 0:
+                f.line(a, 29.5, b, 4.5, width=3.6)
+                f.line(a, 34.5, b, 59.5, width=3.6)
+            else:
+                f.line(a, 4.5, b, 29.5, width=3.6)
+                f.line(a, 59.5, b, 34.5, width=3.6)
+        f.pegs += [(15, 2), (31, 2), (47, 2), (15, 31), (31, 31), (47, 31), (15, 61), (47, 61)]
+    return f
+
+
+def order_frame(pattern):
+    """64 x 64: one bay of the black-and-white frame: tarred oak, near black, on white lime plaster."""
+    import draw_capital_houses as H
+    old = H.layout, H.OAK
+    H.layout, H.OAK = order_layout, ORD_BLACK
+    try:
+        return H.bay(pattern, 610 + pattern, ORD_PLASTER)
+    finally:
+        H.layout, H.OAK = old
+
+
+def order_plaster():
+    """16 x 16: white lime plaster, softly uneven."""
+    rng = random.Random(620)
+    img = blank(16, 16, ORD_PLASTER[5])
+    noise = smooth_noise(rng, 16, 16, 5)
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, tone(ORD_PLASTER, 5.2 + (noise(x, y) - 0.5) * 1.6 + (rng.random() - 0.5) * 0.8))
+    return img
+
+
+def order_floor(kind):
+    """16 x 16, the hall's floor: 0 a pale buff flag, two to a block; 1 a dark ironstone border flag; 2 honey oak boards."""
+    if kind == 2:
+        return order_oak(library_planks, ORD_OAK)()
+    rng = random.Random(621 + kind)
+    noise = smooth_noise(rng, 16, 16, 4)
+    pal = (ORD_BUFF[1:], ORD_IRON[:7])[kind]
+    img = blank(16, 16, pal[0])
+    for y in range(16):
+        for x in range(16):
+            if x == 15 or y == 15 or kind == 0 and y == 7:
+                continue
+            put(img, x, y, tone(pal, 3.4 + (noise(x, y) - 0.5) * 1.4 + (rng.random() - 0.5) * 0.5 + (0.5 if y % 8 == 0 else 0)))
+    return img
+
+
+
 TEXTURES = {
+    "order_stone": order_stone(library_ashlar), "order_dressed": order_stone(library_dressed, ORD_BUFF, ORD_BUFF_MORTAR),
+    **{f"order_frame_{k}": (lambda k: lambda: order_frame(k))(k) for k in range(3)}, "order_beam": order_oak(library_beam, ORD_BLACK[1:]),
+    "order_beam_end": order_oak(lambda: library_beam(True), ORD_BLACK[1:]), "order_plaster": order_plaster,
+    **{f"order_floor_{k}": (lambda k: lambda: order_floor(k))(k) for k in range(3)}, "order_planks": order_oak(library_planks, ORD_OAK),
     "rampart_ashlar": ashlar, "rampart_ashlar_weathered": lambda: ashlar(1), "rampart_ashlar_mossy": lambda: ashlar(2), "capital_pennant": pennant, "capital_pennant_cloth": pennant_cloth, "capital_banner_cloth": lambda: banner_cloth(3, 10, 2), "capital_banner_cloth_large": lambda: banner_cloth(5, 14, 3), "capital_banner_rod": banner_rod, "window_glow": window_glow,"rampart_flagstones": flagstones, "rampart_dressed": dressed,
     "rampart_coping": coping_side, "rampart_coping_top": coping_top,
     **{f"merlon_{part}{end}": (lambda l, r, t: lambda: merlon_face(l, r, t))("l" in end, "r" in end, part == "top")

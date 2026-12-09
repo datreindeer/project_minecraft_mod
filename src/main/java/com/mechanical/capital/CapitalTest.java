@@ -1091,6 +1091,125 @@ public final class CapitalTest {
             for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
                 check(h, !CapitalBank.plot(q[0], q[1]) && !CapitalBank.skirt(q[0], q[1]), "no house on the Bank's ground or against it: " + house.x0() + " " + house.z0());
 
+        // the Order Hall: pieces inside their boxes, on its own ground; every booth and room reached on foot from the forecourt; every piece of furniture as set
+        // and held, every castle_order_* used; light 7 or more on every floor of the house; its people at their posts, each once
+        java.util.Map<BlockPos, BlockState> ord = new java.util.HashMap<>();
+        java.util.List<String> oparts = new java.util.ArrayList<>(), olost = new java.util.ArrayList<>();
+        CapitalSink ordSink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) olost.add(oparts.getLast() + " " + x + " " + y + " " + z);
+                ord.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalOrders.parts()) {
+            oparts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(ordSink, BlockPos.ZERO, 0), 64));
+        }
+        int og = 64 + CapitalOrders.LEVEL;
+        java.util.List<CapitalOrdersShape.Spot> ospots = CapitalOrders.spots();
+        com.mechanical.Mechanical.LOGGER.info("The Order Hall: {} parts, {} blocks, {} pieces of furniture, {} people", oparts.size(), ord.size(), ospots.size(), CapitalOrders.POSTS.size());
+        check(h, oparts.subList(0, oparts.size() - 1).equals(CapitalOrders.pieces().stream().map(CapitalOrdersShape.Piece::name).toList()) && oparts.contains("order booths")
+                && oparts.contains("order hall") && oparts.getLast().equals("order people"), "the Order Hall's parts: " + oparts);
+        check(h, olost.isEmpty(), "the Order Hall's parts should build inside their boxes: " + olost.size() + ", first " + (olost.isEmpty() ? "" : olost.getFirst()));
+        java.util.List<String> ooff = ord.keySet().stream().filter(q -> !CapitalOrders.plot(q.getX(), q.getZ())).map(BlockPos::toShortString).sorted().toList();
+        check(h, ord.size() > 6_000 && ooff.isEmpty(), "the Order Hall should be built on its own ground only: " + ord.size() + ", off " + ooff.size() + " " + ooff.subList(0, Math.min(12, ooff.size())));
+        java.util.function.Predicate<BlockPos> oopen = q -> {
+            BlockState at = ord.get(q);
+            return at == null ? q.getY() > og : at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> ostand = q -> !oopen.test(q.below()) && oopen.test(q) && oopen.test(q.above());
+        java.util.Set<BlockPos> otrod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> owalk = new java.util.ArrayDeque<>();
+        BlockPos ofore = new BlockPos(CapitalOrdersShape.XC, og + 1, 170);
+        otrod.add(ofore);
+        owalk.add(ofore);
+        while (!owalk.isEmpty()) {
+            BlockPos q = owalk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalOrders.plot(n.getX(), n.getZ()) && ostand.test(n) && otrod.add(n)) owalk.add(n);
+                }
+        }
+        int ofl = og + CapitalOrdersShape.FL + 1, ogf = og + CapitalOrdersShape.GF + 1;
+        java.util.List<BlockPos> owant = new java.util.ArrayList<>(java.util.List.of( // the office, the store, the couriers' room, the gallery, the yard
+                new BlockPos(-125, ofl, 200), new BlockPos(-117, ofl, 201), new BlockPos(-109, ofl, 201), new BlockPos(-118, ogf, 200), new BlockPos(-100, og + 1, 192)));
+        for (CapitalOrders.Post post : CapitalOrders.POSTS)
+            if (post.kind() == TownRole.ORDERCLERK) owant.add(new BlockPos(post.x(), og + post.y(), post.z())); // every booth, at its clerk's cell
+        java.util.List<String> ocut = owant.stream().filter(q -> !otrod.contains(q)).map(BlockPos::toShortString).toList();
+        check(h, ocut.isEmpty(), "every booth and room of the Order Hall should be reached on foot from the forecourt: cut off " + ocut);
+        java.util.List<BlockPos> ofloors = new java.util.ArrayList<>();
+        for (int x = CapitalOrdersShape.X0 + 1; x < CapitalOrdersShape.X1; x++)
+            for (int z = CapitalOrdersShape.Z0 + 1; z < CapitalOrdersShape.Z1; z++)
+                for (int y = ofl; y <= og + CapitalOrdersShape.PLATE; y++) {
+                    BlockPos q = new BlockPos(x, y, z);
+                    if (ostand.test(q) && !(ord.get(q.below()) != null && ord.get(q.below()).getBlock() instanceof CapitalFurniture.Piece)) ofloors.add(q);
+                }
+        java.util.List<String> obad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> oused = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> othere = q -> ord.get(q) == null ? q.getY() <= og : !ord.get(q).isAir();
+        for (CapitalOrdersShape.Spot sp : ospots) {
+            BlockPos q = new BlockPos(sp.x(), og + sp.y(), sp.z());
+            BlockState want = CapitalFurniture.of(sp.what(), qface[sp.facing()], sp.part());
+            oused.add(want.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalOrdersShape.STANDS -> othere.test(q.below());
+                case CapitalOrdersShape.LEANS -> othere.test(q.relative(qface[sp.facing()].getOpposite()));
+                case CapitalOrdersShape.HUNG -> othere.test(q.above());
+                default -> true;
+            };
+            if (!CapitalOrders.plot(sp.x(), sp.z()) || ord.get(q) != want || !held) obad.add(sp.what() + " " + q.toShortString() + " " + ord.get(q) + (held ? "" : " not held"));
+        }
+        check(h, ospots.size() > 400 && obad.isEmpty(), "the Order Hall's furniture should stand as set, each piece held: " + ospots.size() + ", wrong " + obad.size() + " " + obad.subList(0, Math.min(8, obad.size())));
+        java.util.List<String> ounused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_order_") && !oused.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, ounused.isEmpty() && oused.size() == CapitalOrdersShape.F_SET.length, "every piece of the Order Hall's furniture should be set somewhere: " + oused.size() + " kinds, unused " + ounused);
+        check(h, ord.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the Order Hall's real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> olight = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> oglow = new java.util.ArrayDeque<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : ord.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                olight.put(e.getKey(), e.getValue().getLightEmission());
+                oglow.add(e.getKey());
+            }
+        java.util.function.Predicate<BlockPos> oshut = q -> {
+            BlockState at = ord.get(q);
+            return at == null ? q.getY() <= og : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!oglow.isEmpty()) {
+            BlockPos q = oglow.poll();
+            int v = olight.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (oshut.test(n) || olight.getOrDefault(n, 0) >= v) continue;
+                olight.put(n, v);
+                oglow.add(n);
+            }
+        }
+        java.util.List<String> odark = ofloors.stream().filter(q -> olight.getOrDefault(q, 0) < 7).map(q -> q.toShortString() + " " + olight.getOrDefault(q, 0)).toList();
+        check(h, ofloors.size() > 400 && odark.isEmpty() && ofloors.stream().anyMatch(q -> q.getY() == ogf), "no dark floor in the Order Hall, the gallery's included (light 7 or more): " + ofloors.size() + " cells, dark " + odark.size() + " " + odark.subList(0, Math.min(8, odark.size())));
+        java.util.Set<BlockPos> oposts = new java.util.HashSet<>();
+        java.util.List<String> opbad = new java.util.ArrayList<>();
+        for (CapitalOrders.Post post : CapitalOrders.POSTS) {
+            BlockPos q = new BlockPos(post.x(), og + post.y(), post.z());
+            if (!oposts.add(q) || !otrod.contains(q) || olight.getOrDefault(q, 0) < 4) opbad.add(post.who() + " " + q.toShortString() + " light " + olight.getOrDefault(q, 0) + (otrod.contains(q) ? "" : " not reached"));
+        }
+        check(h, opbad.isEmpty() && CapitalOrders.POSTS.size() >= 18, "the Order Hall's people should each have a free, lit post: " + CapitalOrders.POSTS.size() + " " + opbad);
+        java.util.List<String> oways = new java.util.ArrayList<>();
+        for (int x = CapitalOrdersGrounds.GX0; x <= CapitalOrdersGrounds.GX1; x++)
+            for (int z = CapitalOrdersGrounds.GZ0; z <= CapitalOrdersGrounds.GZ1; z++)
+                if (CapitalOrders.plot(x, z) && (CapitalPlan.PLAN.level(x, z) != CapitalOrders.LEVEL || CapitalWays.WAYS.at(x, z) != null)) oways.add(x + " " + z + " " + CapitalPlan.PLAN.level(x, z) + (CapitalWays.WAYS.at(x, z) != null ? "w" : ""));
+        check(h, oways.isEmpty(), "the Order Hall's ground should be level and cross no ramp or stair: " + oways.size() + " " + oways.subList(0, Math.min(12, oways.size())));
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalOrders.plot(q[0], q[1]) && !CapitalOrders.skirt(q[0], q[1]), "no house on the Order Hall's ground or against it: " + house.x0() + " " + house.z0());
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

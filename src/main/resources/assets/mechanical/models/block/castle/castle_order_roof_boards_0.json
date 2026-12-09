@@ -1,0 +1,88 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "oak": "mechanical:block/castle/oak",
+  "particle": "mechanical:block/castle/oak"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    7.25,
+    -3.313708498984761
+   ],
+   "to": [
+    16.0,
+    8.75,
+    19.31370849898476
+   ],
+   "faces": {
+    "down": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      7.25,
+      16,
+      8.75
+     ]
+    },
+    "south": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      7.25,
+      16,
+      8.75
+     ]
+    },
+    "west": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      7.25,
+      16,
+      8.75
+     ]
+    },
+    "east": {
+     "texture": "#oak",
+     "uv": [
+      0,
+      7.25,
+      16,
+      8.75
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "axis": "x",
+    "angle": -45
+   }
+  }
+ ]
+}
