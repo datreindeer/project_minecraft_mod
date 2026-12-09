@@ -12,7 +12,7 @@
   ],
   "display": {
     "icon": {
-      "id": "mechanical:whole_salmon"
+      "id": "mechanical:bone_hook_fishing_rod"
     },
     "title": {
       "translate": "advancements.mechanical.wilderness.fisher_quest.title"

@@ -2177,6 +2177,12 @@ TABS["wilderness"][1].extend([
     ("rift_throne", "rift_keep", "mechanical:eye_core", C, "Before the Throne",
      "Climb through the Black Keep to the Throne of the Eye, with nothing between you and what watches", by_code()),
 ])
+# fisher family (people/FisherQuests.java, docs/fisherman-plan.md)
+TABS["wilderness"][1].extend([
+    ("fisher_family", "waystone", "minecraft:oak_log", T, "Fisher Folk", "Meet the family who live by the lake.", by_code()),
+    ("fisher_quest", "fisher_family", "bone_hook_fishing_rod", T, "A Fish for a Few Coins", "Bring the fisherman the fish he asked for.", by_code()),
+    ("fisher_friend", "fisher_family", "whole_salmon", T, "Torsten's Friend", "Finish all ten of the fisherman's errands.", by_code()),
+])
 # nature that changes with time (docs/terrain-plan.md phases 5-7, worldgen/NatureClock and friends)
 TABS["wilderness"][1].extend([
     ("windthrow", "log_bridge", "minecraft:oak_log", T, "Windthrow",

@@ -12,7 +12,7 @@
   ],
   "display": {
     "icon": {
-      "id": "mechanical:bone_hook_fishing_rod"
+      "id": "mechanical:whole_salmon"
     },
     "title": {
       "translate": "advancements.mechanical.wilderness.fisher_friend.title"
@@ -20,7 +20,7 @@
     "description": {
       "translate": "advancements.mechanical.wilderness.fisher_friend.description"
     },
-    "frame": "goal",
+    "frame": "task",
     "show_toast": true,
     "announce_to_chat": false,
     "hidden": false
