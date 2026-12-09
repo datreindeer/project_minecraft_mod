@@ -162,6 +162,7 @@
     "mechanical:bank_dressed_slab",
     "mechanical:bank_lead_slab",
     "mechanical:order_dressed_slab",
-    "mechanical:order_planks_slab"
+    "mechanical:order_planks_slab",
+    "mechanical:arena_dressed_slab"
   ]
 }

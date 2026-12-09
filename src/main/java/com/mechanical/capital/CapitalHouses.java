@@ -552,7 +552,7 @@ final class CapitalHouses {
      */
     private static boolean buildable(int x, int z, boolean reserved) {
         int kind = PLAN.kind(x, z);
-        if (reserved || CapitalMeleeGuild.plot(x, z) || CapitalCathedral.plot(x, z) || CapitalTemple.plot(x, z) || CapitalLibrary.plot(x, z) || CapitalMarket.plot(x, z) || CapitalCrafts.plot(x, z) || CapitalBank.plot(x, z) || CapitalOrders.plot(x, z) || kind != GROUND && kind != BUILDING || PLAN.level(x, z) < 0 || UNBUILT.contains(PLAN.districtName(x, z))) return false;
+        if (reserved || CapitalMeleeGuild.plot(x, z) || CapitalCathedral.plot(x, z) || CapitalTemple.plot(x, z) || CapitalLibrary.plot(x, z) || CapitalMarket.plot(x, z) || CapitalCrafts.plot(x, z) || CapitalBank.plot(x, z) || CapitalOrders.plot(x, z) || CapitalArena.plot(x, z) || kind != GROUND && kind != BUILDING || PLAN.level(x, z) < 0 || UNBUILT.contains(PLAN.districtName(x, z))) return false;
         int pd = PLAN.plotDistrict(x, z);
         if (pd >= 0 && UNBUILT.contains(PLAN.districts.get(pd))) return false;
         if (PLAN.radiusAt(Math.atan2(z, x)) - Math.hypot(x, z) < WALL_KEEP) return false;
@@ -563,7 +563,7 @@ final class CapitalHouses {
 
     private boolean free(int x, int z) {
         int k = at(x, z);
-        return k >= 0 && built[k] && occ[k] == 0 && !CapitalMeleeGuild.skirt(x, z) && !CapitalCathedral.skirt(x, z) && !CapitalLibrary.skirt(x, z) && !CapitalMarket.skirt(x, z) && !CapitalCrafts.skirt(x, z) && !CapitalBank.skirt(x, z) && !CapitalOrders.skirt(x, z); // no house against the Melee Guild's walls or the graveyard's: the lane round them stays open
+        return k >= 0 && built[k] && occ[k] == 0 && !CapitalMeleeGuild.skirt(x, z) && !CapitalCathedral.skirt(x, z) && !CapitalLibrary.skirt(x, z) && !CapitalMarket.skirt(x, z) && !CapitalCrafts.skirt(x, z) && !CapitalBank.skirt(x, z) && !CapitalOrders.skirt(x, z) && !CapitalArena.skirt(x, z); // no house against the Melee Guild's walls or the graveyard's: the lane round them stays open
     }
 
     private boolean house(int x, int z) {

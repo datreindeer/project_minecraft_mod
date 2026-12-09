@@ -1,0 +1,216 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "arena_oak": "mechanical:block/castle/arena_oak",
+  "arena_tally_0": "mechanical:block/castle/arena_tally_0",
+  "particle": "mechanical:block/castle/arena_oak"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    3.0,
+    7.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    8.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_tally_0",
+     "uv": [
+      0,
+      7,
+      16,
+      8.5
+     ]
+    },
+    "up": {
+     "texture": "#arena_tally_0",
+     "uv": [
+      0,
+      7,
+      16,
+      8.5
+     ]
+    },
+    "north": {
+     "texture": "#arena_tally_0",
+     "uv": [
+      0,
+      0,
+      16,
+      13
+     ]
+    },
+    "south": {
+     "texture": "#arena_tally_0",
+     "uv": [
+      0,
+      0,
+      16,
+      13
+     ]
+    },
+    "west": {
+     "texture": "#arena_tally_0",
+     "uv": [
+      7,
+      0,
+      8.5,
+      13
+     ]
+    },
+    "east": {
+     "texture": "#arena_tally_0",
+     "uv": [
+      7,
+      0,
+      8.5,
+      13
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    2.0,
+    6.5
+   ],
+   "to": [
+    16.0,
+    3.0,
+    9.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_oak",
+     "uv": [
+      0,
+      6.5,
+      16,
+      9.0
+     ]
+    },
+    "up": {
+     "texture": "#arena_oak",
+     "uv": [
+      0,
+      6.5,
+      16,
+      9.0
+     ]
+    },
+    "north": {
+     "texture": "#arena_oak",
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#arena_oak",
+     "uv": [
+      0,
+      13,
+      16,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#arena_oak",
+     "uv": [
+      6.5,
+      13,
+      9.0,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#arena_oak",
+     "uv": [
+      6.5,
+      13,
+      9.0,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.0,
+    0.0,
+    8.5
+   ],
+   "to": [
+    9.0,
+    16.0,
+    10.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_oak",
+     "uv": [
+      7.0,
+      8.5,
+      9.0,
+      10.5
+     ]
+    },
+    "up": {
+     "texture": "#arena_oak",
+     "uv": [
+      7.0,
+      8.5,
+      9.0,
+      10.5
+     ]
+    },
+    "north": {
+     "texture": "#arena_oak",
+     "uv": [
+      7.0,
+      0,
+      9.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#arena_oak",
+     "uv": [
+      7.0,
+      0,
+      9.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#arena_oak",
+     "uv": [
+      8.5,
+      0,
+      10.5,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#arena_oak",
+     "uv": [
+      8.5,
+      0,
+      10.5,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

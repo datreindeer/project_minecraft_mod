@@ -42,9 +42,7 @@ final class CapitalPlacesSpawns {
             // the Bank's people are set by its build at their posts (CapitalBank.POSTS)
             // the Order Hall's people are set by its build at their posts (CapitalOrders.POSTS)
             // the Library's people are set by its build at their furniture (CapitalLibrary.POSTS)
-            // arena (18 at -425, 245)
-            post(GLADIATOR, -427, 245, E), post(GLADIATOR, -423, 245, W), post(GLADIATOR, -425, 252, N), post(ANNOUNCER, -425, 236, S),
-            post(BETTAKER, -415, 240, E), post(BETTAKER, -415, 250, E),
+            // the Arena's people are set by its build at their posts (CapitalArena.POSTS)
             // prison (22 at -125, 484)
             post(WARDEN, -125, 478, S), walk(JAILER, -132, 484, N, -118, 484, N), post(PRISONER, -131, 489, N), post(PRISONER, -127, 489, N),
             post(PRISONER, -123, 489, N), post(PRISONER, -119, 489, N),

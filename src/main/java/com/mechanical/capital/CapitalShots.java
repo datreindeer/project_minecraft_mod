@@ -193,7 +193,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("bank") || only.contains("orders") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("bank") || only.contains("orders") || only.contains("arena") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -330,14 +330,14 @@ public final class CapitalShots {
                 }
                 return;
             }
-            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("bank") || only.contains("orders") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("bank") || only.contains("orders") || only.contains("arena") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
-            if (ticks == wait && (only.contains("castle") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("bank") || only.contains("orders"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
+            if (ticks == wait && (only.contains("castle") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("bank") || only.contains("orders") || only.contains("arena"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
                 mc.getSingleplayerServer().execute(() -> {
                     var lv = mc.getSingleplayerServer().overworld();
                     for (var e : lv.getEntities((net.minecraft.world.entity.Entity) null, new net.minecraft.world.phys.AABB(eye, eye).inflate(70, 60, 70),
-                            e -> e instanceof CapitalGuard || e instanceof CapitalCourt || e instanceof CapitalWorker || e instanceof CapitalTownsperson || e instanceof CapitalCleric || e instanceof CapitalMage
+                            e -> e instanceof CapitalGuard || e instanceof CapitalCourt || e instanceof CapitalWorker || e instanceof CapitalTownsperson || e instanceof CapitalCleric || e instanceof CapitalMage || e instanceof CapitalFighter
                                     || e instanceof com.mechanical.people.GuildMaster))
                         result.add("who " + v[0] + " " + e.getType().getDescriptionId() + " " + (e.getBlockX() - cx0) + " " + e.getBlockY() + " " + (e.getBlockZ() - cz0));
                 });
@@ -610,6 +610,30 @@ public final class CapitalShots {
                     {"night_temple_court", 397, G + 3.7, -316, 397, G + 7, -334}};
             for (Object[] v : w)
                 list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
+            return list;
+        }
+        if (only.contains("arena")) { // the Arena: from the air, its wall from the east and the west streets, the main gate, inside from the sand and from the top tier, the royal box, a fighters' gate, rooms under the stands, the forecourt, people at their posts, by night
+            int G = g.ground(-366, 244) - 1;
+            Object[][] w = {
+                    {"arena_air", -330, G + 70, 150, -425, G + 2, 245},
+                    {"arena_wall_east", -357, G + 4, 236, -385, G + 11, 244},
+                    {"arena_wall_west", -482, G + 3.6, 214, -452, G + 11, 234},
+                    {"arena_main_gate", -366, G + 2.6, 244.5, -380, G + 6, 244.5},
+                    {"arena_inside_sand", -432, G + 2.6, 258, -405, G + 9, 228},
+                    {"arena_inside_top", -425, G + 15.6, 286, -425, G + 4, 228},
+                    {"arena_royal_box", -438, G + 9, 245, -456, G + 9.5, 245},
+                    {"arena_royal_box_in", -454, G + 9.6, 248, -451, G + 8.6, 240},
+                    {"arena_fighters_gate", -425, G + 2.6, 234, -425, G + 3, 214},
+                    {"arena_room_waiting", -430, G + 2.6, 216, -436, G + 2, 211},
+                    {"arena_room_healer", -430, G + 2.6, 273, -435, G + 1.5, 278},
+                    {"arena_forecourt", -369, G + 3, 236, -372, G + 2, 228},
+                    {"arena_people_sparring", -419, G + 2.6, 249, -427, G + 2, 252},
+                    {"arena_people_herald", -426, G + 2.6, 231, -426, G + 7, 219},
+                    {"arena_people_armourer", -421, G + 2.6, 211, -418, G + 2, 215},
+                    {"night_arena_inside", -432, G + 12, 262, -420, G + 4, 230}};
+            for (Object[] v : w)
+                if (only.size() == 1 || only.contains((String) v[0]))
+                    list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
             return list;
         }
         if (only.contains("orders")) { // the Order Hall: from the air, its front, from the Great Square and the south street, the hall both ways, three booths, the board, the pickup counter, the office, the roof, people at their posts, by night

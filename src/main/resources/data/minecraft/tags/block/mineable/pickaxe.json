@@ -881,6 +881,14 @@
     "mechanical:order_dressed_stairs",
     "mechanical:order_arch",
     "mechanical:order_plaster",
-    "mechanical:order_floor"
+    "mechanical:order_floor",
+    "mechanical:arena_travertine",
+    "mechanical:arena_dressed",
+    "mechanical:arena_dressed_slab",
+    "mechanical:arena_dressed_stairs",
+    "mechanical:arena_paving",
+    "mechanical:arena_curve",
+    "mechanical:arena_curve_dressed",
+    "mechanical:arena_arch"
   ]
 }

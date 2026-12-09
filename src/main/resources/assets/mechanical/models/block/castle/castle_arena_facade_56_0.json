@@ -1,0 +1,136 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "arena_lime": "mechanical:block/capital/arena_dressed",
+  "arena_trav": "mechanical:block/capital/arena_travertine",
+  "particle": "mechanical:block/capital/arena_dressed"
+ },
+ "elements": [
+  {
+   "from": [
+    15.0,
+    0.0,
+    15.0
+   ],
+   "to": [
+    16.0,
+    11.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "texture": "#arena_lime",
+     "uv": [
+      15,
+      5,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#arena_lime",
+     "uv": [
+      15,
+      5,
+      16,
+      16
+     ],
+     "cullface": "east"
+    },
+    "down": {
+     "texture": "#arena_lime",
+     "uv": [
+      15,
+      15,
+      16,
+      16
+     ],
+     "cullface": "down"
+    },
+    "north": {
+     "texture": "#arena_lime",
+     "uv": [
+      15,
+      5,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#arena_lime",
+     "uv": [
+      15,
+      5,
+      16,
+      16
+     ],
+     "cullface": "south"
+    }
+   }
+  },
+  {
+   "from": [
+    15.0,
+    11.0,
+    15.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "west": {
+     "texture": "#arena_trav",
+     "uv": [
+      15,
+      0,
+      16,
+      5
+     ]
+    },
+    "east": {
+     "texture": "#arena_trav",
+     "uv": [
+      15,
+      0,
+      16,
+      5
+     ],
+     "cullface": "east"
+    },
+    "up": {
+     "texture": "#arena_trav",
+     "uv": [
+      15,
+      15,
+      16,
+      16
+     ],
+     "cullface": "up"
+    },
+    "north": {
+     "texture": "#arena_trav",
+     "uv": [
+      15,
+      0,
+      16,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#arena_trav",
+     "uv": [
+      15,
+      0,
+      16,
+      5
+     ],
+     "cullface": "south"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "gold": "mechanical:block/castle/gold",
+  "particle": "mechanical:block/castle/gold"
+ },
+ "elements": [
+  {
+   "from": [
+    6.75,
+    0.0,
+    6.75
+   ],
+   "to": [
+    9.25,
+    16.0,
+    9.25
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      6.75,
+      6.75,
+      9.25,
+      9.25
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      6.75,
+      6.75,
+      9.25,
+      9.25
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      6.75,
+      0,
+      9.25,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

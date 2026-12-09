@@ -1,0 +1,79 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "arena_iron": "mechanical:block/castle/arena_iron",
+  "particle": "mechanical:block/castle/arena_iron"
+ },
+ "elements": [
+  {
+   "from": [
+    7.6,
+    0.0,
+    7.6
+   ],
+   "to": [
+    8.4,
+    16.0,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      7.6,
+      8.4,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      7.6,
+      8.4,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      0,
+      8.4,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      0,
+      8.4,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      0,
+      8.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      0,
+      8.4,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

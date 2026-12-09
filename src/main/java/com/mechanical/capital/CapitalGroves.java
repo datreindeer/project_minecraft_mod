@@ -33,6 +33,7 @@ final class CapitalGroves {
         if (CapitalCrafts.plot(x - 6, z - 6) || CapitalCrafts.plot(x + 6, z - 6) || CapitalCrafts.plot(x - 6, z + 6) || CapitalCrafts.plot(x + 6, z + 6)) return false; // nor the Craft Streets'
         if (CapitalBank.plot(x - 6, z - 6) || CapitalBank.plot(x + 6, z - 6) || CapitalBank.plot(x - 6, z + 6) || CapitalBank.plot(x + 6, z + 6)) return false; // nor the Bank's
         if (CapitalOrders.plot(x - 6, z - 6) || CapitalOrders.plot(x + 6, z - 6) || CapitalOrders.plot(x - 6, z + 6) || CapitalOrders.plot(x + 6, z + 6)) return false; // nor the Order Hall's
+        if (CapitalArena.plot(x - 6, z - 6) || CapitalArena.plot(x + 6, z - 6) || CapitalArena.plot(x - 6, z + 6) || CapitalArena.plot(x + 6, z + 6)) return false; // nor the Arena's
         return x < CapitalArcheryGuild.X0 - 20 || x > CapitalArcheryGuild.X1 + 20 || z < -46 || z > CapitalArcheryGuild.Z1 + 10;
     }
 

@@ -2779,6 +2779,98 @@ def order_floor(kind):
 
 
 
+# ---------------------------------------------------------------- the Arena: weathered travertine, pale limestone, sand
+ARENA_TRAV = [(92, 84, 70), (114, 105, 89), (136, 126, 108), (156, 146, 127), (173, 163, 144), (188, 179, 160), (201, 193, 175), (213, 207, 191)]
+ARENA_TRAV_JOINT = (122, 113, 97)
+ARENA_LIME = [(128, 123, 112), (149, 144, 133), (167, 162, 151), (183, 179, 169), (197, 194, 185), (209, 207, 199), (220, 218, 211), (230, 229, 223)]
+ARENA_SAND = [(146, 118, 74), (164, 135, 87), (181, 151, 100), (196, 166, 114), (208, 180, 128), (219, 193, 142), (228, 205, 157)]
+ARENA_OAK = [(40, 28, 18), (54, 38, 24), (68, 48, 31), (83, 59, 38), (98, 70, 46), (114, 83, 55)]
+
+
+def arena_travertine():
+    """16 x 16, tiling every way: two courses of travertine blocks, the joints of one course far from the other's, each
+    stone a soft cloud of warm cream-grey, and the stone's own mark: little dark pores drawn out along the bedding."""
+    rng = random.Random(4801)
+    img = blank(16, 16, ARENA_TRAV_JOINT)
+    noise = smooth_noise(rng, 16, 16, 4)
+    for y0, cuts in ((0, (3, 12)), (8, (7, 16))):
+        for a, b in zip(cuts, cuts[1:] + (cuts[0] + 16,)):
+            base = rng.choice((3.6, 4.0, 4.4, 4.8))
+            for y in range(7):
+                for x in range(a, b - 1):
+                    t = base + (noise(x % 16, y0 + y) - 0.5) * 1.4 + (0.9 if y == 0 else -0.8 if y == 6 else 0) + (rng.random() - 0.5) * 0.5
+                    put(img, x, y0 + y, tone(ARENA_TRAV, t))
+            for _ in range(5):  # pores: one to three texels long, darker at their middle
+                px, py, n = rng.randrange(a, b - 1), y0 + rng.randrange(1, 6), rng.choice((1, 2, 2, 3))
+                for i in range(n):
+                    if (px + i) < b - 1:
+                        put(img, px + i, py, tone(ARENA_TRAV, 1.2 if 0 < i < n - 1 or n == 1 else 2.0))
+    return img
+
+
+def arena_dressed():
+    """16 x 16: the pale limestone of the bands, arches and barrier: one finely tooled block, a faint drafted margin."""
+    rng = random.Random(4802)
+    img = blank(16, 16, ARENA_LIME[3])
+    noise = smooth_noise(rng, 16, 16, 4)
+    for y in range(16):
+        for x in range(16):
+            if y == 15 or x == 15:
+                put(img, x, y, ARENA_LIME[2])
+                continue
+            t = 4.4 + (noise(x, y) - 0.5) * 1.2 + (rng.random() - 0.5) * 0.4 + (0.8 if y == 0 or x == 0 else 0) + (-0.6 if (x + y) % 4 == 0 and 1 < x < 14 and 1 < y < 14 else 0)
+            put(img, x, y, tone(ARENA_LIME, t))
+    return img
+
+
+def arena_sand(kind):
+    """16 x 16, calm: 0 raked sand, the faintest furrows; 1 trampled, a shade darker and scuffed; 2 fresh, paler."""
+    rng = random.Random(4803 + kind)
+    noise = smooth_noise(rng, 16, 16, 4)
+    base = (3.4, 2.4, 4.3)[kind]
+    img = blank(16, 16, ARENA_SAND[3])
+    for y in range(16):
+        for x in range(16):
+            r = rng.random()
+            t = base + (noise(x, y) - 0.5) * (1.6 if kind == 1 else 1.0) + (0.7 if r > 0.9 else -0.7 if r < 0.08 else 0)
+            if kind == 0 and y % 4 == 3:
+                t -= 0.45
+            put(img, x, y, tone(ARENA_SAND, t))
+    return img
+
+
+def arena_paving(kind):
+    """16 x 16, calm: 0 a travertine flag, one to a block; 1 four dark setts; 2 a band of pale limestone."""
+    rng = random.Random(4806 + kind)
+    noise = smooth_noise(rng, 16, 16, 4)
+    pal = (ARENA_TRAV, [(60, 56, 52), (74, 69, 64), (88, 83, 77), (102, 96, 89), (116, 110, 102), (130, 124, 115)], ARENA_LIME)[kind]
+    img = blank(16, 16, pal[1])
+    n = 8 if kind == 1 else 16
+    for y in range(16):
+        for x in range(16):
+            if x % n == n - 1 or y % n == n - 1:
+                continue
+            stone = (x // n * 3 + y // n * 5) % 4 * 0.3 if kind == 1 else 0
+            put(img, x, y, tone(pal, (3.0 if kind != 1 else 2.2) + stone + (noise(x, y) - 0.5) * 1.4 + (0.6 if y % n == 0 or x % n == 0 else 0)))
+    return img
+
+
+def arena_oak():
+    """16 x 16: the benches' dark oak: boards along x, long grain, a dark gap between."""
+    rng = random.Random(4809)
+    img = blank(16, 16, ARENA_OAK[2])
+    for y in range(16):
+        k = y // 4
+        shift = (k * 5) % 16
+        for x in range(16):
+            if y % 4 == 3:
+                put(img, x, y, ARENA_OAK[0])
+                continue
+            g = math.sin((x + shift) * 0.8 + (y % 4) * 1.9) + math.sin(x * 0.31 + k * 1.7)
+            put(img, x, y, tone(ARENA_OAK, 3.0 + (0.9 if g > 1.1 else -0.9 if g < -1.2 else 0) + (rng.random() - 0.5) * 0.6))
+    return img
+
+
 TEXTURES = {
     "order_stone": order_stone(library_ashlar), "order_dressed": order_stone(library_dressed, ORD_BUFF, ORD_BUFF_MORTAR),
     **{f"order_frame_{k}": (lambda k: lambda: order_frame(k))(k) for k in range(3)}, "order_beam": order_oak(library_beam, ORD_BLACK[1:]),
@@ -2835,6 +2927,8 @@ TEXTURES = {
     "bank_rustic": bank_rustic, "bank_stone": bank_stone, "bank_dressed": bank_dressed, "bank_cornice": lambda: bank_dressed(1), "bank_column": lambda: bank_dressed(2),
     "bank_lead": bank_lead, **{f"bank_marble_{k}": (lambda k: lambda: bank_marble(k))(k) for k in range(3)}, "bank_coffer": bank_coffer, "bank_parquet": bank_parquet,
     "bank_panel": bank_panel, "bank_grille": bank_grille, **{f"bank_paving_{k}": (lambda k: lambda: bank_paving(k))(k) for k in range(3)},
+    "arena_travertine": arena_travertine, "arena_dressed": arena_dressed, **{f"arena_sand_{k}": (lambda k: lambda: arena_sand(k))(k) for k in range(3)},
+    **{f"arena_paving_{k}": (lambda k: lambda: arena_paving(k))(k) for k in range(3)}, "arena_oak": arena_oak,
     "library_balustrade": library_balustrade, **{f"library_shelf_{k}_{v}": (lambda k, v: lambda: library_shelf(k, v))(k, v) for k in range(4) for v in range(3)}, "library_brass": library_brass,
 }
 

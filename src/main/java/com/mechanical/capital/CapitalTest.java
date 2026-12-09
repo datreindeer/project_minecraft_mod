@@ -1210,6 +1210,141 @@ public final class CapitalTest {
             for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
                 check(h, !CapitalOrders.plot(q[0], q[1]) && !CapitalOrders.skirt(q[0], q[1]), "no house on the Order Hall's ground or against it: " + house.x0() + " " + house.z0());
 
+        // the Arena: its parts in order, each inside its box, on its own ground only; walked from the forecourt to the sand, every tier, the royal box, every room and the upper ring;
+        // its furniture as set and held, every castle_arena_* used; light 7 or more on every roofed floor; its people at their posts, each once
+        java.util.Map<BlockPos, BlockState> arn = new java.util.HashMap<>();
+        java.util.List<String> aparts = new java.util.ArrayList<>(), alost = new java.util.ArrayList<>();
+        CapitalSink arSink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) alost.add(aparts.getLast() + " " + x + " " + y + " " + z);
+                arn.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalArena.parts()) {
+            aparts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(arSink, BlockPos.ZERO, 0), 64));
+        }
+        int ag = 64 + CapitalArena.LEVEL;
+        java.util.List<CapitalArenaShape.Spot> aspots = CapitalArena.spots();
+        com.mechanical.Mechanical.LOGGER.info("The Arena: {} parts, {} blocks, {} pieces of furniture, {} people", aparts.size(), arn.size(), aspots.size(), CapitalArena.POSTS.size());
+        check(h, aparts.subList(0, aparts.size() - 1).equals(CapitalArena.pieces().stream().map(CapitalArenaShape.Piece::name).toList()) && aparts.contains("arena stands")
+                && aparts.contains("arena royal box") && aparts.getLast().equals("arena people"), "the Arena's parts: " + aparts);
+        check(h, alost.isEmpty(), "the Arena's parts should build inside their boxes: " + alost.size() + ", first " + (alost.isEmpty() ? "" : alost.getFirst()));
+        java.util.List<String> aoff = arn.keySet().stream().filter(q -> !CapitalArena.plot(q.getX(), q.getZ())).map(BlockPos::toShortString).sorted().toList();
+        check(h, arn.size() > 60_000 && aoff.isEmpty(), "the Arena should be built on its own ground only: " + arn.size() + ", off " + aoff.size() + " " + aoff.subList(0, Math.min(12, aoff.size())));
+        java.util.function.Predicate<BlockPos> aopen = q -> {
+            BlockState at = arn.get(q);
+            return at == null ? q.getY() > ag : at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> astand = q -> !aopen.test(q.below()) && aopen.test(q) && aopen.test(q.above());
+        java.util.Set<BlockPos> atrod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> awalk = new java.util.ArrayDeque<>();
+        BlockPos afore = new BlockPos(-365, ag + 1, 244);
+        atrod.add(afore);
+        awalk.add(afore);
+        while (!awalk.isEmpty()) {
+            BlockPos q = awalk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalArena.plot(n.getX(), n.getZ()) && astand.test(n) && (dy != 1 || aopen.test(q.above(2))) && (dy != -1 || aopen.test(n.above(2))) && atrod.add(n)) awalk.add(n);
+                }
+        }
+        int[][] awant = {{-425, 1, 245}, {-392, 1, 244}, {-454, 8, 244}, {-459, 8, 244}, {-433, 1, 213}, {-418, 1, 213}, {-431, 1, 274}, {-418, 1, 275}, {-425, 1, 210}, {-425, 1, 280}, // sand, royal box, back hall, rooms, passages
+                {-466, 8, 245}, {-385, 8, 245}, {-425, 8, 205}, {-474, 1, 245}, {-425, 1, 190}, {-425, 1, 298}}; // the upper ring, the court, the yards
+        java.util.List<String> acut = new java.util.ArrayList<>();
+        for (int[] w : awant)
+            if (!atrod.contains(new BlockPos(w[0], ag + w[1], w[2]))) acut.add(w[0] + " " + w[1] + " " + w[2]);
+        for (int k = 1; k <= 8; k++) { // every tier, somewhere
+            final int kk = k;
+            if (atrod.stream().noneMatch(q -> CapitalArenaShape.tier(CapitalArenaShape.rc(q.getX(), q.getZ())) == kk && CapitalArenaShape.rc(q.getX(), q.getZ()) < CapitalArenaShape.WALL_IN && q.getY() >= ag + 5 + kk && q.getY() <= ag + 7 + kk))
+                acut.add("tier " + k);
+        }
+        check(h, acut.isEmpty(), "the sand, every tier, the royal box and every room of the Arena should be reached on foot from the forecourt: cut off " + acut);
+        java.util.List<String> abad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> aused = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> athere = q -> arn.get(q) == null ? q.getY() <= ag : !arn.get(q).isAir();
+        for (CapitalArenaShape.Spot sp : aspots) {
+            BlockPos q = new BlockPos(sp.x(), ag + sp.y(), sp.z());
+            BlockState want = CapitalFurniture.of(sp.what(), qface[sp.facing()], sp.part());
+            aused.add(want.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalArenaShape.STANDS -> athere.test(q.below());
+                case CapitalArenaShape.LEANS -> athere.test(q.relative(qface[sp.facing()].getOpposite()));
+                case CapitalArenaShape.HUNG -> athere.test(q.above());
+                default -> true;
+            };
+            if (!CapitalArena.plot(sp.x(), sp.z()) || arn.get(q) != want || !held) abad.add(sp.what() + " " + q.toShortString() + " " + arn.get(q) + (held ? "" : " not held"));
+        }
+        check(h, aspots.size() > 2_000 && abad.isEmpty(), "the Arena's furniture should stand as set, each piece held: " + aspots.size() + ", wrong " + abad.size() + " " + abad.subList(0, Math.min(8, abad.size())));
+        java.util.List<String> aunused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_arena_") && !aused.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, aunused.isEmpty() && aused.size() == CapitalArenaShape.F_SET.length, "every piece of the Arena's furniture should be set somewhere: " + aused.size() + " kinds, unused " + aunused);
+        check(h, arn.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the Arena's real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> alight = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> aglow = new java.util.ArrayDeque<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : arn.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                alight.put(e.getKey(), e.getValue().getLightEmission());
+                aglow.add(e.getKey());
+            }
+        java.util.function.Predicate<BlockPos> ashut = q -> {
+            BlockState at = arn.get(q);
+            return at == null ? q.getY() <= ag : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!aglow.isEmpty()) {
+            BlockPos q = aglow.poll();
+            int v = alight.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (ashut.test(n) || alight.getOrDefault(n, 0) >= v) continue;
+                alight.put(n, v);
+                aglow.add(n);
+            }
+        }
+        java.util.function.Predicate<BlockPos> aroofed = q -> { // a whole block somewhere over it (not furniture, curve stone or arch stone)
+            for (int y = q.getY() + 2; y <= q.getY() + 20; y++) {
+                BlockState at = arn.get(new BlockPos(q.getX(), y, q.getZ()));
+                if (at != null && (at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock)) return true;
+            }
+            return false;
+        };
+        java.util.List<String> adark = new java.util.ArrayList<>();
+        int afloors = 0;
+        for (int x = CapitalArenaGrounds.GX0; x <= CapitalArenaGrounds.GX1; x++)
+            for (int z = CapitalArenaGrounds.GZ0; z <= CapitalArenaGrounds.GZ1; z++) {
+                double r = CapitalArenaShape.rc(x, z);
+                if (!CapitalArena.plot(x, z) || r >= CapitalArenaShape.WALL_IN && r < CapitalArenaShape.WALL_OUT + 1.5 && !(x >= CapitalArenaShape.GX0 && z >= CapitalArenaShape.GZ0 && z <= CapitalArenaShape.GZ1)) continue; // not the wall's own openings and ledges
+                for (int y = ag + 1; y <= ag + 22; y++) {
+                    BlockPos q = new BlockPos(x, y, z);
+                    if (!astand.test(q) || !aroofed.test(q) || arn.get(q.below()) != null && arn.get(q.below()).getBlock() instanceof CapitalFurniture.Piece) continue;
+                    afloors++;
+                    if (alight.getOrDefault(q, 0) < 7) adark.add(q.toShortString() + " " + alight.getOrDefault(q, 0));
+                }
+            }
+        check(h, afloors > 1_000 && adark.isEmpty(), "no dark roofed floor in the Arena (light 7 or more): " + afloors + " cells, dark " + adark.size() + " " + adark.subList(0, Math.min(8, adark.size())));
+        java.util.Set<BlockPos> aposts = new java.util.HashSet<>();
+        java.util.List<String> apbad = new java.util.ArrayList<>();
+        for (CapitalArena.Post post : CapitalArena.POSTS) {
+            BlockPos q = new BlockPos(post.x(), ag + post.y(), post.z());
+            if (!aposts.add(q) || !atrod.contains(q) || aroofed.test(q) && alight.getOrDefault(q, 0) < 4) apbad.add(post.who() + " " + q.toShortString() + " light " + alight.getOrDefault(q, 0) + (atrod.contains(q) ? "" : " not reached"));
+        }
+        check(h, apbad.isEmpty() && CapitalArena.POSTS.size() >= 30, "the Arena's people should each have a free post, lit if under a roof: " + CapitalArena.POSTS.size() + " " + apbad);
+        java.util.List<String> aways = new java.util.ArrayList<>();
+        for (int x = CapitalArenaGrounds.GX0; x <= CapitalArenaGrounds.GX1; x++)
+            for (int z = CapitalArenaGrounds.GZ0; z <= CapitalArenaGrounds.GZ1; z++)
+                if (CapitalArena.plot(x, z) && (CapitalPlan.PLAN.level(x, z) != CapitalArena.LEVEL || CapitalWays.WAYS.at(x, z) != null)) aways.add(x + " " + z + " " + CapitalPlan.PLAN.level(x, z) + (CapitalWays.WAYS.at(x, z) != null ? "w" : ""));
+        check(h, aways.isEmpty(), "the Arena's ground should be level and cross no ramp or stair: " + aways.size() + " " + aways.subList(0, Math.min(12, aways.size())));
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalArena.plot(q[0], q[1]) && !CapitalArena.skirt(q[0], q[1]), "no house on the Arena's ground or against it: " + house.x0() + " " + house.z0());
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

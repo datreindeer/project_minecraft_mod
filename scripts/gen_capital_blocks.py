@@ -138,6 +138,9 @@ NAMES = {
     "bank_rake": "Bank Pediment Coping", "bank_lead": "Roofing Lead", "bank_lead_slab": "Roofing Lead Slab", "bank_lead_slope": "Roofing Lead Slope",
     "order_stone": "Ironstone Ashlar", "order_dressed": "Buff Sandstone", "order_dressed_slab": "Buff Sandstone Slab", "order_dressed_stairs": "Buff Sandstone Stairs",
     "order_arch": "Order Hall Arch Stone", "order_frame": "Black-and-White Timber Frame", "order_beam": "Tarred Oak Beam", "order_plaster": "White Lime Plaster", "order_barge": "Tarred Bargeboard",
+    "arena_travertine": "Arena Travertine", "arena_dressed": "Arena Limestone", "arena_dressed_slab": "Arena Limestone Slab", "arena_dressed_stairs": "Arena Limestone Stairs",
+    "arena_sand": "Arena Sand", "arena_paving": "Arena Paving", "arena_curve": "Arena Curve Stone", "arena_curve_dressed": "Arena Curve Limestone", "arena_bench": "Arena Bench",
+    "arena_arch": "Arena Arch Stone",
     "order_floor": "Order Hall Floor", "order_planks": "Order Hall Boards", "order_planks_slab": "Order Hall Board Slab",
     "bank_marble": "Bank Marble", "bank_ceiling": "Bank Coffered Ceiling", "bank_panel": "Walnut Panelling", "bank_grille": "Bronze Window Grille", "bank_paving": "Bank Paving",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
@@ -147,7 +150,7 @@ TEMPLE_WOOD = ("temple_bark", "temple_bark_mossy", "temple_timber", "temple_plan
 LIBRARY_WOOD = ("library_parquet", "library_beam", "library_planks", "library_planks_slab", "library_planks_stairs", "library_panel", "library_bracket", "library_balustrade", "library_shelf")
 MARKET_WOOD = ("market_shingle", "market_shingle_slab", "market_shingle_stairs", "market_beam", "market_planks", "market_planks_slab", "market_planks_stairs", "market_louvre", "market_bracket")
 BANK_WOOD = ("bank_ceiling", "bank_panel")
-ORDER_WOOD = ("order_frame", "order_beam", "order_barge", "order_planks", "order_planks_slab")
+ORDER_WOOD = ("order_frame", "order_beam", "order_barge", "order_planks", "order_planks_slab", "arena_bench")
 PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
 
 
@@ -1138,6 +1141,68 @@ def varied(blocks, tex, alts):
                 write(A / f"models/{m.split(':')[1]}_{a}.json", json.loads(src.replace(f'{T}{tex}"', f'{T}{tex}_{a}"')))
 
 
+def arena():
+    """The Arena (docs/capital-plan.md, "Arena: bygget"): travertine, the pale dressed limestone (its slab and stairs are
+    in shapes()), sand and paving in three kinds, the round arch stones four and two wide, and the curve stones of
+    arena_curve.py: a block cut by an upright plane in 16 angles a quarter and 15 fills, sixteen slices to a face; the
+    dressed one also in three mouldings (band, cornice, plinth); the bench a band of oak along the plane."""
+    import arena_curve as ac
+    plain("arena_travertine", "arena_travertine", "arena_travertine")
+    kinds("arena_sand", None)
+    kinds("arena_paving", None)
+
+    def uvs(lo, hi):
+        x0, y0, z0 = lo
+        x1, y1, z1 = hi
+        return {"up": [x0, z0, x1, z1], "down": [x0, z0, x1, z1], "north": [16 - x1, 16 - y1, 16 - x0, 16 - y0], "south": [x0, 16 - y1, x1, 16 - y0],
+                "west": [z0, 16 - y1, z1, 16 - y0], "east": [16 - z1, 16 - y1, 16 - z0, 16 - y0]}
+
+    def curve(block, tex, profiles, bench=False):
+        variants = {}
+        for prof in profiles:
+            for a in range(ac.ANGLES):
+                for f in range(1, ac.FILLS):
+                    els = []
+                    for b in ac.slabs(a, f, prof or 0, bench):
+                        lo = tuple(round(v * 16, 3) for v in b[:3])
+                        hi = tuple(round(v * 16, 3) for v in b[3:])
+                        els.append(element(lo, hi, "t", uvs=uvs(lo, hi)))
+                    name = f"capital/{block}_" + (f"{prof}_" if prof is not None else "") + f"{a}_{f}"
+                    write(A / f"models/block/{name}.json", {"parent": "minecraft:block/block", "ambientocclusion": False,
+                                                             "textures": {"t": T + tex, "particle": T + tex}, "elements": els})
+                    for way, y in TURN_Y.items():
+                        key = f"angle={a},facing={way},fill={f}" + (f",profile={prof}" if prof is not None else "")
+                        variants[key] = {"model": S + "block/" + name, "y": y} if y else {"model": S + "block/" + name}
+        write(A / f"blockstates/{block}.json", {"variants": variants})
+        item(block, f"capital/{block}_" + ("0_" if profiles != [None] else "") + "4_12")
+    curve("arena_curve", "arena_travertine", [None])
+    curve("arena_curve_dressed", "arena_dressed", [0, 1, 2, 3])
+    curve("arena_bench", "arena_oak", [None], bench=True)
+    # the round arch stones (facing: the jamb's side; the opening under the curve, u from the jamb at z 0): 0 the
+    # four-wide arch's stone at the jamb on the springing row, 1 the one over it, 2 the crown beside the middle, 3 the
+    # two-wide arch's stone; 4 and 5 as 0
+    def high(k, u):
+        if k == 3:
+            t = 1 - u
+            return max(0, min(1, math.sqrt(max(0, 1 - t * t))))
+        t = 2 - u if k in (0, 1) else 1 - u
+        y = math.sqrt(max(0, 4 - t * t)) - (0 if k == 0 else 1)
+        return max(0, min(1, y))
+    variants = {}
+    for k in range(6):
+        kk = k if k < 4 else 0
+        els = []
+        for i in range(16):
+            foot = round(high(kk, (2 * i + 1) / 32) * 64) / 4
+            if foot < 16:
+                els.append(element((0, foot, i), (16, 16, i + 1), "stone"))
+        write(A / f"models/block/capital/arena_arch_{k}.json", {"parent": "minecraft:block/block", "textures": {"stone": T + "arena_dressed", "particle": T + "arena_dressed"}, "elements": els})
+        for way, y in TURN_Y.items():
+            variants[f"facing={way},kind={k}"] = {"model": S + f"block/capital/arena_arch_{k}", "y": y} if y else {"model": S + f"block/capital/arena_arch_{k}"}
+    write(A / "blockstates/arena_arch.json", {"variants": variants})
+    item("arena_arch", "capital/arena_arch_0")
+
+
 def shapes():
     jar_path = next(p for p in (ROOT / "build/moddev/artifacts").glob("minecraft-patched-*.jar") if "sources" not in p.name)
     with zipfile.ZipFile(jar_path) as jar:
@@ -1150,7 +1215,8 @@ def shapes():
                                 ("temple_roof", "temple_roof", "temple_roof"), ("library_dressed", "library_dressed", "library_dressed"),
                                 ("library_slate", "library_slate", "library_slate"), ("library_planks", "library_planks", "library_planks"),
                                 ("market_dressed", "market_dressed", "market_dressed"), ("market_shingle", "market_shingle", "market_shingle"), ("market_planks", "market_planks", "market_planks"),
-                                ("bank_dressed", "bank_dressed", "bank_dressed"), ("order_dressed", "order_dressed", "order_dressed")):
+                                ("bank_dressed", "bank_dressed", "bank_dressed"), ("order_dressed", "order_dressed", "order_dressed"),
+                                ("arena_dressed", "arena_dressed", "arena_dressed")):
             full = base
             if base == "martial_dressed":  # connected by position (ashlar below); its shapes wear the jointless stone
                 full = base + "_000"
@@ -1229,8 +1295,8 @@ def data():
         if new:
             old["values"] += new
             write(file, old)
-    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth", "temple_gravel", "temple_earth", "temple_litter", "temple_moss", "temple_raked", "library_gravel") + TEMPLE_WOOD + LIBRARY_WOOD + MARKET_WOOD + BANK_WOOD + ORDER_WOOD and not b.startswith("moon")])
-    tag("minecraft/tags/block/mineable/shovel.json", [S + "cathedral_gravel", S + "cathedral_earth", S + "temple_gravel", S + "temple_earth", S + "temple_litter", S + "temple_moss", S + "temple_raked", S + "library_gravel"])
+    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth", "temple_gravel", "temple_earth", "temple_litter", "temple_moss", "temple_raked", "library_gravel", "arena_sand") + TEMPLE_WOOD + LIBRARY_WOOD + MARKET_WOOD + BANK_WOOD + ORDER_WOOD and not b.startswith("moon")])
+    tag("minecraft/tags/block/mineable/shovel.json", [S + "cathedral_gravel", S + "cathedral_earth", S + "temple_gravel", S + "temple_earth", S + "temple_litter", S + "temple_moss", S + "temple_raked", S + "library_gravel", S + "arena_sand"])
     tag("minecraft/tags/block/dirt.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])  # plants stand on it
     tag("minecraft/tags/block/supports_vegetation.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])
     tag("minecraft/tags/block/leaves.json", [S + "moonleaf", S + "moonleaf_bloom"])
@@ -1262,6 +1328,7 @@ if __name__ == "__main__":
     market()
     bank()
     order()
+    arena()
     pennant()
     banner()
     brazier()

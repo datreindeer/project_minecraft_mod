@@ -463,6 +463,23 @@ public final class CapitalBlocks {
     public static final DeferredBlock<KindBlock> ORDER_FLOOR = block("order_floor", KindBlock::new, stone());
     public static final DeferredBlock<Block> ORDER_PLANKS = block("order_planks", Block::new, wood(MapColor.WOOD));
     public static final DeferredBlock<SlabBlock> ORDER_PLANKS_SLAB = block("order_planks_slab", SlabBlock::new, wood(MapColor.WOOD));
+    /**
+     * The Arena (docs/capital-plan.md, "Arena: bygget"): weathered travertine, pale dressed limestone (+ slab, stairs),
+     * sand (0 raked, 1 trampled, 2 fresh), paving (0 travertine flag, 1 dark setts, 2 limestone band), round arch stones
+     * four and two wide, and the curve stones ({@link CurveBlock}) of the round walls, tiers and benches.
+     */
+    public static final DeferredBlock<Block> ARENA_TRAVERTINE = block("arena_travertine", Block::new, stone());
+    public static final DeferredBlock<Block> ARENA_DRESSED = block("arena_dressed", Block::new, stone());
+    public static final DeferredBlock<SlabBlock> ARENA_DRESSED_SLAB = block("arena_dressed_slab", SlabBlock::new, stone());
+    public static final DeferredBlock<StairBlock> ARENA_DRESSED_STAIRS = block("arena_dressed_stairs",
+            p -> new StairBlock(ARENA_DRESSED.get().defaultBlockState(), p), stone());
+    public static final DeferredBlock<KindBlock> ARENA_SAND = block("arena_sand", KindBlock::new,
+            () -> Properties.of().mapColor(MapColor.SAND).strength(0.6F).sound(SoundType.SAND));
+    public static final DeferredBlock<KindBlock> ARENA_PAVING = block("arena_paving", KindBlock::new, stone());
+    public static final DeferredBlock<RoundArchBlock> ARENA_ARCH = block("arena_arch", RoundArchBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<CurveBlock> ARENA_CURVE = block("arena_curve", CurveBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<ProfiledCurveBlock> ARENA_CURVE_DRESSED = block("arena_curve_dressed", ProfiledCurveBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<BenchCurveBlock> ARENA_BENCH = block("arena_bench", BenchCurveBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
     public static final DeferredBlock<KindBlock> LIBRARY_PAVING = block("library_paving", KindBlock::new, learned());
     public static final DeferredBlock<Block> LIBRARY_PARQUET = block("library_parquet", Block::new, wood(MapColor.WOOD));
     public static final DeferredBlock<PathBlock> LIBRARY_GRAVEL = block("library_gravel", p -> new PathBlock(p, false),
@@ -1098,6 +1115,99 @@ public final class CapitalBlocks {
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(FACING, KIND);
+        }
+    }
+
+    /**
+     * An Arena curve stone (docs/capital-plan.md, "Arena: bygget", {@link CapitalCurve}): a block cut by an upright plane,
+     * {@link Facing#FACING} the quarter, {@link #ANGLE} the plane's turn within it, {@link #FILL} how far in it stands. Its
+     * collision is four slices of the cut, turned with the facing.
+     */
+    public static class CurveBlock extends Facing {
+        public static final IntegerProperty ANGLE = IntegerProperty.create("angle", 0, 15), FILL = IntegerProperty.create("fill", 1, 15),
+                PROFILE = IntegerProperty.create("profile", 0, 3);
+        private final java.util.Map<BlockState, VoxelShape> shapes = new java.util.HashMap<>();
+
+        public CurveBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ANGLE, 4).setValue(FILL, 15));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, ANGLE, FILL);
+        }
+
+        int profile(BlockState state) {
+            return 0;
+        }
+
+        boolean bench() {
+            return false;
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
+            synchronized (shapes) {
+                return shapes.computeIfAbsent(state, this::cut);
+            }
+        }
+
+        private VoxelShape cut(BlockState state) {
+            int a = state.getValue(ANGLE), f = state.getValue(FILL), prof = profile(state), q = state.getValue(FACING).get2DDataValue();
+            q = (q + 2) % 4; // 2D data: south 0, west 1, north 2, east 3; quarters from north
+            double t = CapitalCurve.theta(a), nx = Math.cos(t), nz = Math.sin(t), s = CapitalCurve.offset(a, f, prof, bench());
+            double push = 0;
+            for (double[] r : CapitalCurve.PROFILES[prof]) if (0.5 >= r[0] && 0.5 < r[1]) push = r[2];
+            double h = bench() ? CapitalCurve.BENCH_H : 1;
+            VoxelShape out = Shapes.empty();
+            for (int i = 0; i < 4; i++) {
+                double c = (i + 0.5) / 4, far, near = 0;
+                if (nx >= nz) {
+                    far = 0.5 + (s + push - nz * (c - 0.5)) / nx;
+                    if (bench()) near = 0.5 + (s - CapitalCurve.BENCH_W - nz * (c - 0.5)) / nx;
+                } else {
+                    far = 0.5 + (s + push - nx * (c - 0.5)) / nz;
+                    if (bench()) near = 0.5 + (s - CapitalCurve.BENCH_W - nx * (c - 0.5)) / nz;
+                }
+                far = Math.max(0, Math.min(1, far));
+                near = Math.max(0, Math.min(1, near));
+                if (far - near < 1 / 16.0) continue;
+                double[] b = nx >= nz ? new double[] {near, i / 4.0, far, (i + 1) / 4.0} : new double[] {i / 4.0, near, (i + 1) / 4.0, far}; // x0 z0 x1 z1
+                for (int k = 0; k < q; k++) b = new double[] {1 - b[3], b[0], 1 - b[1], b[2]}; // a quarter turn clockwise: (x, z) -> (1 - z, x)
+                out = Shapes.or(out, Shapes.box(Math.min(b[0], b[2]), 0, Math.min(b[1], b[3]), Math.max(b[0], b[2]), h, Math.max(b[1], b[3])));
+            }
+            return out.optimize();
+        }
+    }
+
+    /** The dressed curve stone, with a moulding: {@link #PROFILE} 0 plain, 1 band, 2 cornice, 3 plinth. */
+    public static class ProfiledCurveBlock extends CurveBlock {
+        public ProfiledCurveBlock(Properties p) {
+            super(p);
+            registerDefaultState(defaultBlockState().setValue(PROFILE, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, ANGLE, FILL, PROFILE);
+        }
+
+        @Override
+        int profile(BlockState state) {
+            return state.getValue(PROFILE);
+        }
+    }
+
+    /** The bench along an Arena tier's edge: a band of oak along the plane, low enough to step over. */
+    public static class BenchCurveBlock extends CurveBlock {
+        public BenchCurveBlock(Properties p) {
+            super(p);
+        }
+
+        @Override
+        boolean bench() {
+            return true;
         }
     }
 

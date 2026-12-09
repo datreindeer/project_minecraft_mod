@@ -64,6 +64,7 @@
     "mechanical:temple_litter",
     "mechanical:temple_moss",
     "mechanical:temple_raked",
-    "mechanical:library_gravel"
+    "mechanical:library_gravel",
+    "mechanical:arena_sand"
   ]
 }

@@ -68,7 +68,8 @@ final class CapitalStreetLife {
                 || CapitalMarket.plot(x + 1, z) || CapitalMarket.plot(x - 1, z) || CapitalMarket.plot(x, z + 1) || CapitalMarket.plot(x, z - 1)
                 || CapitalCrafts.plot(x + 1, z) || CapitalCrafts.plot(x - 1, z) || CapitalCrafts.plot(x, z + 1) || CapitalCrafts.plot(x, z - 1)
                 || CapitalBank.plot(x + 1, z) || CapitalBank.plot(x - 1, z) || CapitalBank.plot(x, z + 1) || CapitalBank.plot(x, z - 1)
-                || CapitalOrders.plot(x + 1, z) || CapitalOrders.plot(x - 1, z) || CapitalOrders.plot(x, z + 1) || CapitalOrders.plot(x, z - 1); // nor against the Temple's wall
+                || CapitalOrders.plot(x + 1, z) || CapitalOrders.plot(x - 1, z) || CapitalOrders.plot(x, z + 1) || CapitalOrders.plot(x, z - 1)
+                || CapitalArena.plot(x + 1, z) || CapitalArena.plot(x - 1, z) || CapitalArena.plot(x, z + 1) || CapitalArena.plot(x, z - 1); // nor against the Temple's wall
     }
 
     private CapitalStreetLife() {
@@ -81,7 +82,7 @@ final class CapitalStreetLife {
         for (int z = PLAN.z0; z < PLAN.z0 + PLAN.height; z++)
             for (int x = PLAN.x0; x < PLAN.x0 + PLAN.width; x++) {
                 int kind = PLAN.kind(x, z);
-                if (kind != STREET && kind != MAIN && kind != SQUARE || kind == SQUARE && "magic".equals(PLAN.districtName(x, z)) || CapitalMeleeGuild.plot(x, z) || cathedral(x, z) || CapitalSquare.ground(x, z)) continue; // no market on the Magic Guild's hill or in the Melee Guild's yard; the Great Square sets out its own
+                if (kind != STREET && kind != MAIN && kind != SQUARE || kind == SQUARE && "magic".equals(PLAN.districtName(x, z)) || CapitalMeleeGuild.plot(x, z) || CapitalArena.plot(x, z) || cathedral(x, z) || CapitalSquare.ground(x, z)) continue; // no market on the Magic Guild's hill or in the Melee Guild's yard; the Great Square sets out its own
                 Direction wall = null;
                 for (Direction d : Direction.Plane.HORIZONTAL) {
                     int k = PLAN.kind(x + d.getStepX(), z + d.getStepZ());

@@ -74,7 +74,7 @@ final class CapitalCommonerSpawns {
 
     /** Whether plan cell (x, z) is a place for someone to stand: level paving with room round it, clear of doors, gates and the parade. */
     private static boolean candidate(int x, int z) {
-        if (!walkable(PLAN.kind(x, z)) || PLAN.level(x, z) < 0 || DOORS.contains(key(x, z)) || CapitalParade.in(x, z) || CapitalWays.WAYS.at(x, z) != null) return false;
+        if (!walkable(PLAN.kind(x, z)) || PLAN.level(x, z) < 0 || DOORS.contains(key(x, z)) || CapitalParade.in(x, z) || CapitalWays.WAYS.at(x, z) != null || CapitalArena.plot(x, z)) return false; // the Arena's sand is no street: its people stand at posts
         int lv = PLAN.level(x, z), lf = CapitalStreetLife.lift(x, z);
         for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}, {1, -1}, {-1, 1}}) {
             int k = PLAN.kind(x + d[0], z + d[1]);

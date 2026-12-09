@@ -1,0 +1,3604 @@
+{
+  "variants": {
+    "angle=0,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_0_1"
+    },
+    "angle=0,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_0_1",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_0_1",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_0_1",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_0_2"
+    },
+    "angle=0,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_0_2",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_0_2",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_0_2",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_0_3"
+    },
+    "angle=0,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_0_3",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_0_3",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_0_3",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_0_4"
+    },
+    "angle=0,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_0_4",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_0_4",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_0_4",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_0_5"
+    },
+    "angle=0,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_0_5",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_0_5",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_0_5",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_0_6"
+    },
+    "angle=0,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_0_6",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_0_6",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_0_6",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_0_7"
+    },
+    "angle=0,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_0_7",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_0_7",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_0_7",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_0_8"
+    },
+    "angle=0,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_0_8",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_0_8",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_0_8",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_0_9"
+    },
+    "angle=0,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_0_9",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_0_9",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_0_9",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_0_10"
+    },
+    "angle=0,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_0_10",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_0_10",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_0_10",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_0_11"
+    },
+    "angle=0,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_0_11",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_0_11",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_0_11",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_0_12"
+    },
+    "angle=0,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_0_12",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_0_12",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_0_12",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_0_13"
+    },
+    "angle=0,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_0_13",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_0_13",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_0_13",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_0_14"
+    },
+    "angle=0,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_0_14",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_0_14",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_0_14",
+      "y": 270
+    },
+    "angle=0,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_0_15"
+    },
+    "angle=0,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_0_15",
+      "y": 90
+    },
+    "angle=0,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_0_15",
+      "y": 180
+    },
+    "angle=0,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_0_15",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_1_1"
+    },
+    "angle=1,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_1_1",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_1_1",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_1_1",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_1_2"
+    },
+    "angle=1,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_1_2",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_1_2",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_1_2",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_1_3"
+    },
+    "angle=1,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_1_3",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_1_3",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_1_3",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_1_4"
+    },
+    "angle=1,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_1_4",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_1_4",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_1_4",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_1_5"
+    },
+    "angle=1,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_1_5",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_1_5",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_1_5",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_1_6"
+    },
+    "angle=1,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_1_6",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_1_6",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_1_6",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_1_7"
+    },
+    "angle=1,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_1_7",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_1_7",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_1_7",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_1_8"
+    },
+    "angle=1,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_1_8",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_1_8",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_1_8",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_1_9"
+    },
+    "angle=1,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_1_9",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_1_9",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_1_9",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_1_10"
+    },
+    "angle=1,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_1_10",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_1_10",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_1_10",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_1_11"
+    },
+    "angle=1,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_1_11",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_1_11",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_1_11",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_1_12"
+    },
+    "angle=1,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_1_12",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_1_12",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_1_12",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_1_13"
+    },
+    "angle=1,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_1_13",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_1_13",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_1_13",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_1_14"
+    },
+    "angle=1,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_1_14",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_1_14",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_1_14",
+      "y": 270
+    },
+    "angle=1,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_1_15"
+    },
+    "angle=1,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_1_15",
+      "y": 90
+    },
+    "angle=1,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_1_15",
+      "y": 180
+    },
+    "angle=1,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_1_15",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_2_1"
+    },
+    "angle=2,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_2_1",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_2_1",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_2_1",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_2_2"
+    },
+    "angle=2,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_2_2",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_2_2",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_2_2",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_2_3"
+    },
+    "angle=2,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_2_3",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_2_3",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_2_3",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_2_4"
+    },
+    "angle=2,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_2_4",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_2_4",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_2_4",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_2_5"
+    },
+    "angle=2,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_2_5",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_2_5",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_2_5",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_2_6"
+    },
+    "angle=2,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_2_6",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_2_6",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_2_6",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_2_7"
+    },
+    "angle=2,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_2_7",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_2_7",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_2_7",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_2_8"
+    },
+    "angle=2,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_2_8",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_2_8",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_2_8",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_2_9"
+    },
+    "angle=2,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_2_9",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_2_9",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_2_9",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_2_10"
+    },
+    "angle=2,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_2_10",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_2_10",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_2_10",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_2_11"
+    },
+    "angle=2,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_2_11",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_2_11",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_2_11",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_2_12"
+    },
+    "angle=2,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_2_12",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_2_12",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_2_12",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_2_13"
+    },
+    "angle=2,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_2_13",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_2_13",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_2_13",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_2_14"
+    },
+    "angle=2,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_2_14",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_2_14",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_2_14",
+      "y": 270
+    },
+    "angle=2,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_2_15"
+    },
+    "angle=2,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_2_15",
+      "y": 90
+    },
+    "angle=2,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_2_15",
+      "y": 180
+    },
+    "angle=2,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_2_15",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_3_1"
+    },
+    "angle=3,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_3_1",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_3_1",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_3_1",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_3_2"
+    },
+    "angle=3,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_3_2",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_3_2",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_3_2",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_3_3"
+    },
+    "angle=3,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_3_3",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_3_3",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_3_3",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_3_4"
+    },
+    "angle=3,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_3_4",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_3_4",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_3_4",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_3_5"
+    },
+    "angle=3,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_3_5",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_3_5",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_3_5",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_3_6"
+    },
+    "angle=3,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_3_6",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_3_6",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_3_6",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_3_7"
+    },
+    "angle=3,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_3_7",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_3_7",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_3_7",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_3_8"
+    },
+    "angle=3,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_3_8",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_3_8",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_3_8",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_3_9"
+    },
+    "angle=3,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_3_9",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_3_9",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_3_9",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_3_10"
+    },
+    "angle=3,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_3_10",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_3_10",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_3_10",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_3_11"
+    },
+    "angle=3,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_3_11",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_3_11",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_3_11",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_3_12"
+    },
+    "angle=3,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_3_12",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_3_12",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_3_12",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_3_13"
+    },
+    "angle=3,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_3_13",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_3_13",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_3_13",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_3_14"
+    },
+    "angle=3,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_3_14",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_3_14",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_3_14",
+      "y": 270
+    },
+    "angle=3,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_3_15"
+    },
+    "angle=3,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_3_15",
+      "y": 90
+    },
+    "angle=3,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_3_15",
+      "y": 180
+    },
+    "angle=3,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_3_15",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_4_1"
+    },
+    "angle=4,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_4_1",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_4_1",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_4_1",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_4_2"
+    },
+    "angle=4,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_4_2",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_4_2",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_4_2",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_4_3"
+    },
+    "angle=4,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_4_3",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_4_3",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_4_3",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_4_4"
+    },
+    "angle=4,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_4_4",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_4_4",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_4_4",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_4_5"
+    },
+    "angle=4,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_4_5",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_4_5",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_4_5",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_4_6"
+    },
+    "angle=4,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_4_6",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_4_6",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_4_6",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_4_7"
+    },
+    "angle=4,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_4_7",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_4_7",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_4_7",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_4_8"
+    },
+    "angle=4,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_4_8",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_4_8",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_4_8",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_4_9"
+    },
+    "angle=4,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_4_9",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_4_9",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_4_9",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_4_10"
+    },
+    "angle=4,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_4_10",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_4_10",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_4_10",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_4_11"
+    },
+    "angle=4,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_4_11",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_4_11",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_4_11",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_4_12"
+    },
+    "angle=4,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_4_12",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_4_12",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_4_12",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_4_13"
+    },
+    "angle=4,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_4_13",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_4_13",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_4_13",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_4_14"
+    },
+    "angle=4,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_4_14",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_4_14",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_4_14",
+      "y": 270
+    },
+    "angle=4,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_4_15"
+    },
+    "angle=4,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_4_15",
+      "y": 90
+    },
+    "angle=4,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_4_15",
+      "y": 180
+    },
+    "angle=4,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_4_15",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_5_1"
+    },
+    "angle=5,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_5_1",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_5_1",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_5_1",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_5_2"
+    },
+    "angle=5,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_5_2",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_5_2",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_5_2",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_5_3"
+    },
+    "angle=5,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_5_3",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_5_3",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_5_3",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_5_4"
+    },
+    "angle=5,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_5_4",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_5_4",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_5_4",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_5_5"
+    },
+    "angle=5,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_5_5",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_5_5",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_5_5",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_5_6"
+    },
+    "angle=5,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_5_6",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_5_6",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_5_6",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_5_7"
+    },
+    "angle=5,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_5_7",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_5_7",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_5_7",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_5_8"
+    },
+    "angle=5,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_5_8",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_5_8",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_5_8",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_5_9"
+    },
+    "angle=5,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_5_9",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_5_9",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_5_9",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_5_10"
+    },
+    "angle=5,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_5_10",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_5_10",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_5_10",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_5_11"
+    },
+    "angle=5,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_5_11",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_5_11",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_5_11",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_5_12"
+    },
+    "angle=5,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_5_12",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_5_12",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_5_12",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_5_13"
+    },
+    "angle=5,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_5_13",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_5_13",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_5_13",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_5_14"
+    },
+    "angle=5,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_5_14",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_5_14",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_5_14",
+      "y": 270
+    },
+    "angle=5,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_5_15"
+    },
+    "angle=5,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_5_15",
+      "y": 90
+    },
+    "angle=5,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_5_15",
+      "y": 180
+    },
+    "angle=5,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_5_15",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_6_1"
+    },
+    "angle=6,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_6_1",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_6_1",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_6_1",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_6_2"
+    },
+    "angle=6,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_6_2",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_6_2",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_6_2",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_6_3"
+    },
+    "angle=6,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_6_3",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_6_3",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_6_3",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_6_4"
+    },
+    "angle=6,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_6_4",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_6_4",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_6_4",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_6_5"
+    },
+    "angle=6,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_6_5",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_6_5",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_6_5",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_6_6"
+    },
+    "angle=6,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_6_6",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_6_6",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_6_6",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_6_7"
+    },
+    "angle=6,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_6_7",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_6_7",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_6_7",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_6_8"
+    },
+    "angle=6,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_6_8",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_6_8",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_6_8",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_6_9"
+    },
+    "angle=6,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_6_9",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_6_9",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_6_9",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_6_10"
+    },
+    "angle=6,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_6_10",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_6_10",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_6_10",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_6_11"
+    },
+    "angle=6,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_6_11",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_6_11",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_6_11",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_6_12"
+    },
+    "angle=6,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_6_12",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_6_12",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_6_12",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_6_13"
+    },
+    "angle=6,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_6_13",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_6_13",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_6_13",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_6_14"
+    },
+    "angle=6,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_6_14",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_6_14",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_6_14",
+      "y": 270
+    },
+    "angle=6,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_6_15"
+    },
+    "angle=6,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_6_15",
+      "y": 90
+    },
+    "angle=6,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_6_15",
+      "y": 180
+    },
+    "angle=6,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_6_15",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_7_1"
+    },
+    "angle=7,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_7_1",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_7_1",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_7_1",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_7_2"
+    },
+    "angle=7,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_7_2",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_7_2",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_7_2",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_7_3"
+    },
+    "angle=7,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_7_3",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_7_3",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_7_3",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_7_4"
+    },
+    "angle=7,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_7_4",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_7_4",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_7_4",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_7_5"
+    },
+    "angle=7,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_7_5",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_7_5",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_7_5",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_7_6"
+    },
+    "angle=7,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_7_6",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_7_6",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_7_6",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_7_7"
+    },
+    "angle=7,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_7_7",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_7_7",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_7_7",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_7_8"
+    },
+    "angle=7,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_7_8",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_7_8",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_7_8",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_7_9"
+    },
+    "angle=7,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_7_9",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_7_9",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_7_9",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_7_10"
+    },
+    "angle=7,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_7_10",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_7_10",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_7_10",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_7_11"
+    },
+    "angle=7,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_7_11",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_7_11",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_7_11",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_7_12"
+    },
+    "angle=7,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_7_12",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_7_12",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_7_12",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_7_13"
+    },
+    "angle=7,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_7_13",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_7_13",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_7_13",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_7_14"
+    },
+    "angle=7,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_7_14",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_7_14",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_7_14",
+      "y": 270
+    },
+    "angle=7,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_7_15"
+    },
+    "angle=7,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_7_15",
+      "y": 90
+    },
+    "angle=7,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_7_15",
+      "y": 180
+    },
+    "angle=7,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_7_15",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_8_1"
+    },
+    "angle=8,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_8_1",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_8_1",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_8_1",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_8_2"
+    },
+    "angle=8,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_8_2",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_8_2",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_8_2",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_8_3"
+    },
+    "angle=8,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_8_3",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_8_3",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_8_3",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_8_4"
+    },
+    "angle=8,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_8_4",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_8_4",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_8_4",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_8_5"
+    },
+    "angle=8,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_8_5",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_8_5",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_8_5",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_8_6"
+    },
+    "angle=8,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_8_6",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_8_6",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_8_6",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_8_7"
+    },
+    "angle=8,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_8_7",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_8_7",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_8_7",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_8_8"
+    },
+    "angle=8,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_8_8",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_8_8",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_8_8",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_8_9"
+    },
+    "angle=8,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_8_9",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_8_9",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_8_9",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_8_10"
+    },
+    "angle=8,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_8_10",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_8_10",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_8_10",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_8_11"
+    },
+    "angle=8,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_8_11",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_8_11",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_8_11",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_8_12"
+    },
+    "angle=8,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_8_12",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_8_12",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_8_12",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_8_13"
+    },
+    "angle=8,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_8_13",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_8_13",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_8_13",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_8_14"
+    },
+    "angle=8,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_8_14",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_8_14",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_8_14",
+      "y": 270
+    },
+    "angle=8,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_8_15"
+    },
+    "angle=8,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_8_15",
+      "y": 90
+    },
+    "angle=8,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_8_15",
+      "y": 180
+    },
+    "angle=8,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_8_15",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_9_1"
+    },
+    "angle=9,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_9_1",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_9_1",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_9_1",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_9_2"
+    },
+    "angle=9,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_9_2",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_9_2",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_9_2",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_9_3"
+    },
+    "angle=9,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_9_3",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_9_3",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_9_3",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_9_4"
+    },
+    "angle=9,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_9_4",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_9_4",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_9_4",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_9_5"
+    },
+    "angle=9,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_9_5",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_9_5",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_9_5",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_9_6"
+    },
+    "angle=9,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_9_6",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_9_6",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_9_6",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_9_7"
+    },
+    "angle=9,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_9_7",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_9_7",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_9_7",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_9_8"
+    },
+    "angle=9,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_9_8",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_9_8",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_9_8",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_9_9"
+    },
+    "angle=9,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_9_9",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_9_9",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_9_9",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_9_10"
+    },
+    "angle=9,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_9_10",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_9_10",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_9_10",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_9_11"
+    },
+    "angle=9,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_9_11",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_9_11",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_9_11",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_9_12"
+    },
+    "angle=9,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_9_12",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_9_12",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_9_12",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_9_13"
+    },
+    "angle=9,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_9_13",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_9_13",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_9_13",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_9_14"
+    },
+    "angle=9,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_9_14",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_9_14",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_9_14",
+      "y": 270
+    },
+    "angle=9,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_9_15"
+    },
+    "angle=9,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_9_15",
+      "y": 90
+    },
+    "angle=9,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_9_15",
+      "y": 180
+    },
+    "angle=9,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_9_15",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_10_1"
+    },
+    "angle=10,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_10_1",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_10_1",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_10_1",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_10_2"
+    },
+    "angle=10,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_10_2",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_10_2",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_10_2",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_10_3"
+    },
+    "angle=10,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_10_3",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_10_3",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_10_3",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_10_4"
+    },
+    "angle=10,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_10_4",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_10_4",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_10_4",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_10_5"
+    },
+    "angle=10,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_10_5",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_10_5",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_10_5",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_10_6"
+    },
+    "angle=10,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_10_6",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_10_6",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_10_6",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_10_7"
+    },
+    "angle=10,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_10_7",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_10_7",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_10_7",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_10_8"
+    },
+    "angle=10,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_10_8",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_10_8",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_10_8",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_10_9"
+    },
+    "angle=10,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_10_9",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_10_9",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_10_9",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_10_10"
+    },
+    "angle=10,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_10_10",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_10_10",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_10_10",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_10_11"
+    },
+    "angle=10,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_10_11",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_10_11",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_10_11",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_10_12"
+    },
+    "angle=10,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_10_12",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_10_12",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_10_12",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_10_13"
+    },
+    "angle=10,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_10_13",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_10_13",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_10_13",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_10_14"
+    },
+    "angle=10,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_10_14",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_10_14",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_10_14",
+      "y": 270
+    },
+    "angle=10,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_10_15"
+    },
+    "angle=10,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_10_15",
+      "y": 90
+    },
+    "angle=10,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_10_15",
+      "y": 180
+    },
+    "angle=10,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_10_15",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_11_1"
+    },
+    "angle=11,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_11_1",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_11_1",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_11_1",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_11_2"
+    },
+    "angle=11,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_11_2",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_11_2",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_11_2",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_11_3"
+    },
+    "angle=11,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_11_3",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_11_3",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_11_3",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_11_4"
+    },
+    "angle=11,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_11_4",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_11_4",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_11_4",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_11_5"
+    },
+    "angle=11,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_11_5",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_11_5",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_11_5",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_11_6"
+    },
+    "angle=11,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_11_6",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_11_6",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_11_6",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_11_7"
+    },
+    "angle=11,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_11_7",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_11_7",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_11_7",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_11_8"
+    },
+    "angle=11,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_11_8",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_11_8",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_11_8",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_11_9"
+    },
+    "angle=11,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_11_9",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_11_9",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_11_9",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_11_10"
+    },
+    "angle=11,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_11_10",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_11_10",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_11_10",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_11_11"
+    },
+    "angle=11,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_11_11",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_11_11",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_11_11",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_11_12"
+    },
+    "angle=11,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_11_12",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_11_12",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_11_12",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_11_13"
+    },
+    "angle=11,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_11_13",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_11_13",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_11_13",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_11_14"
+    },
+    "angle=11,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_11_14",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_11_14",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_11_14",
+      "y": 270
+    },
+    "angle=11,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_11_15"
+    },
+    "angle=11,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_11_15",
+      "y": 90
+    },
+    "angle=11,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_11_15",
+      "y": 180
+    },
+    "angle=11,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_11_15",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_12_1"
+    },
+    "angle=12,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_12_1",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_12_1",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_12_1",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_12_2"
+    },
+    "angle=12,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_12_2",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_12_2",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_12_2",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_12_3"
+    },
+    "angle=12,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_12_3",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_12_3",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_12_3",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_12_4"
+    },
+    "angle=12,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_12_4",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_12_4",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_12_4",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_12_5"
+    },
+    "angle=12,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_12_5",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_12_5",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_12_5",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_12_6"
+    },
+    "angle=12,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_12_6",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_12_6",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_12_6",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_12_7"
+    },
+    "angle=12,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_12_7",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_12_7",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_12_7",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_12_8"
+    },
+    "angle=12,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_12_8",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_12_8",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_12_8",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_12_9"
+    },
+    "angle=12,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_12_9",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_12_9",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_12_9",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_12_10"
+    },
+    "angle=12,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_12_10",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_12_10",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_12_10",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_12_11"
+    },
+    "angle=12,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_12_11",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_12_11",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_12_11",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_12_12"
+    },
+    "angle=12,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_12_12",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_12_12",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_12_12",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_12_13"
+    },
+    "angle=12,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_12_13",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_12_13",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_12_13",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_12_14"
+    },
+    "angle=12,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_12_14",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_12_14",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_12_14",
+      "y": 270
+    },
+    "angle=12,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_12_15"
+    },
+    "angle=12,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_12_15",
+      "y": 90
+    },
+    "angle=12,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_12_15",
+      "y": 180
+    },
+    "angle=12,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_12_15",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_13_1"
+    },
+    "angle=13,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_13_1",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_13_1",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_13_1",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_13_2"
+    },
+    "angle=13,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_13_2",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_13_2",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_13_2",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_13_3"
+    },
+    "angle=13,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_13_3",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_13_3",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_13_3",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_13_4"
+    },
+    "angle=13,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_13_4",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_13_4",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_13_4",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_13_5"
+    },
+    "angle=13,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_13_5",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_13_5",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_13_5",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_13_6"
+    },
+    "angle=13,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_13_6",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_13_6",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_13_6",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_13_7"
+    },
+    "angle=13,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_13_7",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_13_7",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_13_7",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_13_8"
+    },
+    "angle=13,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_13_8",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_13_8",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_13_8",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_13_9"
+    },
+    "angle=13,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_13_9",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_13_9",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_13_9",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_13_10"
+    },
+    "angle=13,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_13_10",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_13_10",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_13_10",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_13_11"
+    },
+    "angle=13,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_13_11",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_13_11",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_13_11",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_13_12"
+    },
+    "angle=13,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_13_12",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_13_12",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_13_12",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_13_13"
+    },
+    "angle=13,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_13_13",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_13_13",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_13_13",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_13_14"
+    },
+    "angle=13,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_13_14",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_13_14",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_13_14",
+      "y": 270
+    },
+    "angle=13,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_13_15"
+    },
+    "angle=13,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_13_15",
+      "y": 90
+    },
+    "angle=13,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_13_15",
+      "y": 180
+    },
+    "angle=13,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_13_15",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_14_1"
+    },
+    "angle=14,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_14_1",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_14_1",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_14_1",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_14_2"
+    },
+    "angle=14,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_14_2",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_14_2",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_14_2",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_14_3"
+    },
+    "angle=14,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_14_3",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_14_3",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_14_3",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_14_4"
+    },
+    "angle=14,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_14_4",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_14_4",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_14_4",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_14_5"
+    },
+    "angle=14,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_14_5",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_14_5",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_14_5",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_14_6"
+    },
+    "angle=14,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_14_6",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_14_6",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_14_6",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_14_7"
+    },
+    "angle=14,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_14_7",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_14_7",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_14_7",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_14_8"
+    },
+    "angle=14,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_14_8",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_14_8",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_14_8",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_14_9"
+    },
+    "angle=14,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_14_9",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_14_9",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_14_9",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_14_10"
+    },
+    "angle=14,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_14_10",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_14_10",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_14_10",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_14_11"
+    },
+    "angle=14,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_14_11",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_14_11",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_14_11",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_14_12"
+    },
+    "angle=14,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_14_12",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_14_12",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_14_12",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_14_13"
+    },
+    "angle=14,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_14_13",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_14_13",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_14_13",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_14_14"
+    },
+    "angle=14,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_14_14",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_14_14",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_14_14",
+      "y": 270
+    },
+    "angle=14,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_14_15"
+    },
+    "angle=14,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_14_15",
+      "y": 90
+    },
+    "angle=14,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_14_15",
+      "y": 180
+    },
+    "angle=14,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_14_15",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_15_1"
+    },
+    "angle=15,facing=east,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_15_1",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_15_1",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=1": {
+      "model": "mechanical:block/capital/arena_curve_15_1",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_15_2"
+    },
+    "angle=15,facing=east,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_15_2",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_15_2",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=2": {
+      "model": "mechanical:block/capital/arena_curve_15_2",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_15_3"
+    },
+    "angle=15,facing=east,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_15_3",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_15_3",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=3": {
+      "model": "mechanical:block/capital/arena_curve_15_3",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_15_4"
+    },
+    "angle=15,facing=east,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_15_4",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_15_4",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=4": {
+      "model": "mechanical:block/capital/arena_curve_15_4",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_15_5"
+    },
+    "angle=15,facing=east,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_15_5",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_15_5",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=5": {
+      "model": "mechanical:block/capital/arena_curve_15_5",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_15_6"
+    },
+    "angle=15,facing=east,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_15_6",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_15_6",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=6": {
+      "model": "mechanical:block/capital/arena_curve_15_6",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_15_7"
+    },
+    "angle=15,facing=east,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_15_7",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_15_7",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=7": {
+      "model": "mechanical:block/capital/arena_curve_15_7",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_15_8"
+    },
+    "angle=15,facing=east,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_15_8",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_15_8",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=8": {
+      "model": "mechanical:block/capital/arena_curve_15_8",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_15_9"
+    },
+    "angle=15,facing=east,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_15_9",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_15_9",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=9": {
+      "model": "mechanical:block/capital/arena_curve_15_9",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_15_10"
+    },
+    "angle=15,facing=east,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_15_10",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_15_10",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=10": {
+      "model": "mechanical:block/capital/arena_curve_15_10",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_15_11"
+    },
+    "angle=15,facing=east,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_15_11",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_15_11",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=11": {
+      "model": "mechanical:block/capital/arena_curve_15_11",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_15_12"
+    },
+    "angle=15,facing=east,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_15_12",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_15_12",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=12": {
+      "model": "mechanical:block/capital/arena_curve_15_12",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_15_13"
+    },
+    "angle=15,facing=east,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_15_13",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_15_13",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=13": {
+      "model": "mechanical:block/capital/arena_curve_15_13",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_15_14"
+    },
+    "angle=15,facing=east,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_15_14",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_15_14",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=14": {
+      "model": "mechanical:block/capital/arena_curve_15_14",
+      "y": 270
+    },
+    "angle=15,facing=north,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_15_15"
+    },
+    "angle=15,facing=east,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_15_15",
+      "y": 90
+    },
+    "angle=15,facing=south,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_15_15",
+      "y": 180
+    },
+    "angle=15,facing=west,fill=15": {
+      "model": "mechanical:block/capital/arena_curve_15_15",
+      "y": 270
+    }
+  }
+}

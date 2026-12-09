@@ -1,0 +1,626 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "arena_glow": "mechanical:block/castle/arena_glow",
+  "arena_iron": "mechanical:block/castle/arena_iron",
+  "particle": "mechanical:block/castle/arena_glow"
+ },
+ "elements": [
+  {
+   "from": [
+    5.0,
+    4.0,
+    5.0
+   ],
+   "to": [
+    11.0,
+    5.0,
+    11.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_iron",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "up": {
+     "texture": "#arena_iron",
+     "uv": [
+      5,
+      5,
+      11,
+      11
+     ]
+    },
+    "north": {
+     "texture": "#arena_iron",
+     "uv": [
+      5,
+      11,
+      11,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#arena_iron",
+     "uv": [
+      5,
+      11,
+      11,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#arena_iron",
+     "uv": [
+      5,
+      11,
+      11,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#arena_iron",
+     "uv": [
+      5,
+      11,
+      11,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.5,
+    5.0,
+    5.5
+   ],
+   "to": [
+    10.5,
+    10.0,
+    10.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_glow",
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ]
+    },
+    "up": {
+     "texture": "#arena_glow",
+     "uv": [
+      5.5,
+      5.5,
+      10.5,
+      10.5
+     ]
+    },
+    "north": {
+     "texture": "#arena_glow",
+     "uv": [
+      5.5,
+      6,
+      10.5,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#arena_glow",
+     "uv": [
+      5.5,
+      6,
+      10.5,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#arena_glow",
+     "uv": [
+      5.5,
+      6,
+      10.5,
+      11
+     ]
+    },
+    "east": {
+     "texture": "#arena_glow",
+     "uv": [
+      5.5,
+      6,
+      10.5,
+      11
+     ]
+    }
+   },
+   "shade": false,
+   "light_emission": 15
+  },
+  {
+   "from": [
+    5.0,
+    5.0,
+    5.0
+   ],
+   "to": [
+    6.0,
+    10.0,
+    6.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      5.0,
+      6.0,
+      6.0
+     ]
+    },
+    "up": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      5.0,
+      6.0,
+      6.0
+     ]
+    },
+    "north": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      6,
+      6.0,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      6,
+      6.0,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      6,
+      6.0,
+      11
+     ]
+    },
+    "east": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      6,
+      6.0,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.0,
+    5.0,
+    5.0
+   ],
+   "to": [
+    11.0,
+    10.0,
+    6.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      5.0,
+      11.0,
+      6.0
+     ]
+    },
+    "up": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      5.0,
+      11.0,
+      6.0
+     ]
+    },
+    "north": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      6,
+      11.0,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      6,
+      11.0,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      6,
+      6.0,
+      11
+     ]
+    },
+    "east": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      6,
+      6.0,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    5.0,
+    10.0
+   ],
+   "to": [
+    6.0,
+    10.0,
+    11.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      10.0,
+      6.0,
+      11.0
+     ]
+    },
+    "up": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      10.0,
+      6.0,
+      11.0
+     ]
+    },
+    "north": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      6,
+      6.0,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#arena_iron",
+     "uv": [
+      5.0,
+      6,
+      6.0,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      6,
+      11.0,
+      11
+     ]
+    },
+    "east": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      6,
+      11.0,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.0,
+    5.0,
+    10.0
+   ],
+   "to": [
+    11.0,
+    10.0,
+    11.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      10.0,
+      11.0,
+      11.0
+     ]
+    },
+    "up": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      10.0,
+      11.0,
+      11.0
+     ]
+    },
+    "north": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      6,
+      11.0,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      6,
+      11.0,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      6,
+      11.0,
+      11
+     ]
+    },
+    "east": {
+     "texture": "#arena_iron",
+     "uv": [
+      10.0,
+      6,
+      11.0,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    10.0,
+    4.5
+   ],
+   "to": [
+    11.5,
+    11.0,
+    11.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_iron",
+     "uv": [
+      4.5,
+      4.5,
+      11.5,
+      11.5
+     ]
+    },
+    "up": {
+     "texture": "#arena_iron",
+     "uv": [
+      4.5,
+      4.5,
+      11.5,
+      11.5
+     ]
+    },
+    "north": {
+     "texture": "#arena_iron",
+     "uv": [
+      4.5,
+      5,
+      11.5,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#arena_iron",
+     "uv": [
+      4.5,
+      5,
+      11.5,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#arena_iron",
+     "uv": [
+      4.5,
+      5,
+      11.5,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#arena_iron",
+     "uv": [
+      4.5,
+      5,
+      11.5,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    11.0,
+    6.0
+   ],
+   "to": [
+    10.0,
+    12.0,
+    10.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_iron",
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ]
+    },
+    "up": {
+     "texture": "#arena_iron",
+     "uv": [
+      6,
+      6,
+      10,
+      10
+     ]
+    },
+    "north": {
+     "texture": "#arena_iron",
+     "uv": [
+      6,
+      4,
+      10,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#arena_iron",
+     "uv": [
+      6,
+      4,
+      10,
+      5
+     ]
+    },
+    "west": {
+     "texture": "#arena_iron",
+     "uv": [
+      6,
+      4,
+      10,
+      5
+     ]
+    },
+    "east": {
+     "texture": "#arena_iron",
+     "uv": [
+      6,
+      4,
+      10,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.6,
+    12.0,
+    7.6
+   ],
+   "to": [
+    8.4,
+    16.0,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      7.6,
+      8.4,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      7.6,
+      8.4,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      0,
+      8.4,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      0,
+      8.4,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      0,
+      8.4,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#arena_iron",
+     "uv": [
+      7.6,
+      0,
+      8.4,
+      4
+     ]
+    }
+   }
+  }
+ ]
+}
