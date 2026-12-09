@@ -31,6 +31,7 @@ final class CapitalGroves {
         if (CapitalLibrary.plot(x - 6, z - 6) || CapitalLibrary.plot(x + 6, z - 6) || CapitalLibrary.plot(x - 6, z + 6) || CapitalLibrary.plot(x + 6, z + 6)) return false; // nor over the Library's
         if (CapitalMarket.plot(x - 6, z - 6) || CapitalMarket.plot(x + 6, z - 6) || CapitalMarket.plot(x - 6, z + 6) || CapitalMarket.plot(x + 6, z + 6)) return false; // nor over the Market Hall's
         if (CapitalCrafts.plot(x - 6, z - 6) || CapitalCrafts.plot(x + 6, z - 6) || CapitalCrafts.plot(x - 6, z + 6) || CapitalCrafts.plot(x + 6, z + 6)) return false; // nor the Craft Streets'
+        if (CapitalEastMarket.plot(x - 6, z - 6) || CapitalEastMarket.plot(x + 6, z - 6) || CapitalEastMarket.plot(x - 6, z + 6) || CapitalEastMarket.plot(x + 6, z + 6)) return false; // nor the East Craft Market's
         if (CapitalBank.plot(x - 6, z - 6) || CapitalBank.plot(x + 6, z - 6) || CapitalBank.plot(x - 6, z + 6) || CapitalBank.plot(x + 6, z + 6)) return false; // nor the Bank's
         if (CapitalOrders.plot(x - 6, z - 6) || CapitalOrders.plot(x + 6, z - 6) || CapitalOrders.plot(x - 6, z + 6) || CapitalOrders.plot(x + 6, z + 6)) return false; // nor the Order Hall's
         if (CapitalArena.plot(x - 6, z - 6) || CapitalArena.plot(x + 6, z - 6) || CapitalArena.plot(x - 6, z + 6) || CapitalArena.plot(x + 6, z + 6)) return false; // nor the Arena's

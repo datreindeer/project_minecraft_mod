@@ -131,6 +131,7 @@
     "mechanical:market_planks_stairs",
     "mechanical:bank_dressed_stairs",
     "mechanical:order_dressed_stairs",
-    "mechanical:arena_dressed_stairs"
+    "mechanical:arena_dressed_stairs",
+    "mechanical:eastmarket_shingle_stairs"
   ]
 }

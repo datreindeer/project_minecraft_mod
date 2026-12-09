@@ -94,7 +94,17 @@ final class CapitalCraftsShape {
 
     static int furn(String id, int facing, int part) {
         for (int i = 0; i < F_SET.length; i++) if (F_SET[i].equals(id)) return FURN | i << 8 | facing << 16 | part << 18;
+        for (int i = 0; i < MORE.length; i++) if (MORE[i].equals(id)) return FURN | F_SET.length + i << 8 | facing << 16 | part << 18;
         throw new IllegalArgumentException("no such piece: " + id);
+    }
+
+    /** The pieces other places built with this kit set (the East Craft Market's), numbered on after F_SET's. */
+    static final String[] MORE = CapitalEastMarketShape.F_SET;
+
+    /** The piece of a FURN code. */
+    static String piece(int code) {
+        int i = code >> 8 & 255;
+        return i < F_SET.length ? F_SET[i] : MORE[i - F_SET.length];
     }
 
     /** A number in [0, 1) of a place alone, so every run agrees. */
@@ -175,12 +185,12 @@ final class CapitalCraftsShape {
 
     private int wx(int lx, int lz) {
         int x = mirror ? w - 1 - lx : lx;
-        return rot == 0 ? ox + x : rot == 2 ? ox - x : ox - lz;
+        return rot == 0 ? ox + x : rot == 2 ? ox - x : rot == 1 ? ox - lz : ox + lz;
     }
 
     private int wz(int lx, int lz) {
         int x = mirror ? w - 1 - lx : lx;
-        return rot == 0 ? oz + lz : rot == 2 ? oz - lz : oz + x;
+        return rot == 0 ? oz + lz : rot == 2 ? oz - lz : rot == 1 ? oz + x : oz - x;
     }
 
     private int f(int f) {
@@ -190,32 +200,32 @@ final class CapitalCraftsShape {
 
     /** A local axis (0 y, 1 x, 2 z) turned. */
     private int ax(int a) {
-        return rot == 1 && a > 0 ? 3 - a : a;
+        return (rot & 1) == 1 && a > 0 ? 3 - a : a;
     }
 
     private boolean air(int lx, int y, int lz) {
         return cells.getOrDefault((long) wx(lx, lz) << 40 ^ (long) y << 20 ^ (wz(lx, lz) & 0xFFFFF), AIR) == AIR;
     }
 
-    private void p(int lx, int y, int lz, int code) {
+    void p(int lx, int y, int lz, int code) {
         put(wx(lx, lz), y, wz(lx, lz), code);
     }
 
-    private void fp(String what, int lx, int y, int lz, int facing, int part, int hold) {
+    void fp(String what, int lx, int y, int lz, int facing, int part, int hold) {
         set(what, wx(lx, lz), y, wz(lx, lz), f(facing), part, hold);
     }
 
-    private void fp(String what, int lx, int y, int lz, int facing) {
+    void fp(String what, int lx, int y, int lz, int facing) {
         fp(what, lx, y, lz, facing, 0, STANDS);
     }
 
-    private void tall(String what, int lx, int y, int lz, int facing, int hold) {
+    void tall(String what, int lx, int y, int lz, int facing, int hold) {
         fp(what, lx, y, lz, facing, 0, hold == LEANS ? LEANS : STANDS);
         fp(what, lx, y + 1, lz, facing, 1, hold == LEANS ? LEANS : FREE);
     }
 
     /** A run of n cells from lx toward +lx, looking local north or south. */
-    private void runX(String what, int lx, int y, int lz, int n, int facing) {
+    void runX(String what, int lx, int y, int lz, int n, int facing) {
         boolean lowFirst = f(facing) == N || f(facing) == E; // the model's west end lies where the world's low end is
         boolean worldRising = wx(lx + 1, lz) > wx(lx, lz) || wz(lx + 1, lz) > wz(lx, lz);
         for (int i = 0; i < n; i++) {
@@ -293,6 +303,30 @@ final class CapitalCraftsShape {
             tB = party(RIGHT) ? w - 1 : w;
         }
         dark = r.nextBoolean();
+    }
+
+    /** The house being built's width and depth (for a trade set from outside, see {@link #workshop(House, int, int, int, Consumer)}). */
+    int width() {
+        return w;
+    }
+
+    int depth() {
+        return d;
+    }
+
+    /** A trade's inside set from outside this class: then the front is left open for it (no counters, no sign of the Craft Streets'). */
+    private Consumer<CapitalCraftsShape> trade;
+
+    /**
+     * One of the kit's workshop houses set anywhere: its local origin (x 0 of the front's row, see {@link #wx}), turned
+     * (0 front north, 1 east, 2 south, 3 west); the trade's counters, sign and inside come from {@code inside}.
+     */
+    void workshop(House h, int ox, int oz, int rot, Consumer<CapitalCraftsShape> inside) {
+        begin(h, ox, oz, rot, h.doorRight(), h.w(), D);
+        frame(false);
+        trade = inside;
+        workshop();
+        trade = null;
     }
 
     private void build(House h) {
@@ -524,7 +558,7 @@ final class CapitalCraftsShape {
     }
 
     /** A brick chimney up from y0 at local (x, z) through the roof, its pot smoking, a stepped shoulder where it leaves the roof. */
-    private void chimney(int x, int z, int y0) {
+    void chimney(int x, int z, int y0) {
         int top = stairY((tA + tB) / 2) + 2;
         for (int y = y0; y < top; y++) p(x, y, z, BRICK);
         p(x, top, z, POT);
@@ -542,7 +576,7 @@ final class CapitalCraftsShape {
     /** The shop front: posts and a bressummer, the opening's counters and hoods (or open), the door; the sign under the jetty; then the trade. */
     private void workshop() {
         String t = hs.trade();
-        boolean open = t.equals("blacksmith") || t.equals("cooper") || t.equals("joiner");
+        boolean open = trade != null || t.equals("blacksmith") || t.equals("cooper") || t.equals("joiner");
         int flapPart = hs.seed() % 4;
         for (int y = 1; y <= G; y++) {
             p(0, y, 0, hs.stone() ? COPING : beam(0));
@@ -565,9 +599,10 @@ final class CapitalCraftsShape {
         // the sign under the jetty, square to the front; a lantern on the corner post either side
         int sx = w - 3;
         int[] sign = signOf(t);
-        fp(sign[0] == 0 ? "craft_sign" : sign[0] == 1 ? "craft_sign_b" : "craft_sign_c", sx, G, -1, N, sign[1], HUNG);
+        if (trade == null) fp(sign[0] == 0 ? "craft_sign" : sign[0] == 1 ? "craft_sign_b" : "craft_sign_c", sx, G, -1, N, sign[1], HUNG);
         fp("market_wall_lantern", 0, 3, -1, N, 0, LEANS);
-        switch (t) {
+        if (trade != null) trade.accept(this);
+        else switch (t) {
             case "blacksmith" -> smith();
             case "cooper" -> cooper();
             case "joiner" -> joiner();

@@ -673,6 +673,8 @@ public final class CapitalRing {
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         for (CapitalCastle.Part part : CapitalCrafts.parts()) // the Craft Streets
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
+        for (CapitalCastle.Part part : CapitalEastMarket.parts()) // the East Craft Market
+            st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         for (CapitalCastle.Part part : CapitalBank.parts()) // the Bank
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         for (CapitalCastle.Part part : CapitalOrders.parts()) // the Order Hall

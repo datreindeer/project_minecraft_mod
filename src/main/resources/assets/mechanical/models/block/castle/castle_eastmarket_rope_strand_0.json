@@ -1,0 +1,215 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "eastmarket_hemp": "mechanical:block/castle/eastmarket_hemp",
+  "particle": "mechanical:block/castle/eastmarket_hemp"
+ },
+ "elements": [
+  {
+   "from": [
+    5.925,
+    12.325,
+    0.0
+   ],
+   "to": [
+    6.4750000000000005,
+    12.875,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      5.925,
+      0,
+      6.475,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      5.925,
+      0,
+      6.475,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      5.925,
+      3.125,
+      6.475,
+      3.675
+     ]
+    },
+    "south": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      5.925,
+      3.125,
+      6.475,
+      3.675
+     ]
+    },
+    "west": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      0,
+      3.125,
+      16,
+      3.675
+     ]
+    },
+    "east": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      0,
+      3.125,
+      16,
+      3.675
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.725,
+    12.325,
+    0.0
+   ],
+   "to": [
+    8.275,
+    12.875,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      7.725,
+      0,
+      8.275,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      7.725,
+      0,
+      8.275,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      7.725,
+      3.125,
+      8.275,
+      3.675
+     ]
+    },
+    "south": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      7.725,
+      3.125,
+      8.275,
+      3.675
+     ]
+    },
+    "west": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      0,
+      3.125,
+      16,
+      3.675
+     ]
+    },
+    "east": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      0,
+      3.125,
+      16,
+      3.675
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.525,
+    12.325,
+    0.0
+   ],
+   "to": [
+    10.075000000000001,
+    12.875,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      9.525,
+      0,
+      10.075,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      9.525,
+      0,
+      10.075,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      9.525,
+      3.125,
+      10.075,
+      3.675
+     ]
+    },
+    "south": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      9.525,
+      3.125,
+      10.075,
+      3.675
+     ]
+    },
+    "west": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      0,
+      3.125,
+      16,
+      3.675
+     ]
+    },
+    "east": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      0,
+      3.125,
+      16,
+      3.675
+     ]
+    }
+   }
+  }
+ ]
+}

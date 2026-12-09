@@ -1529,6 +1529,27 @@
     "mechanical:castle_arena_sand_cart",
     "mechanical:castle_arena_lance_rack",
     "mechanical:castle_arena_shields",
-    "mechanical:castle_arena_brazier"
+    "mechanical:castle_arena_brazier",
+    "mechanical:castle_eastmarket_post",
+    "mechanical:castle_eastmarket_stall_leather",
+    "mechanical:castle_eastmarket_stall_rope",
+    "mechanical:castle_eastmarket_stall_wood",
+    "mechanical:castle_eastmarket_stall_baskets",
+    "mechanical:castle_eastmarket_stall_metal",
+    "mechanical:castle_eastmarket_stall_furs",
+    "mechanical:castle_eastmarket_goods",
+    "mechanical:castle_eastmarket_bales",
+    "mechanical:castle_eastmarket_net_rack",
+    "mechanical:castle_eastmarket_fur_rack",
+    "mechanical:castle_eastmarket_wood_shelf",
+    "mechanical:castle_eastmarket_rope_wheel",
+    "mechanical:castle_eastmarket_rope_post",
+    "mechanical:castle_eastmarket_rope_strand",
+    "mechanical:castle_eastmarket_rope_sledge",
+    "mechanical:castle_eastmarket_sign",
+    "mechanical:eastmarket_shingle",
+    "mechanical:eastmarket_shingle_slab",
+    "mechanical:eastmarket_shingle_stairs",
+    "mechanical:eastmarket_verge"
   ]
 }

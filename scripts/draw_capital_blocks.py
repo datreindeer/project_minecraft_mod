@@ -2373,6 +2373,9 @@ MKT_OAK = [(34, 27, 22), (47, 37, 29), (61, 48, 37), (76, 60, 46), (92, 73, 56),
 MKT_SHINGLE = [(44, 38, 33), (57, 49, 42), (71, 61, 52), (86, 74, 63), (101, 88, 75), (117, 103, 88), (134, 119, 102)]
 MKT_SHINGLE_WET = [(int(r * 0.84), int(g * 0.86), int(b * 0.88)) for r, g, b in MKT_SHINGLE]
 MKT_SHINGLE_SILVER = [(r + 12, g + 12, b + 13) for r, g, b in MKT_SHINGLE]
+EM_SHINGLE = [(58, 30, 20), (78, 42, 27), (98, 55, 34), (118, 68, 41), (138, 82, 50), (158, 98, 60), (178, 116, 72)]   # the East Craft Market's russet oak
+EM_SHINGLE_DARK = [(int(r * 0.86), int(g * 0.84), int(b * 0.84)) for r, g, b in EM_SHINGLE]
+EM_SHINGLE_GOLD = [(min(255, r + 14), min(255, g + 10), b + 2) for r, g, b in EM_SHINGLE]
 
 
 def market_stone(fn):
@@ -2924,6 +2927,7 @@ TEXTURES = {
     "market_column": market_stone(library_column), "market_beam": market_oak(library_beam), "market_beam_end": market_oak(lambda: library_beam(True)),
     "market_planks": market_oak(library_planks), "market_shingle": market_shingle, "market_shingle_b": lambda: market_shingle(MKT_SHINGLE_WET, 471),
     "market_shingle_c": lambda: market_shingle(MKT_SHINGLE_SILVER, 472), "market_plaster": market_plaster, "market_louvre": market_louvre,
+    "eastmarket_shingle": lambda: market_shingle(EM_SHINGLE, 480), "eastmarket_shingle_b": lambda: market_shingle(EM_SHINGLE_DARK, 481), "eastmarket_shingle_c": lambda: market_shingle(EM_SHINGLE_GOLD, 482),
     "bank_rustic": bank_rustic, "bank_stone": bank_stone, "bank_dressed": bank_dressed, "bank_cornice": lambda: bank_dressed(1), "bank_column": lambda: bank_dressed(2),
     "bank_lead": bank_lead, **{f"bank_marble_{k}": (lambda k: lambda: bank_marble(k))(k) for k in range(3)}, "bank_coffer": bank_coffer, "bank_parquet": bank_parquet,
     "bank_panel": bank_panel, "bank_grille": bank_grille, **{f"bank_paving_{k}": (lambda k: lambda: bank_paving(k))(k) for k in range(3)},

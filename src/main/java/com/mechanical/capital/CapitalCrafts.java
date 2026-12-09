@@ -179,7 +179,7 @@ final class CapitalCrafts {
                     CapitalGround.wear(pos.getX(), pos.getZ(), a == 2 ? 6 : a == 1 ? 3.5 : 1.5, a == 0 ? 0.3 : 0, a == 2 ? 0.9 : 0.5), pos);
             case SETT -> CapitalBlocks.SQUARE_PAVING.get().defaultBlockState().setValue(KindBlock.KIND, 1);
             case PALE -> CapitalBlocks.SQUARE_PAVING.get().defaultBlockState().setValue(KindBlock.KIND, 0);
-            case FURN -> CapitalFurniture.of(F_SET[code >> 8 & 255], FACING[code >> 16 & 3], code >> 18 & 15);
+            case FURN -> CapitalFurniture.of(piece(code), FACING[code >> 16 & 3], code >> 18 & 15);
             default -> throw new IllegalArgumentException("no such crafts material: " + code);
         };
     }

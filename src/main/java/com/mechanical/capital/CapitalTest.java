@@ -75,6 +75,142 @@ public final class CapitalTest {
      * Every guard kind spawns as itself and takes no harm; a solo patrol walks off towards its second waypoint and a squad's
      * followers keep to their leader.
      */
+    /**
+     * The East Craft Market: pieces inside their boxes, on its own ground; every lane mouth, every cell under the market roof and every shop floor reached
+     * on foot; every piece of furniture as set and held, every castle_eastmarket_* used; light 7 or more under the roof and on every shop floor; its people
+     * at their posts, each once; level ground with no ramp; no house on it.
+     */
+    private static void eastMarket(GameTestHelper h) {
+        Direction[] face = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        int[] box = new int[4];
+        java.util.Map<BlockPos, BlockState> em = new java.util.HashMap<>();
+        java.util.List<String> parts = new java.util.ArrayList<>(), lost = new java.util.ArrayList<>();
+        CapitalSink sink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) lost.add(parts.getLast() + " " + x + " " + y + " " + z);
+                em.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalEastMarket.parts()) {
+            parts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(sink, BlockPos.ZERO, 0), 64));
+        }
+        int g = 64 + CapitalEastMarket.LEVEL;
+        java.util.List<CapitalCraftsShape.Spot> spots = CapitalEastMarket.spots();
+        com.mechanical.Mechanical.LOGGER.info("The East Craft Market: {} parts, {} blocks, {} pieces of furniture, {} people", parts.size(), em.size(), spots.size(), CapitalEastMarket.POSTS.size());
+        check(h, parts.subList(0, parts.size() - 1).equals(CapitalEastMarket.pieces().stream().map(CapitalCraftsShape.Piece::name).toList()) && parts.contains("eastmarket roof frame")
+                && parts.contains("eastmarket weighhouse") && parts.contains("eastmarket rope walk") && parts.getLast().equals("eastmarket people"), "the East Craft Market's parts: " + parts);
+        check(h, lost.isEmpty(), "the East Craft Market's parts should build inside their boxes: " + lost.size() + ", first " + (lost.isEmpty() ? "" : lost.getFirst()));
+        java.util.List<String> off = em.keySet().stream().filter(q -> !CapitalEastMarket.plot(q.getX(), q.getZ())).map(BlockPos::toShortString).sorted().toList();
+        check(h, em.size() > 15_000 && off.isEmpty(), "the East Craft Market should be built on its own ground only: " + em.size() + ", off " + off.size() + " " + off.subList(0, Math.min(12, off.size())));
+        java.util.function.Predicate<BlockPos> open = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() > g : at.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> stand = q -> !open.test(q.below()) && open.test(q) && open.test(q.above());
+        java.util.Set<BlockPos> trod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> walk = new java.util.ArrayDeque<>();
+        BlockPos start = new BlockPos(336, g + 1, -42);
+        trod.add(start);
+        walk.add(start);
+        while (!walk.isEmpty()) {
+            BlockPos q = walk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalEastMarket.plot(n.getX(), n.getZ()) && stand.test(n) && trod.add(n)) walk.add(n);
+                }
+        }
+        // where each street comes in (the plot's cell nearest the mouth), every standable cell under the roof, every shop floor
+        java.util.List<BlockPos> want = new java.util.ArrayList<>();
+        for (int[] m : new int[][] {{282, -42}, {294, -84}, {336, -96}, {371, -83}, {377, -77}, {389, -42}, {377, -21}, {336, -8}, {296, -19}}) want.add(new BlockPos(m[0], g + 1, m[1]));
+        java.util.List<BlockPos> roof = new java.util.ArrayList<>(), floors = new java.util.ArrayList<>();
+        for (int x = CapitalEastMarketShape.RX0; x <= CapitalEastMarketShape.RX1; x++)
+            for (int z = CapitalEastMarketShape.ROOF_N; z <= CapitalEastMarketShape.ROOF_S; z++) if (stand.test(new BlockPos(x, g + 1, z))) roof.add(new BlockPos(x, g + 1, z));
+        Object[][] houses = {{CapitalEastMarketShape.ROPEMAKER, CapitalEastMarketShape.ROPE_AT}, {CapitalEastMarketShape.TURNER, CapitalEastMarketShape.TURNER_AT},
+                {CapitalEastMarketShape.FURRIER, CapitalEastMarketShape.FURRIER_AT}, {CapitalEastMarketShape.WEIGHHOUSE, CapitalEastMarketShape.WEIGH_AT}};
+        for (Object[] ha : houses) {
+            CapitalCraftsShape.House hs = (CapitalCraftsShape.House) ha[0];
+            for (int lx = 1; lx < hs.w() - 1; lx++)
+                for (int lz = 1; lz < CapitalCraftsShape.D - 1; lz++) {
+                    int[] p = CapitalEastMarketShape.at(hs, (int[]) ha[1], lx, lz);
+                    BlockPos q = new BlockPos(p[0], g + 1, p[1]);
+                    if (stand.test(q)) floors.add(q);
+                }
+        }
+        want.addAll(roof);
+        want.addAll(floors);
+        java.util.List<String> cut = want.stream().filter(q -> !trod.contains(q)).map(BlockPos::toShortString).toList();
+        check(h, roof.size() > 500 && floors.size() > 150 && cut.isEmpty(), "every lane mouth, the market roof and every shop floor of the East Craft Market should be reached on foot: " + roof.size() + " roof cells, "
+                + floors.size() + " floor cells, cut off " + cut.size() + " " + cut.subList(0, Math.min(8, cut.size())));
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> used = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> there = q -> em.get(q) == null ? q.getY() <= g : !em.get(q).isAir();
+        for (CapitalCraftsShape.Spot sp : spots) {
+            BlockPos q = new BlockPos(sp.x(), g + sp.y(), sp.z());
+            BlockState want1 = CapitalFurniture.of(sp.what(), face[sp.facing()], sp.part());
+            used.add(want1.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalCraftsShape.STANDS -> there.test(q.below());
+                case CapitalCraftsShape.LEANS -> there.test(q.relative(face[sp.facing()].getOpposite()));
+                case CapitalCraftsShape.HUNG -> there.test(q.above());
+                default -> true;
+            };
+            if (!CapitalEastMarket.plot(sp.x(), sp.z()) || em.get(q) != want1 || !held) bad.add(sp.what() + " " + q.toShortString() + " " + em.get(q) + (held ? "" : " not held"));
+        }
+        check(h, spots.size() > 1000 && bad.isEmpty(), "the East Craft Market's furniture should stand as set, each piece held: " + spots.size() + ", wrong " + bad.size() + " " + bad.subList(0, Math.min(8, bad.size())));
+        java.util.List<String> unused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_eastmarket_") && !used.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, unused.isEmpty(), "every piece of the East Craft Market's own furniture should be set somewhere: unused " + unused);
+        check(h, em.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the East Craft Market's real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> light = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> glow = new java.util.ArrayDeque<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : em.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                light.put(e.getKey(), e.getValue().getLightEmission());
+                glow.add(e.getKey());
+            }
+        java.util.function.Predicate<BlockPos> shut = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() <= g : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!glow.isEmpty()) {
+            BlockPos q = glow.poll();
+            int v = light.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (shut.test(n) || light.getOrDefault(n, 0) >= v) continue;
+                light.put(n, v);
+                glow.add(n);
+            }
+        }
+        java.util.List<BlockPos> lit = new java.util.ArrayList<>(roof);
+        lit.addAll(floors);
+        java.util.List<String> dark = lit.stream().filter(q -> light.getOrDefault(q, 0) < 7).map(q -> q.toShortString() + " " + light.getOrDefault(q, 0)).toList();
+        check(h, dark.isEmpty(), "nothing dark under the East Craft Market's roof or in its shops (light 7 or more): " + lit.size() + " cells, dark " + dark.size() + " " + dark.subList(0, Math.min(8, dark.size())));
+        java.util.Set<BlockPos> posts = new java.util.HashSet<>();
+        java.util.List<String> pbad = new java.util.ArrayList<>();
+        for (CapitalEastMarket.Post post : CapitalEastMarket.POSTS) {
+            BlockPos q = new BlockPos(post.x(), g + post.y(), post.z());
+            if (!posts.add(q) || !trod.contains(q) || light.getOrDefault(q, 0) < 4) pbad.add(post.who() + " " + q.toShortString() + " light " + light.getOrDefault(q, 0) + (trod.contains(q) ? "" : " not reached"));
+        }
+        check(h, pbad.isEmpty() && CapitalEastMarket.POSTS.size() >= 40, "the East Craft Market's people should each have a free, lit post: " + CapitalEastMarket.POSTS.size() + " " + pbad);
+        java.util.List<String> ways = new java.util.ArrayList<>();
+        for (int x = CapitalEastMarketGrounds.X0; x <= CapitalEastMarketGrounds.X1; x++)
+            for (int z = CapitalEastMarketGrounds.Z0; z <= CapitalEastMarketGrounds.Z1; z++)
+                if (CapitalEastMarket.plot(x, z) && (CapitalPlan.PLAN.level(x, z) != CapitalEastMarket.LEVEL || CapitalWays.WAYS.at(x, z) != null)) ways.add(x + " " + z + " " + CapitalPlan.PLAN.level(x, z) + (CapitalWays.WAYS.at(x, z) != null ? "w" : ""));
+        check(h, ways.isEmpty(), "the East Craft Market's ground should be level and cross no ramp or stair: " + ways.size() + " " + ways.subList(0, Math.min(12, ways.size())));
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalEastMarket.plot(q[0], q[1]) && !CapitalEastMarket.skirt(q[0], q[1]), "no house on the East Craft Market's ground or against it: " + house.x0() + " " + house.z0());
+    }
+
     private static void guardKinds(GameTestHelper h) {
         net.minecraft.server.level.ServerLevel level = h.getLevel();
         for (int x = -4; x <= 20; x++)
@@ -969,6 +1105,8 @@ public final class CapitalTest {
         for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
             for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
                 check(h, !CapitalCrafts.plot(q[0], q[1]) && !CapitalCrafts.skirt(q[0], q[1]), "no house on the Craft Streets' ground or against it: " + house.x0() + " " + house.z0());
+
+        eastMarket(h);
 
         // the Bank: pieces inside their boxes; every room from the street to the vault reached on foot; every piece of furniture as set and held, every
         // castle_bank_* used; light 7 or more on every floor of the house, the vault's too; its people at their posts, each once

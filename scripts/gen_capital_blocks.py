@@ -133,6 +133,7 @@ NAMES = {
     "market_shingle_slab": "Oak Shingle Slab", "market_shingle_stairs": "Oak Shingle Stairs", "market_beam": "Market Hall Beam", "market_planks": "Market Hall Boards",
     "market_planks_slab": "Market Hall Board Slab", "market_planks_stairs": "Market Hall Board Stairs", "market_plaster": "Lime Plaster", "market_louvre": "Oak Louvre",
     "market_bracket": "Market Hall Bracket",
+    "eastmarket_shingle": "Russet Oak Shingles", "eastmarket_shingle_slab": "Russet Oak Shingle Slab", "eastmarket_shingle_stairs": "Russet Oak Shingle Stairs", "eastmarket_verge": "Russet Oak Verge",
     "bank_rustic": "Bank Rusticated Granite", "bank_stone": "Bank Granite Ashlar", "bank_dressed": "Bank Dressed Granite", "bank_dressed_slab": "Bank Dressed Granite Slab",
     "bank_dressed_stairs": "Bank Dressed Granite Stairs", "bank_cornice": "Bank Cornice", "bank_column": "Bank Fluted Column", "bank_arch": "Bank Arch Stone",
     "bank_rake": "Bank Pediment Coping", "bank_lead": "Roofing Lead", "bank_lead_slab": "Roofing Lead Slab", "bank_lead_slope": "Roofing Lead Slope",
@@ -148,7 +149,7 @@ NAMES = {
 }
 TEMPLE_WOOD = ("temple_bark", "temple_bark_mossy", "temple_timber", "temple_planks", "temple_planks_slab", "temple_post", "temple_bracket", "temple_lattice")
 LIBRARY_WOOD = ("library_parquet", "library_beam", "library_planks", "library_planks_slab", "library_planks_stairs", "library_panel", "library_bracket", "library_balustrade", "library_shelf")
-MARKET_WOOD = ("market_shingle", "market_shingle_slab", "market_shingle_stairs", "market_beam", "market_planks", "market_planks_slab", "market_planks_stairs", "market_louvre", "market_bracket")
+MARKET_WOOD = ("market_shingle", "market_shingle_slab", "market_shingle_stairs", "market_beam", "market_planks", "market_planks_slab", "market_planks_stairs", "market_louvre", "market_bracket", "eastmarket_shingle", "eastmarket_shingle_slab", "eastmarket_shingle_stairs", "eastmarket_verge")
 BANK_WOOD = ("bank_ceiling", "bank_panel")
 ORDER_WOOD = ("order_frame", "order_beam", "order_barge", "order_planks", "order_planks_slab", "arena_bench")
 PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
@@ -975,6 +976,17 @@ def order():
     write(A / "blockstates/order_barge.json", {"variants": {f"facing={way},kind={k}": ({"model": S + "block/capital/order_barge", "y": y} if y else {"model": S + "block/capital/order_barge"})
                                                           for way, y in TURN_Y.items() for k in range(6)}})
     item("order_barge", "capital/order_barge")
+    # the East Craft Market's verge: the roof's last column at a gable as one 45 degree board the full cell wide and a
+    # block deep, its top on the stair roof's upper corners, shingled on top and tarred on its faces (high side north)
+    els = []
+    for i in range(16):
+        top = 24 - i - 0.5
+        els.append({"from": [0, top - 16, i], "to": [16, top, i + 1], "faces": {
+            "up": face("sh", [0, i, 16, i + 1]), "north": face("sh", [0, 0, 16, 1]), "south": face("sh", [0, 15, 16, 16]),
+            "west": face("wd", [i, 0, i + 1, 16]), "east": face("wd", [15 - i, 0, 16 - i, 16]), "down": face("wd", [0, i, 16, i + 1])}})
+    write(A / "models/block/capital/eastmarket_verge.json", {"parent": "minecraft:block/block", "textures": {"sh": T + "eastmarket_shingle", "wd": T + "order_beam", "particle": T + "eastmarket_shingle"}, "elements": els})
+    write(A / "blockstates/eastmarket_verge.json", {"variants": {f"facing={way}": ({"model": S + "block/capital/eastmarket_verge", "y": y} if y else {"model": S + "block/capital/eastmarket_verge"}) for way, y in TURN_Y.items()}})
+    item("eastmarket_verge", "capital/eastmarket_verge")
 
 
 def library():
@@ -1214,7 +1226,7 @@ def shapes():
                                 ("cathedral_slate", "cathedral_slate", "cathedral_slate"), ("temple_dressed", "temple_dressed", "temple_dressed"),
                                 ("temple_roof", "temple_roof", "temple_roof"), ("library_dressed", "library_dressed", "library_dressed"),
                                 ("library_slate", "library_slate", "library_slate"), ("library_planks", "library_planks", "library_planks"),
-                                ("market_dressed", "market_dressed", "market_dressed"), ("market_shingle", "market_shingle", "market_shingle"), ("market_planks", "market_planks", "market_planks"),
+                                ("market_dressed", "market_dressed", "market_dressed"), ("market_shingle", "market_shingle", "market_shingle"), ("market_planks", "market_planks", "market_planks"), ("eastmarket_shingle", "eastmarket_shingle", "eastmarket_shingle"),
                                 ("bank_dressed", "bank_dressed", "bank_dressed"), ("order_dressed", "order_dressed", "order_dressed"),
                                 ("arena_dressed", "arena_dressed", "arena_dressed")):
             full = base
@@ -1231,6 +1243,7 @@ def shapes():
         varied(("martial_tile", "martial_tile_slab", "martial_tile_stairs"), "martial_tile", ("b", "c"))
         varied(("cathedral_slate", "cathedral_slate_slab", "cathedral_slate_stairs"), "cathedral_slate", ("b", "c"))
         varied(("market_shingle", "market_shingle_slab", "market_shingle_stairs"), "market_shingle", ("b", "c"))
+        varied(("eastmarket_shingle", "eastmarket_shingle_slab", "eastmarket_shingle_stairs"), "eastmarket_shingle", ("b", "c"))
         varied(("temple_roof", "temple_roof_slab", "temple_roof_stairs"), "temple_roof", ("b", "c"))
         varied(("library_slate", "library_slate_slab", "library_slate_stairs"), "library_slate", ("b", "c"))
         plain("order_planks", "order_planks", "order_planks")

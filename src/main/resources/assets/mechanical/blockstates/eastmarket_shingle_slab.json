@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "mechanical:block/capital/eastmarket_shingle_slab",
+        "weight": 5
+      },
+      {
+        "model": "mechanical:block/capital/eastmarket_shingle_slab_b",
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/capital/eastmarket_shingle_slab_c",
+        "weight": 2
+      }
+    ],
+    "type=double": [
+      {
+        "model": "mechanical:block/capital/eastmarket_shingle",
+        "weight": 5
+      },
+      {
+        "model": "mechanical:block/capital/eastmarket_shingle_b",
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/capital/eastmarket_shingle_c",
+        "weight": 2
+      }
+    ],
+    "type=top": [
+      {
+        "model": "mechanical:block/capital/eastmarket_shingle_slab_top",
+        "weight": 5
+      },
+      {
+        "model": "mechanical:block/capital/eastmarket_shingle_slab_top_b",
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/capital/eastmarket_shingle_slab_top_c",
+        "weight": 2
+      }
+    ]
+  }
+}

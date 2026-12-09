@@ -1,0 +1,216 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "eastmarket_hemp": "mechanical:block/castle/eastmarket_hemp",
+  "street_rope": "mechanical:block/castle/street_rope",
+  "particle": "mechanical:block/castle/eastmarket_hemp"
+ },
+ "elements": [
+  {
+   "from": [
+    7.4,
+    12.0,
+    0.0
+   ],
+   "to": [
+    8.6,
+    13.2,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      7.4,
+      0,
+      8.6,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      7.4,
+      0,
+      8.6,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      7.4,
+      2.8,
+      8.6,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      7.4,
+      2.8,
+      8.6,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      0,
+      2.8,
+      16,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#eastmarket_hemp",
+     "uv": [
+      0,
+      2.8,
+      16,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.3,
+    12.2,
+    3.0
+   ],
+   "to": [
+    8.7,
+    12.4,
+    3.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_rope",
+     "uv": [
+      7.3,
+      3,
+      8.7,
+      3.4
+     ]
+    },
+    "up": {
+     "texture": "#street_rope",
+     "uv": [
+      7.3,
+      3,
+      8.7,
+      3.4
+     ]
+    },
+    "north": {
+     "texture": "#street_rope",
+     "uv": [
+      7.3,
+      3.6,
+      8.7,
+      3.8
+     ]
+    },
+    "south": {
+     "texture": "#street_rope",
+     "uv": [
+      7.3,
+      3.6,
+      8.7,
+      3.8
+     ]
+    },
+    "west": {
+     "texture": "#street_rope",
+     "uv": [
+      3,
+      3.6,
+      3.4,
+      3.8
+     ]
+    },
+    "east": {
+     "texture": "#street_rope",
+     "uv": [
+      3,
+      3.6,
+      3.4,
+      3.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.3,
+    12.8,
+    10.0
+   ],
+   "to": [
+    8.7,
+    13.0,
+    10.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_rope",
+     "uv": [
+      7.3,
+      10,
+      8.7,
+      10.4
+     ]
+    },
+    "up": {
+     "texture": "#street_rope",
+     "uv": [
+      7.3,
+      10,
+      8.7,
+      10.4
+     ]
+    },
+    "north": {
+     "texture": "#street_rope",
+     "uv": [
+      7.3,
+      3.0,
+      8.7,
+      3.2
+     ]
+    },
+    "south": {
+     "texture": "#street_rope",
+     "uv": [
+      7.3,
+      3.0,
+      8.7,
+      3.2
+     ]
+    },
+    "west": {
+     "texture": "#street_rope",
+     "uv": [
+      10,
+      3.0,
+      10.4,
+      3.2
+     ]
+    },
+    "east": {
+     "texture": "#street_rope",
+     "uv": [
+      10,
+      3.0,
+      10.4,
+      3.2
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,330 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "eastmarket_canvas": "mechanical:block/castle/eastmarket_canvas",
+  "street_rope": "mechanical:block/castle/street_rope",
+  "particle": "mechanical:block/castle/eastmarket_canvas"
+ },
+ "elements": [
+  {
+   "from": [
+    1.5,
+    0.0,
+    2.0
+   ],
+   "to": [
+    14.5,
+    9.0,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#eastmarket_canvas",
+     "uv": [
+      1.5,
+      2,
+      14.5,
+      14
+     ]
+    },
+    "up": {
+     "texture": "#eastmarket_canvas",
+     "uv": [
+      1.5,
+      2,
+      14.5,
+      14
+     ]
+    },
+    "north": {
+     "texture": "#eastmarket_canvas",
+     "uv": [
+      1.5,
+      7,
+      14.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#eastmarket_canvas",
+     "uv": [
+      1.5,
+      7,
+      14.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#eastmarket_canvas",
+     "uv": [
+      2,
+      7,
+      14,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#eastmarket_canvas",
+     "uv": [
+      2,
+      7,
+      14,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.35,
+    -0.1,
+    1.9
+   ],
+   "to": [
+    5.15,
+    9.1,
+    14.1
+   ],
+   "faces": {
+    "up": {
+     "texture": "#street_rope",
+     "uv": [
+      4.35,
+      1.9,
+      5.15,
+      14.1
+     ]
+    },
+    "down": {
+     "texture": "#street_rope",
+     "uv": [
+      4.35,
+      1.9,
+      5.15,
+      14.1
+     ]
+    },
+    "north": {
+     "texture": "#street_rope",
+     "uv": [
+      4.35,
+      0.0,
+      5.15,
+      9.2
+     ]
+    },
+    "south": {
+     "texture": "#street_rope",
+     "uv": [
+      4.35,
+      0.0,
+      5.15,
+      9.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.6,
+    -0.1,
+    1.9
+   ],
+   "to": [
+    8.4,
+    9.1,
+    14.1
+   ],
+   "faces": {
+    "up": {
+     "texture": "#street_rope",
+     "uv": [
+      7.6,
+      1.9,
+      8.4,
+      14.1
+     ]
+    },
+    "down": {
+     "texture": "#street_rope",
+     "uv": [
+      7.6,
+      1.9,
+      8.4,
+      14.1
+     ]
+    },
+    "north": {
+     "texture": "#street_rope",
+     "uv": [
+      7.6,
+      0.0,
+      8.4,
+      9.2
+     ]
+    },
+    "south": {
+     "texture": "#street_rope",
+     "uv": [
+      7.6,
+      0.0,
+      8.4,
+      9.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.85,
+    -0.1,
+    1.9
+   ],
+   "to": [
+    11.65,
+    9.1,
+    14.1
+   ],
+   "faces": {
+    "up": {
+     "texture": "#street_rope",
+     "uv": [
+      10.85,
+      1.9,
+      11.65,
+      14.1
+     ]
+    },
+    "down": {
+     "texture": "#street_rope",
+     "uv": [
+      10.85,
+      1.9,
+      11.65,
+      14.1
+     ]
+    },
+    "north": {
+     "texture": "#street_rope",
+     "uv": [
+      10.85,
+      0.0,
+      11.65,
+      9.2
+     ]
+    },
+    "south": {
+     "texture": "#street_rope",
+     "uv": [
+      10.85,
+      0.0,
+      11.65,
+      9.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.4,
+    -0.1,
+    5.6
+   ],
+   "to": [
+    14.6,
+    9.1,
+    6.4
+   ],
+   "faces": {
+    "up": {
+     "texture": "#street_rope",
+     "uv": [
+      1.4,
+      5.6,
+      14.6,
+      6.4
+     ]
+    },
+    "down": {
+     "texture": "#street_rope",
+     "uv": [
+      1.4,
+      5.6,
+      14.6,
+      6.4
+     ]
+    },
+    "west": {
+     "texture": "#street_rope",
+     "uv": [
+      5.6,
+      0.0,
+      6.4,
+      9.2
+     ]
+    },
+    "east": {
+     "texture": "#street_rope",
+     "uv": [
+      5.6,
+      0.0,
+      6.4,
+      9.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.4,
+    -0.1,
+    9.6
+   ],
+   "to": [
+    14.6,
+    9.1,
+    10.4
+   ],
+   "faces": {
+    "up": {
+     "texture": "#street_rope",
+     "uv": [
+      1.4,
+      9.6,
+      14.6,
+      10.4
+     ]
+    },
+    "down": {
+     "texture": "#street_rope",
+     "uv": [
+      1.4,
+      9.6,
+      14.6,
+      10.4
+     ]
+    },
+    "west": {
+     "texture": "#street_rope",
+     "uv": [
+      9.6,
+      0.0,
+      10.4,
+      9.2
+     ]
+    },
+    "east": {
+     "texture": "#street_rope",
+     "uv": [
+      9.6,
+      0.0,
+      10.4,
+      9.2
+     ]
+    }
+   }
+  }
+ ]
+}

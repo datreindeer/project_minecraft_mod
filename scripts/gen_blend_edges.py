@@ -53,7 +53,9 @@ GROUND_LOW = ["mechanical:chalk_block", "mechanical:wood_ash", "mechanical:burnt
 # functional blocks that only look like masonry
 NOT_BLENDED = {"mechanical:furnace_bricks", "mechanical:silica_bricks", "mechanical:slag_stone_bricks", "mechanical:furnace_bricks_tuyere", "mechanical:bloomery_bricks", "mechanical:bloomery_bricks_sooty",
                "minecraft:packed_ice",  # the ice slabs (gen_dirt_slab.py): ice does not fray into ground
-               "mechanical:riftbrick_tiles"}  # the Rift's floor tiles keep a clean edge
+               "mechanical:riftbrick_tiles",  # the Rift's floor tiles keep a clean edge
+               # the Capital set pieces' floor boards are laid as patterns of their own and keep a clean edge
+               "mechanical:library_planks", "mechanical:market_planks", "mechanical:order_planks", "mechanical:temple_planks"}
 
 
 def ns_id(b):
@@ -159,6 +161,10 @@ def table():
         add(b, G, "noise")
     for b in ["mechanical:worn_grass", "mechanical:trodden_path", "dirt_path"]:
         add(b, G, None)
+    # the Capital's street paving sits below all bare ground: trodden earth, coarse dirt and mud fray over its stones
+    for k in ["cobble", "fan", "flag"]:
+        for w in ["", "_worn", "_mossy"]:
+            add(f"mechanical:capital_paving_{k}{w}", G, None)
     # planks only meet planks
     for b in planks():
         add(b, P, "plank")

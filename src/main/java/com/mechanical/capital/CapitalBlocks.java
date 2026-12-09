@@ -415,6 +415,12 @@ public final class CapitalBlocks {
             () -> Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.STONE));
     public static final DeferredBlock<Block> MARKET_LOUVRE = block("market_louvre", Block::new, wood(MapColor.COLOR_BROWN));
     public static final DeferredBlock<WeatheringBlock> MARKET_BRACKET = block("market_bracket", WeatheringBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+    /** The East Craft Market's roof (docs/capital-plan.md, "East Craft Market: bygget"): russet oak shingles, three pictures at random. */
+    public static final DeferredBlock<WeatheringBlock> EASTMARKET_VERGE = block("eastmarket_verge", WeatheringBlock::new, () -> wood(MapColor.TERRACOTTA_BROWN).get().noOcclusion());
+    public static final DeferredBlock<Block> EASTMARKET_SHINGLE = block("eastmarket_shingle", Block::new, wood(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<SlabBlock> EASTMARKET_SHINGLE_SLAB = block("eastmarket_shingle_slab", SlabBlock::new, wood(MapColor.TERRACOTTA_BROWN));
+    public static final DeferredBlock<StairBlock> EASTMARKET_SHINGLE_STAIRS = block("eastmarket_shingle_stairs",
+            p -> new StairBlock(EASTMARKET_SHINGLE.get().defaultBlockState(), p), wood(MapColor.TERRACOTTA_BROWN));
     /**
      * The Bank (docs/capital-plan.md, "Bank: bygget"): dark rusticated granite and a smooth silver-grey granite cut as
      * the Library's, its dressed stone and cornice, a fluted column, arch stones, half slopes for the pediment's coping and

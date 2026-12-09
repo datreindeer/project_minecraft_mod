@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/capital/eastmarket_verge"
+    },
+    "facing=east": {
+      "model": "mechanical:block/capital/eastmarket_verge",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/capital/eastmarket_verge",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/capital/eastmarket_verge",
+      "y": 270
+    }
+  }
+}
