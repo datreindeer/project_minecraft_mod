@@ -9204,5 +9204,16 @@
   "block.mechanical.castle_prison_tally": "Scratched Tally",
   "block.mechanical.castle_prison_gallows": "Gallows",
   "block.mechanical.castle_prison_gallows_trap": "Gallows Trap",
-  "block.mechanical.castle_prison_pillory": "Gaol Pillory"
+  "block.mechanical.castle_prison_pillory": "Gaol Pillory",
+  "block.mechanical.castle_stables_box_door": "Loose Box Half Door",
+  "block.mechanical.castle_stables_manger": "Manger",
+  "block.mechanical.castle_stables_saddle_horse": "Saddle Horse",
+  "block.mechanical.castle_stables_harness_pegs": "Harness Pegs",
+  "block.mechanical.castle_stables_shoeing_stocks": "Shoeing Stocks",
+  "block.mechanical.castle_stables_horseshoe_board": "Farrier's Board",
+  "block.mechanical.castle_stables_clock": "Stable Clock",
+  "block.mechanical.castle_stables_manure": "Tidy Midden",
+  "block.mechanical.castle_stables_carriage": "Coach",
+  "block.mechanical.castle_stables_grooming": "Grooming Kit",
+  "block.mechanical.castle_stables_rug_rail": "Horse Rug Rail"
 }

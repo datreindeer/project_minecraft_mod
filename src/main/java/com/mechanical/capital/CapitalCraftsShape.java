@@ -99,7 +99,7 @@ final class CapitalCraftsShape {
     }
 
     /** The pieces other places built with this kit set (the East Craft Market's, then the Inns'), numbered on after F_SET's. */
-    static final String[] MORE = java.util.stream.Stream.of(CapitalEastMarketShape.F_SET, CapitalInnShape.F_SET, CapitalBarracksShape.F_SET, CapitalPrisonShape.F_SET).flatMap(java.util.Arrays::stream).toArray(String[]::new);
+    static final String[] MORE = java.util.stream.Stream.of(CapitalEastMarketShape.F_SET, CapitalInnShape.F_SET, CapitalBarracksShape.F_SET, CapitalPrisonShape.F_SET, CapitalStablesShape.F_SET).flatMap(java.util.Arrays::stream).toArray(String[]::new);
 
     /** The piece of a FURN code. */
     static String piece(int code) {

@@ -45,8 +45,7 @@ final class CapitalPlacesSpawns {
             // the Arena's people are set by its build at their posts (CapitalArena.POSTS)
             // the gaol's people are set by its build at their posts (CapitalPrison.POSTS)
             // the barracks' people are set by its build at their posts (CapitalBarracks.POSTS)
-            // stables (23 at -515, 181)
-            post(STABLEMASTER, -515, 184, S),
+            // the stables' people are set by their build at their posts (CapitalStables.POSTS)
             // travel quay (11 at 455, 278 is the water off it; the landing is about x 475, the river to the west)
             post(FERRYMAN, 477, 266, W), post(FERRYMAN, 476, 290, W), post(CAPTAIN, 480, 260, W), post(BOATCLERK, 484, 284, W),
             // thieves' market (28 at 80, 348), a back alley for now

@@ -1,0 +1,127 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "gold": "mechanical:block/castle/gold",
+  "stables_dial_1": "mechanical:block/castle/stables_dial_1",
+  "walnut": "mechanical:block/castle/walnut",
+  "particle": "mechanical:block/castle/gold"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    15.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    15.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#stables_dial_1",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.0,
+    15.6
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "south": {
+     "texture": "#walnut",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    14.8,
+    0.0,
+    14.4
+   ],
+   "to": [
+    16.0,
+    1.2,
+    15.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      14.8,
+      14.4,
+      16.0,
+      15.0
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      14.8,
+      14.4,
+      16.0,
+      15.0
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      14.8,
+      14.8,
+      16.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      14.8,
+      14.8,
+      16.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      14.4,
+      14.8,
+      15.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      14.4,
+      14.8,
+      15.0,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1576,6 +1576,17 @@
     "mechanical:castle_prison_tally",
     "mechanical:castle_prison_gallows",
     "mechanical:castle_prison_gallows_trap",
-    "mechanical:castle_prison_pillory"
+    "mechanical:castle_prison_pillory",
+    "mechanical:castle_stables_box_door",
+    "mechanical:castle_stables_manger",
+    "mechanical:castle_stables_saddle_horse",
+    "mechanical:castle_stables_harness_pegs",
+    "mechanical:castle_stables_shoeing_stocks",
+    "mechanical:castle_stables_horseshoe_board",
+    "mechanical:castle_stables_clock",
+    "mechanical:castle_stables_manure",
+    "mechanical:castle_stables_carriage",
+    "mechanical:castle_stables_grooming",
+    "mechanical:castle_stables_rug_rail"
   ]
 }

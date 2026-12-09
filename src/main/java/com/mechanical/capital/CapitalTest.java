@@ -604,6 +604,135 @@ public final class CapitalTest {
                 check(h, !CapitalPrison.plot(q[0], q[1]) && !CapitalPrison.skirt(q[0], q[1]), "no house on the gaol' ground or against it: " + house.x0() + " " + house.z0());
     }
 
+    /**
+     * The stables: pieces inside their boxes, all on its own ground; every room (the tower's, the stalls and loose boxes,
+     * the aisle, the feed room, the grooms' quarters and the hayloft upstairs, the coach house, the tack room, the forge)
+     * reached on foot from the street; every piece of furniture as set and held, every castle_stables_* used; light 7 or more
+     * on every floor; the people at their posts, each once; level ground with no ramp; no house on it.
+     */
+    private static void stables(GameTestHelper h) {
+        Direction[] face = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        int[] box = new int[4];
+        java.util.Map<BlockPos, BlockState> em = new java.util.HashMap<>();
+        java.util.List<String> parts = new java.util.ArrayList<>(), lost = new java.util.ArrayList<>();
+        CapitalSink sink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) lost.add(parts.getLast() + " " + x + " " + y + " " + z);
+                em.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalStables.parts()) {
+            parts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(sink, BlockPos.ZERO, 0), 64));
+        }
+        java.util.function.ToIntFunction<BlockPos> ground = q -> 64 + CapitalStables.LEVEL;
+        java.util.List<CapitalCraftsShape.Spot> spots = CapitalStables.spots();
+        com.mechanical.Mechanical.LOGGER.info("The stables: {} parts, {} blocks, {} pieces of furniture, {} people", parts.size(), em.size(), spots.size(), CapitalStables.POSTS.size());
+        check(h, parts.subList(0, parts.size() - 1).equals(CapitalStables.pieces().stream().map(CapitalCraftsShape.Piece::name).toList()) && parts.contains("stables gate tower")
+                && parts.contains("stables north range") && parts.contains("stables paddock") && parts.getLast().equals("stables people"), "the stables' parts: " + parts);
+        check(h, lost.isEmpty(), "the stables' parts should build inside their boxes: " + lost.size() + ", first " + (lost.isEmpty() ? "" : lost.getFirst()));
+        java.util.List<String> off = em.keySet().stream().filter(q -> !CapitalStables.plot(q.getX(), q.getZ())).map(BlockPos::toShortString).sorted().toList();
+        check(h, em.size() > 10_000 && off.isEmpty(), "the stables should be built on their own ground only: " + em.size() + ", off " + off.size() + " " + off.subList(0, Math.min(12, off.size())));
+        net.minecraft.world.level.block.Block cellDoor = CapitalFurniture.of("cell_door", Direction.NORTH, 0).getBlock();
+        java.util.function.Predicate<BlockPos> open = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() > ground.applyAsInt(q) : at.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || at.getBlock() == cellDoor || at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> stand = q -> !open.test(q.below()) && open.test(q) && open.test(q.above());
+        java.util.Set<BlockPos> trod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> walk = new java.util.ArrayDeque<>();
+        for (int z = CapitalStablesShape.PZ0; z <= CapitalStablesShape.PZ1; z++) { // from the street before the arch
+            BlockPos q = new BlockPos(CapitalStablesShape.X1, 64 + CapitalStables.LEVEL + 1, z);
+            if (stand.test(q) && trod.add(q)) walk.add(q);
+        }
+        while (!walk.isEmpty()) {
+            BlockPos q = walk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalStables.plot(n.getX(), n.getZ()) && stand.test(n) && trod.add(n)) walk.add(n);
+                }
+        }
+        java.util.List<BlockPos> floors = new java.util.ArrayList<>();
+        java.util.Set<String> roomsSeen = new java.util.HashSet<>();
+        for (CapitalStablesShape.Room r : CapitalStablesShape.rooms())
+            for (int x = r.x0(); x <= r.x1(); x++)
+                for (int z = r.z0(); z <= r.z1(); z++) {
+                    BlockPos q = new BlockPos(x, 64 + CapitalStables.LEVEL + r.y() + 1, z);
+                    if (stand.test(q)) {
+                        floors.add(q);
+                        roomsSeen.add(r.name());
+                    }
+                }
+        java.util.List<String> cut = floors.stream().filter(q -> !trod.contains(q)).map(BlockPos::toShortString).toList();
+        check(h, roomsSeen.size() == CapitalStablesShape.rooms().size() && cut.isEmpty(), "every room of the stables should have floor and be reached on foot from the street: " + roomsSeen.size() + " of " + CapitalStablesShape.rooms().size()
+                + " rooms, " + floors.size() + " floor cells, cut off " + cut.size() + " " + cut.subList(0, Math.min(8, cut.size())));
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> used = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> there = q -> em.get(q) == null ? q.getY() <= ground.applyAsInt(q) : !em.get(q).isAir();
+        for (CapitalCraftsShape.Spot sp : spots) {
+            BlockPos q = new BlockPos(sp.x(), 64 + CapitalStables.LEVEL + sp.y(), sp.z());
+            BlockState want1 = CapitalFurniture.of(sp.what(), face[sp.facing()], sp.part());
+            used.add(want1.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalCraftsShape.STANDS -> there.test(q.below());
+                case CapitalCraftsShape.LEANS -> there.test(q.relative(face[sp.facing()].getOpposite()));
+                case CapitalCraftsShape.HUNG -> there.test(q.above());
+                default -> true;
+            };
+            if (!CapitalStables.plot(sp.x(), sp.z()) || em.get(q) != want1 || !held) bad.add(sp.what() + " " + q.toShortString() + " " + em.get(q) + (held ? "" : " not held"));
+        }
+        check(h, spots.size() > 400 && bad.isEmpty(), "the stables' furniture should stand as set, each piece held: " + spots.size() + ", wrong " + bad.size() + " " + bad.subList(0, Math.min(8, bad.size())));
+        java.util.List<String> unused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_stables_") && !used.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, unused.isEmpty(), "every piece of the stables' own furniture should be set somewhere: unused " + unused);
+        check(h, em.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the stables' real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> light = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> glow = new java.util.ArrayDeque<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : em.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                light.put(e.getKey(), e.getValue().getLightEmission());
+                glow.add(e.getKey());
+            }
+        java.util.function.Predicate<BlockPos> shut = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() <= ground.applyAsInt(q) : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!glow.isEmpty()) {
+            BlockPos q = glow.poll();
+            int v = light.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (shut.test(n) || light.getOrDefault(n, 0) >= v) continue;
+                light.put(n, v);
+                glow.add(n);
+            }
+        }
+        java.util.List<String> dark = floors.stream().filter(q -> light.getOrDefault(q, 0) < 7).map(q -> q.toShortString() + " " + light.getOrDefault(q, 0)).toList();
+        check(h, dark.isEmpty(), "nothing dark in the stables (light 7 or more on every floor): " + floors.size() + " cells, dark " + dark.size() + " " + dark.subList(0, Math.min(8, dark.size())));
+        java.util.Set<BlockPos> posts = new java.util.HashSet<>();
+        java.util.List<String> pbad = new java.util.ArrayList<>();
+        for (CapitalStables.Post post : CapitalStables.POSTS) {
+            BlockPos q = new BlockPos(post.x(), 64 + CapitalStables.LEVEL + post.y(), post.z());
+            if (!posts.add(q) || !trod.contains(q) || light.getOrDefault(q, 0) < 4) pbad.add(post.who() + " " + q.toShortString() + " light " + light.getOrDefault(q, 0) + (trod.contains(q) ? "" : " not reached"));
+        }
+        check(h, pbad.isEmpty() && CapitalStables.POSTS.size() >= 25, "the stables' people should each have a free, lit post: " + CapitalStables.POSTS.size() + " " + pbad);
+        java.util.List<String> ways = new java.util.ArrayList<>();
+        for (int x = CapitalStablesShape.X0; x <= CapitalStablesShape.X1; x++)
+            for (int z = CapitalStablesShape.Z0; z <= CapitalStablesShape.Z1; z++)
+                if (CapitalStables.plot(x, z) && (CapitalPlan.PLAN.level(x, z) != CapitalStables.LEVEL || CapitalWays.WAYS.at(x, z) != null)) ways.add(x + " " + z + " " + CapitalPlan.PLAN.level(x, z) + (CapitalWays.WAYS.at(x, z) != null ? "w" : ""));
+        check(h, ways.isEmpty(), "the stables' ground should be level and cross no ramp or stair: " + ways.size() + " " + ways.subList(0, Math.min(12, ways.size())));
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalStables.plot(q[0], q[1]) && !CapitalStables.skirt(q[0], q[1]), "no house on the stables' ground or against it: " + house.x0() + " " + house.z0());
+    }
+
     private static void guardKinds(GameTestHelper h) {
         net.minecraft.server.level.ServerLevel level = h.getLevel();
         for (int x = -4; x <= 20; x++)
@@ -1503,6 +1632,7 @@ public final class CapitalTest {
         inns(h);
         barracks(h);
         prison(h);
+        stables(h);
 
         // the Bank: pieces inside their boxes; every room from the street to the vault reached on foot; every piece of furniture as set and held, every
         // castle_bank_* used; light 7 or more on every floor of the house, the vault's too; its people at their posts, each once
