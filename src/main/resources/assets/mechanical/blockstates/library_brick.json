@@ -1,0 +1,1540 @@
+{
+  "variants": {
+    "px=0,py=0,pz=0": {
+      "model": "mechanical:block/capital/library_brick_000"
+    },
+    "px=0,py=0,pz=1": {
+      "model": "mechanical:block/capital/library_brick_001"
+    },
+    "px=0,py=0,pz=2": {
+      "model": "mechanical:block/capital/library_brick_002"
+    },
+    "px=0,py=0,pz=3": {
+      "model": "mechanical:block/capital/library_brick_003"
+    },
+    "px=0,py=0,pz=4": {
+      "model": "mechanical:block/capital/library_brick_004"
+    },
+    "px=0,py=0,pz=5": {
+      "model": "mechanical:block/capital/library_brick_005"
+    },
+    "px=0,py=0,pz=6": {
+      "model": "mechanical:block/capital/library_brick_006"
+    },
+    "px=0,py=0,pz=7": {
+      "model": "mechanical:block/capital/library_brick_007"
+    },
+    "px=0,py=1,pz=0": {
+      "model": "mechanical:block/capital/library_brick_010"
+    },
+    "px=0,py=1,pz=1": {
+      "model": "mechanical:block/capital/library_brick_011"
+    },
+    "px=0,py=1,pz=2": {
+      "model": "mechanical:block/capital/library_brick_012"
+    },
+    "px=0,py=1,pz=3": {
+      "model": "mechanical:block/capital/library_brick_013"
+    },
+    "px=0,py=1,pz=4": {
+      "model": "mechanical:block/capital/library_brick_014"
+    },
+    "px=0,py=1,pz=5": {
+      "model": "mechanical:block/capital/library_brick_015"
+    },
+    "px=0,py=1,pz=6": {
+      "model": "mechanical:block/capital/library_brick_016"
+    },
+    "px=0,py=1,pz=7": {
+      "model": "mechanical:block/capital/library_brick_017"
+    },
+    "px=0,py=2,pz=0": {
+      "model": "mechanical:block/capital/library_brick_020"
+    },
+    "px=0,py=2,pz=1": {
+      "model": "mechanical:block/capital/library_brick_021"
+    },
+    "px=0,py=2,pz=2": {
+      "model": "mechanical:block/capital/library_brick_022"
+    },
+    "px=0,py=2,pz=3": {
+      "model": "mechanical:block/capital/library_brick_023"
+    },
+    "px=0,py=2,pz=4": {
+      "model": "mechanical:block/capital/library_brick_024"
+    },
+    "px=0,py=2,pz=5": {
+      "model": "mechanical:block/capital/library_brick_025"
+    },
+    "px=0,py=2,pz=6": {
+      "model": "mechanical:block/capital/library_brick_026"
+    },
+    "px=0,py=2,pz=7": {
+      "model": "mechanical:block/capital/library_brick_027"
+    },
+    "px=0,py=3,pz=0": {
+      "model": "mechanical:block/capital/library_brick_030"
+    },
+    "px=0,py=3,pz=1": {
+      "model": "mechanical:block/capital/library_brick_031"
+    },
+    "px=0,py=3,pz=2": {
+      "model": "mechanical:block/capital/library_brick_032"
+    },
+    "px=0,py=3,pz=3": {
+      "model": "mechanical:block/capital/library_brick_033"
+    },
+    "px=0,py=3,pz=4": {
+      "model": "mechanical:block/capital/library_brick_034"
+    },
+    "px=0,py=3,pz=5": {
+      "model": "mechanical:block/capital/library_brick_035"
+    },
+    "px=0,py=3,pz=6": {
+      "model": "mechanical:block/capital/library_brick_036"
+    },
+    "px=0,py=3,pz=7": {
+      "model": "mechanical:block/capital/library_brick_037"
+    },
+    "px=0,py=4,pz=0": {
+      "model": "mechanical:block/capital/library_brick_040"
+    },
+    "px=0,py=4,pz=1": {
+      "model": "mechanical:block/capital/library_brick_041"
+    },
+    "px=0,py=4,pz=2": {
+      "model": "mechanical:block/capital/library_brick_042"
+    },
+    "px=0,py=4,pz=3": {
+      "model": "mechanical:block/capital/library_brick_043"
+    },
+    "px=0,py=4,pz=4": {
+      "model": "mechanical:block/capital/library_brick_044"
+    },
+    "px=0,py=4,pz=5": {
+      "model": "mechanical:block/capital/library_brick_045"
+    },
+    "px=0,py=4,pz=6": {
+      "model": "mechanical:block/capital/library_brick_046"
+    },
+    "px=0,py=4,pz=7": {
+      "model": "mechanical:block/capital/library_brick_047"
+    },
+    "px=0,py=5,pz=0": {
+      "model": "mechanical:block/capital/library_brick_050"
+    },
+    "px=0,py=5,pz=1": {
+      "model": "mechanical:block/capital/library_brick_051"
+    },
+    "px=0,py=5,pz=2": {
+      "model": "mechanical:block/capital/library_brick_052"
+    },
+    "px=0,py=5,pz=3": {
+      "model": "mechanical:block/capital/library_brick_053"
+    },
+    "px=0,py=5,pz=4": {
+      "model": "mechanical:block/capital/library_brick_054"
+    },
+    "px=0,py=5,pz=5": {
+      "model": "mechanical:block/capital/library_brick_055"
+    },
+    "px=0,py=5,pz=6": {
+      "model": "mechanical:block/capital/library_brick_056"
+    },
+    "px=0,py=5,pz=7": {
+      "model": "mechanical:block/capital/library_brick_057"
+    },
+    "px=0,py=6,pz=0": {
+      "model": "mechanical:block/capital/library_brick_060"
+    },
+    "px=0,py=6,pz=1": {
+      "model": "mechanical:block/capital/library_brick_061"
+    },
+    "px=0,py=6,pz=2": {
+      "model": "mechanical:block/capital/library_brick_062"
+    },
+    "px=0,py=6,pz=3": {
+      "model": "mechanical:block/capital/library_brick_063"
+    },
+    "px=0,py=6,pz=4": {
+      "model": "mechanical:block/capital/library_brick_064"
+    },
+    "px=0,py=6,pz=5": {
+      "model": "mechanical:block/capital/library_brick_065"
+    },
+    "px=0,py=6,pz=6": {
+      "model": "mechanical:block/capital/library_brick_066"
+    },
+    "px=0,py=6,pz=7": {
+      "model": "mechanical:block/capital/library_brick_067"
+    },
+    "px=0,py=7,pz=0": {
+      "model": "mechanical:block/capital/library_brick_070"
+    },
+    "px=0,py=7,pz=1": {
+      "model": "mechanical:block/capital/library_brick_071"
+    },
+    "px=0,py=7,pz=2": {
+      "model": "mechanical:block/capital/library_brick_072"
+    },
+    "px=0,py=7,pz=3": {
+      "model": "mechanical:block/capital/library_brick_073"
+    },
+    "px=0,py=7,pz=4": {
+      "model": "mechanical:block/capital/library_brick_074"
+    },
+    "px=0,py=7,pz=5": {
+      "model": "mechanical:block/capital/library_brick_075"
+    },
+    "px=0,py=7,pz=6": {
+      "model": "mechanical:block/capital/library_brick_076"
+    },
+    "px=0,py=7,pz=7": {
+      "model": "mechanical:block/capital/library_brick_077"
+    },
+    "px=1,py=0,pz=0": {
+      "model": "mechanical:block/capital/library_brick_100"
+    },
+    "px=1,py=0,pz=1": {
+      "model": "mechanical:block/capital/library_brick_101"
+    },
+    "px=1,py=0,pz=2": {
+      "model": "mechanical:block/capital/library_brick_102"
+    },
+    "px=1,py=0,pz=3": {
+      "model": "mechanical:block/capital/library_brick_103"
+    },
+    "px=1,py=0,pz=4": {
+      "model": "mechanical:block/capital/library_brick_104"
+    },
+    "px=1,py=0,pz=5": {
+      "model": "mechanical:block/capital/library_brick_105"
+    },
+    "px=1,py=0,pz=6": {
+      "model": "mechanical:block/capital/library_brick_106"
+    },
+    "px=1,py=0,pz=7": {
+      "model": "mechanical:block/capital/library_brick_107"
+    },
+    "px=1,py=1,pz=0": {
+      "model": "mechanical:block/capital/library_brick_110"
+    },
+    "px=1,py=1,pz=1": {
+      "model": "mechanical:block/capital/library_brick_111"
+    },
+    "px=1,py=1,pz=2": {
+      "model": "mechanical:block/capital/library_brick_112"
+    },
+    "px=1,py=1,pz=3": {
+      "model": "mechanical:block/capital/library_brick_113"
+    },
+    "px=1,py=1,pz=4": {
+      "model": "mechanical:block/capital/library_brick_114"
+    },
+    "px=1,py=1,pz=5": {
+      "model": "mechanical:block/capital/library_brick_115"
+    },
+    "px=1,py=1,pz=6": {
+      "model": "mechanical:block/capital/library_brick_116"
+    },
+    "px=1,py=1,pz=7": {
+      "model": "mechanical:block/capital/library_brick_117"
+    },
+    "px=1,py=2,pz=0": {
+      "model": "mechanical:block/capital/library_brick_120"
+    },
+    "px=1,py=2,pz=1": {
+      "model": "mechanical:block/capital/library_brick_121"
+    },
+    "px=1,py=2,pz=2": {
+      "model": "mechanical:block/capital/library_brick_122"
+    },
+    "px=1,py=2,pz=3": {
+      "model": "mechanical:block/capital/library_brick_123"
+    },
+    "px=1,py=2,pz=4": {
+      "model": "mechanical:block/capital/library_brick_124"
+    },
+    "px=1,py=2,pz=5": {
+      "model": "mechanical:block/capital/library_brick_125"
+    },
+    "px=1,py=2,pz=6": {
+      "model": "mechanical:block/capital/library_brick_126"
+    },
+    "px=1,py=2,pz=7": {
+      "model": "mechanical:block/capital/library_brick_127"
+    },
+    "px=1,py=3,pz=0": {
+      "model": "mechanical:block/capital/library_brick_130"
+    },
+    "px=1,py=3,pz=1": {
+      "model": "mechanical:block/capital/library_brick_131"
+    },
+    "px=1,py=3,pz=2": {
+      "model": "mechanical:block/capital/library_brick_132"
+    },
+    "px=1,py=3,pz=3": {
+      "model": "mechanical:block/capital/library_brick_133"
+    },
+    "px=1,py=3,pz=4": {
+      "model": "mechanical:block/capital/library_brick_134"
+    },
+    "px=1,py=3,pz=5": {
+      "model": "mechanical:block/capital/library_brick_135"
+    },
+    "px=1,py=3,pz=6": {
+      "model": "mechanical:block/capital/library_brick_136"
+    },
+    "px=1,py=3,pz=7": {
+      "model": "mechanical:block/capital/library_brick_137"
+    },
+    "px=1,py=4,pz=0": {
+      "model": "mechanical:block/capital/library_brick_140"
+    },
+    "px=1,py=4,pz=1": {
+      "model": "mechanical:block/capital/library_brick_141"
+    },
+    "px=1,py=4,pz=2": {
+      "model": "mechanical:block/capital/library_brick_142"
+    },
+    "px=1,py=4,pz=3": {
+      "model": "mechanical:block/capital/library_brick_143"
+    },
+    "px=1,py=4,pz=4": {
+      "model": "mechanical:block/capital/library_brick_144"
+    },
+    "px=1,py=4,pz=5": {
+      "model": "mechanical:block/capital/library_brick_145"
+    },
+    "px=1,py=4,pz=6": {
+      "model": "mechanical:block/capital/library_brick_146"
+    },
+    "px=1,py=4,pz=7": {
+      "model": "mechanical:block/capital/library_brick_147"
+    },
+    "px=1,py=5,pz=0": {
+      "model": "mechanical:block/capital/library_brick_150"
+    },
+    "px=1,py=5,pz=1": {
+      "model": "mechanical:block/capital/library_brick_151"
+    },
+    "px=1,py=5,pz=2": {
+      "model": "mechanical:block/capital/library_brick_152"
+    },
+    "px=1,py=5,pz=3": {
+      "model": "mechanical:block/capital/library_brick_153"
+    },
+    "px=1,py=5,pz=4": {
+      "model": "mechanical:block/capital/library_brick_154"
+    },
+    "px=1,py=5,pz=5": {
+      "model": "mechanical:block/capital/library_brick_155"
+    },
+    "px=1,py=5,pz=6": {
+      "model": "mechanical:block/capital/library_brick_156"
+    },
+    "px=1,py=5,pz=7": {
+      "model": "mechanical:block/capital/library_brick_157"
+    },
+    "px=1,py=6,pz=0": {
+      "model": "mechanical:block/capital/library_brick_160"
+    },
+    "px=1,py=6,pz=1": {
+      "model": "mechanical:block/capital/library_brick_161"
+    },
+    "px=1,py=6,pz=2": {
+      "model": "mechanical:block/capital/library_brick_162"
+    },
+    "px=1,py=6,pz=3": {
+      "model": "mechanical:block/capital/library_brick_163"
+    },
+    "px=1,py=6,pz=4": {
+      "model": "mechanical:block/capital/library_brick_164"
+    },
+    "px=1,py=6,pz=5": {
+      "model": "mechanical:block/capital/library_brick_165"
+    },
+    "px=1,py=6,pz=6": {
+      "model": "mechanical:block/capital/library_brick_166"
+    },
+    "px=1,py=6,pz=7": {
+      "model": "mechanical:block/capital/library_brick_167"
+    },
+    "px=1,py=7,pz=0": {
+      "model": "mechanical:block/capital/library_brick_170"
+    },
+    "px=1,py=7,pz=1": {
+      "model": "mechanical:block/capital/library_brick_171"
+    },
+    "px=1,py=7,pz=2": {
+      "model": "mechanical:block/capital/library_brick_172"
+    },
+    "px=1,py=7,pz=3": {
+      "model": "mechanical:block/capital/library_brick_173"
+    },
+    "px=1,py=7,pz=4": {
+      "model": "mechanical:block/capital/library_brick_174"
+    },
+    "px=1,py=7,pz=5": {
+      "model": "mechanical:block/capital/library_brick_175"
+    },
+    "px=1,py=7,pz=6": {
+      "model": "mechanical:block/capital/library_brick_176"
+    },
+    "px=1,py=7,pz=7": {
+      "model": "mechanical:block/capital/library_brick_177"
+    },
+    "px=2,py=0,pz=0": {
+      "model": "mechanical:block/capital/library_brick_200"
+    },
+    "px=2,py=0,pz=1": {
+      "model": "mechanical:block/capital/library_brick_201"
+    },
+    "px=2,py=0,pz=2": {
+      "model": "mechanical:block/capital/library_brick_202"
+    },
+    "px=2,py=0,pz=3": {
+      "model": "mechanical:block/capital/library_brick_203"
+    },
+    "px=2,py=0,pz=4": {
+      "model": "mechanical:block/capital/library_brick_204"
+    },
+    "px=2,py=0,pz=5": {
+      "model": "mechanical:block/capital/library_brick_205"
+    },
+    "px=2,py=0,pz=6": {
+      "model": "mechanical:block/capital/library_brick_206"
+    },
+    "px=2,py=0,pz=7": {
+      "model": "mechanical:block/capital/library_brick_207"
+    },
+    "px=2,py=1,pz=0": {
+      "model": "mechanical:block/capital/library_brick_210"
+    },
+    "px=2,py=1,pz=1": {
+      "model": "mechanical:block/capital/library_brick_211"
+    },
+    "px=2,py=1,pz=2": {
+      "model": "mechanical:block/capital/library_brick_212"
+    },
+    "px=2,py=1,pz=3": {
+      "model": "mechanical:block/capital/library_brick_213"
+    },
+    "px=2,py=1,pz=4": {
+      "model": "mechanical:block/capital/library_brick_214"
+    },
+    "px=2,py=1,pz=5": {
+      "model": "mechanical:block/capital/library_brick_215"
+    },
+    "px=2,py=1,pz=6": {
+      "model": "mechanical:block/capital/library_brick_216"
+    },
+    "px=2,py=1,pz=7": {
+      "model": "mechanical:block/capital/library_brick_217"
+    },
+    "px=2,py=2,pz=0": {
+      "model": "mechanical:block/capital/library_brick_220"
+    },
+    "px=2,py=2,pz=1": {
+      "model": "mechanical:block/capital/library_brick_221"
+    },
+    "px=2,py=2,pz=2": {
+      "model": "mechanical:block/capital/library_brick_222"
+    },
+    "px=2,py=2,pz=3": {
+      "model": "mechanical:block/capital/library_brick_223"
+    },
+    "px=2,py=2,pz=4": {
+      "model": "mechanical:block/capital/library_brick_224"
+    },
+    "px=2,py=2,pz=5": {
+      "model": "mechanical:block/capital/library_brick_225"
+    },
+    "px=2,py=2,pz=6": {
+      "model": "mechanical:block/capital/library_brick_226"
+    },
+    "px=2,py=2,pz=7": {
+      "model": "mechanical:block/capital/library_brick_227"
+    },
+    "px=2,py=3,pz=0": {
+      "model": "mechanical:block/capital/library_brick_230"
+    },
+    "px=2,py=3,pz=1": {
+      "model": "mechanical:block/capital/library_brick_231"
+    },
+    "px=2,py=3,pz=2": {
+      "model": "mechanical:block/capital/library_brick_232"
+    },
+    "px=2,py=3,pz=3": {
+      "model": "mechanical:block/capital/library_brick_233"
+    },
+    "px=2,py=3,pz=4": {
+      "model": "mechanical:block/capital/library_brick_234"
+    },
+    "px=2,py=3,pz=5": {
+      "model": "mechanical:block/capital/library_brick_235"
+    },
+    "px=2,py=3,pz=6": {
+      "model": "mechanical:block/capital/library_brick_236"
+    },
+    "px=2,py=3,pz=7": {
+      "model": "mechanical:block/capital/library_brick_237"
+    },
+    "px=2,py=4,pz=0": {
+      "model": "mechanical:block/capital/library_brick_240"
+    },
+    "px=2,py=4,pz=1": {
+      "model": "mechanical:block/capital/library_brick_241"
+    },
+    "px=2,py=4,pz=2": {
+      "model": "mechanical:block/capital/library_brick_242"
+    },
+    "px=2,py=4,pz=3": {
+      "model": "mechanical:block/capital/library_brick_243"
+    },
+    "px=2,py=4,pz=4": {
+      "model": "mechanical:block/capital/library_brick_244"
+    },
+    "px=2,py=4,pz=5": {
+      "model": "mechanical:block/capital/library_brick_245"
+    },
+    "px=2,py=4,pz=6": {
+      "model": "mechanical:block/capital/library_brick_246"
+    },
+    "px=2,py=4,pz=7": {
+      "model": "mechanical:block/capital/library_brick_247"
+    },
+    "px=2,py=5,pz=0": {
+      "model": "mechanical:block/capital/library_brick_250"
+    },
+    "px=2,py=5,pz=1": {
+      "model": "mechanical:block/capital/library_brick_251"
+    },
+    "px=2,py=5,pz=2": {
+      "model": "mechanical:block/capital/library_brick_252"
+    },
+    "px=2,py=5,pz=3": {
+      "model": "mechanical:block/capital/library_brick_253"
+    },
+    "px=2,py=5,pz=4": {
+      "model": "mechanical:block/capital/library_brick_254"
+    },
+    "px=2,py=5,pz=5": {
+      "model": "mechanical:block/capital/library_brick_255"
+    },
+    "px=2,py=5,pz=6": {
+      "model": "mechanical:block/capital/library_brick_256"
+    },
+    "px=2,py=5,pz=7": {
+      "model": "mechanical:block/capital/library_brick_257"
+    },
+    "px=2,py=6,pz=0": {
+      "model": "mechanical:block/capital/library_brick_260"
+    },
+    "px=2,py=6,pz=1": {
+      "model": "mechanical:block/capital/library_brick_261"
+    },
+    "px=2,py=6,pz=2": {
+      "model": "mechanical:block/capital/library_brick_262"
+    },
+    "px=2,py=6,pz=3": {
+      "model": "mechanical:block/capital/library_brick_263"
+    },
+    "px=2,py=6,pz=4": {
+      "model": "mechanical:block/capital/library_brick_264"
+    },
+    "px=2,py=6,pz=5": {
+      "model": "mechanical:block/capital/library_brick_265"
+    },
+    "px=2,py=6,pz=6": {
+      "model": "mechanical:block/capital/library_brick_266"
+    },
+    "px=2,py=6,pz=7": {
+      "model": "mechanical:block/capital/library_brick_267"
+    },
+    "px=2,py=7,pz=0": {
+      "model": "mechanical:block/capital/library_brick_270"
+    },
+    "px=2,py=7,pz=1": {
+      "model": "mechanical:block/capital/library_brick_271"
+    },
+    "px=2,py=7,pz=2": {
+      "model": "mechanical:block/capital/library_brick_272"
+    },
+    "px=2,py=7,pz=3": {
+      "model": "mechanical:block/capital/library_brick_273"
+    },
+    "px=2,py=7,pz=4": {
+      "model": "mechanical:block/capital/library_brick_274"
+    },
+    "px=2,py=7,pz=5": {
+      "model": "mechanical:block/capital/library_brick_275"
+    },
+    "px=2,py=7,pz=6": {
+      "model": "mechanical:block/capital/library_brick_276"
+    },
+    "px=2,py=7,pz=7": {
+      "model": "mechanical:block/capital/library_brick_277"
+    },
+    "px=3,py=0,pz=0": {
+      "model": "mechanical:block/capital/library_brick_300"
+    },
+    "px=3,py=0,pz=1": {
+      "model": "mechanical:block/capital/library_brick_301"
+    },
+    "px=3,py=0,pz=2": {
+      "model": "mechanical:block/capital/library_brick_302"
+    },
+    "px=3,py=0,pz=3": {
+      "model": "mechanical:block/capital/library_brick_303"
+    },
+    "px=3,py=0,pz=4": {
+      "model": "mechanical:block/capital/library_brick_304"
+    },
+    "px=3,py=0,pz=5": {
+      "model": "mechanical:block/capital/library_brick_305"
+    },
+    "px=3,py=0,pz=6": {
+      "model": "mechanical:block/capital/library_brick_306"
+    },
+    "px=3,py=0,pz=7": {
+      "model": "mechanical:block/capital/library_brick_307"
+    },
+    "px=3,py=1,pz=0": {
+      "model": "mechanical:block/capital/library_brick_310"
+    },
+    "px=3,py=1,pz=1": {
+      "model": "mechanical:block/capital/library_brick_311"
+    },
+    "px=3,py=1,pz=2": {
+      "model": "mechanical:block/capital/library_brick_312"
+    },
+    "px=3,py=1,pz=3": {
+      "model": "mechanical:block/capital/library_brick_313"
+    },
+    "px=3,py=1,pz=4": {
+      "model": "mechanical:block/capital/library_brick_314"
+    },
+    "px=3,py=1,pz=5": {
+      "model": "mechanical:block/capital/library_brick_315"
+    },
+    "px=3,py=1,pz=6": {
+      "model": "mechanical:block/capital/library_brick_316"
+    },
+    "px=3,py=1,pz=7": {
+      "model": "mechanical:block/capital/library_brick_317"
+    },
+    "px=3,py=2,pz=0": {
+      "model": "mechanical:block/capital/library_brick_320"
+    },
+    "px=3,py=2,pz=1": {
+      "model": "mechanical:block/capital/library_brick_321"
+    },
+    "px=3,py=2,pz=2": {
+      "model": "mechanical:block/capital/library_brick_322"
+    },
+    "px=3,py=2,pz=3": {
+      "model": "mechanical:block/capital/library_brick_323"
+    },
+    "px=3,py=2,pz=4": {
+      "model": "mechanical:block/capital/library_brick_324"
+    },
+    "px=3,py=2,pz=5": {
+      "model": "mechanical:block/capital/library_brick_325"
+    },
+    "px=3,py=2,pz=6": {
+      "model": "mechanical:block/capital/library_brick_326"
+    },
+    "px=3,py=2,pz=7": {
+      "model": "mechanical:block/capital/library_brick_327"
+    },
+    "px=3,py=3,pz=0": {
+      "model": "mechanical:block/capital/library_brick_330"
+    },
+    "px=3,py=3,pz=1": {
+      "model": "mechanical:block/capital/library_brick_331"
+    },
+    "px=3,py=3,pz=2": {
+      "model": "mechanical:block/capital/library_brick_332"
+    },
+    "px=3,py=3,pz=3": {
+      "model": "mechanical:block/capital/library_brick_333"
+    },
+    "px=3,py=3,pz=4": {
+      "model": "mechanical:block/capital/library_brick_334"
+    },
+    "px=3,py=3,pz=5": {
+      "model": "mechanical:block/capital/library_brick_335"
+    },
+    "px=3,py=3,pz=6": {
+      "model": "mechanical:block/capital/library_brick_336"
+    },
+    "px=3,py=3,pz=7": {
+      "model": "mechanical:block/capital/library_brick_337"
+    },
+    "px=3,py=4,pz=0": {
+      "model": "mechanical:block/capital/library_brick_340"
+    },
+    "px=3,py=4,pz=1": {
+      "model": "mechanical:block/capital/library_brick_341"
+    },
+    "px=3,py=4,pz=2": {
+      "model": "mechanical:block/capital/library_brick_342"
+    },
+    "px=3,py=4,pz=3": {
+      "model": "mechanical:block/capital/library_brick_343"
+    },
+    "px=3,py=4,pz=4": {
+      "model": "mechanical:block/capital/library_brick_344"
+    },
+    "px=3,py=4,pz=5": {
+      "model": "mechanical:block/capital/library_brick_345"
+    },
+    "px=3,py=4,pz=6": {
+      "model": "mechanical:block/capital/library_brick_346"
+    },
+    "px=3,py=4,pz=7": {
+      "model": "mechanical:block/capital/library_brick_347"
+    },
+    "px=3,py=5,pz=0": {
+      "model": "mechanical:block/capital/library_brick_350"
+    },
+    "px=3,py=5,pz=1": {
+      "model": "mechanical:block/capital/library_brick_351"
+    },
+    "px=3,py=5,pz=2": {
+      "model": "mechanical:block/capital/library_brick_352"
+    },
+    "px=3,py=5,pz=3": {
+      "model": "mechanical:block/capital/library_brick_353"
+    },
+    "px=3,py=5,pz=4": {
+      "model": "mechanical:block/capital/library_brick_354"
+    },
+    "px=3,py=5,pz=5": {
+      "model": "mechanical:block/capital/library_brick_355"
+    },
+    "px=3,py=5,pz=6": {
+      "model": "mechanical:block/capital/library_brick_356"
+    },
+    "px=3,py=5,pz=7": {
+      "model": "mechanical:block/capital/library_brick_357"
+    },
+    "px=3,py=6,pz=0": {
+      "model": "mechanical:block/capital/library_brick_360"
+    },
+    "px=3,py=6,pz=1": {
+      "model": "mechanical:block/capital/library_brick_361"
+    },
+    "px=3,py=6,pz=2": {
+      "model": "mechanical:block/capital/library_brick_362"
+    },
+    "px=3,py=6,pz=3": {
+      "model": "mechanical:block/capital/library_brick_363"
+    },
+    "px=3,py=6,pz=4": {
+      "model": "mechanical:block/capital/library_brick_364"
+    },
+    "px=3,py=6,pz=5": {
+      "model": "mechanical:block/capital/library_brick_365"
+    },
+    "px=3,py=6,pz=6": {
+      "model": "mechanical:block/capital/library_brick_366"
+    },
+    "px=3,py=6,pz=7": {
+      "model": "mechanical:block/capital/library_brick_367"
+    },
+    "px=3,py=7,pz=0": {
+      "model": "mechanical:block/capital/library_brick_370"
+    },
+    "px=3,py=7,pz=1": {
+      "model": "mechanical:block/capital/library_brick_371"
+    },
+    "px=3,py=7,pz=2": {
+      "model": "mechanical:block/capital/library_brick_372"
+    },
+    "px=3,py=7,pz=3": {
+      "model": "mechanical:block/capital/library_brick_373"
+    },
+    "px=3,py=7,pz=4": {
+      "model": "mechanical:block/capital/library_brick_374"
+    },
+    "px=3,py=7,pz=5": {
+      "model": "mechanical:block/capital/library_brick_375"
+    },
+    "px=3,py=7,pz=6": {
+      "model": "mechanical:block/capital/library_brick_376"
+    },
+    "px=3,py=7,pz=7": {
+      "model": "mechanical:block/capital/library_brick_377"
+    },
+    "px=4,py=0,pz=0": {
+      "model": "mechanical:block/capital/library_brick_400"
+    },
+    "px=4,py=0,pz=1": {
+      "model": "mechanical:block/capital/library_brick_401"
+    },
+    "px=4,py=0,pz=2": {
+      "model": "mechanical:block/capital/library_brick_402"
+    },
+    "px=4,py=0,pz=3": {
+      "model": "mechanical:block/capital/library_brick_403"
+    },
+    "px=4,py=0,pz=4": {
+      "model": "mechanical:block/capital/library_brick_404"
+    },
+    "px=4,py=0,pz=5": {
+      "model": "mechanical:block/capital/library_brick_405"
+    },
+    "px=4,py=0,pz=6": {
+      "model": "mechanical:block/capital/library_brick_406"
+    },
+    "px=4,py=0,pz=7": {
+      "model": "mechanical:block/capital/library_brick_407"
+    },
+    "px=4,py=1,pz=0": {
+      "model": "mechanical:block/capital/library_brick_410"
+    },
+    "px=4,py=1,pz=1": {
+      "model": "mechanical:block/capital/library_brick_411"
+    },
+    "px=4,py=1,pz=2": {
+      "model": "mechanical:block/capital/library_brick_412"
+    },
+    "px=4,py=1,pz=3": {
+      "model": "mechanical:block/capital/library_brick_413"
+    },
+    "px=4,py=1,pz=4": {
+      "model": "mechanical:block/capital/library_brick_414"
+    },
+    "px=4,py=1,pz=5": {
+      "model": "mechanical:block/capital/library_brick_415"
+    },
+    "px=4,py=1,pz=6": {
+      "model": "mechanical:block/capital/library_brick_416"
+    },
+    "px=4,py=1,pz=7": {
+      "model": "mechanical:block/capital/library_brick_417"
+    },
+    "px=4,py=2,pz=0": {
+      "model": "mechanical:block/capital/library_brick_420"
+    },
+    "px=4,py=2,pz=1": {
+      "model": "mechanical:block/capital/library_brick_421"
+    },
+    "px=4,py=2,pz=2": {
+      "model": "mechanical:block/capital/library_brick_422"
+    },
+    "px=4,py=2,pz=3": {
+      "model": "mechanical:block/capital/library_brick_423"
+    },
+    "px=4,py=2,pz=4": {
+      "model": "mechanical:block/capital/library_brick_424"
+    },
+    "px=4,py=2,pz=5": {
+      "model": "mechanical:block/capital/library_brick_425"
+    },
+    "px=4,py=2,pz=6": {
+      "model": "mechanical:block/capital/library_brick_426"
+    },
+    "px=4,py=2,pz=7": {
+      "model": "mechanical:block/capital/library_brick_427"
+    },
+    "px=4,py=3,pz=0": {
+      "model": "mechanical:block/capital/library_brick_430"
+    },
+    "px=4,py=3,pz=1": {
+      "model": "mechanical:block/capital/library_brick_431"
+    },
+    "px=4,py=3,pz=2": {
+      "model": "mechanical:block/capital/library_brick_432"
+    },
+    "px=4,py=3,pz=3": {
+      "model": "mechanical:block/capital/library_brick_433"
+    },
+    "px=4,py=3,pz=4": {
+      "model": "mechanical:block/capital/library_brick_434"
+    },
+    "px=4,py=3,pz=5": {
+      "model": "mechanical:block/capital/library_brick_435"
+    },
+    "px=4,py=3,pz=6": {
+      "model": "mechanical:block/capital/library_brick_436"
+    },
+    "px=4,py=3,pz=7": {
+      "model": "mechanical:block/capital/library_brick_437"
+    },
+    "px=4,py=4,pz=0": {
+      "model": "mechanical:block/capital/library_brick_440"
+    },
+    "px=4,py=4,pz=1": {
+      "model": "mechanical:block/capital/library_brick_441"
+    },
+    "px=4,py=4,pz=2": {
+      "model": "mechanical:block/capital/library_brick_442"
+    },
+    "px=4,py=4,pz=3": {
+      "model": "mechanical:block/capital/library_brick_443"
+    },
+    "px=4,py=4,pz=4": {
+      "model": "mechanical:block/capital/library_brick_444"
+    },
+    "px=4,py=4,pz=5": {
+      "model": "mechanical:block/capital/library_brick_445"
+    },
+    "px=4,py=4,pz=6": {
+      "model": "mechanical:block/capital/library_brick_446"
+    },
+    "px=4,py=4,pz=7": {
+      "model": "mechanical:block/capital/library_brick_447"
+    },
+    "px=4,py=5,pz=0": {
+      "model": "mechanical:block/capital/library_brick_450"
+    },
+    "px=4,py=5,pz=1": {
+      "model": "mechanical:block/capital/library_brick_451"
+    },
+    "px=4,py=5,pz=2": {
+      "model": "mechanical:block/capital/library_brick_452"
+    },
+    "px=4,py=5,pz=3": {
+      "model": "mechanical:block/capital/library_brick_453"
+    },
+    "px=4,py=5,pz=4": {
+      "model": "mechanical:block/capital/library_brick_454"
+    },
+    "px=4,py=5,pz=5": {
+      "model": "mechanical:block/capital/library_brick_455"
+    },
+    "px=4,py=5,pz=6": {
+      "model": "mechanical:block/capital/library_brick_456"
+    },
+    "px=4,py=5,pz=7": {
+      "model": "mechanical:block/capital/library_brick_457"
+    },
+    "px=4,py=6,pz=0": {
+      "model": "mechanical:block/capital/library_brick_460"
+    },
+    "px=4,py=6,pz=1": {
+      "model": "mechanical:block/capital/library_brick_461"
+    },
+    "px=4,py=6,pz=2": {
+      "model": "mechanical:block/capital/library_brick_462"
+    },
+    "px=4,py=6,pz=3": {
+      "model": "mechanical:block/capital/library_brick_463"
+    },
+    "px=4,py=6,pz=4": {
+      "model": "mechanical:block/capital/library_brick_464"
+    },
+    "px=4,py=6,pz=5": {
+      "model": "mechanical:block/capital/library_brick_465"
+    },
+    "px=4,py=6,pz=6": {
+      "model": "mechanical:block/capital/library_brick_466"
+    },
+    "px=4,py=6,pz=7": {
+      "model": "mechanical:block/capital/library_brick_467"
+    },
+    "px=4,py=7,pz=0": {
+      "model": "mechanical:block/capital/library_brick_470"
+    },
+    "px=4,py=7,pz=1": {
+      "model": "mechanical:block/capital/library_brick_471"
+    },
+    "px=4,py=7,pz=2": {
+      "model": "mechanical:block/capital/library_brick_472"
+    },
+    "px=4,py=7,pz=3": {
+      "model": "mechanical:block/capital/library_brick_473"
+    },
+    "px=4,py=7,pz=4": {
+      "model": "mechanical:block/capital/library_brick_474"
+    },
+    "px=4,py=7,pz=5": {
+      "model": "mechanical:block/capital/library_brick_475"
+    },
+    "px=4,py=7,pz=6": {
+      "model": "mechanical:block/capital/library_brick_476"
+    },
+    "px=4,py=7,pz=7": {
+      "model": "mechanical:block/capital/library_brick_477"
+    },
+    "px=5,py=0,pz=0": {
+      "model": "mechanical:block/capital/library_brick_500"
+    },
+    "px=5,py=0,pz=1": {
+      "model": "mechanical:block/capital/library_brick_501"
+    },
+    "px=5,py=0,pz=2": {
+      "model": "mechanical:block/capital/library_brick_502"
+    },
+    "px=5,py=0,pz=3": {
+      "model": "mechanical:block/capital/library_brick_503"
+    },
+    "px=5,py=0,pz=4": {
+      "model": "mechanical:block/capital/library_brick_504"
+    },
+    "px=5,py=0,pz=5": {
+      "model": "mechanical:block/capital/library_brick_505"
+    },
+    "px=5,py=0,pz=6": {
+      "model": "mechanical:block/capital/library_brick_506"
+    },
+    "px=5,py=0,pz=7": {
+      "model": "mechanical:block/capital/library_brick_507"
+    },
+    "px=5,py=1,pz=0": {
+      "model": "mechanical:block/capital/library_brick_510"
+    },
+    "px=5,py=1,pz=1": {
+      "model": "mechanical:block/capital/library_brick_511"
+    },
+    "px=5,py=1,pz=2": {
+      "model": "mechanical:block/capital/library_brick_512"
+    },
+    "px=5,py=1,pz=3": {
+      "model": "mechanical:block/capital/library_brick_513"
+    },
+    "px=5,py=1,pz=4": {
+      "model": "mechanical:block/capital/library_brick_514"
+    },
+    "px=5,py=1,pz=5": {
+      "model": "mechanical:block/capital/library_brick_515"
+    },
+    "px=5,py=1,pz=6": {
+      "model": "mechanical:block/capital/library_brick_516"
+    },
+    "px=5,py=1,pz=7": {
+      "model": "mechanical:block/capital/library_brick_517"
+    },
+    "px=5,py=2,pz=0": {
+      "model": "mechanical:block/capital/library_brick_520"
+    },
+    "px=5,py=2,pz=1": {
+      "model": "mechanical:block/capital/library_brick_521"
+    },
+    "px=5,py=2,pz=2": {
+      "model": "mechanical:block/capital/library_brick_522"
+    },
+    "px=5,py=2,pz=3": {
+      "model": "mechanical:block/capital/library_brick_523"
+    },
+    "px=5,py=2,pz=4": {
+      "model": "mechanical:block/capital/library_brick_524"
+    },
+    "px=5,py=2,pz=5": {
+      "model": "mechanical:block/capital/library_brick_525"
+    },
+    "px=5,py=2,pz=6": {
+      "model": "mechanical:block/capital/library_brick_526"
+    },
+    "px=5,py=2,pz=7": {
+      "model": "mechanical:block/capital/library_brick_527"
+    },
+    "px=5,py=3,pz=0": {
+      "model": "mechanical:block/capital/library_brick_530"
+    },
+    "px=5,py=3,pz=1": {
+      "model": "mechanical:block/capital/library_brick_531"
+    },
+    "px=5,py=3,pz=2": {
+      "model": "mechanical:block/capital/library_brick_532"
+    },
+    "px=5,py=3,pz=3": {
+      "model": "mechanical:block/capital/library_brick_533"
+    },
+    "px=5,py=3,pz=4": {
+      "model": "mechanical:block/capital/library_brick_534"
+    },
+    "px=5,py=3,pz=5": {
+      "model": "mechanical:block/capital/library_brick_535"
+    },
+    "px=5,py=3,pz=6": {
+      "model": "mechanical:block/capital/library_brick_536"
+    },
+    "px=5,py=3,pz=7": {
+      "model": "mechanical:block/capital/library_brick_537"
+    },
+    "px=5,py=4,pz=0": {
+      "model": "mechanical:block/capital/library_brick_540"
+    },
+    "px=5,py=4,pz=1": {
+      "model": "mechanical:block/capital/library_brick_541"
+    },
+    "px=5,py=4,pz=2": {
+      "model": "mechanical:block/capital/library_brick_542"
+    },
+    "px=5,py=4,pz=3": {
+      "model": "mechanical:block/capital/library_brick_543"
+    },
+    "px=5,py=4,pz=4": {
+      "model": "mechanical:block/capital/library_brick_544"
+    },
+    "px=5,py=4,pz=5": {
+      "model": "mechanical:block/capital/library_brick_545"
+    },
+    "px=5,py=4,pz=6": {
+      "model": "mechanical:block/capital/library_brick_546"
+    },
+    "px=5,py=4,pz=7": {
+      "model": "mechanical:block/capital/library_brick_547"
+    },
+    "px=5,py=5,pz=0": {
+      "model": "mechanical:block/capital/library_brick_550"
+    },
+    "px=5,py=5,pz=1": {
+      "model": "mechanical:block/capital/library_brick_551"
+    },
+    "px=5,py=5,pz=2": {
+      "model": "mechanical:block/capital/library_brick_552"
+    },
+    "px=5,py=5,pz=3": {
+      "model": "mechanical:block/capital/library_brick_553"
+    },
+    "px=5,py=5,pz=4": {
+      "model": "mechanical:block/capital/library_brick_554"
+    },
+    "px=5,py=5,pz=5": {
+      "model": "mechanical:block/capital/library_brick_555"
+    },
+    "px=5,py=5,pz=6": {
+      "model": "mechanical:block/capital/library_brick_556"
+    },
+    "px=5,py=5,pz=7": {
+      "model": "mechanical:block/capital/library_brick_557"
+    },
+    "px=5,py=6,pz=0": {
+      "model": "mechanical:block/capital/library_brick_560"
+    },
+    "px=5,py=6,pz=1": {
+      "model": "mechanical:block/capital/library_brick_561"
+    },
+    "px=5,py=6,pz=2": {
+      "model": "mechanical:block/capital/library_brick_562"
+    },
+    "px=5,py=6,pz=3": {
+      "model": "mechanical:block/capital/library_brick_563"
+    },
+    "px=5,py=6,pz=4": {
+      "model": "mechanical:block/capital/library_brick_564"
+    },
+    "px=5,py=6,pz=5": {
+      "model": "mechanical:block/capital/library_brick_565"
+    },
+    "px=5,py=6,pz=6": {
+      "model": "mechanical:block/capital/library_brick_566"
+    },
+    "px=5,py=6,pz=7": {
+      "model": "mechanical:block/capital/library_brick_567"
+    },
+    "px=5,py=7,pz=0": {
+      "model": "mechanical:block/capital/library_brick_570"
+    },
+    "px=5,py=7,pz=1": {
+      "model": "mechanical:block/capital/library_brick_571"
+    },
+    "px=5,py=7,pz=2": {
+      "model": "mechanical:block/capital/library_brick_572"
+    },
+    "px=5,py=7,pz=3": {
+      "model": "mechanical:block/capital/library_brick_573"
+    },
+    "px=5,py=7,pz=4": {
+      "model": "mechanical:block/capital/library_brick_574"
+    },
+    "px=5,py=7,pz=5": {
+      "model": "mechanical:block/capital/library_brick_575"
+    },
+    "px=5,py=7,pz=6": {
+      "model": "mechanical:block/capital/library_brick_576"
+    },
+    "px=5,py=7,pz=7": {
+      "model": "mechanical:block/capital/library_brick_577"
+    },
+    "px=6,py=0,pz=0": {
+      "model": "mechanical:block/capital/library_brick_600"
+    },
+    "px=6,py=0,pz=1": {
+      "model": "mechanical:block/capital/library_brick_601"
+    },
+    "px=6,py=0,pz=2": {
+      "model": "mechanical:block/capital/library_brick_602"
+    },
+    "px=6,py=0,pz=3": {
+      "model": "mechanical:block/capital/library_brick_603"
+    },
+    "px=6,py=0,pz=4": {
+      "model": "mechanical:block/capital/library_brick_604"
+    },
+    "px=6,py=0,pz=5": {
+      "model": "mechanical:block/capital/library_brick_605"
+    },
+    "px=6,py=0,pz=6": {
+      "model": "mechanical:block/capital/library_brick_606"
+    },
+    "px=6,py=0,pz=7": {
+      "model": "mechanical:block/capital/library_brick_607"
+    },
+    "px=6,py=1,pz=0": {
+      "model": "mechanical:block/capital/library_brick_610"
+    },
+    "px=6,py=1,pz=1": {
+      "model": "mechanical:block/capital/library_brick_611"
+    },
+    "px=6,py=1,pz=2": {
+      "model": "mechanical:block/capital/library_brick_612"
+    },
+    "px=6,py=1,pz=3": {
+      "model": "mechanical:block/capital/library_brick_613"
+    },
+    "px=6,py=1,pz=4": {
+      "model": "mechanical:block/capital/library_brick_614"
+    },
+    "px=6,py=1,pz=5": {
+      "model": "mechanical:block/capital/library_brick_615"
+    },
+    "px=6,py=1,pz=6": {
+      "model": "mechanical:block/capital/library_brick_616"
+    },
+    "px=6,py=1,pz=7": {
+      "model": "mechanical:block/capital/library_brick_617"
+    },
+    "px=6,py=2,pz=0": {
+      "model": "mechanical:block/capital/library_brick_620"
+    },
+    "px=6,py=2,pz=1": {
+      "model": "mechanical:block/capital/library_brick_621"
+    },
+    "px=6,py=2,pz=2": {
+      "model": "mechanical:block/capital/library_brick_622"
+    },
+    "px=6,py=2,pz=3": {
+      "model": "mechanical:block/capital/library_brick_623"
+    },
+    "px=6,py=2,pz=4": {
+      "model": "mechanical:block/capital/library_brick_624"
+    },
+    "px=6,py=2,pz=5": {
+      "model": "mechanical:block/capital/library_brick_625"
+    },
+    "px=6,py=2,pz=6": {
+      "model": "mechanical:block/capital/library_brick_626"
+    },
+    "px=6,py=2,pz=7": {
+      "model": "mechanical:block/capital/library_brick_627"
+    },
+    "px=6,py=3,pz=0": {
+      "model": "mechanical:block/capital/library_brick_630"
+    },
+    "px=6,py=3,pz=1": {
+      "model": "mechanical:block/capital/library_brick_631"
+    },
+    "px=6,py=3,pz=2": {
+      "model": "mechanical:block/capital/library_brick_632"
+    },
+    "px=6,py=3,pz=3": {
+      "model": "mechanical:block/capital/library_brick_633"
+    },
+    "px=6,py=3,pz=4": {
+      "model": "mechanical:block/capital/library_brick_634"
+    },
+    "px=6,py=3,pz=5": {
+      "model": "mechanical:block/capital/library_brick_635"
+    },
+    "px=6,py=3,pz=6": {
+      "model": "mechanical:block/capital/library_brick_636"
+    },
+    "px=6,py=3,pz=7": {
+      "model": "mechanical:block/capital/library_brick_637"
+    },
+    "px=6,py=4,pz=0": {
+      "model": "mechanical:block/capital/library_brick_640"
+    },
+    "px=6,py=4,pz=1": {
+      "model": "mechanical:block/capital/library_brick_641"
+    },
+    "px=6,py=4,pz=2": {
+      "model": "mechanical:block/capital/library_brick_642"
+    },
+    "px=6,py=4,pz=3": {
+      "model": "mechanical:block/capital/library_brick_643"
+    },
+    "px=6,py=4,pz=4": {
+      "model": "mechanical:block/capital/library_brick_644"
+    },
+    "px=6,py=4,pz=5": {
+      "model": "mechanical:block/capital/library_brick_645"
+    },
+    "px=6,py=4,pz=6": {
+      "model": "mechanical:block/capital/library_brick_646"
+    },
+    "px=6,py=4,pz=7": {
+      "model": "mechanical:block/capital/library_brick_647"
+    },
+    "px=6,py=5,pz=0": {
+      "model": "mechanical:block/capital/library_brick_650"
+    },
+    "px=6,py=5,pz=1": {
+      "model": "mechanical:block/capital/library_brick_651"
+    },
+    "px=6,py=5,pz=2": {
+      "model": "mechanical:block/capital/library_brick_652"
+    },
+    "px=6,py=5,pz=3": {
+      "model": "mechanical:block/capital/library_brick_653"
+    },
+    "px=6,py=5,pz=4": {
+      "model": "mechanical:block/capital/library_brick_654"
+    },
+    "px=6,py=5,pz=5": {
+      "model": "mechanical:block/capital/library_brick_655"
+    },
+    "px=6,py=5,pz=6": {
+      "model": "mechanical:block/capital/library_brick_656"
+    },
+    "px=6,py=5,pz=7": {
+      "model": "mechanical:block/capital/library_brick_657"
+    },
+    "px=6,py=6,pz=0": {
+      "model": "mechanical:block/capital/library_brick_660"
+    },
+    "px=6,py=6,pz=1": {
+      "model": "mechanical:block/capital/library_brick_661"
+    },
+    "px=6,py=6,pz=2": {
+      "model": "mechanical:block/capital/library_brick_662"
+    },
+    "px=6,py=6,pz=3": {
+      "model": "mechanical:block/capital/library_brick_663"
+    },
+    "px=6,py=6,pz=4": {
+      "model": "mechanical:block/capital/library_brick_664"
+    },
+    "px=6,py=6,pz=5": {
+      "model": "mechanical:block/capital/library_brick_665"
+    },
+    "px=6,py=6,pz=6": {
+      "model": "mechanical:block/capital/library_brick_666"
+    },
+    "px=6,py=6,pz=7": {
+      "model": "mechanical:block/capital/library_brick_667"
+    },
+    "px=6,py=7,pz=0": {
+      "model": "mechanical:block/capital/library_brick_670"
+    },
+    "px=6,py=7,pz=1": {
+      "model": "mechanical:block/capital/library_brick_671"
+    },
+    "px=6,py=7,pz=2": {
+      "model": "mechanical:block/capital/library_brick_672"
+    },
+    "px=6,py=7,pz=3": {
+      "model": "mechanical:block/capital/library_brick_673"
+    },
+    "px=6,py=7,pz=4": {
+      "model": "mechanical:block/capital/library_brick_674"
+    },
+    "px=6,py=7,pz=5": {
+      "model": "mechanical:block/capital/library_brick_675"
+    },
+    "px=6,py=7,pz=6": {
+      "model": "mechanical:block/capital/library_brick_676"
+    },
+    "px=6,py=7,pz=7": {
+      "model": "mechanical:block/capital/library_brick_677"
+    },
+    "px=7,py=0,pz=0": {
+      "model": "mechanical:block/capital/library_brick_700"
+    },
+    "px=7,py=0,pz=1": {
+      "model": "mechanical:block/capital/library_brick_701"
+    },
+    "px=7,py=0,pz=2": {
+      "model": "mechanical:block/capital/library_brick_702"
+    },
+    "px=7,py=0,pz=3": {
+      "model": "mechanical:block/capital/library_brick_703"
+    },
+    "px=7,py=0,pz=4": {
+      "model": "mechanical:block/capital/library_brick_704"
+    },
+    "px=7,py=0,pz=5": {
+      "model": "mechanical:block/capital/library_brick_705"
+    },
+    "px=7,py=0,pz=6": {
+      "model": "mechanical:block/capital/library_brick_706"
+    },
+    "px=7,py=0,pz=7": {
+      "model": "mechanical:block/capital/library_brick_707"
+    },
+    "px=7,py=1,pz=0": {
+      "model": "mechanical:block/capital/library_brick_710"
+    },
+    "px=7,py=1,pz=1": {
+      "model": "mechanical:block/capital/library_brick_711"
+    },
+    "px=7,py=1,pz=2": {
+      "model": "mechanical:block/capital/library_brick_712"
+    },
+    "px=7,py=1,pz=3": {
+      "model": "mechanical:block/capital/library_brick_713"
+    },
+    "px=7,py=1,pz=4": {
+      "model": "mechanical:block/capital/library_brick_714"
+    },
+    "px=7,py=1,pz=5": {
+      "model": "mechanical:block/capital/library_brick_715"
+    },
+    "px=7,py=1,pz=6": {
+      "model": "mechanical:block/capital/library_brick_716"
+    },
+    "px=7,py=1,pz=7": {
+      "model": "mechanical:block/capital/library_brick_717"
+    },
+    "px=7,py=2,pz=0": {
+      "model": "mechanical:block/capital/library_brick_720"
+    },
+    "px=7,py=2,pz=1": {
+      "model": "mechanical:block/capital/library_brick_721"
+    },
+    "px=7,py=2,pz=2": {
+      "model": "mechanical:block/capital/library_brick_722"
+    },
+    "px=7,py=2,pz=3": {
+      "model": "mechanical:block/capital/library_brick_723"
+    },
+    "px=7,py=2,pz=4": {
+      "model": "mechanical:block/capital/library_brick_724"
+    },
+    "px=7,py=2,pz=5": {
+      "model": "mechanical:block/capital/library_brick_725"
+    },
+    "px=7,py=2,pz=6": {
+      "model": "mechanical:block/capital/library_brick_726"
+    },
+    "px=7,py=2,pz=7": {
+      "model": "mechanical:block/capital/library_brick_727"
+    },
+    "px=7,py=3,pz=0": {
+      "model": "mechanical:block/capital/library_brick_730"
+    },
+    "px=7,py=3,pz=1": {
+      "model": "mechanical:block/capital/library_brick_731"
+    },
+    "px=7,py=3,pz=2": {
+      "model": "mechanical:block/capital/library_brick_732"
+    },
+    "px=7,py=3,pz=3": {
+      "model": "mechanical:block/capital/library_brick_733"
+    },
+    "px=7,py=3,pz=4": {
+      "model": "mechanical:block/capital/library_brick_734"
+    },
+    "px=7,py=3,pz=5": {
+      "model": "mechanical:block/capital/library_brick_735"
+    },
+    "px=7,py=3,pz=6": {
+      "model": "mechanical:block/capital/library_brick_736"
+    },
+    "px=7,py=3,pz=7": {
+      "model": "mechanical:block/capital/library_brick_737"
+    },
+    "px=7,py=4,pz=0": {
+      "model": "mechanical:block/capital/library_brick_740"
+    },
+    "px=7,py=4,pz=1": {
+      "model": "mechanical:block/capital/library_brick_741"
+    },
+    "px=7,py=4,pz=2": {
+      "model": "mechanical:block/capital/library_brick_742"
+    },
+    "px=7,py=4,pz=3": {
+      "model": "mechanical:block/capital/library_brick_743"
+    },
+    "px=7,py=4,pz=4": {
+      "model": "mechanical:block/capital/library_brick_744"
+    },
+    "px=7,py=4,pz=5": {
+      "model": "mechanical:block/capital/library_brick_745"
+    },
+    "px=7,py=4,pz=6": {
+      "model": "mechanical:block/capital/library_brick_746"
+    },
+    "px=7,py=4,pz=7": {
+      "model": "mechanical:block/capital/library_brick_747"
+    },
+    "px=7,py=5,pz=0": {
+      "model": "mechanical:block/capital/library_brick_750"
+    },
+    "px=7,py=5,pz=1": {
+      "model": "mechanical:block/capital/library_brick_751"
+    },
+    "px=7,py=5,pz=2": {
+      "model": "mechanical:block/capital/library_brick_752"
+    },
+    "px=7,py=5,pz=3": {
+      "model": "mechanical:block/capital/library_brick_753"
+    },
+    "px=7,py=5,pz=4": {
+      "model": "mechanical:block/capital/library_brick_754"
+    },
+    "px=7,py=5,pz=5": {
+      "model": "mechanical:block/capital/library_brick_755"
+    },
+    "px=7,py=5,pz=6": {
+      "model": "mechanical:block/capital/library_brick_756"
+    },
+    "px=7,py=5,pz=7": {
+      "model": "mechanical:block/capital/library_brick_757"
+    },
+    "px=7,py=6,pz=0": {
+      "model": "mechanical:block/capital/library_brick_760"
+    },
+    "px=7,py=6,pz=1": {
+      "model": "mechanical:block/capital/library_brick_761"
+    },
+    "px=7,py=6,pz=2": {
+      "model": "mechanical:block/capital/library_brick_762"
+    },
+    "px=7,py=6,pz=3": {
+      "model": "mechanical:block/capital/library_brick_763"
+    },
+    "px=7,py=6,pz=4": {
+      "model": "mechanical:block/capital/library_brick_764"
+    },
+    "px=7,py=6,pz=5": {
+      "model": "mechanical:block/capital/library_brick_765"
+    },
+    "px=7,py=6,pz=6": {
+      "model": "mechanical:block/capital/library_brick_766"
+    },
+    "px=7,py=6,pz=7": {
+      "model": "mechanical:block/capital/library_brick_767"
+    },
+    "px=7,py=7,pz=0": {
+      "model": "mechanical:block/capital/library_brick_770"
+    },
+    "px=7,py=7,pz=1": {
+      "model": "mechanical:block/capital/library_brick_771"
+    },
+    "px=7,py=7,pz=2": {
+      "model": "mechanical:block/capital/library_brick_772"
+    },
+    "px=7,py=7,pz=3": {
+      "model": "mechanical:block/capital/library_brick_773"
+    },
+    "px=7,py=7,pz=4": {
+      "model": "mechanical:block/capital/library_brick_774"
+    },
+    "px=7,py=7,pz=5": {
+      "model": "mechanical:block/capital/library_brick_775"
+    },
+    "px=7,py=7,pz=6": {
+      "model": "mechanical:block/capital/library_brick_776"
+    },
+    "px=7,py=7,pz=7": {
+      "model": "mechanical:block/capital/library_brick_777"
+    }
+  }
+}

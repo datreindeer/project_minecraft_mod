@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "mechanical:block/capital/library_shelf_2_2",
+    "south": "mechanical:block/capital/library_shelf_2_0",
+    "east": "mechanical:block/capital/library_panel",
+    "west": "mechanical:block/capital/library_panel",
+    "up": "mechanical:block/capital/library_planks",
+    "down": "mechanical:block/capital/library_planks",
+    "particle": "mechanical:block/capital/library_planks"
+  }
+}

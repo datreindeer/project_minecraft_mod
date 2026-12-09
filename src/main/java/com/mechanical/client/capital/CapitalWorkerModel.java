@@ -26,6 +26,7 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
 
     public static class State extends LivingEntityRenderState {
         public int job, gender, skin, mode;
+        public boolean placed;
         /** A stable per-worker phase in 0..1, so a street's workers do not move in step. */
         public float phase;
         /** Smoothed weights of the three modes (break, walking, work); they add up to 1. */
@@ -185,7 +186,7 @@ public class CapitalWorkerModel extends EntityModel<CapitalWorkerModel.State> {
             for (int k = 0; k < 4; k++) if (row[k] != null) row[k].visible = k == tk;
         if (site != null) { // the worksite grows out of the ground when the worker settles and sinks back when it walks off
             float g = smooth((1.0F - w[1] / sum - 0.25F) / 0.5F);
-            site.visible = g > 0.01F;
+            site.visible = g > 0.01F && !s.placed; // set at real furniture: none of its own
             site.yScale = Math.max(g, 0.01F);
             if (siteWork != null) {
                 float l = smooth((w[2] / sum - 0.4F) / 0.5F);

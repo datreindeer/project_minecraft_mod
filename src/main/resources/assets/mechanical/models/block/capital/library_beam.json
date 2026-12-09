@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mechanical:block/capital/library_beam_end",
+    "side": "mechanical:block/capital/library_beam"
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "row": "0"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_0"
+      }
+    },
+    {
+      "when": {
+        "row": "0",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_0"
+      }
+    },
+    {
+      "when": {
+        "row": "0",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_0"
+      }
+    },
+    {
+      "when": {
+        "row": "0",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "row": "0",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "row": "0",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "row": "0",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "row": "0",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "row": "0",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "row": "1"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_1"
+      }
+    },
+    {
+      "when": {
+        "row": "1",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_1"
+      }
+    },
+    {
+      "when": {
+        "row": "1",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_1"
+      }
+    },
+    {
+      "when": {
+        "row": "1",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "row": "1",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "row": "1",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "row": "1",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "row": "1",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "row": "1",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "row": "2"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_2"
+      }
+    },
+    {
+      "when": {
+        "row": "2",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_2"
+      }
+    },
+    {
+      "when": {
+        "row": "2",
+        "north": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_2"
+      }
+    },
+    {
+      "when": {
+        "row": "2",
+        "east": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "row": "2",
+        "east": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "row": "2",
+        "south": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "row": "2",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "row": "2",
+        "west": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_skirt_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "row": "2",
+        "west": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "mechanical:block/capital/library_plinth_corner_2",
+        "y": 270
+      }
+    }
+  ]
+}

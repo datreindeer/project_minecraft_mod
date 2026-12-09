@@ -1,0 +1,160 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "mechanical:block/capital/library_plinth_2",
+    "particle": "mechanical:block/capital/library_plinth_2"
+  },
+  "elements": [
+    {
+      "from": [
+        16,
+        0,
+        -1
+      ],
+      "to": [
+        17,
+        8,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            8,
+            1,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            8,
+            1,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        8,
+        -2
+      ],
+      "to": [
+        18,
+        12,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            4,
+            2,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            4,
+            2,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        12,
+        -1
+      ],
+      "to": [
+        17,
+        14,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            2,
+            1,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            2,
+            1,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -47,6 +47,18 @@ in build/). Then gen_heightmap.py.
   temple_post, temple_column, temple_monolith   kind 0 foot, 1 shaft, 2 head: a carved timber post, a stone column, a standing stone
   temple_bracket (facing: the post behind it), temple_channel (north, east, south, west: the rill runs out that side),
   temple_stepping_stone (waterlogged)
+  library_ashlar, library_brick (512 states), library_dressed (+ slab, stairs, wall), library_string, library_cornice,
+                        library_sigil (kind 0..2: the open book's three blocks), library_slate (+ slab, stairs), library_copper (+ slab),
+                        library_leaded (a plane; part 0 plain, 1 amber quarries, 2 a roundel), library_pier, library_column (kind 0..2),
+                        library_paving (kind 0 flags, 1 worn, 2 dark inset), library_parquet, library_gravel (PathBlock), library_beam (axis),
+                        library_planks (+ slab, stairs), library_panel, library_balustrade (a plane), library_finial: the Library's honey
+                        stone, red-brown brick, grey-green slate, dark oak and clear leaded glass
+  library_arch, library_window_head   facing (the jamb's side), kind 0 crown, 1 shoulder, 2 haunch of a five-wide round arch, 3 haunch,
+                        4 shoulder, 5 crown of a three-wide one; the window head holds leaded glass under its curve
+  library_rake (facing: its low side), library_weathering (its high side), library_bracket (away from its post)
+  library_shelf         facing, kind 0 two shelves, 1 a shelf over the plinth, 2 a shelf under the cornice, 3 both: a bookcase, each
+                        drawn at random from three pictures of books
+  library_armillary     kind 0 a stem, 1 brass rings
   capital_paving_fan/_cobble/_flag (+ _worn, _mossy)   64 states px, pz: the street paving, connected like the ashlar
                         (textures from draw_capital_paving.py)
   capital_paving_fan/_worn/_mossy_slab   type, px, pz: fan sett slabs for the main streets' ramps
@@ -105,10 +117,19 @@ NAMES = {
     "temple_bronze": "Temple Bronze", "temple_sigil": "Temple Sigil Stone", "temple_timber": "Temple Timber", "temple_planks": "Temple Boards", "temple_planks_slab": "Temple Board Slab",
     "temple_post": "Temple Post", "temple_column": "Temple Column", "temple_bracket": "Temple Bracket", "temple_lattice": "Temple Lattice", "temple_channel": "Temple Rill",
     "temple_stepping_stone": "Temple Stepping Stone", "temple_monolith": "Temple Standing Stone",
+    "library_ashlar": "Library Ashlar", "library_brick": "Library Brick", "library_dressed": "Library Dressed Stone", "library_dressed_slab": "Library Dressed Stone Slab",
+    "library_dressed_stairs": "Library Dressed Stone Stairs", "library_dressed_wall": "Library Colonnette", "library_string": "Library String Course", "library_cornice": "Library Cornice",
+    "library_sigil": "Library Sigil Stone", "library_slate": "Library Slate", "library_slate_slab": "Library Slate Slab", "library_slate_stairs": "Library Slate Stairs",
+    "library_copper": "Library Roofing Copper", "library_copper_slab": "Library Roofing Copper Slab", "library_leaded": "Library Leaded Glass", "library_arch": "Library Arch Stone",
+    "library_window_head": "Library Window Head", "library_rake": "Library Gable Coping", "library_weathering": "Library Weathering", "library_pier": "Library Pier", "library_plinth": "Library Plinth", "library_column": "Library Column",
+    "library_finial": "Library Finial", "library_paving": "Library Paving", "library_parquet": "Library Parquet", "library_gravel": "Library Gravel", "library_beam": "Library Beam",
+    "library_planks": "Library Boards", "library_planks_slab": "Library Board Slab", "library_planks_stairs": "Library Board Stairs", "library_panel": "Library Panelling",
+    "library_bracket": "Library Bracket", "library_balustrade": "Library Balustrade", "library_shelf": "Library Bookcase", "library_armillary": "Library Armillary Sphere",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
     "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
 }
 TEMPLE_WOOD = ("temple_bark", "temple_bark_mossy", "temple_timber", "temple_planks", "temple_planks_slab", "temple_post", "temple_bracket", "temple_lattice")
+LIBRARY_WOOD = ("library_parquet", "library_beam", "library_planks", "library_planks_slab", "library_planks_stairs", "library_panel", "library_bracket", "library_balustrade", "library_shelf")
 PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
 
 
@@ -750,6 +771,137 @@ def temple():
     item("temple_stepping_stone", "capital/temple_stepping_stone")
 
 
+# ---------------------------------------------------------------- the Library: stone, brick and oak
+
+def round_curve(k, u):
+    """How high (0..1) the opening stands in an arch stone of kind k at u (0 at the jamb's side .. 1): round arches of
+    radius 2.5 (kinds 0 crown, 1 shoulder, 2 haunch) and 1.5 (3 haunch, 4 shoulder, 5 crown), as CapitalLibraryShape sets them."""
+    t = abs(u - 0.5) if k in (0, 5) else 2.5 - u if k == 2 else 1.5 - u
+    y = math.sqrt(max(0, (6.25 if k <= 2 else 2.25) - t * t)) - (1 if k in (2, 4, 5) else 0 if k == 3 else 2)
+    return max(0, min(1, y))
+
+
+def library():
+    ashlar("library_ashlar", "library_dressed")
+    ashlar("library_brick", "library_brick")
+    plain("library_string", "library_string", "library_dressed")
+    plain("library_cornice", "library_cornice", "library_dressed")
+    kinds("library_sigil", "library_dressed")
+    kinds("library_pier", "library_dressed")
+    kinds("library_paving", None)
+    path("library_gravel")
+    plain("library_parquet", "library_parquet", "library_parquet")
+    plain("library_panel", "library_panel", "library_planks")
+    plane("library_leaded", 3)
+    state = json.loads((A / "blockstates/library_leaded.json").read_text(encoding="utf-8"))  # PlaneBlock has parts 0..7: the unused ones show the plain glass
+    state["variants"].update({k.replace("part=0", f"part={n}"): v for k, v in list(state["variants"].items()) if "part=0" in k for n in range(3, 8)})
+    write(A / "blockstates/library_leaded.json", state)
+    plane("library_balustrade", render="minecraft:cutout")
+    write(A / "models/block/capital/library_beam.json", {"parent": "minecraft:block/cube_column", "textures": {"end": T + "library_beam_end", "side": T + "library_beam"}})
+    write(A / "blockstates/library_beam.json", {"variants": {
+        "axis=y": {"model": S + "block/capital/library_beam"}, "axis=x": {"model": S + "block/capital/library_beam", "x": 90, "y": 90},
+        "axis=z": {"model": S + "block/capital/library_beam", "x": 90}}})
+    item("library_beam", "capital/library_beam")
+
+    # arch stones in eight slices, made with the jamb's side north; the window head hangs its glass under the curve
+    st = "stone"
+    for block, glazed in (("library_arch", False), ("library_window_head", True)):
+        variants = {}
+        for k in range(6):
+            els = []
+            for i in range(16):  # sixteen slices: the soffit reads as a curve, not as steps
+                foot = round(round_curve(k, (2 * i + 1) / 32) * 64) / 4
+                if foot < 16:
+                    els.append(element((0, foot, i), (16, 16, i + 1), st))
+                if glazed and foot > 0:
+                    els.append(element((7, 0, i), (9, foot, i + 1), "glass", faces=("east", "west")))
+            tex = {st: T + "library_dressed", "particle": T + "library_dressed", **({"glass": T + "library_leaded_0"} if glazed else {})}
+            write(A / f"models/block/capital/{block}_{k}.json", {"parent": "minecraft:block/block", **({"render_type": "minecraft:translucent"} if glazed else {}), "textures": tex, "elements": els})
+            for way, y in TURN_Y.items():
+                variants[f"facing={way},kind={k}"] = {"model": S + f"block/capital/{block}_{k}", "y": y} if y else {"model": S + f"block/capital/{block}_{k}"}
+        write(A / f"blockstates/{block}.json", {"variants": variants})
+        item(block, f"capital/{block}_2")
+
+    # plinth: a battered base, three courses (row 0 the foot, 1 over it, 2 the moulded top course); a skirt of stone stands
+    # out of each side that is set (toward the open air), three texels at the ground and one under the moulding
+    def skirt(lo, hi, corner=False):
+        d = -lo[2]
+        uv = {"north": [0, 16 - hi[1], 16, 16 - lo[1]], "up": [0, 0, 16, d], "down": [0, 0, 16, d], "west": [0, 16 - hi[1], d, 16 - lo[1]], "east": [0, 16 - hi[1], d, 16 - lo[1]]}
+        if corner:
+            return element((16, lo[1], -d), (16 + d, hi[1], 0), "stone", faces=("north", "east", "up", "down"), uvs=dict(uv, north=[0, 16 - hi[1], d, 16 - lo[1]], up=[0, 0, d, d], down=[0, 0, d, d]))
+        return element(lo, hi, "stone", faces=("north", "west", "east", "up", "down"), uvs=uv)
+    rows = ([(4 * i, 4 * i + 4, 3 - i * 0.25) for i in range(4)], [(4 * i, 4 * i + 4, 2 - i * 0.25) for i in range(4)], [(0, 8, 1), (8, 12, 2), (12, 14, 1)])
+    multi = []
+    for k, row in enumerate(rows):
+        write(A / f"models/block/capital/library_plinth_{k}.json", {"parent": "minecraft:block/cube_all", "textures": {"all": T + f"library_plinth_{k}"}})
+        solid(f"library_plinth_skirt_{k}", {"stone": f"library_plinth_{k}"}, [skirt((0, a, -d), (16, b, 0)) for a, b, d in row])
+        solid(f"library_plinth_corner_{k}", {"stone": f"library_plinth_{k}"}, [skirt((0, a, -d), (16, b, 0), True) for a, b, d in row])
+        multi.append({"when": {"row": str(k)}, "apply": {"model": S + f"block/capital/library_plinth_{k}"}})
+        sides = ("north", "east", "south", "west")
+        for q, side in enumerate(sides):
+            turn = {"y": 90 * q} if q else {}
+            multi.append({"when": {"row": str(k), side: "true"}, "apply": {"model": S + f"block/capital/library_plinth_skirt_{k}", **turn}})
+            multi.append({"when": {"row": str(k), side: "true", sides[(q + 1) % 4]: "true"}, "apply": {"model": S + f"block/capital/library_plinth_corner_{k}", **turn}})
+    write(A / "blockstates/library_plinth.json", {"multipart": multi})
+    item("library_plinth", "capital/library_plinth_0")
+    # rake: a gable's coping climbing from its low side (north) at the roof's pitch, the wall's stone under it
+    solid("library_rake", {st: "library_dressed"}, [element((0, 0, 2 * i), (16, 2 * i + 2, 2 * i + 2), st) for i in range(8)])
+    # weathering: a slope down from the wall's side (north), the lowest slice undercut as a drip
+    solid("library_weathering", {st: "library_dressed"}, [element((0, 2 if i == 7 else 0, 2 * i), (16, round((16 - 12 * (2 * i + 1) / 16) * 2) / 2, 2 * i + 2), st) for i in range(8)])
+    # bracket: a knee brace curving from low on the post (behind it, z 16) up and out to under the beam
+    w, els = "wood", []
+    for i in range(6):
+        a = math.radians(8.13 + i * 14.75)
+        z, y, r = 14.142 * math.cos(a), 14.142 * math.sin(a), 2 if i in (0, 5) else 2.5
+        els.append(element((6, max(0, round((y - r) * 2) / 2), max(0, round((z - r) * 2) / 2)), (10, min(16, round((y + r) * 2) / 2), min(16, round((z + r) * 2) / 2)), w))
+    els.append(element((5, 14, 0), (11, 16, 6), w))
+    solid("library_bracket", {w: "library_beam"}, els)
+    for block in ("library_rake", "library_weathering", "library_bracket"):
+        write(A / f"blockstates/{block}.json", {"variants": turned(block, f"capital/{block}")})
+        item(block, f"capital/{block}")
+
+    # column: eight-sided from two crossed boxes; a plinth and torus, the drum, a capital under a square abacus
+    drum = lambda y0, y1: [element((3, y0, 5), (13, y1, 11), st), element((5, y0, 3), (11, y1, 13), st), element((4, y0, 4), (12, y1, 12), st)]
+    kind_models("library_column", {st: "library_column", "cut": "library_dressed"}, (
+        [element((0, 0, 0), (16, 3, 16), "cut"), element((1, 3, 1), (15, 5, 15), "cut"), element((2, 5, 2), (14, 6, 14), "cut")] + drum(6, 16),
+        drum(0, 16),
+        drum(0, 9) + [element((2, 9, 2), (14, 10, 14), "cut"), element((1, 10, 1), (15, 13, 15), "cut"), element((0, 13, 0), (16, 16, 16), "cut")]))
+
+    # finial: a stone ball on a moulded neck
+    solid("library_finial", {st: "library_dressed"}, [element((4, 0, 4), (12, 2, 12), st), element((6, 2, 6), (10, 5, 10), st), element((5, 5, 3.5), (11, 13, 12.5), st),
+                                                      element((3.5, 5, 5), (12.5, 13, 11), st), element((4, 6, 4), (12, 12, 12), st), element((5, 4, 5), (11, 14, 11), st)])
+    write(A / "blockstates/library_finial.json", {"variants": {"": {"model": S + "block/capital/library_finial"}}})
+    item("library_finial", "capital/library_finial")
+
+    # armillary: a brass stem with a knop; over it three thin rings about a small globe, an axis through them
+    b = "brass"
+    ring = lambda lo, hi, axis: [element(tuple(l if a != axis else 7.5 for a, l in enumerate(lo)), tuple(h if a != axis else 8.5 for a, h in enumerate(hi)), b)]
+    hoop = []
+    for axis in (0, 2):  # two upright rings crossing, each a frame of four bars
+        u = 2 if axis == 0 else 0
+        for lo, hi in (((1, 1), (15, 2)), ((1, 14), (15, 15)), ((1, 2), (2, 14)), ((14, 2), (15, 14))):
+            p0, p1 = [7.5, lo[1], 7.5], [8.5, hi[1], 8.5]
+            p0[u], p1[u] = lo[0], hi[0]
+            hoop.append(element(tuple(p0), tuple(p1), b))
+    for lo, hi in (((1, 7.5, 1), (15, 8.5, 2)), ((1, 7.5, 14), (15, 8.5, 15)), ((1, 7.5, 2), (2, 8.5, 14)), ((14, 7.5, 2), (15, 8.5, 14))):  # the level ring
+        hoop.append(element(lo, hi, b))
+    hoop += [element((6, 6, 6), (10, 10, 10), b), element((7.5, 0, 7.5), (8.5, 16, 8.5), b)]
+    stem = [element((5, 0, 5), (11, 2, 11), b), element((7, 2, 7), (9, 16, 9), b), element((6, 8, 6), (10, 11, 10), b)]
+    kind_models("library_armillary", {b: "library_brass"}, (stem, hoop, hoop))
+
+    # bookcase: books on the side it faces (north) and on its back, oak ends and top; three pictures of each kind at random
+    variants = {}
+    for k in range(4):
+        for v in range(3):
+            write(A / f"models/block/capital/library_shelf_{k}_{v}.json", {"parent": "minecraft:block/cube", "textures": {
+                "north": T + f"library_shelf_{k}_{v}", "south": T + f"library_shelf_{k}_{(v + 1) % 3}", "east": T + "library_panel", "west": T + "library_panel",
+                "up": T + "library_planks", "down": T + "library_planks", "particle": T + "library_planks"}})
+        for way, y in TURN_Y.items():
+            variants[f"facing={way},kind={k}"] = [{"model": S + f"block/capital/library_shelf_{k}_{v}", **({"y": y} if y else {})} for v in range(3)]
+    write(A / "blockstates/library_shelf.json", {"variants": variants})
+    item("library_shelf", "capital/library_shelf_3_0")
+
+
 # ---------------------------------------------------------------- plain cubes, slabs and stairs
 
 def banner():
@@ -802,7 +954,8 @@ def shapes():
                                 ("martial_dressed", "martial_dressed_block", "martial_dressed_block"), ("martial_tile", "martial_tile", "martial_tile"),
                                 ("cathedral_dressed", "cathedral_dressed", "cathedral_dressed"), ("cathedral_dark", "cathedral_dark", "cathedral_dark"),
                                 ("cathedral_slate", "cathedral_slate", "cathedral_slate"), ("temple_dressed", "temple_dressed", "temple_dressed"),
-                                ("temple_roof", "temple_roof", "temple_roof")):
+                                ("temple_roof", "temple_roof", "temple_roof"), ("library_dressed", "library_dressed", "library_dressed"),
+                                ("library_slate", "library_slate", "library_slate"), ("library_planks", "library_planks", "library_planks")):
             full = base
             if base == "martial_dressed":  # connected by position (ashlar below); its shapes wear the jointless stone
                 full = base + "_000"
@@ -817,9 +970,12 @@ def shapes():
         varied(("martial_tile", "martial_tile_slab", "martial_tile_stairs"), "martial_tile", ("b", "c"))
         varied(("cathedral_slate", "cathedral_slate_slab", "cathedral_slate_stairs"), "cathedral_slate", ("b", "c"))
         varied(("temple_roof", "temple_roof_slab", "temple_roof_stairs"), "temple_roof", ("b", "c"))
+        varied(("library_slate", "library_slate_slab", "library_slate_stairs"), "library_slate", ("b", "c"))
+        plain("library_copper", "library_copper", "library_copper")
+        copied(jar, "library_copper_slab", "stone_brick_slab", "library_copper", "library_copper", "library_copper")
         plain("temple_planks", "temple_planks", "temple_planks")
         copied(jar, "temple_planks_slab", "stone_brick_slab", "temple_planks", "temple_planks", "temple_planks")
-        for fam in ("cathedral", "temple"):
+        for fam in ("cathedral", "temple", "library"):
             copied(jar, f"{fam}_dressed_wall", "stone_brick_wall", f"{fam}_dressed", f"{fam}_dressed", f"{fam}_dressed")
             inv = json.loads(jar.read("assets/minecraft/models/block/stone_brick_wall_inventory.json").decode())
             inv["textures"] = {k: T + f"{fam}_dressed" for k in inv["textures"]}
@@ -874,13 +1030,13 @@ def data():
         if new:
             old["values"] += new
             write(file, old)
-    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth", "temple_gravel", "temple_earth", "temple_litter", "temple_moss", "temple_raked") + TEMPLE_WOOD and not b.startswith("moon")])
-    tag("minecraft/tags/block/mineable/shovel.json", [S + "cathedral_gravel", S + "cathedral_earth", S + "temple_gravel", S + "temple_earth", S + "temple_litter", S + "temple_moss", S + "temple_raked"])
+    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth", "temple_gravel", "temple_earth", "temple_litter", "temple_moss", "temple_raked", "library_gravel") + TEMPLE_WOOD + LIBRARY_WOOD and not b.startswith("moon")])
+    tag("minecraft/tags/block/mineable/shovel.json", [S + "cathedral_gravel", S + "cathedral_earth", S + "temple_gravel", S + "temple_earth", S + "temple_litter", S + "temple_moss", S + "temple_raked", S + "library_gravel"])
     tag("minecraft/tags/block/dirt.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])  # plants stand on it
     tag("minecraft/tags/block/supports_vegetation.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])
     tag("minecraft/tags/block/leaves.json", [S + "moonleaf", S + "moonleaf_bloom"])
     tag("minecraft/tags/block/mineable/hoe.json", [S + "moonleaf", S + "moonleaf_bloom"])
-    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood", S + "martial_panel"] + [S + b for b in TEMPLE_WOOD])
+    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood", S + "martial_panel"] + [S + b for b in TEMPLE_WOOD + LIBRARY_WOOD])
     tag("minecraft/tags/block/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/item/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/block/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
@@ -901,6 +1057,7 @@ if __name__ == "__main__":
     ashlar("cathedral_ashlar", "cathedral_ashlar")
     cathedral()
     temple()
+    library()
     pennant()
     banner()
     brazier()

@@ -88,6 +88,7 @@
     "mechanical:arcane_dressed_wall",
     "mechanical:martial_dressed_wall",
     "mechanical:cathedral_dressed_wall",
-    "mechanical:temple_dressed_wall"
+    "mechanical:temple_dressed_wall",
+    "mechanical:library_dressed_wall"
   ]
 }

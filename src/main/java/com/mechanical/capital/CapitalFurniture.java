@@ -28,9 +28,10 @@ public final class CapitalFurniture {
     public static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
     private static final Map<String, DeferredBlock<Piece>> PIECES = new LinkedHashMap<>();
     /** Pieces that shine in one part only: the timber post's length with the lantern on it. */
-    private static final Map<String, Integer> LIT_PART = Map.of("castle_melee_post", 2, "castle_cathedral_lectern", 1,
-            "castle_cathedral_standing_candle", 1, "castle_cathedral_candelabrum", 1, "castle_cathedral_reliquary", 1, "castle_cathedral_organ_console", 1,
-            "castle_temple_stone_lantern", 0);
+    private static final Map<String, Integer> LIT_PART = Map.ofEntries(Map.entry("castle_library_chandelier", 0), Map.entry("castle_library_lamp_standard", 2),
+            Map.entry("castle_library_librarian_desk", 2), Map.entry("castle_library_study_desk", 0), Map.entry("castle_melee_post", 2), Map.entry("castle_cathedral_lectern", 1),
+            Map.entry("castle_cathedral_standing_candle", 1), Map.entry("castle_cathedral_candelabrum", 1), Map.entry("castle_cathedral_reliquary", 1), Map.entry("castle_cathedral_organ_console", 1),
+            Map.entry("castle_temple_stone_lantern", 0));
 
     static {
         for (CapitalFurnitureList.Def d : CapitalFurnitureList.DEFS)

@@ -1,0 +1,319 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "lib_oak_h": "mechanical:block/castle/lib_oak_h",
+  "particle": "mechanical:block/castle/lib_oak_h"
+ },
+ "elements": [
+  {
+   "from": [
+    0.3,
+    3.8,
+    0.0
+   ],
+   "to": [
+    2.0,
+    8.0,
+    22.627416997969522
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0.3,
+      0,
+      2.0,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0.3,
+      0,
+      2.0,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0.3,
+      8.0,
+      2.0,
+      12.2
+     ]
+    },
+    "south": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0.3,
+      8.0,
+      2.0,
+      12.2
+     ]
+    },
+    "west": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      8.0,
+      16,
+      12.2
+     ]
+    },
+    "east": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      8.0,
+      16,
+      12.2
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.0,
+     0.0
+    ],
+    "axis": "x",
+    "angle": -45
+   }
+  },
+  {
+   "from": [
+    0.0,
+    3.2,
+    0.0
+   ],
+   "to": [
+    2.0,
+    3.8,
+    22.627416997969522
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      0,
+      2,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      0,
+      2,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      12.2,
+      2,
+      12.8
+     ]
+    },
+    "south": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      12.2,
+      2,
+      12.8
+     ]
+    },
+    "west": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      12.2,
+      16,
+      12.8
+     ]
+    },
+    "east": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      12.2,
+      16,
+      12.8
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.0,
+     0.0
+    ],
+    "axis": "x",
+    "angle": -45
+   }
+  },
+  {
+   "from": [
+    14.0,
+    3.8,
+    0.0
+   ],
+   "to": [
+    15.7,
+    8.0,
+    22.627416997969522
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      14,
+      0,
+      15.7,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      14,
+      0,
+      15.7,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      14,
+      8.0,
+      15.7,
+      12.2
+     ]
+    },
+    "south": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      14,
+      8.0,
+      15.7,
+      12.2
+     ]
+    },
+    "west": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      8.0,
+      16,
+      12.2
+     ]
+    },
+    "east": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      8.0,
+      16,
+      12.2
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.0,
+     0.0
+    ],
+    "axis": "x",
+    "angle": -45
+   }
+  },
+  {
+   "from": [
+    14.0,
+    3.2,
+    0.0
+   ],
+   "to": [
+    16.0,
+    3.8,
+    22.627416997969522
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      14,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      14,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      14,
+      12.2,
+      16,
+      12.8
+     ]
+    },
+    "south": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      14,
+      12.2,
+      16,
+      12.8
+     ]
+    },
+    "west": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      12.2,
+      16,
+      12.8
+     ]
+    },
+    "east": {
+     "texture": "#lib_oak_h",
+     "uv": [
+      0,
+      12.2,
+      16,
+      12.8
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.0,
+     0.0
+    ],
+    "axis": "x",
+    "angle": -45
+   }
+  }
+ ]
+}

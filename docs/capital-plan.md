@@ -1025,6 +1025,62 @@ The people of landmark 15 (the Cathedral and its graveyard, plan 60, -380) and 1
 - **Known limits:** standing props (lectern, headstone, bell frame, shrine, grave) belong to the person and are not real blocks: they clip into walls if a post is close to one and sink away when it walks; the bell makes no sound; kneeling and sitting do not change the hitbox.
 - **Test:** `capital_clerics` (`CapitalClericTest`).
 
+## Library: bygget (plan 2026-12-09)
+
+Landmärke 17, lärdomskvarteret söder om Cathedral, mitt på planens (55, −185), nivå +14. Ett värdigt stadsbibliotek: inte en kyrka och inte ett magikertorn. Varm honungsgul sten med fält av rödbrunt tegel, mörk ek, grågrön skiffer och kopparnock. Inget stadsblått, inget av Cathedrals karmin, svart och guld, inget av magikernas lila.
+
+**Tomten.** Planen hade en T-formad byggnadsyta på 86 × 36 plus ett skaft på 30 × 28 (ungefär 3 700 rutor) utan gata intill. Biblioteket har fått en egen muromgärdad tomt: x 15..98, z −206..−129 (84 × 78), trädgården norr om den x 32..84, z −229..−207 (53 × 23) och en stenlagd hals x 47..63, z −128..−125 ned till brunnstorget vid (55, −115). Det är ungefär 4 100 rutor husmark som tagits från grannkvarteren, allt på nivå +14; en remsa på tre rutor utanför murarna hålls fri från hus. Terrasskanten mot +24 går snett nordväst om tomten och rörs inte. Cathedrals sydfasad ligger 125 rutor norrut på +24: trädgårdsgrinden i norr ligger på bibliotekets mittlinje (x 55), fem rutor väster om kyrkans (x 60), så tornen står rakt fram när man går ut i trädgården.
+
+**Formen** (höjder över tomtens markblock):
+- **Läsesalen** går öst-väst, 67 × 23 (x 22..88, z −182..−160), elva fack om sex rutor. Golv på +3, väggkrön +21, taklist +22, nock +34 med kopparrulle på +35. Inne är den tre våningar hög och öppen i mitten: stenpelare i två rader, gallerier i ek på +9 och +15 runt om med balustrad och knän, öppna takstolar, höga rundbågiga fönster i tre rader. Bokhyllor som alkover mellan pelarna och ytterväggen på alla tre plan.
+- **Frontespisen** mitt på sydsidan (x 46..64): loggia med tre rundbågar fem rutor breda överst på en bred trappa, däröver ett glasat burspråk med fem lufter, den öppna boken huggen i överstycket över dörren, gavel till +32.
+- **Två flyglar** norrut (13 × 23 var, nock +21) på var sida om en upphöjd lärdomsgård (29 × 23, golv +3): västra har scriptorium och bokbinderi nere och kartrum uppe, östra har arkiv nere, föreläsningssal och bibliotekariens studerkammare uppe, och ett valvslaget kassavalv i källaren under arkivet (golv −5).
+- **Trapptornet** i sydöstra hörnet, åttkantigt, nio rutor tvärs över, spindeltrappa till båda gallerierna och upp till en observatorielanterna på +33, kopparhuv, armillarsfär på +43. Det är husets enda höjdaccent: 57 över stadens grund mot Cathedrals nock på 104 och spiror på 159.
+- **Gården** har pelargång på tre sidor under pulpettak, grusgångar i kors, plats för ett solur, två örtsängar och ett träd, och en skärmmur med grind och tre steg ned till trädgården.
+- **Omgivningen:** stenlagd förgård (flags med ljusa band och kantsten, sockel för en staty, två lindar i stenramar, fyra `street_lamp_post`, pollare i halsen mot torget), gräsremsor med låg mur mot söder, två sidogårdar med grindar, och trädgården bakom med grusgångar (`library_gravel`, fransad kant), rabatter och grind i norr.
+
+**Egna block (`library_*`, 35 st):** `library_ashlar` och `library_brick` (sammanhängande 8 × 8-bilder), `library_dressed` (+ slab, stairs, wall), `library_plinth` (den släta, utåtlutande sockeln, sluttar åt de sidor som är fria), `library_string`, `library_cornice`, `library_sigil` (tre block: den öppna boken), `library_slate` (+ slab, stairs, tre nyanser), `library_copper` (+ slab), `library_leaded` (klart blyglas, tre varianter), `library_arch` och `library_window_head` (rundbågens stenar, sex slag, sexton skivor per sten så att bågen är en riktig kurva; fönstrets har glaset i sig), `library_rake` (gavelns lutande krön), `library_weathering`, `library_pier`, `library_column`, `library_finial`, `library_paving` (tre slag), `library_parquet`, `library_gravel`, `library_beam`, `library_planks` (+ slab, stairs), `library_panel` (ljusare ek sedan runda 2), `library_bracket`, `library_balustrade`, `library_shelf` (fyra slag, tre slumpade bokbilder var), `library_armillary`.
+
+**Möbler (`castle_library_*`, 61 slag, 1 178 rutor).** Allt löst i huset är egna möbelblock ur `scripts/castle_furniture_library.py`; inga möbler av vanliga block och inga osynliga ljus. `CapitalLibraryShape.furnish()` och `CapitalLibraryGrounds` lägger dem som `Spot(what, x, y, z, facing, part, hold)`, där `hold` säger vad möbeln vilar på (STANDS, LEANS, HUNG, FREE).
+- **Trapporna** är öppna timmertrappor: `flight` (steg med vangstycken och balustrad), `newel` vid foten (mitt, västkant eller östkant) och ett vilplan på en enda smal svarvad stolpe (`landing_post`, två rutor hög).
+- **Ljuset** kommer bara från riktiga lampor (283 st): `pier_lamp` på pelarna, `chandelier` i salens mitt, lampor i kedja från bindbjälkarna över övre galleriet, `lamp_standard` (fot och huvud) inne och på förgården, `wall_lantern` i pelargången och `walk_lantern` i trädgården. Varje golvruta inomhus har ljus 7 eller mer.
+- **Rummen:** läsesalen (reading table, bench, alcove desk, lectern, globe, great globe, catalogue cabinet, librarian's desk, book ladder, rug), scriptoriet (scribe's desk, ink shelf, paper stack), binderiet (binding press, sewing frame, glue pot), kartrummet (map table, map rack, wall map), arkivet (archive table, chest, study case), kassavalvet (strongbox, strongroom door, chained book), föreläsningssalen (lecture bench, lecture desk, slate board), studerkammaren (study desk, study chair), lanternan (telescope, star chart).
+- **Ute:** statue på sockeln, garden bench, garden urn, bee skep, sundial, herb label, grindar (yard, court, garden) och ett grovt gårdsträd med 2 × 2 stam på (60, −202).
+
+**Folket (15, bara på post).** `CapitalLibrary.POSTS` är tabellen: vem, ruta, håll, roll och `placed`. Sista delen, "library people", sätter ut dem med `CapitalCastleFolk.set`, så att `/capital rebuild library` först tar bort de gamla och ingen blir dubbel. Ingen AI utöver att stå på posten.
+
+| Vem | Post (x, y över mark, z) | Roll |
+|---|---|---|
+| Head Librarian | 55, 4, −172, bakom librarian's desk | LIBRARIAN |
+| Librarian | 63, 4, −179, vid catalogue cabinet | LIBRARIAN |
+| Librarian | 46, 10, −180, nedre galleriet | LIBRARIAN |
+| Scholar | 25, 4, −176, vid lectern | SCHOLAR |
+| Scholar | 43, 4, −180, vid reading table | SCHOLAR |
+| Scholar | 67, 10, −164, alkov på galleriet | SCHOLAR |
+| Scribe (två) | 30, 4, −191 och 30, 4, −188 | SCHOLAR |
+| Bookbinder | 34, 4, −200, vid sewing frame | TAILOR |
+| Map maker | 33, 10, −201, vid map table | MAPMAKER |
+| Archivist | 74, 4, −184, arkivet | CARETAKER |
+| Lecturer | 80, 10, −203, vid lecture desk | LIBRARIAN |
+| Astronomer | 94, 34, −165, lanternan | MAPMAKER |
+| Porter | 58, 4, −157, loggian | CARETAKER |
+| Gardener | 49, 4, −194, örtsängen | GARDENER |
+
+`placed` (bit 16 i variantens tal hos `CapitalWorker` och `CapitalTownsperson`) gömmer modellens egen arbetsplats där en riktig möbel står, som hos `CapitalCleric`. Flaggan måste ligga i varianten innan `addFreshEntity`, annars tappas den i worldgen. De sex gissade raderna i `CapitalPlacesSpawns` är borta.
+
+**Kod:** `CapitalLibraryShape` (byggnaderna och möblerna som rena tal), `CapitalLibraryGrounds` (omgivningen), `CapitalLibrary` (block, delar, tomt, POSTS). Tolv delar, byggda sist i `CapitalRing.steps()`. `/capital rebuild library` bygger om bara bibliotekets chunkar. Bildlägen (rad 3 i `run/capitalshots.flag`): `library` tar alla 70 vyerna, `library,libraryfix` bara de 18 som ändrades sist.
+
+**Test (`CapitalTest`):** tolv delar med "library people" sist; varje `Spot` är rätt möbel och hålls av något; alla 61 slagen används; inga osynliga ljus och inga främmande möbler; ljus 7 eller mer på alla golv inomhus; gångvägar till alla rum och poster; 15 poster, alla olika, nåbara och ljusa (Gardener står ute och är undantagen ljuset).
+
+### Läge (2026-12-09, runda 2 byggd, inte committat)
+
+- **Byggt:** skal, förgård, gård och trädgård (runda 1), och i runda 2 alla möbler, lampor, trappor, grindar och folket på post. 37 831 block, 1 178 möbelrutor, 15 personer.
+- **Rättat i runda 2:** öppna gallertrappor i timmer i stället för massiva block, komponerade gavlar, rundbågar som riktiga kurvor, grovt gårdsträd, lugn sockel (`library_plinth`), nattljus från riktiga lampor, ljusare panel i flyglarna.
+- **Svagt än:** trappstegen är hela plankblock mellan vangstyckena; kartrummets södra ände är tom; fönstren lyser inte utifrån på natten (fasaden lyses bara av förgårdens lampor); de röda accentfläckarna i stenläggningen från runda 1 är kvar; Scholar vid (25, 4, −176) sitter vid modellens eget lilla bord bredvid riktig lectern. Bildvyerna `library_turret_stair` (visar bara vägg) och `staff_astronomer` (teleskopet skymmer honom) behöver nya kameror.
+- **Inte byggt:** folkets AI (de står på posten), uppdrag, böcker att läsa.
+- **Planen:** `gen_capital_map.py` ritar tomten som grönyta med byggnaderna i; `plan.png` ändrades bara inom x 12..98, z −230..−129.
+- **Heightmap:** `gen_heightmap.py` kördes om; `library_finial` (smal modell på hel kub) står nu i skriptets `SOLID`.
+
 ## Melee Guild: bygget (plan 2026-12-08)
 
 Landmärke 12 (plan −295, 3), distrikt `common`, hela tomten plan på nivå +14. Vald form (användaren, 2026-12-08): **Kämparnas fäste**, en tung hall i grov grå sten med strävpelare, hörntorn och porttorn mot gården, under rödbrunt tegeltak med järnbeslag. Den ska skilja sig tydligt från Archery Guilds jaktslott i korsvirke och Magic Guilds ljusa torn. Färger: rödbrunt läder, järn, oblekt linne; inget stadsblått, inget guld.

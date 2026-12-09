@@ -63,7 +63,8 @@ final class CapitalStreetLife {
     /** Whether the street at plan (x, z) runs along the Cathedral's ground: nothing is set out against its side. */
     private static boolean cathedral(int x, int z) {
         return CapitalCathedral.plot(x + 1, z) || CapitalCathedral.plot(x - 1, z) || CapitalCathedral.plot(x, z + 1) || CapitalCathedral.plot(x, z - 1)
-                || CapitalTemple.plot(x + 1, z) || CapitalTemple.plot(x - 1, z) || CapitalTemple.plot(x, z + 1) || CapitalTemple.plot(x, z - 1); // nor against the Temple's wall
+                || CapitalTemple.plot(x + 1, z) || CapitalTemple.plot(x - 1, z) || CapitalTemple.plot(x, z + 1) || CapitalTemple.plot(x, z - 1)
+                || CapitalLibrary.plot(x + 1, z) || CapitalLibrary.plot(x - 1, z) || CapitalLibrary.plot(x, z + 1) || CapitalLibrary.plot(x, z - 1); // nor against the Temple's wall
     }
 
     private CapitalStreetLife() {

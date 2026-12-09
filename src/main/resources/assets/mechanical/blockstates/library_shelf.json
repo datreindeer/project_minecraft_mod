@@ -1,0 +1,216 @@
+{
+  "variants": {
+    "facing=north,kind=0": [
+      {
+        "model": "mechanical:block/capital/library_shelf_0_0"
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_0_1"
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_0_2"
+      }
+    ],
+    "facing=east,kind=0": [
+      {
+        "model": "mechanical:block/capital/library_shelf_0_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_0_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_0_2",
+        "y": 90
+      }
+    ],
+    "facing=south,kind=0": [
+      {
+        "model": "mechanical:block/capital/library_shelf_0_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_0_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_0_2",
+        "y": 180
+      }
+    ],
+    "facing=west,kind=0": [
+      {
+        "model": "mechanical:block/capital/library_shelf_0_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_0_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_0_2",
+        "y": 270
+      }
+    ],
+    "facing=north,kind=1": [
+      {
+        "model": "mechanical:block/capital/library_shelf_1_0"
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_1_1"
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_1_2"
+      }
+    ],
+    "facing=east,kind=1": [
+      {
+        "model": "mechanical:block/capital/library_shelf_1_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_1_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_1_2",
+        "y": 90
+      }
+    ],
+    "facing=south,kind=1": [
+      {
+        "model": "mechanical:block/capital/library_shelf_1_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_1_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_1_2",
+        "y": 180
+      }
+    ],
+    "facing=west,kind=1": [
+      {
+        "model": "mechanical:block/capital/library_shelf_1_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_1_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_1_2",
+        "y": 270
+      }
+    ],
+    "facing=north,kind=2": [
+      {
+        "model": "mechanical:block/capital/library_shelf_2_0"
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_2_1"
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_2_2"
+      }
+    ],
+    "facing=east,kind=2": [
+      {
+        "model": "mechanical:block/capital/library_shelf_2_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_2_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_2_2",
+        "y": 90
+      }
+    ],
+    "facing=south,kind=2": [
+      {
+        "model": "mechanical:block/capital/library_shelf_2_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_2_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_2_2",
+        "y": 180
+      }
+    ],
+    "facing=west,kind=2": [
+      {
+        "model": "mechanical:block/capital/library_shelf_2_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_2_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_2_2",
+        "y": 270
+      }
+    ],
+    "facing=north,kind=3": [
+      {
+        "model": "mechanical:block/capital/library_shelf_3_0"
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_3_1"
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_3_2"
+      }
+    ],
+    "facing=east,kind=3": [
+      {
+        "model": "mechanical:block/capital/library_shelf_3_0",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_3_1",
+        "y": 90
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_3_2",
+        "y": 90
+      }
+    ],
+    "facing=south,kind=3": [
+      {
+        "model": "mechanical:block/capital/library_shelf_3_0",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_3_1",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_3_2",
+        "y": 180
+      }
+    ],
+    "facing=west,kind=3": [
+      {
+        "model": "mechanical:block/capital/library_shelf_3_0",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_3_1",
+        "y": 270
+      },
+      {
+        "model": "mechanical:block/capital/library_shelf_3_2",
+        "y": 270
+      }
+    ]
+  }
+}

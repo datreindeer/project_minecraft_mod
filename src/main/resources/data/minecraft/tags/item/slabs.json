@@ -147,6 +147,10 @@
     "mechanical:cathedral_slate_slab",
     "mechanical:temple_dressed_slab",
     "mechanical:temple_roof_slab",
-    "mechanical:temple_planks_slab"
+    "mechanical:temple_planks_slab",
+    "mechanical:library_dressed_slab",
+    "mechanical:library_slate_slab",
+    "mechanical:library_copper_slab",
+    "mechanical:library_planks_slab"
   ]
 }

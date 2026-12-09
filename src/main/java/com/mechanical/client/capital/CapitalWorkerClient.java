@@ -80,6 +80,7 @@ public final class CapitalWorkerClient {
             state.gender = worker.female() ? 1 : 0;
             state.skin = Math.floorMod(worker.skin(), skins[state.job][state.gender].length);
             state.mode = worker.mode();
+            state.placed = worker.placed();
             state.phase = (worker.getId() * 0.6180339F) % 1.0F;
             float age = worker.tickCount + partialTicks;
             int mode = Mth.clamp(state.mode, 0, 2);

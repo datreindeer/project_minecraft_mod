@@ -471,6 +471,143 @@ public final class CapitalTest {
             for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
                 check(h, !CapitalTemple.plot(q[0], q[1]), "no house in the Temple's park: " + house.x0() + " " + house.z0());
 
+        // the Library in its walls: its pieces each inside their own box; the ways from the forecourt through the loggia into the reading hall, up both
+        // galleries and the turret to its lantern, into both wings and their upper floors, down to the strongroom, through the court and the garden to
+        // its gate and into both side yards; the hall under its roof; the places kept for furniture free; light on every floor; no house on its ground
+        java.util.Map<BlockPos, BlockState> library = new java.util.HashMap<>();
+        java.util.List<String> lparts = new java.util.ArrayList<>(), llost = new java.util.ArrayList<>();
+        CapitalSink librarySink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) llost.add(lparts.getLast() + " " + x + " " + y + " " + z);
+                library.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalLibrary.parts()) {
+            lparts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(librarySink, BlockPos.ZERO, 0), 64));
+        }
+        int lg = 64 + CapitalLibrary.LEVEL;
+        com.mechanical.Mechanical.LOGGER.info("The Library: {} parts, {} blocks, {} pieces of furniture, {} people", lparts.size(), library.size(), CapitalLibrary.spots().size(), CapitalLibrary.POSTS.size());
+        check(h, lparts.subList(0, 11).equals(CapitalLibrary.pieces().stream().map(CapitalLibraryShape.Piece::name).toList()) && lparts.size() == 12 && lparts.contains("library reading hall") && lparts.contains("library court")
+                && lparts.getLast().equals("library people"), "the Library's parts: " + lparts);
+        check(h, llost.isEmpty(), "the Library's parts should build inside their boxes: " + llost.size() + ", first " + (llost.isEmpty() ? "" : llost.getFirst()));
+        check(h, library.size() > 30_000 && library.size() < 45_000, "the Library and its grounds should be some 36,000 blocks: " + library.size());
+        java.util.function.Predicate<BlockPos> lopen = q -> {
+            BlockState at = library.get(q);
+            return at == null ? q.getY() > lg : at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> lstand = q -> !lopen.test(q.below()) && !(library.get(q.below()) != null && library.get(q.below()).getBlock() instanceof CapitalBlocks.PlaneBlock) && lopen.test(q) && lopen.test(q.above());
+        java.util.Set<BlockPos> ltrod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> lwalk = new java.util.ArrayDeque<>();
+        BlockPos lgate = new BlockPos(55, lg + 1, -127);
+        check(h, lstand.test(lgate), "the way in from the well square to the Library's forecourt: " + library.get(lgate) + " over " + library.get(lgate.below()));
+        ltrod.add(lgate);
+        lwalk.add(lgate);
+        while (!lwalk.isEmpty()) {
+            BlockPos q = lwalk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalLibrary.plot(n.getX(), n.getZ()) && lstand.test(n) && ltrod.add(n)) lwalk.add(n);
+                }
+        }
+        for (int[] q : new int[][] {{55, 4, -170}, {55, 10, -179}, {55, 16, -179}, {55, 10, -156}, {55, 16, -163}, {90, 34, -163}, {32, 4, -188}, {34, 4, -200}, {34, 10, -198}, {76, 4, -200}, {76, 10, -200},
+                {76, 11, -195}, {76, 10, -188}, {76, -4, -200}, {55, 4, -190}, {42, 4, -195}, {55, 1, -215}, {55, 1, -227}, {18, 1, -170}, {93, 1, -170}, {25, 4, -171}, {86, 16, -171}, {27, 16, -171}})
+            check(h, ltrod.contains(new BlockPos(q[0], lg + q[1], q[2])), "the Library at " + java.util.Arrays.toString(q) + " should be reached on foot from the forecourt");
+        for (int x = CapitalLibraryShape.HX0 + 1; x < CapitalLibraryShape.HX1; x++) {
+            boolean closed = false;
+            for (int y = lg + CapitalLibraryShape.CORN; y <= lg + 36 && !closed; y++) closed = !lopen.test(new BlockPos(x, y, CapitalLibraryShape.HZC));
+            check(h, closed, "the reading hall's roof should be closed over x " + x);
+        }
+        check(h, library.get(new BlockPos(55, lg + CapitalLibraryShape.G1, -154)) == CapitalBlocks.LIBRARY_SIGIL.get().defaultBlockState().setValue(CapitalBlocks.KindBlock.KIND, 1), "the open book over the Library's door: " + library.get(new BlockPos(55, lg + CapitalLibraryShape.G1, -154)));
+        int ltop = library.entrySet().stream().filter(e -> !e.getValue().is(net.minecraft.tags.BlockTags.LEAVES) && !e.getValue().isAir()).mapToInt(e -> e.getKey().getY()).max().orElse(0) - lg;
+        check(h, ltop >= 40 && ltop <= 46 && library.values().stream().anyMatch(st -> st.is(CapitalBlocks.LIBRARY_ARMILLARY.get())), "the turret's armillary should be the Library's top, some 43 up (the Cathedral's ridge is 104 over its own ground, ten higher): " + ltop);
+        // the furniture: every piece stands where the shape set it, on a floor, against a wall or under something as its kind asks; every castle_library_*
+        // block is used; nothing of plain blocks stands in for furniture
+        java.util.List<CapitalLibraryShape.Spot> lspots = CapitalLibrary.spots();
+        java.util.List<String> lbad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> lused = new java.util.HashSet<>();
+        Direction[] lface = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        java.util.function.Predicate<BlockPos> lthere = q -> library.get(q) == null ? q.getY() <= lg : !library.get(q).isAir();
+        for (CapitalLibraryShape.Spot sp : lspots) {
+            BlockPos q = new BlockPos(sp.x(), lg + sp.y(), sp.z());
+            BlockState want = CapitalFurniture.of("library_" + sp.what(), lface[sp.facing()], sp.part());
+            lused.add(want.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalLibraryShape.STANDS -> lthere.test(q.below());
+                case CapitalLibraryShape.LEANS -> lthere.test(q.relative(lface[sp.facing()].getOpposite()));
+                case CapitalLibraryShape.HUNG -> lthere.test(q.above());
+                default -> true;
+            };
+            if (!CapitalLibrary.plot(sp.x(), sp.z()) || library.get(q) != want || !held) lbad.add(sp.what() + " " + q.toShortString() + " " + library.get(q) + (held ? "" : " not held"));
+        }
+        check(h, lspots.size() > 1000 && lbad.isEmpty(), "the Library's furniture should stand as set, each piece held: " + lspots.size() + ", wrong " + lbad.size() + " " + lbad.subList(0, Math.min(8, lbad.size())));
+        java.util.List<String> lunused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_library_") && !lused.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, lused.size() == 61 && lunused.isEmpty(), "every piece of the Library's furniture should be set somewhere: " + lused.size() + " kinds, unused " + lunused);
+        check(h, library.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT) || st.getBlock() instanceof CapitalFurniture.Piece && !lused.contains(st.getBlock())
+                && !net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock()).getPath().equals("castle_street_bollard")), "the Library's own furniture and real lamps only: no unseen lights, no other set's pieces");
+        // light: what the lamps really give, spreading one less a block through all that is not a whole block (slabs and stairs counted as whole), is 7 or
+        // more on every floor walked inside the hall, the frontispiece, the wings and the turret
+        java.util.Map<BlockPos, Integer> llight = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> lglow = new java.util.ArrayDeque<>();
+        int llamps = 0;
+        for (java.util.Map.Entry<BlockPos, BlockState> e : library.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                llight.put(e.getKey(), e.getValue().getLightEmission());
+                lglow.add(e.getKey());
+                llamps++;
+            }
+        java.util.function.Predicate<BlockPos> lshut = q -> {
+            BlockState at = library.get(q);
+            return at == null ? q.getY() <= lg : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!lglow.isEmpty()) {
+            BlockPos q = lglow.poll();
+            int v = llight.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (lshut.test(n) || llight.getOrDefault(n, 0) >= v) continue;
+                llight.put(n, v);
+                lglow.add(n);
+            }
+        }
+        java.util.List<String> ldark = new java.util.ArrayList<>();
+        int lfloor = 0;
+        for (BlockPos q : ltrod) {
+            int x = q.getX(), z = q.getZ();
+            boolean in = x > CapitalLibraryShape.HX0 && x < CapitalLibraryShape.HX1 && z > CapitalLibraryShape.HZ0 && z < CapitalLibraryShape.HZ1
+                    || x > CapitalLibraryShape.PX0 && x < CapitalLibraryShape.PX1 && z >= CapitalLibraryShape.HZ1 && z < CapitalLibraryShape.PZ1
+                    || (x > CapitalLibraryShape.WX0 && x < CapitalLibraryShape.WX1 || x > CapitalLibraryShape.EX0 && x < CapitalLibraryShape.EX1) && z > CapitalLibraryShape.WZ0 && z <= CapitalLibraryShape.HZ0
+                    || Math.abs(x - CapitalLibraryShape.TX) <= 3 && Math.abs(z - CapitalLibraryShape.TZ) <= 3;
+            if (!in || library.get(q.below()) != null && library.get(q.below()).getBlock() instanceof CapitalFurniture.Piece) continue; // not the top of a bench
+            lfloor++;
+            if (llight.getOrDefault(q, 0) < 7) ldark.add(q.toShortString() + " " + llight.getOrDefault(q, 0));
+        }
+        check(h, lfloor > 3300 && llamps > 250 && ldark.isEmpty(), "no dark floor in the Library (light 7 or more): " + lfloor + " cells, " + llamps + " lamps, dark " + ldark.size() + " " + ldark.subList(0, Math.min(8, ldark.size())));
+        // the staff: fifteen posts, each its own free cell on a floor that is reached on foot, lit; none set twice by the city's table
+        java.util.Set<BlockPos> lposts = new java.util.HashSet<>();
+        for (CapitalLibrary.Post post : CapitalLibrary.POSTS) {
+            BlockPos q = new BlockPos(post.x(), lg + post.y(), post.z());
+            check(h, lposts.add(q) && ltrod.contains(q) && (llight.getOrDefault(q, 0) >= 7 || post.kind() == WorkerJob.GARDENER), "the Library's " + post.who() + " should have a free, lit post (the gardener's is out in the court) on a floor at " + q.toShortString() + ": " + library.get(q) + " over " + library.get(q.below()));
+        }
+        check(h, CapitalLibrary.POSTS.size() == 15 && CapitalLibrary.POSTS.stream().filter(q -> q.kind() == TownRole.LIBRARIAN).count() == 4 && CapitalLibrary.POSTS.stream().filter(q -> q.kind() == TownRole.SCHOLAR).count() == 3,
+                "the Library's staff: " + CapitalLibrary.POSTS.size());
+        check(h, CapitalLibrary.plot(55, -171) && CapitalLibrary.plot(55, -140) && CapitalLibrary.plot(55, -220) && CapitalLibrary.plot(18, -170) && !CapitalLibrary.plot(10, -170) && !CapitalLibrary.plot(55, -235) && !CapitalLibrary.plot(20, -220)
+                && CapitalLibrary.skirt(13, -170) && !CapitalLibrary.skirt(8, -170), "the Library's ground");
+        for (int x = CapitalLibraryGrounds.X0; x <= CapitalLibraryGrounds.X1; x++)
+            for (int z = CapitalLibraryGrounds.Z0; z <= CapitalLibraryGrounds.Z1; z++)
+                if (CapitalLibrary.plot(x, z)) check(h, CapitalPlan.PLAN.level(x, z) == CapitalLibrary.LEVEL && CapitalWays.WAYS.at(x, z) == null, "the Library's ground should be level and cross no street: " + x + " " + z);
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalLibrary.plot(q[0], q[1]) && !CapitalLibrary.skirt(q[0], q[1]), "no house on the Library's ground or against its walls: " + house.x0() + " " + house.z0());
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

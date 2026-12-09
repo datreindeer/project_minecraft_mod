@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/library_sigil_0",
+    "top": "mechanical:block/capital/library_dressed",
+    "bottom": "mechanical:block/capital/library_dressed"
+  }
+}

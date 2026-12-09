@@ -193,7 +193,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -330,9 +330,9 @@ public final class CapitalShots {
                 }
                 return;
             }
-            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
-            if (ticks == wait && only.contains("castle")) { // who stands round the view, as plan coordinates (the castle's people at their posts)
+            if (ticks == wait && (only.contains("castle") || only.contains("library"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
                 mc.getSingleplayerServer().execute(() -> {
                     var lv = mc.getSingleplayerServer().overworld();
@@ -612,6 +612,87 @@ public final class CapitalShots {
                 list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
             return list;
         }
+        if (only.contains("library")) { // the Library: its four sides, forecourt, court and garden, from the air, and through the reading hall, galleries, stairs, wings and cellar
+            int G = g.ground(55, -140) - 1;
+            Object[][] w = {
+{"library_front", 55, G + 2.8, -127, 55, G + 12, -165},
+                    {"library_front_oblique", 26, G + 2.8, -133, 60, G + 12, -160},
+                    {"library_gable", 55, G + 13, -139, 55, G + 27, -155},
+                    {"library_steps", 55, G + 2.8, -145, 55, G + 9, -158},
+                    {"library_plinth", 31, G + 2.3, -151, 40, G + 2.4, -160},
+                    {"library_forecourt", 66, G + 2.8, -131, 52, G + 4, -146},
+                    {"library_loggia", 50, G + 5.7, -157, 62, G + 7, -157},
+                    {"library_west_yard", 18, G + 2.8, -158, 30, G + 10, -185},
+                    {"library_east_yard", 95.5, G + 2.8, -186, 85, G + 8, -200},
+                    {"library_turret", 80, G + 2.8, -135, 92, G + 24, -163},
+                    {"library_north", 55, G + 2.8, -225, 55, G + 10, -190},
+                    {"library_wing_gable", 34, G + 7, -219, 34, G + 17, -205},
+                    {"library_garden", 44, G + 2.8, -225, 72, G + 1, -210},
+                    {"library_garden_gate", 55, G + 2.8, -212, 55, G + 3, -229},
+                    {"library_court", 55, G + 5.7, -186, 55, G + 6, -205},
+                    {"library_court_south", 55, G + 5.7, -203, 55, G + 10, -183},
+                    {"library_court_arcade", 55, G + 5.7, -192, 47, G + 6.6, -186},
+                    {"library_court_tree", 49, G + 5.7, -189, 60.5, G + 11, -201.5},
+                    {"library_cloister", 42.5, G + 5.7, -203, 42.5, G + 5.5, -185},
+                    {"library_air_sw", 5, G + 60.1, -110, 55, G + 10, -180},
+                    {"library_air_ne", 105, G + 55.1, -238, 55, G + 8, -190},
+                    {"library_roof", 24, G + 30.1, -146, 70, G + 24, -170},
+                    {"library_hall_west", 26, G + 5.7, -171, 80, G + 10, -171},
+                    {"library_hall_east", 81, G + 5.7, -171, 30, G + 12, -171},
+                    {"library_hall_entrance", 55, G + 5.7, -162, 55, G + 12, -181},
+                    {"library_hall_desk", 58, G + 5.7, -167, 54.5, G + 5, -173},
+                    {"library_hall_roof", 50, G + 5.7, -171, 72, G + 30, -171},
+                    {"library_hall_alcove", 61, G + 5.7, -177, 62.5, G + 5, -181},
+                    {"library_hall_end_east", 82, G + 5.7, -174, 86, G + 5, -170},
+                    {"library_gallery1", 30, G + 11.7, -179, 75, G + 10, -168},
+                    {"library_gallery1_south", 60, G + 11.7, -163, 40, G + 10, -178},
+                    {"library_gallery2", 80, G + 17.7, -163, 35, G + 12, -175},
+                    {"library_gallery2_north", 40, G + 17.7, -179, 70, G + 20, -165},
+                    {"library_bay", 55, G + 11.7, -162, 55, G + 11, -154},
+                    {"library_stair", 39, G + 5.7, -173, 31, G + 7.5, -176},
+                    {"library_stair_side", 33, G + 5.7, -171, 33, G + 6.5, -177},
+                    {"library_stair_upper", 26, G + 11.7, -177, 25, G + 13.5, -169},
+                    {"library_wing_stair", 35, G + 5.7, -193, 38.5, G + 7, -188},
+                    {"library_turret_stair", 88.6, G + 5.7, -163.6, 89, G + 8, -167.5},
+                    {"library_lantern", 90, G + 35.7, -163, 94, G + 35, -165},
+                    {"library_scriptorium", 31, G + 5.7, -184, 36, G + 5, -193},
+                    {"library_bindery", 38, G + 5.7, -196, 31, G + 4.8, -202},
+                    {"library_map_room", 31, G + 11.7, -185, 35, G + 10.5, -200},
+                    {"library_map_room_north", 38, G + 11.7, -199.5, 30, G + 10.8, -201},
+                    {"library_archive", 79, G + 5.7, -184, 74, G + 4.8, -200},
+                    {"library_lecture", 76, G + 12.7, -195, 76, G + 11, -204},
+                    {"library_lecture_front", 72, G + 11.7, -203.5, 78, G + 11.6, -195},
+                    {"library_study", 72, G + 11.7, -184, 79, G + 10.6, -190},
+                    {"library_cellar", 76, G + -2.3, -203, 76, G + -2.6, -190},
+                    {"library_cellar_north", 76, G + -2.3, -195, 76, G + -3.4, -204},
+                    {"staff_head_librarian", 55, G + 5.7, -168.6, 55, G + 5.3, -172},
+                    {"staff_librarian_alcove", 61, G + 5.7, -177.6, 63, G + 5.3, -179.4},
+                    {"staff_librarian_gallery", 49, G + 11.7, -178.6, 46, G + 11.3, -180.2},
+                    {"staff_scholar_west", 26.6, G + 5.7, -172.6, 25, G + 5, -175.6},
+                    {"staff_scholar_alcove", 45.3, G + 5.7, -177.6, 43, G + 5, -180.4},
+                    {"staff_scholar_gallery", 64.3, G + 11.7, -162.4, 67.4, G + 11, -164},
+                    {"staff_scribes", 33, G + 5.7, -192.6, 30, G + 5, -189.6},
+                    {"staff_bookbinder", 36.3, G + 5.7, -197.6, 34, G + 5.1, -199.8},
+                    {"staff_map_maker", 35.6, G + 11.7, -202.6, 33, G + 11.1, -200.8},
+                    {"staff_archivist", 77.3, G + 5.7, -183.6, 74, G + 5.3, -184.2},
+                    {"staff_lecturer", 77, G + 11.7, -201.6, 80, G + 11.3, -203.4},
+                    {"staff_astronomer", 90.7, G + 35.7, -162, 94, G + 35.2, -164.6},
+                    {"staff_porter", 55, G + 5.7, -156.6, 58, G + 5.3, -157.2},
+                    {"staff_gardener", 52, G + 5.7, -195.6, 49, G + 5.1, -193.8},
+                    {"night_library_front", 40, G + 2.8, -132, 58, G + 12, -160},
+                    {"night_library_hall", 26, G + 5.7, -171, 80, G + 10, -171},
+                    {"night_library_gallery", 30, G + 17.7, -179, 75, G + 12, -168},
+                    {"night_library_court", 55, G + 5.7, -201, 55, G + 7, -183},
+                    {"night_library_garden", 55, G + 2.8, -226, 55, G + 8, -200},
+                    {"night_library_scriptorium", 31, G + 5.7, -184, 36, G + 5, -193}};
+            // "library,libraryfix": only the views of what the last round changed
+            java.util.Set<String> fix = java.util.Set.of("library_stair", "library_stair_side", "library_stair_upper", "library_wing_stair", "library_hall_west", "library_scriptorium", "library_turret_stair",
+                    "library_east_yard", "library_forecourt", "night_library_front", "staff_lecturer", "staff_head_librarian", "staff_librarian_alcove", "staff_scholar_west", "staff_scholar_gallery",
+                    "staff_astronomer", "staff_scribes", "staff_map_maker");
+            for (Object[] v : w)
+                if (!only.contains("libraryfix") || fix.contains(v[0])) list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
+            return list;
+        }
         if (only.contains("melee")) { // the Melee Guild
             int G = g.ground(-300, 50) - 1;
             double lo = G + 2.7, up = G + 10.7;
@@ -667,7 +748,7 @@ public final class CapitalShots {
                 }
             }
         }
-        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only.stream().filter(q -> !q.equals("parade") && !q.equals("life") && !q.equals("archery") && !q.equals("streets") && !q.equals("temple")).toList()) {
+        for (String d : only.isEmpty() ? List.of("common", "noble", "scholar", "craft", "east", "slum", "harbour") : only.stream().filter(q -> !q.equals("parade") && !q.equals("life") && !q.equals("archery") && !q.equals("streets") && !q.equals("temple") && !q.equals("library")).toList()) {
             var hs = H.houses.stream().filter(h -> h.district().equals(d) && h.floors() >= 2).toList();
             if (hs.isEmpty()) continue;
             double mx0 = hs.stream().mapToDouble(h -> h.x0()).average().orElse(0), mz0 = hs.stream().mapToDouble(h -> h.z0()).average().orElse(0);

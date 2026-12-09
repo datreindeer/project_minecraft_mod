@@ -1,0 +1,60 @@
+{
+  "variants": {
+    "axis=x,part=0": {
+      "model": "mechanical:block/capital/library_leaded_0"
+    },
+    "axis=z,part=0": {
+      "model": "mechanical:block/capital/library_leaded_0",
+      "y": 90
+    },
+    "axis=x,part=1": {
+      "model": "mechanical:block/capital/library_leaded_1"
+    },
+    "axis=z,part=1": {
+      "model": "mechanical:block/capital/library_leaded_1",
+      "y": 90
+    },
+    "axis=x,part=2": {
+      "model": "mechanical:block/capital/library_leaded_2"
+    },
+    "axis=z,part=2": {
+      "model": "mechanical:block/capital/library_leaded_2",
+      "y": 90
+    },
+    "axis=x,part=3": {
+      "model": "mechanical:block/capital/library_leaded_0"
+    },
+    "axis=x,part=4": {
+      "model": "mechanical:block/capital/library_leaded_0"
+    },
+    "axis=x,part=5": {
+      "model": "mechanical:block/capital/library_leaded_0"
+    },
+    "axis=x,part=6": {
+      "model": "mechanical:block/capital/library_leaded_0"
+    },
+    "axis=x,part=7": {
+      "model": "mechanical:block/capital/library_leaded_0"
+    },
+    "axis=z,part=3": {
+      "model": "mechanical:block/capital/library_leaded_0",
+      "y": 90
+    },
+    "axis=z,part=4": {
+      "model": "mechanical:block/capital/library_leaded_0",
+      "y": 90
+    },
+    "axis=z,part=5": {
+      "model": "mechanical:block/capital/library_leaded_0",
+      "y": 90
+    },
+    "axis=z,part=6": {
+      "model": "mechanical:block/capital/library_leaded_0",
+      "y": 90
+    },
+    "axis=z,part=7": {
+      "model": "mechanical:block/capital/library_leaded_0",
+      "y": 90
+    }
+  }
+}

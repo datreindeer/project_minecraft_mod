@@ -338,6 +338,70 @@ public final class CapitalBlocks {
     /** A standing stone: {@link KindBlock#KIND} 0 its foot, 1 its middle with the sign pecked into its north and south faces, 2 its uneven point. */
     public static final DeferredBlock<KindBlock> TEMPLE_MONOLITH = block("temple_monolith", KindBlock::new, () -> grove().get().noOcclusion());
 
+    private static Supplier<Properties> learned() {
+        return () -> Properties.of().mapColor(MapColor.SAND).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
+    private static Supplier<Properties> learnedSlate() {
+        return () -> Properties.of().mapColor(MapColor.TERRACOTTA_CYAN).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE_TILES);
+    }
+
+    /** The Library, a house of learning: honey-coloured stone in even courses and panels of red-brown brick (both connected like the ashlar), and a cut block of the stone. */
+    public static final DeferredBlock<AshlarBlock> LIBRARY_ASHLAR = block("library_ashlar", AshlarBlock::new, learned());
+    public static final DeferredBlock<AshlarBlock> LIBRARY_BRICK = block("library_brick", AshlarBlock::new, learned());
+    public static final DeferredBlock<Block> LIBRARY_DRESSED = block("library_dressed", Block::new, learned());
+    public static final DeferredBlock<SlabBlock> LIBRARY_DRESSED_SLAB = block("library_dressed_slab", SlabBlock::new, learned());
+    public static final DeferredBlock<StairBlock> LIBRARY_DRESSED_STAIRS = block("library_dressed_stairs",
+            p -> new StairBlock(LIBRARY_DRESSED.get().defaultBlockState(), p), learned());
+    public static final DeferredBlock<net.minecraft.world.level.block.WallBlock> LIBRARY_DRESSED_WALL = block("library_dressed_wall", net.minecraft.world.level.block.WallBlock::new, learned());
+    /** A moulded string course, a dentilled cornice, and the lintel's carved open book: {@link KindBlock#KIND} 0 its left page, 1 its spine, 2 its right page. */
+    public static final DeferredBlock<Block> LIBRARY_STRING = block("library_string", Block::new, learned());
+    public static final DeferredBlock<Block> LIBRARY_CORNICE = block("library_cornice", Block::new, learned());
+    public static final DeferredBlock<KindBlock> LIBRARY_SIGIL = block("library_sigil", KindBlock::new, learned());
+    /** Grey-green roofing slates, and the copper of the ridge rolls and the lantern's cap, brown with green in its seams. */
+    public static final DeferredBlock<Block> LIBRARY_SLATE = block("library_slate", Block::new, learnedSlate());
+    public static final DeferredBlock<SlabBlock> LIBRARY_SLATE_SLAB = block("library_slate_slab", SlabBlock::new, learnedSlate());
+    public static final DeferredBlock<StairBlock> LIBRARY_SLATE_STAIRS = block("library_slate_stairs",
+            p -> new StairBlock(LIBRARY_SLATE.get().defaultBlockState(), p), learnedSlate());
+    public static final DeferredBlock<Block> LIBRARY_COPPER = block("library_copper", Block::new,
+            () -> Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.COPPER));
+    public static final DeferredBlock<SlabBlock> LIBRARY_COPPER_SLAB = block("library_copper_slab", SlabBlock::new,
+            () -> Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.COPPER));
+    /** Clear glass in small leaded squares, a thin plane: {@link PlaneBlock#PART} 0 plain, 1 with a few pale amber quarries, 2 with a roundel. */
+    public static final DeferredBlock<PlaneBlock> LIBRARY_LEADED = block("library_leaded", PlaneBlock::new,
+            () -> Properties.of().mapColor(MapColor.NONE).strength(0.3F).sound(SoundType.GLASS).noOcclusion());
+    /** A stone of a round arch's head, the cube with the curve cut out under it ({@link RoundArchBlock}); the window head holds its glass under the curve. */
+    public static final DeferredBlock<RoundArchBlock> LIBRARY_ARCH = block("library_arch", RoundArchBlock::new, () -> learned().get().noOcclusion());
+    public static final DeferredBlock<RoundArchBlock> LIBRARY_WINDOW_HEAD = block("library_window_head", RoundArchBlock::new, () -> learned().get().noOcclusion());
+    /** A gable's raking coping, {@link Facing#FACING} its low side; a sloped cap with a drip, facing its high side. */
+    public static final DeferredBlock<WeatheringBlock> LIBRARY_RAKE = block("library_rake", WeatheringBlock::new, () -> learned().get().noOcclusion());
+    public static final DeferredBlock<WeatheringBlock> LIBRARY_WEATHERING = block("library_weathering", WeatheringBlock::new, () -> learned().get().noOcclusion());
+    /** A square pier with sunk panels and a round column: {@link KindBlock#KIND} 0 base, 1 shaft, 2 capital. */
+    public static final DeferredBlock<KindBlock> LIBRARY_PIER = block("library_pier", KindBlock::new, learned());
+    public static final DeferredBlock<PlinthBlock> LIBRARY_PLINTH = block("library_plinth", PlinthBlock::new, learned());
+    public static final DeferredBlock<KindBlock> LIBRARY_COLUMN = block("library_column", KindBlock::new, () -> learned().get().noOcclusion());
+    public static final DeferredBlock<Block> LIBRARY_FINIAL = block("library_finial", Block::new, () -> learned().get().noOcclusion());
+    /** The floors: {@link KindBlock#KIND} 0 honey flags, 1 the same worn by feet, 2 a dark inset; oak parquet in herringbone; and the garden's fine gravel ({@link PathBlock}). */
+    public static final DeferredBlock<KindBlock> LIBRARY_PAVING = block("library_paving", KindBlock::new, learned());
+    public static final DeferredBlock<Block> LIBRARY_PARQUET = block("library_parquet", Block::new, wood(MapColor.WOOD));
+    public static final DeferredBlock<PathBlock> LIBRARY_GRAVEL = block("library_gravel", p -> new PathBlock(p, false),
+            () -> Properties.of().mapColor(MapColor.SAND).strength(0.6F).sound(SoundType.GRAVEL));
+    /** Dark oak: a beam along its axis, boards, wall panelling, a knee brace ({@link Facing#FACING} away from its post) and a turned balustrade (a {@link PlaneBlock}). */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> LIBRARY_BEAM = block("library_beam",
+            net.minecraft.world.level.block.RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> LIBRARY_PLANKS = block("library_planks", Block::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<SlabBlock> LIBRARY_PLANKS_SLAB = block("library_planks_slab", SlabBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<StairBlock> LIBRARY_PLANKS_STAIRS = block("library_planks_stairs",
+            p -> new StairBlock(LIBRARY_PLANKS.get().defaultBlockState(), p), wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> LIBRARY_PANEL = block("library_panel", Block::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<WeatheringBlock> LIBRARY_BRACKET = block("library_bracket", WeatheringBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+    public static final DeferredBlock<PlaneBlock> LIBRARY_BALUSTRADE = block("library_balustrade", PlaneBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+    /** A built-in bookcase a block deep, books on the side it faces and on its back: {@link ArchBlock#KIND} 0 two shelves, 1 a shelf over the plinth, 2 a shelf under the cornice, 3 both. */
+    public static final DeferredBlock<ArchBlock> LIBRARY_SHELF = block("library_shelf", ArchBlock::new, wood(MapColor.COLOR_BROWN));
+    /** A brass armillary sphere on the lantern's cap: {@link KindBlock#KIND} 0 its stem, 1 its rings. */
+    public static final DeferredBlock<KindBlock> LIBRARY_ARMILLARY = block("library_armillary", KindBlock::new,
+            () -> Properties.of().mapColor(MapColor.GOLD).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL).noOcclusion());
+
     /** The bark of the trees on the Magic Guild's hill: pale silver with veins of violet light, the same on every face (trunk and limb alike). */
     public static final DeferredBlock<Block> MOONWOOD = block("moonwood", Block::new,
             () -> Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F).sound(SoundType.CHERRY_WOOD).ignitedByLava().lightLevel(s -> 3));
@@ -956,6 +1020,21 @@ public final class CapitalBlocks {
         }
     }
 
+    /** A stone of a round arch's head: {@link #KIND} 0 crown, 1 shoulder, 2 haunch of the five-wide arch; 3 haunch, 4 shoulder, 5 crown of the three-wide one. {@link Facing#FACING} is the jamb's side. shortcut: collides as a full cube, like {@link ArchBlock}. */
+    public static class RoundArchBlock extends Facing {
+        public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 5);
+
+        public RoundArchBlock(Properties p) {
+            super(p);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(KIND, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, KIND);
+        }
+    }
+
     /** A sloped cap. shortcut: collides as a full cube, like the arch. */
     public static class WeatheringBlock extends Facing {
         public WeatheringBlock(Properties p) {
@@ -981,6 +1060,24 @@ public final class CapitalBlocks {
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(KIND);
+        }
+    }
+
+    /**
+     * A course of the Library's battered plinth: {@link #ROW} 0 the foot, 1 the course over it, 2 the moulded top course; a
+     * skirt of stone stands out of each side that is set, toward the open air (the build sets them: it knows what stands beside).
+     */
+    public static class PlinthBlock extends Block {
+        public static final IntegerProperty ROW = IntegerProperty.create("row", 0, 2);
+
+        public PlinthBlock(Properties p) {
+            super(p);
+            registerDefaultState(ChannelBlock.joined(stateDefinition.any().setValue(ROW, 0), false, false, false, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(ROW, ChannelBlock.NORTH, ChannelBlock.EAST, ChannelBlock.SOUTH, ChannelBlock.WEST);
         }
     }
 

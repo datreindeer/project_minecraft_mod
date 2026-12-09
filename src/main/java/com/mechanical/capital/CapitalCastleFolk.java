@@ -69,7 +69,8 @@ final class CapitalCastleFolk {
         return x >= -438 && x <= -32 && z >= -568 && z <= -222 || Math.abs(x - CapitalMageGuild.CX) <= 100 && Math.abs(z - CapitalMageGuild.CZ) <= 100 // or on the Magic Guild's hill
                 || x >= CapitalArcheryGuild.X0 - 28 && x <= CapitalArcheryGuild.X1 + 28 && z >= -56 && z <= CapitalArcheryGuild.Z1 + 18 // or at the Archery Guild
                 || x >= CapitalMeleeGuild.X0 - 16 && x <= CapitalMeleeGuild.X1 + 16 && z >= CapitalMeleeGuild.Z0 - 16 && z <= CapitalMeleeGuild.Z1 + 16 // or at the Melee Guild
-                || x >= -30 && x <= 190 && z >= -560 && z <= -280; // or at the Cathedral
+                || x >= -30 && x <= 190 && z >= -560 && z <= -280 // or at the Cathedral
+                || x >= CapitalLibraryGrounds.X0 - 16 && x <= CapitalLibraryGrounds.X1 + 16 && z >= CapitalLibraryGrounds.Z0 - 16 && z <= CapitalLibraryGrounds.Z1 + 16; // or at the Library
     }
 
     /** Takes away the household that began in chunk c before /capital rebuild sets it again (posted guards go with the city's). */

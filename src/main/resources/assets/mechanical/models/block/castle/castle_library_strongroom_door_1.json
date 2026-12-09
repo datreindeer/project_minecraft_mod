@@ -1,0 +1,1238 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "lib_bits": "mechanical:block/castle/lib_bits",
+  "lib_board_v": "mechanical:block/castle/lib_board_v",
+  "lib_iron": "mechanical:block/castle/lib_iron",
+  "lib_plate": "mechanical:block/castle/lib_plate",
+  "particle": "mechanical:block/castle/lib_bits"
+ },
+ "elements": [
+  {
+   "from": [
+    13.8,
+    0.0,
+    -4.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    20.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_board_v",
+     "uv": [
+      13.8,
+      0,
+      16.0,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#lib_board_v",
+     "uv": [
+      13.8,
+      0,
+      16.0,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#lib_board_v",
+     "uv": [
+      13.8,
+      0,
+      16.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#lib_board_v",
+     "uv": [
+      13.8,
+      0,
+      16.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#lib_board_v",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#lib_board_v",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.2,
+    0.0,
+    -4.0
+   ],
+   "to": [
+    13.8,
+    16.0,
+    20.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_iron",
+     "uv": [
+      13.2,
+      0,
+      13.8,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#lib_iron",
+     "uv": [
+      13.2,
+      0,
+      13.8,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#lib_iron",
+     "uv": [
+      13.2,
+      0,
+      13.8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#lib_iron",
+     "uv": [
+      13.2,
+      0,
+      13.8,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#lib_plate",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#lib_iron",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.7,
+    1.5,
+    -4.0
+   ],
+   "to": [
+    13.2,
+    4.3,
+    20.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.7,
+      0,
+      13.2,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.7,
+      0,
+      13.2,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.7,
+      11.7,
+      13.2,
+      14.5
+     ]
+    },
+    "south": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.7,
+      11.7,
+      13.2,
+      14.5
+     ]
+    },
+    "west": {
+     "texture": "#lib_iron",
+     "uv": [
+      0,
+      11.7,
+      16,
+      14.5
+     ]
+    },
+    "east": {
+     "texture": "#lib_iron",
+     "uv": [
+      0,
+      11.7,
+      16,
+      14.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    2.6,
+    -3.3
+   ],
+   "to": [
+    12.7,
+    3.2,
+    -2.6999999999999997
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    2.6,
+    -0.3
+   ],
+   "to": [
+    12.7,
+    3.2,
+    0.3
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    2.6,
+    2.7
+   ],
+   "to": [
+    12.7,
+    3.2,
+    3.3000000000000003
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    2.6,
+    5.7
+   ],
+   "to": [
+    12.7,
+    3.2,
+    6.3
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    2.6,
+    9.7
+   ],
+   "to": [
+    12.7,
+    3.2,
+    10.299999999999999
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    2.6,
+    12.7
+   ],
+   "to": [
+    12.7,
+    3.2,
+    13.299999999999999
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    2.6,
+    15.7
+   ],
+   "to": [
+    12.7,
+    3.2,
+    16.3
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.5,
+    2.6,
+    18.7
+   ],
+   "to": [
+    12.7,
+    3.2,
+    19.3
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.9,
+    0.0,
+    -4.0
+   ],
+   "to": [
+    13.2,
+    16.0,
+    -2.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.9,
+      12,
+      13.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.9,
+      12,
+      13.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.9,
+      0,
+      13.2,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.9,
+      0,
+      13.2,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#lib_iron",
+     "uv": [
+      12,
+      0,
+      13.2,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#lib_iron",
+     "uv": [
+      12,
+      0,
+      13.2,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.9,
+    0.0,
+    18.8
+   ],
+   "to": [
+    13.2,
+    16.0,
+    20.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.9,
+      2.8,
+      13.2,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.9,
+      2.8,
+      13.2,
+      4.0
+     ]
+    },
+    "north": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.9,
+      0,
+      13.2,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#lib_iron",
+     "uv": [
+      12.9,
+      0,
+      13.2,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#lib_iron",
+     "uv": [
+      2.8,
+      0,
+      4.0,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#lib_iron",
+     "uv": [
+      2.8,
+      0,
+      4.0,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.95,
+    12.9,
+    -1.4
+   ],
+   "to": [
+    13.2,
+    13.7,
+    -0.5999999999999999
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.95,
+    12.9,
+    3.6
+   ],
+   "to": [
+    13.2,
+    13.7,
+    4.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.95,
+    12.9,
+    7.6
+   ],
+   "to": [
+    13.2,
+    13.7,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.95,
+    12.9,
+    11.6
+   ],
+   "to": [
+    13.2,
+    13.7,
+    12.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.95,
+    12.9,
+    16.6
+   ],
+   "to": [
+    13.2,
+    13.7,
+    17.400000000000002
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#lib_bits",
+     "uv": [
+      8,
+      8,
+      12,
+      12
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -87,7 +87,19 @@ public class CapitalWorker extends PathfinderMob {
     }
 
     public int skin() {
-        return variant() >> 9;
+        return variant() >> 9 & 127;
+    }
+
+    private static final int PLACED = 1 << 16;
+
+    /** Whether a build set it at real furniture (a desk, a case, a frame): the model then shows no worksite of its own. */
+    public boolean placed() {
+        return (variant() & PLACED) != 0;
+    }
+
+    /** A variant for one a build sets at real furniture. The flag must be in before the entity is added: a chunk still being made keeps only what it is then. */
+    static int placed(int variant, boolean placed) {
+        return placed ? variant | PLACED : variant;
     }
 
     public int mode() {
@@ -288,7 +300,12 @@ public class CapitalWorker extends PathfinderMob {
      * post, more a route walked in a loop. Null if it could not be made.
      */
     public static @Nullable CapitalWorker spawn(ServerLevelAccessor level, WorkerJob job, boolean female, int skin, List<BlockPos> stops, List<Integer> yaws) {
-        return place(level, TYPE.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE), encode(job, female, skin), stops, yaws);
+        return spawn(level, job, female, skin, stops, yaws, false);
+    }
+
+    /** The same; {@code placed} for one a build sets at real furniture (see {@link #placed()}). */
+    static @Nullable CapitalWorker spawn(ServerLevelAccessor level, WorkerJob job, boolean female, int skin, List<BlockPos> stops, List<Integer> yaws, boolean placed) {
+        return place(level, TYPE.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE), placed(encode(job, female, skin), placed), stops, yaws);
     }
 
     /** {@link #spawn} for any kind of worker (the Capital's townspeople too). */

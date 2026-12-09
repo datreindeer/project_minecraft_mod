@@ -44,9 +44,7 @@ final class CapitalPlacesSpawns {
             post(BANKGUARD, -141, 70, S), post(BANKGUARD, -135, 70, S),
             // ordering hall (9 at -118, 190)
             post(ORDERCLERK, -121, 190, S), post(ORDERCLERK, -115, 190, S),
-            // library (17 at 55, -185)
-            post(LIBRARIAN, 50, -190, N), post(LIBRARIAN, 61, -190, N), post(SCHOLAR, 51, -183, S), post(SCHOLAR, 55, -183, S), post(SCHOLAR, 59, -181, N),
-            post(MAPMAKER, 62, -183, W),
+            // the Library's people are set by its build at their furniture (CapitalLibrary.POSTS)
             // arena (18 at -425, 245)
             post(GLADIATOR, -427, 245, E), post(GLADIATOR, -423, 245, W), post(GLADIATOR, -425, 252, N), post(ANNOUNCER, -425, 236, S),
             post(BETTAKER, -415, 240, E), post(BETTAKER, -415, 250, E),

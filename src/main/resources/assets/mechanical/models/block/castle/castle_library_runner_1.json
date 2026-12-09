@@ -1,0 +1,182 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "lib_felt": "mechanical:block/castle/lib_felt",
+  "lib_fringe": "mechanical:block/castle/lib_fringe",
+  "lib_runner": "mechanical:block/castle/lib_runner",
+  "lib_runner_w": "mechanical:block/castle/lib_runner_w",
+  "particle": "mechanical:block/castle/lib_felt"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    0.0,
+    1.0
+   ],
+   "to": [
+    8.0,
+    1.0,
+    15.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      1,
+      8,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#lib_runner_w",
+     "uv": [
+      1,
+      1,
+      8,
+      15
+     ]
+    },
+    "north": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      8,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      15,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      15,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8.0,
+    0.0,
+    1.0
+   ],
+   "to": [
+    16.0,
+    1.0,
+    15.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_felt",
+     "uv": [
+      8,
+      1,
+      16,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#lib_runner",
+     "uv": [
+      8,
+      1,
+      16,
+      15
+     ]
+    },
+    "north": {
+     "texture": "#lib_felt",
+     "uv": [
+      8,
+      15,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#lib_felt",
+     "uv": [
+      8,
+      15,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      15,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      15,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.3,
+    1.0
+   ],
+   "to": [
+    1.0,
+    0.5,
+    15.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_fringe",
+     "uv": [
+      0,
+      1,
+      1,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#lib_fringe",
+     "uv": [
+      0,
+      1,
+      1,
+      15
+     ]
+    }
+   }
+  }
+ ]
+}

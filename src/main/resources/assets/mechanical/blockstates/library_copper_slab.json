@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/capital/library_copper_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/capital/library_copper"
+    },
+    "type=top": {
+      "model": "mechanical:block/capital/library_copper_slab_top"
+    }
+  }
+}

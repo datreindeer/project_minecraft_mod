@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "lib_felt": "mechanical:block/castle/lib_felt",
+  "lib_runner": "mechanical:block/castle/lib_runner",
+  "particle": "mechanical:block/castle/lib_felt"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "to": [
+    8.0,
+    1.0,
+    15.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_felt",
+     "uv": [
+      0,
+      1,
+      8,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#lib_runner",
+     "uv": [
+      0,
+      1,
+      8,
+      15
+     ]
+    },
+    "north": {
+     "texture": "#lib_felt",
+     "uv": [
+      0,
+      15,
+      8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#lib_felt",
+     "uv": [
+      0,
+      15,
+      8,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      15,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      15,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8.0,
+    0.0,
+    1.0
+   ],
+   "to": [
+    16.0,
+    1.0,
+    15.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lib_felt",
+     "uv": [
+      8,
+      1,
+      16,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#lib_runner",
+     "uv": [
+      8,
+      1,
+      16,
+      15
+     ]
+    },
+    "north": {
+     "texture": "#lib_felt",
+     "uv": [
+      8,
+      15,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#lib_felt",
+     "uv": [
+      8,
+      15,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      15,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#lib_felt",
+     "uv": [
+      1,
+      15,
+      15,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

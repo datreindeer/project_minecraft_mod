@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "kind=0": {
+      "model": "mechanical:block/capital/library_armillary_0"
+    },
+    "kind=1": {
+      "model": "mechanical:block/capital/library_armillary_1"
+    },
+    "kind=2": {
+      "model": "mechanical:block/capital/library_armillary_2"
+    }
+  }
+}

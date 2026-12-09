@@ -1,0 +1,211 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "mechanical:block/capital/library_plinth_0",
+    "particle": "mechanical:block/capital/library_plinth_0"
+  },
+  "elements": [
+    {
+      "from": [
+        16,
+        0,
+        -3.0
+      ],
+      "to": [
+        19.0,
+        4,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            12,
+            3.0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            12,
+            3.0,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            3.0,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            3.0,
+            3.0
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        4,
+        -2.75
+      ],
+      "to": [
+        18.75,
+        8,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            8,
+            2.75,
+            12
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            8,
+            2.75,
+            12
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.75,
+            2.75
+          ]
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.75,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        8,
+        -2.5
+      ],
+      "to": [
+        18.5,
+        12,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            4,
+            2.5,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            4,
+            2.5,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.5,
+            2.5
+          ]
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.5,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        16,
+        12,
+        -2.25
+      ],
+      "to": [
+        18.25,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.25,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.25,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.25,
+            2.25
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            0,
+            0,
+            2.25,
+            2.25
+          ]
+        }
+      }
+    }
+  ]
+}

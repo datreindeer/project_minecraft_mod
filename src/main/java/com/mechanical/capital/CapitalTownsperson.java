@@ -79,7 +79,12 @@ public class CapitalTownsperson extends CapitalWorker {
 
     /** Like {@link CapitalWorker#spawn}: one stop is a post, more a route. */
     public static @Nullable CapitalTownsperson spawn(ServerLevelAccessor level, TownRole role, boolean female, int skin, List<BlockPos> stops, List<Integer> yaws) {
-        return place(level, TOWN.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE), encode(role, female, skin), stops, yaws);
+        return spawn(level, role, female, skin, stops, yaws, false);
+    }
+
+    /** The same; {@code placed} for one a build sets at real furniture (see {@link #placed()}). */
+    static @Nullable CapitalTownsperson spawn(ServerLevelAccessor level, TownRole role, boolean female, int skin, List<BlockPos> stops, List<Integer> yaws, boolean placed) {
+        return place(level, TOWN.get().create(level.getLevel(), EntitySpawnReason.STRUCTURE), placed(encode(role, female, skin), placed), stops, yaws);
     }
 
     @Override

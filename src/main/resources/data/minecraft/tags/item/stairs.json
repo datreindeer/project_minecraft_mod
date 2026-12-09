@@ -119,6 +119,9 @@
     "mechanical:cathedral_dark_stairs",
     "mechanical:cathedral_slate_stairs",
     "mechanical:temple_dressed_stairs",
-    "mechanical:temple_roof_stairs"
+    "mechanical:temple_roof_stairs",
+    "mechanical:library_dressed_stairs",
+    "mechanical:library_slate_stairs",
+    "mechanical:library_planks_stairs"
   ]
 }

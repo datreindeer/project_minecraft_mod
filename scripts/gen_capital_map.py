@@ -339,7 +339,15 @@ VERDIGRIS = (112, 168, 150)
 rect(397, -293.5, 23, 26, VERDIGRIS); rect(430, -330, 17, 17, VERDIGRIS); rect(384, -393.5, 17, 14, VERDIGRIS)
 circle(397, -330, 24.5, VERDIGRIS); circle(397, -330, 9.5, (86, 122, 70), (60, 80, 56), reserve=0); circle(397, -330, 5, (58, 92, 50), (46, 74, 34), reserve=0)
 lab(397, -330, 16)
-rect(55, -185, 86, 36, (150, 110, 84)); rect(55, -158, 30, 28, (150, 110, 84)); lab(55, -185, 17)
+# the library in its walls (CapitalLibraryGrounds: the forecourt south, the side yards, the walled garden north; CapitalLibraryShape: the
+# reading hall, the frontispiece, the two wings round the scholars' court, the stair turret)
+yard(box(56.5, -167.5, 83, 77), (150, 168, 96)); yard(box(58, -218, 52, 22), (150, 168, 96))
+d.rectangle([*p(22, -159), *p(89, -130)], fill=(214, 196, 150)); d.rectangle([*p(47, -130), *p(64, -124)], fill=(214, 196, 150))
+d.rectangle([*p(41, -205), *p(70, -182)], fill=(200, 186, 150))
+SLATE_GREEN = (104, 124, 114)
+rect(55.5, -170.5, 67, 23, SLATE_GREEN); rect(55.5, -156.5, 19, 5, SLATE_GREEN); rect(34.5, -193.5, 13, 23, SLATE_GREEN); rect(76.5, -193.5, 13, 23, SLATE_GREEN)
+circle(92.5, -162.5, 4.5, (120, 150, 132))
+lab(55, -171, 17)
 # arena
 a, b = p(-425, 245)
 for rx, ry, col in ((46, 62, (156, 140, 116)), (38, 52, (120, 104, 84)), (26, 38, (208, 180, 124))):

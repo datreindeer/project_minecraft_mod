@@ -1964,6 +1964,370 @@ def temple_water():
     return img
 
 
+# the Library: warm honey limestone, darkest first, its joints a deeper ochre; red-brown brick in lime mortar; dark oak
+# and paler parquet oak; grey-green slates; copper gone brown with green in its seams; clear glass in warm leads
+HONEY = [(122, 94, 54), (150, 118, 70), (174, 141, 88), (194, 162, 106), (210, 180, 124), (223, 196, 143), (234, 210, 162), (243, 224, 183)]
+HONEY_MORTAR = (136, 106, 64)
+BRICK = [(78, 36, 27), (98, 46, 33), (117, 57, 40), (134, 68, 47), (149, 80, 55), (163, 94, 66), (176, 110, 80)]
+BRICK_MORTAR = (158, 138, 108)
+LIB_OAK = [(30, 21, 13), (42, 29, 18), (55, 38, 23), (69, 48, 29), (84, 59, 36), (100, 71, 44)]
+PARQUET = [(92, 60, 30), (110, 74, 38), (127, 88, 47), (143, 102, 57), (158, 116, 68), (172, 131, 80)]
+LIB_SLATE = [(34, 43, 41), (45, 56, 53), (57, 70, 66), (70, 85, 79), (84, 100, 93), (100, 116, 107), (118, 133, 123)]
+LIB_SLATE_WET = [(int(r * 0.82), int(g * 0.86), int(b * 0.88)) for r, g, b in LIB_SLATE]
+LIB_SLATE_MOSS = [(r + 4, g + 10, b + 1) for r, g, b in LIB_SLATE]
+LIB_COPPER = [(62, 38, 26), (86, 52, 33), (110, 68, 42), (133, 86, 54), (154, 106, 70), (174, 128, 90)]
+LIB_PATINA = [(58, 104, 88), (82, 132, 112)]
+LIB_LEAD = (112, 96, 72)
+CLEAR = [(188, 208, 204), (204, 222, 216), (220, 234, 228), (236, 245, 240)]
+PALE_AMBER = [(222, 190, 112), (234, 206, 134), (244, 222, 160)]
+BRASS = [(92, 66, 22), (134, 100, 34), (176, 140, 54), (214, 182, 88), (240, 220, 140)]
+BOOKS = [[(96, 28, 24), (124, 38, 30), (150, 52, 40)], [(30, 54, 40), (42, 74, 54), (58, 96, 70)], [(84, 58, 30), (110, 78, 40), (136, 100, 54)], [(44, 40, 56), (60, 56, 76), (80, 76, 100)],
+         [(120, 96, 52), (150, 124, 70), (178, 152, 92)], [(60, 30, 26), (80, 40, 34), (102, 54, 44)], [(170, 156, 124), (196, 182, 150), (216, 204, 174)], [(52, 44, 34), (70, 60, 46), (90, 78, 60)]]
+
+
+def library_ashlar():
+    """N x N: the Library's stone: even courses of long honey blocks, fine joints, one stone in a few a shade browner."""
+    rng = random.Random(400)
+    img = blank(N, N, HONEY_MORTAR)
+    noise = smooth_noise(rng, N, N, 8)
+    y, prev = 0, ()
+    for h in (16, 16, 16, 16, 16, 16, 16, 16):
+        cuts = joints(rng, N, 20, 38, prev, gap=5)
+        for a, b in zip(cuts, cuts[1:] + [cuts[0] + N]):
+            stone_face(img, rng, a, y, b - a, h, rng.choice((3.5, 3.9, 4.2, 4.5, 4.9)), HONEY, noise, chips=False)
+        prev, y = cuts, y + h
+    return img
+
+
+def library_brick():
+    """N x N: red-brown brick in flemish bond (a long brick and a short one by turns), thin lime joints; here and
+    there a brick burnt darker, and broad faint clouds of tone so a big panel is not one flat red."""
+    rng = random.Random(401)
+    img = blank(N, N, BRICK_MORTAR)
+    noise, cloud = smooth_noise(rng, N, N, 4), smooth_noise(rng, N, N, 32)
+    for row in range(32):
+        y0, x = row * 4, (0 if row % 2 == 0 else 6)
+        k = 0
+        while x < N + (0 if row % 2 == 0 else 6):
+            w = 8 if k % 2 == 0 else 4
+            r = rng.random()
+            base = (1.4 if r < 0.07 else 4.3 if r > 0.93 else rng.choice((2.6, 3.0, 3.3, 3.6))) + (cloud(x % N, y0) - 0.5) * 1.6
+            for dy in range(3):
+                for dx in range(w - 1):
+                    t = base + (noise((x + dx) % N, y0 + dy) - 0.5) * 1.0 + (0.6 if dy == 0 else -0.6 if dy == 2 else 0) + (rng.random() < 0.06) * rng.choice((-1, 1))
+                    put(img, x + dx, y0 + dy, tone(BRICK, t))
+            x, k = x + w, k + 1
+    return img
+
+
+def library_dressed(kind=0):
+    """16 x 16: one cut block of the honey stone with a drafted margin. 1: a string course, a lit roll over a shadowed
+    hollow. 2: a cornice, a deep top moulding over a row of dentils."""
+    rng = random.Random(402)
+    img = blank(16, 16, HONEY_MORTAR)
+    noise = smooth_noise(rng, 16, 16, 4)
+    stone_face(img, rng, 0, 0, 16, 16, 5.0, HONEY, noise, chips=False)
+    if kind == 0:
+        for i in range(2, 13):
+            for x, y in ((i, 2), (2, i), (i, 12), (12, i)):
+                put(img, x, y, HONEY[4] if y == 12 or x == 12 else HONEY[6])
+    for x in range(16):
+        if kind == 1:
+            for y, t in ((4, 4), (5, 7), (6, 7), (7, 6), (8, 5), (9, 3), (10, 1), (11, 2), (12, 4)):
+                put(img, x, y, HONEY[t - (1 if t > 2 and (x * 7 + y) % 11 == 0 else 0)])
+        if kind == 2:
+            for y, t in ((0, 7), (1, 7), (2, 6), (3, 5), (4, 3), (5, 1), (6, 5), (7, 6), (12, 2), (13, 6), (14, 5), (15, 3)):
+                put(img, x, y, HONEY[t])
+            for y in range(8, 12):  # dentils: a block two texels wide, a gap two wide in deep shade
+                put(img, x, y, HONEY[(6 if x % 4 == 0 else 5) - (1 if y == 11 else 0)] if x % 4 < 2 else HONEY[0 if y < 10 else 1])
+    return img
+
+
+def library_plinth(kind):
+    """16 x 16: the plinth's plain stone, no margin: 0 and 1 a course with one fine upright joint (the two break joint),
+    2 the top course, a lit roll over a hollow."""
+    rng = random.Random(430 + kind)
+    img = blank(16, 16, HONEY_MORTAR)
+    stone_face(img, rng, 0, 0, 16, 16, 4.3, HONEY, smooth_noise(rng, 16, 16, 4), chips=False)
+    for i in range(16):
+        if kind < 2:
+            put(img, 0 if kind == 0 else 8, i, HONEY[2])
+            put(img, i, 15, HONEY[2])
+        else:
+            for y, t in ((2, 6), (3, 7), (4, 7), (5, 6), (6, 4), (7, 2), (8, 3)):
+                put(img, i, y, HONEY[t])
+    return img
+
+
+def library_sigil(part):
+    """16 x 16: the carved lintel over the door, three blocks: an open book in a sunk panel, its pages standing proud
+    and lit, lines of text cut into them, the gutter dark in the middle block, a ribbon marker hanging from it."""
+    rng = random.Random(403)
+    img = blank(16, 16, HONEY_MORTAR)
+    stone_face(img, rng, 0, 0, 16, 16, 5.2, HONEY, smooth_noise(rng, 16, 16, 4), chips=False)
+    for y in range(16):
+        for x in range(16):
+            gx = x + part * 16  # 0..47 across the three blocks
+            if 2 <= y <= 13 and 2 <= gx <= 45:
+                put(img, x, y, HONEY[1 if y == 2 or gx == 2 else 2])  # the sunk panel, shadow under its top and left edge
+            d = abs(gx - 23.5)
+            top = round(4 + (d / 18) ** 2 * 3 - (1 if d < 3 else 0))  # the pages swell from the gutter and fall to the fore-edges
+            if d <= 18 and top <= y <= top + 7:
+                r = y - top
+                t = 7 if r < 6 else 5 if r == 6 else 0  # the page, the block of leaves under it, its shadow
+                if r in (2, 4) and 3 < d < 16 and not (r == 4 and d > 11):
+                    t = 4  # lines of text
+                if d < 1:
+                    t = 0  # the gutter
+                elif d < 2:
+                    t = 5
+                put(img, x, y, HONEY[t])
+            if gx in (25, 26) and 11 <= y <= 14:
+                put(img, x, y, BRICK[4 if gx == 25 else 2])  # the marker
+    return img
+
+
+def library_copper():
+    """16 x 16: copper sheet gone brown, a standing seam every eight texels with green in its shadow side."""
+    rng = random.Random(404)
+    noise = smooth_noise(rng, 16, 16, 4)
+    img = blank(16, 16, LIB_COPPER[2])
+    for y in range(16):
+        for x in range(16):
+            t = 2.6 + (noise(x, y) - 0.5) * 1.8 + (rng.random() < 0.08) * rng.choice((-1, 1))
+            c = tone(LIB_COPPER, t + (2 if x % 8 == 3 else 0))
+            if x % 8 == 4 and rng.random() < 0.8 or rng.random() < 0.03:
+                c = LIB_PATINA[rng.random() < 0.4]
+            put(img, x, y, c)
+    return img
+
+
+def library_leaded(part):
+    """16 x 16, see-through: small square quarries of clear glass in warm leads, a came down each side; 1: a few of
+    them pale amber; 2: a roundel of amber glass in the middle."""
+    rng = random.Random(405 + part)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y in range(16):
+        for x in range(16):
+            if x in (0, 15) or x % 5 == 0 or y % 4 == 3:
+                img.putpixel((x, y), LIB_LEAD + (255,))
+                continue
+            q = (x // 5) * 3 + (y // 4) * 7
+            amber = part == 1 and q % 5 == 2
+            pal = PALE_AMBER if amber else CLEAR
+            glint = (x % 5 == 1 and y % 4 == 0)
+            img.putpixel((x, y), pal[min(len(pal) - 1, (q % 2) + (1 if glint else 0) + (1 if rng.random() < 0.1 else 0))] + (150 if amber else 84 + 40 * glint,))
+    if part == 2:
+        for y in range(16):
+            for x in range(16):
+                d = math.hypot(x - 7.5, y - 7.5)
+                if d < 3.3:
+                    img.putpixel((x, y), PALE_AMBER[min(2, int(3.4 - d))] + (170,))
+                elif d < 4.3:
+                    img.putpixel((x, y), LIB_LEAD + (255,))
+    return img
+
+
+def library_pier(part):
+    """16 x 16: a square pier's face: 0 a moulded base, 1 the shaft with a long sunk panel, 2 a capital of two fillets
+    under an abacus."""
+    rng = random.Random(410 + part)
+    noise = smooth_noise(rng, 16, 16, 4)
+    img = blank(16, 16, HONEY[4])
+    for y in range(16):
+        for x in range(16):
+            t = 5.2 + (noise(x, y) - 0.5) * 1.2 + (0.8 if x == 0 else -1.0 if x == 15 else 0)
+            lo, hi = (0, 10) if part == 0 else (0, 16) if part == 1 else (6, 16)
+            if 4 <= x <= 11 and lo <= y < hi:  # the sunk panel
+                t += -1.6 if x == 4 or (part == 2 and y == 6) else 0.9 if x == 11 or (part == 0 and y == 9) else -0.7
+            if part == 0:
+                t += {10: 1.4, 11: -1.2, 12: 1.0, 13: 0.4, 14: -0.6, 15: -2.2}.get(y, 0)
+            if part == 2:
+                t += {0: 1.5, 1: 0.6, 2: -1.8, 3: 1.2, 4: -1.4, 5: 0.8}.get(y, 0)
+            put(img, x, y, tone(HONEY, t))
+    return img
+
+
+def library_column():
+    """16 x 16: a round column's drum of the honey stone: light on its left, shade on its right, a joint at its foot."""
+    rng = random.Random(414)
+    noise = smooth_noise(rng, 16, 16, 4)
+    round_ = (0, 0, 0.6, 1.4, 1.6, 1.3, 1.0, 0.6, 0.2, -0.2, -0.6, -1.1, -1.6, -2.2, 0, 0)
+    img = blank(16, 16, HONEY[4])
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, tone(HONEY, 4.8 + round_[x] + (noise(x, y) - 0.5) * 1.0 - (1.6 if y == 15 else 0) + (0.5 if y == 0 else 0)))
+    return img
+
+
+def library_paving(kind):
+    """16 x 16: the floors and the forecourt, calm: a long honey flag over a course of two short ones, flush, fine
+    joints; 1 the same trodden duller; 2 a flag with a small dark red-brown lozenge let into its middle."""
+    rng = random.Random(415 + kind)
+    noise = smooth_noise(rng, 16, 16, 5)
+    img = blank(16, 16, HONEY[2])
+    flags = ((0, 0, 16, 8), (0, 8, 9, 8), (9, 8, 7, 8)) if kind < 2 else ((0, 0, 16, 16),)
+    for x0, y0, w, h in flags:
+        base = rng.choice(((4.3, 4.6, 4.9), (3.4, 3.7, 4.0), (4.5,))[kind])
+        for y in range(h - 1):
+            for x in range(w - 1):
+                put(img, x0 + x, y0 + y, tone(HONEY, base + (noise(x0 + x, y0 + y) - 0.5) * 1.3 + (0.5 if y == 0 and kind != 1 else 0)))
+    if kind == 2:
+        for y in range(16):
+            for x in range(16):
+                d = abs(x - 7) + abs(y - 7)
+                if d <= 4:
+                    put(img, x, y, HONEY[1] if d == 4 else tone(BRICK, 2.2 + (noise(x, y) - 0.5) * 1.4 + (1 if x + y < 13 and d == 3 else 0)))
+    return img
+
+
+def library_gravel():
+    """16 x 16: fine rolled gravel of the honey stone: small warm stones of many tones, duller than the flags."""
+    rng = random.Random(418)
+    noise = smooth_noise(rng, 16, 16, 4)
+    img = blank(16, 16, HONEY[3])
+    for y in range(16):
+        for x in range(16):
+            r = rng.random()
+            t = 3.3 + (noise(x, y) - 0.5) * 1.4 + (1.5 if r > 0.88 else -2.0 if r < 0.1 else 0.7 if r > 0.6 else -0.6 if r < 0.3 else 0)
+            c = tone(HONEY, t)
+            put(img, x, y, tuple(int(v * 0.92 + 10) for v in c))
+    return img
+
+
+def library_beam(end=False):
+    """16 x 16: a dark oak beam: long grain and a chamfer's light along its edges; its sawn end, rings about the heart."""
+    rng = random.Random(420 + end)
+    img = blank(16, 16, LIB_OAK[2])
+    col, phase = [rng.choice((1.6, 2.0, 2.4, 2.8, 3.1)) for _ in range(16)], [rng.random() for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            if end:
+                d = math.hypot(x - 7.2, (y - 8.2) * 1.1)
+                t = 1.5 + (1.4 if int(d * 0.8) % 2 == 0 else 0) + min(d, 8) * 0.1 + (rng.random() - 0.5) * 0.8
+                put(img, x, y, LIB_OAK[1] if min(x, y, 15 - x, 15 - y) == 0 else tone(LIB_OAK[1:], t - 1))
+            else:
+                t = col[x] + 0.5 * math.sin(2 * math.pi * (y / 16 + phase[x])) + (rng.random() - 0.5) * 0.6
+                put(img, x, y, tone(LIB_OAK, t + (1.2 if x == 1 else -0.9 if x in (0, 15) else 0.6 if x == 14 else 0)))
+    return img
+
+
+def library_planks():
+    """16 x 16: dark oak boards, four to the block, butted end to end."""
+    rng = random.Random(422)
+    img = blank(16, 16, LIB_OAK[0])
+    for b in range(4):
+        base, butt = rng.choice((2.6, 3.0, 3.4)), (5 + b * 7) % 16
+        run = [rng.random() for _ in range(3)]
+        for y in range(3):
+            for x in range(16):
+                t = base + (run[y] - 0.5) * 1.0 + (0.7 if y == 0 else 0) + 0.4 * math.sin((x + b * 3) * 0.8 + y) + (rng.random() - 0.5) * 0.6
+                put(img, x, b * 4 + y, LIB_OAK[0] if x == butt else tone(LIB_OAK[1:], t))
+    return img
+
+
+def library_parquet():
+    """16 x 16: oak parquet, waxed: squares of four strips, each square turned a quarter from the ones beside it
+    (basket weave), the grain along each strip, every strip its own tone, a dark hair joint between."""
+    rng = random.Random(423)
+    img = blank(16, 16, PARQUET[0])
+    tones = {}
+    for y in range(16):
+        for x in range(16):
+            across = (x // 8 + y // 8) % 2 == 0  # this square's strips run east to west
+            along, over = (x, y) if across else (y, x)
+            key = (x // 8, y // 8, over % 8 // 2)
+            if key not in tones:
+                tones[key] = rng.choice((1.6, 2.1, 2.6, 3.1, 3.6))
+            t = tones[key] + 0.45 * math.sin(along * 1.1 + key[2] * 2) + (rng.random() - 0.5) * 0.5 + (0.5 if over % 2 == 0 else 0)
+            put(img, x, y, PARQUET[0] if along % 8 == 7 and over % 2 == 1 and rng.random() < 0.7 else tone(PARQUET[1:], t - (0.9 if along % 8 == 7 else 0)))
+    return img
+
+
+def library_panel():
+    """16 x 16: oak wainscot: a raised field in a frame of stiles and rails, the field's bevel lit above and left."""
+    rng = random.Random(424)
+    img = blank(16, 16, LIB_OAK[2])
+    grain = [rng.choice((2.2, 2.6, 3.0)) for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            frame = x < 3 or x > 12 or y < 3 or y > 12
+            t = (grain[y] if frame and (y < 3 or y > 12) else grain[x]) + (rng.random() - 0.5) * 0.6
+            if not frame:
+                t += 0.5 + (1.3 if y == 3 or x == 3 else -1.4 if y == 12 or x == 12 else 0)
+            elif x in (0, 15) or y in (0, 15):
+                t -= 1.2
+            put(img, x, y, tone(PARQUET, t - 0.4))  # a warm mid oak: the dark one made the wing rooms black
+    return img
+
+
+def library_balustrade():
+    """16 x 16, cut out: an oak balustrade: a moulded handrail, turned balusters (a vase swelling low), a bottom rail."""
+    rng = random.Random(425)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for x in range(16):
+        for y, t in ((0, 5), (1, 4), (2, 2), (13, 4), (14, 3), (15, 1)):
+            put(img, x, y, tone(LIB_OAK, t + (rng.random() < 0.2)))
+    for cx in (1, 5, 9, 13):
+        for y in range(3, 13):
+            half = (0, 0, 1, 1, 0, 0, 1, 1, 1, 0)[y - 3]
+            for x in range(cx - half, cx + 2 + half):
+                put(img, x, y, tone(LIB_OAK, 4.4 - (x - cx + half) * 1.1 - (0.8 if y in (3, 12) else 0)))
+    return img
+
+
+def library_shelf(kind, seed):
+    """16 x 16: a bay of a bookcase a block wide: two shelves of books between oak uprights, the spines of many
+    heights, widths and leathers, one leaning now and then, gilt bands on some; a gap where a book is out.
+    kind 1 and 3: the lower shelf gives way to a panelled plinth; 2 and 3: a cornice over the upper shelf."""
+    rng = random.Random(430 + seed * 7 + kind)
+    img = blank(16, 16, LIB_OAK[0])
+    for y in range(16):
+        for x in (0, 15):
+            put(img, x, y, LIB_OAK[3 if x == 0 else 1])
+    plinth, cornice = kind in (1, 3), kind in (2, 3)
+    rows = [(3 if cornice else 1, 7)] + ([] if plinth else [(9, 15)])  # each row of books: its top limit and its shelf board's row
+    for top, board in rows:
+        for x in range(1, 15):
+            put(img, x, board, LIB_OAK[4])
+        x = 1
+        while x < 15:
+            w = min(15 - x, rng.choice((1, 2, 2, 2, 3)))
+            if rng.random() < 0.06:
+                x += w  # a book out on a reader's table
+                continue
+            pal, h = rng.choice(BOOKS), min(board - top, rng.choice((4, 5, 5, 6, 6)))
+            band = rng.random() < 0.4
+            for dx in range(w):
+                for dy in range(h):
+                    y = board - 1 - dy
+                    c = pal[1 if w == 1 else 2 if dx == 0 else 0 if dx == w - 1 else 1]
+                    if band and dy in (1, h - 2) and h > 4:
+                        c = BRASS[2 if dx == 0 else 1]
+                    put(img, x + dx, y, c)
+            x += w
+    if cornice:
+        for x in range(16):
+            for y, t in ((0, 5), (1, 3), (2, 1)):
+                put(img, x, y, LIB_OAK[t])
+    if plinth:
+        for x in range(1, 15):
+            for y in range(8, 16):
+                field = 3 <= x <= 12 and 10 <= y <= 13
+                put(img, x, y, tone(LIB_OAK, (3.4 if field else 2.4) + (1 if y == 8 else -1.2 if y == 15 else 0) + (0.8 if field and y == 10 else 0) + (rng.random() - 0.5) * 0.5))
+    return img
+
+
+def library_brass():
+    """16 x 16: turned brass, bright on its upper left."""
+    rng = random.Random(440)
+    img = blank(16, 16, BRASS[2])
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, tone(BRASS, 2.2 + (1.2 if (x + y) % 16 < 5 else -0.8 if (x + y) % 16 > 11 else 0) + (rng.random() - 0.5) * 0.9))
+    return img
+
+
 MCMETA = {"temple_water": {"animation": {"frametime": 8, "interpolate": True}}}
 
 
@@ -2003,6 +2367,14 @@ TEXTURES = {
     "temple_bronze": temple_bronze, "temple_sigil": temple_sigil, "temple_timber": temple_timber, "temple_timber_end": temple_timber_end,
     "temple_planks": temple_planks, "temple_lattice": temple_lattice, "temple_column": temple_column, "temple_boulder": temple_boulder,
     "temple_boulder_top": temple_boulder_top, "temple_monolith": temple_monolith, "temple_monolith_sigil": lambda: temple_monolith(True), "temple_water": temple_water,
+    "library_ashlar": library_ashlar, "library_brick": library_brick, "library_dressed": library_dressed, "library_string": lambda: library_dressed(1), "library_cornice": lambda: library_dressed(2),
+    **{f"library_sigil_{k}": (lambda k: lambda: library_sigil(k))(k) for k in range(3)},
+    "library_slate": lambda: slate(LIB_SLATE, 441), "library_slate_b": lambda: slate(LIB_SLATE_WET, 442), "library_slate_c": lambda: slate(LIB_SLATE_MOSS, 443), "library_copper": library_copper,
+    **{f"library_leaded_{k}": (lambda k: lambda: library_leaded(k))(k) for k in range(3)}, **{f"library_pier_{k}": (lambda k: lambda: library_pier(k))(k) for k in range(3)}, **{f"library_plinth_{k}": (lambda k: lambda: library_plinth(k))(k) for k in range(3)},
+    "library_column": library_column, **{f"library_paving_{k}": (lambda k: lambda: library_paving(k))(k) for k in range(3)}, "library_gravel": library_gravel,
+    **{f"library_gravel_{k}": (lambda s, k: lambda: path_fringe(library_gravel, s, k))(444 + i, k) for i, k in enumerate(("edge", "corner", "inner"))},
+    "library_beam": library_beam, "library_beam_end": lambda: library_beam(True), "library_planks": library_planks, "library_parquet": library_parquet, "library_panel": library_panel,
+    "library_balustrade": library_balustrade, **{f"library_shelf_{k}_{v}": (lambda k, v: lambda: library_shelf(k, v))(k, v) for k in range(4) for v in range(3)}, "library_brass": library_brass,
 }
 
 

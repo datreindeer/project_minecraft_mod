@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/library_planks",
+    "top": "mechanical:block/capital/library_planks",
+    "bottom": "mechanical:block/capital/library_planks"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/capital/library_weathering"
+    },
+    "facing=east": {
+      "model": "mechanical:block/capital/library_weathering",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/capital/library_weathering",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/capital/library_weathering",
+      "y": 270
+    }
+  }
+}
