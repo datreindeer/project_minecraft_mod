@@ -31,7 +31,8 @@ public final class CapitalFurniture {
     private static final Map<String, Integer> LIT_PART = Map.ofEntries(Map.entry("castle_library_chandelier", 0), Map.entry("castle_library_lamp_standard", 2),
             Map.entry("castle_library_librarian_desk", 2), Map.entry("castle_library_study_desk", 0), Map.entry("castle_melee_post", 2), Map.entry("castle_cathedral_lectern", 1),
             Map.entry("castle_cathedral_standing_candle", 1), Map.entry("castle_cathedral_candelabrum", 1), Map.entry("castle_cathedral_reliquary", 1), Map.entry("castle_cathedral_organ_console", 1),
-            Map.entry("castle_temple_stone_lantern", 0));
+            Map.entry("castle_temple_stone_lantern", 0),
+            Map.entry("castle_market_canopy", 0), Map.entry("castle_market_lamp_standard", 2), Map.entry("castle_market_lantern", 1));
 
     static {
         for (CapitalFurnitureList.Def d : CapitalFurnitureList.DEFS)

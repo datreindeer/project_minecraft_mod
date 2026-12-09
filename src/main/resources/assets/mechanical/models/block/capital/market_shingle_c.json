@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/market_shingle_c",
+    "top": "mechanical:block/capital/market_shingle_c",
+    "bottom": "mechanical:block/capital/market_shingle_c"
+  }
+}

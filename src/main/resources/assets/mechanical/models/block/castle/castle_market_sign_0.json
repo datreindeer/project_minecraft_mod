@@ -1,0 +1,313 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "market_sign_0": "mechanical:block/castle/market_sign_0",
+  "street_iron": "mechanical:block/castle/street_iron",
+  "street_oak_h": "mechanical:block/castle/street_oak_h",
+  "particle": "mechanical:block/castle/market_sign_0"
+ },
+ "elements": [
+  {
+   "from": [
+    2.0,
+    0.0,
+    11.2
+   ],
+   "to": [
+    14.0,
+    12.0,
+    12.2
+   ],
+   "faces": {
+    "west": {
+     "texture": "#street_oak_h",
+     "uv": [
+      11.2,
+      4,
+      12.2,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#street_oak_h",
+     "uv": [
+      11.2,
+      4,
+      12.2,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#street_oak_h",
+     "uv": [
+      2,
+      11.2,
+      14,
+      12.2
+     ]
+    },
+    "down": {
+     "texture": "#street_oak_h",
+     "uv": [
+      2,
+      11.2,
+      14,
+      12.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    0.0,
+    11.2
+   ],
+   "to": [
+    14.0,
+    12.0,
+    11.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#market_sign_0",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    0.0,
+    12.2
+   ],
+   "to": [
+    14.0,
+    12.0,
+    12.2
+   ],
+   "faces": {
+    "south": {
+     "texture": "#market_sign_0",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    -4.0,
+    11.4
+   ],
+   "to": [
+    3.6,
+    0.5,
+    12.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_iron",
+     "uv": [
+      3,
+      11.4,
+      3.6,
+      12.0
+     ]
+    },
+    "up": {
+     "texture": "#street_iron",
+     "uv": [
+      3,
+      11.4,
+      3.6,
+      12.0
+     ]
+    },
+    "north": {
+     "texture": "#street_iron",
+     "uv": [
+      3,
+      0.0,
+      3.6,
+      4.5
+     ]
+    },
+    "south": {
+     "texture": "#street_iron",
+     "uv": [
+      3,
+      0.0,
+      3.6,
+      4.5
+     ]
+    },
+    "west": {
+     "texture": "#street_iron",
+     "uv": [
+      11.4,
+      0.0,
+      12.0,
+      4.5
+     ]
+    },
+    "east": {
+     "texture": "#street_iron",
+     "uv": [
+      11.4,
+      0.0,
+      12.0,
+      4.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.4,
+    -4.0,
+    11.4
+   ],
+   "to": [
+    13.0,
+    0.5,
+    12.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_iron",
+     "uv": [
+      12.4,
+      11.4,
+      13.0,
+      12.0
+     ]
+    },
+    "up": {
+     "texture": "#street_iron",
+     "uv": [
+      12.4,
+      11.4,
+      13.0,
+      12.0
+     ]
+    },
+    "north": {
+     "texture": "#street_iron",
+     "uv": [
+      12.4,
+      0.0,
+      13.0,
+      4.5
+     ]
+    },
+    "south": {
+     "texture": "#street_iron",
+     "uv": [
+      12.4,
+      0.0,
+      13.0,
+      4.5
+     ]
+    },
+    "west": {
+     "texture": "#street_iron",
+     "uv": [
+      11.4,
+      0.0,
+      12.0,
+      4.5
+     ]
+    },
+    "east": {
+     "texture": "#street_iron",
+     "uv": [
+      11.4,
+      0.0,
+      12.0,
+      4.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.6,
+    12.0,
+    10.8
+   ],
+   "to": [
+    14.4,
+    12.8,
+    12.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_oak_h",
+     "uv": [
+      1.6,
+      10.8,
+      14.4,
+      12.6
+     ]
+    },
+    "up": {
+     "texture": "#street_oak_h",
+     "uv": [
+      1.6,
+      10.8,
+      14.4,
+      12.6
+     ]
+    },
+    "north": {
+     "texture": "#street_oak_h",
+     "uv": [
+      1.6,
+      3.2,
+      14.4,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#street_oak_h",
+     "uv": [
+      1.6,
+      3.2,
+      14.4,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#street_oak_h",
+     "uv": [
+      10.8,
+      3.2,
+      12.6,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#street_oak_h",
+     "uv": [
+      10.8,
+      3.2,
+      12.6,
+      4
+     ]
+    }
+   }
+  }
+ ]
+}

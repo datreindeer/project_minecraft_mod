@@ -122,6 +122,9 @@
     "mechanical:temple_roof_stairs",
     "mechanical:library_dressed_stairs",
     "mechanical:library_slate_stairs",
-    "mechanical:library_planks_stairs"
+    "mechanical:library_planks_stairs",
+    "mechanical:market_dressed_stairs",
+    "mechanical:market_shingle_stairs",
+    "mechanical:market_planks_stairs"
   ]
 }

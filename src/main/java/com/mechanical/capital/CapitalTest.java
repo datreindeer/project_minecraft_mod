@@ -726,6 +726,132 @@ public final class CapitalTest {
             for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
                 check(h, !CapitalSquare.plot(q[0], q[1]), "no house on the Great Square: " + house.x0() + " " + house.z0());
 
+        // the Market Hall: its pieces each inside their own box; every aisle, the walk, every keeper's place and the yard reached on foot from the street;
+        // every piece of furniture as set and held, every castle_market_* used; light 7 or more on every floor walked inside; its people at their posts
+        java.util.Map<BlockPos, BlockState> market = new java.util.HashMap<>();
+        java.util.List<String> mparts = new java.util.ArrayList<>(), mlost = new java.util.ArrayList<>();
+        CapitalSink marketSink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) mlost.add(mparts.getLast() + " " + x + " " + y + " " + z);
+                market.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalMarket.parts()) {
+            mparts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(marketSink, BlockPos.ZERO, 0), 64));
+        }
+        int mkg = 64 + CapitalMarket.LEVEL;
+        java.util.List<CapitalMarketShape.Spot> mspots = CapitalMarket.spots();
+        com.mechanical.Mechanical.LOGGER.info("The Market Hall: {} parts, {} blocks, {} pieces of furniture, {} people", mparts.size(), market.size(), mspots.size(), CapitalMarket.POSTS.size());
+        check(h, mparts.subList(0, mparts.size() - 1).equals(CapitalMarket.pieces().stream().map(CapitalMarketShape.Piece::name).toList()) && mparts.contains("market hall") && mparts.contains("market yard")
+                && mparts.getLast().equals("market people"), "the Market Hall's parts: " + mparts);
+        check(h, mlost.isEmpty(), "the Market Hall's parts should build inside their boxes: " + mlost.size() + ", first " + (mlost.isEmpty() ? "" : mlost.getFirst()));
+        java.util.List<String> moff = market.entrySet().stream().filter(e -> !CapitalMarket.plot(e.getKey().getX(), e.getKey().getZ()) && !e.getValue().is(net.minecraft.tags.BlockTags.LEAVES))
+                .map(e -> e.getKey().toShortString()).sorted().toList();
+        check(h, market.size() > 15_000 && moff.isEmpty(), "the Market Hall should be built on its own ground only: " + market.size() + ", off " + moff.size() + " " + moff.subList(0, Math.min(12, moff.size())));
+        java.util.function.Predicate<BlockPos> mopen = q -> {
+            BlockState at = market.get(q);
+            return at == null ? q.getY() > mkg : at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> mstand = q -> !mopen.test(q.below()) && mopen.test(q) && mopen.test(q.above());
+        java.util.Set<BlockPos> mtrod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> mwalk = new java.util.ArrayDeque<>();
+        BlockPos mstreet = new BlockPos(CapitalMarketGrounds.X0 + 2, mkg + 1, CapitalMarketShape.HZC);
+        mtrod.add(mstreet);
+        mwalk.add(mstreet);
+        while (!mwalk.isEmpty()) {
+            BlockPos q = mwalk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalMarket.plot(n.getX(), n.getZ()) && mstand.test(n) && mtrod.add(n)) mwalk.add(n);
+                }
+        }
+        java.util.List<BlockPos> mwant = new java.util.ArrayList<>();
+        for (int k = 0; k < 12; k++) { // both aisles and the walk in every bay (the tavern's tables fill the south aisle's middle in bays 9 and 10)
+            mwant.add(new BlockPos(CapitalMarketShape.bay(k) + 3, mkg + 1, (CapitalMarketShape.HZ0 + CapitalMarketShape.AZ0) / 2));
+            mwant.add(new BlockPos(CapitalMarketShape.bay(k) + (k == 9 || k == 10 ? 1 : 3), mkg + 1, (CapitalMarketShape.AZ1 + CapitalMarketShape.HZ1) / 2));
+            mwant.add(new BlockPos(CapitalMarketShape.bay(k) + 3, mkg + 1, CapitalMarketShape.HZC));
+        }
+        mwant.add(new BlockPos(CapitalMarketShape.HX1 + 8, mkg + 1, CapitalMarketShape.HZC)); // the yard, the promenade, the lane
+        mwant.add(new BlockPos(CapitalMarketShape.HX0 + 10, mkg + 1, CapitalMarketGrounds.Z0 + 3));
+        mwant.add(new BlockPos(CapitalMarketShape.HX0 + 10, mkg + 1, CapitalMarketGrounds.Z1 - 2));
+        for (BlockPos q : mwant) check(h, mtrod.contains(q), "the Market Hall at " + q.toShortString() + " should be reached on foot from the street: " + market.get(q) + " over " + market.get(q.below()));
+        java.util.List<String> mbad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> mused = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> mthere = q -> market.get(q) == null ? q.getY() <= mkg : !market.get(q).isAir();
+        for (CapitalMarketShape.Spot sp : mspots) {
+            BlockPos q = new BlockPos(sp.x(), mkg + sp.y(), sp.z());
+            BlockState want = CapitalFurniture.of(sp.what(), qface[sp.facing()], sp.part());
+            mused.add(want.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalMarketShape.STANDS -> mthere.test(q.below());
+                case CapitalMarketShape.LEANS -> mthere.test(q.relative(qface[sp.facing()].getOpposite()));
+                case CapitalMarketShape.HUNG -> mthere.test(q.above());
+                default -> true;
+            };
+            if (!CapitalMarket.plot(sp.x(), sp.z()) || market.get(q) != want || !held) mbad.add(sp.what() + " " + q.toShortString() + " " + market.get(q) + (held ? "" : " not held"));
+        }
+        check(h, mspots.size() > 700 && mbad.isEmpty(), "the Market Hall's furniture should stand as set, each piece held: " + mspots.size() + ", wrong " + mbad.size() + " " + mbad.subList(0, Math.min(8, mbad.size())));
+        java.util.List<String> munused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_market_") && !mused.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, munused.isEmpty() && mused.size() == CapitalMarketShape.F_SET.length, "every piece of the Market Hall's furniture should be set somewhere: " + mused.size() + " kinds, unused " + munused);
+        check(h, market.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the Market Hall's real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> mlight = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> mglow = new java.util.ArrayDeque<>();
+        int mlamps = 0;
+        for (java.util.Map.Entry<BlockPos, BlockState> e : market.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                mlight.put(e.getKey(), e.getValue().getLightEmission());
+                mglow.add(e.getKey());
+                mlamps++;
+            }
+        java.util.function.Predicate<BlockPos> mshut = q -> {
+            BlockState at = market.get(q);
+            return at == null ? q.getY() <= mkg : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!mglow.isEmpty()) {
+            BlockPos q = mglow.poll();
+            int v = mlight.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (mshut.test(n) || mlight.getOrDefault(n, 0) >= v) continue;
+                mlight.put(n, v);
+                mglow.add(n);
+            }
+        }
+        java.util.List<String> mdark = new java.util.ArrayList<>();
+        int mfloor = 0;
+        for (BlockPos q : mtrod) {
+            int x = q.getX(), z = q.getZ();
+            if (x <= CapitalMarketShape.HX0 || x >= CapitalMarketShape.HX1 || z <= CapitalMarketShape.HZ0 || z >= CapitalMarketShape.HZ1
+                    || market.get(q.below()) != null && market.get(q.below()).getBlock() instanceof CapitalFurniture.Piece) continue; // indoors, not the top of a bench
+            mfloor++;
+            if (mlight.getOrDefault(q, 0) < 7) mdark.add(q.toShortString() + " " + mlight.getOrDefault(q, 0));
+        }
+        check(h, mfloor > 1200 && mlamps > 120 && mdark.isEmpty(), "no dark floor in the Market Hall (light 7 or more): " + mfloor + " cells, " + mlamps + " lamps, dark " + mdark.size() + " " + mdark.subList(0, Math.min(8, mdark.size())));
+        java.util.Set<BlockPos> mposts = new java.util.HashSet<>();
+        java.util.List<String> mpbad = new java.util.ArrayList<>();
+        for (CapitalMarket.Post post : CapitalMarket.POSTS) {
+            BlockPos q = new BlockPos(post.x(), mkg + post.y(), post.z());
+            if (!mposts.add(q) || !mtrod.contains(q) || mlight.getOrDefault(q, 0) < 4) mpbad.add(post.who() + " " + q.toShortString() + " light " + mlight.getOrDefault(q, 0) + (mtrod.contains(q) ? "" : " not reached"));
+        }
+        check(h, mpbad.isEmpty() && CapitalMarket.POSTS.size() >= 24, "the Market Hall's people should each have a free, lit post: " + CapitalMarket.POSTS.size() + " " + mpbad);
+        java.util.List<String> mways = new java.util.ArrayList<>();
+        for (int x = CapitalMarketGrounds.X0; x <= CapitalMarketGrounds.X1; x++)
+            for (int z = CapitalMarketGrounds.Z0; z <= CapitalMarketGrounds.Z1; z++)
+                if (CapitalMarket.plot(x, z) && (CapitalPlan.PLAN.level(x, z) != CapitalMarket.LEVEL || CapitalWays.WAYS.at(x, z) != null)) mways.add(x + " " + z + " " + CapitalPlan.PLAN.level(x, z) + (CapitalWays.WAYS.at(x, z) != null ? "w" : ""));
+        check(h, mways.isEmpty(), "the Market Hall's ground should be level and cross no ramp or stair: " + mways.size() + " " + mways.subList(0, Math.min(12, mways.size())));
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalMarket.plot(q[0], q[1]) && !CapitalMarket.skirt(q[0], q[1]), "no house on the Market Hall's ground or against it: " + house.x0() + " " + house.z0());
+
         // ashlar: /setblock-style placement in the default state is corrected to the pattern place of its position
         BlockPos a = new BlockPos(3, 2, 3);
         h.setBlock(a, CapitalBlocks.ASHLAR.get().defaultBlockState());

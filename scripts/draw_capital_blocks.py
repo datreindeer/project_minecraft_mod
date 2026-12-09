@@ -2365,6 +2365,87 @@ def library_brass():
     return img
 
 
+# ---------------------------------------------------------------- the Market Hall: rose sandstone, grey oak, lime plaster, oak shingles
+
+MKT_ROSE = [(102, 70, 62), (126, 89, 78), (147, 107, 93), (165, 124, 108), (181, 141, 124), (195, 158, 140), (208, 175, 157), (220, 192, 175)]
+MKT_ROSE_MORTAR = (120, 92, 82)
+MKT_OAK = [(34, 27, 22), (47, 37, 29), (61, 48, 37), (76, 60, 46), (92, 73, 56), (108, 87, 67)]
+MKT_SHINGLE = [(44, 38, 33), (57, 49, 42), (71, 61, 52), (86, 74, 63), (101, 88, 75), (117, 103, 88), (134, 119, 102)]
+MKT_SHINGLE_WET = [(int(r * 0.84), int(g * 0.86), int(b * 0.88)) for r, g, b in MKT_SHINGLE]
+MKT_SHINGLE_SILVER = [(r + 12, g + 12, b + 13) for r, g, b in MKT_SHINGLE]
+
+
+def market_stone(fn):
+    """The Market Hall's stone: the Library's cut of stone drawn in a warm rose sandstone."""
+    def run():
+        global HONEY, HONEY_MORTAR
+        old = HONEY, HONEY_MORTAR
+        HONEY, HONEY_MORTAR = MKT_ROSE, MKT_ROSE_MORTAR
+        try:
+            return fn()
+        finally:
+            HONEY, HONEY_MORTAR = old
+    return run
+
+
+def market_oak(fn):
+    """The Market Hall's timber: the Library's beams and boards in a greyer, weathered oak."""
+    def run():
+        global LIB_OAK
+        old = LIB_OAK
+        LIB_OAK = MKT_OAK
+        try:
+            return fn()
+        finally:
+            LIB_OAK = old
+    return run
+
+
+def market_shingle(pal=MKT_SHINGLE, seed=470):
+    """16 x 16: split oak shingles, four courses, each of a few widths with a dark gap between, its butt in shadow and its head lit."""
+    rng = random.Random(seed)
+    img = blank(16, 16, pal[0])
+    for row in range(4):
+        y0, x = row * 4, rng.randint(0, 3)
+        start = x
+        while x < start + 16:
+            w = rng.choice((3, 4, 4, 5))
+            base = rng.choice((2.6, 3.0, 3.4, 3.8))
+            for dy in range(4):
+                for dx in range(w - 1):
+                    t = base + (0.8 if dy == 0 else -1.4 if dy == 3 else 0) + (0.5 if dx == 0 else 0) + (rng.random() - 0.5) * 0.7
+                    put(img, (x + dx) % 16, y0 + dy, tone(pal, t))
+            x += w
+    return img
+
+
+def market_plaster():
+    """16 x 16: lime plaster, warm white, softly uneven, a hair crack here and there."""
+    rng = random.Random(473)
+    img = blank(16, 16, (222, 210, 186))
+    noise = smooth_noise(rng, 16, 16, 4)
+    pal = [(184, 170, 146), (204, 191, 166), (218, 206, 182), (228, 217, 194), (236, 227, 206)]
+    for y in range(16):
+        for x in range(16):
+            put(img, x, y, tone(pal, 2.4 + (noise(x, y) - 0.5) * 1.6 + (rng.random() - 0.5) * 0.5))
+    for x, y in ((3, 4), (4, 5), (4, 6), (11, 10), (12, 11)):
+        put(img, x, y, pal[1])
+    return img
+
+
+def market_louvre():
+    """16 x 16: oak louvre boards, four slats sloping out, the dark of the roof space between them, a stile either side."""
+    rng = random.Random(474)
+    img = blank(16, 16, (20, 16, 13))
+    for y in range(16):
+        for x in range(16):
+            if x < 2 or x > 13:
+                put(img, x, y, tone(MKT_OAK, 2.4 + (1.0 if x in (0, 14) else -0.6) + (rng.random() - 0.5) * 0.5))
+            elif y % 4 < 3:
+                put(img, x, y, tone(MKT_OAK, (4.2 if y % 4 == 0 else 3.2 if y % 4 == 1 else 2.0) + (rng.random() - 0.5) * 0.6))
+    return img
+
+
 MCMETA = {"temple_water": {"animation": {"frametime": 8, "interpolate": True}}}
 
 
@@ -2413,6 +2494,10 @@ TEXTURES = {
     "library_beam": library_beam, "library_beam_end": lambda: library_beam(True), "library_planks": library_planks, "library_parquet": library_parquet, "library_panel": library_panel,
     **{f"square_paving_{k}": (lambda k: lambda: square_paving(k))(k) for k in range(3)},
     "square_ashlar": square_stone(library_ashlar), "square_dressed": square_stone(library_dressed), "square_column": square_stone(library_column),
+    "market_stone": market_stone(library_ashlar), "market_dressed": market_stone(library_dressed), "market_string": market_stone(lambda: library_dressed(1)),
+    "market_column": market_stone(library_column), "market_beam": market_oak(library_beam), "market_beam_end": market_oak(lambda: library_beam(True)),
+    "market_planks": market_oak(library_planks), "market_shingle": market_shingle, "market_shingle_b": lambda: market_shingle(MKT_SHINGLE_WET, 471),
+    "market_shingle_c": lambda: market_shingle(MKT_SHINGLE_SILVER, 472), "market_plaster": market_plaster, "market_louvre": market_louvre,
     "library_balustrade": library_balustrade, **{f"library_shelf_{k}_{v}": (lambda k, v: lambda: library_shelf(k, v))(k, v) for k in range(4) for v in range(3)}, "library_brass": library_brass,
 }
 

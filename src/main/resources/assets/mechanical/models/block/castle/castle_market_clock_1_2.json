@@ -1,0 +1,34 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "market_dial_11": "mechanical:block/castle/market_dial_11",
+  "particle": "mechanical:block/castle/market_dial_11"
+ },
+ "elements": [
+  {
+   "from": [
+    -9.6,
+    -9.6,
+    15.0
+   ],
+   "to": [
+    12.799999999999999,
+    12.799999999999999,
+    16.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#market_dial_11",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/capital/market_rake"
+    },
+    "facing=east": {
+      "model": "mechanical:block/capital/market_rake",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/capital/market_rake",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/capital/market_rake",
+      "y": 270
+    }
+  }
+}

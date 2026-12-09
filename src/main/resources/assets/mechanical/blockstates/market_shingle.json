@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/capital/market_shingle",
+        "weight": 5
+      },
+      {
+        "model": "mechanical:block/capital/market_shingle_b",
+        "weight": 2
+      },
+      {
+        "model": "mechanical:block/capital/market_shingle_c",
+        "weight": 2
+      }
+    ]
+  }
+}

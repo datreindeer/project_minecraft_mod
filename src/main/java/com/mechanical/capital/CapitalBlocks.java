@@ -390,6 +390,31 @@ public final class CapitalBlocks {
     public static final DeferredBlock<SlabBlock> SQUARE_DRESSED_SLAB = block("square_dressed_slab", SlabBlock::new, stone());
     public static final DeferredBlock<KindBlock> SQUARE_COLUMN = block("square_column", KindBlock::new, () -> stone().get().noOcclusion());
     public static final DeferredBlock<RoundArchBlock> SQUARE_ARCH = block("square_arch", RoundArchBlock::new, () -> stone().get().noOcclusion());
+    /** The Market Hall (docs/capital-plan.md, "Market Hall: bygget"): rose sandstone cut as the Library's, oak shingles, grey oak, lime plaster and louvres. */
+    public static final DeferredBlock<AshlarBlock> MARKET_STONE = block("market_stone", AshlarBlock::new, stone());
+    public static final DeferredBlock<Block> MARKET_DRESSED = block("market_dressed", Block::new, stone());
+    public static final DeferredBlock<SlabBlock> MARKET_DRESSED_SLAB = block("market_dressed_slab", SlabBlock::new, stone());
+    public static final DeferredBlock<StairBlock> MARKET_DRESSED_STAIRS = block("market_dressed_stairs",
+            p -> new StairBlock(MARKET_DRESSED.get().defaultBlockState(), p), stone());
+    public static final DeferredBlock<Block> MARKET_STRING = block("market_string", Block::new, stone());
+    public static final DeferredBlock<KindBlock> MARKET_COLUMN = block("market_column", KindBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<RoundArchBlock> MARKET_ARCH = block("market_arch", RoundArchBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<WeatheringBlock> MARKET_RAKE = block("market_rake", WeatheringBlock::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<Block> MARKET_FINIAL = block("market_finial", Block::new, () -> stone().get().noOcclusion());
+    public static final DeferredBlock<Block> MARKET_SHINGLE = block("market_shingle", Block::new, wood(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<SlabBlock> MARKET_SHINGLE_SLAB = block("market_shingle_slab", SlabBlock::new, wood(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<StairBlock> MARKET_SHINGLE_STAIRS = block("market_shingle_stairs",
+            p -> new StairBlock(MARKET_SHINGLE.get().defaultBlockState(), p), wood(MapColor.COLOR_GRAY));
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MARKET_BEAM = block("market_beam",
+            net.minecraft.world.level.block.RotatedPillarBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> MARKET_PLANKS = block("market_planks", Block::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<SlabBlock> MARKET_PLANKS_SLAB = block("market_planks_slab", SlabBlock::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<StairBlock> MARKET_PLANKS_STAIRS = block("market_planks_stairs",
+            p -> new StairBlock(MARKET_PLANKS.get().defaultBlockState(), p), wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<Block> MARKET_PLASTER = block("market_plaster", Block::new,
+            () -> Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F, 4.0F).requiresCorrectToolForDrops().sound(SoundType.STONE));
+    public static final DeferredBlock<Block> MARKET_LOUVRE = block("market_louvre", Block::new, wood(MapColor.COLOR_BROWN));
+    public static final DeferredBlock<WeatheringBlock> MARKET_BRACKET = block("market_bracket", WeatheringBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
     public static final DeferredBlock<KindBlock> LIBRARY_PAVING = block("library_paving", KindBlock::new, learned());
     public static final DeferredBlock<Block> LIBRARY_PARQUET = block("library_parquet", Block::new, wood(MapColor.WOOD));
     public static final DeferredBlock<PathBlock> LIBRARY_GRAVEL = block("library_gravel", p -> new PathBlock(p, false),

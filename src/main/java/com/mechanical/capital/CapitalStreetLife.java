@@ -64,7 +64,8 @@ final class CapitalStreetLife {
     private static boolean cathedral(int x, int z) {
         return CapitalCathedral.plot(x + 1, z) || CapitalCathedral.plot(x - 1, z) || CapitalCathedral.plot(x, z + 1) || CapitalCathedral.plot(x, z - 1)
                 || CapitalTemple.plot(x + 1, z) || CapitalTemple.plot(x - 1, z) || CapitalTemple.plot(x, z + 1) || CapitalTemple.plot(x, z - 1)
-                || CapitalLibrary.plot(x + 1, z) || CapitalLibrary.plot(x - 1, z) || CapitalLibrary.plot(x, z + 1) || CapitalLibrary.plot(x, z - 1); // nor against the Temple's wall
+                || CapitalLibrary.plot(x + 1, z) || CapitalLibrary.plot(x - 1, z) || CapitalLibrary.plot(x, z + 1) || CapitalLibrary.plot(x, z - 1)
+                || CapitalMarket.plot(x + 1, z) || CapitalMarket.plot(x - 1, z) || CapitalMarket.plot(x, z + 1) || CapitalMarket.plot(x, z - 1); // nor against the Temple's wall
     }
 
     private CapitalStreetLife() {

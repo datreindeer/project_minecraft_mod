@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mechanical:block/capital/market_shingle",
+    "side": "mechanical:block/capital/market_shingle",
+    "top": "mechanical:block/capital/market_shingle"
+  }
+}

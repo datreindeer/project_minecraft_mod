@@ -1,0 +1,148 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "market_stone": "mechanical:block/castle/market_stone",
+  "street_oak_v": "mechanical:block/castle/street_oak_v",
+  "particle": "mechanical:block/castle/market_stone"
+ },
+ "elements": [
+  {
+   "from": [
+    4.8,
+    0.0,
+    4.8
+   ],
+   "to": [
+    11.2,
+    2.0,
+    11.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#market_stone",
+     "uv": [
+      4.8,
+      4.8,
+      11.2,
+      11.2
+     ]
+    },
+    "up": {
+     "texture": "#market_stone",
+     "uv": [
+      4.8,
+      4.8,
+      11.2,
+      11.2
+     ]
+    },
+    "north": {
+     "texture": "#market_stone",
+     "uv": [
+      4.8,
+      14,
+      11.2,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#market_stone",
+     "uv": [
+      4.8,
+      14,
+      11.2,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#market_stone",
+     "uv": [
+      4.8,
+      14,
+      11.2,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#market_stone",
+     "uv": [
+      4.8,
+      14,
+      11.2,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.6,
+    2.0,
+    6.6
+   ],
+   "to": [
+    9.4,
+    16.0,
+    9.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_oak_v",
+     "uv": [
+      6.6,
+      6.6,
+      9.4,
+      9.4
+     ]
+    },
+    "up": {
+     "texture": "#street_oak_v",
+     "uv": [
+      6.6,
+      6.6,
+      9.4,
+      9.4
+     ]
+    },
+    "north": {
+     "texture": "#street_oak_v",
+     "uv": [
+      6.6,
+      0,
+      9.4,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#street_oak_v",
+     "uv": [
+      6.6,
+      0,
+      9.4,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#street_oak_v",
+     "uv": [
+      6.6,
+      0,
+      9.4,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#street_oak_v",
+     "uv": [
+      6.6,
+      0,
+      9.4,
+      14
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,830 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "linen": "mechanical:block/castle/linen",
+  "market_meat": "mechanical:block/castle/market_meat",
+  "street_iron": "mechanical:block/castle/street_iron",
+  "street_oak_h": "mechanical:block/castle/street_oak_h",
+  "particle": "mechanical:block/castle/linen"
+ },
+ "elements": [
+  {
+   "from": [
+    0.5,
+    12.0,
+    7.2
+   ],
+   "to": [
+    15.5,
+    13.399999999999999,
+    8.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_oak_h",
+     "uv": [
+      0.5,
+      7.2,
+      15.5,
+      8.8
+     ]
+    },
+    "up": {
+     "texture": "#street_oak_h",
+     "uv": [
+      0.5,
+      7.2,
+      15.5,
+      8.8
+     ]
+    },
+    "north": {
+     "texture": "#street_oak_h",
+     "uv": [
+      0.5,
+      2.6,
+      15.5,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#street_oak_h",
+     "uv": [
+      0.5,
+      2.6,
+      15.5,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#street_oak_h",
+     "uv": [
+      7.2,
+      2.6,
+      8.8,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#street_oak_h",
+     "uv": [
+      7.2,
+      2.6,
+      8.8,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.3,
+    10.0,
+    7.8
+   ],
+   "to": [
+    3.7,
+    12.0,
+    8.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_iron",
+     "uv": [
+      3.3,
+      7.8,
+      3.7,
+      8.2
+     ]
+    },
+    "up": {
+     "texture": "#street_iron",
+     "uv": [
+      3.3,
+      7.8,
+      3.7,
+      8.2
+     ]
+    },
+    "north": {
+     "texture": "#street_iron",
+     "uv": [
+      3.3,
+      4,
+      3.7,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#street_iron",
+     "uv": [
+      3.3,
+      4,
+      3.7,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      4,
+      8.2,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      4,
+      8.2,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.7,
+    1.0,
+    6.4
+   ],
+   "to": [
+    5.3,
+    10.0,
+    9.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#market_meat",
+     "uv": [
+      1.7,
+      6.4,
+      5.3,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "#market_meat",
+     "uv": [
+      1.7,
+      6.4,
+      5.3,
+      9.6
+     ]
+    },
+    "north": {
+     "texture": "#market_meat",
+     "uv": [
+      1.7,
+      6,
+      5.3,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#market_meat",
+     "uv": [
+      1.7,
+      6,
+      5.3,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#market_meat",
+     "uv": [
+      6.4,
+      6,
+      9.6,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#market_meat",
+     "uv": [
+      6.4,
+      6,
+      9.6,
+      15
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    10.0,
+    7.5
+   ],
+   "to": [
+    4.0,
+    11.0,
+    8.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#linen",
+     "uv": [
+      3.0,
+      7.5,
+      4.0,
+      8.5
+     ]
+    },
+    "up": {
+     "texture": "#linen",
+     "uv": [
+      3.0,
+      7.5,
+      4.0,
+      8.5
+     ]
+    },
+    "north": {
+     "texture": "#linen",
+     "uv": [
+      3.0,
+      5,
+      4.0,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#linen",
+     "uv": [
+      3.0,
+      5,
+      4.0,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      5,
+      8.5,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      5,
+      8.5,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.8,
+    10.0,
+    7.8
+   ],
+   "to": [
+    8.2,
+    12.0,
+    8.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      7.8,
+      8.2,
+      8.2
+     ]
+    },
+    "up": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      7.8,
+      8.2,
+      8.2
+     ]
+    },
+    "north": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      4,
+      8.2,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      4,
+      8.2,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      4,
+      8.2,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      4,
+      8.2,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.2,
+    -1.0,
+    6.4
+   ],
+   "to": [
+    9.8,
+    10.0,
+    9.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#market_meat",
+     "uv": [
+      6.2,
+      6.4,
+      9.8,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "#market_meat",
+     "uv": [
+      6.2,
+      6.4,
+      9.8,
+      9.6
+     ]
+    },
+    "north": {
+     "texture": "#market_meat",
+     "uv": [
+      6.2,
+      0,
+      9.8,
+      11
+     ]
+    },
+    "south": {
+     "texture": "#market_meat",
+     "uv": [
+      6.2,
+      0,
+      9.8,
+      11
+     ]
+    },
+    "west": {
+     "texture": "#market_meat",
+     "uv": [
+      6.4,
+      0,
+      9.6,
+      11
+     ]
+    },
+    "east": {
+     "texture": "#market_meat",
+     "uv": [
+      6.4,
+      0,
+      9.6,
+      11
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.5,
+    10.0,
+    7.5
+   ],
+   "to": [
+    8.5,
+    11.0,
+    8.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ]
+    },
+    "up": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      7.5,
+      8.5,
+      8.5
+     ]
+    },
+    "north": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      5,
+      8.5,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      5,
+      8.5,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      5,
+      8.5,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      5,
+      8.5,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.3,
+    10.0,
+    7.8
+   ],
+   "to": [
+    12.7,
+    12.0,
+    8.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#street_iron",
+     "uv": [
+      12.3,
+      7.8,
+      12.7,
+      8.2
+     ]
+    },
+    "up": {
+     "texture": "#street_iron",
+     "uv": [
+      12.3,
+      7.8,
+      12.7,
+      8.2
+     ]
+    },
+    "north": {
+     "texture": "#street_iron",
+     "uv": [
+      12.3,
+      4,
+      12.7,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#street_iron",
+     "uv": [
+      12.3,
+      4,
+      12.7,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      4,
+      8.2,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#street_iron",
+     "uv": [
+      7.8,
+      4,
+      8.2,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.7,
+    2.0,
+    6.4
+   ],
+   "to": [
+    14.3,
+    10.0,
+    9.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#market_meat",
+     "uv": [
+      10.7,
+      6.4,
+      14.3,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "#market_meat",
+     "uv": [
+      10.7,
+      6.4,
+      14.3,
+      9.6
+     ]
+    },
+    "north": {
+     "texture": "#market_meat",
+     "uv": [
+      10.7,
+      6,
+      14.3,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#market_meat",
+     "uv": [
+      10.7,
+      6,
+      14.3,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#market_meat",
+     "uv": [
+      6.4,
+      6,
+      9.6,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#market_meat",
+     "uv": [
+      6.4,
+      6,
+      9.6,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    12.0,
+    10.0,
+    7.5
+   ],
+   "to": [
+    13.0,
+    11.0,
+    8.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#linen",
+     "uv": [
+      12.0,
+      7.5,
+      13.0,
+      8.5
+     ]
+    },
+    "up": {
+     "texture": "#linen",
+     "uv": [
+      12.0,
+      7.5,
+      13.0,
+      8.5
+     ]
+    },
+    "north": {
+     "texture": "#linen",
+     "uv": [
+      12.0,
+      5,
+      13.0,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#linen",
+     "uv": [
+      12.0,
+      5,
+      13.0,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      5,
+      8.5,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#linen",
+     "uv": [
+      7.5,
+      5,
+      8.5,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.4,
+    2.0,
+    7.6
+   ],
+   "to": [
+    6.4,
+    12.0,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#market_meat",
+     "uv": [
+      5.4,
+      7.6,
+      6.4,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#market_meat",
+     "uv": [
+      5.4,
+      7.6,
+      6.4,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#market_meat",
+     "uv": [
+      5.4,
+      4,
+      6.4,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#market_meat",
+     "uv": [
+      5.4,
+      4,
+      6.4,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#market_meat",
+     "uv": [
+      7.6,
+      4,
+      8.4,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#market_meat",
+     "uv": [
+      7.6,
+      4,
+      8.4,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.8,
+    4.0,
+    7.6
+   ],
+   "to": [
+    10.8,
+    12.0,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#market_meat",
+     "uv": [
+      9.8,
+      7.6,
+      10.8,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#market_meat",
+     "uv": [
+      9.8,
+      7.6,
+      10.8,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#market_meat",
+     "uv": [
+      9.8,
+      4,
+      10.8,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#market_meat",
+     "uv": [
+      9.8,
+      4,
+      10.8,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#market_meat",
+     "uv": [
+      7.6,
+      4,
+      8.4,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#market_meat",
+     "uv": [
+      7.6,
+      4,
+      8.4,
+      12
+     ]
+    }
+   }
+  }
+ ]
+}

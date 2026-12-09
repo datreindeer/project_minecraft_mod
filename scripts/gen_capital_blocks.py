@@ -127,11 +127,18 @@ NAMES = {
     "library_bracket": "Library Bracket", "library_balustrade": "Library Balustrade", "library_shelf": "Library Bookcase", "library_armillary": "Library Armillary Sphere",
     "square_paving": "Great Square Paving", "square_ashlar": "Great Square Ashlar", "square_dressed": "Great Square Dressed Stone", "square_dressed_slab": "Great Square Dressed Stone Slab",
     "square_column": "Great Square Column", "square_arch": "Great Square Arch Stone",
+    "market_stone": "Market Hall Sandstone", "market_dressed": "Market Hall Dressed Stone", "market_dressed_slab": "Market Hall Dressed Stone Slab",
+    "market_dressed_stairs": "Market Hall Dressed Stone Stairs", "market_string": "Market Hall String Course", "market_column": "Market Hall Column",
+    "market_arch": "Market Hall Arch Stone", "market_rake": "Market Hall Gable Coping", "market_finial": "Market Hall Finial", "market_shingle": "Oak Shingles",
+    "market_shingle_slab": "Oak Shingle Slab", "market_shingle_stairs": "Oak Shingle Stairs", "market_beam": "Market Hall Beam", "market_planks": "Market Hall Boards",
+    "market_planks_slab": "Market Hall Board Slab", "market_planks_stairs": "Market Hall Board Stairs", "market_plaster": "Lime Plaster", "market_louvre": "Oak Louvre",
+    "market_bracket": "Market Hall Bracket",
     "capital_paving_fan_slab": "Fan Sett Slab", "capital_paving_fan_worn_slab": "Worn Fan Sett Slab", "capital_paving_fan_mossy_slab": "Mossy Fan Sett Slab",
     "capital_paving_cobble_slab": "Capital Cobble Slab", "capital_paving_cobble_worn_slab": "Worn Capital Cobble Slab", "capital_paving_cobble_mossy_slab": "Mossy Capital Cobble Slab",
 }
 TEMPLE_WOOD = ("temple_bark", "temple_bark_mossy", "temple_timber", "temple_planks", "temple_planks_slab", "temple_post", "temple_bracket", "temple_lattice")
 LIBRARY_WOOD = ("library_parquet", "library_beam", "library_planks", "library_planks_slab", "library_planks_stairs", "library_panel", "library_bracket", "library_balustrade", "library_shelf")
+MARKET_WOOD = ("market_shingle", "market_shingle_slab", "market_shingle_stairs", "market_beam", "market_planks", "market_planks_slab", "market_planks_stairs", "market_louvre", "market_bracket")
 PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
 
 
@@ -810,6 +817,53 @@ def square_stone():
     item("square_arch", "capital/square_arch_2")
 
 
+def market():
+    """The Market Hall: rose sandstone (connected like the ashlar), its cut stone, column, arch stones, gable coping and
+    finial; grey oak beams, a knee brace; lime plaster; oak louvres. Its slabs, stairs and shingles are in shapes()."""
+    ashlar("market_stone", "market_dressed")
+    plain("market_string", "market_string", "market_dressed")
+    plain("market_plaster", "market_plaster", "market_plaster")
+    plain("market_louvre", "market_louvre", "market_planks")
+    write(A / "models/block/capital/market_beam.json", {"parent": "minecraft:block/cube_column", "textures": {"end": T + "market_beam_end", "side": T + "market_beam"}})
+    write(A / "blockstates/market_beam.json", {"variants": {
+        "axis=y": {"model": S + "block/capital/market_beam"}, "axis=x": {"model": S + "block/capital/market_beam", "x": 90, "y": 90},
+        "axis=z": {"model": S + "block/capital/market_beam", "x": 90}}})
+    item("market_beam", "capital/market_beam")
+    st = "stone"
+    drum = lambda y0, y1: [element((3, y0, 5), (13, y1, 11), st), element((5, y0, 3), (11, y1, 13), st), element((4, y0, 4), (12, y1, 12), st)]
+    kind_models("market_column", {st: "market_column", "cut": "market_dressed"}, (
+        [element((0, 0, 0), (16, 3, 16), "cut"), element((1, 3, 1), (15, 5, 15), "cut"), element((2, 5, 2), (14, 6, 14), "cut")] + drum(6, 16),
+        drum(0, 16),
+        drum(0, 9) + [element((2, 9, 2), (14, 10, 14), "cut"), element((1, 10, 1), (15, 13, 15), "cut"), element((0, 13, 0), (16, 16, 16), "cut")]))
+    variants = {}
+    for k in range(6):
+        els = []
+        for i in range(16):
+            foot = round(round_curve(k, (2 * i + 1) / 32) * 64) / 4
+            if foot < 16:
+                els.append(element((0, foot, i), (16, 16, i + 1), st))
+        write(A / f"models/block/capital/market_arch_{k}.json", {"parent": "minecraft:block/block", "textures": {st: T + "market_dressed", "particle": T + "market_dressed"}, "elements": els})
+        for way, y in TURN_Y.items():
+            variants[f"facing={way},kind={k}"] = {"model": S + f"block/capital/market_arch_{k}", "y": y} if y else {"model": S + f"block/capital/market_arch_{k}"}
+    write(A / "blockstates/market_arch.json", {"variants": variants})
+    item("market_arch", "capital/market_arch_2")
+    solid("market_rake", {st: "market_dressed"}, [element((0, 0, 2 * i), (16, 2 * i + 2, 2 * i + 2), st) for i in range(8)])
+    w, els = "wood", []
+    for i in range(6):
+        a = math.radians(8.13 + i * 14.75)
+        z, y, r = 14.142 * math.cos(a), 14.142 * math.sin(a), 2 if i in (0, 5) else 2.5
+        els.append(element((6, max(0, round((y - r) * 2) / 2), max(0, round((z - r) * 2) / 2)), (10, min(16, round((y + r) * 2) / 2), min(16, round((z + r) * 2) / 2)), w))
+    els.append(element((5, 14, 0), (11, 16, 6), w))
+    solid("market_bracket", {w: "market_beam"}, els)
+    for block in ("market_rake", "market_bracket"):
+        write(A / f"blockstates/{block}.json", {"variants": turned(block, f"capital/{block}")})
+        item(block, f"capital/{block}")
+    solid("market_finial", {st: "market_dressed"}, [element((3, 0, 3), (13, 2, 13), st), element((5, 2, 5), (11, 4, 11), st), element((6, 4, 6), (10, 12, 10), st),
+                                                     element((4.5, 6, 4.5), (11.5, 7, 11.5), st), element((5, 12, 5), (11, 13, 11), st), element((7, 13, 7), (9, 16, 9), st)])
+    write(A / "blockstates/market_finial.json", {"variants": {"": {"model": S + "block/capital/market_finial"}}})
+    item("market_finial", "capital/market_finial")
+
+
 def library():
     ashlar("library_ashlar", "library_dressed")
     ashlar("library_brick", "library_brick")
@@ -984,7 +1038,8 @@ def shapes():
                                 ("cathedral_dressed", "cathedral_dressed", "cathedral_dressed"), ("cathedral_dark", "cathedral_dark", "cathedral_dark"),
                                 ("cathedral_slate", "cathedral_slate", "cathedral_slate"), ("temple_dressed", "temple_dressed", "temple_dressed"),
                                 ("temple_roof", "temple_roof", "temple_roof"), ("library_dressed", "library_dressed", "library_dressed"),
-                                ("library_slate", "library_slate", "library_slate"), ("library_planks", "library_planks", "library_planks")):
+                                ("library_slate", "library_slate", "library_slate"), ("library_planks", "library_planks", "library_planks"),
+                                ("market_dressed", "market_dressed", "market_dressed"), ("market_shingle", "market_shingle", "market_shingle"), ("market_planks", "market_planks", "market_planks")):
             full = base
             if base == "martial_dressed":  # connected by position (ashlar below); its shapes wear the jointless stone
                 full = base + "_000"
@@ -998,6 +1053,7 @@ def shapes():
         plain("martial_banded", "martial_banded", "martial_dressed_block")
         varied(("martial_tile", "martial_tile_slab", "martial_tile_stairs"), "martial_tile", ("b", "c"))
         varied(("cathedral_slate", "cathedral_slate_slab", "cathedral_slate_stairs"), "cathedral_slate", ("b", "c"))
+        varied(("market_shingle", "market_shingle_slab", "market_shingle_stairs"), "market_shingle", ("b", "c"))
         varied(("temple_roof", "temple_roof_slab", "temple_roof_stairs"), "temple_roof", ("b", "c"))
         varied(("library_slate", "library_slate_slab", "library_slate_stairs"), "library_slate", ("b", "c"))
         plain("library_copper", "library_copper", "library_copper")
@@ -1059,13 +1115,13 @@ def data():
         if new:
             old["values"] += new
             write(file, old)
-    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth", "temple_gravel", "temple_earth", "temple_litter", "temple_moss", "temple_raked", "library_gravel") + TEMPLE_WOOD + LIBRARY_WOOD and not b.startswith("moon")])
+    tag("minecraft/tags/block/mineable/pickaxe.json", [S + b for b in NAMES if b not in ("capital_pennant", "capital_banner", "capital_gate_winch", "martial_panel", "cathedral_gravel", "cathedral_earth", "temple_gravel", "temple_earth", "temple_litter", "temple_moss", "temple_raked", "library_gravel") + TEMPLE_WOOD + LIBRARY_WOOD + MARKET_WOOD and not b.startswith("moon")])
     tag("minecraft/tags/block/mineable/shovel.json", [S + "cathedral_gravel", S + "cathedral_earth", S + "temple_gravel", S + "temple_earth", S + "temple_litter", S + "temple_moss", S + "temple_raked", S + "library_gravel"])
     tag("minecraft/tags/block/dirt.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])  # plants stand on it
     tag("minecraft/tags/block/supports_vegetation.json", [S + "cathedral_earth", S + "temple_earth", S + "temple_litter", S + "temple_moss"])
     tag("minecraft/tags/block/leaves.json", [S + "moonleaf", S + "moonleaf_bloom"])
     tag("minecraft/tags/block/mineable/hoe.json", [S + "moonleaf", S + "moonleaf_bloom"])
-    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood", S + "martial_panel"] + [S + b for b in TEMPLE_WOOD + LIBRARY_WOOD])
+    tag("minecraft/tags/block/mineable/axe.json", [S + "capital_gate_winch", S + "moonwood", S + "martial_panel"] + [S + b for b in TEMPLE_WOOD + LIBRARY_WOOD + MARKET_WOOD])
     tag("minecraft/tags/block/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/item/walls.json", [S + b for b in NAMES if b.endswith("_wall")])
     tag("minecraft/tags/block/stairs.json", [S + b for b in NAMES if b.endswith("_stairs")])
@@ -1089,6 +1145,7 @@ if __name__ == "__main__":
     library()
     kinds("square_paving", None)   # the Great Square's inlay: kind 0 pale limestone, 1 dark setts, 2 red sandstone
     square_stone()
+    market()
     pennant()
     banner()
     brazier()

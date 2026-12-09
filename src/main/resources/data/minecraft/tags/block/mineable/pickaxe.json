@@ -849,6 +849,16 @@
     "mechanical:square_dressed",
     "mechanical:square_dressed_slab",
     "mechanical:square_column",
-    "mechanical:square_arch"
+    "mechanical:square_arch",
+    "mechanical:market_stone",
+    "mechanical:market_dressed",
+    "mechanical:market_dressed_slab",
+    "mechanical:market_dressed_stairs",
+    "mechanical:market_string",
+    "mechanical:market_column",
+    "mechanical:market_arch",
+    "mechanical:market_rake",
+    "mechanical:market_finial",
+    "mechanical:market_plaster"
   ]
 }
