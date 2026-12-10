@@ -1729,6 +1729,8 @@
     "mechanical:castle_village_dog_basket",
     "mechanical:charred_beam",
     "mechanical:charred_planks",
-    "mechanical:charred_slab"
+    "mechanical:charred_slab",
+    "mechanical:charred_stairs",
+    "mechanical:charred_post"
   ]
 }

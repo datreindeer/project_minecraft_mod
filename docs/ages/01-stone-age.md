@@ -4369,3 +4369,16 @@ med årstiden.
   från övervåningen, en skorsten över en kall härd (släckt Campfire i aska), aska i golvet och drivad mot väggarna, en
   rasad sidovägg med sten och lösa stenar utanför, sot ovanför dörr och fönster, och naturen på väg tillbaka: ett ungt
   träd i rummet, gräs, Fireweed, ormbunkar, vines och mossa. En Ashford Chest står i ett bakre hörn.
+
+## Ashford, den nedbrunna staden (v0.419.0, docs/warded-wood-ruins-plan.md §3)
+
+Byggs när en ny värld skapas, på Ashfords plats innanför muren (600–1 000 block från spawn). Väg 3 går in genom en lucka i
+den låga stadsmuren, blir huvudgata till torget med den uttorkade brunnen och går ut genom en annan lucka. 25–38 ruiner:
+kapellet med klockgaveln (stadens landmärke), en smedja, en lagerbod, stadshus med förkolnat korsvirke, stugor och hus
+nedbrunna till grunden. Ungefär en tredjedel har en **Ashford Chest**. Advancement **Ashes of Ashford** (gå in i staden).
+`/structure ashford [x z]` (op) bygger staden i äldre världar.
+
+| Block | Vad | Bryts med / ger |
+|---|---|---|
+| **Charred Post** | Tunn förkolnad stolpe (som ett staket), i korsvirket och brunnsvinden | Yxa, blocket självt |
+| **Charred Stairs** | Trappa av Charred Planks, kapellets bänkar | Yxa, blocket självt |

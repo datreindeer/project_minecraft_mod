@@ -27,23 +27,20 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
- * Dev only: with {@code ashfordshots.flag} in the game directory (line 1: output folder, line 2: seed, line 3: optional
- * house seed, line 4: optional "w d" size), the client makes a fresh world, builds one burnt Ashford house
- * ({@link AshfordHouse}, front to the north) 45 blocks east of the spawn, screenshots it from outside, from above, from
- * inside and with its chest open to ashford_&lt;name&gt;.png (notes in ashford_result.txt), and quits.
+ * Dev only: with {@code ashfordshots.flag} in the game directory (line 1: output folder, line 2: seed), the client makes a
+ * fresh world, builds the whole town of Ashford at the seed's site ({@link AshfordTown}; 200 east of the spawn if the seed
+ * has none), screenshots it from the air, down a main street, across the square to the chapel, inside the chapel and
+ * inside a townhouse to town_&lt;name&gt;.png (notes in town_result.txt), and quits.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class AshfordShots {
-    /** Camera at c + (dx, up, dz) over the floor, looking at c + (tx, tup, tz). */
-    private record View(String name, double dx, double up, double dz, double tx, double tup, double tz) {}
+    /** Camera (feet) at x, y, z looking at tx, ty, tz. */
+    private record View(String name, double x, double y, double z, double tx, double ty, double tz) {}
 
     private static int stage = -1, ticks, view;
-    private static long seed, houseSeed = 7;
-    private static int width = 9, depth = 7;
+    private static long seed;
     private static File out;
-    private static BlockPos c;
-    private static AshfordHouse.Built built;
-    private static final List<View> views = new ArrayList<>();
+    private static final List<View> views = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static final List<String> result = new ArrayList<>();
     private static final String WORLD = "AshfordShots";
 
@@ -61,12 +58,6 @@ public final class AshfordShots {
                 out = new File(lines.get(0).trim());
                 out.mkdirs();
                 seed = Long.parseLong(lines.get(1).trim());
-                if (lines.size() > 2 && !lines.get(2).isBlank()) houseSeed = Long.parseLong(lines.get(2).trim());
-                if (lines.size() > 3 && !lines.get(3).isBlank()) {
-                    String[] wd = lines.get(3).trim().split("\\s+");
-                    width = Integer.parseInt(wd[0]);
-                    depth = Integer.parseInt(wd[1]);
-                }
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
                 if (dir.exists()) try (var walk = Files.walk(dir.toPath())) {
                     walk.sorted(Comparator.reverseOrder()).map(java.nio.file.Path::toFile).forEach(File::delete);
@@ -77,7 +68,7 @@ public final class AshfordShots {
             if (stage == 0) {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
-                    mc.options.renderDistance().set(10);
+                    mc.options.renderDistance().set(12);
                     mc.options.simulationDistance().set(5);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
@@ -111,48 +102,57 @@ public final class AshfordShots {
                     ServerPlayer p = player();
                     p.setData(com.mechanical.people.SpawnIntro.STATE, 2);
                     cmd("gamemode spectator @a");
-                    cmd("time set 5500");
+                    cmd("time set 6000");
                     cmd("gamerule advance_time false");
                     cmd("gamerule advance_weather false");
                     cmd("gamerule spawn_mobs false");
                     cmd("weather clear");
                     var level = server.overworld();
-                    BlockPos spawn = level.getRespawnData().pos();
-                    int x = spawn.getX() + 45, z = spawn.getZ();
-                    level.getChunk(x >> 4, z >> 4);
-                    // the city will stand in its own clearing: no forest round the house to hide it from the cameras
-                    for (int dx = -26; dx <= 26; dx++)
-                        for (int dz = -26; dz <= 26; dz++) {
-                            level.getChunk((x + dx) >> 4, (z + dz) >> 4);
-                            for (int y = 140; y > 40; y--) {
-                                BlockPos q = new BlockPos(x + dx, y, z + dz);
-                                var st = level.getBlockState(q);
-                                if (st.is(net.minecraft.tags.BlockTags.LOGS) || st.is(net.minecraft.tags.BlockTags.LEAVES))
-                                    level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
-                            }
-                        }
-                    BlockPos g = Waystones.ground(level, x, z);
                     long t = System.currentTimeMillis();
-                    built = AshfordHouse.build(level, g, width, depth, Direction.NORTH, houseSeed);
-                    c = built.origin();
-                    result.add("house " + width + "x" + depth + " seed " + houseSeed + " at " + c.toShortString() + ", chest " + built.chest().toShortString()
-                            + " (" + (System.currentTimeMillis() - t) + " ms)");
+                    RoadNetwork roads = Trails.network(level, level.getChunkSource().getGenerator());
+                    AshfordTown.Layout plan = roads == null ? null : AshfordTown.plan(roads).orElse(null);
+                    if (plan == null) {
+                        BlockPos spawn = level.getRespawnData().pos();
+                        plan = AshfordTown.plan(seed, spawn.getX() + 200, spawn.getZ(), List.of());
+                        result.add("no site for this seed: built 200 east of the spawn");
+                    }
+                    AshfordTown.Built b = AshfordTown.build(level, plan);
+                    BlockPos c = b.centre();
+                    result.add("town at " + c.toShortString() + ": " + b.buildings() + " buildings, " + b.chests() + " chests, gates "
+                            + plan.gates().stream().map(g -> g[0] + "," + g[1]).toList() + " (" + (System.currentTimeMillis() - t) + " ms)");
+                    for (AshfordTown.Plot pl : plan.plots()) result.add("  " + pl.kind() + " " + pl.w() + "x" + pl.d() + " at " + pl.x() + "," + pl.z() + " facing " + pl.front() + " chests " + pl.chests());
+                    double cx = c.getX() + 0.5, cy = c.getY(), cz = c.getZ() + 0.5;
+                    views.add(new View("aerial", cx - 72, cy + 92, cz + 84, cx, cy, cz));
+                    views.add(new View("aerial2", cx + 80, cy + 70, cz - 70, cx, cy, cz));
+                    int[] g = plan.gates().getFirst();
+                    int gy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, g[0], g[1]);
+                    double gx = g[0] + 0.5 + (cx - g[0]) * 0.08, gz = g[1] + 0.5 + (cz - g[1]) * 0.08;
+                    views.add(new View("street", gx, gy + 1.5, gz, cx, cy + 3, cz));
+                    double mx = g[0] + (cx - g[0]) * 0.55, mz = g[1] + (cz - g[1]) * 0.55;
+                    views.add(new View("street2", mx, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) mx, (int) mz) + 2.5, mz, cx, cy + 2, cz));
+                    AshfordTown.Plot chapel = plan.plots().stream().filter(pl -> pl.kind() == AshfordTown.Kind.CHAPEL).findFirst().orElseThrow();
+                    Direction f = chapel.front(); // faces the square
+                    views.add(new View("square", cx + f.getStepX() * (AshfordTown.SQUARE_R + 1), cy + 3, cz + f.getStepZ() * (AshfordTown.SQUARE_R + 1),
+                            chapel.x() + 0.5, cy + 8, chapel.z() + 0.5));
+                    int cf = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, chapel.x(), chapel.z());
+                    double dx = chapel.x() + 0.5 + f.getStepX() * (chapel.d() / 2 - 2), dz = chapel.z() + 0.5 + f.getStepZ() * (chapel.d() / 2 - 2);
+                    views.add(new View("chapel_inside", dx, cy + 2.5, dz, chapel.x() + 0.5 - f.getStepX() * 11, cy + 1, chapel.z() + 0.5 - f.getStepZ() * 11));
+                    AshfordTown.Plot house = plan.plots().stream().filter(pl -> pl.kind() == AshfordTown.Kind.TOWNHOUSE).findFirst()
+                            .orElse(plan.plots().get(plan.plots().size() / 2));
+                    Direction hf = house.front();
+                    int hy = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, house.x(), house.z());
+                    views.add(new View("interior", house.x() + 0.5 + hf.getStepX() * (house.d() / 2.0 + 3), cy + 3.2, house.z() + 0.5 + hf.getStepZ() * (house.d() / 2.0 + 3),
+                            house.x() + 0.5 - hf.getStepX() * 2, cy + 0.5, house.z() + 0.5 - hf.getStepZ() * 2));
+                    result.add("chapel at " + chapel.x() + "," + chapel.z() + " (" + cf + "), interior " + house.kind() + " at " + house.x() + "," + house.z() + " (" + hy + ")");
                 });
-                double hw = width / 2.0, hd = depth / 2.0;
-                views.add(new View("front", -hw - 2, 3, -hd - 11, 0, 2, 0));
-                views.add(new View("collapse", hw + 10, 3.5, hd + 6, 0, 1.5, 0));
-                views.add(new View("aerial", hw + 4, 15, -hd - 9, 0, 0, 0.5));
-                views.add(new View("inside", 0, 0, -(depth / 2) - 0.2, hw - 2, 0.3, hd - 1.5));
-                views.add(new View("chest", 0, 0, 0, 0, 0, 0));
                 stage = 2;
                 view = 0;
                 ticks = 0;
                 server.execute(() -> go(views.get(0)));
                 return;
             }
-            boolean chest = views.get(view).name().equals("chest");
-            if (!chest && mc.gui.screen() != null) mc.gui.setScreen(null);
-            int wait = view == 0 ? 240 : 70;
+            if (mc.gui.screen() != null) mc.gui.setScreen(null);
+            int wait = view == 0 ? 400 : 160;
             if (ticks < wait) return;
             shot(mc, views.get(view).name());
             view++;
@@ -168,7 +168,7 @@ public final class AshfordShots {
 
     private static void finish(Minecraft mc) {
         try {
-            Files.write(new File(out, "ashford_result.txt").toPath(), result);
+            Files.write(new File(out, "town_result.txt").toPath(), result);
         } catch (Exception e) {
             Mechanical.LOGGER.error("AshfordShots result", e);
         }
@@ -182,20 +182,9 @@ public final class AshfordShots {
 
     private static void go(View v) {
         ServerPlayer p = player();
-        var level = p.level();
-        if (v.name.equals("chest")) {
-            // stand before the chest, looking down at it, and open it as this player would
-            BlockPos ch = built.chest();
-            p.teleportTo(level, ch.getX() - 1.5, ch.getY(), ch.getZ() + 0.5, java.util.Set.of(), -90, 35, true);
-            if (level.getBlockEntity(ch) instanceof AshfordChest.Entity e) e.open(p);
-            result.add("chest opened: " + (level.getBlockEntity(ch) instanceof AshfordChest.Entity));
-            return;
-        }
-        double bx = c.getX() + 0.5 + v.dx, bz = c.getZ() + 0.5 + v.dz, by = c.getY() + v.up;
-        double tx = c.getX() + 0.5 + v.tx, ty = c.getY() + v.tup, tz = c.getZ() + 0.5 + v.tz;
-        double dx = tx - bx, dz = tz - bz, dy = ty - (by + 1.62);
+        double dx = v.tx - v.x, dz = v.tz - v.z, dy = v.ty - (v.y + 1.62);
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
-        p.teleportTo(level, bx, by, bz, java.util.Set.of(), yaw, pitch, true);
+        p.teleportTo(p.level(), v.x, v.y, v.z, java.util.Set.of(), yaw, pitch, true);
     }
 
     private static void cmd(String command) {
@@ -207,7 +196,7 @@ public final class AshfordShots {
         result.add("shot " + name + " at " + mc.player.blockPosition().toShortString());
         Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), image -> {
             try (image) {
-                image.writeToFile(new File(out, "ashford_" + name + ".png"));
+                image.writeToFile(new File(out, "town_" + name + ".png"));
             } catch (Exception e) {
                 Mechanical.LOGGER.error("AshfordShots " + name, e);
             }

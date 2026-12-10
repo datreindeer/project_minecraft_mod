@@ -11600,5 +11600,17 @@
   "structure:ashford_house": {
     "text": "A burnt house of Ashford, the dead city in The Warded Wood (prototype): a sooty stone ground floor with a ragged crown, the charred posts and joists of the upper storey, no roof, a chimney over a cold hearth, ash in the floor, a fallen side wall with its rubble outside, and the wood taking it back (a young tree in the room, grass, Fireweed, vines, moss). An [[ashford_chest]] stands inside. The op command **/structure ashford_house [x z]** builds one there.",
     "icon": "mechanical:charred_beam"
+  },
+  "charred_stairs": {
+    "text": "Stairs of [[charred_planks]]: the charred pews of Ashford's chapel. Mined with an axe. Cannot be crafted.",
+    "category": "blocks"
+  },
+  "charred_post": {
+    "text": "A thin charred post (works like a fence): what stands of the timber frames of Ashford's townhouses, and the well's windlass on the square. Mined with an axe. Cannot be crafted.",
+    "category": "blocks"
+  },
+  "structure:ashford": {
+    "text": "**Ashford**, the burnt town of The Warded Wood (one per world, 600-1,000 blocks from spawn): about 130 blocks across inside a low, broken town wall with two gaps where road 3 goes in and out. The main streets lead to a square with a dry well; lanes and a ring lane run out from it. 25-38 ruins stand there: cottages with a stone gable or chimney left, townhouses with a charred timber frame over a stone ground floor, a smithy with a cold forge and anvil, a storehouse, houses burnt to their footings and the chapel with its bell-wall (the town's landmark). About a third of the buildings hold an [[ashford_chest]]. Grass, Fireweed and young trees grow in the houses and streets. Advancement **Ashes of Ashford** on walking in. The op command **/structure ashford [x z]** builds the town in older worlds.",
+    "icon": "mechanical:charred_beam"
   }
 }

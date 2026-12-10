@@ -2220,6 +2220,8 @@ TABS["stone_age"][1].extend([
 TABS["stone_age"][1].extend([
     ("lindholt", "light_at_the_start", "minecraft:spruce_log", T, "Lindholt",
      "Find Lindholt, the old village of hunters and gatherers under the lindens of The Warded Wood", by_code()),
+    ("ashes_of_ashford", "light_at_the_start", "charred_beam", T, "Ashes of Ashford",
+     "Find Ashford, the burnt town of The Warded Wood, and walk in through the gap in its broken wall", by_code()),
     ("aldric_saga", "lindholt", "minecraft:soul_lantern", G, "The Whole Saga",
      "Hear Old Aldric of Lindholt tell the whole saga of The Old Ward, chapter by chapter, to the curse at its end", by_code()),
 ])

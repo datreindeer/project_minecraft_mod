@@ -58,7 +58,8 @@ public final class PlaceTitles {
                 return line == null ? null : WardensClearing.ring(line, x, z);
             }),
             new Place("kingsreach", "stone_age/all_roads_lead_to_kingsreach", null, CapitalSite::distance),
-            new Place("lindholt", "stone_age/lindholt", null, com.mechanical.worldgen.Lindholt::distance));
+            new Place("lindholt", "stone_age/lindholt", null, com.mechanical.worldgen.Lindholt::distance),
+            new Place("ashford", "stone_age/ashes_of_ashford", null, com.mechanical.worldgen.AshfordTown::distance));
 
     /** The places a player is inside (ids); absent until the player is first checked, which records without a title. */
     public static final Supplier<AttachmentType<List<String>>> INSIDE = Mechanical.ATTACHMENTS.register("places_inside",

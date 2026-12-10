@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -41,6 +42,11 @@ public final class Ashford {
     public static final DeferredBlock<Block> CHARRED_PLANKS = Mechanical.BLOCKS.registerBlock("charred_planks", Block::new,
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5F, 3.0F).sound(SoundType.WOOD));
     public static final DeferredBlock<SlabBlock> CHARRED_SLAB = Mechanical.BLOCKS.registerBlock("charred_slab", SlabBlock::new,
+            p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5F, 3.0F).sound(SoundType.WOOD));
+    public static final DeferredBlock<StairBlock> CHARRED_STAIRS = Mechanical.BLOCKS.registerBlock("charred_stairs",
+            p -> new StairBlock(CHARRED_PLANKS.get().defaultBlockState(), p), p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5F, 3.0F).sound(SoundType.WOOD));
+    /** A thin charred post (a fence): what stands of a burnt timber frame's studs and rails. */
+    public static final DeferredBlock<FenceBlock> CHARRED_POST = Mechanical.BLOCKS.registerBlock("charred_post", FenceBlock::new,
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(1.5F, 3.0F).sound(SoundType.WOOD));
     /** Fieldstone masonry blackened by the fire. */
     public static final DeferredBlock<Block> SOOTY_STONE = Mechanical.BLOCKS.registerBlock("sooty_stone", Block::new, Ashford::stone);
@@ -83,6 +89,7 @@ public final class Ashford {
     @SubscribeEvent
     static void onCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("structure").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(AshfordTown.command())
                 .then(Commands.literal("ashford_house")
                         .executes(ctx -> house(ctx.getSource(), BlockPos.containing(ctx.getSource().getPosition())))
                         .then(Commands.argument("x", IntegerArgumentType.integer(-29999000, 29999000))

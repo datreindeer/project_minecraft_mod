@@ -9572,5 +9572,13 @@
   "block.mechanical.mossy_sooty_stone": "Mossy Sooty Stone",
   "block.mechanical.ash_layer": "Ash Layer",
   "block.mechanical.ashford_chest": "Ashford Chest",
-  "block.mechanical.ashford_chest.desc": "Whatever is left in it is yours alone"
+  "block.mechanical.ashford_chest.desc": "Whatever is left in it is yours alone",
+  "block.mechanical.charred_stairs": "Charred Stairs",
+  "block.mechanical.charred_post": "Charred Post",
+  "place.mechanical.ashford": "Ashford",
+  "gui.mechanical.map.place.ashford": "Ashford",
+  "gui.mechanical.map.places.ashford": "Ashford",
+  "gui.mechanical.loading.ashford": "Burning Ashford to the ground",
+  "advancements.mechanical.stone_age.ashes_of_ashford.title": "Ashes of Ashford",
+  "advancements.mechanical.stone_age.ashes_of_ashford.description": "Find Ashford, the burnt town of The Warded Wood, and walk in through the gap in its broken wall"
 }

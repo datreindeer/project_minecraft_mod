@@ -174,7 +174,7 @@ public final class WardTest {
         int k = 0;
         for (net.minecraft.core.BlockPos t : new net.minecraft.core.BlockPos[] {an.eldrin(), an.lindholt(), an.ashford()}) {
             var road = in.roads().stream().filter(r -> Math.hypot(r.x()[0] - s.getX(), r.z()[0] - s.getZ()) < 16
-                    && Math.hypot(r.x()[r.size() - 1] - t.getX(), r.z()[r.size() - 1] - t.getZ()) < 60).findFirst();
+                    && Math.hypot(r.x()[r.size() - 1] - t.getX(), r.z()[r.size() - 1] - t.getZ()) < (t == a ? AshfordTown.PORT_R + 12 : 60)).findFirst();
             h.assertTrue(road.isPresent(), "a road from the spawn reaches " + t);
             var r = road.get();
             h.assertTrue(r.main(), "a main road to " + t);

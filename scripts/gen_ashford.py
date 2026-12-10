@@ -328,6 +328,15 @@ def blockstates():
     w(A / "blockstates/charred_planks.json", {"variants": {"": {"model": M + "block/charred_planks"}}})
     item("charred_planks")
     slab("charred_slab", "charred_planks", "charred_planks")
+    stairs("charred_stairs", "charred_planks")
+    # Charred Post: a fence of the beam's char, for the thin posts and rails of the burnt timber frames
+    model("charred_post", "minecraft:block/fence_post", texture="charred_beam")
+    model("charred_post_side", "minecraft:block/fence_side", texture="charred_beam")
+    model("charred_post_inventory", "minecraft:block/fence_inventory", texture="charred_beam")
+    w(A / "blockstates/charred_post.json", {"multipart": [{"apply": {"model": M + "block/charred_post"}}] + [
+        {"when": {d: "true"}, "apply": {"model": M + "block/charred_post_side", **({"y": y} if y else {}), "uvlock": True}}
+        for d, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))]})
+    item("charred_post", M + "block/charred_post_inventory")
     # Sooty Stone: three textures, each also turned (stone has no grain)
     for i, suffix in enumerate(("", "_2", "_3")):
         model("sooty_stone" + suffix, "minecraft:block/cube_all", all="sooty_stone" + suffix)
@@ -409,7 +418,7 @@ def drop_slab(name):
 
 
 def loot():
-    for n in ("charred_beam", "charred_planks", "sooty_stone", "sooty_stone_stairs", "mossy_sooty_stone"):
+    for n in ("charred_beam", "charred_planks", "charred_stairs", "charred_post", "sooty_stone", "sooty_stone_stairs", "mossy_sooty_stone"):
         drop_self(n)
     drop_slab("charred_slab")
     drop_slab("sooty_stone_slab")
@@ -446,17 +455,28 @@ def tag(path, *values):
 
 def tags():
     tag("minecraft/tags/block/mineable/pickaxe.json", *(M + n for n in ("sooty_stone", "sooty_stone_slab", "sooty_stone_stairs", "mossy_sooty_stone")))
-    tag("minecraft/tags/block/mineable/axe.json", *(M + n for n in ("charred_beam", "charred_planks", "charred_slab")))
+    tag("minecraft/tags/block/mineable/axe.json", *(M + n for n in ("charred_beam", "charred_planks", "charred_slab", "charred_stairs", "charred_post")))
     tag("minecraft/tags/block/mineable/shovel.json", M + "ash_layer")
     for kind in ("block", "item"):
         tag(f"minecraft/tags/{kind}/slabs.json", M + "charred_slab", M + "sooty_stone_slab")
-        tag(f"minecraft/tags/{kind}/stairs.json", M + "sooty_stone_stairs")
+        tag(f"minecraft/tags/{kind}/stairs.json", M + "sooty_stone_stairs", M + "charred_stairs")
+        tag(f"minecraft/tags/{kind}/fences.json", M + "charred_post")
 
 
 LANG = {
     "block.mechanical.charred_beam": "Charred Beam",
     "block.mechanical.charred_planks": "Charred Planks",
     "block.mechanical.charred_slab": "Charred Slab",
+    "block.mechanical.charred_stairs": "Charred Stairs",
+    "block.mechanical.charred_post": "Charred Post",
+    "place.mechanical.ashford": "Ashford",
+    "gui.mechanical.map.place.ashford": "Ashford",
+    "gui.mechanical.map.places.ashford": "Ashford",
+    "gui.mechanical.loading.ashford": "Burning Ashford to the ground",
+    # the same as gen_advancements.py writes, so this script alone keeps the file's order and escapes
+    "advancements.mechanical.stone_age.ashes_of_ashford.title": "Ashes of Ashford",
+    "advancements.mechanical.stone_age.ashes_of_ashford.description":
+        "Find Ashford, the burnt town of The Warded Wood, and walk in through the gap in its broken wall",
     "block.mechanical.sooty_stone": "Sooty Stone",
     "block.mechanical.sooty_stone_slab": "Sooty Stone Slab",
     "block.mechanical.sooty_stone_stairs": "Sooty Stone Stairs",

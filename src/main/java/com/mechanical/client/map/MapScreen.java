@@ -745,7 +745,7 @@ public final class MapScreen extends Screen {
         section(out, "tribe_villages", marks.lands().stream().filter(l -> l.kind() == MapMarks.Kind.TRIBE_VILLAGE || l.kind() == MapMarks.Kind.TRIBE_CAMP).toList());
         section(out, "villages", marks.lands().stream().filter(l -> l.kind() == MapMarks.Kind.VILLAGE).toList());
         List<Row> found = new ArrayList<>();
-        for (String kind : new String[] {"capital", "world_spawn", "eldrin", "lindholt", "ancient_oak", "waystone", "corrupt_waystone", "meteor_crater", "ember_vent", "dawn_stones"}) {
+        for (String kind : new String[] {"capital", "world_spawn", "eldrin", "lindholt", "ashford", "ancient_oak", "waystone", "corrupt_waystone", "meteor_crater", "ember_vent", "dawn_stones"}) {
             long n = marks.places().stream().filter(p -> p.kind().equals(kind)).count();
             if (n > 0) found.add(new Row(Component.translatable("gui.mechanical.map.places." + kind), Component.literal(Long.toString(n)), null, MapArt.icon(kind), -1));
         }

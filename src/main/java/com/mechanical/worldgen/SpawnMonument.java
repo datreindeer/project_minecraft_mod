@@ -206,6 +206,9 @@ public final class SpawnMonument {
             com.mechanical.LoadStatus.set("lindholt");
             Mechanical.LOGGER.info("Lindholt built at {}", an.lindholt() != null ? Lindholt.establish(level, an.lindholt().getX(), an.lindholt().getZ(),
                     an.lindholtTurn()) : Lindholt.establishNear(level, c));
+            com.mechanical.LoadStatus.set("ashford");
+            AshfordTown.Built ash = AshfordTown.establish(level, net);
+            Mechanical.LOGGER.info("Ashford built at {}", ash == null ? "none (no site)" : ash.centre());
             com.mechanical.LoadStatus.clear();
             return;
         }

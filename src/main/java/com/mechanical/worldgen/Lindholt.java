@@ -567,13 +567,22 @@ public final class Lindholt {
      * any more go with them, as leaves do (a leaf more than six steps from a log falls).
      */
     private static void clearTrees(Site s) {
-        ServerLevel level = s.level;
-        int R = 27, M = 10, y0 = s.c.getY() - 8, y1 = s.c.getY() + 36;
+        fellTrees(s.level, s.c, 27, 8, 36, s.r, 20);
+    }
+
+    /**
+     * Fells every whole tree whose logs stand within {@code R} of {@code c} (y from c - below to c + above), and the wild
+     * leaves no log holds any more within R + 6. A stump is left (one in three) where a tree stood further than
+     * {@code stumpsFrom} from c. Trees standing outside keep every leaf, so nothing is left half cut.
+     */
+    static void fellTrees(ServerLevel level, BlockPos c, int R, int below, int above, RandomSource r, int stumpsFrom) {
+        int M = 10, y0 = c.getY() - below, y1 = c.getY() + above;
+        java.util.function.BiConsumer<BlockPos, BlockState> set = (p, st) -> level.setBlock(p, st, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         Set<BlockPos> felled = new HashSet<>();
         for (int x = -R; x <= R; x++)
             for (int z = -R; z <= R; z++) {
                 if (x * x + z * z > R * R) continue;
-                BlockPos col = s.c.offset(x, 0, z);
+                BlockPos col = c.offset(x, 0, z);
                 for (int y = y0; y < y1; y++) {
                     BlockPos p = col.atY(y);
                     BlockState st = level.getBlockState(p);
@@ -581,7 +590,7 @@ public final class Lindholt {
                     // the whole tree, through every log touching another
                     ArrayDeque<BlockPos> todo = new ArrayDeque<>(List.of(p));
                     BlockPos foot = p;
-                    while (!todo.isEmpty() && felled.size() < 20000) {
+                    while (!todo.isEmpty() && felled.size() < 400000) {
                         BlockPos q = todo.poll();
                         if (!felled.add(q)) continue;
                         if (q.getY() < foot.getY()) foot = q;
@@ -589,9 +598,9 @@ public final class Lindholt {
                             if (!felled.contains(n) && level.getBlockState(n).is(BlockTags.LOGS)) todo.add(n.immutable());
                     }
                     Block stump = stumpOf(level.getBlockState(foot));
-                    for (BlockPos q : felled) if (level.getBlockState(q).is(BlockTags.LOGS)) s.set(q, Blocks.AIR.defaultBlockState());
-                    if (stump != null && s.r.nextInt(3) == 0 && Math.hypot(foot.getX() - s.c.getX(), foot.getZ() - s.c.getZ()) > 20)
-                        s.set(foot, stump.defaultBlockState());
+                    for (BlockPos q : felled) if (level.getBlockState(q).is(BlockTags.LOGS)) set.accept(q, Blocks.AIR.defaultBlockState());
+                    if (stump != null && r.nextInt(3) == 0 && Math.hypot(foot.getX() - c.getX(), foot.getZ() - c.getZ()) > stumpsFrom)
+                        set.accept(foot, stump.defaultBlockState());
                 }
             }
         // what lay on or hung from the felled wood (moss carpets on fallen logs, shelf fungi) goes with it
@@ -599,11 +608,11 @@ public final class Lindholt {
             for (Direction dir : Direction.values()) {
                 BlockPos n = q.relative(dir);
                 BlockState st = level.getBlockState(n);
-                if (!st.isAir() && !st.is(BlockTags.LEAVES) && !st.is(BlockTags.LOGS) && !st.canSurvive(level, n)) s.set(n, Blocks.AIR.defaultBlockState());
+                if (!st.isAir() && !st.is(BlockTags.LEAVES) && !st.is(BlockTags.LOGS) && !st.canSurvive(level, n)) set.accept(n, Blocks.AIR.defaultBlockState());
             }
         // leaves: a breadth-first count of steps from every log still standing; those more than six away fall
         int W = (R + M) * 2 + 1, H = y1 - y0;
-        int ox = s.c.getX() - R - M, oz = s.c.getZ() - R - M;
+        int ox = c.getX() - R - M, oz = c.getZ() - R - M;
         byte[] dist = new byte[W * W * H];
         ArrayDeque<int[]> q = new ArrayDeque<>();
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
@@ -638,7 +647,7 @@ public final class Lindholt {
                         BlockState st = level.getBlockState(m);
                         // only the wild leaves: none a player or a build set down
                         if (st.is(BlockTags.LEAVES) && !st.getOptionalValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT).orElse(false))
-                            s.set(m.immutable(), Blocks.AIR.defaultBlockState());
+                            set.accept(m.immutable(), Blocks.AIR.defaultBlockState());
                     }
     }
 

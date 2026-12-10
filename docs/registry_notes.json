@@ -11594,5 +11594,17 @@
   "structure:ashford_house": {
     "text": "Ett nedbrunnet hus i Ashford, den döda staden i The Warded Wood (prototyp): sotig stenbottenvåning med hackigt krön, förkolnade stolpar och bjälkar från övervåningen, inget tak, en skorsten över en kall härd, aska i golvet, en rasad sidovägg med rasmassor ute, och skogen som tar tillbaka huset (ett ungt träd i rummet, gräs, Fireweed, vines, mossa). Inne står en [[ashford_chest]]. Op-kommandot **/structure ashford_house [x z]** bygger ett hus där.",
     "icon": "mechanical:charred_beam"
+  },
+  "charred_stairs": {
+    "text": "Trappa av [[charred_planks]]: de förkolnade kyrkbänkarna i Ashfords kapell. Bryts med yxa. Kan inte tillverkas.",
+    "category": "blocks"
+  },
+  "charred_post": {
+    "text": "En tunn förkolnad stolpe (fungerar som ett staket): det som står kvar av korsvirket på Ashfords stadshus, och brunnsvinden på torget. Bryts med yxa. Kan inte tillverkas.",
+    "category": "blocks"
+  },
+  "structure:ashford": {
+    "text": "**Ashford**, den nedbrunna staden i The Warded Wood (en per värld, 600–1 000 block från spawn): cirka 130 block bred inom en låg, rasad stadsmur med två luckor där väg 3 går in och ut. Huvudgatorna går till ett torg med en uttorkad brunn; gränder och en ringgata går ut därifrån. Där står 25–38 ruiner: stugor med en stengavel eller skorsten kvar, stadshus med förkolnat korsvirke över en stenbottenvåning, en smedja med kall ässja och städ, en lagerbod, hus nedbrunna till grunden och kapellet med sitt klockgavelkrön (stadens landmärke). Ungefär en tredjedel av husen har en [[ashford_chest]]. Gräs, Fireweed och unga träd växer i husen och gatorna. Advancement **Ashes of Ashford** när man går in. Op-kommandot **/structure ashford [x z]** bygger staden i äldre världar.",
+    "icon": "mechanical:charred_beam"
   }
 }
