@@ -11554,5 +11554,17 @@
   "moonwood_sapling": {
     "text": "Faller från [[moonwood_leaves]]. Planteras på jord och växer till ett Moonwood-träd. Kan sättas i en Flower Pot.",
     "category": "blocks"
+  },
+  "scroll_of_experience": {
+    "text": "Scroll of Experience: en pergamentrulle mellan två trästavar, knuten med ett rött band ner till ett rött vaxsigill. **Högerklick** öppnar samma poängsida som första ankomsten, i en pergamentfärgad ram: **5 poäng** att lägga på skills med + och − (eller mushjulet), pips för poängen som är kvar, Reset och Confirm när alla är utdelade. Varje poäng är **en nivå** i den skillen (toasts och skill-advancements som vanligt). Scrollen förbrukas först vid Confirm; stänger man skärmen behåller man den. Servern kontrollerar att man håller scrollen, att summan är exakt 5, inga negativa tal och att ingen skill går över nivå 100. Källa: Eldrins belöning för de översatta breven (kommer i fas 5). Finns nu bara i creative-fliken och via /give.",
+    "category": "tools"
+  },
+  "scroll_of_greater_experience": {
+    "text": "Scroll of Greater Experience: som [[scroll_of_experience]] men med blått band och sigill på silverstavar, och **10 poäng** (10 nivåer). Ingen källa än; creative-fliken och /give.",
+    "category": "tools"
+  },
+  "scroll_of_superior_experience": {
+    "text": "Scroll of Superior Experience: som [[scroll_of_experience]] men med guldband, lila sigill och guldstavar, och **15 poäng** (15 nivåer). Ingen källa än; creative-fliken och /give.",
+    "category": "tools"
   }
 }

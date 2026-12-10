@@ -9562,5 +9562,18 @@
   "block.mechanical.castle_village_candle_stand": "Candle Stand",
   "block.mechanical.castle_village_bedside": "Bedside Stand",
   "block.mechanical.castle_village_firewood": "Stacked Firewood",
-  "block.mechanical.castle_village_dog_basket": "Dog's Basket"
+  "block.mechanical.castle_village_dog_basket": "Dog's Basket",
+  "item.mechanical.scroll_of_experience": "Scroll of Experience",
+  "item.mechanical.scroll_of_greater_experience": "Scroll of Greater Experience",
+  "item.mechanical.scroll_of_superior_experience": "Scroll of Superior Experience",
+  "tooltip.mechanical.experience_scroll.levels": "%s levels to give among your skills",
+  "tooltip.mechanical.experience_scroll.use": "Right-click to read",
+  "gui.mechanical.experience_scroll.title": "Scroll of Experience",
+  "gui.mechanical.experience_scroll.line": "Old knowledge, written down.",
+  "gui.mechanical.experience_scroll.choose": "Choose what the scroll teaches you",
+  "gui.mechanical.experience_scroll.left": "%s points left",
+  "gui.mechanical.experience_scroll.confirm": "Confirm",
+  "gui.mechanical.experience_scroll.reset": "Reset",
+  "gui.mechanical.experience_scroll.ready": "All points given",
+  "gui.mechanical.experience_scroll.spend": "Give all the points"
 }

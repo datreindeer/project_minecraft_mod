@@ -22,7 +22,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
  * first line and runs the rest as a script, one step per line: {@code out <folder>}, {@code cmd <command>} (as the server),
  * {@code tp x y z yaw pitch}, {@code tpspawn dx dy dz yaw pitch} (from the world spawn, flying), {@code near <structure> dx dy dz [pitch]} (from the nearest one, facing it), {@code wait <ticks>}, {@code dark on|off} (CaveDarkness), {@code shot <name>} (deep_<name>.png),
  * {@code stats <label>} (sections drawn and FPS into the result), {@code map} / {@code close} (open the map, close any
- * screen), {@code intro next|pts A=1,B=2|confirm} (the first-arrival screen), {@code talk} (right-click the nearest mob), {@code hud on|off}, {@code camera first|back|front}, {@code select <slot>},
+ * screen), {@code intro next|pts A=1,B=2|confirm} (the first-arrival screen), {@code talk} (right-click the nearest mob), {@code hud on|off}, {@code camera first|back|front}, {@code select <slot>}, {@code use} (right-click the held item),
  * {@code inv} (the inventory screen), {@code wear <SLOT> <item>} (an accessory slot), {@code walk <tag> x y z [speed]} (mobs with that tag walk there), then quits. A first line {@code new <name> <seed>} makes a fresh
  * normal world instead of opening one
  * and writes deep_result.txt.
@@ -184,7 +184,7 @@ public final class DeepShots {
                     case "map" -> mc.gui.setScreen(new com.mechanical.client.map.MapScreen());
                     case "close" -> mc.gui.setScreen(null);
                     case "intro" -> { // drive the first-arrival screen: next | pts MINING=3,COOKING=7 | confirm
-                        if (mc.gui.screen() instanceof com.mechanical.client.people.SpawnIntroScreen s) s.harness(arg);
+                        if (mc.gui.screen() instanceof com.mechanical.client.people.SkillPointsScreen s) s.harness(arg);
                         else result.add("no intro screen for: " + arg);
                     }
                     case "talk" -> mc.getSingleplayerServer().execute(() -> { // right-click the nearest mob
@@ -201,6 +201,7 @@ public final class DeepShots {
                     case "hud" -> { if (mc.gui.hud.isHidden() == arg.equals("on")) mc.gui.hud.toggle(); }
                     case "camera" -> mc.options.setCameraType(arg.equals("front") ? CameraType.THIRD_PERSON_FRONT : arg.equals("back") ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
                     case "select" -> mc.player.getInventory().setSelectedSlot(Integer.parseInt(arg));
+                    case "use" -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND); // right-click the held item in the air
                     case "inv" -> mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
                     case "walk" -> { // walk <tag> x y z [speed]: the mobs with that tag walk there
                         String[] p = arg.split(" ");
