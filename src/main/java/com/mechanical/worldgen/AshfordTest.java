@@ -73,7 +73,7 @@ public final class AshfordTest {
                 if (st.is(com.mechanical.EarthBlocks.TRODDEN_EARTH.get())) trodden++;
                 if (Math.hypot(x - cx, z - cz) < 10 && (st.is(net.minecraft.world.level.block.Blocks.COBBLESTONE) || st.is(net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE))) square++;
             }
-        h.assertTrue(trodden > 300, "the streets are trodden earth: " + trodden);
+        h.assertTrue(trodden > 150, "road 3 is a trodden track: " + trodden);
         h.assertTrue(square > 40, "the square is old cobble: " + square);
         AshfordTown.Plot chapel = plan.plots().stream().filter(p -> p.kind() == AshfordTown.Kind.CHAPEL).findFirst().orElseThrow();
         int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, chapel.x() + chapel.front().getStepX() * 11,

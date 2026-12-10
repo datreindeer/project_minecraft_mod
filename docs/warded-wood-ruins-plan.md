@@ -104,6 +104,8 @@ landmärke med egen ikon (hus utan tak med rökslinga) på kartan och i webbkart
 seeden lägger den, `/structure ashford x z` där man vill; att bygga två gånger på samma plats stöds inte. Ingen kvarn:
 platsen väljs torr och plan, så vatten finns sällan. Gametester: `ashford_town_plan` (planen, 25 frön) och `ashford_town_build` (bygget: kistor, gator, torg, klockmur).
 
+**Omgjort (v0.419.1, efter feedback "tråkig, för höga hus" och "igenvuxen"):** husen är nedbrutna till 1–4 skift med ojämna toppar, luckor och hela sidor nere (stenarna ligger utfallna på marken); bara ungefär var tredje har en hög bit kvar (gavel, skorsten eller ett hörn), en fjärdedel är rivna till grund och ett hörn. Kapellets front har en rasad skuldra och hål, sidomurarna är ojämna och strävpelarna stumpar; klockmuren står kvar som enda höga landmärke. Staden är igenvuxen efter 200 år: 40–50 fullvuxna träd av skogens slag bland ruinerna, i gränderna, vid torget och inne i husen (genom golvet), snår, högt gräs och ormbunkar, mer murgröna och mossa, askdrivor i grupper, förkolnade stubbar. Bara väg 3 är kvar som upptrampad väg; gränderna är gräs med spår av grus. Grushögar i gränderna (några stänger en gränd), fler fallna bjälkar, gamla källare, en bränd kärra, förvildade trädgårdar bakom husen med brutna stolpstaket och blommor. Husen står inte längre i rader (en del på tvären, olika långt in). Skogen står ända fram till muren, brunnens stolpe är borta och torget samt sluttningar har mjuka halvsteg i stället för jordkanter.
+
 ## 4. Mindre ruiner i skogen
 
 Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar på vägarna, men småstigar leder till några av dem.

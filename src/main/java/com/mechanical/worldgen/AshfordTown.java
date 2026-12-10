@@ -188,13 +188,13 @@ public final class AshfordTown {
         pl.along(Kind.SMITHY, 10, 8, SQUARE_R + 2, SQUARE_R + 18);
         pl.along(Kind.STOREHOUSE, 9, 13, R - 22, R - 10);
         for (Street s : streets)
-            for (int k = 2; k < s.size() - 2 && pl.plots.size() < MAX_PLOTS; k += 3)
+            for (int k = 2; k < s.size() - 2 && pl.plots.size() < MAX_PLOTS; k += 2 + r.nextInt(3))
                 for (int sd = -1; sd <= 1 && pl.plots.size() < MAX_PLOTS; sd += 2) {
                     if (r.nextDouble() < 0.12) continue; // an empty lot, a garden gone wild
                     double rr = Math.hypot(s.x[k] - cx, s.z[k] - cz);
                     if (rr < SQUARE_R + 2) continue;
                     double q = r.nextDouble();
-                    Kind kind = q < 0.12 ? Kind.FOUNDATION : r.nextDouble() < (rr < 34 ? 0.6 : 0.2) ? Kind.TOWNHOUSE : Kind.COTTAGE;
+                    Kind kind = q < 0.22 ? Kind.FOUNDATION : r.nextDouble() < (rr < 34 ? 0.6 : 0.2) ? Kind.TOWNHOUSE : Kind.COTTAGE;
                     int w = switch (kind) {
                         case TOWNHOUSE -> 8 + r.nextInt(3);
                         case FOUNDATION -> 6 + r.nextInt(4);
@@ -242,17 +242,19 @@ public final class AshfordTown {
             double tx = s.x[k + 1] - s.x[k - 1], tz = s.z[k + 1] - s.z[k - 1], l = Math.hypot(tx, tz);
             if (l == 0) return false;
             double nx = -tz / l * sd, nz = tx / l * sd;
-            Direction front = Direction.getApproximateNearest(-nx, 0, -nz);
-            double dist = s.half + 1.5 + d / 2.0;
-            int x = (int) Math.floor(s.x[k] - front.getStepX() * dist + 0.5), z = (int) Math.floor(s.z[k] - front.getStepZ() * dist + 0.5);
+            Direction away = Direction.getApproximateNearest(-nx, 0, -nz), front = away;
+            // some turned side-on to the street, some set further back: no neat rows
+            if (kind != Kind.SMITHY && kind != Kind.STOREHOUSE && r.nextDouble() < 0.3) front = r.nextBoolean() ? away.getClockWise() : away.getCounterClockWise();
+            double dist = s.half + 1.5 + (front == away ? d : w) / 2.0;
+            int x = (int) Math.floor(s.x[k] - away.getStepX() * dist + 0.5), z = (int) Math.floor(s.z[k] - away.getStepZ() * dist + 0.5);
             // back from the street (it runs slantwise past the square front, and even sizes are not centred) until its
             // nearest corner stands half + 1.2 off it
             int[] b = new Plot(kind, x, z, w, d, front, 0, 0).box();
             double near = 99;
             for (int j = 0; j < s.size(); j++) near = Math.min(near, rectDist(b, s.x[j], s.z[j]));
-            int shift = (int) Math.ceil(s.half + 1.2 - near);
-            x -= front.getStepX() * shift;
-            z -= front.getStepZ() * shift;
+            int shift = (int) Math.ceil(s.half + 1.2 - near) + (r.nextDouble() < 0.35 ? 1 + r.nextInt(3) : 0);
+            x -= away.getStepX() * shift;
+            z -= away.getStepZ() * shift;
             int chests = switch (kind) {
                 case CHAPEL, STOREHOUSE -> 2;
                 case SMITHY -> 1;
@@ -348,7 +350,7 @@ public final class AshfordTown {
     public static Built build(ServerLevel level, Layout plan) {
         Site s = new Site(level, plan);
         long t0 = System.currentTimeMillis();
-        Lindholt.fellTrees(level, new BlockPos(plan.cx, s.y0, plan.cz), R + 8, 24, 48, RandomSource.create(plan.seed), Integer.MAX_VALUE);
+        Lindholt.fellTrees(level, new BlockPos(plan.cx, s.y0, plan.cz), R + 2, 24, 48, RandomSource.create(plan.seed), Integer.MAX_VALUE);
         s.grade();
         int chests = 0;
         for (Plot p : plan.plots) {
@@ -358,8 +360,14 @@ public final class AshfordTown {
         s.streets();
         s.well();
         s.wall();
+        s.steps();
         s.debris();
+        s.mounds();
+        s.cellars();
+        s.carts();
+        s.gardens();
         s.greenery();
+        s.woods();
         s.settle();
         BlockPos c = new BlockPos(plan.cx, s.top(plan.cx, plan.cz) + 1, plan.cz);
         Data d = data(level);
@@ -483,16 +491,22 @@ public final class AshfordTown {
                 }
             for (Plot p : plan.plots) {
                 int[] b = p.box();
-                int pad = (int) Math.round(t[idx(p.x, p.z)]);
-                for (int x = b[0] - 1; x <= b[2] + 1; x++) for (int z = b[1] - 1; z <= b[3] + 1; z++) want[idx(x, z)] = pad;
+                int pad = p.kind == Kind.CHAPEL ? sq : (int) Math.round(t[idx(p.x, p.z)]); // the chapel stands level with its square
+                for (int x = b[0] - 4; x <= b[2] + 4; x++) // eased out to the ground round it, no dirt bank
+                    for (int z = b[1] - 4; z <= b[3] + 4; z++) {
+                        int k = idx(x, z), dd = Math.max(Math.max(b[0] - x, x - b[2]), Math.max(b[1] - z, z - b[3]));
+                        if (k < 0) continue;
+                        double f = Math.max(0, (dd - 1) / 4.0);
+                        want[k] = (int) Math.round(pad * (1 - f) + want[k] * f);
+                    }
             }
             for (int j = 0; j < N; j++)
                 for (int i = 0; i < N; i++) {
                     int k = j * N + i, x = x0 + i, z = z0 + j, now = g[k], to = want[k];
                     top[k] = now;
                     if (to == now || wet[k] || Math.abs(to - now) > 10) continue;
+                    if (get(x, now + 1, z).is(BlockTags.LOGS)) continue; // a tree's foot stays where it is
                     if (to < now) {
-                        if (get(x, now + 1, z).is(BlockTags.LOGS)) continue; // a tree's foot stays where it is
                         for (int y = to + 1; y <= now + 1; y++) set(x, y, z, Blocks.AIR.defaultBlockState());
                         if (get(x, to + 1, z).is(Blocks.SNOW)) set(x, to + 1, z, Blocks.AIR.defaultBlockState());
                     } else {
@@ -543,17 +557,17 @@ public final class AshfordTown {
                     BlockState st;
                     if (square) {
                         double q = n + edge * 0.25;
-                        st = q < 0.3 ? Blocks.COBBLESTONE.defaultBlockState() : q < 0.5 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState()
-                                : q < 0.58 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : q < 0.72 ? trodden
-                                        : q < 0.84 ? Blocks.GRAVEL.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
+                        st = q < 0.2 ? Blocks.COBBLESTONE.defaultBlockState() : q < 0.38 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState()
+                                : q < 0.44 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState() : q < 0.52 ? Blocks.COARSE_DIRT.defaultBlockState()
+                                        : q < 0.6 ? Blocks.GRAVEL.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
                     } else if (sm[k]) {
                         double q = n + edge * 0.3, cob = dc < SQUARE_R + 12 ? 0.3 * (1 - (dc - SQUARE_R) / 12) : 0;
                         st = q < cob ? (h(x, z, 303) < 0.5 ? Blocks.COBBLESTONE : Blocks.MOSSY_COBBLESTONE).defaultBlockState()
-                                : q < 0.48 ? trodden : q < 0.7 ? Blocks.COARSE_DIRT.defaultBlockState() : q < 0.86 ? Blocks.GRAVEL.defaultBlockState()
+                                : q < 0.42 ? trodden : q < 0.56 ? Blocks.COARSE_DIRT.defaultBlockState() : q < 0.64 ? Blocks.GRAVEL.defaultBlockState()
                                         : Blocks.GRASS_BLOCK.defaultBlockState();
                     } else {
-                        double q = n + edge * 0.35;
-                        st = q < 0.38 ? trodden : q < 0.6 ? Blocks.COARSE_DIRT.defaultBlockState() : q < 0.68 ? Blocks.GRAVEL.defaultBlockState()
+                        double q = n + edge * 0.35; // two hundred years on, a lane is grass with a trace of gravel and old earth
+                        st = q < 0.1 ? Blocks.COARSE_DIRT.defaultBlockState() : q < 0.2 ? Blocks.GRAVEL.defaultBlockState() : q < 0.24 ? trodden
                                 : Blocks.GRASS_BLOCK.defaultBlockState();
                     }
                     set(x, y, z, st);
@@ -590,13 +604,8 @@ public final class AshfordTown {
                 }
             set(cx - 1, y - 5, cz + 1, Blocks.DEAD_BUSH.defaultBlockState());
             set(cx + 1, y - 2, cz - 1, Blocks.COBWEB.defaultBlockState());
-            // the windlass: a post on the west side up to the crossbeam, a stump on the east, the beam burnt off at the middle
-            BlockState post = Ashford.CHARRED_POST.get().defaultBlockState();
-            for (int yy = y + 2; yy <= y + 4; yy++) set(cx - 2, yy, cz, post);
-            set(cx + 2, y + 2, cz, post);
-            BlockState beam = Ashford.CHARRED_BEAM.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
-            for (int x = cx - 2; x <= cx; x++) set(x, y + 5, cz, beam);
-            for (int yy = y + 4; yy >= y - 1; yy--) set(cx, yy, cz, Blocks.IRON_CHAIN.defaultBlockState());
+            // the windlass burnt away: a charred scrap on the ring
+            if (open(cx + 2, y + 2, cz)) set(cx + 2, y + 2, cz, Ashford.CHARRED_SLAB.get().defaultBlockState());
         }
 
         /**
@@ -613,6 +622,7 @@ public final class AshfordTown {
                     if (Math.abs(dc - rw) > 0.85 || built[k]) continue;
                     if (sm[k] && sd[k] < sh[k] + 1.0) continue; // the gap
                     int y = top[k];
+                    if (get(x, y + 1, z).is(BlockTags.LOGS) || get(x, y + 2, z).is(BlockTags.LOGS)) continue; // a tree grew on it
                     boolean post = sm[k] && sd[k] < sh[k] + 2.6;
                     double n = around(plan.seed, a, 321, 70);
                     int hgt = post ? (h(x, z, 322) < 0.5 ? 4 : 3) : n < 0.22 ? 0 : n < 0.45 ? 1 : n < 0.8 ? 2 : 3;
@@ -658,7 +668,7 @@ public final class AshfordTown {
         void debris() {
             RandomSource r = RandomSource.create(plan.seed ^ 0x444542524953L);
             int placed = 0;
-            for (int tries = 0; tries < 200 && placed < 12; tries++) {
+            for (int tries = 0; tries < 300 && placed < 20; tries++) {
                 Street st = plan.streets.get(r.nextInt(plan.streets.size()));
                 int k = 1 + r.nextInt(st.size() - 2);
                 double dc = Math.hypot(st.x[k] - plan.cx, st.z[k] - plan.cz);
@@ -699,9 +709,22 @@ public final class AshfordTown {
                     if (built[k] || dist(x, z) > R + 10 || dist(x, z) < SQUARE_R + 3) continue;
                     int y = top[k];
                     if (!get(x, y, z).is(Blocks.GRASS_BLOCK) || !get(x, y + 1, z).isAir()) continue;
-                    boolean lane = paved[k] || sd[k] < sh[k];
-                    double n = h(x, z, 340), fire = noise(plan.seed, x, z, 9, 341);
-                    if (!lane && n < 0.006 || lane && !sm[k] && sd[k] > sh[k] - 1 && n < 0.004) {
+                    boolean lane = sm[k] && sd[k] < sh[k]; // only road 3 stays a trodden track; lanes have grown over
+                    double n = h(x, z, 340), fire = noise(plan.seed, x, z, 9, 341), thicket = noise(plan.seed, x, z, 7, 345);
+                    if (!lane && fire > 0.74 && n < 0.5) { // the ash of the fire still lies in drifts here and there
+                        if (n < 0.2) set(x, y, z, Blocks.COARSE_DIRT.defaultBlockState());
+                        set(x, y + 1, z, Ashford.ASH_LAYER.get().defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 1 + (int) (n * 6)));
+                        continue;
+                    }
+                    if (!lane && thicket > 0.66 && n < 0.55) { // thickets of young growth
+                        BlockState leaf = (h(x, z, 346) < 0.6 ? Blocks.OAK_LEAVES : Blocks.BIRCH_LEAVES).defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
+                        if (n < 0.3) set(x, y + 1, z, leaf);
+                        else if (n < 0.4) tall(x, y + 1, z, Blocks.TALL_GRASS);
+                        else set(x, y + 1, z, Blocks.BUSH.defaultBlockState());
+                        if (n < 0.1 && get(x, y + 2, z).isAir()) set(x, y + 2, z, leaf);
+                        continue;
+                    }
+                    if (!lane && n < 0.008) {
                         if (trees.stream().noneMatch(t -> Math.abs(t[0] - x) + Math.abs(t[1] - z) < 9)) trees.add(new int[] {x, z});
                         continue;
                     }
@@ -709,12 +732,14 @@ public final class AshfordTown {
                         if (n < 0.25) set(x, y + 1, z, Blocks.SHORT_GRASS.defaultBlockState());
                         continue;
                     }
-                    if (fire > 0.62 && n < 0.16) tall(x, y + 1, z, ScorchedBarrens.FIREWEED.get());
-                    else if (n < 0.3) set(x, y + 1, z, Blocks.SHORT_GRASS.defaultBlockState());
-                    else if (n < 0.34) tall(x, y + 1, z, Blocks.TALL_GRASS);
-                    else if (n < 0.41) set(x, y + 1, z, Blocks.FERN.defaultBlockState());
-                    else if (n < 0.435) set(x, y + 1, z, Blocks.BUSH.defaultBlockState());
-                    else if (n < 0.445) set(x, y + 1, z, (r.nextBoolean() ? Blocks.DANDELION : Blocks.POPPY).defaultBlockState());
+                    if (!get(x, y + 1, z).isAir()) continue;
+                    if (fire > 0.6 && n < 0.16) tall(x, y + 1, z, ScorchedBarrens.FIREWEED.get());
+                    else if (n < 0.36) set(x, y + 1, z, Blocks.SHORT_GRASS.defaultBlockState());
+                    else if (n < 0.5) tall(x, y + 1, z, Blocks.TALL_GRASS);
+                    else if (n < 0.6) set(x, y + 1, z, Blocks.FERN.defaultBlockState());
+                    else if (n < 0.63) tall(x, y + 1, z, Blocks.LARGE_FERN);
+                    else if (n < 0.67) set(x, y + 1, z, Blocks.BUSH.defaultBlockState());
+                    else if (n < 0.68) set(x, y + 1, z, (r.nextBoolean() ? Blocks.DANDELION : Blocks.POPPY).defaultBlockState());
                 }
             for (int[] t : trees) tree(t[0], t[1], r);
         }
@@ -744,6 +769,256 @@ public final class AshfordTown {
                         if (get(x + dx, yy, z + dz).isAir()) set(x + dx, yy, z + dz, leaves);
                     }
             }
+        }
+
+        /** A half block on the low side of every one-block rise in the open, so the graded ground and the streets slope instead of stepping. */
+        void steps() {
+            for (int j = 1; j < N - 1; j++)
+                for (int i = 1; i < N - 1; i++) {
+                    int k = j * N + i, x = x0 + i, z = z0 + j, y = top[k];
+                    if (built[k] || dist(x, z) > R + 14) continue;
+                    boolean rise = top[k - 1] == y + 1 || top[k + 1] == y + 1 || top[k - N] == y + 1 || top[k + N] == y + 1;
+                    if (!rise || !open(x, y + 1, z) || get(x, y + 1, z).is(Blocks.SNOW)) continue;
+                    BlockState g = get(x, y, z);
+                    Block slab = g.is(Blocks.GRASS_BLOCK) ? com.mechanical.EarthBlocks.GRASS_SLAB.get()
+                            : g.is(com.mechanical.EarthBlocks.TRODDEN_EARTH.get()) ? com.mechanical.EarthBlocks.TRODDEN_EARTH_SLAB.get()
+                            : g.is(Blocks.COARSE_DIRT) ? com.mechanical.EarthBlocks.COARSE_DIRT_SLAB.get()
+                            : g.is(Blocks.GRAVEL) ? com.mechanical.EarthBlocks.GRAVEL_SLAB.get()
+                            : g.is(Blocks.COBBLESTONE) ? Blocks.COBBLESTONE_SLAB : g.is(Blocks.MOSSY_COBBLESTONE) ? Blocks.MOSSY_COBBLESTONE_SLAB
+                            : g.is(BlockTags.DIRT) ? com.mechanical.EarthBlocks.DIRT_SLAB.get() : null;
+                    if (slab == null) continue;
+                    if (get(x, y + 2, z).hasProperty(DoublePlantBlock.HALF)) set(x, y + 2, z, Blocks.AIR.defaultBlockState());
+                    set(x, y + 1, z, slab.defaultBlockState());
+                    paved[k] = true; // nothing grows on it
+                }
+        }
+
+        boolean free(int x, int z) {
+            int k = idx(x, z);
+            return k >= 0 && !built[k] && !(sm[k] && sd[k] < sh[k] + 0.5) && dist(x, z) > SQUARE_R + 1 && open(x, top[k] + 1, z) && get(x, top[k], z).isSolid();
+        }
+
+        /**
+         * Heaps of fallen stone where a house front came down into the way, some right across a side lane (that way is
+         * shut now); never on road 3.
+         */
+        void mounds() {
+            RandomSource r = RandomSource.create(plan.seed ^ 0x4D4F554E44L);
+            int placed = 0;
+            for (int tries = 0; tries < 400 && placed < 16; tries++) {
+                Street st = plan.streets.get(r.nextInt(plan.streets.size()));
+                int k = 1 + r.nextInt(st.size() - 2);
+                double dc = Math.hypot(st.x[k] - plan.cx, st.z[k] - plan.cz);
+                if (dc < SQUARE_R + 4 || dc > R - 5) continue;
+                boolean across = !st.main && r.nextDouble() < 0.45;
+                double side = across ? 0 : (r.nextBoolean() ? 1 : -1) * (st.half + 0.5);
+                double tx = st.x[k + 1] - st.x[k - 1], tz = st.z[k + 1] - st.z[k - 1], l = Math.hypot(tx, tz);
+                int bx = (int) Math.floor(st.x[k] - tz / l * side), bz = (int) Math.floor(st.z[k] + tx / l * side);
+                double rad = across ? 2.3 : 1.2 + r.nextDouble();
+                int laid = 0;
+                for (int dx = -3; dx <= 3; dx++)
+                    for (int dz = -3; dz <= 3; dz++) {
+                        double e = Math.hypot(dx, dz);
+                        int x = bx + dx, z = bz + dz;
+                        if (e > rad || !free(x, z)) continue;
+                        int y = top(x, z), hgt = e < rad - 1.1 ? 2 : 1;
+                        for (int yy = 1; yy <= hgt; yy++) {
+                            if (!open(x, y + yy, z)) break;
+                            double n = h(x, z, 350 + yy);
+                            set(x, y + yy, z, (yy == hgt && n < 0.45 ? (n < 0.2 ? Blocks.MOSSY_COBBLESTONE_SLAB : Blocks.COBBLESTONE_SLAB)
+                                    : n < 0.5 ? Blocks.COBBLESTONE : n < 0.65 ? Blocks.MOSSY_COBBLESTONE : n < 0.8 ? Blocks.ANDESITE : n < 0.9 ? Blocks.GRAVEL
+                                            : Blocks.CRACKED_STONE_BRICKS).defaultBlockState());
+                        }
+                        laid++;
+                        int yt = y + hgt + 1;
+                        if (open(x, yt, z) && get(x, yt - 1, z).isCollisionShapeFullBlock(level, new BlockPos(x, yt - 1, z)) && h(x, z, 355) < 0.3)
+                            set(x, yt, z, Blocks.MOSS_CARPET.defaultBlockState());
+                    }
+                for (int s2 = 0; s2 < 5; s2++) {
+                    int x = bx + r.nextInt(7) - 3, z = bz + r.nextInt(7) - 3;
+                    if (free(x, z)) rubble(x, z, top(x, z));
+                }
+                if (laid > 2) placed++;
+            }
+        }
+
+        /** Old cellars fallen open in a few empty lots: a stone-lined pit grown with ferns, a charred joist still across it. */
+        void cellars() {
+            RandomSource r = RandomSource.create(plan.seed ^ 0x43454C4CL);
+            int placed = 0;
+            for (int tries = 0; tries < 600 && placed < 4; tries++) {
+                int x = plan.cx + r.nextInt(2 * R) - R, z = plan.cz + r.nextInt(2 * R) - R;
+                if (dist(x, z) < SQUARE_R + 5 || dist(x, z) > R - 8) continue;
+                int y = top(x, z);
+                boolean ok = true;
+                for (int dx = -1; dx <= 4 && ok; dx++)
+                    for (int dz = -1; dz <= 3 && ok; dz++) {
+                        int kk = idx(x + dx, z + dz);
+                        ok = kk >= 0 && !built[kk] && sd[kk] > sh[kk] + 1.5 && top[kk] == y && open(x + dx, y + 1, z + dz);
+                    }
+                if (!ok) continue;
+                for (int dx = -1; dx <= 4; dx++)
+                    for (int dz = -1; dz <= 3; dz++) {
+                        int xx = x + dx, zz = z + dz;
+                        boolean rim = dx == -1 || dx == 4 || dz == -1 || dz == 3;
+                        for (int yy = y - 2; yy <= y; yy++) {
+                            double n = h(xx, zz, 360 + yy);
+                            set(xx, yy, zz, rim ? (n < 0.45 ? Blocks.MOSSY_COBBLESTONE : n < 0.8 ? Blocks.COBBLESTONE : Blocks.ANDESITE).defaultBlockState()
+                                    : Blocks.AIR.defaultBlockState());
+                        }
+                        if (rim) {
+                            if (!get(xx, y + 1, zz).isAir()) set(xx, y + 1, zz, Blocks.AIR.defaultBlockState());
+                            continue;
+                        }
+                        double n = h(xx, zz, 364);
+                        set(xx, y - 3, zz, (n < 0.5 ? Blocks.COARSE_DIRT : n < 0.8 ? Blocks.ROOTED_DIRT : Blocks.MOSS_BLOCK).defaultBlockState());
+                        if (n < 0.35) set(xx, y - 2, zz, Blocks.FERN.defaultBlockState());
+                        else if (n < 0.5) set(xx, y - 2, zz, Blocks.MOSS_CARPET.defaultBlockState());
+                        else if (n > 0.9) set(xx, y - 2, zz, Mechanical.LOOSE_STONE.get().defaultBlockState().setValue(com.mechanical.RockBlock.SIZE, 2));
+                    }
+                BlockState joist = Ashford.CHARRED_BEAM.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+                int jz = z + r.nextInt(3);
+                for (int dx = -1; dx <= 4; dx++) set(x + dx, y + 1, jz, joist);
+                for (int dz = -1; dz <= 3; dz++) built[idx(x - 1, z + dz)] = built[idx(x + 4, z + dz)] = true;
+                for (int dx = 0; dx <= 3; dx++) for (int dz = 0; dz <= 2; dz++) built[idx(x + dx, z + dz)] = true;
+                placed++;
+            }
+        }
+
+        /** A burnt cart or two left at a street's edge: its charred bed, a side board, the shafts on the ground. */
+        void carts() {
+            RandomSource r = RandomSource.create(plan.seed ^ 0x43415254L);
+            int placed = 0;
+            for (int tries = 0; tries < 200 && placed < 2; tries++) {
+                Street st = plan.streets.get(r.nextInt(plan.streets.size()));
+                int k = 2 + r.nextInt(st.size() - 4);
+                double dc = Math.hypot(st.x[k] - plan.cx, st.z[k] - plan.cz);
+                if (dc < SQUARE_R + 2 || dc > R - 6) continue;
+                double tx = st.x[k + 1] - st.x[k - 1], tz = st.z[k + 1] - st.z[k - 1], l = Math.hypot(tx, tz), side = (r.nextBoolean() ? 1 : -1) * (st.half + 1.5);
+                Direction along = Direction.getApproximateNearest(tx, 0, tz), acrossD = along.getClockWise();
+                int bx = (int) Math.floor(st.x[k] - tz / l * side), bz = (int) Math.floor(st.z[k] + tx / l * side);
+                int y = top(bx, bz);
+                boolean ok = true;
+                for (int a = -1; a <= 3 && ok; a++)
+                    for (int b = 0; b <= 1 && ok; b++) {
+                        int x = bx + along.getStepX() * a + acrossD.getStepX() * b, z = bz + along.getStepZ() * a + acrossD.getStepZ() * b;
+                        ok = free(x, z) && top(x, z) == y;
+                    }
+                if (!ok) continue;
+                BlockState bed = Ashford.CHARRED_SLAB.get().defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+                for (int a = 0; a <= 2; a++)
+                    for (int b = 0; b <= 1; b++) {
+                        int x = bx + along.getStepX() * a + acrossD.getStepX() * b, z = bz + along.getStepZ() * a + acrossD.getStepZ() * b;
+                        if (a == 2 && b == 1) continue; // burnt through
+                        set(x, y + 1, z, bed);
+                    }
+                for (int a = 0; a <= 1; a++) { // one side board still up
+                    int x = bx + along.getStepX() * a - acrossD.getStepX(), z = bz + along.getStepZ() * a - acrossD.getStepZ();
+                    if (free(x, z) && top(x, z) == y)
+                        set(x, y + 1, z, Ashford.CHARRED_STAIRS.get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, acrossD));
+                }
+                BlockState shaft = Ashford.CHARRED_BEAM.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, along.getAxis());
+                set(bx - along.getStepX(), y + 1, bz - along.getStepZ(), Ashford.CHARRED_SLAB.get().defaultBlockState());
+                set(bx + along.getStepX() * 3 + acrossD.getStepX(), y + 1, bz + along.getStepZ() * 3 + acrossD.getStepZ(), shaft);
+                set(bx + along.getStepX() * 2 + acrossD.getStepX(), y + 1, bz + along.getStepZ() * 2 + acrossD.getStepZ(),
+                        Ashford.ASH_LAYER.get().defaultBlockState());
+                placed++;
+            }
+        }
+
+        /** The old gardens behind the houses: a broken line of charred fence posts, flowers gone wild inside. */
+        void gardens() {
+            RandomSource r = RandomSource.create(plan.seed ^ 0x47415244L);
+            Block[] flowers = {Blocks.POPPY, Blocks.DANDELION, Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.AZURE_BLUET, Blocks.ALLIUM};
+            for (Plot p : plan.plots) {
+                if (p.kind == Kind.CHAPEL || r.nextDouble() > 0.5) continue;
+                Direction back = p.front.getOpposite();
+                int[] b = p.box();
+                int deep = 3 + r.nextInt(2);
+                Block flower = flowers[r.nextInt(flowers.length)], second = flowers[r.nextInt(flowers.length)];
+                boolean alongX = back.getAxis() == Direction.Axis.Z;
+                int a0 = alongX ? b[0] - 1 : b[1] - 1, a1 = alongX ? b[2] + 1 : b[3] + 1;
+                for (int k = 1; k <= deep; k++)
+                    for (int a = a0; a <= a1; a++) {
+                        int out = back == Direction.SOUTH ? b[3] + k : back == Direction.NORTH ? b[1] - k : back == Direction.EAST ? b[2] + k : b[0] - k;
+                        int x = alongX ? a : out, z = alongX ? out : a;
+                        if (!free(x, z)) continue;
+                        int y = top(x, z);
+                        boolean fence = k == deep || a == a0 || a == a1;
+                        double n = h(x, z, 370);
+                        if (fence) {
+                            if (n < 0.5) set(x, y + 1, z, Ashford.CHARRED_POST.get().defaultBlockState());
+                            continue;
+                        }
+                        if (!get(x, y, z).is(Blocks.GRASS_BLOCK)) continue;
+                        if (n < 0.3) set(x, y + 1, z, flower.defaultBlockState());
+                        else if (n < 0.42) set(x, y + 1, z, second.defaultBlockState());
+                        else if (n < 0.47) tall(x, y + 1, z, h(x, z, 371) < 0.5 ? Blocks.ROSE_BUSH : Blocks.LILAC);
+                        else if (n < 0.52) set(x, y + 1, z, Blocks.SWEET_BERRY_BUSH.defaultBlockState());
+                        paved[idx(x, z)] = true; // the meadow plants keep off it
+                    }
+            }
+        }
+
+        /**
+         * Two hundred years of wood: full-grown trees of the forest round about standing among the ruins, in the old lanes, at
+         * the square's edge and inside the houses (rooted through the burnt floor); never on road 3 or in the chapel, so the
+         * way stays open and the bell-wall stands clear. Charred stumps of what burnt stand between them.
+         */
+        void woods() {
+            RandomSource r = RandomSource.create(plan.seed ^ 0x574F4F4453L);
+            var gen = level.getChunkSource().getGenerator();
+            var feats = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.FEATURE);
+            var biome = level.getBiome(new BlockPos(plan.cx, y0, plan.cz));
+            boolean taiga = biome.is(net.minecraft.tags.BiomeTags.IS_TAIGA);
+            int[] chapel = plan.plots.stream().filter(p -> p.kind == Kind.CHAPEL).findFirst().map(Plot::box).orElse(new int[] {0, 0, -1, -1});
+            List<int[]> grown = new ArrayList<>();
+            int want = 38 + r.nextInt(14), stumps = 0;
+            for (int tries = 0; tries < 4000 && grown.size() < want; tries++) {
+                double a = r.nextDouble() * Math.PI * 2, rr = Math.sqrt(r.nextDouble()) * (R + 3);
+                int x = plan.cx + (int) Math.round(Math.cos(a) * rr), z = plan.cz + (int) Math.round(Math.sin(a) * rr);
+                int k = idx(x, z);
+                if (k < 0 || sm[k] && sd[k] < sh[k] + 1.5 || dist(x, z) < SQUARE_R - 1) continue;
+                if (x >= chapel[0] - 3 && x <= chapel[2] + 3 && z >= chapel[1] - 3 && z <= chapel[3] + 3) continue;
+                if (grown.stream().anyMatch(t -> (t[0] - x) * (t[0] - x) + (t[1] - z) * (t[1] - z) < 30)) continue;
+                int y = built[k] ? floorAt(x, z) : top[k];
+                if (y == Integer.MIN_VALUE || !open(x, y + 1, z) || !open(x, y + 2, z) || !level.getFluidState(new BlockPos(x, y + 1, z)).isEmpty()) continue;
+                if (stumps < 14 && r.nextDouble() < 0.22 && !built[k]) { // a charred stump of what burnt
+                    set(x, y, z, Blocks.COARSE_DIRT.defaultBlockState());
+                    set(x, y + 1, z, Ashford.CHARRED_BEAM.get().defaultBlockState());
+                    if (r.nextBoolean() && open(x, y + 2, z)) set(x, y + 2, z, Ashford.CHARRED_POST.get().defaultBlockState());
+                    stumps++;
+                    continue;
+                }
+                double q = r.nextDouble();
+                var key = taiga ? (q < 0.6 ? net.minecraft.data.worldgen.features.TreeFeatures.SPRUCE : net.minecraft.data.worldgen.features.TreeFeatures.PINE)
+                        : q < 0.42 ? net.minecraft.data.worldgen.features.TreeFeatures.OAK : q < 0.68 ? net.minecraft.data.worldgen.features.TreeFeatures.FANCY_OAK
+                                : net.minecraft.data.worldgen.features.TreeFeatures.BIRCH;
+                BlockState was = get(x, y, z);
+                set(x, y, z, Blocks.DIRT.defaultBlockState());
+                if (!get(x, y + 1, z).isAir()) set(x, y + 1, z, Blocks.AIR.defaultBlockState());
+                BlockPos at = new BlockPos(x, y + 1, z);
+                boolean ok = feats.get(key).map(t -> t.value().place(level, gen, r, at)).orElse(false) && get(x, y + 1, z).is(BlockTags.LOGS);
+                if (!ok) {
+                    set(x, y, z, was);
+                    continue;
+                }
+                set(x, y, z, Blocks.ROOTED_DIRT.defaultBlockState());
+                if (built[k]) // the floor broken round the trunk
+                    for (Direction f : Direction.Plane.HORIZONTAL)
+                        if (h(x + f.getStepX(), z + f.getStepZ(), 380) < 0.7 && open(x + f.getStepX(), y + 1, z + f.getStepZ()))
+                            set(x + f.getStepX(), y, z + f.getStepZ(), (h(x, z, 381 + f.get2DDataValue()) < 0.5 ? Blocks.ROOTED_DIRT : Blocks.COARSE_DIRT).defaultBlockState());
+                grown.add(new int[] {x, z});
+            }
+            Mechanical.LOGGER.info("Ashford: {} grown trees, {} stumps", grown.size(), stumps);
+        }
+
+        /** Inside a building: the y of the floor block (the house stands on the graded ground, its floor one up); MIN_VALUE if walled. */
+        int floorAt(int x, int z) {
+            int y = top(x, z);
+            for (int yy = y; yy <= y + 2; yy++)
+                if (get(x, yy, z).isSolid() && open(x, yy + 1, z) && open(x, yy + 2, z)) return yy;
+            return Integer.MIN_VALUE;
         }
 
         /** Fences, stairs and walls joined to what stands round them (everything was set without neighbour updates). */

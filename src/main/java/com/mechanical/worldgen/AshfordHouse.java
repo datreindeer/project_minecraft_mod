@@ -99,6 +99,7 @@ public final class AshfordHouse {
             s.trade();
             s.collapse();
             s.floor();
+            s.ruin();
         }
         List<BlockPos> placed = s.chests(chests);
         s.nature();
@@ -716,6 +717,95 @@ public final class AshfordHouse {
             }
         }
 
+        /**
+         * The fire and a century of weather: most walls broken down to one to four courses, ragged and gapped, a whole side
+         * often gone to its footing and lying as rubble out on the ground; only now and then one piece still stands tall (the
+         * gable end, the chimney stack or a corner) over the rest. A quarter are razed to a corner and their footings.
+         */
+        void ruin() {
+            double a = hash(0, 0, 300);
+            boolean razed = kind == AshfordTown.Kind.FOUNDATION || a > 0.72;
+            boolean keepGable = !razed && gable != null && a < 0.12, keepChimney = !razed && chimney != null && a >= 0.12 && a < 0.24;
+            int cu0 = hash(0, 1, 301) < 0.5 ? 0 : w - 1, cv0 = hash(1, 0, 301) < 0.5 ? 0 : d - 1; // the corner that stands highest
+            int cornerH = razed ? 2 + (int) (hash(0, 2, 302) * 3) : a < 0.32 && !keepGable && !keepChimney ? 5 + (int) (hash(0, 3, 302) * 2) : 0;
+            Side gone = !razed && hash(0, 4, 303) < 0.45 ? Side.values()[1 + (int) (hash(0, 5, 303) * 3)] : null; // never the front
+            int top = wall + 16;
+            for (int u = -1; u <= w; u++)
+                for (int v = -1; v <= d; v++) {
+                    boolean in = u >= 0 && u < w && v >= 0 && v < d;
+                    if (!in) continue;
+                    int cap;
+                    if (wall(u, v)) {
+                        double n = hash(u / 2, v / 2, 304) * 0.55 + hash(u, v, 305) * 0.45;
+                        cap = razed ? (n < 0.45 ? 0 : 1) : n < 0.16 ? 0 : 1 + (int) (n * n * 4.2);
+                        if (gone != null && sideOf(u, v) == gone && !corner(u, v)) cap = n < 0.5 ? 0 : 1;
+                        if (Math.abs(u - cu0) + Math.abs(v - cv0) <= (cornerH >= 5 ? 2 : 1) && cornerH > 0)
+                            cap = Math.max(cap, cornerH - Math.abs(u - cu0) - Math.abs(v - cv0));
+                    } else cap = razed ? 1 : kind == AshfordTown.Kind.SMITHY ? 3 : 2;
+                    if (keepGable && !razed && sideOf(u, v) == gable && wall(u, v)) cap = top;
+                    if (keepChimney && nearChimney(u, v)) cap = top;
+                    int had = 0;
+                    for (int y = Math.max(cap, 0); y < top; y++)
+                        if (!air(u, y, v)) {
+                            if (!get(u, y, v).is(Ashford.ASHFORD_CHEST.get())) set(u, y, v, Blocks.AIR);
+                            had++;
+                        }
+                    if (wall(u, v)) {
+                        height[u][v] = Math.min(height[u][v], cap);
+                        if (cap > 0 && cap < 5 && had > 0 && hash(u, v, 306) < 0.35 && air(u, cap, v))
+                            set(u, cap, v, slab(hash(u, v, 307) < 0.5 ? Blocks.COBBLESTONE_SLAB : Blocks.MOSSY_COBBLESTONE_SLAB, false));
+                        if (had >= 2 && !corner(u, v)) spill(u, v, sideOf(u, v), had, gone != null && sideOf(u, v) == gone);
+                    }
+                }
+            // soot and lichen left hanging on air where the stone they clung to came down
+            for (int u = -1; u <= w; u++)
+                for (int v = -1; v <= d; v++)
+                    for (int y = 0; y < top; y++) {
+                        BlockState st = get(u, y, v);
+                        if (!(st.getBlock() instanceof MultifaceBlock) || st.is(Blocks.VINE)) continue;
+                        boolean held = false;
+                        for (Direction f : Direction.values()) held |= st.getValue(MultifaceBlock.getFaceProperty(f)) && get(u + f.getStepX(), y + f.getStepY(), v + f.getStepZ()).isSolid();
+                        if (!held) set(u, y, v, Blocks.AIR);
+                    }
+            if (treeU < 0 && hash(0, 6, 308) < 0.45 && w > 4 && d > 4) { // a young tree come up in the ruin
+                int u = 2 + (int) (hash(0, 7, 308) * (w - 4)), v = 2 + (int) (hash(0, 8, 308) * (d - 4));
+                if (!taken[u][v] && air(u, 0, v) && air(u, 1, v)) {
+                    set(u, -1, v, Blocks.DIRT);
+                    treeU = u;
+                    treeV = v;
+                    taken[u][v] = true;
+                }
+            }
+        }
+
+        boolean nearChimney(int u, int v) {
+            if (chimney == null) return false;
+            int i0 = len(chimney) / 2;
+            Direction in = out(chimney).getOpposite();
+            for (int i = i0 - 1; i <= i0 + 1; i++)
+                for (int k = 0; k <= 1; k++)
+                    if (cu(chimney, i) + in.getStepX() * k == u && cv(chimney, i) + in.getStepZ() * k == v) return true;
+            return false;
+        }
+
+        /** The stones of a wall column that came down, lying out from it: a heap at the foot, a fallen wall laid flat further out. */
+        void spill(int u, int v, Side sd, int had, boolean laidFlat) {
+            Direction out = out(sd);
+            int reach = laidFlat ? Math.min(had, 4) : 1 + Math.min(had / 3, 2);
+            for (int k = 1; k <= reach; k++) {
+                int ou = u + out.getStepX() * k, ov = v + out.getStepZ() * k;
+                double n = hash(ou, ov, 310 + k);
+                if (n > (laidFlat ? 0.85 : 0.75 - k * 0.15)) continue;
+                int y = open(ou, 0, ov) && get(ou, -1, ov).isSolid() ? 0 : open(ou, -1, ov) && get(ou, -2, ov).isSolid() ? -1 : 9;
+                if (y == 9) continue;
+                if (laidFlat || n < 0.35) set(ou, y, ov, n < 0.12 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : stone(ou, 0, ov));
+                else if (n < 0.55) set(ou, y, ov, slab(n < 0.45 ? Blocks.COBBLESTONE_SLAB : Blocks.MOSSY_COBBLESTONE_SLAB, false));
+                else if (y == 0) rock(ou, ov);
+                if (!laidFlat && k == 1 && had >= 4 && n < 0.2 && open(ou, y + 1, ov)) set(ou, y + 1, ov, slab(Blocks.COBBLESTONE_SLAB, false)); // a heap
+                if (open(ou, y + 1, ov) && hash(ou, ov, 315) < 0.15 && get(ou, y, ov).isCollisionShapeFullBlock(level, at(ou, y, ov))) set(ou, y + 1, ov, Blocks.MOSS_CARPET);
+            }
+        }
+
         void rock(int u, int v) {
             if (!open(u, 0, v)) return;
             Block loose = hash(u, v, 78) < 0.7 ? Mechanical.LOOSE_STONE.get() : block("loose_andesite");
@@ -821,7 +911,7 @@ public final class AshfordHouse {
                     for (Direction out : Direction.Plane.HORIZONTAL) {
                         int ou = u + out.getStepX(), ov = v + out.getStepZ();
                         if (ou >= 0 && ou < w && ov >= 0 && ov < d) continue; // only faces looking out of the house
-                        double chance = out == Direction.SOUTH ? 0.45 : 0.2;
+                        double chance = out == Direction.SOUTH ? 0.65 : 0.4;
                         if (h < 2 || hash(u * 4 + out.get2DDataValue(), v, 93) > chance) continue;
                         int hang = 1 + (int) (hash(u, v, 94 + out.get2DDataValue()) * (h - 1));
                         for (int y = h - 1; y >= h - hang && y >= 0; y--) {
@@ -833,7 +923,7 @@ public final class AshfordHouse {
                     while (top < wall + 16 && !air(u, top, v)) top++;
                     double n = hash(u, v, 95);
                     BlockState under = get(u, top - 1, v);
-                    if (top > 0 && n < 0.3 && under.isFaceSturdy(level, at(u, top - 1, v), Direction.UP) && !under.is(Ashford.CHARRED_BEAM.get()))
+                    if (top > 0 && n < 0.5 && under.isFaceSturdy(level, at(u, top - 1, v), Direction.UP) && !under.is(Ashford.CHARRED_BEAM.get()))
                         set(u, top, v, Blocks.MOSS_CARPET);
                     else if (n > 0.92 && h > 1)
                         for (Direction out : Direction.Plane.HORIZONTAL) {
@@ -909,7 +999,7 @@ public final class AshfordHouse {
                         if (v == 0) h = H + 1;
                         else if (v == d - 1) h = 1 + (int) (n * 3);
                         else if (sideOf(u, v) == side && v >= f0 && v <= f1) h = n < 0.5 ? 0 : 1;
-                        else h = v > d - 5 ? H - 3 - (int) (n * 3) : n < 0.6 ? H : n < 0.85 ? H - 1 : H - 3;
+                        else h = v > d - 5 ? 1 + (int) (n * 3) : n < 0.3 ? H - 1 : n < 0.55 ? H - 3 : n < 0.8 ? 3 : 1 + (int) (n * 2);
                         height[u][v] = h;
                         for (int y = 0; y < h; y++) set(u, y, v, ashlar(u, y, v));
                         if (h > 0 && h < H && hash(u, v, 203) < 0.4) set(u, h, v, slab(Blocks.STONE_BRICK_SLAB, false));
@@ -923,7 +1013,7 @@ public final class AshfordHouse {
             for (int v = 4; v < d - 2; v += 4)
                 for (int s = 0; s < 2; s++) {
                     int u = s == 0 ? -1 : w, wu = s == 0 ? 0 : w - 1;
-                    int bh = Math.min(5, Math.max(1, height[wu][v] - 2));
+                    int bh = Math.min(hash(v, s, 209) < 0.5 ? 1 : 3, Math.max(1, height[wu][v] - 2)); // stubs
                     if (!get(u, -1, v).isSolid()) set(u, -1, v, Blocks.STONE_BRICKS);
                     for (int y = 0; y < bh; y++) set(u, y, v, ashlar(u, y, v));
                     if (bh >= 3) set(u, bh, v, stair(Blocks.STONE_BRICK_STAIRS, s == 0 ? Direction.EAST : Direction.WEST, false));
@@ -966,6 +1056,21 @@ public final class AshfordHouse {
             set(mid + 1, peak + 4, 0, stair(Blocks.STONE_BRICK_STAIRS, Direction.WEST, false));
             set(mid, peak + 4, 0, Blocks.STONE_BRICK_WALL);
             height[mid][0] = height[mid - 1][0] = height[mid + 1][0] = peak + 5;
+            // the front broken: one shoulder of the gable fallen in a ragged notch, holes knocked through lower down
+            int lost = hash(0, 1, 210) < 0.5 ? -1 : 1;
+            for (int u = 0; u < w; u++) {
+                int off = (u - mid) * lost;
+                if (off < 2) continue;
+                int cut = H - 4 + (int) (hash(u, 0, 211) * 3) - Math.min(off - 2, 3);
+                for (int y = Math.max(cut, 1); y < H + 1 + mid + 2; y++) set(u, y, 0, Blocks.AIR);
+                height[u][0] = Math.max(cut, 1);
+                if (hash(u, 0, 212) < 0.4) set(u, Math.max(cut, 1), 0, slab(Blocks.STONE_BRICK_SLAB, false));
+            }
+            for (int[] hole : new int[][] {{mid - 3 * lost, 5}, {mid - 4 * lost, 2}, {mid + 3 * lost, 3}})
+                if (hole[0] > 0 && hole[0] < w - 1 && hash(hole[0], hole[1], 213) < 0.75) {
+                    set(hole[0], hole[1], 0, Blocks.AIR);
+                    if (hash(hole[0], hole[1], 214) < 0.5) set(hole[0], hole[1] + 1, 0, Blocks.AIR);
+                }
             // the bell fell when the roof burnt: it lies inside the door
             set(mid + 2, 0, 3, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.FLOOR).setValue(BellBlock.FACING, Direction.EAST));
             taken[mid + 2][3] = true;
