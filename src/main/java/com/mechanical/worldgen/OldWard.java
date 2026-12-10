@@ -8,6 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
+import com.mechanical.people.WardensCoffer;
+import com.mechanical.people.WardensLantern;
 import com.mojang.serialization.MapCodec;
 
 import net.minecraft.core.BlockPos;
@@ -56,7 +58,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * on both sides), foundation only (flush with the ground) and gone. Higher stretches crumble down towards lower ones.</li>
  * <li>Moss and vines, ferns at the foot. Built before the wood's trees (surface_structures), which keep a worn verge
  * clear along it ({@link Verge}); now and then a tree grows up through the wall, placed by the wall itself.</li>
- * <li>Ruined watch towers every 300-500 blocks (WardLine.towers), some with a small chest.</li>
+ * <li>Ruined watch towers every 300-500 blocks (WardLine.towers), some with a small chest, each with a Warden's Coffer
+ * (people.WardensCoffer: a Snuffed Warden's Lantern for every player); gatehouses have one too, inside by a pier.</li>
  * <li>Gatehouses where main roads go through, gaps where trails do (WardGates); the road always wins.</li>
  * <li>No wall in water or on roads; a foundation-only stretch where a structure, the Capital or the Fisherman's Landing is near.</li>
  * </ul>
@@ -407,6 +410,10 @@ public final class OldWard extends StoneAgeFeature {
                 double ca = door + Math.PI + ((h >>> 26) % 2 == 0 ? 0.7 : -0.7);
                 chest = new BlockPos(cx + (int) Math.round(Math.cos(ca) * 2), base, cz + (int) Math.round(Math.sin(ca) * 2));
             }
+            // the Warden's Coffer: against the wall a quarter round from the door, its lid towards the middle
+            double ka = door + Math.PI / 2 * ((h >>> 27) % 2 == 0 ? 1 : -1);
+            BlockPos coffer = new BlockPos(cx + (int) Math.round(Math.cos(ka) * 2), base, cz + (int) Math.round(Math.sin(ka) * 2));
+            if (coffer.equals(chest)) coffer = new BlockPos(cx + (int) Math.round(Math.cos(ka) * 1.4), base, cz + (int) Math.round(Math.sin(ka) * 1.4));
             for (int x = Math.max(x0, cx - 5); x <= Math.min(x0 + 15, cx + 5); x++)
                 for (int z = Math.max(z0, cz - 5); z <= Math.min(z0 + 15, cz + 5); z++) {
                     double dx = x + 0.5 - tx, dz = z + 0.5 - tz;
@@ -430,7 +437,11 @@ public final class OldWard extends StoneAgeFeature {
                                 set(level, new BlockPos(x, base + 4 * f - 1, z), Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
                         }
                         BlockPos q = new BlockPos(x, base, z);
-                        if (chest != null && q.equals(chest)) {
+                        if (q.equals(coffer)) {
+                            Direction face = Direction.getApproximateNearest(cx + 0.5 - (x + 0.5), 0, cz + 0.5 - (z + 0.5));
+                            set(level, q, WardensLantern.COFFER.get().defaultBlockState().setValue(WardensCoffer.FACING,
+                                    face.getAxis().isHorizontal() ? face : Direction.NORTH));
+                        } else if (chest != null && q.equals(chest)) {
                             Direction face = Direction.getApproximateNearest(cx + 0.5 - (x + 0.5), 0, cz + 0.5 - (z + 0.5));
                             set(level, q, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, face.getAxis().isHorizontal() ? face : Direction.NORTH));
                             RandomizableContainer.setBlockEntityLootTable(level, RandomSource.create(ch), q, TOWER_LOOT);
@@ -548,6 +559,9 @@ public final class OldWard extends StoneAgeFeature {
                             if (level.getBlockState(q).isAir()) set(level, q, Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis));
                         }
                     }
+                    // the Warden's Coffer: inside the wall, at the foot of the standing pier, its lid towards the road
+                    double cu = -outSide * (PIER_U + 1), cv = (span + 1) * (whole ? 1 : -breakSide);
+                    if (Math.abs(u - cu) < 0.5 && Math.abs(v - cv) < 0.5) coffer(x, z, Direction.getApproximateNearest(gate.dz() * Math.signum(cv), 0, -gate.dx() * Math.signum(cv)));
                     // the milestone: beside the road, a little outside the wall
                     double mu = outSide * 7, mv = span + 1.5;
                     if (Math.abs(u - mu) < 0.5 && Math.abs(v - mv) < 0.5) milestone(x, z, gate, outSide);
@@ -585,6 +599,15 @@ public final class OldWard extends StoneAgeFeature {
                 first = false;
                 set(level, q, s);
             }
+        }
+
+        /** A Warden's Coffer on the ground at x,z, facing {@code face} (off the road, on dry natural ground). */
+        void coffer(int x, int z, Direction face) {
+            if (road.at(x, z)) return;
+            BlockPos g = PeopleFeatures.ground(level, x, z);
+            if (!level.getFluidState(g).isEmpty() || !free(level.getBlockState(g))) return;
+            set(level, g, WardensLantern.COFFER.get().defaultBlockState().setValue(WardensCoffer.FACING, face));
+            clearPlantsAbove(g.above());
         }
 
         /** The fallen half arch: a heap of its stones (hu, hv from the heap's middle) at the broken pier's foot, the keystone on top. */

@@ -134,6 +134,21 @@ Ingen vet om det är sant. **Byns äldste** (§9) säger det som ett rykte, och 
 
 Beslutat med användaren 2026-12-10. Det markerade *(förslag)* är Claudes.
 
+**Byggt 2026-12-10 (feat/ward-curse):** allt nedan utom Aldric-steget i main quest (byggs i feat/lindholt; kroken är
+`WardCurse.toldByAldric` och en TODO i `gen_advancements.py`). Kod: `people/WardCurse.java` (förbannelsen, marginal 12,
+djup 16, 20 s i mörkret räcker också, svart på 2,5 s), `people/WardensLantern.java`, `people/WardensCoffer.java`,
+`client/WardCurseClient.java` (mörker, ansikten och händer, viskningar, dämpat ljud, gungande blick, ögonlocken),
+`client/WornLanternModel.java`, `worldgen/WardLine.home` (närmaste port, på vägen minst 9 block in), coffers i
+`worldgen/OldWard` (torn och portbyggnader). Texturer, modeller, loot och text: `scripts/gen_ward_curse.py`. Tester:
+`ward_curse_*` och `ward_home`. Avvikelser: lyktan räknas bara i Charm-platsen eller i handen (inte i packningen);
+creative och spectator är fria; en vagn bakom hästen följer inte med tillbaka. Wizards teleport till Kingsreach finns
+inte än; kravet sitter på Wizards hem-teleport (och `WardCurse.mayGoTo` för senare teleporter).
+
+**Nivåkrav (tillagt 2026-12-10):** Spawn Spirit tänder lyktan först vid **total nivå 100** (`WardensLantern.LIGHT_LEVEL`,
+samma som Jack of All Trades; en ny spelare har 21). Under det säger hon vänligt att ljuset behöver mer liv levt i skogen,
+hur långt man kommit ("I feel 34 of that life in you; it asks for 100") och vad som bygger erfarenhet (alla skills räknas).
+Man kan alltså inte rusa ut: man måste ha levt i The Warded Wood en tid. Test: `ward_curse_lantern` (21 och 99 nej, 100 ja).
+
 **Lore:** samma kraft som håller monstren ute och dricker ur marken utanför håller också folket inne. Wardens kunde aldrig
 lämna sin post utan sina lyktor. Lindholts folk har försökt gå ut, utan framgång. **Förbannelsen bryts aldrig.**
 

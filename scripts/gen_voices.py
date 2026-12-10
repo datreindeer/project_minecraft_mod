@@ -33,6 +33,11 @@ LINES = {
     "gui.mechanical.spawn_intro.body_1": "\n\n".join([
         LANG["gui.mechanical.spawn_intro.body_1"].replace("%s", LANG["place.mechanical.ealdmark"]),
         LANG["gui.mechanical.spawn_intro.body_2"], LANG["gui.mechanical.spawn_intro.body_3"]]),
+    # the Warden's Lantern (WardensLantern): lit, still burning, and not yet (how far you have come is shown, not spoken)
+    "talk.mechanical.spawn_spirit.lantern": LANG["talk.mechanical.spawn_spirit.lantern"],
+    "talk.mechanical.spawn_spirit.lantern_lit": LANG["talk.mechanical.spawn_spirit.lantern_lit"],
+    "talk.mechanical.spawn_spirit.lantern_not_yet": LANG["talk.mechanical.spawn_spirit.lantern_not_yet"].split(" I feel")[0],
+    "talk.mechanical.spawn_spirit.lantern_how": LANG["talk.mechanical.spawn_spirit.lantern_how"],
 }
 
 
@@ -138,6 +143,11 @@ for who, voice in OAK.items():
         speak(text, A / "sounds/voice" / who / f"{lang_key}.ogg", (voice, OAK_SETTINGS, LEAVES))
         sounds[f"voice.{who}.{lang_key}"] = {"sounds": [{"name": f"mechanical:voice/{who}/{lang_key}", "stream": True}]}
 
+# the Keeper alone turns a snuffed Warden's Lantern away (OakQuests.talk)
+for lang_key in ("talk.mechanical.oak_keeper.lantern",):
+    speak(LANG[lang_key], A / "sounds/voice/oak_keeper" / f"{lang_key}.ogg", (OAK["oak_keeper"], OAK_SETTINGS, LEAVES))
+    sounds[f"voice.oak_keeper.{lang_key}"] = {"sounds": [{"name": f"mechanical:voice/oak_keeper/{lang_key}", "stream": True}]}
+
 # the Caplings: pitched up and tiny. Which of the three a Capling has is Capling.voiceName()
 TINY = "asetrate=44100*1.22,aresample=44100,atempo=0.9,loudnorm"
 TINY_SETTINGS = {"stability": 0.35, "similarity_boost": 0.75, "style": 0.45, "speed": 1.0}
@@ -155,7 +165,8 @@ for who, voice in CAPLING.items():
 WIZARD = ("oR4uRy4fHDUGGISL0Rev", {"stability": 0.4, "similarity_boost": 0.75, "style": 0.35, "speed": 0.9}, "loudnorm")
 WIZARD_LINES = {k: v.replace(": %s.", ".").replace(" %s.", "...") for k, v in
                 lines_of("talk.mechanical.wizard.greet.", "talk.mechanical.wizard.refuse", "talk.mechanical.wizard.mood.",
-                         "talk.mechanical.wizard.quest.", "talk.mechanical.wizard.seek_town").items()}
+                         "talk.mechanical.wizard.quest.", "talk.mechanical.wizard.seek_town",
+                         "talk.mechanical.wizard.no_lantern").items()}
 WIZARD_LINES["talk.mechanical.wizard.quest.fee"] = WIZARD_LINES["talk.mechanical.wizard.quest.fee"].split(" Bring %s")[0]
 WIZARD_LINES |= {k: v + "." for k, v in lines_of("quest.mechanical.wizard.").items() if k.count(".") == 3}
 WIZARD_LINES |= {k: v for k, v in lines_of("quest.mechanical.wizard.").items() if k.endswith(".story")}

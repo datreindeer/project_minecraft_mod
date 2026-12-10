@@ -66,6 +66,8 @@ public final class EquipmentClient {
     private static final ContextKey<Boolean> QUIVER_LEFT = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_quiver_left"));
     private static final ContextKey<Boolean> MINER_SACK = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "miner_sack"));
     private static final ContextKey<Identifier> TRIBE_GEAR = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "tribe_gear"));
+    /** The Warden's Lantern in the Charm slot: true lit, false snuffed. */
+    private static final ContextKey<Boolean> LANTERN = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "worn_lantern"));
     private static final ContextKey<Boolean> ARMORED = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "chest_armored"));
 
     // ---------------------------------------------------------------- B
@@ -87,6 +89,7 @@ public final class EquipmentClient {
             event.registerLayerDefinition(WornPouchModel.LAYER, WornPouchModel::createLayer);
             event.registerLayerDefinition(MinerSackModel.LAYER, MinerSackModel::createLayer);
             event.registerLayerDefinition(TribeGearModel.LAYER, TribeGearModel::createLayer);
+            event.registerLayerDefinition(WornLanternModel.LAYER, WornLanternModel::createLayer);
         }
 
         @SubscribeEvent
@@ -147,7 +150,15 @@ public final class EquipmentClient {
                 state.setRenderData(i == 0 ? POUCH : POUCH_LEFT, true);
             }
         }
+        ItemStack charm = worn.get(Accessory.CHARM);
+        if (charm.is(com.mechanical.people.WardensLantern.LIT.get())) state.setRenderData(LANTERN, true);
+        else if (charm.is(com.mechanical.people.WardensLantern.SNUFFED.get())) state.setRenderData(LANTERN, false);
         state.setRenderData(ARMORED, isChestArmor(state.chestEquipment));
+    }
+
+    /** The Warden's Lantern worn in the Charm slot: null none, true lit, false snuffed. */
+    static @Nullable Boolean lantern(AvatarRenderState state) {
+        return state.getRenderData(LANTERN);
     }
 
     /** Armour drawn on the chest (not an elytra-like glider). */

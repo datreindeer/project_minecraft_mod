@@ -4161,7 +4161,7 @@ tvåhundra år sedan. Muren byggs med världen (bara i nya chunkar) och följer 
   ett gammalt träd vuxit upp genom muren.
 - **Rasade vakttorn** står var 300:e–500:e block på muren, runda eller fyrkantiga, med dörren mot skogen. Ungefär vart
   annat har en kista (`mechanical:chests/old_ward_tower`: Iron Nugget, Copper Coin, ibland Silver Coin, pilar, bröd, ben,
-  snöre, Iron Chain, flinta).
+  snöre, Iron Chain, flinta). Varje torn har också en **Warden's Coffer** (se nedan).
 - Där en **huvudväg** går ut står en **portbyggnad**: två tjocka pelare och en valvbåge över vägen med slutsten, hel
   eller bruten (då ligger den fallna halvan i en stenhög vid pelarens fot), muren går upp i pelarna, rostiga gångjärn av Iron Chain i pelarna och en **milstolpe** vid vägen med skyltarna "The Warded
   Wood" (mot muren) och "Ealdmark" (utåt). En **stig** går genom ett hål i muren med ras på båda sidor. Vägarna är alltid
@@ -4173,9 +4173,46 @@ tvåhundra år sedan. Muren byggs med världen (bara i nya chunkar) och följer 
 - **Platsnamn:** när man går ut ur eller in i The Warded Wood visas "You are now leaving / entering" med namnet, likaså vid
   Kingsreach (huvudstadens mur). Det krävs 12 block förbi linjen åt rätt håll, så texten blinkar inte längs muren.
 
+### The Ward's Curse och Warden's Lantern (docs/wardens-clearing-plan.md §10)
+
+Samma kraft som håller monstren ute håller folket inne. **Förbannelsen bryts aldrig.**
+
+- **Förbannelsen:** en spelare (survival/adventure) **utan tänd lykta** som är mer än **12 block** utanför murens linje
+  går in i ett mörker av själar: först ett kallt själsblått skimmer, sedan sluter sig ett trasigt, nästan svart mörker
+  inifrån kanterna tills bara ett litet dunkelt hål är kvar i mitten. Ansikten av soul-ljus glider ut ur mörkret in mot
+  mitten och tonar in och ut, små och svaga långt bort, stora och dimmiga nära, och löses upp i kanterna; händer sträcker
+  sig upp underifrån och från sidorna, griper och drar tillbaka. Själar driver i luften mot en, viskningar hörs från alla
+  håll, ett lågt sus och till sist hjärtslag, medan alla andra ljud tystnar och synfältet gungar och smalnar. Svagt vid
+  gränsen, tungt runt 10 block ut, nästan helt svart strax innan det tar en. **16 block** längre ut (eller efter 20 s i mörkret) bleknar skärmen till svart och man vaknar
+  **innanför muren vid närmaste port**, på vägen minst 9 block in, med ansiktet inåt och ögonen som öppnas. Ingen skada,
+  inget förloras; en häst eller båt man styr följer med (en vagn bakom hästen stannar kvar). Gäller hur man än kom ut
+  (till fots, båt, häst, ender pearl, Nether, teleport), bara i overworld och bara där världen har en mur. Creative och
+  spectator påverkas inte, inte heller djur, monster eller NPC:er.
+- **Snuffed Warden's Lantern** – en gammal lykta av järn med ärg, kall och tyst. Fås ur en **Warden's Coffer**.
+  Kan bäras i **Charm**-platsen eller hållas i handen men släpper inte igenom någon.
+- **Warden's Lantern** – tänd: två själar går runt lågan inne i glaset (animerad). Ger ljus i handen (dynamiskt ljus 12).
+  I handen hålls den ut framför en i en sträckt arm och hänger i sitt handtag under handen, gungar när man går (första
+  person: armen syns från höger med lyktan under näven; glaset lyser själv). Buren i **Charm**-platsen (hänger i en rem från bältet vid
+  vänster höft, under handen, gungar när man går; tänd lyser glaset med fullt ljus och lyktan lyser upp bäraren och marken runt i mörker) eller hållen i
+  någon hand släpper den igenom en: själarna samlas runt en vid muren men viker undan för ljuset. I packningen räknas
+  den inte. **Tändning:** högerklicka **Spawn Spirit** med en Snuffed Warden's Lantern (i handen, Charm-platsen eller
+  packningen) så tänder den lyktan där den ligger, men först när man har **total nivå 100** i sina skills. Innan dess
+  nekar hon vänligt: ljuset behöver mer liv levt i skogen, och hon säger hur långt man kommit (t.ex. 34 av 100). Oak Folk-väktaren och Stone Watchers säger att det inte är deras
+  sorts ljus. En lykta i Charm-platsen **ligger kvar när man dör**; tappar man den på annat sätt får man hitta en ny.
+- **Warden's Coffer** – en gammal väderbiten kista (egen modell: brädor, lock med springa, järnband och hörnbeslag,
+  hasp med ring, mossa i fläckar, lite nedsjunken), en i varje rasat vakttorn och i varje portbyggnad (innanför muren vid
+  den stående pelaren). Kan inte brytas i survival. Lootet är **varje spelares eget** (som vanillas vault): högerklick ger
+  spelarens andel en gång (`mechanical:chests/wardens_coffer`: alltid en Snuffed Warden's Lantern, 2–3 av Flint 1–2 /
+  Stick 1–3, och 1–2 Copper Coin), sedan är den tom för just den spelaren i **7 dagar**. De vanliga tornkistorna ger bara skräp.
+- **Wizards** spawnar inte innanför muren, och en Wizards teleport hem till stammens land vägrar ("not past the Old Ward
+  without a lit Warden's Lantern") om målet ligger utanför muren och man saknar tänd lykta.
+
 Advancements (Stone Age-fliken):
-- **Beyond the Old Ward** – lämna The Warded Wood för första gången (under A Light at the Start).
-- **The Watch That Failed** – stå inne i ett rasat vakttorn.
+- **The Ward Holds** – försök lämna The Warded Wood utan ljus och bli dragen tillbaka (under A Light at the Start).
+- **A Light Gone Out** – hitta en Snuffed Warden's Lantern i en Warden's Coffer.
+- **The Warden's Light** – låt Spawn Spirit tända lyktan (mål).
+- **Beyond the Old Ward** – lämna The Warded Wood för första gången, med tänd lykta (under The Warden's Light).
+- **The Watch That Failed** – stå inne i ett rasat vakttorn (under A Light at the Start).
 - **All Roads Lead to Kingsreach** – gå in i Kingsreach (mål).
 
 ## The Wardens' Clearing (docs/wardens-clearing-plan.md)
@@ -4219,3 +4256,5 @@ Advancements (Stone Age-fliken, under Beyond the Old Ward):
 - **Nothing Takes Root** – försök få en sapling att växa där.
 - **Badge of the Last Watch** – hitta en Warden's Badge (mål).
 - **They Kept the Watch** – gå in i The Last Wardens' Barrow (mål).
+Main quest-fliken: The Old Man's Tale → **A Light Gone Out** → **Rekindled** (Spawn Spirit tänder lyktan) → **Beyond the
+Ward** (gå ut genom muren med tänd lykta) → Word for the King.

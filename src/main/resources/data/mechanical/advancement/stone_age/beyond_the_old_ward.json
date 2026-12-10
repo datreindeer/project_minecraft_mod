@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:stone_age/light_at_the_start",
+  "parent": "mechanical:stone_age/wardens_lantern_lit",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

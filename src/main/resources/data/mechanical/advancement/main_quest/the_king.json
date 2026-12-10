@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:main_quest/eldrin",
+  "parent": "mechanical:main_quest/beyond_the_ward",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

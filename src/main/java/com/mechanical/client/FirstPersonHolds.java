@@ -41,7 +41,7 @@ import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class FirstPersonHolds {
-    public enum Fp { STAFF, BASKET, BUCKET, CARRY, HEAVY, UNDER, SHOULDER, SPEAR_LOW, PADDLE, PAN, FIRE_DRILL, BROOM, FLAIL, PAINT, CHISEL, FLUTE, STRIKE }
+    public enum Fp { STAFF, BASKET, LANTERN, BUCKET, CARRY, HEAVY, UNDER, SHOULDER, SPEAR_LOW, PADDLE, PAN, FIRE_DRILL, BROOM, FLAIL, PAINT, CHISEL, FLUTE, STRIKE }
 
     /** bronze_tongs' first-person display (vanilla handheld's; ItemTransform mirrors the left hand's back to these angles) and its jaws (sprite px, y up). */
     private static final float[] TONGS_ROT = {0.0F, -90.0F, 25.0F}, TONGS_AT = {1.13F, 3.2F, 1.13F}, JAWS = {12.8F, 13.8F, 8.0F};
@@ -271,6 +271,12 @@ public final class FirstPersonHolds {
             if (main) bothArms(event, player, avatar, load == mainItem ? mainKind : offKind, load);
             return;
         }
+        // the Warden's Lantern hanging from the fist, whichever hand holds it
+        if (kind(main ? mainItem : offItem) == Fp.LANTERN) {
+            event.setCanceled(true);
+            lantern(event, player, avatar, arm, main ? mainItem : offItem);
+            return;
+        }
         // the basket hanging from the forearm, whichever hand holds it
         if (kind(main ? mainItem : offItem) == Fp.BASKET) {
             event.setCanceled(true);
@@ -391,6 +397,40 @@ public final class FirstPersonHolds {
         ps.rotateDegrees(Axis.YP, 90.0F);
         mapHand(event, avatar, HumanoidArm.RIGHT, facing ? 0.0F : -0.12F);
         mapHand(event, avatar, HumanoidArm.LEFT, facing ? 0.0F : 0.12F);
+        ps.popPose();
+    }
+
+    /**
+     * The Warden's Lantern: vanilla's bare arm turned about its fist so it comes in from the side of the view (vanilla's
+     * rises from the bottom, and its forearm would hide what hangs below the fist), the fist at the middle right, and the
+     * lantern hanging below it by its bail, swinging with the steps. playerArm puts the fist (the arm's end, model px
+     * (6, 12, 0) from the shoulder pivot) at (0.735, -0.479, -1.138) in hand space, the forearm along (0.23, 0.34, -0.475)
+     * (right arm, no equip or swing); here it is at {@link #LANTERN_FIST}, the forearm along {@link #LANTERN_ARM}.
+     */
+    private static final Vector3f LANTERN_FIST = new Vector3f(0.45F, -0.02F, -1.0F), LANTERN_ARM = new Vector3f(-0.55F, 0.12F, -0.35F);
+
+    private static void lantern(RenderHandEvent event, Player player, AvatarRenderState avatar, HumanoidArm arm, ItemStack stack) {
+        PoseStack ps = event.getPoseStack();
+        int s = side(arm);
+        float pt = event.getPartialTick(), speed = Math.min(1.0F, player.walkAnimation.speed(pt));
+        float phase = player.walkAnimation.position(pt) * 0.6662F, age = player.tickCount + pt, equip = event.getEquipProgress();
+        ps.pushPose();
+        ps.translate(s * LANTERN_FIST.x, LANTERN_FIST.y - 0.6F * equip + 0.015F * Mth.sin(phase * 2.0F) * speed - 0.006F * Mth.sin(age * 0.08F), LANTERN_FIST.z);
+        if (!avatar.isInvisible) {
+            ps.pushPose();
+            ps.rotate(new Quaternionf().rotationTo(new Vector3f(s * 0.23F, 0.34F, -0.475F).normalize(),
+                    new Vector3f(s * LANTERN_ARM.x, LANTERN_ARM.y, LANTERN_ARM.z).normalize()));
+            ps.translate(s * -0.735F, 0.479F, 1.138F);
+            playerArm(event, avatar, arm, 0.0F, 0.0F);
+            ps.popPose();
+        }
+        ps.translate(s * 0.03F, -0.07F, 0.0F); // under the fist
+        ps.rotateDegrees(Axis.XP, 10.0F * Mth.sin(phase - 0.6F) * speed + 2.0F * Mth.sin(age * 0.05F)); // swinging from the bail
+        ps.rotateDegrees(Axis.ZP, s * 4.0F * Mth.cos(phase) * speed);
+        ps.rotateDegrees(Axis.YP, s * -30.0F);
+        ps.scale(0.5F, 0.5F, 0.5F);
+        ps.translate(0.0F, -5.0F / 16.0F, 0.0F); // the item model's centre is 5 px below its bail
+        unturned(stack, player).submit(ps, event.getSubmitNodeCollector(), event.getPackedLight(), OverlayTexture.NO_OVERLAY, 0);
         ps.popPose();
     }
 

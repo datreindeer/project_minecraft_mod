@@ -53,6 +53,13 @@ Ja, medelsvårt. Vägnät och stadsnamn går att räkna ut från seeden utan att
 
 ## The Ward's Curse (beslutat 2026-12-10)
 
+**Byggt 2026-12-10 (feat/ward-curse):** stegen **A Light Gone Out** (hitta en Snuffed Warden's Lantern i en Warden's Coffer),
+**Rekindled** (Spawn Spirit tänder den, men först vid total nivå 100 i skills; under det nekar hon vänligt och säger
+hur långt det är kvar) och **Beyond the Ward** (gå ut med tänd lykta) ligger mellan The Old Man's Tale och
+Word for the King. Steget med Old Aldric i Lindholt byggs i feat/lindholt: det kopplas in via `WardCurse.toldByAldric` och
+TODO-raden i `scripts/gen_advancements.py` (blir förälder till A Light Gone Out). Wizard Orders teleport hem kräver tänd
+lykta om målet ligger utanför muren; någon teleport till Kingsreach finns inte än.
+
 Ingen spelare kan lämna The Warded Wood utan en tänd **Warden's Lantern**. Det läggs **först** i main quest:
 Spawn Spirit → Eldrin → **Old Aldric i Lindholt** berättar om muren och förbannelsen → hitta en Snuffed Warden's Lantern i
 en Warden's Coffer i murens torn → **Spawn Spirit tänder den** → man kan gå ut. Förbannelsen bryts aldrig. Allt detaljerat i

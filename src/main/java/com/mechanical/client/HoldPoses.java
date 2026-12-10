@@ -78,6 +78,7 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 public final class HoldPoses {
     public static final EnumProxy<HumanoidModel.ArmPose> STAFF_POSE = pose(false, false, HoldPoses::poseStaff);
     public static final EnumProxy<HumanoidModel.ArmPose> BASKET_POSE = pose(false, false, HoldPoses::poseBasket);
+    public static final EnumProxy<HumanoidModel.ArmPose> LANTERN_POSE = pose(false, false, HoldPoses::poseLantern);
     public static final EnumProxy<HumanoidModel.ArmPose> TONGS_POSE = pose(false, false, HoldPoses::poseTongs);
     /** Both arms: set on the arm holding the bag (or the main arm for a worn one) by the render-state modifier. */
     public static final EnumProxy<HumanoidModel.ArmPose> RUMMAGE_POSE = pose(true, true, HoldPoses::poseRummage);
@@ -118,6 +119,9 @@ public final class HoldPoses {
     /** The flint in the free hand of someone holding a Flint and Steel: drawn by {@link GripLayer} like a held item. */
     private record Flint(ItemStackRenderState item, HumanoidArm arm) {}
     private static final ContextKey<Flint> FLINT = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "flint_in_hand"));
+    /** The Warden's Lantern held out: drawn by {@link GripLayer} hanging from the fist by its bail, not by the hand's item. */
+    private record Lantern(ItemStackRenderState item, HumanoidArm arm) {}
+    private static final ContextKey<Lantern> LANTERN = new ContextKey<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "held_lantern"));
     private static @Nullable ItemStack flintStack; // made on first use: item components are not bound when this class loads
     /** Game time of each holder's last fire-drill swing: the drilling goes on while they keep coming. */
     private static final java.util.Map<LivingEntity, Long> DRILLING = new java.util.WeakHashMap<>();
@@ -159,6 +163,8 @@ public final class HoldPoses {
     private static @Nullable Held extensionsFor(Item item) {
         if (item == Mechanical.WALKING_STAFF.get() || item == Mechanical.ELDERS_STAFF.get() || item == com.mechanical.people.OakFolk.VERDANT_STAFF.get() || item instanceof com.mechanical.rift.RiftItems.Staff) return extensions(STAFF_POSE, Fp.STAFF);
         if (item == Mechanical.BARK_BASKET.get()) return extensions(BASKET_POSE, Fp.BASKET);
+        if (item == com.mechanical.people.WardensLantern.LIT.get() || item == com.mechanical.people.WardensLantern.SNUFFED.get())
+            return extensions(LANTERN_POSE, Fp.LANTERN);
         if (item == BronzeTools.BRONZE_TONGS.get() || item == com.mechanical.Smithing.IRON_TONGS.get()) return extensions(TONGS_POSE, null); // tags aren't bound yet here
         if (item instanceof com.mechanical.WaterJugItem) return extensions(BUCKET_POSE, Fp.BUCKET);
         if (item instanceof com.mechanical.ClayBucketItem || item instanceof com.mechanical.BronzeBucketItem || item == BronzeTools.BRONZE_MILK_BUCKET.get()
@@ -235,6 +241,7 @@ public final class HoldPoses {
         grip(entity, state);
         load(entity, state);
         flint(entity, state);
+        lantern(entity, state);
         boolean swinging = state.swingAnimation > 0.0F && state.currentSwing != null;
         HumanoidModel.ArmPose drill = FIRE_DRILL_POSE.getValue();
         if (state.rightArmPose == drill || state.leftArmPose == drill) {
@@ -268,6 +275,18 @@ public final class HoldPoses {
             Minecraft.getInstance().getItemModelResolver().updateForLiving(item, flintStack == null ? flintStack = new ItemStack(net.minecraft.world.item.Items.FLINT) : flintStack,
                     free == HumanoidArm.LEFT ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
             state.setRenderData(FLINT, new Flint(item, free));
+            return;
+        }
+    }
+
+    /** A Warden's Lantern held out: taken out of the hand for GripLayer to hang from the fist. */
+    private static void lantern(LivingEntity entity, HumanoidRenderState state) {
+        for (HumanoidArm arm : HumanoidArm.values()) {
+            if ((arm == HumanoidArm.RIGHT ? state.rightArmPose : state.leftArmPose) != LANTERN_POSE.getValue()) continue;
+            ItemStackRenderState item = new ItemStackRenderState();
+            Minecraft.getInstance().getItemModelResolver().updateForLiving(item, held(state, arm), ItemDisplayContext.NONE, entity);
+            state.setRenderData(LANTERN, new Lantern(item, arm));
+            (arm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
             return;
         }
     }
@@ -395,6 +414,15 @@ public final class HoldPoses {
         part.yRot = side(arm) * -0.15F;
         part.zRot = side(arm) * (0.12F + 0.04F * Mth.sin(phase) * speed);
         part.y += 0.3F * Mth.sin(state.ageInTicks * 0.08F); // breathing
+    }
+
+    /** The lantern held out before you and a little to the side, as one lights a path at night; the arm sways with the steps. */
+    static void poseLantern(HumanoidModel<?> model, HumanoidRenderState state, HumanoidArm arm) {
+        ModelPart part = arm(model, arm);
+        float phase = phase(state, arm), speed = speed(state);
+        part.xRot = -1.05F + 0.08F * Mth.cos(phase) * speed + 0.02F * Mth.sin(state.ageInTicks * 0.06F);
+        part.yRot = side(arm) * -0.12F;
+        part.zRot = side(arm) * 0.18F;
     }
 
     /** Tongs held out forward, jaws first (bronze_tongs.json's display); a little higher while they grip something hot. */
@@ -695,6 +723,25 @@ public final class HoldPoses {
                 poseStack.translate((flint.arm() == HumanoidArm.LEFT ? -1 : 1) / 16.0F, 2.0F / 16.0F, -10.0F / 16.0F);
                 poseStack.scale(0.6F, 0.6F, 0.6F); // a knapped nodule, smaller than a held item
                 flint.item().submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+                poseStack.popPose();
+            }
+            Lantern lantern = state.getRenderData(LANTERN);
+            if (lantern != null && !state.isInvisible) {
+                // at the end of the fist (arm space: px down the arm from the shoulder), then turned back upright in the body's
+                // frame so it hangs straight down whatever the arm does, swinging from the bail with the steps
+                PoseStack.Pose body = poseStack.last().copy();
+                poseStack.pushPose();
+                getParentModel().translateToHand(state, lantern.arm(), poseStack);
+                poseStack.translate(0.0F, 10.5F / 16.0F, -0.5F / 16.0F);
+                Vector3f at = poseStack.last().pose().getTranslation(new Vector3f());
+                poseStack.last().set(body);
+                poseStack.last().pose().setTranslation(at);
+                float phase = state.walkAnimationPos * 0.6662F, speed = speed(state);
+                poseStack.rotateDegrees(Axis.XP, 180.0F + 14.0F * Mth.sin(phase - 0.6F) * speed + 2.0F * Mth.sin(state.ageInTicks * 0.05F)); // y up again
+                poseStack.rotateDegrees(Axis.ZP, 4.0F * Mth.cos(phase) * speed);
+                poseStack.scale(0.55F, 0.55F, 0.55F);
+                poseStack.translate(0.0F, -5.0F / 16.0F, 0.0F); // the item model's centre is 5 px below its bail
+                lantern.item().submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
                 poseStack.popPose();
             }
             Grip grip = state.getRenderData(GRIP);

@@ -31,6 +31,7 @@ import net.minecraft.util.LightCoordsUtil;
  * <li>the Miner's ore sack ({@link MinerSackModel}, people.TribespersonRenderer adds this layer too);</li>
  * <li>a tribesperson's gear: hood, mantle, cloak, necklace, braids, beard, feathers ({@link TribeGearModel}).</li>
  * </ul>
+ * And the Warden's Lantern of the Charm slot ({@link WornLanternModel}), its souls full-bright when lit.
  * And the embers of worn Rift armour ({@link RiftArmorModel}), full-bright.
  */
 public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
@@ -43,6 +44,7 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
     private final WornPouchModel pouch;
     private final MinerSackModel minerSack;
     private final TribeGearModel tribeGear;
+    private final WornLanternModel lantern;
     private final EquipmentLayerRenderer equipmentRenderer;
 
     public EquipmentLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer, EntityModelSet models, EquipmentLayerRenderer equipmentRenderer) {
@@ -56,6 +58,7 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         this.pouch = new WornPouchModel(models.bakeLayer(WornPouchModel.LAYER));
         this.minerSack = new MinerSackModel(models.bakeLayer(MinerSackModel.LAYER));
         this.tribeGear = new TribeGearModel(models.bakeLayer(TribeGearModel.LAYER));
+        this.lantern = new WornLanternModel(models.bakeLayer(WornLanternModel.LAYER));
         this.equipmentRenderer = equipmentRenderer;
         // only body and arms, like a chest piece
         cloakBody.head.visible = cloakBody.hat.visible = cloakBody.rightLeg.visible = cloakBody.leftLeg.visible = false;
@@ -99,6 +102,15 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         }
         if (EquipmentClient.minerSack(state)) {
             collector.submitModel(minerSack, state, poseStack, RenderTypes.entityCutout(MinerSackModel.TEXTURE), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        }
+        Boolean lit = EquipmentClient.lantern(state);
+        if (lit != null) {
+            // a lit one lights its own iron (block light 12, as the light it gives)
+            collector.submitModel(lantern, state, poseStack, RenderTypes.entityCutout(lit ? WornLanternModel.TEXTURE : WornLanternModel.SNUFFED),
+                    lit ? LightCoordsUtil.withBlock(light, Math.max(12, LightCoordsUtil.block(light))) : light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            // the souls going round inside the glass, full-bright
+            if (lit) collector.order(1).submitModel(lantern, state, poseStack, RenderTypes.eyes(WornLanternModel.glow(state.ageInTicks)), light,
+                    OverlayTexture.NO_OVERLAY, state.outlineColor);
         }
         if (EquipmentClient.quiverArrows(state) >= 0) {
             collector.submitModel(quiver, state, poseStack, RenderTypes.entityCutout(WornQuiverModel.TEXTURE), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
