@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
  * Where the people of the special places are set (docs/capital-plan.md, "Special places"). None of these places is hand-built yet:
  * every spot is a guess round its landmark on the plan and is moved here when the building exists. Each chunk sets the people whose
  * first stop lies in it, as it is generated; a spot that is blocked (a generic house, water) moves to free ground nearby in the same
- * chunk, or the person is left out. The thieves' market is meant to be underground: until there are tunnels it is a back alley.
+ * chunk, or the person is left out.
  */
 final class CapitalPlacesSpawns {
     private static final int S = 0, W = 90, N = 180, E = 270; // facing south, west, north, east (yaw)
@@ -31,10 +31,6 @@ final class CapitalPlacesSpawns {
 
     private static Spot post(TownRole r, int x, int z, int yaw) {
         return new Spot(r, new int[][] {{x, z}}, new int[] {yaw});
-    }
-
-    private static Spot walk(TownRole r, int x0, int z0, int yaw0, int x1, int z1, int yaw1) {
-        return new Spot(r, new int[][] {{x0, z0}, {x1, z1}}, new int[] {yaw0, yaw1});
     }
 
     // ==================== THE ONE TABLE: move these when the places are built ====================
@@ -48,11 +44,9 @@ final class CapitalPlacesSpawns {
             // the stables' people are set by their build at their posts (CapitalStables.POSTS)
             // the noble quarter's households likewise (CapitalNobles.POSTS), the slum's (CapitalSlum.POSTS) and the forecourt's outside the south gate (CapitalForecourt.POSTS)
             // the catacombs' people are set by their build at their posts (CapitalCatacombs.POSTS); there were no guessed rows for them
+            // the Thieves' Market's and the sewers' people likewise, underground (CapitalSewers.THIEVES_POSTS, SEWER_POSTS)
             // travel quay (11 at 455, 278 is the water off it; the landing is about x 475, the river to the west)
-            post(FERRYMAN, 477, 266, W), post(FERRYMAN, 476, 290, W), post(CAPTAIN, 480, 260, W), post(BOATCLERK, 484, 284, W),
-            // thieves' market (28 at 80, 348), a back alley for now
-            post(FENCE, 78, 346, S), post(DEALER, 83, 348, W), post(SMUGGLER, 76, 352, E), walk(PICKPOCKET, 74, 345, E, 86, 351, W),
-            post(DEALER, 84, 354, N));
+            post(FERRYMAN, 477, 266, W), post(FERRYMAN, 476, 290, W), post(CAPTAIN, 480, 260, W), post(BOATCLERK, 484, 284, W));
 
     /** Solid dry floor and two free blocks above. */
     private static boolean free(ServerLevelAccessor level, BlockPos p) {

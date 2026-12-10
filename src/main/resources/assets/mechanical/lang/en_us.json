@@ -9284,5 +9284,21 @@
   "block.mechanical.castle_catacombs_gate": "Crypt Gate (Open)",
   "block.mechanical.castle_catacombs_boat": "Catacomb Punt",
   "block.mechanical.castle_catacombs_rubble": "Fallen Rubble",
-  "block.mechanical.castle_catacombs_bone_column": "Bone Column"
+  "block.mechanical.castle_catacombs_bone_column": "Bone Column",
+  "block.mechanical.castle_sewers_lantern": "Sewer Lantern",
+  "block.mechanical.castle_sewers_sluice_gate": "Sluice Gate",
+  "block.mechanical.castle_sewers_sluice_wheel": "Sluice Wheel",
+  "block.mechanical.castle_sewers_street_grate": "Street Grate",
+  "block.mechanical.castle_sewers_grate_light": "Grate Light",
+  "block.mechanical.castle_sewers_rat": "Sewer Rats",
+  "block.mechanical.castle_sewers_drip": "Slime and Drips",
+  "block.mechanical.castle_sewers_tosher_gear": "Tosher's Gear",
+  "block.mechanical.castle_thieves_fence_stall": "Fence's Stall",
+  "block.mechanical.castle_thieves_forger_desk": "Forger's Desk",
+  "block.mechanical.castle_thieves_lockpick_board": "Lockpick Board",
+  "block.mechanical.castle_thieves_poison_shelf": "Poisoner's Shelf",
+  "block.mechanical.castle_thieves_curtain": "Guild Curtain",
+  "block.mechanical.castle_thieves_dice_table": "Dice Table",
+  "block.mechanical.castle_thieves_hanging_cloth": "Hanging Cloth",
+  "block.mechanical.castle_thieves_master_chair": "Guild Master's Chair"
 }

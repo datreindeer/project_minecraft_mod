@@ -701,6 +701,8 @@ public final class CapitalRing {
             }));
         for (CapitalCastle.Part part : CapitalCatacombs.parts()) // the catacombs under the Cathedral's parvis, after the parvis
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
+        for (CapitalCastle.Part part : CapitalSewers.parts()) // the sewers and the Thieves' Market, last: under the streets, the slum and the bank
+            st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         return List.copyOf(st);
     }
 

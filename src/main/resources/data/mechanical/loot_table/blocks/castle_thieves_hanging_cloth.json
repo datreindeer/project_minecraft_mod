@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:block",
+ "random_sequence": "mechanical:blocks/castle_thieves_hanging_cloth",
+ "pools": [
+  {
+   "rolls": 1,
+   "condition": {
+    "type": "minecraft:survives_explosion"
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "mechanical:castle_thieves_hanging_cloth"
+    }
+   ]
+  }
+ ]
+}

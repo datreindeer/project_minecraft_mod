@@ -1240,6 +1240,139 @@ public final class CapitalTest {
                 check(h, !CapitalCatacombs.surface(q[0], q[1]), "no house on the ossuary chapel's ground: " + house.x0() + " " + house.z0());
     }
 
+    /**
+     * The sewers and the Thieves' Market: pieces inside their boxes, all of it under the ground but where it comes up at the
+     * outfalls, the grates and the gin shop's cellar, never under the Bank's, the gaol's or the catacombs' ground; every
+     * floor reached on foot from the gin shop's taproom down the trapdoor; every piece of furniture as set and held, every
+     * castle_sewers_* and castle_thieves_* used; light 4 or more on every floor, 7 in the market hall; the people at their
+     * posts; the grates in the street's own ground and no house over a grate or an outfall.
+     */
+    private static void sewers(GameTestHelper h) {
+        Direction[] face = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        int[] box = new int[4];
+        java.util.Map<BlockPos, BlockState> em = new java.util.HashMap<>();
+        java.util.List<String> parts = new java.util.ArrayList<>(), lost = new java.util.ArrayList<>();
+        CapitalSink sink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) lost.add(parts.getLast() + " " + x + " " + y + " " + z);
+                em.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalSewers.parts()) {
+            parts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(sink, BlockPos.ZERO, 0), 64));
+        }
+        int g0 = 64 + CapitalSewersShape.LEVEL;
+        java.util.function.ToIntBiFunction<Integer, Integer> groundAt = (x, z) -> CapitalRing.planWet(new int[] {x, z}) ? g0 - CapitalGround.BED : g0 + CapitalPlan.PLAN.level(x, z);
+        java.util.function.ToIntFunction<BlockPos> ground = q -> groundAt.applyAsInt(q.getX(), q.getZ());
+        java.util.List<CapitalCraftsShape.Spot> spots = CapitalSewers.spots();
+        com.mechanical.Mechanical.LOGGER.info("The sewers and the Thieves' Market: {} parts, {} blocks, {} pieces of furniture, {} people", parts.size(), em.size(), spots.size(), CapitalSewers.posts().size());
+        check(h, parts.subList(0, parts.size() - 2).equals(CapitalSewers.pieces().stream().map(CapitalCraftsShape.Piece::name).toList()) && parts.getLast().equals("thieves people")
+                && parts.stream().allMatch(n -> n.startsWith("sewers ") || n.startsWith("thieves ")), "the sewers' parts: " + parts);
+        check(h, lost.isEmpty(), "the sewers' parts should build inside their boxes: " + lost.size() + ", first " + (lost.isEmpty() ? "" : lost.getFirst()));
+        java.util.List<String> off = em.keySet().stream().filter(q -> !CapitalSewers.plot(q.getX(), q.getZ()) || !CapitalSewers.surface(q.getX(), q.getZ())
+                && (q.getY() >= ground.applyAsInt(q) - 1 || CapitalRing.planWet(new int[] {q.getX(), q.getZ()})) || CapitalBank.plot(q.getX(), q.getZ()) || CapitalPrison.plot(q.getX(), q.getZ())
+                || CapitalCatacombs.plot(q.getX(), q.getZ())).map(q -> q.toShortString() + " g" + ground.applyAsInt(q)).sorted().toList();
+        check(h, em.size() > 40_000 && off.isEmpty(), "the sewers should lie under the ground (two blocks of it over them at least) but at the outfalls, grates and the gin cellar: " + em.size() + ", off " + off.size() + " " + off.subList(0, Math.min(12, off.size())));
+        java.util.function.Predicate<BlockPos> climb = q -> em.get(q) != null && (em.get(q).getBlock() instanceof net.minecraft.world.level.block.LadderBlock || em.get(q).getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock);
+        java.util.function.Predicate<BlockPos> open = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() > ground.applyAsInt(q) : climb.test(q) || at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty() && at.getFluidState().isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> solid = q -> em.get(q) == null ? q.getY() <= ground.applyAsInt(q) : !em.get(q).getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        java.util.function.Predicate<BlockPos> stand = q -> open.test(q) && open.test(q.above()) && (solid.test(q.below()) || climb.test(q) || climb.test(q.below()));
+        java.util.function.Predicate<BlockPos> gin = q -> q.getX() >= CapitalSewersShape.GX0 && q.getX() <= CapitalSewersShape.GX1 && q.getZ() >= CapitalSewersShape.GZ0 && q.getZ() <= CapitalSewersShape.GZ1;
+        java.util.Set<BlockPos> trod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> walk = new java.util.ArrayDeque<>();
+        BlockPos start = new BlockPos(CapitalSewersShape.HX, g0 + 1, CapitalSewersShape.HZ + 1); // in the gin shop's taproom, beside the trapdoor
+        check(h, stand.test(start), "the gin shop's taproom floor by the trapdoor should be stood on");
+        trod.add(start);
+        walk.add(start);
+        while (!walk.isEmpty()) {
+            BlockPos q = walk.poll();
+            java.util.List<BlockPos> next = new java.util.ArrayList<>();
+            for (Direction d : Direction.Plane.HORIZONTAL) for (int dy = -1; dy <= 1; dy++) next.add(q.relative(d).above(dy));
+            if (climb.test(q) || climb.test(q.below()) || climb.test(q.above())) {
+                next.add(q.above());
+                next.add(q.below());
+            }
+            for (BlockPos n : next)
+                if (CapitalSewers.plot(n.getX(), n.getZ()) && n.getY() <= (gin.test(n) ? g0 + 1 : CapitalSewers.surface(n.getX(), n.getZ()) ? g0 + 20 : ground.applyAsInt(n) - 1) && stand.test(n) && trod.add(n)) walk.add(n); // under the ground, or in the taproom
+        }
+        net.minecraft.world.level.block.Block beam = CapitalSewers.state(CapitalCraftsShape.c(CapitalCraftsShape.BEAM, 1), BlockPos.ZERO).getBlock(); // tie beams overhead are no floor
+        java.util.function.Predicate<BlockPos> outside = q -> q.getZ() >= -230 && q.getZ() <= -220 && q.getX() > 189 || q.getZ() >= 27 && q.getZ() <= 41 && q.getX() > 157;
+        java.util.List<BlockPos> floors = em.entrySet().stream().filter(e -> e.getValue().isAir() && em.get(e.getKey().below()) != null && !(em.get(e.getKey().below()).getBlock() instanceof CapitalFurniture.Piece) && em.get(e.getKey().below()).getBlock() != beam && stand.test(e.getKey()) && !outside.test(e.getKey()))
+                .map(java.util.Map.Entry::getKey).toList();
+        java.util.List<String> cut = floors.stream().filter(q -> !trod.contains(q)).map(BlockPos::toShortString).sorted().toList();
+        check(h, floors.size() > 3000 && cut.isEmpty(), "every floor of the sewers and the market should be reached on foot from the gin shop's trapdoor: " + floors.size() + " floor cells, cut off " + cut.size() + " "
+                + cut.subList(0, Math.min(10, cut.size())));
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> used = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> there = q -> em.get(q) == null ? q.getY() <= ground.applyAsInt(q) : !em.get(q).isAir() && em.get(q).getFluidState().isEmpty();
+        for (CapitalCraftsShape.Spot sp : spots) {
+            BlockPos q = new BlockPos(sp.x(), g0 + sp.y(), sp.z());
+            BlockState want1 = CapitalFurniture.of(sp.what(), face[sp.facing()], sp.part());
+            used.add(want1.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalCraftsShape.STANDS -> there.test(q.below());
+                case CapitalCraftsShape.LEANS -> there.test(q.relative(face[sp.facing()].getOpposite()));
+                case CapitalCraftsShape.HUNG -> there.test(q.above());
+                default -> true;
+            };
+            if (!CapitalSewers.plot(sp.x(), sp.z()) || em.get(q) != want1 || !held) bad.add(sp.what() + " " + q.toShortString() + " " + em.get(q) + (held ? "" : " not held"));
+        }
+        check(h, spots.size() > 400 && bad.isEmpty(), "the sewers' furniture should stand as set, each piece held: " + spots.size() + ", wrong " + bad.size() + " " + bad.subList(0, Math.min(8, bad.size())));
+        java.util.List<String> unused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> (e.getKey().identifier().getPath().startsWith("castle_sewers_")
+                || e.getKey().identifier().getPath().startsWith("castle_thieves_")) && !used.contains(e.getValue())).map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, unused.isEmpty(), "every piece of the sewers' and the market's own furniture should be set somewhere: unused " + unused);
+        check(h, em.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the sewers' real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> light = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> glow = new java.util.ArrayDeque<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : em.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                light.put(e.getKey(), e.getValue().getLightEmission());
+                glow.add(e.getKey());
+            }
+        java.util.function.Predicate<BlockPos> shut = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() <= ground.applyAsInt(q) : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!glow.isEmpty()) {
+            BlockPos q = glow.poll();
+            int v = light.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (shut.test(n) || light.getOrDefault(n, 0) >= v) continue;
+                light.put(n, v);
+                glow.add(n);
+            }
+        }
+        java.util.function.Predicate<BlockPos> inHall = q -> q.getX() >= CapitalSewersShape.MX0 && q.getX() <= CapitalSewersShape.MX1 && q.getZ() >= CapitalSewersShape.MZ0 && q.getZ() <= CapitalSewersShape.MZ1;
+        java.util.List<String> dark = floors.stream().filter(q -> light.getOrDefault(q, 0) < (inHall.test(q) ? 7 : 4)).map(q -> q.toShortString() + " " + light.getOrDefault(q, 0)).sorted().toList();
+        check(h, dark.isEmpty(), "nothing quite dark in the sewers (light 4 or more on every floor, 7 in the market hall): " + floors.size() + " cells, dark " + dark.size() + " " + dark.subList(0, Math.min(30, dark.size())));
+        java.util.Set<BlockPos> posts = new java.util.HashSet<>();
+        java.util.List<String> pbad = new java.util.ArrayList<>();
+        for (CapitalSlumShape.Post post : CapitalSewers.posts()) {
+            BlockPos q = new BlockPos(post.x(), g0 + post.y(), post.z());
+            if (!posts.add(q) || !trod.contains(q) || light.getOrDefault(q, 0) < 4) pbad.add(post.who() + " " + q.toShortString() + " light " + light.getOrDefault(q, 0) + (trod.contains(q) ? "" : " not reached"));
+        }
+        check(h, pbad.isEmpty() && CapitalSewers.THIEVES_POSTS.size() >= 18 && CapitalSewers.SEWER_POSTS.size() >= 3, "the sewers' people should each have a free, lit post: " + CapitalSewers.posts().size() + " " + pbad);
+        for (int[] gr : CapitalSewersShape.GRATES)
+            check(h, !CapitalRing.planWet(new int[] {gr[0], gr[1]}) && CapitalPlan.PLAN.level(gr[0], gr[1]) == gr[3], "a sewer grate should lie in the street's own ground: " + gr[0] + " " + gr[1] + " level " + CapitalPlan.PLAN.level(gr[0], gr[1]));
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int x = house.x0(); x <= house.x1(); x++)
+                for (int z = house.z0(); z <= house.z1(); z++)
+                    for (int[] w : CapitalSewersShape.HEADWALLS) check(h, x < w[0] || x > w[2] || z < w[1] || z > w[3], "no house on an outfall's headwall: " + house.x0() + " " + house.z0() + " at " + x + " " + z);
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] gr : CapitalSewersShape.GRATES) check(h, gr[0] < house.x0() || gr[0] > house.x1() || gr[1] < house.z0() || gr[1] > house.z1(), "no house over a sewer grate: " + house.x0() + " " + house.z0() + " at " + gr[0] + " " + gr[1]);
+    }
+
     private static void guardKinds(GameTestHelper h) {
         net.minecraft.server.level.ServerLevel level = h.getLevel();
         for (int x = -4; x <= 20; x++)
@@ -2144,6 +2277,7 @@ public final class CapitalTest {
         slum(h);
         forecourt(h);
         catacombs(h);
+        sewers(h);
 
         // the Bank: pieces inside their boxes; every room from the street to the vault reached on foot; every piece of furniture as set and held, every
         // castle_bank_* used; light 7 or more on every floor of the house, the vault's too; its people at their posts, each once

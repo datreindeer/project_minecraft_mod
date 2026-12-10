@@ -1656,6 +1656,22 @@
     "mechanical:castle_catacombs_gate",
     "mechanical:castle_catacombs_boat",
     "mechanical:castle_catacombs_rubble",
-    "mechanical:castle_catacombs_bone_column"
+    "mechanical:castle_catacombs_bone_column",
+    "mechanical:castle_sewers_lantern",
+    "mechanical:castle_sewers_sluice_gate",
+    "mechanical:castle_sewers_sluice_wheel",
+    "mechanical:castle_sewers_street_grate",
+    "mechanical:castle_sewers_grate_light",
+    "mechanical:castle_sewers_rat",
+    "mechanical:castle_sewers_drip",
+    "mechanical:castle_sewers_tosher_gear",
+    "mechanical:castle_thieves_fence_stall",
+    "mechanical:castle_thieves_forger_desk",
+    "mechanical:castle_thieves_lockpick_board",
+    "mechanical:castle_thieves_poison_shelf",
+    "mechanical:castle_thieves_curtain",
+    "mechanical:castle_thieves_dice_table",
+    "mechanical:castle_thieves_hanging_cloth",
+    "mechanical:castle_thieves_master_chair"
   ]
 }

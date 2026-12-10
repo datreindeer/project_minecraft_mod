@@ -93,7 +93,8 @@ final class CapitalCastleFolk {
                 || CapitalNobles.plot(x, z) || CapitalNobles.skirt(x, z) // or in the noble quarter
                 || CapitalSlum.plot(x, z) || CapitalSlum.skirt(x, z) // or in the slum
                 || CapitalForecourt.plot(x, z) || CapitalForecourt.skirt(x, z) // or in the forecourt outside the south gate
-                || CapitalCatacombs.plot(x, z); // or in the catacombs under the Cathedral's parvis
+                || CapitalCatacombs.plot(x, z) // or in the catacombs under the Cathedral's parvis
+                || CapitalSewers.plot(x, z); // or in the sewers or the Thieves' Market
     }
 
     /** Takes away the household that began in chunk c before /capital rebuild sets it again (posted guards go with the city's). */

@@ -1583,3 +1583,43 @@ Landmärke 27, Katakomberna, under planens punkt (60, -295): under katedralens p
 Svagt kvar:
 - Valven är trappade kragvalv och ser platta ut på nära håll.
 - Folket står upp. Munken och nunnan knäböjer inte.
+
+## Thieves' market: bygget (plan 2026-12-10)
+
+Landmärke 28, Tjuvmarknaden, under planens punkt (80, 348): en gammal cistern under slummen (nivå 0), helt under mark. Den byggs i samma form och huvudklass som kloakerna (`CapitalSewersShape`, `CapitalSewers`), men som egna delar med namn som börjar på "thieves", så att `/capital rebuild thieves` bygger om bara marknaden.
+
+- **Den dolda vägen in:** en fallucka bakom disken i ginkrogen i slummen (x 107, z 412). Den öppnas mot en stege ner i krogens källare, där det står fat, en fatställning, säckar och ett ljus på en lårlåda. En trasa hänger för gångens mynning. Gången är grovt huggen genom berget och stöttad med timmerramar, med tranljus på väggarna. Den går österut, sedan söderut nerför en lång trappa och in genom marknadens bakdörr.
+- **Vägen från kloaken:** den djupa grenen slutar vid gillets vaktrum (x 87..93, z 325..331). Där står en slussport vid kanalens början, vaktens bord och pall, en glödpanna, tunnor och en nyckeltavla. En trappa leder ner i hallen.
+- **Hallen** (x 62..98, z 336..362, golv på -12, valv på -2): femton pelare i stenhuggen sten bär rundbågar under ett platt valv. Längs norra väggen finns giftblanderskans hyllor med flaskor och örter, låssmedens bänk och dyrktavlor, förfalskarens skrivpulpet med ljus, sigill och papper, och smugglarnas lårar, tunnor och säckar. Hälarnas stånd står i en rad framför pelarna med silver, juveler, blad och kläder. Mitt på golvet står varor på bockbord och lårbord. I sydöstra hörnet ligger tärningshålan under hängande trasor, med tärningsbord på tunnor, ett kortbord, pallar, fat, en vadtavla och en glödpanna. I sydvästra hörnet ligger förrådet. Lyktor sitter på pelarnas sidor och på väggarna, så hallen är varmt upplyst men full av skuggor mellan bågarna.
+- **Gillesmästarens podium** ligger i västra änden, ett steg upp, bakom ett rött sammetsdraperi på en bjälke mellan pelarna. Draperiet är fördraget med två öppningar och knutet åt sidan vid dem. Där står hans höga stol med vapenkrön (dolk och nyckel) framför två fanor, glödpannor, kistor, en matta och ljusstakar.
+- **Folket** (20 på post, inga repliker, ingen AI): gillesmästaren (hälare), två livvakter (legoknektar), två utkikar (gatubarn), två hälare, förfalskaren (skrivare), låssmeden (smed), giftblanderskan (apotekare), två smugglare, två ficktjuvar, en langare, två tärningsspelare, en kortspelare, en vadhållare och gillets man i vaktrummet. Inga monster.
+
+8 nya möbler (`scripts/castle_furniture_thieves.py`): hälarstånd (4 sorters varor), förfalskarpulpet (2 delar, ljuset lyser bara i den vänstra), dyrktavla (2), giftskåp (2), draperi (fördraget och uppknutet, nedre och övre del), tärningsbord (2), hängande trasa (4 färger) och gillesmästarens stol (sits och rygg). Därtill återanvänds befintliga möbler. Inga nya byggblock: stenhuggen sten, andesit och kullersten. De gissade platsraderna för tjuvmarknaden ("en bakgata tills vidare") är borttagna ur `CapitalPlacesSpawns`.
+
+**Läge (2026-12-10, feat/capital, ej committat):** byggt enligt ovan. Testet går från krogens golv ner genom falluckan och kräver att varje golv i marknaden nås till fots och har ljus 7 eller mer. Det kräver också att varje möbel står och hålls som den sattes, att alla egna möbler används och att varje person har en fri, upplyst post. Ginkrogens eget golv lämnas orört runt falluckan. Bilderna ligger i `under1/`.
+
+Svagt kvar:
+- Folket står upp. Ingen sitter vid tärningsborden eller i mästarens stol.
+- Valvet mellan bågarna är platt.
+
+## Sewers: bygget (plan 2026-12-10)
+
+Landmärke 29, Kloakerna, med utloppen vid (208, -225) och (166, 34). Utloppen sitter i kajmuren vid flodens västra strand, där kajen går ut i vattnet (x 186..191 och x 153..158). Delarna har namn som börjar på "sewers", och `/capital rebuild sewers` bygger om dem. Steget läggs allra sist i ringen, efter katakomberna.
+
+- **Huvudkloaken** går under stadens östra del längs x 135. Den börjar i en hörnkorsning bakom norra utloppet (z -225, golv på 3 under nivå 14) och går söderut. Vid stadens trappsteg faller den fem block i ett dammvalv: kanalen störtar som ett tre block brett vattenfall, gångbanorna trappar ner bredvid, och en slussport med ratt sitter på övre kanalen. Därefter går den vidare (golv på -2 under nivå 6) genom en korsning, där en låg sidogång leder till toshernas håla, och fram till södra korsningen (z 34).
+- **Grenen** går från södra korsningen söderut, västerut längs z 70 och sedan söderut längs x 90 under slummens sida. Den trappar ner två gånger i mindre dammvalv (till -4 och -8) och slutar vid tjuvmarknadens vaktrum.
+- **Tunnlarna** är tegel- eller stenvalv över en tre block bred kanal med strömmande vatten ett block under golvet, med gångbanor på båda sidor och kantsten mot kanalen. De är byggda i fyra stilar: rött tegel, gammal sten, tegel på stenfot och grov kullersten. Valvet har två kragringar av trappsteg, med ett stenribb var åttonde block. Det finns gångbroar av plattor över kanalen, små välvda sidodrän i väggarna (med en kant och slem som droppar), slem och droppar från valvet över vattnet, råttor längs väggarna och mossa lågt vid vattnet. En lykta hänger var åttonde block, så tunnlarna är dunkla, med ljus 4 eller mer.
+- **Korsningarna** är fyrkantiga valvkammare där kanalerna möts. De har en kant av polerad andesit, gångbroar över varje arm, en hängande lykta och fyra vägglyktor. Två av dem har en slussport med ratt på en arm.
+- **Fem galler** sitter uppe i gatan (i huvudgatan, på torget, i slummens gator). Ett schakt med stenfoder går ner till valvet, och ljuset faller ner genom schaktet och ut över kanalen.
+- **Sidoplatser:** ett helgon i en nisch med ett ljus, toshernas håla (pallar, härd, såll på bock, stänger och dagens fynd), smugglarnas gömställe bakom en öppning i väggen och en rasad sidogång.
+- **Utloppen:** norra utloppet är en stor mur av stenblock som står ut i floden. Mynningen är en rundbåge med en ring av huggna valvstenar och stadens vapen på slutstenen. En fällgallerport är nedsläppt över mynningen, och kanalen rinner ut under den och faller ner i floden. Muren har ett gesimsband, en bröstvärn i kajens höjd och en gatlykta i var ände. Södra utloppet är lägre, med en mindre båge, vapen, fällgaller och en pip på var sida som häller ut vatten i floden. Innanför trappar kulverten ner till korsningen vid en liten kaskad, och en slussport håller floden tillbaka.
+- **Folket** (4 på post): en tosher i hålan, en kloakarbetare vid dammens sluss, en råttfångare i en korsning och en tosher i den långa grenen.
+
+8 nya möbler (`scripts/castle_furniture_sewers.py`): kloaklykta (hängande och på konsol), slussport (3 delar, foten nere i vattnet), slussratt, gatgaller, ljusstråle genom gallret, råttor (4 sorter), slem och droppar (2) och tosherns redskap (såll, stänger och fynd). Inga nya byggblock: tegel, stenhuggen sten, kullersten, andesit, lera och grus. Utloppens fällgaller är järngaller med kasernens fällgaller som tandad fot.
+
+**Läge (2026-12-10, feat/capital, ej committat):** byggt enligt ovan. Testet `capital_blocks` kräver att allt ligger minst två block under marken, utom vid utloppen, gallren och ginkällaren. Inget får ligga under bankens, fängelsets eller katakombernas mark. Varje golv i kloaken nås till fots från ginkrogens fallucka, varje golv har ljus 4 eller mer, varje galler ligger i gatans egen nivå, och inget hus står över ett galler eller ett utlopp. Siffror för kloak och marknad tillsammans: 15 delar plus två delar folk, 87 188 block, 640 möbelbitar och 24 personer.
+
+Svagt kvar:
+- Vattnet står still i kanalerna, eftersom det är källblock. Bara fallen vid dammarna och utloppen strömmar.
+- Vattnet i södra kulverten rinner inåt från floden vid kaskaden.
+- Norra utloppets mur är rektangulär mot en sned strand, så den står ut olika långt.

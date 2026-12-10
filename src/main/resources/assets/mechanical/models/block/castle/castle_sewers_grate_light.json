@@ -1,0 +1,165 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "sew_beam": "mechanical:block/castle/sew_beam",
+  "particle": "mechanical:block/castle/sew_beam"
+ },
+ "elements": [
+  {
+   "from": [
+    1.5,
+    0,
+    8
+   ],
+   "to": [
+    14.5,
+    16,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": 45
+   },
+   "faces": {
+    "north": {
+     "texture": "#sew_beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#sew_beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "light_emission": 15
+  },
+  {
+   "from": [
+    1.5,
+    0,
+    8
+   ],
+   "to": [
+    14.5,
+    16,
+    8
+   ],
+   "shade": false,
+   "rotation": {
+    "origin": [
+     8,
+     0,
+     8
+    ],
+    "axis": "y",
+    "angle": -45
+   },
+   "faces": {
+    "north": {
+     "texture": "#sew_beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#sew_beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "light_emission": 15
+  },
+  {
+   "from": [
+    2.0,
+    0.0,
+    8.0
+   ],
+   "to": [
+    14.0,
+    16.0,
+    8.01
+   ],
+   "faces": {
+    "north": {
+     "texture": "#sew_beam",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#sew_beam",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    }
+   },
+   "shade": false,
+   "light_emission": 15
+  },
+  {
+   "from": [
+    8.0,
+    0.0,
+    2.0
+   ],
+   "to": [
+    8.01,
+    16.0,
+    14.0
+   ],
+   "faces": {
+    "west": {
+     "texture": "#sew_beam",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#sew_beam",
+     "uv": [
+      2,
+      0,
+      14,
+      16
+     ]
+    }
+   },
+   "shade": false,
+   "light_emission": 15
+  }
+ ]
+}
