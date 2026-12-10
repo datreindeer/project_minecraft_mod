@@ -150,44 +150,65 @@ public final class Regen {
 
     /**
      * /regen ward_waystones: in a world made before v0.415.0, takes down the stones of every pair that crossed the Old Ward
-     * (one end in The Warded Wood, one outside) and builds the pairs that replace them. Returns {taken down, built}, or
-     * null if the world has no Ward. Running it twice does nothing more.
+     * (one end in The Warded Wood, one outside) and builds the pairs that replace them. Running it twice does nothing more.
+     * The pairs are worked out by {@link #wardPlan} off the server thread (it samples the region engine for minutes: a 60 s
+     * watchdog crash when run in the tick), then {@link #wardApply} changes the blocks.
      */
-    static int[] wardWaystones(ServerLevel level) {
+    static List<int[]>[] wardPlan(ServerLevel level) {
         var source = level.getChunkSource();
         long seed = level.getSeed();
         if (WardLine.of(seed, source.getGenerator(), source.randomState()) == null) return null;
-        int removed = 0, built = 0;
+        List<int[]> gone = new ArrayList<>(), added = new ArrayList<>();
         // every region with an end that may lie inside the Ward (the wall is at most WardLine.MAX out, pairs Waystones.MAX long)
         int r = Math.floorDiv(WardLine.MAX + Waystones.MAX, Waystones.REGION) + 1;
         for (int rx = -r; rx <= r; rx++)
             for (int rz = -r; rz <= r; rz++) {
                 int[] old = Waystones.pair(seed, source.getGenerator(), source.randomState(), rx, rz, null), now = Waystones.pair(level, rx, rz);
                 if (java.util.Arrays.equals(old, now)) continue;
-                for (int e = 0; e + 1 < old.length; e += 2) {
-                    int x = old[e] * 16 + 8, z = old[e + 1] * 16 + 8;
-                    if (Waystones.partner(level, old[e], old[e + 1]) != null || Waystones.handSet(level, x, z)) continue; // still an end
-                    level.getChunk(old[e], old[e + 1]);
-                    BlockPos base = Waystones.findStone(level, x, z);
-                    if (base == null) continue;
-                    Waystones.unbuild(level, base);
-                    removed++;
+                for (int e = 0; e + 1 < old.length; e += 2)
+                    if (Waystones.partner(level, old[e], old[e + 1]) == null) gone.add(new int[] {old[e], old[e + 1]}); // no longer an end
+                for (int e = 0; e + 1 < now.length; e += 2) {
+                    Waystones.partner(level, now[e], now[e + 1]); // fills the pair cache so wardApply's waystone() stays quick
+                    added.add(new int[] {now[e], now[e + 1]});
                 }
-                for (int e = 0; e + 1 < now.length; e += 2) if (waystone(level, now[e], now[e + 1])) built++;
             }
+        @SuppressWarnings("unchecked") List<int[]>[] plan = new List[] {gone, added};
+        return plan;
+    }
+
+    /** On the server thread: takes down the old ends and builds the new ones; returns {taken down, built}. */
+    static int[] wardApply(ServerLevel level, List<int[]>[] plan) {
+        int removed = 0, built = 0;
+        for (int[] c : plan[0]) {
+            int x = c[0] * 16 + 8, z = c[1] * 16 + 8;
+            if (Waystones.handSet(level, x, z)) continue;
+            level.getChunk(c[0], c[1]);
+            BlockPos base = Waystones.findStone(level, x, z);
+            if (base == null) continue;
+            Waystones.unbuild(level, base);
+            removed++;
+        }
+        for (int[] c : plan[1]) if (waystone(level, c[0], c[1])) built++;
         return new int[] {removed, built};
     }
 
     private static int runWardWaystones(CommandSourceStack source) {
         ServerLevel level = overworld(source);
         if (level == null) return 0;
-        int[] r = wardWaystones(level);
-        if (r == null) {
-            source.sendFailure(Component.literal("This world has no Old Ward"));
-            return 0;
-        }
-        source.sendSuccess(() -> Component.literal("Waystones across the Old Ward: " + r[0] + " taken down, " + r[1] + " new ones built"), true);
-        return r[0] + r[1];
+        source.sendSuccess(() -> Component.literal("Working out the waystones across the Old Ward, this takes a few minutes..."), true);
+        java.util.concurrent.CompletableFuture.supplyAsync(() -> wardPlan(level), net.minecraft.util.Util.backgroundExecutor()).whenComplete((plan, error) ->
+                level.getServer().execute(() -> {
+                    if (error != null) {
+                        Mechanical.LOGGER.error("regen ward_waystones failed", error);
+                        source.sendFailure(Component.literal("Regen ward_waystones failed: " + error));
+                    } else if (plan == null) {
+                        source.sendFailure(Component.literal("This world has no Old Ward"));
+                    } else {
+                        int[] r = wardApply(level, plan);
+                        source.sendSuccess(() -> Component.literal("Waystones across the Old Ward: " + r[0] + " taken down, " + r[1] + " new ones built"), true);
+                    }
+                }));
+        return 1;
     }
 
     private static ServerLevel overworld(CommandSourceStack source) {
