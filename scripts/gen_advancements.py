@@ -2223,6 +2223,22 @@ TABS["stone_age"][1].extend([
     ("aldric_saga", "lindholt", "minecraft:soul_lantern", G, "The Whole Saga",
      "Hear Old Aldric of Lindholt tell the whole saga of The Old Ward, chapter by chapter, to the curse at its end", by_code()),
 ])
+# usable furniture (scripts/gen_usable_furniture.py): stools, sleeping benches and cots, storage pieces, telescope, Eldrin's journal
+TABS["stone_age"][1].extend([
+    ("take_a_seat", "light_at_the_start", "castle_lindholt_stool", T, "Take a Seat", "Right-click a stool to sit down", by_code()),
+    ("stowed_away", "cordage", "castle_lindholt_hide_trunk", T, "Stowed Away",
+     "Craft a Hide Trunk, a Castle Crate, Grain Sacks or a Basket of Berries",
+     has("castle_lindholt_hide_trunk", "castle_crate", "castle_sacks", "castle_lindholt_berry_basket")),
+])
+TABS["food"][1].extend([
+    ("bench_rest", "straw_bed", "castle_lindholt_sleeping_bench", G, "Under the Sod",
+     "Rest on a sleeping bench or a cot, furs and all. Sets your spawn like a bed", by_code()),
+])
+TABS["main_quest"][1].extend([
+    ("eldrin_journal", "eldrin", "castle_eldrin_desk", T, "Dusty Pages", "Read Eldrin's journal at his writing desk", by_code()),
+    ("stargazer", "eldrin", "castle_telescope", T, "Stargazer",
+     "Look through a telescope at night: the moon's phase and any Blood Moon coming", by_code()),
+])
 
 # fisher family (people/FisherQuests.java, docs/fisherman-plan.md)
 TABS["wilderness"][1].extend([

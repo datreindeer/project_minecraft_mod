@@ -541,6 +541,7 @@ public final class Lindholt {
 
         void set(BlockPos p, BlockState s) {
             level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            com.mechanical.capital.FurnitureStorage.stock(level, p);
         }
 
         BlockState stone() {
@@ -827,11 +828,11 @@ public final class Lindholt {
         BlockPos door = rel(m, front, side, 3, 0).atY(F);
         s.set(door, People.HIDE_FLAP.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, front).setValue(HideFlapBlock.LOWER, true));
         s.set(door.above(), People.HIDE_FLAP.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, front));
-        // the hearth: the fire on the floor ringed with flat stones laid flush, a pot hung over it from a tripod
+        // the hearth: the fire on the floor ringed with flat stones laid flush, a Clay Cooking Pot in its embers that anyone may cook in
         BlockPos fl = m.atY(F);
         BlockPos hearth = rel(fl, front, side, 0, smoke);
         s.set(hearth, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true).setValue(CampfireBlock.SIGNAL_FIRE, false));
-        s.set(hearth.above(), furniture("pot_tripod", front, 0));
+        s.set(hearth.above(), com.mechanical.Kitchen.CLAY_COOKING_POT.get().defaultBlockState());
         Direction[] ways = {front, side, back, side.getOpposite()};
         for (int da = -1; da <= 1; da++)
             for (int db = -1; db <= 1; db++)

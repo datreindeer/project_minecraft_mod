@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "BRB",
+    "BBB"
+  ],
+  "key": {
+    "R": "#mechanical:dryable_berries",
+    "C": "mechanical:cordage",
+    "B": "#mechanical:barks"
+  },
+  "result": {
+    "id": "mechanical:castle_lindholt_berry_basket"
+  }
+}

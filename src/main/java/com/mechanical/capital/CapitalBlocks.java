@@ -697,6 +697,7 @@ public final class CapitalBlocks {
 
     public static void init() { // loads the class, so the blocks are registered in time
         CapitalFurniture.init();
+        FurnitureUse.init();
     }
 
     /**

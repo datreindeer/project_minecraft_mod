@@ -4303,3 +4303,37 @@ eld försvinner av sig själv.
 Advancements (Stone Age-fliken):
 - **Lindholt** – hitta byn och tala med någon där (under A Light at the Start).
 - **The Whole Saga** – hör Old Aldric berätta hela sagan, förbannelsen till slut (mål).
+
+## Användbara möbler (Lindholt, Eldrins hus och Kingsreach)
+
+En del av inredningen går nu att använda med högerklick (`capital/FurnitureUse`). Allt annat är fortfarande dekoration.
+Texter, recept och loot: `scripts/gen_usable_furniture.py`.
+
+- **Sitta:** högerklicka på en pall (Three-Legged Stool hos Eldrin, Stump Stool i Lindholt, pallen i Kingsreach) så sätter
+  du dig. Smyg för att resa dig. Advancement **Take a Seat** (Stone Age, under A Light at the Start).
+- **Vila:** högerklicka på en **Sleeping Bench** (Lindholt) eller en **Soldier's Cot**. Fällarna gör att den vilar som en
+  Furred Straw Bed (sanity, läker, värmer), sätter respawnpunkten och håller phantoms borta. Den går aldrig sönder. På natten
+  lägger man sig, och natten spolas fram som i halm. Advancement **Under the Sod** (Food & Farming, under Rest Easy).
+- **Förvaring:** **Hide Trunk** och **Castle Crate** rymmer 27 platser som en kista, **Grain Sacks** och **Basket of
+  Berries** 9 platser. I Lindholt ligger det redan saker i dem (`chests/lindholt_trunk`, `chests/lindholt_basket`), och hos
+  Eldrin (`chests/eldrin_crate`, `chests/eldrin_sacks`). Advancement **Stowed Away** (Stone Age, under Strong Rope): gör
+  någon av de fyra.
+- **Lindholts gryta:** grytan på trefoten över härden är nu en riktig **Clay Cooking Pot**, som går att koka i.
+- **Teleskop (Castle Telescope):** högerklicka på natten under öppen himmel. Det visar månens fas och om en **Blood Moon**
+  kommer inom 7 nätter (i natt, i morgon eller om så många nätter). På dagen eller under tak syns inget. Advancement
+  **Stargazer** (Main Quest, under The Old Man's Tale).
+- **Eldrins papper:** hans **Scholar's Desk** öppnar hans dagbok (6 sidor) i bokskärmen. **Pinned Notes** och **Strewn
+  Papers** är lappar (8 olika), och **Scholar's Shelf** och **Heaped Books** är böcker (8 olika: Ealdmarks historia,
+  The Old Wards väktare, örter, månen, stammarna, stenhuggning, en barnsaga om The World Eater och årstiderna). Vilken lapp
+  eller bok man får beror på var möbeln står. Lapparna ger tips om världen (månaderna, kylan under jord, Blood Moon,
+  Lindholts folk, Stone Watchers). Advancement **Dusty Pages** (Main Quest, under The Old Man's Tale): läs dagboken.
+- **Eldrins hyllor räknas som bokhyllor** för enchanting, när Magic har låst upp enchanting.
+
+### Recept (crafting table)
+
+| Möbel | Recept | Ger |
+|---|---|---|
+| Hide Trunk | `[Scraped Hide][Cordage][Scraped Hide]` / `[Planks][ ][Planks]` / `[Planks][Planks][Planks]` | 1 |
+| Castle Crate | `[Planks][Cordage][Planks]` / `[Planks][ ][Planks]` / `[Planks][Cordage][Planks]` | 1 |
+| Grain Sacks | `[Twine][Cordage][Twine]` / `[Twine][ ][Twine]` / `[Twine][Twine][Twine]` | 1 |
+| Basket of Berries | `[bär][Cordage][bär]` / `[Bark][bär][Bark]` / `[Bark][Bark][Bark]` (bär: valfria som går att torka, `#mechanical:dryable_berries`; Bark: valfri) | 1 |

@@ -75,18 +75,49 @@ public final class StrawBedRest {
     private static void lieDown(ServerPlayer player, BlockPos pos, BlockState state) {
         ServerLevel level = player.level();
         if (state.getValue(AbstractBedBlock.OCCUPIED) || player.isSleeping()) return;
-        Vec3 c = Vec3.atBottomCenterOf(pos);
-        if (!level.getEntitiesOfClass(Monster.class, new AABB(c.x - 8, c.y - 5, c.z - 8, c.x + 8, c.y + 5, c.z + 8),
-                m -> m.isPreventingPlayerRest(level, player)).isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("block.minecraft.bed.not_safe"));
-            return;
-        }
+        if (!safe(player, pos)) return;
         player.startSleeping(state.getValue(AbstractBedBlock.PART) == BedPart.HEAD ? pos : pos.relative(AbstractBedBlock.getConnectedDirection(state)));
         level.updateSleepingPlayerList();
     }
 
+    /** No monster near enough to keep a player from lying down (says so if there is). */
+    private static boolean safe(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.level();
+        Vec3 c = Vec3.atBottomCenterOf(pos);
+        if (level.getEntitiesOfClass(Monster.class, new AABB(c.x - 8, c.y - 5, c.z - 8, c.x + 8, c.y + 5, c.z + 8),
+                m -> m.isPreventingPlayerRest(level, player)).isEmpty()) return true;
+        player.sendOverlayMessage(Component.translatable("block.minecraft.bed.not_safe"));
+        return false;
+    }
+
+    /**
+     * A sleeping bench or cot (capital.FurnitureUse), furs on it: rests like a Furred Straw Bed and is never used up; spawn
+     * comes back to it (CapitalFurniture.Piece#getRespawnPosition). At night you lie on it, {@code top} blocks up, and the
+     * night runs fast as in straw (it is not a vanilla bed, so vanilla's own sleeping code leaves it alone).
+     */
+    public static void restOnFurniture(ServerPlayer player, BlockPos pos, double top) {
+        ServerLevel level = player.level();
+        player.setRespawnPosition(new ServerPlayer.RespawnConfig(
+                LevelData.RespawnData.of(level.dimension(), pos, player.getYRot(), player.getXRot()), false), true);
+        if (Sanity.rest(player, true)) player.heal(FURRED_HEAL);
+        Temperature.warmFromBedroll(player);
+        player.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
+        player.sendOverlayMessage(Component.translatable("message.mechanical.furniture_rest").withStyle(ChatFormatting.GRAY));
+        if (!level.isDarkOutside() || level.dimensionType().defaultClock().isEmpty() || player.isSleeping() || !safe(player, pos)) return;
+        player.stopRiding();
+        player.teleportTo(pos.getX() + 0.5, pos.getY() + top + 0.125, pos.getZ() + 0.5);
+        player.setPose(net.minecraft.world.entity.Pose.SLEEPING);
+        player.setSleepingPos(pos);
+        player.setDeltaMovement(Vec3.ZERO);
+        level.updateSleepingPlayerList();
+    }
+
+    /** Lying in straw, or on a sleeping bench or cot: kept lying till light, and the night runs fast. */
     public static boolean inStrawBed(Player player) {
-        return player.isSleeping() && player.getSleepingPos().map(p -> player.level().getBlockState(p).getBlock() instanceof StrawBedBlock).orElse(false);
+        return player.isSleeping() && player.getSleepingPos().map(p -> {
+            BlockState state = player.level().getBlockState(p);
+            return state.getBlock() instanceof StrawBedBlock || com.mechanical.capital.FurnitureUse.isBed(state);
+        }).orElse(false);
     }
 
     /** Vanilla wakes you at once from a bed you can't sleep in; a straw bed keeps you lying until it gets light. */

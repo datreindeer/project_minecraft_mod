@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:main_quest/eldrin",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:castle_eldrin_desk"
+    },
+    "title": {
+      "translate": "advancements.mechanical.main_quest.eldrin_journal.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.main_quest.eldrin_journal.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

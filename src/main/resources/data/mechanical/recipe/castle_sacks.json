@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TCT",
+    "T T",
+    "TTT"
+  ],
+  "key": {
+    "T": "mechanical:twine",
+    "C": "mechanical:cordage"
+  },
+  "result": {
+    "id": "mechanical:castle_sacks"
+  }
+}

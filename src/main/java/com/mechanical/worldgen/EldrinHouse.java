@@ -301,6 +301,7 @@ public final class EldrinHouse {
     private record Site(ServerLevel level, BlockPos c, RandomSource r) {
         void set(int x, int y, int z, BlockState s) {
             level.setBlock(c.offset(x, y, z), s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            com.mechanical.capital.FurnitureStorage.stock(level, c.offset(x, y, z));
         }
 
         void set(int x, int y, int z, Block b) {

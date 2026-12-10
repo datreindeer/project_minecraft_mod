@@ -49,12 +49,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class LindholtTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"lindholt_sites", "lindholt_return", "lindholt_village"};
+    private static final String[] TESTS = {"lindholt_sites", "lindholt_return", "lindholt_village", "lindholt_furniture"};
 
     static {
         TEST_FUNCTIONS.register("lindholt_sites", () -> LindholtTest::sites);
         TEST_FUNCTIONS.register("lindholt_return", () -> LindholtTest::comeBack);
         TEST_FUNCTIONS.register("lindholt_village", () -> LindholtTest::village);
+        TEST_FUNCTIONS.register("lindholt_furniture", () -> LindholtTest::furniture);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -67,6 +68,22 @@ public final class LindholtTest {
         for (String t : TESTS)
             event.registerTest(Identifier.fromNamespaceAndPath(MODID, t), new FunctionGameTestInstance(
                     ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, t)), TestArea.of(env, 600, true)));
+    }
+
+    /** Furniture in use (capital.FurnitureUse): trunk and basket hold things, a sleeping bench brings you back.
+     *  Sitting is not tested: a mock player has no connection and cannot get off a seat again. */
+    private static void furniture(GameTestHelper h) {
+        net.minecraft.core.BlockPos trunk = new net.minecraft.core.BlockPos(2, 1, 2), basket = trunk.east(2), bench = trunk.east(6);
+        h.setBlock(trunk, com.mechanical.capital.CapitalFurniture.of("lindholt_hide_trunk", net.minecraft.core.Direction.NORTH, 0));
+        h.setBlock(basket, com.mechanical.capital.CapitalFurniture.of("lindholt_berry_basket", net.minecraft.core.Direction.NORTH, 0));
+        h.setBlock(bench, com.mechanical.capital.CapitalFurniture.of("lindholt_sleeping_bench", net.minecraft.core.Direction.NORTH, 0));
+        if (!(h.getBlockEntity(trunk, com.mechanical.capital.FurnitureStorage.class).getContainerSize() == 27
+                && h.getBlockEntity(basket, com.mechanical.capital.FurnitureStorage.class).getContainerSize() == 9)) throw h.assertionException("storage sizes wrong");
+        net.minecraft.world.level.block.state.BlockState b = h.getBlockState(bench);
+        if (!com.mechanical.capital.FurnitureUse.isBed(b)
+                || b.getRespawnPosition(net.minecraft.world.entity.EntityTypes.PLAYER, h.getLevel(), h.absolutePos(bench), 0).isEmpty())
+            throw h.assertionException("sleeping bench gives no respawn");
+        h.succeed();
     }
 
     private static void sites(GameTestHelper h) {

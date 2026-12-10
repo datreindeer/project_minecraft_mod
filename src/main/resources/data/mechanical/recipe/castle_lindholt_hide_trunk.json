@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "HCH",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "H": "mechanical:scraped_hide",
+    "C": "mechanical:cordage",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "mechanical:castle_lindholt_hide_trunk"
+  }
+}

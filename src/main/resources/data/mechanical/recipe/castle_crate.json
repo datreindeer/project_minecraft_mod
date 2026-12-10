@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "P P",
+    "PCP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "mechanical:cordage"
+  },
+  "result": {
+    "id": "mechanical:castle_crate"
+  }
+}

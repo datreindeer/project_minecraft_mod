@@ -37,7 +37,7 @@ public final class CapitalFurniture {
 
     static {
         for (CapitalFurnitureList.Def d : CapitalFurnitureList.DEFS)
-            PIECES.put(d.name(), CapitalBlocks.block(d.name(), p -> new Piece(p, d), () -> {
+            PIECES.put(d.name(), CapitalBlocks.block(d.name(), p -> FurnitureUse.STORAGE.containsKey(d.name()) ? new StoragePiece(p, d) : new Piece(p, d), () -> {
                 Integer lit = LIT_PART.get(d.name());
                 Properties p = Properties.of().mapColor(MapColor.WOOD).strength(1.5F, 3.0F).sound(SoundType.WOOD).noOcclusion()
                         .lightLevel(s -> lit == null || s.getValue(PART) == lit ? d.light() : 0);
@@ -46,6 +46,11 @@ public final class CapitalFurniture {
     }
 
     static void init() {} // loads the class with CapitalBlocks, so the pieces are registered in time
+
+    /** The block of the piece with the full id {@code name} ("castle_crate"). */
+    static Block block(String name) {
+        return PIECES.get(name).get();
+    }
 
     /** The piece {@code name} (without its "castle_" prefix), its front looking {@code facing}, in its given part. */
     public static BlockState of(String name, Direction facing, int part) {
@@ -76,13 +81,18 @@ public final class CapitalFurniture {
             Map.entry("castle_temple_incense_burner", new Glow(0xC8C8C8, 0.9, 3, false, -1)),
             Map.entry("castle_arcane_chandelier", new Glow(0xC89BFF, 0.3, 12, false, -1)), Map.entry("castle_arcane_moon_dial", new Glow(0xDCE6FF, 1.0, 12, false, -1)));
 
-    public static final class Piece extends CapitalBlocks.Facing {
+    public static class Piece extends CapitalBlocks.Facing {
         private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
         private final Glow glow;
+        private final String name;
+        /** Height of the piece's top in blocks: where you sit or lie on it. */
+        private final double top;
 
         Piece(Properties p, CapitalFurnitureList.Def d) {
             super(p);
             glow = GLOWS.get(d.name());
+            name = d.name();
+            top = d.box()[4] / 16.0;
             for (Direction f : Direction.Plane.HORIZONTAL) shapes.put(f, CapitalBlocks.CorbelBlock.turned(d.box(), f));
             registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, 0));
         }
@@ -95,6 +105,29 @@ public final class CapitalFurniture {
         @Override
         public BlockState getStateForPlacement(BlockPlaceContext context) {
             return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        }
+
+        public String name() {
+            return name;
+        }
+
+        public double top() {
+            return top;
+        }
+
+        @Override
+        protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+                net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+            return FurnitureUse.use(this, state, level, pos, player);
+        }
+
+        /** A sleeping bench or cot brings you back like a bed does (FurnitureUse.BEDS); other pieces don't. */
+        @Override
+        public java.util.Optional<net.minecraft.server.level.ServerPlayer.RespawnPosAngle> getRespawnPosition(BlockState state,
+                net.minecraft.world.entity.EntityType<?> type, net.minecraft.world.level.LevelReader level, BlockPos pos, float yaw) {
+            if (!FurnitureUse.BEDS.contains(name)) return super.getRespawnPosition(state, type, level, pos, yaw);
+            return net.minecraft.world.level.block.AbstractBedBlock.findStandUpPosition(type, level, pos, state.getValue(FACING), yaw)
+                    .map(p -> net.minecraft.server.level.ServerPlayer.RespawnPosAngle.of(p, pos, 0.0F));
         }
 
         @Override
@@ -112,6 +145,18 @@ public final class CapitalFurniture {
             else
                 level.addParticle(com.mechanical.people.StoneWatchers.mote(glow.rgb), pos.getX() + 0.15 + random.nextDouble() * 0.7, y, pos.getZ() + 0.15 + random.nextDouble() * 0.7,
                         (random.nextDouble() - 0.5) * 0.01, 0.015 + random.nextDouble() * 0.03, (random.nextDouble() - 0.5) * 0.01);
+        }
+    }
+
+    /** A trunk, crate, sack or basket: holds things (FurnitureStorage). */
+    public static final class StoragePiece extends Piece implements net.minecraft.world.level.block.EntityBlock {
+        StoragePiece(Properties p, CapitalFurnitureList.Def d) {
+            super(p, d);
+        }
+
+        @Override
+        public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new FurnitureStorage(pos, state);
         }
     }
 
