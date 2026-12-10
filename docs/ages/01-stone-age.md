@@ -4177,3 +4177,41 @@ Advancements (Stone Age-fliken):
 - **Beyond the Old Ward** – lämna The Warded Wood för första gången (under A Light at the Start).
 - **The Watch That Failed** – stå inne i ett rasat vakttorn.
 - **All Roads Lead to Kingsreach** – gå in i Kingsreach (mål).
+
+## The Wardens' Clearing (docs/wardens-clearing-plan.md)
+
+Utanför The Old Ward ligger en torr, kal ring där de gamla kungarna lät hugga ned skogen så att väktarna såg vad som
+kom. Skogen har aldrig kommit tillbaka. Biomen **The Wardens' Clearing** (`mechanical:wardens_clearing`) läggs ut av
+biomkällan från murens linje: från muren och 80–130 block ut (bredden ändras mjukt längs ringen och kanten är ojämn).
+Floder, hav, stränder och kuster behåller sin biome, liksom Scorched Barrens och Kingsreach. Terrängen är densamma som
+förut, bara biomen ändras. Bara i nya chunkar.
+
+- **Ytan:** torrt olivgult gräs, fläckar av Coarse Dirt och **Parched Earth** (sprucken, solbränd jord), mest nära muren
+  där väktarna gick. Glest med Short/Tall Dry Grass, Heather, Dead Bush och lite Short Grass. Inga träd. Gräsets färg
+  följer årstiderna som all annan grass. Små stenblock av den lokala stenen med **Lichen** på.
+- **Djur och monster:** kaniner och kråkor, vanliga ytmonster (ringen räknas som utanför muren, inget lugn där).
+  Ljud: vind i torrt gräs, inga fåglar som sjunger.
+- **Hewn Stumps:** stubbar från den sista avverkningen (oak, beech, ash, linden) med gråvittrad, yxhuggen snittyta och
+  en kant av avslitna fibrer. Var sjätte har **klomärken** på sidan som vetter mot muren. Bryts med yxa och ger en stock
+  av sitt träslag.
+- **Wardens' Cairns:** låga, halvt rasade stenrösen var 150–250 block längs ringen, 14–30 block ut från muren.
+- **Warden's Post** (4–8 längs hela ringen): en stenring runt en gammal eldplats (aska, en släckt lägereld, en förkolnad
+  stock), en sittsten med en **Rusted Lantern** (ger inget ljus) och en **Broken Spear** i marken.
+- **Suspicious Coarse Dirt:** glest i ringen och några vid varje post. Borsta med Brush:
+  `archaeology/wardens_clearing` ger Rusted Arrowhead, Rusted Buckle, Broken Spearhead, flinta, ben, Iron Nugget, Copper
+  Coin och sällan en **Warden's Badge**; vid posterna (`archaeology/wardens_post`) oftare märken. Märket gör inget än.
+- **Plantor växer inte:** en sapling (vanilla `#minecraft:saplings` och modens) i The Wardens' Clearing växer aldrig, varken
+  av random ticks eller av Bone Meal. Bone meal förbrukas inte; det ger en grå askpuff och ett torrt ljud. Grödor och gräs
+  påverkas inte.
+- **The Last Wardens' Barrow:** en enda gravkulle i varje värld, någonstans i ringen (räknad ur seeden), en låg gräskulle
+  med stenportal mot muren, en kort gång och en gravkammare: en stenbår med en väktares ben, en kista
+  (`chests/wardens_barrow`: 1–3 Warden's Badge, rostiga pilspetsar, spjutspetsar, spännen, mynt, Iron Nugget, ljus, ben),
+  en urna och inskriptionen på bakväggen. För gamla världar: `/structure wardens_barrow` (op).
+- **Platsnamn och karta:** går man ut genom en port visas först "leaving The Warded Wood" och sedan "entering The
+  Wardens' Clearing". Namnet skrivs på kartan på 4–6 ställen längs ringen när någon i ens tribe har gått in i den.
+
+Advancements (Stone Age-fliken, under Beyond the Old Ward):
+- **The Wardens' Clearing** – gå in i ringen.
+- **Nothing Takes Root** – försök få en sapling att växa där.
+- **Badge of the Last Watch** – hitta en Warden's Badge (mål).
+- **They Kept the Watch** – gå in i The Last Wardens' Barrow (mål).

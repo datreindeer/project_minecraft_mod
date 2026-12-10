@@ -190,6 +190,14 @@ lämna sin post utan sina lyktor. Lindholts folk har försökt gå ut, utan fram
 6. **The Last Wardens' Barrow** + op-kommando.
 7. **Eldrin-repliken**, docs/ages, registry.html, news.txt, gametests (ringens bredd, att floder behålls, att plantor inte växer).
 
+**Byggt 2026-12-10 (feat/wardens-clearing):** fas 1–6 och testerna i fas 7: biomen (§1–2), Hewn Stumps med klomärken,
+Wardens' Cairns, kråkor i spawnlistan (§3), plantor som inte växer (§4), platstitel, kartnamn och advancement (§5), Warden's
+Post, Suspicious Coarse Dirt och Warden's Badge (§6), The Last Wardens' Barrow med `/structure wardens_barrow` (§7) och
+texterna i §8 utom äldstes replik, som byggs med Lindholt (§9). Kod: `worldgen/WardensClearing`, `WardensClearingFeature`,
+`WardensFinds`, `WardensTest`, `mixin/RandomStateSeedMixin`; data: `scripts/gen_wardens_clearing.py` och raden i
+`gen_world_biomes.py`. Seeden når biomkällan via `RandomStateSeedMixin` (temperatursamplern -> seed), så att WardLine kan räknas
+där. Biomens klimatplats ligger på temperatur -8, som ingen kolumn når.
+
 ## Tester
 
 - Ringen ligger utanför muren på alla testseeds, och bredden är mellan 80 och 130 block.

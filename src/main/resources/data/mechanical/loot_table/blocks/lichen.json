@@ -7,17 +7,7 @@
         {
           "type": "minecraft:item",
           "name": "mechanical:lichen",
-          "condition": {
-            "type": "minecraft:any_of",
-            "terms": [
-              {
-                "type": "minecraft:tool/can_shear"
-              },
-              {
-                "type": "minecraft:tool/can_silk_touch"
-              }
-            ]
-          }
+          "condition": "minecraft:tool/can_shear"
         }
       ]
     }

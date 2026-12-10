@@ -232,6 +232,34 @@ public final class WardShots {
             break;
         }
         if (main != null) add(line, "overview", main.s(), 26, 30, 0);
+        // The Wardens' Clearing: a gatehouse from high over the clearing, the clearing's ground, a cairn close up, the barrow
+        if (main != null) add(line, "clearing_aerial", main.s(), 75, 45, 0);
+        double gs = main != null ? main.s() + 140 : 400;
+        double[] g = line.point(gs), g2 = line.point(gs + 45);
+        double[] gn = outward(line, gs), gn2 = outward(line, gs + 45);
+        if (wanted("clearing_ground")) views.add(new View("clearing_ground", g[0] + gn[0] * 55, 1.6, g[1] + gn[1] * 55, g2[0] + gn2[0] * 50, 0.5, g2[1] + gn2[1] * 50));
+        var cairns = WardensClearing.cairns(line);
+        if (!cairns.isEmpty() && wanted("cairn")) {
+            var c = cairns.get(0);
+            double[] t = line.point(c.s() + 1), p0 = line.point(c.s());
+            double tx = t[0] - p0[0], tz = t[1] - p0[1], l = Math.hypot(tx, tz);
+            views.add(new View("cairn", c.x() + tx / l * 6, 1.8, c.z() + tz / l * 6, c.x(), 0.8, c.z()));
+            result.add("cairn at " + (int) c.x() + ", " + (int) c.z());
+        }
+        var b = WardensClearingFeature.barrow(net, line);
+        if (b != null && wanted("barrow")) {
+            var f = b.facing();
+            views.add(new View("barrow", b.x() + f.getStepX() * 20 - f.getStepZ() * 7, 4, b.z() + f.getStepZ() * 20 + f.getStepX() * 7, b.x(), 2, b.z(), b.y()));
+            result.add("barrow at " + b.x() + ", " + b.y() + ", " + b.z() + " facing " + f);
+        } else result.add("no barrow");
+    }
+
+    /** The unit normal at arc s pointing away from the wall's inside. */
+    private static double[] outward(WardLine line, double s) {
+        double[] p = line.point(s), q = line.point(s + 1);
+        double tx = q[0] - p[0], tz = q[1] - p[1], l = Math.hypot(tx, tz);
+        double nx = tz / l, nz = -tx / l;
+        return line.inside(p[0] + nx * 5, p[1] + nz * 5) ? new double[] {-nx, -nz} : new double[] {nx, nz};
     }
 
     /** A view of the line at arc s from `out` blocks outside it (a little along it), `up` over the ground, looking at the wall `look` over its ground. */

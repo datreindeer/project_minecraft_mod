@@ -95,7 +95,7 @@ public final class WardensTest {
                 }
                 h.assertTrue(!Double.isNaN(first), "the ring crosses ray " + i + " (seed " + seed + ")");
                 h.assertTrue(line.distance(first * c, first * sn) >= -1, "the ring starts at the wall, not inside it: ray " + i);
-                double span = line.distance(last * c, last * sn);
+                double span = line.nearest(last * c, last * sn, null); // the width is across the wall, not along the ray
                 minW = Math.min(minW, span);
                 maxW = Math.max(maxW, span);
                 for (double d : new double[] {-120, 20, 60, span + 60}) {
@@ -106,7 +106,8 @@ public final class WardensTest {
                     Holder<Biome> raw = WardLine.biome(source, sampler, x, z);
                     boolean ring = WardensClearing.inRing(line, x, z);
                     if (!ring) {
-                        if (got.is(ModBiomes.WARDENS_CLEARING)) far++;
+                        // the biome is decided per quart (4 blocks): only count samples clear of the ring's edge
+                        if (WardensClearing.ring(line, x, z) > 6 && got.is(ModBiomes.WARDENS_CLEARING)) far++;
                         continue;
                     }
                     inRing++;
@@ -200,14 +201,13 @@ public final class WardensTest {
                 ring = g;
             }
             h.assertTrue(woodChanges == 1 && ringChanges == 2 && !ring, "ray " + i + ": wood " + woodChanges + ", clearing " + ringChanges);
-            // along the outer edge, wandering 8 blocks either side
-            double[] p = line.point(line.length() * i / 16);
-            double l = Math.hypot(p[0], p[1]);
+            // along the outer edge, wandering 8 blocks either side of where this ray leaves the ring
+            double edge = r0;
+            for (double r = r0; r < r0 + 220; r += 1) if (WardensClearing.inRing(line, r * c, r * s)) edge = r;
             boolean st = false;
-            double w0 = WardensClearing.width(line, line.length() * i / 16, p[0], p[1]);
             for (int k = 0; k < 200; k++) {
-                double rr = l + w0 + 8 * Math.sin(k * 0.37);
-                st = PlaceTitles.inside(st, WardensClearing.ring(line, p[0] * rr / l, p[1] * rr / l), m);
+                double rr = edge + 8 * Math.sin(k * 0.37);
+                st = PlaceTitles.inside(st, WardensClearing.ring(line, rr * c, rr * s), m);
             }
             h.assertTrue(!st, "no flicker along the outer edge");
         }

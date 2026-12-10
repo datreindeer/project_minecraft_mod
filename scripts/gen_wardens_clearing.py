@@ -493,7 +493,7 @@ drops("hewn_stump", {"type": "minecraft:alternatives", "children": [
     {"type": "minecraft:item", "name": (M if wood == "oak" else S) + f"{wood}_log",
      "condition": {"type": "minecraft:match_block", "blocks": S + "hewn_stump", "state": {"wood": wood}}} for wood in WOODS]})
 w(L / "blocks/lichen.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": S + "lichen",
-    "condition": {"type": "minecraft:any_of", "terms": [{"type": "minecraft:tool/can_shear"}, {"type": "minecraft:tool/can_silk_touch"}]}}]}],
+    "condition": "minecraft:tool/can_shear"}]}],
     "random_sequence": S + "blocks/lichen"})
 
 # ---------------------------------------------------------------- tags
