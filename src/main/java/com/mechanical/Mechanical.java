@@ -484,6 +484,6 @@ public class Mechanical {
         Casting.COMPONENTS.register(modEventBus);
         ENTITY_TYPES.register(modEventBus);
         ATTACHMENTS.register(modEventBus);
-        com.mechanical.worldgen.Structures.FEATURE_TYPES.register(modEventBus);
+        com.mechanical.worldgen.Structures.FEATURE_TYPES.register(modEventBus); com.mechanical.worldgen.Structures.PLACEMENT_TYPES.register(modEventBus);
     }
 }

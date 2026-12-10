@@ -4140,12 +4140,13 @@ tvåhundra år sedan. Muren byggs med världen (bara i nya chunkar) och följer 
 - Muren är 2–3 block tjock av Stone Bricks, Mossy Stone Bricks, Cracked Stone Bricks, Cobblestone och Mossy Cobblestone.
   Den står kvar i vissa sträckor (4–6 block hög, med krön av slabs), är halvt rasad i andra (1–3 block, med nedfallna
   stenar på båda sidor), syns bara som grund i marken eller är helt borta. Vines, mossa och ormbunkar växer på och vid
-  den, och träd som stod där först står kvar mitt i muren.
+  den. Skogens träd står inte på muren och sällan tätt intill den (en sliten remsa på 2–5 block), men här och där har
+  ett gammalt träd vuxit upp genom muren.
 - **Rasade vakttorn** står var 300:e–500:e block på muren, runda eller fyrkantiga, med dörren mot skogen. Ungefär vart
   annat har en kista (`mechanical:chests/old_ward_tower`: Iron Nugget, Copper Coin, ibland Silver Coin, pilar, bröd, ben,
   snöre, Iron Chain, flinta).
-- Där en **huvudväg** går ut står en rasad **portbyggnad**: två tjocka pelare och en bred valvbåge över vägen (hel, halv
-  eller nedfallen), rostiga gångjärn av Iron Chain i pelarna och en **milstolpe** vid vägen med skyltarna "The Warded
+- Där en **huvudväg** går ut står en **portbyggnad**: två tjocka pelare och en valvbåge över vägen med slutsten, hel
+  eller bruten (då ligger den fallna halvan i en stenhög vid pelarens fot), muren går upp i pelarna, rostiga gångjärn av Iron Chain i pelarna och en **milstolpe** vid vägen med skyltarna "The Warded
   Wood" (mot muren) och "Ealdmark" (utåt). En **stig** går genom ett hål i muren med ras på båda sidor. Vägarna är alltid
   hela; muren byggs aldrig på dem, inte i vatten och inte vid byar, städer, Tribe Villages, Ancient Oaks och andra
   strukturer.

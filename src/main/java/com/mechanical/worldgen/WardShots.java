@@ -35,7 +35,11 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class WardShots {
     /** A view: camera at cx, cy over ground, cz looking at tx, ty over ground, tz. */
-    private record View(String name, double cx, double cup, double cz, double tx, double tup, double tz) {}
+    private record View(String name, double cx, double cup, double cz, double tx, double tup, double tz, double base) {
+        View(String name, double cx, double cup, double cz, double tx, double tup, double tz) {
+            this(name, cx, cup, cz, tx, tup, tz, Double.NaN);
+        }
+    }
 
     private static int stage = -1, ticks, view;
     private static long seed;
@@ -208,10 +212,10 @@ public final class WardShots {
             result.add("gatehouse at " + (int) main.x() + ", " + (int) main.z() + " (road " + main.road() + ")");
             int side = line.inside(main.x() + main.dx() * 6, main.z() + main.dz() * 6) ? -1 : 1;
             if (wanted("gatehouse")) views.add(new View("gatehouse", main.x() + main.dx() * side * 22 + main.dz() * 4, 5, main.z() + main.dz() * side * 22 - main.dx() * 4,
-                    main.x(), 5, main.z()));
+                    main.x(), 4, main.z(), main.y()));
             if (wanted("milestone")) views.add(new View("milestone", main.x() + main.dx() * side * 13 - main.dz() * (main.half() + 4), 2.2,
                     main.z() + main.dz() * side * 13 + main.dx() * (main.half() + 4), main.x() + main.dx() * side * 7 + -main.dz() * (main.half() + 3),
-                    1, main.z() + main.dz() * side * 7 + main.dx() * (main.half() + 3)));
+                    1, main.z() + main.dz() * side * 7 + main.dx() * (main.half() + 3), main.y()));
         } else result.add("no gatehouse found");
         if (trail != null) {
             result.add("trail gap at " + (int) trail.x() + ", " + (int) trail.z());
@@ -256,35 +260,45 @@ public final class WardShots {
     private static void go(View v) {
         ServerPlayer p = player();
         ServerLevel level = p.level();
-        double cy = ground(level, v.cx, v.cz) + v.cup, ty = ground(level, v.tx, v.tz) + v.tup;
-        double dx = v.tx - v.cx, dz = v.tz - v.cz, dy = ty - (cy + 1.62);
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
-        clearSight(level, v.cx, cy + 1.62, v.cz, v.tx, ty, v.tz);
-        p.teleportTo(level, v.cx, cy, v.cz, java.util.Set.of(), yaw, pitch, true);
-    }
-
-    /**
-     * The Warded Wood is dense: leaves and trunks between the camera and the wall are taken away for the shot (not within
-     * 5 blocks of what is looked at, so the trees in and by the wall stay as generated).
-     */
-    private static void clearSight(ServerLevel level, double ax, double ay, double az, double bx, double by, double bz) {
-        double len = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az));
-        int removed = 0;
-        for (double t = 0; t < len - 5; t += 0.5) {
-            double x = ax + (bx - ax) * t / len, y = ay + (by - ay) * t / len, z = az + (bz - az) * t / len;
-            int r = t < 3 ? 3 : 2;
-            for (int dx = -r; dx <= r; dx++)
-                for (int dy = -r; dy <= r; dy++)
-                    for (int dz = -r; dz <= r; dz++) {
-                        net.minecraft.core.BlockPos q = net.minecraft.core.BlockPos.containing(x + dx, y + dy, z + dz);
-                        var st = level.getBlockState(q);
-                        if (st.is(net.minecraft.tags.BlockTags.LEAVES) || st.is(net.minecraft.tags.BlockTags.LOGS)) {
-                            level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
-                            removed++;
+        // a gate's views aim over the road's own height: under the arch the ground reads as the arch's top
+        double ty = (Double.isNaN(v.base) ? ground(level, v.tx, v.tz) : v.base) + v.tup;
+        // nothing is cut: the camera moves (nearer, aside, higher) to the spot with the fewest leaves and logs in its sight
+        double bx = v.cx, bz = v.cz, by = ground(level, v.cx, v.cz) + v.cup;
+        int best = blocked(level, bx, by + 1.62, bz, v.tx, ty, v.tz);
+        double dx0 = v.cx - v.tx, dz0 = v.cz - v.tz, len = Math.hypot(dx0, dz0);
+        if (best > 0 && len > 2) {
+            double ox = -dz0 / len, oz = dx0 / len;
+            for (double f : new double[] {1, 0.75, 0.55, 1.25})
+                for (double side : new double[] {0, -4, 4, -8, 8})
+                    for (double lift : new double[] {0, 3, 6, 10}) {
+                        double cx = v.tx + dx0 * f + ox * side, cz = v.tz + dz0 * f + oz * side, cy = ground(level, cx, cz) + v.cup + lift;
+                        int n = blocked(level, cx, cy + 1.62, cz, v.tx, ty, v.tz);
+                        if (n < best) {
+                            best = n;
+                            bx = cx;
+                            by = cy;
+                            bz = cz;
                         }
+                        if (best == 0) break;
                     }
         }
-        if (removed > 0) result.add("cleared " + removed + " leaf and log blocks from the line of sight");
+        if (bx != v.cx || bz != v.cz) result.add(v.name + ": camera moved to " + (int) bx + ", " + (int) by + ", " + (int) bz + " for a clearer view");
+        if (best > 0) result.add(v.name + ": still " + best + " leaf/log blocks in the line of sight (nothing was cut)");
+        double dx = v.tx - bx, dz = v.tz - bz, dy = ty - (by + 1.62);
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
+        p.teleportTo(level, bx, by, bz, java.util.Set.of(), yaw, pitch, true);
+    }
+
+    /** Leaf and log blocks on the line from the eye to the target (the last 3 blocks, where the wall's own trees stand, not counted). */
+    private static int blocked(ServerLevel level, double ax, double ay, double az, double bx, double by, double bz) {
+        double len = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay) + (bz - az) * (bz - az));
+        java.util.Set<net.minecraft.core.BlockPos> seen = new java.util.HashSet<>();
+        for (double t = 0; t < len - 3; t += 0.25) {
+            var q = net.minecraft.core.BlockPos.containing(ax + (bx - ax) * t / len, ay + (by - ay) * t / len, az + (bz - az) * t / len);
+            var st = level.getBlockState(q);
+            if (st.is(net.minecraft.tags.BlockTags.LEAVES) || st.is(net.minecraft.tags.BlockTags.LOGS) || st.isSolidRender()) seen.add(q);
+        }
+        return seen.size();
     }
 
     private static void cmd(String c) {

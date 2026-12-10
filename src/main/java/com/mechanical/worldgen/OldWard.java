@@ -54,7 +54,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * <ul>
  * <li>Decay changes in stretches of 10 to 60 blocks: standing (4-6 high, jagged, capped), half fallen (1-3 high, rubble
  * on both sides), foundation only (flush with the ground) and gone. Higher stretches crumble down towards lower ones.</li>
- * <li>Moss and vines, ferns at the foot; trees that stood there first keep their trunks (the wall goes round them).</li>
+ * <li>Moss and vines, ferns at the foot. Built before the wood's trees (surface_structures), which keep a worn verge
+ * clear along it ({@link Verge}); now and then a tree grows up through the wall, placed by the wall itself.</li>
  * <li>Ruined watch towers every 300-500 blocks (WardLine.towers), some with a small chest.</li>
  * <li>Gatehouses where main roads go through, gaps where trails do (WardGates); the road always wins.</li>
  * <li>No wall in water or on roads; a foundation-only stretch where a structure, the Capital or the Fisherman's Landing is near.</li>
@@ -72,6 +73,9 @@ public final class OldWard extends StoneAgeFeature {
     static final int RUBBLE = 7, REACH = 40;
     /** Gatehouse: pier length along the road (half), pier width across, the arch's thickness along the road (half). */
     static final double PIER_U = 2.5, PIER_V = 4, ARCH_U = 1.5;
+    /** One wall column in this many on the line's middle holds a tree grown through it; the kinds it may be. */
+    static final int TREE_EVERY = 240;
+    static final String[] TREES = {"beech_checked", "linden_checked", "ash_checked", "beech_checked"};
 
     @Override
     public MapCodec<OldWard> codec() {
@@ -214,6 +218,22 @@ public final class OldWard extends StoneAgeFeature {
                 if (p[0] + 6 >= x0 && p[0] - 6 <= x0 + 15 && p[1] + 6 >= z0 && p[1] - 6 <= z0 + 15) tower(t, p[0], p[1]);
             }
             for (WardGates.Gate g : gates) if (g.main() && !g.bridged()) gatehouse(g);
+            for (long[] t : trees) throughWall((int) t[0], (int) t[1], (int) t[2], (int) t[3], t[4], t[5] == 1);
+        }
+
+        final List<long[]> trees = new ArrayList<>();
+
+        /** A tree in the wall's line: the wall stands round its trunk; where no tree will grow, the wall closes over the spot. */
+        void throughWall(int x, int z, int g, int h, long hash, boolean crown) {
+            String kind = TREES[(int) ((hash >>> 44) % TREES.length)];
+            var f = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE).getValue(Identifier.fromNamespaceAndPath(Mechanical.MODID, kind));
+            BlockPos at = new BlockPos(x, g, z);
+            if (f != null && level.getBlockState(at.below()).is(BlockTags.DIRT) && f.place(level, gen, RandomSource.create(hash), at)
+                    && level.getBlockState(at).is(BlockTags.LOGS)) {
+                set(level, at.below(), Blocks.ROOTED_DIRT.defaultBlockState());
+                return;
+            }
+            wall(x, z, g, h, hash, crown);
         }
 
         // ---- the wall itself ----
@@ -241,6 +261,17 @@ public final class OldWard extends StoneAgeFeature {
             double gap = Double.MAX_VALUE;
             for (WardGates.Gate g : gates) if (!g.main() || g.bridged()) gap = Math.min(gap, line.gap(s, g.s()));
             if (gap < Double.MAX_VALUE) h = Math.min(h, (int) Math.floor(gap - 3));
+            // the wall runs up into a gatehouse's piers at full height, then crumbles down to its stretch's own
+            boolean intoGate = false;
+            for (WardGates.Gate g : gates) {
+                if (!g.main() || g.bridged()) continue;
+                double past = line.gap(s, g.s()) - (g.half() + 1.5 + PIER_V);
+                int lift = past < 12 ? 5 - (int) Math.floor(Math.max(0, past - 3) / 1.5) : -1;
+                if (lift > h) {
+                    h = lift;
+                    intoGate = lift == 5;
+                }
+            }
             boolean yield = yields(x, z);
             if (yield) h = Math.min(h, 0);
             BlockPos ground = PeopleFeatures.ground(level, x, z);
@@ -255,8 +286,15 @@ public final class OldWard extends StoneAgeFeature {
                 int up = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x + (int) Math.signum(Math.round(tx * 2)), z + (int) Math.signum(Math.round(tz * 2)));
                 int down = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x - (int) Math.signum(Math.round(tx * 2)), z - (int) Math.signum(Math.round(tz * 2)));
                 if (Math.abs(up - down) >= 3) h = (hash & 3) == 0 ? Math.min(h, 2) : Math.min(h, 0);
-                if (st.decay[i] == Decay.STANDING && h >= 3 && (hash >>> 4) % 3 == 0) h--; // a jagged top
-                wall(x, z, g, h, hash, st.decay[i] == Decay.STANDING && h == st.height[i] && !yield);
+                boolean crown = (st.decay[i] == Decay.STANDING && h == st.height[i] || intoGate) && !yield;
+                if (st.decay[i] == Decay.STANDING && h >= 3 && !intoGate && (hash >>> 4) % 3 == 0) h--; // a jagged top
+                crown &= h >= 4;
+                // now and then a tree that grew up through the wall (the wood's own trees are kept off it: Verge)
+                if (h >= 2 && a < 0.5 && !yield && !intoGate && gap > 20 && (hash >>> 36) % TREE_EVERY == 0) {
+                    trees.add(new long[] {x, z, g, h, hash, crown ? 1 : 0});
+                    return;
+                }
+                wall(x, z, g, h, hash, crown);
             } else if (a < half + 1.6) {
                 foot(x, z, g, h, hash);
             }
@@ -444,15 +482,22 @@ public final class OldWard extends StoneAgeFeature {
 
         // ---- gatehouses ----
 
-        /** A main road's gatehouse: two thick piers either side of the road and a wide arch over it (whole, half or fallen). */
+        /**
+         * A main road's gatehouse: two thick piers either side of the road and a segmental arch over it (StoneBridge's
+         * shape: a half ellipse with stairs and slabs smoothing its underside, a dressed ring, a chiselled keystone, an
+         * impost ledge where it springs). Whole, or broken: one half of the arch fell, that side's pier stands just over its
+         * springing, and the stones lie heaped at its foot (the keystone on top). The wall runs up into the piers (column).
+         */
         void gatehouse(WardGates.Gate gate) {
             long h = Trails.mix(gate.road() * 31 + gate.sample());
-            int state = (int) ((h >>> 5) % 3); // 0 whole, 1 half, 2 fallen
+            boolean whole = (h >>> 5) % 5 < 3;
             double span = gate.half() + 1.5, outer = span + PIER_V;
             int yr = gate.y();
-            int pierTop = yr + (state == 2 ? 4 + (int) ((h >>> 9) % 3) : 10);
-            int breakSide = (h >>> 11 & 1) == 0 ? 1 : -1;
-            double breakAt = -0.2 + ((h >>> 13) % 50) / 100.0; // of the span, where a half arch broke off
+            double spring = yr + 5, rise = Math.min(3, span * 0.75);
+            int crownTop = (int) Math.ceil(spring + rise) + 2, pierTop = crownTop + 1;
+            int breakSide = (h >>> 11 & 1) == 0 ? 1 : -1, heapU = (h >>> 19 & 1) == 0 ? 1 : -1;
+            int brokenTop = (int) spring + 2 + (int) ((h >>> 9) % 2);
+            double breakAt = -0.15 + ((h >>> 13) % 40) / 100.0; // of the span, where the standing half ends
             // the side outside the wall along the road: +1 if going along (dx, dz) leads out
             int outSide = line.inside(gate.x() + gate.dx() * 6, gate.z() + gate.dz() * 6) ? -1 : 1;
             for (int x = x0; x < x0 + 16; x++)
@@ -460,33 +505,41 @@ public final class OldWard extends StoneAgeFeature {
                     double u = (x + 0.5 - gate.x()) * gate.dx() + (z + 0.5 - gate.z()) * gate.dz();
                     double v = -(x + 0.5 - gate.x()) * gate.dz() + (z + 0.5 - gate.z()) * gate.dx();
                     double av = Math.abs(v);
+                    int side = v >= 0 ? 1 : -1;
+                    boolean fallenSide = !whole && side == breakSide;
                     long ch = Trails.mix(h ^ ((long) x << 32) ^ (z & 0xFFFFFFFFL));
                     if (Math.abs(u) <= PIER_U && av >= span && av <= outer) {
                         if (road.at(x, z)) continue;
                         int ground = PeopleFeatures.ground(level, x, z).getY();
                         // a crumbled corner on the outer edge
-                        int top = pierTop - (av > outer - 1 && Math.abs(u) > PIER_U - 1 ? 1 + (int) ((ch >>> 7) % 3) : 0);
+                        int top = (fallenSide ? brokenTop : pierTop) - (av > outer - 1 && Math.abs(u) > PIER_U - 1 ? 1 + (int) ((ch >>> 7) % 3) : 0);
                         for (int y = Math.min(ground, yr) - 2; y < top; y++) {
                             BlockPos q = new BlockPos(x, y, z);
                             if (!level.getBlockState(q).is(BlockTags.LOGS)) set(level, q, stone(x, y, z, Math.min(ground, yr), -10));
                         }
                         BlockPos q = new BlockPos(x, top, z);
-                        if (state != 2 && free(level.getBlockState(q)) && (ch >>> 14) % 3 != 0) set(level, q, Blocks.STONE_BRICK_SLAB.defaultBlockState());
+                        if (!fallenSide && free(level.getBlockState(q)) && (ch >>> 14) % 3 != 0) set(level, q, Blocks.STONE_BRICK_SLAB.defaultBlockState());
                         clearPlantsAbove(q.above());
                         continue;
                     }
-                    if (Math.abs(u) <= ARCH_U && av < span && state != 2) {
-                        // the arch: a half ellipse from yr + 5 at the piers to yr + 7 over the middle, solid up to the piers' top
-                        if (state == 1 && v * breakSide > breakAt * span) continue;
-                        double under = yr + 5 + 2.5 * Math.sqrt(Math.max(0, 1 - (v / span) * (v / span)));
-                        int topY = pierTop - 1 - (state == 1 && v * breakSide > (breakAt - 0.25) * span ? 1 + (int) ((ch >>> 7) % 2) : 0);
-                        for (int y = (int) Math.ceil(under - 0.25); y < topY; y++) {
-                            BlockPos q = new BlockPos(x, y, z);
-                            if (y < yr + 5 || !free(level.getBlockState(q)) && !level.getBlockState(q).is(BlockTags.LEAVES)) continue;
-                            set(level, q, stone(x, y, z, yr, -20));
-                        }
+                    Direction toPier = Direction.getApproximateNearest(-gate.dz() * side, 0, gate.dx() * side);
+                    if (Math.abs(u) <= PIER_U && av >= span - 1 && av < span) {
+                        // the impost: a ledge out of the pier's face where the arch springs
+                        BlockPos q = new BlockPos(x, (int) spring, z);
+                        if (free(level.getBlockState(q))) set(level, q, Blocks.STONE_BRICK_STAIRS.defaultBlockState()
+                                .setValue(StairBlock.FACING, toPier).setValue(StairBlock.HALF, Half.TOP));
+                    }
+                    if (Math.abs(u) <= ARCH_U && av < span) {
+                        boolean broken = fallenSide && v * breakSide > breakAt * span;
+                        if (broken && av < span - 1.2) continue; // fallen: only the springing stays on the pier
+                        int top = broken ? (int) spring + 2
+                                : crownTop - (fallenSide || !whole && v * breakSide > (breakAt - 0.2) * span ? 1 + (int) ((ch >>> 7) % 2) : 0);
+                        arch(x, z, av, span, spring, rise, top, toPier);
+                        BlockPos q = new BlockPos(x, top, z);
+                        if (whole && free(level.getBlockState(q)) && (ch >>> 14) % 4 == 0) set(level, q, Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState());
                         continue;
                     }
+                    if (!whole) heap(x, z, u - heapU * (PIER_U + 2), v - breakSide * (span + 1.5), ch);
                     // rusted hinges: an old iron chain stub in the pier's face, by the road
                     if (Math.abs(u) <= 0.5 && av >= span - 1 && av < span && !roadTight.at(x, z)) {
                         Direction.Axis axis = Math.abs(gate.dz()) > Math.abs(gate.dx()) ? Direction.Axis.X : Direction.Axis.Z;
@@ -499,6 +552,61 @@ public final class OldWard extends StoneAgeFeature {
                     double mu = outSide * 7, mv = span + 1.5;
                     if (Math.abs(u - mu) < 0.5 && Math.abs(v - mv) < 0.5) milestone(x, z, gate, outSide);
                 }
+        }
+
+        /**
+         * One column of the arch av from the road's middle: open under the half ellipse spring + rise (StoneBridge.body's
+         * quarters: a top slab, an upside-down stair towards the pier or a full block as the underside passes), then a ring
+         * of dressed stone with the keystone in the middle, then rough stone up to top.
+         */
+        void arch(int x, int z, double av, double span, double spring, double rise, int top, Direction toPier) {
+            java.util.function.DoubleUnaryOperator under = a -> spring + rise * Math.sqrt(Math.max(0, 1 - (a / span) * (a / span)));
+            double centre = under.applyAsDouble(av), low = under.applyAsDouble(Math.min(span, av + 0.25)), high = under.applyAsDouble(Math.max(0, av - 0.25));
+            boolean first = true;
+            for (int y = (int) Math.floor(spring); y < top; y++) {
+                if (y + 0.75 <= centre) continue;
+                BlockPos q = new BlockPos(x, y, z);
+                BlockState here = level.getBlockState(q);
+                if (!free(here) && !isWall(here)) continue;
+                boolean ring = y < centre + 1.15;
+                long r = Trails.mix(((long) x * 31 + y) * 31 + z ^ line.seed);
+                BlockState s;
+                if (ring && av < 0.5 && !first) s = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+                else if (ring) s = (r & 7) < 5 ? Blocks.STONE_BRICKS.defaultBlockState() : (r & 7) < 7 ? Blocks.CRACKED_STONE_BRICKS.defaultBlockState()
+                        : Blocks.MOSSY_STONE_BRICKS.defaultBlockState();
+                else s = stone(x, y, z, (int) spring, -20);
+                if (first && y + 0.25 <= high) {
+                    boolean mossy = (r >>> 8) % 4 == 0;
+                    s = y + 0.25 > low
+                            ? (mossy ? Blocks.MOSSY_STONE_BRICK_STAIRS : Blocks.STONE_BRICK_STAIRS).defaultBlockState()
+                                    .setValue(StairBlock.FACING, toPier).setValue(StairBlock.HALF, Half.TOP)
+                            : (mossy ? Blocks.MOSSY_STONE_BRICK_SLAB : Blocks.STONE_BRICK_SLAB).defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
+                }
+                first = false;
+                set(level, q, s);
+            }
+        }
+
+        /** The fallen half arch: a heap of its stones (hu, hv from the heap's middle) at the broken pier's foot, the keystone on top. */
+        void heap(int x, int z, double hu, double hv, long ch) {
+            double r = Math.hypot(hu, hv * 1.3);
+            if (r > 2.7 || road.at(x, z)) return;
+            int layers = r < 0.9 ? 3 : r < 1.8 ? 2 : (ch >>> 21) % 3 == 0 ? 0 : 1;
+            BlockPos g = PeopleFeatures.ground(level, x, z);
+            if (!level.getFluidState(g).isEmpty() || !natural(level.getBlockState(g.below()))) return;
+            for (int k = 0; k < layers; k++) {
+                BlockPos q = g.above(k);
+                if (!free(level.getBlockState(q))) return;
+                boolean last = k == layers - 1;
+                BlockState s = stone(x, q.getY(), z, g.getY(), -5);
+                if (last && r < 0.9) s = Blocks.CHISELED_STONE_BRICKS.defaultBlockState();
+                else if (last && (ch >>> 24) % 3 == 0) s = Blocks.STONE_BRICK_STAIRS.defaultBlockState()
+                        .setValue(StairBlock.FACING, Direction.from2DDataValue((int) (ch >>> 26) & 3))
+                        .setValue(StairBlock.HALF, (ch >>> 28 & 1) == 0 ? Half.BOTTOM : Half.TOP);
+                else if (last && (ch >>> 24) % 3 == 1) s = Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState();
+                set(level, q, s);
+            }
+            clearPlantsAbove(g.above(layers));
         }
 
         /** A worn stone by the road at the gate: "The Warded Wood" on the face towards the wall, "Ealdmark" on the outer face. */
@@ -550,6 +658,30 @@ public final class OldWard extends StoneAgeFeature {
                 if (s.isAir() || s.canSurvive(level, p) || !s.canBeReplaced()) return;
                 set(level, p, AIR);
             }
+        }
+    }
+
+    /**
+     * The worn verge along the wall (placement filter "mechanical:ward_verge" on the forests' tree features): no tree roots
+     * within 2 blocks of the line, and fewer out to 5, so the wall shows from a few blocks off. Trees in the wall itself
+     * are the wall's own (throughWall).
+     */
+    public record Verge() implements net.minecraft.world.level.levelgen.placement.PlacementFilter {
+        public static final MapCodec<Verge> CODEC = MapCodec.unit(Verge::new);
+
+        @Override
+        public boolean shouldPlace(net.minecraft.world.level.levelgen.placement.PlacementContext context, RandomSource random, BlockPos pos) {
+            double r = Math.hypot(pos.getX(), pos.getZ());
+            if (r < WardLine.MIN - 10 || r > WardLine.MAX + 10) return true;
+            WardLine line = WardLine.ready(context.getLevel());
+            if (line == null) return true;
+            double d = Math.abs(line.distance(pos.getX() + 0.5, pos.getZ() + 0.5));
+            return d >= 5 || d >= 2 && random.nextDouble() < (d - 2) / 3;
+        }
+
+        @Override
+        public MapCodec<Verge> codec() {
+            return CODEC;
         }
     }
 

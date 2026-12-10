@@ -13,6 +13,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public final class Structures {
     public static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES = DeferredRegister.create(Registries.FEATURE_TYPE, Mechanical.MODID);
+    public static final DeferredRegister<MapCodec<? extends net.minecraft.world.level.levelgen.placement.PlacementModifier>> PLACEMENT_TYPES =
+            DeferredRegister.create(Registries.PLACEMENT_MODIFIER_TYPE, Mechanical.MODID);
     /** Thin old bones for the bone remains, sand skeletons and mammoth tusks (OldBonesBlock; models: scripts/gen_land_decor.py). */
     public static final net.neoforged.neoforge.registries.DeferredBlock<OldBonesBlock> RIB_CAGE = Mechanical.BLOCKS.registerBlock("rib_cage",
             p -> new OldBonesBlock(false, p), p -> p.mapColor(net.minecraft.world.level.material.MapColor.SAND).strength(0.6F)
@@ -56,6 +58,7 @@ public final class Structures {
         FEATURE_TYPES.register("shrine_statue", () -> ShrineStatue.CODEC);
         FEATURE_TYPES.register("trail", () -> Trails.CODEC);
         FEATURE_TYPES.register("old_ward", () -> OldWard.CODEC); // The Old Ward round The Warded Wood (scripts/gen_warded_wood.py)
+        PLACEMENT_TYPES.register("ward_verge", () -> OldWard.Verge.CODEC); // the worn verge the forests' trees keep off the wall
         FEATURE_TYPES.register("capital", () -> com.mechanical.capital.CapitalFeature.CODEC); // the Capital, made with the world
         FEATURE_TYPES.register("rocky_slopes", () -> RockySlopes.CODEC);
         FEATURE_TYPES.register("smooth_ground", () -> SmoothGround.CODEC); // scripts/gen_dirt_slab.py

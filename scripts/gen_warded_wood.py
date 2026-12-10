@@ -18,9 +18,10 @@ def w(path, obj):
 w(D / "worldgen/feature/old_ward.json", {"type": "mechanical:old_ward"})
 # no placement modifiers: once per chunk, the feature finds its own columns along the line
 w(D / "worldgen/placed_feature/old_ward.json", {"feature": "mechanical:old_ward", "placement": []})
-# modifiers apply in name order: "ward" comes after "roads" and "smooth_ground", so the roads it gives way to are drawn
+# before the trees (vegetal_decoration), so they grow round the wall, not through it; roads (top_layer_modification) come
+# later but the wall reads their planned columns (Trails.cover) and leaves them free
 w(D / "neoforge/biome_modifier/ward.json", {"type": "neoforge:add_features", "biomes": "#minecraft:is_overworld",
-    "features": "mechanical:old_ward", "step": "top_layer_modification"})
+    "features": "mechanical:old_ward", "step": "surface_structures"})
 
 
 def item(name, weight, lo=1, hi=1):

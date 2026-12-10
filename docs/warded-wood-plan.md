@@ -172,14 +172,23 @@ görs i en annan worktree.
   serverns tick). Tar 5–80 ms när regionerna redan finns (vilket de gör: världsstarten bygger dem).
 - **`worldgen/WardGates`**: vägarnas linjer från `RoadNetwork` skärs mot ringen (per väg, sparas). Korsningar närmare än 24
   block slås ihop (huvudvägen vinner). En korsning på en bro får ingen portbyggnad.
-- **`worldgen/OldWard`** (feature `mechanical:old_ward`, biome modifier `ward.json` i `top_layer_modification`, efter
-  `roads` och `smooth_ground`): sträckor på 10–60 block med förfall (står kvar 35 %, halvt rasad 35 %, grund 20 %, borta
-  10 %), högre sträckor rasar ned mot lägre, 2–3 block tjock, grund 2 block ned, krön av slabs, ras, mossa, vines på
-  norrsidan, ormbunkar vid foten. Ingen mur på vägar (`Trails.cover`), i vatten eller inom 8 block från en chunk med
-  ytstruktur (då bara grund), inte heller vid huvudstaden eller Fisherman's Landing. Vakttorn (runda eller fyrkantiga,
-  1–3 våningar, dörr mot skogen, kista `chests/old_ward_tower` i 60 %). Portbyggnader: två pelare 5 långa och 4 breda,
-  båge över vägen (hel, halv eller nedfallen), gångjärn av Iron Chain och milstolpe med skyltar. Stigar får ett hål med
-  ras. Allt i en kolumn följer av seeden, linjen och kolumnens egen mark, så det blir inga skarvar.
+- **`worldgen/OldWard`** (feature `mechanical:old_ward`, biome modifier `ward.json` i `surface_structures`, alltså
+  före träden): sträckor på 10–60 block med förfall (står kvar 35 %, halvt rasad 35 %, grund 20 %, borta 10 %), högre
+  sträckor rasar ned mot lägre, 2–3 block tjock, grund 2 block ned, krön av slabs, ras, mossa, vines på norrsidan,
+  ormbunkar vid foten. Ingen mur på vägar (`Trails.cover`, vägen ritas senare men muren läser dess planerade kolumner),
+  i vatten eller inom 8 block från en chunk med ytstruktur (då bara grund), inte heller vid huvudstaden eller
+  Fisherman's Landing. Vakttorn (runda eller fyrkantiga, 1–3 våningar, dörr mot skogen, kista `chests/old_ward_tower` i
+  60 %). Stigar får ett hål med ras. Allt i en kolumn följer av seeden, linjen och kolumnens egen mark, så det blir inga
+  skarvar.
+- **Träden och muren**: muren byggs före skogen, så träden växer runt den, aldrig på den (stenen bär inga plantor).
+  Placeringsfiltret `mechanical:ward_verge` (`OldWard.Verge`, på skogarnas `*_trees` i `gen_biomes.py`) håller en sliten
+  remsa längs muren: inga träd inom 2 block från linjen, färre ut till 5. Ungefär var 240:e murkolumn i linjens mitt
+  har ett träd (bok, lind, ask) som vuxit upp genom muren, satt av muren själv.
+- **Portbyggnader**: två pelare 5 långa och 4 breda, en segmentbåge över vägen som på stenbroarna (halv ellips, trappor
+  och slabs under, en ring av huggen sten, Chiseled Stone Bricks som slutsten, en kragsten där bågen börjar). Hel (60 %)
+  eller bruten: ena halvan har fallit, den pelaren står bara strax över bågfoten och stenarna ligger i en hög vid dess
+  fot med slutstenen överst. Muren går upp i full höjd in i pelarna och rasar ned till sträckans egen höjd. Gångjärn av
+  Iron Chain och milstolpe med skyltar.
 - **`people/PlaceTitles`** + **`client/PlaceTitleOverlay`**: varje sekund, marginal 12, status i attachment
   `places_inside` (första kollen sparar bara). Platser: The Warded Wood och Kingsreach (`CapitalSite.distance`).
 - **`people/WardCalm`**: `FinalizeSpawnEvent` med `NATURAL`/`CHUNK_GENERATION`, 70 % → 30 %, bara ytan och inte under
