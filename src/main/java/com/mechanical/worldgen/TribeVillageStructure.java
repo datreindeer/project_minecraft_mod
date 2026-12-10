@@ -507,7 +507,7 @@ public final class TribeVillageStructure extends Structure {
 
         /**
          * The elder's longhouse: 5 deep, 9 long, log walls, the door toward the fire. A 45-degree gable roof of bark shingles
-         * with a ridge log; wary tribes lay turf over it above the bark eaves. The gable ends are daub, hide or split logs.
+         * with a low thatch or sod ridge cap, the ridge pole's ends showing past the gables; wary tribes lay turf over it above the bark eaves. The gable ends are daub, hide or split logs.
          * In the cold the walls stand on a footing of field stone and every tribe lays turf (under snow) over the bark.
          * Bronze Age: a course taller on a stone footing, timber-framed (stripped posts with daub between, horn windows),
          * daub gables, thatch over the bark eaves (turf in the cold and for wary tribes). Iron Age: another course, of stone.
@@ -549,8 +549,9 @@ public final class TribeVillageStructure extends Structure {
                     int h = 5 + up - Math.abs(a);
                     if (a == 0) {
                         if (b == 0) continue; // the smoke hole over the hearth
-                        if (cold) turf(p.above(h));
-                        else put(p.above(h), turf ? EarthBlocks.TURF.get().defaultBlockState() : wall);
+                        // a low cap of the roof's own sod or thatch; the ridge pole shows only as its ends past the gables
+                        put(p.above(h), (turf ? EarthBlocks.TURF_SLAB : EarthBlocks.REED_THATCH_SLAB).get().defaultBlockState());
+                        if (Math.abs(b) == 5) put(p.above(h - 1), wall);
                     } else if ((cold || thatch) && Math.abs(a) < 3) {
                         put(p.above(h - 1), thatch ? hay : Blocks.ROOTED_DIRT.defaultBlockState()); // sod (or thatch) in steps over the eaves
                         if (cold) turf(p.above(h));

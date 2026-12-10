@@ -340,16 +340,25 @@ shaped("reed_thatch_roof", ["# ", "##"], {"#": M + "dried_reed"}, "reed_thatch_r
 lang["block.mechanical.reed_thatch_roof"] = "Reed Thatch Roof"
 # Turf Roof: cut sod laid as a thin sloped sheet (same slopes as the Bark Roof). Top: grass with a dark earth seam along
 # one edge (the models' 1 px edge strips and the seam between rows show it, so it reads as sods laid in strips),
-# underside: dirt and roots. Untinted, a fixed summer green.
+# underside: dirt and roots. The slope tops use sod_grass, grey like vanilla grass and tinted by biome and season
+# (SeasonalFoliage, tintindex 0); sod_top, a fixed summer green with the seam, stays on the untinted edge strips.
 _rng = random.Random(77)
-_grass = tint(vanilla("grass_block_top"), (104, 170, 66))
+_grey = vanilla("grass_block_top")
+_grass = tint(_grey, (104, 170, 66))
 _dirt = vanilla("dirt")
-_sod = _grass.copy()
+_sod, _sod_grey = _grass.copy(), _grey.copy()
 for _ in range(14):  # a few paler, drier and darker tufts
     x, y = _rng.randrange(16), _rng.randrange(1, 16)
-    r_, g_, b_, _a = _sod.getpixel((x, y))
     k = _rng.choice((0.78, 0.86, 1.14))
+    r_, g_, b_, _a = _sod.getpixel((x, y))
     _sod.putpixel((x, y), (min(255, int(r_ * k * (1.15 if k > 1 else 1))), min(255, int(g_ * k)), int(b_ * k), 255))
+    r_, g_, b_, _a = _sod_grey.getpixel((x, y))
+    _sod_grey.putpixel((x, y), (min(255, int(r_ * k)), min(255, int(g_ * k)), min(255, int(b_ * k)), 255))
+for x in range(16):  # the seam between sod strips, darker grass once tinted
+    _sod_grey.putpixel((x, 0), tuple(int(c * 0.5) for c in _grey.getpixel((x, 0))[:3]) + (255,))
+    if x % 4 != 1:
+        _sod_grey.putpixel((x, 1), tuple(int(c * 0.8) for c in _grey.getpixel((x, 1))[:3]) + (255,))
+save(_sod_grey, "sod_grass")
 for x in range(16):  # the earth seam (row 0 is the edge strip of the slope models)
     r_, g_, b_, _a = _dirt.getpixel((x, 4 + x % 3))
     _sod.putpixel((x, 0), (int(r_ * 0.62), int(g_ * 0.55), int(b_ * 0.5), 255))
@@ -368,9 +377,15 @@ for _ in range(9):  # roots and grass-stems poking through
 save(_sod, "sod_top")
 save(_under, "sod_under")
 blocks.append("turf_roof")
-for shape in ("straight", "inner", "outer", "flat"):
-    w(A / f"models/block/turf_roof_{shape}.json", {"parent": f"{M}block/bark_roof_{shape}",
-      "textures": {"top": M + "block/sod_top", "under": M + "block/sod_under"}})
+for shape in ("straight", "inner", "outer", "flat"):  # the bark roof's elements, the grass tops tinted
+    _m = json.loads((A / f"models/block/bark_roof_{shape}.json").read_text(encoding="utf-8"))
+    for _e in _m["elements"]:
+        _up = _e["faces"].get("up")
+        if _up and _up["texture"] == "#top":
+            _up.update(texture="#grass", tintindex=0)
+    _m["textures"] = {"particle": "#top", "grass": M + "block/sod_grass", "top": M + "block/sod_top", "under": M + "block/sod_under"}
+    w(A / f"models/block/turf_roof_{shape}.json", _m)
+w(A / "items/turf_roof.json", {"model": {"type": "minecraft:model", "model": M + "block/turf_roof_straight", "tints": GRASS_ITEM_TINT}})
 variants = {}
 for flat in ("false", "true"):
     for facing in roof.ROT:

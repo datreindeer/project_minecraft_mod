@@ -1,7 +1,73 @@
 {
-  "parent": "mechanical:block/bark_roof_straight",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
+    "particle": "#top",
+    "grass": "mechanical:block/sod_grass",
     "top": "mechanical:block/sod_top",
     "under": "mechanical:block/sod_under"
-  }
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        7.5,
+        -0.03
+      ],
+      "to": [
+        16,
+        8.5,
+        16.03
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "x",
+        "angle": 45,
+        "rescale": true
+      },
+      "faces": {
+        "up": {
+          "texture": "#grass",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#under",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#top",
+          "uv": [
+            0,
+            0,
+            16,
+            1
+          ]
+        }
+      }
+    }
+  ]
 }
