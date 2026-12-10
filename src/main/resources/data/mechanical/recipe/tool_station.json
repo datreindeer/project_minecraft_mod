@@ -3,13 +3,13 @@
   "category": "equipment",
   "pattern": [
     "ATK",
-    "PCP"
+    "RCR"
   ],
   "key": {
     "A": "mechanical:flint_axe",
     "T": "mechanical:twine",
     "K": "mechanical:flint_pickaxe",
-    "P": "#minecraft:planks",
+    "R": "#mechanical:rough_logs",
     "C": "minecraft:crafting_table"
   },
   "result": {

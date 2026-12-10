@@ -1,3 +1,5 @@
+No planks needed early: a Crafting Table is 3 Rough Logs and a Twine, and the Tool Station takes 2 Rough Logs instead of Planks
+The Flint Axe hews a Rough Log from a felled log 80 % of the time (was 60 %); stone and crude stone axes a little better too
 The Ward's Curse: no one leaves the Warded Wood without a lit Warden's Lantern; find a snuffed one in a Warden's Coffer in the Old Ward's towers and gatehouses, and the Spawn Spirit will rekindle it once you reach total level 100
 Outside the Old Ward lies The Wardens' Clearing, a dry treeless ring where nothing takes root: hewn stumps, cairns, abandoned watch posts, buried finds and The Last Wardens' Barrow (/structure wardens_barrow)
 Lindholt, a hunter-gatherer village of five families, stands deep in the Warded Wood; old Aldric tells the saga of the wall and its curse (/structure lindholt), and wandering Wizards no longer appear inside the Ward

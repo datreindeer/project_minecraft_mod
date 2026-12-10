@@ -140,7 +140,9 @@ shaped("stone_axe_head", ["RR", "RK"], RK, "mechanical:stone_axe_head")
 # Two single-sided pick heads knapped together make the double head for the full stone pickaxe.
 shaped("double_stone_axe_head", ["HKH"], {"H": "mechanical:stone_axe_head", "K": "mechanical:flint_pickaxe"}, "mechanical:double_stone_axe_head")
 shaped("double_stone_pickaxe_head", ["HKH"], {"H": "mechanical:stone_pickaxe_head", "K": "mechanical:flint_pickaxe"}, "mechanical:double_stone_pickaxe_head")
-shaped("tool_station", ["ATK", "PCP"], {"A": "mechanical:flint_axe", "T": "mechanical:twine", "K": "mechanical:flint_pickaxe", "P": "#minecraft:planks", "C": "minecraft:crafting_table"}, "mechanical:tool_station")
+# No planks needed this early: Rough Logs from the flint axe make the Crafting Table and the Tool Station.
+shaped("tool_station", ["ATK", "RCR"], {"A": "mechanical:flint_axe", "T": "mechanical:twine", "K": "mechanical:flint_pickaxe", "R": "#mechanical:rough_logs", "C": "minecraft:crafting_table"}, "mechanical:tool_station")
+shaped("crafting_table_from_rough_logs", ["RR", "RT"], {"R": "#mechanical:rough_logs", "T": "mechanical:twine"}, "minecraft:crafting_table")
 
 # Our own tree species (Trees.java): full wood sets in the mechanical namespace; also in WOODS (stumps, fallen logs, firewood).
 NEW_WOODS = ["aspen", "alder", "beech", "linden", "willow", "ash", "hazel", "pine", "yew", "rowan", "bird_cherry", "wild_apple", "plum", "olive", "date_palm", "bitter_orange"] + ORCHARD + ["moonwood"]  # features for the last five: gen_trees.py
@@ -682,7 +684,7 @@ UNLOCKS = {
     "boiled_egg": ("mechanical:boiled_egg", ["peeled_egg"]),
     "rock_chunks_cobble": ("#mechanical:rock_chunks", ["cobblestone_from_chunks", "granite_from_chunks", "diorite_from_chunks", "andesite_from_chunks"]),
     "firewood": ("#mechanical:firewood", ["tool_rod", "minecraft:campfire"]),
-    "rough_logs": ("#mechanical:rough_logs", [f"{x}_log_from_rough_logs" for x in WOODS]),
+    "rough_logs": ("#mechanical:rough_logs", [f"{x}_log_from_rough_logs" for x in WOODS] + ["crafting_table_from_rough_logs"]),
     "rock_chunks": ("#mechanical:rock_chunks", ["stone_pickaxe_head", "stone_axe_head", "kiln"]),
     "clay_ball": ("minecraft:clay_ball", ["kiln", "mold_bench", "unfired_clay_bucket"]),
     "stone_pickaxe_head": ("mechanical:stone_pickaxe_head", ["double_stone_pickaxe_head"]),

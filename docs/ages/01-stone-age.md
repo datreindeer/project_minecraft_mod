@@ -8,7 +8,7 @@ Clay Kiln, och att få fram Crucible som behövs i bronsåldern.
 1. Slå på gräs → **Plant Fibre** → **Twine**. Leta **Flint** (lös flinta på marken, grus) och **rocks** (lösa stenar).
 2. Slå på löv → **Sticks**.
 3. **Flint Knife**, **Flint Axe** och **Flint Pickaxe** (+ Flint Shovel/Hoe). Inget av de tre går att hoppa över.
-4. Med yxan: hugg träd → **Firewood** → planks och crafting table. Med **Flint Pickaxe** som hammarsten: knacka
+4. Med yxan: fäll träd och hugg stocken → **Rough Logs** → **Crafting Table** (`[Rough Log][Rough Log]` / `[Rough Log][Twine]`). Med **Flint Pickaxe** som hammarsten: knacka
    **Stone Pickaxe Head** / **Stone Axe Head** av rocks.
 5. **Tool Station** (byggs av Flint Axe + Flint Pickaxe) → **Crude Stone Pickaxe** och **Crude Stone Axe**.
 6. **Cordage** + **Tool Rod** + dubbla huvuden → **Stone Pickaxe** och **Stone Axe**.
@@ -425,7 +425,7 @@ Ligger på marken i 5 varianter (Stone, Granite, Diorite, Andesite, Flint) och 3
   Loose Pumice ger en **Pumice Chunk** (slipmedlet) oavsett storlek. Advancement: *Rock Hound*.
 
 ### Tool Station
-Recept: `[Flint Axe][Twine][Flint Pickaxe]` / `[Planks][Crafting Table][Planks]` (flintverktygen går åt).
+Recept: `[Flint Axe][Twine][Flint Pickaxe]` / `[Rough Log][Crafting Table][Rough Log]` (valfria Rough Logs; flintverktygen går åt). Inga planks behövs så tidigt.
 
 GUI: lista till vänster med upplåsta verktyg, i mitten tre platser (huvud, bindning, skaft) och en resultatruta.
 - Klick på ett recept hämtar en sats delar ur inventoryt; **shift-klick hämtar så många satser du har** (upp till en
@@ -701,6 +701,7 @@ Ancient Oak-block ...), även de som inte går att få i survival.
 | Crucible | Clay Kiln (800°) | Bronsåldern: fylls med malm och smälts i Clay Kiln (se 02-bronze-age.md). Staplas inte (1 per stack) |
 | Unfired Clay Bucket | `[Clay Ball][ ][Clay Ball]` / `[ ][Clay Ball][ ]` | Bränns till Clay Bucket i Clay Kiln |
 | Clay Bucket / Clay Water Bucket | Clay Kiln | Som en hink men **bara vatten**. Tål 16 hällningar, sedan spricker den. Fyller inte kittlar |
+| Crafting Table (från Rough Logs) | `[Rough Log][Rough Log]` / `[Rough Log][Twine]`, valfria träslag | Tool Station; vanilla-receptet med Planks finns kvar |
 | Log (från Rough Logs) | `[Rough Log][Rough Log]` / `[Rough Log][Rough Log]` av samma träslag → 1 Log | Planks, Tool Rod, bränsle |
 
 ## Mekaniker
@@ -939,7 +940,7 @@ Ett tungt hugg var 0,45:e sekund (långsam svingning, sprickor i blocket). Varje
 3. **Hugg loggen på stubben:** lyckas → **2–3 Firewood** av det träslaget (+1 med Stone/Copper Axe, +2 med Iron Axe,
    +3 med Diamond Axe), misslyckas → 1 Firewood + 1–2 Sticks.
 
-Chans att lyckas: Flint Axe 60 %, Crude Stone Axe 65 %, Stone Axe 75 %, Iron Axe 95 %.
+Chans att lyckas: Flint Axe 80 %, Crude Stone Axe 83 %, Stone Axe 89 %, Iron Axe 95 %.
 Bryter man en Fallen Log med vanlig brytning blir det bara 1–2 Sticks.
 **Bronze Saw** (bronsåldern) fäller också stående naturliga träd (se *Stockar och trädfällning* ovan).
 **Bronze Saw** på en Fallen Log: håll in högerklick, 8 sågtag (~3,5 s, sågen slits 1) så kapas hela stocken på en gång

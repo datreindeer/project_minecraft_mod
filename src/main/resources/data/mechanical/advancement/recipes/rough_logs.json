@@ -58,7 +58,8 @@
       "mechanical:apricot_log_from_rough_logs",
       "mechanical:almond_log_from_rough_logs",
       "mechanical:pomegranate_log_from_rough_logs",
-      "mechanical:moonwood_log_from_rough_logs"
+      "mechanical:moonwood_log_from_rough_logs",
+      "mechanical:crafting_table_from_rough_logs"
     ]
   }
 }

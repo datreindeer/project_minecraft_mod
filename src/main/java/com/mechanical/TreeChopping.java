@@ -52,9 +52,9 @@ public final class TreeChopping {
         return Math.max(2, (int) Math.ceil(7 / axeSpeed(axe)));
     }
 
-    /** Chance a finished piece comes out whole: flint axe 60 %, stone 75 %, iron 95 %. */
+    /** Chance a finished piece comes out whole: flint axe 80 %, crude stone 83 %, stone 89 %, iron 95 %. */
     public static float successChance(ItemStack axe) {
-        return Math.min(0.95F, 0.35F + 0.1F * axeSpeed(axe));
+        return Math.min(0.95F, 0.65F + 0.06F * axeSpeed(axe));
     }
 
     /** Extra firewood per successful split: flint / crude stone 0, stone and copper +1, iron +2, diamond +3. */
