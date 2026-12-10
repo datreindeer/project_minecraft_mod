@@ -130,6 +130,12 @@ Ingen vet om det är sant. **Byns äldste** (§9) säger det som ett rykte, och 
 - **Op-kommando** för att bygga byn i gamla världar (`structure-regen-command`).
 - **Advancements:** hitta byn, höra hela sagan.
 
+**Byggt 2026-12-10 (feat/lindholt):** `worldgen/Lindholt`, `people/LindholtFolk`, `people/LindholtLife`, `people/Aldric`,
+inredning `castle_lindholt_*`, texter i `scripts/gen_lindholt.py`, röster i gen_voices. Byggs när Spawn Monument byggs;
+gamla världar: `/structure lindholt`. Advancements `stone_age/lindholt` och `stone_age/aldric_saga`. Hook för main quest:
+`Aldric.CURSE_TOLD` (lyssnare anropas när en spelare har hört förbannelsen) och `Aldric.heardCurse(player)`. Byborna har en
+egen enkel AI (`LindholtLife`), inte tribesfolkens mål; jakten återanvänder `Tribesperson.isPrey`. Gametests: `lindholt_*`.
+
 ## 10. The Ward's Curse och Warden's Lantern
 
 Beslutat med användaren 2026-12-10. Det markerade *(förslag)* är Claudes.

@@ -133,6 +133,40 @@ public final class DeepShots {
                                     java.util.Set.of(), Float.parseFloat(p[4]), Float.parseFloat(p[5]), true);
                         });
                     }
+                    case "lindholt" -> { // lindholt <house, or -1 for the fire> dx dy dz yaw pitch: from that door (or the fire), flying
+                        String[] p = arg.split(" ");
+                        mc.getSingleplayerServer().execute(() -> {
+                            ServerPlayer pl = player();
+                            var level = pl.level().getServer().overworld();
+                            int i = Integer.parseInt(p[0]);
+                            var at = i < 0 ? com.mechanical.worldgen.Lindholt.centre(level) : com.mechanical.worldgen.Lindholt.house(level, i).door();
+                            result.add("lindholt " + i + " at " + at);
+                            pl.getAbilities().flying = true;
+                            pl.onUpdateAbilities();
+                            pl.teleportTo(level, at.getX() + 0.5 + Double.parseDouble(p[1]), at.getY() + Double.parseDouble(p[2]), at.getZ() + 0.5 + Double.parseDouble(p[3]),
+                                    java.util.Set.of(), Float.parseFloat(p[4]), Float.parseFloat(p[5]), true);
+                        });
+                    }
+                    case "lindholtfolk" -> { // lindholtfolk <family> dx dz yaw: that family stands still in a row along z round their door + dx, dz, facing yaw
+                        String[] p = arg.split(" ");
+                        mc.getSingleplayerServer().execute(() -> {
+                            ServerPlayer pl = player();
+                            var level = pl.level().getServer().overworld();
+                            int f = Integer.parseInt(p[0]), k = 0;
+                            var door = com.mechanical.worldgen.Lindholt.house(level, f).door();
+                            for (var e : level.getEntitiesOfClass(com.mechanical.people.LindholtFolk.class, pl.getBoundingBox().inflate(128))) {
+                                if (com.mechanical.worldgen.Lindholt.ROSTER.get(e.slot()).family() != f) continue;
+                                double x = door.getX() + 0.5 + Double.parseDouble(p[1]), z = door.getZ() + 0.5 + Double.parseDouble(p[2]) + (k++ - 1) * 1.2;
+                                e.setNoAi(true);
+                                e.teleportTo(x, door.getY(), z);
+                                float yaw = Float.parseFloat(p[3]);
+                                e.setYRot(yaw);
+                                e.setYHeadRot(yaw);
+                                e.yBodyRot = yaw;
+                                result.add("folk " + com.mechanical.worldgen.Lindholt.ROSTER.get(e.slot()).name() + " at " + e.blockPosition());
+                            }
+                        });
+                    }
                     case "wait" -> { wait = Integer.parseInt(arg); return; }
                     case "dark" -> CaveDarkness.harnessOff = arg.equals("off");
                     case "shot" -> { shot(mc, arg); wait = 5; return; }

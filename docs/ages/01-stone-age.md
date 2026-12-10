@@ -4177,3 +4177,34 @@ Advancements (Stone Age-fliken):
 - **Beyond the Old Ward** – lämna The Warded Wood för första gången (under A Light at the Start).
 - **The Watch That Failed** – stå inne i ett rasat vakttorn.
 - **All Roads Lead to Kingsreach** – gå in i Kingsreach (mål).
+
+## Lindholt, byn i The Warded Wood (docs/wardens-clearing-plan.md §9)
+
+En by av jägare och samlare som byggs en gång i varje ny värld, när Spawn Monument byggs: 500–1 000 block från spawn,
+minst 200 block innanför The Old Ward, på plan mark nära en sjö eller flod och minst 350 block från Eldrins hus. Platsen
+räknas ur seeden (`worldgen/Lindholt.sites`). Gamla världar: `/structure lindholt` (där en ny värld hade fått byn),
+`/structure lindholt update` (bygg om där den står) eller `/structure lindholt <x> <z>`.
+
+- **Fem låga timmerhus** runt en eldplats: två varv liggande stockar med korsade knutar, **torvtak** (Turf Roof) som går
+  nästan ned till marken, rökhål med torvhatt, en Hide Flap som dörr och en härd i en stenring inne i huset. Inne:
+  pälsklädda halmbäddar, björn- eller vargfäll, krukor, en Berry Basket, örtknippen (Herb Bundle) och en hud på väggen
+  (Wall Hide), jägarnas Spear Rack, och hos Aldric en Stool och ett Antler Skull. Ute: en Hide Frame med spänd hud,
+  torkställning med hudar, stubbe och vedtrave. Vid elden: fyra Log Benches, en rökställning och bär och svamp på tork.
+  Inredningen är egna block (`castle_lindholt_*`, gen_castle_furniture).
+- **Folket** (`lindholt_folk`, 15 personer i 5 familjer): männen jagar i skogen runt byn (vilt och monster), kvinnorna
+  plockar bär, svamp och örter, barnen springer runt elden. Inga grödor och inga husdjur. På natten och i oväder går
+  alla hem. **Hild** säljer örter, Dried Berries och Dried Mushrooms och **Eadwin** Smoked Meat, Jerky, Scraped Hide,
+  Fox Fur och Raw Wolf Pelt, mot Copper Coins (Eadwin köper också 2 Raw Hide för 1 Copper Coin). Varorna fylls på vid gryningen.
+- **Old Aldric** går runt i byn och berättar **hela sagan om The Old Ward** i fyra kapitel, ett per samtal: muren som
+  byggdes, muren som föll, den kala marken utanför (The Wardens' Clearing) och förbannelsen (det som håller monstren ute
+  håller också folket inne; bara väktarnas lyktor släpper igenom, och de kan ligga kvar i de rasade tornen). Eldrin
+  skickar spelaren hit i stället för att själv berätta om muren och säger åt vilket håll byn ligger.
+- **Marken** (5×5 chunkar runt elden) syns på kartan med byns namn och ger platstiteln "Lindholt". Inga monster spawnar
+  där av sig själva (/summon och spawn eggs fungerar).
+- **Död och sorg:** monster jagar byborna och de kan dö. Den döda kommer tillbaka efter 3 dagar, vid gryningen, i sitt eget
+  hus (dagen efter vid vilken tid som helst om ingen var där vid gryningen). Gäller också Aldric. Dödar en spelare någon
+  sörjer den familjen tills den döda är tillbaka: ingen handel, inga sagor, bara en kort sorgsen replik. De blir aldrig fientliga.
+
+Advancements (Stone Age-fliken):
+- **Lindholt** – hitta byn och tala med någon där (under A Light at the Start).
+- **The Whole Saga** – hör Old Aldric berätta hela sagan, förbannelsen till slut (mål).

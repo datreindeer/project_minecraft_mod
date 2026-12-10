@@ -341,41 +341,63 @@ public final class Lindholt {
         return out;
     }
 
-    /** Picks the first site the generated world agrees with and builds there; null where none fits (or no Ward). */
+    /** Tries the best sites on the generated ground and builds on the flattest dry one; null where none fits (or no Ward). */
     public static @Nullable BlockPos establishNear(ServerLevel level, BlockPos spawn) {
         WardLine line = WardLine.of(level);
         if (line == null) {
             Mechanical.LOGGER.info("Lindholt: no Warded Wood in this world, so no village");
             return null;
         }
+        long t0 = System.currentTimeMillis();
         RegionEngine engine = RegionEngine.of(RegionCheck.engineSeed(level.getSeed()));
         BlockPos eldrin = EldrinHouse.centre(level);
-        for (boolean relax : new boolean[] {false, true}) {
-            int tried = 0;
-            for (int[] s : sites(engine, line, spawn.getX(), spawn.getZ(), eldrin, relax)) {
-                if (fits(level, s[0], s[1])) {
-                    Mechanical.LOGGER.info("Lindholt: {} blocks from spawn, {} inside the Ward{}", (int) Math.hypot(s[0] - spawn.getX(), s[1] - spawn.getZ()),
-                            (int) -line.distance(s[0], s[1]), relax ? " (eased limits)" : "");
-                    return establish(level, s[0], s[1], Direction.from2DDataValue(s[2]));
-                }
-                if (++tried == 12) break; // each try makes chunks
+        // the engine's ground is smoother than the real one, so the real ground judges: the flattest of the tries wins
+        List<int[]> all = new ArrayList<>(sites(engine, line, spawn.getX(), spawn.getZ(), eldrin, false));
+        for (int[] s : sites(engine, line, spawn.getX(), spawn.getZ(), eldrin, true))
+            if (all.stream().noneMatch(t -> t[0] == s[0] && t[1] == s[1])) all.add(s);
+        List<int[]> tried = new ArrayList<>();
+        int[] best = null;
+        int bestSpread = MAX_SPREAD + 1, wet = 0, touched = 0;
+        for (int[] s : all) {
+            if (bestSpread <= 4 || tried.size() >= 40 || System.currentTimeMillis() - t0 > 20_000) break; // each try makes chunks
+            // spread the tries out instead of testing one spot shifted
+            if (tried.stream().anyMatch(t -> Math.abs(t[0] - s[0]) < 64 && Math.abs(t[1] - s[1]) < 64)) continue;
+            tried.add(s);
+            int[] g = ground(level, s[0], s[1]);
+            int spread = g == null ? -1 : g[1] - g[0];
+            if (g == null) wet++;
+            else if (spread < bestSpread) {
+                if (EldrinHouse.untouched(level, new BlockPos(s[0], 0, s[1]), g[0], g[1])) {
+                    best = s;
+                    bestSpread = spread;
+                } else touched++;
             }
         }
-        Mechanical.LOGGER.warn("Lindholt: no site for the village in this world");
-        return null;
+        Mechanical.LOGGER.info("Lindholt: {} sites, {} tried in {} ms ({} wet, {} lived in), flattest {}", all.size(), tried.size(),
+                System.currentTimeMillis() - t0, wet, touched, best == null ? "none" : bestSpread + " blocks of rise");
+        if (best == null) {
+            Mechanical.LOGGER.warn("Lindholt: no site for the village in this world");
+            return null;
+        }
+        Mechanical.LOGGER.info("Lindholt: {} blocks from spawn, {} inside the Ward", (int) Math.hypot(best[0] - spawn.getX(), best[1] - spawn.getZ()),
+                (int) -line.distance(best[0], best[1]));
+        return establish(level, best[0], best[1], Direction.from2DDataValue(best[2]));
     }
 
-    /** Whether the generated ground agrees: dry, and level enough; nobody's things there (old worlds). */
-    private static boolean fits(ServerLevel level, int x, int z) {
+    /** The most a site's real ground may rise across the village (the houses stand on footings). */
+    static final int MAX_SPREAD = 10;
+
+    /** The lowest and highest generated ground across the village, or null where water lies on it. */
+    private static int @Nullable [] ground(ServerLevel level, int x, int z) {
         int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
         for (int u = -24; u <= 24; u += 8)
             for (int v = -24; v <= 24; v += 8) {
                 BlockPos g = Waystones.ground(level, x + u, z + v);
-                if (!level.getFluidState(g).isEmpty() || !level.getFluidState(g.below()).isEmpty()) return false;
+                if (!level.getFluidState(g).isEmpty() || !level.getFluidState(g.below()).isEmpty()) return null;
                 lo = Math.min(lo, g.getY());
                 hi = Math.max(hi, g.getY());
             }
-        return hi - lo <= 7 && EldrinHouse.untouched(level, new BlockPos(x, 0, z), lo, hi);
+        return new int[] {lo, hi};
     }
 
     // ------------------------------------------------------------------ the command
@@ -448,7 +470,7 @@ public final class Lindholt {
         Site s = new Site(level, c, turn, RandomSource.create(BlockPos.asLong(x, 0, z) ^ 0x4C494E44L));
         if (!again) clearTrees(s);
         List<House> houses = new ArrayList<>();
-        for (int i = 0; i < HOUSES.length; i++) houses.add(house(s, i));
+        for (int i = 0; i < HOUSES.length; i++) houses.add(house(s, i, again && i < d.houses.size() ? d.houses.get(i).door().getY() : null));
         centrePlace(s);
         for (int i = 0; i < HOUSES.length; i++) path(s, houses.get(i).door, c);
         settle(s);
@@ -527,6 +549,13 @@ public final class Lindholt {
                         s.set(foot, stump.defaultBlockState());
                 }
             }
+        // what lay on or hung from the felled wood (moss carpets on fallen logs, shelf fungi) goes with it
+        for (BlockPos q : felled)
+            for (Direction dir : Direction.values()) {
+                BlockPos n = q.relative(dir);
+                BlockState st = level.getBlockState(n);
+                if (!st.isAir() && !st.is(BlockTags.LEAVES) && !st.is(BlockTags.LOGS) && !st.canSurvive(level, n)) s.set(n, Blocks.AIR.defaultBlockState());
+            }
         // leaves: a breadth-first count of steps from every log still standing; those more than six away fall
         int W = (R + M) * 2 + 1, H = y1 - y0;
         int ox = s.c.getX() - R - M, oz = s.c.getZ() - R - M;
@@ -584,7 +613,7 @@ public final class Lindholt {
      * beds along the back, a rug, jars, firewood, meat drying, herbs hung from the roof, a pelt on the wall, spears by the
      * door. Outside: a hide stretched on its frame, a rack of drying hides, a chopping stump. Returns its spots.
      */
-    private static House house(Site s, int i) {
+    private static House house(Site s, int i, @Nullable Integer floor) {
         int[] h = HOUSES[i];
         Direction front = s.way(Direction.from2DDataValue(h[2])), side = front.getClockWise();
         int half = h[3];
@@ -592,9 +621,9 @@ public final class Lindholt {
         ServerLevel level = s.level;
         boolean hunter = i != 0;
         int smoke = i == 0 ? -1 : 0; // the hearth's place along the house, under the smoke hole
-        // the floor: the highest ground under the walls
-        int F = Integer.MIN_VALUE;
-        for (int a = -3; a <= 3; a++)
+        // the floor: the highest ground under the walls; built over itself, the old floor (the probe would find the old roof)
+        int F = floor != null ? floor : Integer.MIN_VALUE;
+        for (int a = -3; a <= 3 && floor == null; a++)
             for (int b = -half; b <= half; b++) F = Math.max(F, Waystones.ground(level, rel(m, front, side, a, b).getX(), rel(m, front, side, a, b).getZ()).getY());
         // clear the room the house takes, footing and fill below
         for (int a = -5; a <= 5; a++)
@@ -646,6 +675,7 @@ public final class Lindholt {
                     continue;
                 }
                 BlockPos p = col.atY(F + 5 - x);
+                if (a == 4 && Math.abs(b) <= 1) continue; // the eave left open before the door, so one walks in upright
                 if (Math.abs(b) == half + 1) s.set(p, Blocks.SPRUCE_STAIRS.defaultBlockState().setValue(StairBlock.FACING, up));
                 else s.set(p, turfRoof.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, up));
             }
