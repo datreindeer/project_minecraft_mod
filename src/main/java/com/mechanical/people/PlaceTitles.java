@@ -76,6 +76,8 @@ public final class PlaceTitles {
         Double[] ds = new Double[PLACES.size()];
         for (int i = 0; i < ds.length; i++) {
             ds[i] = PLACES.get(i).distance.at(level, player.getX(), player.getZ());
+            // without a lit lantern the Ward holds you (WardCurse): no "leaving" title or advancement on the way to being dragged back
+            if (ds[i] != null && PLACES.get(i).id.equals("warded_wood") && !player.isCreative() && !WardensLantern.carriesLight(player)) ds[i] = Math.min(ds[i], 0.0);
             if (ds[i] == null && !known) return; // first record once every place is known, or the first real check would greet
         }
         for (int i = 0; i < ds.length; i++) {

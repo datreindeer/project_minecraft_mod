@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:main_quest/lantern_lit",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "minecraft:mossy_stone_bricks"
+    },
+    "title": {
+      "translate": "advancements.mechanical.main_quest.beyond_the_ward.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.main_quest.beyond_the_ward.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

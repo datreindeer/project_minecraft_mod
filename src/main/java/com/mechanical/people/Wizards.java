@@ -74,7 +74,13 @@ public final class Wizards {
     @SubscribeEvent
     static void spawnRules(RegisterSpawnPlacementsEvent event) {
         event.register(WIZARD.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (t, l, r, pos, rnd) -> l.canSeeSky(pos) && l.getRawBrightness(pos, 0) > 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+                (t, l, r, pos, rnd) -> l.canSeeSky(pos) && l.getRawBrightness(pos, 0) > 8 && !insideWard(l, pos), RegisterSpawnPlacementsEvent.Operation.REPLACE);
+    }
+
+    /** Inside The Old Ward (docs/wardens-clearing-plan.md §10): no towns and no wizards in The Warded Wood. */
+    static boolean insideWard(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.core.BlockPos pos) {
+        var line = com.mechanical.worldgen.WardLine.ready(level.getLevel());
+        return line != null && level.getLevel().dimension() == net.minecraft.world.level.Level.OVERWORLD && line.inside(pos.getX(), pos.getZ());
     }
 
     /** Towns whose Wizard died: where he kept to and the day he died, until a new one takes the seat (like TownMayor.Seat). */

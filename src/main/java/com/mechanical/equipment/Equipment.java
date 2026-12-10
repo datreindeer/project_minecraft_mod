@@ -54,7 +54,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * Cloaks ({@link CloakItem}) use this for their armour.</li>
  * <li>A cloak counts as a fifth armour piece: it wears down when armour does (PlayerMixin), and its enchantments work as
  * if it were on the chest (EnchantmentHelperMixin).</li>
- * <li>On death the slots drop like the inventory, unless keepInventory (Curse of Vanishing items are destroyed).</li>
+ * <li>On death the slots drop like the inventory, unless keepInventory (Curse of Vanishing items are destroyed); a Warden's
+ * Lantern stays in the Charm slot.</li>
  * <li>Back holds the Leather Satchel; the two Hip slots a Leather Pouch each, or a pouch and one {@link QuiverItem} (never
  * two quivers, {@link #canWear}). B opens them all ({@link PackMenu}); tools in them work from an empty hand ({@link WornTools}).</li>
  * </ul>
@@ -258,6 +259,8 @@ public final class Equipment {
         if (level.getGameRules().get(GameRules.KEEP_INVENTORY)) return;
         EquipmentInventory inventory = of(player);
         for (int i = 0; i < Accessory.COUNT; i++) {
+            // a Warden's Lantern stays in the Charm slot (people.WardCurse): dying outside the Ward must not strand you
+            if (i == Accessory.CHARM.ordinal() && isWardensLantern(inventory.getItem(i))) continue;
             ItemStack stack = inventory.removeItemNoUpdate(i);
             if (stack.isEmpty() || EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) continue;
             ItemEntity drop = player.createItemStackToDrop(stack, true, false);
@@ -266,6 +269,10 @@ public final class Equipment {
             else level.addFreshEntity(drop);
         }
         inventory.setChanged();
+    }
+
+    private static boolean isWardensLantern(ItemStack stack) {
+        return stack.is(com.mechanical.people.WardensLantern.LIT.get()) || stack.is(com.mechanical.people.WardensLantern.SNUFFED.get());
     }
 
     // ---------------------------------------------------------------- the cloak as a fifth armour piece

@@ -304,7 +304,7 @@ public final class DownedClient {
         return 1;
     }
 
-    private static void eyelids(GuiGraphicsExtractor g, float t, int w, int h) {
+    static void eyelids(GuiGraphicsExtractor g, float t, int w, int h) {
         float open = open(Mth.clamp(t, 0, 1));
         if (open >= 1) return;
         g.fill(0, 0, w, h, ARGB.colorFromFloat(0.6F * (1 - open), 0, 0, 0)); // still drowsy and dim

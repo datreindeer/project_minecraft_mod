@@ -231,12 +231,35 @@ public class SpawnSpirit extends PathfinderMob {
         FirePit.award(sp, "stone_age/light_at_the_start");
         greet(sp);
         FirePit.award(sp, "main_quest/root");
-        Component words = Component.translatable("talk.mechanical.spawn_spirit.welcome");
+        if (WardensLantern.light(sp)) { // the Ward's Curse: only this spirit knows the wardens' light
+            lightLantern((ServerLevel) level(), sp);
+            TribeDialog.open(sp, this, Component.translatable("talk.mechanical.spawn_spirit.lantern"), 0);
+            return InteractionResult.SUCCESS;
+        }
+        Component words = Component.translatable(WardensLantern.carriesLight(sp) ? "talk.mechanical.spawn_spirit.lantern_lit" : "talk.mechanical.spawn_spirit.welcome");
         BlockPos eldrin = com.mechanical.worldgen.EldrinHouse.centre((ServerLevel) level());
         if (eldrin != null) words = NpcTalk.join(words, Component.translatable("talk.mechanical.spawn_spirit.eldrin",
                 com.mechanical.worldgen.EldrinHouse.way(player.blockPosition(), eldrin)));
         TribeDialog.open(sp, this, words, 0);
         return InteractionResult.SUCCESS;
+    }
+
+    /** A stream of its light into the player's lantern, a soft burst there, and the advancements. */
+    void lightLantern(ServerLevel level, ServerPlayer player) {
+        getLookControl().setLookAt(player);
+        Vec3 from = position().add(0, 2.35, 0), to = player.position().add(0, 1.0, 0);
+        int steps = Math.max(6, (int) from.distanceTo(to) * 3);
+        for (int i = 0; i <= steps; i++) {
+            Vec3 p = from.lerp(to, i / (double) steps).add(0, Math.sin(Math.PI * i / steps) * 0.6, 0);
+            level.sendParticles(StoneWatchers.mote(i % 3 == 0 ? PALE : GLOW), p.x, p.y, p.z, 1, 0.03, 0.03, 0.03, 0.0);
+        }
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME, to.x, to.y, to.z, 16, 0.2, 0.2, 0.2, 0.03);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL, to.x, to.y + 0.3, to.z, 6, 0.3, 0.3, 0.3, 0.02);
+        level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 1.0F, 0.7F);
+        level.playSound(null, player.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+        ring(level, 1.3, 24);
+        FirePit.award(player, "stone_age/wardens_lantern_lit");
+        FirePit.award(player, "main_quest/lantern_lit");
     }
 
     /** Turns to the player, sheds a ring of light and chimes (right-click, and the first arrival). */

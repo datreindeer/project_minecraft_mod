@@ -144,6 +144,62 @@ public final class WardLine {
         return towers = out.stream().mapToDouble(Double::doubleValue).toArray();
     }
 
+    // ---- where the Ward's Curse sets a player down (people.WardCurse) ----
+
+    /** How far in from the wall a taken player wakes. */
+    public static final double HOME_IN = 9;
+    private volatile @Nullable CompletableFuture<java.util.List<WardGates.Gate>> gates;
+
+    /** Every gate round the ring, worked out once in the background; empty until ready (or with {@code wait}, waits). */
+    java.util.List<WardGates.Gate> gates(RoadNetwork net, boolean wait) {
+        CompletableFuture<java.util.List<WardGates.Gate>> f = gates;
+        if (f == null) {
+            synchronized (this) {
+                if ((f = gates) == null) gates = f = CompletableFuture.supplyAsync(() -> WardGates.all(net, this));
+            }
+        }
+        return wait ? f.join() : f.getNow(java.util.List.of());
+    }
+
+    /**
+     * Where a player taken at x,z wakes, as {x, z, yaw}: on the road at least {@link #HOME_IN} blocks inside the nearest gate,
+     * facing in along it; with no gate known (yet), straight in from the nearest point of the wall, facing 0,0.
+     */
+    public double[] home(WorldGenLevel level, double x, double z) {
+        RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
+        return home(net, x, z, false);
+    }
+
+    double[] home(@Nullable RoadNetwork net, double x, double z, boolean wait) {
+        WardGates.Gate best = null;
+        double bd = Double.MAX_VALUE;
+        if (net != null) for (WardGates.Gate g : gates(net, wait)) {
+            double d = Math.hypot(g.x() - x, g.z() - z);
+            if (d < bd) {
+                bd = d;
+                best = g;
+            }
+        }
+        if (best != null) {
+            int in = inside(best.x() + best.dx() * 8, best.z() + best.dz() * 8) ? 1 : -1;
+            // along the road from the gate until well inside (a road crossing the wall at a slant needs further)
+            for (double k = HOME_IN; k <= HOME_IN * 3; k += 1) {
+                double hx = best.x() + best.dx() * in * k, hz = best.z() + best.dz() * in * k;
+                if (distance(hx, hz) < -HOME_IN / 2) return new double[] {hx, hz, yaw(best.dx() * in, best.dz() * in)};
+            }
+        }
+        double[] at = new double[4];
+        nearest(x, z, at);
+        double[] p = point(at[0]);
+        double l = Math.hypot(p[0], p[1]);
+        return new double[] {p[0] * (l - HOME_IN) / l, p[1] * (l - HOME_IN) / l, yaw(-p[0] / l, -p[1] / l)};
+    }
+
+    /** Minecraft's yaw for looking along dx, dz. */
+    static double yaw(double dx, double dz) {
+        return Math.toDegrees(Math.atan2(-dx, dz));
+    }
+
     // ---- the line of a world ----
 
     private static final Map<Long, CompletableFuture<Optional>> LINES = new ConcurrentHashMap<>();

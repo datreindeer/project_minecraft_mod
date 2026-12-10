@@ -28,12 +28,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class WardTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm"};
+    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm", "ward_home"};
 
     static {
         TEST_FUNCTIONS.register("ward_line", () -> WardTest::line);
         TEST_FUNCTIONS.register("ward_titles", () -> WardTest::titles);
         TEST_FUNCTIONS.register("ward_calm", () -> WardTest::calm);
+        TEST_FUNCTIONS.register("ward_home", () -> WardTest::home);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -112,6 +113,29 @@ public final class WardTest {
         for (int i = 0; i < n; i++) if (WardCalm.stops(line, 0, sea - 20, 0, sea, random)) under++;
         h.assertTrue(under == 0, "under ground nothing is stopped");
         h.assertTrue(WardCalm.share(-200) > 0.49 && WardCalm.share(-200) < 0.51, "half way in: half way between");
+        h.succeed();
+    }
+
+    /** Where the Ward's Curse wakes a player: inside the wall, near where they were taken, facing in (people.WardCurse). */
+    private static void home(GameTestHelper h) {
+        RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), 12345);
+        WardLine line = WardLine.compute(net);
+        int gates = WardGates.all(net, line).size();
+        h.assertTrue(gates > 0, "the ring has gates");
+        int atGate = 0;
+        for (int i = 0; i < 12; i++) {
+            double[] p = line.point(line.length() * i / 12);
+            double l = Math.hypot(p[0], p[1]);
+            double x = p[0] * (l + 30) / l, z = p[1] * (l + 30) / l; // 30 blocks out
+            double[] home = line.home(net, x, z, true);
+            double d = line.distance(home[0], home[1]);
+            h.assertTrue(d < -WardLine.HOME_IN / 2 && d > -WardLine.HOME_IN * 2, "wakes inside, near the wall: " + d + " at " + i);
+            // facing in: a step along the look goes further in
+            double yaw = Math.toRadians(home[2]);
+            h.assertTrue(line.distance(home[0] - Math.sin(yaw) * 4, home[1] + Math.cos(yaw) * 4) < d, "faces inward at " + i);
+            for (WardGates.Gate g : WardGates.all(net, line)) if (Math.hypot(g.x() - home[0], g.z() - home[1]) < WardLine.HOME_IN * 3 + 1) atGate++;
+        }
+        h.assertTrue(atGate == 12, "every waking is on a gate's road: " + atGate + " of 12");
         h.succeed();
     }
 

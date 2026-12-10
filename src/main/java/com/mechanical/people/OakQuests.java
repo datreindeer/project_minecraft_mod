@@ -367,6 +367,10 @@ public final class OakQuests extends SavedData {
     /** The keeper was right-clicked: the talk screen, with Quest unless the line is closed. */
     static void talk(ServerPlayer player, Tribesperson keeper) {
         TribeVisits.award(player, "oak_folk");
+        if (WardensLantern.holdingSnuffed(player) != null) { // the Ward's Curse: not their kind of light
+            TribeDialog.open(player, keeper, Component.translatable("talk.mechanical.oak_keeper.lantern"), 0);
+            return;
+        }
         if (closed(player)) close(player);
         TribeDialog.open(player, keeper, NpcTalk.join(NpcTalk.mood("oak", Tribe.of(Tribe.OAK).reputation(player)),
                 Component.translatable(OakFolk.friend(player) ? keeper.oakFriendGreeting()
