@@ -184,6 +184,32 @@ final class RoadMap {
         double length = 0;
         List<RoadNetwork.Road> all = new ArrayList<>(mains);
         all.addAll(spurs);
+        // the fixed roads inside The Old Ward (docs/warded-wood-ruins-plan.md §2)
+        WardLine ward = net.ward();
+        RoadNetwork.Inner inner = net.inner().orElse(null);
+        List<RoadNetwork.Road> fixed = inner == null ? List.of() : inner.roads();
+        all.addAll(fixed);
+        List<WardGates.Gate> gates = new ArrayList<>();
+        if (ward != null) for (var r : all) gates.addAll(WardGates.crossings(ward, r));
+        if (inner != null) {
+            var an = inner.anchors();
+            lines.add(String.format("ward anchors: spawn %s, eldrin %s, lindholt %s (water %s), ashford %s; %d fixed roads, %.1f km", an.spawn().toShortString(),
+                    an.eldrin() == null ? "none" : an.eldrin().toShortString(), an.lindholt() == null ? "none" : an.lindholt().toShortString(), an.lindholtTurn(),
+                    an.ashford() == null ? "none" : an.ashford().toShortString(), fixed.size(), fixed.stream().mapToInt(RoadNetwork.Road::size).sum() / 1000.0));
+            for (var camp : camps) {
+                if (!ward.inside(camp.x(), camp.z())) continue;
+                var sp = net.spur(camp);
+                String end = "none";
+                if (sp.connected()) {
+                    var r = sp.roads().getFirst();
+                    double ex = r.x()[r.size() - 1], ez = r.z()[r.size() - 1], best = 1e9;
+                    for (var f : fixed) for (int q = 0; q < f.size(); q++) best = Math.min(best, Math.hypot(f.x()[q] - ex, f.z()[q] - ez));
+                    end = String.format("ends %d %d, %.0f from a fixed road", (int) ex, (int) ez, best);
+                }
+                lines.add("inside: " + camp.name() + " at " + camp.x() + " " + camp.z() + ": " + end);
+            }
+            lines.add("ward crossings: " + gates.stream().map(c -> (c.main() ? "gate " : "gap ") + (int) c.x() + " " + (int) c.z()).toList());
+        }
         String worst = "";
         for (var r : all) {
             bridges += r.bridges().size();
@@ -297,6 +323,36 @@ final class RoadMap {
         Graphics2D g = img.createGraphics();
         for (var r : spurs) line(g, r, min, new Color(r.main() ? 0xe07000 : 0x5a3410), r.main() ? 2 : 1);
         for (var r : mains) line(g, r, min, new Color(0xb00000), 3);
+        for (var r : fixed) line(g, r, min, new Color(0xe020c0), 3);
+        if (ward != null) {
+            g.setColor(new Color(0xf0f0f0));
+            g.setStroke(new BasicStroke(1));
+            int[] xs = new int[WardLine.RAYS], zs = new int[WardLine.RAYS];
+            for (int i = 0; i < WardLine.RAYS; i++) {
+                xs[i] = (int) (ward.vx[i] - min) / PX;
+                zs[i] = (int) (ward.vz[i] - min) / PX;
+            }
+            g.drawPolygon(xs, zs, WardLine.RAYS);
+            for (var c : gates) {
+                g.setColor(c.main() ? Color.YELLOW : Color.ORANGE);
+                g.fillOval((int) (c.x() - min) / PX - 5, (int) (c.z() - min) / PX - 5, 11, 11);
+            }
+        }
+        if (inner != null) {
+            var an = inner.anchors();
+            g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14));
+            String[] names = {"Spawn", "Eldrin", "Lindholt", "Ashford"};
+            net.minecraft.core.BlockPos[] at = {an.spawn(), an.eldrin(), an.lindholt(), an.ashford()};
+            Color[] colours = {Color.WHITE, Color.CYAN, Color.GREEN, Color.BLACK};
+            for (int i = 0; i < at.length; i++) {
+                if (at[i] == null) continue;
+                int x = (at[i].getX() - min) / PX, z = (at[i].getZ() - min) / PX, r = i == 3 ? WardAnchors.ASHFORD_R / PX : 6;
+                g.setColor(colours[i]);
+                g.setStroke(new BasicStroke(2));
+                g.drawOval(x - r, z - r, 2 * r + 1, 2 * r + 1);
+                g.drawString(names[i], x + r + 3, z + 5);
+            }
+        }
         g.setColor(Color.WHITE);
         for (var r : all) for (int k = 0; k < r.size(); k++) if (r.onBridge()[k]) g.fillRect((int) (r.x()[k] - min) / PX - 1, (int) (r.z()[k] - min) / PX - 1, 3, 3);
         g.setColor(Color.CYAN);

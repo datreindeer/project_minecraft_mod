@@ -64,6 +64,18 @@ Innanför muren läggs vägarna **från fasta punkter** och slumpas inte. Utanf�
   nätet, eller om vägarna innanför muren behöver en egen planerare.
 - Eldrins hus och Lindholt placeras redan av sina egna regler. Vägarna anpassar sig efter dem och inte tvärtom.
 
+**Byggt (v0.417.0, nya världar):** `WardAnchors` räknar ut spawn, Eldrins hus, Lindholt och Ashfords plats enbart från
+seeden (bashöjder från bruset, biomkällan, region engine och nätets strukturer), så att vägarna kan planeras innan några
+chunks finns. Samma regler som förut, men Lindholt läggs minst 100° från Eldrins riktning om seeden tillåter, och Ashford
+600–1 000 från spawn, 300 från Eldrin och Lindholt, åt ett tredje håll, på den plattaste torra marken (180 block bred).
+`SpawnMonument.onStarted` bygger allt exakt där. `RoadNetwork.planInner` lägger de tre huvudvägarna: ut från var sin trappa
+på monumentet, till Eldrins trädgårdsgrind (söderut), en lucka mellan Lindholts hus (inte mot vattnet) och Ashfords mitt,
+sedan ut genom en egen port (minst 400 block mellan portarna) och vidare till närmaste väg utanför. Inga nav eller navvägar
+innanför muren eller tvärs igenom den; nätet utanför går runt. Tribe Villages och andra platser innanför får stigar till
+närmaste fasta väg (inom 1 200 block, samma omvägs- och schaktgränser som förr), och inga stigar korsar muren. Gamla världar:
+`/structure`-kommandona letar som förut, men vägnätet följer seeden även där i nya chunks. Småstigar till ruinerna (§4)
+kommer med ruinerna.
+
 ## 3. Ashford, den döda staden
 
 - **En per värld, stor:** cirka 120–180 block bred. Den ligger innanför muren, 600–1 000 block från spawn och minst 300

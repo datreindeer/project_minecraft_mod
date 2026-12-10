@@ -67,7 +67,7 @@ public final class EldrinHouse {
     /** The ward's light. */
     private static final int WARD = 0xB48CFF, WARD_PALE = 0xE6DAFF;
     /** How far from the monument the house is looked for (the ward's middle). */
-    private static final int NEAR = 150, FAR = 450;
+    static final int NEAR = 150, FAR = 450;
 
     private static final class Data extends SavedData {
         private static final Codec<Data> CODEC = BlockPos.CODEC.optionalFieldOf("centre").codec()
