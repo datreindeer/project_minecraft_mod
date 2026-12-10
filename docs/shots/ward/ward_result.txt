@@ -1,0 +1,25 @@
+line: 11542 blocks, radius 1186-1945, 996 ms, towers 27
+standing at 1897, 20 (s 23, 47 long)
+half at 1907, 146 (s 173, 43 long)
+foundation at 1935, 108 (s 126, 51 long)
+tower at 1791, 240
+gatehouse at 1680, -182 (road -6438097002566874080)
+trail gap at 1806, 215
+water at -1455, 46
+finding the examples took 15703 ms
+shot standing at 1915, 125, 19
+half: camera moved to 1905, 119, 156 for a clearer view
+half: camera moved to 1905, 119, 156 for a clearer view
+shot half at 1905, 119, 156
+shot foundation at 1941, 131, 117
+tower: camera moved to 1809, 133, 245 for a clearer view
+tower: camera moved to 1809, 133, 245 for a clearer view
+shot tower at 1809, 133, 245
+shot tower_inside at 1791, 112, 240
+shot gatehouse at 1684, 115, -205
+shot milestone at 1674, 108, -196
+shot trail_gap at 1822, 114, 220
+river: camera moved to -1467, 73, 44 for a clearer view
+river: camera moved to -1467, 73, 44 for a clearer view
+shot river at -1468, 73, 44
+shot overview at 1708, 137, -184

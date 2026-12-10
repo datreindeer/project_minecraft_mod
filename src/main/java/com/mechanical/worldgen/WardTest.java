@@ -1,0 +1,119 @@
+package com.mechanical.worldgen;
+
+import static com.mechanical.Mechanical.MODID;
+
+import java.util.List;
+import java.util.function.Consumer;
+
+import com.mechanical.TestArea;
+import com.mechanical.people.PlaceTitles;
+import com.mechanical.people.WardCalm;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** The Old Ward's line (closed, in the forest, within its radii), the place titles' hysteresis and the calm's shares. */
+@EventBusSubscriber(modid = MODID)
+public final class WardTest {
+    private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
+    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm"};
+
+    static {
+        TEST_FUNCTIONS.register("ward_line", () -> WardTest::line);
+        TEST_FUNCTIONS.register("ward_titles", () -> WardTest::titles);
+        TEST_FUNCTIONS.register("ward_calm", () -> WardTest::calm);
+    }
+
+    public static void init(IEventBus modEventBus) {
+        TEST_FUNCTIONS.register(modEventBus);
+    }
+
+    @SubscribeEvent
+    static void registerTests(RegisterGameTestsEvent event) {
+        var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "ward"), new TestEnvironmentDefinition.AllOf(List.of()));
+        for (String t : TESTS)
+            event.registerTest(Identifier.fromNamespaceAndPath(MODID, t), new FunctionGameTestInstance(
+                    ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, t)), TestArea.of(env, 40, true)));
+    }
+
+    private static void line(GameTestHelper h) {
+        for (long seed : new long[] {12345, 777}) {
+            RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), seed);
+            WardLine line = WardLine.compute(net);
+            h.assertTrue(line != null, "seed " + seed + " has a wall");
+            var source = (MultiNoiseBiomeSource) net.world.gen().getBiomeSource();
+            var sampler = net.world.rs().createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+            int forest = 0;
+            for (int i = 0; i < WardLine.RAYS; i++) {
+                double r = line.radius[i];
+                h.assertTrue(r >= WardLine.MIN && r <= WardLine.MAX, "radius " + r + " within 500-3000 (seed " + seed + ")");
+                int j = (i + 1) % WardLine.RAYS;
+                h.assertTrue(Math.abs(line.radius[j] - r) <= r * WardLine.SLOPE + 1e-6, "neighbours within 3 % at ray " + i);
+                if (WardLine.forest(source, sampler, (int) line.vx[i], (int) line.vz[i])) forest++;
+            }
+            h.assertTrue(forest >= WardLine.RAYS * 0.9, "the wall stands in Deciduous Forest: " + forest + " of " + WardLine.RAYS + " (seed " + seed + ")");
+            // closed: the ring's last segment is as short as the others, and walking round comes back to the start
+            double[] start = line.point(0), end = line.point(line.length() - 0.01);
+            h.assertTrue(Math.hypot(start[0] - end[0], start[1] - end[1]) < 1, "the ring closes");
+            h.assertTrue(line.inside(0, 0) && !line.inside(WardLine.MAX + 100, 0), "0,0 inside, far out outside");
+            // the signed distance agrees with inside() and is about the radial gap off the wall
+            for (int i = 0; i < WardLine.RAYS; i += 16) {
+                double a = WardLine.angle(i) + 0.01, r = line.radiusAt(Math.cos(a), Math.sin(a));
+                double in = line.distance((r - 30) * Math.cos(a), (r - 30) * Math.sin(a)), out = line.distance((r + 30) * Math.cos(a), (r + 30) * Math.sin(a));
+                h.assertTrue(in < -10 && in > -31 && out > 10 && out < 31, "distance at ray " + i + ": " + in + " / " + out);
+            }
+            h.assertTrue(line.towers().length >= line.length() / 500 - 1, "watch towers every 300-500 blocks");
+            double[] t = line.towers();
+            for (int i = 1; i < t.length; i++) h.assertTrue(t[i] - t[i - 1] >= 300 && t[i] - t[i - 1] <= 500, "tower spacing " + (t[i] - t[i - 1]));
+            h.assertTrue(WardLine.compute(net).radius[37] == line.radius[37], "the same line again from the same seed");
+        }
+        h.succeed();
+    }
+
+    private static void titles(GameTestHelper h) {
+        int m = PlaceTitles.MARGIN;
+        h.assertTrue(!PlaceTitles.inside(false, -m, m) && PlaceTitles.inside(false, -m - 0.5, m), "enter only past -margin");
+        h.assertTrue(PlaceTitles.inside(true, m, m) && !PlaceTitles.inside(true, m + 0.5, m), "leave only past +margin");
+        // walking along the wall, wandering 10 blocks either side, never changes the state
+        for (boolean was : new boolean[] {true, false}) {
+            boolean s = was;
+            for (int i = 0; i < 200; i++) s = PlaceTitles.inside(s, 10 * Math.sin(i * 0.37), m);
+            h.assertTrue(s == was, "no flicker along the border");
+        }
+        h.succeed();
+    }
+
+    private static void calm(GameTestHelper h) {
+        WardLine line = WardLine.compute(RoadNetwork.forSeed(h.getLevel().getServer(), 12345));
+        RandomSource random = RandomSource.create(42);
+        int sea = 63, n = 1000;
+        double[] wall = line.point(line.length() / 3);
+        double l = Math.hypot(wall[0], wall[1]);
+        double[][] spots = {{0, 0}, {wall[0] * (l - 3) / l, wall[1] * (l - 3) / l}, {wall[0] * (l + 60) / l, wall[1] * (l + 60) / l}};
+        double[] want = {0.70, 0.30, 0};
+        for (int k = 0; k < spots.length; k++) {
+            int stopped = 0;
+            for (int i = 0; i < n; i++) if (WardCalm.stops(line, spots[k][0], 80, spots[k][1], sea, random)) stopped++;
+            h.assertTrue(Math.abs(stopped / (double) n - want[k]) <= 0.05, "spot " + k + ": " + stopped + " of " + n + " stopped, want " + want[k]);
+        }
+        int under = 0;
+        for (int i = 0; i < n; i++) if (WardCalm.stops(line, 0, sea - 20, 0, sea, random)) under++;
+        h.assertTrue(under == 0, "under ground nothing is stopped");
+        h.assertTrue(WardCalm.share(-200) > 0.49 && WardCalm.share(-200) < 0.51, "half way in: half way between");
+        h.succeed();
+    }
+
+    private WardTest() {}
+}

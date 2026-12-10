@@ -940,9 +940,9 @@ def data():
         "gui.mechanical.tribe_dialog.teleport": "Take me home",
         "gui.mechanical.tribe_dialog.guild": "Mage Guild",
         "talk.mechanical.wizard.not_worthy": "You are not worthy.",
-        "talk.mechanical.wizard.guild.capital": "So, the Order has sent you on. The Guild Master waits in the capital, far from here. Go to him, and bring twenty gold: the Mage Guild does not open its doors for nothing.",
+        "talk.mechanical.wizard.guild.capital": "So, the Order has sent you on. The Guild Master waits in Kingsreach, far from here. Go to him, and bring twenty gold: the Mage Guild does not open its doors for nothing.",
         "talk.mechanical.wizard.guild.member": "You are one of us now. The Guild remembers its own.",
-        "talk.mechanical.wizard.quest.fee": "The Order has asked all it can of you. Travel to the capital and speak to the Guild Master of the Mage Guild. Bring %s gold.",
+        "talk.mechanical.wizard.quest.fee": "The Order has asked all it can of you. Travel to Kingsreach and speak to the Guild Master of the Mage Guild. Bring %s gold.",
         "entity.mechanical.guild_master": "Guild Master",
         "item.mechanical.guild_master_spawn_egg": "Guild Master Spawn Egg",
         "talk.mechanical.guild_master.refuse": "The Guild does not speak to those who wrong the Order. Leave.",
@@ -995,8 +995,8 @@ def data():
         "quest.mechanical.wizard.core": "A Runed Core",
         "quest.mechanical.wizard.core.story": "Bind a Runed Shard of the Rift with both kinds of dust, and a core of runes is born. Bring one, and the Order shows you the world.",
         "quest.mechanical.wizard.guild": "The Mage Guild",
-        "quest.mechanical.wizard.guild.story": "You have done all the road can teach. Travel to the capital, speak to the Guild Master of the Mage Guild, and pay what he asks.",
-        "quest.mechanical.wizard.guild.task": "Pay the Guild Master of the Mage Guild 20 gold, in the capital",
+        "quest.mechanical.wizard.guild.story": "You have done all the road can teach. Travel to Kingsreach, speak to the Guild Master of the Mage Guild, and pay what he asks.",
+        "quest.mechanical.wizard.guild.task": "Pay the Guild Master of the Mage Guild 20 gold, in Kingsreach",
     })
     path.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

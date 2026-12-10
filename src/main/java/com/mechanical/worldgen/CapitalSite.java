@@ -32,6 +32,18 @@ public final class CapitalSite {
         return new BlockPos(c.x(), 0, c.z());
     }
 
+    /**
+     * Signed distance from x,z to the Capital's outline (Kingsreach, for PlaceTitles): negative inside. Null where the world
+     * has no road network.
+     */
+    public static @Nullable Double distance(ServerLevel level, double x, double z) {
+        RoadNetwork net = Trails.network(level, level.getChunkSource().getGenerator());
+        if (net == null) return null;
+        RoadNetwork.Place c = net.capital();
+        double dx = x - c.x(), dz = z - c.z();
+        return Math.hypot(dx, dz) - com.mechanical.capital.CapitalRing.FULL_RADIUS * com.mechanical.capital.CapitalRing.radiusAt(Math.atan2(dz, dx));
+    }
+
     /** Whether a structure start may stand where it is: clear of the Capital (RoadNetwork.clearOfCapital). */
     public static boolean allows(ResourceKey<Level> dimension, long seed, StructureStart start) {
         if (dimension != Level.OVERWORLD) return true;

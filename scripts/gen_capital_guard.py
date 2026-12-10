@@ -1619,7 +1619,7 @@ EGGS = {
     "royal_champion": (PEARL[4], CRIMSON[3], "capital_guard_royal_champion_spawn_egg"), "general": (DARK[2], OXBLOOD[4], "capital_guard_general_spawn_egg"),
 }
 NAMES = {"spearman": "Capital Spearman", "halberdier": "Capital Halberdier", "crossbowman": "Capital Crossbowman", "sergeant": "Capital Sergeant",
-         "royal_guard": "Royal Guard", "royal_shield": "Royal Shieldbearer", "royal_champion": "Royal Champion", "general": "General of the Capital"}
+         "royal_guard": "Royal Guard", "royal_shield": "Royal Shieldbearer", "royal_champion": "Royal Champion", "general": "General of Kingsreach"}
 
 
 def f4(v):
