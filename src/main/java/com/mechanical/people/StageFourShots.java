@@ -51,6 +51,8 @@ public final class StageFourShots {
     private static final List<String> result = new ArrayList<>();
     private static BlockPos c;
     private static volatile boolean built;
+    /** Line 2 of the flag file is "house": only the house shots. */
+    private static boolean houseOnlyFlag, villageFlag;
     /** The burnt-out wall torch's close-up: eye and target, camp-local. */
     private static double[] unlit;
     /** The shots: name, time of day, eye (camp-local x, y above the camp floor, z), target (same). */
@@ -66,7 +68,10 @@ public final class StageFourShots {
                     stage = -2;
                     return;
                 }
-                out = new File(Files.readAllLines(flag.toPath()).get(0).trim());
+                var flagLines = Files.readAllLines(flag.toPath());
+                out = new File(flagLines.get(0).trim());
+                houseOnlyFlag = flagLines.size() > 1 && flagLines.get(1).trim().equals("house");
+                villageFlag = flagLines.size() > 1 && flagLines.get(1).trim().equals("village");
                 out.mkdirs();
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
                 if (dir.exists()) try (var walk = Files.walk(dir.toPath())) {
@@ -145,7 +150,7 @@ public final class StageFourShots {
                         double[] e = (double[]) s[2], t = (double[]) s[3];
                         Vec3 eye = local(e);
                         int over = StageFour.ground(level, BlockPos.containing(eye)).getY() - c.getY();
-                        look(eye.add(0, over > 4 ? 0 : over, 0), local(t)); // eye height over the ground there (not over a roof: inside a house)
+                        look(eye.add(0, over > (houseOnlyFlag || villageFlag ? 2 : 4) ? 0 : over, 0), local(t)); // eye height over the ground there (not over a roof: inside a house)
                     });
                     if (ticks < 50) return;
                     take(mc, (String) s[0]);
@@ -194,6 +199,10 @@ public final class StageFourShots {
 
     private static void build() {
         ServerLevel level = player().level();
+        if (villageFlag) {
+            villageBuild(level);
+            return;
+        }
         cmd("kill @e[type=!player]");
         int R = 44;
         // a clean square of grass: nothing standing on it (flat-world villages), three blocks of earth under the turf
@@ -256,6 +265,47 @@ public final class StageFourShots {
         shots();
     }
 
+    /**
+     * Village mode (line 2 of the flag file is "village"): real tribe village plans (TribeVillageStructure.plan, the blocks
+     * worldgen places) in a flat world, one per style: a peaceful temperate village (thatch), a wary one (sod) and a warm one
+     * (mud brick). Shots of each longhouse and its first round hut: outside corner, doorway, raised roof view, inside.
+     */
+    private static void villageBuild(ServerLevel level) {
+        c = new BlockPos(0, -60, 0);
+        for (int x0 = -150; x0 <= 150; x0 += 8) {
+            cmd("fill " + x0 + " -60 -60 " + (x0 + 7) + " -20 60 air");
+            cmd("fill " + x0 + " -61 -60 " + (x0 + 7) + " -61 60 grass_block");
+        }
+        cmd("kill @e[type=!player]");
+        com.mechanical.people.ClimateZone[] zones = {com.mechanical.people.ClimateZone.TEMPERATE, com.mechanical.people.ClimateZone.TEMPERATE, com.mechanical.people.ClimateZone.WARM};
+        Tribe.Temperament[] want = {Tribe.Temperament.PEACEFUL, Tribe.Temperament.WARY, Tribe.Temperament.PEACEFUL};
+        int[] cx = {0, -90, 90};
+        String[] style = {"thatch", "sod", "mud"};
+        for (int v = 0; v < 3; v++) {
+            long seed = 1;
+            while (Tribe.of(com.mechanical.worldgen.TribeVillageStructure.tribeOf(seed)).temperament != want[v]) seed++;
+            BlockPos centre = new BlockPos(cx[v], -60, 0);
+            for (var e : com.mechanical.worldgen.TribeVillageStructure.plan(seed, centre, zones[v], com.mechanical.WorldAge.STONE).entrySet())
+                level.setBlock(e.getKey(), e.getValue(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            result.add(style[v] + ": seed " + seed);
+            var homes = com.mechanical.worldgen.TribeVillageStructure.homes(seed, centre, zones[v], com.mechanical.WorldAge.STONE);
+            for (int k = 0; k < 2; k++) {
+                if (v == 2 && k == 1) continue;
+                BlockPos h = homes.get(k);
+                double ux = centre.getX() - h.getX(), uz = centre.getZ() - h.getZ(), len = Math.sqrt(ux * ux + uz * uz);
+                ux /= len;
+                uz /= len; // toward the fire (the door side)
+                double vx = -uz, vz = ux, hx = h.getX() - c.getX(), hz = h.getZ() - c.getZ();
+                String n = "village_" + style[v] + (k == 0 ? "_long_" : "_hut_");
+                double out = k == 0 ? 8 : 6;
+                SHOTS.add(new Object[] {n + "corner", 3000, new double[] {hx + ux * out + vx * out, 2.8, hz + uz * out + vz * out}, new double[] {hx, 1.8, hz}});
+                SHOTS.add(new Object[] {n + "door", 3000, new double[] {hx + ux * (k == 0 ? 6 : 5), 1.7, hz + uz * (k == 0 ? 6 : 5)}, new double[] {hx + ux * 2, 1.0, hz + uz * 2}});
+                SHOTS.add(new Object[] {n + "roof", 3000, new double[] {hx + vx * 9 - ux * 3, 10, hz + vz * 9 - uz * 3}, new double[] {hx, 3.5, hz}});
+                if (v == 0 || k == 0) SHOTS.add(new Object[] {n + "inside", 3000, new double[] {hx + ux * 1.2, 1.6, hz + uz * 1.2}, new double[] {hx - ux * 2, 0.8, hz - uz * 2}});
+            }
+        }
+    }
+
     /** Grass and flowers on the open turf, a few trees out past the wall. */
     private static void nature(ServerLevel level, int R) {
         RandomSource r = RandomSource.create(7);
@@ -304,28 +354,33 @@ public final class StageFourShots {
 
     private static void shots() {
         int day = 3000, dusk = 12700;
+        boolean houseOnly = houseOnlyFlag;
         double R = StageFour.WALL_R;
-        shot("overview", day, 36, 31, 31, -2, 0, -1);
-        shot("overview_back", day, -34, 27, -31, 1, 0, 1);
-        shot("wall_gate", day, R + 14, 1.7, 12, R, 3, 0);
-        shot("gate_close", day, R + 9, 1.8, -4.5, R, 4, 0);
-        shot("wall_slope", day, -33, 2.4, -8, -16, 5.0, -16);
-        shot("fire_pit", day, 5.0, 3.6, -2.5, 0.5, 0.3, 0.8);
+        if (!houseOnly) shot("overview", day, 36, 31, 31, -2, 0, -1);
+        if (!houseOnly) shot("overview_back", day, -34, 27, -31, 1, 0, 1);
+        if (!houseOnly) shot("wall_gate", day, R + 14, 1.7, 12, R, 3, 0);
+        if (!houseOnly) shot("gate_close", day, R + 9, 1.8, -4.5, R, 4, 0);
+        if (!houseOnly) shot("wall_slope", day, -33, 2.4, -8, -16, 5.0, -16);
+        if (!houseOnly) shot("fire_pit", day, 5.0, 3.6, -2.5, 0.5, 0.3, 0.8);
         shot("house", day, 11.5, 2.6, 11.5, 4, 2, 16);
         shot("house_inside", day, 3.4, 1.6, 15.0, -2.5, 0.5, 17.6);
+        shot("house_side", day, -2, 9, 8, 1, 2.5, 16);
+        shot("house_b_roof", day, 2, 9, -8, 0, 2.5, -16);
+        shot("house_b_door", day, 8.6, 1.7, -14.8, 4, 1.2, -16);
+        shot("house_door", day, 8.6, 1.7, 17.2, 4, 1.2, 16);
         shot("house_b", day, 11.5, 2.6, -10.5, 4, 2, -16);
         shot("gable_door_end", day, 12, 2.4, 16.5, 4, 4.5, 16.5);
-        shot("gable_back_end", day, -11, 2.4, 17.5, -4, 4.5, 16.5);
-        shot("gable_inside", day, -1.5, 1.6, 16.5, 4, 4.8, 16.5);
-        shot("storehouse_gable", day, -16, 2.4, 8, -16, 6, 2);
-        shot("storehouse", day, -11.0, 2.8, 7.5, -16, 3, -0.5);
-        shot("hide_works", day, -7.0, 2.0, 14.0, -11.5, 1.0, 10.5);
-        shot("knapping", day, -6.5, 2.0, -14.0, -11.5, 1.5, -10.5);
-        shot("dusk_gate", dusk, R + 12, 1.7, 6, R, 3, 0);
-        if (unlit != null) {
-            shot("unlit_torch", day, unlit[0], 3.0, unlit[2], unlit[3], unlit[4], unlit[5]);
+        if (!houseOnly) shot("gable_back_end", day, -11, 2.4, 17.5, -4, 4.5, 16.5);
+        if (!houseOnly) shot("gable_inside", day, -1.5, 1.6, 16.5, 4, 4.8, 16.5);
+        if (!houseOnly) shot("storehouse_gable", day, -16, 2.4, 8, -16, 6, 2);
+        if (!houseOnly) shot("storehouse", day, -11.0, 2.8, 7.5, -16, 3, -0.5);
+        if (!houseOnly) shot("hide_works", day, -7.0, 2.0, 14.0, -11.5, 1.0, 10.5);
+        if (!houseOnly) shot("knapping", day, -6.5, 2.0, -14.0, -11.5, 1.5, -10.5);
+        if (!houseOnly) shot("dusk_gate", dusk, R + 12, 1.7, 6, R, 3, 0);
+        if (unlit != null && !houseOnly) {
+            if (!houseOnly) shot("unlit_torch", day, unlit[0], 3.0, unlit[2], unlit[3], unlit[4], unlit[5]);
         }
-        shot("dusk_wall_inside", dusk, 17, 1.7, -2, 15, 3, 15);
+        if (!houseOnly) shot("dusk_wall_inside", dusk, 17, 1.7, -2, 15, 3, 15);
     }
 
     private static void take(Minecraft mc, String name) {

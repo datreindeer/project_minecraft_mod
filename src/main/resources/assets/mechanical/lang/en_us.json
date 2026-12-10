@@ -9300,5 +9300,7 @@
   "block.mechanical.castle_thieves_curtain": "Guild Curtain",
   "block.mechanical.castle_thieves_dice_table": "Dice Table",
   "block.mechanical.castle_thieves_hanging_cloth": "Hanging Cloth",
-  "block.mechanical.castle_thieves_master_chair": "Guild Master's Chair"
+  "block.mechanical.castle_thieves_master_chair": "Guild Master's Chair",
+  "block.mechanical.turf_roof": "Turf Roof",
+  "block.mechanical.hide_flap": "Hide Flap"
 }
