@@ -136,6 +136,12 @@ gamla världar: `/structure lindholt`. Advancements `stone_age/lindholt` och `st
 `Aldric.CURSE_TOLD` (lyssnare anropas när en spelare har hört förbannelsen) och `Aldric.heardCurse(player)`. Byborna har en
 egen enkel AI (`LindholtLife`), inte tribesfolkens mål; jakten återanvänder `Tribesperson.isPrey`. Gametests: `lindholt_*`.
 
+**Runda 2 (2026-12-10, efter användarens granskning):** husen byggdes om med mer detalj (knutar, tjockt torvtak med ojämn
+kant och uppböjd nock, gavlar av wattle and daub, öppet rökhål, sovbänkar med fällar, vävstol, arbetsbänk, verktyg och båge
+på väggen, hängande kött, olika storlek och riktning, skjul på två hus). Varje husplats graderas in i terrängen (skärning
+och gräsklädd fyllning som sluttar ut, stensyll), så inget hus står på en bar jordkub. Aldric fick en egen röst
+(ElevenLabs Cornelius), skild från Oak Keeper och Eldrin.
+
 ## 10. The Ward's Curse och Warden's Lantern
 
 Beslutat med användaren 2026-12-10. Det markerade *(förslag)* är Claudes.

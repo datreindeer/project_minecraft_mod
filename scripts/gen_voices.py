@@ -189,7 +189,7 @@ LINDHOLT = {"hunter": ("q1h5HGdnfVxp4TXTJRNN", LINDHOLT_SETTINGS, "loudnorm"),  
             "gatherer": ("lUCNYQh2kqW2wiie85Qk", LINDHOLT_SETTINGS, "loudnorm"),  # Charmion
             "child": ("WUyjxM8OTY6l8LhTmdkq", {"stability": 0.4, "similarity_boost": 0.75, "style": 0.4, "speed": 1.0},
                       "asetrate=44100*1.08,aresample=44100,atempo=0.93,loudnorm"),
-            "elder": ("5GM4aByyJu1ecbL4rKms", {"stability": 0.5, "similarity_boost": 0.75, "style": 0.3, "speed": 0.85}, "loudnorm")}  # Aldric
+            "elder": ("6sFKzaJr574YWVu4UuJF", {"stability": 0.5, "similarity_boost": 0.75, "style": 0.3, "speed": 0.85}, "loudnorm")}  # Cornelius: Old Aldric's own voice, not the Oak Keeper's
 for kind, voice in LINDHOLT.items():
     lines = lines_of(f"talk.mechanical.lindholt.{kind}.", f"talk.mechanical.lindholt.sad.{kind}.")
     if kind == "elder":

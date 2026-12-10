@@ -7172,7 +7172,7 @@
   "block.mechanical.moonwood_fallen_bark": "Fallen Moonwood Bark",
   "block.mechanical.castle_lindholt_hide_frame": "Hide Stretching Frame",
   "block.mechanical.castle_lindholt_herb_bundle": "Drying Herbs",
-  "block.mechanical.castle_lindholt_wall_hide": "Pinned Pelt",
+  "block.mechanical.castle_lindholt_wall_hide": "Hide on a Hoop",
   "block.mechanical.castle_lindholt_spear_rack": "Spear Rack",
   "block.mechanical.castle_lindholt_log_bench": "Log Bench",
   "block.mechanical.castle_lindholt_berry_basket": "Basket of Berries",
@@ -9414,5 +9414,10 @@
   "gui.mechanical.quests.hint": "Drag to move, scroll to zoom, click a quest",
   "gui.mechanical.quests.npc.oak": "Oak Folk",
   "gui.mechanical.quests.npc.watcher": "Stone Watchers",
-  "gui.mechanical.quests.npc.wizard": "Wizard Order"
+  "gui.mechanical.quests.npc.wizard": "Wizard Order",
+  "block.mechanical.castle_lindholt_sleeping_bench": "Sleeping Bench",
+  "block.mechanical.castle_lindholt_meat_hang": "Drying Meat",
+  "block.mechanical.castle_lindholt_wall_bow": "Bow and Quiver",
+  "block.mechanical.castle_lindholt_wall_tools": "Tools on the Wall",
+  "block.mechanical.castle_lindholt_workbench": "Work Bench"
 }
