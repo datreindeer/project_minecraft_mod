@@ -2177,6 +2177,17 @@ TABS["wilderness"][1].extend([
     ("rift_throne", "rift_keep", "mechanical:eye_core", C, "Before the Throne",
      "Climb through the Black Keep to the Throne of the Eye, with nothing between you and what watches", by_code()),
 ])
+# The Warded Wood and The Old Ward (people/PlaceTitles.java, worldgen/OldWard.java, docs/warded-wood-plan.md)
+TABS["stone_age"][1].extend([
+    ("beyond_the_old_ward", "light_at_the_start", "minecraft:mossy_stone_bricks", T, "Beyond the Old Ward",
+     "Leave The Warded Wood for the first time: walk out through the ruins of The Old Ward, the old kings' fallen wall round the spawn forest",
+     by_code()),
+    ("the_watch_that_failed", "beyond_the_old_ward", "minecraft:cracked_stone_bricks", T, "The Watch That Failed",
+     "Stand inside one of the ruined watch towers along The Old Ward", by_code()),
+    ("all_roads_lead_to_kingsreach", "beyond_the_old_ward", "minecraft:compass", G, "All Roads Lead to Kingsreach",
+     "Reach Kingsreach, the great walled city the roads of Ealdmark lead to", by_code()),
+])
+
 # fisher family (people/FisherQuests.java, docs/fisherman-plan.md)
 TABS["wilderness"][1].extend([
     ("fisher_family", "waystone", "minecraft:oak_log", T, "Fisher Folk", "Meet the family who live by the lake.", by_code()),

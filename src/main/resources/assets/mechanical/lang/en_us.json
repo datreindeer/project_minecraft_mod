@@ -9300,5 +9300,16 @@
   "block.mechanical.castle_thieves_curtain": "Guild Curtain",
   "block.mechanical.castle_thieves_dice_table": "Dice Table",
   "block.mechanical.castle_thieves_hanging_cloth": "Hanging Cloth",
-  "block.mechanical.castle_thieves_master_chair": "Guild Master's Chair"
+  "block.mechanical.castle_thieves_master_chair": "Guild Master's Chair",
+  "place.mechanical.ealdmark": "Ealdmark",
+  "place.mechanical.warded_wood": "The Warded Wood",
+  "place.mechanical.kingsreach": "Kingsreach",
+  "gui.mechanical.place.entering": "You are now entering",
+  "gui.mechanical.place.leaving": "You are now leaving",
+  "advancements.mechanical.stone_age.beyond_the_old_ward.title": "Beyond the Old Ward",
+  "advancements.mechanical.stone_age.beyond_the_old_ward.description": "Leave The Warded Wood for the first time: walk out through the ruins of The Old Ward, the old kings' fallen wall round the spawn forest",
+  "advancements.mechanical.stone_age.the_watch_that_failed.title": "The Watch That Failed",
+  "advancements.mechanical.stone_age.the_watch_that_failed.description": "Stand inside one of the ruined watch towers along The Old Ward",
+  "advancements.mechanical.stone_age.all_roads_lead_to_kingsreach.title": "All Roads Lead to Kingsreach",
+  "advancements.mechanical.stone_age.all_roads_lead_to_kingsreach.description": "Reach Kingsreach, the great walled city the roads of Ealdmark lead to"
 }
