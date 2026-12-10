@@ -51,6 +51,17 @@ Ja, medelsvårt. Vägnät och stadsnamn går att räkna ut från seeden utan att
 - **Quest-sidan:** egen flik Main Quest (The Called, The Old Man's Tale, Word for the King, Every Mayor Knows).
 - **Inte byggt:** vägkedjan mellan borgmästarna, Kungens svar (Word for the King går inte att klara än).
 
+## The Ward's Curse (beslutat 2026-12-10)
+
+Ingen spelare kan lämna The Warded Wood utan en tänd **Warden's Lantern**. Det läggs **först** i main quest:
+Spawn Spirit → Eldrin → **Old Aldric i Lindholt** berättar om muren och förbannelsen → hitta en Snuffed Warden's Lantern i
+en Warden's Coffer i murens torn → **Spawn Spirit tänder den** → man kan gå ut. Förbannelsen bryts aldrig. Allt detaljerat i
+`wardens-clearing-plan.md` §9–10.
+
+**Inga städer och inga wizards innanför muren** (beslutat). Allt som behövs till Steel Age finns ändå inne i skogen. Folken
+Eldrin skickar en till (Wizard Order, städerna, Kingsreach) ligger alltså utanför, och lyktan måste komma före dem.
+Wizard Orders teleport till Mage Guild i Kingsreach kräver därför att spelaren redan har en tänd lykta.
+
 ## Steg *(förslag)*
 
 | Steg | Mål | Klart när |
