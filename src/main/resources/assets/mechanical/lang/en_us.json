@@ -9270,5 +9270,19 @@
   "block.mechanical.castle_forecourt_wayside_shrine": "Wayside Shrine",
   "block.mechanical.castle_forecourt_milestone": "Milestone",
   "block.mechanical.castle_forecourt_kneeler": "Kneeling Bench",
-  "block.mechanical.castle_forecourt_pole_lantern": "Tent Pole Lantern"
+  "block.mechanical.castle_forecourt_pole_lantern": "Tent Pole Lantern",
+  "block.mechanical.castle_catacombs_loculus": "Loculus",
+  "block.mechanical.castle_catacombs_loculus_broken": "Broken Loculus",
+  "block.mechanical.castle_catacombs_skull_shelf": "Skull Shelf",
+  "block.mechanical.castle_catacombs_bone_stack": "Bone Stack",
+  "block.mechanical.castle_catacombs_bone_chandelier": "Bone Chandelier",
+  "block.mechanical.castle_catacombs_effigy": "Weathered Effigy",
+  "block.mechanical.castle_catacombs_lantern": "Sexton's Lantern",
+  "block.mechanical.castle_catacombs_offering": "Mourners' Offering",
+  "block.mechanical.castle_catacombs_fresco": "Faded Fresco",
+  "block.mechanical.castle_catacombs_altar": "Rock-cut Altar",
+  "block.mechanical.castle_catacombs_gate": "Crypt Gate (Open)",
+  "block.mechanical.castle_catacombs_boat": "Catacomb Punt",
+  "block.mechanical.castle_catacombs_rubble": "Fallen Rubble",
+  "block.mechanical.castle_catacombs_bone_column": "Bone Column"
 }

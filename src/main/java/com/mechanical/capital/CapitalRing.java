@@ -699,6 +699,8 @@ public final class CapitalRing {
                 c.ground = p::ground;
                 part.build().accept(c);
             }));
+        for (CapitalCastle.Part part : CapitalCatacombs.parts()) // the catacombs under the Cathedral's parvis, after the parvis
+            st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         return List.copyOf(st);
     }
 

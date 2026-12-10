@@ -1642,6 +1642,20 @@
     "mechanical:castle_forecourt_wayside_shrine",
     "mechanical:castle_forecourt_milestone",
     "mechanical:castle_forecourt_kneeler",
-    "mechanical:castle_forecourt_pole_lantern"
+    "mechanical:castle_forecourt_pole_lantern",
+    "mechanical:castle_catacombs_loculus",
+    "mechanical:castle_catacombs_loculus_broken",
+    "mechanical:castle_catacombs_skull_shelf",
+    "mechanical:castle_catacombs_bone_stack",
+    "mechanical:castle_catacombs_bone_chandelier",
+    "mechanical:castle_catacombs_effigy",
+    "mechanical:castle_catacombs_lantern",
+    "mechanical:castle_catacombs_offering",
+    "mechanical:castle_catacombs_fresco",
+    "mechanical:castle_catacombs_altar",
+    "mechanical:castle_catacombs_gate",
+    "mechanical:castle_catacombs_boat",
+    "mechanical:castle_catacombs_rubble",
+    "mechanical:castle_catacombs_bone_column"
   ]
 }

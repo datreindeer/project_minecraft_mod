@@ -1110,6 +1110,136 @@ public final class CapitalTest {
                 check(h, !CapitalForecourt.plot(q[0], q[1]) && !CapitalForecourt.skirt(q[0], q[1]), "no house on the forecourt's ground or against it: " + house.x0() + " " + house.z0());
     }
 
+    /**
+     * The catacombs: pieces inside their boxes, all within the catacombs' box, and nothing over the parvis but the ossuary
+     * chapel (the parvis's paving and the three blocks under it untouched elsewhere); every room reached on foot from the
+     * parvis before the chapel's gate, the flooded gallery by its stepping stones; every piece of furniture as set and held,
+     * every castle_catacombs_* used; no unseen lights, and light 4 or more on every floor (the catacombs only: sparse
+     * candles and lanterns, eerie on purpose, see docs/capital-plan.md); the people at their posts, each once; no house on
+     * the chapel's ground or against it.
+     */
+    private static void catacombs(GameTestHelper h) {
+        Direction[] face = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+        int[] box = new int[4];
+        java.util.Map<BlockPos, BlockState> em = new java.util.HashMap<>();
+        java.util.List<String> parts = new java.util.ArrayList<>(), lost = new java.util.ArrayList<>();
+        CapitalSink sink = new CapitalSink() {
+            @Override
+            public void set(int x, int y, int z, BlockState s, CapitalSink.When when) {
+                if (x < box[0] || x > box[2] || z < box[1] || z > box[3]) lost.add(parts.getLast() + " " + x + " " + y + " " + z);
+                em.put(new BlockPos(x, y, z), s);
+            }
+
+            @Override
+            public void op(int x0, int z0, int x1, int z1, CapitalSink.Op op) {}
+        };
+        for (CapitalCastle.Part part : CapitalCatacombs.parts()) {
+            parts.add(part.name());
+            System.arraycopy(new int[] {part.x0(), part.z0(), part.x1(), part.z1()}, 0, box, 0, 4);
+            part.build().accept(new CapitalCastle(new CapitalWall(sink, BlockPos.ZERO, 0), 64));
+        }
+        int g = 64 + CapitalCatacombsShape.LEVEL;
+        java.util.function.ToIntFunction<BlockPos> ground = q -> g;
+        java.util.List<CapitalCraftsShape.Spot> spots = CapitalCatacombs.spots();
+        com.mechanical.Mechanical.LOGGER.info("The catacombs: {} parts, {} blocks, {} pieces of furniture, {} people", parts.size(), em.size(), spots.size(), CapitalCatacombs.POSTS.size());
+        check(h, parts.subList(0, parts.size() - 1).equals(CapitalCatacombs.pieces().stream().map(CapitalCraftsShape.Piece::name).toList()) && parts.contains("catacombs ossuary")
+                && parts.contains("catacombs flooded gallery") && parts.getLast().equals("catacombs people"), "the catacombs' parts: " + parts);
+        check(h, lost.isEmpty(), "the catacombs' parts should build inside their boxes: " + lost.size() + ", first " + (lost.isEmpty() ? "" : lost.getFirst()));
+        java.util.List<String> off = em.keySet().stream().filter(q -> !CapitalCatacombs.plot(q.getX(), q.getZ()) || q.getY() >= g - 3 && !CapitalCatacombs.surface(q.getX(), q.getZ())
+                && !(q.getX() >= CapitalCatacombsShape.AX - 1 && q.getX() <= CapitalCatacombsShape.AX + 3 && q.getZ() <= -295 && q.getZ() >= -306 && q.getY() < g)).map(BlockPos::toShortString).sorted().toList();
+        check(h, em.size() > 15_000 && off.isEmpty(), "the catacombs should be cut in their own box, under the parvis but for the chapel and its stair: " + em.size() + ", off " + off.size() + " " + off.subList(0, Math.min(12, off.size())));
+        java.util.function.Predicate<BlockPos> open = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() > ground.applyAsInt(q) : at.getCollisionShape(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty();
+        };
+        java.util.function.Predicate<BlockPos> stand = q -> !open.test(q.below()) && open.test(q) && open.test(q.above());
+        java.util.Set<BlockPos> trod = new java.util.HashSet<>();
+        java.util.ArrayDeque<BlockPos> walk = new java.util.ArrayDeque<>();
+        for (int x = 59; x <= 61; x++) { // from the parvis before the chapel's gate
+            BlockPos q = new BlockPos(x, g + 1, CapitalCatacombsShape.CZ1 + 2);
+            if (stand.test(q) && trod.add(q)) walk.add(q);
+        }
+        while (!walk.isEmpty()) {
+            BlockPos q = walk.poll();
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int dy = -1; dy <= 1; dy++) {
+                    BlockPos n = q.relative(d).above(dy);
+                    if (CapitalCatacombs.plot(n.getX(), n.getZ()) && n.getY() <= g + 1 && stand.test(n) && trod.add(n)) walk.add(n);
+                }
+        }
+        java.util.List<BlockPos> floors = new java.util.ArrayList<>();
+        java.util.Set<String> roomsSeen = new java.util.HashSet<>();
+        for (CapitalCatacombsShape.Room r : CapitalCatacombsShape.rooms())
+            for (int x = r.x0(); x <= r.x1(); x++)
+                for (int z = r.z0(); z <= r.z1(); z++) {
+                    BlockPos q = new BlockPos(x, g + r.y() + 1, z);
+                    if (stand.test(q)) {
+                        floors.add(q);
+                        roomsSeen.add(r.name());
+                    }
+                }
+        java.util.List<String> cut = floors.stream().filter(q -> !trod.contains(q)).map(BlockPos::toShortString).toList();
+        check(h, roomsSeen.size() == CapitalCatacombsShape.rooms().size() && cut.isEmpty(), "every room of the catacombs should have floor and be reached on foot from the parvis: " + roomsSeen.size() + " of "
+                + CapitalCatacombsShape.rooms().size() + " rooms " + roomsSeen + ", " + floors.size() + " floor cells, cut off " + cut.size() + " " + cut.subList(0, Math.min(8, cut.size())));
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        java.util.Set<net.minecraft.world.level.block.Block> used = new java.util.HashSet<>();
+        java.util.function.Predicate<BlockPos> there = q -> em.get(q) == null ? q.getY() <= ground.applyAsInt(q) : !em.get(q).isAir();
+        for (CapitalCraftsShape.Spot sp : spots) {
+            BlockPos q = new BlockPos(sp.x(), g + sp.y(), sp.z());
+            BlockState want1 = CapitalFurniture.of(sp.what(), face[sp.facing()], sp.part());
+            used.add(want1.getBlock());
+            boolean held = switch (sp.hold()) {
+                case CapitalCraftsShape.STANDS -> there.test(q.below());
+                case CapitalCraftsShape.LEANS -> there.test(q.relative(face[sp.facing()].getOpposite()));
+                case CapitalCraftsShape.HUNG -> there.test(q.above());
+                default -> true;
+            };
+            if (!CapitalCatacombs.plot(sp.x(), sp.z()) || em.get(q) != want1 || !held) bad.add(sp.what() + " " + q.toShortString() + " " + em.get(q) + (held ? "" : " not held"));
+        }
+        check(h, spots.size() > 500 && bad.isEmpty(), "the catacombs' furniture should stand as set, each piece held: " + spots.size() + ", wrong " + bad.size() + " " + bad.subList(0, Math.min(8, bad.size())));
+        java.util.List<String> unused = net.minecraft.core.registries.BuiltInRegistries.BLOCK.entrySet().stream().filter(e -> e.getKey().identifier().getPath().startsWith("castle_catacombs_") && !used.contains(e.getValue()))
+                .map(e -> e.getKey().identifier().getPath()).toList();
+        check(h, unused.isEmpty(), "every piece of the catacombs' own furniture should be set somewhere: unused " + unused);
+        check(h, em.values().stream().noneMatch(st -> st.is(net.minecraft.world.level.block.Blocks.LIGHT)), "the catacombs' real lamps only: no unseen lights");
+        java.util.Map<BlockPos, Integer> light = new java.util.HashMap<>();
+        java.util.ArrayDeque<BlockPos> glow = new java.util.ArrayDeque<>();
+        for (java.util.Map.Entry<BlockPos, BlockState> e : em.entrySet())
+            if (e.getValue().getLightEmission() > 0) {
+                light.put(e.getKey(), e.getValue().getLightEmission());
+                glow.add(e.getKey());
+            }
+        java.util.function.Predicate<BlockPos> shut = q -> {
+            BlockState at = em.get(q);
+            return at == null ? q.getY() <= ground.applyAsInt(q) : at.isSolidRender() || at.getBlock() instanceof net.minecraft.world.level.block.SlabBlock || at.getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+        };
+        while (!glow.isEmpty()) {
+            BlockPos q = glow.poll();
+            int v = light.get(q) - 1;
+            if (v <= 0) continue;
+            for (Direction d : Direction.values()) {
+                BlockPos n = q.relative(d);
+                if (shut.test(n) || light.getOrDefault(n, 0) >= v) continue;
+                light.put(n, v);
+                glow.add(n);
+            }
+        }
+        java.util.List<String> dark = floors.stream().filter(q -> light.getOrDefault(q, 0) < 4).map(q -> q.toShortString() + " " + light.getOrDefault(q, 0)).toList();
+        check(h, dark.isEmpty(), "nothing quite dark in the catacombs (light 4 or more on every floor): " + floors.size() + " cells, dark " + dark.size() + " " + dark.subList(0, Math.min(40, dark.size())));
+        java.util.Set<BlockPos> posts = new java.util.HashSet<>();
+        java.util.List<String> pbad = new java.util.ArrayList<>();
+        for (CapitalSlumShape.Post post : CapitalCatacombs.POSTS) {
+            BlockPos q = new BlockPos(post.x(), g + post.y(), post.z());
+            if (!posts.add(q) || !trod.contains(q) || light.getOrDefault(q, 0) < 4) pbad.add(post.who() + " " + q.toShortString() + " light " + light.getOrDefault(q, 0) + (trod.contains(q) ? "" : " not reached"));
+        }
+        check(h, pbad.isEmpty() && CapitalCatacombs.POSTS.size() >= 9, "the catacombs' people should each have a free, lit post: " + CapitalCatacombs.POSTS.size() + " " + pbad);
+        for (int x = CapitalCatacombsShape.CX0; x <= CapitalCatacombsShape.CX1; x++) // the chapel stands where the Cathedral kept the parvis free for it
+            for (int z = CapitalCatacombsShape.CZ0; z <= CapitalCatacombsShape.CZ1; z++)
+                check(h, CapitalCathedral.plot(x, z) && CapitalPlan.PLAN.level(x, z) == CapitalCatacombsShape.LEVEL, "the ossuary chapel should stand on the Cathedral's level parvis: " + x + " " + z);
+        for (CapitalHouses.House house : CapitalHouses.HOUSES.houses)
+            for (int[] q : new int[][] {{house.x0(), house.z0()}, {house.x1(), house.z1()}, {house.x0(), house.z1()}, {house.x1(), house.z0()}})
+                check(h, !CapitalCatacombs.surface(q[0], q[1]), "no house on the ossuary chapel's ground: " + house.x0() + " " + house.z0());
+    }
+
     private static void guardKinds(GameTestHelper h) {
         net.minecraft.server.level.ServerLevel level = h.getLevel();
         for (int x = -4; x <= 20; x++)
@@ -2013,6 +2143,7 @@ public final class CapitalTest {
         nobles(h);
         slum(h);
         forecourt(h);
+        catacombs(h);
 
         // the Bank: pieces inside their boxes; every room from the street to the vault reached on foot; every piece of furniture as set and held, every
         // castle_bank_* used; light 7 or more on every floor of the house, the vault's too; its people at their posts, each once

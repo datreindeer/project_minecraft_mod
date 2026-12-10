@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:block",
+ "random_sequence": "mechanical:blocks/castle_catacombs_altar",
+ "pools": [
+  {
+   "rolls": 1,
+   "condition": {
+    "type": "minecraft:survives_explosion"
+   },
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "mechanical:castle_catacombs_altar"
+    }
+   ]
+  }
+ ]
+}
