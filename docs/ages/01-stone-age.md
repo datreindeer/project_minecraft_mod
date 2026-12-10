@@ -4191,14 +4191,16 @@ Samma kraft som håller monstren ute håller folket inne. **Förbannelsen bryts 
 - **Snuffed Warden's Lantern** – en gammal lykta av järn med ärg, kall och tyst. Fås ur en **Warden's Coffer**.
   Kan bäras i **Charm**-platsen eller hållas i handen men släpper inte igenom någon.
 - **Warden's Lantern** – tänd: två själar går runt lågan inne i glaset (animerad). Ger ljus i handen (dynamiskt ljus 12).
-  I handen är den en liten 3D-lykta (glaset lyser själv). Buren i **Charm**-platsen (hänger i en rem från bältet vid
+  I handen hålls den ut framför en i en sträckt arm och hänger i sitt handtag under handen, gungar när man går (första
+  person: armen syns från höger med lyktan under näven; glaset lyser själv). Buren i **Charm**-platsen (hänger i en rem från bältet vid
   vänster höft, under handen, gungar när man går; tänd lyser glaset med fullt ljus och lyktan lyser upp bäraren och marken runt i mörker) eller hållen i
   någon hand släpper den igenom en: själarna samlas runt en vid muren men viker undan för ljuset. I packningen räknas
   den inte. **Tändning:** högerklicka **Spawn Spirit** med en Snuffed Warden's Lantern (i handen, Charm-platsen eller
   packningen) så tänder den lyktan där den ligger, men först när man har **total nivå 100** i sina skills. Innan dess
   nekar hon vänligt: ljuset behöver mer liv levt i skogen, och hon säger hur långt man kommit (t.ex. 34 av 100). Oak Folk-väktaren och Stone Watchers säger att det inte är deras
   sorts ljus. En lykta i Charm-platsen **ligger kvar när man dör**; tappar man den på annat sätt får man hitta en ny.
-- **Warden's Coffer** – en gammal väderbiten kista, en i varje rasat vakttorn och i varje portbyggnad (innanför muren vid
+- **Warden's Coffer** – en gammal väderbiten kista (egen modell: brädor, lock med springa, järnband och hörnbeslag,
+  hasp med ring, mossa i fläckar, lite nedsjunken), en i varje rasat vakttorn och i varje portbyggnad (innanför muren vid
   den stående pelaren). Kan inte brytas i survival. Lootet är **varje spelares eget** (som vanillas vault): högerklick ger
   spelarens andel en gång (`mechanical:chests/wardens_coffer`: alltid en Snuffed Warden's Lantern, 2–3 av Flint 1–2 /
   Stick 1–3, och 1–2 Copper Coin), sedan är den tom för just den spelaren i **7 dagar**. De vanliga tornkistorna ger bara skräp.

@@ -52,7 +52,9 @@ public class WardensCoffer extends HorizontalDirectionalBlock implements EntityB
     public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(Mechanical.MODID, "chests/wardens_coffer"));
     /** Seven days. */
     public static final long REFILL = 7 * 24000L;
-    private static final VoxelShape SHAPE = Shapes.or(box(1, 0, 1, 15, 10, 15), box(0.5, 10, 0.5, 15.5, 14, 15.5));
+    /** The chest (scripts/gen_ward_curse.py's model): 12 wide, 10 deep, the lid a hair wider, the crown on top; long side across the front. */
+    private static final VoxelShape ACROSS_X = Shapes.or(box(2, 0, 3, 14, 6, 13), box(1.75, 6, 2.75, 14.25, 9, 13.25), box(2.5, 9, 3.75, 13.5, 10, 12.25));
+    private static final VoxelShape ACROSS_Z = Shapes.or(box(3, 0, 2, 13, 6, 14), box(2.75, 6, 1.75, 13.25, 9, 14.25), box(3.75, 9, 2.5, 12.25, 10, 13.5));
 
     public WardensCoffer(Properties p) {
         super(p);
@@ -71,7 +73,7 @@ public class WardensCoffer extends HorizontalDirectionalBlock implements EntityB
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return state.getValue(FACING).getAxis() == Direction.Axis.Z ? ACROSS_X : ACROSS_Z;
     }
 
     @Override

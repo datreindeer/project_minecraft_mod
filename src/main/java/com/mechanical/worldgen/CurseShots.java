@@ -34,8 +34,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * Dev only: with {@code curseshots.flag} in the game directory (line 1: output folder, line 2: seed), the client makes a
- * fresh world "CurseShots", finds a ruined watch tower of The Old Ward with its Warden's Coffer, and screenshots the coffer,
- * the lantern held (snuffed by day, lit at night), the lantern worn in the Charm slot (third person from the front, snuffed by day, lit at night) and the
+ * fresh world "CurseShots", finds a ruined watch tower of The Old Ward with its Warden's Coffer, and screenshots the coffer
+ * (front, 45 degrees), the lantern held (first person lit at night; third person snuffed by day, lit at night), the lantern worn in the Charm slot (third person from the front, snuffed by day, lit at night) and the
  * Ward's Curse half way and at its worst (a survival player walked out past the wall), to curse_&lt;name&gt;.png with notes
  * in curse_result.txt, then quits. Does nothing without the flag.
  */
@@ -48,7 +48,7 @@ public final class CurseShots {
     private static double[] outward;
     private static final List<String> result = new ArrayList<>();
     private static final String WORLD = "CurseShots";
-    private static final String[] SHOTS = {"coffer", "held_snuffed", "worn_snuffed", "held_lit", "worn_lit", "curse_half", "curse_worst"};
+    private static final String[] SHOTS = {"coffer", "coffer_45", "held_lit", "held_snuffed_third", "held_lit_third", "worn_lit", "curse_worst"};
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
@@ -138,13 +138,15 @@ public final class CurseShots {
             String name = SHOTS[shot];
             if (ticks == 1) server.execute(() -> set(server.overworld(), name));
             if (ticks == 2) {
-                boolean worn = name.startsWith("worn");
+                boolean worn = name.startsWith("worn") || name.endsWith("_third");
                 mc.options.setCameraType(worn ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
-                boolean hide = name.equals("coffer") || worn;
+                boolean hide = name.startsWith("coffer") || worn;
                 if (mc.gui.hud.isHidden() != hide) mc.gui.hud.toggle();
             }
             // turned a little to the right under a still head, so the front camera sees the left hip where the lantern hangs
+            // (held out in the right hand: turned the other way, so the right arm and the lantern are seen from the side)
             if (name.startsWith("worn") && ticks > 2) mc.player.setYBodyRot(mc.player.getYRot() + 45);
+            if (name.endsWith("_third") && ticks > 2) mc.player.setYBodyRot(mc.player.getYRot() - 35);
             if (ticks < (name.startsWith("curse") ? 150 : 120)) return;
             shot(mc, name);
             shot++;
@@ -192,22 +194,23 @@ public final class CurseShots {
         ServerPlayer p = player();
         p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         Equipment.of(p).setItem(Accessory.CHARM.ordinal(), ItemStack.EMPTY);
-        boolean lit = name.endsWith("_lit");
+        boolean lit = name.contains("_lit");
         cmd(lit ? "time set 15000" : "time set 6000");
         if (name.startsWith("held")) p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(lit ? WardensLantern.LIT.get() : WardensLantern.SNUFFED.get()));
         if (name.startsWith("worn")) Equipment.of(p).setItem(Accessory.CHARM.ordinal(), new ItemStack(lit ? WardensLantern.LIT.get() : WardensLantern.SNUFFED.get()));
         double cx = coffer.getX() + 0.5, cz = coffer.getZ() + 0.5;
-        if (name.equals("coffer") || name.startsWith("held")) {
+        if (name.startsWith("coffer") || name.equals("held_lit")) {
             // in front of the coffer's lid side, a few steps off, looking down at it; rubble in between is cleared (a
             // ruin's fallen gravel hid it in the first round)
             var face = level.getBlockState(coffer).getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
-            for (int k = 1; k <= 3; k++) for (int dy = 0; dy <= 2; dy++) for (int side = -1; side <= 1; side++) {
+            for (int k = 1; k <= 3; k++) for (int dy = 0; dy <= 2; dy++) for (int side = -2; side <= 2; side++) {
                 BlockPos q = coffer.relative(face, k).relative(face.getClockWise(), side).above(dy);
                 if (!level.getBlockState(q).isAir()) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
             }
-            double sx = cx + face.getStepX() * 2.4 + face.getClockWise().getStepX() * 0.6, sz = cz + face.getStepZ() * 2.4 + face.getClockWise().getStepZ() * 0.6;
-            look(p, level, sx, coffer.getY(), sz, cx, coffer.getY() + 0.4, cz);
-        } else if (name.startsWith("worn")) {
+            double along = name.equals("coffer_45") ? 1.7 : 2.4, across = name.equals("coffer_45") ? 1.7 : 0.6;
+            double sx = cx + face.getStepX() * along + face.getClockWise().getStepX() * across, sz = cz + face.getStepZ() * along + face.getClockWise().getStepZ() * across;
+            look(p, level, sx, coffer.getY(), sz, cx, coffer.getY() + 0.35, cz);
+        } else if (name.startsWith("worn") || name.endsWith("_third")) {
             // in the wood a little inside the tower, back to the camera, facing the wall
             double sx = outward[2] - outward[0] * 9, sz = outward[3] - outward[1] * 9;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(sx), (int) Math.floor(sz));

@@ -241,7 +241,7 @@ public final class WardCurseClient {
             float alpha = vis * Math.min(1, v * 1.8F) * (hand ? 0.6F : 0.15F + 0.4F * (1 - Math.abs(z - 0.45F)));
             alpha = Math.min(1, alpha + take * 0.5F);
             if (alpha < 0.03F) continue;
-            float size = h * (hand ? 0.22F + 0.2F * z : 0.08F + 0.22F * z) * (0.85F + 0.35F * v);
+            float size = h * (hand ? 0.3F + 0.22F * z : 0.08F + 0.22F * z) * (0.85F + 0.35F * v);
             float px, py, rot;
             if (hand) {
                 // from below and the sides, never from above
@@ -267,8 +267,8 @@ public final class WardCurseClient {
             pose.rotate(rot);
             int tint = ARGB.color(Math.round(alpha * 255), 255, 255, 255);
             if (hand) {
-                int hw = Math.round(size * 0.65F), hh = Math.round(size);
-                g.blit(RenderPipelines.GUI_TEXTURED, HANDS[life > 0.55F ? 1 : 0], -hw / 2, -hh / 3, 0, 0, hw, hh, 60, 92, 60, 92, tint);
+                int hw = Math.round(size * 0.56F), hh = Math.round(size); // long thin fingers (60x108)
+                g.blit(RenderPipelines.GUI_TEXTURED, HANDS[life > 0.55F ? 1 : 0], -hw / 2, -hh / 3, 0, 0, hw, hh, 60, 108, 60, 108, tint);
             } else {
                 int fs = Math.round(size);
                 g.blit(RenderPipelines.GUI_TEXTURED, FACES[i % FACES.length], -fs / 2, -fs / 2, 0, 0, fs, fs, 76, 76, 76, 76, tint);

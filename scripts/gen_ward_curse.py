@@ -320,64 +320,69 @@ def plank(rng, x, y, seam_rows):
     return c
 
 
+def moss_patch(px, rng, cx, cy, r, w=16, h=16):
+    """A small clump of moss, ragged at its edge."""
+    for y in range(max(0, int(cy - r - 1)), min(h, int(cy + r + 2))):
+        for x in range(max(0, int(cx - r - 1)), min(w, int(cx + r + 2))):
+            d = math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.3)
+            if d < r * (0.7 + 0.5 * rng.random()):
+                px[x, y] = MOSS[(x * 3 + y) % 3]
+
+
 def coffer_side(name, rng):
-    """Front/side/back: rows 2-5 the lid, 6 the lid's edge, 7-15 the body (the model's faces sample these rows)."""
+    """Front/side/back of the chest. Rows 1-4: the lid's edge (rows 1 and 4 its lip and the dark seam under it), rows 6-15:
+    the body's boards, running across, grey with age, cracked and worn pale at the edges; moss only in a patch or two."""
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
     for y in range(16):
         for x in range(16):
-            px[x, y] = plank(rng, x, y, (6, 10, 13))
-    # the lid's lower edge and iron corner bands, rusted
+            px[x, y] = plank(rng, x, y, (5, 8, 11, 14))
     for x in range(16):
-        px[x, 6] = BAND[0]
-    for bx in (1, 14):
-        for y in range(2, 16):
-            px[bx, y] = BAND[1] if y % 4 else BAND[2]
-            if rng.random() < 0.2:
-                px[bx, y] = RUST[1]
-    # straps across lid and body
-    for x in range(1, 15):
-        px[x, 3] = BAND[1] if x % 3 else BAND[2]
-        px[x, 15] = BAND[0]
+        px[x, 1] = WOOD[4] if x % 5 else WOOD[3]  # the lid's worn lip
+        px[x, 4] = WOOD[0]  # the seam: a dark line under the lid
+        px[x, 5] = hexc("#1a140f")
+    for x, y in [(3, 9), (4, 9), (12, 12), (13, 12), (7, 7)]:
+        px[x, y] = WOOD[0]  # cracks in the boards
     if name == "front":
-        # the lock plate and hasp with a carved warden's sign beside it (a little lantern), worn almost away
-        for y in range(5, 10):
-            for x in range(6, 10):
-                px[x, y] = BAND[2] if (x in (6, 9) or y in (5, 9)) else BAND[1]
-        px[7, 7] = BAND[0]
-        px[8, 7] = BAND[0]
-        px[7, 8] = BAND[0]
-        px[7, 6] = RUST[1]
         for x, y in [(3, 11), (4, 11), (3, 12), (4, 12), (3, 13)]:
-            px[x, y] = hexc("#3b5452")  # the old sign, grey-green in the grain
-        px[11, 11] = hexc("#3b5452")
-        px[12, 12] = hexc("#3b5452")
-    # moss creeping up from the ground
-    for x in range(16):
-        top = 15 - (1 + int(2 * abs(math.sin(x * 1.7 + len(name)))))
-        for y in range(top, 16):
-            if rng.random() < 0.75:
-                px[x, y] = MOSS[(x + y) % 3]
+            px[x, y] = hexc("#3b5452")  # the warden's sign, a little lantern carved in the grain, worn almost away
+        moss_patch(px, rng, 13.0, 15.0, 2.2)
+    elif name == "side":
+        moss_patch(px, rng, 3.0, 15.2, 2.6)
+    else:
+        moss_patch(px, rng, 10.0, 15.0, 3.0)
+        moss_patch(px, rng, 2.0, 3.0, 1.4)
     return im
 
 
 def coffer_top(rng):
+    """The lid: boards running front to back, the crown worn smooth, one patch of moss and a fallen leaf."""
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
     for y in range(16):
         for x in range(16):
-            px[x, y] = plank(rng, y, x, (4, 8, 12))  # boards run front to back on the lid
+            px[x, y] = plank(rng, y, x, (4, 8, 12))
+    moss_patch(px, rng, 11.5, 11.0, 2.4)
+    px[5, 6] = hexc("#7a5a2a")
+    px[6, 6] = hexc("#6a4a22")
+    return im
+
+
+def coffer_iron(rng):
+    """Black iron for the straps, corners and hasp: dark, pitted, rust at the rivets."""
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = im.load()
     for y in range(16):
-        px[1, y] = BAND[1]
-        px[14, y] = BAND[1]
-    for x in range(1, 15):
-        px[x, 3] = BAND[1] if x % 3 else BAND[2]
-    # moss and a few fallen leaves on the lid
-    for _ in range(26):
-        x, y = rng.randrange(2, 14), rng.randrange(5, 15)
-        px[x, y] = MOSS[rng.randrange(3)]
-    for x, y in [(10, 9), (5, 12)]:
-        px[x, y] = hexc("#7a5a2a")
+        for x in range(16):
+            c = BAND[1] if (x * 7 + y * 3) % 5 else BAND[0]
+            if rng.random() < 0.08:
+                c = RUST[0]
+            px[x, y] = c
+    for y in range(1, 16, 4):  # rivets
+        for x in range(1, 16, 4):
+            px[x, y] = BAND[2]
+            if rng.random() < 0.3:
+                px[x, y] = RUST[1]
     return im
 
 
@@ -396,26 +401,53 @@ def coffer():
         save(coffer_side(name, rng), TEX / f"block/wardens_coffer_{name}.png")
     save(coffer_top(rng), TEX / "block/wardens_coffer_top.png")
     save(coffer_bottom(rng), TEX / "block/wardens_coffer_bottom.png")
-    t = {k: f"mechanical:block/wardens_coffer_{k}" for k in ("front", "side", "back", "top", "bottom")}
+    save(coffer_iron(rng), TEX / "block/wardens_coffer_iron.png")
+    t = {k: f"mechanical:block/wardens_coffer_{k}" for k in ("front", "side", "back", "top", "bottom", "iron")}
     t["particle"] = t["side"]
 
     def face(tex, uv):
         return {"texture": "#" + tex, "uv": uv}
 
-    # the body (0-10) and the lid (10-14, a hair wider), facing north in the model; the hasp stands out of the front
-    elements = [
-        {"from": [1, 0, 1], "to": [15, 10, 15], "faces": {
-            "north": face("front", [1, 6, 15, 16]), "south": face("back", [1, 6, 15, 16]),
-            "east": face("side", [1, 6, 15, 16]), "west": face("side", [1, 6, 15, 16]), "down": face("bottom", [1, 1, 15, 15], ) | {"cullface": "down"}}},
-        {"from": [0.5, 10, 0.5], "to": [15.5, 14, 15.5], "faces": {
-            "north": face("front", [0.5, 2, 15.5, 6]), "south": face("back", [0.5, 2, 15.5, 6]),
-            "east": face("side", [0.5, 2, 15.5, 6]), "west": face("side", [0.5, 2, 15.5, 6]),
-            "up": face("top", [0.5, 0.5, 15.5, 15.5]), "down": face("bottom", [0.5, 0.5, 15.5, 15.5])}},
-        {"from": [7, 7, 0.5], "to": [9, 11, 1], "faces": {
-            "north": face("front", [6, 5, 10, 9]), "east": face("front", [9, 5, 10, 9]), "west": face("front", [6, 5, 7, 9]),
-            "up": face("front", [6, 5, 10, 6]), "down": face("front", [6, 9, 10, 10])}},
+    def box(fr, to, faces):
+        return {"from": fr, "to": to, "faces": faces}
+
+    def iron(fr, to):
+        """An iron piece: every face from the iron texture, sized to the piece."""
+        w, h, d = to[0] - fr[0], to[1] - fr[1], to[2] - fr[2]
+        uv = lambda a, b: [0, 0, max(0.5, a), max(0.5, b)]
+        return box(fr, to, {"north": face("iron", uv(w, h)), "south": face("iron", uv(w, h)), "east": face("iron", uv(d, h)),
+                            "west": face("iron", uv(d, h)), "up": face("iron", uv(w, d)), "down": face("iron", uv(w, d))})
+
+    # facing north in the model (the front, with the hasp, at low z). A chest 12 wide, 10 deep, 10 high, sunk a pixel into the
+    # ground: the body, the lid over it (a hair wider, the seam between them), its crown rounded off on top; two iron
+    # straps over body, lid and crown, iron caps on the eight corners, the hasp hanging over the seam with its ring
+    X0, X1, Z0, Z1 = 2, 14, 3, 13
+    els = [
+        box([X0, -1, Z0], [X1, 6, Z1], {
+            "north": face("front", [2, 8, 14, 15]), "south": face("back", [2, 8, 14, 15]),
+            "east": face("side", [3, 8, 13, 15]), "west": face("side", [3, 8, 13, 15]), "down": face("bottom", [2, 3, 14, 13])}),
+        box([X0 - 0.25, 6, Z0 - 0.25], [X1 + 0.25, 9, Z1 + 0.25], {
+            "north": face("front", [1.75, 1, 14.25, 4]), "south": face("back", [1.75, 1, 14.25, 4]),
+            "east": face("side", [2.75, 1, 13.25, 4]), "west": face("side", [2.75, 1, 13.25, 4]),
+            "up": face("top", [1.75, 2.75, 14.25, 13.25]), "down": face("bottom", [1.75, 2.75, 14.25, 13.25])}),
+        box([X0 + 0.5, 9, Z0 + 0.75], [X1 - 0.5, 10, Z1 - 0.75], {
+            "north": face("top", [2.5, 0, 13.5, 1]), "south": face("top", [2.5, 0, 13.5, 1]),
+            "east": face("top", [3.75, 0, 12.25, 1]), "west": face("top", [3.75, 0, 12.25, 1]),
+            "up": face("top", [2.5, 3.75, 13.5, 12.25])}),
     ]
-    write_json(A / "models/block/wardens_coffer.json", {"parent": "minecraft:block/block", "textures": t, "elements": elements})
+    for sx in (4.0, 11.0):  # the straps
+        els += [iron([sx, -0.9, Z0 - 0.1], [sx + 1, 6, Z1 + 0.1]),
+                iron([sx, 6, Z0 - 0.35], [sx + 1, 9.1, Z1 + 0.35]),
+                iron([sx, 9, Z0 + 0.65], [sx + 1, 10.1, Z1 - 0.65])]
+    for cx in (X0 - 0.1, X1 - 1.4):  # the corner caps, low on the body and on the lid
+        for cz in (Z0 - 0.1, Z1 - 1.4):
+            els += [iron([cx, -0.9, cz], [cx + 1.5, 1.5, cz + 1.5]),
+                    iron([cx - 0.25 * (1 if cx < 8 else -1), 7.5, cz - 0.25 * (1 if cz < 8 else -1)],
+                         [cx + 1.5 - 0.25 * (1 if cx < 8 else -1), 9.15, cz + 1.5 - 0.25 * (1 if cz < 8 else -1)])]
+    els += [iron([7, 4, Z0 - 0.45], [9, 8.5, Z0 - 0.15]),  # the hasp over the seam
+            iron([7.5, 2.5, Z0 - 0.7], [8.5, 4.5, Z0 - 0.2])]  # its ring, the lock long rusted shut
+    write_json(A / "models/block/wardens_coffer.json", {"parent": "minecraft:block/block", "textures": t, "elements": els,
+                                                        "ambientocclusion": True})
     write_json(A / "blockstates/wardens_coffer.json", {"variants": {
         f"facing={f}": {"model": "mechanical:block/wardens_coffer", **({"y": y} if y else {})}
         for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
@@ -485,67 +517,66 @@ def seg_dist(px_, py_, ax, ay, bx, by):
 
 
 def hand(seed, curl):
-    """A soul's hand reaching up: a fan of long jointed fingers (curled ones hook inward), palm, the arm drawing out into wisps.
-    Shaded from a distance field: a bright core, a darker body and a glowing rim."""
+    """A soul's hand reaching up out of the dark: long thin bony fingers of three joints each (curled: bent in to grasp),
+    their bones running down into a thin wrist that trails off into smoke. No palm: between the bones only a faint mist.
+    Shaded from a distance field: a bright bone core, a glowing rim, the mist dim and thin."""
     rng = random.Random(seed)
-    W, H = 24, 40
+    W, H = 24, 48
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     px = im.load()
-    # each finger: knuckle on the palm, a middle joint, the tip; width at the knuckle
-    fingers = []
-    for i, (kx, spread, length, w) in enumerate([(8.2, -0.34, 11, 1.6), (10.9, -0.11, 13, 1.7), (13.6, 0.11, 12.5, 1.65), (16.0, 0.34, 10, 1.5)]):
-        ky = 17.0 + abs(i - 1.5) * 0.6
-        mx, my = kx + math.sin(spread) * length * 0.5, ky - math.cos(spread) * length * 0.5
-        # curled: the last joint hooks in towards the middle, a claw
-        bend = spread * 0.3 - curl * 1.3 * (1 if kx > 12 else -1) * 0.9
-        tx = mx + math.sin(spread + bend) * length * 0.5
-        ty = my - math.cos(spread + bend) * length * 0.5
-        fingers.append(((kx, ky), (mx, my), (tx, ty), w))
-    thumb = ((16.0, 23.5), (19.5, 20.0), (20.5 - curl * 3, 15.5 + curl * 2), 1.5)
-    fingers.append(thumb)
-
-    def field(x, y):
-        """Inside depth: > 0 inside the hand (bigger deeper), <= 0 outside."""
-        best = -9.0
-        for (kx, ky), (mx, my), (tx, ty), w in fingers:
-            d1, _ = seg_dist(x, y, kx, ky, mx, my)
-            d2, t = seg_dist(x, y, mx, my, tx, ty)
-            best = max(best, w - d1, w * (1 - 0.45 * t) - d2)
-        # the palm: a rounded box, narrowing to the wrist
-        pd = max(abs(x - 12.0) - (4.8 - max(0, y - 22) * 0.35), abs(y - 22.0) - 5.0)
-        best = max(best, 1.2 - max(pd, 0) - (0 if pd > 0 else 0) + (min(-pd, 2) if pd < 0 else 0))
-        # the arm, swaying and thinning as it goes
-        if y > 26:
-            fall = (y - 26) / 14
-            ax = 11.8 + math.sin(y * 0.45 + seed) * fall * 2.2
-            best = max(best, (3.6 - fall * 2.2) - abs(x - ax))
-        return best
+    wrist = (12.0, 31.0)
+    bones = []  # (a, b, width at a, width at b)
+    # knuckles on an arc above the wrist; each finger: angle, three lengths
+    for i, (kx, ky, ang, lens) in enumerate([(8.2, 21.0, -0.32, (6.5, 5.0, 4.0)), (10.6, 19.8, -0.1, (7.5, 5.5, 4.5)),
+                                              (13.2, 19.9, 0.1, (7.2, 5.4, 4.3)), (15.6, 21.2, 0.3, (6.0, 4.6, 3.6))]):
+        bones.append(((wrist[0] + (kx - 12) * 0.35, wrist[1]), (kx, ky), 0.75, 0.6))  # the bone of the hand
+        x, y, a, w = kx, ky, ang, 0.75
+        for j, L in enumerate(lens):
+            # each joint bends a little outward when open; curled, the last two fold hard in over the palm
+            a += (0.08 if ang > 0 else -0.08) * (1 - curl) + curl * (0.0 if j == 0 else 0.8) * (1 if kx < 12 else -1)
+            nx, ny = x + math.sin(a) * L, y - math.cos(a) * L
+            bones.append(((x, y), (nx, ny), w, w * 0.8))
+            x, y, w = nx, ny, w * 0.8
+    # the thumb, out to the side
+    tx, ty, ta = 16.6, 27.0, 0.9 - curl * 0.9
+    for j, L in enumerate((4.5, 4.0, 3.2)):
+        nx, ny = tx + math.sin(ta) * L, ty - math.cos(ta) * L
+        bones.append(((tx, ty), (nx, ny), 0.8 - j * 0.12, 0.7 - j * 0.12))
+        tx, ty, ta = nx, ny, ta - 0.35 - curl * 0.5
+    # the wrist and forearm, thin, swaying as it goes down into smoke
+    prev = wrist
+    for k in range(1, 9):
+        y = wrist[1] + k * 2.2
+        x = 12.0 + math.sin(y * 0.5 + seed) * (k / 8) * 2.4
+        bones.append((prev, (x, y), 1.3 - k * 0.07, 1.25 - k * 0.07))
+        prev = (x, y)
 
     for y in range(H):
         for x in range(W):
-            f = field(x + 0.5, y + 0.5)
-            if f <= 0:
-                continue
-            fall = max(0, (y - 28) / 12)
-            if fall and rng.random() < fall * 0.8:
-                continue  # dissolving into wisps
-            if f < 0.7:
-                c, a = GHOST[3], 255  # the glowing rim
-            elif f < 1.6:
-                c, a = GHOST[2], 230
+            cx, cy = x + 0.5, y + 0.5
+            best = -9.0
+            for (ax, ay), (bx, by), wa, wb in bones:
+                d, t = seg_dist(cx, cy, ax, ay, bx, by)
+                best = max(best, wa + (wb - wa) * t - d)
+            # the faint mist where a palm would be, between the hand bones
+            mist = max(0.0, 1 - math.hypot((cx - 12) / 4.2, (cy - 25.5) / 5.0))
+            if best > 0.45:
+                c, a = (GHOST[4], 255) if best > 0.85 else (GHOST[3], 240)
+            elif best > -0.35:
+                c, a = GHOST[2], 210  # the glowing rim of each bone
+            elif mist > 0.05:
+                c, a = GHOST[1], int(90 * mist)
             else:
-                c, a = GHOST[2] if f > 2.6 else GHOST[3], 200  # the palm darker inside, glowing at its edges
-            if y > 30:
-                c, a = (GHOST[2] if f > 1 else GHOST[1]), int(a * (1 - fall * 0.5))
-            px[x, y] = (c[0], c[1], c[2], a)
-    # bright fingertips and a dark line where each finger folds (the joints)
-    for (kx, ky), (mx, my), (tx, ty), w in fingers:
-        ix, iy = int(tx), int(ty)
-        if 0 <= ix < W and 0 <= iy < H and px[ix, iy][3]:
-            px[ix, iy] = GHOST[4]
-        jx, jy = int(mx), int(my)
-        if 0 <= jx < W and 0 <= jy < H and px[jx, jy][3]:
-            px[jx, jy] = GHOST[1][:3] + (255,)
+                continue
+            fall = max(0.0, (y - 33) / 15)
+            if fall and rng.random() < fall * 0.85:
+                continue  # dissolving into smoke
+            px[x, y] = (c[0], c[1], c[2], int(a * (1 - fall * 0.6)))
+    # the knuckles a shade darker, the fingertips brightest
+    for (ax, ay), (bx, by), wa, wb in bones[:-8]:
+        for qx, qy, c in ((int(ax), int(ay), GHOST[2]), (int(bx), int(by), GHOST[4])):
+            if 0 <= qx < W and 0 <= qy < H and px[qx, qy][3] > 200:
+                px[qx, qy] = c[:3] + (255,)
     return im
 
 
@@ -623,7 +654,7 @@ def gui():
     for i, (mouth, tilt) in enumerate([(0.6, 0.0), (1.0, 1.6), (0.3, -1.4)]):
         save(soften(face(i * 11 + 3, mouth, tilt), 40 + i, 17), TEX / f"gui/ward_curse/face_{i}.png")
     for i, curl in enumerate([0.0, 1.0]):
-        save(soften(hand(i * 5 + 1, curl), 50 + i, 27), TEX / f"gui/ward_curse/hand_{i}.png")
+        save(soften(hand(i * 5 + 1, curl), 50 + i, 32), TEX / f"gui/ward_curse/hand_{i}.png")
     save(tunnel(), TEX / "gui/ward_curse/dark.png")
 
 
