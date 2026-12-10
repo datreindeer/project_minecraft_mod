@@ -241,7 +241,7 @@ public final class DashboardTest {
     }
 
     private static int shade(MapTiles.Tint tint, GameTestHelper h, BlockPos pos, MapColor.Brightness b) {
-        int rgb = tint.colour(h.getLevel().getBiome(pos).value(), pos.getX(), pos.getZ());
+        int rgb = tint.colour(h.getLevel().getChunkAt(pos).getNoiseBiome(net.minecraft.core.QuartPos.fromBlock(pos.getX()), net.minecraft.core.QuartPos.fromBlock(pos.getY()), net.minecraft.core.QuartPos.fromBlock(pos.getZ())).value(), pos.getX(), pos.getZ());
         return net.minecraft.util.ARGB.scaleRGB(net.minecraft.util.ARGB.opaque(rgb), b.modifier);
     }
 

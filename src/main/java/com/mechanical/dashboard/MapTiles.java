@@ -25,6 +25,7 @@ import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.QuartPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
@@ -243,17 +244,18 @@ public final class MapTiles {
             } else {
                 b = y > heights[x] ? MapColor.Brightness.HIGH : y < heights[x] ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
             }
-            out[z * 16 + x] = colour(level, state, p, b);
+            out[z * 16 + x] = colour(chunk, state, p, b);
             heights[x] = y;
         }
         return out;
     }
 
     /** One pixel: grass, foliage and water in their biome's colour, everything else in its map colour. */
-    private static int colour(Level level, BlockState state, BlockPos p, MapColor.Brightness b) {
+    private static int colour(LevelChunk chunk, BlockState state, BlockPos p, MapColor.Brightness b) {
         Tint tint = Tint.of(state);
-        if (tint == null) return state.getMapColor(level, p).calculateARGBColor(b);
-        Biome biome = level.getBiome(p).value(); // never loads a chunk: missing neighbours come from the biome source
+        if (tint == null) return state.getMapColor(chunk, p).calculateARGBColor(b);
+        // the chunk's own biomes: level.getBiome fuzzes into neighbours and can block on a chunk load (watchdog crash under C2ME)
+        Biome biome = chunk.getNoiseBiome(QuartPos.fromBlock(p.getX()), QuartPos.fromBlock(p.getY()), QuartPos.fromBlock(p.getZ())).value();
         return ARGB.scaleRGB(ARGB.opaque(tint.colour(biome, p.getX(), p.getZ())), b.modifier);
     }
 
