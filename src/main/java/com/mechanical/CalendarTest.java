@@ -202,6 +202,12 @@ public final class CalendarTest {
         // walking packs snow down a layer at a time until the ground shows
         for (int i = 0; i < 200 && level.getBlockState(ground).is(net.minecraft.world.level.block.Blocks.SNOW); i++) TrampledPaths.packSnow(level, ground, level.getRandom());
         check(h, level.getBlockState(ground).isAir(), "trodden snow wears away");
+        // a Grass Slab wears to a Dirt Slab, then a Dirt Path Slab, keeping its half
+        level.setBlockAndUpdate(ground, EarthBlocks.GRASS_SLAB.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
+        for (int i = 0; i < 500 && !level.getBlockState(ground).is(EarthBlocks.DIRT_PATH_SLAB); i++) TrampledPaths.wear(level, ground, level.getRandom());
+        check(h, level.getBlockState(ground).is(EarthBlocks.DIRT_PATH_SLAB)
+                && level.getBlockState(ground).getValue(net.minecraft.world.level.block.SlabBlock.TYPE) == net.minecraft.world.level.block.state.properties.SlabType.TOP, "trodden grass slab becomes a path slab");
         level.setBlockAndUpdate(ground, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(ground.above(3), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
     }

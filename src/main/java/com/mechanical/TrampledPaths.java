@@ -145,6 +145,17 @@ public final class TrampledPaths {
             if (random.nextFloat() < PATH_WEAR) next = TRODDEN_PATH.get().withPropertiesOf(s);
         } else if (s.is(Blocks.DIRT) || s.is(Blocks.COARSE_DIRT)) {
             if (random.nextFloat() < PATH_WEAR) next = TrampledPathBlock.connect(TRODDEN_PATH.get().defaultBlockState(), level, pos);
+        } else if (s.is(EarthBlocks.GRASS_SLAB) || s.is(EarthBlocks.GRASS_STAIRS)) {
+            // slabs and stairs: worn to their dirt form (grass creeps back onto it), slabs on to a Dirt Path Slab (which stays)
+            if (random.nextFloat() < GRASS_WEAR) {
+                level.setBlockAndUpdate(pos, (s.is(EarthBlocks.GRASS_SLAB) ? EarthBlocks.DIRT_SLAB : EarthBlocks.DIRT_STAIRS).get().withPropertiesOf(s));
+                return;
+            }
+        } else if (s.is(EarthBlocks.DIRT_SLAB) || s.is(EarthBlocks.COARSE_DIRT_SLAB)) {
+            if (random.nextFloat() < PATH_WEAR) {
+                level.setBlockAndUpdate(pos, EarthBlocks.DIRT_PATH_SLAB.get().withPropertiesOf(s));
+                return;
+            }
         }
         if (next != null) {
             level.setBlockAndUpdate(pos, next.setValue(TrampledPathBlock.RECENT, true));
