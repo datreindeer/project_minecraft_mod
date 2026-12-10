@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.mechanical.Mechanical;
 import com.mechanical.people.Capling;
+import com.mechanical.people.FisherFolk;
 import com.mechanical.people.Tribesperson;
 import com.mechanical.people.Wizard;
 
@@ -48,6 +49,7 @@ final class Voices {
     static String who(@Nullable Entity speaker) {
         return speaker instanceof Tribesperson t ? t.voiceName() + "."
                 : speaker instanceof Capling c ? c.voiceName() + "."
+                : speaker instanceof FisherFolk f ? "fisher_" + new String[] {"man", "wife", "child"}[f.kind()] + "."
                 : speaker != null && speaker.getClass() == Wizard.class ? "wizard." : "";
     }
 

@@ -4190,5 +4190,149 @@
       "mechanical:voice/gate_guard_idle/4",
       "mechanical:voice/gate_guard_idle/5"
     ]
+  },
+  "voice.fisher_man.message.mechanical.fisher.leave": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/message.mechanical.fisher.leave",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_man.message.mechanical.fisher.thrown": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/message.mechanical.fisher.thrown",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_man.talk.mechanical.fisher.angry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/talk.mechanical.fisher.angry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_man.talk.mechanical.fisher.wait": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/talk.mechanical.fisher.wait",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_man.talk.mechanical.fisher.thanks": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/talk.mechanical.fisher.thanks",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_man.talk.mechanical.fisher.last": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/talk.mechanical.fisher.last",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_man.talk.mechanical.fisher.done": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/talk.mechanical.fisher.done",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_man.talk.mechanical.fisher.ask.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/talk.mechanical.fisher.ask.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_man.talk.mechanical.fisher.ask.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/talk.mechanical.fisher.ask.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_man.talk.mechanical.fisher.ask.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_man/talk.mechanical.fisher.ask.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_wife.talk.mechanical.fisher.angry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_wife/talk.mechanical.fisher.angry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_wife.talk.mechanical.fisher.wife.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_wife/talk.mechanical.fisher.wife.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_wife.talk.mechanical.fisher.wife.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_wife/talk.mechanical.fisher.wife.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_wife.talk.mechanical.fisher.wife.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_wife/talk.mechanical.fisher.wife.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_child.talk.mechanical.fisher.angry": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_child/talk.mechanical.fisher.angry",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_child.talk.mechanical.fisher.child.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_child/talk.mechanical.fisher.child.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_child.talk.mechanical.fisher.child.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_child/talk.mechanical.fisher.child.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.fisher_child.talk.mechanical.fisher.child.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/fisher_child/talk.mechanical.fisher.child.2",
+        "stream": true
+      }
+    ]
   }
 }
