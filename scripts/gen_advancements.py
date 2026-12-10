@@ -236,9 +236,9 @@ TABS = {
     ("eldrin", "root", "minecraft:writable_book", T, "The Old Man's Tale",
      "Find Eldrin and hear what he knows", by_code()),
     ("the_king", "eldrin", "minecraft:golden_helmet", T, "Word for the King",
-     "The World Eater is about to wake. Find the King in the Capital. The Stone Watchers, the Wizard Order, the folk of the Ancient Oak and the mayors can help you get there", by_code()),
+     "The World Eater is about to wake. Find the King in Kingsreach. The Stone Watchers, the Wizard Order, the folk of the Ancient Oak and the mayors can help you get there", by_code()),
     ("mayors_road", "root", "minecraft:compass", T, "Every Mayor Knows",
-     "Do five of one town's mayor quests: from then on every mayor will tell you which way the Capital lies", by_code()),
+     "Do five of one town's mayor quests: from then on every mayor will tell you which way Kingsreach lies", by_code()),
 ]),
     "stone_age": ("minecraft:gui/advancements/backgrounds/stone", [
         ("root", None, "minecraft:flint", T, "Stone Age",
@@ -1350,7 +1350,7 @@ TABS["wilderness"][1].extend([
     ("town_outlaw", "town_gate", "minecraft:iron_sword", T, "Ordered Out",
      "Make a town hate you so much that its guards order you out", by_code()),
     ("capital_gates", "town_gate", "minecraft:iron_bars", T, "The Gates Are Shut",
-     "Speak with the Captain of the Guard at a gate of the Capital. The great city is closed to travellers, for now", by_code()),
+     "Speak with the Captain of the Guard at a gate of Kingsreach. The great city is closed to travellers, for now", by_code()),
     ("town_alarm", "town_gate", "minecraft:bell", T, "To Arms!",
      "Be there when a town rings its bell and the reserve guard turns out", by_code()),
     ("tribe_guests", "tribe_visit", "minecraft:campfire", T, "A Night by the Fire",
@@ -2760,7 +2760,7 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
     ("atlas_charm", "runed_core", "atlas_charm", G, "The Whole Map in Your Pocket",
      "Wear the Atlas Charm in the Charm slot: a minimap in the corner of your eye, and your map (M) fills in twice as far round you", by_code()),
     ("mage_guild", "atlas_charm", "guild_master_spawn_egg", C, "One of Us",
-     "Finish the Wizard Order's last task: travel to the capital, speak to the Guild Master of the Mage Guild and pay him twenty gold. "
+     "Finish the Wizard Order's last task: travel to Kingsreach, speak to the Guild Master of the Mage Guild and pay him twenty gold. "
      "You are a member of the Mage Guild", by_code()),
     ("archery_guild", "atlas_charm", "horn_bow", C, "On the Roll",
      "Reach Archery level 50 and join the Archery Guild: speak to its Guildmaster", by_code()),

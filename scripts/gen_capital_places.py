@@ -253,7 +253,7 @@ role("banker", "bank", "Banker", pals(("cream", "charcoal", "plum", "black", "mu
       F(12, **hands((-1.0, -6.5, -8.0), (3.0, -5.5, -6.5), tl=(0.35, 0), hx=0.35)),
       F(24, **hands((-5.5, -7.0, -7.0), (3.0, -5.5, -6.5), tl=(0.35, 0), hy=-0.25))],
      ("Coin is only a promise, stamped. The exchange opens when the crown says it may.",
-      "Come back with something to deposit. Until the Capital opens, I only count what is already here."),
+      "Come back with something to deposit. Until Kingsreach opens, I only count what is already here."),
      carry=BK, tool_l="up", idle="look", free="r", cuffs=True, hat_always=True, glasses=True, skirted=True)
 
 
@@ -393,7 +393,7 @@ role("librarian", "library", "Librarian", pals(("cream", "charcoal", "plum", "pl
       F(14, **hands((-9.5, -11.0, -3.0), LB, tr=(0.0, 0), tl=(0.0, 0), hx=-0.05, hy=0.5)),
       F(18, **hands((-9.0, -15.0, -3.0), LB, tr=(0.0, 0), tl=(0.0, 0), hx=-0.2, hy=0.55, lean=-0.04)),
       F(14, **hands((-8.0, -8.0, -4.0), LB, tr=(0.0, 0), tl=(0.0, 0), hx=0.0, hy=0.25))],
-     ("Quietly, please. The Capital is closed, and the books are glad of the silence.", "Shelf by hand, find by memory. No one else knows where the old maps sleep."),
+     ("Quietly, please. Kingsreach is closed, and the books are glad of the silence.", "Shelf by hand, find by memory. No one else knows where the old maps sleep."),
      carry=hands((-5.5, -3.0, -3.0), LB, tr=(0.0, 0), tl=(0.0, 0)), tool_r="up", tool_l="up", idle="look", free="r", glasses=True, cuffs=True)
 
 
@@ -881,7 +881,7 @@ role("drunk", "inn", "Drunk", pals(("oat", "brown", "bark", "dbrown", "rust"), (
       F(14, **sit((-4.0, -7.0, -7.0), KNEE, tr=(0, 0), lean=0.1, hx=0.1)),
       F(20, **sit((-6.0, -15.0, -5.0), KNEE, tr=(0.1, -0.3), lean=-0.1, hx=-0.25, hy=-0.35)),
       F(30, **sit((-3.5, -5.0, -7.0), KNEE, tr=(0.35, 0.2), lean=0.3, hx=0.35, hy=-0.2, yaw=0.1))],
-     ("Friend! Old friend! ...Have we met? Have a seat anyway.", "I'm not drunk. The Capital is leaning."),
+     ("Friend! Old friend! ...Have we met? Have a seat anyway.", "I'm not drunk. Kingsreach is leaning."),
      brk=breaks((50, sit((-3.0, -5.0, -6.5), KNEE, tr=(0.3, 0.2), lean=0.28, hx=0.45)),
                 (40, sit((-3.0, -5.0, -6.5), KNEE, tr=(0.2, 0), lean=0.15, hx=0.1, hy=0.45, yaw=-0.1))),
      seat=1, tool_r="up", tool_l="arm", rolled=True, patches=True, skirted=True,

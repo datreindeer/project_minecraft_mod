@@ -26,17 +26,17 @@ LOST = ("apad=pad_dur=1,asetrate=44100*0.86,aresample=44100,atempo=0.97,aecho=0.
 SPIRIT = (SARAH, {"stability": 0.65, "similarity_boost": 0.75, "speed": 0.85}, GHOST)
 ELDRIN = (DANIEL, {"stability": 0.45, "similarity_boost": 0.75, "style": 0.25, "speed": 0.85}, "loudnorm")
 
-# The world's name and the way to Eldrin differ per world, so those sentences are shown but not spoken.
+# The way to Eldrin differs per world, so that sentence is shown but not spoken. The world is always Ealdmark (place.mechanical.ealdmark).
 LINES = {
     "talk.mechanical.spawn_spirit.welcome": LANG["talk.mechanical.spawn_spirit.welcome"],
     "talk.mechanical.spawn_spirit.eldrin": LANG["talk.mechanical.spawn_spirit.eldrin"].split(" His house")[0],
     "gui.mechanical.spawn_intro.body_1": "\n\n".join([
-        LANG["gui.mechanical.spawn_intro.body_1"].split(" This land")[0],
+        LANG["gui.mechanical.spawn_intro.body_1"].replace("%s", LANG["place.mechanical.ealdmark"]),
         LANG["gui.mechanical.spawn_intro.body_2"], LANG["gui.mechanical.spawn_intro.body_3"]]),
 }
 
 
-ELDRIN_LINES = {k: LANG[k] for k in [f"talk.mechanical.eldrin.tale.{i}" for i in range(8)] + ["talk.mechanical.eldrin.again"]}
+ELDRIN_LINES = {k: LANG[k] for k in [f"talk.mechanical.eldrin.tale.{i}" for i in range(8)] + ["talk.mechanical.eldrin.tale.ward.0", "talk.mechanical.eldrin.tale.ward.1", "talk.mechanical.eldrin.again"]}
 # what he mutters to himself: not lang keys, one sound event with a random pick
 IDLE = ["Hmm...", "Now where did I put that page?", "Ten thousand years...", "No, no. That cannot be right.",
         "Ahh... my old bones.", "The stars... they were not there before."]
@@ -183,7 +183,7 @@ for name, lines, who in (
         speak(text, A / "sounds/voice" / f"{name}_idle" / f"{i}.ogg", who)
     sounds[f"{name}.idle"] = {"subtitle": f"subtitles.mechanical.{name}.idle",
                               "sounds": [f"mechanical:voice/{name}_idle/{i}" for i in range(len(lines))]}
-# the Capital's Guard Captain at the gate (Jacob L.); the key is his alone, so no prefix
+# the Guard Captain at the gates of Kingsreach (Jacob L.); the key is his alone, so no prefix
 CAPTAIN = ("qQ6yw8h6WDUGtFoZPHRq", {"stability": 0.5, "similarity_boost": 0.75, "style": 0.3, "speed": 0.95}, "loudnorm")
 CAPTAIN_KEY = "entity.mechanical.capital_guard_captain.closed"
 speak(LANG[CAPTAIN_KEY], A / "sounds/voice" / f"{CAPTAIN_KEY}.ogg", CAPTAIN)

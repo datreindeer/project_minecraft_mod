@@ -491,7 +491,7 @@ role("hatter", "shops", "Hatter", pals(("ivory", "charcoal", "mauve", "wine", "o
      [F(9, **hands((1.0, -9.0, -8.0), HT, tl=(0.25, 0), hx=0.3)), F(9, **hands((4.5, -9.0, -7.5), HT, tl=(0.25, 0), hx=0.3)),
       F(9, **hands((1.0, -9.0, -8.0), HT, tl=(0.25, 0), hx=0.3)), F(9, **hands((4.5, -9.0, -7.5), HT, tl=(0.25, 0), hx=0.3)),
       F(36, **hands((-5.0, -5.0, -5.0), (3.0, -8.5, -8.5), tl=(-0.2, 0), hx=-0.1, hy=0.25))],
-     ("A bare head in the Capital is a head nobody listens to.", "Nine sizes of block, and there's always a skull that fits none."),
+     ("A bare head in Kingsreach is a head nobody listens to.", "Nine sizes of block, and there's always a skull that fits none."),
      tool_l="up", tool_r="up", idle="look", free=None, cuffs=True, shirt_style="vest", hat_always=True, skirted=True,
      tune=grown("grin", "smirk", "smile", "content"))
 

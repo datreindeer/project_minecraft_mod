@@ -97,8 +97,9 @@ public class Eldrin extends Wizard {
 
     /** His whole tale, paragraph by paragraph (the talk screen pages it). */
     static Component tale() {
-        Component[] more = new Component[7];
-        for (int i = 0; i < more.length; i++) more[i] = Component.translatable("talk.mechanical.eldrin.tale." + (i + 1));
+        String[] keys = {"1", "ward.0", "ward.1", "2", "3", "4", "5", "6", "7"}; // the Old Ward's lines came later: keys kept, voice clips are named by key
+        Component[] more = new Component[keys.length];
+        for (int i = 0; i < more.length; i++) more[i] = Component.translatable("talk.mechanical.eldrin.tale." + keys[i]);
         return NpcTalk.join(Component.translatable("talk.mechanical.eldrin.tale.0"), more);
     }
 

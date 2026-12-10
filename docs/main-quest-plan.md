@@ -2,6 +2,10 @@
 
 Status: **steg 1 byggt i v0.374.0 (Eldrin, huset, Spawn Spirits tal, borgmästarknappen), inte speltestat.** Besluten är användarens. Det märkta *(förslag)* är Claudes.
 
+Namn (2026-12-10, `warded-wood-plan.md`): världen heter alltid **Ealdmark**, spawnskogen **The Warded Wood**, huvudstaden
+**Kingsreach** och den rasade muren **The Old Ward**. Eldrin berättar om muren direkt efter `tale.1`
+(`talk.mechanical.eldrin.tale.ward.0/1`, egna nycklar så att inga röstklipp flyttas).
+
 Main quest är en egen linje, skild från Stone Watchers, Wizard Order, Oak Folk och borgmästarnas quester.
 
 ## Beslutat
@@ -9,7 +13,7 @@ Main quest är en egen linje, skild från Stone Watchers, Wizard Order, Oak Folk
 1. **Spawn Spirit** ger första steget: *"Hitta Eldrin. Han kan berätta mer."*
 2. **Eldrin**, en gammal vis grå gubbe: en ny NPC som bara finns på en plats i världen, i ett eget hus inom 500 block från world spawn.
 3. Han berättar om världens hemligheter och hot: Stone Watchers, Wizard Order, folket vid Ancient Oak, Villagers och historier
-   om staden långt härifrån (Capital).
+   om staden långt härifrån (Capital, som heter **Kingsreach**).
 4. Han säger att vi behöver hjälp av dem han nämnt för att kunna ta oss till Capital.
 5. Han ber oss hitta **Kungen** och berätta om en profetia: **The World Eater** är på väg att väckas till liv.
 

@@ -252,7 +252,7 @@ tag_add(D / "mechanical/tags/item/compostable.json", "mechanical:heather")
 # ---------------------------------------------------------------- lang
 merge(A / "lang/en_us.json", {"biome.mechanical.deciduous_forest": "Deciduous Forest", "biome.mechanical.hazel_meadow": "Hazel Meadow",
                               "biome.mechanical.willow_fen": "Willow Fen", "biome.mechanical.pine_heath": "Pine Heath",
-                              "biome.mechanical.capital": "The Capital", "block.mechanical.heather": "Heather"})
+                              "biome.mechanical.capital": "Kingsreach", "block.mechanical.heather": "Heather"})
 
 # ---------------------------------------------------------------- tags
 DF, HM, WF, PH = (f"mechanical:{b}" for b in ("deciduous_forest", "hazel_meadow", "willow_fen", "pine_heath"))
