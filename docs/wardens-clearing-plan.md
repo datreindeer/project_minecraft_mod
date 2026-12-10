@@ -130,6 +130,24 @@ Ingen vet om det är sant. **Byns äldste** (§9) säger det som ett rykte, och 
 - **Op-kommando** för att bygga byn i gamla världar (`structure-regen-command`).
 - **Advancements:** hitta byn, höra hela sagan.
 
+**Byggt 2026-12-10 (feat/lindholt):** `worldgen/Lindholt`, `people/LindholtFolk`, `people/LindholtLife`, `people/Aldric`,
+inredning `castle_lindholt_*`, texter i `scripts/gen_lindholt.py`, röster i gen_voices. Byggs när Spawn Monument byggs;
+gamla världar: `/structure lindholt`. Advancements `stone_age/lindholt` och `stone_age/aldric_saga`. Hook för main quest:
+`Aldric.CURSE_TOLD` (lyssnare anropas när en spelare har hört förbannelsen) och `Aldric.heardCurse(player)`. Byborna har en
+egen enkel AI (`LindholtLife`), inte tribesfolkens mål; jakten återanvänder `Tribesperson.isPrey`. Gametests: `lindholt_*`.
+
+**Runda 2 (2026-12-10, efter användarens granskning):** husen byggdes om med mer detalj (knutar, tjockt torvtak med ojämn
+kant och uppböjd nock, gavlar av wattle and daub, öppet rökhål, sovbänkar med fällar, vävstol, arbetsbänk, verktyg och båge
+på väggen, hängande kött, olika storlek och riktning, skjul på två hus). Varje husplats graderas in i terrängen (skärning
+och gräsklädd fyllning som sluttar ut, stensyll), så inget hus står på en bar jordkub. Aldric fick en egen röst
+(ElevenLabs Cornelius), skild från Oak Keeper och Eldrin.
+
+**Runda 3 (2026-12-10):** taket blev egna block (Sod Roof, Sod Roof over a Gable, Sod Ridge): tjock torv på bräder och
+takstolar, tuvor och blommor, trasig takfot, rundad kam utan bar jord. Inne: sluttande brädtak, åsar som kött och örter
+hänger från, flata hällar runt härden och en gryta på trefot, fler och färggladare fällar, hyllor, kista, pallar, ved vid
+dörren. `/structure lindholt <x z>` och `update` river nu den gamla byn (block och bybor) innan de bygger; testet
+`lindholt_village` bygger om på plats och flyttar byn och kontrollerar att det aldrig blir två.
+
 ## 10. The Ward's Curse och Warden's Lantern
 
 Beslutat med användaren 2026-12-10. Det markerade *(förslag)* är Claudes.

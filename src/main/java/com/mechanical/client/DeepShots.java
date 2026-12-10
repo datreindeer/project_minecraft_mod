@@ -133,6 +133,51 @@ public final class DeepShots {
                                     java.util.Set.of(), Float.parseFloat(p[4]), Float.parseFloat(p[5]), true);
                         });
                     }
+                    case "lindholt" -> { // lindholt <house, or -1 for the fire> dx dy dz yaw pitch: from that door (or the fire, facing south), flying
+                        String[] p = arg.split(" ");
+                        mc.getSingleplayerServer().execute(() -> {
+                            ServerPlayer pl = player();
+                            var level = pl.level().getServer().overworld();
+                            int i = Integer.parseInt(p[0]);
+                            var house = i < 0 ? null : com.mechanical.worldgen.Lindholt.house(level, i);
+                            var at = house == null ? com.mechanical.worldgen.Lindholt.centre(level) : house.door();
+                            // for a house: dx runs out of the door, dz to its right, yaw 0 looks out of the door
+                            var front = house == null ? net.minecraft.core.Direction.SOUTH
+                                    : net.minecraft.core.Direction.getApproximateNearest(at.getX() - house.hearth().getX(), 0, at.getZ() - house.hearth().getZ());
+                            var side = front.getClockWise();
+                            double dx = Double.parseDouble(p[1]), dz = Double.parseDouble(p[3]);
+                            result.add("lindholt " + i + " at " + at + " facing " + front);
+                            pl.getAbilities().flying = true;
+                            pl.onUpdateAbilities();
+                            pl.teleportTo(level, at.getX() + 0.5 + dx * front.getStepX() + dz * side.getStepX(), at.getY() + Double.parseDouble(p[2]),
+                                    at.getZ() + 0.5 + dx * front.getStepZ() + dz * side.getStepZ(),
+                                    java.util.Set.of(), front.toYRot() + Float.parseFloat(p[4]), Float.parseFloat(p[5]), true);
+                        });
+                    }
+                    case "lindholtfolk" -> { // lindholtfolk <family> dx dz yaw: that family stands still in a row across their door, dx out of it and dz to its right, yaw 0 facing out
+                        String[] p = arg.split(" ");
+                        mc.getSingleplayerServer().execute(() -> {
+                            ServerPlayer pl = player();
+                            var level = pl.level().getServer().overworld();
+                            int f = Integer.parseInt(p[0]), k = 0;
+                            var house = com.mechanical.worldgen.Lindholt.house(level, f);
+                            var door = house.door();
+                            var front = net.minecraft.core.Direction.getApproximateNearest(door.getX() - house.hearth().getX(), 0, door.getZ() - house.hearth().getZ());
+                            var side = front.getClockWise();
+                            for (var e : level.getEntitiesOfClass(com.mechanical.people.LindholtFolk.class, pl.getBoundingBox().inflate(128))) {
+                                if (com.mechanical.worldgen.Lindholt.ROSTER.get(e.slot()).family() != f) continue;
+                                double dx = Double.parseDouble(p[1]), dz = Double.parseDouble(p[2]) + (k++ - 1) * 1.2;
+                                double x = door.getX() + 0.5 + dx * front.getStepX() + dz * side.getStepX(), z = door.getZ() + 0.5 + dx * front.getStepZ() + dz * side.getStepZ();
+                                e.setNoAi(true);
+                                e.teleportTo(x, door.getY(), z);
+                                float yaw = front.toYRot() + Float.parseFloat(p[3]);
+                                e.setYRot(yaw);
+                                e.setYHeadRot(yaw);
+                                e.yBodyRot = yaw;
+                                result.add("folk " + com.mechanical.worldgen.Lindholt.ROSTER.get(e.slot()).name() + " at " + e.blockPosition());
+                            }
+                        });
+                    }
                     case "wait" -> { wait = Integer.parseInt(arg); return; }
                     case "dark" -> CaveDarkness.harnessOff = arg.equals("off");
                     case "shot" -> { shot(mc, arg); wait = 5; return; }

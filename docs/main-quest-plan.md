@@ -3,8 +3,8 @@
 Status: **steg 1 byggt i v0.374.0 (Eldrin, huset, Spawn Spirits tal, borgmästarknappen), inte speltestat.** Besluten är användarens. Det märkta *(förslag)* är Claudes.
 
 Namn (2026-12-10, `warded-wood-plan.md`): världen heter alltid **Ealdmark**, spawnskogen **The Warded Wood**, huvudstaden
-**Kingsreach** och den rasade muren **The Old Ward**. Eldrin berättar om muren direkt efter `tale.1`
-(`talk.mechanical.eldrin.tale.ward.0/1`, egna nycklar så att inga röstklipp flyttas).
+**Kingsreach** och den rasade muren **The Old Ward**. Direkt efter `tale.1` skickar Eldrin
+spelaren till Old Aldric i Lindholt, som berättar om muren (`tale.aldric`, se wardens-clearing-plan.md §9).
 
 Main quest är en egen linje, skild från Stone Watchers, Wizard Order, Oak Folk och borgmästarnas quester.
 

@@ -92,6 +92,14 @@ final class MapArt {
                 {"M-5.5 8 L-5 -6 L-2 -12 L-0.8 -3 L-2 1 L0 8 Z M1.4 8 L0.4 1 L1.8 -3 L1 -9 L4.5 -7 L5.5 8 Z", "241419"},
                 {"M-0.8 -3 L1 -9 L1.8 -3 L0.4 1 L1.4 8 L0 8 L-2 1 Z", "e8321c"}});
         // the world spawn: a stepped platform between two pillars, an orb of light on each and a bright one between them
+        // Lindholt: a low log house under a green turf roof, smoke rising from the hole in its ridge
+        shapes("lindholt", new String[][] {
+                {"M-10 12 L-10 4 L10 4 L10 12 Z", "7a5434"},
+                {"M-10 6.5 L10 6.5 L10 7.5 L-10 7.5 Z M-10 9.5 L10 9.5 L10 10.5 L-10 10.5 Z", "56381f"},
+                {"M-2 12 L-2 6.5 L2 6.5 L2 12 Z", "c9a676"},
+                {"M-12.5 5 L-6 -3 L6 -3 L12.5 5 Z", "6f9a3e"},
+                {"M-12.5 5 L-6 -3 L-4.5 -3 L-10.5 5 Z", "8db65a"},
+                {"M-1 -3 C-2.5 -6 0.5 -7 -0.5 -10 C1.5 -8 1.8 -5.5 1 -3 Z", "c8c2b8"}});
         shapes("eldrin", new String[][] {
                 {"M-10 12 L-10 3 L3 3 L3 12 Z", "e6dcc4"},
                 {"M-11.5 3.5 L-3.5 -5 L3 2 L3 3.5 Z", "8a5636"},

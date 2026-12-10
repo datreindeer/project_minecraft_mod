@@ -4335,18 +4335,298 @@
       }
     ]
   },
-  "voice.talk.mechanical.eldrin.tale.ward.0": {
+  "voice.talk.mechanical.eldrin.tale.aldric": {
     "sounds": [
       {
-        "name": "mechanical:voice/talk.mechanical.eldrin.tale.ward.0",
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.aldric",
         "stream": true
       }
     ]
   },
-  "voice.talk.mechanical.eldrin.tale.ward.1": {
+  "voice.lindholt_hunter.talk.mechanical.lindholt.hunter.0": {
     "sounds": [
       {
-        "name": "mechanical:voice/talk.mechanical.eldrin.tale.ward.1",
+        "name": "mechanical:voice/lindholt_hunter/talk.mechanical.lindholt.hunter.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_hunter.talk.mechanical.lindholt.hunter.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_hunter/talk.mechanical.lindholt.hunter.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_hunter.talk.mechanical.lindholt.hunter.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_hunter/talk.mechanical.lindholt.hunter.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_hunter.talk.mechanical.lindholt.sad.hunter.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_hunter/talk.mechanical.lindholt.sad.hunter.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_hunter.talk.mechanical.lindholt.sad.hunter.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_hunter/talk.mechanical.lindholt.sad.hunter.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_hunter.talk.mechanical.lindholt.trade.eadwin": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_hunter/talk.mechanical.lindholt.trade.eadwin",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_gatherer.talk.mechanical.lindholt.gatherer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_gatherer/talk.mechanical.lindholt.gatherer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_gatherer.talk.mechanical.lindholt.gatherer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_gatherer/talk.mechanical.lindholt.gatherer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_gatherer.talk.mechanical.lindholt.gatherer.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_gatherer/talk.mechanical.lindholt.gatherer.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_gatherer.talk.mechanical.lindholt.sad.gatherer.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_gatherer/talk.mechanical.lindholt.sad.gatherer.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_gatherer.talk.mechanical.lindholt.sad.gatherer.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_gatherer/talk.mechanical.lindholt.sad.gatherer.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_gatherer.talk.mechanical.lindholt.trade.hild": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_gatherer/talk.mechanical.lindholt.trade.hild",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_child.talk.mechanical.lindholt.child.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_child/talk.mechanical.lindholt.child.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_child.talk.mechanical.lindholt.child.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_child/talk.mechanical.lindholt.child.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_child.talk.mechanical.lindholt.child.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_child/talk.mechanical.lindholt.child.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_child.talk.mechanical.lindholt.sad.child.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_child/talk.mechanical.lindholt.sad.child.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_child.talk.mechanical.lindholt.sad.child.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_child/talk.mechanical.lindholt.sad.child.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.lindholt.sad.elder.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.lindholt.sad.elder.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.lindholt.sad.elder.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.lindholt.sad.elder.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.greet": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.greet",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.raised.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.raised.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.raised.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.raised.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.raised.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.raised.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.fallen.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.fallen.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.fallen.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.fallen.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.fallen.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.fallen.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.clearing.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.clearing.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.clearing.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.clearing.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.curse.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.curse.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.curse.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.curse.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.curse.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.curse.2",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.curse.3": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.curse.3",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.more": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.more",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.again.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.again.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.again.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.again.1",
+        "stream": true
+      }
+    ]
+  },
+  "voice.lindholt_elder.talk.mechanical.aldric.again.2": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/lindholt_elder/talk.mechanical.aldric.again.2",
         "stream": true
       }
     ]

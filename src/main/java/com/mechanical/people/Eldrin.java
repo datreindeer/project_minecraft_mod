@@ -89,17 +89,23 @@ public class Eldrin extends Wizard {
         ambientSoundTime = -1200; // no muttering over his own tale
         var done = sp.level().getServer().getAdvancements().get(net.minecraft.resources.Identifier.fromNamespaceAndPath("mechanical", "main_quest/eldrin"));
         boolean heard = done != null && sp.getAdvancements().getOrStartProgress(done).isDone();
-        TribeDialog.open(sp, this, heard ? Component.translatable("talk.mechanical.eldrin.again") : tale(), 0);
+        TribeDialog.open(sp, this, heard ? Component.translatable("talk.mechanical.eldrin.again") : tale(sp), 0);
         FirePit.award(sp, "main_quest/root");
         FirePit.award(sp, "main_quest/eldrin");
         return InteractionResult.SUCCESS_SERVER;
     }
 
-    /** His whole tale, paragraph by paragraph (the talk screen pages it). */
-    static Component tale() {
-        String[] keys = {"1", "ward.0", "ward.1", "2", "3", "4", "5", "6", "7"}; // the Old Ward's lines came later: keys kept, voice clips are named by key
+    /**
+     * His whole tale, paragraph by paragraph (the talk screen pages it). The Old Ward's saga is Old Aldric's to tell
+     * (docs/wardens-clearing-plan.md §9): Eldrin sends the player to Lindholt, with the way when the village stands.
+     */
+    static Component tale(ServerPlayer sp) {
+        String[] keys = {"1", "aldric", "2", "3", "4", "5", "6", "7"}; // voice clips are named by key
         Component[] more = new Component[keys.length];
         for (int i = 0; i < more.length; i++) more[i] = Component.translatable("talk.mechanical.eldrin.tale." + keys[i]);
+        net.minecraft.core.BlockPos lindholt = com.mechanical.worldgen.Lindholt.centre((ServerLevel) sp.level());
+        if (lindholt != null) more[1] = NpcTalk.join(more[1], Component.translatable("talk.mechanical.eldrin.aldric_way",
+                com.mechanical.worldgen.EldrinHouse.way(sp.blockPosition(), lindholt)));
         return NpcTalk.join(Component.translatable("talk.mechanical.eldrin.tale.0"), more);
     }
 

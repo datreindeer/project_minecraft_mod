@@ -41,7 +41,7 @@ LINES = {
 }
 
 
-ELDRIN_LINES = {k: LANG[k] for k in [f"talk.mechanical.eldrin.tale.{i}" for i in range(8)] + ["talk.mechanical.eldrin.tale.ward.0", "talk.mechanical.eldrin.tale.ward.1", "talk.mechanical.eldrin.again"]}
+ELDRIN_LINES = {k: LANG[k] for k in [f"talk.mechanical.eldrin.tale.{i}" for i in range(8)] + ["talk.mechanical.eldrin.tale.aldric", "talk.mechanical.eldrin.again"]}
 # what he mutters to himself: not lang keys, one sound event with a random pick
 IDLE = ["Hmm...", "Now where did I put that page?", "Ten thousand years...", "No, no. That cannot be right.",
         "Ahh... my old bones.", "The stars... they were not there before."]
@@ -194,6 +194,23 @@ for name, lines, who in (
         speak(text, A / "sounds/voice" / f"{name}_idle" / f"{i}.ogg", who)
     sounds[f"{name}.idle"] = {"subtitle": f"subtitles.mechanical.{name}.idle",
                               "sounds": [f"mechanical:voice/{name}_idle/{i}" for i in range(len(lines))]}
+# Lindholt (worldgen.Lindholt): voice.lindholt_<hunter|gatherer|child|elder>.<key>; Old Aldric is the elder and tells the saga
+LINDHOLT_SETTINGS = {"stability": 0.45, "similarity_boost": 0.75, "style": 0.3, "speed": 0.9}
+LINDHOLT = {"hunter": ("q1h5HGdnfVxp4TXTJRNN", LINDHOLT_SETTINGS, "loudnorm"),  # Gideon
+            "gatherer": ("lUCNYQh2kqW2wiie85Qk", LINDHOLT_SETTINGS, "loudnorm"),  # Charmion
+            "child": ("WUyjxM8OTY6l8LhTmdkq", {"stability": 0.4, "similarity_boost": 0.75, "style": 0.4, "speed": 1.0},
+                      "asetrate=44100*1.08,aresample=44100,atempo=0.93,loudnorm"),
+            "elder": ("6sFKzaJr574YWVu4UuJF", {"stability": 0.5, "similarity_boost": 0.75, "style": 0.3, "speed": 0.85}, "loudnorm")}  # Cornelius: Old Aldric's own voice, not the Oak Keeper's
+for kind, voice in LINDHOLT.items():
+    lines = lines_of(f"talk.mechanical.lindholt.{kind}.", f"talk.mechanical.lindholt.sad.{kind}.")
+    if kind == "elder":
+        lines |= lines_of("talk.mechanical.aldric.")
+    if kind in ("hunter", "gatherer"):  # the traders: Eadwin hunts, Hild gathers
+        lines |= lines_of("talk.mechanical.lindholt.trade." + ("eadwin" if kind == "hunter" else "hild"))
+    for lang_key, text in lines.items():
+        assert "%" not in text, lang_key
+        speak(text, A / "sounds/voice" / f"lindholt_{kind}" / f"{lang_key}.ogg", voice)
+        sounds[f"voice.lindholt_{kind}.{lang_key}"] = {"sounds": [{"name": f"mechanical:voice/lindholt_{kind}/{lang_key}", "stream": True}]}
 # the Guard Captain at the gates of Kingsreach (Jacob L.); the key is his alone, so no prefix
 CAPTAIN = ("qQ6yw8h6WDUGtFoZPHRq", {"stability": 0.5, "similarity_boost": 0.75, "style": 0.3, "speed": 0.95}, "loudnorm")
 CAPTAIN_KEY = "entity.mechanical.capital_guard_captain.closed"

@@ -4258,3 +4258,45 @@ Advancements (Stone Age-fliken, under Beyond the Old Ward):
 - **They Kept the Watch** – gå in i The Last Wardens' Barrow (mål).
 Main quest-fliken: The Old Man's Tale → **A Light Gone Out** → **Rekindled** (Spawn Spirit tänder lyktan) → **Beyond the
 Ward** (gå ut genom muren med tänd lykta) → Word for the King.
+
+## Lindholt, byn i The Warded Wood (docs/wardens-clearing-plan.md §9)
+
+En by av jägare och samlare som byggs en gång i varje ny värld, när Spawn Monument byggs: 500–1 000 block från spawn,
+minst 200 block innanför The Old Ward, på plan mark nära en sjö eller flod och minst 350 block från Eldrins hus. Platsen
+räknas ur seeden (`worldgen/Lindholt.sites`). Gamla världar: `/structure lindholt` (där en ny värld hade fått byn),
+`/structure lindholt update` (bygg om där den står) eller `/structure lindholt <x> <z>`. Den by som står tas alltid
+bort först (hus, eldplats och alla bybor), så det finns aldrig två; en bybo som blivit kvar mer än 200 block från byns
+eld försvinner av sig själv.
+
+- **Fem låga timmerhus** runt en eldplats, olika stora och vända åt olika håll. Varje hus står på en grund som
+  graderas ut i terrängen: sluttningar skärs in eller fylls med gräsklädd jord som sluttar mjukt ut, med halvsteg av
+  gräs (Grass Slab) i varje ett-blocks kant (aldrig en bar jordkub), och huset står på en låg stensyll. Väggar av tre
+  varv liggande stockar vars ändar sticker ut i hörnen, gavlar av wattle and daub med ett litet rökgluggs-galler, och
+  ett **tjockt torvtak** av egna block: Sod Roof (torv på bräder och takstolar, med gräs- och blomtuvor och en trasig,
+  hängande kant vid takfoten), Sod Roof over a Gable (med lera under, så inget ljus syns mellan tak och gavel) och
+  Sod Ridge (en rundad torvkam över nockåsen). Rökhålet står öppet över härden; dörren är en Hide Flap. Två hus har ett
+  skjul med vedtrave och köttställning, de andra en vedtrave vid gaveln. Mer gräs och blommor på vissa tak än andra.
+  Inne: golv av packad jord, **sluttande brädtak med takstolar**, härden mitt i med flata **Hearth Stones** i golvnivå
+  och en **Pot on a Tripod** över elden, **sovbänkar** med björn-, varg-, räv- och hjortskinn, kudde och rullad filt,
+  torkat kött och örtknippen som hänger från åsar under taket, **vävstol**, **arbetsbänk**, verktyg, båge och koger på
+  väggarna, **Wall Shelf** med krukor och korgar, en **Hide Trunk**, krukor, korgar, ved vid dörren, två pallar, en
+  fäll på golvet, en hud på en ring (Hide on a Hoop), jägarnas Spear Rack och hos Aldric ett Antler Skull. Ute: en
+  Hide Frame, torkställning, stubbe och nött gräs framför dörren. Vid elden: fyra Log Benches, en rökställning och bär
+  och svamp på tork. Inredningen och taket är egna block (`castle_lindholt_*`, gen_castle_furniture).
+- **Folket** (`lindholt_folk`, 15 personer i 5 familjer): männen jagar i skogen runt byn (vilt och monster), kvinnorna
+  plockar bär, svamp och örter, barnen springer runt elden. Inga grödor och inga husdjur. På natten och i oväder går
+  alla hem. **Hild** säljer örter, Dried Berries och Dried Mushrooms och **Eadwin** Smoked Meat, Jerky, Scraped Hide,
+  Fox Fur och Raw Wolf Pelt, mot Copper Coins (Eadwin köper också 2 Raw Hide för 1 Copper Coin). Varorna fylls på vid gryningen.
+- **Old Aldric** går runt i byn och berättar **hela sagan om The Old Ward** i fyra kapitel, ett per samtal: muren som
+  byggdes, muren som föll, den kala marken utanför (The Wardens' Clearing) och förbannelsen (det som håller monstren ute
+  håller också folket inne; bara väktarnas lyktor släpper igenom, och de kan ligga kvar i de rasade tornen). Eldrin
+  skickar spelaren hit i stället för att själv berätta om muren och säger åt vilket håll byn ligger.
+- **Marken** (5×5 chunkar runt elden) syns på kartan med byns namn och ger platstiteln "Lindholt". Inga monster spawnar
+  där av sig själva (/summon och spawn eggs fungerar).
+- **Död och sorg:** monster jagar byborna och de kan dö. Den döda kommer tillbaka efter 3 dagar, vid gryningen, i sitt eget
+  hus (dagen efter vid vilken tid som helst om ingen var där vid gryningen). Gäller också Aldric. Dödar en spelare någon
+  sörjer den familjen tills den döda är tillbaka: ingen handel, inga sagor, bara en kort sorgsen replik. De blir aldrig fientliga.
+
+Advancements (Stone Age-fliken):
+- **Lindholt** – hitta byn och tala med någon där (under A Light at the Start).
+- **The Whole Saga** – hör Old Aldric berätta hela sagan, förbannelsen till slut (mål).

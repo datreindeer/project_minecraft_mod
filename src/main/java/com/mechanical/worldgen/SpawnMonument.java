@@ -204,6 +204,8 @@ public final class SpawnMonument {
         BlockPos c = establish(level, at.getX(), at.getZ());
         Mechanical.LOGGER.info("World spawn monument built at {}", c);
         Mechanical.LOGGER.info("Eldrin's house built at {}", EldrinHouse.establishNear(level, c));
+        com.mechanical.LoadStatus.set("lindholt");
+        Mechanical.LOGGER.info("Lindholt built at {}", Lindholt.establishNear(level, c));
         // Fisherman's Landing off until its rework (terrain blend, own furniture) is done; /structure fisherman still builds it
         // Mechanical.LOGGER.info("Fisherman's Landing built at {}", FisherLanding.establishNear(level, c));
         com.mechanical.LoadStatus.clear();

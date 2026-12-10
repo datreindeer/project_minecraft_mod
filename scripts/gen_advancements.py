@@ -2216,6 +2216,13 @@ TABS["stone_age"][1].extend([
     ("they_kept_the_watch", "the_wardens_clearing", "minecraft:chiseled_stone_bricks", G, "They Kept the Watch",
      "Enter The Last Wardens' Barrow, the one grave mound in the clearing, and read what is written there", by_code()),
 ])
+# Lindholt, the village in The Warded Wood (worldgen/Lindholt.java, people/Aldric.java, docs/wardens-clearing-plan.md §9)
+TABS["stone_age"][1].extend([
+    ("lindholt", "light_at_the_start", "minecraft:spruce_log", T, "Lindholt",
+     "Find Lindholt, the old village of hunters and gatherers under the lindens of The Warded Wood", by_code()),
+    ("aldric_saga", "lindholt", "minecraft:soul_lantern", G, "The Whole Saga",
+     "Hear Old Aldric of Lindholt tell the whole saga of The Old Ward, chapter by chapter, to the curse at its end", by_code()),
+])
 
 # fisher family (people/FisherQuests.java, docs/fisherman-plan.md)
 TABS["wilderness"][1].extend([
