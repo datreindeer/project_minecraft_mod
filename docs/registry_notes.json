@@ -11554,5 +11554,45 @@
   "moonwood_sapling": {
     "text": "Faller från [[moonwood_leaves]]. Planteras på jord och växer till ett Moonwood-träd. Kan sättas i en Flower Pot.",
     "category": "blocks"
+  },
+  "charred_beam": {
+    "text": "Förkolnat timmer från de nedbrunna husen i Ashford (docs/warded-wood-ruins-plan.md §3): stolparna och bjälkarna som står kvar när ett hus har brunnit. Läggs åt alla håll som en stock. Bryts med yxa och ger blocket självt. Finns i ruinerna och ibland i en [[ashford_chest]]; kan inte tillverkas.",
+    "category": "blocks"
+  },
+  "charred_planks": {
+    "text": "Brända golvplankor ur Ashfords hus, de flesta förkolnade, några bara svedda. Bryts med yxa. Kan inte tillverkas. Räknas inte som Planks i recept.",
+    "category": "blocks"
+  },
+  "charred_slab": {
+    "text": "Halvblock av [[charred_planks]], i de rasade våningsbjälklagen i Ashford. Bryts med yxa.",
+    "category": "blocks"
+  },
+  "sooty_stone": {
+    "text": "Murverk av fältsten som branden har svärtat, Ashfords bottenvåningar. Tre texturer så att en mur inte upprepar sig. Bryts med hacka.",
+    "category": "blocks"
+  },
+  "sooty_stone_slab": {
+    "text": "Halvblock av [[sooty_stone]], på de hackiga murkrönen och i rasmassorna i Ashford. Bryts med hacka.",
+    "category": "blocks"
+  },
+  "sooty_stone_stairs": {
+    "text": "Trappa av [[sooty_stone]]: trappstegen i murkrönen och skorstenens axlar i Ashford. Bryts med hacka.",
+    "category": "blocks"
+  },
+  "mossy_sooty_stone": {
+    "text": "[[sooty_stone]] med mossa, nederst på murarna och på stenarna som rasat ut. Mossan har samma färg hela året (som vanlig Mossy Cobblestone). Bryts med hacka.",
+    "category": "blocks"
+  },
+  "ash_layer": {
+    "text": "Aska i lager (1–8) som snö, i golven i Ashfords nedbrunna hus och drivad mot väggarna. Smälter aldrig. Med spade ger varje lager ett Ash Layer; för hand blir det inget kvar.",
+    "category": "blocks"
+  },
+  "ashford_chest": {
+    "text": "En sotig, järnbeslagen kista i Ashfords ruiner. **Personlig loot:** varje spelare som öppnar den första gången får sitt eget innehåll ur loot-tabellen chests/ashford (Plant Fibre, Twine, Cordage, Flint, Sticks, Charcoal, mat, Copper Coins, ibland en Silver Coin och sällan ett Stone Age-verktyg). Nästa spelare hittar den full, och samma spelare får aldrig en ny dragning. Kan inte brytas i survival, så inget kan dupliceras. **/structure ashford_house [x z]** bygger ett nedbrunnet hus med en kista.",
+    "category": "blocks"
+  },
+  "structure:ashford_house": {
+    "text": "Ett nedbrunnet hus i Ashford, den döda staden i The Warded Wood (prototyp): sotig stenbottenvåning med hackigt krön, förkolnade stolpar och bjälkar från övervåningen, inget tak, en skorsten över en kall härd, aska i golvet, en rasad sidovägg med rasmassor ute, och skogen som tar tillbaka huset (ett ungt träd i rummet, gräs, Fireweed, vines, mossa). Inne står en [[ashford_chest]]. Op-kommandot **/structure ashford_house [x z]** bygger ett hus där.",
+    "icon": "mechanical:charred_beam"
   }
 }

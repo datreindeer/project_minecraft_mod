@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/ashford_chest"
+    },
+    "facing=east": {
+      "model": "mechanical:block/ashford_chest",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/ashford_chest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/ashford_chest",
+      "y": 270
+    }
+  }
+}

@@ -11560,5 +11560,45 @@
   "moonwood_sapling": {
     "text": "Drops from [[moonwood_leaves]]. Planted on dirt it grows into a Moonwood tree. Can go in a Flower Pot.",
     "category": "blocks"
+  },
+  "charred_beam": {
+    "text": "Charred timber from the burnt houses of Ashford (docs/warded-wood-ruins-plan.md §3): the posts and joists left standing when a house burnt. Placed along any axis like a log. Mined with an axe it gives the block itself. Found in the ruins and sometimes in an [[ashford_chest]]; cannot be crafted.",
+    "category": "blocks"
+  },
+  "charred_planks": {
+    "text": "Burnt floorboards from Ashford's houses, most charred through, some only scorched. Mined with an axe. Cannot be crafted. Does not count as Planks in recipes.",
+    "category": "blocks"
+  },
+  "charred_slab": {
+    "text": "A slab of [[charred_planks]], in the fallen upper floors of Ashford. Mined with an axe.",
+    "category": "blocks"
+  },
+  "sooty_stone": {
+    "text": "Fieldstone masonry blackened by the fire: the ground floors of Ashford. Three textures so a wall does not repeat. Mined with a pickaxe.",
+    "category": "blocks"
+  },
+  "sooty_stone_slab": {
+    "text": "A slab of [[sooty_stone]], on the ragged wall heads and in the rubble of Ashford. Mined with a pickaxe.",
+    "category": "blocks"
+  },
+  "sooty_stone_stairs": {
+    "text": "Stairs of [[sooty_stone]]: the steps in the wall heads and the chimney shoulders of Ashford. Mined with a pickaxe.",
+    "category": "blocks"
+  },
+  "mossy_sooty_stone": {
+    "text": "[[sooty_stone]] with moss, low on the walls and on the stones that fell out. The moss keeps its colour all year (like vanilla Mossy Cobblestone). Mined with a pickaxe.",
+    "category": "blocks"
+  },
+  "ash_layer": {
+    "text": "Ash lying in layers (1–8) like snow, in the floors of Ashford's burnt houses and drifted against the walls. It never melts. With a shovel each layer gives an Ash Layer; by hand nothing is left.",
+    "category": "blocks"
+  },
+  "ashford_chest": {
+    "text": "A sooty, iron-bound chest in the ruins of Ashford. **Personal loot:** each player who opens it the first time gets their own contents from the loot table chests/ashford (Plant Fibre, Twine, Cordage, Flint, Sticks, Charcoal, food, Copper Coins, sometimes a Silver Coin and rarely a Stone Age tool). The next player finds it full, and the same player never gets a second roll. It cannot be broken in survival, so nothing can be duplicated. **/structure ashford_house [x z]** builds a burnt house with one chest.",
+    "category": "blocks"
+  },
+  "structure:ashford_house": {
+    "text": "A burnt house of Ashford, the dead city in The Warded Wood (prototype): a sooty stone ground floor with a ragged crown, the charred posts and joists of the upper storey, no roof, a chimney over a cold hearth, ash in the floor, a fallen side wall with its rubble outside, and the wood taking it back (a young tree in the room, grass, Fireweed, vines, moss). An [[ashford_chest]] stands inside. The op command **/structure ashford_house [x z]** builds one there.",
+    "icon": "mechanical:charred_beam"
   }
 }

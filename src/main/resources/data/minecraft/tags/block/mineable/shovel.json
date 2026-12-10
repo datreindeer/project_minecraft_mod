@@ -68,6 +68,7 @@
     "mechanical:arena_sand",
     "mechanical:turf_roof",
     "mechanical:parched_earth",
-    "mechanical:suspicious_coarse_dirt"
+    "mechanical:suspicious_coarse_dirt",
+    "mechanical:ash_layer"
   ]
 }

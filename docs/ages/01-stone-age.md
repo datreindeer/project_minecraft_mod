@@ -4337,3 +4337,35 @@ Texter, recept och loot: `scripts/gen_usable_furniture.py`.
 | Castle Crate | `[Planks][Cordage][Planks]` / `[Planks][ ][Planks]` / `[Planks][Cordage][Planks]` | 1 |
 | Grain Sacks | `[Twine][Cordage][Twine]` / `[Twine][ ][Twine]` / `[Twine][Twine][Twine]` | 1 |
 | Basket of Berries | `[bär][Cordage][bär]` / `[Bark][bär][Bark]` / `[Bark][Bark][Bark]` (bär: valfria som går att torka, `#mechanical:dryable_berries`; Bark: valfri) | 1 |
+
+## Ashford: brandblocken och Ashford Chest (v0.418.0, docs/warded-wood-ruins-plan.md §3)
+
+Första delen av Ashford, den nedbrunna staden i The Warded Wood: blocken, den personliga kistan och ett prototyphus. Själva
+staden genereras inte än. `/structure ashford_house [x z]` (op) bygger ett nedbrunnet hus där man står eller vid x z,
+med storlek och riktning ur positionen. Data och texturer: `scripts/gen_ashford.py`, Java: `worldgen/Ashford.java`,
+`AshfordChest.java`, `AshfordHouse.java`.
+
+| Block | Vad | Bryts med / ger |
+|---|---|---|
+| **Charred Beam** | Förkolnat timmer, läggs åt alla håll som en stock: stolparna och bjälkarna som står kvar | Yxa, blocket självt |
+| **Charred Planks** | Brända golvplankor (inte Planks i recept) | Yxa, blocket självt |
+| **Charred Slab** | Halvblock av Charred Planks | Yxa, 1 (2 om dubbel) |
+| **Sooty Stone** | Sotsvärtat fältstensmurverk, tre texturer | Hacka, blocket självt |
+| **Sooty Stone Slab / Stairs** | Murkrönen och skorstenens axlar | Hacka |
+| **Mossy Sooty Stone** | Med mossa, nederst på murarna (mossan har samma färg året om) | Hacka |
+| **Ash Layer** | Aska i 1–8 lager som snö, smälter aldrig | Spade: 1 per lager; för hand inget |
+| **Ashford Chest** | Personlig lootkista | Kan inte brytas i survival |
+
+Inget av blocken kan tillverkas; de finns bara i ruinerna (Charred Beam ibland i kistan). Sten och aska ändras inte
+med årstiden.
+
+- **Ashford Chest:** varje spelare som öppnar den första gången får sina egna 27 platser, dragna ur
+  `mechanical:chests/ashford`. Nästa spelare hittar den full, och samma spelare får aldrig dra igen (det som tas är
+  borta bara ur den spelarens del). Innehållet sparas per spelare (UUID) i kistan. Kistan kan inte brytas i survival
+  (som en vault), så inget kan dupliceras. Loot: 3–5 dragningar av Plant Fibre, Twine, Cordage, Flint, Sticks, Charcoal,
+  Charred Beam, Jerky, Dried Berries, Hazelnuts, Dried Fish, Bread och Copper Coins, plus en extra dragning: oftast
+  inget, ibland en Silver Coin, sällan en Flint Knife, Flint Axe, Crude Stone Axe eller Flint Spear.
+- **Huset (prototyp):** en bottenvåning av Sooty Stone med hackigt krön, inget tak, förkolnade stolpar och bjälkar kvar
+  från övervåningen, en skorsten över en kall härd (släckt Campfire i aska), aska i golvet och drivad mot väggarna, en
+  rasad sidovägg med sten och lösa stenar utanför, sot ovanför dörr och fönster, och naturen på väg tillbaka: ett ungt
+  träd i rummet, gräs, Fireweed, ormbunkar, vines och mossa. En Ashford Chest står i ett bakre hörn.

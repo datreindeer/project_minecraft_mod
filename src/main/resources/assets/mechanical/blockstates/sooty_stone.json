@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/sooty_stone"
+      },
+      {
+        "model": "mechanical:block/sooty_stone",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/sooty_stone_2"
+      },
+      {
+        "model": "mechanical:block/sooty_stone_2",
+        "y": 180
+      },
+      {
+        "model": "mechanical:block/sooty_stone_3"
+      },
+      {
+        "model": "mechanical:block/sooty_stone_3",
+        "y": 180
+      }
+    ]
+  }
+}

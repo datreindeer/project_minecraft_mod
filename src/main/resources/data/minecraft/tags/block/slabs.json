@@ -164,6 +164,8 @@
     "mechanical:order_dressed_slab",
     "mechanical:order_planks_slab",
     "mechanical:arena_dressed_slab",
-    "mechanical:eastmarket_shingle_slab"
+    "mechanical:eastmarket_shingle_slab",
+    "mechanical:charred_slab",
+    "mechanical:sooty_stone_slab"
   ]
 }

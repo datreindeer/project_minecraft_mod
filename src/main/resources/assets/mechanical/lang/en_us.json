@@ -9562,5 +9562,15 @@
   "block.mechanical.castle_village_candle_stand": "Candle Stand",
   "block.mechanical.castle_village_bedside": "Bedside Stand",
   "block.mechanical.castle_village_firewood": "Stacked Firewood",
-  "block.mechanical.castle_village_dog_basket": "Dog's Basket"
+  "block.mechanical.castle_village_dog_basket": "Dog's Basket",
+  "block.mechanical.charred_beam": "Charred Beam",
+  "block.mechanical.charred_planks": "Charred Planks",
+  "block.mechanical.charred_slab": "Charred Slab",
+  "block.mechanical.sooty_stone": "Sooty Stone",
+  "block.mechanical.sooty_stone_slab": "Sooty Stone Slab",
+  "block.mechanical.sooty_stone_stairs": "Sooty Stone Stairs",
+  "block.mechanical.mossy_sooty_stone": "Mossy Sooty Stone",
+  "block.mechanical.ash_layer": "Ash Layer",
+  "block.mechanical.ashford_chest": "Ashford Chest",
+  "block.mechanical.ashford_chest.desc": "Whatever is left in it is yours alone"
 }

@@ -890,6 +890,10 @@
     "mechanical:arena_curve",
     "mechanical:arena_curve_dressed",
     "mechanical:arena_arch",
-    "mechanical:rusted_lantern"
+    "mechanical:rusted_lantern",
+    "mechanical:sooty_stone",
+    "mechanical:sooty_stone_slab",
+    "mechanical:sooty_stone_stairs",
+    "mechanical:mossy_sooty_stone"
   ]
 }

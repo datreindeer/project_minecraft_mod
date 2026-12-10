@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "mechanical:block/charred_beam"
+    },
+    "axis=z": {
+      "model": "mechanical:block/charred_beam_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "mechanical:block/charred_beam_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}
