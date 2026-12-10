@@ -835,10 +835,10 @@ public final class MapScreen extends Screen {
             swatch = hoverLand.colour();
             note = switch (hoverLand.kind()) {
                 case TRIBE -> hoverLand.loaded() != null && hoverLand.loaded().contains(bx + 0.5, bz + 0.5) ? Component.translatable("gui.mechanical.map.kept") : null;
-                case TRIBE_VILLAGE -> Component.translatable(hoverLand.id().equals("lindholt") ? "gui.mechanical.map.lindholt" : "gui.mechanical.map.tribe_village");
+                case TRIBE_VILLAGE -> Component.translatable("gui.mechanical.map.tribe_village");
                 case TRIBE_CAMP -> Component.translatable("gui.mechanical.map.tribe_camp");
                 case VILLAGE -> Component.translatable("gui.mechanical.map.village");
-                case SPAWN -> Component.translatable("gui.mechanical.map.spawn_ground");
+                case SPAWN -> Component.translatable(hoverLand.id().equals("lindholt") ? "gui.mechanical.map.lindholt" : "gui.mechanical.map.spawn_ground");
             };
         } else what = Component.translatable("gui.mechanical.map.unclaimed");
         int flag = swatch < 0 ? 0 : 9;

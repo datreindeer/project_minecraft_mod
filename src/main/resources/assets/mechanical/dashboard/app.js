@@ -312,6 +312,7 @@ const map = (() => {
   const HALO = "rgba(18, 13, 9, .9)";
   const SPAWN_BLUE = "#9fe8ff"; // the Spawn Spirit's light
   const WARD_VIOLET = "#b48cff"; // Eldrin's ward
+  const LINDEN = "#8db65a"; // Lindholt's land
   const SAND = "#e8dcc0"; // every village in one neutral colour, so villages never read as a tribe
   /** The tribe colour mixed toward white: the kept-loaded heart of a territory, lighter than the land round it. */
   const light = (c, f) => "#" + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - f) + 255 * f).toString(16).padStart(2, "0")).join("");
@@ -552,14 +553,15 @@ const map = (() => {
     ctx.restore();
   }
 
-  /* World Spawn ground and Eldrin's ward: the 3 x 3 chunks round the middle chunk, a light wash with a bright edge just inside. */
+  /* World Spawn ground and Eldrin's ward (the 3 x 3 chunks round the middle chunk) and Lindholt's land (5 x 5 round its fire): a light wash with a bright edge just inside. */
+  const GROUNDS = { world_spawn: [SPAWN_BLUE, 1], eldrin: [WARD_VIOLET, 1], lindholt: [LINDEN, 2] };
   function spawnGround() {
     ctx.save();
     blockSpace();
-    for (const l of (mapData.landmarks || []).filter(m => m.kind === "world_spawn" || m.kind === "eldrin")) {
-      const colour = l.kind === "eldrin" ? WARD_VIOLET : SPAWN_BLUE;
-      const x = ((l.x >> 4) - 1) * 16, z = ((l.z >> 4) - 1) * 16, p = new Path2D();
-      p.rect(x, z, 48, 48);
+    for (const l of (mapData.landmarks || []).filter(m => GROUNDS[m.kind])) {
+      const [colour, r] = GROUNDS[l.kind];
+      const x = ((l.x >> 4) - r) * 16, z = ((l.z >> 4) - r) * 16, p = new Path2D();
+      p.rect(x, z, (2 * r + 1) * 16, (2 * r + 1) * 16);
       ctx.globalAlpha = .22; ctx.fillStyle = colour; ctx.fill(p);
       ctx.globalAlpha = 1; ctx.save(); ctx.clip(p);
       ctx.strokeStyle = HALO; ctx.lineWidth = 8 / s; ctx.stroke(p);
@@ -600,6 +602,13 @@ const map = (() => {
       ["M1.5 -4 L6.5 -13 L11.5 -4 Z", "#8a5fd6"],
       ["M-5.5 12 L-5.5 7.5 C-5.5 5 -1.5 5 -1.5 7.5 L-1.5 12 Z", "#3b2a1c"],
       ["M5.3 -1 L7.7 -1 L7.7 2.5 L5.3 2.5 Z", "#ffd978"]] },
+    lindholt: { name: "Lindholt", plural: "Lindholt", parts: [
+      ["M-10 12 L-10 4 L10 4 L10 12 Z", "#7a5434"],
+      ["M-10 6.5 L10 6.5 L10 7.5 L-10 7.5 Z M-10 9.5 L10 9.5 L10 10.5 L-10 10.5 Z", "#56381f"],
+      ["M-2 12 L-2 6.5 L2 6.5 L2 12 Z", "#c9a676"],
+      ["M-12.5 5 L-6 -3 L6 -3 L12.5 5 Z", "#6f9a3e"],
+      ["M-12.5 5 L-6 -3 L-4.5 -3 L-10.5 5 Z", "#8db65a"],
+      ["M-1 -3 C-2.5 -6 0.5 -7 -0.5 -10 C1.5 -8 1.8 -5.5 1 -3 Z", "#c8c2b8"]] },
     capital_castle: { name: "Royal Castle", plural: "Royal Castle", parts: [
       ["M-11.6 0 C-11.6 -6.41 -6.41 -11.6 0 -11.6 C6.41 -11.6 11.6 -6.41 11.6 0 C11.6 6.41 6.41 11.6 0 11.6 C-6.41 11.6 -11.6 6.41 -11.6 0 Z", "#e8be4a"],
       ["M-9.9 0 C-9.9 -5.47 -5.47 -9.9 0 -9.9 C5.47 -9.9 9.9 -5.47 9.9 0 C9.9 5.47 5.47 9.9 0 9.9 C-5.47 9.9 -9.9 5.47 -9.9 0 Z", "#2e4494"],
