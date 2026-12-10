@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.jspecify.annotations.Nullable;
 
+import com.mechanical.EarthBlocks;
 import com.mechanical.Mechanical;
 import com.mechanical.RockBlock;
 import com.mojang.serialization.MapCodec;
@@ -60,7 +61,8 @@ public final class WardensClearingFeature extends StoneAgeFeature {
     static final ResourceKey<LootTable> DIG = loot("archaeology/wardens_clearing"), POST_DIG = loot("archaeology/wardens_post"),
             BARROW_LOOT = loot("chests/wardens_barrow");
     /** Reaches of the built spots, for the ground pass to leave them be. */
-    static final int CAIRN_R = 3, POST_R = 4, BARROW_RU = 7, BARROW_RV = 7;
+    static final int CAIRN_R = 3, POST_R = 4, BARROW_A = 23, BARROW_B = 16, BARROW_RU = 31, BARROW_RV = 31;
+    static final double BARROW_H = 7;
 
     private static ResourceKey<LootTable> loot(String path) {
         return ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(Mechanical.MODID, path));
@@ -137,7 +139,8 @@ public final class WardensClearingFeature extends StoneAgeFeature {
             }
             for (WardensClearing.Spot s : WardensClearing.cairns(line)) if (mine(s.x(), s.z())) cairn(s);
             for (WardensClearing.Spot s : WardensClearing.posts(line)) if (mine(s.x(), s.z())) post(s);
-            if (barrow != null && mine(barrow.x, barrow.z)) buildBarrow(level, barrow);
+            if (barrow != null && Math.abs(barrow.x - (x0 + 8)) <= BARROW_RU + 8 && Math.abs(barrow.z - (z0 + 8)) <= BARROW_RV + 8)
+                buildBarrow(level, barrow, new BoundingBox(x0, level.getMinY(), z0, x0 + 15, level.getMaxY(), z0 + 15));
         }
 
         /** Bare ground: Parched Earth and coarse dirt in patches, the more and the larger the nearer the wall. */
@@ -379,9 +382,9 @@ public final class WardensClearingFeature extends StoneAgeFeature {
             }
         int lo = java.util.Arrays.stream(h).min().orElse(0), hi = java.util.Arrays.stream(h).max().orElse(0);
         if (hi - lo > 3 || lo <= sea + 1 || net.nearCapital(x, z, 64)) return false;
-        Trails.Cover c = Trails.cover(net, new BoundingBox(x - 12, -64, z - 12, x + 12, 320, z + 12), 2.0);
-        for (int dx = -12; dx <= 12; dx += 2)
-            for (int dz = -12; dz <= 12; dz += 2) if (c.at(x + dx, z + dz)) return false;
+        Trails.Cover c = Trails.cover(net, new BoundingBox(x - BARROW_RU, -64, z - BARROW_RU, x + BARROW_RU, 320, z + BARROW_RU), 2.0);
+        for (int dx = -BARROW_RU; dx <= BARROW_RU; dx += 3)
+            for (int dz = -BARROW_RU; dz <= BARROW_RU; dz += 3) if (c.at(x + dx, z + dz)) return false;
         return true;
     }
 
@@ -407,88 +410,172 @@ public final class WardensClearingFeature extends StoneAgeFeature {
         WardLine line = net == null ? null : WardLine.of(net);
         Barrow b = line == null ? null : barrow(net, line);
         if (b == null) return null;
-        for (int cx = (b.x - 12) >> 4; cx <= (b.x + 12) >> 4; cx++)
-            for (int cz = (b.z - 12) >> 4; cz <= (b.z + 12) >> 4; cz++) level.getChunk(cx, cz);
-        buildBarrow(level, b);
+        for (int cx = (b.x - BARROW_RU) >> 4; cx <= (b.x + BARROW_RU) >> 4; cx++)
+            for (int cz = (b.z - BARROW_RV) >> 4; cz <= (b.z + BARROW_RV) >> 4; cz++) level.getChunk(cx, cz);
+        buildBarrow(level, b, null);
         return new BlockPos(b.x, b.y, b.z);
     }
 
     /**
-     * A low grassy mound (14 by 14, up to 6 high) over a stone chamber (5 deep, 3 wide, 3 high) reached by a short
-     * passage from a stone portal on the side toward the wall. Inside: a stone bier with what is left of a warden, a chest,
-     * an urn, cobwebs, and the inscription on the back wall.
+     * A long barrow: a smooth, rounded tumulus (47 long, 33 wide, 7 high, its foot eased into the ground, half steps in
+     * turf slabs; laid turf, so the clearing's dry grass and heather never seed on it) over a stone gallery: the chamber at the back (bier with what is left of a warden, chest, urn, cobwebs,
+     * the inscription on the back wall) and a passage out to a dolmen portal in the mound's end toward the wall (two dressed
+     * uprights, a lintel, a capping course), reached down a stone-lined cut. A kerb of stones rings the foot, two standing
+     * stones mark the way in, and the old capstone lies fallen beside it. Built column by column: a chunk builds only its
+     * own columns (clip), so every chunk of it reads and writes only itself.
      */
-    static void buildBarrow(WorldGenLevel level, Barrow b) {
-        RandomSource r = RandomSource.create(Trails.mix(b.x * 31L + b.z));
+    static void buildBarrow(WorldGenLevel level, Barrow b, @Nullable BoundingBox clip) {
         Direction f = b.facing, right = f.getClockWise();
-        int g = b.y; // the chamber's floor level (air from g to g+2)
+        int g = b.y; // the gallery's floor level (air from g to g+2)
+        // world position of mound coordinates (u along f, toward the wall; v to the right)
         java.util.function.BiFunction<Integer, Integer, BlockPos> at = (u, v) -> new BlockPos(b.x + f.getStepX() * u + right.getStepX() * v, 0,
                 b.z + f.getStepZ() * u + right.getStepZ() * v);
-        // the mound
-        for (int u = -BARROW_RU; u <= BARROW_RU; u++)
-            for (int v = -BARROW_RV; v <= BARROW_RV; v++) {
-                double e = (u / (BARROW_RU + 0.5)) * (u / (BARROW_RU + 0.5)) + (v / (BARROW_RV + 0.5)) * (v / (BARROW_RV + 0.5));
-                if (e > 1) continue;
+        java.util.function.BiPredicate<Integer, Integer> mineCol = (u, v) -> {
+            BlockPos c = at.apply(u, v);
+            return clip == null || (c.getX() >= clip.minX() && c.getX() <= clip.maxX() && c.getZ() >= clip.minZ() && c.getZ() <= clip.maxZ());
+        };
+        // the mound: an elongated bell, its middle a little behind the chamber; the cut and portal are carved after
+        for (int u = -BARROW_A - 2; u <= BARROW_A + 2; u++)
+            for (int v = -BARROW_B - 2; v <= BARROW_B + 2; v++) {
+                if (!mineCol.test(u, v)) continue;
                 BlockPos c = at.apply(u, v);
-                int top = g - 1 + (int) Math.floor(6.2 * (1 - e) + r.nextDouble() * 0.4);
-                BlockPos s = surface(level, c.getX(), c.getZ());
-                for (int y = Math.min(s.getY(), g - 1); y <= top; y++)
-                    set(level, c.atY(y), (y == top ? r.nextInt(8) == 0 ? Blocks.COARSE_DIRT : Blocks.GRASS_BLOCK : Blocks.DIRT).defaultBlockState());
-                for (int y = top + 1; y <= top + 3; y++) if (!level.getBlockState(c.atY(y)).isAir() && level.getBlockState(c.atY(y)).canBeReplaced())
-                    set(level, c.atY(y), AIR);
-                if (top >= g && r.nextInt(5) == 0) set(level, c.atY(top + 1), (r.nextInt(3) == 0 ? Blocks.SHORT_DRY_GRASS : Blocks.SHORT_GRASS).defaultBlockState());
-            }
-        // chamber walls, floor and roof (u -4..2, v -2..2), then the air inside
-        for (int u = -4; u <= 2; u++)
-            for (int v = -2; v <= 2; v++) {
-                BlockPos c = at.apply(u, v);
-                set(level, c.atY(g - 1), stone(r, true));
-                set(level, c.atY(g + 3), stone(r, false));
-                for (int y = g; y <= g + 2; y++)
-                    set(level, c.atY(y), u == -4 || u == 2 || Math.abs(v) == 2 ? stone(r, false) : AIR);
-            }
-        // the passage (u 2..7, one wide, two high, stone sides and roof) out to the portal at u 6
-        for (int u = 2; u <= 8; u++) {
-            for (int v = -1; v <= 1; v++) {
-                BlockPos c = at.apply(u, v);
-                if (v == 0) {
-                    set(level, c.atY(g), AIR);
-                    set(level, c.atY(g + 1), AIR);
-                    if (u <= 6) set(level, c.atY(g - 1), stone(r, true));
-                    else if (u == 7) set(level, c.atY(g - 1), Blocks.COARSE_DIRT.defaultBlockState());
-                } else if (u <= 6) {
-                    set(level, c.atY(g), stone(r, false));
-                    set(level, c.atY(g + 1), stone(r, false));
+                int ground = surface(level, c.getX(), c.getZ()).getY() - 1;
+                double top = moundTop(c, u, v, g, ground);
+                if (Double.isNaN(top)) continue;
+                int full = (int) Math.floor(top);
+                boolean half = top - full >= 0.5;
+                if (full <= ground && !(half && full == ground)) continue;
+                for (int y = Math.min(ground, g - 1) + 1; y <= full; y++)
+                    set(level, c.atY(y), y == full && !half ? EarthBlocks.TURF.get().defaultBlockState() : Blocks.DIRT.defaultBlockState());
+                if (half) set(level, c.atY(full + 1), EarthBlocks.TURF_SLAB.get().defaultBlockState());
+                int over = full + (half ? 2 : 1);
+                for (int y = over; y <= over + 3; y++) {
+                    BlockState o = level.getBlockState(c.atY(y));
+                    if (!o.isAir() && o.canBeReplaced()) set(level, c.atY(y), AIR);
                 }
-                if (u <= 6) set(level, c.atY(g + 2), u == 6 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : stone(r, false));
             }
-            if (u == 8) {
-                BlockPos c = at.apply(u, 0);
-                for (int y = g; y <= g + 3; y++) if (!level.getBlockState(c.atY(y)).isAir()) set(level, c.atY(y), AIR);
+        // the gallery: back wall at u -4, chamber u -3..1, passage on to the portal at u 8; three wide, three high
+        for (int u = -4; u <= 8; u++)
+            for (int v = -2; v <= 2; v++) {
+                if (!mineCol.test(u, v)) continue;
+                BlockPos c = at.apply(u, v);
+                RandomSource r = colRandom(c, 2);
+                set(level, c.atY(g - 1), stone(r, true));
+                set(level, c.atY(g + 3), u >= 6 && Math.abs(v) <= 1 ? Blocks.SMOOTH_STONE.defaultBlockState() : stone(r, false));
+                for (int y = g; y <= g + 2; y++)
+                    set(level, c.atY(y), u == -4 || Math.abs(v) == 2 ? stone(r, false) : AIR);
+            }
+        // the cut: a stone-lined way down into the mound's end, two wide at the portal, opening out to six at the foot
+        for (int u = 9; u <= BARROW_A + 2; u++) {
+            int w = 1 + (u - 9) / 3; // half width of the open floor
+            for (int v = -w - 1; v <= w + 1; v++) {
+                if (!mineCol.test(u, v)) continue;
+                BlockPos c = at.apply(u, v);
+                RandomSource r = colRandom(c, 3);
+                int ground = surface(level, c.getX(), c.getZ()).getY() - 1;
+                double mt = moundTop(c, u, v, g, ground);
+                // the mound's top here (worldgen heightmaps still show the ground under it), whole blocks
+                int top = Double.isNaN(mt) ? ground : Math.max(ground, (int) Math.floor(mt + 0.5));
+                if (Math.abs(v) <= w) {
+                    set(level, c.atY(g - 1), r.nextInt(4) == 0 ? Blocks.GRAVEL.defaultBlockState() : r.nextInt(3) == 0
+                            ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.PACKED_MUD.defaultBlockState());
+                    for (int y = g; y <= Math.max(top, g) + 2; y++) if (!level.getBlockState(c.atY(y)).isAir()) set(level, c.atY(y), AIR);
+                    if (r.nextInt(5) == 0) set(level, c.atY(g), Blocks.SHORT_DRY_GRASS.defaultBlockState());
+                } else // the lining: dry stone up to the mound's face, its top course grassed over
+                    for (int y = g; y < top; y++) set(level, c.atY(y), dryStone(r));
             }
         }
-        // the portal: two standing stones and a lintel stone on them, a little proud of the mound
-        for (int v : new int[] {-1, 1}) {
-            BlockPos c = at.apply(6, v);
-            set(level, c.atY(g), Blocks.STONE_BRICKS.defaultBlockState());
-            set(level, c.atY(g + 1), Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
-            BlockPos o = at.apply(7, v * 2);
-            if (level.getBlockState(o.atY(g)).canBeReplaced()) set(level, o.atY(g), Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+        // the portal: dressed uprights, a lintel with stepped ends, a capping course, and the mound's face of laid stone
+        for (int v = -4; v <= 4; v++) {
+            if (!mineCol.test(8, v)) continue;
+            BlockPos c = at.apply(8, v);
+            RandomSource r = colRandom(c, 4);
+            int av = Math.abs(v);
+            for (int y = g; y <= g + 2; y++) {
+                if (av == 2) set(level, c.atY(y), (y == g + 2 ? Blocks.CHISELED_STONE_BRICKS : Blocks.POLISHED_ANDESITE).defaultBlockState());
+                else if (av >= 3) set(level, c.atY(y), dryStone(r));
+            }
+            if (av <= 3) set(level, c.atY(g + 3), av == 3 ? Blocks.STONE_BRICK_STAIRS.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.StairBlock.FACING, v < 0 ? right : right.getOpposite())
+                    .setValue(net.minecraft.world.level.block.StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP)
+                    : Blocks.SMOOTH_STONE.defaultBlockState());
+            else set(level, c.atY(g + 3), dryStone(r));
+            if (av <= 2) set(level, c.atY(g + 4), (av == 2 ? Blocks.STONE_BRICK_SLAB : Blocks.SMOOTH_STONE_SLAB).defaultBlockState());
         }
-        for (int v = -2; v <= 2; v++) set(level, at.apply(6, v).atY(g + 2), Math.abs(v) == 2 ? Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState()
-                : Blocks.MOSSY_STONE_BRICKS.defaultBlockState());
-        set(level, at.apply(6, 0).atY(g + 3), Blocks.STONE_BRICK_SLAB.defaultBlockState());
+        // the kerb: a ring of set stones round the foot, a few gone or tipped over, open where the cut comes out
+        for (int i = 0; i < 64; i++) {
+            double a = i * Math.PI * 2 / 64;
+            int u = (int) Math.round(Math.cos(a) * (BARROW_A + 1.6)), v = (int) Math.round(Math.sin(a) * (BARROW_B + 1.6));
+            if (u > BARROW_A - 4 && Math.abs(v) <= 7 || i % 2 == 1 || !mineCol.test(u, v)) continue;
+            BlockPos c = at.apply(u, v);
+            RandomSource r = colRandom(c, 5);
+            if (r.nextInt(7) == 0) continue;
+            BlockPos top = surface(level, c.getX(), c.getZ());
+            if (!level.getFluidState(top).isEmpty()) continue;
+            set(level, top.below(), dryStone(r));
+            set(level, top, r.nextInt(6) == 0 ? Blocks.COBBLESTONE_SLAB.defaultBlockState() : dryStone(r));
+        }
+        // two standing stones either side of the way in, one leaning, and the fallen capstone beside the cut
+        for (int side : new int[] {-1, 1}) {
+            int u = BARROW_A + 4, v = side * 7;
+            if (!mineCol.test(u, v)) continue;
+            BlockPos c = at.apply(u, v);
+            RandomSource r = colRandom(c, 6);
+            BlockPos top = surface(level, c.getX(), c.getZ());
+            int tall = side < 0 ? 4 : 3;
+            set(level, top.below(), Blocks.ANDESITE.defaultBlockState());
+            for (int y = 0; y < tall; y++) set(level, top.above(y), (y == tall - 1 && r.nextBoolean() ? Blocks.MOSSY_COBBLESTONE : Blocks.ANDESITE).defaultBlockState());
+            set(level, top.above(tall), Blocks.ANDESITE_SLAB.defaultBlockState());
+        }
+        for (int du = 0; du < 3; du++)
+            for (int dv = 0; dv < 2; dv++) {
+                int u = BARROW_A + 2 + du, v = -9 - dv;
+                if (!mineCol.test(u, v)) continue;
+                BlockPos c = at.apply(u, v);
+                BlockPos top = surface(level, c.getX(), c.getZ());
+                // tilted: its far end resting on the ground, its near end half sunk
+                set(level, top.below(), Blocks.SMOOTH_STONE.defaultBlockState());
+                if (du == 2) set(level, top, Blocks.SMOOTH_STONE_SLAB.defaultBlockState());
+            }
         // the bier along the right wall with a warden's bones on it, a chest and an urn on the left, cobwebs in the corners
-        for (int u = -3; u <= 0; u++) set(level, at.apply(u, 1).atY(g), Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
-        set(level, at.apply(-2, 1).atY(g + 1), Structures.RIB_CAGE.get().defaultBlockState()
+        RandomSource r = RandomSource.create(Trails.mix(b.x * 31L + b.z));
+        if (mineCol.test(-3, 1)) {
+            for (int u = -3; u <= 0; u++) if (mineCol.test(u, 1)) set(level, at.apply(u, 1).atY(g), Blocks.STONE_BRICK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+        }
+        if (mineCol.test(-2, 1)) set(level, at.apply(-2, 1).atY(g + 1), Structures.RIB_CAGE.get().defaultBlockState()
                 .setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, f).setValue(OldBonesBlock.LOW, true));
-        set(level, at.apply(-3, -1).atY(g), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, right));
-        net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, r, at.apply(-3, -1).atY(g), BARROW_LOOT);
-        set(level, at.apply(0, -1).atY(g), Blocks.DECORATED_POT.defaultBlockState());
-        for (int[] w : new int[][] {{-3, -1}, {1, 1}, {1, -1}}) if (r.nextBoolean()) set(level, at.apply(w[0], w[1]).atY(g + 2), Blocks.COBWEB.defaultBlockState());
+        if (mineCol.test(-3, -1)) {
+            set(level, at.apply(-3, -1).atY(g), Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, right));
+            net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, r, at.apply(-3, -1).atY(g), BARROW_LOOT);
+        }
+        if (mineCol.test(0, -1)) set(level, at.apply(0, -1).atY(g), Blocks.DECORATED_POT.defaultBlockState());
+        for (int[] w : new int[][] {{-3, -1}, {1, 1}, {1, -1}, {5, 1}}) if (mineCol.test(w[0], w[1]) && colRandom(at.apply(w[0], w[1]), 7).nextBoolean())
+            set(level, at.apply(w[0], w[1]).atY(g + 2), Blocks.COBWEB.defaultBlockState());
         // the inscription: three signs on the back wall
-        for (int v = -1; v <= 1; v++) sign(level, at.apply(-3, v).atY(g + 1), f, "sign.mechanical.wardens_barrow." + (v + 1));
-        Decor.logPlaced("wardens_barrow", new BlockPos(b.x, g, b.z));
+        for (int v = -1; v <= 1; v++) if (mineCol.test(-3, v)) sign(level, at.apply(-3, v).atY(g + 1), f, "sign.mechanical.wardens_barrow." + (v + 1));
+        if (mineCol.test(0, 0)) Decor.logPlaced("wardens_barrow", new BlockPos(b.x, g, b.z));
+    }
+
+    /** The mound's top over column (u, v) as a height (x.5 = a slab on x), eased into the ground at its foot; NaN off it. */
+    private static double moundTop(BlockPos c, int u, int v, int g, int ground) {
+        double s = Math.hypot((u + 0.5 * Math.signum(u)) / (BARROW_A + 0.5), v / (BARROW_B + 0.5));
+        if (s >= 1.06) return Double.NaN;
+        double top = g - 1 + (s >= 1 ? 0 : BARROW_H * (1 + Math.cos(Math.PI * s)) / 2);
+        if (s > 0.82) top = ground + (top - ground) * Math.clamp((1.06 - s) / 0.24, 0, 1);
+        // over the gallery at least a half step of turf above its roof (g+3)
+        return u >= -4 && u <= 7 && Math.abs(v) <= 2 ? Math.max(top, g + 3.5) : top;
+    }
+
+    /** A column's own random (the same whichever chunk asks). */
+    private static RandomSource colRandom(BlockPos c, int salt) {
+        return RandomSource.create(Trails.mix(c.getX() * 341873128712L + c.getZ() * 132897987541L + salt));
+    }
+
+    /** Laid dry stone: the kerb, the cut's lining and the portal's face. */
+    private static BlockState dryStone(RandomSource r) {
+        int roll = r.nextInt(100);
+        return (roll < 35 ? Blocks.MOSSY_COBBLESTONE : roll < 60 ? Blocks.COBBLESTONE : roll < 80 ? Blocks.STONE : roll < 92 ? Blocks.ANDESITE
+                : Blocks.MOSSY_STONE_BRICKS).defaultBlockState();
     }
 
     private static BlockState stone(RandomSource r, boolean floor) {

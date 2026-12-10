@@ -4188,7 +4188,8 @@ förut, bara biomen ändras. Bara i nya chunkar.
 
 - **Ytan:** torrt olivgult gräs, fläckar av Coarse Dirt och **Parched Earth** (sprucken, solbränd jord), mest nära muren
   där väktarna gick. Glest med Short/Tall Dry Grass, Heather, Dead Bush och lite Short Grass. Inga träd. Gräsets färg
-  följer årstiderna som all annan grass. Små stenblock av den lokala stenen med **Lichen** på.
+  följer årstiderna som all annan grass. Små stenblock av den lokala stenen med **Lichen** på (platta skorprosetter i grågrönt, salviagrönt och ockra; bara på sten,
+  aldrig på bar mark).
 - **Djur och monster:** kaniner och kråkor, vanliga ytmonster (ringen räknas som utanför muren, inget lugn där).
   Ljud: vind i torrt gräs, inga fåglar som sjunger.
 - **Hewn Stumps:** stubbar från den sista avverkningen (oak, beech, ash, linden) med gråvittrad, yxhuggen snittyta och
@@ -4203,8 +4204,11 @@ förut, bara biomen ändras. Bara i nya chunkar.
 - **Plantor växer inte:** en sapling (vanilla `#minecraft:saplings` och modens) i The Wardens' Clearing växer aldrig, varken
   av random ticks eller av Bone Meal. Bone meal förbrukas inte; det ger en grå askpuff och ett torrt ljud. Grödor och gräs
   påverkas inte.
-- **The Last Wardens' Barrow:** en enda gravkulle i varje värld, någonstans i ringen (räknad ur seeden), en låg gräskulle
-  med stenportal mot muren, en kort gång och en gravkammare: en stenbår med en väktares ben, en kista
+- **The Last Wardens' Barrow:** en enda gravkulle i varje värld, någonstans i ringen (räknad ur seeden): en lång, mjukt
+  rundad hög av lagd torv (47 × 33 block, 7 hög, halvsteg i Turf Slab, foten utjämnad mot marken; inget torrgräs eller
+  ljung växer på den), en kantkrets av satta stenar runt foten, två resta stenar vid ingången och den fallna täckstenen
+  bredvid. I änden mot muren går en stenkantad skärning ner till en dösliknande portal (två huggna stenstolpar, en
+  överliggare, ett täckskift), och därinnanför en gång till gravkammaren: en stenbår med en väktares ben, en kista
   (`chests/wardens_barrow`: 1–3 Warden's Badge, rostiga pilspetsar, spjutspetsar, spännen, mynt, Iron Nugget, ljus, ben),
   en urna och inskriptionen på bakväggen. För gamla världar: `/structure wardens_barrow` (op).
 - **Platsnamn och karta:** går man ut genom en port visas först "leaving The Warded Wood" och sedan "entering The
