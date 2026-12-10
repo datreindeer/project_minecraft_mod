@@ -1971,7 +1971,6 @@
   "gui.mechanical.official.weather.rain": "Rain or snow",
   "gui.mechanical.official.weather.thunder": "Thunderstorm",
   "gui.mechanical.official.blood_moon": "A blood moon is up!",
-  "gui.mechanical.official.news": "New in v%s",
   "gui.mechanical.servers.tribe": "1 tribe",
   "gui.mechanical.servers.tribes": "%s tribes",
   "gui.mechanical.servers.no_tribes": "No tribes yet",

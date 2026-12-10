@@ -1,3 +1,4 @@
+The Jackt server page in Multiplayer no longer lists the news; the world and the people online get the whole card
 Lindholt's land is marked on the map like Eldrin's ward: a linden-green wash over the 5 x 5 chunks round its fire, in game and on the web map
 Waystones in The Warded Wood only lead to other stones inside the Old Ward, never past the wall; operators fix older worlds with /regen ward_waystones
 No planks needed early: a Crafting Table is 3 Rough Logs and a Twine, and the Tool Station is 2 Flint, a Twine, 2 Rough Logs and a Crafting Table (no more Flint Axe and Flint Pickaxe used up)

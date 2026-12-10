@@ -2,7 +2,6 @@ package com.mechanical.client.clan;
 
 import java.io.IOException;
 import java.net.UnknownHostException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -27,7 +26,6 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.network.EventLoopGroupHolder;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -54,7 +52,6 @@ public final class OfficialServerScreen extends Screen {
     private FaviconTexture icon;
     private byte[] iconBytes;
     private Button join;
-    private List<String> news = List.of();
     private int ticks;
 
     public OfficialServerScreen(Screen lastScreen, String address) {
@@ -76,7 +73,6 @@ public final class OfficialServerScreen extends Screen {
         privateMode = false;
         if (data == null) {
             data = new ServerData(title.getString(), address, ServerData.Type.OTHER);
-            news = readNews();
             ping();
         }
         if (icon == null) {
@@ -153,17 +149,6 @@ public final class OfficialServerScreen extends Screen {
         minecraft.gui.setScreen(lastScreen);
     }
 
-    private List<String> readNews() {
-        var resource = minecraft.getResourceManager().getResource(Identifier.fromNamespaceAndPath(Mechanical.MODID, "news.txt"));
-        if (resource.isEmpty()) return List.of();
-        try (var in = resource.get().open()) {
-            return Arrays.stream(new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R")).filter(l -> !l.isBlank()).toList();
-        } catch (IOException e) {
-            Mechanical.LOGGER.warn("Could not read news.txt", e);
-            return List.of();
-        }
-    }
-
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         super.extractRenderState(g, mouseX, mouseY, a);
@@ -199,20 +184,11 @@ public final class OfficialServerScreen extends Screen {
             return;
         }
 
-        // the news keeps the bottom of the card; a low window drops lines of it first
-        int newsLines = Math.clamp((y1 - y - 80) / LINE - 1, 0, news.size());
-        int bottom = newsLines == 0 ? y1 - 4 : y1 - 4 - (newsLines + 1) * LINE - 5;
+        int bottom = y1 - 4;
         int colW = (w - 3 * PAD) / 2, x2 = x + colW + PAD;
         world(g, info, x, y, colW);
         g.fill(x2 - PAD / 2 - 1, y, x2 - PAD / 2, bottom, TribeTabList.BORDER);
         people(g, info, x2, y, colW, bottom);
-        if (newsLines > 0) {
-            int ny = bottom + 3;
-            g.fill(x, ny, right, ny + 1, TribeTabList.BORDER);
-            ny += 5;
-            heading(g, Component.translatable("gui.mechanical.official.news", ServerListInfo.modVersion()), x, ny);
-            for (int i = 0; i < newsLines; i++) line(g, "- " + news.get(i), x, ny += LINE, right - x, TEXT);
-        }
     }
 
     /** Icon, the server's name, players and ping, and whether its version matches ours. */
