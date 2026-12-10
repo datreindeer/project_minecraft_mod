@@ -28,8 +28,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class WardTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm", "wizard_ward"};
-    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm", "ward_home"};
+    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm", "wizard_ward", "ward_home"};
 
     static {
         TEST_FUNCTIONS.register("ward_line", () -> WardTest::line);
@@ -128,6 +127,9 @@ public final class WardTest {
         var pending = new java.util.concurrent.CompletableFuture<WardLine.Optional>();
         h.assertTrue(WardLine.mayBeInside(pending, r + 20, 0) && !WardLine.mayBeInside(pending, WardLine.MAX + 100, 0), "pending: refused within MAX only");
         h.assertTrue(!WardLine.mayBeInside(java.util.concurrent.CompletableFuture.completedFuture(new WardLine.Optional(null)), 0, 0), "no wall: allowed");
+        h.succeed();
+    }
+
     /** Where the Ward's Curse wakes a player: inside the wall, near where they were taken, facing in (people.WardCurse). */
     private static void home(GameTestHelper h) {
         RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), 12345);
