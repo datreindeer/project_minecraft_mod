@@ -365,8 +365,35 @@ final class RoadMap {
                 net.hub(i, j).ifPresent(p -> g.drawOval((p.x() - min) / PX - 7, (p.z() - min) / PX - 7, 15, 15));
         g.dispose();
         ImageIO.write(img, "png", new File(out, prefix + "_seed" + seed + "_roads.png"));
+        if (inner != null) ImageIO.write(spawn(inner, all), "png", new File(out, prefix + "_seed" + seed + "_spawn.png"));
         Files.write(new File(out, prefix + "_seed" + seed + "_roads.txt").toPath(), lines);
         for (String l : lines) Mechanical.LOGGER.info("roadmap: {}", l);
+    }
+
+    /** 200 x 200 blocks round the spawn at 4 px a block: Highwatch's ring, its arch, its rubble tongue, and the roads leaving it. */
+    private static BufferedImage spawn(RoadNetwork.Inner inner, List<RoadNetwork.Road> roads) {
+        int px = 4, half = 100, sx = inner.anchors().spawn().getX(), sz = inner.anchors().spawn().getZ();
+        BufferedImage img = new BufferedImage(2 * half * px, 2 * half * px, BufferedImage.TYPE_INT_RGB);
+        for (int dx = -half; dx < half; dx++)
+            for (int dz = -half; dz < half; dz++) {
+                double d = Math.hypot(dx, dz);
+                int rgb = d > Highwatch.RI && d <= Highwatch.RO ? 0xb8b0a0 : d <= Highwatch.PLINTH ? 0x8c8576
+                        : Highwatch.onRubble(inner.tower()[0], (int) inner.tower()[2], dx, dz) ? 0x6e6a5c : 0x2f4f2a;
+                for (int i = 0; i < px; i++) for (int j = 0; j < px; j++) img.setRGB((dx + half) * px + i, (dz + half) * px + j, rgb);
+            }
+        Graphics2D g = img.createGraphics();
+        g.setColor(new Color(0xe0c080));
+        for (var r : roads)
+            for (int k = 0; k < r.size(); k++) {
+                double x = r.x()[k] - sx, z = r.z()[k] - sz;
+                if (Math.abs(x) < half && Math.abs(z) < half) g.fillRect((int) ((x + half) * px) - 4, (int) ((z + half) * px) - 4, 9, 9);
+            }
+        var e = inner.entrance();
+        g.setColor(Color.CYAN);
+        g.fillOval((int) ((e.getStepX() * Highwatch.RO + half) * px) - 8, (int) ((e.getStepZ() * Highwatch.RO + half) * px) - 8, 17, 17);
+        g.drawString("arch " + e.getName() + ", tongue yaw " + (int) inner.tower()[0] + ", breach yaw " + (int) inner.tower()[1] + ", tongue " + (int) inner.tower()[2], 8, 16);
+        g.dispose();
+        return img;
     }
 
     /**

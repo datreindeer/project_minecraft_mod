@@ -211,17 +211,18 @@ public final class SignpostTest {
         h.assertTrue(found != null && Math.max(Math.abs(found.getX() - column.getX()), Math.abs(found.getZ() - column.getZ())) > Waystones.PLATFORM,
                 "a waystone has its post just outside the steps: " + found);
 
-        // the spawn monument on its own flat ground, the post beside the south stairs and clear of the 5 x 5 landing
+        // the spawn monument (Highwatch, its arch south, a short tongue north-west to stay in the area) on its own flat
+        // ground, the post beside the arch, outside the tower and clear of the 5 x 5 landing
         for (int x = -12; x <= 28; x++) for (int z = -12; z <= 28; z++) {
             h.setBlock(x, 0, z, Blocks.STONE);
             h.setBlock(x, 1, z, Blocks.GRASS_BLOCK);
         }
         BlockPos spawnColumn = h.absolutePos(new BlockPos(8, 2, 8));
-        BlockPos c = SpawnMonument.build(level, spawnColumn.getX(), spawnColumn.getZ());
+        BlockPos c = SpawnMonument.build(level, spawnColumn.getX(), spawnColumn.getZ(), Direction.SOUTH, new double[] {135, 280, 18}, java.util.Set.of());
         BlockPos spawnPost = postNear(level, c, 12);
         h.assertTrue(spawnPost != null, "the spawn monument has a post");
-        h.assertTrue(spawnPost.getZ() > c.getZ() + SpawnMonument.SPAWN_RADIUS && Math.abs(spawnPost.getX() - c.getX()) > SpawnMonument.SPAWN_RADIUS,
-                "on the south side, outside the landing: " + spawnPost.subtract(c));
+        h.assertTrue(spawnPost.getZ() > c.getZ() + SpawnMonument.SPAWN_RADIUS && Math.abs(spawnPost.getX() - c.getX()) > SpawnMonument.SPAWN_RADIUS
+                && Math.hypot(spawnPost.getX() - c.getX(), spawnPost.getZ() - c.getZ()) > Highwatch.PLINTH, "beside the arch, outside the tower: " + spawnPost.subtract(c));
 
         // the three structures, far from every other test
         String[] why = {""};

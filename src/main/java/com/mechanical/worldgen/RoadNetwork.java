@@ -652,11 +652,14 @@ final class RoadNetwork {
     static final int INNER_SPUR = 1200;
     /** A fixed road goes out through its gate to a point this far outside the wall, then on to the nearest main road outside. */
     static final int GATE_OUT = 48;
-    /** The spawn's ways in are its stairs, this far from its middle; roads keep out of the square this far round it. */
-    static final int SPAWN_PORT = 9, SPAWN_BOX = 12;
+    /** The spawn's way in is Highwatch's arch, its road starting this far from the middle; roads keep out of the square this far round it. */
+    static final int SPAWN_PORT = 14, SPAWN_BOX = 12;
 
-    /** The anchors, the places they make for the roads (the spawn's among them), and the fixed roads. */
-    record Inner(WardAnchors.Anchors anchors, List<Place> sites, List<Road> roads) {}
+    /**
+     * The anchors, the places they make for the roads (the spawn's among them), the fixed roads, and Highwatch as they
+     * were planned round it: the way its arch faces and its layout (Highwatch.layout: tongue yaw, breach yaw, tongue length).
+     */
+    record Inner(WardAnchors.Anchors anchors, List<Place> sites, List<Road> roads, Direction entrance, double[] tower) {}
 
     /** The Old Ward's line of this world (waits for it the first time), or null where there is no wall. */
     WardLine ward() {
@@ -695,8 +698,8 @@ final class RoadNetwork {
     }
 
     /**
-     * Road 1 spawn - Eldrin's house - a gate, road 2 spawn - Lindholt - a gate, road 3 spawn - Ashford - a gate: each leaves the
-     * spawn by its own stair, reaches its anchor at its door side, goes out through a gate of its own (towards where the
+     * Road 1 spawn - Eldrin's house - a gate, road 2 spawn - Lindholt - a gate, road 3 spawn - Ashford - a gate: all three
+     * leave Highwatch by its one arch (it faces the first, Eldrin's) and fan out round the tower, off its rubble; each reaches its anchor at its door side, goes out through a gate of its own (towards where the
      * anchor lies from the wall's middle) and on outside to the nearest main road. Depends on anchors, edges, places only.
      */
     private Optional<Inner> planInner() {
@@ -731,18 +734,40 @@ final class RoadNetwork {
                 new int[] {sx - SPAWN_BOX, sz - SPAWN_BOX, sx + SPAWN_BOX, sz + SPAWN_BOX}, 0, null);
         List<Place> sites = new ArrayList<>(targets);
         sites.add(spawn);
-        List<Road> roads = new ArrayList<>();
-        List<Direction> stairs = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+        List<Road> roads = new ArrayList<>(), fromTower = new ArrayList<>();
+        // the arch faces the first road's way; the tower toppled away from the arch and the ways to all three
+        Direction d = targets.isEmpty() ? Direction.SOUTH : Highwatch.nearest(targets.getFirst().x - sx, targets.getFirst().z - sz);
+        double[] ways = targets.stream().mapToDouble(t -> Highwatch.yawOf(t.x - sx, t.z - sz)).toArray();
+        double[] tower = Highwatch.layout(sx, sz, d, ways, Double.NaN);
+        LongPredicate rubble = c -> Highwatch.onRubble(tower[0], (int) tower[2], (int) (c >> 32) * RoadPlanner.STEP - sx, (int) c * RoadPlanner.STEP - sz);
+        int ax = sx + d.getStepX() * SPAWN_PORT, az = sz + d.getStepZ() * SPAWN_PORT;
         List<double[]> gates = new ArrayList<>();
         for (int k = 0; k < targets.size(); k++) {
             Place t = targets.get(k);
             long id = Trails.mix(seed * 31 + 310 + k * 4L);
-            double a = Math.atan2(t.z - sz, t.x - sx);
-            Direction d = stairs.stream().min(Comparator.comparingDouble(s -> WardAnchors.apart(a, Math.atan2(s.getStepZ(), s.getStepX())))).orElseThrow();
-            stairs.remove(d);
-            Port from = port(sx + d.getStepX() * SPAWN_PORT, sz + d.getStepZ() * SPAWN_PORT, d.getStepX(), d.getStepZ());
-            Link in = connect(spawn, from, t, t.portFor(sx, sz), List.of(), id, keepIn(line), sites);
+            // out of the arch and off the way it must go: of the eight ways not back into the tower, the nearest its target's
+            // that does not set it on the rubble (a road for the far side bends round the tower, not back on itself)
+            double ta = Math.atan2(t.z - sz, t.x - sx);
+            int[] best = {d.getStepX(), d.getStepZ()};
+            double bestApart = Double.MAX_VALUE;
+            for (int ox = -1; ox <= 1; ox++)
+                for (int oz = -1; oz <= 1; oz++) {
+                    if (ox == 0 && oz == 0 || ox * d.getStepX() + oz * d.getStepZ() < 0) continue;
+                    double len = Math.hypot(ox, oz);
+                    boolean onRubble = false;
+                    for (int by = 4; by <= APPROACH && !onRubble; by += 4)
+                        onRubble = Highwatch.onRubble(tower[0], (int) tower[2], ax - sx + ox * by / len, az - sz + oz * by / len);
+                    double apart = WardAnchors.apart(ta, Math.atan2(oz, ox));
+                    if (!onRubble && apart < bestApart) {
+                        bestApart = apart;
+                        best = new int[] {ox, oz};
+                    }
+                }
+            Port from = port(ax, az, best[0], best[1]);
+            // the later roads take the first ones' line out of the arch where it suits them
+            Link in = connect(spawn, from, t, t.portFor(sx, sz), List.copyOf(fromTower), id, keepIn(line).or(rubble), sites);
             roads.addAll(in.roads);
+            fromTower.addAll(in.roads);
             int[] g = gate(line, t, gates);
             if (g == null) continue;
             Place gp = new Place(Trails.mix(id + 1), "ward_gate", Kind.CROSSING, g[0], g[1], List.of(port(g[0], g[1], 0, 0)), null, 0, null);
@@ -755,7 +780,7 @@ final class RoadNetwork {
             Road beyond = beyond(gp, line, Trails.mix(id + 3));
             if (beyond != null) roads.add(beyond);
         }
-        return Optional.of(new Inner(an, List.copyOf(sites), List.copyOf(roads)));
+        return Optional.of(new Inner(an, List.copyOf(sites), List.copyOf(roads), d, tower));
     }
 
     /**

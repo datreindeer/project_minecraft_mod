@@ -156,7 +156,8 @@ public final class WardTest {
 
     /**
      * The fixed roads inside the wall (docs/warded-wood-ruins-plan.md §2): from the spawn to Eldrin, Lindholt and Ashford, out
-     * through three gates far apart, and no hub or hub road inside the wall.
+     * through three gates far apart, and no hub or hub road inside the wall. At the spawn all three set out from Highwatch's
+     * arch and keep off the tower and its rubble.
      */
     private static void roads(GameTestHelper h) {
         RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), 12345);
@@ -170,19 +171,21 @@ public final class WardTest {
                 "Ashford 600-1000 from spawn, inside the wall: " + a);
         for (net.minecraft.core.BlockPos o : new net.minecraft.core.BlockPos[] {an.eldrin(), an.lindholt()})
             h.assertTrue(o.distSqr(a) >= WardAnchors.ASHFORD_APART * WardAnchors.ASHFORD_APART, "Ashford 300 from " + o);
-        double[] ways = new double[3];
-        int k = 0;
+        var arch = in.entrance();
+        double px = s.getX() + arch.getStepX() * RoadNetwork.SPAWN_PORT, pz = s.getZ() + arch.getStepZ() * RoadNetwork.SPAWN_PORT;
         for (net.minecraft.core.BlockPos t : new net.minecraft.core.BlockPos[] {an.eldrin(), an.lindholt(), an.ashford()}) {
             var road = in.roads().stream().filter(r -> Math.hypot(r.x()[0] - s.getX(), r.z()[0] - s.getZ()) < 16
                     && Math.hypot(r.x()[r.size() - 1] - t.getX(), r.z()[r.size() - 1] - t.getZ()) < 60).findFirst();
             h.assertTrue(road.isPresent(), "a road from the spawn reaches " + t);
             var r = road.get();
             h.assertTrue(r.main(), "a main road to " + t);
-            ways[k++] = Math.atan2(r.z()[40] - s.getZ(), r.x()[40] - s.getX()); // its way out of the spawn
+            h.assertTrue(Math.hypot(r.x()[0] - px, r.z()[0] - pz) < 3, "the road to " + t + " sets out from the arch (" + arch + "): " + r.x()[0] + "," + r.z()[0]);
+            for (int j = 0; j < r.size(); j++) {
+                double dx = r.x()[j] - s.getX(), dz = r.z()[j] - s.getZ();
+                h.assertTrue(Math.hypot(dx, dz) > Highwatch.PLINTH + 1 && !Highwatch.onRubble(in.tower()[0], (int) in.tower()[2], dx, dz),
+                        "the road to " + t + " keeps off the tower and its rubble at " + (int) dx + "," + (int) dz);
+            }
         }
-        for (int i = 0; i < 3; i++)
-            h.assertTrue(WardAnchors.apart(ways[i], ways[(i + 1) % 3]) >= 60, "the roads leave the spawn apart: " + Math.toDegrees(ways[i]) + " / "
-                    + Math.toDegrees(ways[(i + 1) % 3]));
         List<WardGates.Gate> gates = WardGates.all(net, line);
         h.assertTrue(gates.size() == 3 && gates.stream().allMatch(WardGates.Gate::main), "three gatehouses and no other crossing: " + gates);
         for (int i = 0; i < 3; i++)

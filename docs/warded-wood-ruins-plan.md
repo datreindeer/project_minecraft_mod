@@ -33,16 +33,23 @@ var säger ingen. Kopplingen till The World Eater lämnas öppen.
 - **Namn och karta:** platstitel "Highwatch". Landmark `world_spawn` får en ny ikon, ett rasat torn. `/structure world_spawn`
   bygger det nya tornet.
 - **Prototyp först:** tornet byggs och användaren får se det innan det genereras i världar (`quality-bar`).
-- **Byggt (prototyp, v0.418.0, branch `feat/highwatch`):** `worldgen/Highwatch.java` bygger tornet: rund Dolomite-vägg
-  (innerdiameter 15, två block tjock, 12–19 hög, lutar och är högst mitt emot rasets riktning), en fem block bred rundbåge
-  (`entrance`-parametern, fyra väderstreck), bjälkhål, konsoler och två ruttna bjälkändar vid de gamla golven, fyra Spirit Orbs i
-  nischer och en ovanför bågen, Spirit Sigil med runringen i mitten, Spawn Spirit på sin vanliga post (centrum + 3 norrut) och en
-  spiraltrappa på 13 steg som slutar i luften ett block över krönets lägsta del. Gläntan runt tornet röjs med hela träd (stam,
-  rötter, egna löv, liggande stammars rotkakor), utanför står träden kvar hela, ibland lämnas en stubbe. Rasmassorna (10–25 block, seedens riktning minst 55° från ingången
-  och vägarna) har murbitar på sidan, krönstenar, fyrkorgen med galler och en kedja. Vägkorridorerna tas som yaw-vinklar. Nya block:
-  Fallen Crown Stone, Broken Beacon Basket, Rusted Grate (`scripts/gen_highwatch.py`). `/structure highwatch [x z]` bygger det där
-  man står (ingång söderut) men flyttar inte spawn. Gametest `highwatch` kollar att väggen är hel utom bågen. Ersätter ännu inte
-  monumentet.
+- **Byggt (v0.420.0, branch `feat/highwatch-spawn`, prototypen v0.418.0 godkänd):** `worldgen/Highwatch.java` bygger tornet: rund
+  Dolomite-vägg (innerdiameter 15, två block tjock, 12–19 hög, lutar mot sin höga sida), en fem block bred rundbåge (fyra
+  väderstreck), bjälkhål, konsoler och två ruttna bjälkändar vid de gamla golven, fyra Spirit Orbs i nischer och en ovanför
+  bågen, Spirit Sigil med runringen i mitten, Spawn Spirit på sin vanliga post (centrum + 3 norrut) och en spiraltrappa på 13
+  steg som slutar i luften ett block över krönets lägsta del (brottet, mitt emot den höga sidan och minst 60° från bågen).
+  Toppen har störtat i en linje ut från den höga sidan (22–30 block): en låg rygg av sten, tre långa murpartier liggande på
+  sidan (bandet tvärs över, bjälkhål i den sida som vänder upp), krönstenar och fyrkorgen med galler och kedja längst ut.
+  Gläntan röjs med hela träd (stam, rötter, egna löv), gamla rotkakor av fallna träd tas bort, utanför står träden hela,
+  ibland lämnas en stubbe, och snittets ettstegskanter mjukas upp med Grass Stairs och Grass Slab. Nya block: Fallen Crown
+  Stone, Broken Beacon Basket, Rusted Grate (`scripts/gen_highwatch.py`).
+- **Ersätter spawnmonumentet** i nya världar (`SpawnMonument.build` bygger Highwatch, `/structure world_spawn` likaså; spawnpunkt,
+  yaw, respawn_radius, andens post, SpawnIntro och landmärket oförändrade). Alla tre huvudvägar (`RoadNetwork.planInner`)
+  börjar framför bågen, som vänder sig mot Eldrins väg, och går runt tornet utanför rasmassorna (rasets ruta är spärrad i
+  vägsökningen, `Highwatch.layout`/`onRubble` räknar ut rasets riktning från spawnens kolumn enbart); vägarnas kolumner hålls fria
+  från sten när tornet byggs. Kartikonen (spel och webb) är ett brutet runt torn, platsnamnet "Highwatch". `/structure
+  highwatch [x z]` bygger bara tornet (båge söderut) utan att flytta spawn. Gametest `highwatch` kollar att väggen är hel utom
+  bågen och att en väg över rasmassorna hålls fri.
 
 ## 2. Vägarna innanför muren
 

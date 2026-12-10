@@ -140,8 +140,7 @@ public final class HighwatchShots {
         BlockPos forest = SpawnMonument.forestNear(level, BlockPos.ZERO, 800);
         BlockPos at = forest == null ? null : SpawnMonument.site(level, forest, p -> SpawnMonument.forestAround(level, p, true));
         if (at == null) at = SpawnMonument.site(level, level.getRespawnData().pos());
-        double[] roads = {0, 135, 225};
-        Highwatch.Plan p = Highwatch.plan(level, at.getX(), at.getZ(), Direction.SOUTH, roads, Double.NaN);
+        Highwatch.Plan p = Highwatch.plan(level, at.getX(), at.getZ(), Direction.SOUTH, new double[0], Double.NaN, java.util.Set.of());
         BlockPos c = Highwatch.build(level, p);
         result.add("highwatch at " + c.toShortString() + " fall " + (int) p.fall() + " high " + (int) p.high() + " tongue " + p.tongue());
         // what stands in the glade that is neither stone, plant nor ground: for the review
@@ -155,15 +154,15 @@ public final class HighwatchShots {
         }
         result.add("blocks in the glade: " + odd);
         double cx = c.getX() + 0.5, cz = c.getZ() + 0.5, y0 = c.getY();
-        double[] f = Highwatch.dir(p.fall()), e = Highwatch.dir(p.gate()), hi = Highwatch.dir(p.high());
+        double[] f = Highwatch.dir(p.high()), br = Highwatch.dir(p.fall()), e = Highwatch.dir(p.gate()), hi = Highwatch.dir(p.high());
         // wide, from off the debris side, a little above: the tower and the tongue together
-        double[] o = Highwatch.dir(p.fall() + 62);
+        double[] o = Highwatch.dir(p.high() + 62);
         add("overview", cx + o[0] * 27, y0 + 17, cz + o[1] * 27, cx + f[0] * 9, y0 + 5, cz + f[1] * 9);
         add("entrance", cx + e[0] * 22 + e[1] * 3, ground(level, cx + e[0] * 22, cz + e[1] * 22) + 2.5, cz + e[1] * 22 - e[0] * 3, cx + e[0] * 8, y0 + 4, cz + e[1] * 8);
         add("inside_up", cx + e[0] * 4.5, y0 + 1.62, cz + e[1] * 4.5, cx + hi[0] * 7, y0 + 15, cz + hi[1] * 7);
         List<int[]> t = Highwatch.treads(p);
         int[] top = t.get(t.size() - 1);
-        add("stair_top", cx + top[0], y0 + top[1] + 1.62 - 1 + 0.5, cz + top[2], cx + f[0] * 60, y0 + 4, cz + f[1] * 60);
+        add("stair_top", cx + top[0], y0 + top[1] + 1.62 - 1 + 0.5, cz + top[2], cx + br[0] * 60, y0 + 4, cz + br[1] * 60);
         int[] mid0 = t.get(t.size() / 2);
         add("stair", cx - mid0[0] * 0.7, y0 + 1.62, cz - mid0[2] * 0.7, cx + mid0[0], y0 + 6, cz + mid0[2]);
         double mid = Highwatch.RO + p.tongue() * 0.5;
@@ -171,11 +170,11 @@ public final class HighwatchShots {
         add("debris", cx + f[0] * mid + side[0] * 13, Math.max(y0, ground(level, cx + f[0] * mid + side[0] * 13, cz + f[1] * mid + side[1] * 13)) + 5,
                 cz + f[1] * mid + side[1] * 13, cx + f[0] * mid, y0 - 1, cz + f[1] * mid);
         BlockPos basket = null;
-        for (BlockPos q : BlockPos.betweenClosed(c.offset(-40, -8, -40), c.offset(40, 12, 40)))
+        for (BlockPos q : BlockPos.betweenClosed(c.offset(-48, -8, -48), c.offset(48, 12, 48)))
             if (level.getBlockState(q).is(Highwatch.BEACON_BASKET.get())) basket = q.immutable();
         if (basket != null) add("basket", basket.getX() + 0.5 + side[0] * 4 - f[0] * 2, basket.getY() + 2.6, basket.getZ() + 0.5 + side[1] * 4 - f[1] * 2,
                 basket.getX() + 0.5, basket.getY() + 0.3, basket.getZ() + 0.5);
-        double[] tl = Highwatch.dir(p.fall() + 180);
+        double[] tl = Highwatch.dir(p.high() + 180);
         add("treeline", cx + tl[0] * 36, y0 + 18, cz + tl[1] * 36, cx, y0 + 6, cz);
         add("aerial", cx - f[0] * 22, y0 + 58, cz - f[1] * 22, cx + f[0] * 8, y0, cz + f[1] * 8);
     }

@@ -10,6 +10,8 @@ import java.util.function.Consumer;
 
 import com.mechanical.TestArea;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -62,8 +64,10 @@ public final class HighwatchTest {
                 h.setBlock(x, 1, z, Blocks.GRASS_BLOCK);
             }
         BlockPos column = h.absolutePos(new BlockPos(8, 2, 8));
-        // the top falls toward +x +z, into the test area; the door faces north
-        BlockPos c = Highwatch.build(level, column.getX(), column.getZ(), Direction.NORTH, new double[] {180, 90}, 315);
+        // the top falls toward +x +z, into the test area (a short tongue, to stay in it); the door faces north; a road crosses the tongue
+        java.util.Set<Long> road = new java.util.HashSet<>();
+        for (int x = 10; x <= 32; x++) for (int z = 20; z <= 21; z++) road.add(BlockPos.asLong(h.absolutePos(new BlockPos(x, 0, z)).getX(), 0, h.absolutePos(new BlockPos(x, 0, z)).getZ()));
+        BlockPos c = Highwatch.build(level, column.getX(), column.getZ(), Direction.NORTH, new double[] {315, 100, 18}, road);
         h.runAfterDelay(5, () -> {
             h.assertTrue(level.getBlockState(c.below()).is(SpawnMonument.SIGIL.get()), "the rune star in the middle");
             for (int dx = -2; dx <= 2; dx++)
@@ -73,6 +77,13 @@ public final class HighwatchTest {
             var orbs = SpawnMonument.orbsNear(level, c, 12);
             h.assertTrue(orbs.size() == 5, "five orbs: " + orbs.size());
             h.assertTrue(SpawnMonument.spirits(level, c).size() == 1, "one spirit at the post");
+            for (int x = 10; x <= 32; x++)
+                for (int z = 20; z <= 21; z++)
+                    for (int y = 2; y <= 4; y++) {
+                        BlockState s = level.getBlockState(h.absolutePos(new BlockPos(x, y, z)));
+                        h.assertFalse(s.getBlock() instanceof Highwatch.Piece || BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().contains("dolomite"),
+                                "the road over the rubble is kept clear at " + x + "," + y + "," + z + ": " + s);
+                    }
 
             // walking: from the middle you reach the outside only through the arch (north, five wide)
             Set<BlockPos> seen = new HashSet<>();

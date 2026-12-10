@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.mechanical.EarthBlocks;
 import com.mechanical.Mechanical;
 import com.mechanical.StoneFamilies;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -120,8 +121,7 @@ public final class Highwatch {
             source.sendFailure(Component.literal("Highwatch can only stand in the overworld"));
             return 0;
         }
-        // shortcut: road corridors are a guess (south, north-east, north-west) until the inner roads (feat/inner-roads) pass theirs
-        BlockPos c = build(level, at.getX(), at.getZ(), Direction.SOUTH, new double[] {0, 135, 225}, Double.NaN);
+        BlockPos c = build(level, at.getX(), at.getZ(), Direction.SOUTH, new double[0], Double.NaN);
         source.sendSuccess(() -> Component.literal("Built Highwatch at " + c.getX() + " " + c.getY() + " " + c.getZ()), true);
         return 1;
     }
@@ -171,10 +171,13 @@ public final class Highwatch {
         return 0.5 + v * 0.55;
     }
 
-    /** The layout: centre column, yaws of entrance, roads, fall and high side, the seed. */
-    record Plan(int x, int z, int paving, double gate, double[] roads, double fall, double high, int tongue, long seed) {
+    /**
+     * The layout: centre column, yaws of entrance, roads, the breach ({@code fall}) and the high side the top toppled from
+     * (the rubble tongue lies that way), the tongue's length, the seed, and columns (BlockPos.asLong at y 0) roads cross.
+     */
+    record Plan(int x, int z, int paving, double gate, double[] roads, double fall, double high, int tongue, long seed, Set<Long> keep) {
         boolean corridor(double dx, double dz) {
-            if (lane(dx, dz, gate, GATE_HALF)) return true;
+            if (lane(dx, dz, gate, GATE_HALF) || keep.contains(BlockPos.asLong(x + (int) Math.round(dx), 0, z + (int) Math.round(dz)))) return true;
             for (double r : roads) if (lane(dx, dz, r, ROAD_HALF)) return true;
             return false;
         }
@@ -199,7 +202,7 @@ public final class Highwatch {
         }
     }
 
-    /** The yaw the top fell to: seed-chosen among those at least 55 degrees from the entrance and every road. */
+    /** The yaw the top toppled to (the tongue): seed-chosen among those at least 55 degrees from the entrance and every road. */
     static double chooseFall(RandomSource r, double gate, double[] roads) {
         List<Double> ok = new ArrayList<>();
         double best = 0, bestGap = -1;
@@ -255,22 +258,58 @@ public final class Highwatch {
 
     /**
      * Builds Highwatch centred on column x, z: entrance facing {@code entrance}, rubble kept off the corridors of the roads
-     * leaving at the given yaws (Minecraft yaw: 0 south, 90 west, 180 north, 270 east), the top fallen toward {@code fall}
+     * leaving at the given yaws (Minecraft yaw: 0 south, 90 west, 180 north, 270 east), the top toppled toward {@code fall} (the rubble tongue)
      * (NaN: chosen from the seed). Places its Spawn Spirit at the usual post. Returns the centre at the feet of whoever
      * stands on the sigil.
      */
     public static BlockPos build(ServerLevel level, int x, int z, Direction entrance, double[] roads, double fall) {
-        return build(level, plan(level, x, z, entrance, roads, fall));
+        return build(level, plan(level, x, z, entrance, roads, fall, Set.of()));
+    }
+
+    /** With the layout the roads were planned round ({@link #layout}) and the columns (BlockPos.asLong at y 0) they cross kept free of rubble. */
+    public static BlockPos build(ServerLevel level, int x, int z, Direction entrance, double[] lay, Set<Long> keep) {
+        return build(level, plan(level, x, z, entrance, new double[0], lay, keep));
+    }
+
+    /**
+     * The tower's fall, from its column alone (the road planner asks before the ground is there): the tongue's yaw (the
+     * high side), the breach's yaw (across from it, kept off the entrance) and the tongue's length. {@code fall} NaN: from the seed.
+     */
+    public static double[] layout(int x, int z, Direction entrance, double[] roads, double fall) {
+        RandomSource r = RandomSource.create(BlockPos.asLong(x, 0, z) ^ 0x4849474857L);
+        double gate = entrance.toYRot();
+        double drop = Double.isNaN(fall) ? chooseFall(r, gate, roads) : fall;
+        List<Double> ok = new ArrayList<>();
+        double breach = drop + 180, bestGap = -1;
+        for (int j = -35; j <= 35; j += 5) {
+            double g = gap(drop + 180 + j, gate);
+            if (g >= 60) ok.add(drop + 180 + j);
+            if (g > bestGap) {
+                bestGap = g;
+                breach = drop + 180 + j;
+            }
+        }
+        if (!ok.isEmpty()) breach = ok.get(r.nextInt(ok.size()));
+        return new double[] {drop, breach, 22 + r.nextInt(9)};
+    }
+
+    /** Whether dx, dz (from the centre) lies on the rubble tongue of a tower that toppled toward {@code drop}. */
+    public static boolean onRubble(double drop, int tongue, double dx, double dz) {
+        double[] f = dir(drop);
+        double a = dx * f[0] + dz * f[1], b = Math.abs(-dx * f[1] + dz * f[0]);
+        return a > 0 && a < PLINTH + tongue + 6 && b < 10;
     }
 
     /** Where everything goes, before anything is built (the shot harness reads it too). */
-    static Plan plan(ServerLevel level, int x, int z, Direction entrance, double[] roads, double fall) {
+    static Plan plan(ServerLevel level, int x, int z, Direction entrance, double[] roads, double fall, Set<Long> keep) {
+        return plan(level, x, z, entrance, roads, layout(x, z, entrance, roads, fall), keep);
+    }
+
+    private static Plan plan(ServerLevel level, int x, int z, Direction entrance, double[] roads, double[] lay, Set<Long> keep) {
         long seed = BlockPos.asLong(x, 0, z) ^ 0x4849474857L;
-        RandomSource r = RandomSource.create(seed);
         double gate = entrance.toYRot();
-        if (Double.isNaN(fall)) fall = chooseFall(r, gate, roads);
-        double high = fall + 180 + (r.nextDouble() - 0.5) * 70;
-        int tongue = 14 + r.nextInt(10);
+        double high = lay[0], fall = lay[1];
+        int tongue = (int) lay[2];
         // the paving lies at the median ground under the tower (raised out of water)
         List<Integer> heights = new ArrayList<>();
         for (int dx = -10; dx <= 10; dx++)
@@ -280,7 +319,7 @@ public final class Highwatch {
         int g = heights.get(heights.size() / 2);
         int water = Waystones.ground(level, x, z).getY();
         while (!level.getFluidState(new BlockPos(x, water, z)).isEmpty() && water < g + 24) water++;
-        return new Plan(x, z, Math.max(g - 1, water), gate, roads, fall, high, tongue, seed);
+        return new Plan(x, z, Math.max(g - 1, water), gate, roads, fall, high, tongue, seed, keep);
     }
 
     static BlockPos build(ServerLevel level, Plan plan) {
@@ -311,7 +350,7 @@ public final class Highwatch {
 
     /** The glade: trees gone round the tower and over the rubble, hummocks taken down, the inside emptied above the paving. */
     private static void clear(ServerLevel level, Plan p) {
-        double[] f = dir(p.fall);
+        double[] f = dir(p.high);
         int reach = (int) PLINTH + p.tongue + 8;
         RandomSource r = RandomSource.create(p.seed ^ 0x57554D50L);
         // whole trees go: any tree with a log in the glade, or a leaf over the tower, trunk, branches and all its own leaves
@@ -410,6 +449,57 @@ public final class Highwatch {
                         set(level, top2, Blocks.GRASS_BLOCK.defaultBlockState());
                 }
             }
+        // root plates of trees that fell long ago (ForestDecor): earth on edge, roots hanging under it, gone from the glade
+        Set<BlockPos> plate = new HashSet<>();
+        for (int dx = -reach; dx <= reach; dx++)
+            for (int dz = -reach; dz <= reach; dz++) {
+                if (!glade(p, f, dx, dz, Math.hypot(dx, dz))) continue;
+                for (int y = p.paving - 4; y <= p.paving + 16; y++) {
+                    BlockPos q = new BlockPos(p.x + dx, y, p.z + dz);
+                    BlockState s = level.getBlockState(q);
+                    if ((s.is(Blocks.ROOTED_DIRT) || s.is(Blocks.HANGING_ROOTS) || s.is(Blocks.MANGROVE_ROOTS)) && standing(level, q)) plate.add(q);
+                }
+            }
+        java.util.ArrayDeque<BlockPos> todo = new java.util.ArrayDeque<>(plate);
+        while (!todo.isEmpty() && plate.size() < 400) {
+            BlockPos q = todo.poll();
+            for (Direction dn : Direction.values()) {
+                BlockPos n = q.relative(dn);
+                if (!plate.contains(n) && plateBlock(level.getBlockState(n)) && standing(level, n)) {
+                    plate.add(n);
+                    todo.add(n);
+                }
+            }
+        }
+        for (BlockPos q : plate) set(level, q, Blocks.AIR.defaultBlockState());
+        // the foot it stood on grassed over
+        for (BlockPos q : plate) {
+            BlockState under = level.getBlockState(q.below());
+            if (level.getBlockState(q).isAir() && (under.is(Blocks.DIRT) || under.is(Blocks.ROOTED_DIRT) || under.is(Blocks.COARSE_DIRT)))
+                set(level, q.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+        }
+        // the cut's one-block steps eased with Grass Stairs (one higher neighbour) or a Grass Slab (more)
+        for (int dx = -reach; dx <= reach; dx++)
+            for (int dz = -reach; dz <= reach; dz++) {
+                double d = Math.hypot(dx, dz);
+                if (d < PLINTH + 1.5 || !glade(p, f, dx, dz, d) || p.corridor(dx, dz)) continue;
+                BlockPos up = Waystones.ground(level, p.x + dx, p.z + dz);
+                if (!level.getBlockState(up.below()).is(Blocks.GRASS_BLOCK) || !level.getBlockState(up).canBeReplaced() || !level.getFluidState(up).isEmpty()) continue;
+                List<Direction> higher = new ArrayList<>();
+                for (Direction dn : Direction.Plane.HORIZONTAL)
+                    if (Waystones.ground(level, up.getX() + dn.getStepX(), up.getZ() + dn.getStepZ()).getY() == up.getY() + 1) higher.add(dn);
+                if (higher.isEmpty()) continue;
+                set(level, up, higher.size() == 1
+                        ? EarthBlocks.GRASS_STAIRS.get().defaultBlockState().setValue(StairBlock.FACING, higher.getFirst()).setValue(StairBlock.HALF, Half.BOTTOM)
+                        : EarthBlocks.GRASS_SLAB.get().defaultBlockState());
+            }
+    }
+
+    /** A block standing clear of the ground: open air beside it on some side, or under it. */
+    private static boolean standing(ServerLevel level, BlockPos q) {
+        if (level.getBlockState(q.below()).isAir()) return true;
+        for (Direction dn : Direction.Plane.HORIZONTAL) if (level.getBlockState(q.relative(dn)).isAir() && level.getBlockState(q.relative(dn).below()).isAir()) return true;
+        return false;
     }
 
     /** What a root plate is made of (see ForestDecor.plate and soil). */
@@ -785,23 +875,27 @@ public final class Highwatch {
 
     // ------------------------------------------------------------------ what fell
 
-    /** The tongue of rubble where the top came down: a heap against the wall thinning outward, a wall piece on its side, crown stones, the basket. */
+    /**
+     * The top of the tower lying where it toppled, in a line out from the high side: a low ridge of broken stone, three
+     * long sections of the wall on their side (the band across each, joist holes in the face that lies up), crown stones
+     * thrown out at the far end with the beacon's basket.
+     */
     private static void rubble(ServerLevel level, RandomSource r, Plan p) {
-        double[] f = dir(p.fall);
+        double[] f = dir(p.high);
         double[] l = {-f[1], f[0]};
         double far = RO + p.tongue;
-        int reach = (int) far + 4;
+        int reach = (int) far + 6;
         for (int dx = -reach; dx <= reach; dx++)
             for (int dz = -reach; dz <= reach; dz++) {
                 double a = dx * f[0] + dz * f[1], b = dx * l[0] + dz * l[1];
                 if (a < RO + 0.4 || a > far + 2) continue;
                 double t = (a - RO) / p.tongue;
-                double w = 5.2 - 2.8 * t + (noise(p.seed, dx, dz) - 0.5) * 1.6 + (a < RO + 3 ? 1.6 : 0);
-                if (Math.abs(b) > w || t > 1 + (noise(p.seed, dz, dx) - 0.5) * 0.3 || p.corridor(dx, dz) || Math.hypot(dx, dz) <= PLINTH) continue;
-                double hh = (3.6 - 2.8 * t) * (1 - (b / w) * (b / w)) + (noise(p.seed, dx + 99, dz) - 0.5) * 1.1;
+                double w = 3.8 - 1.6 * t + (noise(p.seed, dx, dz) - 0.5) * 1.4 + (a < RO + 3 ? 1.8 : 0);
+                if (Math.abs(b) > w || t > 1 + (noise(p.seed, dz, dx) - 0.5) * 0.2 || p.corridor(dx, dz) || Math.hypot(dx, dz) <= PLINTH) continue;
+                double hh = (2.6 - 1.7 * t) * (1 - (b / w) * (b / w)) + (noise(p.seed, dx + 99, dz) - 0.5) * 0.9;
                 int n = (int) Math.floor(hh + 0.35);
                 if (n <= 0) {
-                    if (r.nextDouble() > 0.62 - 0.35 * t) continue;
+                    if (r.nextDouble() > 0.55 - 0.25 * t) continue;
                     n = 1;
                 }
                 BlockPos g = Waystones.ground(level, p.x + dx, p.z + dz);
@@ -809,17 +903,17 @@ public final class Highwatch {
                 for (int i = 0; i < n; i++) {
                     BlockPos q = g.above(i);
                     boolean topmost = i == n - 1;
-                    BlockState s;
-                    if (!topmost) s = r.nextInt(4) == 0 ? fam("dolomite") : brick(r, 30, 35);
+                    BlockState st;
+                    if (!topmost) st = r.nextInt(4) == 0 ? fam("dolomite") : brick(r, 30, 35);
                     else {
                         int k = r.nextInt(100);
                         double edge = hh - Math.floor(hh + 0.35) + 0.35; // how much of this top course there is
-                        if (edge < 0.45 && k < 55) s = k < 30 ? slab(r, SlabType.BOTTOM) : stair(r, randomFacing(r), Half.BOTTOM);
-                        else if (k < 9) s = Blocks.GRASS_BLOCK.defaultBlockState();
-                        else if (k < 19) s = Blocks.MOSS_BLOCK.defaultBlockState();
-                        else s = brick(r, 45, 30);
+                        if (edge < 0.45 && k < 55) st = k < 30 ? slab(r, SlabType.BOTTOM) : stair(r, randomFacing(r), Half.BOTTOM);
+                        else if (k < 9) st = Blocks.GRASS_BLOCK.defaultBlockState();
+                        else if (k < 19) st = Blocks.MOSS_BLOCK.defaultBlockState();
+                        else st = brick(r, 45, 30);
                     }
-                    set(level, q, s);
+                    set(level, q, st);
                 }
                 BlockPos up = g.above(n);
                 BlockState top = level.getBlockState(g.above(n - 1));
@@ -830,54 +924,39 @@ public final class Highwatch {
                 }
             }
 
-        // a piece of the wall lying on its side: three courses of face, two deep, along the fall
-        Direction along = nearest(f[0], f[1]);
-        Direction side = along.getClockWise();
-        int[][] slabs = {{(int) Math.round(RO + 4 + r.nextInt(3)), r.nextBoolean() ? 2 : -2, 6, 3}, {(int) Math.round(RO + p.tongue * 0.55), r.nextBoolean() ? 1 : -1, 4, 2}};
-        for (int[] k : slabs) {
-            int cx = (int) Math.round(f[0] * k[0] + l[0] * k[1]), cz = (int) Math.round(f[1] * k[0] + l[1] * k[1]);
-            BlockPos g0 = Waystones.ground(level, p.x + cx, p.z + cz);
-            int base = g0.getY() - 1; // bedded into the heap
-            for (int a = 0; a < k[2]; a++)
-                for (int s = 0; s < k[3]; s++) {
-                    if ((a == 0 || a == k[2] - 1) && (s == 0 || s == k[3] - 1) && r.nextBoolean()) continue; // broken corners
-                    BlockPos col = new BlockPos(p.x + cx, base, p.z + cz).relative(along, a - k[2] / 2).relative(side, s - k[3] / 2);
-                    if (p.corridor(col.getX() - p.x, col.getZ() - p.z)) continue;
-                    for (int y = 0; y < 2; y++) {
-                        BlockState st = s == 0 ? fam("chiseled_dolomite_bricks") : brick(r, 35, 30); // the band runs along one edge
-                        set(level, col.above(y), st);
-                    }
-                    found(level, r, col);
-                    // anything the heap had on top of it is buried
-                    BlockPos over = col.above(2);
-                    for (int y = 0; y < 3; y++) if (!level.getBlockState(over.above(y)).isAir() && !level.getBlockState(over.above(y)).isSolid()) set(level, over.above(y), Blocks.AIR.defaultBlockState());
-                    if (r.nextInt(3) == 0 && level.getBlockState(over).isAir()) set(level, over, Blocks.MOSS_CARPET.defaultBlockState());
-                }
-        }
+        // the wall in sections on its side, broken where they struck: start, length along the line, width, skew (degrees)
+        double room = p.tongue - 3;
+        double[][] sections = {{RO + 1.5, room * 0.36, 7.5, (r.nextDouble() - 0.5) * 12},
+                {RO + 2.5 + room * 0.40, room * 0.30, 6.5, (r.nextDouble() - 0.5) * 18},
+                {RO + 3.5 + room * 0.74, room * 0.22, 5.5, (r.nextDouble() - 0.5) * 24}};
+        for (double[] sec : sections) section(level, r, p, f, sec[0], sec[1], sec[2], sec[3], (r.nextDouble() - 0.5) * 2);
 
-        // crown stones thrown along the tongue, two rolled past its end
-        for (int i = 0; i < 14; i++) {
-            double a = RO + 2 + r.nextDouble() * (p.tongue + (i < 2 ? 4 : -1));
-            double b = (r.nextDouble() - 0.5) * (i < 2 ? 8 : 6);
+        // crown stones thrown out at the far end, a few dropped along the way
+        for (int i = 0; i < 16; i++) {
+            boolean end = i < 12;
+            double a = end ? far - 5 + r.nextDouble() * 8 : RO + 3 + r.nextDouble() * (p.tongue - 6);
+            double b = (r.nextDouble() - 0.5) * (end ? 9 : 6);
             int dx = (int) Math.round(f[0] * a + l[0] * b), dz = (int) Math.round(f[1] * a + l[1] * b);
             if (p.corridor(dx, dz)) continue;
             BlockPos q = Waystones.ground(level, p.x + dx, p.z + dz);
             if (!free(level, q)) continue;
             set(level, q, piece(CROWN_STONE.get(), r, r.nextInt(3) > 0));
         }
+        Direction along = nearest(f[0], f[1]);
+        Direction side = along.getClockWise();
 
         // the beacon basket, flung furthest, its grates round it and a length of chain
-        double ba = RO + p.tongue * 0.78;
+        double ba = far - 1.5;
         int bx = (int) Math.round(f[0] * ba + l[0] * 1.5), bz = (int) Math.round(f[1] * ba + l[1] * 1.5);
         BlockPos basket = Waystones.ground(level, p.x + bx, p.z + bz);
-        if (free(level, basket)) {
+        if (free(level, basket) && !p.corridor(bx, bz)) {
             set(level, basket, BEACON_BASKET.get().defaultBlockState().setValue(Piece.FACING, along.getClockWise()).setValue(Piece.TILT, r.nextBoolean()));
             int[][] grates = {{1, 0}, {-1, 1}, {0, -1}, {2, 1}, {-2, -1}};
             int placed = 0;
             for (int[] k : grates) {
                 if (placed >= 4) break;
                 BlockPos q = Waystones.ground(level, basket.getX() + k[0], basket.getZ() + k[1]);
-                if (!free(level, q)) continue;
+                if (!free(level, q) || p.corridor(q.getX() - p.x(), q.getZ() - p.z())) continue;
                 // a tilted grate leans on the basket: its raised edge toward it
                 boolean lean = placed == 0;
                 Direction face = lean ? nearest(basket.getX() - q.getX(), basket.getZ() - q.getZ()) : randomFacing(r);
@@ -885,7 +964,7 @@ public final class Highwatch {
                 placed++;
             }
             BlockPos ch = Waystones.ground(level, basket.getX() - along.getStepX() * 2, basket.getZ() - along.getStepZ() * 2);
-            if (free(level, ch))
+            if (free(level, ch) && !p.corridor(ch.getX() - p.x(), ch.getZ() - p.z()))
                 set(level, ch, Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, side.getAxis()));
         }
         // a grate or two that fell nearer the wall
@@ -898,12 +977,60 @@ public final class Highwatch {
         }
     }
 
+    /**
+     * One section of the wall lying on its side: two courses (the wall's thickness) from {@code a0} out along the tongue for
+     * {@code len}, {@code width} across, turned {@code skew} degrees and shifted {@code off} sideways; ragged ends, the
+     * chiseled band across it, joist holes in its upturned face, moss on top. Founded down to the ground.
+     */
+    private static void section(ServerLevel level, RandomSource r, Plan p, double[] f, double a0, double len, double width, double skew, double off) {
+        if (len < 2.5) return;
+        double c = Math.cos(Math.toRadians(skew)), sn = Math.sin(Math.toRadians(skew));
+        double[] g = {f[0] * c - f[1] * sn, f[0] * sn + f[1] * c}; // the section's own line
+        double[] l = {-g[1], g[0]};
+        double ox = f[0] * a0 + l[0] * off, oz = f[1] * a0 + l[1] * off;
+        int band = 1 + r.nextInt(Math.max(1, (int) len - 2)), hole = (int) len - 1 - r.nextInt(2);
+        // bedded at the ground under its middle, one into the earth
+        BlockPos mid = Waystones.ground(level, p.x + (int) Math.round(ox + g[0] * len / 2), p.z + (int) Math.round(oz + g[1] * len / 2));
+        int base = mid.getY() - 1;
+        int span = (int) Math.ceil(len + width) + 1;
+        for (int dx = -span; dx <= span; dx++)
+            for (int dz = -span; dz <= span; dz++) {
+                double rx = dx, rz = dz;
+                double a = rx * g[0] + rz * g[1], b = rx * l[0] + rz * l[1];
+                if (a < 0 || a > len || Math.abs(b) > width / 2) continue;
+                // the broken ends: ragged across
+                double endBite = (noise(p.seed, (int) Math.round(b * 3), (int) (a0 * 7)) - 0.5) * 2.2;
+                if (a < 0.6 + Math.max(0, endBite) || a > len - 0.6 - Math.max(0, -endBite)) continue;
+                int wx = (int) Math.round(ox + dx), wz = (int) Math.round(oz + dz);
+                if (p.corridor(wx, wz) || Math.hypot(wx, wz) <= PLINTH + 0.5) continue;
+                BlockPos col = new BlockPos(p.x + wx, base, p.z + wz);
+                if (!level.getFluidState(col).isEmpty() || !level.getFluidState(col.above()).isEmpty()) continue;
+                boolean edge = Math.abs(b) > width / 2 - 1;
+                int ai = (int) Math.floor(a);
+                set(level, col, brick(r, 30, 35));
+                BlockState top;
+                if (ai == band) top = fam("chiseled_dolomite_bricks");
+                else if (ai == hole && Math.abs(Math.round(b)) % 3 == 0 && !edge) top = null; // a joist hole
+                else if (edge && r.nextInt(3) == 0) top = slab(r, SlabType.BOTTOM);
+                else top = brick(r, 40, 30);
+                set(level, col.above(), top == null ? Blocks.AIR.defaultBlockState() : top);
+                found(level, r, col);
+                // whatever grew there is under it now
+                for (int y = 2; y < 5; y++) {
+                    BlockState o = level.getBlockState(col.above(y));
+                    if (!o.isAir() && !o.isSolid()) set(level, col.above(y), Blocks.AIR.defaultBlockState());
+                }
+                if (top != null && top.isSolid() && !top.is(BlockTags.SLABS) && r.nextInt(4) == 0 && level.getBlockState(col.above(2)).isAir())
+                    set(level, col.above(2), Blocks.MOSS_CARPET.defaultBlockState());
+            }
+    }
+
     /** Sparser stones round the rest of the tower, off the corridors and the tongue; flowers in the glade. */
     private static void scatter(ServerLevel level, RandomSource r, Plan p) {
         Block rock = StoneFamilies.LOOSE_ROCKS.get("dolomite").get();
         for (int i = 0; i < 34; i++) {
             double yaw = r.nextDouble() * 360, d = PLINTH + 0.8 + r.nextDouble() * 8;
-            if (gap(yaw, p.fall) < 35) continue;
+            if (gap(yaw, p.high) < 35) continue;
             double[] v = dir(yaw);
             int dx = (int) Math.round(v[0] * d), dz = (int) Math.round(v[1] * d);
             if (p.corridor(dx, dz)) continue;

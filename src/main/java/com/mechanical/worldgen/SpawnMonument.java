@@ -3,8 +3,10 @@ package com.mechanical.worldgen;
 import static com.mechanical.Mechanical.ENTITY_TYPES;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
@@ -94,7 +96,7 @@ public final class SpawnMonument {
 
     /** The respawn_radius set with the monument: everyone lands on the open 5 x 5 in the middle of the platform. */
     public static final int SPAWN_RADIUS = 2;
-    /** Where the spirit floats, from the centre: the north edge of the platform, between two orb pillars, under the arch. */
+    /** Where the spirit floats, from the centre: three north of the sigil, inside Highwatch. */
     static final int SPIRIT_DZ = -3;
     public static final String LANDMARK = "world_spawn";
 
@@ -200,7 +202,7 @@ public final class SpawnMonument {
         WardAnchors.Anchors an = net == null ? null : net.anchors().orElse(null);
         if (an != null) {
             BlockPos c = establish(level, an.spawn().getX(), an.spawn().getZ());
-            Mechanical.LOGGER.info("World spawn monument built at {}", c);
+            Mechanical.LOGGER.info("World spawn (Highwatch) built at {}", c);
             Mechanical.LOGGER.info("Eldrin's house built at {}", an.eldrin() != null ? EldrinHouse.establish(level, an.eldrin().getX(), an.eldrin().getZ())
                     : EldrinHouse.establishNear(level, c));
             com.mechanical.LoadStatus.set("lindholt");
@@ -293,7 +295,20 @@ public final class SpawnMonument {
      * and moves the world spawn onto it. Returns the centre.
      */
     public static BlockPos establish(ServerLevel level, int x, int z) {
-        BlockPos c = place(level, x, z);
+        // in a world with The Old Ward the roads were planned round the tower at the seed's spawn: build it as they expect
+        RoadNetwork net = Trails.network(level, level.getChunkSource().getGenerator());
+        RoadNetwork.Inner in = net == null ? null : net.inner().orElse(null);
+        BlockPos c;
+        if (in != null && in.anchors().spawn().getX() == x && in.anchors().spawn().getZ() == z) {
+            Set<Long> keep = new HashSet<>();
+            for (RoadNetwork.Road r : in.roads())
+                for (int k = 0; k < r.size(); k++) {
+                    int rx = (int) Math.floor(r.x()[k]), rz = (int) Math.floor(r.z()[k]);
+                    if (Math.abs(rx - x) > 64 || Math.abs(rz - z) > 64) continue;
+                    for (int ox = -2; ox <= 2; ox++) for (int oz = -2; oz <= 2; oz++) keep.add(BlockPos.asLong(rx + ox, 0, rz + oz));
+                }
+            c = place(level, x, z, in.entrance(), in.tower(), keep);
+        } else c = place(level, x, z);
         Data data = Data.get(level);
         data.pending = false;
         data.centre = c;
@@ -305,7 +320,12 @@ public final class SpawnMonument {
 
     /** The monument, its spirit and its map mark, without touching the world spawn (game tests). Returns the centre. */
     public static BlockPos place(ServerLevel level, int x, int z) {
-        BlockPos c = build(level, x, z);
+        return place(level, x, z, Direction.SOUTH, null, Set.of());
+    }
+
+    /** As {@link #place(ServerLevel, int, int)} with the arch's way, the layout (null: from the seed) and the road columns kept clear. */
+    public static BlockPos place(ServerLevel level, int x, int z, Direction entrance, double @Nullable [] tower, Set<Long> keep) {
+        BlockPos c = build(level, x, z, entrance, tower, keep);
         spawnSpirit(level, c);
         com.mechanical.dashboard.Landmarks.add(level, LANDMARK, c.getX(), c.getZ());
         return c;
@@ -326,7 +346,7 @@ public final class SpawnMonument {
         if (!spirits(level, centre).isEmpty()) return null;
         SpawnSpirit s = SPIRIT.get().create(level, EntitySpawnReason.TRIGGERED);
         if (s == null) return null;
-        s.setUp(post(centre), 0.0F); // facing south, over the platform
+        s.setUp(post(centre), 0.0F); // facing south, over the sigil
         level.addFreshEntity(s);
         return s;
     }
@@ -378,237 +398,28 @@ public final class SpawnMonument {
 
     // ------------------------------------------------------------------ building
 
-    /** Platform top (one under the feet of whoever spawns), terrace top one lower; terrace reach, stairs one further out. */
-    static final int TERRACE = 6, CLEAR = 8, TREES = 11;
-
-    private static BlockState fam(String name) {
-        return StoneFamilies.block(name).defaultBlockState();
-    }
-
-    private static void set(ServerLevel level, BlockPos p, BlockState s) {
-        level.setBlock(p, s, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-    }
-
-    /** Weathered dolomite brick: plain, mossy or cracked, {@code moss} and {@code crack} out of 100. */
-    private static BlockState brick(RandomSource r, int moss, int crack) {
-        int n = r.nextInt(100);
-        return fam(n < moss ? "mossy_dolomite_bricks" : n < moss + crack ? "cracked_dolomite_bricks" : "dolomite_bricks");
-    }
-
-    private static BlockState stair(RandomSource r, Direction facing, Half half) {
-        return fam(r.nextInt(3) == 0 ? "mossy_dolomite_brick_stairs" : "dolomite_brick_stairs").setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, half);
-    }
-
-    private static BlockState slab(RandomSource r, SlabType type) {
-        return fam(r.nextInt(2) == 0 ? "mossy_dolomite_brick_slab" : "dolomite_brick_slab").setValue(SlabBlock.TYPE, type);
-    }
-
-    static boolean onPlatform(int dx, int dz) {
-        int ax = Math.abs(dx), az = Math.abs(dz);
-        return Math.max(ax, az) <= 4 && !(ax == 4 && az == 4);
-    }
-
-    static boolean onTerrace(int dx, int dz) {
-        int ax = Math.abs(dx), az = Math.abs(dz);
-        return Math.max(ax, az) <= TERRACE && ax + az <= 10;
-    }
-
-    /** A stair column: the three middle columns of each side, at ring {@code ring}. */
-    private static boolean stairs(int dx, int dz, int ring) {
-        return Math.max(Math.abs(dx), Math.abs(dz)) == ring && Math.min(Math.abs(dx), Math.abs(dz)) <= 1;
-    }
-
-    private static Direction inward(int dx, int dz) {
-        return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? Direction.WEST : Direction.EAST) : (dz > 0 ? Direction.NORTH : Direction.SOUTH);
-    }
-
-    /** Columns that carry something tall: pillars, arch feet. No erosion there. */
-    private static boolean carries(int dx, int dz) {
-        int ax = Math.abs(dx), az = Math.abs(dz);
-        return ax == 2 && az == TERRACE || ax == TERRACE && az == 2;
-    }
-
     /**
-     * The ruin itself, centred on column x, z. The platform stands one block over the median ground, the terrace round it
-     * at ground level plus one, founded down to solid ground (or up out of water); trees and hummocks round it are cleared
-     * so it sits in a little open glade. Returns the centre at the feet of whoever spawns.
+     * The monument is Highwatch (docs/warded-wood-ruins-plan.md §1), centred on column x, z: its arch faces
+     * {@code entrance}, {@code tower} is its layout (Highwatch.layout; null: from the seed), {@code keep} the columns
+     * (BlockPos.asLong at y 0) the roads cross. Its signpost stands beside the arch, off the road. Returns the centre at the
+     * feet of whoever spawns (on the sigil).
      */
-    public static BlockPos build(ServerLevel level, int x, int z) {
-        RandomSource r = RandomSource.create(BlockPos.asLong(x, 0, z) ^ 0x5350415752L);
-        List<Integer> heights = new ArrayList<>();
-        for (int dx = -TERRACE; dx <= TERRACE; dx++)
-            for (int dz = -TERRACE; dz <= TERRACE; dz++)
-                if (onTerrace(dx, dz)) heights.add(Waystones.ground(level, x + dx, z + dz).getY());
-        heights.sort(null);
-        int g = heights.get(heights.size() / 2);
-        BlockPos col = Waystones.ground(level, x, z);
-        int water = col.getY();
-        while (!level.getFluidState(new BlockPos(x, water, z)).isEmpty() && water < col.getY() + 24) water++;
-        int y0 = Math.max(g + 2, water + 2);
-        BlockPos c = new BlockPos(x, y0, z);
-        int platformY = y0 - 1, terraceY = y0 - 2;
-
-        // a glade: trees gone (stumps too), the ground over the terrace level taken down in a gentle slope round it
-        for (int dx = -TREES; dx <= TREES; dx++)
-            for (int dz = -TREES; dz <= TREES; dz++) {
-                double d = Math.hypot(dx, dz);
-                if (d > TREES + 0.5) continue;
-                for (int y = y0 + 26; y >= terraceY - 10; y--) {
-                    BlockPos p = new BlockPos(x + dx, y, z + dz);
-                    BlockState s = level.getBlockState(p);
-                    boolean tree = s.is(BlockTags.LOGS) || s.is(BlockTags.LEAVES);
-                    boolean over = Math.max(Math.abs(dx), Math.abs(dz)) <= CLEAR ? y > terraceY : y > terraceY + (d - CLEAR) * 1.2 && s.getFluidState().isEmpty();
-                    if (!s.isAir() && (tree || over && y <= y0 + 26)) set(level, p, Blocks.AIR.defaultBlockState());
-                }
-                // the cut leaves bare dirt: grass it over, and nothing left standing on air
-                if (Math.max(Math.abs(dx), Math.abs(dz)) > CLEAR || !onTerrace(dx, dz)) {
-                    BlockPos top = Waystones.ground(level, x + dx, z + dz).below();
-                    if (level.getBlockState(top).is(Blocks.DIRT) && level.getFluidState(top.above()).isEmpty())
-                        set(level, top, Blocks.GRASS_BLOCK.defaultBlockState());
-                }
-            }
-
-        // terrace, platform and their foundations
-        for (int dx = -TERRACE - 1; dx <= TERRACE + 1; dx++)
-            for (int dz = -TERRACE - 1; dz <= TERRACE + 1; dz++) {
-                int ring = Math.max(Math.abs(dx), Math.abs(dz));
-                BlockState top;
-                int topY;
-                if (onPlatform(dx, dz)) {
-                    topY = platformY;
-                    top = ring == 0 ? SIGIL.get().defaultBlockState() : ring == 2 && (dx == 0 || dz == 0 || Math.abs(dx) == 2 && Math.abs(dz) == 2)
-                            ? RUNE.get().defaultBlockState() : ring == 1 ? fam("chiseled_dolomite_bricks")
-                            : ring <= 3 ? (r.nextInt(100) < 14 ? brick(r, 35, 65) : fam("polished_dolomite")) : brick(r, 30, 22);
-                } else if (onTerrace(dx, dz)) {
-                    topY = terraceY;
-                    top = brick(r, ring == TERRACE ? 45 : 30, 20);
-                    if (ring == TERRACE && !stairs(dx, dz, TERRACE) && !carries(dx, dz) && r.nextInt(5) == 0) { // fallen away
-                        topY = terraceY - 1;
-                        top = r.nextBoolean() ? Blocks.MOSS_BLOCK.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState();
-                    }
-                } else if (stairs(dx, dz, TERRACE + 1)) {
-                    topY = terraceY;
-                    top = stair(r, inward(dx, dz), Half.BOTTOM);
-                } else continue;
-                BlockPos p = new BlockPos(x + dx, topY, z + dz);
-                set(level, p, top);
-                BlockPos q = p.below();
-                for (int i = 0; i < 30 && q.getY() > level.getMinY() && (!level.getBlockState(q).isSolid() || !level.getFluidState(q).isEmpty()); i++, q = q.below())
-                    set(level, q, i < 2 ? brick(r, 35, 25) : fam("dolomite"));
-                if (stairs(dx, dz, 5)) set(level, p.above(), stair(r, inward(dx, dz), Half.BOTTOM)); // up from terrace to platform
-            }
-
-        // four orb pillars round the open middle, of two heights
-        int[][] corners = {{-3, -3, 4}, {3, -3, 3}, {3, 3, 4}, {-3, 3, 3}};
-        for (int[] k : corners) {
-            BlockPos base = c.offset(k[0], 0, k[1]);
-            pillar(level, r, base, k[2], true);
-            vines(level, r, base, k[2] - 1, Integer.signum(k[0]), Integer.signum(k[1]));
-        }
-        // the gateway arch over the north stairs, an orb on its keystone; the south one has fallen
-        arch(level, r, c.offset(0, -2, -TERRACE), true);
-        arch(level, r, c.offset(0, -2, TERRACE), false);
-        // broken stubs flanking the east and west stairs
-        int[][] stubs = {{TERRACE, -2, 3}, {TERRACE, 2, 1}, {-TERRACE, -2, 2}, {-TERRACE, 2, 3}};
-        for (int[] k : stubs) pillar(level, r, c.offset(k[0], -1, k[1]), k[2], false);
-
-        rubble(level, r, c, terraceY);
-        // moss on the stones, vines down the terrace edge
-        for (int dx = -TERRACE; dx <= TERRACE; dx++)
-            for (int dz = -TERRACE; dz <= TERRACE; dz++) {
-                if (!onTerrace(dx, dz) || Math.max(Math.abs(dx), Math.abs(dz)) <= SPAWN_RADIUS) continue;
-                BlockPos top = new BlockPos(x + dx, onPlatform(dx, dz) ? platformY : terraceY, z + dz);
-                BlockState s = level.getBlockState(top);
-                if (!s.isSolid() || s.getBlock() instanceof StairBlock || s.is(SIGIL.get()) || s.is(RUNE.get())) continue;
-                if (level.getBlockState(top.above()).isAir() && r.nextInt(onPlatform(dx, dz) ? 14 : 6) == 0)
-                    set(level, top.above(), Blocks.MOSS_CARPET.defaultBlockState());
-                if (Math.max(Math.abs(dx), Math.abs(dz)) == TERRACE && r.nextInt(3) == 0) {
-                    Direction out = inward(dx, dz).getOpposite();
-                    for (int i = 0; i < 1 + r.nextInt(2); i++) {
-                        BlockPos v = top.relative(out).below(i);
-                        if (!level.getBlockState(v).isAir() || !level.getBlockState(v.relative(out.getOpposite())).isSolid()) break;
-                        set(level, v, Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(out.getOpposite()), true));
-                    }
-                }
-            }
-        Decor.rocks(level, r, c.atY(terraceY), 7, TERRACE + 2.5, TREES - 1, StoneFamilies.LOOSE_ROCKS.get("dolomite").get());
-        for (int i = 0; i < 10; i++) {
-            double a = r.nextDouble() * Math.PI * 2, d = TERRACE + 2 + r.nextDouble() * 4;
-            Decor.flower(level, r, Waystones.ground(level, x + (int) Math.round(Math.cos(a) * d), z + (int) Math.round(Math.sin(a) * d)));
-        }
-        Signposts.place(level, null, x + 3, z + TERRACE + 2); // beside the south stairs
+    public static BlockPos build(ServerLevel level, int x, int z, Direction entrance, double @Nullable [] tower, Set<Long> keep) {
+        BlockPos c = tower == null ? Highwatch.build(level, x, z, entrance, new double[0], Double.NaN)
+                : Highwatch.build(level, x, z, entrance, tower, keep);
+        Direction side = entrance.getClockWise();
+        // the first free spot beside the arch: a stone or flower of the ruin may lie on the nearest
+        done:
+        for (int out = 12; out >= 11; out--)
+            for (int across : new int[] {4, -4, 5, -5, 3, -3})
+                if (Signposts.place(level, null, x + entrance.getStepX() * out + side.getStepX() * across, z + entrance.getStepZ() * out + side.getStepZ() * across))
+                    break done;
         return c;
     }
 
-    /** A pillar from {@code base} up: carved foot, shaft, and a carved capital with an orb; or broken off in a jagged top. */
-    private static void pillar(ServerLevel level, RandomSource r, BlockPos base, int height, boolean orb) {
-        set(level, base, fam("chiseled_dolomite_bricks"));
-        for (int i = 1; i < height; i++) set(level, base.above(i), brick(r, 30, 25));
-        if (orb) {
-            set(level, base.above(height), fam("chiseled_dolomite_bricks"));
-            set(level, base.above(height + 1), ORB.get().defaultBlockState());
-        } else if (r.nextBoolean()) set(level, base.above(height), slab(r, SlabType.BOTTOM));
-        else set(level, base.above(height), stair(r, Direction.from2DDataValue(r.nextInt(4)), Half.BOTTOM));
-    }
-
-    /** Vines down the pillar's two outer faces. */
-    private static void vines(ServerLevel level, RandomSource r, BlockPos base, int top, int sx, int sz) {
-        for (Direction out : new Direction[] {sx > 0 ? Direction.EAST : Direction.WEST, sz > 0 ? Direction.SOUTH : Direction.NORTH}) {
-            if (r.nextInt(3) == 0) continue;
-            int from = top - r.nextInt(2), length = 1 + r.nextInt(3);
-            for (int i = 0; i < length && from - i >= 1; i++) {
-                BlockPos v = base.above(from - i).relative(out);
-                if (!level.getBlockState(v).isAir()) break;
-                set(level, v, Blocks.VINE.defaultBlockState().setValue(VineBlock.getPropertyForFace(out.getOpposite()), true));
-            }
-        }
-    }
-
-    /**
-     * A gateway across the stairs at {@code at} (the terrace top block in the middle of the gap): feet two either side,
-     * a lintel four over the platform with rounded corners under it, a keystone and an orb. A fallen one keeps only its west
-     * foot and a stub of lintel; the rest lies broken in the grass.
-     */
-    private static void arch(ServerLevel level, RandomSource r, BlockPos at, boolean whole) {
-        BlockPos west = at.offset(-2, 1, 0), east = at.offset(2, 1, 0);
-        int lintel = 5; // over the terrace top
-        pillar(level, r, west, lintel - 1, false); // its broken top is where the lintel sits
-        if (whole) {
-            pillar(level, r, east, lintel - 1, false);
-            for (int dx = -2; dx <= 2; dx++)
-                set(level, at.offset(dx, lintel, 0), Math.abs(dx) != 1 ? fam("chiseled_dolomite_bricks") : brick(r, 40, 20));
-            set(level, at.offset(-1, lintel - 1, 0), stair(r, Direction.WEST, Half.TOP));
-            set(level, at.offset(1, lintel - 1, 0), stair(r, Direction.EAST, Half.TOP));
-            set(level, at.offset(-2, lintel + 1, 0), slab(r, SlabType.BOTTOM));
-            set(level, at.offset(1, lintel + 1, 0), slab(r, SlabType.BOTTOM));
-            set(level, at.offset(0, lintel + 1, 0), ORB.get().defaultBlockState());
-        } else {
-            set(level, at.offset(-2, lintel, 0), brick(r, 50, 20));
-            set(level, at.offset(-1, lintel, 0), stair(r, Direction.WEST, Half.BOTTOM));
-            set(level, at.offset(-1, lintel - 1, 0), stair(r, Direction.WEST, Half.TOP));
-            // the east foot broken off low
-            set(level, east, fam("chiseled_dolomite_bricks"));
-            set(level, east.above(), fam("cracked_dolomite_bricks"));
-            set(level, east.above(2), stair(r, Direction.EAST, Half.BOTTOM));
-        }
-    }
-
-    /** What fell from the south arch, lying in the grass beyond it, and a toppled column to the west. */
-    private static void rubble(ServerLevel level, RandomSource r, BlockPos c, int terraceY) {
-        int[][] pieces = {{3, 9, 0}, {4, 8, 1}, {2, 10, 2}, {5, 10, 1}, {-9, 2, 0}, {-9, 3, 3}, {-9, 4, 3}, {-9, 5, 0}, {-8, 7, 2}};
-        for (int[] k : pieces) {
-            BlockPos p = Waystones.ground(level, c.getX() + k[0], c.getZ() + k[1]);
-            if (!level.getFluidState(p).isEmpty() || p.getY() > terraceY + 2) continue;
-            BlockState s = switch (k[2]) {
-                case 0 -> fam("chiseled_dolomite_bricks");
-                case 1 -> slab(r, SlabType.BOTTOM);
-                case 2 -> stair(r, Direction.from2DDataValue(r.nextInt(4)), Half.BOTTOM);
-                default -> brick(r, 60, 30);
-            };
-            set(level, p, s);
-            if (k[2] == 3 && r.nextBoolean()) set(level, p.above(), Blocks.MOSS_CARPET.defaultBlockState());
-        }
-        set(level, c.offset(3, -1, 5), brick(r, 70, 30)); // a block come down on the terrace
+    /** Highwatch with its arch south, its fall from the seed (game tests, worlds without The Old Ward). */
+    public static BlockPos build(ServerLevel level, int x, int z) {
+        return build(level, x, z, Direction.SOUTH, null, Set.of());
     }
 
     // ------------------------------------------------------------------ the orb

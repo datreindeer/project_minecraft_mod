@@ -587,14 +587,16 @@ const map = (() => {
     ctx.restore();
   }
 
-  /* Landmarks: the world spawn's ruin, an old oak, a waystone with its glowing rune, a tribe's hide tent. Each is drawn in a 24x24 box round its spot. */
+  /* Landmarks: the world spawn's ruin (Highwatch, a broken round tower), an old oak, a waystone with its glowing rune, a tribe's hide tent. Each is drawn in a 24x24 box round its spot. */
   const MARKS = {
-    world_spawn: { name: "World Spawn", plural: "World Spawn", parts: [
-      ["M-11 12 L-11 9 L-8 9 L-8 6 L8 6 L8 9 L11 9 L11 12 Z", "#a9a294"],
-      ["M-7 6 L-7 -4 L-4 -4 L-4 6 Z M4 6 L4 -4 L7 -4 L7 6 Z", "#d6cfbf"],
-      ["M-8 -4 L-8 -6 L-3 -6 L-3 -4 Z M3 -4 L3 -6 L8 -6 L8 -4 Z", "#8f887a"],
-      ["M-7.7 -8.6 C-7.7 -11.5 -3.3 -11.5 -3.3 -8.6 C-3.3 -5.7 -7.7 -5.7 -7.7 -8.6 Z M3.3 -8.6 C3.3 -11.5 7.7 -11.5 7.7 -8.6 C7.7 -5.7 3.3 -5.7 3.3 -8.6 Z M-3.5 0 C-3.5 -4.7 3.5 -4.7 3.5 0 C3.5 4.7 -3.5 4.7 -3.5 0 Z", "#9fe8ff"],
-      ["M-1.6 -1 C-1.6 -3.1 1.6 -3.1 1.6 -1 C1.6 1.1 -1.6 1.1 -1.6 -1 Z", "#f2feff"]] },
+    world_spawn: { name: "Highwatch", plural: "Highwatch", parts: [
+      ["M-11 12 L-11 10 L11 10 L11 12 Z", "#a9a294"],
+      ["M-7 10 L-7 -7 L-6 -10 L-4.5 -9 L-3.5 -12 L-2 -9.5 L-0.5 -8 L1 -5 L2.5 -5.5 L4 -2.5 L5.5 -3 L7 0 L7 10 Z", "#d6cfbf"],
+      ["M3 10 L3 -4.2 L4 -2.5 L5.5 -3 L7 0 L7 10 Z", "#b3ab9c"],
+      ["M-7 3 L7 3 L7 4 L-7 4 Z", "#8f887a"],
+      ["M-2 10 L-2 7 C-2 4.8 2 4.8 2 7 L2 10 Z", "#3b2a1c"],
+      ["M8 10 L8 8 L10.5 8 L10.5 10 Z M9.5 8 L9.5 6.3 L11.5 6.3 L11.5 8 Z", "#8f887a"],
+      ["M-1.4 0.5 C-1.4 -1.4 1.4 -1.4 1.4 0.5 C1.4 2.4 -1.4 2.4 -1.4 0.5 Z", "#9fe8ff"]] },
     eldrin: { name: "Eldrin's House", plural: "Eldrin's House", parts: [
       ["M-10 12 L-10 3 L3 3 L3 12 Z", "#e6dcc4"],
       ["M-11.5 3.5 L-3.5 -5 L3 2 L3 3.5 Z", "#8a5636"],
