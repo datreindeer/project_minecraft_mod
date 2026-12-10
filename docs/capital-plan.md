@@ -2,6 +2,9 @@
 
 Status: **grovbygget är klart och ligger i main (v0.345.1, pushat 2026-12-06): mur, portar, vattenportar, bred flod, egen biom, gator, ramper, broar och tomter. Nästa steg: seed-svep, sedan distrikten.** Besluten är användarens. Det märkta *(förslag)* är Claudes.
 
+**Namn:** staden heter **Kingsreach** (2026-12-10, `warded-wood-plan.md`). I spelets texter står Kingsreach i stället för
+"the Capital"; kod, id:n och registernamn (`capital_*`) och typnamn som "Capital Guard" behålls.
+
 ## Beslut
 | Område | Beslut |
 |---|---|

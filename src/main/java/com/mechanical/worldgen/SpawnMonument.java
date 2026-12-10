@@ -112,24 +112,21 @@ public final class SpawnMonument {
 
     // ------------------------------------------------------------------ the record
 
-    /** Whether a new world still owes its monument, where the last one built stands (its centre, at the feet of whoever spawns) and the world's name. */
+    /** Whether a new world still owes its monument, where the last one built stands (its centre, at the feet of whoever spawns) (an old world's stored "name" is ignored). */
     static final class Data extends SavedData {
         private static final Codec<Data> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.BOOL.optionalFieldOf("pending", false).forGetter(d -> d.pending),
-                BlockPos.CODEC.optionalFieldOf("centre").forGetter(d -> Optional.ofNullable(d.centre)),
-                Codec.STRING.optionalFieldOf("name").forGetter(d -> Optional.ofNullable(d.name)))
-                .apply(i, (p, c, n) -> new Data(p, c.orElse(null), n.orElse(null))));
+                BlockPos.CODEC.optionalFieldOf("centre").forGetter(d -> Optional.ofNullable(d.centre)))
+                .apply(i, (p, c) -> new Data(p, c.orElse(null))));
         private static final SavedDataType<Data> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Mechanical.MODID, "spawn_monument"),
-                () -> new Data(false, null, null), CODEC);
+                () -> new Data(false, null), CODEC);
 
         boolean pending;
         @Nullable BlockPos centre;
-        @Nullable String name;
 
-        private Data(boolean pending, @Nullable BlockPos centre, @Nullable String name) {
+        private Data(boolean pending, @Nullable BlockPos centre) {
             this.pending = pending;
             this.centre = centre;
-            this.name = name;
         }
 
         static Data get(ServerLevel level) {
@@ -137,25 +134,9 @@ public final class SpawnMonument {
         }
     }
 
-    private static final String[] NAME_HEADS = {"Eld", "Ash", "Hollow", "Wyrd", "Mist", "Thorn", "Raven", "Gloam", "Moss", "Frost", "Oak", "Dawn",
-            "Barrow", "Heron", "Brack", "Elm", "Sorrow", "Wolf", "Ember", "Cinder", "Lark", "Fern", "Dusk", "Hearth"};
-    private static final String[] NAME_TAILS = {"mark", "wold", "fell", "moor", "reach", "holt", "dale", "garth", "ward", "hame", "ley", "stead",
-            "wick", "mere", "vale", "thorpe"};
-
-    /** The name a world seed gives its land: a head and a tail from the old tongue, e.g. Eldmark, Ravenwold. */
-    public static String nameFor(long seed) {
-        RandomSource r = RandomSource.create(seed ^ 0x574F524C444EL);
-        return NAME_HEADS[r.nextInt(NAME_HEADS.length)] + NAME_TAILS[r.nextInt(NAME_TAILS.length)];
-    }
-
-    /** The world's name, made from the seed the first time it is asked for and kept in the monument's record after that. */
-    public static String worldName(ServerLevel level) {
-        Data data = Data.get(level);
-        if (data.name == null) {
-            data.name = nameFor(level.getSeed());
-            data.setDirty();
-        }
-        return data.name;
+    /** The world's name: always Ealdmark (docs/warded-wood-plan.md), lang key place.mechanical.ealdmark. Old worlds' stored random names are ignored. */
+    public static String worldName() {
+        return "Ealdmark";
     }
 
     public static @Nullable BlockPos centre(ServerLevel level) {

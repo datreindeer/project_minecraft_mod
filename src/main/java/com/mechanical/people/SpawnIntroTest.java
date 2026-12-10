@@ -3,9 +3,7 @@ package com.mechanical.people;
 import static com.mechanical.Mechanical.MODID;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -138,12 +136,7 @@ public final class SpawnIntroTest {
         h.assertTrue(any != null && Math.abs(any.getX()) <= 256 && Math.abs(any.getZ()) <= 256, "the nearest biome of any kind is right here: " + any);
         h.assertTrue(SpawnMonument.biomeNear(level, BlockPos.ZERO, 128, b -> false) == null, "none found: null, so the old spawn is kept");
 
-        h.assertTrue(SpawnMonument.nameFor(12345L).equals(SpawnMonument.nameFor(12345L)), "a seed always gives the same name");
-        Set<String> names = new HashSet<>();
-        for (long s = 0; s < 200; s++) names.add(SpawnMonument.nameFor(s * 7919));
-        h.assertTrue(names.size() > 60 && names.stream().allMatch(n -> n.length() >= 5 && Character.isUpperCase(n.charAt(0))), "names vary: " + names.size());
-        String name = SpawnMonument.worldName(level);
-        h.assertTrue(name.equals(SpawnMonument.worldName(level)) && name.equals(SpawnMonument.nameFor(level.getSeed())), "the world's name is kept: " + name);
+        h.assertTrue("Ealdmark".equals(SpawnMonument.worldName()), "every world is Ealdmark");
         h.succeed();
     }
 

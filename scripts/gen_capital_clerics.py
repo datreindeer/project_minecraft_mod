@@ -59,10 +59,10 @@ VEILED = ("sister",)
 LEGGED = ("bellringer", "gravedigger", "paladin")  # trousers or greaves; the rest wear a long robe
 
 LINES = {
-    "archbishop": ("Be welcome, child. The doors of the Capital are shut for now; the Light does not ask who may pass them.", "We tend the candles because we remember a first light. What it was, even I only half know."),
-    "priest": ("Peace on your road. The Capital is closed for now, but there is always time for a blessing.", "I read the old words aloud so they are not only ink."),
+    "archbishop": ("Be welcome, child. The doors of Kingsreach are shut for now; the Light does not ask who may pass them.", "We tend the candles because we remember a first light. What it was, even I only half know."),
+    "priest": ("Peace on your road. Kingsreach is closed for now, but there is always time for a blessing.", "I read the old words aloud so they are not only ink."),
     "monk": ("Work with the hands, quiet with the mouth. Forgive me if I keep to both.", "We rise before the bell. It is the best hour: the city has not yet remembered itself."),
-    "sister": ("Sit a moment, if you are weary. The Capital is closed for now, but this bench is not.", "I pray for those on the roads. Today that is you."),
+    "sister": ("Sit a moment, if you are weary. Kingsreach is closed for now, but this bench is not.", "I pray for those on the roads. Today that is you."),
     "chorister": ("Hush a moment, the last note is still in the stones.", "We sing the dawn office even when the nave is empty."),
     "choirchild": ("I only know the first two verses so far.", "If you stand under the tower you can hear us twice."),
     "bellringer": ("Mind your ears. When she speaks, the whole district listens.", "One pull for the hour, three for a birth, nine slow ones for a farewell."),

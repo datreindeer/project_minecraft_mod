@@ -69,9 +69,9 @@ glade clearing leaves the monument in a clearing of the forest. Nothing found (o
 near vanilla's spawn.
 
 ## The world's name
-`SpawnMonument.nameFor(seed)`: a head and a tail from two word lists (Eld, Ash, Hollow ... + mark, wold, fell, moor ...):
-Eldmark, Ravenwold, Mistvale. Made from the seed the first time it is asked for and then kept in the `mechanical:spawn_monument`
-record, so it never changes. Shown in the welcome.
+Always **Ealdmark** (`SpawnMonument.worldName()`, lang key `place.mechanical.ealdmark`; `docs/warded-wood-plan.md`). The
+random per-seed names (`nameFor`) are gone; a name an old world stored in the `mechanical:spawn_monument` record is ignored.
+Shown in the welcome, and the intro's whole first page is now spoken (no per-world sentence left out).
 
 ## The first arrival (`people/SpawnIntro`, client `SpawnIntroScreen`)
 - **Who**: per player, saved on the player (attachment `spawn_intro`: 0 never seen, 1 pending, 2 done). On join a player with
