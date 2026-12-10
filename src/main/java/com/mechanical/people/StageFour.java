@@ -338,41 +338,56 @@ public final class StageFour {
                 if (wall) houseWall(out, col, F, a, b, front, side, spruce);
             }
         }
-        // the roof: one material per house, stairs stepping up from an eave of slabs that nearly touches the ground; the
-        // gable ends are hipped (lower, rounded), the ridge pole sticks out of them under a thin cross pole
+        // the roof: one material per house. The oak house is reed thatch in stairs on an eave of slabs; the spruce house is
+        // cut sod (thin Turf Roof slopes, mud-brick steps in the gable edge). Both step up from the ground, hipped at the
+        // gable ends. The eave is deliberate: the back run is shorter at the far end and longer at the door end, and a
+        // patched stretch on the front is a stair thick.
         for (int a = -4; a <= 4; a++) {
             for (int b = -5; b <= 5; b++) {
                 BlockPos col = m.relative(front, a).relative(side, b);
                 int x = Math.abs(a), ab = Math.abs(b);
                 Direction up = a > 0 ? front.getOpposite() : front;
                 if (x == 0) {
-                    if (ab == 5) {
-                        put(out, col.atY(F + 3), log(spruce, side.getAxis())); // the ridge pole's end
-                        put(out, col.atY(F + 4), fence(spruce));
-                    } else if (b != smoke) {
-                        put(out, col.atY(F + 3), com.mechanical.EarthBlocks.REED_THATCH.get().defaultBlockState());
-                        put(out, col.atY(F + 4), (spruce ? com.mechanical.EarthBlocks.REED_THATCH_SLAB : com.mechanical.EarthBlocks.TURF_SLAB).get().defaultBlockState());
+                    if (ab == 5) put(out, col.atY(F + 3), log(spruce, side.getAxis())); // the ridge pole's end
+                    else if (b != smoke) {
+                        put(out, col.atY(F + 3), (spruce ? com.mechanical.EarthBlocks.TURF : com.mechanical.EarthBlocks.REED_THATCH).get().defaultBlockState());
+                        if (!spruce) put(out, col.atY(F + 4), com.mechanical.EarthBlocks.TURF_SLAB.get().defaultBlockState());
                     }
                     continue;
                 }
-                if (x == 1 && ab == 5) put(out, col.atY(F + 4), fence(spruce)); // the cross pole
+                if (spruce && ab == 5) continue; // a thin sod slope has no end-on look: the sod house stops at its stepped gable
                 int y = ab == 5 ? F + 3 - x : F + 4 - x; // the hipped end sits one step lower
-                if (y < F || y > F + 3 || x == 4 && ab == 5) continue;
-                put(out, col.atY(y), x == 4 ? roofSlab(spruce) : roofStairs(spruce, up));
-                if (y == F) for (int yy = ground(level, col).getY(); yy < F; yy++) put(out, col.atY(yy), Blocks.COARSE_DIRT.defaultBlockState()); // the eave rests on the ground
+                if (x == 4) {
+                    boolean run = a > 0 ? ab <= 4 : b >= -2; // the back eave starts late at the far end and runs on past the gable at the door end
+                    if (!run) continue;
+                    boolean patch = a > 0 && (b == 1 || b == 2);
+                    put(out, col.atY(F), spruce ? roofStairs(true, up, ab == 4) : patch ? roofStairs(false, up, false) : roofSlab(false));
+                } else if (y >= F && y <= F + 3) put(out, col.atY(y), roofStairs(spruce, up, ab == 4));
+                else continue;
+                if (y == F || x == 4) for (int yy = ground(level, col).getY(); yy < F; yy++) put(out, col.atY(yy), Blocks.COARSE_DIRT.defaultBlockState()); // the eave rests on the ground
             }
         }
+        // the ridge pole runs out past each gable with one thin pole lashed upright on its end (several fence posts read as
+        // horns, and a true X of poles cannot be built from blocks without floating pieces)
+        for (int e = -1; e <= 1; e += 2) {
+            BlockPos end = m.relative(side, 6 * e).atY(F + 3);
+            put(out, end, log(spruce, side.getAxis()));
+            put(out, end.above(), fence(spruce));
+        }
+        // the door: a hide hung in the opening
+        BlockPos door = m.relative(side, 4).atY(F);
+        put(out, door, People.HIDE_FLAP.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, side).setValue(HideFlapBlock.LOWER, true));
+        put(out, door.above(), People.HIDE_FLAP.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, side));
         // inside
         BlockPos fl = m.atY(F);
         put(out, fl.relative(side, smoke), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        // a patch of soot on the roof underside round the smoke hole (ridge and inner slopes, a little on the outer ones)
+        // soot on the roof underside round the smoke hole: thickest over the fire, thinning out to the slopes
         for (int da = -2; da <= 2; da++) {
-            for (int db = -2; db <= 2; db++) {
-                int d = Math.abs(da) + Math.abs(db);
-                if (d > 3 || da == 0 && db == 0 || Math.abs(da) == 2 && Math.abs(db) > 1) continue;
-                int sy = Math.abs(da) == 2 ? F + 1 : F + 2; // just under the roof there
-                BlockPos at = fl.relative(front, da).relative(side, smoke + db).atY(sy);
-                if (hash(at) % 5 == 0 && d > 1) continue;
+            for (int db = -3; db <= 3; db++) {
+                int d = Math.abs(da) + Math.abs(db) / 2;
+                if (d > 3 || da == 0 && db == 0 || Math.abs(da) == 2 && Math.abs(db) > 2) continue;
+                BlockPos at = fl.relative(front, da).relative(side, smoke + db).atY(Math.abs(da) == 2 ? F + 1 : F + 2); // just under the roof there
+                if (d > 1 && hash(at) % 6 == 0) continue;
                 put(out, at, Mechanical.SOOT.get().defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.UP), true).setValue(SootBlock.STAGE, d <= 1 ? 3 : d == 2 ? 2 : 1));
             }
         }
@@ -392,7 +407,7 @@ public final class StageFour {
 
     /**
      * One column of a house wall: field-stone footing, lashed posts and daub between. The long walls are one course
-     * (the roof starts on them), the gables rise under the roof; the doorway has a hide rolled up over it.
+     * (the roof starts on them), the gables rise under the roof; a hide hangs in the doorway.
      */
     private static void houseWall(List<Placement> out, BlockPos col, int F, int a, int b, Direction front, Direction side, boolean spruce) {
         int x = Math.abs(a), ab = Math.abs(b);
@@ -400,7 +415,7 @@ public final class StageFour {
         boolean post = x == 3 && ab == 4 || gable && x == 1 || x == 3 && (b == -1 || b == 2);
         int top = x == 3 ? 0 : !gable ? 0 : x == 2 || x == 1 ? 1 : 2;
         if (door) {
-            put(out, col.atY(F + 2), com.mechanical.people.People.HIDE_CANVAS.get().defaultBlockState()); // the flap, rolled up
+            put(out, col.atY(F + 2), log(spruce, front.getAxis())); // the pole the hide hangs from
             return;
         }
         for (int h = 0; h <= top; h++) {
@@ -420,9 +435,11 @@ public final class StageFour {
         return (spruce ? Blocks.SPRUCE_FENCE : Blocks.OAK_FENCE).defaultBlockState();
     }
 
-    private static BlockState roofStairs(boolean turf, Direction up) {
-        var b = turf ? com.mechanical.EarthBlocks.TURF_STAIRS.get() : com.mechanical.EarthBlocks.REED_THATCH_STAIRS.get();
-        return b.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, up);
+    /** Thatch stairs, or for sod the thin Turf Roof slope (in the gable edge a mud-brick step, which closes the triangle under the slope). */
+    private static BlockState roofStairs(boolean sod, Direction up, boolean gableEdge) {
+        if (sod && gableEdge) return Blocks.MUD_BRICK_STAIRS.defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, up);
+        if (sod) return com.mechanical.EarthBlocks.TURF_ROOF.get().defaultBlockState().setValue(BarkRoofBlock.FACING, up);
+        return com.mechanical.EarthBlocks.REED_THATCH_STAIRS.get().defaultBlockState().setValue(net.minecraft.world.level.block.StairBlock.FACING, up);
     }
 
     private static BlockState roofSlab(boolean turf) {

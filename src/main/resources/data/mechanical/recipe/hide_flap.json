@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "C",
+    "C"
+  ],
+  "key": {
+    "C": "mechanical:hide_canvas"
+  },
+  "result": {
+    "id": "mechanical:hide_flap",
+    "count": 2
+  }
+}

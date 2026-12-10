@@ -1,0 +1,15 @@
+{
+  "category": "building",
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "# ",
+    "##"
+  ],
+  "key": {
+    "#": "mechanical:turf"
+  },
+  "result": {
+    "id": "mechanical:turf_roof",
+    "count": 4
+  }
+}

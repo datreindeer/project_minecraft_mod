@@ -19,6 +19,9 @@ import com.mechanical.WorldAge;
 import com.mechanical.wildlife.mountain.MountainFauna;
 import com.mechanical.Campfires;
 import com.mechanical.DryingRackBlock;
+import com.mechanical.EarthBlocks;
+import com.mechanical.SootBlock;
+import com.mechanical.people.HideFlapBlock;
 import com.mechanical.Mechanical;
 import com.mechanical.RockBlock;
 import com.mechanical.people.ClimateZone;
@@ -48,7 +51,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SnowyBlock;
@@ -153,6 +158,11 @@ public final class TribeVillageStructure extends Structure {
     /** The same village as built in {@code age} (WorldAge): what its tribe tears down and rebuilds as it goes up an age (AgeRebuild). */
     public static Map<BlockPos, BlockState> plan(long seed, BlockPos centre, ClimateZone zone, int age) {
         return new Layout(seed, centre, zone, age).blocks;
+    }
+
+    /** The floor middle of each home of the village (longhouse first), for the shot harness. */
+    public static List<BlockPos> homes(long seed, BlockPos centre, ClimateZone zone, int age) {
+        return new Layout(seed, centre, zone, age).homes;
     }
 
     /** The tribe of a village seed: the layout's first two draws. */
@@ -312,7 +322,11 @@ public final class TribeVillageStructure extends Structure {
             fence = zone.fence(spruce);
             post = zone.post(spruce);
             stake = zone.stake(spruce);
-            roof = zone.barkRoof(spruce);
+            roof = switch (zone) { // thatch, or sod for wary tribes and in the cold; the warm and jungle styles keep their own
+                case TEMPERATE -> (t == Tribe.Temperament.WARY ? EarthBlocks.TURF_ROOF : EarthBlocks.REED_THATCH_ROOF).get().defaultBlockState();
+                case COLD -> EarthBlocks.TURF_ROOF.get().defaultBlockState();
+                default -> zone.barkRoof(spruce);
+            };
             gate = gateAngle(seed);
             rnd.nextDouble(); // the draw gateAngle repeats, so the rest of the layout stays as it was
 
@@ -444,6 +458,29 @@ public final class TribeVillageStructure extends Structure {
             banner(pole.above(5), Math.cos(gate), Math.sin(gate));
         }
 
+        /** Field stone laid unevenly: mostly cobble, some moss, bare stone and andesite. */
+        private static BlockState fieldStone(int x, int y, int z) {
+            int h = hash(x + y * 31, z - y * 17) % 20;
+            return (h < 10 ? Blocks.COBBLESTONE : h < 15 ? Blocks.MOSSY_COBBLESTONE : h < 18 ? Blocks.ANDESITE : Blocks.STONE).defaultBlockState();
+        }
+
+        /** Lashed-pole wall between the posts: mostly wattle and daub, some packed mud. */
+        private static BlockState daubMix(int x, int y, int z) {
+            return (hash(x + y * 13, z + y * 7) % 10 < 6 ? EarthBlocks.WATTLE_AND_DAUB.get() : Blocks.PACKED_MUD).defaultBlockState();
+        }
+
+        /** A hide hung in a doorway whose floor cell is {@code floor}; its flat looks along {@code normal}. */
+        private void flap(BlockPos floor, Direction normal) {
+            BlockState s = People.HIDE_FLAP.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, normal);
+            put(floor, s.setValue(HideFlapBlock.LOWER, true));
+            put(floor.above(), s);
+        }
+
+        /** Soot on the underside of the roof, in the air cell {@code p} (face up), of the given darkness 1-3. */
+        private void soot(BlockPos p, int stage) {
+            put(p, Mechanical.SOOT.get().defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.UP), true).setValue(SootBlock.STAGE, stage));
+        }
+
         /** A bark roof slope rising toward {@code up}, or an outer corner of one peaking toward up and {@code side}. */
         private BlockState slope(Direction up, Direction side) {
             BlockState s = roof.setValue(BarkRoofBlock.FACING, up);
@@ -481,7 +518,8 @@ public final class TribeVillageStructure extends Structure {
             boolean cold = zone == ClimateZone.COLD, metal = age >= WorldAge.BRONZE;
             int up = age, footing = Math.max(age, cold ? 1 : 0);
             boolean turf = tribe.temperament == Tribe.Temperament.WARY || cold, thatch = metal && !turf;
-            BlockState daub = Blocks.PACKED_MUD.defaultBlockState(), hay = Blocks.HAY_BLOCK.defaultBlockState();
+            BlockState hearthStone = Blocks.COBBLESTONE.defaultBlockState();
+            BlockState daub = Blocks.PACKED_MUD.defaultBlockState(), hay = EarthBlocks.REED_THATCH.get().defaultBlockState();
             BlockState gable = metal ? daub : switch (tribe.temperament) {
                 case PEACEFUL, TOWN -> cold ? Blocks.WOOL.pick(hides[0]).defaultBlockState() : Blocks.PACKED_MUD.defaultBlockState();
                 case WARY -> stripped;
@@ -498,27 +536,41 @@ public final class TribeVillageStructure extends Structure {
                         for (int h = 0; h < 2 + up; h++) {
                             if (door && h < 2) continue;
                             BlockState w = corner ? log : Math.abs(b) == 4 ? log : wall;
-                            if (metal && !corner) w = door ? wall : Math.abs(a) == 2 && b % 2 == 0 ? stripped : daub; // the lintel over the door
+                            if (metal && !corner) w = door ? wall : Math.abs(a) == 2 && b % 2 == 0 ? stripped : daubMix(p.getX(), p.getY() + h, p.getZ()); // the lintel over the door
                             if (metal && h == footing && Math.abs(a) == 2 && Math.abs(b) == 3) w = MountainFauna.HORN_WINDOW.get().defaultBlockState();
                             if (h < footing) w = hash(p.getX(), p.getZ() + h) % 3 == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState();
+                            else if (h == 0 && !corner && !door && hash(p.getX() + 5, p.getZ() * 3) % 5 < 2) w = fieldStone(p.getX(), p.getY(), p.getZ()); // a footing laid unevenly
                             put(p.above(h), w);
                         }
                     }
                     // the gable ends under the slopes
-                    if (Math.abs(b) == 4) for (int h = 2 + up; h < 5 + up - Math.abs(a); h++) put(p.above(h), gable);
+                    if (Math.abs(b) == 4) for (int h = 2 + up; h < 5 + up - Math.abs(a); h++) put(p.above(h), gable.is(Blocks.PACKED_MUD) ? daubMix(p.getX(), p.getY() + h, p.getZ()) : gable);
                     // the roof: one row of slopes per step, rising toward the ridge (the eaves 2 high, the ridge log 5)
                     int h = 5 + up - Math.abs(a);
                     if (a == 0) {
+                        if (b == 0) continue; // the smoke hole over the hearth
                         if (cold) turf(p.above(h));
-                        else put(p.above(h), turf ? Blocks.MOSS_BLOCK.defaultBlockState() : wall);
-                    } else if ((turf || thatch) && Math.abs(a) < 3) {
-                        put(p.above(h - 1), thatch ? hay : Blocks.ROOTED_DIRT.defaultBlockState()); // sod (or thatch) in steps over the bark eaves
+                        else put(p.above(h), turf ? EarthBlocks.TURF.get().defaultBlockState() : wall);
+                    } else if ((cold || thatch) && Math.abs(a) < 3) {
+                        put(p.above(h - 1), thatch ? hay : Blocks.ROOTED_DIRT.defaultBlockState()); // sod (or thatch) in steps over the eaves
                         if (cold) turf(p.above(h));
-                        else put(p.above(h), thatch ? hay : Blocks.GRASS_BLOCK.defaultBlockState());
-                    } else put(p.above(h), slope(a > 0 ? front.getOpposite() : front, null));
+                        else put(p.above(h), hay);
+                    } else if (Math.abs(a) == 3 && a > 0 && Math.abs(b) == 5) continue; // the front eave stops a block short at both ends
+                    else put(p.above(h), slope(a > 0 ? front.getOpposite() : front, null));
                 }
             }
             interior(m, front, side, 3, -1);
+            // the door: a hide hung in the opening; the hearth under the smoke hole, ringed with stones, the roof sooted over it
+            flap(m.relative(front, 2), front);
+            put(m, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+            for (int i = -1; i <= 1; i += 2) {
+                put(m.relative(side, i).below(), hearthStone);
+                put(m.relative(front, i).below(), hearthStone);
+            }
+            for (int i = -2; i <= 2; i++) for (int j = -1; j <= 1; j++) {
+                if (Math.abs(i) + Math.abs(j) > 2 || i == 0 && j == 0 || hash(m.getX() + i * 3, m.getZ() + j * 5) % 6 == 0) continue;
+                soot(m.relative(front, j).relative(side, i).above(j == 0 ? 4 + up : 3 + up), Math.abs(i) + Math.abs(j) <= 1 ? 3 : 2);
+            }
         }
 
         /** Hides on the floor, a storage pot, a drying rack and a pile of hides to sleep on, along the back of a long hall. */
@@ -549,14 +601,14 @@ public final class TribeVillageStructure extends Structure {
                     boolean in = Math.abs(a) <= 2 && Math.abs(b) <= 4;
                     if (in) {
                         put(p.below(), Blocks.COARSE_DIRT.defaultBlockState());
-                        put(p.above(3 + up), Blocks.PACKED_MUD.defaultBlockState());
+                        if (a != 0 || b != 0) put(p.above(3 + up), Blocks.PACKED_MUD.defaultBlockState()); // a smoke hole over the hearth
                     }
                     if (in && (Math.abs(a) == 2 || Math.abs(b) == 4)) {
                         boolean corner = Math.abs(a) == 2 && Math.abs(b) == 4;
                         boolean door = a == 2 && b == 0, window = Math.abs(a) == 2 && Math.abs(b) == 2;
                         for (int h = 0; h < 3 + up; h++) {
                             if (door && h < 2 || window && h == 1) continue;
-                            put(p.above(h), corner ? log : wall);
+                            put(p.above(h), corner ? log : h == 0 && hash(p.getX() + 5, p.getZ() * 3) % 5 < 2 ? fieldStone(p.getX(), p.getY(), p.getZ()) : wall); // a footing laid unevenly
                         }
                         if (Math.abs(b) < 4 && b % 2 == 0 || corner) put(p.above(4 + up), wall); // a low parapet, notched
                     }
@@ -572,6 +624,13 @@ public final class TribeVillageStructure extends Structure {
                 }
             }
             interior(m, front, side, 3, -1);
+            flap(m.relative(front, 2), front); // a hide hung in the doorway
+            put(m, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+            for (int i = -1; i <= 1; i += 2) {
+                put(m.relative(side, i).below(), Blocks.COBBLESTONE.defaultBlockState());
+                put(m.relative(front, i).below(), Blocks.COBBLESTONE.defaultBlockState());
+            }
+            for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (i != 0 || j != 0) soot(m.relative(front, j).relative(side, i).above(2 + up), i == 0 || j == 0 ? 3 : 2);
         }
 
         private BlockState warmWall() {
@@ -669,6 +728,7 @@ public final class TribeVillageStructure extends Structure {
             int up = metal ? 1 : 0; // Bronze and Iron Age: a roundhouse a course taller, daub on a stone footing, thatched
             BlockState wall = daub || metal ? Blocks.PACKED_MUD.defaultBlockState() : Blocks.WOOL.pick(hide).defaultBlockState();
             if (cold) wall = Blocks.COBBLESTONE.defaultBlockState();
+            Direction fl = front;
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
                     double d = Math.sqrt(dx * dx + dz * dz);
@@ -677,11 +737,13 @@ public final class TribeVillageStructure extends Structure {
                     if (d > 1.8 && d <= 2.6) {
                         int ahead = dx * front.getStepX() + dz * front.getStepZ(), across = dx * front.getStepZ() - dz * front.getStepX();
                         boolean door = ahead >= 2 && across == 0;
+                        BlockState w1 = wall.is(Blocks.PACKED_MUD) ? daubMix(p.getX(), p.getY() + 1, p.getZ()) : wall;
                         if (!door) {
-                            put(p, metal ? Blocks.COBBLESTONE.defaultBlockState() : wall);
-                            put(p.above(), cold && hash(p.getX(), p.getZ()) % 3 == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : wall);
-                        }
-                        if (metal) put(p.above(2), wall);
+                            // the footing is laid unevenly (field stone in the Stone Age too, in the Bronze Age a full course)
+                            put(p, metal || !cold && wall.is(Blocks.PACKED_MUD) && hash(p.getX() + 5, p.getZ() * 3) % 5 < 2 ? fieldStone(p.getX(), p.getY(), p.getZ()) : wall);
+                            put(p.above(), cold && hash(p.getX(), p.getZ()) % 3 == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : w1);
+                        } else if (ahead == 2) flap(p, fl); // a hide hung in the doorway
+                        if (metal) put(p.above(2), w1);
                     }
                     int ring = Math.max(Math.abs(dx), Math.abs(dz));
                     if (ring == 0) continue;
@@ -693,7 +755,7 @@ public final class TribeVillageStructure extends Structure {
                     // each ring one higher toward the middle: on a side it rises toward the middle, at a corner it peaks inward
                     Direction xIn = dx > 0 ? Direction.WEST : Direction.EAST, zIn = dz > 0 ? Direction.NORTH : Direction.SOUTH;
                     BlockState s = Math.abs(dx) == Math.abs(dz) ? slope(zIn, xIn) : Math.abs(dx) > Math.abs(dz) ? slope(xIn, null) : slope(zIn, null);
-                    put(p.above(5 - ring + up), metal && ring < 3 ? Blocks.HAY_BLOCK.defaultBlockState() : s); // thatch above the bark eaves
+                    put(p.above(5 - ring + up), metal && ring < 3 ? EarthBlocks.REED_THATCH.get().defaultBlockState() : s); // thatch above the eaves
                 }
             }
             if (cold) {
@@ -705,13 +767,15 @@ public final class TribeVillageStructure extends Structure {
                 if (tribe.temperament == Tribe.Temperament.RAIDERS) {
                     put(m.above(top), log);
                     put(m.above(top + 1), fence);
-                } else put(m.above(top), metal ? Blocks.HAY_BLOCK.defaultBlockState() : switch (tribe.temperament) {
-                    case WARY -> Blocks.GRASS_BLOCK.defaultBlockState();
-                    case TRADERS -> Blocks.WOOL.pick(hide).defaultBlockState();
-                    default -> Blocks.MOSS_BLOCK.defaultBlockState();
-                });
+                } // else the peak stays open: the smoke hole over the hearth
             }
-            put(m, Blocks.CARPET.pick(hide == DyeColor.BROWN ? DyeColor.WHITE : DyeColor.BROWN).defaultBlockState());
+            if (!cold) { // the hearth, ringed with stones, the roof sooted over it
+                put(m, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    put(m.relative(d).below(), Blocks.COBBLESTONE.defaultBlockState());
+                    soot(m.relative(d).above(3 + up), 3);
+                }
+            } else put(m, Blocks.CARPET.pick(hide == DyeColor.BROWN ? DyeColor.WHITE : DyeColor.BROWN).defaultBlockState());
             BlockPos back = m.relative(front, -1).relative(front.getClockWise());
             put(back, Blocks.DECORATED_POT.defaultBlockState());
             if (rnd.nextBoolean()) storage.add(back.immutable());

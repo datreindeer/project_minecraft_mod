@@ -1,5 +1,10 @@
 stage 1: 37 blocks
 stage 2: 28 blocks
 stage 3: 161 blocks
-stage 4: 2070 blocks, 0 overlaps
+overlap at BlockPos{x=-4, y=2, z=17}: Block{minecraft:oak_log}[axis=z] -> Block{mechanical:soot}[down=false,east=false,north=false,south=false,stage=2,up=true,waterlogged=false,west=false]
+overlap at BlockPos{x=-4, y=2, z=16}: Block{minecraft:mossy_cobblestone} -> Block{mechanical:soot}[down=false,east=false,north=false,south=false,stage=3,up=true,waterlogged=false,west=false]
+overlap at BlockPos{x=-4, y=2, z=15}: Block{minecraft:oak_log}[axis=z] -> Block{mechanical:soot}[down=false,east=false,north=false,south=false,stage=2,up=true,waterlogged=false,west=false]
+overlap at BlockPos{x=-4, y=2, z=-15}: Block{minecraft:spruce_log}[axis=z] -> Block{mechanical:soot}[down=false,east=false,north=false,south=false,stage=2,up=true,waterlogged=false,west=false]
+overlap at BlockPos{x=-4, y=2, z=-16}: Block{mechanical:wattle_and_daub} -> Block{mechanical:soot}[down=false,east=false,north=false,south=false,stage=3,up=true,waterlogged=false,west=false]
+stage 4: 2062 blocks, 5 overlaps
 unlit torch at camp-local BlockPos{x=11, y=3, z=18}

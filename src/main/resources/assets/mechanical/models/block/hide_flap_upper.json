@@ -1,0 +1,70 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "hide": "mechanical:block/hide_canvas",
+    "particle": "mechanical:block/hide_canvas"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        12.2,
+        6.4
+      ],
+      "to": [
+        16,
+        16,
+        9.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hide"
+        },
+        "south": {
+          "texture": "#hide"
+        },
+        "east": {
+          "texture": "#hide"
+        },
+        "west": {
+          "texture": "#hide"
+        },
+        "up": {
+          "texture": "#hide"
+        },
+        "down": {
+          "texture": "#hide"
+        }
+      }
+    },
+    {
+      "from": [
+        0.8,
+        0,
+        7.3
+      ],
+      "to": [
+        15.2,
+        12.2,
+        8.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hide"
+        },
+        "south": {
+          "texture": "#hide"
+        },
+        "east": {
+          "texture": "#hide"
+        },
+        "west": {
+          "texture": "#hide"
+        },
+        "down": {
+          "texture": "#hide"
+        }
+      }
+    }
+  ]
+}
