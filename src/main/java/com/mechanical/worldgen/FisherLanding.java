@@ -195,7 +195,7 @@ public final class FisherLanding {
                 continue;
             }
             Long since = asked.putIfAbsent(p.getUUID(), now);
-            if (since == null) p.sendSystemMessage(Component.translatable("message.mechanical.fisher.leave"));
+            if (since == null) say(p, "message.mechanical.fisher.leave");
             else if (now - since >= PATIENCE) {
                 asked.remove(p.getUUID());
                 eject(level, p);
@@ -208,7 +208,14 @@ public final class FisherLanding {
         BlockPos out = spot(level, -4, 3, false);
         p.teleportTo(level, out.getX() + 0.5, out.getY(), out.getZ() + 0.5, java.util.Set.of(), p.getYRot(), p.getXRot(), true);
         com.mechanical.people.FisherQuests.anger(level, p);
-        p.sendSystemMessage(Component.translatable("message.mechanical.fisher.thrown"));
+        say(p, "message.mechanical.fisher.thrown");
+    }
+
+    /** The fisherman's words, in writing and aloud (scripts/gen_voices.py). */
+    private static void say(ServerPlayer p, String key) {
+        p.sendSystemMessage(Component.translatable(key));
+        p.level().playSound(null, p.blockPosition(), net.minecraft.sounds.SoundEvent.createVariableRangeEvent(
+                Identifier.fromNamespaceAndPath(Mechanical.MODID, "voice.fisher_man." + key)), net.minecraft.sounds.SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
     @SubscribeEvent
