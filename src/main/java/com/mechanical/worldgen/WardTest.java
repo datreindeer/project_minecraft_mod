@@ -28,12 +28,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class WardTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm"};
+    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm", "wizard_ward"};
 
     static {
         TEST_FUNCTIONS.register("ward_line", () -> WardTest::line);
         TEST_FUNCTIONS.register("ward_titles", () -> WardTest::titles);
         TEST_FUNCTIONS.register("ward_calm", () -> WardTest::calm);
+        TEST_FUNCTIONS.register("wizard_ward", () -> WardTest::wizards);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -112,6 +113,19 @@ public final class WardTest {
         for (int i = 0; i < n; i++) if (WardCalm.stops(line, 0, sea - 20, 0, sea, random)) under++;
         h.assertTrue(under == 0, "under ground nothing is stopped");
         h.assertTrue(WardCalm.share(-200) > 0.49 && WardCalm.share(-200) < 0.51, "half way in: half way between");
+        h.succeed();
+    }
+
+    /** Wandering Wizards never spawn inside the wall: refused inside, allowed just outside, refused near 0,0 while the line is pending. */
+    private static void wizards(GameTestHelper h) {
+        WardLine line = WardLine.compute(RoadNetwork.forSeed(h.getLevel().getServer(), 12345));
+        var known = java.util.concurrent.CompletableFuture.completedFuture(new WardLine.Optional(line));
+        double r = line.radiusAt(1, 0);
+        h.assertTrue(WardLine.mayBeInside(known, 0, 0) && WardLine.mayBeInside(known, r - 20, 0), "refused inside the wall");
+        h.assertTrue(!WardLine.mayBeInside(known, r + 20, 0) && !WardLine.mayBeInside(known, WardLine.MAX + 100, 0), "allowed outside the wall");
+        var pending = new java.util.concurrent.CompletableFuture<WardLine.Optional>();
+        h.assertTrue(WardLine.mayBeInside(pending, r + 20, 0) && !WardLine.mayBeInside(pending, WardLine.MAX + 100, 0), "pending: refused within MAX only");
+        h.assertTrue(!WardLine.mayBeInside(java.util.concurrent.CompletableFuture.completedFuture(new WardLine.Optional(null)), 0, 0), "no wall: allowed");
         h.succeed();
     }
 

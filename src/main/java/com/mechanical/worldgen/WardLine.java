@@ -149,7 +149,7 @@ public final class WardLine {
     private static final Map<Long, CompletableFuture<Optional>> LINES = new ConcurrentHashMap<>();
 
     /** The line, or empty where the world has no spawn forest to wall in. */
-    private record Optional(@Nullable WardLine line) {}
+    record Optional(@Nullable WardLine line) {}
 
     /** The line of the overworld being generated, or null (another dimension, a flat world, no forest round the spawn). */
     public static @Nullable WardLine of(WorldGenLevel level) {
@@ -163,6 +163,21 @@ public final class WardLine {
         if (net == null) return null;
         CompletableFuture<Optional> f = future(net);
         return f.isDone() && !f.isCompletedExceptionally() ? f.join().line : null;
+    }
+
+    /**
+     * Whether x,z may lie inside the wall, never waiting: the line's answer, or anywhere within {@link #MAX} of 0,0 while
+     * the line is still being worked out; false where the world has no wall.
+     */
+    public static boolean mayBeInside(WorldGenLevel level, double x, double z) {
+        RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
+        return net != null && mayBeInside(future(net), x, z);
+    }
+
+    static boolean mayBeInside(CompletableFuture<Optional> f, double x, double z) {
+        if (!f.isDone()) return x * x + z * z < (double) MAX * MAX;
+        WardLine line = f.isCompletedExceptionally() ? null : f.join().line;
+        return line != null && line.inside(x, z);
     }
 
     static @Nullable WardLine of(RoadNetwork net) {
