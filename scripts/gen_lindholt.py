@@ -82,5 +82,5 @@ lang = json.loads(LANG.read_text(encoding="utf-8"))
 for old in [k for k in lang if k.startswith("talk.mechanical.eldrin.tale.ward.")]:
     del lang[old]
 lang.update(KEYS)
-LANG.write_text(json.dumps(lang, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+LANG.write_text(json.dumps(lang, indent=2) + "\n", encoding="utf-8", newline="\n")
 print(len(KEYS), "keys")
