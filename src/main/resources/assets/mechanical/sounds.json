@@ -4350,5 +4350,61 @@
         "stream": true
       }
     ]
+  },
+  "voice.talk.mechanical.spawn_spirit.lantern": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.spawn_spirit.lantern",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.spawn_spirit.lantern_lit": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.spawn_spirit.lantern_lit",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.spawn_spirit.lantern_not_yet": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.spawn_spirit.lantern_not_yet",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.spawn_spirit.lantern_how": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.spawn_spirit.lantern_how",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.watcher.lantern": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.watcher.lantern",
+        "stream": true
+      }
+    ]
+  },
+  "voice.oak_keeper.talk.mechanical.oak_keeper.lantern": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/oak_keeper/talk.mechanical.oak_keeper.lantern",
+        "stream": true
+      }
+    ]
+  },
+  "voice.wizard.talk.mechanical.wizard.no_lantern": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/wizard/talk.mechanical.wizard.no_lantern",
+        "stream": true
+      }
+    ]
   }
 }
