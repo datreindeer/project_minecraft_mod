@@ -2352,14 +2352,23 @@ public final class Medieval {
         return i == 0 ? job(seed) : farm ? RURAL[noise(seed, 62, i) % RURAL.length] : JOBS[noise(seed, 62, i) % JOBS.length];
     }
 
+    /** Work owed to the beds furnished so far: dealt out a whole worker at a time, so the town's share comes out even, not by luck. */
+    private double owed = 0.5;
+
     /**
-     * How many of a house's n beds have a worker: the head of the house always, each other in a village one time in two
-     * (the fields want hands), in a town two times in five; with the children (who have no work) that makes about four
-     * grown-ups in five at work in a village, three in four in a town.
+     * How many of a house's n beds have a worker. In a town the head of the house always, and two in five of the others; in
+     * a village (mostly cottages of one or two) four beds in five. With the children (who have no work) that makes about
+     * three grown-ups in four at work in a town, four in five in a village.
      */
     private int workers(int n, int seed) {
-        int k = Math.min(n, 1);
-        for (int i = 1; i < n; i++) if (noise(seed, 61, i) < (farm ? 50 : 40)) k++;
+        int k = farm ? 0 : Math.min(n, 1);
+        for (int i = farm ? 0 : 1; i < n; i++) {
+            owed += farm ? 0.8 : 0.4;
+            if (owed >= 1) {
+                owed--;
+                k++;
+            }
+        }
         return k;
     }
 

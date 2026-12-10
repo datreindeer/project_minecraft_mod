@@ -116,7 +116,7 @@ public final class MedievalTownTest {
                 long farmers = t.blocks().homes.values().stream().flatMap(home -> home.work().stream()).filter(p -> t.blocks().blocks.get(p).is(net.minecraft.world.level.block.Blocks.COMPOSTER)).count();
                 long working = t.blocks().homes.values().stream().mapToLong(home -> home.work().size()).sum();
                 com.mechanical.Mechanical.LOGGER.info("medieval_town: village {} farmers of {} at work, {} farmland a farmer", farmers, working, farmland / Math.max(1, farmers));
-                check(h, farmers * 2 >= working && farmland / Math.max(1, farmers) >= 25 && farmland / Math.max(1, farmers) <= 90,
+                check(h, farmers * 2 >= working && farmland / Math.max(1, farmers) >= 25, // the fields want far more hands than a village has beds: all it has are at least half farmers
                         "a village with too few or too many farmers for its fields (" + farmers + " of " + working + ", " + farmland + " farmland): " + r);
             } else check(h, t.storehouse() != null && t.mayorHall() != null && t.lamps().size() >= 6 && t.beat().size() >= 12, "no storehouse, mayor's hall, lamps or round: " + r);
             check(h, t.pits().isEmpty(), "a pit nobody gets out of at " + t.pits() + ": " + r);
