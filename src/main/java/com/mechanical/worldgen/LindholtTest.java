@@ -132,6 +132,12 @@ public final class LindholtTest {
                     boolean flap = BlockPos.betweenClosedStream(house.door().offset(-2, -1, -2), house.door().offset(2, 2, 2))
                             .anyMatch(p -> level.getBlockState(p).is(People.HIDE_FLAP.get()));
                     h.assertTrue(flap, "house " + f + " has a hide flap for a door");
+                    if (f < 4) {
+                        net.minecraft.world.level.block.Block station = new net.minecraft.world.level.block.Block[] {Blocks.CRAFTING_TABLE,
+                                com.mechanical.Mechanical.TOOL_STATION.get(), Blocks.FLETCHING_TABLE, com.mechanical.Mechanical.LEATHERWORKING_BENCH.get()}[f];
+                        h.assertTrue(BlockPos.betweenClosedStream(house.hearth().offset(-5, -1, -5), house.hearth().offset(5, 2, 5))
+                                .anyMatch(p -> level.getBlockState(p).is(station)), "house " + f + " has its " + station.getName().getString());
+                    }
                 }
                 Lindholt.ensureFolk(level); // as a player nearby would (the forced chunks' entities load a moment after the build)
                 List<LindholtFolk> folk = level.getEntitiesOfClass(LindholtFolk.class, new AABB(c).inflate(96, 64, 96), Mob::isAlive);

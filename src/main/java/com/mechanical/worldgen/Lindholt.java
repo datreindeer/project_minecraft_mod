@@ -759,7 +759,8 @@ public final class Lindholt {
      * past the corners. A roof of sod slopes overhanging the walls and gables, a ridge pole capped with sod, the smoke hole
      * left open in it over the hearth. Gables of wattle and daub with a wattle vent.
      * A hide hangs in the doorway. Inside: a packed-earth floor, the hearth ringed with stones, sleeping benches with furs
-     * along the back wall, herbs and meat hung from the roof, a loom, a work bench, tools, a bow and spears on the walls,
+     * along the back wall, herbs and meat hung from the roof, a loom, a work bench (a Crafting Table, Tool Station, Fletching Table or
+     * Leatherworking Bench in houses 0-3), tools, a bow and spears on the walls,
      * jars, baskets and firewood. Outside: a hide on its frame, a rack of hides, firewood, a lean-to on some. Returns its spots.
      */
     private static House house(Site s, int i, int F) {
@@ -856,7 +857,10 @@ public final class Lindholt {
         s.set(rel(fl, front, side, 2, L), com.mechanical.Weaving.WARP_WEIGHTED_LOOM.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, back));
         s.set(rel(fl, front, side, 2, L).atY(F + 1), furniture("wall_tools", back, 0));
         s.set(rel(fl, front, side, 2, L + 1).atY(F + 1), furniture("wall_bow", back, 0));
-        s.set(rel(fl, front, side, 2, R), furniture("workbench", back, 0));
+        // a real station in four of the houses, one each (house 4 keeps a plain bench): the village has what a player needs
+        BlockState[] stations = {Blocks.CRAFTING_TABLE.defaultBlockState(), Mechanical.TOOL_STATION.get().defaultBlockState(),
+                Blocks.FLETCHING_TABLE.defaultBlockState(), Mechanical.LEATHERWORKING_BENCH.get().defaultBlockState()};
+        s.set(rel(fl, front, side, 2, R), i < stations.length ? stations[i] : furniture("workbench", back, 0));
         s.set(rel(fl, front, side, 2, R).atY(F + 1), furniture("wall_tools", back, 0));
         if (R - 1 > 1) s.set(rel(fl, front, side, 2, R - 1), hunter ? furniture("spear_rack", back, 0) : furniture("berry_basket", back, 0));
         s.set(rel(fl, front, side, 2, 1), Mechanical.FIREWOOD_PILES.get(i % 2 == 0 ? "spruce" : "oak").get().defaultBlockState()
