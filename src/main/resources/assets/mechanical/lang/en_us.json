@@ -9325,6 +9325,7 @@
   "block.mechanical.potted_moonwood_sapling": "Potted Moonwood Sapling",
   "block.mechanical.moonwood_leaf_litter": "Moonwood Leaf Litter",
   "block.mechanical.flowering_moonwood_leaves": "Flowering Moonwood Leaves",
+  "message.mechanical.moonwood.too_hard": "This wood is too hard for your tool: it needs an iron axe or saw",
   "block.mechanical.moonwood_bark_roof": "Moonwood Bark Roof",
   "item.mechanical.moonwood_bark": "Moonwood Bark",
   "block.mechanical.moonwood_firewood_pile": "Moonwood Firewood Pile",

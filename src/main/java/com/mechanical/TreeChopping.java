@@ -76,14 +76,19 @@ public final class TreeChopping {
         boolean axe = stack.is(ItemTags.AXES);
 
         com.mechanical.equipment.WornTools.Found bagSaw;
-        if (state.getBlock() instanceof FallenLogBlock && stack.getItem() instanceof SawItem) {
+        if (state.getBlock() instanceof FallenLogBlock && Trees.isMoonwood(state) && (axe || stack.getItem() instanceof SawItem) && Trees.tooHard(player, stack)) { // moonwood: iron or better
+            take(event, InteractionResult.FAIL);
+            if (!level.isClientSide()) Trees.tellTooHard(player);
+        } else if (state.getBlock() instanceof FallenLogBlock && stack.getItem() instanceof SawItem) {
             take(event, InteractionResult.CONSUME);
             SawItem.startSawing(player, event.getHand(), pos);
         } else if (state.getBlock() instanceof FallenLogBlock
                 && (bagSaw = com.mechanical.equipment.WornTools.forEmptyHand(player, event.getHand(), s -> s.getItem() instanceof SawItem)) != null) {
             // a saw from a worn bag and an empty hand: a stroke for every stroke-time the button is held on the log
             take(event, InteractionResult.SUCCESS);
-            if (level instanceof ServerLevel server) {
+            if (Trees.isMoonwood(state) && Trees.tooHard(player, bagSaw.tool())) {
+                if (!level.isClientSide()) Trees.tellTooHard(player);
+            } else if (level instanceof ServerLevel server) {
                 int strokeTicks = ((SawItem) bagSaw.tool().getItem()).strokeTicks;
                 com.mechanical.equipment.WornTools.Hold hold = com.mechanical.equipment.WornTools.held(player, pos.immutable(), server.getGameTime());
                 int strokes = hold.total() / strokeTicks, before = (hold.total() - hold.delta()) / strokeTicks;
@@ -104,6 +109,9 @@ public final class TreeChopping {
                     level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
                     stack.consume(1, player);
                 }
+            } else if (log > 0 && axe && Mechanical.WOODS.get(log - 1).equals("moonwood") && Trees.tooHard(player, stack)) {
+                take(event, InteractionResult.FAIL);
+                if (!level.isClientSide()) Trees.tellTooHard(player);
             } else if (log > 0 && axe) {
                 take(event, InteractionResult.CONSUME);
                 if (level instanceof ServerLevel server && chop(server, player, event.getHand(), pos.above(), state, stack)) splitOnStump(server, pos, state, stack, player);

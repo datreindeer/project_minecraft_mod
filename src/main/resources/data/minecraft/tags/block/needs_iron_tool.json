@@ -23,6 +23,10 @@
     "mechanical:polished_deep_rock",
     "mechanical:polished_deep_rock_slab",
     "mechanical:polished_deep_rock_stairs",
-    "mechanical:polished_deep_rock_wall"
+    "mechanical:polished_deep_rock_wall",
+    "mechanical:moonwood_log",
+    "mechanical:moonwood_wood",
+    "mechanical:stripped_moonwood_log",
+    "mechanical:stripped_moonwood_wood"
   ]
 }

@@ -46,6 +46,11 @@ public final class TreeShapes {
     public static final DeferredHolder<FoliagePlacerType<?>, FoliagePlacerType<UmbrellaFoliagePlacer>> UMBRELLA = FOLIAGE_PLACERS.register(
             "umbrella_foliage_placer", () -> new FoliagePlacerType<>(UmbrellaFoliagePlacer.CODEC));
 
+    public static final DeferredHolder<TrunkPlacerType<?>, TrunkPlacerType<MoonwoodTrunkPlacer>> MOONWOOD_TRUNK = TRUNK_PLACERS.register(
+            "moonwood_trunk_placer", () -> new TrunkPlacerType<>(MoonwoodTrunkPlacer.CODEC));
+    public static final DeferredHolder<FoliagePlacerType<?>, FoliagePlacerType<MoonwoodFoliagePlacer>> MOONWOOD_FOLIAGE = FOLIAGE_PLACERS.register(
+            "moonwood_foliage_placer", () -> new FoliagePlacerType<>(MoonwoodFoliagePlacer.CODEC));
+
     public static void init(IEventBus modEventBus) {
         TRUNK_PLACERS.register(modEventBus);
         FOLIAGE_PLACERS.register(modEventBus);
@@ -339,6 +344,182 @@ public final class TreeShapes {
             if (dx + dz > (y == 0 ? 5 : 4)) return true;
             int d = dx * dx + dz * dz, edge = currentRadius * currentRadius + currentRadius;
             return d > edge || d > edge - currentRadius && random.nextInt(3) == 0; // a ragged rim
+        }
+    }
+
+    /**
+     * Moonwood: a bole flared at the foot (roots running out along the ground, the lowest logs thickened on a side or two),
+     * which may sway a step on the way up, then 3-5 limbs that leave it in its upper half and climb outwards on a curve,
+     * each drifting round as it goes, leaning less as it reaches, and sometimes forking; every limb end and the top carry a crown.
+     */
+    public static class MoonwoodTrunkPlacer extends TrunkPlacer {
+        public static final MapCodec<MoonwoodTrunkPlacer> CODEC = RecordCodecBuilder.mapCodec(i -> trunkPlacerParts(i).apply(i, MoonwoodTrunkPlacer::new));
+
+        public MoonwoodTrunkPlacer(int baseHeight, int heightRandA, int heightRandB) {
+            super(baseHeight, heightRandA, heightRandB);
+        }
+
+        @Override
+        protected TrunkPlacerType<?> type() {
+            return MOONWOOD_TRUNK.get();
+        }
+
+        @Override
+        public List<FoliagePlacer.FoliageAttachment> placeTrunk(WorldGenLevel level, BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random,
+                                                                int treeHeight, BlockPos origin, TreeFeature tree) {
+            placeBelowTrunkBlock(level, trunkSetter, random, origin.below(), tree);
+            List<FoliagePlacer.FoliageAttachment> crowns = new ArrayList<>();
+            // the flared foot: roots out along the ground (grain along the root), thickening on the lowest logs
+            List<Direction> sides = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+            net.minecraft.util.Util.shuffle(sides, random);
+            int roots = 2 + random.nextInt(3);
+            for (int k = 0; k < 4; k++) {
+                Direction d = sides.get(k);
+                if (k < roots) {
+                    placeLog(level, trunkSetter, random, origin.relative(d), tree, MoonwoodTrunkPlacer::barkAllRound);
+                    if (random.nextInt(3) == 0) placeLog(level, trunkSetter, random, origin.relative(d, 2), tree, MoonwoodTrunkPlacer::barkAllRound);
+                }
+                if (k < 2) for (int y = 1; y <= (k == 0 ? 2 : 1); y++) placeLog(level, trunkSetter, random, origin.relative(d).above(y), tree);
+            }
+            // the bole, which may sway one step once
+            int sway = random.nextBoolean() ? 3 + random.nextInt(Math.max(1, treeHeight - 5)) : -1;
+            Direction swayDir = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            BlockPos pos = origin;
+            List<BlockPos> bole = new ArrayList<>();
+            for (int y = 0; y < treeHeight; y++) {
+                placeLog(level, trunkSetter, random, pos, tree);
+                bole.add(pos);
+                if (y == sway) {
+                    pos = pos.relative(swayDir);
+                    placeLog(level, trunkSetter, random, pos, tree);
+                }
+                pos = pos.above();
+            }
+            BlockPos top = bole.get(bole.size() - 1);
+            crowns.add(new FoliagePlacer.FoliageAttachment(top.above(), 1, false));
+            // the limbs, spread round the bole with some jitter
+            int limbs = 3 + random.nextInt(3);
+            double start = random.nextDouble() * Math.PI * 2;
+            // each limb leaves the bole at its own height (no cross of limbs at one level), the lowest the longest
+            List<Integer> heights = new ArrayList<>();
+            for (int y = Math.max(3, treeHeight / 2); y < treeHeight - 1; y++) heights.add(y);
+            net.minecraft.util.Util.shuffle(heights, random);
+            for (int i = 0; i < limbs; i++) {
+                double angle = start + i * Math.PI * 2 / limbs + (random.nextDouble() - 0.5) * 0.8;
+                int from = heights.isEmpty() ? treeHeight - 2 : heights.get(i % heights.size());
+                BlockPos base = bole.get(Math.min(from, bole.size() - 1));
+                limb(level, trunkSetter, random, tree, crowns, base, angle, 0.9 + random.nextDouble() * 0.5, 3 + random.nextInt(3), true);
+            }
+            return crowns;
+        }
+
+        /** The same wood with bark on every face (log -> wood), for roots and limbs: no pale cut ends showing on their sides. */
+        static BlockState barkAllRound(BlockState log) {
+            var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(log.getBlock());
+            return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getOptional(id.withPath(id.getPath().replace("_log", "_wood")))
+                    .map(b -> b.defaultBlockState()).orElse(log);
+        }
+
+        /** One limb: walks out from {@code base} along a curve, face-connected log by log; may fork once. */
+        private void limb(WorldGenLevel level, BiConsumer<BlockPos, BlockState> trunkSetter, RandomSource random, TreeFeature tree,
+                          List<FoliagePlacer.FoliageAttachment> crowns, BlockPos base, double angle, double rise, int length, boolean mayFork) {
+            double x = base.getX() + 0.5, y = base.getY() + 0.5, z = base.getZ() + 0.5;
+            double turn = (random.nextDouble() - 0.5) * 0.5;
+            BlockPos at = base;
+            int forkAt = mayFork && random.nextInt(3) != 0 ? 2 + random.nextInt(Math.max(1, length - 2)) : -1;
+            for (int step = 0; step < length; step++) {
+                x += Math.cos(angle);
+                z += Math.sin(angle);
+                y += rise;
+                angle += turn + (random.nextDouble() - 0.5) * 0.3;
+                rise *= 0.8; // it reaches out more than up as it goes
+                BlockPos next = BlockPos.containing(x, y, z);
+                // face-connected walk to the next cell: up first, then across (grain follows each move)
+                while (!at.equals(next)) {
+                    Direction move = at.getY() < next.getY() ? Direction.UP
+                            : at.getX() != next.getX() ? (next.getX() > at.getX() ? Direction.EAST : Direction.WEST)
+                            : at.getZ() != next.getZ() ? (next.getZ() > at.getZ() ? Direction.SOUTH : Direction.NORTH) : Direction.DOWN;
+                    at = at.relative(move);
+                    if (level.isStateAtPosition(at, st -> st.is(net.minecraft.tags.BlockTags.LOGS))) continue; // through the bole or another limb
+                    if (!placeLog(level, trunkSetter, random, at, tree, MoonwoodTrunkPlacer::barkAllRound)) {
+                        crowns.add(new FoliagePlacer.FoliageAttachment(at.relative(move.getOpposite()), -1, false));
+                        return;
+                    }
+                }
+                if (step == forkAt) limb(level, trunkSetter, random, tree, crowns, at, angle + (random.nextBoolean() ? 0.9 : -0.9), rise + 0.3, Math.max(2, length - step - 1), false);
+            }
+            crowns.add(new FoliagePlacer.FoliageAttachment(at, random.nextInt(3) - 1, false));
+        }
+    }
+
+    /**
+     * Moonwood crown: an irregular, rounded cluster round each limb end (taller above than below), its edge broken by
+     * chance, a ragged underside, and strands of leaves trailing below it. Every leaf stays within 6 steps of its log, so
+     * none decays.
+     */
+    public static class MoonwoodFoliagePlacer extends FoliagePlacer {
+        public static final MapCodec<MoonwoodFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(i -> foliagePlacerParts(i)
+                .and(Codec.intRange(0, 8).fieldOf("hang_length").forGetter(p -> p.hangLength))
+                .apply(i, MoonwoodFoliagePlacer::new));
+        private final int hangLength;
+
+        public MoonwoodFoliagePlacer(IntProvider radius, IntProvider offset, int hangLength) {
+            super(radius, offset);
+            this.hangLength = hangLength;
+        }
+
+        @Override
+        protected FoliagePlacerType<?> type() {
+            return MOONWOOD_FOLIAGE.get();
+        }
+
+        @Override
+        protected void createFoliage(WorldGenLevel level, FoliageSetter foliageSetter, RandomSource random, TreeFeature tree, int treeHeight,
+                                     FoliageAttachment attachment, int foliageHeight, int leafRadius, int offset) {
+            BlockPos origin = attachment.pos().above(offset);
+            double r = Math.max(1.5, leafRadius + attachment.radiusOffsetXZ() + random.nextDouble() * 0.8);
+            double up = 1.6 + random.nextDouble() * 0.8, down = 1.0 + random.nextDouble() * 0.6;
+            // a lopsided centre, so no two crowns are the same round ball
+            double cx = (random.nextDouble() - 0.5) * 0.8, cz = (random.nextDouble() - 0.5) * 0.8;
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            List<BlockPos> under = new ArrayList<>();
+            int R = (int) Math.ceil(r) + 1;
+            for (int dy = -2; dy <= 3; dy++) {
+                for (int dx = -R; dx <= R; dx++) {
+                    for (int dz = -R; dz <= R; dz++) {
+                        if (Math.abs(dx) + Math.abs(dz) + Math.abs(dy) > 6) continue;
+                        double h = ((dx - cx) * (dx - cx) + (dz - cz) * (dz - cz)) / (r * r);
+                        double v = dy >= 0 ? dy / up : -dy / down;
+                        double d = h + v * v;
+                        double edge = 1.0 + (random.nextDouble() - 0.5) * 0.45 - (dy < 0 ? 0.25 * random.nextDouble() : 0); // ragged rim, more under
+                        if (d > edge) continue;
+                        if (tryPlaceLeaf(level, foliageSetter, random, tree, pos.setWithOffset(origin, dx, dy, dz))) {
+                            if (!foliageSetter.isSet(pos.below()) && !level.isStateAtPosition(pos.below(), st -> st.is(net.minecraft.tags.BlockTags.LOGS)))
+                                under.add(pos.immutable());
+                        }
+                    }
+                }
+            }
+            // trailing strands under the crown (weeping), never further than leaves can live
+            for (BlockPos u : under) {
+                if (random.nextInt(4) != 0) continue;
+                int length = 1 + random.nextInt(Math.max(1, hangLength));
+                pos.set(u);
+                for (int k = 0; k < length; k++) {
+                    pos.move(Direction.DOWN);
+                    if (pos.distManhattan(attachment.pos()) > 6 || !tryPlaceLeaf(level, foliageSetter, random, tree, pos)) break;
+                }
+            }
+        }
+
+        @Override
+        public int foliageHeight(RandomSource random, int treeHeight, TreeFeature tree) {
+            return 4;
+        }
+
+        @Override
+        protected boolean shouldSkipLocation(RandomSource random, int dx, int y, int dz, int currentRadius, boolean doubleTrunk) {
+            return false;
         }
     }
 

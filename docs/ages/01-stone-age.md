@@ -858,13 +858,16 @@ krockar inte med den.
     flagnande bark, rödorange planks. Sällsynt i Old Growth Spruce/Pine Taiga och Windswept Forest, mycket sällsynt i
     Taiga och Dark Forest.
   - **Moonwood** (magiskt, v0.411.0): världens sällsyntaste träd, ungefär ett träd på flera tusen chunks, i alla
-    överjordiska biomer där en sapling kan slå rot. Smal silverblank stam som grenar sig högt upp i graciösa grenar,
-    breda glesa violetta kronor med hängande löv; ungefär vart sjätte löv är **Flowering Moonwood Leaves** med bleka
+    överjordiska biomer där en sapling kan slå rot. Silverblank stam med utbredd rotfot som grenar sig högt upp i
+    snett uppåtböjda, ibland kluvna grenar; oregelbundna rundade violetta kronor med trasig undersida och hängande
+    lövsträngar, olika stora från träd till träd; ungefär vart sjätte löv är **Flowering Moonwood Leaves** med bleka
     guldstjärnor. Under trädet ligger violett lövströ och ibland Moonwort. Löven lyser svagt och släpper ljusprickar
     (de blommande fler, gyllene), och från barken driver ibland en violett ljusprick. Full träuppsättning som de andra,
     plus Stump, Fallen Log, **Rough Moonwood Log**, **Moonwood Bark**, Bark Roof, **Moonwood Firewood** och Firewood Pile.
     Naturliga löv vissnar som andra (Magikergillets träd i huvudstaden är egna, beständiga block). Framsteg: *Silver Bark,
-    Violet Light* i fliken Folklore. Virket ska senare bli trollstavar och stavar (inte byggt än).
+    Violet Light* i fliken Folklore. Veden är för hård för stenålderns och bronsålderns verktyg: Moonwood Log, Wood
+    och Stump kräver **Iron Axe** eller **Iron Saw** (eller bättre). Med sämre verktyg går den inte att hugga, fälla
+    eller såga, och actionbaren säger att veden är för hård. Planks och annat som görs av den är vanliga. Virket ska senare bli trollstavar och stavar (inte byggt än).
   - Nya saker: **Beechnuts** (1 mat, rostas på Campfire till **Roasted Beechnuts**, 3 mat), **Pine Resin**
     (kåda: 1 Pine Resin över 1 Stick → 2 Torches, en kådfackla innan man har kol; används mer senare, t.ex. som lim).
     Nötter och kåda får plats i Bark Basket.

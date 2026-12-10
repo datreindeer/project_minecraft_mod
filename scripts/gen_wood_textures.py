@@ -1570,7 +1570,7 @@ def bark_moonwood(p):
 BARK["moonwood"] = bark_moonwood
 
 LEAF_SPRITES["moonwood"] = [[".L.", "LHM", "MMS", ".S."], ["LL.", "LHS", ".S."], [".L", "LM", "S."]]   # small pointed leaves
-LEAF_ACCENTS["moonwood"] = (5, [[(0, 0, "g")], [(0, 0, "g"), (1, 1, "H")]], 5)                     # glints of light
+LEAF_ACCENTS["moonwood"] = (7, [[(0, 0, "g")], [(0, 0, "g"), (1, 1, "H")]], 4)                     # glints of light
 SAPLINGS["moonwood"] = ([(7, 10, 3, 7, 3), (8, 8, 12, 5, 3), (7, 6, 5, 3, 3)],
                         [(0, 5, 0), (1, 0, 4), (0, 10, 2), (1, 2, 8), (1, 10, 7), (2, 6, 4), (2, 12, 10)], 3, 12)
 CRESCENT = ["pppppppppppp", "ppppp...pppp", "pppp..pppppp", "ppp..ppppppp", "ppp.pppppppp", "ppp.pppppppp",
@@ -1629,6 +1629,15 @@ img = sapling("apple", apple)
 for x, y, c in ((7, 11, (222, 196, 120)), (8, 11, (176, 150, 92)), (7, 12, (196, 170, 104))): put(img, x, y, c)
 save(img, "block/apple_sapling.png")
 save(flowering_moonwood_leaves(SPECIES["moonwood"]), "block/flowering_moonwood_leaves.png")
+# their full-bright overlays (gen_trees.py models): only the glints and blossoms, so those shine at night
+GLOW_PX = {SPECIES["moonwood"]["leaf"]["g"], (255, 236, 190), (255, 255, 250)}
+for nm in ("moonwood_leaves", "flowering_moonwood_leaves"):
+    src_img = Image.open(os.path.join(out, f"block/{nm}.png")).convert("RGBA"); glow = new()
+    for yy in range(16):
+        for xx in range(16):
+            c = src_img.getpixel((xx, yy))
+            if c[3] and c[:3] in GLOW_PX: glow.putpixel((xx, yy), c)
+    save(glow, f"block/{nm}_glow.png")
 extras()
 orchard_items()
 

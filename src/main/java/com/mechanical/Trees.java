@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -154,6 +155,37 @@ public final class Trees {
     public static final DeferredBlock<LeavesBlock> FLOWERING_MOONWOOD_LEAVES = block("flowering_moonwood_leaves",
             p -> new MoonwoodLeaves(p, 12, 0xFFE9B4), () -> leafProperties().sound(SoundType.CHERRY_LEAVES).mapColor(MapColor.COLOR_PURPLE).lightLevel(s -> 9));
 
+    /**
+     * Moonwood is too hard for anything below iron: an axe must be iron or better (it must be the right tool for a
+     * moonwood log, which is in minecraft:needs_iron_tool), a saw the forged Iron or Steel Saw. Creative players pass.
+     */
+    public static boolean tooHard(Player player, ItemStack tool) {
+        if (player.isCreative()) return false;
+        if (tool.getItem() instanceof SawItem saw) return saw.strokeTicks >= SawItem.STROKE_TICKS; // the Bronze Saw
+        return !tool.isCorrectToolForDrops(WOODS.get("moonwood").log().get().defaultBlockState());
+    }
+
+    /** Is this one of the moonwood blocks you would fell or chop (logs, wood, stripped, fallen log, stump)? */
+    public static boolean isMoonwood(BlockState state) {
+        Wood m = WOODS.get("moonwood");
+        return state.is(m.log().get()) || state.is(m.wood().get()) || state.is(m.strippedLog().get()) || state.is(m.strippedWood().get())
+                || state.is(Mechanical.FALLEN_LOGS.get("moonwood").get()) || state.is(Mechanical.STUMPS.get("moonwood").get());
+    }
+
+    /** Says why nothing happened, on the action bar. */
+    public static void tellTooHard(Player player) {
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mechanical.moonwood.too_hard"));
+    }
+
+    /** Before felling (TreeFelling) or a plain break: a moonwood block will not give to a lesser tool. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
+    static void tooHardToBreak(net.neoforged.neoforge.event.level.block.BreakBlockEvent event) {
+        Player player = event.getPlayer();
+        if (player == null || !isMoonwood(event.getState()) || !tooHard(player, player.getMainHandItem())) return;
+        event.setCanceled(true);
+        tellTooHard(player);
+    }
+
     /** Moonwood bark: now and then a violet mote of light drifts off a bare side (rarer than the leaves' motes). */
     public static class MoonwoodLog extends RotatedPillarBlock {
         public MoonwoodLog(Properties p) {
@@ -243,11 +275,18 @@ public final class Trees {
         var sapling = block(w + "_sapling", saplingBlock, Trees::saplingProperties);
         Supplier<Properties> wood = () -> Properties.of().mapColor(barkColor).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava();
         Supplier<Properties> strippedWood = () -> Properties.of().mapColor(planksColor).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava();
+        if (w.equals("moonwood")) { // too hard for anything below iron (tagged minecraft:needs_iron_tool; Trees.tooHard)
+            Supplier<Properties> bark = wood, stripped = strippedWood;
+            wood = () -> bark.get().requiresCorrectToolForDrops();
+            strippedWood = () -> stripped.get().requiresCorrectToolForDrops();
+        }
         Supplier<Properties> plankLike = () -> Properties.of().mapColor(planksColor).instrument(NoteBlockInstrument.BASS).ignitedByLava();
         return new Wood(
-                block(w + "_log", w.equals("moonwood") ? MoonwoodLog::new : RotatedPillarBlock::new, () -> logProperties(planksColor, barkColor)),
+                block(w + "_log", w.equals("moonwood") ? MoonwoodLog::new : RotatedPillarBlock::new,
+                        () -> w.equals("moonwood") ? logProperties(planksColor, barkColor).requiresCorrectToolForDrops() : logProperties(planksColor, barkColor)),
                 block(w + "_wood", RotatedPillarBlock::new, wood),
-                block("stripped_" + w + "_log", RotatedPillarBlock::new, () -> logProperties(planksColor, planksColor)),
+                block("stripped_" + w + "_log", RotatedPillarBlock::new,
+                        () -> w.equals("moonwood") ? logProperties(planksColor, planksColor).requiresCorrectToolForDrops() : logProperties(planksColor, planksColor)),
                 block("stripped_" + w + "_wood", RotatedPillarBlock::new, strippedWood),
                 planks,
                 block(w + "_slab", SlabBlock::new, () -> Properties.ofLegacyCopy(planks.get())),
