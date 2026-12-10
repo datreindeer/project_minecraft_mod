@@ -373,6 +373,7 @@ public final class PlaceStructure {
                         .executes(ctx -> runWaystones(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "x1"), IntegerArgumentType.getInteger(ctx, "z1"),
                                 IntegerArgumentType.getInteger(ctx, "x2"), IntegerArgumentType.getInteger(ctx, "z2"))))))));
         root.then(SpawnMonument.command());
+        root.then(Highwatch.command());
         root.then(EldrinHouse.command());
         root.then(FisherLanding.command());
         root.then(Lindholt.command());

@@ -890,6 +890,9 @@
     "mechanical:arena_curve",
     "mechanical:arena_curve_dressed",
     "mechanical:arena_arch",
-    "mechanical:rusted_lantern"
+    "mechanical:rusted_lantern",
+    "mechanical:fallen_crown_stone",
+    "mechanical:rusted_grate",
+    "mechanical:beacon_basket"
   ]
 }

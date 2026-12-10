@@ -1,3 +1,4 @@
+Highwatch prototype: the Ward's fallen watch tower, a roofless round ruin with one arched door, Spirit Orbs in its wall niches, a broken stair and the beacon's wreck in the rubble (/structure highwatch); not yet at spawn
 Towns and villages furnished like townsfolk, not the King: trestle tables, plank benches and chairs, iron-strapped chests, dressers, a fieldstone hearth, peg rails, wash tubs and candle stands; most grown-ups now have a work block of their own, villages mostly farmers (/town rebuild for existing towns)
 Grass Slabs wear into paths too: walk them often and they turn to Dirt Slabs, then Dirt Path Slabs; Grass Stairs wear to Dirt Stairs
 The Jackt server page in Multiplayer no longer lists the news; the world and the people online get the whole card

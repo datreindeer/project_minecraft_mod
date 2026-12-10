@@ -9562,5 +9562,9 @@
   "block.mechanical.castle_village_candle_stand": "Candle Stand",
   "block.mechanical.castle_village_bedside": "Bedside Stand",
   "block.mechanical.castle_village_firewood": "Stacked Firewood",
-  "block.mechanical.castle_village_dog_basket": "Dog's Basket"
+  "block.mechanical.castle_village_dog_basket": "Dog's Basket",
+  "place.mechanical.highwatch": "Highwatch",
+  "block.mechanical.fallen_crown_stone": "Fallen Crown Stone",
+  "block.mechanical.beacon_basket": "Broken Beacon Basket",
+  "block.mechanical.rusted_grate": "Rusted Grate"
 }

@@ -1,0 +1,111 @@
+package com.mechanical.worldgen;
+
+import static com.mechanical.Mechanical.MODID;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+
+import com.mechanical.TestArea;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * highwatch: the tower builds on flat ground with its sigil, a clear 5 x 5 to land on, five orbs and one Spawn Spirit, and
+ * its wall ring is closed: walking from the middle you only get out through the arch, and every ray out through the wall
+ * meets stone at every height up to the lowest crown (but the arch).
+ */
+@EventBusSubscriber(modid = MODID)
+public final class HighwatchTest {
+    private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
+
+    static {
+        TEST_FUNCTIONS.register("highwatch", () -> HighwatchTest::tower);
+    }
+
+    public static void init(IEventBus modEventBus) {
+        TEST_FUNCTIONS.register(modEventBus);
+    }
+
+    @SubscribeEvent
+    static void registerTests(RegisterGameTestsEvent event) {
+        var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "highwatch"), new TestEnvironmentDefinition.AllOf(List.of()));
+        ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "highwatch"));
+        event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 100, true)));
+    }
+
+    private static boolean open(ServerLevel level, BlockPos p) {
+        return level.getBlockState(p).getCollisionShape(level, p).isEmpty() && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty();
+    }
+
+    private static void tower(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        for (int x = -16; x <= 32; x++)
+            for (int z = -16; z <= 32; z++) {
+                h.setBlock(x, 0, z, Blocks.STONE);
+                h.setBlock(x, 1, z, Blocks.GRASS_BLOCK);
+            }
+        BlockPos column = h.absolutePos(new BlockPos(8, 2, 8));
+        // the top falls toward +x +z, into the test area; the door faces north
+        BlockPos c = Highwatch.build(level, column.getX(), column.getZ(), Direction.NORTH, new double[] {180, 90}, 315);
+        h.runAfterDelay(5, () -> {
+            h.assertTrue(level.getBlockState(c.below()).is(SpawnMonument.SIGIL.get()), "the rune star in the middle");
+            for (int dx = -2; dx <= 2; dx++)
+                for (int dz = -2; dz <= 2; dz++)
+                    h.assertTrue(open(level, c.offset(dx, 0, dz)) && level.getBlockState(c.offset(dx, -1, dz)).isFaceSturdy(level, c.offset(dx, -1, dz), Direction.UP),
+                            "room to land at " + dx + "," + dz);
+            var orbs = SpawnMonument.orbsNear(level, c, 12);
+            h.assertTrue(orbs.size() == 5, "five orbs: " + orbs.size());
+            h.assertTrue(SpawnMonument.spirits(level, c).size() == 1, "one spirit at the post");
+
+            // walking: from the middle you reach the outside only through the arch (north, five wide)
+            Set<BlockPos> seen = new HashSet<>();
+            ArrayDeque<BlockPos> todo = new ArrayDeque<>();
+            todo.add(c);
+            seen.add(c);
+            while (!todo.isEmpty()) {
+                BlockPos p = todo.poll();
+                int dx = p.getX() - c.getX(), dz = p.getZ() - c.getZ();
+                if (Math.hypot(dx, dz) > Highwatch.RO) {
+                    h.assertTrue(dz < 0 && Math.abs(dx) <= 2, "walked out of the tower at " + dx + "," + dz + " (not through the arch)");
+                    continue; // outside: stop there
+                }
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    BlockPos q = p.relative(d);
+                    if (open(level, q) && seen.add(q)) todo.add(q);
+                }
+            }
+            // rays: stone somewhere along every ray through the wall at every height up to the lowest crown
+            for (int y = 0; y < Highwatch.MIN_H; y++)
+                for (double yaw = 0; yaw < 360; yaw += 1) {
+                    double[] v = Highwatch.dir(yaw);
+                    if (Highwatch.gap(yaw, 180) < 24 && y < 7) continue; // the arch
+                    boolean stone = false;
+                    for (double r = 7.0; r <= 10.5 && !stone; r += 0.25) {
+                        BlockPos q = c.offset((int) Math.round(v[0] * r), y, (int) Math.round(v[1] * r));
+                        stone = !level.getBlockState(q).getCollisionShape(level, q).isEmpty();
+                    }
+                    h.assertTrue(stone, "a hole in the wall at yaw " + yaw + ", " + y + " up");
+                }
+            h.succeed();
+        });
+    }
+
+    private HighwatchTest() {}
+}

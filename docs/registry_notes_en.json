@@ -11560,5 +11560,17 @@
   "moonwood_sapling": {
     "text": "Drops from [[moonwood_leaves]]. Planted on dirt it grows into a Moonwood tree. Can go in a Flower Pot.",
     "category": "blocks"
+  },
+  "fallen_crown_stone": {
+    "text": "A dressed crown stone from Highwatch's parapet, the tower's key pattern along its edge, moss on top. Lies in the rubble where the top fell, sometimes askew. Mined with a pickaxe and placed again (facing where you look).",
+    "category": "blocks"
+  },
+  "beacon_basket": {
+    "text": "What is left of the iron basket where the wardens lit the signal fire on top of Highwatch. Lies on its side in the rubble, rusted and bent, cold coals still in it. Mined with a pickaxe and placed again.",
+    "category": "blocks"
+  },
+  "rusted_grate": {
+    "text": "A rusted iron grate from Highwatch's beacon basket, one bar broken. Lies flat or propped against the basket in the rubble. Mined with a pickaxe and placed again.",
+    "category": "blocks"
   }
 }
