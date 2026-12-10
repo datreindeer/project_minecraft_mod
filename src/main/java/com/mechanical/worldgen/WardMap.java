@@ -51,6 +51,21 @@ final class WardMap {
             double[] p = line.point(s);
             g.fillRect((int) (p[0] / 16 + px / 2.0) - 3, (int) (p[1] / 16 + px / 2.0) - 3, 7, 7);
         }
+        // The Wardens' Clearing's spots: cairns small grey, posts brown, the barrow a big dark ring
+        for (WardensClearing.Spot c : WardensClearing.cairns(line)) {
+            g.setColor(Color.DARK_GRAY);
+            g.fillRect((int) (c.x() / 16 + px / 2.0) - 1, (int) (c.z() / 16 + px / 2.0) - 1, 3, 3);
+        }
+        for (WardensClearing.Spot c : WardensClearing.posts(line)) {
+            g.setColor(new Color(0x7A4A2A));
+            g.fillOval((int) (c.x() / 16 + px / 2.0) - 3, (int) (c.z() / 16 + px / 2.0) - 3, 7, 7);
+        }
+        WardensClearingFeature.Barrow barrow = WardensClearingFeature.barrow(net, line);
+        if (barrow != null) {
+            g.setColor(new Color(0x3A2A50));
+            g.setStroke(new BasicStroke(2.5f));
+            g.drawOval((int) (barrow.x() / 16 + px / 2.0) - 7, (int) (barrow.z() / 16 + px / 2.0) - 7, 15, 15);
+        }
         // gates: main roads yellow, trails orange
         int mains = 0, trails = 0;
         for (WardGates.Gate gate : WardGates.all(net, line)) {
@@ -63,7 +78,8 @@ final class WardMap {
         }
         g.setColor(Color.BLACK);
         g.drawString("Old Ward: " + (int) line.length() + " blocks, " + line.towers().length + " towers, " + mains + " gatehouses, " + trails
-                + " trail gaps, " + outside + " vertices outside the forest, line " + ms + " ms", 6, img.getHeight() - 6);
+                + " trail gaps, " + outside + " vertices outside the forest, line " + ms + " ms; clearing: " + WardensClearing.cairns(line).size()
+                + " cairns, " + WardensClearing.posts(line).size() + " posts, barrow " + (barrow == null ? "none" : barrow.x() + " " + barrow.z()), 6, img.getHeight() - 6);
         g.dispose();
         Mechanical.LOGGER.info("wardmap: seed {}: length {}, towers {}, gates {}+{}, vertices outside forest {}, line {} ms", seed, (int) line.length(),
                 line.towers().length, mains, trails, outside, ms);

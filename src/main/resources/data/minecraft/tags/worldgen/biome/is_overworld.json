@@ -30,6 +30,7 @@
     "mechanical:flooded_caves",
     "mechanical:scorched_barrens",
     "mechanical:mammoth_steppe",
-    "mechanical:capital"
+    "mechanical:capital",
+    "mechanical:wardens_clearing"
   ]
 }

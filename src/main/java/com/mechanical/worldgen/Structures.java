@@ -58,6 +58,7 @@ public final class Structures {
         FEATURE_TYPES.register("shrine_statue", () -> ShrineStatue.CODEC);
         FEATURE_TYPES.register("trail", () -> Trails.CODEC);
         FEATURE_TYPES.register("old_ward", () -> OldWard.CODEC); // The Old Ward round The Warded Wood (scripts/gen_warded_wood.py)
+        FEATURE_TYPES.register("wardens_clearing", () -> WardensClearingFeature.CODEC); // ground and lore of The Wardens' Clearing (gen_world_biomes.py)
         PLACEMENT_TYPES.register("ward_verge", () -> OldWard.Verge.CODEC); // the worn verge the forests' trees keep off the wall
         FEATURE_TYPES.register("capital", () -> com.mechanical.capital.CapitalFeature.CODEC); // the Capital, made with the world
         FEATURE_TYPES.register("rocky_slopes", () -> RockySlopes.CODEC);

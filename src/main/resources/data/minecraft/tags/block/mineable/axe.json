@@ -1689,6 +1689,8 @@
     "mechanical:stripped_moonwood_log",
     "mechanical:stripped_moonwood_wood",
     "mechanical:moonwood_bark_roof",
-    "mechanical:moonwood_firewood_pile"
+    "mechanical:moonwood_firewood_pile",
+    "mechanical:hewn_stump",
+    "mechanical:broken_spear"
   ]
 }

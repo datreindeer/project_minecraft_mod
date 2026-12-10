@@ -2186,6 +2186,15 @@ TABS["stone_age"][1].extend([
      "Stand inside one of the ruined watch towers along The Old Ward", by_code()),
     ("all_roads_lead_to_kingsreach", "beyond_the_old_ward", "minecraft:compass", G, "All Roads Lead to Kingsreach",
      "Reach Kingsreach, the great walled city the roads of Ealdmark lead to", by_code()),
+    # The Wardens' Clearing (worldgen/WardensClearing.java, WardensFinds.java, docs/wardens-clearing-plan.md)
+    ("the_wardens_clearing", "beyond_the_old_ward", "parched_earth", T, "The Wardens' Clearing",
+     "Walk into the dry ring outside The Old Ward, where the old kings cut the forest back and it never grew again", by_code()),
+    ("nothing_takes_root", "the_wardens_clearing", "minecraft:dead_bush", T, "Nothing Takes Root",
+     "Try to grow a sapling in The Wardens' Clearing, with bone meal or without. Nothing grows there", by_code()),
+    ("badge_of_the_last_watch", "the_wardens_clearing", "wardens_badge", G, "Badge of the Last Watch",
+     "Brush a Warden's Badge out of the Suspicious Coarse Dirt of the clearing, or find one in the wardens' barrow", has("wardens_badge")),
+    ("they_kept_the_watch", "the_wardens_clearing", "minecraft:chiseled_stone_bricks", G, "They Kept the Watch",
+     "Enter The Last Wardens' Barrow, the one grave mound in the clearing, and read what is written there", by_code()),
 ])
 
 # fisher family (people/FisherQuests.java, docs/fisherman-plan.md)

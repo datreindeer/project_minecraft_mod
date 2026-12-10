@@ -1,0 +1,63 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:oak_log",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:hewn_stump",
+                "state": {
+                  "wood": "oak"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "mechanical:beech_log",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:hewn_stump",
+                "state": {
+                  "wood": "beech"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "mechanical:ash_log",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:hewn_stump",
+                "state": {
+                  "wood": "ash"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "mechanical:linden_log",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:hewn_stump",
+                "state": {
+                  "wood": "linden"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    }
+  ],
+  "random_sequence": "mechanical:blocks/hewn_stump"
+}

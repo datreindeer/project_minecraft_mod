@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.mechanical.worldgen.ModBiomes;
 import com.mechanical.worldgen.ScorchedBarrens;
+import com.mechanical.worldgen.WardensClearing;
 
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
@@ -20,10 +21,11 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
  * Scorched Barrens only beyond {@link ScorchedBarrens#MIN_DISTANCE} from 0,0, and only where living forest surrounds it
  * ({@link ScorchedBarrens#stays}): elsewhere every resolver (chunk biomes, structures, /locate) gives its source biome
  * ({@link ModBiomes#SCORCHED_BARRENS_SOURCE}) instead, so the map stays seamless ({@link ScorchedBarrens#resolver}).
+ * Over that, The Wardens' Clearing in its ring outside The Old Ward ({@link WardensClearing#resolver}).
  */
 @Mixin(MultiNoiseBiomeSource.class)
 public abstract class MultiNoiseBiomeSourceMixin {
-    @Unique private volatile Holder<Biome> mechanical$barrens, mechanical$source;
+    @Unique private volatile Holder<Biome> mechanical$barrens, mechanical$source, mechanical$clearing;
     @Unique private volatile boolean mechanical$looked;
 
     @Inject(method = "createResolver", at = @At("RETURN"), cancellable = true)
@@ -43,11 +45,14 @@ public abstract class MultiNoiseBiomeSourceMixin {
             for (Holder<Biome> h : ((BiomeSource) (Object) this).possibleBiomes()) {
                 if (h.is(ModBiomes.SCORCHED_BARRENS)) mechanical$barrens = h;
                 if (h.is(ModBiomes.SCORCHED_BARRENS_SOURCE)) mechanical$source = h;
+                if (h.is(ModBiomes.WARDENS_CLEARING)) mechanical$clearing = h;
             }
             mechanical$looked = true;
         }
-        Holder<Biome> barrens = mechanical$barrens, source = mechanical$source;
+        Holder<Biome> barrens = mechanical$barrens, source = mechanical$source, clearing = mechanical$clearing;
         if (barrens == null || source == null) return resolver; // not the overworld preset
-        return ScorchedBarrens.resolver(resolver, (MultiNoiseBiomeSource) (Object) this, sampler, barrens, source, minX, minZ, sizeX, sizeZ);
+        MultiNoiseBiomeSource self = (MultiNoiseBiomeSource) (Object) this;
+        BiomeResolver r = ScorchedBarrens.resolver(resolver, self, sampler, barrens, source, minX, minZ, sizeX, sizeZ);
+        return clearing == null ? r : WardensClearing.resolver(r, self, sampler, clearing, minX, minZ, sizeX, sizeZ);
     }
 }

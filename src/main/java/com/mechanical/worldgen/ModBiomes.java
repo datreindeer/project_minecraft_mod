@@ -46,6 +46,13 @@ public final class ModBiomes {
      */
     public static final ResourceKey<Biome> CAPITAL = key("capital");
     public static final float CAPITAL_T = 8.0F;
+    /**
+     * The dry ring outside The Old Ward (WardensClearing, docs/wardens-clearing-plan.md). Its climate slot sits at a
+     * temperature no column ever has ({@link #WARDENS_T}), so the biome sources know it but no climate picks it: only
+     * MultiNoiseBiomeSourceMixin puts it down, by the ring's distance from the wall.
+     */
+    public static final ResourceKey<Biome> WARDENS_CLEARING = key("wardens_clearing");
+    public static final float WARDENS_T = -8.0F;
 
     /**
      * A surface biome's share of one vanilla biome's climate slots (phases 4 and 7): every slot of {@code source} that
@@ -153,7 +160,8 @@ public final class ModBiomes {
             new CaveSlot(Biomes.CRIMSON_FOREST, point(0.4F), point(0.0F), WIDE, WIDE, WIDE, UNDERWORLD, 0.0F),
             new CaveSlot(Biomes.WARPED_FOREST, point(0.0F), point(0.5F), WIDE, WIDE, WIDE, UNDERWORLD, 0.375F),
             new CaveSlot(Biomes.BASALT_DELTAS, point(-0.5F), point(0.0F), WIDE, WIDE, WIDE, UNDERWORLD, 0.175F),
-            new CaveSlot(CAPITAL, span(CAPITAL_T - 1, CAPITAL_T + 1), WIDE, WIDE, WIDE, WIDE, span(-2.0F, 4.0F), 0.0F));
+            new CaveSlot(CAPITAL, span(CAPITAL_T - 1, CAPITAL_T + 1), WIDE, WIDE, WIDE, WIDE, span(-2.0F, 4.0F), 0.0F),
+            new CaveSlot(WARDENS_CLEARING, span(WARDENS_T - 1, WARDENS_T + 1), WIDE, WIDE, WIDE, WIDE, span(-2.0F, 4.0F), 0.0F));
     /**
      * True while vanilla's built-in registries are bootstrapped (dev-time command validation, datagen): those only know
      * vanilla biomes, so the overworld preset must stay vanilla there. Real worlds resolve it against the datapack biomes.
