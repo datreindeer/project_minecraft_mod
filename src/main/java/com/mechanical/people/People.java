@@ -46,6 +46,9 @@ public final class People {
             p -> p.mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8F).sound(SoundType.WOOL).ignitedByLava());
     public static final DeferredBlock<HideTentBlock> HIDE_TENT_SLOPE = BLOCKS.registerBlock("hide_tent_slope", HideTentBlock::new,
             p -> p.mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8F).sound(SoundType.WOOL).ignitedByLava().noOcclusion());
+    /** A hide hung in a doorway (tribe houses), no collision. */
+    public static final DeferredBlock<HideFlapBlock> HIDE_FLAP = BLOCKS.registerBlock("hide_flap", HideFlapBlock::new,
+            p -> p.mapColor(MapColor.TERRACOTTA_BROWN).strength(0.4F).sound(SoundType.WOOL).ignitedByLava().noOcclusion().noCollision());
     public static final DeferredBlock<HideTentBlock.Ridge> HIDE_TENT_RIDGE = BLOCKS.registerBlock("hide_tent_ridge", HideTentBlock.Ridge::new,
             p -> p.mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8F).sound(SoundType.WOOL).ignitedByLava().noOcclusion());
 

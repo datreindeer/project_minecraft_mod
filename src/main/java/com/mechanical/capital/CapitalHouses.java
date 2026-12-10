@@ -552,7 +552,7 @@ final class CapitalHouses {
      */
     private static boolean buildable(int x, int z, boolean reserved) {
         int kind = PLAN.kind(x, z);
-        if (reserved || CapitalMeleeGuild.plot(x, z) || CapitalCathedral.plot(x, z) || CapitalTemple.plot(x, z) || CapitalLibrary.plot(x, z) || CapitalMarket.plot(x, z) || CapitalCrafts.plot(x, z) || CapitalEastMarket.plot(x, z) || CapitalBank.plot(x, z) || CapitalOrders.plot(x, z) || CapitalArena.plot(x, z) || CapitalInns.plot(x, z) || CapitalBarracks.plot(x, z) || CapitalPrison.plot(x, z) || CapitalStables.plot(x, z) || CapitalNobles.plot(x, z) || CapitalSlum.plot(x, z) || CapitalForecourt.plot(x, z) || kind != GROUND && kind != BUILDING || PLAN.level(x, z) < 0 || UNBUILT.contains(PLAN.districtName(x, z))) return false;
+        if (reserved || CapitalGround.well(x, z) != null || CapitalMeleeGuild.plot(x, z) || CapitalCathedral.plot(x, z) || CapitalTemple.plot(x, z) || CapitalLibrary.plot(x, z) || CapitalMarket.plot(x, z) || CapitalCrafts.plot(x, z) || CapitalEastMarket.plot(x, z) || CapitalBank.plot(x, z) || CapitalOrders.plot(x, z) || CapitalArena.plot(x, z) || CapitalInns.plot(x, z) || CapitalBarracks.plot(x, z) || CapitalPrison.plot(x, z) || CapitalStables.plot(x, z) || CapitalNobles.plot(x, z) || CapitalSlum.plot(x, z) || CapitalForecourt.plot(x, z) || kind != GROUND && kind != BUILDING || PLAN.level(x, z) < 0 || UNBUILT.contains(PLAN.districtName(x, z))) return false;
         int pd = PLAN.plotDistrict(x, z);
         if (pd >= 0 && UNBUILT.contains(PLAN.districts.get(pd))) return false;
         if (PLAN.radiusAt(Math.atan2(z, x)) - Math.hypot(x, z) < WALL_KEEP) return false;

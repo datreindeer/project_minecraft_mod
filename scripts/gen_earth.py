@@ -338,6 +338,72 @@ w(D / "mechanical/loot_table/blocks/reed_thatch_roof.json", {"type": "minecraft:
     "random_sequence": "mechanical:blocks/reed_thatch_roof"})
 shaped("reed_thatch_roof", ["# ", "##"], {"#": M + "dried_reed"}, "reed_thatch_roof", 4)
 lang["block.mechanical.reed_thatch_roof"] = "Reed Thatch Roof"
+# Turf Roof: cut sod laid as a thin sloped sheet (same slopes as the Bark Roof). Top: grass with a dark earth seam along
+# one edge (the models' 1 px edge strips and the seam between rows show it, so it reads as sods laid in strips),
+# underside: dirt and roots. The slope tops use sod_grass, grey like vanilla grass and tinted by biome and season
+# (SeasonalFoliage, tintindex 0); sod_top, a fixed summer green with the seam, stays on the untinted edge strips.
+_rng = random.Random(77)
+_grey = vanilla("grass_block_top")
+_grass = tint(_grey, (104, 170, 66))
+_dirt = vanilla("dirt")
+_sod, _sod_grey = _grass.copy(), _grey.copy()
+for _ in range(14):  # a few paler, drier and darker tufts
+    x, y = _rng.randrange(16), _rng.randrange(1, 16)
+    k = _rng.choice((0.78, 0.86, 1.14))
+    r_, g_, b_, _a = _sod.getpixel((x, y))
+    _sod.putpixel((x, y), (min(255, int(r_ * k * (1.15 if k > 1 else 1))), min(255, int(g_ * k)), int(b_ * k), 255))
+    r_, g_, b_, _a = _sod_grey.getpixel((x, y))
+    _sod_grey.putpixel((x, y), (min(255, int(r_ * k)), min(255, int(g_ * k)), min(255, int(b_ * k)), 255))
+for x in range(16):  # the seam between sod strips, darker grass once tinted
+    _sod_grey.putpixel((x, 0), tuple(int(c * 0.5) for c in _grey.getpixel((x, 0))[:3]) + (255,))
+    if x % 4 != 1:
+        _sod_grey.putpixel((x, 1), tuple(int(c * 0.8) for c in _grey.getpixel((x, 1))[:3]) + (255,))
+save(_sod_grey, "sod_grass")
+for x in range(16):  # the earth seam (row 0 is the edge strip of the slope models)
+    r_, g_, b_, _a = _dirt.getpixel((x, 4 + x % 3))
+    _sod.putpixel((x, 0), (int(r_ * 0.62), int(g_ * 0.55), int(b_ * 0.5), 255))
+    if x % 4 != 1:  # grass fringe hanging over the seam
+        _sod.putpixel((x, 1), tuple(int(c * 0.8) for c in _grass.getpixel((x, 1))[:3]) + (255,))
+_under = _dirt.copy()
+for y in range(16):
+    for x in range(16):
+        r_, g_, b_, _a = _under.getpixel((x, y))
+        _under.putpixel((x, y), (int(r_ * 0.72), int(g_ * 0.66), int(b_ * 0.6), 255))
+for _ in range(9):  # roots and grass-stems poking through
+    x, y = _rng.randrange(16), _rng.randrange(16)
+    for d in range(_rng.randrange(2, 5)):
+        if x + d < 16:
+            _under.putpixel((x + d, y), (156 - d * 8, 142 - d * 8, 104 - d * 6, 255))
+save(_sod, "sod_top")
+save(_under, "sod_under")
+blocks.append("turf_roof")
+for shape in ("straight", "inner", "outer", "flat"):  # the bark roof's elements, the grass tops tinted
+    _m = json.loads((A / f"models/block/bark_roof_{shape}.json").read_text(encoding="utf-8"))
+    for _e in _m["elements"]:
+        _up = _e["faces"].get("up")
+        if _up and _up["texture"] == "#top":
+            _up.update(texture="#grass", tintindex=0)
+    _m["textures"] = {"particle": "#top", "grass": M + "block/sod_grass", "top": M + "block/sod_top", "under": M + "block/sod_under"}
+    w(A / f"models/block/turf_roof_{shape}.json", _m)
+w(A / "items/turf_roof.json", {"model": {"type": "minecraft:model", "model": M + "block/turf_roof_straight", "tints": GRASS_ITEM_TINT}})
+variants = {}
+for flat in ("false", "true"):
+    for facing in roof.ROT:
+        for shape in ("straight", "inner_left", "inner_right", "outer_left", "outer_right"):
+            if flat == "true":
+                m = {"model": M + "block/turf_roof_flat"}
+            else:
+                turn = roof.CW[facing] if shape == "outer_right" else roof.CCW[facing] if shape == "inner_left" else facing
+                m = {"model": f"{M}block/turf_roof_{shape.split('_')[0]}"}
+                if roof.ROT[turn]:
+                    m["y"] = roof.ROT[turn]
+            variants[f"facing={facing},flat={flat},shape={shape}"] = m
+w(A / "blockstates/turf_roof.json", {"variants": variants})
+w(D / "mechanical/loot_table/blocks/turf_roof.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
+    {"type": "minecraft:item", "name": M + "turf_roof"}], "condition": {"type": "minecraft:survives_explosion"}}],
+    "random_sequence": "mechanical:blocks/turf_roof"})
+shaped("turf_roof", ["# ", "##"], {"#": M + "turf"}, "turf_roof", 4)
+lang["block.mechanical.turf_roof"] = "Turf Roof"
 # Wattle (a pane of woven sticks) and Wattle & Daub
 blocks.append("wattle")
 state = jar.read("assets/minecraft/blockstates/glass_pane.json").decode().replace("minecraft:block/glass_pane_", M + "block/wattle_")
@@ -435,6 +501,7 @@ tag_add("minecraft/tags/block/mineable/shovel.json", [M + "beach_pebbles", M + "
 tag_add("minecraft/tags/block/mineable/pickaxe.json", [M + b for b in ("fieldstone", "fieldstone_slab", "fieldstone_stairs", "dry_stone_wall")])
 tag_add("minecraft/tags/block/mineable/axe.json", [M + b for b in bog + ["wattle"]])
 tag_add("minecraft/tags/block/mineable/hoe.json", [M + b for b in ("reed_thatch", "reed_thatch_slab", "reed_thatch_stairs", "reed_thatch_roof")])
+tag_add("minecraft/tags/block/mineable/shovel.json", [M + "turf_roof"])
 for kind in ("block", "item"):
     tag_add(f"minecraft/tags/{kind}/slabs.json", [M + "turf_slab", M + "reed_thatch_slab", M + "beach_pebble_slab", M + "fieldstone_slab"])
     tag_add(f"minecraft/tags/{kind}/stairs.json", [M + "turf_stairs", M + "reed_thatch_stairs", M + "fieldstone_stairs"])

@@ -9314,5 +9314,7 @@
   "advancements.mechanical.stone_age.all_roads_lead_to_kingsreach.description": "Reach Kingsreach, the great walled city the roads of Ealdmark lead to",
   "talk.mechanical.eldrin.tale.ward.0": "You woke in the Warded Wood. A thousand years ago the old kings of Ealdmark raised a wall round it, the Old Ward, to keep the monsters out. It held for centuries.",
   "talk.mechanical.eldrin.tale.ward.1": "Then, two hundred years ago or near enough, no one kept watch any more. The stones tumbled, and the monsters came in through the gaps. That is why the nights are louder than they were. A little of its old strength still lingers in the ground, mind. Inside the Ward it is quieter than beyond it. Only a little.",
-  "place.mechanical.old_ward": "The Old Ward"
+  "place.mechanical.old_ward": "The Old Ward",
+  "block.mechanical.turf_roof": "Turf Roof",
+  "block.mechanical.hide_flap": "Hide Flap"
 }

@@ -11536,5 +11536,13 @@
   },
   "royal_leaded_pane": {
     "text": "A pane of clear, light glass in small lozenges with gilded leads and a gold edge: the windows of the King's castle."
+  },
+  "turf_roof": {
+    "text": "Turf Roof: thin sheets of cut sod that slope like an [[oak_bark_roof]] (45° against a wall, flat on top of a block), with a dark earth seam along the edge. 3 [[turf]] in a step → 4. The Stone Age sod roof of the tribes' houses.",
+    "category": "blocks"
+  },
+  "hide_flap": {
+    "text": "Hide Flap: a tanned hide hung in a doorway, no collision (you walk straight through). 2 [[hide_canvas]] one over the other → 2. The upper block hangs from a pole, the lower ends in a ragged edge; place the second one under the first. Tribe houses hang one in their door.",
+    "category": "blocks"
   }
 }

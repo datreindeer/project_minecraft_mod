@@ -659,15 +659,26 @@ final class RiverNetwork {
         return p;
     }
 
-    /** Vertices round the walls ARC_OUT out from angle a to b the shorter way, a few degrees apart; the one at a (from a
-     *  gate's run) or at b (onto it) left out, the run's own point standing there. */
+    /** Vertices round the walls about ARC_OUT out from angle a to b the shorter way, a few degrees apart; the one at a (from a
+     *  gate's run) or at b (onto it) left out, the run's own point standing there. Between its ends the run swings in and
+     *  out of ARC_OUT in loops of unlike length ({@link #swing}), so it meanders round the walls, not along an even ring. */
     private static void arc(Capital c, List<double[]> line, double a, double b, double wide, boolean fromGate) {
         double turn = wrap(b - a);
-        int n = Math.max(1, (int) Math.ceil(Math.abs(turn) / Math.toRadians(6)));
+        int n = Math.max(1, (int) Math.ceil(Math.abs(turn) / Math.toRadians(3)));
+        double ph = Math.floorMod(c.x0 * 31L + c.z0 * 17L, 628) / 100.0;
         for (int i = fromGate ? 1 : 0; i <= (fromGate ? n : n - 1); i++) {
-            double t = a + turn * i / n, r = CapitalPlan.PLAN.radiusAt(t) + ARC_OUT;
+            double t = a + turn * i / n, r = CapitalPlan.PLAN.radiusAt(t) + ARC_OUT + swing(t, Math.sin(Math.PI * i / n), ph);
             line.add(new double[] {c.x0 + Math.cos(t) * r, c.z0 + Math.sin(t) * r, 0, wide, 1});
         }
+    }
+
+    /**
+     * How far out of ARC_OUT the run round the walls swings at angle t (radians round the middle): two waves of unlike
+     * length (about 800 and 330 blocks round), phase ph from the site, faded by {@code fade} (0 at the run's ends, so it
+     * meets e and the gate's straight run where it did). From 11 in to 35 out: the river keeps its room from the wall.
+     */
+    static double swing(double t, double fade, double ph) {
+        return fade * (12 + 15 * Math.sin(5 * t + ph) + 8 * Math.sin(12 * t + 2.3 * ph + 1.1));
     }
 
     /** Sets the meander share along line from vertex i0 to i1 (by length): 1 to 0, or 0 to 1 if rising. */

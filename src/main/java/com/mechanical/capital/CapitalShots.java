@@ -193,7 +193,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") || only.contains("slum") || only.contains("forecourt") || only.contains("catacombs") || only.contains("thieves") || only.contains("sewers") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(only.contains("polish") ? 24 : only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") || only.contains("slum") || only.contains("forecourt") || only.contains("catacombs") || only.contains("thieves") || only.contains("sewers") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -330,7 +330,7 @@ public final class CapitalShots {
                 }
                 return;
             }
-            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") || only.contains("slum") || only.contains("forecourt") || only.contains("catacombs") || only.contains("thieves") || only.contains("sewers") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = only.contains("polish") ? (step == 0 ? 1600 : 700) : ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") || only.contains("slum") || only.contains("forecourt") || only.contains("catacombs") || only.contains("thieves") || only.contains("sewers") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
             if (ticks == wait && (only.contains("castle") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") || only.contains("slum") || only.contains("forecourt") || only.contains("catacombs") || only.contains("thieves") || only.contains("sewers"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
@@ -493,6 +493,24 @@ public final class CapitalShots {
         var g = r.self();
         var H = CapitalHouses.HOUSES;
         List<Object[]> list = new ArrayList<>();
+        if (only.contains("polish")) { // the rough build's polish list (docs/capital-plan.md): bridges, castle plot and hill, river, wells, gate roads
+            int B = g.ground(-190, -200) - 24;
+            double[][] v = {
+                    {385, B + 6, 445, 376, B + 2, 405}, {377, B - 0.6, 419, 376, B + 1.5, 405}, {192, B + 9, 95, 185, B + 5, 56}, {245, B + 12, -305, 252, B + 7, -344},
+                    {-385, B + 70, -265, -420, B + 30, -300},
+                    {-60, B + 70, -150, -250, B + 30, -380}, {-130, B + 40, -215, -200, B + 32, -300},
+                    {200, B + 300, -480, 200, B, -800}, {420, B + 300, -350, 650, B, -600},
+                    {-288, B + 28, -150, -300, B + 25, -160}, {67, B + 17.5, -105, 55, B + 15, -115}};
+            String[] names = {"bridge_low", "bridge_under", "bridge_level", "bridge_slope", "castle_plot", "castle_hill_far", "castle_hill_low", "river_north", "river_ne", "well_noble", "well_scholar"};
+            for (int i = 0; i < v.length; i++)
+                list.add(new Object[] {names[i], new Vec3(cx0 + v[i][0] + 0.5, v[i][1], cz0 + v[i][2] + 0.5), new Vec3(cx0 + v[i][3] + 0.5, v[i][4], cz0 + v[i][5] + 0.5)});
+            for (CapitalPlan.Gate gt : CapitalPlan.PLAN.gates) { // each land gate's road from 65 out, looking back in
+                double l = Math.hypot(gt.x(), gt.z()), ux = gt.x() / l, uz = gt.z() / l;
+                int y = g.ground((int) (gt.x() - ux * 6), (int) (gt.z() - uz * 6));
+                list.add(new Object[] {"gate_" + gt.name(), new Vec3(cx0 + gt.x() + ux * 65 + 0.5, y + 3, cz0 + gt.z() + uz * 65 + 0.5), new Vec3(cx0 + gt.x() + ux * 20 + 0.5, y + 0.5, cz0 + gt.z() + uz * 20 + 0.5)});
+            }
+            return list;
+        }
         if (only.contains("parade")) { // the parade street: down its carriageway, along an avenue, from over it
             list.add(new Object[] {"parade_road", new Vec3(cx0 - 189.5, g.ground(-190, -60) + 2.6, cz0 - 60.5), new Vec3(cx0 - 189.5, g.ground(-190, -200) + 4, cz0 - 200.5)});
             list.add(new Object[] {"parade_avenue", new Vec3(cx0 - 210.5, g.ground(-211, -70) + 2.6, cz0 - 70.5), new Vec3(cx0 - 203.5, g.ground(-203, -150) + 5, cz0 - 150.5)});

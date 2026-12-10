@@ -11530,5 +11530,13 @@
   },
   "royal_leaded_pane": {
     "text": "En ruta av klart, ljust glas i små romber med förgyllda blyspröjs och guldkant: fönstren i kungens slott."
+  },
+  "turf_roof": {
+    "text": "Torvtak: tunna skivor av grästorv som lutar som ett [[oak_bark_roof]] (mot en vägg 45°, ovanpå ett block platt), med en mörk jordsöm vid kanten. 3 [[turf]] i trappform → 4. Stenålderns torvtak på stammarnas hus.",
+    "category": "blocks"
+  },
+  "hide_flap": {
+    "text": "Hudflik: en garvad hud som hänger i en dörröppning, ingen kollision (man går rakt igenom). 2 [[hide_canvas]] ovanpå varandra → 2. Det övre blocket hänger från en stång, det undre slutar i en trasig kant; sätt det andra under det första. Stammarnas hus har en i dörren.",
+    "category": "blocks"
   }
 }

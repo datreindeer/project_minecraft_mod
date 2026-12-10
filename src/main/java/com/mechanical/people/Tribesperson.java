@@ -1422,6 +1422,10 @@ public class Tribesperson extends PathfinderMob implements TribeDialog.Talker, M
         entityData.set(CLIMATE, input.getIntOr("climate", ClimateZone.TEMPERATE.ordinal()));
         entityData.set(COLOUR, group == null ? -1 : Tribe.of(group).baseColour().getId());
         leader = input.getBooleanOr("leader", false);
+        // people saved before TribeNames (v0.410.0) wear the old shared totem name: give them their tribe's own
+        if (group != null && getCustomName() != null && getCustomName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                && tc.getKey().equals("entity.mechanical.tribesperson.named") && tc.getArgs().length == 3)
+            setCustomName(Component.translatable(tc.getKey(), tc.getArgs()[0], tc.getArgs()[1], tribe().name()));
         anger.clear();
         input.read("anger", ANGER_CODEC).ifPresent(anger::putAll);
         restockDay = input.getLongOr("restock_day", -1);

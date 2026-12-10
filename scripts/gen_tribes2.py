@@ -102,6 +102,23 @@ def models():
     w(b / "hide_tent_ridge.json", ridge_model(False))
     w(b / "hide_tent_ridge_closed.json", ridge_model(True))
     w(A / "blockstates/hide_canvas.json", {"variants": {"": {"model": M + "block/hide_canvas"}}})
+    # Hide Flap: a tanned hide hung in a doorway, a thin drape (facing north: the flat looks north/south).
+    flap_tex = {"hide": M + "block/hide_canvas", "particle": M + "block/hide_canvas"}
+    w(b / "hide_flap_upper.json", {"parent": "minecraft:block/block", "textures": flap_tex, "elements": [
+        {"from": [0, 12.2, 6.4], "to": [16, 16, 9.6], "faces": {d: {"texture": "#hide"} for d in ("north", "south", "east", "west", "up", "down")}},
+        {"from": [0.8, 0, 7.3], "to": [15.2, 12.2, 8.7], "faces": {d: {"texture": "#hide"} for d in ("north", "south", "east", "west", "down")}}]})
+    ragged = [(0.8, 4.2, 6.0), (4.2, 7.0, 2.2), (7.0, 9.8, 9.0), (9.8, 12.6, 4.0), (12.6, 15.2, 7.4)]  # x0, x1, where each tongue ends
+    w(b / "hide_flap_lower.json", {"parent": "minecraft:block/block", "textures": flap_tex, "elements": [
+        {"from": [x0, bottom, 7.3], "to": [x1, 16, 8.7], "faces": {d: {"texture": "#hide"} for d in ("north", "south", "east", "west", "down")}}
+        for x0, x1, bottom in ragged]})
+    flap = {}
+    for f, y in FACINGS.items():
+        for lower in ("false", "true"):
+            m = {"model": M + "block/hide_flap_" + ("lower" if lower == "true" else "upper")}
+            if y:
+                m["y"] = y
+            flap[f"facing={f},lower={lower}"] = m
+    w(A / "blockstates/hide_flap.json", {"variants": flap})
     slope = {}
     for f, y in FACINGS.items():
         for end in ("none", "left", "right"):
@@ -130,7 +147,9 @@ def recipes():
                                    "key": {"C": M + "hide_canvas", "S": "minecraft:stick"}, "result": {"id": M + "hide_tent_slope", "count": 2}})
     w(r / "hide_tent_ridge.json", {"type": "minecraft:crafting_shaped", "category": "building", "pattern": [" S ", "C C"],
                                    "key": {"C": M + "hide_canvas", "S": "minecraft:stick"}, "result": {"id": M + "hide_tent_ridge", "count": 2}})
-    for b in ("hide_canvas", "hide_tent_slope", "hide_tent_ridge"):
+    w(r / "hide_flap.json", {"type": "minecraft:crafting_shaped", "category": "building", "pattern": ["C", "C"],
+                             "key": {"C": M + "hide_canvas"}, "result": {"id": M + "hide_flap", "count": 2}})
+    for b in ("hide_canvas", "hide_tent_slope", "hide_tent_ridge", "hide_flap"):
         w(D / f"mechanical/loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "entries": [
             {"type": "minecraft:item", "name": M + b}], "condition": {"type": "minecraft:survives_explosion"}}],
             "random_sequence": f"mechanical:blocks/{b}"})
@@ -142,6 +161,7 @@ LANG = {
     "block.mechanical.hide_canvas": "Hide Canvas",
     "block.mechanical.hide_tent_slope": "Hide Tent Slope",
     "block.mechanical.hide_tent_ridge": "Hide Tent Ridge",
+    "block.mechanical.hide_flap": "Hide Flap",
     "gui.mechanical.tribe_dialog.trade": "Trade",
     "gui.mechanical.tribe_dialog.yes": "Yes, stay",
     "gui.mechanical.tribe_dialog.no": "No",

@@ -235,6 +235,8 @@ biome("capital", "plains", temperature=0.8, downfall=0.6,
 # no canyons or caves cut open in the laid land round the walls (they left pits by the water gates); deep caves stay
 cap = json.loads((D / "mechanical/worldgen/biome/capital.json").read_text(encoding="utf-8"))
 cap["carvers"] = [c for c in cap["carvers"] if c not in (M + "canyon", M + "cave")]
+# no monsters spawn in the city (CapitalNoMonsters guards the walled footprint itself, the biome reaches past it)
+cap["attributes"]["minecraft:gameplay/natural_mob_spawns"]["argument"]["spawns_by_category"]["monster"] = []
 w(D / "mechanical/worldgen/biome/capital.json", cap)
 
 # ---------------------------------------------------------------- heather block

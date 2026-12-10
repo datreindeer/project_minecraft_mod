@@ -3536,6 +3536,12 @@ slätterna (Ice Blocks) får sina lutande kanter av dem. Räknas till *Soft Slop
 [Dried Reed][Dried Reed]        [Dried Reed][Dried Reed]
 ```
 
+**Turf Roof** → 4, sluttningar som Bark Roof med gräsovansida och jordkant (stamträdens torvtak):
+`[Turf][    ]` / `[Turf][Turf]`
+
+**Hide Flap** → 2, ett hängande skinn med trasig nederkant för dörröppningar (ingen kollision), stamhusens
+dörrar: `[Hide Canvas]` över `[Hide Canvas]`.
+
 **Wattle** → 4:
 ```
 [Stick][Stick][Stick]
