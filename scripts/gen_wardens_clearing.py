@@ -142,15 +142,17 @@ def weather_top(img, seed):
                 if x == 7 or x == 8:  # the ridge where the cuts met
                     c = mix(c, (210, 204, 190), 0.25 if x == 8 else 0)
             p[x, y] = c
-    # radial checks: thin dark cracks out from the middle
-    for a in range(4):
-        dx, dy = [(1, 0), (0, 1), (1, 1), (1, -1)][rnd.randrange(4)]
-        sx, sy = 7 + rnd.choice((0, 1)), 7 + rnd.choice((0, 1))
-        sgn = rnd.choice((-1, 1))
-        for t in range(1, 4 + rnd.randint(0, 2)):
-            x, y = sx + dx * t * sgn, sy + dy * t * sgn
-            if 2 <= x <= 13 and 2 <= y <= 13:
-                p[x, y] = mix(p[x, y], (58, 52, 44), 0.75)
+    # radial checks: short jagged cracks out from the pith, each wandering a pixel now and then
+    for a in range(5):
+        ang = a * 6.283 / 5 + rnd.uniform(-0.4, 0.4)
+        import math
+        x, y = 7.5 + math.cos(ang) * 1.5, 7.5 + math.sin(ang) * 1.5
+        for t in range(2 + rnd.randint(0, 3)):
+            x += math.cos(ang) + rnd.uniform(-0.5, 0.5)
+            y += math.sin(ang) + rnd.uniform(-0.5, 0.5)
+            ix, iy = int(round(x)), int(round(y))
+            if 2 <= ix <= 13 and 2 <= iy <= 13:
+                p[ix, iy] = mix(p[ix, iy], (62, 56, 46), 0.7 - t * 0.1)
     # a weathered dark heart and a few lichen flecks on the rim
     p[7, 7] = mix(p[7, 7], (70, 62, 52), 0.6)
     for _ in range(3):
@@ -231,11 +233,11 @@ lich = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 lp = lich.load()
 rnd = random.Random(3)
 cols = [(148, 158, 128), (128, 140, 112), (170, 176, 142), (110, 120, 98)]
-blobs = [(rnd.uniform(0, 16), rnd.uniform(0, 16), rnd.uniform(1.6, 3.2)) for _ in range(9)]
+blobs = [(rnd.uniform(0, 16), rnd.uniform(0, 16), rnd.uniform(0.9, 2.2)) for _ in range(22)]
 for y in range(16):
     for x in range(16):
         best = min(((x - bx) ** 2 + (y - by) ** 2) ** 0.5 / br for bx, by, br in blobs)
-        if best < 1:
+        if best < 1 and rnd.random() > 0.12:
             c = cols[0] if best < 0.45 else cols[1] if best < 0.8 else cols[3]
             if rnd.random() < 0.12:
                 c = cols[2]
@@ -327,12 +329,12 @@ w(A / "blockstates/broken_spear.json", {"variants": {f"facing={f}": ({"model": S
 
 # ---------------------------------------------------------------- Suspicious Coarse Dirt: something showing more with each brush
 sus_base = vanilla("block/coarse_dirt.png")
-GLINT = [(96, 86, 78), (132, 116, 98), (152, 104, 66), (110, 72, 46)]  # old iron, rust
-shape = [(6, 7), (7, 7), (8, 8), (9, 8), (7, 8), (8, 9), (10, 9), (5, 6)]  # a bent strap of metal, coming out of the dirt
+GLINT = [(150, 140, 128), (186, 172, 150), (190, 120, 70), (140, 88, 52)]  # old iron, rust
+shape = [(7, 7), (8, 7), (6, 8), (9, 8), (7, 8), (8, 8), (10, 9), (5, 7), (9, 7), (6, 9), (10, 8)]  # a bent strap of metal, coming out of the dirt
 for k in range(4):
     img = sus_base.copy()
     p = img.load()
-    for i, (x, y) in enumerate(shape[:3 + k * 2]):
+    for i, (x, y) in enumerate(shape[:2 + k * 3]):
         p[x, y] = GLINT[i % len(GLINT)] + (255,)
         if k >= 2 and y + 1 < 16:
             p[x, y + 1] = mix(p[x, y + 1], (52, 40, 30), 0.5)  # its shadow as it lifts out
@@ -373,19 +375,19 @@ def sprite(rows, name):
 sprite([
     "................",
     "................",
-    "..........kk....",
-    ".........kolk...",
-    "........kromk...",
-    ".......krmmdk...",
-    "......kromdk....",
-    ".....kormdk.....",
-    "....krmrdk......",
-    "....kmdddk......",
-    "...kdk.kk.......",
-    "...kk...........",
+    "..........kkkk..",
+    ".........kollk..",
+    "........kromlk..",
+    ".......krmmldk..",
+    "......krmrmdk...",
+    ".....kormdkk....",
+    "......kmdk......",
+    ".....kdkk.......",
+    "....kwk.........",
+    "...kwk..........",
     "..kwk...........",
-    ".kwk............",
-    ".kk.............",
+    "..kk............",
+    "................",
     "................"], "rusted_arrowhead")
 sprite([
     "................",
@@ -428,14 +430,14 @@ sprite([
     ".....kt..tk.....",
     "....kkkkkkkk....",
     "...kggGGGGggk...",
-    "..kgGgkSkSkgGk..",
-    "..kGgkSSSSSkgk..",
-    "..kGgkSttSSkgk..",
-    "..kgGgkSSSkgGk..",
-    "..kggkSSSSSkgk..",
-    "..kgGkSSSSSkgk..",
-    "...kggkkkkkggk..",
-    "....kggGGggkk...",
+    "..kgGSkSkSkGgk..",
+    "..kGgSSSSSSgGk..",
+    "..kGgkSSSSkgGk..",
+    "..kgGkStkSkGgk..",
+    "..kggkStkSkggk..",
+    "..kgGkSSSSkgGk..",
+    "...kgkSSSSkgk...",
+    "....kggGGggk....",
     ".....kkkkkk.....",
     "................",
     "................"], "wardens_badge")
