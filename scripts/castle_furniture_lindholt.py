@@ -85,6 +85,66 @@ def _cord(x, y, r):
     return (150, 128, 82) if (x + y) % 3 else (112, 92, 56)
 
 
+def _sod_top(x, y, r):
+    """Living turf seen from above: grass of uneven shade with no pattern to it, a dry blade or a speck of moss here and there."""
+    n = r.random()
+    if n < 0.04:
+        return (152, 140, 80)
+    if n < 0.07:
+        return (60, 92, 44)
+    return (98, 138, 58) if n < 0.45 else (86, 124, 52) if n < 0.8 else (110, 150, 64)
+
+
+def _sod_cut(x, y, r):
+    """The cut edge of a thick turf: grass and roots on top, dark earth threaded with roots below."""
+    if y < 2:
+        return (84, 122, 50) if r.random() > 0.3 else (66, 98, 40)
+    if y < 4:
+        return (92, 74, 44) if (x + y) % 3 else (120, 102, 62)
+    return (112, 90, 60) if math.sin(x * 1.7 + y * 0.4) > 0.85 else (62, 46, 32) if r.random() > 0.25 else (78, 58, 40)
+
+
+def _board(x, y, r):
+    """Split boards under the roof, smoked dark, a seam every four."""
+    if x % 4 == 0:
+        return (40, 28, 20)
+    return (96, 70, 46) if math.sin(y * 0.8 + x * 2.1) > 0.7 else (78, 56, 38)
+
+
+def _blades(flower):
+    """Grass blades of uneven height on a clear ground, some with a flower head."""
+    heights = [11, 7, 14, 9, 5, 12, 8, 15, 10, 6, 13, 9, 7, 12, 10, 8]
+    def fn(x, y, r):
+        h = heights[x]
+        if 15 - y > h:
+            if flower and h > 10 and 15 - y <= h + 2 and x % 3 == 1:
+                return flower
+            return None
+        return (82, 128, 48) if (x + y) % 3 else (60, 98, 36) if y > 10 else (108, 150, 64)
+    return fn
+
+
+def _clay(x, y, r):
+    """A fired pot, soot-black at its foot."""
+    return (40, 32, 28) if y > 12 and r.random() > 0.3 else (156, 92, 60) if math.sin(y * 1.4) > 0.6 else (134, 76, 50)
+
+
+def _blanket(x, y, r):
+    """A woven wool blanket: red and ochre stripes on brown."""
+    band = y % 6
+    return (150, 46, 34) if band < 2 else (196, 146, 60) if band == 3 else (96, 66, 42)
+
+
+def _flag(x, y, r):
+    """Flat hearth stones, warm grey, the fire's soot on them."""
+    return (82, 70, 58) if r.random() < 0.04 else (146, 126, 100) if math.sin(x * 0.7 + y * 1.1) > 0.5 else (126, 108, 86)
+
+
+def _daub(x, y, r):
+    """Daub of clay and straw."""
+    return (196, 176, 120) if r.random() < 0.1 else (160, 132, 96) if math.sin(x + y * 0.5) > 0.6 else (144, 118, 84)
+
+
 def register(F):
     F.mats["lh_bark"] = _tex(_bark, 701)
     F.mats["lh_split"] = _tex(_split, 702)
@@ -104,6 +164,16 @@ def register(F):
     F.mats["lh_bear"] = _tex(_fur((98, 70, 46), (82, 57, 38), (118, 86, 58)), 716)
     F.mats["lh_meat"] = _tex(_meat, 717, 3)
     F.mats["lh_cord"] = _tex(_cord, 718, 2)
+    F.mats["lh_sodtop"] = _tex(_sod_top, 719, 3)
+    F.mats["lh_sodcut"] = _tex(_sod_cut, 720, 3)
+    F.mats["lh_board"] = _tex(_board, 721, 3)
+    F.mats["lh_tuft"] = _tex(_blades(None), 722, 3)
+    F.mats["lh_tufty"] = _tex(_blades((232, 196, 52)), 723, 3)
+    F.mats["lh_tuftw"] = _tex(_blades((236, 232, 220)), 724, 3)
+    F.mats["lh_clay"] = _tex(_clay, 725, 3)
+    F.mats["lh_blanket"] = _tex(_blanket, 726, 3)
+    F.mats["lh_flag"] = _tex(_flag, 727, 3)
+    F.mats["lh_daub"] = _tex(_daub, 728, 3)
     B = F.box
 
     # ---- a hide laced into its stretching frame: two peeled poles driven in, a cross pole top and bottom, the hide tied in with sinew
@@ -123,7 +193,7 @@ def register(F):
 
     # ---- bundles of herbs hung head down from the roof to dry, on a cord
     def bundles(kinds):
-        els = [B((1, 15, 7.5), (15, 15.6, 8.1), "lh_sinew")]
+        els = [B((0, 15, 7.2), (16, 21, 8.8), "lh_bark")]       # a purlin, its top set into the roof above
         for n, (x, mat) in enumerate(zip((3.5, 8, 12.5), kinds)):
             drop = 1.5 + n % 2 * 1.5
             els.append(B((x - 0.25, 15 - drop, 7.6), (x + 0.25, 15, 8.0), "lh_sinew"))
@@ -222,16 +292,21 @@ def register(F):
         if not left and not right:
             els.append(B((7, 0, 1), (9, 7, 3), "lh_bark"))
         if left:
-            els += [B((1, 9.5, 3), (6, 12.5, 14), "lh_deer"), B((1.5, 10, 2.7), (5.5, 12, 3), "lh_hide", faces=("north",))]
+            els += [B((1, 9.5, 3), (6, 12.5, 14), "lh_deer"), B((1.5, 10, 2.7), (5.5, 12, 3), "lh_hide", faces=("north",)),
+                    B((6.5, 9.5, 9), (15.5, 10.3, 15.5), "lh_wolf")]                                 # a wolf pelt over the bearskin
         if right:
-            els.append(B((10, 9.5, 3), (15, 10.5, 14), "lh_deer"))                                    # a folded hide at the foot
+            els += [B((10, 9.5, 3), (15, 10.5, 14), "lh_fox"), B((10.5, 10.5, 4), (14.5, 11.2, 13), "lh_hide"),   # a fox fur, a folded hide
+                    B((2, 9.5, 11), (9, 12.5, 14), "lh_blanket")]                                     # a blanket rolled against the wall
+        if not left and not right:
+            els += [B((1, 9.5, 2), (9, 10.2, 12), "lh_wolf"), B((9, 9.5, 5), (16, 10, 15), "lh_deer"),
+                    B((3, 9.5, 12.5), (13, 12, 15), "lh_blanket")]
         return els
     F.block("castle_lindholt_sleeping_bench", "Sleeping Bench", [sleeper(True, True), sleeper(True, False), sleeper(False, False), sleeper(False, True)],
             shape=(0, 0, 0, 16, 10, 16))
 
     # ---- strips of meat hung from a cord under the roof to dry in the smoke
     def strips(n0):
-        els = [B((0.5, 15, 7.5), (15.5, 15.6, 8.1), "lh_cord")]
+        els = [B((0, 15, 7.2), (16, 21, 8.8), "lh_bark")]       # a purlin, its top set into the roof above
         for k, x in enumerate((2, 5, 8, 11, 13.5)):
             ln = 6 + (k * 3 + n0) % 4 * 1.5
             els += [B((x, 15 - ln, 7.2), (x + 1.6, 15, 8.4), "lh_meat"), B((x + 0.3, 14.4, 7.1), (x + 1.3, 15.2, 8.5), "lh_cord")]
@@ -266,3 +341,97 @@ def register(F):
             B((2, 10.5, 4), (9, 11, 12), "lh_hide"), B((1.5, 9.8, 4), (2.2, 11, 12), "lh_deer"),
             B((10, 10.5, 6), (12.5, 11.2, 8), "lh_flint"), B((12, 10.5, 9), (15, 12.5, 12), "lh_bark"), B((12.5, 12.4, 9.5), (14.5, 12.5, 11.5), "lh_hide", faces=("up",))]
     F.block("castle_lindholt_workbench", "Work Bench", work, shape=(0.5, 0, 2.5, 15.5, 12.5, 13.5))
+
+    # ---- the sod roof: a thick turf laid on boards over rafters, from the eaves (z = 16, low) up to the ridge (z = 0, high),
+    # corner to corner of its block and out past it so the slopes meet. Grass on top, the cut turf showing at its ends and
+    # edges, smoked boards and two rafters seen from inside. Tufts of grass and flowers grow on it; at the eaves a ragged lip.
+    SLOPE = ("x", 45, (8, 8, 8))
+
+    def slab():
+        lo, hi = (0, 5.5, -3.3), (16, 10.5, 19.3)
+        return [B(lo, hi, "lh_sodtop", rot=SLOPE, faces=("up",), uv={"up": (0, 0, 16, 16)}),
+                B(lo, hi, "lh_board", rot=SLOPE, faces=("down",), uv={"down": (0, 0, 16, 16)}),
+                B(lo, hi, "lh_sodcut", rot=SLOPE, faces=("north", "south"), uv={"north": (0, 0, 16, 5), "south": (0, 0, 16, 5)}),
+                B(lo, hi, "lh_sodcut", rot=SLOPE, faces=("west", "east"), uv={"west": (0, 0, 16, 5), "east": (0, 0, 16, 5)}),
+                B((2.5, 3.5, -3.3), (4, 5.5, 19.3), "lh_bark", rot=SLOPE), B((12, 3.5, -3.3), (13.5, 5.5, 19.3), "lh_bark", rot=SLOPE)]
+
+    def top(z):
+        """The height of the turf's top over z (the slope falls one for one toward z = 16)."""
+        return 19 - z
+
+    def tufts(spots):
+        els = []
+        for x, z, mat, h in spots:
+            els += F.cross((x, top(z) - 0.5, z), 7, h, mat)
+        return els
+
+    def lip():
+        """The eave: the turf's edge torn and hanging, roots and grass drooping over it."""
+        els = []
+        for k, x in enumerate((1, 3.5, 6, 9, 11.5, 14)):
+            ln = 2 + (k * 5) % 4
+            els.append(B((x, -0.5 - ln, 17.5), (x + 1.5, 0.5, 19), "lh_sodcut" if k % 2 else "lh_tuft",
+                         uv={"south": (0, 16 - ln, 2, 16), "north": (0, 16 - ln, 2, 16)}))
+        return els + tufts([(4, 13, "lh_tuft", 4), (12, 14, "lh_tuft", 5)])
+
+    few = tufts([(4, 4, "lh_tuft", 8), (11, 9, "lh_tuft", 7), (6, 13, "lh_tuft", 6)])
+    many = tufts([(3, 3, "lh_tuft", 8), (9, 5, "lh_tufty", 9), (13, 10, "lh_tuft", 7), (5, 11, "lh_tuftw", 8), (11, 14, "lh_tuft", 6)])
+    F.block("castle_lindholt_sod_slope", "Sod Roof", [slab(), slab() + few, slab() + many, slab() + lip()])
+
+    def infill():
+        """A gable's daub under the slope, so no light shows between the roof and the wall."""
+        return [B((4, 0, 0), (12, 12.5, 4), "lh_daub"), B((4, 0, 4), (12, 8.5, 8), "lh_daub"), B((4, 0, 8), (12, 4.5, 12), "lh_daub")]
+    F.block("castle_lindholt_sod_gable", "Sod Roof over a Gable", [slab() + infill(), slab() + infill() + few])
+
+    def ridge(tufted, filled):
+        els = [B((0, 5, 5), (16, 11, 11), "lh_bark"),                                                   # the ridge pole
+               B((0, 12, -1), (16, 20, 17), "lh_sodcut", faces=("west", "east")),                         # the turf folded over it,
+               B((0, 12, -1), (16, 20, 17), "lh_sodtop", faces=("north", "south")),                      # grass down its sides
+               B((0, 12, -1), (16, 20, 17), "lh_board", faces=("down",)),
+               B((0, 20, 2), (16, 21.5, 14), "lh_sodcut", faces=("west", "east")),
+               B((0, 20, 2), (16, 21.5, 14), "lh_sodtop", faces=("north", "south")),
+               B((0, 21.5, 5), (16, 22.5, 11), "lh_sodcut", faces=("west", "east")),
+               B((0, 21.5, 5), (16, 22.5, 11), "lh_sodtop", faces=("north", "south")),
+               B((0, 19.99, -1), (16, 20, 17), "lh_sodtop", faces=("up",)), B((0, 21.49, 2), (16, 21.5, 14), "lh_sodtop", faces=("up",)),
+               B((0, 22.49, 5), (16, 22.5, 11), "lh_sodtop", faces=("up",))]
+        if tufted:
+            els += F.cross((5, 22.5, 8), 6, 5, "lh_tuft") + F.cross((12, 21.5, 4), 5, 4, "lh_tufty")
+        if filled:
+            els.append(B((4, 0, 2), (12, 5, 14), "lh_daub"))
+        return els
+    F.block("castle_lindholt_sod_ridge", "Sod Ridge", [ridge(False, False), ridge(True, False), ridge(False, True), ridge(True, True)])
+
+    # ---- flat stones laid flush round the hearth, fitted with earth between them, sooted
+    def flags(seed):
+        rr = __import__("random").Random(seed)
+        els = []
+        for x0, z0, x1, z1 in ((0.5, 0.5, 7, 6), (7.5, 0.5, 15.5, 5), (0.5, 6.5, 5, 15.5), (5.5, 6.5, 11, 11), (11.5, 5.5, 15.5, 12), (5.5, 11.5, 15.5, 15.5)):
+            j = rr.uniform(-0.4, 0.4)
+            els.append(B((x0 + j, 0, z0 - j), (x1 + j, 0.6 + rr.random() * 0.4, z1 - j), "lh_flag"))
+        return els
+    F.block("castle_lindholt_hearth_stones", "Hearth Stones", [flags(1), flags(2), flags(3), flags(4)], shape=(0, 0, 0, 16, 1, 16), collide=False)
+
+    # ---- a pot hung from a tripod over the fire below: three poles lashed at the top, a cord, a sooted clay pot in the flames
+    legs = [B((7.4, -16, 7.4), (8.6, 9, 8.6), "lh_bark", rot=(ax, ang, (8, 8, 8))) for ax, ang in (("x", 22.5), ("z", 22.5), ("z", -22.5))]
+    pot = [B((5, -9, 5), (11, -3.5, 11), "lh_clay"), B((4.5, -4, 4.5), (11.5, -3, 11.5), "lh_clay"),
+           B((7.7, -3, 7.7), (8.3, 8, 8.3), "lh_cord"), B((7, 7, 7), (9, 10, 9), "lh_cord")]
+    F.block("castle_lindholt_pot_tripod", "Pot on a Tripod", legs + pot, shape=(3, 0, 3, 13, 10, 13), collide=False)
+
+    # ---- a shelf on the wall on two pegs: jars, a bowl, a small basket
+    def shelf(v):
+        els = [B((0.5, 6, 9), (15.5, 7.5, 16), "lh_split"), B((2, 3, 14), (3.5, 6, 16), "lh_bark"), B((12.5, 3, 14), (14, 6, 16), "lh_bark")]
+        if v == 0:
+            els += [B((1.5, 7.5, 10.5), (5, 12, 14.5), "lh_clay"), B((2, 12, 11), (4.5, 13, 14), "lh_cord"),
+                    B((6, 7.5, 10), (10.5, 10.5, 15), "lh_wicker"), B((11.5, 7.5, 11), (14.5, 10, 14.5), "lh_clay")]
+        else:
+            els += [B((1.5, 7.5, 11), (4.5, 10.5, 14.5), "lh_clay"), B((5.5, 7.5, 10.5), (9, 13, 14.5), "lh_clay"),
+                    B((6, 13, 11), (8.5, 13.8, 14), "lh_hide"), B((10, 7.5, 10), (14.5, 9, 15), "lh_split"), B((10.5, 9, 10.5), (14, 9.6, 14.5), "lh_berries")]
+        return els
+    F.block("castle_lindholt_wall_shelf", "Wall Shelf", [shelf(0), shelf(1)], shape=(0.5, 3, 9, 15.5, 13.8, 16), collide=False)
+
+    # ---- a trunk of boards with a hide lid lashed on, a fur over one end
+    trunk = [B((1.5, 0, 3), (14.5, 8, 13), "lh_board"), B((1, 8, 2.5), (15, 9.5, 13.5), "lh_hide"),
+             B((4, 0, 2.8), (5, 9.6, 13.2), "lh_cord"), B((11, 0, 2.8), (12, 9.6, 13.2), "lh_cord"),
+             B((9, 9.5, 2.5), (15.2, 10.3, 13.5), "lh_wolf"), B((14.4, 5, 2.5), (15.2, 10.3, 13.5), "lh_wolf")]
+    F.block("castle_lindholt_hide_trunk", "Hide Trunk", trunk, shape=(1, 0, 2.5, 15.2, 10.3, 13.5))
+

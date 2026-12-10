@@ -3,75 +3,76 @@
  "ambientocclusion": false,
  "render_type": "minecraft:cutout",
  "textures": {
+  "lh_bark": "mechanical:block/castle/lh_bark",
   "lh_cord": "mechanical:block/castle/lh_cord",
   "lh_meat": "mechanical:block/castle/lh_meat",
-  "particle": "mechanical:block/castle/lh_cord"
+  "particle": "mechanical:block/castle/lh_bark"
  },
  "elements": [
   {
    "from": [
-    0.5,
+    0.0,
     15.0,
-    7.5
+    7.2
    ],
    "to": [
-    15.5,
-    15.6,
-    8.1
+    16.0,
+    21.0,
+    8.8
    ],
    "faces": {
     "down": {
-     "texture": "#lh_cord",
+     "texture": "#lh_bark",
      "uv": [
-      0.5,
-      7.5,
-      15.5,
-      8.1
+      0,
+      7.2,
+      16,
+      8.8
      ]
     },
     "up": {
-     "texture": "#lh_cord",
+     "texture": "#lh_bark",
      "uv": [
-      0.5,
-      7.5,
-      15.5,
-      8.1
+      0,
+      7.2,
+      16,
+      8.8
      ]
     },
     "north": {
-     "texture": "#lh_cord",
+     "texture": "#lh_bark",
      "uv": [
-      0.5,
-      0.4,
-      15.5,
-      1
+      0,
+      0,
+      16,
+      6
      ]
     },
     "south": {
-     "texture": "#lh_cord",
+     "texture": "#lh_bark",
      "uv": [
-      0.5,
-      0.4,
-      15.5,
-      1
+      0,
+      0,
+      16,
+      6
      ]
     },
     "west": {
-     "texture": "#lh_cord",
+     "texture": "#lh_bark",
      "uv": [
-      7.5,
-      0.4,
-      8.1,
-      1
+      7.2,
+      0,
+      8.8,
+      6
      ]
     },
     "east": {
-     "texture": "#lh_cord",
+     "texture": "#lh_bark",
      "uv": [
-      7.5,
-      0.4,
-      8.1,
-      1
+      7.2,
+      0,
+      8.8,
+      6
      ]
     }
    }

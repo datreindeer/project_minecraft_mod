@@ -8,6 +8,7 @@
   "lh_deer": "mechanical:block/castle/lh_deer",
   "lh_hide": "mechanical:block/castle/lh_hide",
   "lh_split": "mechanical:block/castle/lh_split",
+  "lh_wolf": "mechanical:block/castle/lh_wolf",
   "particle": "mechanical:block/castle/lh_bark"
  },
  "elements": [
@@ -407,6 +408,74 @@
       4,
       5.5,
       6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.5,
+    9.5,
+    9.0
+   ],
+   "to": [
+    15.5,
+    10.3,
+    15.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#lh_wolf",
+     "uv": [
+      6.5,
+      9,
+      15.5,
+      15.5
+     ]
+    },
+    "up": {
+     "texture": "#lh_wolf",
+     "uv": [
+      6.5,
+      9,
+      15.5,
+      15.5
+     ]
+    },
+    "north": {
+     "texture": "#lh_wolf",
+     "uv": [
+      6.5,
+      5.7,
+      15.5,
+      6.5
+     ]
+    },
+    "south": {
+     "texture": "#lh_wolf",
+     "uv": [
+      6.5,
+      5.7,
+      15.5,
+      6.5
+     ]
+    },
+    "west": {
+     "texture": "#lh_wolf",
+     "uv": [
+      9,
+      5.7,
+      15.5,
+      6.5
+     ]
+    },
+    "east": {
+     "texture": "#lh_wolf",
+     "uv": [
+      9,
+      5.7,
+      15.5,
+      6.5
      ]
     }
    }

@@ -44,7 +44,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -465,6 +464,7 @@ public final class Lindholt {
         Data d = data(level);
         // built over itself: keep the old ground, the probe would find the old roofs
         boolean again = d.centre != null && d.centre.getX() == x && d.centre.getZ() == z;
+        if (d.centre != null) clear(level, d); // never two villages: the standing one comes down first, moved or rebuilt
         int y = again ? d.centre.getY() : Waystones.ground(level, x, z).getY();
         BlockPos c = new BlockPos(x, y, z);
         Site s = new Site(level, c, turn, RandomSource.create(BlockPos.asLong(x, 0, z) ^ 0x4C494E44L));
@@ -491,6 +491,42 @@ public final class Lindholt {
         ensureFolk(level);
         com.mechanical.dashboard.Landmarks.only(level, "lindholt", c.getX(), c.getZ());
         return c;
+    }
+
+    /**
+     * Takes the standing village down before it is built again (here or elsewhere): every one of its folk, and its houses
+     * and fire place back to grass at their floors. What the build shaped of the ground, and the paths, stay.
+     */
+    static void clear(ServerLevel level, Data d) {
+        for (LindholtFolk f : level.getEntities(LindholtFolk.TYPE.get(), e -> true)) f.discard();
+        Site s = new Site(level, d.centre, d.turn, RandomSource.create(0));
+        BlockState air = Blocks.AIR.defaultBlockState(), grass = Blocks.GRASS_BLOCK.defaultBlockState();
+        for (int i = 0; i < Math.min(HOUSES.length, d.houses.size()); i++) {
+            int[] h = HOUSES[i];
+            int F = d.houses.get(i).door().getY(), half = h[3];
+            Direction front = s.way(Direction.from2DDataValue(h[2])), side = front.getClockWise();
+            BlockPos m = s.at(h[0], 0, h[1]);
+            for (int a = -5; a <= 6; a++)
+                for (int b = -half - 2; b <= half + 4; b++) {
+                    BlockPos col = rel(m, front, side, a, b);
+                    // the house itself (its room, eaves and lean-to) wholly; round it only what was set there, not the ground
+                    boolean room = Math.abs(a) <= 4 && b >= -half - 1 && b <= half + 1 + h[4] * 2;
+                    for (int y = F; y <= F + 8; y++) {
+                        BlockState st = level.getBlockState(col.atY(y));
+                        if (room || !(st.isAir() || st.is(BlockTags.DIRT) || st.is(BlockTags.BASE_STONE_OVERWORLD) || st.is(BlockTags.LOGS)
+                                || st.is(BlockTags.LEAVES) || !st.getFluidState().isEmpty() || st.canBeReplaced()))
+                            s.set(col.atY(y), air);
+                    }
+                    if (Math.abs(a) <= 3 && Math.abs(b) <= half) s.set(col.atY(F - 1), grass);
+                }
+        }
+        for (int x = -6; x <= 6; x++)
+            for (int z = -6; z <= 6; z++) {
+                if (x * x + z * z > 36) continue;
+                BlockPos col = d.centre.offset(x, 0, z);
+                for (int y = d.centre.getY(); y <= d.centre.getY() + 4; y++) s.set(col.atY(y), air);
+                s.set(col.atY(d.centre.getY() - 1), grass);
+            }
     }
 
     /** One build: the drawing turned, and the blocks set quietly (neighbours joined in {@link #settle}). */
@@ -739,15 +775,15 @@ public final class Lindholt {
         for (int a = -4; a <= 4; a++)
             for (int b = -half - 1; b <= half + 1 + (leanTo ? 2 : 0); b++)
                 for (int y = F; y <= F + 7; y++) s.set(rel(m, front, side, a, b).atY(y), Blocks.AIR.defaultBlockState());
-        // the floor: packed earth, a sill of field stone under the walls
+        // the floor: packed earth, only a little rougher here and there; a sill of field stone under the walls
         for (int a = -3; a <= 3; a++)
             for (int b = -half; b <= half; b++) {
                 BlockPos col = rel(m, front, side, a, b);
                 boolean wall = Math.abs(a) == 3 || Math.abs(b) == half;
-                int n = r.nextInt(10);
-                s.set(col.atY(F - 1), wall ? s.stone() : n < 6 ? Blocks.PACKED_MUD.defaultBlockState()
-                        : n < 9 ? com.mechanical.TrampledPaths.TRODDEN_PATH.get().defaultBlockState() : Blocks.MUD.defaultBlockState());
-                if (!level.getBlockState(col.atY(F - 2)).isSolid()) s.set(col.atY(F - 2), wall ? s.stone() : Blocks.DIRT.defaultBlockState());
+                int n = r.nextInt(25);
+                BlockState sill = (n < 10 ? Blocks.ANDESITE : n < 18 ? Blocks.TUFF : Blocks.COBBLESTONE).defaultBlockState();
+                s.set(col.atY(F - 1), wall ? sill : (n < 21 ? Blocks.PACKED_MUD : n < 24 ? Blocks.COARSE_DIRT : Blocks.MUD).defaultBlockState());
+                if (!level.getBlockState(col.atY(F - 2)).isSolid()) s.set(col.atY(F - 2), wall ? sill : Blocks.DIRT.defaultBlockState());
             }
         // the walls: three courses of logs, crossing at the corners, the ends out past the gables (and under the eaves below)
         Block wood = i % 2 == 0 ? Blocks.SPRUCE_LOG : Blocks.OAK_LOG;
@@ -768,61 +804,76 @@ public final class Lindholt {
             for (int a = -1; a <= 1; a++)
                 s.set(rel(m, front, side, a, b).atY(F + 4), (a == 0 ? com.mechanical.EarthBlocks.WATTLE : com.mechanical.EarthBlocks.WATTLE_AND_DAUB).get().defaultBlockState());
         }
-        // the roof: sod slopes from the eaves (a block out past the walls and gables) up to a ridge pole capped with sod,
-        // open over the hearth for the smoke
-        BlockState sod = com.mechanical.EarthBlocks.TURF_ROOF.get().defaultBlockState();
+        // the roof: thick turf on boards and rafters, from eaves a block out past the walls and gables up to a turf-capped
+        // ridge pole, the smoke hole left open over the hearth; grass tufts and flowers on it, more on some houses than others,
+        // a ragged lip along most of the eaves; over the gables the slope has daub under it
+        double green = new double[] {0.3, 0.55, 0.4, 0.65, 0.35}[i];
         for (int a = -4; a <= 4; a++)
             for (int b = -half - 1; b <= half + 1; b++) {
                 BlockPos col = rel(m, front, side, a, b);
+                boolean tuft = r.nextDouble() < green, gable = Math.abs(b) == half;
                 if (a == 0) {
-                    if (b == smoke) continue; // the smoke hole
-                    s.set(col.atY(F + 5), log(Blocks.STRIPPED_SPRUCE_LOG, side.getAxis()));
-                    s.set(col.atY(F + 6), sod.setValue(com.mechanical.BarkRoofBlock.FLAT, true)); // a skin of sod over the pole
+                    if (b != smoke) s.set(col.atY(F + 5), furniture("sod_ridge", front, (gable ? 2 : 0) + (tuft ? 1 : 0)));
                     continue;
                 }
-                s.set(col.atY(F + 6 - Math.abs(a)), sod.setValue(HorizontalDirectionalBlock.FACING, a > 0 ? back : front));
+                Direction up = a > 0 ? back : front;
+                int x = Math.abs(a);
+                BlockState piece = gable && x <= 3 ? furniture("sod_gable", up, tuft ? 1 : 0)
+                        : furniture("sod_slope", up, x == 4 && r.nextInt(10) < 7 ? 3 : tuft ? (r.nextDouble() < green ? 2 : 1) : 0);
+                s.set(col.atY(F + 6 - x), piece);
             }
         // the doorway: a hide hung in it
         BlockPos door = rel(m, front, side, 3, 0).atY(F);
         s.set(door, People.HIDE_FLAP.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, front).setValue(HideFlapBlock.LOWER, true));
         s.set(door.above(), People.HIDE_FLAP.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, front));
-        // the hearth: the fire on the floor, ringed with flat stones, soot on the roof round the hole
+        // the hearth: the fire on the floor ringed with flat stones laid flush, a pot hung over it from a tripod
         BlockPos fl = m.atY(F);
         BlockPos hearth = rel(fl, front, side, 0, smoke);
         s.set(hearth, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true).setValue(CampfireBlock.SIGNAL_FIRE, false));
-        for (int da = -1; da <= 1; da++) // the ring of stones laid flush in the floor
+        s.set(hearth.above(), furniture("pot_tripod", front, 0));
+        Direction[] ways = {front, side, back, side.getOpposite()};
+        for (int da = -1; da <= 1; da++)
             for (int db = -1; db <= 1; db++)
-                if (da != 0 || db != 0) s.set(rel(fl, front, side, da, smoke + db).below(), s.stone());
-        for (int db : new int[] {-2, 2}) {
-            BlockPos at = rel(fl, front, side, 0, smoke + db).atY(F + 4);
-            if (level.getBlockState(at).isAir())
-                s.set(at, Mechanical.SOOT.get().defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.UP), true).setValue(com.mechanical.SootBlock.STAGE, 3));
-        }
-        s.set(rel(fl, front, side, 0, smoke + 1).atY(F + 4), furniture("meat_hang", front, i % 2)); // meat in the smoke over the fire
-        // the sleeping benches along the back wall, furs on them
-        for (int b = L; b <= R; b++) s.set(rel(fl, front, side, -2, b), furniture("sleeping_bench", front, b == L ? 1 : b == R ? 3 : 2));
-        // the gable ends: firewood and a jar at one, a jar and a basket at the other; a hide on a hoop on each wall
-        s.set(rel(fl, front, side, 0, L), Mechanical.FIREWOOD_PILES.get(i % 2 == 0 ? "spruce" : "oak").get().defaultBlockState()
-                .setValue(com.mechanical.FirewoodPileBlock.LAYERS, 6 + r.nextInt(3)).setValue(com.mechanical.FirewoodPileBlock.AXIS, front.getAxis()));
-        s.set(rel(fl, front, side, 1, L), com.mechanical.Pottery.STORAGE_JAR.get().defaultBlockState());
+                if (da != 0 || db != 0) s.set(rel(fl, front, side, da, smoke + db), furniture("hearth_stones", ways[r.nextInt(4)], r.nextInt(4)));
+        // the sleeping benches along the back wall, furs on them; over them a bow, a hide and a shelf
+        for (int b = L; b <= R; b++) // a bed for two to each pair of blocks, each with its pillow and its furs; an odd one a bed of its own
+            s.set(rel(fl, front, side, -2, b), furniture("sleeping_bench", front, (b - L) % 2 == 0 ? (b == R ? 0 : 1) : 3));
+        s.set(rel(fl, front, side, -2, L + 1).atY(F + 1), hunter ? furniture("wall_bow", front, 0) : furniture("wall_hide", front, 2));
+        s.set(rel(fl, front, side, -2, smoke).atY(F + 1), hunter ? furniture("wall_hide", front, i % 3) : furniture("antler_skull", front, 0));
+        s.set(rel(fl, front, side, -2, R - 1).atY(F + 1), furniture("wall_shelf", front, i % 2));
+        // the gable ends: a trunk, a jar and a basket at one, jars at the other; a hide, a shelf over them
+        s.set(rel(fl, front, side, -1, L), furniture("hide_trunk", side, 0));
+        s.set(rel(fl, front, side, 0, L), com.mechanical.Pottery.STORAGE_JAR.get().defaultBlockState());
+        s.set(rel(fl, front, side, 1, L), furniture("berry_basket", side, 0));
+        s.set(rel(fl, front, side, 0, L).atY(F + 1), furniture("wall_hide", side, (i + 1) % 3));
+        s.set(rel(fl, front, side, -1, L).atY(F + 1), furniture("wall_shelf", side, (i + 1) % 2));
+        s.set(rel(fl, front, side, -1, R), com.mechanical.Pottery.STORAGE_JAR.get().defaultBlockState());
         s.set(rel(fl, front, side, 0, R), com.mechanical.Pottery.STORAGE_JAR.get().defaultBlockState());
-        s.set(rel(fl, front, side, 1, R), furniture("berry_basket", side, 0));
-        s.set(rel(fl, front, side, 0, L).atY(F + 1), furniture("wall_hide", side, i % 3));
-        s.set(rel(fl, front, side, 0, R).atY(F + 1), hunter ? furniture("wall_hide", side.getOpposite(), (i + 1) % 3) : furniture("antler_skull", side.getOpposite(), 0));
-        // along the front wall: the loom in one corner, the work bench in the other, tools and a bow on the wall, spears by the door
+        s.set(rel(fl, front, side, 0, R).atY(F + 1), furniture("wall_shelf", side.getOpposite(), i % 2));
+        s.set(rel(fl, front, side, 1, R).atY(F + 1), furniture("wall_hide", side.getOpposite(), (i + 2) % 3));
+        // along the front wall: the loom in one corner, the work bench in the other, tools and a bow over them, spears, and
+        // firewood stacked by the door
         s.set(rel(fl, front, side, 2, L), com.mechanical.Weaving.WARP_WEIGHTED_LOOM.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, back));
         s.set(rel(fl, front, side, 2, L).atY(F + 1), furniture("wall_tools", back, 0));
         s.set(rel(fl, front, side, 2, L + 1).atY(F + 1), furniture("wall_bow", back, 0));
         s.set(rel(fl, front, side, 2, R), furniture("workbench", back, 0));
-        if (hunter) s.set(rel(fl, front, side, 2, R - 1), furniture("spear_rack", back, 0));
-        else s.set(rel(fl, front, side, 1, smoke + 2), furniture("stool", back, 0)); // Aldric's stool by his fire
-        // hung from the roof: herbs on one side, meat on the other
-        s.set(rel(fl, front, side, 1, L + 1).atY(F + 4), furniture("herb_bundle", front, 0));
-        s.set(rel(fl, front, side, 1, R - 1).atY(F + 4), furniture("herb_bundle", front, 1));
-        s.set(rel(fl, front, side, -1, L + 1).atY(F + 4), furniture("meat_hang", front, 1));
-        if (half > 4) s.set(rel(fl, front, side, -1, R - 1).atY(F + 4), furniture("herb_bundle", front, i % 2));
-        s.set(rel(fl, front, side, 1, smoke == 0 ? 2 : 3).atY(F), (i % 2 == 0 ? Mechanical.BEAR_RUG : Mechanical.WOLF_RUG).get().defaultBlockState()
+        s.set(rel(fl, front, side, 2, R).atY(F + 1), furniture("wall_tools", back, 0));
+        if (R - 1 > 1) s.set(rel(fl, front, side, 2, R - 1), hunter ? furniture("spear_rack", back, 0) : furniture("berry_basket", back, 0));
+        s.set(rel(fl, front, side, 2, 1), Mechanical.FIREWOOD_PILES.get(i % 2 == 0 ? "spruce" : "oak").get().defaultBlockState()
+                .setValue(com.mechanical.FirewoodPileBlock.LAYERS, 6 + r.nextInt(3)).setValue(com.mechanical.FirewoodPileBlock.AXIS, front.getAxis()));
+        s.set(rel(fl, front, side, 2, -1), furniture("berry_basket", back, 0));
+        s.set(rel(fl, front, side, 2, -1).atY(F + 1), furniture("wall_shelf", back, (i + 1) % 2));
+        // by the fire: two stools and a fur rug
+        s.set(rel(fl, front, side, 0, smoke - 2), furniture("stool", side, 0));
+        s.set(rel(fl, front, side, 0, smoke + 2), furniture("stool", side.getOpposite(), 0));
+        s.set(rel(fl, front, side, -1, smoke + 2), (i % 2 == 0 ? Mechanical.BEAR_RUG : Mechanical.WOLF_RUG).get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, side));
+        // hung from purlins under the roof: herbs on the door side, meat on the other, meat in the smoke over the fire
+        for (int b = L; b <= R; b += 2) s.set(rel(fl, front, side, 1, b).atY(F + 4), furniture("herb_bundle", front, (b / 2 + i) & 1));
+        for (int b = L + 1; b <= R; b += 2) s.set(rel(fl, front, side, -1, b).atY(F + 4), furniture("meat_hang", front, (b / 2 + i) & 1));
+        s.set(rel(fl, front, side, 0, smoke + 1).atY(F + 4), furniture("meat_hang", front, i % 2));
+        s.set(rel(fl, front, side, 2, L + 2).atY(F + 3), furniture("herb_bundle", front, i % 2));
+        s.set(rel(fl, front, side, -2, R - 2).atY(F + 3), furniture("herb_bundle", front, (i + 1) % 2));
         // outside: the hide frame and a rack of hides to one side of the door, firewood stacked under the gable eave
         s.set(onGround(s, rel(fl, front, side, 5, 3)), furniture("hide_frame", front, i % 2));
         s.set(onGround(s, rel(fl, front, side, 5, i % 2 == 0 ? 4 : -3)), Mechanical.DRYING_RACK.get().defaultBlockState().setValue(com.mechanical.DryingRackBlock.FACING, side)
@@ -842,8 +893,7 @@ public final class Lindholt {
             }
             for (int a = -3; a <= 3; a++)
                 for (int b = half + 2; b <= half + 3; b++)
-                    s.set(rel(fl, front, side, a, b).atY(F + 2), b == half + 3 ? com.mechanical.EarthBlocks.TURF_ROOF.get().defaultBlockState()
-                            .setValue(HorizontalDirectionalBlock.FACING, side.getOpposite())
+                    s.set(rel(fl, front, side, a, b).atY(F + 2), b == half + 3 ? furniture("sod_slope", side.getOpposite(), 1 + (a & 1))
                             : Blocks.SPRUCE_SLAB.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
             for (int a = -1; a <= 1; a++)
                 s.set(rel(fl, front, side, a, half + 2), Mechanical.FIREWOOD_PILES.get("spruce").get().defaultBlockState()

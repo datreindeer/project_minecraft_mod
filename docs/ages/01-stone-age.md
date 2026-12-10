@@ -4183,20 +4183,25 @@ Advancements (Stone Age-fliken):
 En by av jägare och samlare som byggs en gång i varje ny värld, när Spawn Monument byggs: 500–1 000 block från spawn,
 minst 200 block innanför The Old Ward, på plan mark nära en sjö eller flod och minst 350 block från Eldrins hus. Platsen
 räknas ur seeden (`worldgen/Lindholt.sites`). Gamla världar: `/structure lindholt` (där en ny värld hade fått byn),
-`/structure lindholt update` (bygg om där den står) eller `/structure lindholt <x> <z>`.
+`/structure lindholt update` (bygg om där den står) eller `/structure lindholt <x> <z>`. Den by som står tas alltid
+bort först (hus, eldplats och alla bybor), så det finns aldrig två; en bybo som blivit kvar mer än 200 block från byns
+eld försvinner av sig själv.
 
 - **Fem låga timmerhus** runt en eldplats, olika stora och vända åt olika håll. Varje hus står på en grund som
-  graderas ut i terrängen: sluttningar skärs in eller fylls med gräsklädd jord som sluttar mjukt ut (aldrig en bar
-  jordkub), och huset står på en låg stensyll. Väggar av två varv liggande stockar vars ändar sticker ut i hörnen
-  (knutar), gavlar av wattle and daub med ett litet rökgluggs-galler, ett tjockt **torvtak** (Turf) som hänger ut över
-  väggarna med ojämn kant och lätt uppböjd nock, ett öppet **rökhål** i nocken inramat av barkade stockar, och en
-  Hide Flap som dörr. Två hus har ett skjul (lean-to) med vedtrave och köttställning på ena gaveln, de andra en vedtrave.
-  Inne: golv av packad jord och trampad stig, **upphöjda sovbänkar** med björnfäll och hudkudde längs bakväggen, en
-  härd med eld och en ring av sten mitt i, sot i taket, torkat kött och örtknippen som hänger från taket, en
-  **varpvävstol**, en **arbetsbänk**, verktyg och en båge på väggen, krukor, korg och ved, en **hud spänd på en ring**
-  (Hide on a Hoop) på väggen, jägarnas Spear Rack, och hos Aldric en Stool och ett Antler Skull. Ute: en Hide Frame
-  med spänd hud, torkställning, stubbe och nött gräs framför dörren. Vid elden: fyra Log Benches, en rökställning och
-  bär och svamp på tork. Inredningen är egna block (`castle_lindholt_*`, gen_castle_furniture).
+  graderas ut i terrängen: sluttningar skärs in eller fylls med gräsklädd jord som sluttar mjukt ut, med halvsteg av
+  gräs (Grass Slab) i varje ett-blocks kant (aldrig en bar jordkub), och huset står på en låg stensyll. Väggar av tre
+  varv liggande stockar vars ändar sticker ut i hörnen, gavlar av wattle and daub med ett litet rökgluggs-galler, och
+  ett **tjockt torvtak** av egna block: Sod Roof (torv på bräder och takstolar, med gräs- och blomtuvor och en trasig,
+  hängande kant vid takfoten), Sod Roof over a Gable (med lera under, så inget ljus syns mellan tak och gavel) och
+  Sod Ridge (en rundad torvkam över nockåsen). Rökhålet står öppet över härden; dörren är en Hide Flap. Två hus har ett
+  skjul med vedtrave och köttställning, de andra en vedtrave vid gaveln. Mer gräs och blommor på vissa tak än andra.
+  Inne: golv av packad jord, **sluttande brädtak med takstolar**, härden mitt i med flata **Hearth Stones** i golvnivå
+  och en **Pot on a Tripod** över elden, **sovbänkar** med björn-, varg-, räv- och hjortskinn, kudde och rullad filt,
+  torkat kött och örtknippen som hänger från åsar under taket, **vävstol**, **arbetsbänk**, verktyg, båge och koger på
+  väggarna, **Wall Shelf** med krukor och korgar, en **Hide Trunk**, krukor, korgar, ved vid dörren, två pallar, en
+  fäll på golvet, en hud på en ring (Hide on a Hoop), jägarnas Spear Rack och hos Aldric ett Antler Skull. Ute: en
+  Hide Frame, torkställning, stubbe och nött gräs framför dörren. Vid elden: fyra Log Benches, en rökställning och bär
+  och svamp på tork. Inredningen och taket är egna block (`castle_lindholt_*`, gen_castle_furniture).
 - **Folket** (`lindholt_folk`, 15 personer i 5 familjer): männen jagar i skogen runt byn (vilt och monster), kvinnorna
   plockar bär, svamp och örter, barnen springer runt elden. Inga grödor och inga husdjur. På natten och i oväder går
   alla hem. **Hild** säljer örter, Dried Berries och Dried Mushrooms och **Eadwin** Smoked Meat, Jerky, Scraped Hide,

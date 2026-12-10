@@ -9419,5 +9419,12 @@
   "block.mechanical.castle_lindholt_meat_hang": "Drying Meat",
   "block.mechanical.castle_lindholt_wall_bow": "Bow and Quiver",
   "block.mechanical.castle_lindholt_wall_tools": "Tools on the Wall",
-  "block.mechanical.castle_lindholt_workbench": "Work Bench"
+  "block.mechanical.castle_lindholt_workbench": "Work Bench",
+  "block.mechanical.castle_lindholt_sod_slope": "Sod Roof",
+  "block.mechanical.castle_lindholt_sod_gable": "Sod Roof over a Gable",
+  "block.mechanical.castle_lindholt_sod_ridge": "Sod Ridge",
+  "block.mechanical.castle_lindholt_hearth_stones": "Hearth Stones",
+  "block.mechanical.castle_lindholt_pot_tripod": "Pot on a Tripod",
+  "block.mechanical.castle_lindholt_wall_shelf": "Wall Shelf",
+  "block.mechanical.castle_lindholt_hide_trunk": "Hide Trunk"
 }

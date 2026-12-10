@@ -142,6 +142,12 @@ på väggen, hängande kött, olika storlek och riktning, skjul på två hus). V
 och gräsklädd fyllning som sluttar ut, stensyll), så inget hus står på en bar jordkub. Aldric fick en egen röst
 (ElevenLabs Cornelius), skild från Oak Keeper och Eldrin.
 
+**Runda 3 (2026-12-10):** taket blev egna block (Sod Roof, Sod Roof over a Gable, Sod Ridge): tjock torv på bräder och
+takstolar, tuvor och blommor, trasig takfot, rundad kam utan bar jord. Inne: sluttande brädtak, åsar som kött och örter
+hänger från, flata hällar runt härden och en gryta på trefot, fler och färggladare fällar, hyllor, kista, pallar, ved vid
+dörren. `/structure lindholt <x z>` och `update` river nu den gamla byn (block och bybor) innan de bygger; testet
+`lindholt_village` bygger om på plats och flyttar byn och kontrollerar att det aldrig blir två.
+
 ## 10. The Ward's Curse och Warden's Lantern
 
 Beslutat med användaren 2026-12-10. Det markerade *(förslag)* är Claudes.

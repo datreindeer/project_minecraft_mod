@@ -387,6 +387,11 @@ public class LindholtFolk extends PathfinderMob implements TribeDialog.Talker, M
     public void aiStep() {
         super.aiStep();
         if (tradingPlayer != null && !stillValid(tradingPlayer)) tradingPlayer = null;
+        // one left behind by a village since moved (or forgotten) goes; the village has made its own anew
+        if (level() instanceof ServerLevel server && tickCount % 100 == 0) {
+            net.minecraft.core.BlockPos fire = com.mechanical.worldgen.Lindholt.centre(server);
+            if (fire == null || fire.distToCenterSqr(position().x, fire.getY(), position().z) > 200 * 200) discard();
+        }
         // the stock comes back each dawn
         if (offers != null && !level().isClientSide() && level().getGameTime() % 1200 == 0 && level().getOverworldClockTime() % 24000 < 1200)
             offers.forEach(MerchantOffer::resetUses);

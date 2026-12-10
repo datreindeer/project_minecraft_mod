@@ -3,77 +3,78 @@
  "ambientocclusion": false,
  "render_type": "minecraft:cutout",
  "textures": {
+  "lh_bark": "mechanical:block/castle/lh_bark",
   "lh_sage": "mechanical:block/castle/lh_sage",
   "lh_sinew": "mechanical:block/castle/lh_sinew",
   "lh_tansy": "mechanical:block/castle/lh_tansy",
   "lh_yarrow": "mechanical:block/castle/lh_yarrow",
-  "particle": "mechanical:block/castle/lh_sage"
+  "particle": "mechanical:block/castle/lh_bark"
  },
  "elements": [
   {
    "from": [
-    1.0,
+    0.0,
     15.0,
-    7.5
+    7.2
    ],
    "to": [
-    15.0,
-    15.6,
-    8.1
+    16.0,
+    21.0,
+    8.8
    ],
    "faces": {
     "down": {
-     "texture": "#lh_sinew",
+     "texture": "#lh_bark",
      "uv": [
-      1,
-      7.5,
-      15,
-      8.1
+      0,
+      7.2,
+      16,
+      8.8
      ]
     },
     "up": {
-     "texture": "#lh_sinew",
+     "texture": "#lh_bark",
      "uv": [
-      1,
-      7.5,
-      15,
-      8.1
+      0,
+      7.2,
+      16,
+      8.8
      ]
     },
     "north": {
-     "texture": "#lh_sinew",
+     "texture": "#lh_bark",
      "uv": [
-      1,
-      0.4,
-      15,
-      1
+      0,
+      0,
+      16,
+      6
      ]
     },
     "south": {
-     "texture": "#lh_sinew",
+     "texture": "#lh_bark",
      "uv": [
-      1,
-      0.4,
-      15,
-      1
+      0,
+      0,
+      16,
+      6
      ]
     },
     "west": {
-     "texture": "#lh_sinew",
+     "texture": "#lh_bark",
      "uv": [
-      7.5,
-      0.4,
-      8.1,
-      1
+      7.2,
+      0,
+      8.8,
+      6
      ]
     },
     "east": {
-     "texture": "#lh_sinew",
+     "texture": "#lh_bark",
      "uv": [
-      7.5,
-      0.4,
-      8.1,
-      1
+      7.2,
+      0,
+      8.8,
+      6
      ]
     }
    }

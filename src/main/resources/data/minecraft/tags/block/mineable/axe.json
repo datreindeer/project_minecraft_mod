@@ -1702,6 +1702,13 @@
     "mechanical:castle_lindholt_meat_hang",
     "mechanical:castle_lindholt_wall_bow",
     "mechanical:castle_lindholt_wall_tools",
-    "mechanical:castle_lindholt_workbench"
+    "mechanical:castle_lindholt_workbench",
+    "mechanical:castle_lindholt_sod_slope",
+    "mechanical:castle_lindholt_sod_gable",
+    "mechanical:castle_lindholt_sod_ridge",
+    "mechanical:castle_lindholt_hearth_stones",
+    "mechanical:castle_lindholt_pot_tripod",
+    "mechanical:castle_lindholt_wall_shelf",
+    "mechanical:castle_lindholt_hide_trunk"
   ]
 }

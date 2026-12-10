@@ -43,7 +43,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Lindholt (docs/wardens-clearing-plan.md §9). lindholt_sites: where a seed puts it obeys the rules, the same every time.
  * lindholt_return: the dead come home three days on, at dawn. lindholt_village: the whole village built far off the test
  * grid (its land is 80 blocks across): five houses, fifteen folk, no monster spawning on the land, and a family that mourns
- * one of its own killed by a player, with no trade until the dead come back.
+ * one of its own killed by a player, with no trade until the dead come back; then built again in place, and somewhere else:
+ * the old village comes down each time, never two, never more than fifteen folk (one test: they share the world's village).
  */
 @EventBusSubscriber(modid = MODID)
 public final class LindholtTest {
@@ -109,14 +110,14 @@ public final class LindholtTest {
         ServerLevel level = h.getLevel();
         BlockPos near = h.absolutePos(new BlockPos(8, 1, 8)).offset(4096, 0, 0);
         List<ChunkPos> forced = new ArrayList<>();
-        for (int cx = (near.getX() >> 4) - 4; cx <= (near.getX() >> 4) + 4; cx++)
+        for (int cx = (near.getX() >> 4) - 4; cx <= (near.getX() >> 4) + 12; cx++) // and east, where it is moved at the end
             for (int cz = (near.getZ() >> 4) - 4; cz <= (near.getZ() >> 4) + 4; cz++)
                 if (level.setChunkForced(cx, cz, true)) forced.add(new ChunkPos(cx, cz));
         Lindholt.forget(level);
         BlockPos c = Lindholt.establish(level, near.getX(), near.getZ(), Direction.SOUTH);
         ServerPlayer killer = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "lindholt-test"));
         Runnable cleanUp = () -> {
-            level.getEntitiesOfClass(LindholtFolk.class, new AABB(c).inflate(96, 64, 96), e -> true).forEach(e -> e.discard());
+            level.getEntities(LindholtFolk.TYPE.get(), e -> true).forEach(e -> e.discard());
             Lindholt.forget(level); // the land must not spill into other tests
             forced.forEach(p -> level.setChunkForced(p.x(), p.z(), false));
         };
@@ -167,11 +168,40 @@ public final class LindholtTest {
                 var back = level.getEntitiesOfClass(LindholtFolk.class, new AABB(c).inflate(96, 64, 96), f -> f.isAlive() && f.slot() == sige.slot());
                 h.assertTrue(back.size() == 1, "Sige is back");
                 h.assertTrue(back.get(0).blockPosition().distManhattan(Lindholt.house(level, 2).bed(sige.slot())) <= 1, "in her own house");
+                moveChecks(h, level, c);
             } finally {
                 cleanUp.run();
             }
             h.succeed();
         });
+    }
+
+    /** Built again where it stands, then 112 blocks east: the old one comes down each time. */
+    private static void moveChecks(GameTestHelper h, ServerLevel level, BlockPos first) {
+        h.assertTrue(flaps(level, first) == 2 * Lindholt.FAMILIES, "five doors at the first place: " + flaps(level, first));
+        BlockPos again = Lindholt.establish(level, first.getX(), first.getZ(), Direction.SOUTH);
+        Lindholt.ensureFolk(level);
+        h.assertTrue(again.equals(first), "rebuilt where it stood");
+        h.assertTrue(flaps(level, first) == 2 * Lindholt.FAMILIES, "rebuilt, still five doors: " + flaps(level, first));
+        h.assertTrue(folk(level) == Lindholt.ROSTER.size(), "rebuilt, still fifteen folk: " + folk(level));
+        BlockPos moved = Lindholt.establish(level, first.getX() + 112, first.getZ(), Direction.SOUTH);
+        Lindholt.ensureFolk(level);
+        h.assertTrue(flaps(level, first) == 0, "moved: nothing of the old village stands: " + flaps(level, first));
+        h.assertFalse(level.getBlockState(first).is(Blocks.CAMPFIRE), "moved: the old fire is out");
+        h.assertTrue(flaps(level, moved) == 2 * Lindholt.FAMILIES, "five doors at the new place: " + flaps(level, moved));
+        h.assertTrue(folk(level) == Lindholt.ROSTER.size(), "moved: fifteen folk, none left behind: " + folk(level));
+        h.assertTrue(level.getEntitiesOfClass(LindholtFolk.class, new AABB(first).inflate(40, 32, 40), Mob::isAlive).isEmpty(), "no one at the old place");
+    }
+
+    /** Hide flap halves (two to a door) round a village's fire. */
+    private static long flaps(ServerLevel level, BlockPos c) {
+        return BlockPos.betweenClosedStream(c.offset(-32, -10, -32), c.offset(32, 12, 32)).filter(p -> level.getBlockState(p).is(People.HIDE_FLAP.get())).count();
+    }
+
+    private static int folk(ServerLevel level) {
+        int n = 0;
+        for (LindholtFolk f : level.getEntities(LindholtFolk.TYPE.get(), Mob::isAlive)) n++;
+        return n;
     }
 
     private static LindholtFolk one(List<LindholtFolk> folk, String name) {
