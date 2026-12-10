@@ -59,6 +59,14 @@ public final class WardensLantern {
         }
     }
 
+    /** The total skill level (skills.Skills.totalLevel) the Spawn Spirit asks before she lights a lantern: no rushing out. */
+    public static final int LIGHT_LEVEL = 100;
+
+    /** Whether the Spawn Spirit will light this player's lantern: they have lived long enough in the Wood. */
+    public static boolean mayLight(Player player) {
+        return com.mechanical.skills.Skills.totalLevel(player) >= LIGHT_LEVEL;
+    }
+
     /** Whether the player carries a lit lantern where it counts: worn in the Charm slot, or in either hand. */
     public static boolean carriesLight(Player player) {
         return Equipment.get(player, Accessory.CHARM).is(LIT.get()) || player.getMainHandItem().is(LIT.get())

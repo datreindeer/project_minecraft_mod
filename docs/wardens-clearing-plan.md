@@ -144,6 +144,11 @@ djup 16, 20 s i mörkret räcker också, svart på 2,5 s), `people/WardensLanter
 creative och spectator är fria; en vagn bakom hästen följer inte med tillbaka. Wizards teleport till Kingsreach finns
 inte än; kravet sitter på Wizards hem-teleport (och `WardCurse.mayGoTo` för senare teleporter).
 
+**Nivåkrav (tillagt 2026-12-10):** Spawn Spirit tänder lyktan först vid **total nivå 100** (`WardensLantern.LIGHT_LEVEL`,
+samma som Jack of All Trades; en ny spelare har 21). Under det säger hon vänligt att ljuset behöver mer liv levt i skogen,
+hur långt man kommit ("I feel 34 of that life in you; it asks for 100") och vad som bygger erfarenhet (alla skills räknas).
+Man kan alltså inte rusa ut: man måste ha levt i The Warded Wood en tid. Test: `ward_curse_lantern` (21 och 99 nej, 100 ja).
+
 **Lore:** samma kraft som håller monstren ute och dricker ur marken utanför håller också folket inne. Wardens kunde aldrig
 lämna sin post utan sina lyktor. Lindholts folk har försökt gå ut, utan framgång. **Förbannelsen bryts aldrig.**
 

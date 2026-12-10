@@ -105,8 +105,9 @@ public class EquipmentLayer extends RenderLayer<AvatarRenderState, PlayerModel> 
         }
         Boolean lit = EquipmentClient.lantern(state);
         if (lit != null) {
-            collector.submitModel(lantern, state, poseStack, RenderTypes.entityCutout(lit ? WornLanternModel.TEXTURE : WornLanternModel.SNUFFED), light,
-                    OverlayTexture.NO_OVERLAY, state.outlineColor);
+            // a lit one lights its own iron (block light 12, as the light it gives)
+            collector.submitModel(lantern, state, poseStack, RenderTypes.entityCutout(lit ? WornLanternModel.TEXTURE : WornLanternModel.SNUFFED),
+                    lit ? LightCoordsUtil.withBlock(light, Math.max(12, LightCoordsUtil.block(light))) : light, OverlayTexture.NO_OVERLAY, state.outlineColor);
             // the souls going round inside the glass, full-bright
             if (lit) collector.order(1).submitModel(lantern, state, poseStack, RenderTypes.eyes(WornLanternModel.glow(state.ageInTicks)), light,
                     OverlayTexture.NO_OVERLAY, state.outlineColor);

@@ -35,7 +35,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 /**
  * Dev only: with {@code curseshots.flag} in the game directory (line 1: output folder, line 2: seed), the client makes a
  * fresh world "CurseShots", finds a ruined watch tower of The Old Ward with its Warden's Coffer, and screenshots the coffer,
- * the lantern held (snuffed by day, lit at night), the lantern worn in the Charm slot (third person from behind) and the
+ * the lantern held (snuffed by day, lit at night), the lantern worn in the Charm slot (third person from the front, snuffed by day, lit at night) and the
  * Ward's Curse half way and at its worst (a survival player walked out past the wall), to curse_&lt;name&gt;.png with notes
  * in curse_result.txt, then quits. Does nothing without the flag.
  */
@@ -139,10 +139,12 @@ public final class CurseShots {
             if (ticks == 1) server.execute(() -> set(server.overworld(), name));
             if (ticks == 2) {
                 boolean worn = name.startsWith("worn");
-                mc.options.setCameraType(worn ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON);
+                mc.options.setCameraType(worn ? CameraType.THIRD_PERSON_FRONT : CameraType.FIRST_PERSON);
                 boolean hide = name.equals("coffer") || worn;
                 if (mc.gui.hud.isHidden() != hide) mc.gui.hud.toggle();
             }
+            // turned a little to the right under a still head, so the front camera sees the left hip where the lantern hangs
+            if (name.startsWith("worn") && ticks > 2) mc.player.setYBodyRot(mc.player.getYRot() + 45);
             if (ticks < (name.startsWith("curse") ? 150 : 120)) return;
             shot(mc, name);
             shot++;
@@ -196,14 +198,22 @@ public final class CurseShots {
         if (name.startsWith("worn")) Equipment.of(p).setItem(Accessory.CHARM.ordinal(), new ItemStack(lit ? WardensLantern.LIT.get() : WardensLantern.SNUFFED.get()));
         double cx = coffer.getX() + 0.5, cz = coffer.getZ() + 0.5;
         if (name.equals("coffer") || name.startsWith("held")) {
-            // from the tower's middle, a step back from the coffer, looking down at it
-            double tx = centre.getX() + 0.5, tz = centre.getZ() + 0.5, dx = cx - tx, dz = cz - tz, l = Math.max(0.5, Math.hypot(dx, dz));
-            double sx = cx - dx / l * 2.6, sz = cz - dz / l * 2.6;
+            // in front of the coffer's lid side, a few steps off, looking down at it; rubble in between is cleared (a
+            // ruin's fallen gravel hid it in the first round)
+            var face = level.getBlockState(coffer).getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING);
+            for (int k = 1; k <= 3; k++) for (int dy = 0; dy <= 2; dy++) for (int side = -1; side <= 1; side++) {
+                BlockPos q = coffer.relative(face, k).relative(face.getClockWise(), side).above(dy);
+                if (!level.getBlockState(q).isAir()) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+            double sx = cx + face.getStepX() * 2.4 + face.getClockWise().getStepX() * 0.6, sz = cz + face.getStepZ() * 2.4 + face.getClockWise().getStepZ() * 0.6;
             look(p, level, sx, coffer.getY(), sz, cx, coffer.getY() + 0.4, cz);
         } else if (name.startsWith("worn")) {
             // in the wood a little inside the tower, back to the camera, facing the wall
             double sx = outward[2] - outward[0] * 9, sz = outward[3] - outward[1] * 9;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(sx), (int) Math.floor(sz));
+            // a clear stage: no bush or trunk between the camera and the player's hip
+            for (BlockPos q : BlockPos.betweenClosed((int) sx - 6, y, (int) sz - 6, (int) sx + 6, y + 4, (int) sz + 6))
+                if (!level.getBlockState(q).isAir()) level.setBlock(q, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
             p.teleportTo(level, sx, y, sz, java.util.Set.of(), (float) Math.toDegrees(Math.atan2(-outward[0], outward[1])), 12, true);
         } else {
             // out past the wall, walking on: half way into the dark, and nearly at its end

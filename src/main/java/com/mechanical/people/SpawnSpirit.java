@@ -231,6 +231,13 @@ public class SpawnSpirit extends PathfinderMob {
         FirePit.award(sp, "stone_age/light_at_the_start");
         greet(sp);
         FirePit.award(sp, "main_quest/root");
+        if (!WardensLantern.mayLight(sp) && !WardensLantern.carriesLight(sp) && WardensLantern.hasAny(sp, WardensLantern.SNUFFED.get())) {
+            // the light answers a life lived in the Wood: not yet
+            TribeDialog.open(sp, this, NpcTalk.join(Component.translatable("talk.mechanical.spawn_spirit.lantern_not_yet",
+                    com.mechanical.skills.Skills.totalLevel(sp), WardensLantern.LIGHT_LEVEL),
+                    Component.translatable("talk.mechanical.spawn_spirit.lantern_how")), 0);
+            return InteractionResult.SUCCESS;
+        }
         if (WardensLantern.light(sp)) { // the Ward's Curse: only this spirit knows the wardens' light
             lightLantern((ServerLevel) level(), sp);
             TribeDialog.open(sp, this, Component.translatable("talk.mechanical.spawn_spirit.lantern"), 0);

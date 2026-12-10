@@ -4178,10 +4178,12 @@ tvåhundra år sedan. Muren byggs med världen (bara i nya chunkar) och följer 
 Samma kraft som håller monstren ute håller folket inne. **Förbannelsen bryts aldrig.**
 
 - **Förbannelsen:** en spelare (survival/adventure) **utan tänd lykta** som är mer än **12 block** utanför murens linje
-  går in i ett mörker av själar: kanterna mörknar i kallt själsblått, ansikten och händer av soul-ljus sträcker sig in
-  från skärmens kanter och drar sig tillbaka (händerna knyts), själar driver i luften mot en, viskningar hörs från alla
-  håll, ett lågt sus och till sist hjärtslag, medan alla andra ljud tystnar och synfältet gungar och smalnar. Ju längre
-  ut, desto tätare. **16 block** längre ut (eller efter 20 s i mörkret) bleknar skärmen till svart och man vaknar
+  går in i ett mörker av själar: först ett kallt själsblått skimmer, sedan sluter sig ett trasigt, nästan svart mörker
+  inifrån kanterna tills bara ett litet dunkelt hål är kvar i mitten. Ansikten av soul-ljus glider ut ur mörkret in mot
+  mitten och tonar in och ut, små och svaga långt bort, stora och dimmiga nära, och löses upp i kanterna; händer sträcker
+  sig upp underifrån och från sidorna, griper och drar tillbaka. Själar driver i luften mot en, viskningar hörs från alla
+  håll, ett lågt sus och till sist hjärtslag, medan alla andra ljud tystnar och synfältet gungar och smalnar. Svagt vid
+  gränsen, tungt runt 10 block ut, nästan helt svart strax innan det tar en. **16 block** längre ut (eller efter 20 s i mörkret) bleknar skärmen till svart och man vaknar
   **innanför muren vid närmaste port**, på vägen minst 9 block in, med ansiktet inåt och ögonen som öppnas. Ingen skada,
   inget förloras; en häst eller båt man styr följer med (en vagn bakom hästen stannar kvar). Gäller hur man än kom ut
   (till fots, båt, häst, ender pearl, Nether, teleport), bara i overworld och bara där världen har en mur. Creative och
@@ -4189,10 +4191,12 @@ Samma kraft som håller monstren ute håller folket inne. **Förbannelsen bryts 
 - **Snuffed Warden's Lantern** – en gammal lykta av järn med ärg, kall och tyst. Fås ur en **Warden's Coffer**.
   Kan bäras i **Charm**-platsen eller hållas i handen men släpper inte igenom någon.
 - **Warden's Lantern** – tänd: två själar går runt lågan inne i glaset (animerad). Ger ljus i handen (dynamiskt ljus 12).
-  Buren i **Charm**-platsen (hänger från bältet på ryggen, gungar när man går, själarna lyser i mörker) eller hållen i
+  I handen är den en liten 3D-lykta (glaset lyser själv). Buren i **Charm**-platsen (hänger i en rem från bältet vid
+  vänster höft, under handen, gungar när man går; tänd lyser glaset med fullt ljus och lyktan lyser upp bäraren och marken runt i mörker) eller hållen i
   någon hand släpper den igenom en: själarna samlas runt en vid muren men viker undan för ljuset. I packningen räknas
   den inte. **Tändning:** högerklicka **Spawn Spirit** med en Snuffed Warden's Lantern (i handen, Charm-platsen eller
-  packningen) så tänder den lyktan där den ligger. Oak Folk-väktaren och Stone Watchers säger att det inte är deras
+  packningen) så tänder den lyktan där den ligger, men först när man har **total nivå 100** i sina skills. Innan dess
+  nekar hon vänligt: ljuset behöver mer liv levt i skogen, och hon säger hur långt man kommit (t.ex. 34 av 100). Oak Folk-väktaren och Stone Watchers säger att det inte är deras
   sorts ljus. En lykta i Charm-platsen **ligger kvar när man dör**; tappar man den på annat sätt får man hitta en ny.
 - **Warden's Coffer** – en gammal väderbiten kista, en i varje rasat vakttorn och i varje portbyggnad (innanför muren vid
   den stående pelaren). Kan inte brytas i survival. Lootet är **varje spelares eget** (som vanillas vault): högerklick ger

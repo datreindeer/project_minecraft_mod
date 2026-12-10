@@ -242,7 +242,8 @@ TABS = {
      "No one leaves the Warded Wood without a warden's light. Search the ruined towers and gatehouses of The Old Ward for a "
      "Warden's Coffer and take the Snuffed Warden's Lantern inside", has("snuffed_wardens_lantern")),
     ("lantern_lit", "wardens_lantern", "wardens_lantern", T, "Rekindled",
-     "A spirit might wake the lantern again. Bring it to the Spawn Spirit where the world began", by_code()),
+     "A spirit might wake the lantern again, but only for one who has lived in the Wood. Reach total level 100 in your "
+     "skills, then bring it to the Spawn Spirit where the world began", by_code()),
     ("beyond_the_ward", "lantern_lit", "minecraft:mossy_stone_bricks", T, "Beyond the Ward",
      "Wear the lit Warden's Lantern in your Charm slot, or hold it, and step out through The Old Ward", by_code()),
     ("the_king", "beyond_the_ward", "minecraft:golden_helmet", T, "Word for the King",
@@ -2196,7 +2197,7 @@ TABS["stone_age"][1].extend([
      "Find a Snuffed Warden's Lantern in a Warden's Coffer, in the ruined watch towers and gatehouses of The Old Ward. "
      "Every coffer holds one for each wanderer, and fills again after seven days", has("snuffed_wardens_lantern")),
     ("wardens_lantern_lit", "wardens_lantern", "wardens_lantern", G, "The Warden's Light",
-     "Bring the Snuffed Warden's Lantern to the Spawn Spirit and let it light it again", by_code()),
+     "Reach total level 100 in your skills, then bring the Snuffed Warden's Lantern to the Spawn Spirit and let it light it again", by_code()),
     ("beyond_the_old_ward", "wardens_lantern_lit", "minecraft:mossy_stone_bricks", T, "Beyond the Old Ward",
      "Leave The Warded Wood for the first time: with the lit Warden's Lantern in your Charm slot or hand, walk out through "
      "the ruins of The Old Ward, the old kings' fallen wall round the spawn forest",

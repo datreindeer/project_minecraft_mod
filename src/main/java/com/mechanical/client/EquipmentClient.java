@@ -161,11 +161,6 @@ public final class EquipmentClient {
         return state.getRenderData(LANTERN);
     }
 
-    /** Something already hangs behind a hip (a quiver, or a pouch on the left): the lantern hangs a little further out. */
-    static boolean backHip(AvatarRenderState state) {
-        return state.getRenderData(QUIVER) != null || state.getRenderData(POUCH_LEFT) != null;
-    }
-
     /** Armour drawn on the chest (not an elytra-like glider). */
     private static boolean isChestArmor(ItemStack chest) {
         Equippable equippable = chest.get(DataComponents.EQUIPPABLE);

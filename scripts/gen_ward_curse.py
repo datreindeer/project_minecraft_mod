@@ -6,7 +6,8 @@ Writes, all from code (pixel art painted here, no source images):
 - textures/entity/worn/wardens_lantern{,_snuffed}.png + wardens_lantern_glow_<0..7>.png: the lantern worn in the Charm
   slot (client/WornLanternModel, 64x64, the glow frames drawn full-bright);
 - textures/block/wardens_coffer_{front,side,back,top,bottom}.png and the coffer's block model, blockstate and item;
-- textures/gui/ward_curse/{face_0..2,hand_0..1}.png: the souls that reach in from the screen's edges (client/WardCurseClient);
+- textures/gui/ward_curse/{face_0..2,hand_0..1}.png: the souls that drift and reach in (client/WardCurseClient; painted
+  as pixel art, then doubled, softened, eaten at the edges and given a glow), and dark.png, the ragged dark closing in;
 - loot_table/chests/wardens_coffer.json (26.x format), the lang lines.
 Run any time (no other generator writes these files): python scripts/gen_ward_curse.py
 """
@@ -41,11 +42,11 @@ def write_json(path, data):
 
 # ---------------------------------------------------------------- palettes
 
-IRON = [hexc("#1b1e23"), hexc("#2b3038"), hexc("#3f4650"), hexc("#5a636e"), hexc("#7a8590")]  # dark -> light
+IRON = [hexc("#2a2e34"), hexc("#3e444d"), hexc("#555d68"), hexc("#737d89"), hexc("#98a3ae")]  # dark -> light
 VERD = [hexc("#2f5249"), hexc("#3f6d60"), hexc("#5a8f7d")]  # verdigris on the old metal
 RUST = [hexc("#4a2e1f"), hexc("#6b4329")]
 SOUL = [hexc("#0b2a31"), hexc("#11424c"), hexc("#1b6572"), hexc("#2f97a3"), hexc("#5fd2da"), hexc("#a8f4f6"), hexc("#e8ffff")]
-DEAD = [hexc("#14181c"), hexc("#1d2328"), hexc("#272f35"), hexc("#343d44"), hexc("#4a5258")]
+DEAD = [hexc("#1f2428"), hexc("#2a3238"), hexc("#364048"), hexc("#46515a"), hexc("#5e6870")]
 
 # ---------------------------------------------------------------- the item sprite (16x16)
 
@@ -151,7 +152,39 @@ def item_sprites():
     save(glass_dead(lantern_frame(rng, False), rng), TEX / "item/snuffed_wardens_lantern.png")
     for name in ("wardens_lantern", "snuffed_wardens_lantern"):
         write_json(A / f"models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"mechanical:item/{name}"}})
-        write_json(A / f"items/{name}.json", {"model": {"type": "minecraft:model", "model": f"mechanical:item/{name}"}})
+        write_json(A / f"models/item/{name}_held.json", held_model(name, name == "wardens_lantern"))
+        flat = {"type": "minecraft:model", "model": f"mechanical:item/{name}"}
+        write_json(A / f"items/{name}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+                   "cases": [{"when": ["gui", "ground", "fixed", "on_shelf"], "model": flat}],
+                   "fallback": {"type": "minecraft:model", "model": f"mechanical:item/{name}_held"}}})
+
+
+def held_model(name, lit):
+    """The lantern in the hand as a small 3D lantern, every face cut from its own 16x16 sprite (so the lit one's glass is
+    animated too); the lit glass gives off light (element light_emission), so it glows in a dark hand."""
+    def el(fr, to, side_uv, top_uv=None, glow=0):
+        faces = {f: {"uv": side_uv, "texture": "#t"} for f in ("north", "south", "east", "west")}
+        faces["up"] = {"uv": top_uv or side_uv, "texture": "#t"}
+        faces["down"] = {"uv": top_uv or side_uv, "texture": "#t"}
+        e = {"from": fr, "to": to, "faces": faces}
+        if glow:
+            e["light_emission"] = glow
+        return e
+    els = [
+        el([4.5, 0, 4.5], [11.5, 1.5, 11.5], [3, 13, 13, 14.5], [4, 13, 12, 14]),
+        el([4.75, 1.5, 4.75], [11.25, 7.5, 11.25], [3, 7, 13, 13], [4, 12, 12, 13], 15 if lit else 0),
+        el([4.5, 7.5, 4.5], [11.5, 8.5, 11.5], [3, 6, 13, 7], [4, 4, 12, 6]),
+        el([5.5, 8.5, 5.5], [10.5, 9.5, 10.5], [5, 4, 11, 5], [6, 3, 10, 4]),
+        el([6.5, 9.5, 6.5], [9.5, 10.5, 9.5], [6, 3, 10, 4]),
+        el([6.75, 10.5, 7.75], [9.25, 13, 8.25], [6, 0, 10, 3], [6, 0, 10, 1]),
+    ]
+    hand3 = {"rotation": [75, 45, 0], "translation": [0, 1.5, 2.5], "scale": [0.42, 0.42, 0.42]}
+    hand1 = {"rotation": [0, 45, 0], "translation": [-0.5, 5, 0], "scale": [0.38, 0.38, 0.38]}
+    hand1l = {"rotation": [0, 225, 0], "translation": [-0.5, 5, 0], "scale": [0.38, 0.38, 0.38]}
+    return {"textures": {"t": f"mechanical:item/{name}", "particle": f"mechanical:item/{name}"}, "elements": els,
+            "display": {"thirdperson_righthand": hand3, "thirdperson_lefthand": hand3,
+                        "firstperson_righthand": hand1, "firstperson_lefthand": hand1l,
+                        "head": {"translation": [0, 12, 0], "scale": [0.8, 0.8, 0.8]}}}
 
 
 # ---------------------------------------------------------------- the worn lantern (entity, 64x64; the model is at double size)
@@ -160,7 +193,10 @@ BODY = (0, 0, 8, 10, 8)
 CAP = (0, 18, 10, 2, 10)
 BASE = (0, 30, 10, 2, 10)
 KNOB = (32, 0, 4, 2, 4)
-HOOK = (48, 0, 2, 6, 2)
+HOOK = (48, 0, 2, 3, 2)
+STRAP = (48, 8, 5, 1, 1)
+WORN = (64, 64)
+LEATHER = [hexc("#2e2018"), hexc("#43301f"), hexc("#5a4129")]
 
 
 def box_faces(u, v, w, h, d):
@@ -186,7 +222,7 @@ def fill_box(px, b, side_fn, top_fn):
 
 def worn_textures():
     for lit in (True, False):
-        im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        im = Image.new("RGBA", WORN, (0, 0, 0, 0))
         px = im.load()
         glass = SOUL if lit else DEAD
 
@@ -223,10 +259,11 @@ def worn_textures():
         fill_box(px, BASE, lambda x, y, w, h, i: IRON[2] if y == 0 else (RUST[1] if (x + i) % 7 == 0 else IRON[1]), cap_end)
         fill_box(px, KNOB, lambda x, y, w, h, i: IRON[3] if y == 0 else IRON[2], lambda x, y, w, h, n: IRON[4] if n == "top" else IRON[1])
         fill_box(px, HOOK, lambda x, y, w, h, i: IRON[2] if y % 2 == 0 else IRON[1], lambda x, y, w, h, n: IRON[2])
+        fill_box(px, STRAP, lambda x, y, w, h, i: LEATHER[2] if x % 4 == 1 else LEATHER[1], lambda x, y, w, h, n: LEATHER[0])
         save(im, TEX / f"entity/worn/wardens_lantern{'' if lit else '_snuffed'}.png")
     # the glow: soul light behind the glass and two souls going round (seen through every pane, bright on the near side)
     for k in range(8):
-        im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        im = Image.new("RGBA", WORN, (0, 0, 0, 0))
         px = im.load()
         u, v, w, h, d = BODY
         sides = box_faces(*BODY)["sides"]
@@ -239,8 +276,8 @@ def worn_textures():
             for y in range(1, fh - 1):
                 for x in range(1, fw - 1):
                     dist = math.hypot((x + 0.5 - fw / 2) / (fw / 2), (y + 0.5 - (fh - 2)) / (fh * 0.8))
-                    a = 150 if dist < 0.5 else 95 if dist < 0.9 else 55
-                    c = SOUL[4] if dist < 0.5 else SOUL[3]
+                    a = 255 if dist < 0.5 else 210 if dist < 0.9 else 160
+                    c = SOUL[5] if dist < 0.5 else SOUL[4] if dist < 0.9 else SOUL[3]
                     px[x0 + x, y0 + y] = (c[0], c[1], c[2], a)
             # the flame at the bottom middle
             for qx, qy, c in [(fw // 2 - 1, fh - 2, SOUL[5]), (fw // 2, fh - 2, SOUL[5]), (fw // 2 - 1 + flick, fh - 3, SOUL[6]), (fw // 2 - flick, fh - 4, SOUL[5])]:
@@ -497,7 +534,7 @@ def hand(seed, curl):
             elif f < 1.6:
                 c, a = GHOST[2], 230
             else:
-                c, a = GHOST[4] if f > 2.6 else GHOST[3], 240
+                c, a = GHOST[2] if f > 2.6 else GHOST[3], 200  # the palm darker inside, glowing at its edges
             if y > 30:
                 c, a = (GHOST[2] if f > 1 else GHOST[1]), int(a * (1 - fall * 0.5))
             px[x, y] = (c[0], c[1], c[2], a)
@@ -512,11 +549,82 @@ def hand(seed, curl):
     return im
 
 
+PAD = 6  # room round a soften()ed soul for its glow
+
+
+def value_noise(seed, w, h, cell):
+    """Smooth 0..1 noise (bilinear value noise, two octaves)."""
+    rng = random.Random(seed)
+    out = [[0.0] * w for _ in range(h)]
+    for c, amp in ((cell, 0.65), (cell / 2, 0.35)):
+        gw, gh = int(w / c) + 2, int(h / c) + 2
+        g = [[rng.random() for _ in range(gw)] for _ in range(gh)]
+        for y in range(h):
+            for x in range(w):
+                fx, fy = x / c, y / c
+                ix, iy = int(fx), int(fy)
+                tx, ty = fx - ix, fy - iy
+                tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+                top = g[iy][ix] * (1 - tx) + g[iy][ix + 1] * tx
+                bot = g[iy + 1][ix] * (1 - tx) + g[iy + 1][ix + 1] * tx
+                out[y][x] += amp * (top * (1 - ty) + bot * ty)
+    return out
+
+
+def soften(im, seed, fall_from):
+    """A pixel-art soul made a thing of light: doubled, its edges softened and eaten away by noise (more and more below
+    row fall_from, where it trails off), with a soft glow of its own colour round it. Never a flat sticker."""
+    from PIL import ImageFilter
+    w, h = im.size
+    big = Image.new("RGBA", (w * 2 + 2 * PAD, h * 2 + 2 * PAD), (0, 0, 0, 0))
+    big.paste(im.resize((w * 2, h * 2), Image.NEAREST), (PAD, PAD))
+    W, H = big.size
+    alpha = big.getchannel("A")
+    soft = alpha.filter(ImageFilter.GaussianBlur(1.3))
+    noise = value_noise(seed, W, H, 5)
+    core = big.load()
+    sa = soft.load()
+    for y in range(H):
+        fall = max(0.0, (y - PAD - fall_from * 2) / (h * 2 - fall_from * 2))
+        for x in range(W):
+            r, g, b, a = core[x, y]
+            if a == 0:
+                continue
+            edge = 1 - sa[x, y] / 255  # 0 deep inside, towards 1 at the rim
+            keep = max(0.0, min(1.0, (noise[y][x] + 0.3 - edge * 1.5 - fall * 1.4) * 2.5))
+            core[x, y] = (r, g, b, int(min(a, sa[x, y]) * keep * 0.9))
+    glow = big.filter(ImageFilter.GaussianBlur(4.5))
+    gp = glow.load()
+    for y in range(H):
+        for x in range(W):
+            r, g, b, a = gp[x, y]
+            gp[x, y] = (min(255, r + 30), min(255, g + 50), min(255, b + 50), int(min(255, a * 0.9)))
+    return Image.alpha_composite(glow, big)
+
+
+def tunnel():
+    """The dark closing in: clear inside, near-black with a cold blue at the rim, ragged (the edge wavers by angle)."""
+    S = 256
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    px = im.load()
+    for y in range(S):
+        for x in range(S):
+            dx, dy = (x + 0.5) / (S / 2) - 1, (y + 0.5) / (S / 2) - 1
+            r, th = math.hypot(dx, dy), math.atan2(dy, dx)
+            rag = 0.04 * math.sin(5 * th + 1) + 0.03 * math.sin(9 * th + 4) + 0.015 * math.sin(17 * th)
+            # opaque from r 0.7 on at the latest, so a square of half 0.7 drawn black round it never shows a seam
+            t = max(0.0, min(1.0, (r - (0.28 + rag)) / (0.6 - 0.28)))
+            a = t * t * (3 - 2 * t)
+            px[x, y] = (3, 9, 12, int(a * 255))
+    return im
+
+
 def gui():
     for i, (mouth, tilt) in enumerate([(0.6, 0.0), (1.0, 1.6), (0.3, -1.4)]):
-        save(face(i * 11 + 3, mouth, tilt), TEX / f"gui/ward_curse/face_{i}.png")
+        save(soften(face(i * 11 + 3, mouth, tilt), 40 + i, 17), TEX / f"gui/ward_curse/face_{i}.png")
     for i, curl in enumerate([0.0, 1.0]):
-        save(hand(i * 5 + 1, curl), TEX / f"gui/ward_curse/hand_{i}.png")
+        save(soften(hand(i * 5 + 1, curl), 50 + i, 27), TEX / f"gui/ward_curse/hand_{i}.png")
+    save(tunnel(), TEX / "gui/ward_curse/dark.png")
 
 
 # ---------------------------------------------------------------- loot and lang
@@ -551,6 +659,11 @@ KEYS = {
     "message.mechanical.ward_curse.woke": "The souls of The Old Ward dragged you back. None leave without a warden's light.",
     "talk.mechanical.spawn_spirit.lantern": "A warden's lamp. I know this light: it burned on the wall when the wall was whole. "
                                             "Hold it close... There. The souls along the Ward will know it now, and let you by.",
+    "talk.mechanical.spawn_spirit.lantern_not_yet": "A warden's lamp... It will not wake for you yet. The wardens had lived long in the Wood "
+                                                    "before they ever walked the wall, and their light knows it. I feel %1$s of that life in you; "
+                                                    "it asks for %2$s.",
+    "talk.mechanical.spawn_spirit.lantern_how": "Live here a while. Cut and carve, gather and hunt, build, cook, fight. "
+                                                "Every skill you grow brings the light closer. Then come back to me.",
     "talk.mechanical.spawn_spirit.lantern_lit": "Your lamp still burns. Keep it lit beyond the Ward, and the souls there will not touch you.",
     "talk.mechanical.oak_keeper.lantern": "That lamp burned with the light of the dead. Ours is the light of green and growing things. "
                                           "Take it to the spirit where the world began.",

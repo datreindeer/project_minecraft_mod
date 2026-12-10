@@ -30,8 +30,8 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 
 /**
  * The Ward's Curse as the player feels it (people.WardCurse sends how dark it is): darkness creeping in from the screen's
- * edges in the cold blue of soul light, faces and hands of the dead reaching in from the edges and pulling back (hands
- * clutch as they go), soul wisps in the air drifting in, whispers from every side, a slow drone and at its worst a
+ * edges in the cold blue of soul light until only a small dim hole is left, faces of the dead drifting in towards the
+ * middle and hands reaching up from below and the sides and dragging back (they clutch as they go), soul wisps in the air drifting in, whispers from every side, a slow drone and at its worst a
  * heartbeat, while every other sound fades and the view sways and narrows. When it takes you the souls close in and the
  * screen goes black; you wake inside the wall with your eyes opening (DownedClient's eyelids).
  */
@@ -39,6 +39,7 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
 public final class WardCurseClient {
     static final Identifier HUD = Identifier.fromNamespaceAndPath(Mechanical.MODID, "ward_curse");
     private static final Identifier VIGNETTE = Identifier.withDefaultNamespace("textures/misc/vignette.png");
+    private static final Identifier DARK = Identifier.fromNamespaceAndPath(Mechanical.MODID, "textures/gui/ward_curse/dark.png");
     private static final Identifier[] FACES = new Identifier[3], HANDS = new Identifier[2];
     private static final int WAKE = 70;
     /** Every sound but these fades as the dark grows (the curse's own sounds play as VOICE). */
@@ -171,52 +172,106 @@ public final class WardCurseClient {
         float t = Mth.lerp(pt, prevDark, dark);
         if (t <= 0.003F) return;
         float age = mc.player.tickCount + pt;
-        // the dark from the edges: the vignette blend takes red most, then green, so what is left is a cold soul blue
-        float e = 0.35F + 0.65F * t;
+        float take = takeAge >= 0 ? Mth.clamp((takeAge + pt) / WardCurse.FADE, 0, 1) : 0;
+        // felt strength: faint at the margin, heavy ten blocks out (t 0.6), near-total just before it takes you
+        float v = 1 - (1 - t) * (1 - t);
+        // a cold blue cast first (the vignette blend takes red most, so soul blue is left), then the world dims
+        float e = 0.35F + 0.65F * v;
         int vig = ARGB.colorFromFloat(1, Math.min(1, e), Math.min(1, e * 0.78F), Math.min(1, e * 0.5F));
-        for (int i = 0; i < 1 + (int) (t * 4); i++) g.blit(RenderPipelines.VIGNETTE, VIGNETTE, 0, 0, 0, 0, w, h, w, h, vig);
-        g.fill(0, 0, w, h, ARGB.colorFromFloat(0.42F * t, 0.01F, 0.05F, 0.07F));
-        souls(g, t, age, w, h);
-        if (takeAge >= 0) {
-            float k = Mth.clamp((takeAge + pt) / WardCurse.FADE, 0, 1);
-            g.fill(0, 0, w, h, ARGB.colorFromFloat(k * k * (3 - 2 * k), 0, 0, 0));
-        }
+        for (int i = 0; i < 1 + (int) (v * 2); i++) g.blit(RenderPipelines.VIGNETTE, VIGNETTE, 0, 0, 0, 0, w, h, w, h, vig);
+        g.fill(0, 0, w, h, ARGB.colorFromFloat(0.6F * v * v, 0.01F, 0.03F, 0.045F));
+        tunnel(g, v, take, age, w, h);
+        souls(g, v, take, age, w, h);
+        if (take > 0) g.fill(0, 0, w, h, ARGB.colorFromFloat(take * take * (3 - 2 * take), 0, 0, 0));
     }
 
     /**
-     * The dead at the edges: each one's anchor lies round the screen (spread by the golden angle, drifting slowly); it
-     * reaches in, further the darker it is, then sinks back and fades, and comes again elsewhere. One in three is a hand,
-     * pointing at the middle, that clutches as it pulls back.
+     * The dark closing in: a ragged ring of near-black (gui/ward_curse/dark.png) whose clear middle shrinks from wider than
+     * the screen to a small dim hole, turning slowly so its edge never holds still; past it all is
+     * black.
      */
-    private static void souls(GuiGraphicsExtractor g, float t, float age, int w, int h) {
-        int n = 3 + (int) (t * 15);
+    private static void tunnel(GuiGraphicsExtractor g, float v, float take, float age, int w, int h) {
+        float hole = h * 0.5F * (3.2F * (float) Math.pow(1 - v, 1.5) + 0.14F) * (1 - 0.9F * take);
+        // the texture (turning) is opaque from 0.7 of its half-size out; black fills everything past a square of that size
+        float size = hole / 0.3F;
+        int half = Math.round(size * 0.7F), cx = w / 2, cy = h / 2;
+        if (half > w + h) return;
+        int black = ARGB.color(255, 3, 9, 12);
+        g.fill(0, 0, w, Math.max(0, cy - half), black);
+        g.fill(0, Math.min(h, cy + half), w, h, black);
+        g.fill(0, cy - half, Math.max(0, cx - half), cy + half, black);
+        g.fill(Math.min(w, cx + half), cy - half, w, cy + half, black);
+        var pose = g.pose();
+        // turning slowly and breathing, so the ragged edge never holds still
+        int s = Math.round(size * (1 + 0.03F * Mth.sin(age * 0.05F)));
+        pose.pushMatrix();
+        pose.translate(cx, cy);
+        pose.rotate(age * 0.006F);
+        g.blit(RenderPipelines.GUI_TEXTURED, DARK, -s, -s, 0, 0, 2 * s, 2 * s, 256, 256, 256, 256, -1);
+        pose.popMatrix();
+    }
+
+    /**
+     * The dead: faces that come out of the dark at the edge and drift in towards the middle on a slow swirl, fading in
+     * and out, and hands that rise from below and the sides, reach in, then clutch and drag back. Each one has a depth:
+     * far ones small, dim and slow, near ones big and thin as mist, drawn far to near so they overlap. Their textures are
+     * soft and eaten at the edges (scripts/gen_ward_curse.py), so they dissolve rather than sit on the screen. The
+     * darker it is, the more come and the further in they get; when it takes you they rush to the middle.
+     */
+    private static void souls(GuiGraphicsExtractor g, float v, float take, float age, int w, int h) {
+        int n = 4 + (int) (v * 18);
         float cx = w / 2F, cy = h / 2F;
-        boolean taking = takeAge >= 0;
+        float[][] all = new float[n][];
         for (int i = 0; i < n; i++) {
             long hsh = mix(i * 0x9E3779B97F4A7C15L + 17);
-            float period = 80 + (hsh & 63), off = (hsh >>> 8) % 997;
+            float z = ((hsh >>> 40) % 1000) / 1000F;
+            float period = (110 + (hsh & 63)) * (1.3F - 0.5F * z);
+            float off = (hsh >>> 8) % 997;
+            all[i] = new float[] {z, i, period, off, (hsh >>> 20) % 1000 / 1000F};
+        }
+        java.util.Arrays.sort(all, (x, y) -> Float.compare(x[0], y[0]));
+        var pose = g.pose();
+        for (float[] s : all) {
+            float z = s[0], period = s[2], off = s[3], u = s[4];
+            int i = (int) s[1];
             float life = ((age + off) % period) / period;
-            float vis = Mth.sin((float) Math.PI * life);
             int cycle = (int) ((age + off) / period);
-            double a = i * 2.39996 + cycle * 0.9 + age * 0.002 * (i % 2 == 0 ? 1 : -1);
-            float reach = 1.05F - (0.1F + 0.3F * t + (taking ? 0.25F : 0)) * vis;
-            float px = cx + (float) Math.cos(a) * w * 0.55F * reach, py = cy + (float) Math.sin(a) * h * 0.58F * reach;
-            float alpha = vis * Math.min(1, t * 1.6F) * (taking ? 1 : 0.8F);
-            if (alpha < 0.03F) continue;
             boolean hand = i % 3 == 2;
-            float size = h * (0.14F + 0.08F * ((hsh >>> 16) % 10) / 10F) * (0.8F + 0.5F * t);
-            var pose = g.pose();
+            float vis = (float) Math.pow(Mth.sin((float) Math.PI * life), 1.4);
+            float alpha = vis * Math.min(1, v * 1.8F) * (hand ? 0.6F : 0.15F + 0.4F * (1 - Math.abs(z - 0.45F)));
+            alpha = Math.min(1, alpha + take * 0.5F);
+            if (alpha < 0.03F) continue;
+            float size = h * (hand ? 0.22F + 0.2F * z : 0.08F + 0.22F * z) * (0.85F + 0.35F * v);
+            float px, py, rot;
+            if (hand) {
+                // from below and the sides, never from above
+                float uc = Mth.frac(u + cycle * 0.618F);
+                double a = Math.PI / 2 + (uc - 0.5) * Math.PI * 1.15;
+                float reachIn = life < 0.6F ? life / 0.6F : 1 - (life - 0.6F) / 0.4F * 0.8F;
+                reachIn = reachIn * reachIn * (3 - 2 * reachIn);
+                float r = Mth.lerp(reachIn, 1.3F, Mth.lerp(v, 0.95F, 0.42F) - 0.3F * take);
+                px = cx + (float) Math.cos(a) * w * 0.5F * r;
+                py = cy + (float) Math.sin(a) * h * 0.55F * r;
+                rot = (float) Math.atan2(cy - py, cx - px) + (float) Math.PI / 2 + 0.15F * Mth.sin(age * 0.07F + i);
+            } else {
+                double a = i * 2.39996 + cycle * 1.1 + life * 0.8 * (i % 2 == 0 ? 1 : -1);
+                float drift = life * life * (3 - 2 * life);
+                float r = Mth.lerp(drift, 1.2F, Mth.lerp(v, 0.8F, 0.22F) * (1 - 0.8F * take)) * (0.9F + 0.2F * u);
+                px = cx + (float) Math.cos(a) * w * 0.5F * r;
+                py = cy + (float) Math.sin(a) * h * 0.5F * r + Mth.sin(age * 0.04F + i) * h * 0.02F;
+                rot = Mth.sin(age * 0.03F + i) * 0.25F;
+                size *= 0.85F + 0.3F * life;
+            }
             pose.pushMatrix();
             pose.translate(px, py);
+            pose.rotate(rot);
             int tint = ARGB.color(Math.round(alpha * 255), 255, 255, 255);
             if (hand) {
-                pose.rotate((float) Math.atan2(cy - py, cx - px) + (float) Math.PI / 2);
-                int hw = Math.round(size * 0.9F), hh = Math.round(size * 1.5F);
-                g.blit(RenderPipelines.GUI_TEXTURED, HANDS[life > 0.55F ? 1 : 0], -hw / 2, -hh / 3, 0, 0, hw, hh, 24, 40, 24, 40, tint);
+                int hw = Math.round(size * 0.65F), hh = Math.round(size);
+                g.blit(RenderPipelines.GUI_TEXTURED, HANDS[life > 0.55F ? 1 : 0], -hw / 2, -hh / 3, 0, 0, hw, hh, 60, 92, 60, 92, tint);
             } else {
-                pose.rotate(Mth.sin(age * 0.03F + i) * 0.25F);
-                int s = Math.round(size);
-                g.blit(RenderPipelines.GUI_TEXTURED, FACES[(int) ((hsh >>> 24) % FACES.length)], -s / 2, -s / 2, 0, 0, s, s, 32, 32, 32, 32, tint);
+                int fs = Math.round(size);
+                g.blit(RenderPipelines.GUI_TEXTURED, FACES[i % FACES.length], -fs / 2, -fs / 2, 0, 0, fs, fs, 76, 76, 76, 76, tint);
             }
             pose.popMatrix();
         }

@@ -164,6 +164,17 @@ public final class WardCurseTest {
         ServerPlayer pocket = player(h, 12.5, 8.5);
         pocket.getInventory().setItem(20, new ItemStack(WardensLantern.LIT.get()));
         h.assertTrue(run(pocket, ward, WardCurse.FADE + 10), "a lit lantern left in the pack does not count");
+        // the Spawn Spirit lights it only at total level LIGHT_LEVEL: a fresh player is refused, one short too, then yes
+        h.assertFalse(WardensLantern.mayLight(snuffed), "a fresh player: refused");
+        var skill = com.mechanical.skills.Skill.values()[0];
+        int others = com.mechanical.skills.Skill.values().length - 1;
+        snuffed.setData(com.mechanical.skills.Skills.XP.get(), java.util.Map.of(skill.key(),
+                com.mechanical.skills.Skills.xpForLevel(WardensLantern.LIGHT_LEVEL - others - 1)));
+        h.assertTrue(com.mechanical.skills.Skills.totalLevel(snuffed) == WardensLantern.LIGHT_LEVEL - 1, "one short: " + com.mechanical.skills.Skills.totalLevel(snuffed));
+        h.assertFalse(WardensLantern.mayLight(snuffed), "one level short: refused");
+        snuffed.setData(com.mechanical.skills.Skills.XP.get(), java.util.Map.of(skill.key(),
+                com.mechanical.skills.Skills.xpForLevel(WardensLantern.LIGHT_LEVEL - others)));
+        h.assertTrue(WardensLantern.mayLight(snuffed), "at total level " + WardensLantern.LIGHT_LEVEL + ": lit");
         // the Spawn Spirit's lighting: a snuffed lantern in the Charm slot becomes a lit one there
         h.assertTrue(WardensLantern.light(snuffed) && Equipment.get(snuffed, Accessory.CHARM).is(WardensLantern.LIT.get()), "lit in place");
         h.assertFalse(WardensLantern.light(snuffed), "nothing left to light");
