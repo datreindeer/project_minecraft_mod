@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:lichen",
+          "condition": {
+            "type": "minecraft:any_of",
+            "terms": [
+              {
+                "type": "minecraft:tool/can_shear"
+              },
+              {
+                "type": "minecraft:tool/can_silk_touch"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical:blocks/lichen"
+}
