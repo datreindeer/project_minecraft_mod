@@ -16,6 +16,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 /**
@@ -162,15 +163,54 @@ public final class WardLine {
         RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
         if (net == null) return null;
         CompletableFuture<Optional> f = future(net);
-        return f.isDone() && !f.isCompletedExceptionally() ? f.join().line : null;
+        return f == null ? null : f.isDone() && !f.isCompletedExceptionally() ? f.join().line : null;
     }
 
     static @Nullable WardLine of(RoadNetwork net) {
-        return future(net).join().line;
+        CompletableFuture<Optional> f = future(net);
+        return f == null ? null : f.join().line;
     }
 
-    private static CompletableFuture<Optional> future(RoadNetwork net) {
-        long seed = net.world.state().getLevelSeed();
+    private static @Nullable CompletableFuture<Optional> future(RoadNetwork net) {
+        if (!(net.world.gen().getBiomeSource() instanceof MultiNoiseBiomeSource source)) return null;
+        return future(net.world.state().getLevelSeed(), source, net.world.rs().createClimateSampler(SamplerContext.EMPTY_UNCACHED));
+    }
+
+    // ---- the line from the biome source (MultiNoiseBiomeSourceMixin, which knows no seed) ----
+
+    /** Seed of each RandomState, by its compiled temperature sampler (RandomStateSeedMixin): the one thing every climate sampler of it shares. */
+    private static final Map<DensitySampler, Long> SEEDS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Set<Long> WAITED = ConcurrentHashMap.newKeySet();
+
+    public static void noteSeed(DensitySampler temperature, long seed) {
+        SEEDS.put(temperature, seed);
+    }
+
+    /**
+     * The line for a biome source and any climate sampler of its world, or null (unknown RandomState, no forest round
+     * the spawn). Waits for the line the first time (once per seed), and logs the wait.
+     */
+    public static @Nullable WardLine of(MultiNoiseBiomeSource source, Climate.Sampler sampler) {
+        Long seed = SEEDS.get(sampler.temperature().sampler());
+        if (seed == null) return null;
+        CompletableFuture<Optional> f = LINES.get(seed);
+        if (f != null && f.isDone()) return f.join().line;
+        long t = System.currentTimeMillis();
+        WardLine line = future(seed, source, uncached(sampler)).join().line;
+        if (WAITED.add(seed))
+            Mechanical.LOGGER.info("The Wardens' Clearing: the first biomes near the ring waited {} ms for the Old Ward's line (seed {})",
+                    System.currentTimeMillis() - t, seed);
+        return line;
+    }
+
+    /** The same noises bound without caches or a chunk's buffers, so the line's worker threads may share it. */
+    private static Climate.Sampler uncached(Climate.Sampler s) {
+        SamplerContext c = SamplerContext.EMPTY_UNCACHED;
+        return new Climate.Sampler(s.temperature().sampler().bind(c), s.humidity().sampler().bind(c), s.continentalness().sampler().bind(c),
+                s.erosion().sampler().bind(c), s.depth().sampler().bind(c), s.weirdness().sampler().bind(c));
+    }
+
+    private static CompletableFuture<Optional> future(long seed, MultiNoiseBiomeSource source, Climate.Sampler sampler) {
         CompletableFuture<Optional> f = LINES.get(seed);
         if (f != null) return f;
         CompletableFuture<Optional> fresh = new CompletableFuture<>();
@@ -179,7 +219,7 @@ public final class WardLine {
         if (LINES.size() > 8) LINES.keySet().removeIf(k -> k != seed); // shortcut: only the test seeds ever pile up
         CompletableFuture.runAsync(() -> {
             try {
-                fresh.complete(new Optional(compute(net)));
+                fresh.complete(new Optional(compute(seed, source, sampler)));
             } catch (Throwable t) {
                 Mechanical.LOGGER.error("The Old Ward's line failed for seed " + seed, t);
                 fresh.complete(new Optional(null));
@@ -190,9 +230,12 @@ public final class WardLine {
 
     /** Works the line out (no caching): the rays, the fill-in of rays without an edge, the smoothing. */
     static @Nullable WardLine compute(RoadNetwork net) {
-        long start = System.currentTimeMillis(), seed = net.world.state().getLevelSeed();
         if (!(net.world.gen().getBiomeSource() instanceof MultiNoiseBiomeSource source)) return null;
-        Climate.Sampler sampler = net.world.rs().createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+        return compute(net.world.state().getLevelSeed(), source, net.world.rs().createClimateSampler(SamplerContext.EMPTY_UNCACHED));
+    }
+
+    static @Nullable WardLine compute(long seed, MultiNoiseBiomeSource source, Climate.Sampler sampler) {
+        long start = System.currentTimeMillis();
         double[] raw = new double[RAYS];
         IntStream.range(0, RAYS).parallel().forEach(i -> raw[i] = edge(source, sampler, angle(i)));
         int missing = 0;

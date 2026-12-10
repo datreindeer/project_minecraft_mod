@@ -105,6 +105,21 @@ public final class Areas extends SavedData {
         return area;
     }
 
+    /**
+     * The Wardens' Clearing on the map (docs/wardens-clearing-plan.md §5): its name at 4 to 6 points round the ring, as
+     * areas of their own; a player walking in adds themself to their visitors, so their tribe sees the name.
+     */
+    public static void visitClearing(ServerPlayer player, com.mechanical.worldgen.@org.jspecify.annotations.Nullable WardLine line) {
+        if (line == null) return;
+        Areas areas = get(player.level().getServer());
+        List<double[]> spots = com.mechanical.worldgen.WardensClearing.labels(line);
+        for (int i = 0; i < spots.size(); i++) {
+            double[] p = spots.get(i);
+            Area a = areas.areas.computeIfAbsent("wardens_clearing:" + i, k -> new Area(k, "The Wardens' Clearing", false, (int) p[0], (int) p[1], new HashSet<>()));
+            if (a.visitors.add(player.getUUID())) areas.setDirty();
+        }
+    }
+
     /** The areas any of {@code who} has been to. */
     List<Area> known(Set<UUID> who) {
         return areas.values().stream().filter(a -> a.visitors.stream().anyMatch(who::contains)).toList();
