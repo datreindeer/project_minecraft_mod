@@ -44,7 +44,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * spawn_intro: the first-arrival state machine (frozen and unharmed while it lasts, the answer checked, points granted, the
- * timeout falling back to an even spread). spawn_forest: the forest search helper, the forest test and the world name.
+ * timeout falling back to an even spread). experience_scroll: the Scrolls of Experience answer checked and used up. spawn_forest: the forest search helper, the forest test and the world name.
  */
 @EventBusSubscriber(modid = MODID)
 public final class SpawnIntroTest {
@@ -54,6 +54,7 @@ public final class SpawnIntroTest {
         TEST_FUNCTIONS.register("spawn_intro", () -> SpawnIntroTest::intro);
         TEST_FUNCTIONS.register("spawn_forest", () -> SpawnIntroTest::forest);
         TEST_FUNCTIONS.register("spawn_ground", () -> SpawnIntroTest::ground);
+        TEST_FUNCTIONS.register("experience_scroll", () -> SpawnIntroTest::scroll);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -62,7 +63,7 @@ public final class SpawnIntroTest {
 
     @SubscribeEvent
     static void registerTests(RegisterGameTestsEvent event) {
-        for (String name : new String[] {"spawn_intro", "spawn_forest", "spawn_ground"}) {
+        for (String name : new String[] {"spawn_intro", "spawn_forest", "spawn_ground", "experience_scroll"}) {
             var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, name), new TestEnvironmentDefinition.AllOf(List.of()));
             ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, name));
             event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 20, true)));
@@ -122,6 +123,33 @@ public final class SpawnIntroTest {
 
         // someone who has played (skill XP) is not new
         h.assertFalse(SpawnIntro.isNew(q), "an old hand is not new");
+        h.succeed();
+    }
+
+    /** A scroll's answer: only with that scroll in hand, exactly its points, nothing negative, no skill past the top; used up when taken. */
+    private static void scroll(GameTestHelper h) {
+        ServerPlayer p = fresh(h.getLevel(), "scroll-a");
+        int mining = Skill.MINING.ordinal(), cooking = Skill.COOKING.ordinal();
+        h.assertFalse(ExperienceScrolls.confirm(p, 5, points(mining, 5)), "no scroll in hand");
+        p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(ExperienceScrolls.SCROLL.get(), 2));
+        h.assertFalse(ExperienceScrolls.confirm(p, 10, points(mining, 10)), "a Greater scroll is not held");
+        h.assertFalse(ExperienceScrolls.confirm(p, 5, points(mining, 4)), "4 is too few");
+        h.assertFalse(ExperienceScrolls.confirm(p, 5, points(mining, 4, cooking, 2)), "6 is too many");
+        h.assertFalse(ExperienceScrolls.confirm(p, 5, points(mining, 6, cooking, -1)), "a negative number");
+        h.assertFalse(ExperienceScrolls.confirm(p, 5, List.of(5)), "the wrong length");
+        h.assertFalse(ExperienceScrolls.confirm(p, 5, null), "nothing");
+        Skills.addXp(p, Skill.MINING, Skills.xpForLevel(98));
+        h.assertTrue(Skills.level(p, Skill.MINING) == 98, "mining at 98");
+        h.assertFalse(ExperienceScrolls.confirm(p, 5, points(mining, 3, cooking, 2)), "no skill past " + Skills.MAX_LEVEL);
+        h.assertTrue(p.getMainHandItem().getCount() == 2 && Skills.level(p, Skill.COOKING) == 1, "refused answers change nothing and keep the scroll");
+        h.assertTrue(ExperienceScrolls.confirm(p, 5, points(mining, 2, cooking, 3)), "2 and 3 is taken");
+        h.assertTrue(Skills.level(p, Skill.MINING) == 100 && Skills.level(p, Skill.COOKING) == 4, "a point is a level in that skill");
+        h.assertTrue(p.getMainHandItem().getCount() == 1, "one scroll used up");
+
+        // the Superior scroll in the off hand: 15 points
+        p.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(ExperienceScrolls.SUPERIOR.get()));
+        h.assertTrue(ExperienceScrolls.confirm(p, 15, points(Skill.FARMING.ordinal(), 15)), "15 for the Superior scroll");
+        h.assertTrue(Skills.level(p, Skill.FARMING) == 16 && p.getOffhandItem().isEmpty() && p.getMainHandItem().getCount() == 1, "the Superior used up, the plain one kept");
         h.succeed();
     }
 

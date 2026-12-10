@@ -11618,5 +11618,17 @@
   "structure:ashford": {
     "text": "**Ashford**, den nedbrunna staden i The Warded Wood (en per värld, 600–1 000 block från spawn): cirka 130 block bred inom en låg, rasad stadsmur med två luckor där väg 3 går in och ut. Huvudgatorna går till ett torg med en uttorkad brunn; gränder och en ringgata går ut därifrån. Där står 25–38 ruiner: stugor med en stengavel eller skorsten kvar, stadshus med förkolnat korsvirke över en stenbottenvåning, en smedja med kall ässja och städ, en lagerbod, hus nedbrunna till grunden och kapellet med sitt klockgavelkrön (stadens landmärke). Ungefär en tredjedel av husen har en [[ashford_chest]]. Gräs, Fireweed och unga träd växer i husen och gatorna. Advancement **Ashes of Ashford** när man går in. Op-kommandot **/structure ashford [x z]** bygger staden i äldre världar.",
     "icon": "mechanical:charred_beam"
+  },
+  "scroll_of_experience": {
+    "text": "Scroll of Experience: en pergamentrulle mellan två trästavar, knuten med ett rött band ner till ett rött vaxsigill. **Högerklick** öppnar samma poängsida som första ankomsten, i en pergamentfärgad ram: **5 poäng** att lägga på skills med + och − (eller mushjulet), pips för poängen som är kvar, Reset och Confirm när alla är utdelade. Varje poäng är **en nivå** i den skillen (toasts och skill-advancements som vanligt). Scrollen förbrukas först vid Confirm; stänger man skärmen behåller man den. Servern kontrollerar att man håller scrollen, att summan är exakt 5, inga negativa tal och att ingen skill går över nivå 100. Källa: Eldrins belöning för de översatta breven (kommer i fas 5). Finns nu bara i creative-fliken och via /give.",
+    "category": "tools"
+  },
+  "scroll_of_greater_experience": {
+    "text": "Scroll of Greater Experience: som [[scroll_of_experience]] men med blått band och sigill på silverstavar, och **10 poäng** (10 nivåer). Ingen källa än; creative-fliken och /give.",
+    "category": "tools"
+  },
+  "scroll_of_superior_experience": {
+    "text": "Scroll of Superior Experience: som [[scroll_of_experience]] men med guldband, lila sigill och guldstavar, och **15 poäng** (15 nivåer). Ingen källa än; creative-fliken och /give.",
+    "category": "tools"
   }
 }

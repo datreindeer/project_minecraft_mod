@@ -9584,5 +9584,18 @@
   "gui.mechanical.map.places.ashford": "Ashford",
   "gui.mechanical.loading.ashford": "Burning Ashford to the ground",
   "advancements.mechanical.stone_age.ashes_of_ashford.title": "Ashes of Ashford",
-  "advancements.mechanical.stone_age.ashes_of_ashford.description": "Find Ashford, the burnt town of The Warded Wood, and walk in through the gap in its broken wall"
+  "advancements.mechanical.stone_age.ashes_of_ashford.description": "Find Ashford, the burnt town of The Warded Wood, and walk in through the gap in its broken wall",
+  "item.mechanical.scroll_of_experience": "Scroll of Experience",
+  "item.mechanical.scroll_of_greater_experience": "Scroll of Greater Experience",
+  "item.mechanical.scroll_of_superior_experience": "Scroll of Superior Experience",
+  "tooltip.mechanical.experience_scroll.levels": "%s levels to give among your skills",
+  "tooltip.mechanical.experience_scroll.use": "Right-click to read",
+  "gui.mechanical.experience_scroll.title": "Scroll of Experience",
+  "gui.mechanical.experience_scroll.line": "Old knowledge, written down.",
+  "gui.mechanical.experience_scroll.choose": "Choose what the scroll teaches you",
+  "gui.mechanical.experience_scroll.left": "%s points left",
+  "gui.mechanical.experience_scroll.confirm": "Confirm",
+  "gui.mechanical.experience_scroll.reset": "Reset",
+  "gui.mechanical.experience_scroll.ready": "All points given",
+  "gui.mechanical.experience_scroll.spend": "Give all the points"
 }

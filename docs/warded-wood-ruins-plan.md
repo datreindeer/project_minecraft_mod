@@ -177,6 +177,10 @@ Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar p�
   skillens maxnivå.
 - Bara Scroll of Experience delas ut nu (§5). Greater och Superior registreras och får texturer, men ingen källa förrän
   senare i spelet.
+- **Byggt (v0.418.0):** de tre scrollarna (`people/ExperienceScrolls`, texturer i `scripts/gen_scrolls.py`) och skärmen
+  `client/people/ExperienceScrollScreen`. Poängsidan delas nu med SpawnIntro via `client/people/SkillPointsScreen` (samma
+  utseende för första ankomsten). Escape stänger och behåller scrollen; Confirm stänger och servern öppnar igen om svaret nekas.
+  Gametest `experience_scroll`. Alla tre finns i creative-fliken och via /give; Eldrins belöning kopplas in i fas 5.
 
 ## Faser
 

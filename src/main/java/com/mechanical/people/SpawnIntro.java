@@ -213,13 +213,18 @@ public final class SpawnIntro {
     /** The player's answer to the points: false (and nothing happens) unless they are in the intro and the answer is {@link #valid}. */
     public static boolean confirm(ServerPlayer player, List<Integer> points) {
         if (!active(player) || !valid(points)) return false;
+        giveLevels(player, points);
+        finish(player);
+        return true;
+    }
+
+    /** One level per point in each skill (XP up to the start of that level), in {@link Skill#values()} order. Also the Scrolls of Experience. */
+    static void giveLevels(ServerPlayer player, List<Integer> points) {
         Skill[] skills = Skill.values();
         for (int i = 0; i < skills.length; i++) {
             int n = points.get(i);
             if (n > 0) Skills.addXp(player, skills[i], Skills.xpForLevel(Skills.level(player, skills[i]) + n) - Skills.xp(player, skills[i]));
         }
-        finish(player);
-        return true;
     }
 
     /** Five minutes without an answer: the points go evenly over every skill (a bit under half a level each). */

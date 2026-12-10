@@ -11624,5 +11624,17 @@
   "structure:ashford": {
     "text": "**Ashford**, the burnt town of The Warded Wood (one per world, 600-1,000 blocks from spawn): about 130 blocks across inside a low, broken town wall with two gaps where road 3 goes in and out. The main streets lead to a square with a dry well; lanes and a ring lane run out from it. 25-38 ruins stand there: cottages with a stone gable or chimney left, townhouses with a charred timber frame over a stone ground floor, a smithy with a cold forge and anvil, a storehouse, houses burnt to their footings and the chapel with its bell-wall (the town's landmark). About a third of the buildings hold an [[ashford_chest]]. Grass, Fireweed and young trees grow in the houses and streets. Advancement **Ashes of Ashford** on walking in. The op command **/structure ashford [x z]** builds the town in older worlds.",
     "icon": "mechanical:charred_beam"
+  },
+  "scroll_of_experience": {
+    "text": "Scroll of Experience: a sheet of parchment between two wooden rods, tied with a red ribbon down to a red wax seal. **Right-click** opens the same points page as the first arrival, in a parchment-coloured frame: **5 points** to give among the skills with + and − (or the mouse wheel), pips for the points left, Reset, and Confirm once all are given. Each point is **one level** in that skill (toasts and skill advancements as usual). The scroll is used up only on Confirm; closing the screen keeps it. The server checks that you hold the scroll, the sum is exactly 5, nothing is negative and no skill goes past level 100. Source: Eldrin's reward for the translated letters (coming in phase 5). For now only in the creative tab and through /give.",
+    "category": "tools"
+  },
+  "scroll_of_greater_experience": {
+    "text": "Scroll of Greater Experience: like the [[scroll_of_experience]] but with a blue ribbon and seal on silver rods, and **10 points** (10 levels). No source yet; creative tab and /give.",
+    "category": "tools"
+  },
+  "scroll_of_superior_experience": {
+    "text": "Scroll of Superior Experience: like the [[scroll_of_experience]] but with a gold ribbon, a purple seal and gold rods, and **15 points** (15 levels). No source yet; creative tab and /give.",
+    "category": "tools"
   }
 }

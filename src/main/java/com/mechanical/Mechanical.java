@@ -474,6 +474,7 @@ public class Mechanical {
         com.mechanical.worldgen.Ashford.init(); com.mechanical.worldgen.AshfordTest.init(modEventBus);
         com.mechanical.worldgen.Signposts.init(modEventBus);
         com.mechanical.people.Wizards.init(modEventBus);
+        com.mechanical.people.ExperienceScrolls.init();
         com.mechanical.people.LindholtFolk.init(modEventBus);
         com.mechanical.people.Caplings.init(modEventBus);
         com.mechanical.capital.CapitalBlocks.init(); com.mechanical.capital.CapitalGuard.init(); com.mechanical.capital.CapitalMage.init(); com.mechanical.capital.CapitalMageTest.init(modEventBus); com.mechanical.capital.CapitalFighter.init(); com.mechanical.capital.CapitalMeleeTest.init(modEventBus); com.mechanical.capital.CapitalCleric.init(); com.mechanical.capital.CapitalClericTest.init(modEventBus); com.mechanical.capital.CapitalArcher.init(); com.mechanical.capital.CapitalArcherTest.init(modEventBus); com.mechanical.capital.CapitalCommoner.init(); com.mechanical.capital.CapitalCourt.init(); com.mechanical.capital.CapitalWorker.init(); com.mechanical.capital.CapitalWorkerTest.init(modEventBus); com.mechanical.capital.CapitalTest.init(modEventBus); com.mechanical.capital.CapitalCommonerTest.init(modEventBus); com.mechanical.capital.CapitalTownsperson.init(); com.mechanical.capital.CapitalPlacesTest.init(modEventBus); com.mechanical.capital.CapitalCitizen.init(); com.mechanical.capital.CapitalCitizenTest.init(modEventBus); com.mechanical.capital.CapitalNoMonstersTest.init(modEventBus);
