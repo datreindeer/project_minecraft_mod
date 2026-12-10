@@ -1,0 +1,28 @@
+line: 11542 blocks, radius 1186-1945, 1159 ms, towers 27
+standing at 1897, 20 (s 23, 47 long)
+half at 1907, 146 (s 173, 43 long)
+foundation at 1935, 108 (s 126, 51 long)
+tower at 1791, 240
+gatehouse at 1680, -182 (road -6438097002566874080)
+trail gap at 1806, 215
+water at -1455, 46
+finding the examples took 13469 ms
+cleared 510 leaf and log blocks from the line of sight
+shot standing at 1915, 130, 19
+cleared 43 leaf and log blocks from the line of sight
+shot half at 1911, 119, 163
+cleared 116 leaf and log blocks from the line of sight
+shot foundation at 1941, 131, 117
+cleared 362 leaf and log blocks from the line of sight
+shot tower at 1804, 118, 251
+shot tower_inside at 1791, 112, 240
+cleared 294 leaf and log blocks from the line of sight
+shot gatehouse at 1684, 109, -205
+cleared 163 leaf and log blocks from the line of sight
+shot milestone at 1674, 108, -196
+cleared 235 leaf and log blocks from the line of sight
+shot trail_gap at 1822, 114, 220
+cleared 251 leaf and log blocks from the line of sight
+shot river at -1471, 80, 36
+cleared 104 leaf and log blocks from the line of sight
+shot overview at 1708, 137, -184

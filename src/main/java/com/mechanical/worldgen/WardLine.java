@@ -211,6 +211,7 @@ public final class WardLine {
             r[i] = (raw[Math.floorMod(i - a, RAYS)] * b + raw[(i + b) % RAYS] * a) / (a + b);
         }
         r = smooth(r);
+        pullIn(r, source, sampler);
         WardLine line = new WardLine(seed, r, System.currentTimeMillis() - start);
         Mechanical.LOGGER.info("The Old Ward: seed {}, {} rays without an edge, radius {}-{}, {} blocks round, {} ms", seed, missing,
                 (int) Arrays.stream(r).min().orElse(0), (int) Arrays.stream(r).max().orElse(0), (int) line.length(), line.millis);
@@ -231,7 +232,14 @@ public final class WardLine {
             for (int o = -h; o <= h; o++) s += med[Math.floorMod(i + o, n)];
             mean[i] = s / WIDE;
         }
-        // lowering the higher of two neighbours keeps the wall inside the forest
+        clamp(mean);
+        for (int i = 0; i < n; i++) mean[i] = Math.clamp(mean[i], MIN, MAX);
+        return mean;
+    }
+
+    /** No step between neighbours over SLOPE: the higher of two is lowered (which keeps the wall inside the forest). */
+    static void clamp(double[] mean) {
+        int n = mean.length;
         for (boolean changed = true; changed; ) {
             changed = false;
             for (int i = 0; i < n; i++) {
@@ -245,8 +253,34 @@ public final class WardLine {
                 }
             }
         }
-        for (int i = 0; i < n; i++) mean[i] = Math.clamp(mean[i], MIN, MAX);
-        return mean;
+    }
+
+    /**
+     * Smoothing leaves some vertices (and the middles between them) in the open where the forest's edge has a notch:
+     * those are pulled in a step at a time, and the neighbour rule keeps the ring calm, until it stands in the forest.
+     */
+    static void pullIn(double[] r, MultiNoiseBiomeSource source, Climate.Sampler sampler) {
+        int n = r.length;
+        for (int pass = 0; pass < 60; pass++) {
+            boolean[] out = new boolean[n];
+            boolean any = false;
+            for (int i = 0; i < n; i++) {
+                int j = (i + 1) % n;
+                double a = angle(i), b = angle(i) + Math.PI / n;
+                double mid = (r[i] + r[j]) / 2;
+                if (!forestNear(source, sampler, r[i] * Math.cos(a), r[i] * Math.sin(a))) out[i] = any = true;
+                if (!forestNear(source, sampler, mid * Math.cos(b), mid * Math.sin(b))) out[i] = out[j] = any = true;
+            }
+            if (!any) return;
+            for (int i = 0; i < n; i++) if (out[i]) r[i] = Math.max(MIN, r[i] - STEP);
+            clamp(r);
+        }
+    }
+
+    /** Forest at x,z and 8 blocks further out (the wall's outer face and its rubble stand in the wood too). */
+    private static boolean forestNear(MultiNoiseBiomeSource source, Climate.Sampler sampler, double x, double z) {
+        double l = Math.hypot(x, z), k = (l + 8) / l;
+        return forest(source, sampler, (int) Math.round(x), (int) Math.round(z)) && forest(source, sampler, (int) Math.round(x * k), (int) Math.round(z * k));
     }
 
     /** The first radius along the ray where the forest has ended for RUN blocks, minus INSET; NaN if it never ends by MAX. */

@@ -4130,3 +4130,32 @@ Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Sp
 - **Drops:** bryts med hacka (sprött, handen går också). Ger alltid **1–2 Sand** (Red Sand eller Gravel om den smälts ur det) och **10 % chans till Nightglass** per block (Fortune: 14 / 18 / 25 %). Silk Touch ger blocket självt (och ingen Nightglass). En fulgurit är oftast 5–10 block, så ungefär en Nightglass per fulgurit.
 - **Nightglass** har nu en källa (trollkarlar köper den men säljer den inte). Ingen användning än; i Gem Bench kräver den den magiska mejseln.
 - Advancement (fliken Folklore, efter **Eye of the Seer**): **Glass of the Night Storm** (håll en Nightglass, utmaning).
+
+## The Warded Wood och The Old Ward (docs/warded-wood-plan.md)
+
+Den stora Deciduous Forest runt spawn heter **The Warded Wood**. Runt hela skogen, strax innanför dess kant, står ruinen
+av **The Old Ward**, en tusen år gammal stenmur som de gamla kungarna byggde mot monstren och som föll för ungefär
+tvåhundra år sedan. Muren byggs med världen (bara i nya chunkar) och följer en linje som räknas ur seeden.
+
+- Muren är 2–3 block tjock av Stone Bricks, Mossy Stone Bricks, Cracked Stone Bricks, Cobblestone och Mossy Cobblestone.
+  Den står kvar i vissa sträckor (4–6 block hög, med krön av slabs), är halvt rasad i andra (1–3 block, med nedfallna
+  stenar på båda sidor), syns bara som grund i marken eller är helt borta. Vines, mossa och ormbunkar växer på och vid
+  den, och träd som stod där först står kvar mitt i muren.
+- **Rasade vakttorn** står var 300:e–500:e block på muren, runda eller fyrkantiga, med dörren mot skogen. Ungefär vart
+  annat har en kista (`mechanical:chests/old_ward_tower`: Iron Nugget, Copper Coin, ibland Silver Coin, pilar, bröd, ben,
+  snöre, Iron Chain, flinta).
+- Där en **huvudväg** går ut står en rasad **portbyggnad**: två tjocka pelare och en bred valvbåge över vägen (hel, halv
+  eller nedfallen), rostiga gångjärn av Iron Chain i pelarna och en **milstolpe** vid vägen med skyltarna "The Warded
+  Wood" (mot muren) och "Ealdmark" (utåt). En **stig** går genom ett hål i muren med ras på båda sidor. Vägarna är alltid
+  hela; muren byggs aldrig på dem, inte i vatten och inte vid byar, städer, Tribe Villages, Ancient Oaks och andra
+  strukturer.
+- **Färre monster innanför:** av de fientliga mobs som spawnar naturligt på ytan innanför muren stoppas 70 % mitt i skogen
+  (mer än 400 block innanför) och 30 % vid muren. Spawners, Blood Moon, quests, strukturer och allt under jord (under
+  havsnivå − 10) påverkas inte.
+- **Platsnamn:** när man går ut ur eller in i The Warded Wood visas "You are now leaving / entering" med namnet, likaså vid
+  Kingsreach (huvudstadens mur). Det krävs 12 block förbi linjen åt rätt håll, så texten blinkar inte längs muren.
+
+Advancements (Stone Age-fliken):
+- **Beyond the Old Ward** – lämna The Warded Wood för första gången (under A Light at the Start).
+- **The Watch That Failed** – stå inne i ett rasat vakttorn.
+- **All Roads Lead to Kingsreach** – gå in i Kingsreach (mål).

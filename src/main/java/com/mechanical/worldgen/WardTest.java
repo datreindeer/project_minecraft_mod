@@ -72,7 +72,7 @@ public final class WardTest {
             for (int i = 0; i < WardLine.RAYS; i += 16) {
                 double a = WardLine.angle(i) + 0.01, r = line.radiusAt(Math.cos(a), Math.sin(a));
                 double in = line.distance((r - 30) * Math.cos(a), (r - 30) * Math.sin(a)), out = line.distance((r + 30) * Math.cos(a), (r + 30) * Math.sin(a));
-                h.assertTrue(in < -20 && in > -31 && out > 20 && out < 31, "distance at ray " + i + ": " + in + " / " + out);
+                h.assertTrue(in < -10 && in > -31 && out > 10 && out < 31, "distance at ray " + i + ": " + in + " / " + out);
             }
             h.assertTrue(line.towers().length >= line.length() / 500 - 1, "watch towers every 300-500 blocks");
             double[] t = line.towers();

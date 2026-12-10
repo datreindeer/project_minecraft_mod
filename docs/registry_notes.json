@@ -1119,6 +1119,10 @@
     "text": "Övergivet läger: släckt lägereld, Drying Rack, Bone Pile och en Decorated Pot med flint, cordage och mat.",
     "icon": "minecraft:campfire"
   },
+  "structure:old_ward": {
+    "text": "The Old Ward: en tusen år gammal rasad stenmur runt hela The Warded Wood, den stora Deciduous Forest kring spawn. Linjen räknas ur seeden strax innanför skogskanten. Sträckor som står kvar (4–6 högt med krön), halvt rasade (1–3 högt med ras på båda sidor), bara grund och helt borta; mossa, vines, ormbunkar, träd som vuxit genom muren. Rasade vakttorn var 300–500 block (ibland en liten kista med järnskrot, mynt och pilar; advancement The Watch That Failed). Huvudvägar går genom en rasad portbyggnad med bred båge och en milstolpe (\"The Warded Wood\" / \"Ealdmark\"), stigar genom ett hål. Ingen mur på vägar, i vatten eller vid strukturer. Innanför muren spawnar färre monster på ytan (70 % färre mitt i skogen, 30 % vid muren). Titlar visas när man går in och ut ur The Warded Wood och Kingsreach.",
+    "icon": "minecraft:mossy_stone_bricks"
+  },
   "structure:hunters_lean_to": {
     "text": "Jägarens vindskydd av stockar och hudar, med Bear Rug; krukan har hudar, pilar och sällan en Crude Bow.",
     "icon": "mechanical:bear_rug"

@@ -157,3 +157,38 @@ Stone Age-fliken:
 ## Öppna frågor
 
 - Om muren kan lagas senare, så att man kan bygga upp en bit och få ännu lugnare runt den, blir det ett eget projekt.
+
+## Status (worktree `mm_wt/ward`, branch `feat/warded-wood`)
+
+Byggt: §1 WardLine, §2 OldWard, §3 WardGates, §4 PlaceTitles, §6 WardCalm och §7 advancements. §5 (namn, text och röster)
+görs i en annan worktree.
+
+- **`worldgen/WardLine`**: 256 strålar från 0,0, råa ytbiomen (klimatet vid djup 0, inga chunkar) var 16:e block ut till
+  3 000. Kanten är där Deciduous Forest har tagit slut i 48 block, minus 24. Sedan median och medelvärde över 9 strålar,
+  högst 3 % skillnad mot grannen (den högre sänks alltid) och till sist `pullIn`: hörn och mittpunkter som ändå hamnat
+  utanför skogen (eller har öppen mark 8 block utanför) dras in 16 block åt gången tills hela ringen står i skogen.
+  `inside`, `distance` (med tecken, negativ innanför), `nearest` (båglängd och riktning), `towers()` (båglängder var
+  300–500 block). Räknas en gång per seed, parallellt, på första tråd som frågar; `ready()` väntar aldrig (för
+  serverns tick). Tar 5–80 ms när regionerna redan finns (vilket de gör: världsstarten bygger dem).
+- **`worldgen/WardGates`**: vägarnas linjer från `RoadNetwork` skärs mot ringen (per väg, sparas). Korsningar närmare än 24
+  block slås ihop (huvudvägen vinner). En korsning på en bro får ingen portbyggnad.
+- **`worldgen/OldWard`** (feature `mechanical:old_ward`, biome modifier `ward.json` i `top_layer_modification`, efter
+  `roads` och `smooth_ground`): sträckor på 10–60 block med förfall (står kvar 35 %, halvt rasad 35 %, grund 20 %, borta
+  10 %), högre sträckor rasar ned mot lägre, 2–3 block tjock, grund 2 block ned, krön av slabs, ras, mossa, vines på
+  norrsidan, ormbunkar vid foten. Ingen mur på vägar (`Trails.cover`), i vatten eller inom 8 block från en chunk med
+  ytstruktur (då bara grund), inte heller vid huvudstaden eller Fisherman's Landing. Vakttorn (runda eller fyrkantiga,
+  1–3 våningar, dörr mot skogen, kista `chests/old_ward_tower` i 60 %). Portbyggnader: två pelare 5 långa och 4 breda,
+  båge över vägen (hel, halv eller nedfallen), gångjärn av Iron Chain och milstolpe med skyltar. Stigar får ett hål med
+  ras. Allt i en kolumn följer av seeden, linjen och kolumnens egen mark, så det blir inga skarvar.
+- **`people/PlaceTitles`** + **`client/PlaceTitleOverlay`**: varje sekund, marginal 12, status i attachment
+  `places_inside` (första kollen sparar bara). Platser: The Warded Wood och Kingsreach (`CapitalSite.distance`).
+- **`people/WardCalm`**: `FinalizeSpawnEvent` med `NATURAL`/`CHUNK_GENERATION`, 70 % → 30 %, bara ytan och inte under
+  Blood Moon.
+- **Advancements** (Stone Age-fliken, `gen_advancements.py`): Beyond the Old Ward, The Watch That Failed, All Roads Lead
+  to Kingsreach (det fanns ingen för att nå huvudstaden förut; The Gates Are Shut är för vakten vid porten).
+- **Data**: `scripts/gen_warded_wood.py` (feature, placed feature, biome modifier, loot table och lang-nycklarna
+  `place.mechanical.*`, `gui.mechanical.place.*`). Kedjan: efter `gen_trails`, före `gen_loot_format` och `gen_advancements`.
+- **Test**: `worldgen/WardTest` (`ward_line`, `ward_titles`, `ward_calm`). Kartor: `BiomeMap` läge `ward`
+  (`docs/maps/ward/`). Bilder: `worldgen/WardShots` (`docs/shots/ward/`).
+- **Inte byggt:** vattenport med pelare och bruten båge över breda floder (muren slutar bara vid stranden), mod-sten per
+  biom, och att muren tar hänsyn till fuktighet i mossan.
