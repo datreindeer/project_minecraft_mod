@@ -212,7 +212,9 @@ public final class RoadGenTest {
     private static void network(GameTestHelper h) {
         var server = h.getLevel().getServer();
         RoadNetwork a = RoadNetwork.forSeed(server, 2), b = RoadNetwork.forSeed(server, 2);
-        var hub = a.hub(0, 0).orElseThrow();
+        // a hub outside The Old Ward (none stands inside it)
+        var hub = java.util.stream.Stream.of(new int[] {0, 0}, new int[] {2, 0}, new int[] {0, 2}, new int[] {-2, 0}, new int[] {0, -2}, new int[] {3, 3})
+                .map(s -> a.hub(s[0], s[1])).flatMap(java.util.Optional::stream).findFirst().orElseThrow();
         List<BoundingBox> chunks = new ArrayList<>();
         for (int[] o : new int[][] {{0, 0}, {320, 0}, {0, 320}, {-640, -160}}) {
             int cx = (hub.x() + o[0]) >> 4 << 4, cz = (hub.z() + o[1]) >> 4 << 4;

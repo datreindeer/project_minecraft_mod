@@ -195,6 +195,20 @@ public final class SpawnMonument {
         ServerLevel level = event.getServer().overworld();
         if (!Data.get(level).pending) return;
         com.mechanical.LoadStatus.set("monument");
+        // a world with The Old Ward: everything stands where the seed put it, the roads inside the wall lead there (WardAnchors)
+        RoadNetwork net = Trails.network(level, level.getChunkSource().getGenerator());
+        WardAnchors.Anchors an = net == null ? null : net.anchors().orElse(null);
+        if (an != null) {
+            BlockPos c = establish(level, an.spawn().getX(), an.spawn().getZ());
+            Mechanical.LOGGER.info("World spawn monument built at {}", c);
+            Mechanical.LOGGER.info("Eldrin's house built at {}", an.eldrin() != null ? EldrinHouse.establish(level, an.eldrin().getX(), an.eldrin().getZ())
+                    : EldrinHouse.establishNear(level, c));
+            com.mechanical.LoadStatus.set("lindholt");
+            Mechanical.LOGGER.info("Lindholt built at {}", an.lindholt() != null ? Lindholt.establish(level, an.lindholt().getX(), an.lindholt().getZ(),
+                    an.lindholtTurn()) : Lindholt.establishNear(level, c));
+            com.mechanical.LoadStatus.clear();
+            return;
+        }
         BlockPos forest = forestNear(level, BlockPos.ZERO, FOREST_RADIUS);
         Mechanical.LOGGER.info("World spawn forest: {}", forest == null ? "none within " + FOREST_RADIUS + ", keeping vanilla's spawn" : forest);
         // forest all round the ruin if there is such ground, else forest at its middle, else vanilla's spawn

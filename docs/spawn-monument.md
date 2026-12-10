@@ -68,6 +68,17 @@ birch, dark forest, and the mod's Deciduous Forest, data/minecraft/tags/worldgen
 glade clearing leaves the monument in a clearing of the forest. Nothing found (or no even forest ground): the old behaviour,
 near vanilla's spawn.
 
+**Placed from the seed (v0.417.0, docs/warded-wood-ruins-plan.md §2).** In a world with The Old Ward the monument, Eldrin's
+house and Lindholt no longer probe the generated ground: `WardAnchors` works all their places (and Ashford's site) out from
+the seed alone, before any chunk exists, so the roads inside the wall can be planned to them (`RoadNetwork.planInner`). The
+same rules, judged on the noise's base heights (`ChunkGenerator#getBaseHeight`, water where the surface stands over the
+floor or a region engine river runs) and the biome source instead of loaded chunks: the monument on the first dry column
+even within 2 spiralling out from the nearest forest, forest 20 blocks round it; Eldrin on the flattest of up to 40 seeded
+chunk middles 150-450 out; Lindholt on the flattest of `Lindholt.sites`, now at least 100° round from Eldrin's bearing where
+the seed allows. All of them keep 24-40 blocks clear of the road network's structures (Tribe Villages, Ancient Oaks, towns).
+`onStarted` then builds each exactly there; worlds without a wall, and the `/structure` commands in old worlds, keep the
+old ground probing. The three roads leave by the monument's stairs (one per side).
+
 ## The world's name
 Always **Ealdmark** (`SpawnMonument.worldName()`, lang key `place.mechanical.ealdmark`; `docs/warded-wood-plan.md`). The
 random per-seed names (`nameFor`) are gone; a name an old world stored in the `mechanical:spawn_monument` record is ignored.
