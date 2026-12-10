@@ -16,6 +16,8 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
     enum Kind { TRIBE, TRIBE_VILLAGE, TRIBE_CAMP, VILLAGE, SPAWN }
     /** The spirit/orb light blue of the World Spawn ground. */
     static final int SPAWN_BLUE = 0x9FE8FF, WARD_VIOLET = 0xB48CFF;
+    /** Lindholt's land: linden-leaf green. */
+    static final int LINDEN = 0x8DB65A;
 
     /** A rectangle in blocks, from (x0, z0) up to (x1, z1). */
     record Rect(int x0, int z0, int x1, int z1) {}
@@ -111,7 +113,11 @@ record MapMarks(List<Land> lands, List<Fire> fires, List<Place> places, List<Are
         }
         // the World Spawn ground and Eldrin's ward: the 3 x 3 chunks round the middle chunk, drawn under every other land
         for (Place p : places)
-            if (p.kind().equals("world_spawn") || p.kind().equals("eldrin")) {
+            if (p.kind().equals("lindholt")) { // the village's land: the 5 x 5 chunks round its fire (worldgen.Lindholt)
+                int x0 = ((p.x() >> 4) - 2) * 16, z0 = ((p.z() >> 4) - 2) * 16, x1 = x0 + 80, z1 = z0 + 80;
+                lands.add(new Land(Kind.TRIBE_VILLAGE, "lindholt", net.minecraft.network.chat.Component.translatable("place.mechanical.lindholt").getString(),
+                        LINDEN, 25, Shape.of(List.of(new int[] {x0, z0, x1, z0, x1, z1, x0, z1})), null, p.x(), p.z()));
+            } else if (p.kind().equals("world_spawn") || p.kind().equals("eldrin")) {
                 int x0 = ((p.x() >> 4) - 1) * 16, z0 = ((p.z() >> 4) - 1) * 16, x1 = x0 + 48, z1 = z0 + 48;
                 lands.add(0, new Land(Kind.SPAWN, p.kind(), net.minecraft.network.chat.Component.translatable("gui.mechanical.map.place." + p.kind()).getString(),
                         p.kind().equals("eldrin") ? WARD_VIOLET : SPAWN_BLUE, 9, Shape.of(List.of(new int[] {x0, z0, x1, z0, x1, z1, x0, z1})), null, p.x(), p.z()));

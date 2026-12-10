@@ -2187,6 +2187,13 @@ TABS["stone_age"][1].extend([
     ("all_roads_lead_to_kingsreach", "beyond_the_old_ward", "minecraft:compass", G, "All Roads Lead to Kingsreach",
      "Reach Kingsreach, the great walled city the roads of Ealdmark lead to", by_code()),
 ])
+# Lindholt, the village in The Warded Wood (worldgen/Lindholt.java, people/Aldric.java, docs/wardens-clearing-plan.md §9)
+TABS["stone_age"][1].extend([
+    ("lindholt", "light_at_the_start", "minecraft:spruce_log", T, "Lindholt",
+     "Find Lindholt, the old village of hunters and gatherers under the lindens of The Warded Wood", by_code()),
+    ("aldric_saga", "lindholt", "minecraft:soul_lantern", G, "The Whole Saga",
+     "Hear Old Aldric of Lindholt tell the whole saga of The Old Ward, chapter by chapter, to the curse at its end", by_code()),
+])
 
 # fisher family (people/FisherQuests.java, docs/fisherman-plan.md)
 TABS["wilderness"][1].extend([

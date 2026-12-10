@@ -1689,6 +1689,14 @@
     "mechanical:stripped_moonwood_log",
     "mechanical:stripped_moonwood_wood",
     "mechanical:moonwood_bark_roof",
-    "mechanical:moonwood_firewood_pile"
+    "mechanical:moonwood_firewood_pile",
+    "mechanical:castle_lindholt_hide_frame",
+    "mechanical:castle_lindholt_herb_bundle",
+    "mechanical:castle_lindholt_wall_hide",
+    "mechanical:castle_lindholt_spear_rack",
+    "mechanical:castle_lindholt_log_bench",
+    "mechanical:castle_lindholt_berry_basket",
+    "mechanical:castle_lindholt_stool",
+    "mechanical:castle_lindholt_antler_skull"
   ]
 }

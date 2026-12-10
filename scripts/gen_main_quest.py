@@ -17,21 +17,13 @@ TALE = [
     "I do not. There is a prophecy, and it says the World Eater is about to wake.",
     "Find the King. Tell him what I have told you. Go, and do not take too long.",
 ]
-# the Old Ward (docs/warded-wood-plan.md): told right after tale.1, under keys of their own so no voice clip shifts
-WARD = [
-    "You woke in the Warded Wood. A thousand years ago the old kings of Ealdmark raised a wall round it, the Old Ward, "
-    "to keep the monsters out. It held for centuries.",
-    "Then, two hundred years ago or near enough, no one kept watch any more. The stones tumbled, and the monsters came in "
-    "through the gaps. That is why the nights are louder than they were. A little of its old strength still lingers in the "
-    "ground, mind. Inside the Ward it is quieter than beyond it. Only a little.",
-]
+# the Old Ward's saga is Old Aldric's now (scripts/gen_lindholt.py)
 
 KEYS = {
     "entity.mechanical.eldrin": "Eldrin",
     "gui.mechanical.map.place.eldrin": "Eldrin's House",
     "gui.mechanical.map.places.eldrin": "Eldrin's House",
     **{f"talk.mechanical.eldrin.tale.{i}": line for i, line in enumerate(TALE)},
-    **{f"talk.mechanical.eldrin.tale.ward.{i}": line for i, line in enumerate(WARD)},
     # the fixed names (docs/warded-wood-plan.md), the same in every world
     "place.mechanical.ealdmark": "Ealdmark",
     "place.mechanical.warded_wood": "The Warded Wood",

@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import com.mechanical.Mechanical;
 import com.mechanical.people.Capling;
 import com.mechanical.people.FisherFolk;
+import com.mechanical.people.LindholtFolk;
 import com.mechanical.people.Tribesperson;
 import com.mechanical.people.Wizard;
 
@@ -50,6 +51,7 @@ final class Voices {
         return speaker instanceof Tribesperson t ? t.voiceName() + "."
                 : speaker instanceof Capling c ? c.voiceName() + "."
                 : speaker instanceof FisherFolk f ? "fisher_" + new String[] {"man", "wife", "child"}[f.kind()] + "."
+                : speaker instanceof LindholtFolk l ? "lindholt_" + l.kindName() + "."
                 : speaker != null && speaker.getClass() == Wizard.class ? "wizard." : "";
     }
 
