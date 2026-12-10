@@ -161,7 +161,7 @@ def patch(root):
     open(p, "w", encoding="utf-8").write(s.replace(a, java + a))
     p = root + "/src/main/resources/assets/mechanical/dashboard/app.js"
     s = open(p, encoding="utf-8").read()
-    a = '    capital: { name: "The Capital", plural: "The Capital", parts: ['
+    a = '    capital: { name: "Kingsreach", plural: "Kingsreach", parts: ['
     b = '!k.endsWith("_gate")'
     assert s.count(a) == 1 and s.count(b) == 1 and "capital_castle" not in s
     open(p, "w", encoding="utf-8").write(s.replace(a, js + a).replace(b, '!k.startsWith("capital_")'))

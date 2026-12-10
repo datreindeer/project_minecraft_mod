@@ -1,5 +1,7 @@
 package com.mechanical;
 
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import java.util.function.Function;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -376,8 +378,10 @@ public final class TreeShapes {
             for (int k = 0; k < 4; k++) {
                 Direction d = sides.get(k);
                 if (k < roots) {
-                    placeLog(level, trunkSetter, random, origin.relative(d), tree, MoonwoodTrunkPlacer::barkAllRound);
-                    if (random.nextInt(3) == 0) placeLog(level, trunkSetter, random, origin.relative(d, 2), tree, MoonwoodTrunkPlacer::barkAllRound);
+                    // lying, never upright: TreeFelling reads upright logs on the ground beside a trunk as a row of posts
+                    Function<BlockState, BlockState> root = s -> barkAllRound(s).trySetValue(RotatedPillarBlock.AXIS, d.getAxis());
+                    placeLog(level, trunkSetter, random, origin.relative(d), tree, root);
+                    if (random.nextInt(3) == 0) placeLog(level, trunkSetter, random, origin.relative(d, 2), tree, root);
                 }
                 if (k < 2) for (int y = 1; y <= (k == 0 ? 2 : 1); y++) placeLog(level, trunkSetter, random, origin.relative(d).above(y), tree);
             }

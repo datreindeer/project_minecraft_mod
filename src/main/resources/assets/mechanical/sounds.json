@@ -4334,5 +4334,21 @@
         "stream": true
       }
     ]
+  },
+  "voice.talk.mechanical.eldrin.tale.ward.0": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.ward.0",
+        "stream": true
+      }
+    ]
+  },
+  "voice.talk.mechanical.eldrin.tale.ward.1": {
+    "sounds": [
+      {
+        "name": "mechanical:voice/talk.mechanical.eldrin.tale.ward.1",
+        "stream": true
+      }
+    ]
   }
 }

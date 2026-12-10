@@ -163,7 +163,7 @@ public final class SpawnIntro {
 
     private static void send(ServerPlayer player, int points) {
         if (player instanceof FakePlayer) return;
-        PacketDistributor.sendToPlayer(player, new Open(SpawnMonument.worldName((ServerLevel) player.level()), points));
+        PacketDistributor.sendToPlayer(player, new Open(SpawnMonument.worldName(), points));
     }
 
     // ------------------------------------------------------------------ while it lasts

@@ -1,4 +1,7 @@
 Moonwood grows wild: the rarest tree in the world, about one in several thousand chunks in any land, with silver bark, violet leaves and motes of light; fell it for Moonwood Logs, Rough Moonwood Logs, Bark and Firewood
+The world has a name, Ealdmark, and new worlds start in the Warded Wood: round it runs The Old Ward, the old kings' fallen stone wall, with ruined watch towers, gatehouses where the roads go out and gaps for the trails; you are told when you leave or enter it, and when you reach Kingsreach
+Fewer monsters spawn inside the Old Ward, fewest deep in the forest; Eldrin tells why the wall fell, and the Spawn Spirit welcomes you to Ealdmark
+The Capital is called Kingsreach
 Every NPC tribe now has a name of its own, never shared with another tribe in the world (Ashmere Tribe, Frostholm Tribe ...), and tribe villages and camps are about a third as common
 The Capital gets a polish: its bridges run level on low, even arches, the small squares have real roofed wells with windlass and bucket, the river winds round the north wall, the castle hill falls unevenly, castle plots are paved in its own flagstones and the steps outside the land gates are halved by slabs
 Monsters no longer spawn inside the Capital's walls, above or below ground: no night spawns, darkness creatures, blood moon hordes or patrols in the city, its sewers or catacombs

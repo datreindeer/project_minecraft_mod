@@ -37,7 +37,7 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
  * centred on 0,0 to {@code <prefix>_seed<seed>.png}, plus a close-up of the first Scorched Barrens found, and logs how
  * often a cold biome lies within 32 blocks of a warm one ({@link #COLD}, {@link #WARM}; marked red on the map).
  * Optional line 5: {@code terrain} also renders TerrainMap's relief and slope maps and terrain stats, {@code terrain-only}
- * only those, {@code roads} only RoadMap's road network map and numbers, {@code caves} only CaveMap's landmark caves, {@code structures} only StructureCount's in-biome structure candidates; line 6 {@code exit} stops the server afterwards (no game tests). Does nothing without the flag file.
+ * only those, {@code roads} only RoadMap's road network map and numbers, {@code caves} only CaveMap's landmark caves, {@code structures} only StructureCount's in-biome structure candidates, {@code ward} draws The Old Ward (WardMap) over the biome map; line 6 {@code exit} stops the server afterwards (no game tests). Does nothing without the flag file.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class BiomeMap {
@@ -97,7 +97,7 @@ public final class BiomeMap {
                     CaveMap.render(event.getServer(), Long.parseLong(s), side, out, prefix);
                     continue;
                 }
-                if (!mode.equals("terrain-only")) render(event.getServer(), Long.parseLong(s), side, out, prefix);
+                if (!mode.equals("terrain-only")) render(event.getServer(), Long.parseLong(s), side, out, prefix, mode.equals("ward"));
                 if (mode.startsWith("terrain")) TerrainMap.render(event.getServer(), Long.parseLong(s), side, out, prefix);
             }
         } catch (Exception e) {
@@ -115,7 +115,7 @@ public final class BiomeMap {
         return c != null ? c : (name.hashCode() * 0x9E3779B1) & 0xFFFFFF;
     }
 
-    private static void render(MinecraftServer server, long seed, int side, File out, String prefix) throws Exception {
+    private static void render(MinecraftServer server, long seed, int side, File out, String prefix, boolean ward) throws Exception {
         var access = server.registryAccess();
         var source = MultiNoiseBiomeSource.createFromPreset(access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
                 .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
@@ -201,8 +201,9 @@ public final class BiomeMap {
             gr.drawRect(px + 6, y - 10, 12, 11);
             gr.drawString(n + (COLD.contains(n) ? " (cold)" : WARM.contains(n) ? " (warm)" : ""), px + 24, y);
         }
+        if (ward) WardMap.draw(server, seed, img, px);
         gr.dispose();
-        File f = new File(out, prefix + "_seed" + seed + ".png");
+        File f = new File(out, prefix + "_seed" + seed + (ward ? "_ward" : "") + ".png");
         ImageIO.write(img, "png", f);
         Mechanical.LOGGER.info("biomemap: seed {}: {} land pixels, {} cold; cold within 32/64/128/256 blocks of warm: {} {} {} {} (red: within 64); "
                 + "beyond 2600: {} of {} Scorched Barrens ({}%); {} ms -> {}", seed, land, cold, coldNearWarm, near[1], near[2], near[3],

@@ -798,12 +798,12 @@ def egg():
 
 
 LINES = {
-    "guildmaster": ("Stand still. Good. The Guild takes no new members while the Capital is closed. Come back when the gates open, and bring a steady hand.",
-                    "I have hunted these hills thirty winters. No names go on my roll while the Capital is closed. Not yours either, not yet."),
+    "guildmaster": ("Stand still. Good. The Guild takes no new members while Kingsreach is closed. Come back when the gates open, and bring a steady hand.",
+                    "I have hunted these hills thirty winters. No names go on my roll while Kingsreach is closed. Not yours either, not yet."),
     "longbow": ("Not across the line. A war bow does not care who wandered into it.", "Back, then the shoulders, then loose. Arms alone will not draw this bow for long."),
-    "crossbow": ("Foot in the stirrup, back straight, haul. Slow to load, but it holds its aim while you breathe.", "One bolt, placed well. The Capital is closed for now, so I have time to place it."),
+    "crossbow": ("Foot in the stirrup, back straight, haul. Slow to load, but it holds its aim while you breathe.", "One bolt, placed well. Kingsreach is closed for now, so I have time to place it."),
     "hunter": ("Deer move at dusk. With the gates shut I walk the walls instead of the woods.", "Read the ground first, the wind second. Shoot last."),
-    "instructor": ("Elbow up. No, higher. Better. The recruits hear that a hundred times a day.", "No visitors on the range while the Capital is closed. Watch from there, if you stay quiet."),
+    "instructor": ("Elbow up. No, higher. Better. The recruits hear that a hundred times a day.", "No visitors on the range while Kingsreach is closed. Watch from there, if you stay quiet."),
     "fletcher": ("Three feathers, one cock feather out. Glue, bind, wait. Hurry it and the arrow wanders.", "Goose for the range, grey for the field. Mind the pot, the glue is hot."),
     "bowyer": ("Follow one growth ring down the back of the stave. Cut through it and the bow will tell you, loudly.", "This yew dried four years. It will not be rushed now, closed gates or open."),
     "keeper": ("Loose arrows stay on this side until I am back. That is the one rule.", "Half of these need new points. The other half need a better archer."),
