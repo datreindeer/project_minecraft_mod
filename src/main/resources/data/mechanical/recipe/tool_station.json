@@ -2,13 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    "ATK",
+    "FTF",
     "RCR"
   ],
   "key": {
-    "A": "mechanical:flint_axe",
+    "F": "minecraft:flint",
     "T": "mechanical:twine",
-    "K": "mechanical:flint_pickaxe",
     "R": "#mechanical:rough_logs",
     "C": "minecraft:crafting_table"
   },

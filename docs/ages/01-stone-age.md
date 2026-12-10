@@ -10,7 +10,7 @@ Clay Kiln, och att få fram Crucible som behövs i bronsåldern.
 3. **Flint Knife**, **Flint Axe** och **Flint Pickaxe** (+ Flint Shovel/Hoe). Inget av de tre går att hoppa över.
 4. Med yxan: fäll träd och hugg stocken → **Rough Logs** → **Crafting Table** (`[Rough Log][Rough Log]` / `[Rough Log][Twine]`). Med **Flint Pickaxe** som hammarsten: knacka
    **Stone Pickaxe Head** / **Stone Axe Head** av rocks.
-5. **Tool Station** (byggs av Flint Axe + Flint Pickaxe) → **Crude Stone Pickaxe** och **Crude Stone Axe**.
+5. **Tool Station** (byggs av Flint, Twine, Rough Logs och en Crafting Table) → **Crude Stone Pickaxe** och **Crude Stone Axe**.
 6. **Cordage** + **Tool Rod** + dubbla huvuden → **Stone Pickaxe** och **Stone Axe**.
 7. **Campfire** av Firewood, tänd med **Fire Drill**. Sätt en **Clay Kiln** på den → **Brick**, **Charcoal**; **Mold Bench** → Unfired Crucible → **Crucible**.
 8. Mat: döda djur → **Carcass** → stycka med Flint Knife → **meat scraps** (laga på Campfire), **Raw Hide** → **Scraped Hide** →
@@ -425,7 +425,7 @@ Ligger på marken i 5 varianter (Stone, Granite, Diorite, Andesite, Flint) och 3
   Loose Pumice ger en **Pumice Chunk** (slipmedlet) oavsett storlek. Advancement: *Rock Hound*.
 
 ### Tool Station
-Recept: `[Flint Axe][Twine][Flint Pickaxe]` / `[Rough Log][Crafting Table][Rough Log]` (valfria Rough Logs; flintverktygen går åt). Inga planks behövs så tidigt.
+Recept: `[Flint][Twine][Flint]` / `[Rough Log][Crafting Table][Rough Log]` (valfria Rough Logs). Inga planks behövs så tidigt.
 
 GUI: lista till vänster med upplåsta verktyg, i mitten tre platser (huvud, bindning, skaft) och en resultatruta.
 - Klick på ett recept hämtar en sats delar ur inventoryt; **shift-klick hämtar så många satser du har** (upp till en

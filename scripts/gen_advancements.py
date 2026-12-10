@@ -302,7 +302,7 @@ TABS = {
          "Knap two heads together with the Flint Pickaxe between them",
          has("double_stone_pickaxe_head", "double_stone_axe_head")),
         ("tool_station", "flint_pickaxe", "tool_station", T, "Tool Station",
-         "Build a Tool Station from a Flint Axe and a Flint Pickaxe. It joins head, binding and shaft", has("tool_station")),
+         "Build a Tool Station from Flint, Twine and Rough Logs. It joins head, binding and shaft", has("tool_station")),
         ("crude_stone", "tool_station", "crude_stone_pickaxe", T, "Crude but Stone",
          "Tool Station: stone head + Twine + Stick makes a Crude Stone Pickaxe or Axe",
          has("crude_stone_pickaxe", "crude_stone_axe")),

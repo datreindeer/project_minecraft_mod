@@ -141,7 +141,7 @@ shaped("stone_axe_head", ["RR", "RK"], RK, "mechanical:stone_axe_head")
 shaped("double_stone_axe_head", ["HKH"], {"H": "mechanical:stone_axe_head", "K": "mechanical:flint_pickaxe"}, "mechanical:double_stone_axe_head")
 shaped("double_stone_pickaxe_head", ["HKH"], {"H": "mechanical:stone_pickaxe_head", "K": "mechanical:flint_pickaxe"}, "mechanical:double_stone_pickaxe_head")
 # No planks needed this early: Rough Logs from the flint axe make the Crafting Table and the Tool Station.
-shaped("tool_station", ["ATK", "RCR"], {"A": "mechanical:flint_axe", "T": "mechanical:twine", "K": "mechanical:flint_pickaxe", "R": "#mechanical:rough_logs", "C": "minecraft:crafting_table"}, "mechanical:tool_station")
+shaped("tool_station", ["FTF", "RCR"], {"F": "minecraft:flint", "T": "mechanical:twine", "R": "#mechanical:rough_logs", "C": "minecraft:crafting_table"}, "mechanical:tool_station")
 shaped("crafting_table_from_rough_logs", ["RR", "RT"], {"R": "#mechanical:rough_logs", "T": "mechanical:twine"}, "minecraft:crafting_table")
 
 # Our own tree species (Trees.java): full wood sets in the mechanical namespace; also in WOODS (stumps, fallen logs, firewood).
