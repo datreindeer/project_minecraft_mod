@@ -29,7 +29,7 @@ final class LindholtLife extends Goal {
     private static final int PICK_TICKS = 50;
 
     private final LindholtFolk mob;
-    private BlockPos goal, look;
+    private BlockPos goal, look, kindle; // kindle: a fire gone out that this one walks over to light
     private LindholtFolk.Task task = LindholtFolk.Task.IDLE;
     private boolean indoors, picking;
     private long until;
@@ -72,12 +72,17 @@ final class LindholtLife extends Goal {
         if (goal == null || night != indoors || level.getGameTime() > until || picking && !worth(level, goal)) choose(level, night);
         Vec3 to = Vec3.atBottomCenterOf(goal);
         double d = mob.position().distanceTo(to);
-        if (d > (picking ? 2.0 : 1.3)) {
+        if (d > (kindle != null ? 2.5 : picking ? 2.0 : 1.3)) {
             mob.setTask(task == LindholtFolk.Task.READY ? task : LindholtFolk.Task.IDLE);
             if (mob.getNavigation().isDone() || mob.tickCount % 20 == 0) mob.getNavigation().moveTo(to.x, to.y, to.z, speed);
             stuck = d < lastDist - 0.05 ? 0 : stuck + 1;
             lastDist = d;
-            if (stuck > 200) { // wedged: set them down
+            if (stuck > 200 && kindle != null) { // can't get closer to the fire: close enough
+                light(level, kindle);
+                kindle = null;
+                until = 0;
+                stuck = 0;
+            } else if (stuck > 200) { // wedged: set them down
                 mob.teleportTo(to.x, to.y, to.z);
                 stuck = 0;
             }
@@ -85,6 +90,13 @@ final class LindholtLife extends Goal {
         }
         mob.getNavigation().stop();
         stuck = 0;
+        if (kindle != null) {
+            mob.getLookControl().setLookAt(Vec3.atCenterOf(kindle));
+            mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+            light(level, kindle);
+            kindle = null;
+            until = level.getGameTime() + 40; // a moment, then on
+        }
         mob.setTask(task);
         if (look != null) mob.getLookControl().setLookAt(look.getX() + 0.5, look.getY() + 0.6, look.getZ() + 0.5);
         if (task == LindholtFolk.Task.TEND || task == LindholtFolk.Task.MEND) {
@@ -97,6 +109,21 @@ final class LindholtLife extends Goal {
         }
         // the children never stand long: off to the next spot
         if (mob.kind() == LindholtFolk.CHILD && task == LindholtFolk.Task.IDLE && mob.getRandom().nextInt(40) == 0) until = 0;
+    }
+
+    /** A campfire there that has gone out (or sunk to embers). */
+    private static boolean out(ServerLevel level, BlockPos p) {
+        BlockState s = level.getBlockState(p);
+        return s.is(net.minecraft.world.level.block.Blocks.CAMPFIRE) && !s.getValue(net.minecraft.world.level.block.CampfireBlock.LIT);
+    }
+
+    /** Lights the campfire again, burning for a fresh while (as tribe folk relight theirs). */
+    private static void light(ServerLevel level, BlockPos p) {
+        if (!out(level, p)) return; // someone was quicker
+        level.setBlock(p, level.getBlockState(p).setValue(net.minecraft.world.level.block.CampfireBlock.LIT, true)
+                .trySetValue(com.mechanical.Campfires.EMBERS, false), net.minecraft.world.level.block.Block.UPDATE_ALL);
+        if (level.getBlockEntity(p) instanceof com.mechanical.CampfireAccess fire) fire.mechanical$relight();
+        level.playSound(null, p, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.5F, 1.4F);
     }
 
     private static boolean worth(ServerLevel level, BlockPos p) {
@@ -123,6 +150,7 @@ final class LindholtLife extends Goal {
     private void choose(ServerLevel level, boolean night) {
         indoors = night;
         picking = false;
+        kindle = null;
         kneel = 0;
         mob.hunting = false;
         speed = mob.kind() == LindholtFolk.CHILD ? 1.15 : mob.kind() == LindholtFolk.ELDER ? 0.8 : 1.0;
@@ -135,6 +163,14 @@ final class LindholtLife extends Goal {
             return;
         }
         var r = mob.getRandom();
+        // a fire gone out: the grown-ups light their own hearth, and now and then the village fire by day
+        if (mob.kind() != LindholtFolk.CHILD) {
+            kindle = out(level, house.hearth()) ? house.hearth() : !night && r.nextInt(3) == 0 && out(level, fire) ? fire : null;
+            if (kindle != null) {
+                go(kindle, kindle, LindholtFolk.Task.TEND, 400, level);
+                return;
+            }
+        }
         if (night) {
             go(house.bed(mob.slot()), house.hearth(), mob.kind() == LindholtFolk.ELDER ? LindholtFolk.Task.SIT : LindholtFolk.Task.IDLE, 1200, level);
             return;
