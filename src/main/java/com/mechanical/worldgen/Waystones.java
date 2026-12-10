@@ -199,21 +199,55 @@ public final class Waystones {
 
     /** The pair of the region (chunk coordinates {ax, az, bx, bz}), or an empty array when no try put both ends on land. */
     static int[] pair(long seed, ChunkGenerator generator, RandomState randomState, int rx, int rz) {
-        return PAIRS.computeIfAbsent(new Key(seed, rx, rz), k -> {
-            RandomSource r = RandomSource.create(seed ^ rx * 341873128712L ^ rz * 132897987541L ^ 0x57415953544F4E45L);
-            BiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(randomState);
-            int qy = QuartPos.fromBlock(generator.getSeaLevel());
-            for (int i = 0; i < TRIES; i++) {
-                int ax = rx * REGION_CHUNKS + 8 + r.nextInt(REGION_CHUNKS - 16), az = rz * REGION_CHUNKS + 8 + r.nextInt(REGION_CHUNKS - 16);
-                double angle = r.nextDouble() * Math.PI * 2, d = MIN + 32 + r.nextDouble() * (MAX - MIN - 64);
-                int bx = Math.floorDiv(ax * 16 + 8 + (int) Math.round(Math.cos(angle) * d), 16);
-                int bz = Math.floorDiv(az * 16 + 8 + (int) Math.round(Math.sin(angle) * d), 16);
-                double dist = 16 * Math.hypot(bx - ax, bz - az);
-                if (dist < MIN || dist > MAX) continue;
-                if (land(biomes, ax, az, qy) && land(biomes, bx, bz, qy)) return new int[] {ax, az, bx, bz};
+        Key key = new Key(seed, rx, rz);
+        int[] known = PAIRS.get(key);
+        if (known != null) return known;
+        WardLine ward = WardLine.of(seed, generator, randomState); // waited for outside computeIfAbsent, which must stay short
+        return PAIRS.computeIfAbsent(key, k -> pair(seed, generator, randomState, rx, rz, ward));
+    }
+
+    /**
+     * Works a region's pair out (no caching). With a {@code ward}, both ends stand on the same side of the Old Ward, so a
+     * stone in The Warded Wood only leads to another inside it; null gives the pairs of worlds before v0.415.0.
+     */
+    static int[] pair(long seed, ChunkGenerator generator, RandomState randomState, int rx, int rz, @org.jspecify.annotations.Nullable WardLine ward) {
+        RandomSource r = RandomSource.create(seed ^ rx * 341873128712L ^ rz * 132897987541L ^ 0x57415953544F4E45L);
+        BiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(randomState);
+        int qy = QuartPos.fromBlock(generator.getSeaLevel());
+        for (int i = 0; i < TRIES; i++) {
+            int ax = rx * REGION_CHUNKS + 8 + r.nextInt(REGION_CHUNKS - 16), az = rz * REGION_CHUNKS + 8 + r.nextInt(REGION_CHUNKS - 16);
+            double angle = r.nextDouble() * Math.PI * 2, d = MIN + 32 + r.nextDouble() * (MAX - MIN - 64);
+            int bx = Math.floorDiv(ax * 16 + 8 + (int) Math.round(Math.cos(angle) * d), 16);
+            int bz = Math.floorDiv(az * 16 + 8 + (int) Math.round(Math.sin(angle) * d), 16);
+            double dist = 16 * Math.hypot(bx - ax, bz - az);
+            if (dist < MIN || dist > MAX) continue;
+            if (ward != null && ward.inside(ax * 16 + 8, az * 16 + 8) != ward.inside(bx * 16 + 8, bz * 16 + 8)) continue;
+            if (land(biomes, ax, az, qy) && land(biomes, bx, bz, qy)) return new int[] {ax, az, bx, bz};
+        }
+        return new int[0];
+    }
+
+    /** Takes down a stone of an old pair that crossed the Old Ward: stone, pylons and Watcher go, the dais stays as a bare ruin. */
+    static void unbuild(ServerLevel level, BlockPos base) {
+        Look look = level.getBlockState(base).getValue(LOOK);
+        com.mechanical.people.StoneWatchers.at(level, base).forEach(Entity::discard);
+        for (int i = 2; i >= 0; i--) level.setBlock(base.above(i), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        for (int[] k : CORNERS) {
+            BlockPos p = base.offset(k[0], 0, k[1]);
+            if (level.getBlockState(p).is(PYLON.get())) level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+        }
+        for (int dx = -PLATFORM; dx <= PLATFORM; dx++)
+            for (int dz = -PLATFORM; dz <= PLATFORM; dz++) {
+                BlockPos p = base.offset(dx, -1, dz);
+                BlockState s = level.getBlockState(p);
+                if (s.is(SIGIL.get()) || s.is(PLINTH.get())) level.setBlockAndUpdate(p, look.dais.defaultBlockState());
+                else if (s.is(STEP.get())) level.setBlockAndUpdate(p, look.edge.defaultBlockState());
             }
-            return new int[0];
-        });
+    }
+
+    /** Hand-set by /structure waystone (kept as they are). */
+    static boolean handSet(ServerLevel level, int x, int z) {
+        return linked(level, x, z) != null;
     }
 
     static boolean land(BiomeResolver biomes, int cx, int cz, int qy) {

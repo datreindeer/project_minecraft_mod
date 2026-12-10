@@ -237,6 +237,13 @@ public final class WardLine {
         return line != null && line.inside(x, z);
     }
 
+    /** The line of a world from its seed, generator and RandomState (waits for it), or null where it has none. */
+    public static @Nullable WardLine of(long seed, net.minecraft.world.level.chunk.ChunkGenerator generator,
+            net.minecraft.world.level.levelgen.RandomState randomState) {
+        if (!(generator.getBiomeSource() instanceof MultiNoiseBiomeSource source)) return null;
+        return future(seed, source, randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED)).join().line;
+    }
+
     static @Nullable WardLine of(RoadNetwork net) {
         CompletableFuture<Optional> f = future(net);
         return f == null ? null : f.join().line;

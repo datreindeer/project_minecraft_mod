@@ -140,12 +140,15 @@ public final class WaystoneTest {
 
     private static void pairs(GameTestHelper h) {
         ServerLevel level = h.getLevel();
+        WardLine ward = WardLine.of(level.getSeed(), level.getChunkSource().getGenerator(), level.getChunkSource().randomState());
         int found = 0;
         for (int rx = -2; rx <= 2; rx++) {
             for (int rz = -2; rz <= 2; rz++) {
                 int[] p = Waystones.pair(level, rx, rz);
                 if (p.length == 0) continue;
                 found++;
+                if (ward != null && ward.inside(p[0] * 16 + 8, p[1] * 16 + 8) != ward.inside(p[2] * 16 + 8, p[3] * 16 + 8))
+                    throw h.assertionException("pair " + rx + "," + rz + " crosses the Old Ward");
                 double d = 16 * Math.hypot(p[2] - p[0], p[3] - p[1]);
                 if (d < Waystones.MIN || d > Waystones.MAX) throw h.assertionException("pair " + rx + "," + rz + " is " + d + " blocks apart");
                 int[] b = Waystones.partner(level, p[0], p[1]), a = Waystones.partner(level, p[2], p[3]);

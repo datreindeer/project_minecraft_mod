@@ -1,3 +1,4 @@
+Waystones in The Warded Wood only lead to other stones inside the Old Ward, never past the wall; operators fix older worlds with /regen ward_waystones
 No planks needed early: a Crafting Table is 3 Rough Logs and a Twine, and the Tool Station is 2 Flint, a Twine, 2 Rough Logs and a Crafting Table (no more Flint Axe and Flint Pickaxe used up)
 The Flint Axe hews a Rough Log from a felled log 80 % of the time (was 60 %); stone and crude stone axes a little better too
 The Ward's Curse: no one leaves the Warded Wood without a lit Warden's Lantern; find a snuffed one in a Warden's Coffer in the Old Ward's towers and gatehouses, and the Spawn Spirit will rekindle it once you reach total level 100
