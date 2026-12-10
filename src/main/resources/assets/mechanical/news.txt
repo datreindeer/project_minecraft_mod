@@ -1,3 +1,6 @@
+The Ward's Curse: no one leaves the Warded Wood without a lit Warden's Lantern; find a snuffed one in a Warden's Coffer in the Old Ward's towers and gatehouses, and the Spawn Spirit will rekindle it once you reach total level 100
+Outside the Old Ward lies The Wardens' Clearing, a dry treeless ring where nothing takes root: hewn stumps, cairns, abandoned watch posts, buried finds and The Last Wardens' Barrow (/structure wardens_barrow)
+Lindholt, a hunter-gatherer village of five families, stands deep in the Warded Wood; old Aldric tells the saga of the wall and its curse (/structure lindholt), and wandering Wizards no longer appear inside the Ward
 Moonwood grows wild: the rarest tree in the world, about one in several thousand chunks in any land, with silver bark, violet leaves and motes of light; fell it for Moonwood Logs, Rough Moonwood Logs, Bark and Firewood
 The world has a name, Ealdmark, and new worlds start in the Warded Wood: round it runs The Old Ward, the old kings' fallen stone wall, with ruined watch towers, gatehouses where the roads go out and gaps for the trails; you are told when you leave or enter it, and when you reach Kingsreach
 Fewer monsters spawn inside the Old Ward, fewest deep in the forest; Eldrin tells why the wall fell, and the Spawn Spirit welcomes you to Ealdmark

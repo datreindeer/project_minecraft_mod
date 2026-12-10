@@ -43,6 +43,7 @@ public final class DynamicLights {
     }
 
     private static int emission(ItemStack stack) {
+        if (stack.is(com.mechanical.people.WardensLantern.LIT.get())) return 12; // the Warden's Lantern: soul light
         if (stack.getItem() instanceof com.mechanical.LampItem) return com.mechanical.LampItem.light(stack); // lit by its own flame state, not the block's default
         if (com.mechanical.GemBench.light(stack) > 0) return com.mechanical.GemBench.light(stack); // a tool set with Moonstone
         return stack.getItem() instanceof BlockItem block ? block.getBlock().defaultBlockState().getLightEmission() : com.mechanical.AncientOak.lightOf(stack);
@@ -50,6 +51,7 @@ public final class DynamicLights {
 
     private static int emission(Entity entity) {
         if (entity instanceof com.mechanical.wildlife.GiantDeer) return 7; // a soft glow around the giant
+        if (entity instanceof net.minecraft.world.entity.player.Player p && com.mechanical.people.WardensLantern.carriesLight(p)) return 12; // worn in the Charm slot too
         if (entity instanceof LivingEntity living) return Math.max(com.mechanical.people.OakFolk.lightOf(entity), Math.max(emission(living.getMainHandItem()), emission(living.getOffhandItem())));
         if (entity instanceof ItemEntity item) return emission(item.getItem());
         return 0;

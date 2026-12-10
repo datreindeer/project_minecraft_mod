@@ -372,6 +372,10 @@ public class Wizard extends PathfinderMob implements TribeDialog.Talker, Merchan
             player.sendOverlayMessage(Component.translatable("message.mechanical.wizard.no_home"));
             return;
         }
+        if (!WardCurse.mayGoTo(player, there, home.pos().getX() + 4, home.pos().getZ() + 4)) {
+            TribeDialog.open(player, this, Component.translatable("talk.mechanical.wizard.no_lantern"), 0);
+            return;
+        }
         if (Waystones.teleport(player, there, home.pos().getX() + 4, home.pos().getZ() + 4, Direction.SOUTH) == null) {
             player.sendOverlayMessage(Component.translatable("block.mechanical.waystone.no_room"));
             return;

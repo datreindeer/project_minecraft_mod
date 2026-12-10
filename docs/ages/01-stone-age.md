@@ -4161,7 +4161,7 @@ tvåhundra år sedan. Muren byggs med världen (bara i nya chunkar) och följer 
   ett gammalt träd vuxit upp genom muren.
 - **Rasade vakttorn** står var 300:e–500:e block på muren, runda eller fyrkantiga, med dörren mot skogen. Ungefär vart
   annat har en kista (`mechanical:chests/old_ward_tower`: Iron Nugget, Copper Coin, ibland Silver Coin, pilar, bröd, ben,
-  snöre, Iron Chain, flinta).
+  snöre, Iron Chain, flinta). Varje torn har också en **Warden's Coffer** (se nedan).
 - Där en **huvudväg** går ut står en **portbyggnad**: två tjocka pelare och en valvbåge över vägen med slutsten, hel
   eller bruten (då ligger den fallna halvan i en stenhög vid pelarens fot), muren går upp i pelarna, rostiga gångjärn av Iron Chain i pelarna och en **milstolpe** vid vägen med skyltarna "The Warded
   Wood" (mot muren) och "Ealdmark" (utåt). En **stig** går genom ett hål i muren med ras på båda sidor. Vägarna är alltid
@@ -4173,7 +4173,130 @@ tvåhundra år sedan. Muren byggs med världen (bara i nya chunkar) och följer 
 - **Platsnamn:** när man går ut ur eller in i The Warded Wood visas "You are now leaving / entering" med namnet, likaså vid
   Kingsreach (huvudstadens mur). Det krävs 12 block förbi linjen åt rätt håll, så texten blinkar inte längs muren.
 
+### The Ward's Curse och Warden's Lantern (docs/wardens-clearing-plan.md §10)
+
+Samma kraft som håller monstren ute håller folket inne. **Förbannelsen bryts aldrig.**
+
+- **Förbannelsen:** en spelare (survival/adventure) **utan tänd lykta** som är mer än **12 block** utanför murens linje
+  går in i ett mörker av själar: först ett kallt själsblått skimmer, sedan sluter sig ett trasigt, nästan svart mörker
+  inifrån kanterna tills bara ett litet dunkelt hål är kvar i mitten. Ansikten av soul-ljus glider ut ur mörkret in mot
+  mitten och tonar in och ut, små och svaga långt bort, stora och dimmiga nära, och löses upp i kanterna; händer sträcker
+  sig upp underifrån och från sidorna, griper och drar tillbaka. Själar driver i luften mot en, viskningar hörs från alla
+  håll, ett lågt sus och till sist hjärtslag, medan alla andra ljud tystnar och synfältet gungar och smalnar. Svagt vid
+  gränsen, tungt runt 10 block ut, nästan helt svart strax innan det tar en. **16 block** längre ut (eller efter 20 s i mörkret) bleknar skärmen till svart och man vaknar
+  **innanför muren vid närmaste port**, på vägen minst 9 block in, med ansiktet inåt och ögonen som öppnas. Ingen skada,
+  inget förloras; en häst eller båt man styr följer med (en vagn bakom hästen stannar kvar). Gäller hur man än kom ut
+  (till fots, båt, häst, ender pearl, Nether, teleport), bara i overworld och bara där världen har en mur. Creative och
+  spectator påverkas inte, inte heller djur, monster eller NPC:er.
+- **Snuffed Warden's Lantern** – en gammal lykta av järn med ärg, kall och tyst. Fås ur en **Warden's Coffer**.
+  Kan bäras i **Charm**-platsen eller hållas i handen men släpper inte igenom någon.
+- **Warden's Lantern** – tänd: två själar går runt lågan inne i glaset (animerad). Ger ljus i handen (dynamiskt ljus 12).
+  I handen hålls den ut framför en i en sträckt arm och hänger i sitt handtag under handen, gungar när man går (första
+  person: armen syns från höger med lyktan under näven; glaset lyser själv). Buren i **Charm**-platsen (hänger i en rem från bältet vid
+  vänster höft, under handen, gungar när man går; tänd lyser glaset med fullt ljus och lyktan lyser upp bäraren och marken runt i mörker) eller hållen i
+  någon hand släpper den igenom en: själarna samlas runt en vid muren men viker undan för ljuset. I packningen räknas
+  den inte. **Tändning:** högerklicka **Spawn Spirit** med en Snuffed Warden's Lantern (i handen, Charm-platsen eller
+  packningen) så tänder den lyktan där den ligger, men först när man har **total nivå 100** i sina skills. Innan dess
+  nekar hon vänligt: ljuset behöver mer liv levt i skogen, och hon säger hur långt man kommit (t.ex. 34 av 100). Oak Folk-väktaren och Stone Watchers säger att det inte är deras
+  sorts ljus. En lykta i Charm-platsen **ligger kvar när man dör**; tappar man den på annat sätt får man hitta en ny.
+- **Warden's Coffer** – en gammal väderbiten kista (egen modell: brädor, lock med springa, järnband och hörnbeslag,
+  hasp med ring, mossa i fläckar, lite nedsjunken), en i varje rasat vakttorn och i varje portbyggnad (innanför muren vid
+  den stående pelaren). Kan inte brytas i survival. Lootet är **varje spelares eget** (som vanillas vault): högerklick ger
+  spelarens andel en gång (`mechanical:chests/wardens_coffer`: alltid en Snuffed Warden's Lantern, 2–3 av Flint 1–2 /
+  Stick 1–3, och 1–2 Copper Coin), sedan är den tom för just den spelaren i **7 dagar**. De vanliga tornkistorna ger bara skräp.
+- **Wizards** spawnar inte innanför muren, och en Wizards teleport hem till stammens land vägrar ("not past the Old Ward
+  without a lit Warden's Lantern") om målet ligger utanför muren och man saknar tänd lykta.
+
 Advancements (Stone Age-fliken):
-- **Beyond the Old Ward** – lämna The Warded Wood för första gången (under A Light at the Start).
-- **The Watch That Failed** – stå inne i ett rasat vakttorn.
+- **The Ward Holds** – försök lämna The Warded Wood utan ljus och bli dragen tillbaka (under A Light at the Start).
+- **A Light Gone Out** – hitta en Snuffed Warden's Lantern i en Warden's Coffer.
+- **The Warden's Light** – låt Spawn Spirit tända lyktan (mål).
+- **Beyond the Old Ward** – lämna The Warded Wood för första gången, med tänd lykta (under The Warden's Light).
+- **The Watch That Failed** – stå inne i ett rasat vakttorn (under A Light at the Start).
 - **All Roads Lead to Kingsreach** – gå in i Kingsreach (mål).
+
+## The Wardens' Clearing (docs/wardens-clearing-plan.md)
+
+Utanför The Old Ward ligger en torr, kal ring där de gamla kungarna lät hugga ned skogen så att väktarna såg vad som
+kom. Skogen har aldrig kommit tillbaka. Biomen **The Wardens' Clearing** (`mechanical:wardens_clearing`) läggs ut av
+biomkällan från murens linje: från muren och 80–130 block ut (bredden ändras mjukt längs ringen och kanten är ojämn).
+Floder, hav, stränder och kuster behåller sin biome, liksom Scorched Barrens och Kingsreach. Terrängen är densamma som
+förut, bara biomen ändras. Bara i nya chunkar.
+
+- **Ytan:** torrt olivgult gräs, fläckar av Coarse Dirt och **Parched Earth** (sprucken, solbränd jord), mest nära muren
+  där väktarna gick. Glest med Short/Tall Dry Grass, Heather, Dead Bush och lite Short Grass. Inga träd. Gräsets färg
+  följer årstiderna som all annan grass. Små stenblock av den lokala stenen med **Lichen** på (platta skorprosetter i grågrönt, salviagrönt och ockra; bara på sten,
+  aldrig på bar mark).
+- **Djur och monster:** kaniner och kråkor, vanliga ytmonster (ringen räknas som utanför muren, inget lugn där).
+  Ljud: vind i torrt gräs, inga fåglar som sjunger.
+- **Hewn Stumps:** stubbar från den sista avverkningen (oak, beech, ash, linden) med gråvittrad, yxhuggen snittyta och
+  en kant av avslitna fibrer. Var sjätte har **klomärken** på sidan som vetter mot muren. Bryts med yxa och ger en stock
+  av sitt träslag.
+- **Wardens' Cairns:** låga, halvt rasade stenrösen var 150–250 block längs ringen, 14–30 block ut från muren.
+- **Warden's Post** (4–8 längs hela ringen): en stenring runt en gammal eldplats (aska, en släckt lägereld, en förkolnad
+  stock), en sittsten med en **Rusted Lantern** (ger inget ljus) och en **Broken Spear** i marken.
+- **Suspicious Coarse Dirt:** glest i ringen och några vid varje post. Borsta med Brush:
+  `archaeology/wardens_clearing` ger Rusted Arrowhead, Rusted Buckle, Broken Spearhead, flinta, ben, Iron Nugget, Copper
+  Coin och sällan en **Warden's Badge**; vid posterna (`archaeology/wardens_post`) oftare märken. Märket gör inget än.
+- **Plantor växer inte:** en sapling (vanilla `#minecraft:saplings` och modens) i The Wardens' Clearing växer aldrig, varken
+  av random ticks eller av Bone Meal. Bone meal förbrukas inte; det ger en grå askpuff och ett torrt ljud. Grödor och gräs
+  påverkas inte.
+- **The Last Wardens' Barrow:** en enda gravkulle i varje värld, någonstans i ringen (räknad ur seeden): en lång, mjukt
+  rundad hög av lagd torv (47 × 33 block, 7 hög, halvsteg i Turf Slab, foten utjämnad mot marken; inget torrgräs eller
+  ljung växer på den), en kantkrets av satta stenar runt foten, två resta stenar vid ingången och den fallna täckstenen
+  bredvid. I änden mot muren går en stenkantad skärning ner till en dösliknande portal (två huggna stenstolpar, en
+  överliggare, ett täckskift), och därinnanför en gång till gravkammaren: en stenbår med en väktares ben, en kista
+  (`chests/wardens_barrow`: 1–3 Warden's Badge, rostiga pilspetsar, spjutspetsar, spännen, mynt, Iron Nugget, ljus, ben),
+  en urna och inskriptionen på bakväggen. För gamla världar: `/structure wardens_barrow` (op).
+- **Platsnamn och karta:** går man ut genom en port visas först "leaving The Warded Wood" och sedan "entering The
+  Wardens' Clearing". Namnet skrivs på kartan på 4–6 ställen längs ringen när någon i ens tribe har gått in i den.
+
+Advancements (Stone Age-fliken, under Beyond the Old Ward):
+- **The Wardens' Clearing** – gå in i ringen.
+- **Nothing Takes Root** – försök få en sapling att växa där.
+- **Badge of the Last Watch** – hitta en Warden's Badge (mål).
+- **They Kept the Watch** – gå in i The Last Wardens' Barrow (mål).
+Main quest-fliken: The Old Man's Tale → **A Light Gone Out** → **Rekindled** (Spawn Spirit tänder lyktan) → **Beyond the
+Ward** (gå ut genom muren med tänd lykta) → Word for the King.
+
+## Lindholt, byn i The Warded Wood (docs/wardens-clearing-plan.md §9)
+
+En by av jägare och samlare som byggs en gång i varje ny värld, när Spawn Monument byggs: 500–1 000 block från spawn,
+minst 200 block innanför The Old Ward, på plan mark nära en sjö eller flod och minst 350 block från Eldrins hus. Platsen
+räknas ur seeden (`worldgen/Lindholt.sites`). Gamla världar: `/structure lindholt` (där en ny värld hade fått byn),
+`/structure lindholt update` (bygg om där den står) eller `/structure lindholt <x> <z>`. Den by som står tas alltid
+bort först (hus, eldplats och alla bybor), så det finns aldrig två; en bybo som blivit kvar mer än 200 block från byns
+eld försvinner av sig själv.
+
+- **Fem låga timmerhus** runt en eldplats, olika stora och vända åt olika håll. Varje hus står på en grund som
+  graderas ut i terrängen: sluttningar skärs in eller fylls med gräsklädd jord som sluttar mjukt ut, med halvsteg av
+  gräs (Grass Slab) i varje ett-blocks kant (aldrig en bar jordkub), och huset står på en låg stensyll. Väggar av tre
+  varv liggande stockar vars ändar sticker ut i hörnen, gavlar av wattle and daub med ett litet rökgluggs-galler, och
+  ett **tjockt torvtak** av egna block: Sod Roof (torv på bräder och takstolar, med gräs- och blomtuvor och en trasig,
+  hängande kant vid takfoten), Sod Roof over a Gable (med lera under, så inget ljus syns mellan tak och gavel) och
+  Sod Ridge (en rundad torvkam över nockåsen). Rökhålet står öppet över härden; dörren är en Hide Flap. Två hus har ett
+  skjul med vedtrave och köttställning, de andra en vedtrave vid gaveln. Mer gräs och blommor på vissa tak än andra.
+  Inne: golv av packad jord, **sluttande brädtak med takstolar**, härden mitt i med flata **Hearth Stones** i golvnivå
+  och en **Pot on a Tripod** över elden, **sovbänkar** med björn-, varg-, räv- och hjortskinn, kudde och rullad filt,
+  torkat kött och örtknippen som hänger från åsar under taket, **vävstol**, **arbetsbänk**, verktyg, båge och koger på
+  väggarna, **Wall Shelf** med krukor och korgar, en **Hide Trunk**, krukor, korgar, ved vid dörren, två pallar, en
+  fäll på golvet, en hud på en ring (Hide on a Hoop), jägarnas Spear Rack och hos Aldric ett Antler Skull. Ute: en
+  Hide Frame, torkställning, stubbe och nött gräs framför dörren. Vid elden: fyra Log Benches, en rökställning och bär
+  och svamp på tork. Inredningen och taket är egna block (`castle_lindholt_*`, gen_castle_furniture).
+- **Folket** (`lindholt_folk`, 15 personer i 5 familjer): männen jagar i skogen runt byn (vilt och monster), kvinnorna
+  plockar bär, svamp och örter, barnen springer runt elden. Inga grödor och inga husdjur. På natten och i oväder går
+  alla hem. **Hild** säljer örter, Dried Berries och Dried Mushrooms och **Eadwin** Smoked Meat, Jerky, Scraped Hide,
+  Fox Fur och Raw Wolf Pelt, mot Copper Coins (Eadwin köper också 2 Raw Hide för 1 Copper Coin). Varorna fylls på vid gryningen.
+- **Old Aldric** går runt i byn och berättar **hela sagan om The Old Ward** i fyra kapitel, ett per samtal: muren som
+  byggdes, muren som föll, den kala marken utanför (The Wardens' Clearing) och förbannelsen (det som håller monstren ute
+  håller också folket inne; bara väktarnas lyktor släpper igenom, och de kan ligga kvar i de rasade tornen). Eldrin
+  skickar spelaren hit i stället för att själv berätta om muren och säger åt vilket håll byn ligger.
+- **Marken** (5×5 chunkar runt elden) syns på kartan med byns namn och ger platstiteln "Lindholt". Inga monster spawnar
+  där av sig själva (/summon och spawn eggs fungerar).
+- **Död och sorg:** monster jagar byborna och de kan dö. Den döda kommer tillbaka efter 3 dagar, vid gryningen, i sitt eget
+  hus (dagen efter vid vilken tid som helst om ingen var där vid gryningen). Gäller också Aldric. Dödar en spelare någon
+  sörjer den familjen tills den döda är tillbaka: ingen handel, inga sagor, bara en kort sorgsen replik. De blir aldrig fientliga.
+
+Advancements (Stone Age-fliken):
+- **Lindholt** – hitta byn och tala med någon där (under A Light at the Start).
+- **The Whole Saga** – hör Old Aldric berätta hela sagan, förbannelsen till slut (mål).

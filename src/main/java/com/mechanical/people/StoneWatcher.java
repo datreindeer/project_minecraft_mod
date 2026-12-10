@@ -332,6 +332,10 @@ public class StoneWatcher extends PathfinderMob implements TribeDialog.Talker {
             return InteractionResult.SUCCESS;
         }
         getLookControl().setLookAt(player);
+        if (WardensLantern.holdingSnuffed(player) != null) { // the Ward's Curse: not their kind of light
+            TribeDialog.open(sp, this, Component.translatable("talk.mechanical.watcher.lantern"), 0);
+            return InteractionResult.SUCCESS;
+        }
         TribeDialog.open(sp, this, NpcTalk.join(NpcTalk.mood("watcher", tribe.reputation(player)), OakQuests.questWords(OakQuests.Line.WATCHERS, player)),
                 OakQuests.of(OakQuests.Line.WATCHERS, player).closed() ? 0 : TribeDialog.QUEST);
         return InteractionResult.SUCCESS;

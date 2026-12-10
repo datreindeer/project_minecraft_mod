@@ -889,6 +889,7 @@
     "mechanical:arena_paving",
     "mechanical:arena_curve",
     "mechanical:arena_curve_dressed",
-    "mechanical:arena_arch"
+    "mechanical:arena_arch",
+    "mechanical:rusted_lantern"
   ]
 }

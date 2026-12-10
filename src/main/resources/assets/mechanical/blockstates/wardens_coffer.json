@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/wardens_coffer"
+    },
+    "facing=east": {
+      "model": "mechanical:block/wardens_coffer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/wardens_coffer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/wardens_coffer",
+      "y": 270
+    }
+  }
+}

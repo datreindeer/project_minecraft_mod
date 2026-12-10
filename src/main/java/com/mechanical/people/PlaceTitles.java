@@ -11,6 +11,7 @@ import com.mechanical.Mechanical;
 import com.mechanical.worldgen.CapitalSite;
 import com.mechanical.worldgen.OldWard;
 import com.mechanical.worldgen.WardLine;
+import com.mechanical.worldgen.WardensClearing;
 import com.mojang.serialization.Codec;
 
 import io.netty.buffer.ByteBuf;
@@ -51,7 +52,13 @@ public final class PlaceTitles {
                 WardLine line = WardLine.ready(level);
                 return line == null ? null : line.distance(x, z);
             }),
-            new Place("kingsreach", "stone_age/all_roads_lead_to_kingsreach", null, CapitalSite::distance));
+            // after the wood: walking out through a gate shows "leaving The Warded Wood", then "entering The Wardens' Clearing"
+            new Place("wardens_clearing", "stone_age/the_wardens_clearing", null, (level, x, z) -> {
+                WardLine line = WardLine.ready(level);
+                return line == null ? null : WardensClearing.ring(line, x, z);
+            }),
+            new Place("kingsreach", "stone_age/all_roads_lead_to_kingsreach", null, CapitalSite::distance),
+            new Place("lindholt", "stone_age/lindholt", null, com.mechanical.worldgen.Lindholt::distance));
 
     /** The places a player is inside (ids); absent until the player is first checked, which records without a title. */
     public static final Supplier<AttachmentType<List<String>>> INSIDE = Mechanical.ATTACHMENTS.register("places_inside",
@@ -76,6 +83,8 @@ public final class PlaceTitles {
         Double[] ds = new Double[PLACES.size()];
         for (int i = 0; i < ds.length; i++) {
             ds[i] = PLACES.get(i).distance.at(level, player.getX(), player.getZ());
+            // without a lit lantern the Ward holds you (WardCurse): no "leaving" title or advancement on the way to being dragged back
+            if (ds[i] != null && PLACES.get(i).id.equals("warded_wood") && !player.isCreative() && !WardensLantern.carriesLight(player)) ds[i] = Math.min(ds[i], 0.0);
             if (ds[i] == null && !known) return; // first record once every place is known, or the first real check would greet
         }
         for (int i = 0; i < ds.length; i++) {
@@ -88,6 +97,7 @@ public final class PlaceTitles {
             else now.remove(p.id);
             if (!known) continue; // the first check only records
             if (player.connection.hasChannel(PlaceTitlePayload.TYPE)) PacketDistributor.sendToPlayer(player, new PlaceTitlePayload(next, p.id));
+            if (next && p.id.equals("wardens_clearing")) com.mechanical.map.Areas.visitClearing(player, WardLine.ready(level));
             String adv = next ? p.enter : p.leave;
             if (adv != null) FirePit.award(player, adv);
         }

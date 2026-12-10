@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mechanical:block/broken_spear"
+    },
+    "facing=east": {
+      "model": "mechanical:block/broken_spear",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mechanical:block/broken_spear",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mechanical:block/broken_spear",
+      "y": 270
+    }
+  }
+}

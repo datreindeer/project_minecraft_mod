@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:rusted_arrowhead",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:rusted_buckle",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:broken_spearhead",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:charcoal",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:copper_coin",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:wardens_badge",
+          "weight": 4
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical:archaeology/wardens_post"
+}

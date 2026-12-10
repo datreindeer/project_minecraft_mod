@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:stone_age/beyond_the_old_ward",
+  "parent": "mechanical:stone_age/light_at_the_start",
   "criteria": {
     "done": {
       "trigger": "minecraft:impossible"

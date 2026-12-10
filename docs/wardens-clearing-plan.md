@@ -130,9 +130,42 @@ Ingen vet om det är sant. **Byns äldste** (§9) säger det som ett rykte, och 
 - **Op-kommando** för att bygga byn i gamla världar (`structure-regen-command`).
 - **Advancements:** hitta byn, höra hela sagan.
 
+**Byggt 2026-12-10 (feat/lindholt):** `worldgen/Lindholt`, `people/LindholtFolk`, `people/LindholtLife`, `people/Aldric`,
+inredning `castle_lindholt_*`, texter i `scripts/gen_lindholt.py`, röster i gen_voices. Byggs när Spawn Monument byggs;
+gamla världar: `/structure lindholt`. Advancements `stone_age/lindholt` och `stone_age/aldric_saga`. Hook för main quest:
+`Aldric.CURSE_TOLD` (lyssnare anropas när en spelare har hört förbannelsen) och `Aldric.heardCurse(player)`. Byborna har en
+egen enkel AI (`LindholtLife`), inte tribesfolkens mål; jakten återanvänder `Tribesperson.isPrey`. Gametests: `lindholt_*`.
+
+**Runda 2 (2026-12-10, efter användarens granskning):** husen byggdes om med mer detalj (knutar, tjockt torvtak med ojämn
+kant och uppböjd nock, gavlar av wattle and daub, öppet rökhål, sovbänkar med fällar, vävstol, arbetsbänk, verktyg och båge
+på väggen, hängande kött, olika storlek och riktning, skjul på två hus). Varje husplats graderas in i terrängen (skärning
+och gräsklädd fyllning som sluttar ut, stensyll), så inget hus står på en bar jordkub. Aldric fick en egen röst
+(ElevenLabs Cornelius), skild från Oak Keeper och Eldrin.
+
+**Runda 3 (2026-12-10):** taket blev egna block (Sod Roof, Sod Roof over a Gable, Sod Ridge): tjock torv på bräder och
+takstolar, tuvor och blommor, trasig takfot, rundad kam utan bar jord. Inne: sluttande brädtak, åsar som kött och örter
+hänger från, flata hällar runt härden och en gryta på trefot, fler och färggladare fällar, hyllor, kista, pallar, ved vid
+dörren. `/structure lindholt <x z>` och `update` river nu den gamla byn (block och bybor) innan de bygger; testet
+`lindholt_village` bygger om på plats och flyttar byn och kontrollerar att det aldrig blir två.
+
 ## 10. The Ward's Curse och Warden's Lantern
 
 Beslutat med användaren 2026-12-10. Det markerade *(förslag)* är Claudes.
+
+**Byggt 2026-12-10 (feat/ward-curse):** allt nedan utom Aldric-steget i main quest (byggs i feat/lindholt; kroken är
+`WardCurse.toldByAldric` och en TODO i `gen_advancements.py`). Kod: `people/WardCurse.java` (förbannelsen, marginal 12,
+djup 16, 20 s i mörkret räcker också, svart på 2,5 s), `people/WardensLantern.java`, `people/WardensCoffer.java`,
+`client/WardCurseClient.java` (mörker, ansikten och händer, viskningar, dämpat ljud, gungande blick, ögonlocken),
+`client/WornLanternModel.java`, `worldgen/WardLine.home` (närmaste port, på vägen minst 9 block in), coffers i
+`worldgen/OldWard` (torn och portbyggnader). Texturer, modeller, loot och text: `scripts/gen_ward_curse.py`. Tester:
+`ward_curse_*` och `ward_home`. Avvikelser: lyktan räknas bara i Charm-platsen eller i handen (inte i packningen);
+creative och spectator är fria; en vagn bakom hästen följer inte med tillbaka. Wizards teleport till Kingsreach finns
+inte än; kravet sitter på Wizards hem-teleport (och `WardCurse.mayGoTo` för senare teleporter).
+
+**Nivåkrav (tillagt 2026-12-10):** Spawn Spirit tänder lyktan först vid **total nivå 100** (`WardensLantern.LIGHT_LEVEL`,
+samma som Jack of All Trades; en ny spelare har 21). Under det säger hon vänligt att ljuset behöver mer liv levt i skogen,
+hur långt man kommit ("I feel 34 of that life in you; it asks for 100") och vad som bygger erfarenhet (alla skills räknas).
+Man kan alltså inte rusa ut: man måste ha levt i The Warded Wood en tid. Test: `ward_curse_lantern` (21 och 99 nej, 100 ja).
 
 **Lore:** samma kraft som håller monstren ute och dricker ur marken utanför håller också folket inne. Wardens kunde aldrig
 lämna sin post utan sina lyktor. Lindholts folk har försökt gå ut, utan framgång. **Förbannelsen bryts aldrig.**
@@ -189,6 +222,14 @@ lämna sin post utan sina lyktor. Lindholts folk har försökt gå ut, utan fram
 5. **Warden's Post, Suspicious Coarse Dirt, Warden's Badge.**
 6. **The Last Wardens' Barrow** + op-kommando.
 7. **Eldrin-repliken**, docs/ages, registry.html, news.txt, gametests (ringens bredd, att floder behålls, att plantor inte växer).
+
+**Byggt 2026-12-10 (feat/wardens-clearing):** fas 1–6 och testerna i fas 7: biomen (§1–2), Hewn Stumps med klomärken,
+Wardens' Cairns, kråkor i spawnlistan (§3), plantor som inte växer (§4), platstitel, kartnamn och advancement (§5), Warden's
+Post, Suspicious Coarse Dirt och Warden's Badge (§6), The Last Wardens' Barrow med `/structure wardens_barrow` (§7) och
+texterna i §8 utom äldstes replik, som byggs med Lindholt (§9). Kod: `worldgen/WardensClearing`, `WardensClearingFeature`,
+`WardensFinds`, `WardensTest`, `mixin/RandomStateSeedMixin`; data: `scripts/gen_wardens_clearing.py` och raden i
+`gen_world_biomes.py`. Seeden når biomkällan via `RandomStateSeedMixin` (temperatursamplern -> seed), så att WardLine kan räknas
+där. Biomens klimatplats ligger på temperatur -8, som ingen kolumn når.
 
 ## Tester
 

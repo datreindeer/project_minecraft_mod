@@ -3,8 +3,8 @@
 Status: **steg 1 byggt i v0.374.0 (Eldrin, huset, Spawn Spirits tal, borgmästarknappen), inte speltestat.** Besluten är användarens. Det märkta *(förslag)* är Claudes.
 
 Namn (2026-12-10, `warded-wood-plan.md`): världen heter alltid **Ealdmark**, spawnskogen **The Warded Wood**, huvudstaden
-**Kingsreach** och den rasade muren **The Old Ward**. Eldrin berättar om muren direkt efter `tale.1`
-(`talk.mechanical.eldrin.tale.ward.0/1`, egna nycklar så att inga röstklipp flyttas).
+**Kingsreach** och den rasade muren **The Old Ward**. Direkt efter `tale.1` skickar Eldrin
+spelaren till Old Aldric i Lindholt, som berättar om muren (`tale.aldric`, se wardens-clearing-plan.md §9).
 
 Main quest är en egen linje, skild från Stone Watchers, Wizard Order, Oak Folk och borgmästarnas quester.
 
@@ -52,6 +52,13 @@ Ja, medelsvårt. Vägnät och stadsnamn går att räkna ut från seeden utan att
 - **Inte byggt:** vägkedjan mellan borgmästarna, Kungens svar (Word for the King går inte att klara än).
 
 ## The Ward's Curse (beslutat 2026-12-10)
+
+**Byggt 2026-12-10 (feat/ward-curse):** stegen **A Light Gone Out** (hitta en Snuffed Warden's Lantern i en Warden's Coffer),
+**Rekindled** (Spawn Spirit tänder den, men först vid total nivå 100 i skills; under det nekar hon vänligt och säger
+hur långt det är kvar) och **Beyond the Ward** (gå ut med tänd lykta) ligger mellan The Old Man's Tale och
+Word for the King. Steget med Old Aldric i Lindholt byggs i feat/lindholt: det kopplas in via `WardCurse.toldByAldric` och
+TODO-raden i `scripts/gen_advancements.py` (blir förälder till A Light Gone Out). Wizard Orders teleport hem kräver tänd
+lykta om målet ligger utanför muren; någon teleport till Kingsreach finns inte än.
 
 Ingen spelare kan lämna The Warded Wood utan en tänd **Warden's Lantern**. Det läggs **först** i main quest:
 Spawn Spirit → Eldrin → **Old Aldric i Lindholt** berättar om muren och förbannelsen → hitta en Snuffed Warden's Lantern i

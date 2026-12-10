@@ -16,6 +16,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 /**
@@ -144,12 +145,68 @@ public final class WardLine {
         return towers = out.stream().mapToDouble(Double::doubleValue).toArray();
     }
 
+    // ---- where the Ward's Curse sets a player down (people.WardCurse) ----
+
+    /** How far in from the wall a taken player wakes. */
+    public static final double HOME_IN = 9;
+    private volatile @Nullable CompletableFuture<java.util.List<WardGates.Gate>> gates;
+
+    /** Every gate round the ring, worked out once in the background; empty until ready (or with {@code wait}, waits). */
+    java.util.List<WardGates.Gate> gates(RoadNetwork net, boolean wait) {
+        CompletableFuture<java.util.List<WardGates.Gate>> f = gates;
+        if (f == null) {
+            synchronized (this) {
+                if ((f = gates) == null) gates = f = CompletableFuture.supplyAsync(() -> WardGates.all(net, this));
+            }
+        }
+        return wait ? f.join() : f.getNow(java.util.List.of());
+    }
+
+    /**
+     * Where a player taken at x,z wakes, as {x, z, yaw}: on the road at least {@link #HOME_IN} blocks inside the nearest gate,
+     * facing in along it; with no gate known (yet), straight in from the nearest point of the wall, facing 0,0.
+     */
+    public double[] home(WorldGenLevel level, double x, double z) {
+        RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
+        return home(net, x, z, false);
+    }
+
+    double[] home(@Nullable RoadNetwork net, double x, double z, boolean wait) {
+        WardGates.Gate best = null;
+        double bd = Double.MAX_VALUE;
+        if (net != null) for (WardGates.Gate g : gates(net, wait)) {
+            double d = Math.hypot(g.x() - x, g.z() - z);
+            if (d < bd) {
+                bd = d;
+                best = g;
+            }
+        }
+        if (best != null) {
+            int in = inside(best.x() + best.dx() * 8, best.z() + best.dz() * 8) ? 1 : -1;
+            // along the road from the gate until well inside (a road crossing the wall at a slant needs further)
+            for (double k = HOME_IN; k <= HOME_IN * 3; k += 1) {
+                double hx = best.x() + best.dx() * in * k, hz = best.z() + best.dz() * in * k;
+                if (distance(hx, hz) < -HOME_IN / 2) return new double[] {hx, hz, yaw(best.dx() * in, best.dz() * in)};
+            }
+        }
+        double[] at = new double[4];
+        nearest(x, z, at);
+        double[] p = point(at[0]);
+        double l = Math.hypot(p[0], p[1]);
+        return new double[] {p[0] * (l - HOME_IN) / l, p[1] * (l - HOME_IN) / l, yaw(-p[0] / l, -p[1] / l)};
+    }
+
+    /** Minecraft's yaw for looking along dx, dz. */
+    static double yaw(double dx, double dz) {
+        return Math.toDegrees(Math.atan2(-dx, dz));
+    }
+
     // ---- the line of a world ----
 
     private static final Map<Long, CompletableFuture<Optional>> LINES = new ConcurrentHashMap<>();
 
     /** The line, or empty where the world has no spawn forest to wall in. */
-    private record Optional(@Nullable WardLine line) {}
+    record Optional(@Nullable WardLine line) {}
 
     /** The line of the overworld being generated, or null (another dimension, a flat world, no forest round the spawn). */
     public static @Nullable WardLine of(WorldGenLevel level) {
@@ -162,15 +219,69 @@ public final class WardLine {
         RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
         if (net == null) return null;
         CompletableFuture<Optional> f = future(net);
-        return f.isDone() && !f.isCompletedExceptionally() ? f.join().line : null;
+        return f == null ? null : f.isDone() && !f.isCompletedExceptionally() ? f.join().line : null;
+    }
+
+    /**
+     * Whether x,z may lie inside the wall, never waiting: the line's answer, or anywhere within {@link #MAX} of 0,0 while
+     * the line is still being worked out; false where the world has no wall.
+     */
+    public static boolean mayBeInside(WorldGenLevel level, double x, double z) {
+        RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
+        return net != null && mayBeInside(future(net), x, z);
+    }
+
+    static boolean mayBeInside(CompletableFuture<Optional> f, double x, double z) {
+        if (!f.isDone()) return x * x + z * z < (double) MAX * MAX;
+        WardLine line = f.isCompletedExceptionally() ? null : f.join().line;
+        return line != null && line.inside(x, z);
     }
 
     static @Nullable WardLine of(RoadNetwork net) {
-        return future(net).join().line;
+        CompletableFuture<Optional> f = future(net);
+        return f == null ? null : f.join().line;
     }
 
-    private static CompletableFuture<Optional> future(RoadNetwork net) {
-        long seed = net.world.state().getLevelSeed();
+    private static @Nullable CompletableFuture<Optional> future(RoadNetwork net) {
+        if (!(net.world.gen().getBiomeSource() instanceof MultiNoiseBiomeSource source)) return null;
+        return future(net.world.state().getLevelSeed(), source, net.world.rs().createClimateSampler(SamplerContext.EMPTY_UNCACHED));
+    }
+
+    // ---- the line from the biome source (MultiNoiseBiomeSourceMixin, which knows no seed) ----
+
+    /** Seed of each RandomState, by its compiled temperature sampler (RandomStateSeedMixin): the one thing every climate sampler of it shares. */
+    private static final Map<DensitySampler, Long> SEEDS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final java.util.Set<Long> WAITED = ConcurrentHashMap.newKeySet();
+
+    public static void noteSeed(DensitySampler temperature, long seed) {
+        SEEDS.put(temperature, seed);
+    }
+
+    /**
+     * The line for a biome source and any climate sampler of its world, or null (unknown RandomState, no forest round
+     * the spawn). Waits for the line the first time (once per seed), and logs the wait.
+     */
+    public static @Nullable WardLine of(MultiNoiseBiomeSource source, Climate.Sampler sampler) {
+        Long seed = SEEDS.get(sampler.temperature().sampler());
+        if (seed == null) return null;
+        CompletableFuture<Optional> f = LINES.get(seed);
+        if (f != null && f.isDone()) return f.join().line;
+        long t = System.currentTimeMillis();
+        WardLine line = future(seed, source, uncached(sampler)).join().line;
+        if (WAITED.add(seed))
+            Mechanical.LOGGER.info("The Wardens' Clearing: the first biomes near the ring waited {} ms for the Old Ward's line (seed {})",
+                    System.currentTimeMillis() - t, seed);
+        return line;
+    }
+
+    /** The same noises bound without caches or a chunk's buffers, so the line's worker threads may share it. */
+    private static Climate.Sampler uncached(Climate.Sampler s) {
+        SamplerContext c = SamplerContext.EMPTY_UNCACHED;
+        return new Climate.Sampler(s.temperature().sampler().bind(c), s.humidity().sampler().bind(c), s.continentalness().sampler().bind(c),
+                s.erosion().sampler().bind(c), s.depth().sampler().bind(c), s.weirdness().sampler().bind(c));
+    }
+
+    private static CompletableFuture<Optional> future(long seed, MultiNoiseBiomeSource source, Climate.Sampler sampler) {
         CompletableFuture<Optional> f = LINES.get(seed);
         if (f != null) return f;
         CompletableFuture<Optional> fresh = new CompletableFuture<>();
@@ -179,7 +290,7 @@ public final class WardLine {
         if (LINES.size() > 8) LINES.keySet().removeIf(k -> k != seed); // shortcut: only the test seeds ever pile up
         CompletableFuture.runAsync(() -> {
             try {
-                fresh.complete(new Optional(compute(net)));
+                fresh.complete(new Optional(compute(seed, source, sampler)));
             } catch (Throwable t) {
                 Mechanical.LOGGER.error("The Old Ward's line failed for seed " + seed, t);
                 fresh.complete(new Optional(null));
@@ -190,9 +301,12 @@ public final class WardLine {
 
     /** Works the line out (no caching): the rays, the fill-in of rays without an edge, the smoothing. */
     static @Nullable WardLine compute(RoadNetwork net) {
-        long start = System.currentTimeMillis(), seed = net.world.state().getLevelSeed();
         if (!(net.world.gen().getBiomeSource() instanceof MultiNoiseBiomeSource source)) return null;
-        Climate.Sampler sampler = net.world.rs().createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+        return compute(net.world.state().getLevelSeed(), source, net.world.rs().createClimateSampler(SamplerContext.EMPTY_UNCACHED));
+    }
+
+    static @Nullable WardLine compute(long seed, MultiNoiseBiomeSource source, Climate.Sampler sampler) {
+        long start = System.currentTimeMillis();
         double[] raw = new double[RAYS];
         IntStream.range(0, RAYS).parallel().forEach(i -> raw[i] = edge(source, sampler, angle(i)));
         int missing = 0;

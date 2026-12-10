@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "mechanical:block/rusted_lantern"
+    },
+    "hanging=true": {
+      "model": "mechanical:block/rusted_lantern_hanging"
+    }
+  }
+}

@@ -375,6 +375,7 @@ public final class PlaceStructure {
         root.then(SpawnMonument.command());
         root.then(EldrinHouse.command());
         root.then(FisherLanding.command());
+        root.then(Lindholt.command());
         event.getDispatcher().register(root);
     }
 

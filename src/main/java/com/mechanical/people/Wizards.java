@@ -20,7 +20,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * The Wizard Order's Wizards (TODO BIG #3, docs/caplings-and-wizards-plan.md): registrations. A creature spawn (chunk
- * generation only, weight 1, one at a time) on open ground in every land but the desert (data/.../add_wizard.json).
+ * generation only, weight 1, one at a time) on open ground in every land but the desert (data/.../add_wizard.json),
+ * never inside The Old Ward (WardLine.mayBeInside).
  * The entity: {@link Wizard}. Art, spawn egg and lang: scripts/gen_wizards.py.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
@@ -74,7 +75,9 @@ public final class Wizards {
     @SubscribeEvent
     static void spawnRules(RegisterSpawnPlacementsEvent event) {
         event.register(WIZARD.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (t, l, r, pos, rnd) -> l.canSeeSky(pos) && l.getRawBrightness(pos, 0) > 8, RegisterSpawnPlacementsEvent.Operation.REPLACE);
+                (t, l, r, pos, rnd) -> l.canSeeSky(pos) && l.getRawBrightness(pos, 0) > 8
+                        && !(l instanceof net.minecraft.world.level.WorldGenLevel g && com.mechanical.worldgen.WardLine.mayBeInside(g, pos.getX(), pos.getZ())),
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     /** Towns whose Wizard died: where he kept to and the day he died, until a new one takes the seat (like TownMayor.Seat). */

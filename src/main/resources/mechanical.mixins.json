@@ -86,6 +86,7 @@
     "EndermanParticlesMixin",
     "MobCategoryMixin",
     "DedicatedServerPropertiesMixin",
-    "PrepareLevelsMixin"
+    "PrepareLevelsMixin",
+    "RandomStateSeedMixin"
   ]
 }

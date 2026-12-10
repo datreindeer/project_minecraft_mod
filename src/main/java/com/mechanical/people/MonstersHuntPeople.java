@@ -42,9 +42,11 @@ public final class MonstersHuntPeople {
         if (event.getEntity() instanceof Monster monster && !(monster instanceof NeutralMob)) {
             monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, Tribesperson.class, true));
             monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, Wizard.class, true));
+            monster.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(monster, LindholtFolk.class, true));
         } else if (huntsPeople(event.getEntity()) && event.getEntity() instanceof WildAnimal animal)
-            animal.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(animal, Tribesperson.class, 10, true, false,
-                    (t, l) -> !animal.isBaby() && !animal.isDozing() && !(animal instanceof GiantDeer d && d.isBroken()) && t.distanceToSqr(animal) < RANGE * RANGE));
+            for (Class<? extends net.minecraft.world.entity.LivingEntity> prey : java.util.List.of(Tribesperson.class, LindholtFolk.class))
+                animal.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(animal, prey, 10, true, false,
+                        (t, l) -> !animal.isBaby() && !animal.isDozing() && !(animal instanceof GiantDeer d && d.isBroken()) && t.distanceToSqr(animal) < RANGE * RANGE));
     }
 
     private MonstersHuntPeople() {}

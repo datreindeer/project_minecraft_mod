@@ -222,6 +222,18 @@ MATERIALS["scorched_barrens"] = {"top": patches((noise(0.18, n=M + "ice"), S("bu
                                  "wet": M + "gravel", "under": S("burnt_soil"), "stone": S("burnt_soil"),
                                  "slope": pick((0.0, M + "basalt"), default=M + "blackstone")}
 
+# ---------------------------------------------------------------- The Wardens' Clearing (docs/wardens-clearing-plan.md §1-2)
+# The dry ring outside The Old Ward (worldgen/WardensClearing; MultiNoiseBiomeSourceMixin puts it down, its climate slot in
+# ModBiomes.CAVES is out of reach). Olive-yellow dry grass, a muted sky, no trees; rabbits, crows and the usual monsters.
+BIOMES["wardens_clearing"] = ("plains", "The Wardens' Clearing",
+                              [M + f for f in ("patch_tall_grass_2", "patch_bush", "trees_plains", "flower_plains", "patch_grass_plain",
+                                               "brown_mushroom_normal", "red_mushroom_normal", "patch_pumpkin", "patch_firefly_bush_near_water")],
+                              {"temperature": 0.8, "downfall": 0.25,
+                               "effects": {"grass_color": "#aea25e", "foliage_color": "#a09452", "dry_foliage_color": "#8c7a4c", "water_color": "#4a74b0"}})
+# worn turf with bare coarse patches and Parched Earth where the noise is high; WardensClearingFeature bares more of it
+# close to the wall, where the wardens walked their round
+MATERIALS["wardens_clearing"] = {"top": pick((0.48, S("parched_earth")), (0.26, M + "coarse_dirt"), default=M + "grass_block")}
+
 # ---- features (each placed feature belongs to one biome, so FeatureSorter never sees two orders)
 LAKES, SURFACE_STRUCTURES, ORES, VEG = 1, 4, 6, 9
 tri = lambda m: {"type": "minecraft:trapezoid", "min": -m, "max": m, "plateau": 0}
@@ -389,6 +401,21 @@ EXTRA = {
         join=["raven"],
         inherit=False),
 }
+
+EXTRA["wardens_clearing"] = dict(
+    # WardensClearingFeature (Java): the ground near the wall, Hewn Stumps, lichen boulders, cairns, posts, the barrow,
+    # Suspicious Coarse Dirt; then sparse dry grass, heather, dead bushes and a little green
+    features={VEG: [feature("wardens_clearing_ground", {"type": "mechanical:wardens_clearing"}, []),
+                    scatter("wardens_clearing_dry_grass", {"state": weighted((M + "short_dry_grass", 8), (M + "short_grass", 3))}, 5, 20, 6),
+                    scatter("wardens_clearing_tall_dry_grass", {"state": {"id": M + "tall_dry_grass"}}, 2, 14, 4, rarity=2),
+                    scatter("wardens_clearing_heather", {"state": {"id": S("heather")}}, 2, 16, 4, rarity=2),
+                    scatter("wardens_clearing_dead_bush", {"state": {"id": M + "dead_bush"}}, 1, 4, 6)]},
+    creatures=[spawn(M + "rabbit", 6, 2, 3)],
+    attributes={"minecraft:visual/sky_color": "#8eaad0", "minecraft:visual/fog_color": "#d2cdb0",
+                # wind in the dry grass; no birdsong
+                "minecraft:audio/ambient_sounds": {"additions": {"sound": M + "block.dry_grass.ambient", "tick_chance": 0.006}}},
+    join=["crow"],
+    inherit=False)
 
 # Beach Pebbles on vanilla's stony shores too: patches swapped into the top layer of stone and gravel
 SHORE = [M + "stone", M + "gravel", M + "sand"]

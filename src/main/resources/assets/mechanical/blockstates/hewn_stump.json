@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "claws=false,facing=north,wood=oak": {
+      "model": "mechanical:block/hewn_stump_oak"
+    },
+    "claws=false,facing=east,wood=oak": {
+      "model": "mechanical:block/hewn_stump_oak",
+      "y": 90
+    },
+    "claws=false,facing=south,wood=oak": {
+      "model": "mechanical:block/hewn_stump_oak",
+      "y": 180
+    },
+    "claws=false,facing=west,wood=oak": {
+      "model": "mechanical:block/hewn_stump_oak",
+      "y": 270
+    },
+    "claws=true,facing=north,wood=oak": {
+      "model": "mechanical:block/hewn_stump_oak_claws"
+    },
+    "claws=true,facing=east,wood=oak": {
+      "model": "mechanical:block/hewn_stump_oak_claws",
+      "y": 90
+    },
+    "claws=true,facing=south,wood=oak": {
+      "model": "mechanical:block/hewn_stump_oak_claws",
+      "y": 180
+    },
+    "claws=true,facing=west,wood=oak": {
+      "model": "mechanical:block/hewn_stump_oak_claws",
+      "y": 270
+    },
+    "claws=false,facing=north,wood=beech": {
+      "model": "mechanical:block/hewn_stump_beech"
+    },
+    "claws=false,facing=east,wood=beech": {
+      "model": "mechanical:block/hewn_stump_beech",
+      "y": 90
+    },
+    "claws=false,facing=south,wood=beech": {
+      "model": "mechanical:block/hewn_stump_beech",
+      "y": 180
+    },
+    "claws=false,facing=west,wood=beech": {
+      "model": "mechanical:block/hewn_stump_beech",
+      "y": 270
+    },
+    "claws=true,facing=north,wood=beech": {
+      "model": "mechanical:block/hewn_stump_beech_claws"
+    },
+    "claws=true,facing=east,wood=beech": {
+      "model": "mechanical:block/hewn_stump_beech_claws",
+      "y": 90
+    },
+    "claws=true,facing=south,wood=beech": {
+      "model": "mechanical:block/hewn_stump_beech_claws",
+      "y": 180
+    },
+    "claws=true,facing=west,wood=beech": {
+      "model": "mechanical:block/hewn_stump_beech_claws",
+      "y": 270
+    },
+    "claws=false,facing=north,wood=ash": {
+      "model": "mechanical:block/hewn_stump_ash"
+    },
+    "claws=false,facing=east,wood=ash": {
+      "model": "mechanical:block/hewn_stump_ash",
+      "y": 90
+    },
+    "claws=false,facing=south,wood=ash": {
+      "model": "mechanical:block/hewn_stump_ash",
+      "y": 180
+    },
+    "claws=false,facing=west,wood=ash": {
+      "model": "mechanical:block/hewn_stump_ash",
+      "y": 270
+    },
+    "claws=true,facing=north,wood=ash": {
+      "model": "mechanical:block/hewn_stump_ash_claws"
+    },
+    "claws=true,facing=east,wood=ash": {
+      "model": "mechanical:block/hewn_stump_ash_claws",
+      "y": 90
+    },
+    "claws=true,facing=south,wood=ash": {
+      "model": "mechanical:block/hewn_stump_ash_claws",
+      "y": 180
+    },
+    "claws=true,facing=west,wood=ash": {
+      "model": "mechanical:block/hewn_stump_ash_claws",
+      "y": 270
+    },
+    "claws=false,facing=north,wood=linden": {
+      "model": "mechanical:block/hewn_stump_linden"
+    },
+    "claws=false,facing=east,wood=linden": {
+      "model": "mechanical:block/hewn_stump_linden",
+      "y": 90
+    },
+    "claws=false,facing=south,wood=linden": {
+      "model": "mechanical:block/hewn_stump_linden",
+      "y": 180
+    },
+    "claws=false,facing=west,wood=linden": {
+      "model": "mechanical:block/hewn_stump_linden",
+      "y": 270
+    },
+    "claws=true,facing=north,wood=linden": {
+      "model": "mechanical:block/hewn_stump_linden_claws"
+    },
+    "claws=true,facing=east,wood=linden": {
+      "model": "mechanical:block/hewn_stump_linden_claws",
+      "y": 90
+    },
+    "claws=true,facing=south,wood=linden": {
+      "model": "mechanical:block/hewn_stump_linden_claws",
+      "y": 180
+    },
+    "claws=true,facing=west,wood=linden": {
+      "model": "mechanical:block/hewn_stump_linden_claws",
+      "y": 270
+    }
+  }
+}

@@ -235,7 +235,18 @@ TABS = {
      "The Spawn Spirit called you. Find Eldrin, an old man whose house stands within 500 blocks of where the world began (talk to the spirit for the way)", by_code()),
     ("eldrin", "root", "minecraft:writable_book", T, "The Old Man's Tale",
      "Find Eldrin and hear what he knows", by_code()),
-    ("the_king", "eldrin", "minecraft:golden_helmet", T, "Word for the King",
+    # The Ward's Curse (people/WardCurse.java, docs/wardens-clearing-plan.md §10): the lantern comes before any way out.
+    ("aldric", "eldrin", "castle_lindholt_antler_skull", T, "Old Aldric's Warning",
+     "Find old Aldric in Lindholt and hear the tale of The Old Ward and its curse", by_code()),
+    ("wardens_lantern", "aldric", "snuffed_wardens_lantern", T, "A Light Gone Out",
+     "No one leaves the Warded Wood without a warden's light. Search the ruined towers and gatehouses of The Old Ward for a "
+     "Warden's Coffer and take the Snuffed Warden's Lantern inside", has("snuffed_wardens_lantern")),
+    ("lantern_lit", "wardens_lantern", "wardens_lantern", T, "Rekindled",
+     "A spirit might wake the lantern again, but only for one who has lived in the Wood. Reach total level 100 in your "
+     "skills, then bring it to the Spawn Spirit where the world began", by_code()),
+    ("beyond_the_ward", "lantern_lit", "minecraft:mossy_stone_bricks", T, "Beyond the Ward",
+     "Wear the lit Warden's Lantern in your Charm slot, or hold it, and step out through The Old Ward", by_code()),
+    ("the_king", "beyond_the_ward", "minecraft:golden_helmet", T, "Word for the King",
      "The World Eater is about to wake. Find the King in Kingsreach. The Stone Watchers, the Wizard Order, the folk of the Ancient Oak and the mayors can help you get there", by_code()),
     ("mayors_road", "root", "minecraft:compass", T, "Every Mayor Knows",
      "Do five of one town's mayor quests: from then on every mayor will tell you which way Kingsreach lies", by_code()),
@@ -2179,13 +2190,38 @@ TABS["wilderness"][1].extend([
 ])
 # The Warded Wood and The Old Ward (people/PlaceTitles.java, worldgen/OldWard.java, docs/warded-wood-plan.md)
 TABS["stone_age"][1].extend([
-    ("beyond_the_old_ward", "light_at_the_start", "minecraft:mossy_stone_bricks", T, "Beyond the Old Ward",
-     "Leave The Warded Wood for the first time: walk out through the ruins of The Old Ward, the old kings' fallen wall round the spawn forest",
+    # The Ward's Curse (people/WardCurse.java): held in, then the lantern, then out
+    ("the_ward_holds", "light_at_the_start", "minecraft:soul_lantern", T, "The Ward Holds",
+     "Try to leave The Warded Wood without a light: the souls along The Old Ward drag you back inside", by_code()),
+    ("wardens_lantern", "the_ward_holds", "snuffed_wardens_lantern", T, "A Light Gone Out",
+     "Find a Snuffed Warden's Lantern in a Warden's Coffer, in the ruined watch towers and gatehouses of The Old Ward. "
+     "Every coffer holds one for each wanderer, and fills again after seven days", has("snuffed_wardens_lantern")),
+    ("wardens_lantern_lit", "wardens_lantern", "wardens_lantern", G, "The Warden's Light",
+     "Reach total level 100 in your skills, then bring the Snuffed Warden's Lantern to the Spawn Spirit and let it light it again", by_code()),
+    ("beyond_the_old_ward", "wardens_lantern_lit", "minecraft:mossy_stone_bricks", T, "Beyond the Old Ward",
+     "Leave The Warded Wood for the first time: with the lit Warden's Lantern in your Charm slot or hand, walk out through "
+     "the ruins of The Old Ward, the old kings' fallen wall round the spawn forest",
      by_code()),
-    ("the_watch_that_failed", "beyond_the_old_ward", "minecraft:cracked_stone_bricks", T, "The Watch That Failed",
+    ("the_watch_that_failed", "light_at_the_start", "minecraft:cracked_stone_bricks", T, "The Watch That Failed",
      "Stand inside one of the ruined watch towers along The Old Ward", by_code()),
     ("all_roads_lead_to_kingsreach", "beyond_the_old_ward", "minecraft:compass", G, "All Roads Lead to Kingsreach",
      "Reach Kingsreach, the great walled city the roads of Ealdmark lead to", by_code()),
+    # The Wardens' Clearing (worldgen/WardensClearing.java, WardensFinds.java, docs/wardens-clearing-plan.md)
+    ("the_wardens_clearing", "beyond_the_old_ward", "parched_earth", T, "The Wardens' Clearing",
+     "Walk into the dry ring outside The Old Ward, where the old kings cut the forest back and it never grew again", by_code()),
+    ("nothing_takes_root", "the_wardens_clearing", "minecraft:dead_bush", T, "Nothing Takes Root",
+     "Try to grow a sapling in The Wardens' Clearing, with bone meal or without. Nothing grows there", by_code()),
+    ("badge_of_the_last_watch", "the_wardens_clearing", "wardens_badge", G, "Badge of the Last Watch",
+     "Brush a Warden's Badge out of the Suspicious Coarse Dirt of the clearing, or find one in the wardens' barrow", has("wardens_badge")),
+    ("they_kept_the_watch", "the_wardens_clearing", "minecraft:chiseled_stone_bricks", G, "They Kept the Watch",
+     "Enter The Last Wardens' Barrow, the one grave mound in the clearing, and read what is written there", by_code()),
+])
+# Lindholt, the village in The Warded Wood (worldgen/Lindholt.java, people/Aldric.java, docs/wardens-clearing-plan.md §9)
+TABS["stone_age"][1].extend([
+    ("lindholt", "light_at_the_start", "minecraft:spruce_log", T, "Lindholt",
+     "Find Lindholt, the old village of hunters and gatherers under the lindens of The Warded Wood", by_code()),
+    ("aldric_saga", "lindholt", "minecraft:soul_lantern", G, "The Whole Saga",
+     "Hear Old Aldric of Lindholt tell the whole saga of The Old Ward, chapter by chapter, to the curse at its end", by_code()),
 ])
 
 # fisher family (people/FisherQuests.java, docs/fisherman-plan.md)

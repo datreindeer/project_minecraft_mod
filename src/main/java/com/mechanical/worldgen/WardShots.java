@@ -10,6 +10,7 @@ import com.mechanical.Mechanical;
 
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
@@ -232,6 +233,41 @@ public final class WardShots {
             break;
         }
         if (main != null) add(line, "overview", main.s(), 26, 30, 0);
+        // The Wardens' Clearing: a gatehouse from high over the clearing, the clearing's ground, a cairn close up, the barrow
+        if (main != null) add(line, "clearing_aerial", main.s(), 75, 45, 0);
+        double gs = main != null ? main.s() + 140 : 400;
+        double[] g = line.point(gs), g2 = line.point(gs + 45);
+        double[] gn = outward(line, gs), gn2 = outward(line, gs + 45);
+        if (wanted("clearing_ground")) views.add(new View("clearing_ground", g[0] + gn[0] * 55, 1.6, g[1] + gn[1] * 55, g2[0] + gn2[0] * 50, 0.5, g2[1] + gn2[1] * 50));
+        var cairns = WardensClearing.cairns(line);
+        if (!cairns.isEmpty() && wanted("cairn")) {
+            var c = cairns.get(0);
+            double[] t = line.point(c.s() + 1), p0 = line.point(c.s());
+            double tx = t[0] - p0[0], tz = t[1] - p0[1], l = Math.hypot(tx, tz);
+            views.add(new View("cairn", c.x() + tx / l * 6, 1.8, c.z() + tz / l * 6, c.x(), 0.8, c.z()));
+            result.add("cairn at " + (int) c.x() + ", " + (int) c.z());
+        }
+        var b = WardensClearingFeature.barrow(net, line);
+        if (b != null) {
+            var f = b.facing();
+            // near: before the portal (u 8) down the cut; far: 55 blocks off its long side, the whole mound from a little above
+            double px = b.x() + f.getStepX() * 8, pz = b.z() + f.getStepZ() * 8;
+            if (wanted("barrow")) views.add(new View("barrow", px + f.getStepX() * 15 - f.getStepZ() * 5, 2.5, pz + f.getStepZ() * 15 + f.getStepX() * 5,
+                    px, 1.5, pz, b.y()));
+            if (wanted("barrow_far")) views.add(new View("barrow_far", b.x() + f.getStepX() * 12 - f.getStepZ() * 60, 6, b.z() + f.getStepZ() * 12 + f.getStepX() * 60,
+                    b.x(), 3, b.z(), b.y()));
+            result.add("barrow at " + b.x() + ", " + b.y() + ", " + b.z() + " facing " + f);
+        } else result.add("no barrow");
+        // lichen on a boulder: looked for round the clearing_ground spot once the ground is there (see go)
+        if (wanted("lichen")) views.add(new View("lichen", g[0] + gn[0] * 55, 1.6, g[1] + gn[1] * 55, g[0] + gn[0] * 55, 0, g[1] + gn[1] * 55));
+    }
+
+    /** The unit normal at arc s pointing away from the wall's inside. */
+    private static double[] outward(WardLine line, double s) {
+        double[] p = line.point(s), q = line.point(s + 1);
+        double tx = q[0] - p[0], tz = q[1] - p[1], l = Math.hypot(tx, tz);
+        double nx = tz / l, nz = -tx / l;
+        return line.inside(p[0] + nx * 5, p[1] + nz * 5) ? new double[] {-nx, -nz} : new double[] {nx, nz};
     }
 
     /** A view of the line at arc s from `out` blocks outside it (a little along it), `up` over the ground, looking at the wall `look` over its ground. */
@@ -260,6 +296,30 @@ public final class WardShots {
     private static void go(View v) {
         ServerPlayer p = player();
         ServerLevel level = p.level();
+        if (v.name.equals("lichen")) {
+            // the nearest lichen lying on top of a stone within 80 blocks: the camera 3.5 blocks off it, a little above
+            int cx = (int) v.cx, cz = (int) v.cz;
+            BlockPos best = null;
+            for (int r = 0; r <= 80 && best == null; r += 2)
+                for (int dx = -r; dx <= r && best == null; dx++)
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) < r - 1) continue;
+                        int x = cx + dx, z = cz + dz;
+                        level.getChunk(x >> 4, z >> 4);
+                        BlockPos q = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+                        if (level.getBlockState(q).is(WardensFinds.LICHEN.get()) && level.getBlockState(q.below()).is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
+                                || level.getBlockState(q).is(WardensFinds.LICHEN.get()) && level.getBlockState(q.below()).is(net.minecraft.world.level.block.Blocks.COBBLESTONE)) {
+                            best = q;
+                            break;
+                        }
+                    }
+            if (best == null) {
+                result.add("lichen: none found");
+                return;
+            }
+            result.add("lichen at " + best.toShortString());
+            v = new View("lichen", best.getX() + 3.5, 0.6, best.getZ() + 2.5, best.getX() + 0.5, -0.4, best.getZ() + 0.5, best.getY());
+        }
         // a gate's views aim over the road's own height: under the arch the ground reads as the arch's top
         double ty = (Double.isNaN(v.base) ? ground(level, v.tx, v.tz) : v.base) + v.tup;
         // nothing is cut: the camera moves (nearer, aside, higher) to the spot with the fewest leaves and logs in its sight
