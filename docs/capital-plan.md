@@ -1462,3 +1462,36 @@ Landmärke 23, Stallet, på planens (-515, 181) i det vanliga distriktet, nivå 
 Inga levande hästar: staden har ingen hjälp för att placera hästar och `/capital rebuild` rensar dem inte, så hästarna lämnades bort. Inga nya byggblock; elva nya möbler (`scripts/castle_furniture_stables.py`). Den gissade stallmästarraden i `CapitalPlacesSpawns` är borttagen. `/capital rebuild stables` bygger om stallet i befintliga världar.
 
 **Läge (2026-12-10, feat/capital, ej committat):** byggt enligt ovan. 8 delar, 13 343 block, 548 möbelbitar, 29 personer på post. `capital_blocks` (med stalldelen) och `heightmap*` (2) gröna; i olika körningar föll `capital_mage_kinds` och `capital_clerics` en gång var, fladdrigt och utan koppling hit. Stalldelen av `CapitalTest` prövar delar, bara egen tomt, att rummen nås till fots från gatan, möbler hållna och alla stables-möbler använda, ljus 7+ på rumsgolven, posterna och att inga hus står på tomten. Två klientkörningar (`stables`; den första hängde efter första bilden när skärmen var låst, den andra gick med vsync av). Svagt kvar: gatan framför är smal, så tornet syns bara underifrån och lanterninen inte alls framifrån; bilden från nordost, sadelkammaren, smedjan och vagnshuset är dåligt inramade (ansikten eller en vagn rakt framför kameran); höloftet är ett långt tomt golv med några balar.
+
+## Noble quarter: bygget (plan 2026-12-10)
+
+Landmärke 24, Adelskvarteret, kring planens (-505, -250) i adelsdistriktet, nivå 24: en tomt x -533..-478, z -296..-204 öster om stadsmuren (14 block från muren) och väster om gatan. Egen form, mark och huvudklass (`CapitalNoblesShape`, `CapitalNoblesGrounds`, `CapitalNobles`) efter stallets mönster.
+
+- **Torget** (z -259..-241, följer gatans lutning i öster): ljus stenläggning med sättstensband längs kanterna och genom mitten, röd ring kring fontänen i sin bassäng med kantsten, grundarens staty på trappad sockel med urnor i väster, en lindallé i två rader med gräsgropar, bänkar under lindarna, lyktstolpar, blomsterrabatter, en bärstol som väntar vid Sorels port och en hyrvagn med uppsittningssten vid gatan. Stenläggningen fransar ut i trampad jord mot gatan.
+- **Fyra palats**, två på var sida av torget, varje ätt med egen färg och sköld (`castle_nobles_arms`, `castle_nobles_banner`):
+  - **Varne** (karmosin och guld, hjorten): vit kvadersten, grönt skiffer, coped gavlar, hörntorn med skifferkon, orangeri.
+  - **Ashcombe** (grönt och silver, eken): tegel och sten, umbrabrunt tegel, trappgavlar, burspråk, paviljong.
+  - **Morlaix** (svart och guld, tornet): vit kvadersten, svart skiffer, svängda gavlar, burspråk, trapptorn i trädgården, orangeri.
+  - **Sorel** (violett och silver, rosen): vit kvadersten, rött tegel, trappgavlar, hörntorn med kopparkon, paviljong.
+- **Varje palats** från torget och inåt: skärmmur av pelare och järnstaket med finialer, porthus med vagnsport under ättens sköld och baner, lyktor och uppslagna grindflyglar (`castle_nobles_gate`); stenlagd cour d'honneur med körväg, lyktstolpar och urnor vid trappan, spaljéer, bänkar, formklippta träd (`castle_nobles_topiary`) och grundarens staty med rabatter (hos Varne en vagn och uppsittningssten); köksflygeln med valmat tak och skorsten. Huset på sockel, två våningar och vind under sadeltak med takfotslist och konsoler, mittrisalit med gavel och fönster, takkupor, gavelskorstenar, balkong över porten, höga blyinfattade fönster med överstycken.
+- **Rummen:** trapphall med trappa upp till avsatsen, porträtt, baner och två ljuskronor; salong med snidad eldstad och skölden ovanför, gobelänger, porträtt, matta, fåtöljer, schackbord och skärm; matsal med långt dukat bord för tolv (`castle_nobles_chair` i ättens färg), vinställ, skåp; uppe bibliotek med bokhyllor, stege, glob och skrivbord, herrens och damens sängkammare med himmelssäng (`castle_nobles_canopy_bed`, `_b`), eldstad, garderob, tvättställ, spegel (damens med badkar och skärm), musikrum eller damens solar med cembalo (`castle_nobles_harpsichord`), harpa, notställ och spinnrock. Köket med spett, gryta, bakugn, arbetsbord och skafferi; tjänstefolkets kamrar ovanpå med britsar och kista. Lampetter på alla rumsväggar.
+- **Trädgården** bakom muren: terrass med urnor och lyktstolpar, två knotplanteringar av klippt buxbom (`castle_nobles_hedge`) med ättens blommor och formklippta träd, fontän med kant och bänkar, solur eller fågelbad, pergola (`castle_nobles_pergola`) längs ena muren, orangeri med apelsinträd i baljor (`castle_nobles_orange_tub`) och balustrad eller paviljong med kon (`castle_nobles_cone`, `_cone_b`), skottkärra, bikupa.
+- **Folket** (65 på post, inga repliker, ingen AI): en husvakt vid varje port, lakejer vid dörren, förvaltaren i trapphallen, herren i salongen, damen uppe, pigor i sängkamrarna, en musikant i musikrummen, kock och köksjungfru, en lakej som är ledig, trädgårdsmästare, unga herrar eller barn med guvernant och pager; på torget ett adligt par, bärstolsbärare och en kusk.
+
+Inga nya byggblock (Noble-, Library-, Cathedral- och Bank-blocken räckte); femton nya möbler (`scripts/castle_furniture_nobles.py`). Möbelindexet i `CapitalCraftsShape` gick över 8 bitar och fick två höga bitar (bit 22–23). `/capital rebuild nobles` bygger om kvarteret i befintliga världar.
+
+**Läge (2026-12-10, feat/capital, ej committat):** byggt enligt ovan, med en putsrunda efter granskning:
+- **Porten:** porthusen är borta. Varje hus har nu en låg skärm: sockel med järnstaket, smala pelare (`castle_nobles_gate_pier`), vagnsport mellan två höga pelare och ett smidesöverstycke med ättens sköld (`castle_nobles_overthrow`, `_overthrow_arms`).
+- **Fasaderna:** hörnkedjor, gördelgesims, takfotsgesims av halvsteg mellan konsolerna, små frontoner över bottenvåningens fönster och droppkanter över övervåningens, en portik med två kolonner och balkong ovanpå, vägglyktor.
+- **Taket och gavlarna:** Sorel har nu ett brett valmat tak med takkupor och inget torn. Trappgavlarna är borttagna; Ashcombe har täckta gavlar.
+- **Orangeriet:** höga glas med hörnpelare och en tunn gesims av halvsteg.
+- **Torgets golv:** kantband i mörkt och rött, kompassros kring fontänen, inlagda linjer, grusgångar under lindarna med gräsytor kring stammarna, slitna flaggstenar vid kanterna och portarna.
+- **Natten:** fler lyktstolpar kring fontänen och vid varje port.
+
+7 delar, 33 356 block, 1 759 möbelbitar, 65 personer på post. `capital*` grönt utom `capital_mage_kinds`, som är känt fladdrig och gick igenom när det kördes ensamt; `heightmap*` (2) grönt. Bilderna ligger i `nobles1/shots3/` (fyra klientkörningar totalt).
+
+Svagt kvar:
+- Framifrån ramar lindarna in Ashcombe, Morlaix och Sorel hårt.
+- Ashcombes och Morlaix bilder har en lyktstolpe från kompassen i nedre vänstra hörnet och husvakten i högra.
+- Nattbilden är fortfarande mörk.
+- Fönstren lyser inte särskilt (inga upplysta glas).

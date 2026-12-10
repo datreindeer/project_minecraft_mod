@@ -1,0 +1,1194 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "nobles_copper": "mechanical:block/castle/nobles_copper",
+  "particle": "mechanical:block/castle/nobles_copper"
+ },
+ "elements": [
+  {
+   "from": [
+    -15.600000000000001,
+    0.0,
+    -15.600000000000001
+   ],
+   "to": [
+    31.6,
+    2.0,
+    31.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      14,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      14,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      14,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      14,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -15.128,
+    0.0,
+    -15.128
+   ],
+   "to": [
+    31.128,
+    2.0,
+    31.128
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      14,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      14,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      14,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      14,
+      16,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     0.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    -14.453819603394507,
+    2.0,
+    -14.453819603394507
+   ],
+   "to": [
+    30.453819603394507,
+    4.0,
+    30.453819603394507
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      12,
+      16,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      12,
+      16,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      12,
+      16,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      12,
+      16,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -14.004743211326616,
+    2.0,
+    -14.004743211326616
+   ],
+   "to": [
+    30.004743211326616,
+    4.0,
+    30.004743211326616
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      12,
+      16,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      12,
+      16,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      12,
+      16,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      12,
+      16,
+      14
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     2.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    -13.31387609445597,
+    4.0,
+    -13.31387609445597
+   ],
+   "to": [
+    29.31387609445597,
+    6.0,
+    29.31387609445597
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      10,
+      16,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      10,
+      16,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      10,
+      16,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      10,
+      16,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -12.887598572566851,
+    4.0,
+    -12.887598572566851
+   ],
+   "to": [
+    28.88759857256685,
+    6.0,
+    28.88759857256685
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      10,
+      16,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      10,
+      16,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      10,
+      16,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      10,
+      16,
+      12
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     4.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    -12.180430275401815,
+    6.0,
+    -12.180430275401815
+   ],
+   "to": [
+    28.180430275401815,
+    8.0,
+    28.180430275401815
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      8,
+      16,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      8,
+      16,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      8,
+      16,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      8,
+      16,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -11.776821669893778,
+    6.0,
+    -11.776821669893778
+   ],
+   "to": [
+    27.776821669893778,
+    8.0,
+    27.776821669893778
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      8,
+      16,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      8,
+      16,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      8,
+      16,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      8,
+      16,
+      10
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     6.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    -11.053767420154522,
+    8.0,
+    -11.053767420154522
+   ],
+   "to": [
+    27.05376742015452,
+    10.0,
+    27.05376742015452
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      6,
+      16,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      6,
+      16,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      6,
+      16,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      6,
+      16,
+      8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -10.672692071751431,
+    8.0,
+    -10.672692071751431
+   ],
+   "to": [
+    26.67269207175143,
+    10.0,
+    26.67269207175143
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      6,
+      16,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      6,
+      16,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      6,
+      16,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      6,
+      16,
+      8
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    -9.934200978582595,
+    10.0,
+    -9.934200978582595
+   ],
+   "to": [
+    25.934200978582595,
+    12.0,
+    25.934200978582595
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      4,
+      16,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      4,
+      16,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      4,
+      16,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      4,
+      16,
+      6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -9.575516959010944,
+    10.0,
+    -9.575516959010944
+   ],
+   "to": [
+    25.575516959010944,
+    12.0,
+    25.575516959010944
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      4,
+      16,
+      6
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      4,
+      16,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      4,
+      16,
+      6
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      4,
+      16,
+      6
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     10.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    -8.82207707847348,
+    12.0,
+    -8.82207707847348
+   ],
+   "to": [
+    24.82207707847348,
+    14.0,
+    24.82207707847348
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      2,
+      16,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      2,
+      16,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      2,
+      16,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      2,
+      16,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -8.48563553690401,
+    12.0,
+    -8.48563553690401
+   ],
+   "to": [
+    24.48563553690401,
+    14.0,
+    24.48563553690401
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      2,
+      16,
+      4
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      2,
+      16,
+      4
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      2,
+      16,
+      4
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      2,
+      16,
+      4
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     12.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    -7.717780054149861,
+    14.0,
+    -7.717780054149861
+   ],
+   "to": [
+    23.717780054149863,
+    16.0,
+    23.717780054149863
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7.403424453066863,
+    14.0,
+    -7.403424453066863
+   ],
+   "to": [
+    23.40342445306686,
+    16.0,
+    23.40342445306686
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ]
+    },
+    "south": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ]
+    },
+    "west": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ]
+    },
+    "east": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      2
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     14.0,
+     8.0
+    ],
+    "axis": "y",
+    "angle": 45
+   }
+  },
+  {
+   "from": [
+    -16.0,
+    0.0,
+    -16.0
+   ],
+   "to": [
+    32.0,
+    0.6,
+    32.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_copper",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}

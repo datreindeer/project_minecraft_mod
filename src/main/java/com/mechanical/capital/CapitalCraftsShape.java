@@ -94,16 +94,16 @@ final class CapitalCraftsShape {
 
     static int furn(String id, int facing, int part) {
         for (int i = 0; i < F_SET.length; i++) if (F_SET[i].equals(id)) return FURN | i << 8 | facing << 16 | part << 18;
-        for (int i = 0; i < MORE.length; i++) if (MORE[i].equals(id)) return FURN | F_SET.length + i << 8 | facing << 16 | part << 18;
+        for (int i = 0; i < MORE.length; i++) if (MORE[i].equals(id)) return FURN | (F_SET.length + i & 255) << 8 | facing << 16 | part << 18 | (F_SET.length + i >> 8) << 22;
         throw new IllegalArgumentException("no such piece: " + id);
     }
 
     /** The pieces other places built with this kit set (the East Craft Market's, then the Inns'), numbered on after F_SET's. */
-    static final String[] MORE = java.util.stream.Stream.of(CapitalEastMarketShape.F_SET, CapitalInnShape.F_SET, CapitalBarracksShape.F_SET, CapitalPrisonShape.F_SET, CapitalStablesShape.F_SET).flatMap(java.util.Arrays::stream).toArray(String[]::new);
+    static final String[] MORE = java.util.stream.Stream.of(CapitalEastMarketShape.F_SET, CapitalInnShape.F_SET, CapitalBarracksShape.F_SET, CapitalPrisonShape.F_SET, CapitalStablesShape.F_SET, CapitalNoblesShape.F_SET).flatMap(java.util.Arrays::stream).toArray(String[]::new);
 
     /** The piece of a FURN code. */
     static String piece(int code) {
-        int i = code >> 8 & 255;
+        int i = (code >> 8 & 255) | (code >> 22 & 3) << 8; // index overflowed 8 bits with the noble quarter
         return i < F_SET.length ? F_SET[i] : MORE[i - F_SET.length];
     }
 

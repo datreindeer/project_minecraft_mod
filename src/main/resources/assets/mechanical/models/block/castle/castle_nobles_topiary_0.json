@@ -1,0 +1,420 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "garden_soil": "mechanical:block/castle/garden_soil",
+  "nobles_box": "mechanical:block/castle/nobles_box",
+  "particle": "mechanical:block/castle/garden_soil"
+ },
+ "elements": [
+  {
+   "from": [
+    5.0,
+    0.0,
+    5.0
+   ],
+   "to": [
+    11.0,
+    0.4,
+    11.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#garden_soil",
+     "uv": [
+      5.0,
+      5.0,
+      11.0,
+      11.0
+     ]
+    },
+    "up": {
+     "texture": "#garden_soil",
+     "uv": [
+      5.0,
+      5.0,
+      11.0,
+      11.0
+     ]
+    },
+    "north": {
+     "texture": "#garden_soil",
+     "uv": [
+      5.0,
+      15.6,
+      11.0,
+      16.0
+     ]
+    },
+    "south": {
+     "texture": "#garden_soil",
+     "uv": [
+      5.0,
+      15.6,
+      11.0,
+      16.0
+     ]
+    },
+    "west": {
+     "texture": "#garden_soil",
+     "uv": [
+      5.0,
+      15.6,
+      11.0,
+      16.0
+     ]
+    },
+    "east": {
+     "texture": "#garden_soil",
+     "uv": [
+      5.0,
+      15.6,
+      11.0,
+      16.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    0.4,
+    2.0
+   ],
+   "to": [
+    14.0,
+    6.6000000000000005,
+    14.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_box",
+     "uv": [
+      2.0,
+      2.0,
+      14.0,
+      14.0
+     ]
+    },
+    "up": {
+     "texture": "#nobles_box",
+     "uv": [
+      2.0,
+      2.0,
+      14.0,
+      14.0
+     ]
+    },
+    "north": {
+     "texture": "#nobles_box",
+     "uv": [
+      2.0,
+      9.4,
+      14.0,
+      15.6
+     ]
+    },
+    "south": {
+     "texture": "#nobles_box",
+     "uv": [
+      2.0,
+      9.4,
+      14.0,
+      15.6
+     ]
+    },
+    "west": {
+     "texture": "#nobles_box",
+     "uv": [
+      2.0,
+      9.4,
+      14.0,
+      15.6
+     ]
+    },
+    "east": {
+     "texture": "#nobles_box",
+     "uv": [
+      2.0,
+      9.4,
+      14.0,
+      15.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    6.0,
+    3.0
+   ],
+   "to": [
+    13.0,
+    12.2,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.0,
+      3.0,
+      13.0,
+      13.0
+     ]
+    },
+    "up": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.0,
+      3.0,
+      13.0,
+      13.0
+     ]
+    },
+    "north": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.0,
+      3.8,
+      13.0,
+      10
+     ]
+    },
+    "south": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.0,
+      3.8,
+      13.0,
+      10
+     ]
+    },
+    "west": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.0,
+      3.8,
+      13.0,
+      10
+     ]
+    },
+    "east": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.0,
+      3.8,
+      13.0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.0,
+    12.0,
+    4.0
+   ],
+   "to": [
+    12.0,
+    18.2,
+    12.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.0,
+      4.0,
+      12.0,
+      12.0
+     ]
+    },
+    "up": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.0,
+      4.0,
+      12.0,
+      12.0
+     ]
+    },
+    "north": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.0,
+      0.0,
+      12.0,
+      6.2
+     ]
+    },
+    "south": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.0,
+      0.0,
+      12.0,
+      6.2
+     ]
+    },
+    "west": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.0,
+      0.0,
+      12.0,
+      6.2
+     ]
+    },
+    "east": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.0,
+      0.0,
+      12.0,
+      6.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    18.0,
+    5.0
+   ],
+   "to": [
+    11.0,
+    24.2,
+    11.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_box",
+     "uv": [
+      5.0,
+      5.0,
+      11.0,
+      11.0
+     ]
+    },
+    "up": {
+     "texture": "#nobles_box",
+     "uv": [
+      5.0,
+      5.0,
+      11.0,
+      11.0
+     ]
+    },
+    "north": {
+     "texture": "#nobles_box",
+     "uv": [
+      5.0,
+      7.8,
+      11.0,
+      14
+     ]
+    },
+    "south": {
+     "texture": "#nobles_box",
+     "uv": [
+      5.0,
+      7.8,
+      11.0,
+      14
+     ]
+    },
+    "west": {
+     "texture": "#nobles_box",
+     "uv": [
+      5.0,
+      7.8,
+      11.0,
+      14
+     ]
+    },
+    "east": {
+     "texture": "#nobles_box",
+     "uv": [
+      5.0,
+      7.8,
+      11.0,
+      14
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.2,
+    24.0,
+    6.2
+   ],
+   "to": [
+    9.8,
+    30.2,
+    9.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_box",
+     "uv": [
+      6.2,
+      6.2,
+      9.8,
+      9.8
+     ]
+    },
+    "up": {
+     "texture": "#nobles_box",
+     "uv": [
+      6.2,
+      6.2,
+      9.8,
+      9.8
+     ]
+    },
+    "north": {
+     "texture": "#nobles_box",
+     "uv": [
+      6.2,
+      1.8,
+      9.8,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#nobles_box",
+     "uv": [
+      6.2,
+      1.8,
+      9.8,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#nobles_box",
+     "uv": [
+      6.2,
+      1.8,
+      9.8,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#nobles_box",
+     "uv": [
+      6.2,
+      1.8,
+      9.8,
+      8
+     ]
+    }
+   }
+  }
+ ]
+}

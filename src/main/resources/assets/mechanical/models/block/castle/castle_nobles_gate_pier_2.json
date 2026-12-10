@@ -1,0 +1,420 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "garden_ashlar": "mechanical:block/castle/garden_ashlar",
+  "garden_stone": "mechanical:block/castle/garden_stone",
+  "particle": "mechanical:block/castle/garden_ashlar"
+ },
+ "elements": [
+  {
+   "from": [
+    4.4,
+    0.0,
+    4.4
+   ],
+   "to": [
+    11.6,
+    3.0,
+    11.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      4.4,
+      4.4,
+      11.6,
+      11.6
+     ]
+    },
+    "up": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      4.4,
+      4.4,
+      11.6,
+      11.6
+     ]
+    },
+    "north": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      4.4,
+      13.0,
+      11.6,
+      16.0
+     ]
+    },
+    "south": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      4.4,
+      13.0,
+      11.6,
+      16.0
+     ]
+    },
+    "west": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      4.4,
+      13.0,
+      11.6,
+      16.0
+     ]
+    },
+    "east": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      4.4,
+      13.0,
+      11.6,
+      16.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.4,
+    3.0,
+    3.4
+   ],
+   "to": [
+    12.6,
+    5.0,
+    12.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#garden_stone",
+     "uv": [
+      3.4,
+      3.4,
+      12.6,
+      12.6
+     ]
+    },
+    "up": {
+     "texture": "#garden_stone",
+     "uv": [
+      3.4,
+      3.4,
+      12.6,
+      12.6
+     ]
+    },
+    "north": {
+     "texture": "#garden_stone",
+     "uv": [
+      3.4,
+      11.0,
+      12.6,
+      13.0
+     ]
+    },
+    "south": {
+     "texture": "#garden_stone",
+     "uv": [
+      3.4,
+      11.0,
+      12.6,
+      13.0
+     ]
+    },
+    "west": {
+     "texture": "#garden_stone",
+     "uv": [
+      3.4,
+      11.0,
+      12.6,
+      13.0
+     ]
+    },
+    "east": {
+     "texture": "#garden_stone",
+     "uv": [
+      3.4,
+      11.0,
+      12.6,
+      13.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.8,
+    5.0,
+    2.8
+   ],
+   "to": [
+    13.2,
+    6.4,
+    13.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      2.8,
+      2.8,
+      13.2,
+      13.2
+     ]
+    },
+    "up": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      2.8,
+      2.8,
+      13.2,
+      13.2
+     ]
+    },
+    "north": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      2.8,
+      9.6,
+      13.2,
+      11.0
+     ]
+    },
+    "south": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      2.8,
+      9.6,
+      13.2,
+      11.0
+     ]
+    },
+    "west": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      2.8,
+      9.6,
+      13.2,
+      11.0
+     ]
+    },
+    "east": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      2.8,
+      9.6,
+      13.2,
+      11.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.4,
+    6.4,
+    6.4
+   ],
+   "to": [
+    9.6,
+    8.0,
+    9.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#garden_stone",
+     "uv": [
+      6.4,
+      6.4,
+      9.6,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "#garden_stone",
+     "uv": [
+      6.4,
+      6.4,
+      9.6,
+      9.6
+     ]
+    },
+    "north": {
+     "texture": "#garden_stone",
+     "uv": [
+      6.4,
+      8.0,
+      9.6,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "#garden_stone",
+     "uv": [
+      6.4,
+      8.0,
+      9.6,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "#garden_stone",
+     "uv": [
+      6.4,
+      8.0,
+      9.6,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "#garden_stone",
+     "uv": [
+      6.4,
+      8.0,
+      9.6,
+      9.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    8.0,
+    5.0
+   ],
+   "to": [
+    11.0,
+    14.0,
+    11.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      5.0,
+      5.0,
+      11.0,
+      11.0
+     ]
+    },
+    "up": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      5.0,
+      5.0,
+      11.0,
+      11.0
+     ]
+    },
+    "north": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      5.0,
+      2.0,
+      11.0,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      5.0,
+      2.0,
+      11.0,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      5.0,
+      2.0,
+      11.0,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "#garden_ashlar",
+     "uv": [
+      5.0,
+      2.0,
+      11.0,
+      8.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.2,
+    14.0,
+    7.2
+   ],
+   "to": [
+    8.8,
+    15.6,
+    8.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#garden_stone",
+     "uv": [
+      7.2,
+      7.2,
+      8.8,
+      8.8
+     ]
+    },
+    "up": {
+     "texture": "#garden_stone",
+     "uv": [
+      7.2,
+      7.2,
+      8.8,
+      8.8
+     ]
+    },
+    "north": {
+     "texture": "#garden_stone",
+     "uv": [
+      7.2,
+      0.4,
+      8.8,
+      2.0
+     ]
+    },
+    "south": {
+     "texture": "#garden_stone",
+     "uv": [
+      7.2,
+      0.4,
+      8.8,
+      2.0
+     ]
+    },
+    "west": {
+     "texture": "#garden_stone",
+     "uv": [
+      7.2,
+      0.4,
+      8.8,
+      2.0
+     ]
+    },
+    "east": {
+     "texture": "#garden_stone",
+     "uv": [
+      7.2,
+      0.4,
+      8.8,
+      2.0
+     ]
+    }
+   }
+  }
+ ]
+}

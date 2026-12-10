@@ -1,0 +1,215 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "nobles_box": "mechanical:block/castle/nobles_box",
+  "particle": "mechanical:block/castle/nobles_box"
+ },
+ "elements": [
+  {
+   "from": [
+    8.0,
+    0.0,
+    4.5
+   ],
+   "to": [
+    16.0,
+    8.0,
+    11.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_box",
+     "uv": [
+      8,
+      4.5,
+      16,
+      11.5
+     ]
+    },
+    "up": {
+     "texture": "#nobles_box",
+     "uv": [
+      8,
+      4.5,
+      16,
+      11.5
+     ]
+    },
+    "north": {
+     "texture": "#nobles_box",
+     "uv": [
+      8,
+      8.0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#nobles_box",
+     "uv": [
+      8,
+      8.0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.5,
+      8.0,
+      11.5,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.5,
+      8.0,
+      11.5,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.5,
+    0.0,
+    3.5
+   ],
+   "to": [
+    12.5,
+    10.0,
+    12.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.5,
+      3.5,
+      12.5,
+      12.5
+     ]
+    },
+    "up": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.5,
+      3.5,
+      12.5,
+      12.5
+     ]
+    },
+    "north": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.5,
+      6.0,
+      12.5,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.5,
+      6.0,
+      12.5,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.5,
+      6.0,
+      12.5,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#nobles_box",
+     "uv": [
+      3.5,
+      6.0,
+      12.5,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    10.0,
+    4.5
+   ],
+   "to": [
+    11.5,
+    12.6,
+    11.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.5,
+      4.5,
+      11.5,
+      11.5
+     ]
+    },
+    "up": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.5,
+      4.5,
+      11.5,
+      11.5
+     ]
+    },
+    "north": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.5,
+      3.4,
+      11.5,
+      6.0
+     ]
+    },
+    "south": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.5,
+      3.4,
+      11.5,
+      6.0
+     ]
+    },
+    "west": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.5,
+      3.4,
+      11.5,
+      6.0
+     ]
+    },
+    "east": {
+     "texture": "#nobles_box",
+     "uv": [
+      4.5,
+      3.4,
+      11.5,
+      6.0
+     ]
+    }
+   }
+  }
+ ]
+}

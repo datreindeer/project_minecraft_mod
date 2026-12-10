@@ -1587,6 +1587,24 @@
     "mechanical:castle_stables_manure",
     "mechanical:castle_stables_carriage",
     "mechanical:castle_stables_grooming",
-    "mechanical:castle_stables_rug_rail"
+    "mechanical:castle_stables_rug_rail",
+    "mechanical:castle_nobles_arms",
+    "mechanical:castle_nobles_banner",
+    "mechanical:castle_nobles_canopy_bed",
+    "mechanical:castle_nobles_canopy_bed_b",
+    "mechanical:castle_nobles_harpsichord",
+    "mechanical:castle_nobles_sedan_chair",
+    "mechanical:castle_nobles_orange_tub",
+    "mechanical:castle_nobles_cone",
+    "mechanical:castle_nobles_cone_b",
+    "mechanical:castle_nobles_hedge",
+    "mechanical:castle_nobles_pergola",
+    "mechanical:castle_nobles_gate",
+    "mechanical:castle_nobles_railing",
+    "mechanical:castle_nobles_chair",
+    "mechanical:castle_nobles_topiary",
+    "mechanical:castle_nobles_gate_pier",
+    "mechanical:castle_nobles_overthrow",
+    "mechanical:castle_nobles_overthrow_arms"
   ]
 }

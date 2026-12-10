@@ -1,0 +1,650 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "black_steel": "mechanical:block/castle/black_steel",
+  "gold": "mechanical:block/castle/gold",
+  "nobles_cloth_ashcombe": "mechanical:block/castle/nobles_cloth_ashcombe",
+  "nobles_hem_ashcombe": "mechanical:block/castle/nobles_hem_ashcombe",
+  "nobles_shield_ashcombe": "mechanical:block/castle/nobles_shield_ashcombe",
+  "particle": "mechanical:block/castle/black_steel"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    14.0,
+    12.0
+   ],
+   "to": [
+    15.0,
+    15.0,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#black_steel",
+     "uv": [
+      1.0,
+      12.0,
+      15.0,
+      13.0
+     ]
+    },
+    "up": {
+     "texture": "#black_steel",
+     "uv": [
+      1.0,
+      12.0,
+      15.0,
+      13.0
+     ]
+    },
+    "north": {
+     "texture": "#black_steel",
+     "uv": [
+      1.0,
+      1.0,
+      15.0,
+      2.0
+     ]
+    },
+    "south": {
+     "texture": "#black_steel",
+     "uv": [
+      1.0,
+      1.0,
+      15.0,
+      2.0
+     ]
+    },
+    "west": {
+     "texture": "#black_steel",
+     "uv": [
+      12.0,
+      1.0,
+      13.0,
+      2.0
+     ]
+    },
+    "east": {
+     "texture": "#black_steel",
+     "uv": [
+      12.0,
+      1.0,
+      13.0,
+      2.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.4,
+    13.6,
+    11.6
+   ],
+   "to": [
+    1.4,
+    15.4,
+    13.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      0.4,
+      11.6,
+      1.4,
+      13.4
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      0.4,
+      11.6,
+      1.4,
+      13.4
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      0.4,
+      0.6,
+      1.4,
+      2.4
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      0.4,
+      0.6,
+      1.4,
+      2.4
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      11.6,
+      0.6,
+      13.4,
+      2.4
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      11.6,
+      0.6,
+      13.4,
+      2.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    14.6,
+    13.6,
+    11.6
+   ],
+   "to": [
+    15.6,
+    15.4,
+    13.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      14.6,
+      11.6,
+      15.6,
+      13.4
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      14.6,
+      11.6,
+      15.6,
+      13.4
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      14.6,
+      0.6,
+      15.6,
+      2.4
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      14.6,
+      0.6,
+      15.6,
+      2.4
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      11.6,
+      0.6,
+      13.4,
+      2.4
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      11.6,
+      0.6,
+      13.4,
+      2.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.4,
+    13.0,
+    12.4
+   ],
+   "to": [
+    8.6,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#black_steel",
+     "uv": [
+      7.4,
+      12.4,
+      8.6,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#black_steel",
+     "uv": [
+      7.4,
+      12.4,
+      8.6,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#black_steel",
+     "uv": [
+      7.4,
+      0.0,
+      8.6,
+      3.0
+     ]
+    },
+    "south": {
+     "texture": "#black_steel",
+     "uv": [
+      7.4,
+      0.0,
+      8.6,
+      3.0
+     ]
+    },
+    "west": {
+     "texture": "#black_steel",
+     "uv": [
+      12.4,
+      0.0,
+      16.0,
+      3.0
+     ]
+    },
+    "east": {
+     "texture": "#black_steel",
+     "uv": [
+      12.4,
+      0.0,
+      16.0,
+      3.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    -8.0,
+    12.2
+   ],
+   "to": [
+    14.0,
+    14.0,
+    12.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      2.0,
+      12.2,
+      14.0,
+      12.8
+     ]
+    },
+    "up": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      2.0,
+      12.2,
+      14.0,
+      12.8
+     ]
+    },
+    "north": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      2.0,
+      0,
+      14.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      2.0,
+      0,
+      14.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      12.2,
+      0,
+      12.8,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      12.2,
+      0,
+      12.8,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    -12.0,
+    12.2
+   ],
+   "to": [
+    7.0,
+    -8.0,
+    12.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      2.0,
+      12.2,
+      7.0,
+      12.8
+     ]
+    },
+    "up": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      2.0,
+      12.2,
+      7.0,
+      12.8
+     ]
+    },
+    "north": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      2.0,
+      8.0,
+      7.0,
+      12.0
+     ]
+    },
+    "south": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      2.0,
+      8.0,
+      7.0,
+      12.0
+     ]
+    },
+    "west": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      12.2,
+      8.0,
+      12.8,
+      12.0
+     ]
+    },
+    "east": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      12.2,
+      8.0,
+      12.8,
+      12.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    9.0,
+    -12.0,
+    12.2
+   ],
+   "to": [
+    14.0,
+    -8.0,
+    12.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      9.0,
+      12.2,
+      14.0,
+      12.8
+     ]
+    },
+    "up": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      9.0,
+      12.2,
+      14.0,
+      12.8
+     ]
+    },
+    "north": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      9.0,
+      8.0,
+      14.0,
+      12.0
+     ]
+    },
+    "south": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      9.0,
+      8.0,
+      14.0,
+      12.0
+     ]
+    },
+    "west": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      12.2,
+      8.0,
+      12.8,
+      12.0
+     ]
+    },
+    "east": {
+     "texture": "#nobles_cloth_ashcombe",
+     "uv": [
+      12.2,
+      8.0,
+      12.8,
+      12.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.0,
+    -12.0,
+    12.1
+   ],
+   "to": [
+    2.8,
+    14.0,
+    12.9
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      2.0,
+      12.1,
+      2.8,
+      12.9
+     ]
+    },
+    "up": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      2.0,
+      12.1,
+      2.8,
+      12.9
+     ]
+    },
+    "north": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      2.0,
+      0,
+      2.8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      2.0,
+      0,
+      2.8,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      12.1,
+      0,
+      12.9,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      12.1,
+      0,
+      12.9,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.2,
+    -12.0,
+    12.1
+   ],
+   "to": [
+    14.0,
+    14.0,
+    12.9
+   ],
+   "faces": {
+    "down": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      13.2,
+      12.1,
+      14.0,
+      12.9
+     ]
+    },
+    "up": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      13.2,
+      12.1,
+      14.0,
+      12.9
+     ]
+    },
+    "north": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      13.2,
+      0,
+      14.0,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      13.2,
+      0,
+      14.0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      12.1,
+      0,
+      12.9,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#nobles_hem_ashcombe",
+     "uv": [
+      12.1,
+      0,
+      12.9,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.0,
+    -2.0,
+    12.0
+   ],
+   "to": [
+    12.0,
+    8.0,
+    12.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#nobles_shield_ashcombe",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  }
+ ]
+}
