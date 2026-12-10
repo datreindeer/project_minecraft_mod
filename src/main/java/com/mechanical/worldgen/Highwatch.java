@@ -305,7 +305,7 @@ public final class Highwatch {
         return plan(level, x, z, entrance, roads, layout(x, z, entrance, roads, fall), keep);
     }
 
-    private static Plan plan(ServerLevel level, int x, int z, Direction entrance, double[] roads, double[] lay, Set<Long> keep) {
+    static Plan plan(ServerLevel level, int x, int z, Direction entrance, double[] roads, double[] lay, Set<Long> keep) {
         long seed = BlockPos.asLong(x, 0, z) ^ 0x4849474857L;
         double gate = entrance.toYRot();
         double high = lay[0], fall = lay[1];

@@ -30,9 +30,9 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 /**
  * Dev only: with {@code highwatchshots.flag} in the game directory (line 1: output folder, line 2: seed, line 3: optional
- * shot names, default all), the client makes a fresh world "HighwatchShots", builds the Highwatch prototype in the forest
+ * shot names, default all; line 4: optional {@code spawn}), the client makes a fresh world "HighwatchShots", builds the Highwatch prototype in the forest
  * nearest the origin (entrance south), screenshots it to highwatch_&lt;name&gt;.png with notes in highwatch_result.txt,
- * and quits. Does nothing without the flag.
+ * and quits. In {@code spawn} mode nothing is built: it photographs the Highwatch and Ashford the new world made itself. Does nothing without the flag.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class HighwatchShots {
@@ -41,11 +41,12 @@ public final class HighwatchShots {
 
     private static int stage = -1, ticks, view;
     private static long seed;
+    private static boolean spawn;
     private static File out;
     private static List<String> only = List.of();
     private static final List<View> views = new ArrayList<>();
     private static final List<String> result = new ArrayList<>();
-    private static final String WORLD = "HighwatchShots";
+    private static String WORLD = "HighwatchShots";
 
     @SubscribeEvent
     static void onTick(ClientTickEvent.Post event) {
@@ -62,6 +63,8 @@ public final class HighwatchShots {
                 out.mkdirs();
                 seed = Long.parseLong(lines.get(1).trim());
                 if (lines.size() > 2 && !lines.get(2).isBlank()) only = List.of(lines.get(2).trim().split("\\s+"));
+                spawn = lines.size() > 3 && lines.get(3).trim().equals("spawn");
+                if (spawn) WORLD = "HighwatchWorld"; // not *Shots: SpawnMonument.builtByItself skips those
                 File dir = new File(mc.gameDirectory, "saves/" + WORLD);
                 if (dir.exists()) try (var walk = Files.walk(dir.toPath())) {
                     walk.sorted(Comparator.reverseOrder()).map(java.nio.file.Path::toFile).forEach(File::delete);
@@ -103,7 +106,9 @@ public final class HighwatchShots {
                 mc.options.setCameraType(CameraType.FIRST_PERSON);
                 mc.getWindow().setWindowed(1600, 900);
                 server.executeBlocking(() -> {
-                    player().setData(com.mechanical.people.SpawnIntro.STATE, 2);
+                    // a real new world holds the player in the intro until it is answered: answer it (no points), else just mark it done
+                    if (!com.mechanical.people.SpawnIntro.confirm(player(), java.util.Collections.nCopies(com.mechanical.skills.Skill.values().length, 0)))
+                        player().setData(com.mechanical.people.SpawnIntro.STATE, 2);
                     cmd("gamemode spectator @a");
                     cmd("time set 6000");
                     cmd("gamerule advance_time false");
@@ -123,7 +128,7 @@ public final class HighwatchShots {
             }
             if (mc.gui.screen() != null) mc.gui.setScreen(null);
             if (ticks == 160) server.execute(() -> go(views.get(view)));
-            if (ticks < 260) return;
+            if (ticks < (views.get(view).name().equals("ash_aerial") ? 560 : 260)) return; // Ashford is far off: let its chunks load
             shot(mc, views.get(view).name());
             view++;
             ticks = 0;
@@ -137,11 +142,21 @@ public final class HighwatchShots {
     }
 
     private static void build(ServerLevel level) {
-        BlockPos forest = SpawnMonument.forestNear(level, BlockPos.ZERO, 800);
-        BlockPos at = forest == null ? null : SpawnMonument.site(level, forest, p -> SpawnMonument.forestAround(level, p, true));
-        if (at == null) at = SpawnMonument.site(level, level.getRespawnData().pos());
-        Highwatch.Plan p = Highwatch.plan(level, at.getX(), at.getZ(), Direction.SOUTH, new double[0], Double.NaN, java.util.Set.of());
-        BlockPos c = Highwatch.build(level, p);
+        Highwatch.Plan p;
+        BlockPos c;
+        RoadNetwork roads = spawn ? Trails.network(level, level.getChunkSource().getGenerator()) : null;
+        if (spawn) { // the world built it at its start (SpawnMonument.establish): the same plan, nothing built here
+            RoadNetwork.Inner in = roads.inner().orElseThrow();
+            BlockPos s = in.anchors().spawn();
+            p = Highwatch.plan(level, s.getX(), s.getZ(), in.entrance(), new double[0], in.tower(), java.util.Set.of());
+            c = level.getRespawnData().pos();
+        } else {
+            BlockPos forest = SpawnMonument.forestNear(level, BlockPos.ZERO, 800);
+            BlockPos at = forest == null ? null : SpawnMonument.site(level, forest, q -> SpawnMonument.forestAround(level, q, true));
+            if (at == null) at = SpawnMonument.site(level, level.getRespawnData().pos());
+            p = Highwatch.plan(level, at.getX(), at.getZ(), Direction.SOUTH, new double[0], Double.NaN, java.util.Set.of());
+            c = Highwatch.build(level, p);
+        }
         result.add("highwatch at " + c.toShortString() + " fall " + (int) p.fall() + " high " + (int) p.high() + " tongue " + p.tongue());
         // what stands in the glade that is neither stone, plant nor ground: for the review
         java.util.Map<String, Integer> odd = new java.util.TreeMap<>();
@@ -177,6 +192,35 @@ public final class HighwatchShots {
         double[] tl = Highwatch.dir(p.high() + 180);
         add("treeline", cx + tl[0] * 36, y0 + 18, cz + tl[1] * 36, cx, y0 + 6, cz);
         add("aerial", cx - f[0] * 22, y0 + 58, cz - f[1] * 22, cx + f[0] * 8, y0, cz + f[1] * 8);
+        if (spawn) ashford(level, roads);
+    }
+
+    /** Views of the Ashford the world built (AshfordTown.establish): air, a street, the square and chapel, the well, road 3's gap. */
+    private static void ashford(ServerLevel level, RoadNetwork net) {
+        AshfordTown.Layout plan = AshfordTown.plan(net).orElse(null);
+        if (plan == null) {
+            result.add("no Ashford in this seed");
+            return;
+        }
+        double cx = plan.cx() + 0.5, cz = plan.cz() + 0.5;
+        int cy = ground(level, cx + 4, cz + 4);
+        result.add("ashford at " + plan.cx() + "," + plan.cz() + " ground " + cy + " gates " + plan.gates().stream().map(g -> g[0] + "," + g[1]).toList());
+        add("ash_aerial", cx - 72, cy + 93.6, cz + 84, cx, cy, cz);
+        int[] g = plan.gates().getFirst();
+        double mx = g[0] + (cx - g[0]) * 0.55, mz = g[1] + (cz - g[1]) * 0.55;
+        add("ash_street", mx, ground(level, mx, mz) + 4.1, mz, cx, cy + 3.6, cz);
+        AshfordTown.Plot chapel = plan.plots().stream().filter(q -> q.kind() == AshfordTown.Kind.CHAPEL).findFirst().orElseThrow();
+        Direction f = chapel.front(); // faces the square, so the chapel lies toward -f
+        int r = AshfordTown.SQUARE_R;
+        add("ash_square", cx + f.getStepX() * (r + 1), cy + 4.6, cz + f.getStepZ() * (r + 1), chapel.x() + 0.5, cy + 8, chapel.z() + 0.5);
+        Direction side = f.getClockWise();
+        add("ash_chapel_front", cx - f.getStepX() * 6 + side.getStepX() * 7, cy + 2.5, cz - f.getStepZ() * 6 + side.getStepZ() * 7,
+                cx - f.getStepX() * 15, cy + 0.5, cz - f.getStepZ() * 15);
+        add("ash_well", cx + f.getStepX() * 5 + side.getStepX() * 3, cy + 3.5, cz + f.getStepZ() * 5 + side.getStepZ() * 3, cx, cy + 1, cz);
+        double d = Math.hypot(g[0] - cx, g[1] - cz), ux = (g[0] - cx) / d, uz = (g[1] - cz) / d;
+        int gy = ground(level, g[0], g[1]);
+        add("ash_gap", g[0] + ux * 16 - uz * 4, gy + 5, g[1] + uz * 16 + ux * 4, g[0] - ux * 6, gy, g[1] - uz * 6);
+        result.add("chapel at " + chapel.x() + "," + chapel.z() + " front " + f + ", gap " + g[0] + "," + g[1] + " (" + gy + ")");
     }
 
     private static void add(String name, double x, double y, double z, double tx, double ty, double tz) {
