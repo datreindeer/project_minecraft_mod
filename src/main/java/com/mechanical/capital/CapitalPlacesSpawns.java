@@ -46,7 +46,7 @@ final class CapitalPlacesSpawns {
             // the gaol's people are set by its build at their posts (CapitalPrison.POSTS)
             // the barracks' people are set by its build at their posts (CapitalBarracks.POSTS)
             // the stables' people are set by their build at their posts (CapitalStables.POSTS)
-            // the noble quarter's households likewise (CapitalNobles.POSTS), and the slum's (CapitalSlum.POSTS)
+            // the noble quarter's households likewise (CapitalNobles.POSTS), the slum's (CapitalSlum.POSTS) and the forecourt's outside the south gate (CapitalForecourt.POSTS)
             // travel quay (11 at 455, 278 is the water off it; the landing is about x 475, the river to the west)
             post(FERRYMAN, 477, 266, W), post(FERRYMAN, 476, 290, W), post(CAPTAIN, 480, 260, W), post(BOATCLERK, 484, 284, W),
             // thieves' market (28 at 80, 348), a back alley for now

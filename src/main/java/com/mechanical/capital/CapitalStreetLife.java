@@ -74,6 +74,7 @@ final class CapitalStreetLife {
                 || CapitalStables.plot(x + 1, z) || CapitalStables.plot(x - 1, z) || CapitalStables.plot(x, z + 1) || CapitalStables.plot(x, z - 1)
                 || CapitalNobles.plot(x + 1, z) || CapitalNobles.plot(x - 1, z) || CapitalNobles.plot(x, z + 1) || CapitalNobles.plot(x, z - 1)
                 || CapitalSlum.plot(x + 1, z) || CapitalSlum.plot(x - 1, z) || CapitalSlum.plot(x, z + 1) || CapitalSlum.plot(x, z - 1)
+                || CapitalForecourt.plot(x + 1, z) || CapitalForecourt.plot(x - 1, z) || CapitalForecourt.plot(x, z + 1) || CapitalForecourt.plot(x, z - 1)
                 || CapitalBank.plot(x + 1, z) || CapitalBank.plot(x - 1, z) || CapitalBank.plot(x, z + 1) || CapitalBank.plot(x, z - 1)
                 || CapitalOrders.plot(x + 1, z) || CapitalOrders.plot(x - 1, z) || CapitalOrders.plot(x, z + 1) || CapitalOrders.plot(x, z - 1)
                 || CapitalArena.plot(x + 1, z) || CapitalArena.plot(x - 1, z) || CapitalArena.plot(x, z + 1) || CapitalArena.plot(x, z - 1); // nor against the Temple's wall

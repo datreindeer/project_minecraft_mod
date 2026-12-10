@@ -693,6 +693,12 @@ public final class CapitalRing {
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
         for (CapitalCastle.Part part : CapitalSlum.parts()) // the slum
             st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> part.build().accept(new CapitalCastle(p.w, base()))));
+        for (CapitalCastle.Part part : CapitalForecourt.parts()) // the forecourt outside the south gate, on the field's own ground
+            st.add(new Step(chunks(part.x0(), part.z0(), part.x1(), part.z1()), p -> {
+                CapitalCastle c = new CapitalCastle(p.w, base());
+                c.ground = p::ground;
+                part.build().accept(c);
+            }));
         return List.copyOf(st);
     }
 

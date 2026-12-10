@@ -44,6 +44,8 @@ final class CapitalCastle {
     final CapitalWall w;
     /** The top ground block of the town below, of the outer bailey and of the inner ward. */
     final int town, outer, inner;
+    /** The field's ground (first free y) at plan (x, z), for a piece that stands on the land outside the wall (CapitalForecourt); null for the rest. */
+    java.util.function.IntBinaryOperator ground;
 
     CapitalCastle(CapitalWall w, int base) {
         this.w = w;

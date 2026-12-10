@@ -1527,3 +1527,38 @@ Svagt kvar:
 - Pölarna är nu fläckar av blöt lera i marknivå, inget vatten.
 - Råttfångaren, pantlånaren och kapellet saknar egna bilder.
 - Natten är mörk mellan lyktorna.
+
+## Forecourt: bygget (plan 2026-12-10)
+
+Landmärke 26, Förplanen utanför muren, vid södra porten (port A, mitt (10, 558)). Planens punkt (-122, 640) ligger långt ute på sluttningen. Förplanen samlas därför som en tät klunga längs vägen ut från porten: en tomt x -98..48, z 574..680, utom porthusets gård (x -12..32 norr om z 588). Egen form, mark och huvudklass (`CapitalForecourtShape`, `CapitalForecourtGrounds`, `CapitalForecourt`) efter slummens mönster.
+
+- **Marken följer fältet.** Utanför muren är planens nivå inte stadens, så `CapitalCastle` fick ett valfritt fält `ground` (fältets höjd) som ringen sätter för förplanens delar. Fältet jämnas först ut (bulor och gropar tas bort, men vid tomtens kant gäller fältets egen höjd). Fyra plana ytor (`PADS`) läggs ut: portens på golvnivå (mönstringsplatsen, tullen, marknaden, karavanseraljet, hospitset och småbruket), stugornas, garveriets och vägkapellets. Var och en ligger på markens medelhöjd under den. Marken mellan ytorna läggs som ett spänt tyg, avslappnat mot grannarnas medel inom 11 block, med brus i avrundningen så att höjdkurvorna blir trasiga. Det blir inga raka trappsteg och inga diken vid kanterna. Utan `ground` (testerna) är allt plant.
+- **Vägarna** är trampad jord med trasiga kanter. Gatsten finns bara vid porttröskeln (z ≤ 592). Stigar går mellan husen, till vägkapellet, ut till tegarna och över vägen till odlingslotterna.
+- **Mönstringsplatsen** framför porten: vakter, en tiggare vid porten, brunn och hästtråg, en anslagstavla, väntande folk, en spelman med barn.
+- **Tullen:** en bom över vägen vid z 608, en taxetavla med lykta, tullhuset (sten) med vågar och vägbord, en kolpanna, tulltjänsteman, vakt och vågmästare. Kärror, en vagn och pilgrimer köar på vägen.
+- **Marknadsskjulen:** två öppna skjul med spåntak och lyktor, bönder vid stånden, kärror och lyktor vid gatans båda ändar.
+- **Karavanseraljet** direkt väster om marknaden: en gård inom gärdsgårdar med två ingångar. Där finns randiga och vanliga tält med en lykta på stång vid varje tältöppning, handlarens eld och en stor eld för drivarna mitt på gården. Vidare stockar att sitta på, sovfällar, en tjuderlina med hö och tråg, sadlar, säckar och fat. Folket: karavanhandlaren, drivare, en kock, en tältfamilj och en svärdsknekt vid ingången.
+- **Garveriet** söder om karavanseraljet, vid spåret: garvkar i rader, hudställningar, barkhögar, en skavbänk, pump och tråg, färgarens kar och garvarens hus. Marken är packad lera och grov jord, ingen mörk dy. Garvaren, hans dräng, en skrapare och färgerskan arbetar där.
+- **Vid vägen:** en vägvisare vid vägskälet och milstenar. **Vägkapellet** är tre block högt: en trappad stensockel med ljus, blommor, bröd och stenar som offergåvor, en nisch med ett snidat helgon i ljus sten mellan två ljus och ett litet sadeltak av spån med kors. Framför står en knäfallsbänk på ett förkläde av gatsten, och bredvid finns en bänk och ett träd. Där står pilgrimer.
+- **Stugorna** längs spåret: en stuga, korgmakarens, smedjan med skoningsbås och hästräcke, ett småbruk med höns, stia och bikupor. Där finns köksträdgårdar, tvätt och vedtravar.
+- **Hospitset** för pilgrimer och sjuka (sten, röd gavel) med bänkar, en liten kyrkogård med träkors och en örtagård med syster.
+- **Landsbygden runt omkring:**
+  - smala tegar med säd söder om stugorna, en pojke som skrämmer kråkor och en bonde som hackar;
+  - häckar av hagtorn med en och annan blommande buske;
+  - odlingslotter och en fruktträdgård över vägen, en hage med gärdsgårdar och tre höstackar;
+  - ensamma träd vid muren och ute på fälten. Det är stadens egna ekar (`CapitalParade.tree`) med riktiga stammar och grenar.
+- **Folket** (75 på post, inga repliker, ingen AI): bara befintliga sorter (`GuardKind`, `ClericKind`, `CitizenRole`, `TownRole`, `WorkerJob`).
+
+Inga galgar. 15 nya möbler (`scripts/castle_furniture_forecourt.py`): bom, taxetavla, två tält, lägereld, sittstock, sovfäll, tjuderlina, garvkar, hudställning, barkhög, vägkapell (tre delar), milsten, knäfallsbänk och lykta på tältstång. Nya material: häck och packad lera. Inga nya byggblock. `/capital rebuild forecourt` bygger om förplanen i befintliga världar. Det fanns inga gissade platsrader för förplanen i `CapitalPlacesSpawns`.
+
+**Läge (2026-12-10, feat/capital, ej committat):** byggt enligt ovan, efter en granskningsrunda. Den rundan gav mjuk mark i stället för raka avsatser, en tätare klunga med landsbygd runt, ett riktigt vägkapell, stadens träd, ljusare garverimark och mer ljus i lägret på natten.
+
+Siffror: 12 delar, 37 334 block, 887 möbelbitar och 75 personer på post. `capital*` (11) och `heightmap*` (2) är gröna. `capital_mage_kinds` och `capital_clerics` föll en gång men gick igenom när de kördes ensamma. Bilderna ligger i `forecourt1/` och `forecourt1/shots3/`.
+
+Svagt kvar:
+- Det finns fortfarande enstaka korta jordkanter på 1–2 block, till exempel vid vägen nära stugorna och bakom vägkapellet.
+- Fältet utanför tomten har sina egna naturliga trappsteg.
+- Natten i lägret är fortfarande mörk mellan lyktorna, och elden skyms av tälten.
+- Det ensamma tältet ser platt ut från sidan.
+- Pilgrimerna står i stället för att knäböja.
+- Inga hästar vid tjuderlinan.

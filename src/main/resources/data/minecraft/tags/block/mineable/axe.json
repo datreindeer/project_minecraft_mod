@@ -1627,6 +1627,21 @@
     "mechanical:castle_slum_hurdle",
     "mechanical:castle_slum_pig",
     "mechanical:castle_slum_rat_cage",
-    "mechanical:castle_slum_shrine"
+    "mechanical:castle_slum_shrine",
+    "mechanical:castle_forecourt_toll_barrier",
+    "mechanical:castle_forecourt_toll_board",
+    "mechanical:castle_forecourt_tent",
+    "mechanical:castle_forecourt_tent_striped",
+    "mechanical:castle_forecourt_campfire",
+    "mechanical:castle_forecourt_log_seat",
+    "mechanical:castle_forecourt_bedroll",
+    "mechanical:castle_forecourt_picket_line",
+    "mechanical:castle_forecourt_tan_vat",
+    "mechanical:castle_forecourt_hide_rack",
+    "mechanical:castle_forecourt_bark_heap",
+    "mechanical:castle_forecourt_wayside_shrine",
+    "mechanical:castle_forecourt_milestone",
+    "mechanical:castle_forecourt_kneeler",
+    "mechanical:castle_forecourt_pole_lantern"
   ]
 }

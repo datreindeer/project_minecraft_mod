@@ -1,0 +1,436 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "fc_canvas_dark": "mechanical:block/castle/fc_canvas_dark",
+  "fc_canvas_striped": "mechanical:block/castle/fc_canvas_striped",
+  "slum_mud": "mechanical:block/castle/slum_mud",
+  "slum_sacking": "mechanical:block/castle/slum_sacking",
+  "particle": "mechanical:block/castle/fc_canvas_dark"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    -2.4,
+    7.6
+   ],
+   "to": [
+    16.0,
+    30.0,
+    8.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      7.6,
+      16,
+      8.2
+     ]
+    },
+    "up": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      7.6,
+      16,
+      8.2
+     ]
+    },
+    "north": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      7.6,
+      0,
+      8.2,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      7.6,
+      0,
+      8.2,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     30.0,
+     8.0
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    0.0,
+    -2.4,
+    7.8
+   ],
+   "to": [
+    16.0,
+    30.0,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      7.8,
+      16,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      7.8,
+      16,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      7.8,
+      0,
+      8.4,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      7.8,
+      0,
+      8.4,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     30.0,
+     8.0
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    0.0,
+    29.4,
+    7.0
+   ],
+   "to": [
+    16.0,
+    30.4,
+    9.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      7.0,
+      16,
+      9.0
+     ]
+    },
+    "up": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      7.0,
+      16,
+      9.0
+     ]
+    },
+    "north": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.6
+     ]
+    },
+    "south": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      0,
+      1.6,
+      16,
+      2.6
+     ]
+    },
+    "west": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      7.0,
+      1.6,
+      9.0,
+      2.6
+     ]
+    },
+    "east": {
+     "texture": "#fc_canvas_striped",
+     "uv": [
+      7.0,
+      1.6,
+      9.0,
+      2.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.0,
+    -3.6
+   ],
+   "to": [
+    16.0,
+    0.6,
+    19.6
+   ],
+   "faces": {
+    "up": {
+     "texture": "#slum_mud",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.6,
+    -4.2
+   ],
+   "to": [
+    16.0,
+    1.4,
+    -3.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      0,
+      11.8,
+      16,
+      12.6
+     ]
+    },
+    "up": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      0,
+      11.8,
+      16,
+      12.6
+     ]
+    },
+    "north": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      0,
+      14.6,
+      16,
+      15.4
+     ]
+    },
+    "south": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      0,
+      14.6,
+      16,
+      15.4
+     ]
+    },
+    "west": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      11.8,
+      14.6,
+      12.6,
+      15.4
+     ]
+    },
+    "east": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      11.8,
+      14.6,
+      12.6,
+      15.4
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     1.0,
+     -3.8
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.6,
+    19.4
+   ],
+   "to": [
+    16.0,
+    1.4,
+    20.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      0,
+      3.4,
+      16,
+      4.2
+     ]
+    },
+    "up": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      0,
+      3.4,
+      16,
+      4.2
+     ]
+    },
+    "north": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      0,
+      14.6,
+      16,
+      15.4
+     ]
+    },
+    "south": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      0,
+      14.6,
+      16,
+      15.4
+     ]
+    },
+    "west": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      3.4,
+      14.6,
+      4.2,
+      15.4
+     ]
+    },
+    "east": {
+     "texture": "#fc_canvas_dark",
+     "uv": [
+      3.4,
+      14.6,
+      4.2,
+      15.4
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     1.0,
+     19.8
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    0.0,
+    0.4,
+    2.0
+   ],
+   "to": [
+    16.0,
+    1.0,
+    3.0
+   ],
+   "faces": {
+    "up": {
+     "texture": "#slum_sacking",
+     "uv": [
+      0,
+      2.0,
+      16,
+      3.0
+     ]
+    }
+   }
+  }
+ ]
+}

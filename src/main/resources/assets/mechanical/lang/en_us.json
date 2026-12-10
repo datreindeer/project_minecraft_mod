@@ -9255,5 +9255,20 @@
   "block.mechanical.castle_slum_hurdle": "Wattle Hurdle",
   "block.mechanical.castle_slum_pig": "Sleeping Pig",
   "block.mechanical.castle_slum_rat_cage": "Rat-Catcher's Cages",
-  "block.mechanical.castle_slum_shrine": "Wayside Shrine"
+  "block.mechanical.castle_slum_shrine": "Wayside Shrine",
+  "block.mechanical.castle_forecourt_toll_barrier": "Toll Barrier",
+  "block.mechanical.castle_forecourt_toll_board": "Tariff Board",
+  "block.mechanical.castle_forecourt_tent": "Wedge Tent",
+  "block.mechanical.castle_forecourt_tent_striped": "Merchant's Tent",
+  "block.mechanical.castle_forecourt_campfire": "Campfire",
+  "block.mechanical.castle_forecourt_log_seat": "Log Seat",
+  "block.mechanical.castle_forecourt_bedroll": "Bedroll",
+  "block.mechanical.castle_forecourt_picket_line": "Picket Line",
+  "block.mechanical.castle_forecourt_tan_vat": "Tan Vat",
+  "block.mechanical.castle_forecourt_hide_rack": "Hide Drying Rack",
+  "block.mechanical.castle_forecourt_bark_heap": "Tan Bark",
+  "block.mechanical.castle_forecourt_wayside_shrine": "Wayside Shrine",
+  "block.mechanical.castle_forecourt_milestone": "Milestone",
+  "block.mechanical.castle_forecourt_kneeler": "Kneeling Bench",
+  "block.mechanical.castle_forecourt_pole_lantern": "Tent Pole Lantern"
 }
