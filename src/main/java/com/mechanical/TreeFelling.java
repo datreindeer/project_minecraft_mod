@@ -126,7 +126,8 @@ public final class TreeFelling {
         List<BlockPos> kept = own.keySet().stream()
                 .filter(p -> own.get(p) <= theirs.getOrDefault(p, Integer.MAX_VALUE)).limit(MAX_LOGS).toList();
 
-        // A leaf belongs to this tree if it is as far from our logs as its DISTANCE says, i.e. no other tree is closer.
+        // A leaf belongs to this tree if no other tree is closer: its DISTANCE is at least our step. Not exactly equal: short
+        // generated trees (peach, bitter orange) keep stale, too high distances next to their middle logs.
         Set<BlockPos> leaves = new HashSet<>();
         Set<BlockPos> mine = new HashSet<>(kept);
         ArrayDeque<BlockPos> frontier = new ArrayDeque<>(kept);
@@ -136,7 +137,7 @@ public final class TreeFelling {
                 for (Direction dir : Direction.values()) {
                     BlockPos next = pos.relative(dir);
                     BlockState state = level.getBlockState(next);
-                    if (wood.equals(leafWood(state)) && state.getValue(LeavesBlock.DISTANCE) == step && !mine.contains(next) && leaves.add(next)) {
+                    if (wood.equals(leafWood(state)) && state.getValue(LeavesBlock.DISTANCE) >= step && !mine.contains(next) && leaves.add(next)) {
                         nextFrontier.add(next);
                     }
                 }
