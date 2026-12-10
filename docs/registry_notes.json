@@ -11554,5 +11554,17 @@
   "moonwood_sapling": {
     "text": "Faller från [[moonwood_leaves]]. Planteras på jord och växer till ett Moonwood-träd. Kan sättas i en Flower Pot.",
     "category": "blocks"
+  },
+  "fallen_crown_stone": {
+    "text": "Ett huggen krönsten från Highwatch-tornets bröstvärn, med tornets nyckelmönster längs kanten och mossa på ovansidan. Ligger kvar i rasmassorna där toppen föll, ibland snett. Kan brytas med hacka och sättas ut igen (vänd åt dit du tittar).",
+    "category": "blocks"
+  },
+  "beacon_basket": {
+    "text": "Resterna av järnkorgen där vakterna tände signalelden i toppen av Highwatch. Ligger på sidan i rasmassorna, rostig och böjd, med kalla kol kvar. Kan brytas med hacka och sättas ut igen.",
+    "category": "blocks"
+  },
+  "rusted_grate": {
+    "text": "Ett rostigt järngaller från fyrkorgen på Highwatch, med en bruten spjäla. Ligger platt eller lutat mot korgen i rasmassorna. Kan brytas med hacka och sättas ut igen.",
+    "category": "blocks"
   }
 }

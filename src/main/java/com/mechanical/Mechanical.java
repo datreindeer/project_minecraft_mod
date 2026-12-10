@@ -470,6 +470,7 @@ public class Mechanical {
         com.mechanical.rift.RiftStones.init();
         com.mechanical.rift.RiftCreatures.init(modEventBus);
         com.mechanical.worldgen.SpawnMonument.init(modEventBus);
+        com.mechanical.worldgen.Highwatch.init(modEventBus);
         com.mechanical.worldgen.Signposts.init(modEventBus);
         com.mechanical.people.Wizards.init(modEventBus);
         com.mechanical.people.LindholtFolk.init(modEventBus);

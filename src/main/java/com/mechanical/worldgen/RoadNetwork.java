@@ -121,11 +121,13 @@ final class RoadNetwork {
     final World world;
     private final List<Spread> spreads = new ArrayList<>();
     private final DensitySampler offset, jagged;
-    private final com.mechanical.worldgen.region.RegionEngine rivers;
+    final com.mechanical.worldgen.region.RegionEngine rivers;
     private final Map<Long, float[]> tiles = new ConcurrentHashMap<>();
     private final Map<Long, Integer> columns = new ConcurrentHashMap<>();
     private final Map<Long, FutureTask<Optional<Place>>> hubs = new ConcurrentHashMap<>();
     private final Map<Long, FutureTask<Link>> edges = new ConcurrentHashMap<>(), spurs = new ConcurrentHashMap<>();
+    private final Map<Long, FutureTask<Optional<WardAnchors.Anchors>>> anchors = new ConcurrentHashMap<>();
+    private final Map<Long, FutureTask<Optional<Inner>>> inner = new ConcurrentHashMap<>();
 
     RoadNetwork(World world) {
         this.world = world;
@@ -328,7 +330,7 @@ final class RoadNetwork {
     }
 
     /** The walking height of the real terrain at x,z. */
-    private int walk(int x, int z) {
+    int walk(int x, int z) {
         return world.gen.getBaseHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, world.heights, world.rs);
     }
 
@@ -421,9 +423,10 @@ final class RoadNetwork {
                 }
         }
         slots.sort(Comparator.comparingDouble(Slot::away));
+        WardLine line = ward(); // inside The Old Ward the roads are fixed (planInner): no hub there
         for (Slot s : slots) {
             Optional<Place> p = place(s.spread, s.chunk);
-            if (p.isPresent() && p.get().kind == Kind.TOWN) return p;
+            if (p.isPresent() && p.get().kind == Kind.TOWN && !walled(line, p.get().x, p.get().z)) return p;
         }
         // no town: a crossroads on dry, fairly level ground, as near a seeded spot in the square as can be (not its
         // middle: on open land the crossroads would stand in a lattice and the roads between them run as a grid)
@@ -437,7 +440,7 @@ final class RoadNetwork {
                     int x = Math.floorDiv(cx + dx, 8) * 8, z = Math.floorDiv(cz + dz, 8) * 8;
                     if (x < i * HUB + 64 || x > (i + 1) * HUB - 64 || z < j * HUB + 64 || z > (j + 1) * HUB - 64) continue;
                     float h = coarse(x, z);
-                    if (h < 64.5F || h > 105 || nearCapital(x, z, 200)) continue;
+                    if (h < 64.5F || h > 105 || nearCapital(x, z, 200) || walled(line, x, z)) continue;
                     boolean level = true;
                     for (int[] o : new int[][] {{24, 0}, {-24, 0}, {0, 24}, {0, -24}}) {
                         float n = coarse(x + o[0], z + o[1]);
@@ -468,7 +471,9 @@ final class RoadNetwork {
         List<Road> follow = new ArrayList<>();
         // a south road walks the east roads' way where it can: they never depend on it, so this ends
         if (way == 1) for (int[] e : new int[][] {{i, j}, {i - 1, j}, {i, j + 1}, {i - 1, j + 1}}) follow.addAll(edge(e[0], e[1], 0).roads);
-        return connect(a.get(), b.get(), follow, Trails.mix(ChunkPos.pack(i, j) * 4 + way));
+        Place pa = a.get(), pb = b.get();
+        // round The Old Ward, never through it: inside, the roads are fixed (planInner)
+        return connect(pa, pa.portFor(pb.x, pb.z), pb, pb.portFor(pa.x, pa.z), follow, Trails.mix(ChunkPos.pack(i, j) * 4 + way), keepOut(ward(), CLEARING_BERTH), List.of());
     }
 
     private Set<Long> legsOf(List<Road> roads) {
@@ -480,8 +485,9 @@ final class RoadNetwork {
     /** How wide a berth roads give a town's walls, and the tighter one a link takes that can't get through with that. */
     private static final int BERTH = 26, TIGHT_BERTH = 22, TIGHT_APPROACH = 30;
 
-    private LongPredicate blockers(RoadPlanner.Area area, int berth) {
+    private LongPredicate blockers(RoadPlanner.Area area, int berth, List<Place> extra) {
         List<Place> near = new ArrayList<>(places(area.minX() - 128, area.minZ() - 160, area.maxX() + 128, area.maxZ() + 128, true));
+        near.addAll(extra);
         near.addAll(places(area.minX() - 64, area.minZ() - 64, area.maxX() + 64, area.maxZ() + 64, false));
         Set<Long> cells = new HashSet<>();
         Place cap = capital();
@@ -506,11 +512,11 @@ final class RoadNetwork {
         return new RoadPlanner.Area(Math.min(ax, bx) - margin, Math.min(az, bz) - margin, Math.max(ax, bx) + margin, Math.max(az, bz) + margin);
     }
 
-    private Link connect(Place a, Place b, List<Road> follow, long id) {
-        Port pa = a.portFor(b.x, b.z), pb = b.portFor(a.x, a.z);
+    /** {@code wall}: cells kept out of on top of the places' (The Old Ward's inside or outside); {@code extra}: places beside the found ones. */
+    private Link connect(Place a, Port pa, Place b, Port pb, List<Road> follow, long id, LongPredicate wall, List<Place> extra) {
         int[] s = out(pa, APPROACH), t = out(pb, APPROACH);
         RoadPlanner.Area area = corridor(s[0], s[1], t[0], t[1], EDGE_MARGIN);
-        LongPredicate blocked = blockers(area, BERTH);
+        LongPredicate blocked = blockers(area, BERTH, extra).or(wall);
         Set<Long> reuse = legsOf(follow);
         RoadPlanner.Way way = RoadPlanner.search(grid, blocked, area, s[0], s[1], t[0], t[1], null, true, reuse);
         if (way != null && way.reached()) {
@@ -521,7 +527,7 @@ final class RoadNetwork {
         }
         // a town squeezed in by water or rock: starting closer to its gate and brushing past its walls may get out
         int[] s2 = out(pa, TIGHT_APPROACH), t2 = out(pb, TIGHT_APPROACH);
-        LongPredicate tight = blockers(area, TIGHT_BERTH);
+        LongPredicate tight = blockers(area, TIGHT_BERTH, extra).or(wall);
         RoadPlanner.Way squeezed = RoadPlanner.search(grid, tight, area, s2[0], s2[1], t2[0], t2[1], null, true, reuse);
         if (squeezed != null && squeezed.reached()) {
             Road road = refine(squeezed, (ground, toll) -> RoadPlanner.search(ground, tight, area, s2[0], s2[1], t2[0], t2[1], null, true, reuse, toll),
@@ -574,30 +580,44 @@ final class RoadNetwork {
 
     private Link planSpur(Place p) {
         int i = Math.floorDiv(p.x, HUB), j = Math.floorDiv(p.z, HUB);
-        Optional<Place> hub = hub(i, j);
+        WardLine line = ward();
+        // inside The Old Ward: a trail (or road) to the nearest of its fixed roads, never out through the wall
+        boolean walled = line != null && line.inside(p.x, p.z);
+        Optional<Place> hub = walled ? Optional.empty() : hub(i, j);
         if (hub.isPresent() && hub.get().id == p.id) return Link.NONE; // a hub has its own main roads
         List<Road> mains = new ArrayList<>();
-        mains.addAll(edge(i, j, 0).roads);
-        mains.addAll(edge(i - 1, j, 0).roads);
-        mains.addAll(edge(i, j, 1).roads);
-        mains.addAll(edge(i, j - 1, 1).roads);
+        List<Place> sites = List.of();
+        int tx = hub.map(Place::x).orElse(p.x), tz = hub.map(Place::z).orElse(p.z);
+        if (walled) {
+            Inner in = inner().orElse(null);
+            if (in == null) return Link.NONE;
+            mains.addAll(in.roads);
+            sites = in.sites;
+            tx = in.anchors.spawn().getX();
+            tz = in.anchors.spawn().getZ();
+        } else {
+            mains.addAll(edge(i, j, 0).roads);
+            mains.addAll(edge(i - 1, j, 0).roads);
+            mains.addAll(edge(i, j, 1).roads);
+            mains.addAll(edge(i, j - 1, 1).roads);
+        }
         boolean town = p.kind == Kind.TOWN;
-        int reach = town ? TOWN_SPUR : TRAIL_SPUR;
+        int reach = walled ? INNER_SPUR : town ? TOWN_SPUR : TRAIL_SPUR;
         Set<Long> goals = new HashSet<>();
-        for (Road r : mains) goalsOf(r, p, reach, goals);
-        Port port = p.portFor(hub.map(Place::x).orElse(p.x), hub.map(Place::z).orElse(p.z));
+        for (Road r : mains) goalsOf(r, p, reach, goals, walled ? line : null);
+        Port port = p.portFor(tx, tz);
         int[] s = out(port, APPROACH);
         RoadPlanner.Area area = new RoadPlanner.Area(p.x - reach, p.z - reach, p.x + reach, p.z + reach);
-        LongPredicate blocked = blockers(area, town ? BERTH : TIGHT_BERTH);
+        LongPredicate blocked = blockers(area, town ? BERTH : TIGHT_BERTH, sites).or(walled ? keepIn(line) : keepOut(line, CLEARING_BERTH));
         boolean gentle = town; // how the way that was found searched
         RoadPlanner.Way way = goals.isEmpty() ? null
                 : RoadPlanner.search(grid, blocked, area, s[0], s[1], s[0], s[1], goals, town, Set.of());
-        if (way == null) {
+        if (way == null && !walled) {
             for (int[] o : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
                 for (int w = 0; w < 2; w++)
                     for (Road r : edge(i + o[0], j + o[1], w).roads) {
                         mains.add(r);
-                        goalsOf(r, p, reach, goals);
+                        goalsOf(r, p, reach, goals, null);
                     }
             way = goals.isEmpty() ? null : RoadPlanner.search(grid, blocked, area, s[0], s[1], s[0], s[1], goals, true, Set.of());
             gentle = true;
@@ -615,12 +635,191 @@ final class RoadNetwork {
         return new Link(List.of(road), true, port, null);
     }
 
-    /** The cells of a main road a side road from p may join it in. */
-    private static void goalsOf(Road r, Place p, int reach, Set<Long> goals) {
+    /** The cells of a main road a side road from p may join it in; with {@code line}, only well inside the wall. */
+    private static void goalsOf(Road r, Place p, int reach, Set<Long> goals, WardLine line) {
         for (int k = 0; k < r.size(); k += 3) {
             int x = (int) Math.floor(r.x[k]), z = (int) Math.floor(r.z[k]);
-            if (!r.onBridge[k] && Math.abs(x - p.x) < reach && Math.abs(z - p.z) < reach) goals.add(RoadPlanner.cell(x, z));
+            if (!r.onBridge[k] && Math.abs(x - p.x) < reach && Math.abs(z - p.z) < reach && (line == null || line.distance(x, z) < -WALL_BERTH))
+                goals.add(RoadPlanner.cell(x, z));
         }
+    }
+
+    // ---- the fixed roads inside The Old Ward (docs/warded-wood-ruins-plan.md §2) ----
+
+    /** How far off the wall's line roads keep (but at their gate), and how far from it no hub stands. */
+    static final int WALL_BERTH = 16, HUB_BERTH = 160;
+    /** How far a trail inside the wall reaches for a fixed road. */
+    static final int INNER_SPUR = 1200;
+    /** A fixed road goes out through its gate to a point this far outside the wall, then on to the nearest main road outside. */
+    static final int GATE_OUT = 48;
+    /** The spawn's way in is Highwatch's arch, its road starting this far from the middle; roads keep out of the square this far round it. */
+    static final int SPAWN_PORT = 14, SPAWN_BOX = 12;
+
+    /**
+     * The anchors, the places they make for the roads (the spawn's among them), the fixed roads, and Highwatch as they
+     * were planned round it: the way its arch faces and its layout (Highwatch.layout: tongue yaw, breach yaw, tongue length).
+     */
+    record Inner(WardAnchors.Anchors anchors, List<Place> sites, List<Road> roads, Direction entrance, double[] tower) {}
+
+    /** The Old Ward's line of this world (waits for it the first time), or null where there is no wall. */
+    WardLine ward() {
+        return WardLine.of(this);
+    }
+
+    /** Whether x,z lies inside the wall or within HUB_BERTH outside it. */
+    private static boolean walled(WardLine line, int x, int z) {
+        return line != null && line.distance(x, z) < HUB_BERTH;
+    }
+
+    /** Roads outside keep off The Wardens' Clearing round the wall too (its barrow and posts need it free): but a gate's road out. */
+    static final int CLEARING_BERTH = WardensClearing.WIDEST + 16;
+
+    /** Grid cells inside the wall or within {@code margin} outside it, for roads that stay outside. */
+    private static LongPredicate keepOut(WardLine line, int margin) {
+        return line == null ? k -> false : k -> line.distance((int) (k >> 32) * RoadPlanner.STEP, (int) k * RoadPlanner.STEP) < margin;
+    }
+
+    /** Grid cells outside the wall (or on it), for roads that stay inside. */
+    private static LongPredicate keepIn(WardLine line) {
+        return k -> line.distance((int) (k >> 32) * RoadPlanner.STEP, (int) k * RoadPlanner.STEP) > -WALL_BERTH;
+    }
+
+    /** The World Spawn, Eldrin's house, Lindholt and Ashford of a new world, from the seed (WardAnchors); empty without a wall. */
+    Optional<WardAnchors.Anchors> anchors() {
+        return once(anchors, 0L, () -> Optional.ofNullable(WardAnchors.compute(this)));
+    }
+
+    Optional<Inner> inner() {
+        return once(inner, 0L, this::planInner);
+    }
+
+    private Port port(int x, int z, int dx, int dz) {
+        return new Port(x, z, dx, dz, Math.max(walk(x, z), world.gen.getSeaLevel()));
+    }
+
+    /**
+     * Road 1 spawn - Eldrin's house - a gate, road 2 spawn - Lindholt - a gate, road 3 spawn - Ashford - a gate: all three
+     * leave Highwatch by its one arch (it faces the first, Eldrin's) and fan out round the tower, off its rubble; each reaches its anchor at its door side, goes out through a gate of its own (towards where the
+     * anchor lies from the wall's middle) and on outside to the nearest main road. Depends on anchors, edges, places only.
+     */
+    private Optional<Inner> planInner() {
+        WardLine line = ward();
+        WardAnchors.Anchors an = line == null ? null : anchors().orElse(null);
+        if (an == null) return Optional.empty();
+        long seed = world.state.getLevelSeed();
+        int sx = an.spawn().getX(), sz = an.spawn().getZ();
+        List<Place> targets = new ArrayList<>();
+        if (an.eldrin() != null) { // the garden gate looks south
+            int x = an.eldrin().getX(), z = an.eldrin().getZ();
+            targets.add(new Place(Trails.mix(seed * 31 + 302), "eldrin", Kind.SITE, x, z, List.of(port(x, z + 13, 0, 1)),
+                    new int[] {x - 11, z - 9, x + 12, z + 11}, 0, null));
+        }
+        if (an.lindholt() != null) { // in the gaps between the houses, not from the water side (the drawing's south)
+            int x = an.lindholt().getX(), z = an.lindholt().getZ();
+            var turn = Lindholt.rotation(an.lindholtTurn());
+            List<Port> ports = new ArrayList<>();
+            for (int deg : new int[] {18, 172, 237, 308}) {
+                double a = Math.toRadians(deg);
+                BlockPos at = new BlockPos((int) Math.round(Math.cos(a) * 34), 0, (int) Math.round(Math.sin(a) * 34)).rotate(turn);
+                BlockPos d = new BlockPos((int) Math.round(Math.cos(a)), 0, (int) Math.round(Math.sin(a))).rotate(turn);
+                ports.add(port(x + at.getX(), z + at.getZ(), d.getX(), d.getZ()));
+            }
+            targets.add(new Place(Trails.mix(seed * 31 + 303), "lindholt", Kind.CAMP, x, z, List.copyOf(ports), null, 28, null));
+        }
+        if (an.ashford() != null) { // a crossroads in its middle: the city's streets will take the roads in
+            int x = an.ashford().getX(), z = an.ashford().getZ();
+            targets.add(new Place(Trails.mix(seed * 31 + 304), "ashford", Kind.CROSSING, x, z, List.of(port(x, z, 0, 0)), null, 0, null));
+        }
+        Place spawn = new Place(Trails.mix(seed * 31 + 301), "world_spawn", Kind.SITE, sx, sz, List.of(),
+                new int[] {sx - SPAWN_BOX, sz - SPAWN_BOX, sx + SPAWN_BOX, sz + SPAWN_BOX}, 0, null);
+        List<Place> sites = new ArrayList<>(targets);
+        sites.add(spawn);
+        List<Road> roads = new ArrayList<>(), fromTower = new ArrayList<>();
+        // the arch faces the first road's way; the tower toppled away from the arch and the ways to all three
+        Direction d = targets.isEmpty() ? Direction.SOUTH : Highwatch.nearest(targets.getFirst().x - sx, targets.getFirst().z - sz);
+        double[] ways = targets.stream().mapToDouble(t -> Highwatch.yawOf(t.x - sx, t.z - sz)).toArray();
+        double[] tower = Highwatch.layout(sx, sz, d, ways, Double.NaN);
+        LongPredicate rubble = c -> Highwatch.onRubble(tower[0], (int) tower[2], (int) (c >> 32) * RoadPlanner.STEP - sx, (int) c * RoadPlanner.STEP - sz);
+        int ax = sx + d.getStepX() * SPAWN_PORT, az = sz + d.getStepZ() * SPAWN_PORT;
+        List<double[]> gates = new ArrayList<>();
+        for (int k = 0; k < targets.size(); k++) {
+            Place t = targets.get(k);
+            long id = Trails.mix(seed * 31 + 310 + k * 4L);
+            // out of the arch and off the way it must go: of the eight ways not back into the tower, the nearest its target's
+            // that does not set it on the rubble (a road for the far side bends round the tower, not back on itself)
+            double ta = Math.atan2(t.z - sz, t.x - sx);
+            int[] best = {d.getStepX(), d.getStepZ()};
+            double bestApart = Double.MAX_VALUE;
+            for (int ox = -1; ox <= 1; ox++)
+                for (int oz = -1; oz <= 1; oz++) {
+                    if (ox == 0 && oz == 0 || ox * d.getStepX() + oz * d.getStepZ() < 0) continue;
+                    double len = Math.hypot(ox, oz);
+                    boolean onRubble = false;
+                    for (int by = 4; by <= APPROACH && !onRubble; by += 4)
+                        onRubble = Highwatch.onRubble(tower[0], (int) tower[2], ax - sx + ox * by / len, az - sz + oz * by / len);
+                    double apart = WardAnchors.apart(ta, Math.atan2(oz, ox));
+                    if (!onRubble && apart < bestApart) {
+                        bestApart = apart;
+                        best = new int[] {ox, oz};
+                    }
+                }
+            Port from = port(ax, az, best[0], best[1]);
+            // the later roads take the first ones' line out of the arch where it suits them
+            Link in = connect(spawn, from, t, t.portFor(sx, sz), List.copyOf(fromTower), id, keepIn(line).or(rubble), sites);
+            roads.addAll(in.roads);
+            fromTower.addAll(in.roads);
+            int[] g = gate(line, t, gates);
+            if (g == null) continue;
+            Place gp = new Place(Trails.mix(id + 1), "ward_gate", Kind.CROSSING, g[0], g[1], List.of(port(g[0], g[1], 0, 0)), null, 0, null);
+            // inside, but where it goes out through its gate
+            LongPredicate wall = c -> {
+                int x = (int) (c >> 32) * RoadPlanner.STEP, z = (int) c * RoadPlanner.STEP;
+                return line.distance(x, z) > -WALL_BERTH && Math.hypot(x - g[0], z - g[1]) > GATE_OUT * 3;
+            };
+            roads.addAll(connect(t, t.portFor(g[0], g[1]), gp, gp.ports.getFirst(), in.roads, Trails.mix(id + 2), wall, sites).roads);
+            Road beyond = beyond(gp, line, Trails.mix(id + 3));
+            if (beyond != null) roads.add(beyond);
+        }
+        return Optional.of(new Inner(an, List.copyOf(sites), List.copyOf(roads), d, tower));
+    }
+
+    /**
+     * A point {@link #GATE_OUT} outside the wall for t's road to go out to: on the ray from 0,0 through t or as near it as
+     * dry ground on both sides of the wall allows, 400 from the other gates and clear of structures.
+     */
+    private int[] gate(WardLine line, Place t, List<double[]> taken) {
+        double base = Math.atan2(t.z, t.x);
+        for (int step = 0; step <= 40; step++) {
+            double a = base + (step % 2 == 0 ? 1 : -1) * ((step + 1) / 2) * Math.toRadians(1.5);
+            double c = Math.cos(a), sn = Math.sin(a), r = line.radiusAt(c, sn);
+            int x = (int) Math.round((r + GATE_OUT) * c), z = (int) Math.round((r + GATE_OUT) * sn);
+            boolean dry = true;
+            for (int o = -64; o <= GATE_OUT + 32 && dry; o += 16) dry = coarse((int) ((r + o) * c), (int) ((r + o) * sn)) >= RoadPlanner.WET + 1;
+            if (!dry || taken.stream().anyMatch(g -> Math.hypot(g[0] - x, g[1] - z) < 400) || !WardAnchors.clear(this, x, z, 40)) continue;
+            taken.add(new double[] {x, z});
+            return new int[] {x, z};
+        }
+        return null;
+    }
+
+    /** From a gate's outside point on to the nearest main road outside the wall within {@link #TOWN_SPUR}, if any. */
+    private Road beyond(Place g, WardLine line, long id) {
+        int i = Math.floorDiv(g.x, HUB), j = Math.floorDiv(g.z, HUB);
+        List<int[]> links = new ArrayList<>();
+        for (int di = -1; di <= 1; di++) for (int dj = -1; dj <= 1; dj++) for (int w = 0; w < WAYS.length; w++) links.add(new int[] {i + di, j + dj, w});
+        ahead(links.stream().filter(e -> !edges.containsKey(ChunkPos.pack(e[0], e[1]) * 4 + e[2])).toList(), e -> edge(e[0], e[1], e[2]));
+        List<Road> mains = new ArrayList<>();
+        for (int[] e : links) mains.addAll(edge(e[0], e[1], e[2]).roads);
+        Set<Long> goals = new HashSet<>();
+        for (Road r : mains) goalsOf(r, g, TOWN_SPUR, goals, null);
+        if (goals.isEmpty()) return null;
+        Port port = g.ports.getFirst();
+        RoadPlanner.Area area = new RoadPlanner.Area(g.x - TOWN_SPUR, g.z - TOWN_SPUR, g.x + TOWN_SPUR, g.z + TOWN_SPUR);
+        LongPredicate blocked = blockers(area, BERTH, List.of()).or(keepOut(line, WALL_BERTH));
+        RoadPlanner.Way way = RoadPlanner.search(grid, blocked, area, g.x, g.z, g.x, g.z, goals, true, Set.of());
+        if (way == null || way.size() < 2) return null;
+        return refine(way, (ground, toll) -> RoadPlanner.search(ground, blocked, area, g.x, g.z, g.x, g.z, goals, true, Set.of(), toll),
+                w -> road(id, true, w, g, port, null, null, null, mains, mains));
     }
 
     // ---- from a way to a road ----
@@ -1104,6 +1303,9 @@ final class RoadNetwork {
                 }
         ahead(wanted.stream().filter(e -> !edges.containsKey(ChunkPos.pack(e[0], e[1]) * 4 + e[2])).toList(), e -> edge(e[0], e[1], e[2]));
         for (int[] e : wanted) for (Road r : edge(e[0], e[1], e[2]).roads) if (r.box.intersects(x0, z0, x1, z1)) mains.put(r.id, r);
+        WardLine line = ward();
+        if (line != null && line.distance((x0 + x1) / 2.0, (z0 + z1) / 2.0) < TOWN_SPUR + GATE_OUT + 200)
+            inner().ifPresent(in -> in.roads.stream().filter(r -> r.box.intersects(x0, z0, x1, z1)).forEach(r -> mains.put(r.id, r)));
         List<Port> unused = new ArrayList<>();
         List<Medieval.Style> styles = new ArrayList<>();
         for (boolean towns : new boolean[] {true, false}) {

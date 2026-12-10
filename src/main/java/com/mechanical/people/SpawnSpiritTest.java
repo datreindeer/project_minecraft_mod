@@ -64,9 +64,9 @@ public final class SpawnSpiritTest {
                 h.setBlock(x, 1, z, Blocks.GRASS_BLOCK);
             }
         BlockPos column = h.absolutePos(new BlockPos(8, 2, 8));
-        BlockPos c = SpawnMonument.place(level, column.getX(), column.getZ());
+        // Highwatch, its arch south, a short tongue north-west to stay in the test area
+        BlockPos c = SpawnMonument.place(level, column.getX(), column.getZ(), Direction.SOUTH, new double[] {135, 280, 18}, java.util.Set.of());
         h.runAfterDelay(5, () -> {
-            h.assertTrue(c.getY() == column.getY() + 2, "the platform stands two over the ground: " + c.getY() + " vs " + column.getY());
             h.assertTrue(level.getBlockState(c.below()).is(SpawnMonument.SIGIL.get()), "the rune star in the middle");
             h.assertTrue(level.getBlockState(c.below().offset(2, 0, -2)).is(SpawnMonument.RUNE.get()) && level.getBlockState(c.below().offset(0, 0, 2)).is(SpawnMonument.RUNE.get()), "the ring of runes");
             for (int dx = -SpawnMonument.SPAWN_RADIUS; dx <= SpawnMonument.SPAWN_RADIUS; dx++)
@@ -75,7 +75,7 @@ public final class SpawnSpiritTest {
                     h.assertTrue(level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP) && level.getBlockState(p).isAir()
                             && level.getBlockState(p.above()).isAir(), "room to land at " + dx + "," + dz);
                 }
-            var orbs = SpawnMonument.orbsNear(level, c, 8);
+            var orbs = SpawnMonument.orbsNear(level, c, 12);
             h.assertTrue(orbs.size() == 5, "five orbs: " + orbs.size());
             h.assertTrue(level.getBlockState(orbs.getFirst()).getLightEmission() == 15, "an orb burns at full light");
             h.assertTrue(Landmarks.get(level).all().contains(new Landmarks.Mark(SpawnMonument.LANDMARK, c.getX(), c.getZ())), "marked on the map");

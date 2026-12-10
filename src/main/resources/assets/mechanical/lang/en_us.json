@@ -5131,8 +5131,8 @@
   "block.mechanical.spirit_orb": "Spirit Orb",
   "block.mechanical.spirit_sigil": "Spirit Sigil",
   "entity.mechanical.spawn_spirit": "Spawn Spirit",
-  "gui.mechanical.map.place.world_spawn": "World Spawn",
-  "gui.mechanical.map.places.world_spawn": "World Spawn",
+  "gui.mechanical.map.place.world_spawn": "Highwatch",
+  "gui.mechanical.map.places.world_spawn": "Highwatch",
   "block.mechanical.spirit_rune": "Spirit Rune",
   "talk.mechanical.button.quest": "Quest",
   "talk.mechanical.town.refuse": "The people of %s want nothing to do with you. Come back when tempers have cooled.",
@@ -9562,5 +9562,9 @@
   "block.mechanical.castle_village_candle_stand": "Candle Stand",
   "block.mechanical.castle_village_bedside": "Bedside Stand",
   "block.mechanical.castle_village_firewood": "Stacked Firewood",
-  "block.mechanical.castle_village_dog_basket": "Dog's Basket"
+  "block.mechanical.castle_village_dog_basket": "Dog's Basket",
+  "place.mechanical.highwatch": "Highwatch",
+  "block.mechanical.fallen_crown_stone": "Fallen Crown Stone",
+  "block.mechanical.beacon_basket": "Broken Beacon Basket",
+  "block.mechanical.rusted_grate": "Rusted Grate"
 }

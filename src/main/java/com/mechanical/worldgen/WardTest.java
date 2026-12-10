@@ -28,7 +28,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @EventBusSubscriber(modid = MODID)
 public final class WardTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
-    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm", "wizard_ward", "ward_home"};
+    private static final String[] TESTS = {"ward_line", "ward_titles", "ward_calm", "wizard_ward", "ward_home", "ward_roads"};
 
     static {
         TEST_FUNCTIONS.register("ward_line", () -> WardTest::line);
@@ -36,6 +36,7 @@ public final class WardTest {
         TEST_FUNCTIONS.register("ward_calm", () -> WardTest::calm);
         TEST_FUNCTIONS.register("wizard_ward", () -> WardTest::wizards);
         TEST_FUNCTIONS.register("ward_home", () -> WardTest::home);
+        TEST_FUNCTIONS.register("ward_roads", () -> WardTest::roads);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -150,6 +151,53 @@ public final class WardTest {
             for (WardGates.Gate g : WardGates.all(net, line)) if (Math.hypot(g.x() - home[0], g.z() - home[1]) < WardLine.HOME_IN * 3 + 1) atGate++;
         }
         h.assertTrue(atGate == 12, "every waking is on a gate's road: " + atGate + " of 12");
+        h.succeed();
+    }
+
+    /**
+     * The fixed roads inside the wall (docs/warded-wood-ruins-plan.md §2): from the spawn to Eldrin, Lindholt and Ashford, out
+     * through three gates far apart, and no hub or hub road inside the wall. At the spawn all three set out from Highwatch's
+     * arch and keep off the tower and its rubble.
+     */
+    private static void roads(GameTestHelper h) {
+        RoadNetwork net = RoadNetwork.forSeed(h.getLevel().getServer(), 12345);
+        WardLine line = net.ward();
+        RoadNetwork.Inner in = net.inner().orElseThrow();
+        var an = in.anchors();
+        h.assertTrue(an.eldrin() != null && an.lindholt() != null && an.ashford() != null, "every anchor found: " + an);
+        net.minecraft.core.BlockPos s = an.spawn(), a = an.ashford();
+        double ash = Math.hypot(a.getX() - s.getX(), a.getZ() - s.getZ());
+        h.assertTrue(ash >= WardAnchors.ASHFORD_NEAR && ash <= WardAnchors.ASHFORD_FAR && line.distance(a.getX(), a.getZ()) < -WardAnchors.ASHFORD_R,
+                "Ashford 600-1000 from spawn, inside the wall: " + a);
+        for (net.minecraft.core.BlockPos o : new net.minecraft.core.BlockPos[] {an.eldrin(), an.lindholt()})
+            h.assertTrue(o.distSqr(a) >= WardAnchors.ASHFORD_APART * WardAnchors.ASHFORD_APART, "Ashford 300 from " + o);
+        var arch = in.entrance();
+        double px = s.getX() + arch.getStepX() * RoadNetwork.SPAWN_PORT, pz = s.getZ() + arch.getStepZ() * RoadNetwork.SPAWN_PORT;
+        for (net.minecraft.core.BlockPos t : new net.minecraft.core.BlockPos[] {an.eldrin(), an.lindholt(), an.ashford()}) {
+            var road = in.roads().stream().filter(r -> Math.hypot(r.x()[0] - s.getX(), r.z()[0] - s.getZ()) < 16
+                    && Math.hypot(r.x()[r.size() - 1] - t.getX(), r.z()[r.size() - 1] - t.getZ()) < 60).findFirst();
+            h.assertTrue(road.isPresent(), "a road from the spawn reaches " + t);
+            var r = road.get();
+            h.assertTrue(r.main(), "a main road to " + t);
+            h.assertTrue(Math.hypot(r.x()[0] - px, r.z()[0] - pz) < 3, "the road to " + t + " sets out from the arch (" + arch + "): " + r.x()[0] + "," + r.z()[0]);
+            for (int j = 0; j < r.size(); j++) {
+                double dx = r.x()[j] - s.getX(), dz = r.z()[j] - s.getZ();
+                h.assertTrue(Math.hypot(dx, dz) > Highwatch.PLINTH + 1 && !Highwatch.onRubble(in.tower()[0], (int) in.tower()[2], dx, dz),
+                        "the road to " + t + " keeps off the tower and its rubble at " + (int) dx + "," + (int) dz);
+            }
+        }
+        List<WardGates.Gate> gates = WardGates.all(net, line);
+        h.assertTrue(gates.size() == 3 && gates.stream().allMatch(WardGates.Gate::main), "three gatehouses and no other crossing: " + gates);
+        for (int i = 0; i < 3; i++)
+            h.assertTrue(Math.hypot(gates.get(i).x() - gates.get((i + 1) % 3).x(), gates.get(i).z() - gates.get((i + 1) % 3).z()) > 300, "gates far apart");
+        for (int i = -2; i <= 1; i++)
+            for (int j = -2; j <= 1; j++) {
+                final int fi = i, fj = j;
+                net.hub(i, j).ifPresent(p -> h.assertTrue(line.distance(p.x(), p.z()) > 0, "no hub inside the wall: " + fi + " " + fj));
+                for (int w = 0; w < RoadNetwork.WAYS.length; w++)
+                    for (var r : net.edge(i, j, w).roads())
+                        for (int q = 0; q < r.size(); q += 4) h.assertTrue(!line.inside(r.x()[q], r.z()[q]), "a hub road inside the wall at " + r.x()[q] + " " + r.z()[q]);
+            }
         h.succeed();
     }
 

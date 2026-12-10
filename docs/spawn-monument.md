@@ -1,25 +1,28 @@
-# World Spawn Monument (#21, v0.301.0)
+# World Spawn Monument (#21, v0.301.0; Highwatch since v0.420.0)
 
-New players arrive on a ruined platform with a pale blue spirit waiting for them.
+New players arrive inside Highwatch, the Ward's fallen watch tower, with a pale blue spirit waiting for them.
 
-## The ruin
-- Weathered **Dolomite** (bricks, mossy and cracked bricks, chiseled bricks, polished dolomite, brick stairs and slabs).
-- A **platform** (9x9, corners cut) one block over the median ground, a **terrace** (13x13, corners cut, ragged eroded rim)
-  one lower, stairs up on all four sides. Founded down to solid ground (or up out of water).
-- At the heart a **Spirit Sigil** (carved rune star, glowing lines pulsing outward, light 15) inside a ring of chiseled bricks, and round that a ring of eight **Spirit Runes** (small glowing runes, light 11) so the platform itself glows at night.
-  The open 5x5 in the middle is where players land.
-- Four **orb pillars** at the platform corners (two heights), each carrying a **Spirit Orb** (light-blue orb in a carved
-  cradle, light 15, animated pulse, motes of light circling and rising).
-- A **gateway arch** over the north stairs with rounded corners and an orb on the keystone; the **south arch has fallen**
-  (one foot and a lintel stub stand, the pieces lie in the grass). Broken stubs flank the east and west stairs, a toppled
-  column lies to the west. Vines on pillars and the terrace edge, moss carpet, loose dolomite rocks and flowers round it.
-- Trees (and stumps) within 11 blocks are removed and hummocks sloped down, so it stands in a small open glade.
+## The ruin: Highwatch (`worldgen/Highwatch.java`, docs/warded-wood-ruins-plan.md §1)
+- Weathered **Dolomite**: a roofless round tower, inner diameter 15, wall two thick and 12-19 high, leaning toward its high
+  side, one five-wide round **arch** (an orb in a niche over its keystone). Joist holes, corbels and two rotten beam ends where
+  the floors were, four **Spirit Orbs** in wall niches, a broken spiral stair of 13 treads ending in mid-air by the breach.
+- At the heart the **Spirit Sigil** inside a ring of chiseled bricks and eight **Spirit Runes**; the open 5x5 round it is
+  where players land. Old paving with grass and moss toward the wall.
+- The top toppled out from the high side: a 22-30 block line of rubble, three long wall sections on their side, crown stones
+  (Fallen Crown Stone) and the beacon's wreck (Broken Beacon Basket, Rusted Grates, a chain) at the far end.
+- Whole trees are cleared round it (trunk, roots, their own leaves; old root plates too), with now and then a stump; the
+  cut's steps are eased with Grass Stairs and Grass Slabs. A signpost stands beside the arch.
+- In a world with The Old Ward the arch faces the road to Eldrin's house and all three main roads start in front of it
+  (RoadNetwork.planInner); they go round the tower, never over the rubble, and their columns are kept clear of stones.
+  Elsewhere (no wall, game tests, old worlds) the arch faces south and the fall comes from the seed.
+
+cks sloped down, so it stands in a small open glade.
 
 ## The Spawn Spirit (entity `spawn_spirit`)
 - Translucent, pale blue apparition: long glowing-tipped hair, circlet with a gem, glowing eyes and heart, a robe that
   thins into a swaying tail of light, three motes circling it. Full-bright (lit by its own light) with an emissive layer.
-- Floats in a slow figure of eight over its post (north edge of the platform, between two orb pillars, facing south over
-  the platform). Players spawn facing north, towards it.
+- Floats in a slow figure of eight over its post (three north of the sigil, inside the tower, facing south). Players
+  spawn facing north, towards it.
 - Cannot be harmed (only damage that bypasses invulnerability, e.g. /kill), does not attack, no knockback, not pushable.
 - Every 15 s it raises its arms and draws streams of light from the orbs into its hands, then sheds a ring of light.
 - Right-click: the talk screen with its welcome (`talk.mechanical.spawn_spirit.welcome`, scripts/gen_dialog.py) and the
@@ -28,15 +31,15 @@ New players arrive on a ruined platform with a pale blue spirit waiting for them
 
 ## When it is built
 - **New worlds**: `LevelEvent.CreateSpawnPosition` marks it owed (SavedData `mechanical:spawn_monument`); on server start it
-  is built on the first dry, even column spiralling out from the vanilla spawn (8 blocks apart, up to 64 out), the world
-  spawn is set to the platform centre (yaw 180) and `respawn_radius` to 2. Built once.
+  is built at the seed's spawn anchor (WardAnchors) in a world with The Old Ward, else on a dry, even forest column near the
+  origin; the world spawn is set to the sigil (yaw 180) and `respawn_radius` to 2. Built once.
   Not in game-test servers, worlds named `*Shots` (screenshot harnesses), or with env `MECHANICAL_NOSPAWNRUIN` set.
 - **Existing worlds** never build it by themselves. An op runs `/structure world_spawn` (at their position) or
   `/structure world_spawn <x> <z>`: it builds there, moves the world spawn there and sets respawn_radius 2.
 
 ## Maps
 Landmark kind `world_spawn` (dashboard/Landmarks): its own icon on the in-game map (client/map/MapArt) and the web
-dashboard (dashboard/app.js): a stepped platform between two pillars with orbs. Listed under Places as "World Spawn".
+dashboard (dashboard/app.js): a broken round tower with its arch, an orb over it and fallen stones. Listed under Places as "Highwatch".
 **World Spawn ground**: the 3 x 3 chunks round the monument's chunk (the monument in the middle one) are washed in the
 spirit's light blue (159,232,255) with a thin bright edge, under every other land: in-game as `MapMarks.Kind.SPAWN` (made
 from the landmark in `MapMarks.parse`, hover readout "World Spawn ground") and on the dashboard by `spawnGround()` in app.js.
@@ -67,6 +70,17 @@ birch, dark forest, and the mod's Deciduous Forest, data/minecraft/tags/worldgen
 (`site`, dry and even ground, spiralling out 8 apart, up to 64) then only accepts columns whose biome is a forest, so the
 glade clearing leaves the monument in a clearing of the forest. Nothing found (or no even forest ground): the old behaviour,
 near vanilla's spawn.
+
+**Placed from the seed (v0.417.0, docs/warded-wood-ruins-plan.md §2).** In a world with The Old Ward the monument, Eldrin's
+house and Lindholt no longer probe the generated ground: `WardAnchors` works all their places (and Ashford's site) out from
+the seed alone, before any chunk exists, so the roads inside the wall can be planned to them (`RoadNetwork.planInner`). The
+same rules, judged on the noise's base heights (`ChunkGenerator#getBaseHeight`, water where the surface stands over the
+floor or a region engine river runs) and the biome source instead of loaded chunks: the monument on the first dry column
+even within 2 spiralling out from the nearest forest, forest 20 blocks round it; Eldrin on the flattest of up to 40 seeded
+chunk middles 150-450 out; Lindholt on the flattest of `Lindholt.sites`, now at least 100° round from Eldrin's bearing where
+the seed allows. All of them keep 24-40 blocks clear of the road network's structures (Tribe Villages, Ancient Oaks, towns).
+`onStarted` then builds each exactly there; worlds without a wall, and the `/structure` commands in old worlds, keep the
+old ground probing. The three roads leave by the monument's stairs (one per side).
 
 ## The world's name
 Always **Ealdmark** (`SpawnMonument.worldName()`, lang key `place.mechanical.ealdmark`; `docs/warded-wood-plan.md`). The

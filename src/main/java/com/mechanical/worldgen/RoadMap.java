@@ -184,6 +184,32 @@ final class RoadMap {
         double length = 0;
         List<RoadNetwork.Road> all = new ArrayList<>(mains);
         all.addAll(spurs);
+        // the fixed roads inside The Old Ward (docs/warded-wood-ruins-plan.md §2)
+        WardLine ward = net.ward();
+        RoadNetwork.Inner inner = net.inner().orElse(null);
+        List<RoadNetwork.Road> fixed = inner == null ? List.of() : inner.roads();
+        all.addAll(fixed);
+        List<WardGates.Gate> gates = new ArrayList<>();
+        if (ward != null) for (var r : all) gates.addAll(WardGates.crossings(ward, r));
+        if (inner != null) {
+            var an = inner.anchors();
+            lines.add(String.format("ward anchors: spawn %s, eldrin %s, lindholt %s (water %s), ashford %s; %d fixed roads, %.1f km", an.spawn().toShortString(),
+                    an.eldrin() == null ? "none" : an.eldrin().toShortString(), an.lindholt() == null ? "none" : an.lindholt().toShortString(), an.lindholtTurn(),
+                    an.ashford() == null ? "none" : an.ashford().toShortString(), fixed.size(), fixed.stream().mapToInt(RoadNetwork.Road::size).sum() / 1000.0));
+            for (var camp : camps) {
+                if (!ward.inside(camp.x(), camp.z())) continue;
+                var sp = net.spur(camp);
+                String end = "none";
+                if (sp.connected()) {
+                    var r = sp.roads().getFirst();
+                    double ex = r.x()[r.size() - 1], ez = r.z()[r.size() - 1], best = 1e9;
+                    for (var f : fixed) for (int q = 0; q < f.size(); q++) best = Math.min(best, Math.hypot(f.x()[q] - ex, f.z()[q] - ez));
+                    end = String.format("ends %d %d, %.0f from a fixed road", (int) ex, (int) ez, best);
+                }
+                lines.add("inside: " + camp.name() + " at " + camp.x() + " " + camp.z() + ": " + end);
+            }
+            lines.add("ward crossings: " + gates.stream().map(c -> (c.main() ? "gate " : "gap ") + (int) c.x() + " " + (int) c.z()).toList());
+        }
         String worst = "";
         for (var r : all) {
             bridges += r.bridges().size();
@@ -297,6 +323,36 @@ final class RoadMap {
         Graphics2D g = img.createGraphics();
         for (var r : spurs) line(g, r, min, new Color(r.main() ? 0xe07000 : 0x5a3410), r.main() ? 2 : 1);
         for (var r : mains) line(g, r, min, new Color(0xb00000), 3);
+        for (var r : fixed) line(g, r, min, new Color(0xe020c0), 3);
+        if (ward != null) {
+            g.setColor(new Color(0xf0f0f0));
+            g.setStroke(new BasicStroke(1));
+            int[] xs = new int[WardLine.RAYS], zs = new int[WardLine.RAYS];
+            for (int i = 0; i < WardLine.RAYS; i++) {
+                xs[i] = (int) (ward.vx[i] - min) / PX;
+                zs[i] = (int) (ward.vz[i] - min) / PX;
+            }
+            g.drawPolygon(xs, zs, WardLine.RAYS);
+            for (var c : gates) {
+                g.setColor(c.main() ? Color.YELLOW : Color.ORANGE);
+                g.fillOval((int) (c.x() - min) / PX - 5, (int) (c.z() - min) / PX - 5, 11, 11);
+            }
+        }
+        if (inner != null) {
+            var an = inner.anchors();
+            g.setFont(new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 14));
+            String[] names = {"Spawn", "Eldrin", "Lindholt", "Ashford"};
+            net.minecraft.core.BlockPos[] at = {an.spawn(), an.eldrin(), an.lindholt(), an.ashford()};
+            Color[] colours = {Color.WHITE, Color.CYAN, Color.GREEN, Color.BLACK};
+            for (int i = 0; i < at.length; i++) {
+                if (at[i] == null) continue;
+                int x = (at[i].getX() - min) / PX, z = (at[i].getZ() - min) / PX, r = i == 3 ? WardAnchors.ASHFORD_R / PX : 6;
+                g.setColor(colours[i]);
+                g.setStroke(new BasicStroke(2));
+                g.drawOval(x - r, z - r, 2 * r + 1, 2 * r + 1);
+                g.drawString(names[i], x + r + 3, z + 5);
+            }
+        }
         g.setColor(Color.WHITE);
         for (var r : all) for (int k = 0; k < r.size(); k++) if (r.onBridge()[k]) g.fillRect((int) (r.x()[k] - min) / PX - 1, (int) (r.z()[k] - min) / PX - 1, 3, 3);
         g.setColor(Color.CYAN);
@@ -309,8 +365,35 @@ final class RoadMap {
                 net.hub(i, j).ifPresent(p -> g.drawOval((p.x() - min) / PX - 7, (p.z() - min) / PX - 7, 15, 15));
         g.dispose();
         ImageIO.write(img, "png", new File(out, prefix + "_seed" + seed + "_roads.png"));
+        if (inner != null) ImageIO.write(spawn(inner, all), "png", new File(out, prefix + "_seed" + seed + "_spawn.png"));
         Files.write(new File(out, prefix + "_seed" + seed + "_roads.txt").toPath(), lines);
         for (String l : lines) Mechanical.LOGGER.info("roadmap: {}", l);
+    }
+
+    /** 200 x 200 blocks round the spawn at 4 px a block: Highwatch's ring, its arch, its rubble tongue, and the roads leaving it. */
+    private static BufferedImage spawn(RoadNetwork.Inner inner, List<RoadNetwork.Road> roads) {
+        int px = 4, half = 100, sx = inner.anchors().spawn().getX(), sz = inner.anchors().spawn().getZ();
+        BufferedImage img = new BufferedImage(2 * half * px, 2 * half * px, BufferedImage.TYPE_INT_RGB);
+        for (int dx = -half; dx < half; dx++)
+            for (int dz = -half; dz < half; dz++) {
+                double d = Math.hypot(dx, dz);
+                int rgb = d > Highwatch.RI && d <= Highwatch.RO ? 0xb8b0a0 : d <= Highwatch.PLINTH ? 0x8c8576
+                        : Highwatch.onRubble(inner.tower()[0], (int) inner.tower()[2], dx, dz) ? 0x6e6a5c : 0x2f4f2a;
+                for (int i = 0; i < px; i++) for (int j = 0; j < px; j++) img.setRGB((dx + half) * px + i, (dz + half) * px + j, rgb);
+            }
+        Graphics2D g = img.createGraphics();
+        g.setColor(new Color(0xe0c080));
+        for (var r : roads)
+            for (int k = 0; k < r.size(); k++) {
+                double x = r.x()[k] - sx, z = r.z()[k] - sz;
+                if (Math.abs(x) < half && Math.abs(z) < half) g.fillRect((int) ((x + half) * px) - 4, (int) ((z + half) * px) - 4, 9, 9);
+            }
+        var e = inner.entrance();
+        g.setColor(Color.CYAN);
+        g.fillOval((int) ((e.getStepX() * Highwatch.RO + half) * px) - 8, (int) ((e.getStepZ() * Highwatch.RO + half) * px) - 8, 17, 17);
+        g.drawString("arch " + e.getName() + ", tongue yaw " + (int) inner.tower()[0] + ", breach yaw " + (int) inner.tower()[1] + ", tongue " + (int) inner.tower()[2], 8, 16);
+        g.dispose();
+        return img;
     }
 
     /**
