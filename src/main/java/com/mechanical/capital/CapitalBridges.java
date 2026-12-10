@@ -25,14 +25,13 @@ import com.mechanical.capital.CapitalBlocks.Paving;
  * writes its own columns of it ({@link #shape}), so the order chunks are made in does not matter.
  * <p>
  * A bridge's axis comes from the streets at its two ends; its rows run square to the axis (q along, c across). The deck
- * runs straight from the street at one end to the street at the other at their levels: sloping evenly where they differ
- * (in half blocks, slabs on the odd halves), with a gentle hump where they are the same, high enough over the water for a
- * boat under the arches. It is paved like its streets (fan setts on a main street, cobbles otherwise) between parapets of
+ * runs level over the water at the lower street's level (never under {@link #DECK}, room for a boat under the arches) and
+ * ramps straight to each street (in half blocks, slabs on the odd halves), so parapet and string course run level. It is paved like its streets (fan setts on a main street, cobbles otherwise) between parapets of
  * rampart ashlar coped in slabs that follow the deck's half steps, over a string course of coping stairs.
  * <p>
  * Under it, 2 to 4 equal arches over the water where all its rows are wet (the clear span), symmetric about the middle,
- * with piers standing in the river and pointed cutwaters upstream (north). Each arch springs just under the water: a
- * two-centred pointed arch like the water gates' where it is high enough, else a round (segmental) one. Its soffit follows the curve by column in quarter blocks: coping stairs and slabs where the
+ * with piers standing in the river and pointed cutwaters upstream (north). Each arch springs just under the water: a low,
+ * heavy segmental arch, never more than a little under a half circle. Its soffit follows the curve by column in quarter blocks: coping stairs and slabs where the
  * curve passes through a block, and on both faces a ring of coping round the head.
  */
 final class CapitalBridges {
@@ -41,6 +40,8 @@ final class CapitalBridges {
     static final double RING = 1.6;
     /** Where the arches spring: just under the water's surface (blocks over the city's base), so the whole curve shows. */
     static final double SPRING = -1;
+    /** The lowest a bridge's level deck runs (blocks over base): arches low and heavy, a boat's room under them. */
+    static final int DECK = 4;
 
     /** An arch: its first open row, span (rows), and the top of the air under its head (blocks over base). */
     record Arch(int q0, int span, int head) {}
@@ -189,15 +190,6 @@ final class CapitalBridges {
             ends[e] = found;
         }
         Paving paving = mainEnd ? Paving.FAN : Paving.COBBLE;
-        // the deck: straight from end to end, a hump where the ends are level (enough for a boat under the arches), its crown
-        // flattened a little so the outer arches keep some height
-        int len = qb - qa;
-        int hump = ends[0] == ends[1] ? Math.max(2, 2 * (5 - ends[0])) : 0;
-        int[] deck = new int[len + 1];
-        for (int i = 0; i <= len; i++) {
-            double s = (double) i / len, u = 2 * s - 1;
-            deck[i] = (int) Math.round(2 * ends[0] + 2.0 * (ends[1] - ends[0]) * s + hump * Math.min(1, 1.4 * (1 - u * u)));
-        }
         // the clear span: the rows wet across the whole width
         int w0 = qa, w1 = qb;
         for (int c = ca; c <= cb; c++) {
@@ -207,8 +199,18 @@ final class CapitalBridges {
             w0 = Math.max(w0, a);
             w1 = Math.min(w1, b);
         }
+        // the deck: level over the water at the lower end's level (never under DECK: a boat's room under low arches), so
+        // parapet and string course run level; each end ramps straight to its street, a half block every second row where
+        // its abutment has room for that, else every row
+        int len = qb - qa, top = 2 * Math.max(DECK, Math.min(ends[0], ends[1]));
+        int[] deck = new int[len + 1];
+        java.util.Arrays.fill(deck, top);
+        for (int e = 0; e < 2; e++) {
+            int end = 2 * ends[e], rise = Math.abs(top - end), per = 2 * rise <= (e == 0 ? w0 - qa : qb - w1) ? 2 : 1;
+            for (int from = 0; from < rise * per && from <= len; from++)
+                deck[e == 0 ? from : len - from] = end + Integer.signum(top - end) * (from / per);
+        }
         int clear = w1 - w0 + 1;
-        // 2 to 4 equal arches of odd span (a single apex row), the one nearest 13 wide; what is left goes to the abutments
         // 2 to 4 equal arches of odd span (a single apex row): none flatter than about a half circle if any count allows,
         // then the span nearest 11;
         // what is left goes to the abutments
@@ -256,12 +258,8 @@ final class CapitalBridges {
      * stone's underside. A two-centred pointed arch springing from the bed, or a segmental one where too low for that.
      */
     static double intrados(Arch a, double x, double grow) {
-        double s = a.span(), h = a.head() + 1 - SPRING, m = Math.min(x, s - x);
-        if (h >= s / 2) {
-            double r = (h * h + s * s / 4) / s;
-            return SPRING + Math.sqrt(Math.max(0, (r + grow) * (r + grow) - (m - r) * (m - r)));
-        }
-        double r = (h * h + s * s / 4) / (2 * h), c = a.head() + 1 - r;
+        double s = a.span(), h = Math.min(a.head() + 1 - SPRING, s / 2 - 1), m = Math.min(x, s - x);
+        double r = (h * h + s * s / 4) / (2 * h), c = SPRING + h - r;
         return c + Math.sqrt(Math.max(0, (r + grow) * (r + grow) - (m - s / 2) * (m - s / 2)));
     }
 

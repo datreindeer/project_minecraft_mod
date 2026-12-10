@@ -49,7 +49,7 @@ final class CapitalGround {
         var C = Blocks.CONCRETE;
         java.util.Map<String, Block[]> m = java.util.Map.of(
                 "common", new Block[] {Blocks.TERRACOTTA, T.red()},
-                "castle", new Block[] {T.cyan(), C.gray()},
+                "castle", new Block[] {Blocks.STONE_BRICKS, Blocks.COBBLESTONE}, // stands in for the test only: shape() lays the castle's flagstones and coping (castlePlot)
                 "noble", new Block[] {C.white(), C.lightGray()},
                 "scholar", new Block[] {T.lightBlue(), T.blue()},
                 "craft", new Block[] {T.lime(), T.green()},
@@ -59,6 +59,70 @@ final class CapitalGround {
                 "magic", new Block[] {T.magenta(), T.purple()});
         m.forEach((d, b) -> PLOT[PLAN.districts.indexOf(d)] = new BlockState[] {b[0].defaultBlockState(), b[1].defaultBlockState()});
         for (CapitalPlan.Landmark l : PLAN.landmarks) if (PLAN.plotDistrict(l.x(), l.z()) >= 0) MARKS.add(key(l.x(), l.z()));
+    }
+
+    private static final int CASTLE = PLAN.districts.indexOf("castle");
+
+    /** The small squares' wells (scripts/gen_capital_map.py, "small squares with wells"): plan x, z of each round plot's middle. */
+    static final int[][] WELLS = {{-455, -170}, {-300, -160}, {55, -115}, {-430, 405}, {-170, 405}, {300, -125}, {470, 235}, {90, 235}, {390, -480}, {-60, -150}};
+    /** How far round a well's middle its plot reaches (the drawing's 4.5 and its outline). */
+    static final double WELL_R = 5.6;
+
+    /** The well whose round plot holds plan (x, z): {dx, dz, index} from its middle; null off every well. */
+    static int @org.jspecify.annotations.Nullable [] well(int x, int z) {
+        for (int i = 0; i < WELLS.length; i++) {
+            int dx = x - WELLS[i][0], dz = z - WELLS[i][1];
+            if (dx * dx + dz * dz <= WELL_R * WELL_R) return new int[] {dx, dz, i};
+        }
+        return null;
+    }
+
+    /**
+     * A small square's well at world column (x, z), dx, dz from its middle, the square's paving at y s: a shaft of ashlar
+     * down to the water, a kerb of coping round it (stairs on the open sides), two oak posts carrying the windlass with its
+     * chain, under a little gabled roof of tiles running out over the posts; a bucket set down by the kerb.
+     */
+    private static void wellColumn(WorldGenLevel level, BlockPos.MutableBlockPos p, int x, int s, int z, int dx, int dz, int i) {
+        int ax = Math.abs(dx), az = Math.abs(dz);
+        if (ax > 2 || az > 2) return;
+        CapitalBlocks.Tiles tiles = i % 3 == 0 ? CapitalBlocks.UMBER_TILES : CapitalBlocks.RED_TILES;
+        BlockState stairs = tiles.stairs().get().defaultBlockState(), coping = CapitalBlocks.COPING.get().defaultBlockState();
+        java.util.function.BiConsumer<Integer, BlockState> put = (y, st) -> level.setBlock(p.set(x, y, z), st, Block.UPDATE_CLIENTS);
+        if (ax <= 1 && az <= 1) {
+            if (ax == 0 && az == 0) { // the shaft: water three deep over a mossy floor, open up to the windlass
+                put.accept(s - 4, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+                for (int y = s - 3; y <= s; y++) put.accept(y, Blocks.WATER.defaultBlockState());
+                put.accept(s + 1, Blocks.AIR.defaultBlockState());
+                put.accept(s + 2, Blocks.IRON_CHAIN.defaultBlockState());
+                put.accept(s + 3, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
+            } else {
+                for (int y = s - 4; y <= s; y++) put.accept(y, AshlarBlock.at(CapitalBlocks.ASHLAR_MOSSY.get().defaultBlockState(), p.set(x, y, z)));
+                if (az == 0) { // east and west: the posts
+                    put.accept(s + 1, AshlarBlock.at(CapitalBlocks.ASHLAR.get().defaultBlockState(), p.set(x, s + 1, z)));
+                    put.accept(s + 2, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
+                    put.accept(s + 3, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState());
+                } else put.accept(s + 1, ax == 0 ? CapitalWall.stairs(CapitalBlocks.COPING_STAIRS.get().defaultBlockState(), dz < 0 ? Direction.SOUTH : Direction.NORTH, false) : coping);
+            }
+        }
+        // the roof along x over the posts: eaves a block out on each side, a ridge of tiles capped by a slab
+        if (az == 2) put.accept(s + 3, CapitalWall.stairs(stairs, dz < 0 ? Direction.SOUTH : Direction.NORTH, false));
+        else if (az == 1) put.accept(s + 4, CapitalWall.stairs(stairs, dz < 0 ? Direction.SOUTH : Direction.NORTH, false));
+        else {
+            put.accept(s + 4, tiles.full().get().defaultBlockState());
+            put.accept(s + 5, tiles.slab().get().defaultBlockState());
+        }
+        if (dx == 1 && dz == 2) put.accept(s + 1, CapitalFurniture.of("temple_bucket", Direction.NORTH, 0));
+    }
+
+    /**
+     * A castle plot's ground at plan (x, z), world (wx, wz): flagstones like the castle's own paving, coped where it meets
+     * the ground off it; null (grass) where a tower's plot reaches out over the bailey's edge onto the hill, so no stone
+     * patch stands on the green slope.
+     */
+    private static @org.jspecify.annotations.Nullable BlockState castlePlot(int x, int z, int wx, int wz) {
+        if (PLAN.district(x, z) != CASTLE) return null;
+        if (PLAN.plotBorder(x, z)) return CapitalBlocks.COPING.get().defaultBlockState();
+        return CapitalBlocks.paving(Paving.FLAG, CapitalRelief.hash(wx, wz) < 0.11 ? 1 : 0, new BlockPos(wx, 0, wz));
     }
 
     private static long key(int x, int z) {
@@ -107,9 +171,10 @@ final class CapitalGround {
                 rock[u][v] = CapitalRelief.RELIEF_MAP.hill(p[0], p[1]); // the guild's hill: where it must step, living rock, not a mason's wall
                 int pd = PLAN.plotDistrict(p[0], p[1]);
                 if (built) plot[u][v] = CapitalHouses.yard(bx + u, bz + v);
+                else if (well(p[0], p[1]) != null) plot[u][v] = CapitalBlocks.paving(Paving.FLAG, wear(bx + u, bz + v, 2, 0.2, 0.5), new BlockPos(bx + u, 0, bz + v));
                 else if (pd >= 0 && off == 0 && !CapitalCathedral.plot(p[0], p[1]) && !CapitalTemple.plot(p[0], p[1]) && !CapitalLibrary.plot(p[0], p[1]) && !CapitalMarket.plot(p[0], p[1]) && !CapitalCrafts.plot(p[0], p[1]) && !CapitalEastMarket.plot(p[0], p[1]) && !CapitalBank.plot(p[0], p[1]) && !CapitalOrders.plot(p[0], p[1]) && !CapitalArena.plot(p[0], p[1]) && !CapitalInns.plot(p[0], p[1]) && !CapitalBarracks.plot(p[0], p[1]) && !CapitalPrison.plot(p[0], p[1]) && !CapitalStables.plot(p[0], p[1]) && !CapitalNobles.plot(p[0], p[1]) && !CapitalSlum.plot(p[0], p[1]) && !CapitalForecourt.plot(p[0], p[1])) { // a plot's part the glacis moved (castle towers' feet) stays grass, not stepped colour
-                    plot[u][v] = PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
-                    mark[u][v] = MARKS.contains(key(p[0], p[1]));
+                    plot[u][v] = pd == CASTLE ? castlePlot(p[0], p[1], bx + u, bz + v) : PLOT[pd][PLAN.plotBorder(p[0], p[1]) ? 1 : 0];
+                    mark[u][v] = plot[u][v] != null && MARKS.contains(key(p[0], p[1]));
                 }
                 if (!built && !hq && CapitalRelief.RELIEF_MAP.wild(p[0], p[1])) wild[u][v] = (byte) (PLAN.kind(p[0], p[1]) == GREEN ? 2 : 1);
                 CapitalWays.Col w = what[u][v] == 1 ? CapitalWays.WAYS.at(p[0], p[1]) : null;
@@ -166,6 +231,8 @@ final class CapitalGround {
                     }
                 }
                 if (wet) for (int y = s + 1; y < base; y++) level.setBlock(p.set(X, y, Z), Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+                int[] wl = what[u][v] == 1 && w == null ? well(bx + u - centre.getX(), bz + v - centre.getZ()) : null;
+                if (wl != null) wellColumn(level, p, X, s, Z, wl[0], wl[1], wl[2]);
             }
         CapitalBridges.BRIDGES.shape(level, c, centre, base);
         CapitalHouses.HOUSES.shape(level, c, centre, base);
