@@ -1,0 +1,60 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "bay": "mechanical:block/capital/capital_timber_frame_grimy_2",
+    "beam": "mechanical:block/capital/capital_timber",
+    "particle": "mechanical:block/capital/capital_timber_frame_grimy_2"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#bay",
+          "uv": [
+            8,
+            4,
+            12,
+            8
+          ],
+          "cullface": "south"
+        },
+        "north": {
+          "texture": "#bay",
+          "uv": [
+            12,
+            4,
+            8,
+            8
+          ],
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#beam",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#beam",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#beam",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#beam",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

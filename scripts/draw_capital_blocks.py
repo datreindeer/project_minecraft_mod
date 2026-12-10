@@ -2874,7 +2874,54 @@ def arena_oak():
     return img
 
 
+SLUM_GREY = [(46, 42, 38), (66, 61, 55), (84, 78, 70), (100, 94, 84), (116, 109, 98), (132, 125, 112), (148, 141, 128)]
+SLUM_TAR = [(18, 16, 15), (26, 23, 21), (34, 30, 27), (44, 39, 35), (56, 50, 44), (70, 63, 56), (86, 78, 70)]
+
+
+def slum_boards(kind):
+    """16 x 16, the slum's boards: 0 grey boards on end, split and nailed, 1 a window boarded up (two planks across a dark
+    hole in its frame), 2 tarred boards laid flat, the tar worn grey at the edges."""
+    rng = random.Random(4901 + kind)
+    img = blank(16, 16, SLUM_GREY[1])
+    if kind == 1:
+        for y in range(16):
+            for x in range(16):
+                frame = x < 2 or x > 13 or y < 2 or y > 13
+                put(img, x, y, tone(SLUM_GREY, 3.4 + (rng.random() - 0.5) * 0.8) if frame else (22 + rng.randint(0, 6), 18 + rng.randint(0, 5), 16 + rng.randint(0, 4)))
+        for y0, slope in ((4, 0.35), (10, -0.25)):        # two planks nailed across, a little askew
+            for x in range(16):
+                yc = y0 + (x - 8) * slope
+                for dy in range(3):
+                    y = round(yc) + dy
+                    if 0 <= y < 16:
+                        put(img, x, y, tone(SLUM_GREY, (4.2 if dy == 0 else 3.4 if dy == 1 else 2.2) + (rng.random() - 0.5) * 0.7))
+                if x in (1, 14):
+                    put(img, x, round(yc) + 1, (36, 34, 32))
+        return img
+    pal_ = SLUM_TAR if kind == 2 else SLUM_GREY
+    for y in range(16):
+        for x in range(16):
+            u, v = (y, x) if kind == 0 else (x, y)          # boards on end (0) or laid flat (2), four to a block
+            board = v // 4
+            if v % 4 == 3:
+                put(img, x, y, pal_[0])
+                continue
+            g = math.sin(u * 0.7 + board * 2.3) + math.sin(u * 0.23 + board)
+            t = 3.2 + (0.8 if g > 1.0 else -0.7 if g < -1.1 else 0) + (rng.random() - 0.5) * 0.7 + ((board * 5) % 3 - 1) * 0.4
+            if kind == 2 and (v % 4 == 0 or rng.random() < 0.06):
+                t += 1.6                                    # the tar worn through to grey wood
+            put(img, x, y, tone(pal_, t))
+    for _ in range(3):                                      # nail heads, a rust streak under one
+        x, y = rng.randrange(16), rng.randrange(16)
+        if (x if kind == 0 else y) % 4 != 3:
+            put(img, x, y, (30, 28, 26))
+            if kind == 0 and y < 15:
+                put(img, x, y + 1, (96, 60, 40))
+    return img
+
+
 TEXTURES = {
+    **{f"slum_boards_{k}": (lambda k: lambda: slum_boards(k))(k) for k in range(3)},
     "order_stone": order_stone(library_ashlar), "order_dressed": order_stone(library_dressed, ORD_BUFF, ORD_BUFF_MORTAR),
     **{f"order_frame_{k}": (lambda k: lambda: order_frame(k))(k) for k in range(3)}, "order_beam": order_oak(library_beam, ORD_BLACK[1:]),
     "order_beam_end": order_oak(lambda: library_beam(True), ORD_BLACK[1:]), "order_plaster": order_plaster,

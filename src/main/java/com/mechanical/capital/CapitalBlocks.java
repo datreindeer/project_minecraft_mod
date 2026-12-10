@@ -486,6 +486,8 @@ public final class CapitalBlocks {
     public static final DeferredBlock<CurveBlock> ARENA_CURVE = block("arena_curve", CurveBlock::new, () -> stone().get().noOcclusion());
     public static final DeferredBlock<ProfiledCurveBlock> ARENA_CURVE_DRESSED = block("arena_curve_dressed", ProfiledCurveBlock::new, () -> stone().get().noOcclusion());
     public static final DeferredBlock<BenchCurveBlock> ARENA_BENCH = block("arena_bench", BenchCurveBlock::new, () -> wood(MapColor.COLOR_BROWN).get().noOcclusion());
+    /** The slum (docs/capital-plan.md, "Slum: bygget"): weathered boards (kind 0 grey boards on end, 1 a window boarded up, 2 tarred boards). */
+    public static final DeferredBlock<KindBlock> SLUM_BOARDS = block("slum_boards", KindBlock::new, wood(MapColor.COLOR_GRAY));
     public static final DeferredBlock<KindBlock> LIBRARY_PAVING = block("library_paving", KindBlock::new, learned());
     public static final DeferredBlock<Block> LIBRARY_PARQUET = block("library_parquet", Block::new, wood(MapColor.WOOD));
     public static final DeferredBlock<PathBlock> LIBRARY_GRAVEL = block("library_gravel", p -> new PathBlock(p, false),
@@ -548,11 +550,13 @@ public final class CapitalBlocks {
 
     /** Lime plaster in a dark oak frame: one block of a 4 x 4 bay ({@link TimberFrameBlock}). */
     public static final DeferredBlock<TimberFrameBlock> TIMBER_FRAME = block("capital_timber_frame", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_WHITE));
-    /** The frame in each limewash: white, ochre, rose, sage. */
+    /** The frame in each limewash: white, ochre, rose, sage; the slum's grimy grey and patched yellow (4, 5). */
     public static final List<DeferredBlock<TimberFrameBlock>> TIMBER_FRAMES = List.of(TIMBER_FRAME,
             block("capital_timber_frame_ochre", TimberFrameBlock::new, wood(MapColor.SAND)),
             block("capital_timber_frame_rose", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_PINK)),
-            block("capital_timber_frame_sage", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_LIGHT_GREEN)));
+            block("capital_timber_frame_sage", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_LIGHT_GREEN)),
+            block("capital_timber_frame_grimy", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_LIGHT_GRAY)),
+            block("capital_timber_frame_patched", TimberFrameBlock::new, wood(MapColor.TERRACOTTA_YELLOW)));
     /** A chimney's top: bricks under an oversailing band, two terracotta pots, smoke rising from them. */
     public static final DeferredBlock<ChimneyPotBlock> CHIMNEY_POT = block("capital_chimney_pot", ChimneyPotBlock::new,
             () -> Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE).noOcclusion());

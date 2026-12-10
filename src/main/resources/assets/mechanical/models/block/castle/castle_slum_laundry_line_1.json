@@ -1,0 +1,353 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "keep_rope": "mechanical:block/castle/keep_rope",
+  "oak": "mechanical:block/castle/oak",
+  "slum_patch": "mechanical:block/castle/slum_patch",
+  "particle": "mechanical:block/castle/keep_rope"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    14.8,
+    7.8
+   ],
+   "to": [
+    16.0,
+    15.2,
+    8.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#keep_rope",
+     "uv": [
+      0,
+      7.8,
+      16,
+      8.2
+     ]
+    },
+    "up": {
+     "texture": "#keep_rope",
+     "uv": [
+      0,
+      7.8,
+      16,
+      8.2
+     ]
+    },
+    "north": {
+     "texture": "#keep_rope",
+     "uv": [
+      0,
+      0.8,
+      16,
+      1.2
+     ]
+    },
+    "south": {
+     "texture": "#keep_rope",
+     "uv": [
+      0,
+      0.8,
+      16,
+      1.2
+     ]
+    },
+    "west": {
+     "texture": "#keep_rope",
+     "uv": [
+      7.8,
+      0.8,
+      8.2,
+      1.2
+     ]
+    },
+    "east": {
+     "texture": "#keep_rope",
+     "uv": [
+      7.8,
+      0.8,
+      8.2,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.5,
+    3.5999999999999996,
+    7.9
+   ],
+   "to": [
+    15.5,
+    14.6,
+    8.1
+   ],
+   "faces": {
+    "down": {
+     "texture": "#slum_patch",
+     "uv": [
+      0.5,
+      7.9,
+      15.5,
+      8.1
+     ]
+    },
+    "up": {
+     "texture": "#slum_patch",
+     "uv": [
+      0.5,
+      7.9,
+      15.5,
+      8.1
+     ]
+    },
+    "north": {
+     "texture": "#slum_patch",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#slum_patch",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#slum_patch",
+     "uv": [
+      7.9,
+      1.4,
+      8.1,
+      12.4
+     ]
+    },
+    "east": {
+     "texture": "#slum_patch",
+     "uv": [
+      7.9,
+      1.4,
+      8.1,
+      12.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    2.5999999999999996,
+    7.9
+   ],
+   "to": [
+    3.5,
+    3.5999999999999996,
+    8.1
+   ],
+   "faces": {
+    "down": {
+     "texture": "#slum_patch",
+     "uv": [
+      1.5,
+      7.9,
+      3.5,
+      8.1
+     ]
+    },
+    "up": {
+     "texture": "#slum_patch",
+     "uv": [
+      1.5,
+      7.9,
+      3.5,
+      8.1
+     ]
+    },
+    "north": {
+     "texture": "#slum_patch",
+     "uv": [
+      1.5,
+      12.4,
+      3.5,
+      13.4
+     ]
+    },
+    "south": {
+     "texture": "#slum_patch",
+     "uv": [
+      1.5,
+      12.4,
+      3.5,
+      13.4
+     ]
+    },
+    "west": {
+     "texture": "#slum_patch",
+     "uv": [
+      7.9,
+      12.4,
+      8.1,
+      13.4
+     ]
+    },
+    "east": {
+     "texture": "#slum_patch",
+     "uv": [
+      7.9,
+      12.4,
+      8.1,
+      13.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.8,
+    14.2,
+    7.6
+   ],
+   "to": [
+    1.4,
+    15.4,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#oak",
+     "uv": [
+      0.8,
+      7.6,
+      1.4,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#oak",
+     "uv": [
+      0.8,
+      7.6,
+      1.4,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#oak",
+     "uv": [
+      0.8,
+      0.6,
+      1.4,
+      1.8
+     ]
+    },
+    "south": {
+     "texture": "#oak",
+     "uv": [
+      0.8,
+      0.6,
+      1.4,
+      1.8
+     ]
+    },
+    "west": {
+     "texture": "#oak",
+     "uv": [
+      7.6,
+      0.6,
+      8.4,
+      1.8
+     ]
+    },
+    "east": {
+     "texture": "#oak",
+     "uv": [
+      7.6,
+      0.6,
+      8.4,
+      1.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    14.6,
+    14.2,
+    7.6
+   ],
+   "to": [
+    15.2,
+    15.4,
+    8.4
+   ],
+   "faces": {
+    "down": {
+     "texture": "#oak",
+     "uv": [
+      14.6,
+      7.6,
+      15.2,
+      8.4
+     ]
+    },
+    "up": {
+     "texture": "#oak",
+     "uv": [
+      14.6,
+      7.6,
+      15.2,
+      8.4
+     ]
+    },
+    "north": {
+     "texture": "#oak",
+     "uv": [
+      14.6,
+      0.6,
+      15.2,
+      1.8
+     ]
+    },
+    "south": {
+     "texture": "#oak",
+     "uv": [
+      14.6,
+      0.6,
+      15.2,
+      1.8
+     ]
+    },
+    "west": {
+     "texture": "#oak",
+     "uv": [
+      7.6,
+      0.6,
+      8.4,
+      1.8
+     ]
+    },
+    "east": {
+     "texture": "#oak",
+     "uv": [
+      7.6,
+      0.6,
+      8.4,
+      1.8
+     ]
+    }
+   }
+  }
+ ]
+}

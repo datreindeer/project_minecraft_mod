@@ -1,0 +1,634 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "gold": "mechanical:block/castle/gold",
+  "slum_crate": "mechanical:block/castle/slum_crate",
+  "slum_crate_v": "mechanical:block/castle/slum_crate_v",
+  "slum_hen": "mechanical:block/castle/slum_hen",
+  "slum_hen_brown": "mechanical:block/castle/slum_hen_brown",
+  "straw": "mechanical:block/castle/straw",
+  "velvet_red": "mechanical:block/castle/velvet_red",
+  "particle": "mechanical:block/castle/gold"
+ },
+ "elements": [
+  {
+   "from": [
+    1.0,
+    0.0,
+    3.0
+   ],
+   "to": [
+    15.0,
+    7.0,
+    15.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#slum_crate",
+     "uv": [
+      1,
+      9,
+      15,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#slum_crate",
+     "uv": [
+      1,
+      9,
+      15,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#slum_crate",
+     "uv": [
+      3,
+      9,
+      15,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#slum_crate",
+     "uv": [
+      3,
+      9,
+      15,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.4,
+    0.0,
+    3.4
+   ],
+   "to": [
+    14.6,
+    6.4,
+    14.6
+   ],
+   "faces": {
+    "up": {
+     "texture": "#straw",
+     "uv": [
+      1.4,
+      3.4,
+      14.6,
+      14.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.6,
+    6.4,
+    2.6
+   ],
+   "to": [
+    15.4,
+    7.2,
+    3.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#slum_crate_v",
+     "uv": [
+      0.6,
+      2.6,
+      15.4,
+      3.6
+     ]
+    },
+    "up": {
+     "texture": "#slum_crate_v",
+     "uv": [
+      0.6,
+      2.6,
+      15.4,
+      3.6
+     ]
+    },
+    "north": {
+     "texture": "#slum_crate_v",
+     "uv": [
+      0.6,
+      8.8,
+      15.4,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "#slum_crate_v",
+     "uv": [
+      0.6,
+      8.8,
+      15.4,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "#slum_crate_v",
+     "uv": [
+      2.6,
+      8.8,
+      3.6,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "#slum_crate_v",
+     "uv": [
+      2.6,
+      8.8,
+      3.6,
+      9.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.4,
+    5.4,
+    7.8
+   ],
+   "to": [
+    7.6,
+    8.2,
+    12.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      4.4,
+      7.8,
+      7.6,
+      12.0
+     ]
+    },
+    "up": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      4.4,
+      7.8,
+      7.6,
+      12.0
+     ]
+    },
+    "north": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      4.4,
+      7.8,
+      7.6,
+      10.6
+     ]
+    },
+    "south": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      4.4,
+      7.8,
+      7.6,
+      10.6
+     ]
+    },
+    "west": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      7.8,
+      7.8,
+      12.0,
+      10.6
+     ]
+    },
+    "east": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      7.8,
+      7.8,
+      12.0,
+      10.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.0,
+    7.4,
+    6.6
+   ],
+   "to": [
+    7.0,
+    9.600000000000001,
+    8.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      5.0,
+      6.6,
+      7.0,
+      8.6
+     ]
+    },
+    "up": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      5.0,
+      6.6,
+      7.0,
+      8.6
+     ]
+    },
+    "north": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      5.0,
+      6.4,
+      7.0,
+      8.6
+     ]
+    },
+    "south": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      5.0,
+      6.4,
+      7.0,
+      8.6
+     ]
+    },
+    "west": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      6.6,
+      6.4,
+      8.6,
+      8.6
+     ]
+    },
+    "east": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      6.6,
+      6.4,
+      8.6,
+      8.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.6,
+    8.0,
+    5.8
+   ],
+   "to": [
+    6.4,
+    8.600000000000001,
+    6.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#gold",
+     "uv": [
+      5.6,
+      5.8,
+      6.4,
+      6.6
+     ]
+    },
+    "up": {
+     "texture": "#gold",
+     "uv": [
+      5.6,
+      5.8,
+      6.4,
+      6.6
+     ]
+    },
+    "north": {
+     "texture": "#gold",
+     "uv": [
+      5.6,
+      7.4,
+      6.4,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "#gold",
+     "uv": [
+      5.6,
+      7.4,
+      6.4,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "#gold",
+     "uv": [
+      5.8,
+      7.4,
+      6.6,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "#gold",
+     "uv": [
+      5.8,
+      7.4,
+      6.6,
+      8.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5.7,
+    9.600000000000001,
+    7.0
+   ],
+   "to": [
+    6.3,
+    10.2,
+    8.2
+   ],
+   "faces": {
+    "down": {
+     "texture": "#velvet_red",
+     "uv": [
+      5.7,
+      7.0,
+      6.3,
+      8.2
+     ]
+    },
+    "up": {
+     "texture": "#velvet_red",
+     "uv": [
+      5.7,
+      7.0,
+      6.3,
+      8.2
+     ]
+    },
+    "north": {
+     "texture": "#velvet_red",
+     "uv": [
+      5.7,
+      5.8,
+      6.3,
+      6.4
+     ]
+    },
+    "south": {
+     "texture": "#velvet_red",
+     "uv": [
+      5.7,
+      5.8,
+      6.3,
+      6.4
+     ]
+    },
+    "west": {
+     "texture": "#velvet_red",
+     "uv": [
+      7.0,
+      5.8,
+      8.2,
+      6.4
+     ]
+    },
+    "east": {
+     "texture": "#velvet_red",
+     "uv": [
+      7.0,
+      5.8,
+      8.2,
+      6.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.8,
+    6.800000000000001,
+    11.8
+   ],
+   "to": [
+    7.2,
+    9.0,
+    12.8
+   ],
+   "faces": {
+    "down": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      4.8,
+      11.8,
+      7.2,
+      12.8
+     ]
+    },
+    "up": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      4.8,
+      11.8,
+      7.2,
+      12.8
+     ]
+    },
+    "north": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      4.8,
+      7.0,
+      7.2,
+      9.2
+     ]
+    },
+    "south": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      4.8,
+      7.0,
+      7.2,
+      9.2
+     ]
+    },
+    "west": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      11.8,
+      7.0,
+      12.8,
+      9.2
+     ]
+    },
+    "east": {
+     "texture": "#slum_hen_brown",
+     "uv": [
+      11.8,
+      7.0,
+      12.8,
+      9.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    11.0,
+    6.4,
+    6.0
+   ],
+   "to": [
+    12.4,
+    8.0,
+    7.6
+   ],
+   "faces": {
+    "down": {
+     "texture": "#slum_hen",
+     "uv": [
+      11,
+      6,
+      12.4,
+      7.6
+     ]
+    },
+    "up": {
+     "texture": "#slum_hen",
+     "uv": [
+      11,
+      6,
+      12.4,
+      7.6
+     ]
+    },
+    "north": {
+     "texture": "#slum_hen",
+     "uv": [
+      11,
+      8.0,
+      12.4,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "#slum_hen",
+     "uv": [
+      11,
+      8.0,
+      12.4,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "#slum_hen",
+     "uv": [
+      6,
+      8.0,
+      7.6,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "#slum_hen",
+     "uv": [
+      6,
+      8.0,
+      7.6,
+      9.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.0,
+    6.4,
+    11.0
+   ],
+   "to": [
+    13.0,
+    7.0,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#straw",
+     "uv": [
+      10,
+      11,
+      13,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#straw",
+     "uv": [
+      10,
+      11,
+      13,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#straw",
+     "uv": [
+      10,
+      9.0,
+      13,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "#straw",
+     "uv": [
+      10,
+      9.0,
+      13,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "#straw",
+     "uv": [
+      11,
+      9.0,
+      13,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "#straw",
+     "uv": [
+      11,
+      9.0,
+      13,
+      9.6
+     ]
+    }
+   }
+  }
+ ]
+}

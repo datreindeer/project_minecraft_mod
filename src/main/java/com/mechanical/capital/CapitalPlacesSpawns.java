@@ -46,15 +46,12 @@ final class CapitalPlacesSpawns {
             // the gaol's people are set by its build at their posts (CapitalPrison.POSTS)
             // the barracks' people are set by its build at their posts (CapitalBarracks.POSTS)
             // the stables' people are set by their build at their posts (CapitalStables.POSTS)
-            // the noble quarter's households likewise (CapitalNobles.POSTS)
+            // the noble quarter's households likewise (CapitalNobles.POSTS), and the slum's (CapitalSlum.POSTS)
             // travel quay (11 at 455, 278 is the water off it; the landing is about x 475, the river to the west)
             post(FERRYMAN, 477, 266, W), post(FERRYMAN, 476, 290, W), post(CAPTAIN, 480, 260, W), post(BOATCLERK, 484, 284, W),
             // thieves' market (28 at 80, 348), a back alley for now
             post(FENCE, 78, 346, S), post(DEALER, 83, 348, W), post(SMUGGLER, 76, 352, E), walk(PICKPOCKET, 74, 345, E, 86, 351, W),
-            post(DEALER, 84, 354, N),
-            // the slum (25 at 125, 420)
-            post(BEGGAR, 122, 418, S), post(BEGGAR, 131, 424, W), post(BEGGAR, 116, 428, E),
-            walk(URCHIN, 120, 422, E, 132, 416, W), walk(URCHIN, 128, 428, N, 118, 414, S), walk(URCHIN, 112, 420, E, 124, 432, N));
+            post(DEALER, 84, 354, N));
 
     /** Solid dry floor and two free blocks above. */
     private static boolean free(ServerLevelAccessor level, BlockPos p) {

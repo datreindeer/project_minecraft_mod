@@ -73,7 +73,7 @@ final class CapitalWorkerSpawns {
 
     private static boolean street(int x, int z) {
         int k = PLAN.kind(x, z);
-        return (k == STREET || k == MAIN || k == SQUARE) && !CapitalArena.plot(x, z) && !CapitalStables.plot(x, z) && !CapitalNobles.plot(x, z); // the Arena's sand and the stables' court are no street
+        return (k == STREET || k == MAIN || k == SQUARE) && !CapitalArena.plot(x, z) && !CapitalStables.plot(x, z) && !CapitalNobles.plot(x, z) && !CapitalSlum.plot(x, z); // the Arena's sand and the stables' court are no street
     }
 
     private static int yawOf(Direction d) {

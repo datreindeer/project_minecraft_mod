@@ -1495,3 +1495,35 @@ Svagt kvar:
 - Ashcombes och Morlaix bilder har en lyktstolpe från kompassen i nedre vänstra hörnet och husvakten i högra.
 - Nattbilden är fortfarande mörk.
 - Fönstren lyser inte särskilt (inga upplysta glas).
+
+## Slum: bygget (plan 2026-12-10)
+
+Landmärke 25, Slummen, kring planens (125, 420), nivå 0: en tomt x 96..156, z 394..448. Den håller sig fri från kasernen (z 456 och söderut), från Salt Anchor (52, 245) och från tjuvmarknaden (80, 348; landmärke 28, under jord, byggs senare). Egen form, mark och huvudklass (`CapitalSlumShape`, `CapitalSlumGrounds`, `CapitalSlum`) efter adelskvarterets mönster. Husen är stadens egna korsvirkeshus (`CapitalCraftsShape.house`), bara fattigare.
+
+- **Gatorna:** Rag Lane går öst–väst mellan två krokiga husrader. Gin Alley korsar den, och två gränder leder bakåt. Marken är trampad jord och lera med en blöt ränna i mitten och pölar i den. Grovt grus ligger vid husfötterna och gräs där ingen går. Gatsten finns inte, bara spruckna flaggstenar vid trösklarna. Tvätt hänger över gatan från utsprång till utsprång.
+- **Brunnsgården** bakom norra raden har trampad lera och en ring av trasiga flaggstenar kring brunnen. Där står tvättbaljor och en tvättlina, en kolpanna med bänk, ett päronträd och ett kortspel på en låda. Övernattningshuset ligger tvärs över gårdens bakkant.
+- **Husen** (15 st): hyreskaserner i 2–4 våningar med utsprång, och nya smutsgrå och lappade putsfärger (`capital_timber_frame_grimy`, `_patched`). Mörka fönster är ofta igenspikade (`slum_boards`), och taken har udda tegel i fel färg. Några husfronter stöttas av snedsträvor (`castle_slum_prop_beam`). Taken har skorstenar och takkupor, med gavlar mot gatan eller takfot längs den.
+- **Rummen:** varje våning i en hyreskasern är en familjs enda rum. Där finns halmbädd på golvet (bakom ett lappat draperi i de bredare husen), härd mot sidoväggen, vagga, en låda som bord med pallar, hink, trashög eller säckar, mat som hänger från en bjälke, talgljus och tjärstickor. Alla delar en trappa längs bakväggen. Dessutom:
+  - templets **soppkök** med den stora grytan på härden, serveringsbord, långbord med bänkar, kollektbössa och ett husaltare, och systrarnas kammare ovanpå;
+  - **övernattningshuset** med rader av halmbäddar på två våningar och värdens liggare;
+  - **ginbutiken** med disk, fat, flaskhylla och skylt;
+  - **pantlånaren** med pant i fönstret, disk, hyllor med lappade saker och kassakista;
+  - **råttfångaren** med burar, stång och hundbädd;
+  - ett **kapell** som är häckskola om vardagarna, med altare, ljusställ, bänkar och griffeltavla.
+- **Bakgårdarna:** grisstior i flätade gärdsgårdar, hönshus, odlingsbäddar, en lump- och benhandlares gård med trashögar och kärror, skjul med pulpettak mot bakväggarna, dass, vedtravar och tvättlinor.
+- **Folket** (104 på post, inga repliker, ingen AI):
+  - i husen: mödrar vid härden, barn, gamla män vid fönstret och någon full make;
+  - vid soppkittlarna: systrar och en broder (`ClericKind`), och en kö utanför;
+  - i butikerna: ginförsäljaren, pantlånaren, råttfångaren och övernattningshusets värd;
+  - ute: tvätterskor, en vattenbärerska, tiggare, lekande barn, en full man som sover mot väggen, en gammal man vid kolpannan, kortspelare, svinaherde, lumphandlare och kvinnor i odlingarna.
+
+Nytt byggblock: `slum_boards` (grå bräder, igenspikat fönster, tjärade bräder). Nya korsvirkesfärger: `grimy` och `patched`. 19 nya möbler (`scripts/castle_furniture_slum.py`). Kitet `CapitalCraftsShape` fick `partyWalls`, så att hus som byggs utifrån kan stå vägg i vägg utan att taken går in i grannens vägg. Platsraderna för slummen i `CapitalPlacesSpawns` är borttagna. `/capital rebuild slum` bygger om slummen i befintliga världar.
+
+**Läge (2026-12-10, feat/capital, ej committat):** byggt enligt ovan. Efter den första bildrundan fick bakgårdarna i söder fler odlingsbäddar, en tredje stia, pulpettak och vedtravar, och de fina blå pallarna och duk-borden byttes mot enkla pallar och bockbord. 18 delar, 22 212 block, 993 möbelbitar, 104 personer på post. `capital*` (11) och `heightmap*` (2) är gröna. Bilderna ligger i `slum1/` (två klientkörningar).
+
+Svagt kvar:
+- Fasaderna ser renare ut än önskat. De smutsiga och lappade färgerna syns mest ovanifrån, och gatan ser mer välskött än fattig ut.
+- Övernattningshusets halmbäddar ser för prydliga ut, nästan som sängar.
+- Pölarna är nu fläckar av blöt lera i marknivå, inget vatten.
+- Råttfångaren, pantlånaren och kapellet saknar egna bilder.
+- Natten är mörk mellan lyktorna.

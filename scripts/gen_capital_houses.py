@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_capital_blocks import A, D, ROOT, S, T, TURN_Y, item, write  # noqa: E402
 
-TINTS = {"": "", "_ochre": "Ochre ", "_rose": "Rose ", "_sage": "Sage "}
+TINTS = {"": "", "_ochre": "Ochre ", "_rose": "Rose ", "_sage": "Sage ", "_grimy": "Grimy ", "_patched": "Patched "}
 NAMES = {f"capital_timber_frame{t}": f"{n}Timber Frame" for t, n in TINTS.items()}
 NAMES |= {"capital_beam": "Capital Beam", "capital_chimney_pot": "Chimney Pot",
          "capital_casement": "Leaded Casement", "capital_casement_lit": "Lit Leaded Casement",

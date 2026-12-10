@@ -99,7 +99,7 @@ final class CapitalCraftsShape {
     }
 
     /** The pieces other places built with this kit set (the East Craft Market's, then the Inns'), numbered on after F_SET's. */
-    static final String[] MORE = java.util.stream.Stream.of(CapitalEastMarketShape.F_SET, CapitalInnShape.F_SET, CapitalBarracksShape.F_SET, CapitalPrisonShape.F_SET, CapitalStablesShape.F_SET, CapitalNoblesShape.F_SET).flatMap(java.util.Arrays::stream).toArray(String[]::new);
+    static final String[] MORE = java.util.stream.Stream.of(CapitalEastMarketShape.F_SET, CapitalInnShape.F_SET, CapitalBarracksShape.F_SET, CapitalPrisonShape.F_SET, CapitalStablesShape.F_SET, CapitalNoblesShape.F_SET, CapitalSlumShape.F_SET).flatMap(java.util.Arrays::stream).toArray(String[]::new);
 
     /** The piece of a FURN code. */
     static String piece(int code) {
@@ -258,8 +258,11 @@ final class CapitalCraftsShape {
     private int tint, E0, zt, zg, sA, sB, tA, tB, p2;
     private boolean ridgeX, dark;
 
+    /** For a house set from outside: the sides a neighbour stands against (null: the Craft Streets' own, see {@link #partyOf}). */
+    Integer partyWalls;
+
     private boolean party(int side) {
-        return (partyOf(hs) & side) != 0;
+        return ((partyWalls != null ? partyWalls : partyOf(hs)) & side) != 0;
     }
 
     /** Which sides of a house a neighbour stands against (local left is x 0). */

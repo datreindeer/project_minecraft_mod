@@ -193,7 +193,7 @@ public final class CapitalShots {
                 if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) mc.gui.setScreen(new TitleScreen());
                 if (mc.gui.screen() instanceof TitleScreen) {
                     mc.getWindow().setWindowed(1600, 900);
-                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
+                    mc.options.renderDistance().set(only.contains("castle") ? 28 : only.contains("cathedral") ? 22 : only.contains("temple") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") || only.contains("slum") ? 16 : harbour ? 16 : quick ? 12 : ring ? 32 : 10);
                     mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
                     mc.createWorldOpenFlows().createFreshLevel(WORLD,
                             new LevelSettings(WORLD, GameType.CREATIVE, LevelSettings.DifficultySettings.DEFAULT, true, WorldDataConfiguration.DEFAULT),
@@ -330,9 +330,9 @@ public final class CapitalShots {
                 }
                 return;
             }
-            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
+            int wait = ((String) v[0]).startsWith("castle_") && !only.contains("castle") ? 700 : only.contains("castle") ? (step == 0 ? 2400 : 500) : only.contains("cathedral") ? (step == 0 ? 2000 : 420) : only.contains("temple") ? (step == 0 ? 1600 : 300) : only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") || only.contains("slum") ? (step == 0 ? 1600 : 160) : only.contains("melee") ? (step == 0 ? 900 : 250) : quick ? (step == 0 ? 900 : 400) : ring ? (step == 0 ? 1200 : 800) : step == 0 ? 160 : 50;
             if (ticks == wait) shot((String) v[0]);
-            if (ticks == wait && (only.contains("castle") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
+            if (ticks == wait && (only.contains("castle") || only.contains("library") || only.contains("square") || only.contains("market") || only.contains("crafts") || only.contains("eastmarket") || only.contains("bank") || only.contains("orders") || only.contains("arena") || only.contains("inns") || only.contains("barracks") || only.contains("prison") || only.contains("stables") || only.contains("nobles") || only.contains("slum"))) { // who stands round the view, as plan coordinates (the castle's people at their posts)
                 Vec3 eye = (Vec3) v[1];
                 mc.getSingleplayerServer().execute(() -> {
                     var lv = mc.getSingleplayerServer().overworld();
@@ -737,6 +737,22 @@ public final class CapitalShots {
             for (Object[] v : w)
                 if (only.size() == 1 || only.contains((String) v[0])) // "prison,pri_gate,...": just those views
                     list.add(new Object[] {v[0], new Vec3(cx0 + num(v[1]) + 0.5, num(v[2]), cz0 + num(v[3]) + 0.5), new Vec3(cx0 + num(v[4]) + 0.5, num(v[5]), cz0 + num(v[6]) + 0.5)});
+            return list;
+        }
+        if (only.contains("slum")) { // the slum: down Rag Lane under the laundry, the well court, the soup kitchen, a family's room, the dosshouse, the gin shop, from the air, by night
+            int G = g.ground(125, 420) - 1;
+            java.util.List<Object[]> w = new java.util.ArrayList<>();
+            w.add(new Object[] {"slum_lane", 98, G + 2.4, 420, 132, G + 5, 420});
+            w.add(new Object[] {"slum_court", 131, G + 3.5, 421, 133, G + 3, 402});
+            w.add(new Object[] {"slum_soup", 145, G + 3.9, 416, 139, G + 1.5, 410});
+            w.add(new Object[] {"slum_family", 98, G + 8.3, 411, 102, G + 6.5, 415});
+            w.add(new Object[] {"slum_doss", 129, G + 3.2, 397, 136, G + 1.2, 403});
+            w.add(new Object[] {"slum_gin", 105, G + 3.2, 416, 109, G + 1.5, 413});
+            w.add(new Object[] {"slum_air", 162, G + 40, 456, 126, G, 420});
+            w.add(new Object[] {"night_slum_lane", 98, G + 2.4, 420, 132, G + 5, 420});
+            for (Object[] q : w)
+                if (only.size() == 1 || only.contains((String) q[0]))
+                    list.add(new Object[] {q[0], new Vec3(cx0 + num(q[1]) + 0.5, num(q[2]), cz0 + num(q[3]) + 0.5), new Vec3(cx0 + num(q[4]) + 0.5, num(q[5]), cz0 + num(q[6]) + 0.5)});
             return list;
         }
         if (only.contains("nobles")) { // the noble quarter: the square, each house from it, a forecourt, the salon, the dining hall, a bedchamber, a garden, from the air, by night

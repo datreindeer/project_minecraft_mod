@@ -1,7 +1,7 @@
 """Textures for the Capital's houses (docs/capital-plan.md), in the game's 16-texels-per-block scale, drawn like the
 rampart's ashlar: one picture over many blocks, so a wall reads as one timber frame and not as a grid of cubes.
 
-  capital_timber_frame<t>_<p>   64 x 64 (t: '' white limewash, _ochre, _rose, _sage): one bay of a timber-framed storey, 4 blocks wide and 4 high: a post on its left
+  capital_timber_frame<t>_<p>   64 x 64 (t: '' white limewash, _ochre, _rose, _sage; the slum's _grimy, _patched): one bay of a timber-framed storey, 4 blocks wide and 4 high: a post on its left
                              (the next bay's post closes it on the right), the top plate and the sill beam, and between
                              them lime plaster with the bay's braces (p 0: a rail with a V of braces under it, 1: the window
                              bay, studs framing blocks 1-2 of rows 1-2 for a casement two high, a rail under it, 2: a stud with curved braces up to
@@ -27,7 +27,11 @@ TEX = ROOT / "src/main/resources/assets/mechanical/textures/block/capital"
 # lime plaster, darkest first: warm off-white with a little ochre in it
 PLASTER = [(150, 138, 118), (172, 161, 140), (190, 180, 160), (204, 195, 176), (215, 207, 190), (224, 217, 201), (231, 225, 211), (238, 233, 221)]
 # limewash tints: the plaster's tones times these (ochre, rose, sage)
-TINTS = {"": (1, 1, 1), "_ochre": (1.0, 0.9, 0.7), "_rose": (1.0, 0.85, 0.8), "_sage": (0.88, 0.95, 0.86)}
+TINTS = {"": (1, 1, 1), "_ochre": (1.0, 0.9, 0.7), "_rose": (1.0, 0.85, 0.8), "_sage": (0.88, 0.95, 0.86),
+         # the slum's (docs/capital-plan.md, "Slum: bygget"): a dingy grey limewash gone streaky with soot and rain, and a
+         # yellowed one mended in patches of other plasters, a hole here and there showing the laths
+         "_grimy": (0.74, 0.71, 0.66), "_patched": (0.9, 0.81, 0.64)}
+SLUM = {"_grimy": False, "_patched": True}
 
 
 def tinted(m):
@@ -323,12 +327,77 @@ def chimney_pot():
     return img
 
 
+def soil(img, pattern, seed, patched):
+    """A slum bay: the plaster streaked with soot and rain from the plate and the rails, splashed low, stained; patched: a
+    few mended patches of fresher or other plaster with a dark edge, and a hole broken through to the laths."""
+    rng = random.Random(seed)
+    f = layout(pattern)
+    n = f.n
+    out = img.copy()
+
+    def plaster(x, y):
+        return 0 <= x < n and 0 <= y < n and f.beam[y][x] < 0
+
+    def shade(x, y, k):
+        c = out.getpixel((x, y))
+        out.putpixel((x, y), tuple(max(0, min(255, round(v * k))) for v in c[:3]) + (255,))
+    stain = smooth_noise(rng, n, n, 10)
+    for y in range(n):
+        for x in range(n):
+            if plaster(x, y):
+                shade(x, y, 0.84 + stain(x, y) * 0.22 - max(0, y - 44) / 20 * 0.22)
+    for _ in range(14):                                    # streaks running down from a beam
+        x = rng.randrange(n)
+        y = next((yy for yy in range(n) if plaster(x, yy)), n)
+        for k in range(rng.randrange(5, 26)):
+            if not plaster(x, y + k):
+                break
+            shade(x, y + k, 0.74 + k * 0.007)
+            if rng.random() < 0.15:
+                x += rng.choice((-1, 1))
+                x = max(0, min(n - 1, x))
+    if patched:
+        mends = [(214, 204, 178), (184, 150, 106), (160, 156, 146), (206, 170, 132)]
+        for i in range(3):
+            w, h = rng.randrange(11, 21), rng.randrange(8, 14)
+            for _ in range(30):
+                x0, y0 = rng.randrange(4, n - w - 4), rng.randrange(4, n - h - 4)
+                if all(plaster(x, y) for x in range(x0, x0 + w) for y in range(y0, y0 + h)):
+                    break
+            else:
+                continue
+            base = mends[(seed + i) % len(mends)]
+            for y in range(y0, y0 + h):
+                for x in range(x0, x0 + w):
+                    if not plaster(x, y):
+                        continue
+                    edge = x in (x0, x0 + w - 1) or y in (y0, y0 + h - 1)
+                    j = rng.randint(-6, 6)
+                    c = tuple(max(0, v - 34) for v in base) if edge and rng.random() < 0.8 else tuple(max(0, min(255, v + j)) for v in base)
+                    out.putpixel((x, y), c + (255,))
+        for _ in range(30):                                # a hole: plaster fallen away, the laths behind
+            w, h = rng.randrange(6, 10), rng.randrange(5, 8)
+            x0, y0 = rng.randrange(4, n - w - 4), rng.randrange(8, n - h - 8)
+            if all(plaster(x, y) for x in range(x0 - 1, x0 + w + 1) for y in range(y0 - 1, y0 + h + 1)):
+                for y in range(y0, y0 + h):
+                    for x in range(x0, x0 + w):
+                        rag = (x in (x0, x0 + w - 1) or y in (y0, y0 + h - 1)) and rng.random() < 0.4
+                        if rag:
+                            continue
+                        lath = (y - y0) % 2 == 0
+                        out.putpixel((x, y), (pal(OAK, 4 + rng.random()) if lath else (34, 26, 20)) + (255,))
+                break
+    return out
+
+
 def main():
     TEX.mkdir(parents=True, exist_ok=True)
     out = {}
     for tint, m in TINTS.items():
         for p in range(3):
             out[f"capital_timber_frame{tint}_{p}"] = bay(p, 40 + p, tinted(m))
+            if tint in SLUM:
+                out[f"capital_timber_frame{tint}_{p}"] = soil(out[f"capital_timber_frame{tint}_{p}"], p, 70 + p * 3 + len(tint), SLUM[tint])
     out["capital_chimney_pot"] = chimney_pot()
     out["capital_timber"] = timber()
     for c in CLAY:

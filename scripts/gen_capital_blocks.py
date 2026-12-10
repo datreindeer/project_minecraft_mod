@@ -140,7 +140,7 @@ NAMES = {
     "order_stone": "Ironstone Ashlar", "order_dressed": "Buff Sandstone", "order_dressed_slab": "Buff Sandstone Slab", "order_dressed_stairs": "Buff Sandstone Stairs",
     "order_arch": "Order Hall Arch Stone", "order_frame": "Black-and-White Timber Frame", "order_beam": "Tarred Oak Beam", "order_plaster": "White Lime Plaster", "order_barge": "Tarred Bargeboard",
     "arena_travertine": "Arena Travertine", "arena_dressed": "Arena Limestone", "arena_dressed_slab": "Arena Limestone Slab", "arena_dressed_stairs": "Arena Limestone Stairs",
-    "arena_sand": "Arena Sand", "arena_paving": "Arena Paving", "arena_curve": "Arena Curve Stone", "arena_curve_dressed": "Arena Curve Limestone", "arena_bench": "Arena Bench",
+    "arena_sand": "Arena Sand", "arena_paving": "Arena Paving", "arena_curve": "Arena Curve Stone", "arena_curve_dressed": "Arena Curve Limestone", "arena_bench": "Arena Bench", "slum_boards": "Slum Boards",
     "arena_arch": "Arena Arch Stone",
     "order_floor": "Order Hall Floor", "order_planks": "Order Hall Boards", "order_planks_slab": "Order Hall Board Slab",
     "bank_marble": "Bank Marble", "bank_ceiling": "Bank Coffered Ceiling", "bank_panel": "Walnut Panelling", "bank_grille": "Bronze Window Grille", "bank_paving": "Bank Paving",
@@ -151,7 +151,7 @@ TEMPLE_WOOD = ("temple_bark", "temple_bark_mossy", "temple_timber", "temple_plan
 LIBRARY_WOOD = ("library_parquet", "library_beam", "library_planks", "library_planks_slab", "library_planks_stairs", "library_panel", "library_bracket", "library_balustrade", "library_shelf")
 MARKET_WOOD = ("market_shingle", "market_shingle_slab", "market_shingle_stairs", "market_beam", "market_planks", "market_planks_slab", "market_planks_stairs", "market_louvre", "market_bracket", "eastmarket_shingle", "eastmarket_shingle_slab", "eastmarket_shingle_stairs", "eastmarket_verge")
 BANK_WOOD = ("bank_ceiling", "bank_panel")
-ORDER_WOOD = ("order_frame", "order_beam", "order_barge", "order_planks", "order_planks_slab", "arena_bench")
+ORDER_WOOD = ("order_frame", "order_beam", "order_barge", "order_planks", "order_planks_slab", "arena_bench", "slum_boards")
 PAVINGS = [f"capital_paving_{k}{v}" for k in ("fan", "cobble", "flag") for v in ("", "_worn", "_mossy")]
 
 
@@ -1336,6 +1336,7 @@ if __name__ == "__main__":
     cathedral()
     temple()
     library()
+    kinds("slum_boards", None)     # the slum's weathered, boarded-up and tarred boards
     kinds("square_paving", None)   # the Great Square's inlay: kind 0 pale limestone, 1 dark setts, 2 red sandstone
     square_stone()
     market()

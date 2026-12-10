@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "facing=north,part=0": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display"
+  },
+  "facing=north,part=1": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display"
+  },
+  "facing=north,part=2": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display"
+  },
+  "facing=north,part=3": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display"
+  },
+  "facing=east,part=0": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 90
+  },
+  "facing=east,part=1": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 90
+  },
+  "facing=east,part=2": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 90
+  },
+  "facing=east,part=3": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 90
+  },
+  "facing=south,part=0": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 180
+  },
+  "facing=south,part=1": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 180
+  },
+  "facing=south,part=2": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 180
+  },
+  "facing=south,part=3": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 180
+  },
+  "facing=west,part=0": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 270
+  },
+  "facing=west,part=1": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 270
+  },
+  "facing=west,part=2": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 270
+  },
+  "facing=west,part=3": {
+   "model": "mechanical:block/castle/castle_slum_pawn_display",
+   "y": 270
+  }
+ }
+}

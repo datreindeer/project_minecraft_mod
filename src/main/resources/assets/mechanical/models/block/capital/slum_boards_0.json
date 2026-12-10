@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "mechanical:block/capital/slum_boards_0",
+    "top": "mechanical:block/capital/slum_boards_0",
+    "bottom": "mechanical:block/capital/slum_boards_0"
+  }
+}
