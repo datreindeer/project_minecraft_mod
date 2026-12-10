@@ -129,7 +129,7 @@ public final class Lands {
     }
 
     private static Land tribe(UUID id) {
-        return new Land(TRIBE, "tribe:" + id, id.toString(), Tribe.of(id).baseColour().getId(), id);
+        return new Land(TRIBE, "tribe:" + id, id + "|" + com.mechanical.people.TribeNames.get(id), Tribe.of(id).baseColour().getId(), id);
     }
 
     private static double flat(BlockPos centre, Vec3 pos) {

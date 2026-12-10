@@ -857,7 +857,7 @@ krockar inte med den.
   - **Yew** (idegran): kort tjock stam (2×2) med sidogrenar, låg, bred och tät, mörka barr med röda frön. Rödbrun
     flagnande bark, rödorange planks. Sällsynt i Old Growth Spruce/Pine Taiga och Windswept Forest, mycket sällsynt i
     Taiga och Dark Forest.
-  - **Moonwood** (magiskt, v0.409.0): världens sällsyntaste träd, ungefär ett träd på flera tusen chunks, i alla
+  - **Moonwood** (magiskt, v0.411.0): världens sällsyntaste träd, ungefär ett träd på flera tusen chunks, i alla
     överjordiska biomer där en sapling kan slå rot. Smal silverblank stam som grenar sig högt upp i graciösa grenar,
     breda glesa violetta kronor med hängande löv; ungefär vart sjätte löv är **Flowering Moonwood Leaves** med bleka
     guldstjärnor. Under trädet ligger violett lövströ och ibland Moonwort. Löven lyser svagt och släpper ljusprickar

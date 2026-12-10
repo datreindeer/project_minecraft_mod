@@ -1310,6 +1310,8 @@ public final class CapitalRing {
             ease(g0, TOWER_FRONT + 7, c, paved - TOWER_FRONT - 7);
             bank();
             BlockState air = Blocks.AIR.defaultBlockState();
+            Map<Long, Integer> top = new java.util.HashMap<>();
+            Map<Long, BlockState> laid = new java.util.HashMap<>();
             for (int v = v0; v <= END; v++) {
                 int hw = v < v0 + 10 ? 5 - (v - v0) / 5 : v > paved ? 2 : 3;
                 for (int du = -hw - 1; du <= hw + 1; du++) {
@@ -1334,13 +1336,34 @@ public final class CapitalRing {
                         return roadBed(lv.getBlockState(at.below())) && !above.isAir() && above.canBeReplaced() && above.getFluidState().isEmpty();
                     });
                     w.setIf(x(u, v), g - 1, z(u, v), pave, (lv, at) -> roadBed(lv.getBlockState(at)));
+                    top.put(key(u, v), g);
+                    laid.put(key(u, v), pave);
                 }
+            }
+            // where the way climbs a block from one column to the next, a slab of its own stuff on the lower one halves the step
+            for (Map.Entry<Long, Integer> e : top.entrySet()) {
+                int u = (int) (e.getKey() >> 32), v = (int) (long) e.getKey(), g = e.getValue();
+                boolean step = false;
+                for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) step |= top.getOrDefault(key(u + d[0], v + d[1]), g) == g + 1;
+                BlockState pave = laid.get(e.getKey()), slab = slabOf(pave);
+                if (step && slab != null)
+                    w.setIf(x(u, v), g, z(u, v), slab, (lv, at) -> lv.getBlockState(at.below()) == pave && lv.getBlockState(at).canBeReplaced() && lv.getFluidState(at).isEmpty());
             }
             for (int[] sp : spans) bridge(Math.max(TOWER_FRONT + 1, sp[0] - 4), Math.min(END, sp[1] + 4), (int) Math.round(c[(sp[0] + sp[1]) / 2]));
         }
 
         static long key(int u, int v) {
             return ((long) u << 32) ^ (v & 0xffffffffL);
+        }
+
+        /** The slab of a gate road's paving or trodden ground, null for none. */
+        static @Nullable BlockState slabOf(BlockState pave) {
+            net.minecraft.world.level.block.Block b = pave.getBlock();
+            net.minecraft.world.level.block.Block s = b == Blocks.COBBLESTONE ? Blocks.COBBLESTONE_SLAB : b == Blocks.ANDESITE ? Blocks.ANDESITE_SLAB
+                    : b == Blocks.MOSSY_COBBLESTONE ? Blocks.MOSSY_COBBLESTONE_SLAB : b == Blocks.STONE_BRICKS || b == Blocks.CRACKED_STONE_BRICKS ? Blocks.STONE_BRICK_SLAB
+                    : b == Blocks.GRAVEL ? EarthBlocks.GRAVEL_SLAB.get() : b == Blocks.COARSE_DIRT ? EarthBlocks.COARSE_DIRT_SLAB.get()
+                    : b == EarthBlocks.TRODDEN_EARTH.get() ? EarthBlocks.TRODDEN_EARTH_SLAB.get() : null;
+            return s == null ? null : s.defaultBlockState();
         }
 
         /**

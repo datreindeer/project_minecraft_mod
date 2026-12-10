@@ -126,9 +126,9 @@ public final class Snapshot {
         else o.addProperty("tribe", c.name());
     }
 
-    /** Readable tribe name without lang files (a dedicated server has none of the mod's): the totem animal, as the lang line "%s Tribe" makes it. */
+    /** Readable tribe name without lang files (a dedicated server has none of the mod's), as the lang line "%s Tribe" makes it. */
     private static String tribeName(Tribe t) {
-        return t.oak() ? "Children of the Oak" : Character.toUpperCase(t.totem.charAt(0)) + t.totem.substring(1) + " Tribe";
+        return t.oak() ? "Children of the Oak" : com.mechanical.people.TribeNames.get(t.id) + " Tribe";
     }
 
     public static String tribes(MinecraftServer server) {

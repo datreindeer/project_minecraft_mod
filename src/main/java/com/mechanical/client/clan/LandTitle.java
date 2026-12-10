@@ -47,8 +47,11 @@ public final class LandTitle {
     static Component name(Lands.Entered land) {
         if (land.kind() == Lands.HERMIT) return Component.translatable("gui.mechanical.land.hut", land.name());
         if (land.kind() != Lands.TRIBE) return Component.literal(land.name());
-        try {
-            return Tribe.of(java.util.UUID.fromString(land.name())).name();
+        try { // "<id>|<name>": the client has no list of the world's tribe names
+            String[] parts = land.name().split("\\|", 2);
+            java.util.UUID id = java.util.UUID.fromString(parts[0]);
+            if (parts.length == 2) com.mechanical.people.TribeNames.told(id, parts[1]);
+            return Tribe.of(id).name();
         } catch (IllegalArgumentException e) {
             return Component.literal("?");
         }

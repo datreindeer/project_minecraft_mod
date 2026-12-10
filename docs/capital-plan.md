@@ -356,12 +356,18 @@ Markeringar: ✅ klart, 🟡 delvis, ⬜ inte påbörjat.
 9. ⬜ Båtresor, turneringar, parader, belägring, under jorden.
 
 ### Kvar att putsa i grovbygget
-- ⬜ Broarna: låga, tunga valv. Bröstvärn och gesims trappar sig, och valvens undersida visar trappsteg.
-- ⬜ Slottets tomtfärg (Cyan Terracotta) syns dåligt, grå på grå sten.
-- ⬜ Slottskullens sluttning syns som rader på håll.
-- ⬜ Floden går i en för jämn båge runt norra muren.
-- ⬜ Brunnarna på småtorgen syns som färgade ringar.
-- ⬜ Enstaka ensteg utanför landportarna.
+- ✅ Broarna: låga, tunga valv. Bröstvärn och gesims trappar sig, och valvens undersida visar trappsteg.
+  Däcket ligger nu plant över vattnet på den lägre gatans nivå (minst 4 över floden) och rampar rakt upp till varje gata, så bröstvärn och gesims går i en jämn linje. Valven är alltid låga segmentbågar (aldrig spetsbågar), vilket ger mjukare valvundersidor av slabs och trappor (CapitalBridges).
+- ✅ Slottets tomtfärg (Cyan Terracotta) syns dåligt, grå på grå sten.
+  Slottets tomter läggs nu med slottets egna stenplattor och en kant av coping. Där en tornplatta sticker ut över borggårdens kant på kullen blir det gräs i stället (CapitalGround.castlePlot).
+- ✅ Slottskullens sluttning syns som rader på håll.
+  Glacisen faller nu i en takt som varierar runt kullen (ett block på 2,5 till 4). Två vågor av olika storlek lutar den, så stegen får ojämna avstånd och följer inte borggårdens kant som ringar (CapitalRelief.glacis).
+- ✅ Floden går i en för jämn båge runt norra muren.
+  Loppet runt murarna slingrar sig nu in och ut, 11 block in till 35 block ut från ARC_OUT, i två vågor av olika längd. Vågorna tonar bort mot ändarna, så floden möter nätet och vattenportens raka lopp som förut (RiverNetwork.swing).
+- ✅ Brunnarna på småtorgen syns som färgade ringar.
+  De tio brunnarna är nu riktiga brunnar på stenplattor. De har ett schakt av ashlar ned till vattnet och en kant av coping. Två stolpar bär vindspelet med kedja under ett litet tegeltak, och en hink står vid kanten. Inga hus byggs på brunnstomterna (CapitalGround.wellColumn).
+- ✅ Enstaka ensteg utanför landportarna.
+  Där portvägen stiger ett block mellan två kolumner lägger vägen en slab av sitt eget material på den lägre (kullersten, andesit, sten, grus, grovjord eller trampad jord), så steget halveras (CapitalRing.road).
 
 ## Öppna frågor
 - Stadens namn, kungens namn och rikets historia.

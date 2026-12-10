@@ -139,6 +139,11 @@
 - **Spelare utan stam** räknas som en stam med en medlem när ålder räknas ut.
 - **I koden:** `Tribe` används redan för NPC-stammar. Spelarstammarna får ett eget namn i koden, t.ex. `Clan`, men
   heter "stam"/"Tribe" i spelet.
+- **NPC-stammarnas namn (v0.410.0):** varje NPC-stam har ett eget namn som ingen annan stam i världen har, t.ex.
+  "Ashmere Tribe" (`people/TribeNames.java`). Namnet byggs av två led (50 förled x 36 efterled, ca 1800 namn) slumpat
+  från stammens id, slumpas om vid krock och sparas i overworld (`mechanical:tribe_names`). Förr var namnet ett av 20
+  totemdjur ("Raven Tribe") och många stammar hette likadant. Gamla världar: stammarna får nya namn, och folkets
+  namnskyltar byts när de laddas.
 - **Advancements:** "Form a tribe" och "Grow the tribe" (minst 2 medlemmar) i stenålderns flik.
 
 ## 2. Världsålder

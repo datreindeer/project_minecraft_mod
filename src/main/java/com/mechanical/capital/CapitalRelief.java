@@ -8,8 +8,8 @@ package com.mechanical.capital;
  * Banks: A is the lowest land at most two blocks up per three from any open block's level, B the highest at most two
  * down; each open block stands at (A + B) / 2, so an edge between open terraces becomes a bank of about 1 in 3, shared half
  * and half between the upper and the lower terrace. Round the castle the land rises as a glacis, {@link #GLACIS} under the
- * bailey's edge at its foot and falling a block in three, unevenly (a slow wobble), so the castle stands on a green hill
- * over a low wall. The Magic Guild's hill ({@link #hillAt}) is shaped the same way, as a field the land may not lie under: a shelf
+ * bailey's edge at its foot and falling about a block in three, at a rate that wanders round the hill and leaned by two
+ * wobbles ({@link #glacis}), so the castle stands on a green hill over a low wall and its steps never read as even rings. The Magic Guild's hill ({@link #hillAt}) is shaped the same way, as a field the land may not lie under: a shelf
  * round the guild of uneven breadth, then a fall of uneven length, rounded at the shoulder and the foot. Within {@link #CLEAR} blocks of anything that keeps its level (streets, squares, quays, plots, ways,
  * water, bridges) nothing moves, and past that a bank may move the land at most a half block per block further (so 1 in 2
  * where there is no room), so the retaining wall there sinks into the bank a block at a time. Relief is a broad smooth
@@ -45,7 +45,7 @@ final class CapitalRelief {
         open = new boolean[n];
         hill = new boolean[n];
         int magic = plan.districts.indexOf("magic");
-        float[] a = new float[n], b = new float[n], g = new float[n], fixed = new float[n], foot = new float[n], hf = new float[n], up = new float[n], dn = new float[n], out = new float[n];
+        float[] a = new float[n], b = new float[n], g = new float[n], gd = new float[n], fixed = new float[n], foot = new float[n], hf = new float[n], up = new float[n], dn = new float[n], out = new float[n];
         boolean[] plot = new boolean[n];
         for (int j = 0; j < h; j++)
             for (int i = 0; i < w; i++) {
@@ -68,6 +68,7 @@ final class CapitalRelief {
                 a[k] = open[k] ? le : INF;
                 b[k] = open[k] ? -le : INF; // B and the glacis by their negatives, so all are a least-cost spread
                 g[k] = high ? GLACIS - l : INF;
+                gd[k] = high ? 0 : INF;
                 fixed[k] = !in ? -WALL : open[k] || high ? INF : 0; // the castle is no bar to its own glacis
                 // for the guild's hill: what keeps its level (paving, plots, a way's own floor), and the wall's line
                 CapitalWays.Col way = in ? ways.at(x, z) : null;
@@ -79,6 +80,7 @@ final class CapitalRelief {
         spread(a, open, 2f / 3);
         spread(b, open, 2f / 3);
         spread(g, open, 1f / 3);
+        spread(gd, open, 1);
         spread(fixed, null, 1);
         spread(hf, hill, 0.85f); // no steeper than a block's step, so the turf holds
         spread(up, null, 0.5f);
@@ -91,7 +93,7 @@ final class CapitalRelief {
             if (l < 0) still[k] = -WALL;
             if (l < 0 || !open[k]) continue;
             float cap = Math.max(0, (fixed[k] - CLEAR) / 2);
-            float glacis = g[k] < INF ? (float) (-g[k] + 4 * (noise(k % w / 14.0 + 5.1, k / w / 14.0 - 7.7) - 0.5)) : -INF;
+            float glacis = g[k] < INF ? glacis(k % w, k / w, g[k] - gd[k] / 3, gd[k]) : -INF;
             hill[k] &= hf[k] > (a[k] - b[k]) / 2 - 0.5f;
             if (hill[k]) {
                 // the hill meets whatever keeps its level at that thing's own level (the guild's paving over it, the houses
@@ -144,6 +146,18 @@ final class CapitalRelief {
                 else if (under >= 3 && over == 0) out[k]++;
             }
         return out;
+    }
+
+    /**
+     * The glacis' height at plan block (i, j) from the plan's corner, src (GLACIS under the castle level it falls from, as a
+     * negative) and d blocks out from the bailey: it falls between a block in four and a block in two and a half, the rate
+     * wandering slowly round the hill, and two wobbles of unlike size lean it, so its steps run at uneven spacing and never
+     * as rings parallel to the bailey's edge. Its slope stays under a block a block, as a bank's must.
+     */
+    private static float glacis(int i, int j, float src, float d) {
+        double rate = 0.25 + 0.15 * noise(i / 70.0 - 3.3, j / 70.0 + 9.4);
+        double lean = 3 * (noise(i / 30.0 + 5.1, j / 30.0 - 7.7) - 0.5) + (noise(i / 12.0 - 21.7, j / 12.0 + 4.2) - 0.5);
+        return (float) (-src - d * rate + lean);
     }
 
     /** How many blocks the land at plan block (x, z) stands over its plan level (0 off open land). */
