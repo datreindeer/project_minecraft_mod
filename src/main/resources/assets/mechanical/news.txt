@@ -1,3 +1,4 @@
+Every NPC tribe now has a name of its own, never shared with another tribe in the world (Ashmere Tribe, Frostholm Tribe ...), and tribe villages and camps are about a third as common
 The Capital gets a polish: its bridges run level on low, even arches, the small squares have real roofed wells with windlass and bucket, the river winds round the north wall, the castle hill falls unevenly, castle plots are paved in its own flagstones and the steps outside the land gates are halved by slabs
 Monsters no longer spawn inside the Capital's walls, above or below ground: no night spawns, darkness creatures, blood moon hordes or patrols in the city, its sewers or catacombs
 The fisher family speaks: Torsten, Signe and Lill each in a voice of their own

@@ -26,8 +26,8 @@ import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.neoforged.neoforge.attachment.AttachmentType;
 
 /**
- * A tribe ("lag"): every camp, hunting band and village is one, identified by its group id. Name (a totem animal), banner
- * and temperament all follow from that id, so nothing about the tribe itself needs saving. What players did to a tribe is
+ * A tribe ("lag"): every camp, hunting band and village is one, identified by its group id. Banner and temperament follow
+ * from that id; only the name is saved (TribeNames), to keep it unique in the world. What players did to a tribe is
  * saved per player ({@link #REPUTATION}, -100..100, starting at the temperament's default), or shared by a player tribe's
  * members ({@link #standings}); every member reacts to it, also members the player never met.
  */
@@ -173,14 +173,14 @@ public final class Tribe {
         return OAK.equals(id);
     }
 
-    /** "Raven Tribe" ("Children of the Oak" for the Oak Folk). */
+    /** "Ashmere Tribe", unique in the world (TribeNames); "Children of the Oak" for the Oak Folk. */
     public Component name() {
         if (oak()) return Component.translatable("tribe.mechanical.oak_folk");
         if (WATCHERS.equals(id)) return Component.translatable("tribe.mechanical.stone_watchers");
         if (WIZARDS.equals(id)) return Component.translatable("tribe.mechanical.wizards");
         if (CAPLINGS.equals(id)) return Component.translatable("tribe.mechanical.caplings");
         if (temperament == Temperament.TOWN) return com.mechanical.village.Towns.name(id);
-        return Component.translatable("tribe.mechanical.name", Component.translatable("tribe.mechanical.totem." + totem));
+        return Component.translatable("tribe.mechanical.name", TribeNames.get(id));
     }
 
     public DyeColor baseColour() {

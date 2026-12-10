@@ -167,3 +167,7 @@ Open: a hide flap for the doorway, the village longhouse and round hut (TribeVil
 ### Fixes (v0.407.0): ridge cap, sod tint
 - Village longhouse: the dark log row on the ridge is gone; a low cap of Reed Thatch Slab (Turf Slab for sod, wary and cold houses) sits on the ridge instead, and the ridge pole shows only as its two ends past the gables. The smoke hole stays.
 - Turf Roof is tinted by biome and season like grass (`SeasonalFoliage` grass tint). The slope tops use the grey texture `sod_grass` with `tintindex` 0; the earth edge strips and the underside are not tinted. The item is tinted like Turf.
+
+### Unique names, fewer tribes (v0.410.0)
+- Every NPC tribe has its own name, unique in the world: a two-part compound ("Ashmere Tribe", 50 x 36 parts) drawn from the tribe id, rerolled on a clash and saved in the overworld (`TribeNames`, saved data `mechanical:tribe_names`). The old name was one of 20 totem animals, so many tribes shared it. Old worlds: tribes get new names; people's nametags are rebuilt on load. Gametest `tribe_names_unique`.
+- Tribes are about a third as common: `structure_set/tribe_village` spacing 36 -> 64, separation 14 -> 28 (density x0.32); `placed_feature/tribe_camp` rarity 1 in 150 -> 1 in 500 chunks (x0.3).

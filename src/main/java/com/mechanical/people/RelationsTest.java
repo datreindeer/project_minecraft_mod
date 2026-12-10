@@ -43,10 +43,12 @@ public final class RelationsTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final ResourceKey<Consumer<GameTestHelper>> GIFT = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_carcass_gift"));
     private static final ResourceKey<Consumer<GameTestHelper>> DEFENCE = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_defence"));
+    private static final ResourceKey<Consumer<GameTestHelper>> NAMES = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "tribe_names_unique"));
 
     static {
         TEST_FUNCTIONS.register("tribe_carcass_gift", () -> RelationsTest::gift);
         TEST_FUNCTIONS.register("tribe_defence", () -> RelationsTest::defence);
+        TEST_FUNCTIONS.register("tribe_names_unique", () -> RelationsTest::names);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -58,6 +60,22 @@ public final class RelationsTest {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "relations"), new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_carcass_gift"), new FunctionGameTestInstance(GIFT, com.mechanical.TestArea.of(env, 20, true)));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_defence"), new FunctionGameTestInstance(DEFENCE, com.mechanical.TestArea.of(env, 200, true)));
+        event.registerTest(Identifier.fromNamespaceAndPath(MODID, "tribe_names_unique"), new FunctionGameTestInstance(NAMES, com.mechanical.TestArea.of(env, 20, true)));
+    }
+
+    /** tribe_names_unique: 3000 tribes (more than the ~1800 two-part names) all get different names, each stable once given. */
+    private static void names(GameTestHelper h) {
+        TribeNames names = TribeNames.fresh();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 3000; i++) {
+            UUID id = UUID.nameUUIDFromBytes(("names" + i).getBytes());
+            String name = names.assign(id);
+            h.assertTrue(seen.add(name), "tribe " + i + " got a name already taken: " + name);
+            h.assertTrue(name.equals(names.assign(id)), "a tribe keeps its name: " + name);
+        }
+        UUID real = UUID.nameUUIDFromBytes("names-world".getBytes());
+        h.assertTrue(TribeNames.get(real).equals(TribeNames.get(real)), "the world's name for a tribe is stable");
+        h.succeed();
     }
 
     private static void floor(GameTestHelper h) {
