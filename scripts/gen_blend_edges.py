@@ -55,7 +55,9 @@ NOT_BLENDED = {"mechanical:furnace_bricks", "mechanical:silica_bricks", "mechani
                "minecraft:packed_ice",  # the ice slabs (gen_dirt_slab.py): ice does not fray into ground
                "mechanical:riftbrick_tiles",  # the Rift's floor tiles keep a clean edge
                # the Capital set pieces' floor boards are laid as patterns of their own and keep a clean edge
-               "mechanical:library_planks", "mechanical:market_planks", "mechanical:order_planks", "mechanical:temple_planks"}
+               "mechanical:library_planks", "mechanical:market_planks", "mechanical:order_planks", "mechanical:temple_planks",
+               # Ashford's burnt floorboards keep a clean edge (scripts/gen_ashford.py)
+               "mechanical:charred_planks"}
 
 
 def ns_id(b):

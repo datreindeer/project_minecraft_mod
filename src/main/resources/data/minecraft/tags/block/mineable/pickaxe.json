@@ -893,6 +893,10 @@
     "mechanical:rusted_lantern",
     "mechanical:fallen_crown_stone",
     "mechanical:rusted_grate",
-    "mechanical:beacon_basket"
+    "mechanical:beacon_basket",
+    "mechanical:sooty_stone",
+    "mechanical:sooty_stone_slab",
+    "mechanical:sooty_stone_stairs",
+    "mechanical:mossy_sooty_stone"
   ]
 }

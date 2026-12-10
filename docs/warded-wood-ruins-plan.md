@@ -99,6 +99,30 @@ kommer med ruinerna.
 - **Karta:** platstitel "Ashford", en landmark med egen ikon (ett hus utan tak med en rökslinga). `/structure ashford` bygger
   staden i gamla världar.
 
+**Byggt (v0.419.0, nya världar):** `AshfordTown` lägger staden på `WardAnchors` plats när världen skapas
+(`SpawnMonument.onStarted`, efter Lindholt). Väg 3 slutar nu vid två av åtta luckor i stadsmuren (radie 76, vridna av
+seeden) i stället för mitt i staden, och därifrån går två huvudgator i en mjuk båge in till torget. Torget (radie cirka 12)
+har gammal, trasig kullersten med gräs i fogarna och en uttorkad brunn med en förkolnad vindstolpe, en halv tvärbjälke och
+en kedja ner i schaktet. Upp till tre gränder går ut från torget och en ringgata (radie cirka 42) binder ihop dem, öppen
+bakom kapellet. Gatorna är trampad jord, grov jord och grus med ojämna kanter och gräs (kullersten bara närmast torget).
+25–38 byggnader står längs gatorna: kapellet mitt emot huvudgatorna (lång stenhuskropp med strävpelare och höga fönster,
+västgavel med valvdörr, rund fönsteröppning och klockgavel cirka 19 block upp, klockan liggande på golvet, förkolnade
+bänkar, altare, nedfallna takbjälkar, en rasad långvägg), en smedja vid torget (kall ässja med huv och skorsten, städ,
+kittel, slipsten), en hög lagerbod med smala gluggar och bred port, stadshus med förkolnat korsvirke (Charred Post,
+syllbjälke, kvarvarande fack av lerklining och kalkputs) över stenbottenvåningen, stugor och hus nedbrunna till grunden.
+Husen har ljusare fältsten med hörnkedjor, dörr- och fönsteromfattningar av huggen sten, bjälklintlar och fönsterbänkar.
+Sot bara högt upp och kring öppningarna. Många har en stående stengavel med trappsteg och en avbruten nockbjälke, eller en
+skorsten av sten med täckhäll. En vägg per hus har rasat utåt i en solfjäder av sten. Ungefär en tredjedel har en Ashford
+Chest (kapellet och lagerboden två). Stadsmuren är låg (0–3 skift, ibland borta helt med sten kvar på marken) och har
+grindstolpar vid huvudgatorna. Trädet på platsen fälls som hela träd, marken jämnas mjukt (inom 10 block), och gräs,
+ormbunkar, Fireweed, buskar och unga björkar och ekar växer i husen och mellan dem. Nya block: Charred Post (tunn stolpe,
+som staket) och Charred Stairs. Platstitel "Ashford", advancement **Ashes of Ashford** (Stone Age, när man går in),
+landmärke med egen ikon (hus utan tak med rökslinga) på kartan och i webbkartan. `/structure ashford` bygger staden där
+seeden lägger den, `/structure ashford x z` där man vill; att bygga två gånger på samma plats stöds inte. Ingen kvarn:
+platsen väljs torr och plan, så vatten finns sällan. Gametester: `ashford_town_plan` (planen, 25 frön) och `ashford_town_build` (bygget: kistor, gator, torg, klockmur).
+
+**Omgjort (v0.419.1, efter feedback "tråkig, för höga hus" och "igenvuxen"):** husen är nedbrutna till 1–4 skift med ojämna toppar, luckor och hela sidor nere (stenarna ligger utfallna på marken); bara ungefär var tredje har en hög bit kvar (gavel, skorsten eller ett hörn), en fjärdedel är rivna till grund och ett hörn. Kapellets front har en rasad skuldra och hål, sidomurarna är ojämna och strävpelarna stumpar; klockmuren står kvar som enda höga landmärke. Staden är igenvuxen efter 200 år: 40–50 fullvuxna träd av skogens slag bland ruinerna, i gränderna, vid torget och inne i husen (genom golvet), snår, högt gräs och ormbunkar, mer murgröna och mossa, askdrivor i grupper, förkolnade stubbar. Bara väg 3 är kvar som upptrampad väg; gränderna är gräs med spår av grus. Grushögar i gränderna (några stänger en gränd), fler fallna bjälkar, gamla källare, en bränd kärra, förvildade trädgårdar bakom husen med brutna stolpstaket och blommor. Husen står inte längre i rader (en del på tvären, olika långt in). Skogen står ända fram till muren, brunnens stolpe är borta och torget samt sluttningar har mjuka halvsteg i stället för jordkanter.
+
 ## 4. Mindre ruiner i skogen
 
 Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar på vägarna, men småstigar leder till några av dem.

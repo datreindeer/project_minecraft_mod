@@ -100,6 +100,14 @@ final class MapArt {
                 {"M-12.5 5 L-6 -3 L6 -3 L12.5 5 Z", "6f9a3e"},
                 {"M-12.5 5 L-6 -3 L-4.5 -3 L-10.5 5 Z", "8db65a"},
                 {"M-1 -3 C-2.5 -6 0.5 -7 -0.5 -10 C1.5 -8 1.8 -5.5 1 -3 Z", "c8c2b8"}});
+        // Ashford: a burnt house without its roof, its gable and chimney standing, a curl of smoke still over it
+        shapes("ashford", new String[][] {
+                {"M-10 12 L-10 1 L-6 -3 L-2 1 L-2 4 L8 4 L8 12 Z", "a59d8f"},
+                {"M-2 4 L0 2.5 L2 4.5 L4 3 L6 4.5 L8 3.5 L8 4 Z", "8f887a"},
+                {"M4 4 L4 -5 L7 -5 L7 4 Z", "8f887a"},
+                {"M-7 12 L-7 7 L-5 7 L-5 12 Z M1 8 L3 8 L3 10 L1 10 Z", "2a2420"},
+                {"M-10 1 L-6 -3 L-5 -2 L-9 2 Z", "3a3330"},
+                {"M5.5 -5 C4 -8 7 -9 5.5 -12 C8 -10 8 -7.5 6.8 -5 Z", "c8c2b8"}});
         shapes("eldrin", new String[][] {
                 {"M-10 12 L-10 3 L3 3 L3 12 Z", "e6dcc4"},
                 {"M-11.5 3.5 L-3.5 -5 L3 2 L3 3.5 Z", "8a5636"},

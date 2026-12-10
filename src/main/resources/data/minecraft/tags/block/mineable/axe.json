@@ -1726,6 +1726,11 @@
     "mechanical:castle_village_candle_stand",
     "mechanical:castle_village_bedside",
     "mechanical:castle_village_firewood",
-    "mechanical:castle_village_dog_basket"
+    "mechanical:castle_village_dog_basket",
+    "mechanical:charred_beam",
+    "mechanical:charred_planks",
+    "mechanical:charred_slab",
+    "mechanical:charred_stairs",
+    "mechanical:charred_post"
   ]
 }

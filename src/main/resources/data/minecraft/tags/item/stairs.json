@@ -129,6 +129,8 @@
     "mechanical:bank_dressed_stairs",
     "mechanical:order_dressed_stairs",
     "mechanical:arena_dressed_stairs",
-    "mechanical:eastmarket_shingle_stairs"
+    "mechanical:eastmarket_shingle_stairs",
+    "mechanical:sooty_stone_stairs",
+    "mechanical:charred_stairs"
   ]
 }

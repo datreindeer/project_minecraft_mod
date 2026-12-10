@@ -726,9 +726,11 @@ final class RoadNetwork {
             }
             targets.add(new Place(Trails.mix(seed * 31 + 303), "lindholt", Kind.CAMP, x, z, List.copyOf(ports), null, 28, null));
         }
-        if (an.ashford() != null) { // a crossroads in its middle: the city's streets will take the roads in
+        if (an.ashford() != null) { // to the gaps in its old town wall: its own streets go on from there (AshfordTown)
             int x = an.ashford().getX(), z = an.ashford().getZ();
-            targets.add(new Place(Trails.mix(seed * 31 + 304), "ashford", Kind.CROSSING, x, z, List.of(port(x, z, 0, 0)), null, 0, null));
+            List<Port> ports = new ArrayList<>();
+            for (int[] p : AshfordTown.ports(seed, x, z)) ports.add(port(p[0], p[1], p[2], p[3]));
+            targets.add(new Place(Trails.mix(seed * 31 + 304), "ashford", Kind.CAMP, x, z, List.copyOf(ports), null, AshfordTown.CAMP_R, null));
         }
         Place spawn = new Place(Trails.mix(seed * 31 + 301), "world_spawn", Kind.SITE, sx, sz, List.of(),
                 new int[] {sx - SPAWN_BOX, sz - SPAWN_BOX, sx + SPAWN_BOX, sz + SPAWN_BOX}, 0, null);

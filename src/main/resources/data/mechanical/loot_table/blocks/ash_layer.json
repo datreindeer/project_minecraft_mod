@@ -1,0 +1,111 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:match_tool",
+        "predicate": {
+          "items": "#minecraft:shovels"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:ash_layer",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 1,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:ash_layer",
+                "state": {
+                  "layers": "1"
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": 2,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:ash_layer",
+                "state": {
+                  "layers": "2"
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": 3,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:ash_layer",
+                "state": {
+                  "layers": "3"
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": 4,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:ash_layer",
+                "state": {
+                  "layers": "4"
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": 5,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:ash_layer",
+                "state": {
+                  "layers": "5"
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": 6,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:ash_layer",
+                "state": {
+                  "layers": "6"
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": 7,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:ash_layer",
+                "state": {
+                  "layers": "7"
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": 8,
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mechanical:ash_layer",
+                "state": {
+                  "layers": "8"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical:blocks/ash_layer"
+}

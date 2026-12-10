@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "mechanical:block/mossy_sooty_stone"
+      },
+      {
+        "model": "mechanical:block/mossy_sooty_stone",
+        "y": 180
+      }
+    ]
+  }
+}
