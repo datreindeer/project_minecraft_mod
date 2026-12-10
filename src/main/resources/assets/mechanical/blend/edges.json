@@ -3595,6 +3595,23 @@
    "join": true
   },
   {
+   "block": "mechanical:moonwood_planks",
+   "keys": [
+    "mechanical:block/moonwood_planks"
+   ],
+   "strength": 2,
+   "groups": 4,
+   "style": "plank",
+   "sheet": "mechanical:block/blend/mechanical_moonwood_planks",
+   "cols": 16,
+   "rows": 2,
+   "k": 2,
+   "m": 2,
+   "corners": false,
+   "select": "hash",
+   "join": true
+  },
+  {
    "block": "minecraft:bamboo_planks",
    "keys": [
     "minecraft:block/bamboo_planks"

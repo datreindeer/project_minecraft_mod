@@ -146,7 +146,50 @@ public final class Trees {
             Map.entry("peach", wood("peach", MapColor.TERRACOTTA_RED, MapColor.TERRACOTTA_BROWN)),
             Map.entry("apricot", wood("apricot", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_BROWN)),
             Map.entry("almond", wood("almond", MapColor.TERRACOTTA_WHITE, MapColor.COLOR_GRAY)),
-            Map.entry("pomegranate", wood("pomegranate", MapColor.TERRACOTTA_YELLOW, MapColor.COLOR_GRAY)));
+            Map.entry("pomegranate", wood("pomegranate", MapColor.TERRACOTTA_YELLOW, MapColor.COLOR_GRAY)),
+            // magic: a very rare tree anywhere in the overworld (gen_trees.py), silver bark and violet leaves shedding motes of light
+            Map.entry("moonwood", wood("moonwood", MapColor.QUARTZ, MapColor.COLOR_LIGHT_GRAY)));
+
+    /** The moonwood's blossoming leaves, mixed into its crown: brighter, pale gold motes, decay like the rest. */
+    public static final DeferredBlock<LeavesBlock> FLOWERING_MOONWOOD_LEAVES = block("flowering_moonwood_leaves",
+            p -> new MoonwoodLeaves(p, 12, 0xFFE9B4), () -> leafProperties().sound(SoundType.CHERRY_LEAVES).mapColor(MapColor.COLOR_PURPLE).lightLevel(s -> 9));
+
+    /** Moonwood bark: now and then a violet mote of light drifts off a bare side (rarer than the leaves' motes). */
+    public static class MoonwoodLog extends RotatedPillarBlock {
+        public MoonwoodLog(Properties p) {
+            super(p);
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            if (random.nextInt(90) != 0) return;
+            Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            if (!level.getBlockState(pos.relative(side)).isAir()) return;
+            double x = pos.getX() + 0.5 + side.getStepX() * 0.52 + (side.getStepX() == 0 ? random.nextDouble() - 0.5 : 0);
+            double z = pos.getZ() + 0.5 + side.getStepZ() * 0.52 + (side.getStepZ() == 0 ? random.nextDouble() - 0.5 : 0);
+            level.addParticle(com.mechanical.people.StoneWatchers.mote(0xB48CFF), x, pos.getY() + random.nextDouble(), z,
+                    side.getStepX() * 0.01, 0.012 + random.nextDouble() * 0.015, side.getStepZ() * 0.01);
+        }
+    }
+
+    /** Moonwood leaves: plain decaying leaves that let fall motes of light now and then, like the Mage Guild's moonleaf. */
+    public static class MoonwoodLeaves extends LeavesBlock {
+        private final int rarity, rgb;
+
+        public MoonwoodLeaves(Properties p, int rarity, int rgb) {
+            super(AmbientLeavesBlockSoundPlayer.noAmbientSound(), p);
+            this.rarity = rarity;
+            this.rgb = rgb;
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            super.animateTick(state, level, pos, random);
+            if (random.nextInt(rarity) != 0 || !level.getBlockState(pos.below()).isAir()) return;
+            level.addParticle(com.mechanical.people.StoneWatchers.mote(rgb), pos.getX() + random.nextDouble(), pos.getY() - 0.05, pos.getZ() + random.nextDouble(),
+                    (random.nextDouble() - 0.5) * 0.02, -0.02 - random.nextDouble() * 0.03, (random.nextDouble() - 0.5) * 0.02);
+        }
+    }
 
     /** A Bitter Orange sapling grows only where the biome is warm (base temperature at least this: savanna, desert, Marble Gorge, jungle). */
     public static final float CITRUS_MIN_TEMPERATURE = 0.95F;
@@ -202,7 +245,7 @@ public final class Trees {
         Supplier<Properties> strippedWood = () -> Properties.of().mapColor(planksColor).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava();
         Supplier<Properties> plankLike = () -> Properties.of().mapColor(planksColor).instrument(NoteBlockInstrument.BASS).ignitedByLava();
         return new Wood(
-                block(w + "_log", RotatedPillarBlock::new, () -> logProperties(planksColor, barkColor)),
+                block(w + "_log", w.equals("moonwood") ? MoonwoodLog::new : RotatedPillarBlock::new, () -> logProperties(planksColor, barkColor)),
                 block(w + "_wood", RotatedPillarBlock::new, wood),
                 block("stripped_" + w + "_log", RotatedPillarBlock::new, () -> logProperties(planksColor, planksColor)),
                 block("stripped_" + w + "_wood", RotatedPillarBlock::new, strippedWood),
@@ -218,7 +261,8 @@ public final class Trees {
                 block(w + "_pressure_plate", p -> new PressurePlateBlock(BlockSetType.OAK, p), () -> plankLike.get().forceSolidOn().noCollision()
                         .strength(0.5F).pushReaction(PushReaction.POPPED)),
                 // plain vanilla leaves (distance/persistent, decay) with untinted, pre-coloured textures; fruit trees' follow the season
-                block(w + "_leaves", leaves(w), Trees::leafProperties),
+                block(w + "_leaves", leaves(w), w.equals("moonwood") ? () -> leafProperties().sound(SoundType.CHERRY_LEAVES).mapColor(MapColor.COLOR_PURPLE).lightLevel(s -> 5)
+                        : Trees::leafProperties),
                 sapling,
                 B.registerBlock("potted_" + w + "_sapling", p -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, sapling, p),
                         () -> Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
@@ -241,6 +285,7 @@ public final class Trees {
 
     private static Function<Properties, LeavesBlock> leaves(String w) {
         Fruit f = FRUIT_KINDS.get(w);
+        if (w.equals("moonwood")) return p -> new MoonwoodLeaves(p, 40, 0xC89BFF);
         return f == null ? p -> new LeavesBlock(AmbientLeavesBlockSoundPlayer.noAmbientSound(), p) : p -> new FruitLeavesBlock(FRUITS.get(w), f.target(), p);
     }
 
@@ -271,6 +316,7 @@ public final class Trees {
                 fire.mechanical$setFlammable(w.leaves().get(), 30, 60);
             }
             fire.mechanical$setFlammable(APPLE_LEAVES.get(), 30, 60);
+            fire.mechanical$setFlammable(FLOWERING_MOONWOOD_LEAVES.get(), 30, 60);
         });
     }
 

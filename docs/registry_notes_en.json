@@ -11540,5 +11540,21 @@
   "hide_flap": {
     "text": "Hide Flap: a tanned hide hung in a doorway, no collision (you walk straight through). 2 [[hide_canvas]] one over the other → 2. The upper block hangs from a pole, the lower ends in a ragged edge; place the second one under the first. Tribe houses hang one in their door.",
     "category": "blocks"
+  },
+  "moonwood_log": {
+    "text": "Magic wood, the rarest tree in the world: about one tree in several thousand chunks, in any overworld land where a sapling could take root. Shining silver bark with veins of violet light; now and then a violet mote drifts off the bark.\nFelled like other trees ([[moonwood_stump]], [[moonwood_fallen_log]]). A broken Log gives 2 [[moonwood_firewood]]; the worked log becomes [[moonwood_rough_log]]. An axe (right-click) makes Stripped Moonwood Log. Keep the wood: wands and staffs will be made from it later.",
+    "category": "blocks"
+  },
+  "moonwood_leaves": {
+    "text": "Violet, faintly glowing leaves of the Moonwood. Now and then they let fall slowly sinking motes of light. They wither like other leaves when the tree is felled. Sometimes give [[moonwood_sapling]] and Sticks; Shears or Silk Touch give the leaf block itself.",
+    "category": "blocks"
+  },
+  "flowering_moonwood_leaves": {
+    "text": "Blossoming Moonwood leaves with pale gold stars, about one leaf in six of the crown. They shine brighter and let fall more motes, golden ones. They wither like other leaves.",
+    "category": "blocks"
+  },
+  "moonwood_sapling": {
+    "text": "Drops from [[moonwood_leaves]]. Planted on dirt it grows into a Moonwood tree. Can go in a Flower Pot.",
+    "category": "blocks"
   }
 }

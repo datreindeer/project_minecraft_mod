@@ -29,6 +29,7 @@
     "mechanical:apricot_door",
     "mechanical:almond_door",
     "mechanical:pomegranate_door",
-    "mechanical:bog_oak_door"
+    "mechanical:bog_oak_door",
+    "mechanical:moonwood_door"
   ]
 }

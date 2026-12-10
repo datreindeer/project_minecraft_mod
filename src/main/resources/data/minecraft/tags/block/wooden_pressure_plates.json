@@ -29,6 +29,7 @@
     "mechanical:apricot_pressure_plate",
     "mechanical:almond_pressure_plate",
     "mechanical:pomegranate_pressure_plate",
-    "mechanical:bog_oak_pressure_plate"
+    "mechanical:bog_oak_pressure_plate",
+    "mechanical:moonwood_pressure_plate"
   ]
 }

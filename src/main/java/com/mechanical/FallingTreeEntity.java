@@ -138,7 +138,7 @@ public class FallingTreeEntity extends Entity implements IEntityWithComplexSpawn
             if (there.getValue(amount) < 4) level.setBlock(ground, there.setValue(amount, there.getValue(amount) + 1), Block.UPDATE_ALL);
             return;
         }
-        String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(leaves.getBlock()).getPath().replace("_leaves", "");
+        String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(leaves.getBlock()).getPath().replace("_leaves", "").replace("flowering_moonwood", "moonwood");
         var fresh = Mechanical.LEAF_LITTERS.get(name.equals("apple") ? "wild_apple" : name); // the grafted apple sheds wild apple leaves
         BlockState litter = (fresh != null ? fresh.get() : net.minecraft.world.level.block.Blocks.LEAF_LITTER).defaultBlockState()
                 .setValue(net.minecraft.world.level.block.LeafLitterBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(level.getRandom()));

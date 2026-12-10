@@ -200,7 +200,7 @@ public class Mechanical {
     public static final List<String> WOODS = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "poplar",
             "aspen", "alder", "beech", "linden", "willow", "ash", "hazel", "pine", "yew",
             "rowan", "bird_cherry", "wild_apple", "plum", "olive", "date_palm", "bitter_orange",
-            "pear", "sweet_cherry", "lemon", "clementine", "walnut", "chestnut", "quince", "mulberry", "medlar", "peach", "apricot", "almond", "pomegranate"); // + the orchard (scripts/orchard_table.py)
+            "pear", "sweet_cherry", "lemon", "clementine", "walnut", "chestnut", "quince", "mulberry", "medlar", "peach", "apricot", "almond", "pomegranate", "moonwood"); // + the orchard (scripts/orchard_table.py); moonwood last: firewood piles and stumps keep woods by index
     public static final Map<String, DeferredBlock<StumpBlock>> STUMPS = WOODS.stream().collect(Collectors.toMap(w -> w, w ->
             BLOCKS.registerBlock(w + "_stump", StumpBlock::new, p -> p.mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion())));
 
@@ -222,7 +222,7 @@ public class Mechanical {
     public static final List<String> LITTER_LEAVES = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry",
             "pale_oak", "yellow_poplar", "orange_poplar", "red_poplar", "azalea", "flowering_azalea", "aspen", "alder", "beech", "linden", "willow", "ash", "hazel", "pine", "yew",
             "rowan", "bird_cherry", "wild_apple", "plum", "olive", "date_palm", "bitter_orange",
-            "pear", "sweet_cherry", "lemon", "clementine", "walnut", "chestnut", "quince", "mulberry", "medlar", "peach", "apricot", "almond", "pomegranate"); // + the orchard (scripts/orchard_table.py)
+            "pear", "sweet_cherry", "lemon", "clementine", "walnut", "chestnut", "quince", "mulberry", "medlar", "peach", "apricot", "almond", "pomegranate", "moonwood"); // + the orchard (scripts/orchard_table.py)
     public static final Map<String, DeferredBlock<FreshLeafLitterBlock>> LEAF_LITTERS = LITTER_LEAVES.stream().collect(Collectors.toMap(l -> l, l ->
             BLOCKS.registerBlock(l + "_leaf_litter", FreshLeafLitterBlock::new, p -> p.mapColor(MapColor.PLANT).replaceable().noCollision()
                     .randomTicks().sound(SoundType.LEAF_LITTER).pushReaction(PushReaction.POPPED))));

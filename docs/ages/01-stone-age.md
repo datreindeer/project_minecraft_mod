@@ -857,6 +857,14 @@ krockar inte med den.
   - **Yew** (idegran): kort tjock stam (2×2) med sidogrenar, låg, bred och tät, mörka barr med röda frön. Rödbrun
     flagnande bark, rödorange planks. Sällsynt i Old Growth Spruce/Pine Taiga och Windswept Forest, mycket sällsynt i
     Taiga och Dark Forest.
+  - **Moonwood** (magiskt, v0.409.0): världens sällsyntaste träd, ungefär ett träd på flera tusen chunks, i alla
+    överjordiska biomer där en sapling kan slå rot. Smal silverblank stam som grenar sig högt upp i graciösa grenar,
+    breda glesa violetta kronor med hängande löv; ungefär vart sjätte löv är **Flowering Moonwood Leaves** med bleka
+    guldstjärnor. Under trädet ligger violett lövströ och ibland Moonwort. Löven lyser svagt och släpper ljusprickar
+    (de blommande fler, gyllene), och från barken driver ibland en violett ljusprick. Full träuppsättning som de andra,
+    plus Stump, Fallen Log, **Rough Moonwood Log**, **Moonwood Bark**, Bark Roof, **Moonwood Firewood** och Firewood Pile.
+    Naturliga löv vissnar som andra (Magikergillets träd i huvudstaden är egna, beständiga block). Framsteg: *Silver Bark,
+    Violet Light* i fliken Folklore. Virket ska senare bli trollstavar och stavar (inte byggt än).
   - Nya saker: **Beechnuts** (1 mat, rostas på Campfire till **Roasted Beechnuts**, 3 mat), **Pine Resin**
     (kåda: 1 Pine Resin över 1 Stick → 2 Torches, en kådfackla innan man har kol; används mer senare, t.ex. som lim).
     Nötter och kåda får plats i Bark Basket.

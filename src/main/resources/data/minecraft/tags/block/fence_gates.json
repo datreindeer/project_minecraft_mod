@@ -29,6 +29,7 @@
     "mechanical:apricot_fence_gate",
     "mechanical:almond_fence_gate",
     "mechanical:pomegranate_fence_gate",
-    "mechanical:bog_oak_fence_gate"
+    "mechanical:bog_oak_fence_gate",
+    "mechanical:moonwood_fence_gate"
   ]
 }

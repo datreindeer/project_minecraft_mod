@@ -29,6 +29,7 @@
     "mechanical:apricot_button",
     "mechanical:almond_button",
     "mechanical:pomegranate_button",
-    "mechanical:bog_oak_button"
+    "mechanical:bog_oak_button",
+    "mechanical:moonwood_button"
   ]
 }

@@ -13,7 +13,7 @@ from orchard_table import ORCHARD, ORCHARD_FRUIT
 ROOT = Path(__file__).resolve().parent.parent / "src/main/resources"
 A, D = ROOT / "assets/mechanical", ROOT / "data"
 ALL_TREES = ["aspen", "alder", "beech", "linden", "willow", "ash", "hazel", "pine", "yew", "rowan", "bird_cherry", "wild_apple", "plum", "olive",
-             "date_palm", "bitter_orange"] + ORCHARD
+             "date_palm", "bitter_orange"] + ORCHARD + ["moonwood"]
 
 
 def w(path, obj):
@@ -151,6 +151,21 @@ tree_feature("almond", trunk("minecraft:straight_trunk_placer", 3, 2),
 tree_feature("pomegranate", trunk("mechanical:multi_stem_trunk_placer", 2, 1, 1),
              {"type": "minecraft:random_spread_foliage_placer", "radius": 2, "offset": 0, "foliage_height": 2, "leaf_placement_attempts": 20})
 
+# moonwood (magic, Trees.MoonwoodLog/MoonwoodLeaves): a slender silver bole forking high into graceful limbs, wide violet
+# crowns full of gaps with leaves trailing below them, one leaf in six blossoming (flowering_moonwood_leaves); moonwort
+# and its own violet litter on the ground beneath it
+MOON_LITTER = {"type": "minecraft:weighted", "entries": [{"data": {"id": "mechanical:moonwood_leaf_litter",
+    "properties": {"facing": f, "segment_amount": str(n)}}, "weight": 1} for f in ("north", "east", "south", "west") for n in (1, 2, 3)]}
+w(D / "mechanical/worldgen/feature/moonwood.json", {"type": "minecraft:tree", "below_trunk_provider": "minecraft:soil_beneath_tree",
+    "decorators": [{"type": "minecraft:place_on_ground", "block_state_provider": MOON_LITTER, "height": 2, "radius": 4, "tries": 64},
+                   {"type": "minecraft:place_on_ground", "block_state_provider": {"id": "mechanical:moonwort"}, "height": 2, "radius": 4, "tries": 10}],
+    "foliage_placer": cherry_crown(4, 5, 0.3, 0.3), "ignore_vines": True,
+    "foliage_provider": {"type": "minecraft:weighted", "entries": [{"data": "mechanical:moonwood_leaves", "weight": 5},
+                                                                   {"data": "mechanical:flowering_moonwood_leaves", "weight": 1}]},
+    "minimum_size": {"type": "minecraft:two_layers_feature_size", "upper_size": 2},
+    "trunk_placer": cherry_trunk(8, 2, (2, 3, 3), (3, 4), (-5, -3)),
+    "trunk_provider": {"id": "mechanical:moonwood_log", "properties": {"axis": "y"}}})
+
 # ---- placed features ----
 survives = lambda x: {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": f"mechanical:{x}_sapling"}}
 for x in ALL_TREES:  # for biomes' own tree lists (random_selector etc.), like vanilla's oak_checked
@@ -196,6 +211,8 @@ TREE_PLACEMENTS = {
     "bitter_orange_gorge": ("bitter_orange", rarity(6), ["mechanical:marble_gorge"]),
     "bitter_orange_savanna": ("bitter_orange", rarity(24), ["minecraft:savanna", "minecraft:savanna_plateau"], [NEAR_WATER]),
 }
+# moonwood: one tree in thousands of chunks, anywhere in the overworld that a sapling would take
+TREE_PLACEMENTS["moonwood_wild"] = ("moonwood", rarity(2500), "#minecraft:is_overworld")
 # the orchard: scattered single trees like the other fruit trees; the warm ones in the gorge and by savanna water
 GORGE = ["mechanical:marble_gorge"]
 TREE_PLACEMENTS.update({
@@ -348,4 +365,15 @@ tag_add(D / "mechanical/tags/item/basket_storable.json", "mechanical:roasted_che
 # dried on the rack like dates (into Dried Berries)
 tag_add(D / "mechanical/tags/item/dryable_berries.json", "mechanical:sweet_cherries", "mechanical:mulberries", "mechanical:apricots")
 tag_add(D / "mechanical/tags/item/dryable_berries.json", "mechanical:rowan_berries", "mechanical:bird_cherries", "mechanical:wild_plums", "mechanical:dates")
+# ---- flowering moonwood leaves: the moonwood leaves' blockstate, models, loot and tags under their own name ----
+for rel in ("assets/mechanical/blockstates/{}.json", "assets/mechanical/models/block/{}.json", "assets/mechanical/items/{}.json",
+            "data/mechanical/loot_table/blocks/{}.json"):
+    text = (ROOT / rel.format("moonwood_leaves")).read_text(encoding="utf-8")
+    text = text.replace("mechanical:block/moonwood_leaves", "mechanical:block/flowering_moonwood_leaves") \
+        .replace("mechanical:moonwood_leaves", "mechanical:flowering_moonwood_leaves").replace("blocks/moonwood_leaves", "blocks/flowering_moonwood_leaves")
+    w(ROOT / rel.format("flowering_moonwood_leaves"), json.loads(text))
+for kind in ("block", "item"):
+    tag_add(D / f"minecraft/tags/{kind}/leaves.json", "mechanical:flowering_moonwood_leaves")
+tag_add(D / "minecraft/tags/block/mineable/hoe.json", "mechanical:flowering_moonwood_leaves")
+merge(A / "lang/en_us.json", {"block.mechanical.flowering_moonwood_leaves": "Flowering Moonwood Leaves"})
 print("trees ok")

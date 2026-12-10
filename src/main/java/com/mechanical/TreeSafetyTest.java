@@ -284,7 +284,7 @@ public final class TreeSafetyTest {
         for (String s : ("oak fancy_oak birch super_birch_bees_0002 spruce pine mega_spruce mega_pine jungle_tree mega_jungle_tree acacia dark_oak "
                 + "pale_oak pale_oak_creaking cherry mangrove tall_mangrove azalea_tree swamp_oak").split(" ")) out.add("minecraft:" + s);
         for (String s : ("alder almond apple apricot ash aspen beech bird_cherry bitter_orange chestnut clementine date_palm hazel lemon linden "
-                + "medlar mulberry olive peach pear pine plum pomegranate quince rowan sweet_cherry walnut wild_apple willow yew").split(" ")) out.add("mechanical:" + s);
+                + "medlar moonwood mulberry olive peach pear pine plum pomegranate quince rowan sweet_cherry walnut wild_apple willow yew").split(" ")) out.add("mechanical:" + s);
         TREES = out.toArray(String[]::new);
     }
 

@@ -1543,6 +1543,49 @@ def extras():
     save(item_sprite(SCION, dict(b=a["bark"][4], k=a["bark"][1], c=(226, 206, 160), g=(70, 112, 46), G=(116, 160, 70), L=(170, 206, 110))),
          "item/apple_scion.png")
 
+# ------------------------------------------------------------------ moonwood (magic, very rare; gen_trees.py)
+# silver bark in upright plates with violet light in the seams, pale lilac-silver wood, violet leaves with glints,
+# and the flowering leaves (flowering_moonwood_leaves) with pale gold star blossoms; palette after the Mage Guild's moonwood
+MOON_GLOW = [(150, 104, 220), (184, 142, 240), (216, 190, 252)]
+SPECIES["moonwood"] = dict(
+    wood=[(146, 142, 168), (160, 156, 182), (174, 170, 194), (187, 184, 205), (199, 196, 215), (211, 209, 225), (223, 222, 235)],
+    stripped_base="stripped_birch_log", stripped_range=(1.6, 6.4),
+    leaf=dict(D=(48, 26, 94), S=(70, 38, 130), M=(94, 54, 164), L=(120, 76, 194), H=(150, 104, 220), g=(216, 190, 252)),
+    bark=[(92, 88, 114), (120, 116, 144), (148, 145, 170), (176, 174, 196), (202, 200, 218), (224, 223, 236)],
+    metal=((92, 88, 114), (216, 190, 252)))
+
+def bark_moonwood(p):
+    b = p["bark"]; img = smooth_bark("moonwood", b, 0.45, 1.0)
+    r = random.Random("moonwood_seams"); lean = [r.choice((-1, 0, 0, 1)) for _ in range(16)]
+    for y in range(16):
+        shift = sum(lean[:y]) // 4
+        for col in (2, 7, 12):           # dark seams between the long plates, each plate's edge catching light
+            put(img, col - shift, y, b[0] if (y + col) % 5 == 0 else b[1])
+            if (y + col) % 3: put(img, col + 1 - shift, y, b[4])
+    for col, start, length in ((7, 2, 9), (12, 9, 10)):   # veins of violet light climbing the seams
+        for k in range(length):
+            y = (start + k) % 16
+            put(img, col - sum(lean[:y]) // 4, y, MOON_GLOW[2] if k % 4 == 1 else MOON_GLOW[1] if k % 2 else MOON_GLOW[0])
+    return img
+BARK["moonwood"] = bark_moonwood
+
+LEAF_SPRITES["moonwood"] = [[".L.", "LHM", "MMS", ".S."], ["LL.", "LHS", ".S."], [".L", "LM", "S."]]   # small pointed leaves
+LEAF_ACCENTS["moonwood"] = (5, [[(0, 0, "g")], [(0, 0, "g"), (1, 1, "H")]], 5)                     # glints of light
+SAPLINGS["moonwood"] = ([(7, 10, 3, 7, 3), (8, 8, 12, 5, 3), (7, 6, 5, 3, 3)],
+                        [(0, 5, 0), (1, 0, 4), (0, 10, 2), (1, 2, 8), (1, 10, 7), (2, 6, 4), (2, 12, 10)], 3, 12)
+CRESCENT = ["pppppppppppp", "ppppp...pppp", "pppp..pppppp", "ppp..ppppppp", "ppp.pppppppp", "ppp.pppppppp",
+            "ppp..ppppppp", "pppp..pppppp", "ppppp...pppp", "pppppppppppp", "pppppppppppp", "pppppppppppp"]
+DOORS["moonwood"] = _door(CRESCENT, ("ppppppppppp", "p5553pp5553"), ["p5ll2pp5ll2p"] * 11 + ["p3222pp3222p"])
+TRAPDOORS["moonwood"] = CRESCENT[:10] + ["pppppppppppp"] * 2
+ITEM_DOORS["moonwood"] = _item_door(["pppppp", "pp..pp", "p.pppp", "p.pppp", "pp..pp", "pppppp"], ["5l25l2"] * 4 + ["322322"])
+
+def flowering_moonwood_leaves(p):
+    img = leaves("moonwood", p)
+    for cx, cy in ((3, 3), (11, 7), (6, 13), (13, 14)):   # pale gold star blossoms, a lit centre
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)): put(img, cx + dx, cy + dy, (255, 236, 190))
+        put(img, cx, cy, (255, 255, 250)); put(img, cx + 1, cy + 1, MOON_GLOW[2])
+    return img
+
 # ------------------------------------------------------------------ assemble
 _rims = {}
 def rim(name, x, y): return _rims[name].getpixel((x, y))[:3]
@@ -1585,6 +1628,7 @@ for key, img in fruit_leaves("apple", apple).items(): save(img, f"block/apple_le
 img = sapling("apple", apple)
 for x, y, c in ((7, 11, (222, 196, 120)), (8, 11, (176, 150, 92)), (7, 12, (196, 170, 104))): put(img, x, y, c)
 save(img, "block/apple_sapling.png")
+save(flowering_moonwood_leaves(SPECIES["moonwood"]), "block/flowering_moonwood_leaves.png")
 extras()
 orchard_items()
 
