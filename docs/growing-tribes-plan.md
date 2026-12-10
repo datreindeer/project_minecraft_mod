@@ -142,3 +142,28 @@ Varje fas får också advancements, uppdaterad registry och ages-docs (stenålde
 - Hela planen, innan fas 1 börjar.
 - Bilder av provbyggen till steg 4 (fas 8).
 - Förslagen som fortfarande är märkta *(förslag)*: relationernas avstånd och startvärden, -30 för att slå ett barn, och 1 trader per 6 invånare.
+
+## Houses reworked (v0.397.0, StageFour.house, camp stage 4)
+
+Prototype of Stone Age houses that look hand-built, using only existing blocks (no new registry entries):
+- Same 9 x 7 plan, door and furnishing spots, but a low silhouette: walls are two courses (was three), the roof is stepped Reed Thatch stairs (the spruce house: Turf stairs patched with thatch) that comes down to an eave of slabs one block outside the wall, ragged (gaps, odd stairs, hash-varied). Ridge is a thatch block with a Turf Slab cap.
+- Walls are lashed-pole: upright log posts every few blocks, between them Wattle and Daub with Packed Mud patches (hash-mixed; Framed Wattle and Daub was tried and reads as half-timbered windows, so not used), on a footing of field stone laid unevenly (stone in about 3 of 5 base blocks, a few at the second course).
+- Gables: ridge pole end sticks out under the overhang with a thin fence-pole cross over it (full-log cross poles and rafter ends were tried and look like chunky ears). No jetties, dormers, chimney, glass, planks or door.
+- Doorway: a low gap between two posts under a lintel pole (no door; a hide flap block is not built yet).
+- Smoke hole: the ridge is open over the hearth, Soot (stage 3) on the roof underside round it, hearth ringed with field stone in the floor.
+Open: a hide flap for the doorway, the village longhouse and round hut (TribeVillageStructure) still use the old look.
+
+### Houses, second pass (v0.398.0)
+- Long walls are one course; the roof starts on them and the eave is a straight row of slabs resting on the ground (no isolated hanging slabs; the ground under is filled). Stairs step up F+1..F+3 to a ridge block with a cap; the gable ends are hipped one step lower.
+- One material per house: oak house reed thatch with a turf-slab cap, spruce house turf stairs with a thatch cap. No custom turf edge blocks were added: the turf stairs show grass top and dirt side, which still reads as a grassy stepped pyramid. A proper sod-roof model is the next step if wanted.
+- Doorway: a Hide Canvas block rolled up over the opening between two posts. Soot patch (stages 1-3) over the hearth, ridge and inner slopes.
+
+### Houses, third pass (v0.399.0): sod roof, hide flap, village houses
+- New blocks: **Turf Roof** (`EarthBlocks.TURF_ROOF`, a `BarkRoofBlock`, textures `sod_top`/`sod_under` from `gen_earth.py`: thin cut-sod slopes with a dark earth seam along each row, 3 Turf in a step -> 4) and **Hide Flap** (`People.HIDE_FLAP`, `HideFlapBlock`, models/recipe in `gen_tribes2.py`: a thin hide drape with no collision, an upper half hanging from a pole and a lower half with a ragged edge, 2 Hide Canvas -> 2). Registry notes added (sv/en); `registry.html` regenerated.
+- Camp house (`StageFour.house`): the spruce house has the sod roof (mud-brick steps close the gable edge, no hipped overhang since a thin slope looks like loose poles end-on); the oak house keeps stepped thatch. The eave is deliberate: the back run starts late at the far end and runs on past the gable at the door end, a stretch of the front eave is a stair thick (a patch). The ridge pole runs out past each gable with one thin upright pole on its end (fence posts side by side read as horns again, and a true X cannot be built from blocks without floating pieces). Hide Flap in the doorway under a pole; bigger soot patch.
+- Village (`TribeVillageStructure`): in the temperate and cold styles the bark roof is now thatch (Reed Thatch Roof) or, for wary tribes and in the cold, sod (Turf Roof); the longhouse and the round hut get an uneven field-stone footing, wattle-and-daub/packed-mud mix in daub walls and gables, a Hide Flap in the door, a lit hearth ringed with stone and soot on the roof underside, and an open smoke hole (longhouse ridge gap, round hut peak; raiders keep their log and pole). The warm mud longhouse gets footing, hide flap, hearth, smoke hole and soot. Age steps and climate variants are unchanged. Settlements.cost knows the new blocks.
+- Shots: `StageFourShots`, flag line 2 `village` builds real `TribeVillageStructure.plan` villages (thatch, sod, mud) in a flat world and shoots longhouse and hut (corner, door, raised roof, inside); `house` is the camp house only. Images in `docs/samples/house/` and `docs/samples/village/`.
+
+### Fixes (v0.407.0): ridge cap, sod tint
+- Village longhouse: the dark log row on the ridge is gone; a low cap of Reed Thatch Slab (Turf Slab for sod, wary and cold houses) sits on the ridge instead, and the ridge pole shows only as its two ends past the gables. The smoke hole stays.
+- Turf Roof is tinted by biome and season like grass (`SeasonalFoliage` grass tint). The slope tops use the grey texture `sod_grass` with `tintindex` 0; the earth edge strips and the underside are not tinted. The item is tinted like Turf.

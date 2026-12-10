@@ -123,6 +123,8 @@ public final class EarthBlocks {
     public static final DeferredBlock<StairBlock> REED_THATCH_STAIRS = block("reed_thatch_stairs", p -> new StairBlock(REED_THATCH.get().defaultBlockState(), p), THATCH);
     /** Same slopes as the Bark Roof. */
     public static final DeferredBlock<BarkRoofBlock> REED_THATCH_ROOF = block("reed_thatch_roof", BarkRoofBlock::new, () -> THATCH.get().noOcclusion());
+    /** Cut sod laid as a thin sloped sheet, same slopes as the Bark Roof. */
+    public static final DeferredBlock<BarkRoofBlock> TURF_ROOF = block("turf_roof", BarkRoofBlock::new, () -> soil(MapColor.GRASS, 0.6F, SoundType.GRASS).get().noOcclusion());
 
     public static final DeferredBlock<IronBarsBlock> WATTLE = block("wattle", IronBarsBlock::new, () -> Properties.of().mapColor(MapColor.WOOD)
             .strength(1.0F).sound(SoundType.WOOD).ignitedByLava().noOcclusion());

@@ -303,7 +303,8 @@ public final class TribeTest {
                         h.assertFalse(seen.contains(Blocks.OAK_LOG) || seen.contains(Blocks.HAY_BLOCK), "no oak or hay in the cold");
                     }
                     case TEMPERATE -> h.assertTrue(seen.contains(Blocks.HAY_BLOCK) && seen.contains(Blocks.OAK_LOG) && seen.contains(Blocks.SPRUCE_LOG)
-                            && seen.contains(Mechanical.BARK_ROOFS.get("oak").get()), "temperate villages as before: oak or spruce, bark roofs, hay");
+                            && seen.contains(com.mechanical.EarthBlocks.REED_THATCH_ROOF.get()) && seen.contains(People.HIDE_FLAP.get()) && seen.contains(Blocks.CAMPFIRE),
+                            "temperate villages: oak or spruce, thatch roofs, hay, hide flaps in the doors, hearths");
                     case WARM -> {
                         h.assertTrue(seen.contains(Blocks.ACACIA_LOG) && seen.contains(People.SHARPENED_ACACIA_LOG.get()) && seen.contains(Blocks.MUD_BRICKS)
                                 && seen.contains(Blocks.PACKED_MUD) && seen.contains(Blocks.ACACIA_FENCE), "warm villages: acacia, mud brick, packed mud, hide shades");

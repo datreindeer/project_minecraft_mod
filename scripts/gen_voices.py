@@ -201,4 +201,29 @@ for name, lines in (("greet", ["Welcome, friend.", "Good day to you.", "The King
         speak(text, A / "sounds/voice" / f"gate_guard_{name}" / f"{i}.ogg", GATE)
     sounds[f"gate_guard.{name}"] = {"subtitle": f"subtitles.mechanical.gate_guard.{name}",
                                     "sounds": [f"mechanical:voice/gate_guard_{name}/{i}" for i in range(len(lines))]}
+# the Fisher Folk at the Landing: the fisherman Torsten (Bjorn), his wife Signe (Kaisa) and the child Lill (Emma, pitched up).
+# Errands name a count and a fish, shown but not spoken. Which of them is speaking is FisherFolk.kind(): voice.fisher_<man|wife|child>.<key>
+FISHER_SETTINGS = {"stability": 0.5, "similarity_boost": 0.75, "style": 0.3, "speed": 0.92}
+FISHER_FX = "highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80,loudnorm"
+FISHER = {"fisher_man": ("72W7QSsY6RzGSUhdueKs", FISHER_SETTINGS, FISHER_FX),
+          "fisher_wife": ("2Yg0KQ858zsEJOsoPmT2", FISHER_SETTINGS, FISHER_FX),
+          "fisher_child": ("oClOrzqamOXmtcB8iqTj", {"stability": 0.35, "similarity_boost": 0.75, "style": 0.5, "speed": 1.0},
+                           "asetrate=44100*1.15,aresample=44100,atempo=0.95,highpass=f=100,loudnorm")}
+ANGRY = "talk.mechanical.fisher.angry"
+FISHER_LINES = {
+    "fisher_man": {k: v for k, v in lines_of("talk.mechanical.fisher.", "message.mechanical.fisher.leave", "message.mechanical.fisher.thrown").items()
+                   if not k.startswith(("talk.mechanical.fisher.wife.", "talk.mechanical.fisher.child."))},
+    "fisher_wife": lines_of("talk.mechanical.fisher.wife.", ANGRY),
+    "fisher_child": lines_of("talk.mechanical.fisher.child.", ANGRY)}
+FISHER_LINES["fisher_man"] |= {
+    "talk.mechanical.fisher.ask.0": "Could you bring me some fish? I will pay you in copper.",
+    "talk.mechanical.fisher.ask.1": "The racks are empty. Some fish would help us, and I will pay you in copper.",
+    "talk.mechanical.fisher.ask.2": "My lines are poor this week. Some fish, and I will give you copper.",
+    "talk.mechanical.fisher.thanks": "Good fish. Here, some copper for the trouble. I will think of something else soon."}
+for who, lines in FISHER_LINES.items():
+    for lang_key, text in lines.items():
+        text = text.strip('"')
+        assert "%" not in text, lang_key
+        speak(text, A / "sounds/voice" / who / f"{lang_key}.ogg", FISHER[who])
+        sounds[f"voice.{who}.{lang_key}"] = {"sounds": [{"name": f"mechanical:voice/{who}/{lang_key}", "stream": True}]}
 (A / "sounds.json").write_text(json.dumps(sounds, indent=2) + "\n", encoding="utf-8")

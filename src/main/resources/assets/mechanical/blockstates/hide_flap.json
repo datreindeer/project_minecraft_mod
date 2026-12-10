@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,lower=false": {
+      "model": "mechanical:block/hide_flap_upper"
+    },
+    "facing=north,lower=true": {
+      "model": "mechanical:block/hide_flap_lower"
+    },
+    "facing=east,lower=false": {
+      "model": "mechanical:block/hide_flap_upper",
+      "y": 90
+    },
+    "facing=east,lower=true": {
+      "model": "mechanical:block/hide_flap_lower",
+      "y": 90
+    },
+    "facing=south,lower=false": {
+      "model": "mechanical:block/hide_flap_upper",
+      "y": 180
+    },
+    "facing=south,lower=true": {
+      "model": "mechanical:block/hide_flap_lower",
+      "y": 180
+    },
+    "facing=west,lower=false": {
+      "model": "mechanical:block/hide_flap_upper",
+      "y": 270
+    },
+    "facing=west,lower=true": {
+      "model": "mechanical:block/hide_flap_lower",
+      "y": 270
+    }
+  }
+}

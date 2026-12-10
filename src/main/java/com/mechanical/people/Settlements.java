@@ -731,11 +731,13 @@ public final class Settlements {
         if (s.is(Blocks.COARSE_DIRT)) return new int[] {0, 1, 0}; // a new camp's fill: earth and stones out of the stores
         if (b instanceof RockBlock || s.is(Blocks.PACKED_MUD) || s.is(Blocks.MUD_BRICKS) || b instanceof KilnBlock || b instanceof com.mechanical.QuernBlock) return new int[] {0, 1, 0};
         if (s.is(Blocks.HAY_BLOCK) || b instanceof com.mechanical.BarkRoofBlock) return new int[] {1, 0, 0};
+        if (b == com.mechanical.EarthBlocks.REED_THATCH.get() || b == com.mechanical.EarthBlocks.REED_THATCH_SLAB.get() || b == com.mechanical.EarthBlocks.REED_THATCH_STAIRS.get()) return new int[] {1, 0, 0};
+        if (b == com.mechanical.EarthBlocks.TURF_ROOF.get() || b == com.mechanical.EarthBlocks.TURF.get() || b == com.mechanical.EarthBlocks.TURF_SLAB.get() || b == com.mechanical.EarthBlocks.TURF_STAIRS.get() || b == com.mechanical.EarthBlocks.WATTLE_AND_DAUB.get()) return new int[] {0, 1, 0};
         if (s.is(Blocks.CAMPFIRE)) return new int[] {2, 0, 0};
         if (b instanceof HangingRackBlock) return new int[] {4, 0, 0};
         if (b instanceof DryingRackBlock) return new int[] {2, 0, 1};
         if (s.is(Blocks.BARREL)) return new int[] {3, 0, 0};
-        if (b == People.HIDE_CANVAS.get() || b instanceof HideTentBlock || b instanceof HideTentBlock.Ridge || s.is(BlockTags.WOOL_CARPETS)
+        if (b == People.HIDE_CANVAS.get() || b instanceof HideTentBlock || b instanceof HideTentBlock.Ridge || b instanceof HideFlapBlock || s.is(BlockTags.WOOL_CARPETS)
                 || s.is(BlockTags.WOOL) || s.is(BlockTags.BANNERS)) return new int[] {0, 0, 1};
         if (s.is(BlockTags.LOGS) || s.is(BlockTags.BAMBOO_BLOCKS) || s.is(BlockTags.WOODEN_FENCES) || b instanceof SharpenedLogBlock) return new int[] {1, 0, 0};
         return new int[] {0, 0, 0};
