@@ -1711,6 +1711,21 @@
     "mechanical:castle_lindholt_hearth_stones",
     "mechanical:castle_lindholt_pot_tripod",
     "mechanical:castle_lindholt_wall_shelf",
-    "mechanical:castle_lindholt_hide_trunk"
+    "mechanical:castle_lindholt_hide_trunk",
+    "mechanical:castle_village_table",
+    "mechanical:castle_village_bench",
+    "mechanical:castle_village_chair",
+    "mechanical:castle_village_stool",
+    "mechanical:castle_village_chest",
+    "mechanical:castle_village_dresser",
+    "mechanical:castle_village_shelf",
+    "mechanical:castle_village_records",
+    "mechanical:castle_village_peg_rail",
+    "mechanical:castle_village_washtub",
+    "mechanical:castle_village_hearth",
+    "mechanical:castle_village_candle_stand",
+    "mechanical:castle_village_bedside",
+    "mechanical:castle_village_firewood",
+    "mechanical:castle_village_dog_basket"
   ]
 }

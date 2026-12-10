@@ -795,15 +795,15 @@ public final class MedievalTownStructure extends Structure {
                 BlockPos at = gate.offset(hall);
                 StoneAgeFeature.spawn(level, random, com.mechanical.village.TownFolk.MAYOR.get(), at, m -> m.setup(at));
             }
-            // each house its household: one villager to a bed, born at home and bound to that bed, the first to the house's work
-            // block; now and then the youngest of a family of two or more is a child
+            // each house its household: one villager to a bed, born at home and bound to that bed, its grown-ups in turn to the
+            // house's work blocks while there are any; now and then the youngest of a family of two or more is a child
             for (var home : town.blocks().homes.values()) {
                 if (home.beds().isEmpty() || !box.isInside(home.beds().getFirst())) continue;
                 int n = home.beds().size();
                 boolean child = n >= 2 && random.nextInt(100) < 35;
                 for (int i = 0; i < n; i++) {
-                    BlockPos bed = home.beds().get(i), work = i == 0 ? home.work()[0] : null;
                     boolean baby = child && i == n - 1;
+                    BlockPos bed = home.beds().get(i), work = !baby && i < home.work().size() ? home.work().get(i) : null;
                     StoneAgeFeature.spawn(level, random, net.minecraft.world.entity.EntityTypes.VILLAGER, bed, v -> {
                         com.mechanical.village.Households.bind(v, bed, work);
                         if (baby) v.setAge(-24000);

@@ -68,7 +68,7 @@ public final class MedievalTownTest {
                     check(h, t.storehouse() != null && t.lamps().size() >= 6 && t.beat().size() >= 12, "no storehouse, lamps or sweeper's round: " + r);
                     // a vanilla barrel is the fisherman's job site: only a fishmonger's work block may be one, or every villager fishes
                     java.util.Set<BlockPos> work = new java.util.HashSet<>();
-                    for (Medieval.Home home : t.blocks().homes.values()) if (home.work()[0] != null) work.add(home.work()[0]);
+                    for (Medieval.Home home : t.blocks().homes.values()) work.addAll(home.work());
                     t.blocks().blocks.forEach((p, s) -> check(h, !s.is(net.minecraft.world.level.block.Blocks.BARREL) || work.contains(p),
                             "a vanilla barrel that is no work block at " + p.toShortString() + ": " + r));
                     check(h, t.pits().isEmpty(), "a pit nobody gets out of at " + t.pits() + ": " + r);
@@ -111,16 +111,33 @@ public final class MedievalTownTest {
             if (village) { // the town's own: no mayor, no storehouse; its fields instead
                 long farmland = t.blocks().blocks.values().stream().filter(s -> s.is(net.minecraft.world.level.block.Blocks.FARMLAND)).count();
                 check(h, t.storehouse() == null && t.mayorHall() == null && farmland > 400 && t.sentries().isEmpty(), "a village with a mayor, a storehouse, a watch or no fields (" + farmland + "): " + r);
-                check(h, t.blocks().homes.values().stream().allMatch(home -> home.work()[0] == null || t.blocks().blocks.get(home.work()[0]).is(net.minecraft.world.level.block.Blocks.COMPOSTER)),
-                        "a village household that does not farm: " + r);
+                check(h, t.blocks().homes.values().stream().allMatch(home -> home.work().isEmpty() || t.blocks().blocks.get(home.work().getFirst()).is(net.minecraft.world.level.block.Blocks.COMPOSTER)),
+                        "a village household whose head does not farm: " + r);
+                long farmers = t.blocks().homes.values().stream().flatMap(home -> home.work().stream()).filter(p -> t.blocks().blocks.get(p).is(net.minecraft.world.level.block.Blocks.COMPOSTER)).count();
+                long working = t.blocks().homes.values().stream().mapToLong(home -> home.work().size()).sum();
+                com.mechanical.Mechanical.LOGGER.info("medieval_town: village {} farmers of {} at work, {} farmland a farmer", farmers, working, farmland / Math.max(1, farmers));
+                check(h, farmers * 2 >= working && farmland / Math.max(1, farmers) >= 25 && farmland / Math.max(1, farmers) <= 90,
+                        "a village with too few or too many farmers for its fields (" + farmers + " of " + working + ", " + farmland + " farmland): " + r);
             } else check(h, t.storehouse() != null && t.mayorHall() != null && t.lamps().size() >= 6 && t.beat().size() >= 12, "no storehouse, mayor's hall, lamps or round: " + r);
             check(h, t.pits().isEmpty(), "a pit nobody gets out of at " + t.pits() + ": " + r);
+            {
+                double adults = 0, working = 0;
+                for (Medieval.Home home : t.blocks().homes.values()) {
+                    int n = home.beds().size();
+                    adults += n >= 2 ? n - 0.35 : n;
+                    working += Math.min(home.work().size(), n >= 2 ? n - 0.35 : n);
+                    check(h, home.work().size() <= n, "a house with more work blocks than beds: " + r);
+                }
+                double share = working / Math.max(1, adults);
+                com.mechanical.Mechanical.LOGGER.info("medieval_town: {} {} of {} grown-ups at work ({}%)", village ? "village" : "town", (int) working, (int) adults, (int) (share * 100));
+                check(h, share >= 0.6 && share <= 0.9, "not three in four of the grown-ups at work (" + (int) (share * 100) + "%): " + r);
+            }
             check(h, t.unreached().isEmpty(), "a bed or a stair's head nobody can walk to: " + t.unreached() + ": " + r);
             check(h, t.blocks().landings.size() >= (size == MedievalTown.PLANNED ? t.houses + 9 : village ? 0 : t.houses + 5), "kit houses without a stair (" + t.blocks().landings.size() + " stairs): " + r);
             // a block the villagers take for a place of work stands only where a household works, or as the priest's in the church:
             // any other would be claimed by whoever passes (the lamp of a street stall, a barrel of goods)
             java.util.Set<BlockPos> work = new java.util.HashSet<>();
-            for (Medieval.Home home : t.blocks().homes.values()) if (home.work()[0] != null) work.add(home.work()[0]);
+            for (Medieval.Home home : t.blocks().homes.values()) work.addAll(home.work());
             java.util.List<String> stray = new java.util.ArrayList<>();
             int[] priest = {0}, smith = {0};
             t.blocks().blocks.forEach((p, s) -> {
@@ -189,6 +206,14 @@ public final class MedievalTownTest {
         int x = (from.getX() >> 4 << 4) + 8 - 3600, z = (from.getZ() >> 4 << 4) + 8 + 3600;
         String placed = com.mechanical.worldgen.PlaceStructure.place(h.getLevel(), "medieval_town", x, z);
         check(h, placed == null, "the town was refused: " + placed);
+        // most of its grown-ups are bound to a work block of their own house (vanilla's own job search fills any left free)
+        BlockPos centre = new BlockPos(x, from.getY(), z);
+        var grown = h.getLevel().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, new net.minecraft.world.phys.AABB(centre).inflate(200, 120, 200), v -> !v.isBaby());
+        long bound = grown.stream().filter(v -> v.getData(Households.WORK) != Long.MIN_VALUE
+                || v.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE)).count();
+        com.mechanical.Mechanical.LOGGER.info("medieval_town: built town, {} of {} grown-ups bound to a work block", bound, grown.size());
+        check(h, grown.size() >= 20 && bound * 100 >= grown.size() * 55L && bound * 100 <= grown.size() * 92L,
+                "not about three in four of the town's grown-ups have work: " + bound + " of " + grown.size());
         // the town is a people of its own: everyone starts at 0, trades from 0, and its guards turn at -40
         BlockPos mid = new BlockPos(x, h.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
         com.mechanical.people.Tribe town = Towns.tribeAt(h.getLevel(), mid);
@@ -327,7 +352,7 @@ public final class MedievalTownTest {
                             villager.setOnGround(true); // a navigation only plans from the ground
                             Medieval.Home home = m.homes.get(o);
                             java.util.List<BlockPos> goals = new java.util.ArrayList<>(home == null ? List.of() : home.beds());
-                            if (home != null && home.work()[0] != null) goals.add(home.work()[0]);
+                            if (home != null) goals.addAll(home.work());
                             for (BlockPos goal : goals) {
                                 var path = villager.getNavigation().createPath(goal, 1);
                                 check(h, path != null && path.canReach(), what + ": no way from the lane to " + level.getBlockState(goal).getBlock().getName().getString()
@@ -349,7 +374,7 @@ public final class MedievalTownTest {
                 m.blocks.forEach((p, s) -> level.setBlock(p, s, flags));
                 Medieval.Home home = m.homes.get(o);
                 java.util.List<BlockPos> goals = new java.util.ArrayList<>(home == null ? List.of() : home.beds());
-                if (home != null && home.work()[0] != null) goals.add(home.work()[0]);
+                if (home != null) goals.addAll(home.work());
                 for (BlockPos goal : goals) {
                     boolean reached = false;
                     for (int x = 0; x < 9 && !reached; x++) { // from somewhere on the lane before it

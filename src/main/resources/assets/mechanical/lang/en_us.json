@@ -9547,5 +9547,20 @@
   "gui.mechanical.quests.npc.oak": "Oak Folk",
   "gui.mechanical.quests.npc.watcher": "Stone Watchers",
   "gui.mechanical.quests.npc.wizard": "Wizard Order",
-  "entity.mechanical.furniture_seat": "Seat"
+  "entity.mechanical.furniture_seat": "Seat",
+  "block.mechanical.castle_village_table": "Trestle Table",
+  "block.mechanical.castle_village_bench": "Plank Bench",
+  "block.mechanical.castle_village_chair": "Plank Chair",
+  "block.mechanical.castle_village_stool": "Plank Stool",
+  "block.mechanical.castle_village_chest": "Plank Chest",
+  "block.mechanical.castle_village_dresser": "Plank Dresser",
+  "block.mechanical.castle_village_shelf": "Plank Shelves",
+  "block.mechanical.castle_village_records": "Record Shelves",
+  "block.mechanical.castle_village_peg_rail": "Peg Rail",
+  "block.mechanical.castle_village_washtub": "Washing Tub",
+  "block.mechanical.castle_village_hearth": "Stone Hearth",
+  "block.mechanical.castle_village_candle_stand": "Candle Stand",
+  "block.mechanical.castle_village_bedside": "Bedside Stand",
+  "block.mechanical.castle_village_firewood": "Stacked Firewood",
+  "block.mechanical.castle_village_dog_basket": "Dog's Basket"
 }

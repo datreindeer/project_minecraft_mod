@@ -1675,7 +1675,7 @@ public final class MedievalTown {
                         int roof = village ? CapitalKit.UMBER : random.nextInt(20) < 9 ? CapitalKit.RED : random.nextInt(11) < 6 ? CapitalKit.UMBER : CapitalKit.SLATE;
                         long hs = random.nextLong();
                         int beds = 1 + random.nextInt(w >= 9 ? 3 : 2), ax = x, az = z;
-                        boolean work = village || shop == CapitalKit.Front.SHOP || random.nextInt(5) < 3;
+                        boolean work = village || shop == CapitalKit.Front.SHOP || random.nextInt(5) < 5; // every house: its head works (the draw kept, so the plans stay as they were)
                         CapitalKit.Style look = village && random.nextInt(3) == 0 ? CapitalKit.Style.SHACK : CapitalKit.Style.TIMBER;
                         java.util.function.IntFunction<CapitalKit.Spec> make = party -> new CapitalKit.Spec(w, d, storeys, 4, gable, stone, jetty, pitch, roof, shop,
                                 false, !village && !gable && w >= 9, true, rich, party, hs, look);

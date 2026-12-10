@@ -1,0 +1,516 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "vl_plank": "mechanical:block/castle/vl_plank",
+  "vl_post": "mechanical:block/castle/vl_post",
+  "particle": "mechanical:block/castle/vl_plank"
+ },
+ "elements": [
+  {
+   "from": [
+    4.0,
+    8.0,
+    3.0
+   ],
+   "to": [
+    12.0,
+    9.5,
+    13.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_plank",
+     "uv": [
+      4,
+      3,
+      12,
+      13
+     ]
+    },
+    "up": {
+     "texture": "#vl_plank",
+     "uv": [
+      4,
+      3,
+      12,
+      13
+     ]
+    },
+    "north": {
+     "texture": "#vl_plank",
+     "uv": [
+      4,
+      6.5,
+      12,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#vl_plank",
+     "uv": [
+      4,
+      6.5,
+      12,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#vl_plank",
+     "uv": [
+      3,
+      6.5,
+      13,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#vl_plank",
+     "uv": [
+      3,
+      6.5,
+      13,
+      8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.0,
+    8.0,
+    4.0
+   ],
+   "to": [
+    13.0,
+    9.5,
+    12.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_plank",
+     "uv": [
+      3,
+      4,
+      13,
+      12
+     ]
+    },
+    "up": {
+     "texture": "#vl_plank",
+     "uv": [
+      3,
+      4,
+      13,
+      12
+     ]
+    },
+    "north": {
+     "texture": "#vl_plank",
+     "uv": [
+      3,
+      6.5,
+      13,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#vl_plank",
+     "uv": [
+      3,
+      6.5,
+      13,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#vl_plank",
+     "uv": [
+      4,
+      6.5,
+      12,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#vl_plank",
+     "uv": [
+      4,
+      6.5,
+      12,
+      8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.5,
+    8.0,
+    3.5
+   ],
+   "to": [
+    12.5,
+    9.5,
+    12.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_plank",
+     "uv": [
+      3.5,
+      3.5,
+      12.5,
+      12.5
+     ]
+    },
+    "up": {
+     "texture": "#vl_plank",
+     "uv": [
+      3.5,
+      3.5,
+      12.5,
+      12.5
+     ]
+    },
+    "north": {
+     "texture": "#vl_plank",
+     "uv": [
+      3.5,
+      6.5,
+      12.5,
+      8
+     ]
+    },
+    "south": {
+     "texture": "#vl_plank",
+     "uv": [
+      3.5,
+      6.5,
+      12.5,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#vl_plank",
+     "uv": [
+      3.5,
+      6.5,
+      12.5,
+      8
+     ]
+    },
+    "east": {
+     "texture": "#vl_plank",
+     "uv": [
+      3.5,
+      6.5,
+      12.5,
+      8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.5,
+    -0.3,
+    4.2
+   ],
+   "to": [
+    6.0,
+    8.2,
+    5.7
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_post",
+     "uv": [
+      4.5,
+      4.2,
+      6.0,
+      5.7
+     ]
+    },
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      4.5,
+      4.2,
+      6.0,
+      5.7
+     ]
+    },
+    "north": {
+     "texture": "#vl_post",
+     "uv": [
+      4.5,
+      0.0,
+      6.0,
+      8.5
+     ]
+    },
+    "south": {
+     "texture": "#vl_post",
+     "uv": [
+      4.5,
+      0.0,
+      6.0,
+      8.5
+     ]
+    },
+    "west": {
+     "texture": "#vl_post",
+     "uv": [
+      4.2,
+      0.0,
+      5.7,
+      8.5
+     ]
+    },
+    "east": {
+     "texture": "#vl_post",
+     "uv": [
+      4.2,
+      0.0,
+      5.7,
+      8.5
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     5.25,
+     8.0,
+     5.0
+    ],
+    "axis": "z",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    10.0,
+    -0.3,
+    4.2
+   ],
+   "to": [
+    11.5,
+    8.2,
+    5.7
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_post",
+     "uv": [
+      10,
+      4.2,
+      11.5,
+      5.7
+     ]
+    },
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      10,
+      4.2,
+      11.5,
+      5.7
+     ]
+    },
+    "north": {
+     "texture": "#vl_post",
+     "uv": [
+      10,
+      0.0,
+      11.5,
+      8.5
+     ]
+    },
+    "south": {
+     "texture": "#vl_post",
+     "uv": [
+      10,
+      0.0,
+      11.5,
+      8.5
+     ]
+    },
+    "west": {
+     "texture": "#vl_post",
+     "uv": [
+      4.2,
+      0.0,
+      5.7,
+      8.5
+     ]
+    },
+    "east": {
+     "texture": "#vl_post",
+     "uv": [
+      4.2,
+      0.0,
+      5.7,
+      8.5
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     10.75,
+     8.0,
+     5.0
+    ],
+    "axis": "z",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    7.25,
+    -0.3,
+    10.0
+   ],
+   "to": [
+    8.75,
+    8.2,
+    11.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_post",
+     "uv": [
+      7.25,
+      10,
+      8.75,
+      11.5
+     ]
+    },
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      7.25,
+      10,
+      8.75,
+      11.5
+     ]
+    },
+    "north": {
+     "texture": "#vl_post",
+     "uv": [
+      7.25,
+      0.0,
+      8.75,
+      8.5
+     ]
+    },
+    "south": {
+     "texture": "#vl_post",
+     "uv": [
+      7.25,
+      0.0,
+      8.75,
+      8.5
+     ]
+    },
+    "west": {
+     "texture": "#vl_post",
+     "uv": [
+      10,
+      0.0,
+      11.5,
+      8.5
+     ]
+    },
+    "east": {
+     "texture": "#vl_post",
+     "uv": [
+      10,
+      0.0,
+      11.5,
+      8.5
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     8.0,
+     8.0,
+     10.75
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    4.6,
+    9.5,
+    4.3
+   ],
+   "to": [
+    5.9,
+    9.55,
+    5.6
+   ],
+   "faces": {
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      4.6,
+      4.3,
+      5.9,
+      5.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10.1,
+    9.5,
+    4.3
+   ],
+   "to": [
+    11.4,
+    9.55,
+    5.6
+   ],
+   "faces": {
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      10.1,
+      4.3,
+      11.4,
+      5.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.35,
+    9.5,
+    10.1
+   ],
+   "to": [
+    8.65,
+    9.55,
+    11.4
+   ],
+   "faces": {
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      7.35,
+      10.1,
+      8.65,
+      11.4
+     ]
+    }
+   }
+  }
+ ]
+}

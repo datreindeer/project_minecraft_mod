@@ -684,14 +684,17 @@ public final class Medieval {
         home().beds().add(origin.offset(new BlockPos(x, y, z).rotate(rotation)));
     }
 
-    /** A house's household: the heads of its beds, and its work block (or null). The town gives each bed its own villager. */
-    public record Home(java.util.List<BlockPos> beds, BlockPos[] work) {}
+    /**
+     * A house's household: the heads of its beds, and its work blocks, the head of the house's first. The town gives each
+     * bed its own villager, and each grown-up of the house in turn a work block while there are any (most work, not all).
+     */
+    public record Home(java.util.List<BlockPos> beds, java.util.List<BlockPos> work) {}
 
     /** The households drawn so far, by the building they live in. */
     public final Map<BlockPos, Home> homes = new LinkedHashMap<>();
 
     private Home home() {
-        return homes.computeIfAbsent(origin, o -> new Home(new java.util.ArrayList<>(), new BlockPos[1]));
+        return homes.computeIfAbsent(origin, o -> new Home(new java.util.ArrayList<>(), new java.util.ArrayList<>()));
     }
 
     /**
@@ -704,7 +707,7 @@ public final class Medieval {
         String colour = BEDS[noise(seed, 16, 0) % BEDS.length];
         if (job(h, seed) >= 0) {
             put(other, 0, d - 2, JOBS[job(h, seed)]);
-            home().work()[0] = origin.offset(new BlockPos(other, 0, d - 2).rotate(rotation));
+            home().work().add(origin.offset(new BlockPos(other, 0, d - 2).rotate(rotation)));
             jobs++;
         }
         if (w >= 5 && d >= 6) put(other, 0, d - 3, noise(seed, 19, 0) < 50 ? "chest[facing=" + (other == 1 ? "east" : "west") + "]" : "mechanical:storage_barrel[facing=up]");
@@ -1467,9 +1470,12 @@ public final class Medieval {
     /** Pieces that come in several looks, one picked by where the piece stands. */
     private static final Map<String, Integer> LOOKS = Map.ofEntries(Map.entry("keg", 4), Map.entry("hay", 4), Map.entry("street_crates", 4),
             Map.entry("street_barrels", 4), Map.entry("street_sacks", 3), Map.entry("side_table", 4), Map.entry("eldrin_shelf", 4),
-            Map.entry("eldrin_books", 4), Map.entry("worktable", 4), Map.entry("tapestry", 4), Map.entry("weapon_rack", 2), Map.entry("street_stall_counter", 4));
+            Map.entry("eldrin_books", 4), Map.entry("worktable", 4), Map.entry("tapestry", 4), Map.entry("weapon_rack", 2), Map.entry("street_stall_counter", 4),
+            Map.entry("village_dresser", 2), Map.entry("village_shelf", 2), Map.entry("village_records", 2), Map.entry("village_peg_rail", 2),
+            Map.entry("village_bedside", 2), Map.entry("village_firewood", 2));
     /** Pieces that would wall up a window behind them. */
-    private static final java.util.Set<String> SOLID = java.util.Set.of("cabinet", "eldrin_shelf", "larder", "wine_rack", "crate", "armour", "weapon_stand");
+    private static final java.util.Set<String> SOLID = java.util.Set.of("cabinet", "eldrin_shelf", "larder", "wine_rack", "crate", "armour", "weapon_stand",
+            "village_dresser", "village_shelf", "village_records");
     private static final Direction N = Direction.NORTH, S = Direction.SOUTH, E = Direction.EAST, WE = Direction.WEST;
 
     private boolean flipped() {
@@ -1530,7 +1536,7 @@ public final class Medieval {
         boolean two = name.equals("bookcase") || name.equals("wardrobe");
         Direction back = fd(facing).getOpposite();
         for (int up = 0; up < (two ? 2 : SOLID.contains(name) ? 1 : 0); up++)
-            if (pane(fx(x) + back.getStepX(), fy(f) + up, z + back.getStepZ())) return seat(x, f, z, "coffer", facing);
+            if (pane(fx(x) + back.getStepX(), fy(f) + up, z + back.getStepZ())) return seat(x, f, z, "village_chest", facing);
         if (!two) return seat(x, f, z, name, facing);
         if (!open(x, f, z) || !clear(fx(x), fy(f) + 1, z)) return false;
         for (int up = 0; up <= 1; up++) set(fx(x), fy(f) + up, z, CapitalFurniture.of(name, fd(facing), up));
@@ -1559,30 +1565,12 @@ public final class Medieval {
         }
     }
 
-    /** A long table along x from x0 to x1 in row z, benches (or a chair or stool a place) either side, and what stands on it ({@code ware}: the tableware's look). */
-    private void board(int f, int x0, int x1, int z, String seats, int ware) {
-        line(x0, f, z, 1, 0, x1 - x0 + 1, "table", N);
+    /** A trestle table along x from x0 to x1 in row z (its bowls, cups and jug are part of it), benches (or a chair or stool a place) either side. */
+    private void board(int f, int x0, int x1, int z, String seats) {
+        line(x0, f, z, 1, 0, x1 - x0 + 1, "village_table", N);
         for (int side = -1; side <= 1; side += 2)
-            if (seats.equals("bench")) line(x0, f, z + side, 1, 0, x1 - x0 + 1, "bench", N);
+            if (seats.equals("bench")) line(x0, f, z + side, 1, 0, x1 - x0 + 1, "village_bench", N);
             else for (int x = x0; x <= x1; x++) seat(x, f, z + side, seats, side < 0 ? S : N);
-        for (int x = x0; x <= x1; x++) {
-            BlockState s = blocks.get(world(fx(x), fy(f), z));
-            if (s != null && s.is(CapitalFurniture.of("table", N, 0).getBlock()) && clear(fx(x), fy(f) + 1, z) && (x - x0) % 3 != 2)
-                set(fx(x), fy(f) + 1, z, CapitalFurniture.of("tableware", (x & 1) == 0 ? N : S, (x - x0) % 3 == 1 ? 2 : ware)); // a candlestick between the places
-        }
-    }
-
-    /** A rug over x0..x1, z0..z1 where all of it is bare floor: its field, edges and corners. */
-    private void rug(int f, int x0, int z0, int x1, int z1) {
-        if (x1 <= x0 || z1 <= z0) return;
-        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) if (!open(x, f, z)) return;
-        for (int x = x0; x <= x1; x++)
-            for (int z = z0; z <= z1; z++) {
-                Direction ea = x == x0 ? fd(WE) : x == x1 ? fd(E) : null, eb = z == z0 ? N : z == z1 ? S : null;
-                // a corner's borders are its facing and the side to its left
-                set(fx(x), fy(f), z, ea == null && eb == null ? CapitalFurniture.of("rug", N, 0) : ea == null || eb == null ? CapitalFurniture.of("rug", ea == null ? eb : ea, 1)
-                        : CapitalFurniture.of("rug", ea.getCounterClockWise() == eb ? ea : eb, 2));
-            }
     }
 
     /** The row of the chimney's breast in the far side wall of the ground floor, or -1. */
@@ -1604,8 +1592,8 @@ public final class Medieval {
         if (b < 0 && !open(x, 0, z)) return z;
         for (int k = -1; k <= 1; k++) {
             if (k != 0 && !(open(x, 0, z + k) && clear(fx(x), 1, z + k))) continue;
-            set(fx(x), 0, z + k, CapitalFurniture.of("fireplace", out, k == 0 ? 1 : out.getCounterClockWise().getStepZ() == k ? 0 : 2));
-            set(fx(x), 1, z + k, CapitalFurniture.of("fireplace", out, 3));
+            set(fx(x), 0, z + k, CapitalFurniture.of("village_hearth", out, k == 0 ? 1 : out.getCounterClockWise().getStepZ() == k ? 0 : 2));
+            set(fx(x), 1, z + k, CapitalFurniture.of("village_hearth", out, 3));
         }
         return z;
     }
@@ -1619,7 +1607,7 @@ public final class Medieval {
                 continue;
             }
             bed(fx(W), fy(f), z, colour, fd(E));
-            seat(W, f, z - 1, "side_table", WE);
+            seat(W, f, z - 1, "village_bedside", WE);
             done++;
         }
         for (int x = W - 3; x >= 5 && done < n; x -= 2) { // the stair's head and the way from it stay free
@@ -1633,11 +1621,11 @@ public final class Medieval {
         return done;
     }
 
-    /** A coffer at the foot of every bed along the far side wall of floor f. */
+    /** A plank chest at the foot of every bed along the far side wall of floor f. */
     private void feet(int f) {
         for (int z = front(f); z <= kit.d() - 2; z++) {
             BlockState s = blocks.get(world(fx(kit.w() - 3), fy(f), z));
-            if (s != null && s.getBlock() instanceof net.minecraft.world.level.block.BedBlock) seat(kit.w() - 4, f, z, "coffer", WE);
+            if (s != null && s.getBlock() instanceof net.minecraft.world.level.block.BedBlock) seat(kit.w() - 4, f, z, "village_chest", WE);
         }
     }
 
@@ -1670,42 +1658,39 @@ public final class Medieval {
             }
         if (stair != null) {
             int W = w - 2, D = d - 2, tx = w >= 9 ? 4 : 3, zf = front(1);
-            if (work && open(W, 0, D)) {
-                put(fx(W), 0, D, job(seed));
-                home().work()[0] = world(fx(W), 0, D);
-                jobs++;
-            }
+            int want = work ? workers(n, seed) : 0;
+            workshops(Math.min(want, 1), seed, doorX, new int[][] {{W, D}}); // the head's, in the back corner
             int b = breast();
             if (b >= 0) {
                 fireplace();
                 seat(W - 1, 0, b, "cooking_pot", WE);
-                if (!seat(W, 0, b + 2, "street_woodpile", WE)) seat(W, 0, b - 2, "street_woodpile", WE);
+                if (!seat(W, 0, b + 2, "village_firewood", WE)) seat(W, 0, b - 2, "village_firewood", WE);
             } else for (int x = 2; x <= W - 1; x++) { // a chimney standing free before the back wall: the pot before it
                 BlockState s = blocks.get(world(fx(x), 0, d - 3));
                 if (s != null && s.is(Blocks.BRICKS)) seat(x, 0, d - 4, "cooking_pot", N);
             }
-            board(0, tx, tx + (w >= 10 ? 1 : 0), d / 2, "chair", 0);
-            lean(3, 0, D, "cabinet", N);
-            if (w >= 9) seat(4, 0, D, "coffer", N);
+            board(0, tx, tx + (w >= 10 ? 1 : 0), d / 2, noise(seed, 17, 0) % 3 == 0 ? "village_stool" : "village_chair");
+            lean(3, 0, D, "village_dresser", N);
+            if (w >= 9) lean(4, 0, D, "village_shelf", N);
             seat(1, 0, 1, "street_barrels", E);
-            lean(3, 1, zf, "wardrobe", S);
-            seat(4, 1, zf, "coffer", S);
-            seat(1, 1, zf, "washstand", E);
-            rug(1, 3, D - 3, W - 2, D - 1);
-            for (int f = 2; f <= ups(); f++) store(f, seed, "crate", "sacks", "coffer", "street_crates", "keg");
+            if (seat(3, 1, zf, "village_chest", S)) hang(3, 1, zf, 1, "village_peg_rail", S); // the clothes on pegs over the chest
+            seat(4, 1, zf, "village_chest", S);
+            seat(1, 1, zf, "village_washtub", E);
+            java.util.List<int[]> walls = new java.util.ArrayList<>(); // the others' along the back wall, the far side wall, the front
+            for (int x = W - 1; x >= 5; x--) walls.add(new int[] {x, D});
+            for (int z = D - 1; z >= 2; z--) walls.add(new int[] {W, z});
+            for (int x = W; x >= 3; x--) walls.add(new int[] {x, 1});
+            workshops(want, seed, doorX, walls.toArray(int[][]::new));
+            for (int f = 2; f <= ups(); f++) store(f, seed, "crate", "sacks", "village_chest", "street_crates", "keg");
             return this;
         }
         int side = doorX < w / 2 ? w - 2 : 1, z = Math.max(3, d / 2 - 1);
-        if (work && clear(side, 0, z)) {
-            put(side, 0, z, job(seed));
-            home().work()[0] = world(side, 0, z);
-            jobs++;
-        }
+        workshops(work ? workers(n, seed) : 0, seed, doorX, new int[][] {{side, z}, {side, z - 1}, {side, z + 1}, {side, z - 2}, {side, z + 2}});
         int tx = Math.max(2, Math.min(w - 3, w / 2));
-        piece(tx, 0, z, "table", net.minecraft.core.Direction.NORTH);
-        piece(tx - 1, 0, z, "chair", net.minecraft.core.Direction.EAST);
-        piece(tx + 1, 0, z, "chair", net.minecraft.core.Direction.WEST);
-        piece(side == 1 ? w - 2 : 1, 0, z, "cabinet", side == 1 ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.EAST);
+        piece(tx, 0, z, "village_table", net.minecraft.core.Direction.NORTH);
+        piece(tx - 1, 0, z, "village_stool", net.minecraft.core.Direction.EAST);
+        piece(tx + 1, 0, z, "village_chair", net.minecraft.core.Direction.WEST);
+        piece(side == 1 ? w - 2 : 1, 0, z, "village_dresser", side == 1 ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.EAST);
         return this;
     }
 
@@ -1719,31 +1704,27 @@ public final class Medieval {
     public Medieval townHall(CapitalKit.Spec k, int seed) {
         int W = k.w() - 2, D = k.d() - 2, m = (W + 2) / 2;
         kept.add(world(CapitalKit.doorX(k), 0, 2));
-        board(0, 4, W - 2, k.d() / 2, "chair", 3);
-        seat(m, 0, D, "desk", N);
-        seat(m, 0, D - 1, "chair", S);
+        board(0, 4, W - 2, k.d() / 2, "village_chair");
+        seat(m, 0, D, "desk", N); // the mayor's: the one finer piece in the hall
+        seat(m, 0, D - 1, "village_chair", S);
         for (int x = 3; x <= W; x++)
-            if (Math.abs(x - m) == 1) seat(x, 0, D, "candelabra", N);
-            else if (x != m && lean(x, 0, D, (x - m) % 2 == 0 ? "bookcase" : "coffer", N)) hang(x, 0, D, 2, "tapestry", N);
-        for (int z = 3; z < D; z++)
-            if (z % 2 == 1) lean(W, 0, z, z % 4 == 3 ? "cabinet" : "coffer", WE);
-            else hang(W, 0, z, 2, "tapestry", WE);
-        for (int x : new int[] {1, W}) if (open(x, 0, 1) && clear(fx(x), 1, 1)) for (int up = 0; up <= 1; up++) set(fx(x), up, 1, CapitalFurniture.of("banner_stand", S, up));
-        line(1, 0, 2, 0, 1, stairZ() - 2, "bench", E);
+            if (Math.abs(x - m) == 1) seat(x, 0, D, "village_candle_stand", N);
+            else if (x != m) lean(x, 0, D, (x - m) % 2 == 0 ? "village_records" : "village_chest", N);
+        for (int z = 3; z < D; z++) if (z % 2 == 1) lean(W, 0, z, z % 4 == 3 ? "coffer" : "village_chest", WE); // the town's coffer, iron bound
+        line(1, 0, 2, 0, 1, stairZ() - 2, "village_bench", E);
         if (ups() < 1) return this;
         int zf = front(1);
-        for (int z = D - 1; z > zf; z -= 2) { // a clerk's desk and chair, shelves between
-            seat(W, 1, z, "desk", WE);
-            seat(W - 1, 1, z, "chair", E);
-            lean(W, 1, z - 1, "bookcase", WE);
+        for (int z = D - 1; z > zf; z -= 2) { // a clerk's table and stool, record shelves between
+            seat(W, 1, z, "village_bedside", WE, 0);
+            seat(W - 1, 1, z, "village_stool", E);
+            lean(W, 1, z - 1, "village_records", WE);
         }
-        seat(W, 1, D, "globe", WE);
-        for (int x = 5; x < W; x++) lean(x, 1, D, x % 3 == 0 ? "eldrin_shelf" : "bookcase", N);
-        for (int z = zf; z < stairZ(); z++) lean(1, 1, z, "eldrin_shelf", E);
-        for (int x = 3; x < W; x += 2) seat(x, 1, zf, x % 4 == 3 ? "coffer" : "eldrin_books", S);
-        line(5, 1, zf + 2, 1, 0, Math.min(3, W - 7), "map_table", N);
-        rug(1, 3, D - 3, Math.min(5, W - 2), D - 2);
-        for (int f = 2; f <= ups(); f++) store(f, seed, "bookcase", "coffer", "eldrin_shelf", "bookcase", "eldrin_books");
+        seat(W, 1, D, "village_candle_stand", WE);
+        for (int x = 5; x < W; x++) lean(x, 1, D, "village_records", N);
+        for (int z = zf; z < stairZ(); z++) lean(1, 1, z, "village_records", E);
+        for (int x = 3; x < W; x += 2) seat(x, 1, zf, "village_chest", S);
+        line(5, 1, zf + 2, 1, 0, Math.min(3, W - 7), "village_table", N);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "village_records", "village_chest", "crate", "village_records", "sacks");
         return this;
     }
 
@@ -1753,28 +1734,24 @@ public final class Medieval {
      */
     public Medieval guildHall(CapitalKit.Spec k, int seed) {
         int W = k.w() - 2, D = k.d() - 2, fire = fireplace();
-        if (!seat(W, 0, fire + 2, "street_woodpile", WE)) seat(W, 0, fire - 2, "street_woodpile", WE);
-        board(0, 4, W - 3, k.d() / 2, "bench", 1);
+        if (!seat(W, 0, fire + 2, "village_firewood", WE)) seat(W, 0, fire - 2, "village_firewood", WE);
+        board(0, 4, W - 3, k.d() / 2, "bench");
         for (int z = 1; z <= stairZ() - 2; z++) { // the counter, its front to the hall
             seat(2, 0, z, "street_stall_counter", E);
-            seat(1, 0, z, z == 1 ? "stool" : "treasure_chest", E);
+            seat(1, 0, z, z == 1 ? "village_stool" : z == 2 ? "coffer" : "village_chest", E); // the guild's coffer behind it
         }
-        for (int x = 3; x < W; x++) {
-            String name = new String[] {"cabinet", "coffer", "bookcase", "coffer", "candelabra"}[x % 5];
-            if (lean(x, 0, D, name, N) && !name.equals("candelabra") && clear(fx(x), 1, D)) hang(x, 0, D, 2, "tapestry", N);
-        }
-        for (int z = 2; z < D; z++) if (Math.abs(z - fire) > 2) lean(W, 0, z, z % 2 == 0 ? "cabinet" : "coffer", WE);
+        for (int x = 3; x < W; x++) lean(x, 0, D, new String[] {"cabinet", "village_chest", "village_records", "village_chest", "village_candle_stand"}[x % 5], N);
+        for (int z = 2; z < D; z++) if (Math.abs(z - fire) > 2) lean(W, 0, z, z % 2 == 0 ? "village_dresser" : "village_chest", WE);
         if (ups() < 1) return this;
         int zf = front(1), zm = (zf + D) / 2;
-        board(1, 5, W - 2, zm, "chair", 3);
-        seat(W - 1, 1, zm, "chair", WE); // the master's, at the table's head
-        for (int x = 5; x < W; x++) lean(x, 1, D, x % 2 == 1 ? "bookcase" : "cabinet", N);
-        for (int x = 3; x < W; x += 2) seat(x, 1, zf, "coffer", S);
-        for (int z = zf; z < stairZ(); z++) lean(1, 1, z, "cabinet", E);
-        seat(W, 1, zf, "candelabra", N);
-        seat(W, 1, D, "candelabra", N);
-        for (int z = zf + 2; z < D; z += 2) if (Math.abs(z - zm) > 1) hang(W, 1, z, 1, "tapestry", WE);
-        for (int f = 2; f <= ups(); f++) store(f, seed, "crate", "coffer", "street_crates", "sacks", "treasure_chest");
+        board(1, 5, W - 2, zm, "village_chair");
+        seat(W - 1, 1, zm, "village_chair", WE); // the master's, at the table's head
+        for (int x = 5; x < W; x++) lean(x, 1, D, x % 2 == 1 ? "village_records" : "village_shelf", N);
+        for (int x = 3; x < W; x += 2) seat(x, 1, zf, "village_chest", S);
+        for (int z = zf; z < stairZ(); z++) lean(1, 1, z, "village_records", E);
+        seat(W, 1, zf, "village_candle_stand", N);
+        seat(W, 1, D, "village_candle_stand", N);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "crate", "village_chest", "street_crates", "sacks", "keg");
         return this;
     }
 
@@ -1785,26 +1762,25 @@ public final class Medieval {
      */
     public Medieval inn(CapitalKit.Spec k, int seed) {
         int W = k.w() - 2, D = k.d() - 2, fire = fireplace();
-        seat(W - 1, 0, fire, "dog_bed", WE);
-        if (!seat(W, 0, fire - 2, "street_woodpile", WE)) seat(W, 0, fire + 2, "street_woodpile", WE);
+        seat(W - 1, 0, fire, "village_dog_basket", WE);
+        if (!seat(W, 0, fire - 2, "village_firewood", WE)) seat(W, 0, fire + 2, "village_firewood", WE);
         for (int x = 4; x <= W - 3; x++) {
             seat(x, 0, D - 1, "street_stall_counter", N);
-            if (x % 2 == 0) seat(x, 0, D - 2, "stool", S);
+            if (x % 2 == 0) seat(x, 0, D - 2, "village_stool", S);
             if (x % 3 == 2) hang(x, 0, D - 1, k.ground() - 1, "hanging_food", N);
         }
-        for (int x = 3; x <= W - 2; x++) lean(x, 0, D, new String[] {"keg", "tun", "keg", "wine_rack"}[x % 4], N);
-        for (int z = D - 4; z >= 3; z -= 3) board(0, 4, W - 4, z, "bench", z == D - 4 ? 1 : 0);
-        line(1, 0, 1, 0, 1, stairZ() - 1, "bench", E);
+        for (int x = 3; x <= W - 2; x++) lean(x, 0, D, new String[] {"keg", "village_shelf", "keg", "street_barrels"}[x % 4], N);
+        for (int z = D - 4; z >= 3; z -= 3) board(0, 4, W - 4, z, "bench");
+        line(1, 0, 1, 0, 1, stairZ() - 1, "village_bench", E);
         seat(W, 0, 1, "keg", WE);
         if (ups() < 1) return this;
         int zf = front(1);
         sleep(1, 4, BEDS[noise(seed, 16, 0) % BEDS.length]);
         feet(1);
-        lean(3, 1, zf, "wardrobe", S);
-        seat(5, 1, zf, "washstand", S);
-        seat(1, 1, zf, "washstand", E);
-        rug(1, 4, zf + 2, Math.min(6, W - 4), zf + 3);
-        for (int f = 2; f <= ups(); f++) store(f, seed, "keg", "crate", "sacks", "wardrobe", "coffer");
+        if (seat(3, 1, zf, "village_chest", S)) hang(3, 1, zf, 1, "village_peg_rail", S);
+        seat(5, 1, zf, "village_washtub", S);
+        seat(1, 1, zf, "village_washtub", E);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "keg", "crate", "sacks", "village_shelf", "village_chest");
         return this;
     }
 
@@ -1829,11 +1805,11 @@ public final class Medieval {
         kept.add(world(fx(W - 1), 0, D)); // the prisoner's floor
         kept.add(world(fx(W - 1), 0, D - 1));
         seat(4, 0, tz, "guard_table", N);
-        seat(5, 0, tz, "stool", WE);
-        seat(4, 0, tz + 1, "stool", N);
+        seat(5, 0, tz, "village_stool", WE);
+        seat(4, 0, tz + 1, "village_stool", N);
         for (int x = 3; x <= W - 3; x++)
             if (x % 2 == 0) lean(x, 0, D, "armour", N);
-            else if (seat(x, 0, D, "coffer", N)) hang(x, 0, D, 1, "weapon_rack", N);
+            else if (seat(x, 0, D, "village_chest", N)) hang(x, 0, D, 1, "weapon_rack", N);
         seat(1, 0, 1, "arrow_barrel", E);
         if (stairZ() > 2) lean(1, 0, 2, "weapon_stand", E);
         seat(W, 0, 1, "arrow_barrel", WE);
@@ -1846,14 +1822,14 @@ public final class Medieval {
             if (open(W, 1, z) && open(W - 1, 1, z)) {
                 set(fx(W), fy(1), z, CapitalFurniture.of("cot", fd(E), 1));
                 set(fx(W - 1), fy(1), z, CapitalFurniture.of("cot", fd(E), 0));
-                seat(W - 2, 1, z, "coffer", WE);
+                seat(W - 2, 1, z, "village_chest", WE);
                 n++;
             }
-        for (int x = 5; x <= W - 3; x++) lean(x, 1, D, x % 2 == 1 ? "armour" : "cabinet", N);
+        for (int x = 5; x <= W - 3; x++) lean(x, 1, D, x % 2 == 1 ? "armour" : "village_shelf", N);
         seat(3, 1, zf, "guard_table", S);
-        seat(4, 1, zf, "stool", WE);
-        seat(1, 1, zf, "washstand", E);
-        for (int f = 2; f <= ups(); f++) store(f, seed, "crate", "coffer", "arrow_barrel");
+        seat(4, 1, zf, "village_stool", WE);
+        seat(1, 1, zf, "village_washtub", E);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "crate", "village_chest", "arrow_barrel");
         return this;
     }
 
@@ -1952,12 +1928,12 @@ public final class Medieval {
         }
         if (b >= 0) set(fx(W), 0, b, CapitalFurniture.of("bread_oven", fd(WE), 0));
         else seat(W, 0, oz, "bread_oven", WE);
-        if (!seat(W, 0, oz + 1, "street_woodpile", WE)) seat(W, 0, oz - 1, "street_woodpile", WE);
+        if (!seat(W, 0, oz + 1, "village_firewood", WE)) seat(W, 0, oz - 1, "village_firewood", WE);
         for (int x = 4; x <= W - 3; x++) {
             seat(x, 0, D - 2, "worktable", N);
             if (x % 2 == 1) hang(x, 0, D - 2, k.ground() - 1, "hanging_food", N);
         }
-        seat(W - 2, 0, D - 2, "stool", WE);
+        seat(W - 2, 0, D - 2, "village_stool", WE);
         for (int x = 3; x <= W; x++) {
             String name = new String[] {"sacks", "larder", "street_sacks", "larder", "keg"}[x % 5];
             if (lean(x, 0, D, name, N) && name.equals("larder") && clear(fx(x), 1, D) && !pane(fx(x), 1, D + 1)) set(fx(x), 1, D, CapitalFurniture.of("larder", N, 0));
@@ -1982,15 +1958,15 @@ public final class Medieval {
             }
         int fire = fireplace();
         seat(W - 1, 0, fire, "cooking_pot", WE);
-        if (!seat(W, 0, fire + 2, "street_woodpile", WE)) seat(W, 0, fire - 2, "street_woodpile", WE);
-        board(0, 4, W - 3, k.d() / 2, "bench", 0);
-        for (int x = 3; x < W; x++) if (x % 4 != 2) lean(x, 0, D, x % 4 == 0 ? "cabinet" : "coffer", N);
-        line(1, 0, 1, 0, 1, stairZ() - 1, "bench", E);
+        if (!seat(W, 0, fire + 2, "village_firewood", WE)) seat(W, 0, fire - 2, "village_firewood", WE);
+        board(0, 4, W - 3, k.d() / 2, "bench");
+        for (int x = 3; x < W; x++) if (x % 4 != 2) lean(x, 0, D, x % 4 == 0 ? "village_dresser" : "village_chest", N);
+        line(1, 0, 1, 0, 1, stairZ() - 1, "village_bench", E);
         if (ups() < 1) return this;
         feet(1);
-        seat(1, 1, front(1), "washstand", E);
-        seat(3, 1, front(1), "coffer", S);
-        for (int f = 2; f <= ups(); f++) store(f, seed, "coffer", "crate", "sacks");
+        seat(1, 1, front(1), "village_washtub", E);
+        seat(3, 1, front(1), "village_chest", S);
+        for (int f = 2; f <= ups(); f++) store(f, seed, "village_chest", "crate", "sacks");
         return this;
     }
 
@@ -2366,6 +2342,37 @@ public final class Medieval {
 
     private String job(int seed) {
         return farm ? "composter" : JOBS[noise(seed, 18, 0) % JOBS.length];
+    }
+
+    /** A village's trades past its farmers': more hands for the fields, and the shepherd, butcher, fletcher and tanner. */
+    private static final String[] RURAL = {"composter", "composter", "composter", "loom[facing=north]", "smoker[facing=north]", "fletching_table", "cauldron"};
+
+    /** The work block of a house's i-th worker: the head's trade first, then any of the town's (a village's: mostly farming). */
+    private String job(int seed, int i) {
+        return i == 0 ? job(seed) : farm ? RURAL[noise(seed, 62, i) % RURAL.length] : JOBS[noise(seed, 62, i) % JOBS.length];
+    }
+
+    /**
+     * How many of a house's n beds have a worker: the head of the house always, each other in a village one time in two
+     * (the fields want hands), in a town two times in five; with the children (who have no work) that makes about four
+     * grown-ups in five at work in a village, three in four in a town.
+     */
+    private int workers(int n, int seed) {
+        int k = Math.min(n, 1);
+        for (int i = 1; i < n; i++) if (noise(seed, 61, i) < (farm ? 50 : 40)) k++;
+        return k;
+    }
+
+    /** Work blocks on the first free ground-floor cells (x, z) of {@code cells}, none just inside the door, till the house has {@code want}. */
+    private void workshops(int want, int seed, int doorX, int[][] cells) {
+        for (int[] c : cells) {
+            int i = home().work().size();
+            if (i >= want) return;
+            if (c[1] <= 1 && Math.abs(fx(c[0]) - doorX) <= 1 || !open(c[0], 0, c[1])) continue;
+            put(fx(c[0]), 0, c[1], job(seed, i));
+            home().work().add(world(fx(c[0]), 0, c[1]));
+            jobs++;
+        }
     }
 
     /** The household of a kit house; {@code farm}: a village's, its head a farmer, since the village lives off its fields. */

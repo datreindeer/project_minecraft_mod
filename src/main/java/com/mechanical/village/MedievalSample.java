@@ -77,7 +77,7 @@ public final class MedievalSample {
                     var v = net.minecraft.world.entity.EntityTypes.VILLAGER.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
                     if (v == null) continue;
                     v.snapTo(bed.getX() + 0.5, bed.getY() + 0.6, bed.getZ() + 0.5, 0, 0);
-                    Households.bind(v, bed, i == 0 ? home.work()[0] : null);
+                    Households.bind(v, bed, i < home.work().size() ? home.work().get(i) : null);
                     level.addFreshEntity(v);
                 }
         }

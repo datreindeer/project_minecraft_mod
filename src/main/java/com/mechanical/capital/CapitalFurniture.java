@@ -33,7 +33,8 @@ public final class CapitalFurniture {
             Map.entry("castle_cathedral_standing_candle", 1), Map.entry("castle_cathedral_candelabrum", 1), Map.entry("castle_cathedral_reliquary", 1), Map.entry("castle_cathedral_organ_console", 1),
             Map.entry("castle_temple_stone_lantern", 0), Map.entry("castle_catacombs_loculus_broken", 3), Map.entry("castle_catacombs_bone_chandelier", 0), Map.entry("castle_thieves_forger_desk", 0),
             Map.entry("castle_market_canopy", 0), Map.entry("castle_market_lamp_standard", 2), Map.entry("castle_market_lantern", 1),
-            Map.entry("castle_craft_forge", 0), Map.entry("castle_craft_glass_furnace", 0), Map.entry("castle_craft_kiln", 0));
+            Map.entry("castle_craft_forge", 0), Map.entry("castle_craft_glass_furnace", 0), Map.entry("castle_craft_kiln", 0),
+            Map.entry("castle_village_hearth", 1));
 
     static {
         for (CapitalFurnitureList.Def d : CapitalFurnitureList.DEFS)

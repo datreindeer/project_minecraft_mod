@@ -1,0 +1,219 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": true,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "vl_iron": "mechanical:block/castle/vl_iron",
+  "vl_old": "mechanical:block/castle/vl_old",
+  "vl_post": "mechanical:block/castle/vl_post",
+  "vl_stone": "mechanical:block/castle/vl_stone",
+  "particle": "mechanical:block/castle/vl_iron"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "to": [
+    16.0,
+    4.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_post",
+     "uv": [
+      0,
+      1,
+      16,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      0,
+      1,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#vl_post",
+     "uv": [
+      0,
+      12,
+      16,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#vl_post",
+     "uv": [
+      0,
+      12,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#vl_post",
+     "uv": [
+      1,
+      12,
+      16,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#vl_post",
+     "uv": [
+      1,
+      12,
+      16,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    4.0,
+    2.5
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_stone",
+     "uv": [
+      0,
+      2.5,
+      16,
+      16.0
+     ]
+    },
+    "up": {
+     "texture": "#vl_stone",
+     "uv": [
+      0,
+      2.5,
+      16,
+      16.0
+     ]
+    },
+    "north": {
+     "texture": "#vl_stone",
+     "uv": [
+      0,
+      0,
+      16,
+      12
+     ]
+    },
+    "south": {
+     "texture": "#vl_stone",
+     "uv": [
+      0,
+      0,
+      16,
+      12
+     ]
+    },
+    "west": {
+     "texture": "#vl_stone",
+     "uv": [
+      2.5,
+      0,
+      16.0,
+      12
+     ]
+    },
+    "east": {
+     "texture": "#vl_stone",
+     "uv": [
+      2.5,
+      0,
+      16.0,
+      12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.0,
+    3.99,
+    1.0
+   ],
+   "to": [
+    16.0,
+    4.0,
+    2.5
+   ],
+   "faces": {
+    "up": {
+     "texture": "#vl_old",
+     "uv": [
+      0,
+      1,
+      16,
+      2.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3.5,
+    1.5,
+    0.9
+   ],
+   "to": [
+    4.5,
+    2.5,
+    1.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#vl_iron",
+     "uv": [
+      3.5,
+      13.5,
+      4.5,
+      14.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    11.5,
+    1.5,
+    0.9
+   ],
+   "to": [
+    12.5,
+    2.5,
+    1.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "#vl_iron",
+     "uv": [
+      11.5,
+      13.5,
+      12.5,
+      14.5
+     ]
+    }
+   }
+  }
+ ]
+}

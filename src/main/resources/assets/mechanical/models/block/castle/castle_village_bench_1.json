@@ -1,0 +1,280 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "vl_old": "mechanical:block/castle/vl_old",
+  "vl_post": "mechanical:block/castle/vl_post",
+  "particle": "mechanical:block/castle/vl_old"
+ },
+ "elements": [
+  {
+   "from": [
+    0.0,
+    7.0,
+    4.5
+   ],
+   "to": [
+    16.0,
+    8.5,
+    11.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_old",
+     "uv": [
+      0,
+      4.5,
+      16,
+      11.5
+     ]
+    },
+    "up": {
+     "texture": "#vl_old",
+     "uv": [
+      0,
+      4.5,
+      16,
+      11.5
+     ]
+    },
+    "north": {
+     "texture": "#vl_old",
+     "uv": [
+      0,
+      7.5,
+      16,
+      9
+     ]
+    },
+    "south": {
+     "texture": "#vl_old",
+     "uv": [
+      0,
+      7.5,
+      16,
+      9
+     ]
+    },
+    "west": {
+     "texture": "#vl_old",
+     "uv": [
+      4.5,
+      7.5,
+      11.5,
+      9
+     ]
+    },
+    "east": {
+     "texture": "#vl_old",
+     "uv": [
+      4.5,
+      7.5,
+      11.5,
+      9
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    -0.4,
+    5.5
+   ],
+   "to": [
+    3.1,
+    7.6,
+    7.0
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      5.5,
+      3.1,
+      7.0
+     ]
+    },
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      5.5,
+      3.1,
+      7.0
+     ]
+    },
+    "north": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      0.0,
+      3.1,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      0.0,
+      3.1,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "#vl_post",
+     "uv": [
+      5.5,
+      0.0,
+      7.0,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "#vl_post",
+     "uv": [
+      5.5,
+      0.0,
+      7.0,
+      8.0
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     2.3,
+     7.5,
+     6.25
+    ],
+    "axis": "x",
+    "angle": 22.5
+   }
+  },
+  {
+   "from": [
+    1.5,
+    -0.4,
+    9.0
+   ],
+   "to": [
+    3.1,
+    7.6,
+    10.5
+   ],
+   "faces": {
+    "down": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      9,
+      3.1,
+      10.5
+     ]
+    },
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      9,
+      3.1,
+      10.5
+     ]
+    },
+    "north": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      0.0,
+      3.1,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      0.0,
+      3.1,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "#vl_post",
+     "uv": [
+      9,
+      0.0,
+      10.5,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "#vl_post",
+     "uv": [
+      9,
+      0.0,
+      10.5,
+      8.0
+     ]
+    }
+   },
+   "rotation": {
+    "origin": [
+     2.3,
+     7.5,
+     9.75
+    ],
+    "axis": "x",
+    "angle": -22.5
+   }
+  },
+  {
+   "from": [
+    1.5,
+    8.5,
+    5.5
+   ],
+   "to": [
+    3.1,
+    8.55,
+    7.0
+   ],
+   "faces": {
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      5.5,
+      3.1,
+      7.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    1.5,
+    8.5,
+    9.0
+   ],
+   "to": [
+    3.1,
+    8.55,
+    10.5
+   ],
+   "faces": {
+    "up": {
+     "texture": "#vl_post",
+     "uv": [
+      1.5,
+      9,
+      3.1,
+      10.5
+     ]
+    }
+   }
+  }
+ ]
+}

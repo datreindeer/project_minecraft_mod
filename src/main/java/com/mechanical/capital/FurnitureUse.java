@@ -47,11 +47,12 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class FurnitureUse {
-    static final Set<String> SEATS = Set.of("castle_stool", "castle_lindholt_stool", "castle_eldrin_stool");
+    static final Set<String> SEATS = Set.of("castle_stool", "castle_lindholt_stool", "castle_eldrin_stool", "castle_village_stool", "castle_village_chair",
+            "castle_village_bench");
     static final Set<String> BEDS = Set.of("castle_lindholt_sleeping_bench", "castle_cot");
     /** Storage pieces and their slots: a chest's 27, or the Storage Jar's 3x3. */
     static final Map<String, Integer> STORAGE = Map.of("castle_lindholt_hide_trunk", 27, "castle_crate", 27, "castle_sacks", 9,
-            "castle_lindholt_berry_basket", 9);
+            "castle_lindholt_berry_basket", 9, "castle_village_chest", 27);
     /** Eldrin's scraps (lore.mechanical.eldrin_note.N) and books (eldrin_book.N): which one a piece shows goes by where it is. */
     static final int NOTES = 8, BOOKS = 8;
     /** Nights ahead a telescope sees a Blood Moon coming. */
