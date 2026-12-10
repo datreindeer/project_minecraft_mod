@@ -226,7 +226,7 @@ BERRIES = ["raspberries", "blueberries", "lingonberries", "wild_strawberries", "
            "white_currants", "gooseberries", "cranberries", "grapes"]
 T, G, C = "task", "goal", "challenge"
 BARK_WOODS = ["oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "poplar",
-              "aspen", "alder", "beech", "linden", "willow", "ash", "hazel", "pine", "yew", "rowan", "bird_cherry", "wild_apple", "plum", "olive", "date_palm", "bitter_orange"] + ORCHARD  # Mechanical.WOODS
+              "aspen", "alder", "beech", "linden", "willow", "ash", "hazel", "pine", "yew", "rowan", "bird_cherry", "wild_apple", "plum", "olive", "date_palm", "bitter_orange"] + ORCHARD  # Mechanical.WOODS (not moonwood: far too rare to collect for this)
 
 # (id, parent, icon, frame, title, description, criteria). The first row of a tab is its root.
 TABS = {
@@ -2854,6 +2854,10 @@ TABS["folklore"][1].extend([
      "Follow a Will-o'-Wisp with a Will-o'-Wisp Lily in your hand: the lily answers its light, and it leads you true", by_code()),
     ("moonwort_lock", "moonwort", "minecraft:iron_door", G, "The Key-Herb",
      "Hold Moonwort to an Iron Door or Iron Trapdoor: it springs open without redstone, and the herb is spent", by_code()),
+    # Trees.java moonwood: one tree in thousands of chunks, in any overworld land
+    ("moonwood", "root", "moonwood_log", C, "Silver Bark, Violet Light",
+     "Find a Moonwood, the rarest tree in the world: silver bark and violet leaves shedding motes of light. Fell it for Moonwood Logs "
+     "and Rough Moonwood Logs, and keep them well", has("moonwood_log", "moonwood_rough_log")),
 ])
 
 

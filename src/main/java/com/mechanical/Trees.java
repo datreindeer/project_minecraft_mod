@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -146,7 +147,81 @@ public final class Trees {
             Map.entry("peach", wood("peach", MapColor.TERRACOTTA_RED, MapColor.TERRACOTTA_BROWN)),
             Map.entry("apricot", wood("apricot", MapColor.TERRACOTTA_ORANGE, MapColor.TERRACOTTA_BROWN)),
             Map.entry("almond", wood("almond", MapColor.TERRACOTTA_WHITE, MapColor.COLOR_GRAY)),
-            Map.entry("pomegranate", wood("pomegranate", MapColor.TERRACOTTA_YELLOW, MapColor.COLOR_GRAY)));
+            Map.entry("pomegranate", wood("pomegranate", MapColor.TERRACOTTA_YELLOW, MapColor.COLOR_GRAY)),
+            // magic: a very rare tree anywhere in the overworld (gen_trees.py), silver bark and violet leaves shedding motes of light
+            Map.entry("moonwood", wood("moonwood", MapColor.QUARTZ, MapColor.COLOR_LIGHT_GRAY)));
+
+    /** The moonwood's blossoming leaves, mixed into its crown: brighter, pale gold motes, decay like the rest. */
+    public static final DeferredBlock<LeavesBlock> FLOWERING_MOONWOOD_LEAVES = block("flowering_moonwood_leaves",
+            p -> new MoonwoodLeaves(p, 12, 0xFFE9B4), () -> leafProperties().sound(SoundType.CHERRY_LEAVES).mapColor(MapColor.COLOR_PURPLE).lightLevel(s -> 9));
+
+    /**
+     * Moonwood is too hard for anything below iron: an axe must be iron or better (it must be the right tool for a
+     * moonwood log, which is in minecraft:needs_iron_tool), a saw the forged Iron or Steel Saw. Creative players pass.
+     */
+    public static boolean tooHard(Player player, ItemStack tool) {
+        if (player.isCreative()) return false;
+        if (tool.getItem() instanceof SawItem saw) return saw.strokeTicks >= SawItem.STROKE_TICKS; // the Bronze Saw
+        return !tool.isCorrectToolForDrops(WOODS.get("moonwood").log().get().defaultBlockState());
+    }
+
+    /** Is this one of the moonwood blocks you would fell or chop (logs, wood, stripped, fallen log, stump)? */
+    public static boolean isMoonwood(BlockState state) {
+        Wood m = WOODS.get("moonwood");
+        return state.is(m.log().get()) || state.is(m.wood().get()) || state.is(m.strippedLog().get()) || state.is(m.strippedWood().get())
+                || state.is(Mechanical.FALLEN_LOGS.get("moonwood").get()) || state.is(Mechanical.STUMPS.get("moonwood").get());
+    }
+
+    /** Says why nothing happened, on the action bar. */
+    public static void tellTooHard(Player player) {
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mechanical.moonwood.too_hard"));
+    }
+
+    /** Before felling (TreeFelling) or a plain break: a moonwood block will not give to a lesser tool. */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
+    static void tooHardToBreak(net.neoforged.neoforge.event.level.block.BreakBlockEvent event) {
+        Player player = event.getPlayer();
+        if (player == null || !isMoonwood(event.getState()) || !tooHard(player, player.getMainHandItem())) return;
+        event.setCanceled(true);
+        tellTooHard(player);
+    }
+
+    /** Moonwood bark: now and then a violet mote of light drifts off a bare side (rarer than the leaves' motes). */
+    public static class MoonwoodLog extends RotatedPillarBlock {
+        public MoonwoodLog(Properties p) {
+            super(p);
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            if (random.nextInt(90) != 0) return;
+            Direction side = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+            if (!level.getBlockState(pos.relative(side)).isAir()) return;
+            double x = pos.getX() + 0.5 + side.getStepX() * 0.52 + (side.getStepX() == 0 ? random.nextDouble() - 0.5 : 0);
+            double z = pos.getZ() + 0.5 + side.getStepZ() * 0.52 + (side.getStepZ() == 0 ? random.nextDouble() - 0.5 : 0);
+            level.addParticle(com.mechanical.people.StoneWatchers.mote(0xB48CFF), x, pos.getY() + random.nextDouble(), z,
+                    side.getStepX() * 0.01, 0.012 + random.nextDouble() * 0.015, side.getStepZ() * 0.01);
+        }
+    }
+
+    /** Moonwood leaves: plain decaying leaves that let fall motes of light now and then, like the Mage Guild's moonleaf. */
+    public static class MoonwoodLeaves extends LeavesBlock {
+        private final int rarity, rgb;
+
+        public MoonwoodLeaves(Properties p, int rarity, int rgb) {
+            super(AmbientLeavesBlockSoundPlayer.noAmbientSound(), p);
+            this.rarity = rarity;
+            this.rgb = rgb;
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            super.animateTick(state, level, pos, random);
+            if (random.nextInt(rarity) != 0 || !level.getBlockState(pos.below()).isAir()) return;
+            level.addParticle(com.mechanical.people.StoneWatchers.mote(rgb), pos.getX() + random.nextDouble(), pos.getY() - 0.05, pos.getZ() + random.nextDouble(),
+                    (random.nextDouble() - 0.5) * 0.02, -0.02 - random.nextDouble() * 0.03, (random.nextDouble() - 0.5) * 0.02);
+        }
+    }
 
     /** A Bitter Orange sapling grows only where the biome is warm (base temperature at least this: savanna, desert, Marble Gorge, jungle). */
     public static final float CITRUS_MIN_TEMPERATURE = 0.95F;
@@ -200,11 +275,18 @@ public final class Trees {
         var sapling = block(w + "_sapling", saplingBlock, Trees::saplingProperties);
         Supplier<Properties> wood = () -> Properties.of().mapColor(barkColor).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava();
         Supplier<Properties> strippedWood = () -> Properties.of().mapColor(planksColor).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava();
+        if (w.equals("moonwood")) { // too hard for anything below iron (tagged minecraft:needs_iron_tool; Trees.tooHard)
+            Supplier<Properties> bark = wood, stripped = strippedWood;
+            wood = () -> bark.get().requiresCorrectToolForDrops();
+            strippedWood = () -> stripped.get().requiresCorrectToolForDrops();
+        }
         Supplier<Properties> plankLike = () -> Properties.of().mapColor(planksColor).instrument(NoteBlockInstrument.BASS).ignitedByLava();
         return new Wood(
-                block(w + "_log", RotatedPillarBlock::new, () -> logProperties(planksColor, barkColor)),
+                block(w + "_log", w.equals("moonwood") ? MoonwoodLog::new : RotatedPillarBlock::new,
+                        () -> w.equals("moonwood") ? logProperties(planksColor, barkColor).requiresCorrectToolForDrops() : logProperties(planksColor, barkColor)),
                 block(w + "_wood", RotatedPillarBlock::new, wood),
-                block("stripped_" + w + "_log", RotatedPillarBlock::new, () -> logProperties(planksColor, planksColor)),
+                block("stripped_" + w + "_log", RotatedPillarBlock::new,
+                        () -> w.equals("moonwood") ? logProperties(planksColor, planksColor).requiresCorrectToolForDrops() : logProperties(planksColor, planksColor)),
                 block("stripped_" + w + "_wood", RotatedPillarBlock::new, strippedWood),
                 planks,
                 block(w + "_slab", SlabBlock::new, () -> Properties.ofLegacyCopy(planks.get())),
@@ -218,7 +300,8 @@ public final class Trees {
                 block(w + "_pressure_plate", p -> new PressurePlateBlock(BlockSetType.OAK, p), () -> plankLike.get().forceSolidOn().noCollision()
                         .strength(0.5F).pushReaction(PushReaction.POPPED)),
                 // plain vanilla leaves (distance/persistent, decay) with untinted, pre-coloured textures; fruit trees' follow the season
-                block(w + "_leaves", leaves(w), Trees::leafProperties),
+                block(w + "_leaves", leaves(w), w.equals("moonwood") ? () -> leafProperties().sound(SoundType.CHERRY_LEAVES).mapColor(MapColor.COLOR_PURPLE).lightLevel(s -> 5)
+                        : Trees::leafProperties),
                 sapling,
                 B.registerBlock("potted_" + w + "_sapling", p -> new FlowerPotBlock(() -> (FlowerPotBlock) Blocks.FLOWER_POT, sapling, p),
                         () -> Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.POPPED)));
@@ -241,6 +324,7 @@ public final class Trees {
 
     private static Function<Properties, LeavesBlock> leaves(String w) {
         Fruit f = FRUIT_KINDS.get(w);
+        if (w.equals("moonwood")) return p -> new MoonwoodLeaves(p, 40, 0xC89BFF);
         return f == null ? p -> new LeavesBlock(AmbientLeavesBlockSoundPlayer.noAmbientSound(), p) : p -> new FruitLeavesBlock(FRUITS.get(w), f.target(), p);
     }
 
@@ -271,6 +355,7 @@ public final class Trees {
                 fire.mechanical$setFlammable(w.leaves().get(), 30, 60);
             }
             fire.mechanical$setFlammable(APPLE_LEAVES.get(), 30, 60);
+            fire.mechanical$setFlammable(FLOWERING_MOONWOOD_LEAVES.get(), 30, 60);
         });
     }
 

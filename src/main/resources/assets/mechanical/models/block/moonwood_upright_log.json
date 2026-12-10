@@ -1,0 +1,7 @@
+{
+  "parent": "mechanical:block/upright_log",
+  "textures": {
+    "side": "mechanical:block/moonwood_log",
+    "top": "mechanical:block/moonwood_log_top"
+  }
+}

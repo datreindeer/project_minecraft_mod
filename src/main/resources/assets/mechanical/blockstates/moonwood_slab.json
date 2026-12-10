@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mechanical:block/moonwood_slab"
+    },
+    "type=double": {
+      "model": "mechanical:block/moonwood_planks"
+    },
+    "type=top": {
+      "model": "mechanical:block/moonwood_slab_top"
+    }
+  }
+}

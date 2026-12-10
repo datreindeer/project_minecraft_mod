@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_logs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#mechanical:moonwood_logs"
+          }
+        ]
+      }
+    },
+    "has_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:moonwood_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_logs",
+      "has_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mechanical:moonwood_planks",
+      "mechanical:moonwood_wood",
+      "mechanical:stripped_moonwood_wood",
+      "mechanical:moonwood_slab",
+      "mechanical:moonwood_stairs",
+      "mechanical:moonwood_fence",
+      "mechanical:moonwood_fence_gate",
+      "mechanical:moonwood_door",
+      "mechanical:moonwood_trapdoor",
+      "mechanical:moonwood_button",
+      "mechanical:moonwood_pressure_plate"
+    ]
+  }
+}

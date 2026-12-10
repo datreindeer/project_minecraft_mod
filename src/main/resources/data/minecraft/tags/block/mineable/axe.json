@@ -1672,6 +1672,23 @@
     "mechanical:castle_thieves_curtain",
     "mechanical:castle_thieves_dice_table",
     "mechanical:castle_thieves_hanging_cloth",
-    "mechanical:castle_thieves_master_chair"
+    "mechanical:castle_thieves_master_chair",
+    "mechanical:moonwood_stump",
+    "mechanical:moonwood_fallen_log",
+    "mechanical:moonwood_log",
+    "mechanical:moonwood_wood",
+    "mechanical:moonwood_planks",
+    "mechanical:moonwood_slab",
+    "mechanical:moonwood_stairs",
+    "mechanical:moonwood_fence",
+    "mechanical:moonwood_fence_gate",
+    "mechanical:moonwood_door",
+    "mechanical:moonwood_trapdoor",
+    "mechanical:moonwood_button",
+    "mechanical:moonwood_pressure_plate",
+    "mechanical:stripped_moonwood_log",
+    "mechanical:stripped_moonwood_wood",
+    "mechanical:moonwood_bark_roof",
+    "mechanical:moonwood_firewood_pile"
   ]
 }

@@ -1,0 +1,187 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": "minecraft:soil_beneath_tree",
+  "decorators": [
+    {
+      "type": "minecraft:place_on_ground",
+      "block_state_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "north",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "north",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "north",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "east",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "east",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "east",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "south",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "south",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "south",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "west",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "west",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "mechanical:moonwood_leaf_litter",
+              "properties": {
+                "facing": "west",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          }
+        ]
+      },
+      "height": 2,
+      "radius": 5,
+      "tries": 64
+    },
+    {
+      "type": "minecraft:place_on_ground",
+      "block_state_provider": {
+        "id": "mechanical:moonwort"
+      },
+      "height": 2,
+      "radius": 4,
+      "tries": 10
+    }
+  ],
+  "foliage_placer": {
+    "type": "mechanical:moonwood_foliage_placer",
+    "radius": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 2,
+      "max_inclusive": 3
+    },
+    "offset": 0,
+    "hang_length": 3
+  },
+  "ignore_vines": true,
+  "foliage_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "mechanical:moonwood_leaves",
+        "weight": 5
+      },
+      {
+        "data": "mechanical:flowering_moonwood_leaves",
+        "weight": 1
+      }
+    ]
+  },
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "limit": 1,
+    "upper_size": 2
+  },
+  "trunk_placer": {
+    "type": "mechanical:moonwood_trunk_placer",
+    "base_height": 7,
+    "height_rand_a": 3,
+    "height_rand_b": 1
+  },
+  "trunk_provider": {
+    "id": "mechanical:moonwood_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

@@ -31,6 +31,8 @@
     "mechanical:pomegranate_leaves",
     "mechanical:apple_leaves",
     "mechanical:moonleaf",
-    "mechanical:moonleaf_bloom"
+    "mechanical:moonleaf_bloom",
+    "mechanical:moonwood_leaves",
+    "mechanical:flowering_moonwood_leaves"
   ]
 }

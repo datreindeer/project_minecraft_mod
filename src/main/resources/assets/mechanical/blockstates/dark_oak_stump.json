@@ -331,6 +331,14 @@
       "apply": {
         "model": "mechanical:block/pomegranate_upright_log"
       }
+    },
+    {
+      "when": {
+        "log": "40"
+      },
+      "apply": {
+        "model": "mechanical:block/moonwood_upright_log"
+      }
     }
   ]
 }

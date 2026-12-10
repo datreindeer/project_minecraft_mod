@@ -1,0 +1,46 @@
+{
+  "parent": "mechanical:folklore/root",
+  "criteria": {
+    "has_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:moonwood_log"
+          }
+        ]
+      }
+    },
+    "has_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mechanical:moonwood_rough_log"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_0",
+      "has_1"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:moonwood_log"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.moonwood.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.moonwood.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

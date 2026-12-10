@@ -11538,5 +11538,21 @@
   "hide_flap": {
     "text": "Hudflik: en garvad hud som hänger i en dörröppning, ingen kollision (man går rakt igenom). 2 [[hide_canvas]] ovanpå varandra → 2. Det övre blocket hänger från en stång, det undre slutar i en trasig kant; sätt det andra under det första. Stammarnas hus har en i dörren.",
     "category": "blocks"
+  },
+  "moonwood_log": {
+    "text": "Magiskt träslag, det sällsyntaste trädet i världen: ungefär ett träd på flera tusen chunks, i vilket överjordiskt landskap som helst där en sapling kan slå rot. Silverblank bark med violetta ljusådror; ibland driver en violett ljusprick ut från barken. På natten lyser kronans glimtar och blommor tydligt.\nVeden är för hård för sten- och bronsverktyg: stocken, veden och stubben kräver Iron Axe eller Iron Saw (eller bättre), annars händer ingenting och actionbaren säger att veden är för hård. Fälls sedan som andra träd ([[moonwood_stump]], [[moonwood_fallen_log]]). En Log som bryts ger 2 [[moonwood_firewood]]; den bearbetade stocken blir [[moonwood_rough_log]]. Yxa (högerklick) gör Stripped Moonwood Log. Spara virket: det ska bli trollstavar och stavar längre fram.",
+    "category": "blocks"
+  },
+  "moonwood_leaves": {
+    "text": "Violetta, svagt lysande löv på Moonwood-träd. Släpper ibland ljusprickar som sakta faller. Vissnar som andra löv när trädet fälls. Ger ibland [[moonwood_sapling]] och Sticks; Shears eller Silk Touch ger själva lövblocket.",
+    "category": "blocks"
+  },
+  "flowering_moonwood_leaves": {
+    "text": "Blommande Moonwood-löv med bleka guldstjärnor, ungefär vart sjätte löv i kronan. Lyser starkare och släpper fler, gyllene ljusprickar. Vissnar som andra löv.",
+    "category": "blocks"
+  },
+  "moonwood_sapling": {
+    "text": "Faller från [[moonwood_leaves]]. Planteras på jord och växer till ett Moonwood-träd. Kan sättas i en Flower Pot.",
+    "category": "blocks"
   }
 }

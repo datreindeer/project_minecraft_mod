@@ -1,0 +1,7 @@
+{
+  "parent": "mechanical:block/bark_roof_flat",
+  "textures": {
+    "top": "mechanical:block/moonwood_bark_roof",
+    "under": "mechanical:block/stripped_moonwood_log"
+  }
+}
