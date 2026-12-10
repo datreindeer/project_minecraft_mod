@@ -1,5 +1,5 @@
 {
-  "parent": "mechanical:main_quest/eldrin",
+  "parent": "mechanical:main_quest/aldric",
   "criteria": {
     "has_0": {
       "trigger": "minecraft:inventory_changed",

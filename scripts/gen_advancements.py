@@ -236,9 +236,9 @@ TABS = {
     ("eldrin", "root", "minecraft:writable_book", T, "The Old Man's Tale",
      "Find Eldrin and hear what he knows", by_code()),
     # The Ward's Curse (people/WardCurse.java, docs/wardens-clearing-plan.md §10): the lantern comes before any way out.
-    # TODO(feat/lindholt): the step ("aldric", "eldrin", ..., "Old Aldric's Warning", "Find old Aldric in Lindholt ...",
-    # by_code()) goes here, granted from WardCurse.toldByAldric; then make it the parent of "wardens_lantern".
-    ("wardens_lantern", "eldrin", "snuffed_wardens_lantern", T, "A Light Gone Out",
+    ("aldric", "eldrin", "castle_lindholt_antler_skull", T, "Old Aldric's Warning",
+     "Find old Aldric in Lindholt and hear the tale of The Old Ward and its curse", by_code()),
+    ("wardens_lantern", "aldric", "snuffed_wardens_lantern", T, "A Light Gone Out",
      "No one leaves the Warded Wood without a warden's light. Search the ruined towers and gatehouses of The Old Ward for a "
      "Warden's Coffer and take the Snuffed Warden's Lantern inside", has("snuffed_wardens_lantern")),
     ("lantern_lit", "wardens_lantern", "wardens_lantern", T, "Rekindled",

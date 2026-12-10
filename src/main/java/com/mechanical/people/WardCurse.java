@@ -71,7 +71,9 @@ public final class WardCurse {
 
     private static final Map<UUID, State> STATES = new HashMap<>();
 
-    public static void init() {}
+    public static void init() {
+        Aldric.CURSE_TOLD.add(WardCurse::toldByAldric);
+    }
 
     /** How dark it is at a signed distance from the wall's line without a light: 0 to the margin, 1 at margin + depth. */
     public static float darkness(double distance) {
