@@ -1,0 +1,277 @@
+package com.mechanical.worldgen;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
+
+import org.jspecify.annotations.Nullable;
+
+import com.mechanical.Mechanical;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.QuartPos;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+
+/**
+ * The line of The Old Ward (docs/warded-wood-plan.md §1): a closed polygon a little inside the edge of the big Deciduous
+ * Forest the region engine always grows round 0,0 (The Warded Wood). Worked out from the seed alone: {@link #RAYS} rays
+ * from 0,0 sample the raw surface biome every {@link #STEP} blocks until the forest has ended for {@link #RUN} blocks;
+ * the wall stands {@link #INSET} inside that edge. The radii are then smoothed round the ring (a median, then a mean)
+ * and no radius may differ from its neighbour's by more than {@link #SLOPE}, so the wall runs in long calm arcs.
+ * Computed once per seed, on whatever thread asks first (any worldgen thread; the rays run in parallel).
+ */
+public final class WardLine {
+    static final int RAYS = 256, STEP = 16, MAX = 3000, RUN = 48, INSET = 24, MIN = 500, WIDE = 9;
+    static final double SLOPE = 0.03;
+
+    final long seed;
+    /** Radius per ray (ray i points at angle 2 pi i / RAYS, x = r cos, z = r sin), and the vertices. */
+    final double[] radius = new double[RAYS], vx = new double[RAYS], vz = new double[RAYS];
+    /** Arc length from vertex 0 to vertex i (along the wall), and the whole ring's. */
+    final double[] along = new double[RAYS + 1];
+    /** How long the computation took (ms), for the report and the logs. */
+    final long millis;
+
+    private WardLine(long seed, double[] r, long millis) {
+        this.seed = seed;
+        this.millis = millis;
+        System.arraycopy(r, 0, radius, 0, RAYS);
+        for (int i = 0; i < RAYS; i++) {
+            double a = angle(i);
+            vx[i] = r[i] * Math.cos(a);
+            vz[i] = r[i] * Math.sin(a);
+        }
+        for (int i = 0; i < RAYS; i++) along[i + 1] = along[i] + Math.hypot(vx[(i + 1) % RAYS] - vx[i], vz[(i + 1) % RAYS] - vz[i]);
+    }
+
+    static double angle(int ray) {
+        return 2 * Math.PI * ray / RAYS;
+    }
+
+    // ---- queries ----
+
+    /** The wall's radius in the direction of x,z (linear between the two rays round it). */
+    double radiusAt(double x, double z) {
+        double t = (Math.atan2(z, x) / (2 * Math.PI) + 1) % 1 * RAYS;
+        int i = (int) t % RAYS;
+        double f = t - Math.floor(t);
+        return radius[i] * (1 - f) + radius[(i + 1) % RAYS] * f;
+    }
+
+    /** Whether x,z lies inside the wall (in The Warded Wood). */
+    public boolean inside(double x, double z) {
+        return Math.hypot(x, z) < radiusAt(x, z);
+    }
+
+    /** Signed distance to the wall: negative inside, positive outside. Exact near the wall, the radial gap far from it. */
+    public double distance(double x, double z) {
+        double radial = Math.hypot(x, z) - radiusAt(x, z);
+        if (Math.abs(radial) > 96) return radial; // the ring bends gently: far off, the radial gap is near enough
+        return Math.copySign(nearest(x, z, null), radial);
+    }
+
+    /**
+     * Unsigned distance from x,z to the wall's line; with {@code out} (length 4) also the nearest point's arc length
+     * ({@link #along}), and the wall's direction there (unit dx, dz, going round with rising angle).
+     */
+    double nearest(double x, double z, double @Nullable [] out) {
+        int k = (int) ((Math.atan2(z, x) / (2 * Math.PI) + 1) % 1 * RAYS);
+        double best = Double.MAX_VALUE;
+        for (int o = -3; o <= 3; o++) {
+            int i = Math.floorMod(k + o, RAYS), j = (i + 1) % RAYS;
+            double ax = vx[i], az = vz[i], dx = vx[j] - ax, dz = vz[j] - az, len2 = dx * dx + dz * dz;
+            double t = Math.clamp(((x - ax) * dx + (z - az) * dz) / len2, 0, 1);
+            double d = Math.hypot(x - ax - t * dx, z - az - t * dz);
+            if (d < best) {
+                best = d;
+                if (out != null) {
+                    double len = Math.sqrt(len2);
+                    out[0] = along[i] + t * len;
+                    out[1] = dx / len;
+                    out[2] = dz / len;
+                    out[3] = i;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** The whole ring's length (blocks). */
+    double length() {
+        return along[RAYS];
+    }
+
+    /** The point at arc length s (wrapping round), as {x, z}. */
+    double[] point(double s) {
+        s = ((s % length()) + length()) % length();
+        int i = Arrays.binarySearch(along, s);
+        if (i < 0) i = -i - 2;
+        i = Math.min(i, RAYS - 1);
+        int j = (i + 1) % RAYS;
+        double t = (s - along[i]) / (along[i + 1] - along[i]);
+        return new double[] {vx[i] + t * (vx[j] - vx[i]), vz[i] + t * (vz[j] - vz[i])};
+    }
+
+    /** Arc distance between two arc lengths, the short way round. */
+    double gap(double a, double b) {
+        double d = Math.abs(a - b) % length();
+        return Math.min(d, length() - d);
+    }
+
+    // ---- watch towers ----
+
+    private double[] towers;
+
+    /** Arc lengths of the ruined watch towers: every 300 to 500 blocks round the ring, from the seed. */
+    double[] towers() {
+        double[] t = towers;
+        if (t != null) return t;
+        java.util.List<Double> out = new java.util.ArrayList<>();
+        long h = Trails.mix(seed ^ 0x7A11_70E5L);
+        double s = (h >>> 11) % 400;
+        double end = length() - 300;
+        while (s < end) {
+            out.add(s);
+            h = Trails.mix(h + 1);
+            s += 300 + (h >>> 11) % 201;
+        }
+        return towers = out.stream().mapToDouble(Double::doubleValue).toArray();
+    }
+
+    // ---- the line of a world ----
+
+    private static final Map<Long, CompletableFuture<Optional>> LINES = new ConcurrentHashMap<>();
+
+    /** The line, or empty where the world has no spawn forest to wall in. */
+    private record Optional(@Nullable WardLine line) {}
+
+    /** The line of the overworld being generated, or null (another dimension, a flat world, no forest round the spawn). */
+    public static @Nullable WardLine of(WorldGenLevel level) {
+        RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
+        return net == null ? null : of(net);
+    }
+
+    /** Like {@link #of(WorldGenLevel)} but never waits: null until the line is ready (it starts the work in the background). */
+    public static @Nullable WardLine ready(WorldGenLevel level) {
+        RoadNetwork net = Trails.network(level, level.getLevel().getChunkSource().getGenerator());
+        if (net == null) return null;
+        CompletableFuture<Optional> f = future(net);
+        return f.isDone() && !f.isCompletedExceptionally() ? f.join().line : null;
+    }
+
+    static @Nullable WardLine of(RoadNetwork net) {
+        return future(net).join().line;
+    }
+
+    private static CompletableFuture<Optional> future(RoadNetwork net) {
+        long seed = net.world.state().getLevelSeed();
+        CompletableFuture<Optional> f = LINES.get(seed);
+        if (f != null) return f;
+        CompletableFuture<Optional> fresh = new CompletableFuture<>();
+        f = LINES.putIfAbsent(seed, fresh);
+        if (f != null) return f;
+        if (LINES.size() > 8) LINES.keySet().removeIf(k -> k != seed); // shortcut: only the test seeds ever pile up
+        CompletableFuture.runAsync(() -> {
+            try {
+                fresh.complete(new Optional(compute(net)));
+            } catch (Throwable t) {
+                Mechanical.LOGGER.error("The Old Ward's line failed for seed " + seed, t);
+                fresh.complete(new Optional(null));
+            }
+        });
+        return fresh;
+    }
+
+    /** Works the line out (no caching): the rays, the fill-in of rays without an edge, the smoothing. */
+    static @Nullable WardLine compute(RoadNetwork net) {
+        long start = System.currentTimeMillis(), seed = net.world.state().getLevelSeed();
+        if (!(net.world.gen().getBiomeSource() instanceof MultiNoiseBiomeSource source)) return null;
+        Climate.Sampler sampler = net.world.rs().createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+        double[] raw = new double[RAYS];
+        IntStream.range(0, RAYS).parallel().forEach(i -> raw[i] = edge(source, sampler, angle(i)));
+        int missing = 0;
+        for (double r : raw) if (Double.isNaN(r)) missing++;
+        if (missing > RAYS / 4) {
+            Mechanical.LOGGER.warn("The Old Ward: seed {} has no forest edge on {} of {} rays, no wall", seed, missing, RAYS);
+            return null;
+        }
+        // a ray without an edge takes its neighbours' radius (linear between the nearest found on each side)
+        double[] r = raw.clone();
+        for (int i = 0; i < RAYS; i++) {
+            if (!Double.isNaN(raw[i])) continue;
+            int a = 1, b = 1;
+            while (Double.isNaN(raw[Math.floorMod(i - a, RAYS)])) a++;
+            while (Double.isNaN(raw[(i + b) % RAYS])) b++;
+            r[i] = (raw[Math.floorMod(i - a, RAYS)] * b + raw[(i + b) % RAYS] * a) / (a + b);
+        }
+        r = smooth(r);
+        WardLine line = new WardLine(seed, r, System.currentTimeMillis() - start);
+        Mechanical.LOGGER.info("The Old Ward: seed {}, {} rays without an edge, radius {}-{}, {} blocks round, {} ms", seed, missing,
+                (int) Arrays.stream(r).min().orElse(0), (int) Arrays.stream(r).max().orElse(0), (int) line.length(), line.millis);
+        return line;
+    }
+
+    /** Median then mean over WIDE rays round the ring, then no step between neighbours over SLOPE (only ever lowered). */
+    static double[] smooth(double[] r) {
+        int n = r.length, h = WIDE / 2;
+        double[] med = new double[n], mean = new double[n], w = new double[WIDE];
+        for (int i = 0; i < n; i++) {
+            for (int o = -h; o <= h; o++) w[o + h] = r[Math.floorMod(i + o, n)];
+            Arrays.sort(w);
+            med[i] = w[h];
+        }
+        for (int i = 0; i < n; i++) {
+            double s = 0;
+            for (int o = -h; o <= h; o++) s += med[Math.floorMod(i + o, n)];
+            mean[i] = s / WIDE;
+        }
+        // lowering the higher of two neighbours keeps the wall inside the forest
+        for (boolean changed = true; changed; ) {
+            changed = false;
+            for (int i = 0; i < n; i++) {
+                int j = (i + 1) % n;
+                if (mean[i] > mean[j] * (1 + SLOPE)) {
+                    mean[i] = mean[j] * (1 + SLOPE);
+                    changed = true;
+                } else if (mean[j] > mean[i] * (1 + SLOPE)) {
+                    mean[j] = mean[i] * (1 + SLOPE);
+                    changed = true;
+                }
+            }
+        }
+        for (int i = 0; i < n; i++) mean[i] = Math.clamp(mean[i], MIN, MAX);
+        return mean;
+    }
+
+    /** The first radius along the ray where the forest has ended for RUN blocks, minus INSET; NaN if it never ends by MAX. */
+    private static double edge(MultiNoiseBiomeSource source, Climate.Sampler sampler, double a) {
+        double c = Math.cos(a), s = Math.sin(a);
+        int out = 0, first = -1;
+        for (int d = STEP; d <= MAX + RUN; d += STEP) {
+            if (forest(source, sampler, (int) Math.round(d * c), (int) Math.round(d * s))) {
+                out = 0;
+                first = -1;
+                continue;
+            }
+            if (out++ == 0) first = d;
+            if ((out - 1) * STEP >= RUN) return Math.max(MIN, first - INSET);
+        }
+        return Double.NaN;
+    }
+
+    /** Whether the raw surface biome (climate at depth 0) at block x,z is Deciduous Forest. */
+    static boolean forest(MultiNoiseBiomeSource source, Climate.Sampler sampler, int x, int z) {
+        return biome(source, sampler, x, z).is(ModBiomes.DECIDUOUS_FOREST);
+    }
+
+    static Holder<Biome> biome(MultiNoiseBiomeSource source, Climate.Sampler sampler, int x, int z) {
+        Climate.TargetPoint p = sampler.sample(QuartPos.fromBlock(x), 0, QuartPos.fromBlock(z));
+        return source.getNoiseBiome(new Climate.TargetPoint(p.temperature(), p.humidity(), p.continentalness(), p.erosion(), 0L, p.weirdness()));
+    }
+}
