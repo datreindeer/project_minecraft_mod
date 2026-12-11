@@ -313,6 +313,7 @@ const map = (() => {
   const SPAWN_BLUE = "#9fe8ff"; // the Spawn Spirit's light
   const WARD_VIOLET = "#b48cff"; // Eldrin's ward
   const LINDEN = "#8db65a"; // Lindholt's land
+  const MOON_VIOLET = "#c9a8ff"; // a moonwood's leaves
   const SAND = "#e8dcc0"; // every village in one neutral colour, so villages never read as a tribe
   /** The tribe colour mixed toward white: the kept-loaded heart of a territory, lighter than the land round it. */
   const light = (c, f) => "#" + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - f) + 255 * f).toString(16).padStart(2, "0")).join("");
@@ -568,6 +569,14 @@ const map = (() => {
       ctx.strokeStyle = colour; ctx.lineWidth = 4 / s; ctx.stroke(p);
       ctx.restore();
     }
+    // a moonwood: a round violet glade of 12 blocks round its foot
+    for (const l of (mapData.landmarks || []).filter(m => m.kind === "moonwood")) {
+      const p = new Path2D();
+      p.arc(l.x + .5, l.z + .5, 12, 0, Math.PI * 2);
+      ctx.globalAlpha = .25; ctx.fillStyle = MOON_VIOLET; ctx.fill(p);
+      ctx.globalAlpha = 1; ctx.strokeStyle = HALO; ctx.lineWidth = 4 / s; ctx.stroke(p);
+      ctx.strokeStyle = MOON_VIOLET; ctx.lineWidth = 2 / s; ctx.stroke(p);
+    }
     ctx.restore();
   }
 
@@ -759,6 +768,11 @@ const map = (() => {
       ["M-12 11 L-12 5 C-7 1.5 7 1.5 12 5 L12 11 Z", "#7d776c"],
       ["M-10.4 5.4 L-10.4 -3 L-7 -3.8 L-7 4.2 Z M-5.4 3.6 L-5.4 -0.8 L-2.8 -1.2 L-2.8 3.2 Z M2.8 3.2 L2.8 -1.2 L5.4 -0.8 L5.4 3.6 Z M7 4.2 L7 -3.8 L10.4 -3 L10.4 5.4 Z", "#57524a"],
       ["M-1.4 3 L-1.4 0.6 L0 -0.4 L1.4 0.6 L1.4 3 Z", "#ffd76a"]] },
+    moonwood: { name: "Moonwood", plural: "Moonwoods", parts: [
+      ["M-1.6 11 L-1.2 2 L-5.5 -1.5 L-4.4 -2.6 L-0.6 0 L0.6 0 L4.4 -2.6 L5.5 -1.5 L1.2 2 L1.6 11 L5 12 L-5 12 Z", "#d8d4e4"],
+      ["M-4 2.5 C-9.5 3.5 -12 -1.5 -9 -4.5 C-11 -8.5 -6.5 -11.5 -3.5 -9.5 C-2.5 -13.5 3.5 -13.5 4.5 -9.5 C8 -11.5 12 -8 9.5 -4.5 C12 -1 9 3.5 4.5 2 C2.5 3.5 -2.5 3.5 -4 2.5 Z", "#8a5fd6"],
+      ["M-6 -5 C-6 -8 -2.5 -8.8 -1.5 -7 C-1.5 -5 -4 -4 -6 -5 Z M2 -8.6 C4 -9.6 7 -7.6 5.2 -5.6 C3.2 -5.6 2 -6.6 2 -8.6 Z M5.6 -1.8 L6.4 -3 L7.2 -1.8 L6.4 -0.6 Z", "#e9d8ff"],
+      ["M-8.2 6 L-7.4 4.8 L-6.6 6 L-7.4 7.2 Z M7 7.4 L7.6 6.4 L8.2 7.4 L7.6 8.4 Z", "#ffe9b4"]] },
     tribe_village: { name: "Tribe village", plural: "Tribe villages", parts: [
       ["M-11 10 L0 -9 L11 10 Z", "#c9955c"],
       ["M-4 10 L0 1 L4 10 Z", "#3b2a1c"],

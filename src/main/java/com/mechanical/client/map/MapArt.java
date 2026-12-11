@@ -145,6 +145,12 @@ final class MapArt {
                 {"M-6.8 5.4 L-5 4.5 L-2 6.1 L1.5 4.2 L5 5.7 L7 4.7 L5 6.1 L1.5 4.9 L-2 6.7 L-5 5.1 Z", "ffc861"},
                 {"M-1.5 1 C-4 0 -3.5 -3.5 -1 -3.5 C-1.5 -6 2 -7 3 -5 C5.5 -5.5 6 -2 3.5 -1.5 C3.5 0.5 0 1.5 -1.5 1 Z", "8d8781"},
                 {"M2 -7.5 C0.5 -8 0.8 -10.5 2.8 -10.5 C3.5 -12.5 6.5 -12 6.3 -10 C8 -9.6 7.5 -7.4 5.8 -7.2 C5 -6.3 3 -6.6 2 -7.5 Z", "aaa49d"}});
+        // a moonwood: a silver bole under a violet crown, pale blossom and motes of light
+        shapes("moonwood", new String[][] {
+                {"M-1.6 11 L-1.2 2 L-5.5 -1.5 L-4.4 -2.6 L-0.6 0 L0.6 0 L4.4 -2.6 L5.5 -1.5 L1.2 2 L1.6 11 L5 12 L-5 12 Z", "d8d4e4"},
+                {"M-4 2.5 C-9.5 3.5 -12 -1.5 -9 -4.5 C-11 -8.5 -6.5 -11.5 -3.5 -9.5 C-2.5 -13.5 3.5 -13.5 4.5 -9.5 C8 -11.5 12 -8 9.5 -4.5 C12 -1 9 3.5 4.5 2 C2.5 3.5 -2.5 3.5 -4 2.5 Z", "8a5fd6"},
+                {"M-6 -5 C-6 -8 -2.5 -8.8 -1.5 -7 C-1.5 -5 -4 -4 -6 -5 Z M2 -8.6 C4 -9.6 7 -7.6 5.2 -5.6 C3.2 -5.6 2 -6.6 2 -8.6 Z M5.6 -1.8 L6.4 -3 L7.2 -1.8 L6.4 -0.6 Z", "e9d8ff"},
+                {"M-8.2 6 L-7.4 4.8 L-6.6 6 L-7.4 7.2 Z M7 7.4 L7.6 6.4 L8.2 7.4 L7.6 8.4 Z", "ffe9b4"}});
         // the dawn stones: a ring of standing stones on a summit, open in the middle where the sun rises behind the glowing heart
         shapes("dawn_stones", new String[][] {
                 {"M-7 2 C-7 -7.3 7 -7.3 7 2 Z", "f2b84a"},

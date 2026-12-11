@@ -1,6 +1,7 @@
 {
   "gui.mechanical.map.places.ember_vent": "Ember Vents",
   "gui.mechanical.map.place.ember_vent": "Ember Vent",
+  "gui.mechanical.map.place.moonwood": "Moonwood",
   "block.mechanical.ember_crust": "Ember Crust",
   "block.mechanical.emberheart_ore": "Emberheart Ore",
   "block.mechanical.fulgurite": "Fulgurite",
@@ -8,6 +9,7 @@
   "block.mechanical.scorched_red_sand": "Scorched Red Sand",
   "block.mechanical.scorched_gravel": "Scorched Gravel",
   "gui.mechanical.map.places.dawn_stones": "Dawn Stones",
+  "gui.mechanical.map.places.moonwood": "Moonwoods",
   "gui.mechanical.map.place.dawn_stones": "Dawn Stones",
   "message.mechanical.dawnheart_stone.spent": "The stone is spent. Its light gathers again over three dawns.",
   "message.mechanical.dawnheart_stone.chipped": "You chip a Dawnstone from the waking stone.",

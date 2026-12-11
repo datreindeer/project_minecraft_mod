@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class Landmarks extends SavedData {
-    /** One place: kind (tribe_village, ancient_oak, waystone, town, world_spawn, capital, meteor_crater, ember_vent, dawn_stones, eldrin) and block x, z. */
+    /** One place: kind (tribe_village, ancient_oak, waystone, town, world_spawn, capital, meteor_crater, ember_vent, dawn_stones, eldrin, moonwood) and block x, z. */
     public record Mark(String kind, int x, int z) {
         static final Codec<Mark> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.fieldOf("kind").forGetter(Mark::kind),
@@ -51,6 +51,10 @@ public final class Landmarks extends SavedData {
     private static final ConcurrentLinkedQueue<ChunkPos> CHECK = new ConcurrentLinkedQueue<>();
 
     private static final ConcurrentLinkedQueue<ChunkPos> CORRUPT = new ConcurrentLinkedQueue<>();
+
+    /** A loaded chunk's moonwood feet, found as it loads: the tick swaps them for the chunk's old ones (a felled tree goes). */
+    record Moonwoods(ChunkPos chunk, List<BlockPos> feet) {}
+    private static final ConcurrentLinkedQueue<Moonwoods> MOONWOODS = new ConcurrentLinkedQueue<>();
 
     private final Set<Mark> marks;
 
@@ -107,9 +111,36 @@ public final class Landmarks extends SavedData {
                     FOUND.add(new Mark("town", c.getX(), c.getZ()));
                 }
             });
+            MOONWOODS.add(moonwoods(event.getChunk()));
             CHECK.add(event.getChunk().getPos());
             CORRUPT.add(event.getChunk().getPos());
         });
+    }
+
+    /**
+     * The moonwood trees standing in a chunk, by their foot: a moonwood log on dirt with four more logs stacked on it (roots and
+     * the thickened foot stand on wood, a log a player set down has no such bole). Only
+     * sections whose palette holds a moonwood log are walked.
+     */
+    static Moonwoods moonwoods(net.minecraft.world.level.chunk.ChunkAccess chunk) {
+        net.minecraft.world.level.block.Block log = com.mechanical.Trees.WOODS.get("moonwood").log().get();
+        List<BlockPos> feet = new java.util.ArrayList<>();
+        var sections = chunk.getSections();
+        for (int i = 0; i < sections.length; i++) {
+            var section = sections[i];
+            if (section.hasOnlyAir() || !section.maybeHas(st -> st.is(log))) continue;
+            int y0 = chunk.getSectionYFromSectionIndex(i) << 4;
+            for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
+                if (!section.getBlockState(x, y, z).is(log)) continue;
+                BlockPos at = chunk.getPos().getBlockAt(x, y0 + y, z);
+                if (!chunk.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.DIRT)) continue;
+                int up = 1;
+                while (up < 5 && chunk.getBlockState(at.above(up)).is(log)) up++;
+                if (up == 5) feet.add(at);
+            }
+        }
+        // shortcut: every chunk without moonwood still reports so a felled tree's mark is dropped; the tick only filters the marks
+        return new Moonwoods(chunk.getPos(), feet);
     }
 
     @SubscribeEvent
@@ -117,6 +148,12 @@ public final class Landmarks extends SavedData {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         Dashboard.guard("landmarks", () -> {
             for (Mark m; (m = FOUND.poll()) != null;) add(level, m.kind, m.x, m.z);
+            for (Moonwoods t; (t = MOONWOODS.poll()) != null;) {
+                Landmarks data = get(level);
+                ChunkPos c = t.chunk;
+                if (data.marks.removeIf(m -> m.kind.equals("moonwood") && m.x >> 4 == c.x() && m.z >> 4 == c.z())) data.setDirty();
+                for (BlockPos f : t.feet) add(level, "moonwood", f.getX(), f.getZ());
+            }
             // shortcut: 64 chunks a tick; partner() is cached lookups, the column scan runs only in a pair's own chunks
             ChunkPos p;
             // a chunk waits in the queue until its stones are worked out in the background (Waystones.ready)
