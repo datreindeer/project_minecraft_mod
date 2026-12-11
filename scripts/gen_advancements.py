@@ -2912,6 +2912,10 @@ TABS["folklore"][1].extend([
     ("moonwood", "root", "moonwood_log", C, "Silver Bark, Violet Light",
      "Find a Moonwood, the rarest tree in the world: silver bark and violet leaves shedding motes of light. Fell it for Moonwood Logs "
      "and Rough Moonwood Logs, and keep them well", has("moonwood_log", "moonwood_rough_log")),
+    # magic.Mana: the first magical item (#mechanical:magical) in the inventory wakes the mana orb; granted from Java
+    ("spark_within", "root", "arcane_dust", T, "A Spark Within",
+     "Touch something magical: carry Arcane Dust or anything of Moonwood, a log, a sapling or a plank. A mana orb wakes beside "
+     "your hotbar, and it fills again slowly", by_code()),
 ])
 
 

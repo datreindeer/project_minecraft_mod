@@ -272,6 +272,24 @@ public final class GuiShots {
     /** The shots in the world: built once it is there (item stacks need a loaded world). */
     private static void worldShots() {
         Minecraft mc = Minecraft.getInstance();
+        // the mana orb right of the hotbar (client.ManaOrb): waking (mid-pulse), then full, half with a staff (the number), empty
+        inWorld("hud_mana_wake", p -> {
+            reset(p);
+            p.getInventory().setItem(4, new ItemStack(com.mechanical.people.MagicGoods.ARCANE_DUST.get(), 3));
+        }, () -> {
+            mc.getWindow().setWindowed(1920, 1080);
+            mc.options.guiScale().set(3);
+            mc.resizeGui();
+        }, null);
+        inWorld("hud_mana_full", p -> com.mechanical.magic.Mana.set(p, com.mechanical.magic.Mana.max(p)), () -> {}, null);
+        inWorld("hud_mana_half", p -> {
+            com.mechanical.magic.Mana.set(p, com.mechanical.magic.Mana.max(p) / 2);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Mechanical.MODID, "cinder_staff"))));
+        }, () -> {}, null);
+        inWorld("hud_mana_empty", p -> {
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            com.mechanical.magic.Mana.set(p, 0);
+        }, () -> {}, null);
         inWorld("world_pause", GuiShots::reset, () -> show(new net.minecraft.client.gui.screens.PauseScreen(true)), null);
         inWorld("world_options", GuiShots::reset, () -> show(new net.minecraft.client.gui.screens.options.OptionsScreen(
                 new net.minecraft.client.gui.screens.PauseScreen(true), mc.options)), null);
@@ -984,6 +1002,8 @@ public final class GuiShots {
                 return;
             }
             if (stage == 2) {
+                if (mc.player == null && mc.gui.screen() != null) // "Experimental Settings are not supported": nobody is there to click it
+                    press(mc.gui.screen(), Component.translatable("selectWorld.backupJoinSkipButton").getString());
                 if (mc.player == null || mc.getSingleplayerServer() == null) return;
                 if (++ticks < 100) return;
                 mc.gui.setScreen(null);

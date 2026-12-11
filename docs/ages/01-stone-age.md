@@ -4112,6 +4112,14 @@ Marken i World Spawn-området (3x3 chunkar) är skyddad: inga fientliga mobs (Sp
   Ger 1 Runed Core. Inlämning i trollkarlarnas fjärde uppdrag (ger Atlas Charm) och används senare till magi. Trollkarlar köper den för 2 Gold Coin.
 - Advancements (fliken Folklore): **A Pinch of Magic** (beskrivningen nämner nu Endermen) → **Embers of Magic** (håll Superior Arcane Dust) → **Heart of Runes** (håll en Runed Core).
 
+## Mana och den magiska väckningen (docs/staff-crafting-plan.md, "Mana och HUD")
+
+- **Väckning:** första gången ett item med taggen `mechanical:magical` ligger i inventoryt vaknar spelaren till magi. Taggen innehåller **Arcane Dust**, **Superior Arcane Dust** och allt av Moonwood (**Moonwood Log**, **Rough Moonwood Log**, **Moonwood Planks**, **Moonwood Sapling**, **Moonwood Leaves**, slab, stairs, door med mera). Ett Oak Log räknas inte. Spelaren får attachmenten `magic_awakened` (behålls vid död), ett klingande ljud och advancement **A Spark Within** (fliken Folklore, under roten).
+- **Mana-orben:** en rund violett orb till höger om hotbaren, med glasrand och en vätskeyta som rör sig sakta. Den tonar in med en liten puls första gången. Dold innan väckningen och i spectator. Siffran (t.ex. 23/60) syns när F3 är öppen eller när man håller en staff (taggen `mechanical:staffs`).
+- **Max Mana:** 30, plus MAGIC-milstolpar: +5 på nivå 10, 20, 30, 40, 60, 70, 80 och 90, +10 på 50 (60 totalt) och +20 på 100 (100 totalt). Staffs och annat lägger till mer senare.
+- **Regen:** 0,5 mana per sekund (+0,5 % per MAGIC-nivå). Mana behålls vid död men fylls inte på.
+- Ännu finns inga spells: mana används först när staffs och spells kommer.
+
 ## Ember Enderman och Seer's Eye (v0.318.0, fas 3 av docs/wizard-quest-plan.md)
 
 - **Ember Enderman** (miniboss, boss bar): en förkolnad Enderman med två bakåtböjda glödande horn, orange ögon och sprickor som glöder som lava (huvud, bröst, rygg, händer och fötter). Orange gnistor och glöd i stället för de lila partiklarna, även när den teleporterar. 120 hp (3x Enderman), 12 i skada (Enderman 7), Armor 6, halv knockback-tålighet, lite större (scale 1,15), immun mot eld; slagen sätter eld på målet i 3 s. Teleporterar som en Enderman och tål inte vatten.

@@ -11300,7 +11300,7 @@
     "text": "Creative: spawns a [[entity:wizard]]."
   },
   "arcane_dust": {
-    "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Butchered from the **Enderman** (75% chance of 1-2 per body with a flint knife, better knives more). Wizards buy it (they no longer sell it); their first task asks for 12."
+    "text": "Arcane Dust: the first raw stuff of magic, a violet powder that glitters. Butchered from the **Enderman** (75% chance of 1-2 per body with a flint knife, better knives more). Wizards buy it (they no longer sell it); their first task asks for 12. **Wakes magic:** the first time anything tagged `mechanical:magical` (Arcane Dust, Superior Arcane Dust or anything of Moonwood) is in the inventory, the player wakes to magic: the advancement **A Spark Within** and a violet **mana orb** right of the hotbar. Max Mana is 30 and grows at MAGIC milestones (35 at level 10, 60 at 50, 100 at 100); mana refills at about 0.5 a second and is not refilled by dying."
   },
   "starfall_shard": {
     "text": "Starfall Shard: a jagged pale blue fragment with a white-gold core and a twinkle, said to have fallen from the sky. Mined from a [[meteorite]] in a [[structure:meteor_crater]] with a Steel Pickaxe. The Wizard Order's second task asks for 8; Wizards buy shards but sell none."
@@ -11546,7 +11546,7 @@
     "category": "blocks"
   },
   "moonwood_log": {
-    "text": "Magic wood, the rarest tree in the world: about one tree in several thousand chunks, in any overworld land where a sapling could take root. Shining silver bark with veins of violet light; now and then a violet mote drifts off the bark. At night the crown's glints and blossoms glow clearly.\nThe wood is too hard for stone and bronze tools: the log, wood and stump need an Iron Axe or Iron Saw (or better); with less nothing happens and the action bar says the wood is too hard. Then felled like other trees ([[moonwood_stump]], [[moonwood_fallen_log]]). A broken Log gives 2 [[moonwood_firewood]]; the worked log becomes [[moonwood_rough_log]]. An axe (right-click) makes Stripped Moonwood Log. Keep the wood: wands and staffs will be made from it later.",
+    "text": "Magic wood, the rarest tree in the world: about one tree in several thousand chunks, in any overworld land where a sapling could take root. Shining silver bark with veins of violet light; now and then a violet mote drifts off the bark. At night the crown's glints and blossoms glow clearly.\nThe wood is too hard for stone and bronze tools: the log, wood and stump need an Iron Axe or Iron Saw (or better); with less nothing happens and the action bar says the wood is too hard. Then felled like other trees ([[moonwood_stump]], [[moonwood_fallen_log]]). A broken Log gives 2 [[moonwood_firewood]]; the worked log becomes [[moonwood_rough_log]]. An axe (right-click) makes Stripped Moonwood Log. Keep the wood: wands and staffs will be made from it later. Everything of Moonwood is magical (tag `mechanical:magical`): carrying it wakes the player's mana, see [[arcane_dust]].",
     "category": "blocks"
   },
   "moonwood_leaves": {

@@ -11294,7 +11294,7 @@
     "text": "Skapar en [[entity:wizard]] (kreativt)."
   },
   "arcane_dust": {
-    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Styckas ur **Enderman** (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Trollkarlar köper den (säljer den inte längre); deras första uppdrag vill ha 12."
+    "text": "Arcane Dust: magins första råvara, ett violett pulver som glittrar. Styckas ur **Enderman** (75 % chans till 1–2 per kropp med flintkniv, bättre knivar mer). Trollkarlar köper den (säljer den inte längre); deras första uppdrag vill ha 12. **Väcker magin:** första gången något med taggen `mechanical:magical` (Arcane Dust, Superior Arcane Dust eller vad som helst av Moonwood) ligger i inventoryt vaknar spelaren till magi: advancement **A Spark Within** och en violett **mana-orb** till höger om hotbaren. Max Mana är 30 och växer med MAGIC-milstolpar (35 på nivå 10, 60 på 50, 100 på 100); mana fylls på med cirka 0.5 per sekund och fylls inte vid död."
   },
   "starfall_shard": {
     "text": "Starfall Shard: ett taggigt blekblått fragment med en vitgyllene kärna och ett blänk, som sägs ha fallit från himlen. Bryts ur [[meteorite]] i en [[structure:meteor_crater]] med Steel Pickaxe. Trollkarlarnas andra uppdrag vill ha 8; de köper skärvor men säljer inga."
@@ -11540,7 +11540,7 @@
     "category": "blocks"
   },
   "moonwood_log": {
-    "text": "Magiskt träslag, det sällsyntaste trädet i världen: ungefär ett träd på flera tusen chunks, i vilket överjordiskt landskap som helst där en sapling kan slå rot. Silverblank bark med violetta ljusådror; ibland driver en violett ljusprick ut från barken. På natten lyser kronans glimtar och blommor tydligt.\nVeden är för hård för sten- och bronsverktyg: stocken, veden och stubben kräver Iron Axe eller Iron Saw (eller bättre), annars händer ingenting och actionbaren säger att veden är för hård. Fälls sedan som andra träd ([[moonwood_stump]], [[moonwood_fallen_log]]). En Log som bryts ger 2 [[moonwood_firewood]]; den bearbetade stocken blir [[moonwood_rough_log]]. Yxa (högerklick) gör Stripped Moonwood Log. Spara virket: det ska bli trollstavar och stavar längre fram.",
+    "text": "Magiskt träslag, det sällsyntaste trädet i världen: ungefär ett träd på flera tusen chunks, i vilket överjordiskt landskap som helst där en sapling kan slå rot. Silverblank bark med violetta ljusådror; ibland driver en violett ljusprick ut från barken. På natten lyser kronans glimtar och blommor tydligt.\nVeden är för hård för sten- och bronsverktyg: stocken, veden och stubben kräver Iron Axe eller Iron Saw (eller bättre), annars händer ingenting och actionbaren säger att veden är för hård. Fälls sedan som andra träd ([[moonwood_stump]], [[moonwood_fallen_log]]). En Log som bryts ger 2 [[moonwood_firewood]]; den bearbetade stocken blir [[moonwood_rough_log]]. Yxa (högerklick) gör Stripped Moonwood Log. Spara virket: det ska bli trollstavar och stavar längre fram. Allt av Moonwood är magiskt (taggen `mechanical:magical`): att bära det väcker spelarens mana, se [[arcane_dust]].",
     "category": "blocks"
   },
   "moonwood_leaves": {
