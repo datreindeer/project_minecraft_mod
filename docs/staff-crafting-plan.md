@@ -570,3 +570,54 @@ filer behålls; radera en .ogg för att göra om den. Därefter körs `python sc
 (för lite mana), `mana_empty` (kanaliseringen tog slut), `interrupt` (avbruten av slag) och `awaken` (Magins uppvaknande).
 Loopar spelas om var 20:e tick och är därför exakt 1,0 s med svansen invävd i början. Första omgången: 82 klipp, 616 krediter.
 Inte inkopplat än: stavbänkens tillverkning och "flawless-redo" (ingen sådan krok finns).
+
+## Fas 4: Runor, Rune Pouch och special spells (plan, beslutad 2026-12-11)
+
+**Beslut:** inristning i en extra slot i bänken. Special spell med shift + högerklick. Runor för alla element. Nya spell-typer
+nu: Nova och Zone. Self, Aura, Charge, Summon och Trap väntar.
+
+### Delar
+
+1. **Runslot i bänkarna.** Staff Maker's Bench (Novice) och Castle Arcane Staff Bench får en femte slot, bredvid staffen
+   som ska ristas. Staff + runa in, staff med `rune` i `staff_parts` ut. Runan förbrukas. En tom knapp "Scrape" tar bort den
+   ristade runan (förstörd). Kräver MAGIC 10. Staffen visar runan som en liten glyf på huvudet (dynamisk textur).
+2. **Special spell.** Shift + högerklick castar staffens runspell (alltid Cast, Nova eller Zone). Egen cooldown och manakostnad
+   per runa. Samma element-match som grundspells: +25 % skada och −25 % mana om runans element passar staffen.
+3. **Ammunition (Novice).** Varje special attack förbrukar 1 runa av samma slag: först ur Rune Pouch, sedan ur inventoryt.
+   Rune Thrift (10/20/30 % vid MAGIC 30/60/90) sparar runan. **Arcane-ristad runa är permanent**, bara mana + cooldown.
+4. **Rune Pouch.** Hip-slot (HIP eller HIP_2), 4 slots × 16 runor, som Quiver. Modell på höften (läderpung med runa),
+   recept läder + string + 1 Arcane Dust. Plockade runor hamnar i pouchen. Visas i B-menyn.
+5. **Spell-typer.** *Nova*: ring/våg från spelaren, lång cooldown. *Zone*: yta där man tittar som ligger kvar 4–8 s och
+   påverkar alla i den. Båda får SpellVisuals, SpellFx och ljud.
+6. **Gem Bench: runslot.** Den gråade runplatsen på Castle Arcane Gem Bench aktiveras: gem + runa byter gemens element
+   (runan förbrukas, kräver MAGIC 25).
+7. **MAGIC-perks.** Spell Power (+0,5 %/nivå), Mana Regen (+0,5 %/nivå) och Rune Thrift via `Skills.Perk`. Nivåkrav:
+   10 runor, 75 Runed Core (andra runan, Arcane).
+
+### Runor (12 grundelement)
+
+| Runa | Special spell | Typ | Passar staff med |
+|---|---|---|---|
+| Flame (finns) | Flame Burst: eldkon framåt, tänder fiender | Cast | Fire, Blood, Ember |
+| Frost (finns) | Frost Nova: ring som saktar och fryser vatten | Nova | Ice, Water |
+| Light (finns) | Dawnflare: ljusklot, lyser grottor, skadar odöda | Cast | Light, Dawn, Nature |
+| Ward (finns) | Warding: sköld som tar upp skada i 6 s | Self (enkel buff) | Earth, Arcane |
+| Storm (ny) | Thunderclap: slag i en ring, knuffar och stunnar | Nova | Lightning, Wind |
+| Gale (ny) | Updraft: lyfter dig och mål ur marken | Zone | Wind, Water |
+| Stone (ny) | Quake: skakande mark där du tittar | Zone | Earth |
+| Growth (ny) | Bramble Field: törnen som fastnar och förgiftar | Zone | Nature |
+| Shade (ny) | Veil: mörker som blindar fiender i en ring | Nova | Shadow |
+| Grave (ny) | Withering Ground: yta som tar HP över tid | Zone | Death, Soul |
+| Blood (ny) | Blood Rite: offrar HP, ger skada runt dig | Nova | Blood |
+| Mind (ny) | Mind Snare: förvirrar mål i en yta | Zone | Mind |
+
+De sju high-end-elementen (Rift, Soul, Celestial, Moon, Dawn, Ember och Mind) får runor senare. De ristas bara på Castle
+Arcane-bänken. Wizards säljer de första fyra runorna. Nya runor droppas av mobs i sina element och kan köpas av Wizards
+för mer. Alla runor får Rarity (silverram från Rare).
+
+### Ordning (en agent, en tung sak i taget)
+
+- **4a:** Rune Pouch (item, modell, slot, recept, advancement) och runslot i bänken (menu, screen, `staff_parts.rune`).
+- **4b:** special-spell-systemet: shift+klick, ammunition, Rune Thrift, element-match, Nova- och Zone-typerna, fyra befintliga runor.
+- **4c:** de åtta nya runorna med spells, texturer, ljud (ElevenLabs), advancements.
+- **4d:** MAGIC-perks, gem-bench-runslot, tooltip, registry/progression, en testkörning och bilder.
