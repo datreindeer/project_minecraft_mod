@@ -3,6 +3,8 @@ package com.mechanical.people;
 import com.mechanical.Mechanical;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -14,12 +16,14 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 /**
  * Crimes against a camp: breaking its campfire angers the people living by it (for a day, like hitting one of them), and
  * opening or breaking a chest, barrel or pot near their fire while one of them sees it counts as stealing. Both lower the
- * player's standing with the tribe.
+ * player's standing with the tribe. A settled tribe's own stores chest (its Warehouse) cannot be opened, broken or drained by a
+ * hopper placed under it at all, seen or not (creative players excepted); its own people fill and empty it directly.
  */
 @EventBusSubscriber(modid = Mechanical.MODID)
 public final class CampFireTheft {
@@ -29,12 +33,16 @@ public final class CampFireTheft {
     static void onBreak(BreakBlockEvent event) {
         if (event.getLevel().isClientSide() || event.getPlayer().isCreative()) return;
         BlockPos pos = event.getPos();
+        if (refuse(event.getLevel(), pos, event.getPlayer())) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getState().is(Blocks.CAMPFIRE)) {
             event.getLevel().getEntitiesOfClass(Tribesperson.class, new AABB(pos).inflate(CAMP_RANGE), t -> pos.equals(t.home()))
                     .stream().findFirst().ifPresent(t -> t.fireTakenBy(event.getPlayer()));
         } else if (isStorage(event.getLevel().getBlockEntity(pos))) {
             stealing(event.getLevel(), pos, event.getPlayer());
-        } else if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level && level.dimension() == Level.OVERWORLD) {
+        } else if (event.getLevel() instanceof ServerLevel level && level.dimension() == Level.OVERWORLD) {
             // a tent, rack or stake of a settled camp (Neighbours): theft if they see it
             Neighbours data = Neighbours.get(level);
             Neighbours.Settlement s = data.builtBy(pos);
@@ -49,8 +57,34 @@ public final class CampFireTheft {
     @SubscribeEvent
     static void onOpen(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();
-        if (level.isClientSide() || event.getEntity().isCreative() || event.getEntity().isSecondaryUseActive()) return;
+        if (level.isClientSide() || event.getEntity().isCreative()) return;
+        if (refuse(level, event.getPos(), event.getEntity())) {
+            event.setCanceled(true);
+            return;
+        }
+        if (event.getEntity().isSecondaryUseActive()) return;
         if (isStorage(level.getBlockEntity(event.getPos()))) stealing(level, event.getPos(), event.getEntity());
+    }
+
+    @SubscribeEvent
+    static void onPlace(BlockEvent.EntityPlaceEvent event) {
+        if (event.getPlacedBlock().is(Blocks.HOPPER) && event.getEntity() instanceof Player p && !p.isCreative()
+                && refuse(event.getLevel(), event.getPos().above(), p)) event.setCanceled(true);
+    }
+
+    /** Whether {@code pos} is a settled tribe's stores chest (Warehouse.chest). */
+    public static boolean tribeChest(LevelAccessor level, BlockPos pos) {
+        if (!(level instanceof ServerLevel sl) || sl.dimension() != Level.OVERWORLD) return false;
+        for (Neighbours.Settlement s : Neighbours.get(sl).settlementsNear(pos, 16))
+            if (s.ware != null && s.ware.chest.isPresent() && s.ware.chest.get().equals(pos)) return true;
+        return false;
+    }
+
+    /** A tribe chest is refused with a word on the action bar. */
+    private static boolean refuse(LevelAccessor level, BlockPos pos, Player player) {
+        if (!tribeChest(level, pos)) return false;
+        player.sendOverlayMessage(Component.translatable("chat.mechanical.tribe.stores_closed"));
+        return true;
     }
 
     private static boolean isStorage(BlockEntity be) {

@@ -528,6 +528,7 @@
   "chat.mechanical.tribesperson.greet.friend": "Welcome back, friend. Sit by our fire.",
   "chat.mechanical.tribesperson.warn": "This is our land. Turn back, stranger, or bleed.",
   "chat.mechanical.tribesperson.thief": "Thief! Those are our stores!",
+  "chat.mechanical.tribe.stores_closed": "These are the tribe's stores. Ask the Elder if you need something.",
   "chat.mechanical.tribesperson.gift": "A gift? You are kind. We will remember.",
   "chat.mechanical.tribesperson.carcass_gift": "Meat for the whole camp! A fine gift, friend. We will not forget it.",
   "chat.mechanical.tribesperson.carcass_gift_again": "More meat? You are generous. Our pots are full today.",

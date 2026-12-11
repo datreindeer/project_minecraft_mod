@@ -394,6 +394,12 @@ public final class TribeTest {
                 h.assertTrue(t.pack.countItem(net.minecraft.world.item.Items.OAK_LOG) == 4 && s.stock[0] == 10, "the woodcutter carries the logs in their pack");
                 StoreGoal.unload(t, chest);
                 h.assertTrue(t.pack.isEmpty() && s.stock[0] == 14 && Warehouse.count(box)[0] == 14, "emptied into the chest");
+                var thief = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+                var open = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(thief, net.minecraft.world.InteractionHand.MAIN_HAND, chest,
+                        new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(chest), Direction.UP, chest, false));
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(open);
+                h.assertTrue(CampFireTheft.tribeChest(level, chest) && !CampFireTheft.tribeChest(level, chest.north()) && open.isCanceled(),
+                        "a player cannot open the tribe's stores chest");
 
                 // phase 3: breaking as a player, and picking up what fell
                 var empty = net.minecraft.world.item.ItemStack.EMPTY;
