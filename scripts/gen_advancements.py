@@ -2225,6 +2225,16 @@ TABS["stone_age"][1].extend([
     ("aldric_saga", "lindholt", "minecraft:soul_lantern", G, "The Whole Saga",
      "Hear Old Aldric of Lindholt tell the whole saga of The Old Ward, chapter by chapter, to the curse at its end", by_code()),
 ])
+# the lesser ruins' land sites (worldgen/WardLandRuins.java: The Quarry, Beacon Hills, Hollow Steadings)
+TABS["stone_age"][1].extend([
+    ("where_the_ward_was_cut", "light_at_the_start", "half_cut_stone", T, "Where the Ward Was Cut",
+     "Find The Quarry of The Warded Wood, the pit the stone of Highwatch and the wall towers was cut from", by_code()),
+    ("hollow_steading", "light_at_the_start", "minecraft:mossy_cobblestone_wall", T, "Hollow Steading",
+     "Find an old farmstead of The Warded Wood: a footing, a field gone wild inside its tumbled wall, and the fruit tree they planted", by_code()),
+    ("the_last_watch", "light_at_the_start", "beacon_basket", G, "The Last Watch",
+     "Stand by every cold signal fire on the Beacon Hills of The Warded Wood, the hills Highwatch once passed its warnings out to the wall by",
+     AllOf({f"beacon_{i}": {"trigger": "minecraft:impossible"} for i in range(6)})),
+])
 # usable furniture (scripts/gen_usable_furniture.py): stools, sleeping benches and cots, storage pieces, telescope, Eldrin's journal
 TABS["stone_age"][1].extend([
     ("take_a_seat", "light_at_the_start", "castle_lindholt_stool", T, "Take a Seat", "Right-click a stool to sit down", by_code()),
@@ -2982,6 +2992,9 @@ move_to_steel_age()
 QUESTS = RES / "assets/mechanical/quests.json"
 # criteria granted from Java, by name: their checklist text
 CODE_CRITERIA = {
+    # The Last Watch: a world has 4-6 Beacon Hills; the criteria past its count are given with the first one visited
+    **{f"beacon_{i}": f"Stand by the {n} cold signal fire" + ("" if i < 4 else " (if the Ward has one)")
+       for i, n in enumerate(["first", "second", "third", "fourth", "fifth", "sixth"])},
     "butchered": "Butcher the animal itself",
     "woodworkers": "Trade with Woodworkers for their goods", "stoneworkers": "Trade with Stoneworkers for their goods",
     "hunters": "Trade with Hunters for their goods", "fishers": "Trade with Fishers for their goods",

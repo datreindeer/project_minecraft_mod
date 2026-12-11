@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,tilt=false": {
+      "model": "mechanical:block/rusted_quarry_tools"
+    },
+    "facing=north,tilt=true": {
+      "model": "mechanical:block/rusted_quarry_tools"
+    },
+    "facing=east,tilt=false": {
+      "model": "mechanical:block/rusted_quarry_tools",
+      "y": 90
+    },
+    "facing=east,tilt=true": {
+      "model": "mechanical:block/rusted_quarry_tools",
+      "y": 90
+    },
+    "facing=south,tilt=false": {
+      "model": "mechanical:block/rusted_quarry_tools",
+      "y": 180
+    },
+    "facing=south,tilt=true": {
+      "model": "mechanical:block/rusted_quarry_tools",
+      "y": 180
+    },
+    "facing=west,tilt=false": {
+      "model": "mechanical:block/rusted_quarry_tools",
+      "y": 270
+    },
+    "facing=west,tilt=true": {
+      "model": "mechanical:block/rusted_quarry_tools",
+      "y": 270
+    }
+  }
+}
