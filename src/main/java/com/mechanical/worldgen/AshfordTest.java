@@ -10,6 +10,7 @@ import com.mechanical.TestArea;
 import com.mojang.authlib.GameProfile;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.FunctionGameTestInstance;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -79,7 +80,38 @@ public final class AshfordTest {
         int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, chapel.x() + chapel.front().getStepX() * 11,
                 chapel.z() + chapel.front().getStepZ() * 11);
         h.assertTrue(top - b.centre().getY() >= 15, "the chapel's bell-wall stands high: " + (top - b.centre().getY()));
+        int[] bare = bareEarth(level, cx - 80, cz - 80, cx + 80, cz + 80);
+        com.mechanical.Mechanical.LOGGER.info("ashford_town_build: {} bare dirt faces, {} pits", bare[0], bare[1]);
+        // nothing of the chapel hangs in the air: every solid block stands on something or leans on a neighbour
+        int[] cb = chapel.box();
+        for (int x = cb[0]; x <= cb[2]; x++)
+            for (int z = cb[1]; z <= cb[3]; z++)
+                for (int y = b.centre().getY() + 1; y <= b.centre().getY() + 30; y++) {
+                    BlockPos q = new BlockPos(x, y, z);
+                    if (!level.getBlockState(q).isSolid() || level.getBlockState(q).is(net.minecraft.tags.BlockTags.LEAVES) || level.getBlockState(q.below()).isSolid()) continue;
+                    boolean leans = false;
+                    for (Direction dn : Direction.Plane.HORIZONTAL) leans |= level.getBlockState(q.relative(dn)).isSolid();
+                    h.assertTrue(leans, "a block of the chapel hangs in the air at " + q.toShortString());
+                }
         h.succeed();
+    }
+
+    /** Bare earth: Dirt side faces open to the air in each column's top six blocks, and pits (a column two or more below all four neighbours). */
+    static int[] bareEarth(ServerLevel level, int x0, int z0, int x1, int z1) {
+        int faces = 0, pits = 0;
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++) {
+                int y = Waystones.ground(level, x, z).getY();
+                for (int yy = y - 6; yy < y; yy++) {
+                    BlockPos q = new BlockPos(x, yy, z);
+                    if (!level.getBlockState(q).is(net.minecraft.world.level.block.Blocks.DIRT)) continue;
+                    for (Direction dn : Direction.Plane.HORIZONTAL) if (level.getBlockState(q.relative(dn)).isAir()) faces++;
+                }
+                int higher = 0;
+                for (Direction dn : Direction.Plane.HORIZONTAL) if (Waystones.ground(level, x + dn.getStepX(), z + dn.getStepZ()).getY() >= y + 2) higher++;
+                if (higher == 4) pits++;
+            }
+        return new int[] {faces, pits};
     }
 
     private static void townPlan(GameTestHelper h) {

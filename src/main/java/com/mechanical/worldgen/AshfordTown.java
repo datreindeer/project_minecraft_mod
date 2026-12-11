@@ -500,6 +500,39 @@ public final class AshfordTown {
                         want[k] = (int) Math.round(pad * (1 - f) + want[k] * f);
                     }
             }
+            // no bank: what is graded steps at most one block from its neighbours. The plots, the square's middle, the wild
+            // ground outside, water, trees' feet and cuts over 10 stay; the rest relaxes between them
+            boolean[] fixed = new boolean[N * N];
+            for (int j = 0; j < N; j++)
+                for (int i = 0; i < N; i++) {
+                    int k = j * N + i, x = x0 + i, z = z0 + j;
+                    boolean keep = wet[k] || Math.abs(want[k] - g[k]) > 10 || get(x, g[k] + 1, z).is(BlockTags.LOGS);
+                    if (keep) want[k] = g[k];
+                    fixed[k] = keep || dist(x, z) > R + 15 || dist(x, z) < SQUARE_R + 3;
+                }
+            for (Plot p : plan.plots) {
+                int[] b = p.box();
+                for (int x = b[0]; x <= b[2]; x++) for (int z = b[1]; z <= b[3]; z++) if (idx(x, z) >= 0) fixed[idx(x, z)] = true;
+            }
+            for (int sweep = 0; sweep < 60; sweep++) {
+                boolean changed = false;
+                for (int jj = 1; jj < N - 1; jj++)
+                    for (int ii = 1; ii < N - 1; ii++) {
+                        int j = sweep % 2 == 0 ? jj : N - 1 - jj, i = sweep % 2 == 0 ? ii : N - 1 - ii, k = j * N + i;
+                        if (fixed[k]) continue;
+                        int lo = Integer.MIN_VALUE, hi = Integer.MAX_VALUE;
+                        for (int n : new int[] {k - 1, k + 1, k - N, k + N}) {
+                            lo = Math.max(lo, want[n] - 1);
+                            hi = Math.min(hi, want[n] + 1);
+                        }
+                        int v = lo <= hi ? Math.max(lo, Math.min(hi, want[k])) : (lo + hi) / 2;
+                        if (v != want[k]) {
+                            want[k] = v;
+                            changed = true;
+                        }
+                    }
+                if (!changed) break;
+            }
             for (int j = 0; j < N; j++)
                 for (int i = 0; i < N; i++) {
                     int k = j * N + i, x = x0 + i, z = z0 + j, now = g[k], to = want[k];
@@ -604,8 +637,6 @@ public final class AshfordTown {
                 }
             set(cx - 1, y - 5, cz + 1, Blocks.DEAD_BUSH.defaultBlockState());
             set(cx + 1, y - 2, cz - 1, Blocks.COBWEB.defaultBlockState());
-            // the windlass burnt away: a charred scrap on the ring
-            if (open(cx + 2, y + 2, cz)) set(cx + 2, y + 2, cz, Ashford.CHARRED_SLAB.get().defaultBlockState());
         }
 
         /**

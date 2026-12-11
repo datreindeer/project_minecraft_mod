@@ -1136,6 +1136,15 @@ public final class AshfordHouse {
                 treeV = tv;
                 set(tu, -1, tv, Blocks.GRASS_BLOCK);
             }
+            // nothing left hanging where the wall broke away under it (a hole under a gable stub): it fell
+            for (int u = -1; u <= w; u++)
+                for (int v = -1; v <= d; v++)
+                    for (int y = 1; y < H + mid + 8; y++) {
+                        if (!get(u, y, v).isSolid() || get(u, y - 1, v).isSolid()) continue;
+                        boolean leans = false;
+                        for (Direction to : Direction.Plane.HORIZONTAL) leans |= get(u + to.getStepX(), y, v + to.getStepZ()).isSolid();
+                        if (!leans) set(u, y, v, Blocks.AIR);
+                    }
         }
     }
 

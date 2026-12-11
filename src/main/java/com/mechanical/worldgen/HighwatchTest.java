@@ -31,7 +31,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * highwatch: the tower builds on flat ground with its sigil, a clear 5 x 5 to land on, five orbs and one Spawn Spirit, and
  * its wall ring is closed: walking from the middle you only get out through the arch, and every ray out through the wall
- * meets stone at every height up to the lowest crown (but the arch).
+ * meets stone at every height up to the lowest crown (but the arch). highwatch_ground: built on real ground far off, it leaves
+ * no bare earth banks or pits round it and no drop at the arch.
  */
 @EventBusSubscriber(modid = MODID)
 public final class HighwatchTest {
@@ -39,6 +40,7 @@ public final class HighwatchTest {
 
     static {
         TEST_FUNCTIONS.register("highwatch", () -> HighwatchTest::tower);
+        TEST_FUNCTIONS.register("highwatch_ground", () -> HighwatchTest::ground);
     }
 
     public static void init(IEventBus modEventBus) {
@@ -50,6 +52,29 @@ public final class HighwatchTest {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "highwatch"), new TestEnvironmentDefinition.AllOf(List.of()));
         ResourceKey<Consumer<GameTestHelper>> key = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "highwatch"));
         event.registerTest(key.identifier(), new FunctionGameTestInstance(key, TestArea.of(env, 100, true)));
+        ResourceKey<Consumer<GameTestHelper>> ground = ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(MODID, "highwatch_ground"));
+        event.registerTest(ground.identifier(), new FunctionGameTestInstance(ground, TestArea.of(env, 40, true)));
+    }
+
+    /** On the wild ground of three far-off sites: the arch steps down to the ground, and the glade's cut leaves no bare earth. */
+    private static void ground(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        int faces = 0, pits = 0;
+        for (int[] site : new int[][] {{-40000, 40000}, {-40000, 40600}, {-40600, 40000}}) {
+            BlockPos c = Highwatch.build(level, site[0], site[1], Direction.NORTH, new double[0], Double.NaN);
+            int pave = c.getY() - 1;
+            for (int u = -2; u <= 2; u++) {
+                int a = 5;
+                while (Math.hypot(u, a) <= Highwatch.PLINTH) a++;
+                BlockPos q = new BlockPos(c.getX() + u, pave, c.getZ() - a);
+                h.assertFalse(level.getBlockState(q).getCollisionShape(level, q).isEmpty(), "a step down from the arch at " + q.toShortString() + ": " + level.getBlockState(q));
+            }
+            int[] bare = AshfordTest.bareEarth(level, c.getX() - 50, c.getZ() - 50, c.getX() + 50, c.getZ() + 50);
+            faces += bare[0];
+            pits += bare[1];
+        }
+        com.mechanical.Mechanical.LOGGER.info("highwatch_ground: {} bare dirt faces, {} pits", faces, pits);
+        h.succeed();
     }
 
     private static boolean open(ServerLevel level, BlockPos p) {

@@ -404,7 +404,8 @@ public final class Highwatch {
                     BlockPos q = plate.poll();
                     for (Direction dn : Direction.values()) {
                         BlockPos n = q.relative(dn);
-                        if (n.getY() < foot.getY() || !seen.add(n) || !plateBlock(level.getBlockState(n))) continue;
+                        // only what stands up clear of the ground: a log half sunk in a slope would else dig a pit into it
+                        if (n.getY() < foot.getY() || !seen.add(n) || !plateBlock(level.getBlockState(n)) || !standing(level, n)) continue;
                         set(level, n, Blocks.AIR.defaultBlockState());
                         plate.add(n);
                     }
@@ -478,6 +479,33 @@ public final class Highwatch {
             if (level.getBlockState(q).isAir() && (under.is(Blocks.DIRT) || under.is(Blocks.ROOTED_DIRT) || under.is(Blocks.COARSE_DIRT)))
                 set(level, q.below(), Blocks.GRASS_BLOCK.defaultBlockState());
         }
+        // banks worn down and pits filled to one-block steps, grass on every new top: no bare earth face is left standing
+        for (int pass = 0; pass < 8; pass++)
+            for (int dx = -reach; dx <= reach; dx++)
+                for (int dz = -reach; dz <= reach; dz++) {
+                    if (Math.hypot(dx, dz) < PLINTH + 1.5 || p.corridor(dx, dz)) continue;
+                    BlockPos up = Waystones.ground(level, p.x + dx, p.z + dz);
+                    BlockState top3 = level.getBlockState(up.below());
+                    if (!(top3.is(Blocks.GRASS_BLOCK) || top3.is(BlockTags.DIRT)) || !level.getBlockState(up).canBeReplaced() || !level.getFluidState(up).isEmpty()) continue;
+                    int low = Integer.MAX_VALUE, higher = 0;
+                    for (Direction dn : Direction.Plane.HORIZONTAL) {
+                        BlockPos n = Waystones.ground(level, up.getX() + dn.getStepX(), up.getZ() + dn.getStepZ());
+                        if (!level.getFluidState(n).isEmpty() || !level.getFluidState(n.below()).isEmpty()) continue;
+                        low = Math.min(low, n.getY());
+                        if (n.getY() >= up.getY() + 2) higher++;
+                    }
+                    boolean bank = low != Integer.MAX_VALUE && up.getY() - low >= 2;
+                    if (!bank && higher < 3) continue;
+                    if (!level.getBlockState(up.above()).isAir() && level.getBlockState(up.above()).canBeReplaced()) set(level, up.above(), Blocks.AIR.defaultBlockState());
+                    if (bank) {
+                        set(level, up, Blocks.AIR.defaultBlockState());
+                        set(level, up.below(), Blocks.AIR.defaultBlockState());
+                        if (level.getBlockState(up.below(2)).is(BlockTags.DIRT)) set(level, up.below(2), Blocks.GRASS_BLOCK.defaultBlockState());
+                    } else {
+                        set(level, up.below(), Blocks.DIRT.defaultBlockState());
+                        set(level, up, Blocks.GRASS_BLOCK.defaultBlockState());
+                    }
+                }
         // the cut's one-block steps eased with Grass Stairs (one higher neighbour) or a Grass Slab (more)
         for (int dx = -reach; dx <= reach; dx++)
             for (int dz = -reach; dz <= reach; dz++) {
@@ -615,6 +643,17 @@ public final class Highwatch {
             set(level, key.above(8), fam("chiseled_dolomite_bricks"));
             set(level, key.above(9), SpawnMonument.ORB.get().defaultBlockState());
             set(level, key.above(10), fam("polished_dolomite_slab").setValue(SlabBlock.TYPE, SlabType.TOP));
+        }
+        // steps down from the threshold to the ground in front, wherever it lies lower than the plinth
+        for (int u = -2; u <= 2; u++) {
+            int a = 5;
+            while (Math.hypot(u, a) <= PLINTH) a++;
+            for (int i = 0; i < 4; i++) {
+                BlockPos q = c.relative(out, a + i).relative(right, u).below(i);
+                if (Waystones.ground(level, q.getX(), q.getZ()).getY() > q.getY()) break;
+                set(level, q, fam("polished_dolomite_stairs").setValue(StairBlock.FACING, out.getOpposite()).setValue(StairBlock.HALF, Half.BOTTOM));
+                found(level, r, q);
+            }
         }
         // the door, fallen out on its face: spruce boards gone grey, half of it rotted away
         int[][] leaf = {{12, -1}, {12, 0}, {13, -1}, {13, 0}, {14, 0}, {12, 1}};
