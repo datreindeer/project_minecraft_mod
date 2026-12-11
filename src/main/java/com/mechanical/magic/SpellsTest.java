@@ -42,6 +42,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Spells: a cast costs mana and sets the cooldown (shortened by the staff's Cooldown %), no mana or no spell refuses, a
  * channel drains per tick and stops at 0, the damage formula, XP only on a hit, kill XP (double for magical creatures),
  * durability per cast and per second of channel. The five casts: Stone Spike tosses up, Gust shoves away, Chain Spark jumps, Thorn Lash poisons, Shade Bolt blinds.
+ * And five more: Water Jet shoves and douses (and puts out fire), Sunbeam burns the undead twice as hard, Blood Lance costs
+ * health (refused when low), Soul Wisp seeks an enemy and goes through armour, Daze confuses (no new target).
  */
 @EventBusSubscriber(modid = MODID)
 public final class SpellsTest {
@@ -61,6 +63,9 @@ public final class SpellsTest {
         var env = event.registerEnvironment(Identifier.fromNamespaceAndPath(MODID, "spells"), new TestEnvironmentDefinition.AllOf(List.of()));
         event.registerTest(Identifier.fromNamespaceAndPath(MODID, "spells"), new FunctionGameTestInstance(TEST, TestArea.of(env, 40, true)));
     }
+
+    /** Undead's set-up tag: a zombie that has it keeps vanilla stats. */
+    private static final String PLAIN = "mechanical.undead";
 
     private static Item mod(String name) {
         return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(MODID, name));
@@ -117,7 +122,9 @@ public final class SpellsTest {
                 && Spells.base(Element.ARCANE) == BaseSpells.ARCANE_BEAM && Spells.base(Element.DEATH) == BaseSpells.LIFE_DRAIN
                 && Spells.base(Element.EARTH) == BaseSpells.STONE_SPIKE && Spells.base(Element.WIND) == BaseSpells.GUST
                 && Spells.base(Element.LIGHTNING) == BaseSpells.CHAIN_SPARK && Spells.base(Element.NATURE) == BaseSpells.THORN_LASH
-                && Spells.base(Element.SHADOW) == BaseSpells.SHADE_BOLT, "base spells by element");
+                && Spells.base(Element.SHADOW) == BaseSpells.SHADE_BOLT && Spells.base(Element.WATER) == BaseSpells.WATER_JET
+                && Spells.base(Element.LIGHT) == BaseSpells.SUNBEAM && Spells.base(Element.BLOOD) == BaseSpells.BLOOD_LANCE
+                && Spells.base(Element.SOUL) == BaseSpells.SOUL_WISP && Spells.base(Element.MIND) == BaseSpells.DAZE, "base spells by element");
         h.assertTrue(Spells.base(staff("oak", Items.AMETHYST_SHARD)) == BaseSpells.ARCANE_BEAM, "an amethyst staff channels the Arcane Beam");
 
         // a cast: mana, cooldown, a bolt, one durability
@@ -150,13 +157,8 @@ public final class SpellsTest {
         h.assertTrue(fireStaff.getDamageValue() == 1, "a fizzle costs no durability");
         for (int i = 0; i < Spells.FIZZLE_COOLDOWN; i++) p.getCooldowns().tick();
 
-        // an element without a spell yet: refused politely, nothing spent
-        ItemStack water = staff("oak", mod("aquamarine"));
-        p.setItemInHand(InteractionHand.MAIN_HAND, water);
-        Mana.set(p, Mana.max(p));
-        before = Mana.get(p);
-        h.assertTrue(Spells.base(water) == null && water.use(level, p, InteractionHand.MAIN_HAND) == InteractionResult.FAIL && Mana.get(p) == before,
-                "a Water staff has no spell yet");
+        // every base element has its spell now; some high-end ones do not yet (and no staff can carry them so far)
+        h.assertTrue(Spells.base(Element.CELESTIAL) == null && Spells.base(Element.EMBER) == null, "Celestial and Ember have no spell yet");
 
         // a channel drains mana / 20 a tick, hits nothing (no XP), a durability a second, and stops when the mana is gone
         ItemStack beam = staff("oak", Items.AMETHYST_SHARD);
@@ -177,6 +179,7 @@ public final class SpellsTest {
         p.getCooldowns().tick();
         for (int i = 0; i < Spells.FIZZLE_COOLDOWN; i++) p.getCooldowns().tick();
         Mob zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+        zombie.addTag(PLAIN); // no Undead traits (brute, gaunt): the numbers below need a plain zombie
         Vec3 there = h.absoluteVec(new Vec3(8.5, 1, 9.5));
         zombie.snapTo(there.x, there.y, there.z, 180, 0);
         zombie.setNoAi(true);
@@ -193,7 +196,8 @@ public final class SpellsTest {
         int xp = magicXp(p);
         zombie.setHealth(1);
         zombie.hurtServer(level, Spells.source(level, null, p), 5);
-        h.assertTrue(!zombie.isAlive() && magicXp(p) - xp == 10, "a zombie killed by a spell gives 20 / 2 = 10: " + (magicXp(p) - xp));
+        int zombieXp = Math.round(zombie.getMaxHealth() / 2); // Undead traits change a zombie's max health
+        h.assertTrue(!zombie.isAlive() && magicXp(p) - xp == zombieXp, "a zombie killed by a spell gives max health / 2 = " + zombieXp + ": " + (magicXp(p) - xp));
         h.assertTrue(Skills.xp(p, Skill.MELEE) == 0, "a spell kill is no melee kill");
         Mob enderman = EntityTypes.ENDERMAN.create(level, EntitySpawnReason.COMMAND);
         enderman.snapTo(there.x, there.y, there.z, 0, 0);
@@ -208,6 +212,7 @@ public final class SpellsTest {
         ItemStack drain = staff("oak", mod("smoky_quartz"));
         p.setItemInHand(InteractionHand.MAIN_HAND, drain);
         Mob victim = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+        victim.addTag(PLAIN); // no Undead traits (brute, gaunt): the numbers below need a plain zombie
         victim.snapTo(there.x, there.y, there.z, 180, 0);
         victim.setNoAi(true);
         level.addFreshEntity(victim);
@@ -227,6 +232,7 @@ public final class SpellsTest {
 
     private static Mob zombie(GameTestHelper h, Vec3 at) {
         Mob z = EntityTypes.ZOMBIE.create(h.getLevel(), EntitySpawnReason.COMMAND);
+        z.addTag(PLAIN); // no Undead traits (brute, gaunt): the numbers below need a plain zombie
         z.snapTo(at.x, at.y, at.z, 180, 0);
         z.setNoAi(true);
         h.getLevel().addFreshEntity(z);
@@ -242,7 +248,7 @@ public final class SpellsTest {
     }
 
     /** The five newer casts: Stone Spike, Gust, Chain Spark, Thorn Lash, Shade Bolt. */
-    private static void castSpells(GameTestHelper h, ServerPlayer p, Vec3 there) {
+    private static void castSpells(GameTestHelper h, ServerPlayer p, Vec3 there) throws ReflectiveOperationException {
         var level = h.getLevel();
         for (int dx = -1; dx <= 4; dx++) // rock to rise from under the zombies
             for (int dz = -3; dz <= 1; dz++) h.setBlock(new net.minecraft.core.BlockPos(8 + dx, 0, 9 + dz), net.minecraft.world.level.block.Blocks.STONE);
@@ -291,5 +297,113 @@ public final class SpellsTest {
         h.assertTrue(z.getHealth() < z.getMaxHealth() && z.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "the shade bolt hurts and blinds");
         shade.getFirst().discard();
         z.discard();
+
+        castMore(h, p, there);
+    }
+
+    private static Mob mob(GameTestHelper h, net.minecraft.world.entity.EntityType<? extends Mob> type, Vec3 at) {
+        Mob m = type.create(h.getLevel(), EntitySpawnReason.COMMAND);
+        m.snapTo(at.x, at.y, at.z, 180, 0);
+        m.setNoAi(true);
+        h.getLevel().addFreshEntity(m);
+        return m;
+    }
+
+    /** Starts the staff's channel with full mana and holds it {@code ticks} ticks. */
+    private static void channel(GameTestHelper h, ServerPlayer p, ItemStack staff, int ticks, String what) throws ReflectiveOperationException {
+        p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(staff));
+        p.setItemInHand(InteractionHand.MAIN_HAND, staff);
+        Mana.set(p, Mana.max(p));
+        h.assertTrue(staff.use(h.getLevel(), p, InteractionHand.MAIN_HAND) == InteractionResult.CONSUME, what + " starts");
+        for (int i = 0; i < ticks; i++) useTick(p);
+        Spells.stop(p, 0);
+    }
+
+    /** Water Jet, Sunbeam, Blood Lance, Soul Wisp, Daze. */
+    private static void castMore(GameTestHelper h, ServerPlayer p, Vec3 there) throws ReflectiveOperationException {
+        var level = h.getLevel();
+
+        // Water Jet: a burning zombie is put out, pushed away (south) and hurt a little
+        ItemStack water = staff("oak", mod("aquamarine"));
+        Mob z = zombie(h, there);
+        z.igniteForSeconds(5);
+        channel(h, p, water, 12, "the water jet");
+        h.assertTrue(!z.isOnFire(), "the jet douses the burning zombie");
+        h.assertTrue(z.getDeltaMovement().z > 0.3, "the jet pushes it away: " + z.getDeltaMovement());
+        h.assertTrue(z.getHealth() < z.getMaxHealth() && z.getMaxHealth() - z.getHealth() < 3, "the jet hurts a little: " + z.getHealth());
+        z.discard();
+        // ... and puts out a fire it strikes (aimed at the stone under it: fire has no body to stop the ray)
+        net.minecraft.core.BlockPos fire = new net.minecraft.core.BlockPos(8, 1, 9);
+        h.setBlock(fire, net.minecraft.world.level.block.Blocks.FIRE);
+        h.assertTrue(h.getBlockState(fire).is(net.minecraft.world.level.block.Blocks.FIRE), "a fire burns");
+        p.snapTo(p.getX(), p.getY(), p.getZ(), 0, 18);
+        channel(h, p, water, 2, "the jet at the fire");
+        p.snapTo(p.getX(), p.getY(), p.getZ(), 0, 0);
+        h.assertTrue(h.getBlockState(fire).isAir(), "the jet puts the fire out: " + h.getBlockState(fire));
+
+        // Sunbeam: one pulse on a zombie (undead) does about twice what it does to a vindicator
+        ItemStack light = staff("oak", mod("citrine"));
+        z = zombie(h, there);
+        channel(h, p, light, 12, "the sunbeam");
+        float undead = z.getMaxHealth() - z.getHealth();
+        h.assertTrue(z.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "the sunbeam makes it glow");
+        z.discard();
+        Mob v = mob(h, EntityTypes.VINDICATOR, there);
+        channel(h, p, light, 12, "the sunbeam again");
+        float living = v.getMaxHealth() - v.getHealth();
+        h.assertTrue(living > 0 && undead > living * 1.6F, "the sunbeam burns the undead x" + BaseSpells.SUN_BANE + ": " + undead + " vs " + living);
+        v.discard();
+
+        // Blood Lance: costs 3 health, no mana; the bolt counts the health x3 for XP; refused below 4 health
+        ItemStack blood = staff("oak", mod("bloodstone"));
+        p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(blood));
+        p.setItemInHand(InteractionHand.MAIN_HAND, blood);
+        Mana.set(p, 0);
+        p.setHealth(20);
+        h.assertTrue(blood.use(level, p, InteractionHand.MAIN_HAND) == InteractionResult.SUCCESS, "the blood lance casts with no mana");
+        h.assertTrue(Math.abs(p.getHealth() - (20 - BaseSpells.BLOOD_LANCE.mana())) < 1e-3, "it costs 3 health: " + p.getHealth());
+        List<SpellBolt> lance = level.getEntitiesOfClass(SpellBolt.class, p.getBoundingBox().inflate(4), b -> "blood_lance".equals(b.kindId()));
+        h.assertTrue(lance.size() == 1 && Math.abs(lance.getFirst().mana - BaseSpells.BLOOD_LANCE.mana() * Spells.BLOOD_XP) < 1e-3,
+                "a lance flies, worth health x3 in XP: " + (lance.isEmpty() ? "none" : lance.getFirst().mana));
+        v = mob(h, EntityTypes.VINDICATOR, there);
+        SpellBolt.KINDS.get("blood_lance").impact().land(lance.getFirst(), level, v, v.getBoundingBox().getCenter());
+        h.assertTrue(v.getMaxHealth() - v.getHealth() >= BaseSpells.BLOOD_LANCE.damage() && v.hasEffect(net.minecraft.world.effect.MobEffects.WITHER),
+                "the lance hits hard and withers: " + v.getHealth());
+        lance.getFirst().discard();
+        v.discard();
+        p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(blood));
+        p.setHealth(3.5F);
+        h.assertTrue(blood.use(level, p, InteractionHand.MAIN_HAND) == InteractionResult.FAIL && p.getHealth() == 3.5F, "refused below 4 health");
+        p.setHealth(20);
+
+        // Soul Wisp (no staff carries Soul yet): looking past an armoured vindicator, the wisp seeks it out and its harm ignores the armour
+        v = mob(h, EntityTypes.VINDICATOR, there.add(3, 0, 0));
+        v.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(20); // full diamond (worn gear counts only after a tick)
+        h.assertTrue(v.getArmorValue() > 8, "the vindicator wears armour: " + v.getArmorValue());
+        ItemStack any = staff("dark_oak", Items.AMETHYST_SHARD);
+        float mult = Spells.multiplier(StaffStats.of(any.get(Staffs.STAFF_PARTS.get()), 1), Element.SOUL);
+        BaseSpells.SOUL_WISP.effect().run(new Spell.Cast(level, p, any, BaseSpells.SOUL_WISP, mult, 0));
+        List<SpellBolt> wisp = level.getEntitiesOfClass(SpellBolt.class, p.getBoundingBox().inflate(4), b -> "soul_wisp".equals(b.kindId()));
+        h.assertTrue(wisp.size() == 1, "a soul wisp flies");
+        for (int i = 0; i < 60 && wisp.getFirst().isAlive(); i++) wisp.getFirst().tick();
+        float taken = v.getMaxHealth() - v.getHealth(), want = BaseSpells.SOUL_WISP.damage() * mult;
+        h.assertTrue(!wisp.getFirst().isAlive() && taken >= want * 0.98, // full diamond would take off over half (the Magic perk adds a little)
+                "the wisp found it, through armour: took " + taken + " of " + want);
+        v.discard();
+
+        // Daze (no staff carries Mind yet): the vindicator drops its target, is nauseous and slowed, and cannot take a new one
+        v = mob(h, EntityTypes.VINDICATOR, there);
+        Mob foe = mob(h, EntityTypes.VILLAGER, there.add(0, 0, 3)); // a fake player is no target the mod lets a mob take
+        v.setTarget(foe);
+        h.assertTrue(v.getTarget() == foe, "it had a target");
+        BaseSpells.DAZE.effect().run(new Spell.Cast(level, p, any, BaseSpells.DAZE, 1, 0));
+        h.assertTrue(v.getTarget() == null && v.hasEffect(net.minecraft.world.effect.MobEffects.NAUSEA)
+                && v.getEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) != null && v.getEffect(net.minecraft.world.effect.MobEffects.SLOWNESS).getAmplifier() == 2,
+                "dazed: no target, Nausea, Slowness III");
+        h.assertTrue(v.getHealth() < v.getMaxHealth(), "the daze hurts a little");
+        v.setTarget(foe);
+        h.assertTrue(v.getTarget() == null, "a dazed mob cannot take a new target");
+        v.discard();
+        foe.discard();
     }
 }

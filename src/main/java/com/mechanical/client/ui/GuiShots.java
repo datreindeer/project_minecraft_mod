@@ -393,19 +393,26 @@ public final class GuiShots {
                 arcane = staff("moonwood", "hazel", Items.AMETHYST_SHARD, true, false, 0), death = staff("yew", "yew", "smoky_quartz", true, false, 0),
                 earth = staff("oak", "oak", "jasper", true, false, 0), wind = staff("aspen", "aspen", "turquoise", true, false, 0),
                 spark = staff("ash", "ash", "topaz", true, false, 0), nature = staff("yew", "oak", "jade", true, false, 0),
-                shade = staff("dark_oak", "dark_oak", Items.AMETHYST_SHARD, true, false, 0); // no gem is Shadow yet: cast below by hand
+                shade = staff("dark_oak", "dark_oak", Items.AMETHYST_SHARD, true, false, 0), // no gem is Shadow (Soul, Mind) yet: cast below by hand
+                water = staff("mangrove", "mangrove", "aquamarine", true, false, 0), light = staff("birch", "birch", "citrine", true, false, 0),
+                blood = staff("dark_oak", "yew", "bloodstone", true, false, 0);
         // name, staff, camera, cast tick (the picture is at 60; a channel is held from it), target distance
         Object[][] shots = {{"spell_fireball_fp", fire, "fp", 56, 12}, {"spell_fireball_tp", fire, "side", 56, 10}, {"spell_fireball_hit", fire, "side", 53, 7},
                 {"spell_ice_fp", ice, "fp", 57, 14}, {"spell_ice_hit", ice, "fp", 55, 5}, {"spell_beam_fp", arcane, "fp", 35, 7},
                 {"spell_beam_tp", arcane, "side", 35, 7}, {"spell_drain_fp", death, "fp", 35, 6}, {"spell_drain_tp", death, "side", 35, 6},
                 {"spell_spike_tp", earth, "side", 52, 8}, {"spell_gust_tp", wind, "side", 56, 4}, {"spell_chain_tp", spark, "side", 57, 8},
-                {"spell_thorn_tp", nature, "side", 53, 7}, {"spell_shade_tp", shade, "side", 56, 10}, {"spell_shade_hit", shade, "side", 53, 7}};
+                {"spell_thorn_tp", nature, "side", 53, 7}, {"spell_shade_tp", shade, "side", 56, 10}, {"spell_shade_hit", shade, "side", 53, 7},
+                {"spell_jet_tp", water, "side", 35, 6}, {"spell_sun_tp", light, "side", 35, 10}, {"spell_lance_tp", blood, "side", 54, 14},
+                {"spell_lance_hit", blood, "side", 52, 7}, {"spell_wisp_tp", shade, "side", 46, 10}, {"spell_daze_cast", shade, "side", 57, 7},
+                {"spell_daze_tp", shade, "side", 48, 7}};
         Minecraft mc = Minecraft.getInstance();
         for (Object[] shot : shots) {
             String name = (String) shot[0], cam = (String) shot[2];
             ItemStack staff = (ItemStack) shot[1];
             int distance = (int) shot[4];
-            boolean channel = !name.startsWith("spell_shade") && com.mechanical.magic.Spells.base(staff).type() == com.mechanical.magic.Spell.Type.CHANNEL;
+            var byHand = name.startsWith("spell_shade") ? com.mechanical.magic.BaseSpells.SHADE_BOLT : name.startsWith("spell_wisp") ? com.mechanical.magic.BaseSpells.SOUL_WISP
+                    : name.startsWith("spell_daze") ? com.mechanical.magic.BaseSpells.DAZE : null;
+            boolean channel = byHand == null && com.mechanical.magic.Spells.base(staff).type() == com.mechanical.magic.Spell.Type.CHANNEL;
             inWorld(name, p -> {
                 int ground = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, 60, 60);
                 stand = new Vec3(60.5, ground, 60.5);
@@ -462,9 +469,8 @@ public final class GuiShots {
             late.add(new Object[] {shot[3], (Consumer<ServerPlayer>) p -> {
                 if (dummy != null) dummy.setHealth(dummy.getMaxHealth());
                 extras.forEach(e -> e.setHealth(e.getMaxHealth()));
-                if (name.startsWith("spell_shade")) {
-                    var spell = com.mechanical.magic.BaseSpells.SHADE_BOLT;
-                    spell.effect().run(new com.mechanical.magic.Spell.Cast((net.minecraft.server.level.ServerLevel) p.level(), p, p.getMainHandItem(), spell, 1.5F, 0));
+                if (byHand != null) {
+                    byHand.effect().run(new com.mechanical.magic.Spell.Cast((net.minecraft.server.level.ServerLevel) p.level(), p, p.getMainHandItem(), byHand, 1.5F, 0));
                 } else if (!channel) p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
             }, channel ? (Runnable) () -> mc.options.keyUse.setDown(true) : null});
             late.add(new Object[] {62, null, (Runnable) () -> {

@@ -340,6 +340,24 @@ Alla är Cast. Ingen av dem skadar block eller tänder eld, och andra spelare tr
   upp och sjunker, vinden tre spiraler längs konen, gnistan hackiga bågar som byts varje tick, piskan en vinranka med
   törnen. Shade Bolt är en `SpellBolt`.
 
+### Byggt (fas 3, del 3): de sista fem grundspellsen
+
+Nu har alla 12 grundelement sin spell. Soul och Mind finns bara i magiska gems, så de kan inte kastas med en staff förrän
+Castle Arcane Staff Bench finns (som Shade Bolt).
+
+| Spell | Element | Typ | Kostnad | Cooldown | Grundskada | Övrigt |
+|---|---|---|---|---|---|---|
+| Water Jet | Water | Channel | 8 mana/s | — | 0.75 var 10:e tick | En vattenstråle till det du tittar på inom 8 block, med en liten båge. Knuffar målet stadigt bort (0.07 per tick, minus knockback-motstånd). Släcker brinnande mål och eld som strålen träffar (det enda block som ändras) |
+| Sunbeam | Light | Channel | 10 mana/s | — | 1.25 var 10:e tick, ×2 mot odöda och mörkrets varelser | En gyllene stråle, räckvidd 14. Målet lyser (Glowing) 1.5 s. Taggen `mechanical:fears_light`: `#minecraft:undead`, Bog Body, Dune Wraith, Ash Husk, Ashen Wretch, Chain Wraith, Bloodbound Knight, Eye Acolyte, Gatewarden, Sunless One, Free Wretch, Corrupt Watcher, Rift Wretch |
+| Blood Lance | Blood | Cast | **3 HP** (ingen mana) | 30 ticks (1.5 s) | 7 | En snabb blodlans (fart 2.2 block/tick, rak, 16 ticks), Wither I i 2 s. Nekas (fräser) under 4 HP, så den kan inte döda dig. Hälsan dras direkt (ingen rustning eller skada). XP räknas som 3 × 3 = 9 mana |
+| Soul Wisp | Soul | Cast | 9 mana | 36 ticks (1.8 s) | 5, genom rustning | En långsam själslåga (0.55 block/tick, 80 ticks) som styr mot det du tittade på, annars närmaste fiende inom 16 block som du ser. Svänger 16 % per tick och dyker rakt på målet de sista 3 blocken. Skadetypen `mechanical:spell_soul` ligger i `#minecraft:bypasses_armor` |
+| Daze | Mind | Cast | 8 mana | 40 ticks (2 s) | 1 | Det du tittar på inom 16 block får Nausea och Slowness III i 3 s. En mob tappar sitt mål, går iväg en bit och kan inte välja ett nytt så länge Nausean sitter i (`Spells.onTarget`). Stjärnor snurrar över huvudet |
+
+- Utseendet: Water Jet och Sunbeam ritas som strålar i `client/SpellVisuals` (från `Spells.CHANNEL`), Blood Lance och Soul
+  Wisp är `SpellBolt` (Soul Wisp med `Kind.homing`), Daze skickas som `SpellFx` (vågor till huvudet, sedan stjärnor som
+  följer målet så länge dazen varar).
+- Fire blocks som Water Jet släcker: `#minecraft:fire` på blocket strålen träffar och blocket framför den sidan.
+
 Cooldown-statens källor: lätta och snabba träslag (Aspen, Poplar, Cherry och Ash −5 till −10 %) och gems med Wind eller
 Lightning (Turquoise, Celestine, Topaz och Tourmaline −5 % per tier). Dusten multiplicerar den som alla andra stats.
 

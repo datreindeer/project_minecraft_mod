@@ -2,10 +2,12 @@
 
 - particles: mechanical:spell_glow (2 frames, soft stepped disc), spell_spark (4 frames, a twinkling four-point star),
   spell_shard (2 frames, an ice splinter with a lit facet). All drawn in white and grey, tinted in code.
-- Nine base spells (Fireball, Ice Shard, Arcane Beam, Life Drain, Stone Spike, Gust, Chain Spark, Thorn Lash, Shade Bolt).
+- Fourteen base spells (Fireball, Ice Shard, Arcane Beam, Life Drain, Stone Spike, Gust, Chain Spark, Thorn Lash, Shade Bolt,
+  Water Jet, Sunbeam, Blood Lance, Soul Wisp, Daze).
 - sounds.json: mechanical:spell.<name> pointing at vanilla sounds until the ElevenLabs files come (then only the
   "sounds" lists change).
-- damage type mechanical:spell, its death messages; the entity tag mechanical:magical_creatures (double kill XP).
+- damage types mechanical:spell and mechanical:spell_soul (through armour), their death messages; the entity tags
+  mechanical:magical_creatures (double kill XP) and mechanical:fears_light (Sunbeam x2).
 - lang: spell names, the no-spell message, subtitles, the bolt entity.
 Advancements first_spell and channeler: gen_advancements.py. Run: python scripts/gen_spells.py"""
 import json
@@ -109,29 +111,56 @@ SOUNDS = {
     "thorn_lash.impact": [snd("enchant.thorns.hit", 1.0, 0.9), snd("block.sweet_berry_bush.break", 0.9, 0.8)],
     "shade_bolt.cast": [snd("entity.illusioner.cast_spell", 0.7, 0.7), snd("particle.soul_escape", 0.5, 1.0)],
     "shade_bolt.impact": [snd("entity.illusioner.mirror_move", 0.6, 0.8), snd("block.sculk.break", 0.7, 0.9)],
+    "water_jet.start": [snd("item.bucket.empty", 1.3, 0.9), snd("entity.generic.splash", 1.4, 0.6)],
+    "water_jet.loop": [snd("block.water.ambient", 1.6, 1.0), snd("entity.player.swim", 1.3, 0.6)],
+    "sunbeam.start": [snd("block.beacon.power_select", 1.6, 0.7), snd("block.amethyst_block.chime", 0.9, 1.0)],
+    "sunbeam.loop": [snd("block.beacon.ambient", 1.9, 0.9), snd("block.amethyst_block.chime", 1.2, 0.5)],
+    "blood_lance.cast": [snd("item.trident.throw", 0.8, 0.9), snd("entity.player.hurt_sweet_berry_bush", 0.7, 0.6)],
+    "blood_lance.impact": [snd("item.trident.hit", 0.8, 1.0), snd("block.honey_block.break", 0.6, 0.8)],
+    "soul_wisp.cast": [snd("particle.soul_escape", 1.2, 1.0, 2), snd("block.soul_sand.break", 1.5, 0.6)],
+    "soul_wisp.impact": [snd("entity.vex.hurt", 0.6, 0.7), snd("particle.soul_escape", 0.6, 1.0)],
+    "daze.cast": [snd("entity.illusioner.prepare_mirror", 1.4, 0.7), snd("block.amethyst_block.resonate", 1.6, 0.6)],
+    "daze.impact": [snd("entity.allay.item_given", 0.7, 0.8), snd("block.note_block.chime", 1.7, 0.4)],
 }
 merge(A / "sounds.json", {f"spell.{k}": {"subtitle": f"subtitles.mechanical.spell.{k}", "sounds": v} for k, v in SOUNDS.items()})
 
 w(D / "mechanical/damage_type/spell.json", {"message_id": "mechanical.spell", "exhaustion": 0.0, "scaling": "never"})
+# Soul Wisp: the same death messages, through armour
+w(D / "mechanical/damage_type/spell_soul.json", {"message_id": "mechanical.spell", "exhaustion": 0.0, "scaling": "never"})
+_armor = D / "minecraft/tags/damage_type/bypasses_armor.json"
+_tag = json.loads(_armor.read_text(encoding="utf-8")) if _armor.exists() else {"values": []}
+if "mechanical:spell_soul" not in _tag["values"]:
+    _tag["values"].append("mechanical:spell_soul")
+    w(_armor, _tag)
 # endermen, the folklore beings and everything of the Rift: a spell kill of these pays double MAGIC XP
 MAGICAL = ["minecraft:enderman", "minecraft:endermite", "minecraft:vex", "minecraft:evoker", "minecraft:allay"] + [
     "mechanical:" + n for n in ["huldra", "will_o_wisp", "jungle_spirit_mask", "tomte", "nacken", "bog_body", "frost_giant", "dune_wraith",
                                 "bergsra", "ember_enderman", "ash_husk", "ashen_wretch", "chain_wraith", "bloodbound_knight", "eye_acolyte",
                                 "gatewarden", "sunless_one", "free_wretch", "corrupt_watcher", "rift_wretch", "lost_watcher"]]
 w(D / "mechanical/tags/entity_type/magical_creatures.json", {"values": MAGICAL})
+# Sunbeam burns these twice as hard: the undead and the creatures of the dark (bog, barrens, the Rift)
+w(D / "mechanical/tags/entity_type/fears_light.json", {"values": ["#minecraft:undead"] + [
+    "mechanical:" + n for n in ["bog_body", "dune_wraith", "ash_husk", "ashen_wretch", "chain_wraith", "bloodbound_knight", "eye_acolyte",
+                                "gatewarden", "sunless_one", "free_wretch", "corrupt_watcher", "rift_wretch"]]})
 
 SUBTITLES = {"fizzle": "Spell fizzles", "fireball.cast": "Fireball whooshes", "fireball.impact": "Fireball bursts",
              "ice_shard.cast": "Ice Shard flies", "ice_shard.impact": "Ice Shard shatters", "arcane_beam.start": "Arcane Beam ignites",
              "arcane_beam.loop": "Arcane Beam hums", "life_drain.start": "Life Drain takes hold", "life_drain.loop": "Life Drain pulls",
              "stone_spike.cast": "Stone Spike called", "stone_spike.impact": "Stone spikes burst up", "gust.cast": "Gust blasts",
              "chain_spark.cast": "Chain Spark crackles", "chain_spark.impact": "Spark jumps", "thorn_lash.cast": "Thorn Lash cracks",
-             "thorn_lash.impact": "Thorns strike", "shade_bolt.cast": "Shade Bolt flies", "shade_bolt.impact": "Shade Bolt bursts"}
+             "thorn_lash.impact": "Thorns strike", "shade_bolt.cast": "Shade Bolt flies", "shade_bolt.impact": "Shade Bolt bursts",
+             "water_jet.start": "Water Jet gushes", "water_jet.loop": "Water Jet rushes", "sunbeam.start": "Sunbeam shines",
+             "sunbeam.loop": "Sunbeam hums", "blood_lance.cast": "Blood Lance flies", "blood_lance.impact": "Blood Lance strikes",
+             "soul_wisp.cast": "Soul Wisp drifts", "soul_wisp.impact": "Soul Wisp strikes", "daze.cast": "Daze ripples", "daze.impact": "Someone is dazed"}
 merge(A / "lang/en_us.json", {
     **{f"subtitles.mechanical.spell.{k}": v for k, v in SUBTITLES.items()},
     "spell.mechanical.fireball": "Fireball", "spell.mechanical.ice_shard": "Ice Shard",
     "spell.mechanical.arcane_beam": "Arcane Beam", "spell.mechanical.life_drain": "Life Drain",
     "spell.mechanical.stone_spike": "Stone Spike", "spell.mechanical.gust": "Gust", "spell.mechanical.chain_spark": "Chain Spark",
     "spell.mechanical.thorn_lash": "Thorn Lash", "spell.mechanical.shade_bolt": "Shade Bolt",
+    "spell.mechanical.water_jet": "Water Jet", "spell.mechanical.sunbeam": "Sunbeam", "spell.mechanical.blood_lance": "Blood Lance",
+    "spell.mechanical.soul_wisp": "Soul Wisp", "spell.mechanical.daze": "Daze",
+    "tooltip.mechanical.staff.spell_health": "Spell: %s (%s health, %s s cooldown)",
     "tooltip.mechanical.staff.spell_cast": "Spell: %s (%s mana, %s s cooldown)",
     "tooltip.mechanical.staff.spell_channel": "Spell: %s (hold, %s mana/s)",
     "tooltip.mechanical.staff.no_spell": "No spell for this element yet",

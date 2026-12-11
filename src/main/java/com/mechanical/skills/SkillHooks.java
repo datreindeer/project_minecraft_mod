@@ -160,7 +160,7 @@ public final class SkillHooks {
     static boolean isMelee(DamageSource source) {
         ItemStack weapon = source.getWeaponItem();
         return source.getEntity() != null && source.getDirectEntity() == source.getEntity() && weapon != null && !weapon.isEmpty()
-                && !(weapon.getItem() instanceof ProjectileWeaponItem) && !source.is(com.mechanical.magic.Spells.DAMAGE); // spells pay Magic
+                && !(weapon.getItem() instanceof ProjectileWeaponItem) && !com.mechanical.magic.Spells.isSpell(source); // spells pay Magic
     }
 
     /** XP for a kill: the victim's max health, so tougher foes pay more. */

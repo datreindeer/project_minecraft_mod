@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#minecraft:undead",
+    "mechanical:bog_body",
+    "mechanical:dune_wraith",
+    "mechanical:ash_husk",
+    "mechanical:ashen_wretch",
+    "mechanical:chain_wraith",
+    "mechanical:bloodbound_knight",
+    "mechanical:eye_acolyte",
+    "mechanical:gatewarden",
+    "mechanical:sunless_one",
+    "mechanical:free_wretch",
+    "mechanical:corrupt_watcher",
+    "mechanical:rift_wretch"
+  ]
+}

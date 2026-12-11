@@ -189,7 +189,8 @@ public final class Staffs {
         out.add(stat("durability", (staff.getMaxDamage() - staff.getDamageValue()) + " / " + staff.getMaxDamage()));
         Spell spell = Spells.base(StaffStats.element(parts));
         out.add(spell == null ? Component.translatable("tooltip.mechanical.staff.no_spell").withStyle(ChatFormatting.DARK_GRAY)
-                : Component.translatable(spell.type() == Spell.Type.CHANNEL ? "tooltip.mechanical.staff.spell_channel" : "tooltip.mechanical.staff.spell_cast",
+                : Component.translatable(spell.type() == Spell.Type.CHANNEL ? "tooltip.mechanical.staff.spell_channel"
+                        : Spells.costsHealth(spell) ? "tooltip.mechanical.staff.spell_health" : "tooltip.mechanical.staff.spell_cast",
                         Component.translatable("spell.mechanical." + spell.id()).withColor(spell.element().colour()), String.format(Locale.ROOT, "%.0f", spell.mana()),
                         String.format(Locale.ROOT, "%.1f", Spells.cooldownTicks(spell, s) / 20F)).withStyle(ChatFormatting.GRAY));
         s.affinities().forEach((e, v) -> out.add(Component.translatable("tooltip.mechanical.staff.affinity", e.title(),

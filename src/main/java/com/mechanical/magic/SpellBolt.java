@@ -31,8 +31,17 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * The kind is the spell's id, synced, so the client knows how to draw it.
  */
 public class SpellBolt extends Projectile {
-    /** How a kind of bolt flies, looks and lands. */
-    public record Kind(float speed, float gravity, int life, Trail trail, Impact impact) {}
+    /**
+     * How a kind of bolt flies, looks and lands. {@code homing} > 0 steers it (that share of the way a tick) toward
+     * {@link #seek}, or the nearest enemy within {@link #SEEK_RANGE} the caster can see.
+     */
+    public record Kind(float speed, float gravity, int life, Trail trail, Impact impact, float homing) {
+        public Kind(float speed, float gravity, int life, Trail trail, Impact impact) {
+            this(speed, gravity, life, trail, impact, 0);
+        }
+    }
+
+    public static final float SEEK_RANGE = 16;
 
     /** Client: draws the bolt from {@code from} to {@code to} (one tick of flight). */
     @FunctionalInterface
@@ -59,6 +68,8 @@ public class SpellBolt extends Projectile {
     /** Mana the cast cost, paid out as XP on the first living hit. */
     public float mana;
     private boolean landed;
+    /** What a homing bolt steers for (server); when it is gone, the nearest enemy. */
+    public @Nullable LivingEntity seek;
 
     public SpellBolt(EntityType<? extends SpellBolt> type, Level level) {
         super(type, level);
@@ -73,7 +84,7 @@ public class SpellBolt extends Projectile {
         bolt.setOwner(cast.caster());
         bolt.entityData.set(KIND, cast.spell().id());
         bolt.damage = cast.damage();
-        bolt.mana = cast.spell().mana();
+        bolt.mana = Spells.xpMana(cast.spell());
         Vec3 at = cast.tip();
         bolt.setPos(at.x, at.y - 0.15, at.z);
         Vec3 look = cast.caster().getViewVector(1);
@@ -112,6 +123,7 @@ public class SpellBolt extends Projectile {
             return;
         }
         if (landed) return;
+        if (kind.homing() > 0 && !level().isClientSide()) steer(kind);
         Vec3 from = position();
         Vec3 movement = getDeltaMovement();
         HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
@@ -137,6 +149,34 @@ public class SpellBolt extends Projectile {
         setPos(to.x, to.y, to.z);
     }
 
+    private void steer(Kind kind) {
+        if (seek == null || !seek.isAlive() || seek.distanceToSqr(this) > SEEK_RANGE * SEEK_RANGE) seek = nearestEnemy();
+        if (seek == null) return;
+        Vec3 to = seek.getBoundingBox().getCenter().subtract(position());
+        Vec3 want = to.normalize().scale(kind.speed());
+        Vec3 v = getDeltaMovement();
+        // close in, it darts straight at it (a gentle turn alone would circle it)
+        Vec3 turned = to.lengthSqr() < 9 ? want : v.add(want.subtract(v).scale(kind.homing()));
+        if (turned.lengthSqr() < 1.0E-6) return;
+        setDeltaMovement(turned.normalize().scale(kind.speed()));
+        needsSync = true;
+    }
+
+    private @Nullable LivingEntity nearestEnemy() {
+        if (!(getOwner() instanceof LivingEntity caster)) return null;
+        LivingEntity best = null;
+        double bestD = SEEK_RANGE * SEEK_RANGE;
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SEEK_RANGE), e -> e instanceof net.minecraft.world.entity.monster.Enemy
+                && e.isAlive() && canHitEntity(e) && caster.hasLineOfSight(e))) {
+            double d = e.distanceToSqr(this);
+            if (d < bestD) {
+                best = e;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
     private void land(@Nullable LivingEntity target, Vec3 at) {
         Kind kind = kind();
         if (kind != null && level() instanceof ServerLevel server) kind.impact().land(this, server, target, at);
@@ -152,8 +192,12 @@ public class SpellBolt extends Projectile {
 
     /** Spell damage from the caster through this bolt; pays the cast's XP the first time it hurts something alive. */
     public boolean hurt(ServerLevel level, LivingEntity target, float amount) {
+        return hurt(level, target, amount, Spells.DAMAGE);
+    }
+
+    public boolean hurt(ServerLevel level, LivingEntity target, float amount, net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType> type) {
         Entity owner = getOwner();
-        if (owner == null || !target.hurtServer(level, Spells.source(level, this, owner), amount)) return false;
+        if (owner == null || !target.hurtServer(level, Spells.source(level, this, owner, type), amount)) return false;
         if (mana > 0 && owner instanceof ServerPlayer caster) Spells.reward(caster, mana);
         mana = 0;
         return true;

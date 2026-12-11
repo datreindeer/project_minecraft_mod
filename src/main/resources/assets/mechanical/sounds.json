@@ -5000,5 +5000,195 @@
         "weight": 1
       }
     ]
+  },
+  "spell.water_jet.start": {
+    "subtitle": "subtitles.mechanical.spell.water_jet.start",
+    "sounds": [
+      {
+        "name": "item.bucket.empty",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.9,
+        "weight": 1
+      },
+      {
+        "name": "entity.generic.splash",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.6,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.water_jet.loop": {
+    "subtitle": "subtitles.mechanical.spell.water_jet.loop",
+    "sounds": [
+      {
+        "name": "block.water.ambient",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 1.0,
+        "weight": 1
+      },
+      {
+        "name": "entity.player.swim",
+        "type": "event",
+        "pitch": 1.3,
+        "volume": 0.6,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.sunbeam.start": {
+    "subtitle": "subtitles.mechanical.spell.sunbeam.start",
+    "sounds": [
+      {
+        "name": "block.beacon.power_select",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.7,
+        "weight": 1
+      },
+      {
+        "name": "block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.9,
+        "volume": 1.0,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.sunbeam.loop": {
+    "subtitle": "subtitles.mechanical.spell.sunbeam.loop",
+    "sounds": [
+      {
+        "name": "block.beacon.ambient",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.9,
+        "weight": 1
+      },
+      {
+        "name": "block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.5,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.blood_lance.cast": {
+    "subtitle": "subtitles.mechanical.spell.blood_lance.cast",
+    "sounds": [
+      {
+        "name": "item.trident.throw",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.9,
+        "weight": 1
+      },
+      {
+        "name": "entity.player.hurt_sweet_berry_bush",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.blood_lance.impact": {
+    "subtitle": "subtitles.mechanical.spell.blood_lance.impact",
+    "sounds": [
+      {
+        "name": "item.trident.hit",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0,
+        "weight": 1
+      },
+      {
+        "name": "block.honey_block.break",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.soul_wisp.cast": {
+    "subtitle": "subtitles.mechanical.spell.soul_wisp.cast",
+    "sounds": [
+      {
+        "name": "particle.soul_escape",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 1.0,
+        "weight": 2
+      },
+      {
+        "name": "block.soul_sand.break",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.6,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.soul_wisp.impact": {
+    "subtitle": "subtitles.mechanical.spell.soul_wisp.impact",
+    "sounds": [
+      {
+        "name": "entity.vex.hurt",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.7,
+        "weight": 1
+      },
+      {
+        "name": "particle.soul_escape",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1.0,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.daze.cast": {
+    "subtitle": "subtitles.mechanical.spell.daze.cast",
+    "sounds": [
+      {
+        "name": "entity.illusioner.prepare_mirror",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.7,
+        "weight": 1
+      },
+      {
+        "name": "block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.6,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.daze.impact": {
+    "subtitle": "subtitles.mechanical.spell.daze.impact",
+    "sounds": [
+      {
+        "name": "entity.allay.item_given",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8,
+        "weight": 1
+      },
+      {
+        "name": "block.note_block.chime",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.4,
+        "weight": 1
+      }
+    ]
   }
 }

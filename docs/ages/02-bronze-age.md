@@ -1995,7 +1995,7 @@ Plan: `docs/staff-crafting-plan.md`. Spells: se avsnittet **Spells** nedan.
 - Advancements (Bronze Age, efter Gem Bench): Novice Staff Maker's Bench → A Staff of Your Own → Moonlit Shaft (Moonwood-staff) och Without a Flaw (Flawless-staff).
 - Kod: `magic/Element.java`, `magic/StaffStats.java` (tabeller och uträkning, `StaffStats.held(player)` för mana-systemet), `magic/Staffs.java`, `magic/StaffBenchMenu.java`, `magic/StaffRepairRecipe.java`, `magic/StaffTooltips.java`, `client/StaffBenchScreen.java`; data, modell och textur: `scripts/gen_staff_bench.py`. Gametest: `staffs` (`magic/StaffTest.java`).
 
-### Spells (fas 3, del 1 och 2: spell-kärnan och nio grundspells)
+### Spells (fas 3, del 1–3: spell-kärnan och fjorton grundspells)
 
 En staff kastar **grundspellen för gemens element**. Manan tas från orben (se A Spark Within). Shift+högerklick är reserverat för rune-spells senare.
 
@@ -2010,13 +2010,18 @@ En staff kastar **grundspellen för gemens element**. Manan tas från orben (se 
 | Lightning | **Chain Spark** | Cast | 10 | 1.6 s | 4 | Träffar det du tittar på (16 block) och hoppar till upp till 3 till inom 6 block, ×0.7 skada per hopp. Inte till dig eller dina tama djur |
 | Nature | **Thorn Lash** | Cast | 7 | 1 s | 3.5 | En törnpiska till ett mål inom 10 block, Poison I i 4 s |
 | Shadow | **Shade Bolt** | Cast | 8 | 1.2 s | 4 | En mörk projektil, Blindness i 2 s. Ingen gem har Shadow än |
+| Water | **Water Jet** | Channel | 8/s | — | 0.75 per 0.5 s | En vattenstråle (8 block) som knuffar målet stadigt bort, släcker det om det brinner och släcker eld den träffar |
+| Light | **Sunbeam** | Channel | 10/s | — | 1.25 per 0.5 s | En gyllene stråle (14 block), ×2 mot odöda och mörkrets varelser (`mechanical:fears_light`). Målet lyser en stund |
+| Blood | **Blood Lance** | Cast | **3 HP** | 1.5 s | 7 | Kostar hälsa i stället för mana, nekas under 4 HP. En snabb lans, Wither I i 2 s |
+| Soul | **Soul Wisp** | Cast | 9 | 1.8 s | 5 | En långsam själslåga som söker upp målet (eller närmaste fiende inom 16 block). Skadan går genom rustning. Kräver en Soul-gem (Arcane-bänken) |
+| Mind | **Daze** | Cast | 8 | 2 s | 1 | Nausea och Slowness III i 3 s. En mob tappar sitt mål och kan inte ta ett nytt under tiden. Kräver en Mind-gem (Arcane-bänken) |
 
-- Inga spells skadar block eller tänder eld. Andra spelare träffas bara där PvP tillåter det.
+- Inga spells skadar block eller tänder eld (Water Jet släcker bara eld). Andra spelare träffas bara där PvP tillåter det.
 - **Cast:** högerklick. Cooldown = grund × (1 − staffens Cooldown %), högst −50 %.
 - **Channel:** håll ned högerklick. Manan dras varje tick, det slutar när manan är slut eller när du släpper. Du går långsamt som med en spänd båge. En träff på 4 HP eller mer bryter den (1 s paus). Att starta kräver en halv sekunds mana.
 - **Skada** = grund × (1 + Magic Power / 10) × (1 + elementets affinity % / 100).
 - **Durability:** 1 per cast och 1 per sekund channel.
-- **För lite mana:** spellen fräser (ljud och rök vid staffens huvud) och inget kastas. Element utan spell än: "This staff's element has no spell yet".
-- **Magic-XP:** manan som går åt / 5 när spellen träffar något levande (en cast mot luften ger 0). Döda något med en spell (sista träffen): maxhälsa / 2, ×2 för magiska varelser (taggen `mechanical:magical_creatures`: endermen, folklore-väsen, allt från Riften). Monster Hunting får sin XP som vanligt, Melee inte.
+- **För lite mana:** spellen fräser (ljud och rök vid staffens huvud) och inget kastas. Blood Lance fräser i stället när du har under 4 HP. Element utan spell än (Celestial, Moon, Dawn, Ember, Rift): "This staff's element has no spell yet".
+- **Magic-XP:** manan som går åt / 5 (Blood Lance: HP × 3 räknas som mana) när spellen träffar något levande (en cast mot luften ger 0). Döda något med en spell (sista träffen): maxhälsa / 2, ×2 för magiska varelser (taggen `mechanical:magical_creatures`: endermen, folklore-väsen, allt från Riften). Monster Hunting får sin XP som vanligt, Melee inte.
 - Advancements (Bronze Age, efter A Staff of Your Own): **First Spell** (kasta en spell) → **Channeler** (håll en channel i 5 s).
-- Kod: `magic/Spell.java`, `magic/Spells.java` (kärnan), `magic/BaseSpells.java` (de nio spellsen), `magic/SpellBolt.java` (projektilen), `magic/SpellFx.java` (formen på de direkta spellsen till klienten), `client/SpikeChip.java` (Stone Spikes stenbitar), `magic/SpellParticles.java`, `client/SpellParticle.java`, `client/SpellVisuals.java` (strålen, bandet, spikarna, vinden, bågarna och piskan); data: `scripts/gen_spells.py`. Gametest: `spells` (`magic/SpellsTest.java`).
+- Kod: `magic/Spell.java`, `magic/Spells.java` (kärnan), `magic/BaseSpells.java` (de fjorton spellsen), `magic/SpellBolt.java` (projektilen), `magic/SpellFx.java` (formen på de direkta spellsen till klienten), `client/SpikeChip.java` (Stone Spikes stenbitar), `magic/SpellParticles.java`, `client/SpellParticle.java`, `client/SpellVisuals.java` (strålarna, bandet, spikarna, vinden, bågarna, piskan och dazens stjärnor); data: `scripts/gen_spells.py`. Gametest: `spells` (`magic/SpellsTest.java`).

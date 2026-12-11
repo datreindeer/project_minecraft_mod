@@ -66,6 +66,7 @@ public final class SpellVisuals {
             case "gust" -> pts.size() < 2 ? null : gust(pts.get(0), pts.get(1).normalize());
             case "chain_spark" -> pts.size() < 2 ? null : arcs(pts);
             case "thorn_lash" -> pts.size() < 2 ? null : lash(pts.get(0), pts.get(1));
+            case "daze" -> pts.size() < 2 ? null : daze(pts.get(0), pts.get(1), pts.size() > 2 ? (int) pts.get(2).x : -1, pts.size() > 2 ? (int) pts.get(2).y : 0);
             default -> null;
         };
         if (shape == null) return;
@@ -96,6 +97,8 @@ public final class SpellVisuals {
             Vec3 tip = head(mc, p);
             switch (spell.id()) {
                 case "arcane_beam" -> beam(level, p, tip, firstPerson(mc, p));
+                case "water_jet" -> jet(level, p, tip, firstPerson(mc, p));
+                case "sunbeam" -> sunbeam(level, p, tip, firstPerson(mc, p));
                 case "life_drain" -> tether(level, tip, mark >= 2 && level.getEntity(mark - 2) instanceof LivingEntity l ? l : null, firstPerson(mc, p));
                 default -> {}
             }
@@ -161,6 +164,98 @@ public final class SpellVisuals {
             level.addParticle(SpellParticles.spark(i == 0 ? ARCANE_CORE : ARCANE), end.x, end.y, end.z, jitter(r, 0.12) - dir.x * 0.05,
                     jitter(r, 0.12) + 0.03, jitter(r, 0.12) - dir.z * 0.05);
         if (!fp && r.nextInt(3) == 0) level.addParticle(SpellParticles.spark(ARCANE_CORE), tip.x, tip.y, tip.z, jitter(r, 0.02), 0.02, jitter(r, 0.02));
+    }
+
+    /** Where a channel's ray ends: the struck one's middle, the block, or full reach into the air. */
+    private static Vec3 rayEnd(Player p, double range) {
+        HitResult hit = Spells.ray(p, range);
+        Vec3 end = hit.getType() == HitResult.Type.MISS ? p.getEyePosition().add(p.getViewVector(1).scale(range)) : hit.getLocation();
+        return Spells.struck(hit) instanceof LivingEntity target ? end.lerp(target.getBoundingBox().getCenter(), 0.5) : end;
+    }
+
+    /**
+     * Water Jet: a rope of water arcing a little under its own weight, a pale foamy core in clear blue with deeper blue
+     * eddies rolling along it, drops falling off it, and spray and splashes bursting where it strikes.
+     */
+    private static void jet(ClientLevel level, Player p, Vec3 tip, boolean fp) {
+        RandomSource r = level.getRandom();
+        Vec3 end = rayEnd(p, JET_RANGE);
+        Vec3 along = end.subtract(tip);
+        double length = along.length();
+        Vec3 dir = along.normalize();
+        Vec3 side = dir.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 up = side.cross(dir);
+        float time = level.getGameTime() + r.nextFloat();
+        double sag = 0.35 * Math.min(1, length / JET_RANGE);
+        int steps = (int) (length / 0.12);
+        for (int i = 1; i <= steps; i++) {
+            double t = (double) i / steps, d = t * length;
+            double swell = 0.6 + 0.4 * t; // the stream spreads as it goes
+            Vec3 at = tip.lerp(end, t).add(0, -sag * 4 * t * (1 - t), 0);
+            float n = near(fp, d);
+            add(level, SpellParticles.glow(WATER_CORE, 1.0F * n), at);
+            if (i % 2 == 0) add(level, SpellParticles.glow(WATER, 2.2F * (float) swell * n), at);
+            if (i % 3 == 0) { // eddies rolling down the stream
+                double a = d * 3.1 - time * 1.3;
+                add(level, SpellParticles.glow(WATER_DEEP, 1.4F * n), at.add(side.scale(Math.cos(a) * 0.1 * swell * n)).add(up.scale(Math.sin(a) * 0.1 * swell * n)));
+            }
+            if (!fp && r.nextInt(30) == 0) level.addParticle(ParticleTypes.FALLING_WATER, at.x + jitter(r, 0.08), at.y - 0.05, at.z + jitter(r, 0.08), 0, 0, 0);
+        }
+        // the spray where it lands: foam thrown back and out, splashes and drops
+        for (int i = 0; i < 3; i++)
+            level.addParticle(SpellParticles.glow(i == 0 ? WATER_CORE : WATER, 1.6F + r.nextFloat()), end.x, end.y, end.z,
+                    -dir.x * 0.08 + jitter(r, 0.08), 0.04 + r.nextFloat() * 0.06, -dir.z * 0.08 + jitter(r, 0.08));
+        for (int i = 0; i < 4; i++)
+            level.addParticle(ParticleTypes.SPLASH, end.x + jitter(r, 0.25), end.y + jitter(r, 0.2), end.z + jitter(r, 0.25), jitter(r, 0.1), 0.1, jitter(r, 0.1));
+        if (r.nextInt(2) == 0) level.addParticle(ParticleTypes.FALLING_WATER, end.x + jitter(r, 0.3), end.y - 0.1, end.z + jitter(r, 0.3), 0, 0, 0);
+        float bloom = fp ? 0.3F : 1;
+        add(level, SpellParticles.glow(WATER, 2.6F * bloom), tip);
+        add(level, SpellParticles.glow(WATER_CORE, 1.3F * bloom), tip);
+        add(level, SpellParticles.glow(WATER, 3.2F), end);
+    }
+
+    /**
+     * Sunbeam: a straight shaft of warm light, a white-gold core in a gold sheath, slow rings of light running down it,
+     * motes of sunlight lifting off; a small sun at the staff's head and a flare where it strikes.
+     */
+    private static void sunbeam(ClientLevel level, Player p, Vec3 tip, boolean fp) {
+        RandomSource r = level.getRandom();
+        Vec3 end = rayEnd(p, SUN_RANGE);
+        Vec3 along = end.subtract(tip);
+        double length = along.length();
+        Vec3 dir = along.normalize();
+        Vec3 side = dir.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 up = side.cross(dir);
+        float time = level.getGameTime() + r.nextFloat();
+        int steps = (int) (length / 0.15);
+        for (int i = 1; i <= steps; i++) {
+            double d = i * 0.15;
+            Vec3 at = tip.add(dir.scale(d));
+            float n = near(fp, d);
+            add(level, SpellParticles.glow(LIGHT_CORE, 1.4F * n), at);
+            if (i % 2 == 0) add(level, SpellParticles.glow(LIGHT, 2.9F * n), at);
+            if (i % 4 == 0) add(level, SpellParticles.glow(LIGHT_DEEP, 3.6F * n), at);
+            if (!fp && r.nextInt(14) == 0)
+                level.addParticle(SpellParticles.spark(LIGHT_CORE), at.x + jitter(r, 0.15), at.y + jitter(r, 0.15), at.z + jitter(r, 0.15), 0, 0.015, 0);
+        }
+        // rings of light running from the staff to the target
+        for (double d = (time * 0.35) % 1.2; d < length; d += 1.2) {
+            Vec3 c = tip.add(dir.scale(d));
+            float n = near(fp, d);
+            for (int k = 0; k < 8; k++) {
+                double a = k * Math.PI / 4;
+                add(level, SpellParticles.glow(LIGHT, 0.9F * n), c.add(side.scale(Math.cos(a) * 0.16 * n)).add(up.scale(Math.sin(a) * 0.16 * n)));
+            }
+        }
+        float bloom = fp ? 0.3F : 1;
+        add(level, SpellParticles.glow(LIGHT, (4 + Mth.sin(time * 0.5F) * 0.6F) * bloom), tip);
+        add(level, SpellParticles.glow(LIGHT_CORE, 2.4F * bloom), tip);
+        add(level, SpellParticles.glow(LIGHT, 5), end);
+        add(level, SpellParticles.glow(LIGHT_CORE, 2.8F), end);
+        for (int i = 0; i < 2; i++)
+            level.addParticle(SpellParticles.spark(i == 0 ? LIGHT_CORE : LIGHT), end.x, end.y, end.z, jitter(r, 0.1) - dir.x * 0.04, 0.04, jitter(r, 0.1) - dir.z * 0.04);
     }
 
     /**
@@ -370,6 +465,52 @@ public final class SpellVisuals {
             }
             Vec3 head = tip.add(dir.scale(length * reach));
             glow(level, NATURE_CORE, 1.6F, head);
+            return true;
+        };
+    }
+
+    /**
+     * Daze: three ripples of rose light roll from the staff to the target's head; then pale stars and pink motes circle
+     * above its head while the daze lasts (or just the ripples, into the air).
+     */
+    private static Fx daze(Vec3 tip, Vec3 to, int id, int ticks) {
+        Vec3 along = to.subtract(tip);
+        double length = along.length();
+        Vec3 dir = along.normalize();
+        Vec3 side0 = dir.cross(new Vec3(0, 1, 0));
+        Vec3 side = side0.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side0.normalize();
+        Vec3 up = side.cross(dir);
+        return (level, r, age) -> {
+            for (int wave = 0; wave < 3; wave++) { // the ripples, one after another, widening as they go
+                double t = (age - wave * 1.5) / 4.0;
+                if (t < 0 || t > 1) continue;
+                Vec3 c = tip.add(dir.scale(t * length));
+                double radius = 0.2 + 0.35 * t;
+                for (int k = 0; k < 12; k++) {
+                    double a = k * Math.PI / 6 + age * 0.4;
+                    glow(level, k % 3 == 0 ? MIND_CORE : wave == 1 ? MIND_DEEP : MIND, 1.7F, c.add(side.scale(Math.cos(a) * radius)).add(up.scale(Math.sin(a) * radius)));
+                }
+            }
+            if (age == 5) { // it lands: a burst of rose and stars round the head
+                for (int i = 0; i < 10; i++)
+                    level.addParticle(SpellParticles.glow(i % 2 == 0 ? MIND : MIND_CORE, 1.6F), to.x, to.y, to.z, jitter(r, 0.12), jitter(r, 0.12), jitter(r, 0.12));
+                for (int i = 0; i < 5; i++) level.addParticle(SpellParticles.spark(STAR), to.x, to.y + 0.3, to.z, jitter(r, 0.1), 0.05, jitter(r, 0.1));
+            }
+            if (age < 5) return true;
+            if (id < 0 || age > ticks || !(level.getEntity(id) instanceof LivingEntity e) || !e.isAlive()) return age < 6;
+            Vec3 head = e.getEyePosition().add(0, 0.35 + e.getBbHeight() * 0.08, 0);
+            double radius = 0.3 + e.getBbWidth() * 0.25;
+            for (int k = 0; k < 3; k++) {
+                double a = age * 0.28 + k * Math.PI * 2 / 3;
+                Vec3 star = head.add(Math.cos(a) * radius, Math.sin(a * 2 + k) * 0.05, Math.sin(a) * radius);
+                add(level, SpellParticles.glow(STAR, 1.8F), star);
+                add(level, SpellParticles.glow(0xFFFFFF, 0.8F), star);
+                if ((age + k) % 3 == 0) level.addParticle(SpellParticles.spark(k == 1 ? MIND_CORE : STAR), star.x, star.y, star.z, 0, 0, 0);
+            }
+            if (r.nextInt(3) == 0) {
+                double a = r.nextDouble() * Math.PI * 2;
+                level.addParticle(SpellParticles.glow(MIND, 1.0F), head.x + Math.cos(a) * radius * 0.7, head.y, head.z + Math.sin(a) * radius * 0.7, 0, 0.01, 0);
+            }
             return true;
         };
     }

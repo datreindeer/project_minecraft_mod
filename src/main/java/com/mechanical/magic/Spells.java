@@ -35,6 +35,8 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -46,6 +48,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -63,6 +66,8 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @EventBusSubscriber(modid = MODID)
 public final class Spells {
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(MODID, "spell"));
+    /** Spell damage that goes through armour (Soul Wisp; in #minecraft:bypasses_armor). */
+    public static final ResourceKey<DamageType> SOUL_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(MODID, "spell_soul"));
     /** A spell kill of one of these pays double MAGIC XP. */
     public static final TagKey<EntityType<?>> MAGICAL_CREATURES = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(MODID, "magical_creatures"));
     public static final int FIZZLE_COOLDOWN = 10, INTERRUPT_COOLDOWN = 20;
@@ -70,6 +75,10 @@ public final class Spells {
     public static final float INTERRUPT_DAMAGE = 4;
     /** A channel needs this many seconds of mana to start. */
     public static final float CHANNEL_START = 0.5F;
+    /** A Blood spell costs health (its "mana" in HP) and is refused if it would leave less than this. */
+    public static final float BLOOD_HEALTH_LEFT = 1;
+    /** Health spent counts this many times over as mana for MAGIC XP. */
+    public static final float BLOOD_XP = 3;
 
     /** What a player channels, seen by everyone near (client.SpellVisuals): 0 nothing, 1 a channel with no target, n >= 2 entity id n - 2. */
     public static final Supplier<AttachmentType<Integer>> CHANNEL = Mechanical.ATTACHMENTS.register("spell_channel", () -> AttachmentType
@@ -87,7 +96,8 @@ public final class Spells {
     static {
         for (String name : List.of("fizzle", "fireball.cast", "fireball.impact", "ice_shard.cast", "ice_shard.impact", "arcane_beam.start",
                 "arcane_beam.loop", "life_drain.start", "life_drain.loop", "stone_spike.cast", "stone_spike.impact", "gust.cast", "chain_spark.cast",
-                "chain_spark.impact", "thorn_lash.cast", "thorn_lash.impact", "shade_bolt.cast", "shade_bolt.impact"))
+                "chain_spark.impact", "thorn_lash.cast", "thorn_lash.impact", "shade_bolt.cast", "shade_bolt.impact", "water_jet.start", "water_jet.loop", "sunbeam.start", "sunbeam.loop",
+                "blood_lance.cast", "blood_lance.impact", "soul_wisp.cast", "soul_wisp.impact", "daze.cast", "daze.impact"))
             SOUNDS.put(name, SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, "spell." + name)));
         BaseSpells.init();
     }
@@ -133,7 +143,26 @@ public final class Spells {
     }
 
     public static DamageSource source(Level level, @Nullable Entity direct, Entity caster) {
-        return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE), direct == null ? caster : direct, caster);
+        return source(level, direct, caster, DAMAGE);
+    }
+
+    public static DamageSource source(Level level, @Nullable Entity direct, Entity caster, ResourceKey<DamageType> type) {
+        return new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(type), direct == null ? caster : direct, caster);
+    }
+
+    /** Damage from a spell (any of the spell damage types). */
+    public static boolean isSpell(DamageSource source) {
+        return source.is(DAMAGE) || source.is(SOUL_DAMAGE);
+    }
+
+    /** Blood spells are paid in health, not mana (their {@link Spell#mana} is the HP). */
+    public static boolean costsHealth(Spell spell) {
+        return spell.element() == Element.BLOOD;
+    }
+
+    /** What a cast counts as for MAGIC XP: its mana, or the health a Blood spell costs x {@link #BLOOD_XP}. */
+    public static float xpMana(Spell spell) {
+        return costsHealth(spell) ? spell.mana() * BLOOD_XP : spell.mana();
     }
 
     /** Where a spell leaves the caster: a little ahead of the eyes, to the staff side. */
@@ -170,8 +199,8 @@ public final class Spells {
             return InteractionResult.FAIL;
         }
         if (player.getCooldowns().isOnCooldown(staff)) return InteractionResult.PASS;
-        boolean channel = spell.type() == Spell.Type.CHANNEL;
-        if (Mana.get(player) < (channel ? spell.mana() * CHANNEL_START : spell.mana())) {
+        boolean channel = spell.type() == Spell.Type.CHANNEL, blood = costsHealth(spell);
+        if (blood ? player.getHealth() < spell.mana() + BLOOD_HEALTH_LEFT : Mana.get(player) < (channel ? spell.mana() * CHANNEL_START : spell.mana())) {
             if (player instanceof ServerPlayer sp) fizzle(sp, staff);
             return InteractionResult.FAIL;
         }
@@ -185,12 +214,13 @@ public final class Spells {
             return InteractionResult.CONSUME;
         }
         if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer sp)) return InteractionResult.SUCCESS;
-        if (!Mana.trySpend(sp, spell.mana())) {
+        if (blood) sp.setHealth(sp.getHealth() - spell.mana()); // paid straight from health: no hurt, no armour, nothing to block it
+        else if (!Mana.trySpend(sp, spell.mana())) {
             fizzle(sp, staff);
             return InteractionResult.FAIL;
         }
         StaffStats.Stats stats = stats(sp, staff);
-        if (spell.effect().run(new Spell.Cast(server, sp, staff, spell, multiplier(stats, spell.element()), 0))) reward(sp, spell.mana());
+        if (spell.effect().run(new Spell.Cast(server, sp, staff, spell, multiplier(stats, spell.element()), 0))) reward(sp, xpMana(spell));
         sp.getCooldowns().addCooldown(staff, cooldownTicks(spell, stats));
         award(sp, "bronze_age/first_spell");
         staff.hurtAndBreak(1, sp, hand);
@@ -274,7 +304,7 @@ public final class Spells {
     // Monster Hunting pays for the same kill as it does for arrows; SkillHooks.isMelee leaves spells out so Melee does not
     @SubscribeEvent
     static void onDeath(LivingDeathEvent event) {
-        if (event.getSource().is(DAMAGE) && event.getSource().getEntity() instanceof ServerPlayer p && !(event.getEntity() instanceof Player))
+        if (isSpell(event.getSource()) && event.getSource().getEntity() instanceof ServerPlayer p && !(event.getEntity() instanceof Player))
             Skills.addXp(p, Skill.MAGIC, killXp(event.getEntity()));
     }
 
@@ -284,6 +314,13 @@ public final class Spells {
             stop(p, INTERRUPT_COOLDOWN);
             fizzle(p, ItemStack.EMPTY);
         }
+    }
+
+    /** Dazed (Daze leaves a mob with Nausea, which mobs get from nothing else): it cannot pick a target until it wears off. */
+    @SubscribeEvent
+    static void onTarget(LivingChangeTargetEvent event) {
+        if (event.getNewAboutToBeSetTarget() != null && event.getEntity() instanceof Mob && event.getEntity().hasEffect(MobEffects.NAUSEA))
+            event.setCanceled(true);
     }
 
     /** A channel ended some other way (the staff put away, death): clear the mark. */

@@ -7,10 +7,19 @@ import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 
+import static com.mechanical.Mechanical.MODID;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -30,8 +39,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The staffs' base spells (docs/staff-crafting-plan.md, "Spell-typer"; numbers there). Fire: Fireball, Ice: Ice Shard,
  * Arcane: Arcane Beam, Death: Life Drain, Earth: Stone Spike, Wind: Gust, Lightning: Chain Spark, Nature: Thorn Lash,
- * Shadow: Shade Bolt. The channels' beams and tethers and the instant spells' shapes ({@link SpellFx}) are drawn by
- * client.SpellVisuals. None of them breaks a block or lights a fire.
+ * Shadow: Shade Bolt, Water: Water Jet, Light: Sunbeam, Blood: Blood Lance, Soul: Soul Wisp, Mind: Daze. The channels' beams and tethers and the instant spells' shapes ({@link SpellFx}) are drawn by
+ * client.SpellVisuals. None of them breaks a block or lights a fire; Water Jet only puts fires out.
  */
 public final class BaseSpells {
     // fire: white-hot core, orange, red rim; ice: white, pale blue, deep blue; arcane: lilac, violet, indigo; death: sick green, ash, crimson life
@@ -45,6 +54,13 @@ public final class BaseSpells {
     public static final int SPARK_CORE = 0xFFFDEA, SPARK = 0xF4EC8A, SPARK_HAZE = 0x8EB6FF;
     public static final int NATURE_CORE = 0xD4F08C, NATURE = 0x5CB848, NATURE_DARK = 0x2C5A22, THORN = 0xD8D49A;
     public static final int SHADOW_CORE = 0xC9A2F2, SHADOW = 0x5A2E78, SHADOW_DARK = 0x160C20;
+    // water: foam, clear blue, deep blue; light: white-gold, gold, amber; blood: pale wound-pink, blood, clot;
+    // soul: white-cyan, soul cyan, deep teal; mind: pale pink, orchid, plum, and the dazed stars
+    public static final int WATER_CORE = 0xEAF8FF, WATER = 0x58AEF2, WATER_DEEP = 0x2460C8;
+    public static final int LIGHT_CORE = 0xFFFCE8, LIGHT = 0xFFD860, LIGHT_DEEP = 0xF29C2A;
+    public static final int BLOOD_CORE = 0xFF9A8E, BLOOD = 0xC41C30, BLOOD_DARK = 0x4A0610;
+    public static final int SOUL_CORE = 0xEFFFFD, SOUL = 0x7AE0D8, SOUL_DEEP = 0x248C9C;
+    public static final int MIND_CORE = 0xFFE8FF, MIND = 0xE08AE8, MIND_DEEP = 0x8A3EB8, STAR = 0xFFF0A0;
 
     public static final float BEAM_RANGE = 16, DRAIN_RANGE = 12, DRAIN_HOLD = 14, DRAIN_HEAL = 0.5F;
     public static final int PULSE = 10;
@@ -56,6 +72,10 @@ public final class BaseSpells {
     public static final int CHAIN_JUMPS = 3;
     public static final float LASH_RANGE = 10;
     public static final int LASH_POISON = 80, SHADE_BLIND = 40;
+    public static final float JET_RANGE = 8, JET_PUSH = 0.07F, SUN_RANGE = 14, SUN_BANE = 2, DAZE_RANGE = 16;
+    public static final int SUN_GLOW = 30, LANCE_WITHER = 40, DAZE_TICKS = 60;
+    /** Sunbeam does {@link #SUN_BANE} x damage to these: the undead and the creatures of the dark. */
+    public static final TagKey<EntityType<?>> FEARS_LIGHT = TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(MODID, "fears_light"));
 
     public static final Spell FIREBALL = Spells.register(new Spell("fireball", Element.FIRE, Spell.Type.CAST, 10, 30, 5, BaseSpells::fireball));
     public static final Spell ICE_SHARD = Spells.register(new Spell("ice_shard", Element.ICE, Spell.Type.CAST, 6, 16, 3.5F, BaseSpells::iceShard));
@@ -66,11 +86,19 @@ public final class BaseSpells {
     public static final Spell CHAIN_SPARK = Spells.register(new Spell("chain_spark", Element.LIGHTNING, Spell.Type.CAST, 10, 32, 4, BaseSpells::chainSpark));
     public static final Spell THORN_LASH = Spells.register(new Spell("thorn_lash", Element.NATURE, Spell.Type.CAST, 7, 20, 3.5F, BaseSpells::thornLash));
     public static final Spell SHADE_BOLT = Spells.register(new Spell("shade_bolt", Element.SHADOW, Spell.Type.CAST, 8, 24, 4, BaseSpells::shadeBolt));
+    public static final Spell WATER_JET = Spells.register(new Spell("water_jet", Element.WATER, Spell.Type.CHANNEL, 8, 0, 0.75F, BaseSpells::waterJet));
+    public static final Spell SUNBEAM = Spells.register(new Spell("sunbeam", Element.LIGHT, Spell.Type.CHANNEL, 10, 0, 1.25F, BaseSpells::sunbeam));
+    /** Costs 3 health, not mana (Spells.costsHealth). */
+    public static final Spell BLOOD_LANCE = Spells.register(new Spell("blood_lance", Element.BLOOD, Spell.Type.CAST, 3, 30, 7, BaseSpells::bloodLance));
+    public static final Spell SOUL_WISP = Spells.register(new Spell("soul_wisp", Element.SOUL, Spell.Type.CAST, 9, 36, 5, BaseSpells::soulWisp));
+    public static final Spell DAZE = Spells.register(new Spell("daze", Element.MIND, Spell.Type.CAST, 8, 40, 1, BaseSpells::daze));
 
     static {
         SpellBolt.KINDS.put("fireball", new SpellBolt.Kind(1.25F, 0.008F, 60, BaseSpells::fireTrail, BaseSpells::fireImpact));
         SpellBolt.KINDS.put("ice_shard", new SpellBolt.Kind(2.4F, 0, 30, BaseSpells::iceTrail, BaseSpells::iceImpact));
         SpellBolt.KINDS.put("shade_bolt", new SpellBolt.Kind(1.6F, 0, 40, BaseSpells::shadeTrail, BaseSpells::shadeImpact));
+        SpellBolt.KINDS.put("blood_lance", new SpellBolt.Kind(2.2F, 0, 16, BaseSpells::lanceTrail, BaseSpells::lanceImpact));
+        SpellBolt.KINDS.put("soul_wisp", new SpellBolt.Kind(0.55F, 0, 80, BaseSpells::wispTrail, BaseSpells::wispImpact, 0.16F));
     }
 
     static void init() {}
@@ -386,6 +414,164 @@ public final class BaseSpells {
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, at.x, at.y, at.z, 12, 0.2, 0.2, 0.2, 0.08);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 0.2, at.z, 5, 0.25, 0.15, 0.25, 0.01);
         level.playSound(null, at.x, at.y, at.z, Spells.sound("shade_bolt.impact"), SoundSource.PLAYERS, 0.9F, 0.85F + level.getRandom().nextFloat() * 0.2F);
+    }
+
+    // ---- Water Jet ----
+
+    /** A stream of water: shoves what it strikes steadily away, a little damage, douses the burning and puts out fire it hits. */
+    private static boolean waterJet(Spell.Cast c) {
+        ServerLevel level = c.level();
+        HitResult hit = Spells.ray(c.caster(), JET_RANGE);
+        if (c.tick() % 20 == 10) Spells.play(c.caster(), Spells.sound("water_jet.loop"), 0.7F, 0.95F + level.getRandom().nextFloat() * 0.1F);
+        if (hit instanceof BlockHitResult b && hit.getType() == HitResult.Type.BLOCK)
+            for (BlockPos pos : List.of(b.getBlockPos(), b.getBlockPos().relative(b.getDirection())))
+                if (level.getBlockState(pos).is(BlockTags.FIRE)) {
+                    level.removeBlock(pos, false);
+                    level.levelEvent(null, 1009, pos, 0); // the hiss and smoke of a fire put out
+                }
+        LivingEntity target = Spells.struck(hit);
+        if (target == null) return false;
+        Vec3 look = c.caster().getViewVector(1);
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        Vec3 away = flat.lengthSqr() < 1.0E-4 ? look : flat.normalize();
+        double push = JET_PUSH * (1 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+        target.push(away.x * push, Math.max(0, look.y) * push * 0.5, away.z * push);
+        target.needsSync = true;
+        if (target.isOnFire()) {
+            target.clearFire();
+            Vec3 at = target.getBoundingBox().getCenter();
+            level.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 8, target.getBbWidth() * 0.4, target.getBbHeight() * 0.3, target.getBbWidth() * 0.4, 0.02);
+            level.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.7F, 1.4F);
+        }
+        if (c.tick() % PULSE == 0) c.hurt(target, c.damage());
+        return true;
+    }
+
+    // ---- Sunbeam ----
+
+    /** A beam of sunlight: burns what it strikes, twice as hard if it is undead or of the dark, and lights it up a moment. */
+    private static boolean sunbeam(Spell.Cast c) {
+        LivingEntity target = Spells.struck(Spells.ray(c.caster(), SUN_RANGE));
+        if (c.tick() % 20 == 10) Spells.play(c.caster(), Spells.sound("sunbeam.loop"), 0.7F, 1);
+        if (target == null) return false;
+        if (c.tick() % PULSE == 0) {
+            boolean bane = target.getType().builtInRegistryHolder().is(FEARS_LIGHT);
+            if (c.hurt(target, c.damage() * (bane ? SUN_BANE : 1))) {
+                Vec3 at = target.getBoundingBox().getCenter();
+                c.level().sendParticles(SpellParticles.spark(LIGHT_CORE), at.x, at.y, at.z, 5, 0.2, 0.25, 0.2, 0.1);
+                if (bane) c.level().sendParticles(ParticleTypes.SMOKE, at.x, at.y + 0.3, at.z, 6, 0.2, 0.3, 0.2, 0.02); // it smoulders
+            }
+            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, SUN_GLOW, 0, false, false), c.caster());
+        }
+        return true;
+    }
+
+    // ---- Blood Lance ----
+
+    private static boolean bloodLance(Spell.Cast c) {
+        SpellBolt.shoot(c);
+        Vec3 at = c.tip();
+        com.mechanical.Blood.spray(c.level(), at.x, at.y - 0.2, at.z, 4); // the price, paid in drops
+        Spells.play(c.caster(), Spells.sound("blood_lance.cast"), 0.9F, 0.9F + c.level().getRandom().nextFloat() * 0.15F);
+        return false;
+    }
+
+    /** A lance of blood: a hard bright point, a dark red shaft behind it, drops shed and falling. */
+    private static void lanceTrail(SpellBolt bolt, Vec3 from, Vec3 to) {
+        Level level = bolt.level();
+        RandomSource r = level.getRandom();
+        int steps = Math.max(1, (int) (from.distanceTo(to) / 0.12));
+        for (int i = 0; i < steps; i++) {
+            double t = (i + 1.0) / steps;
+            Vec3 p = from.lerp(to, t);
+            if (!clear(bolt, p)) continue;
+            level.addParticle(SpellParticles.glow(BLOOD_DARK, (float) (1.4 + 1.4 * t)), p.x, p.y, p.z, 0, 0, 0);
+            level.addParticle(SpellParticles.glow(BLOOD, (float) (0.8 + 1.2 * t)), p.x, p.y, p.z, 0, 0, 0);
+            if (r.nextInt(5) == 0) level.addParticle(SpellParticles.shard(BLOOD, 0.6F), p.x + jitter(r, 0.05), p.y + jitter(r, 0.05), p.z + jitter(r, 0.05),
+                    jitter(r, 0.02), -0.02, jitter(r, 0.02));
+        }
+        if (!clear(bolt, to)) return;
+        level.addParticle(SpellParticles.glow(BLOOD_CORE, 1.5F), to.x, to.y, to.z, 0, 0, 0);
+        level.addParticle(SpellParticles.shard(BLOOD_CORE, 1.4F), to.x, to.y, to.z, 0, 0, 0);
+    }
+
+    private static void lanceImpact(SpellBolt bolt, ServerLevel level, @Nullable LivingEntity target, Vec3 at) {
+        if (target != null && bolt.hurt(level, target, bolt.damage)) {
+            target.addEffect(new MobEffectInstance(MobEffects.WITHER, LANCE_WITHER, 0), bolt.getOwner());
+            Vec3 c = target.getBoundingBox().getCenter();
+            if (com.mechanical.Blood.bleeds(target)) com.mechanical.Blood.spray(level, c.x, c.y, c.z, 10);
+        }
+        level.sendParticles(SpellParticles.glow(BLOOD_DARK, 3.5F), at.x, at.y, at.z, 12, 0.15, 0.15, 0.15, 0.06);
+        level.sendParticles(SpellParticles.glow(BLOOD, 2.5F), at.x, at.y, at.z, 10, 0.15, 0.15, 0.15, 0.1);
+        level.sendParticles(SpellParticles.shard(BLOOD, 1.1F), at.x, at.y, at.z, 14, 0.1, 0.1, 0.1, 0.2);
+        level.sendParticles(SpellParticles.spark(BLOOD_CORE), at.x, at.y, at.z, 6, 0.1, 0.1, 0.1, 0.15);
+        level.playSound(null, at.x, at.y, at.z, Spells.sound("blood_lance.impact"), SoundSource.PLAYERS, 0.9F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+    }
+
+    // ---- Soul Wisp ----
+
+    /** A slow soul flame that seeks out what the caster looks at, or the nearest enemy; its harm goes through armour. */
+    private static boolean soulWisp(Spell.Cast c) {
+        SpellBolt.shoot(c).seek = Spells.struck(Spells.ray(c.caster(), SpellBolt.SEEK_RANGE));
+        Spells.play(c.caster(), Spells.sound("soul_wisp.cast"), 0.9F, 0.9F + c.level().getRandom().nextFloat() * 0.2F);
+        return false;
+    }
+
+    /** A wisp of soul fire: a white-cyan heart in a flickering cyan flame, a tail of pale flames curling up and fading. */
+    private static void wispTrail(SpellBolt bolt, Vec3 from, Vec3 to) {
+        Level level = bolt.level();
+        RandomSource r = level.getRandom();
+        if (!clear(bolt, to)) return;
+        float flicker = 0.85F + r.nextFloat() * 0.3F;
+        level.addParticle(SpellParticles.glow(SOUL_DEEP, 5.2F * flicker), to.x, to.y, to.z, 0, 0, 0);
+        level.addParticle(SpellParticles.glow(SOUL, 3.6F * flicker), to.x, to.y + 0.03, to.z, 0, 0, 0);
+        level.addParticle(SpellParticles.glow(SOUL_CORE, 1.9F), to.x, to.y + 0.02, to.z, 0, 0, 0);
+        Vec3 mid = from.lerp(to, 0.5);
+        level.addParticle(SpellParticles.glow(SOUL, 2.6F), mid.x, mid.y, mid.z, 0, 0, 0);
+        // flames licking up off it, left behind as it goes
+        for (int i = 0; i < 2; i++)
+            level.addParticle(SpellParticles.glow(i == 0 ? SOUL : SOUL_DEEP, 1.6F + r.nextFloat()), to.x + jitter(r, 0.1), to.y + jitter(r, 0.08), to.z + jitter(r, 0.1),
+                    jitter(r, 0.008), 0.025 + r.nextFloat() * 0.02, jitter(r, 0.008));
+        if (r.nextInt(2) == 0) level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, from.x + jitter(r, 0.08), from.y + jitter(r, 0.08), from.z + jitter(r, 0.08), 0, 0.012, 0);
+    }
+
+    private static void wispImpact(SpellBolt bolt, ServerLevel level, @Nullable LivingEntity target, Vec3 at) {
+        if (target != null && bolt.hurt(level, target, bolt.damage, Spells.SOUL_DAMAGE)) {
+            Vec3 c = target.getBoundingBox().getCenter();
+            level.sendParticles(ParticleTypes.SOUL, c.x, c.y, c.z, 6, target.getBbWidth() * 0.3, target.getBbHeight() * 0.3, target.getBbWidth() * 0.3, 0.03);
+        }
+        level.sendParticles(SpellParticles.glow(SOUL, 3.5F), at.x, at.y, at.z, 14, 0.2, 0.2, 0.2, 0.08);
+        level.sendParticles(SpellParticles.glow(SOUL_CORE, 2), at.x, at.y, at.z, 6, 0.1, 0.1, 0.1, 0.05);
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y, at.z, 16, 0.15, 0.15, 0.15, 0.06);
+        level.sendParticles(SpellParticles.spark(SOUL_CORE), at.x, at.y, at.z, 8, 0.15, 0.15, 0.15, 0.12);
+        level.playSound(null, at.x, at.y, at.z, Spells.sound("soul_wisp.impact"), SoundSource.PLAYERS, 0.9F, 0.9F + level.getRandom().nextFloat() * 0.2F);
+    }
+
+    // ---- Daze ----
+
+    /** A wave of confusion at what the caster looks at: Nausea and Slowness III, a tiny hurt, and a mob forgets its target and wanders. */
+    private static boolean daze(Spell.Cast c) {
+        ServerLevel level = c.level();
+        HitResult hit = Spells.ray(c.caster(), DAZE_RANGE);
+        LivingEntity target = Spells.struck(hit);
+        Spells.play(c.caster(), Spells.sound("daze.cast"), 0.9F, 0.95F + level.getRandom().nextFloat() * 0.15F);
+        if (target == null) {
+            SpellFx.send(level, "daze", c.tip(), hit.getLocation());
+            return false;
+        }
+        SpellFx.send(level, "daze", c.tip(), target.getEyePosition(), new Vec3(target.getId(), DAZE_TICKS, 0));
+        c.hurt(target, c.damage()); // the daze takes hold even when a fresh hit is refused
+        target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, DAZE_TICKS, 0), c.caster());
+        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DAZE_TICKS, 2), c.caster());
+        if (target instanceof Mob mob) { // Nausea keeps it from taking a new one (Spells.onTarget)
+            mob.setTarget(null);
+            mob.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+            RandomSource r = level.getRandom();
+            mob.getNavigation().moveTo(mob.getX() + jitter(r, 4), mob.getY(), mob.getZ() + jitter(r, 4), 0.8);
+        }
+        Vec3 at = target.getEyePosition();
+        level.playSound(null, at.x, at.y, at.z, Spells.sound("daze.impact"), SoundSource.PLAYERS, 0.8F, 1.1F + level.getRandom().nextFloat() * 0.2F);
+        return true;
     }
 
     // ---- helpers ----

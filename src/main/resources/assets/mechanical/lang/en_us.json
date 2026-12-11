@@ -9845,5 +9845,21 @@
   "spell.mechanical.gust": "Gust",
   "spell.mechanical.chain_spark": "Chain Spark",
   "spell.mechanical.thorn_lash": "Thorn Lash",
-  "spell.mechanical.shade_bolt": "Shade Bolt"
+  "spell.mechanical.shade_bolt": "Shade Bolt",
+  "subtitles.mechanical.spell.water_jet.start": "Water Jet gushes",
+  "subtitles.mechanical.spell.water_jet.loop": "Water Jet rushes",
+  "subtitles.mechanical.spell.sunbeam.start": "Sunbeam shines",
+  "subtitles.mechanical.spell.sunbeam.loop": "Sunbeam hums",
+  "subtitles.mechanical.spell.blood_lance.cast": "Blood Lance flies",
+  "subtitles.mechanical.spell.blood_lance.impact": "Blood Lance strikes",
+  "subtitles.mechanical.spell.soul_wisp.cast": "Soul Wisp drifts",
+  "subtitles.mechanical.spell.soul_wisp.impact": "Soul Wisp strikes",
+  "subtitles.mechanical.spell.daze.cast": "Daze ripples",
+  "subtitles.mechanical.spell.daze.impact": "Someone is dazed",
+  "spell.mechanical.water_jet": "Water Jet",
+  "spell.mechanical.sunbeam": "Sunbeam",
+  "spell.mechanical.blood_lance": "Blood Lance",
+  "spell.mechanical.soul_wisp": "Soul Wisp",
+  "spell.mechanical.daze": "Daze",
+  "tooltip.mechanical.staff.spell_health": "Spell: %s (%s health, %s s cooldown)"
 }
