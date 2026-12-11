@@ -961,6 +961,13 @@ TABS = {
         ("flawless_staff", "first_staff", "mechanical:flawless_ruby", G, "Without a Flaw",
          "Make a staff with a Flawless gem. Its full power and second element wake as your Magic grows (25, then 50)",
          by_code()),
+        # magic/Spells.java: the staff's base spell (docs/staff-crafting-plan.md, "Spell-typer")
+        ("first_spell", "first_staff", "minecraft:fire_charge", T, "First Spell",
+         "Right-click with a staff to cast its spell: a Fire staff throws a Fireball, an Ice staff an Ice Shard. Each cast costs mana "
+         "from the orb, and the staff must rest a moment before the next", by_code()),
+        ("channeler", "first_spell", "mechanical:arcane_dust", G, "Channeler",
+         "Hold right-click with an Arcane or Death staff for five seconds: an Arcane Beam or a Life Drain flows as long as your mana lasts. "
+         "A hard blow breaks it", by_code()),
         ("bronze_armor", "armor_station", "bronze_helmet", G, "Bronze Plate",
          "Rivet Bronze Plates onto Leather with a pickaxe or hammer at the Armor Station: a Bronze Helmet or Greaves",
          has("bronze_helmet", "bronze_greaves")),

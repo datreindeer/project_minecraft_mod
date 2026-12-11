@@ -4686,5 +4686,162 @@
         "stream": true
       }
     ]
+  },
+  "spell.fizzle": {
+    "subtitle": "subtitles.mechanical.spell.fizzle",
+    "sounds": [
+      {
+        "name": "block.fire.extinguish",
+        "type": "event",
+        "pitch": 1.9,
+        "volume": 0.35,
+        "weight": 1
+      },
+      {
+        "name": "block.candle.extinguish",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 0.9,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.fireball.cast": {
+    "subtitle": "subtitles.mechanical.spell.fireball.cast",
+    "sounds": [
+      {
+        "name": "entity.blaze.shoot",
+        "type": "event",
+        "pitch": 1.15,
+        "volume": 0.8,
+        "weight": 1
+      },
+      {
+        "name": "item.firecharge.use",
+        "type": "event",
+        "pitch": 1.2,
+        "volume": 0.9,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.fireball.impact": {
+    "subtitle": "subtitles.mechanical.spell.fireball.impact",
+    "sounds": [
+      {
+        "name": "entity.generic.explode",
+        "type": "event",
+        "pitch": 1.55,
+        "volume": 0.55,
+        "weight": 1
+      },
+      {
+        "name": "item.firecharge.use",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.ice_shard.cast": {
+    "subtitle": "subtitles.mechanical.spell.ice_shard.cast",
+    "sounds": [
+      {
+        "name": "block.amethyst_cluster.break",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.9,
+        "weight": 1
+      },
+      {
+        "name": "entity.player.hurt_freeze",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.5,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.ice_shard.impact": {
+    "subtitle": "subtitles.mechanical.spell.ice_shard.impact",
+    "sounds": [
+      {
+        "name": "block.glass.break",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.7,
+        "weight": 1
+      },
+      {
+        "name": "block.amethyst_block.break",
+        "type": "event",
+        "pitch": 1.4,
+        "volume": 0.9,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.arcane_beam.start": {
+    "subtitle": "subtitles.mechanical.spell.arcane_beam.start",
+    "sounds": [
+      {
+        "name": "block.beacon.activate",
+        "type": "event",
+        "pitch": 1.7,
+        "volume": 0.7,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.arcane_beam.loop": {
+    "subtitle": "subtitles.mechanical.spell.arcane_beam.loop",
+    "sounds": [
+      {
+        "name": "block.beacon.ambient",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.9,
+        "weight": 1
+      },
+      {
+        "name": "block.amethyst_block.resonate",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 0.5,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.life_drain.start": {
+    "subtitle": "subtitles.mechanical.spell.life_drain.start",
+    "sounds": [
+      {
+        "name": "entity.evoker.prepare_attack",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.6,
+        "weight": 1
+      }
+    ]
+  },
+  "spell.life_drain.loop": {
+    "subtitle": "subtitles.mechanical.spell.life_drain.loop",
+    "sounds": [
+      {
+        "name": "block.sculk_catalyst.bloom",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.8,
+        "weight": 1
+      },
+      {
+        "name": "particle.soul_escape",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0,
+        "weight": 2
+      }
+    ]
   }
 }

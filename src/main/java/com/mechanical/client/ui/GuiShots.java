@@ -83,6 +83,8 @@ public final class GuiShots {
     private record Shot(String name, boolean world, Consumer<ServerPlayer> server, Runnable client, Supplier<int[]> hover) {}
 
     private static final List<Shot> SHOTS = new ArrayList<>();
+    /** Work at a given tick of a shot (a spell cast just before the picture): shot name -> {tick, server action or null, client action or null}. */
+    private static final java.util.Map<String, List<Object[]>> LATE = new java.util.HashMap<>();
 
     private static void menu(String name, Supplier<Screen> screen) {
         SHOTS.add(new Shot(name, false, p -> {}, () -> Minecraft.getInstance().gui.setScreen(screen.get()), null));
@@ -377,9 +379,85 @@ public final class GuiShots {
         }, null);
     }
 
+    private static net.minecraft.world.entity.Mob dummy;
+    private static net.minecraft.world.entity.decoration.ArmorStand eye;
+
+    /**
+     * The base spells (magic.BaseSpells): a Vindicator (it does not burn at noon) stands south of the caster. A cast spell is
+     * cast from the server a few ticks before the picture so the bolt is in flight or bursting on the target; a channel is
+     * held with the use key, as a player would. "side" looks through an invisible armour stand 6 blocks east, half-way.
+     */
+    private static void spellShots() {
+        ItemStack fire = staff("moonwood", "moonwood", "flawless_ruby", true, false, 0), ice = staff("pine", "spruce", "moonstone", true, false, 0),
+                arcane = staff("moonwood", "hazel", Items.AMETHYST_SHARD, true, false, 0), death = staff("yew", "yew", "smoky_quartz", true, false, 0);
+        // name, staff, camera, cast tick (the picture is at 60; a channel is held from it), target distance
+        Object[][] shots = {{"spell_fireball_fp", fire, "fp", 56, 12}, {"spell_fireball_tp", fire, "side", 56, 10}, {"spell_fireball_hit", fire, "side", 53, 7},
+                {"spell_ice_fp", ice, "fp", 57, 14}, {"spell_ice_hit", ice, "fp", 55, 5}, {"spell_beam_fp", arcane, "fp", 35, 7},
+                {"spell_beam_tp", arcane, "side", 35, 7}, {"spell_drain_fp", death, "fp", 35, 6}, {"spell_drain_tp", death, "side", 35, 6}};
+        Minecraft mc = Minecraft.getInstance();
+        for (Object[] shot : shots) {
+            String name = (String) shot[0], cam = (String) shot[2];
+            ItemStack staff = (ItemStack) shot[1];
+            int distance = (int) shot[4];
+            boolean channel = com.mechanical.magic.Spells.base(staff).type() == com.mechanical.magic.Spell.Type.CHANNEL;
+            inWorld(name, p -> {
+                int ground = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, 60, 60);
+                stand = new Vec3(60.5, ground, 60.5);
+                spot = BlockPos.containing(60.5, ground, 62.5);
+                if (p.isUsingItem()) com.mechanical.magic.Spells.stop(p, 0);
+                reset(p);
+                p.getInventory().clearContent();
+                p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(staff));
+                p.setItemInHand(InteractionHand.MAIN_HAND, staff.copy());
+                p.setData(com.mechanical.magic.Mana.AWAKENED, true);
+                com.mechanical.magic.Mana.set(p, com.mechanical.magic.Mana.max(p));
+                p.teleportTo(p.level(), stand.x, stand.y, stand.z, java.util.Set.of(), 0, cam.equals("fp") ? 3 : 4, true);
+                if (dummy != null) dummy.discard();
+                dummy = EntityTypes.VINDICATOR.create(p.level(), EntitySpawnReason.COMMAND);
+                dummy.snapTo(stand.x, stand.y, stand.z + distance, 180, 0);
+                dummy.setYHeadRot(180);
+                dummy.yBodyRot = 180;
+                dummy.setNoAi(true);
+                dummy.setPersistenceRequired();
+                p.level().addFreshEntity(dummy);
+                if (eye != null) eye.discard();
+                eye = null;
+                if (cam.equals("side")) {
+                    eye = EntityTypes.ARMOR_STAND.create(p.level(), EntitySpawnReason.COMMAND);
+                    eye.snapTo(stand.x + 6.5, stand.y - 0.1, stand.z + distance * 0.5, 90, 6);
+                    eye.setYHeadRot(90);
+                    eye.yBodyRot = 90;
+                    eye.setInvisible(true);
+                    eye.setNoGravity(true);
+                    p.level().addFreshEntity(eye);
+                }
+            }, () -> {
+                mc.getWindow().setWindowed(1920, 1080);
+                mc.options.guiScale().set(3);
+                mc.resizeGui();
+                mc.options.keyUse.setDown(false);
+                view(!cam.equals("fp"), cam.equals("fp") ? net.minecraft.client.CameraType.FIRST_PERSON : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+                var camera = eye == null ? null : mc.level.getEntity(eye.getId());
+                mc.setCameraEntity(camera != null ? camera : mc.player);
+                if (camera != null) mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            }, null);
+            List<Object[]> late = new ArrayList<>();
+            late.add(new Object[] {shot[3], (Consumer<ServerPlayer>) p -> {
+                if (dummy != null) dummy.setHealth(dummy.getMaxHealth());
+                if (!channel) p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+            }, channel ? (Runnable) () -> mc.options.keyUse.setDown(true) : null});
+            late.add(new Object[] {62, null, (Runnable) () -> {
+                mc.options.keyUse.setDown(false);
+                mc.setCameraEntity(mc.player);
+            }});
+            LATE.put(name, late);
+        }
+    }
+
     /** The shots in the world: built once it is there (item stacks need a loaded world). */
     private static void worldShots() {
         Minecraft mc = Minecraft.getInstance();
+        spellShots();
         staffShots();
         // the mana orb right of the hotbar (client.ManaOrb): waking (mid-pulse), then full, half with a staff (the number), empty
         inWorld("hud_mana_wake", p -> {
@@ -1155,7 +1233,14 @@ public final class GuiShots {
                 });
             } else if (ticks == 20) {
                 shot.client().run();
-            } else if (ticks >= 40) {
+            }
+            for (Object[] late : LATE.getOrDefault(shot.name(), List.of())) {
+                if (ticks != (int) late[0]) continue;
+                @SuppressWarnings("unchecked") Consumer<ServerPlayer> action = (Consumer<ServerPlayer>) late[1];
+                if (action != null) server.execute(() -> action.accept(server.getPlayerList().getPlayers().get(0)));
+                if (late[2] instanceof Runnable client) client.run();
+            }
+            if (ticks >= 40) {
                 int[] at = shot.hover() == null ? null : shot.hover().get();
                 mouse(at == null ? new int[] {2, 2} : at);
                 if (ticks == (shot.name().startsWith("box_furnace") ? 130 : shot.name().endsWith("_bought") ? 45 : 60)) {

@@ -480,7 +480,7 @@ public class Mechanical {
         com.mechanical.worldgen.Signposts.init(modEventBus);
         com.mechanical.people.Wizards.init(modEventBus);
         com.mechanical.magic.Staffs.init(modEventBus);
-        com.mechanical.magic.Mana.init(); com.mechanical.magic.ManaTest.init(modEventBus);
+        com.mechanical.magic.Mana.init(); com.mechanical.magic.ManaTest.init(modEventBus); com.mechanical.magic.Spells.init(); com.mechanical.magic.SpellBolt.init(); com.mechanical.magic.SpellParticles.init(); com.mechanical.magic.SpellsTest.init(modEventBus);
         com.mechanical.people.ExperienceScrolls.init(); com.mechanical.people.WardMemories.init(); com.mechanical.people.WardMemoriesTest.init(modEventBus);
         com.mechanical.people.LindholtFolk.init(modEventBus);
         com.mechanical.people.Caplings.init(modEventBus);

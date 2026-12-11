@@ -1,0 +1,30 @@
+{
+  "values": [
+    "minecraft:enderman",
+    "minecraft:endermite",
+    "minecraft:vex",
+    "minecraft:evoker",
+    "minecraft:allay",
+    "mechanical:huldra",
+    "mechanical:will_o_wisp",
+    "mechanical:jungle_spirit_mask",
+    "mechanical:tomte",
+    "mechanical:nacken",
+    "mechanical:bog_body",
+    "mechanical:frost_giant",
+    "mechanical:dune_wraith",
+    "mechanical:bergsra",
+    "mechanical:ember_enderman",
+    "mechanical:ash_husk",
+    "mechanical:ashen_wretch",
+    "mechanical:chain_wraith",
+    "mechanical:bloodbound_knight",
+    "mechanical:eye_acolyte",
+    "mechanical:gatewarden",
+    "mechanical:sunless_one",
+    "mechanical:free_wretch",
+    "mechanical:corrupt_watcher",
+    "mechanical:rift_wretch",
+    "mechanical:lost_watcher"
+  ]
+}

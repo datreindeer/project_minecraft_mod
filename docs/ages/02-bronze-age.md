@@ -1967,7 +1967,7 @@ Block med tre inputs: **verktyg**, **Flawless gem**, **mejsel** (slits 1), och r
 
 ## Staffs och Novice Staff Maker's Bench (byggd, fas 1 av staff-crafting-plan)
 
-Plan: `docs/staff-crafting-plan.md`. Mana och spells finns inte än (fas 3), så staffs har stats men gör ingenting i handen ännu.
+Plan: `docs/staff-crafting-plan.md`. Spells: se avsnittet **Spells** nedan.
 
 - **Novice Staff Maker's Bench** (`novice_staff_bench`): en bänk av gran och brons med runor längs framkanten, en skruvstäd med ett stavämne, en mortel med glödande Arcane Dust och en färdig Moonwood-stav i en klämma. Recept (shaped):
 
@@ -1994,3 +1994,23 @@ Plan: `docs/staff-crafting-plan.md`. Mana och spells finns inte än (fas 3), så
 - **Castle Arcane Staff Bench** och **Castle Arcane Gem Bench** i Kingsreach: bara för medlemmar i Wizard Order ("Only sworn members of the Wizard Order may work this bench."). En medlem får samma staff-GUI med Arcane-hantverk (50 Magic-XP per staff). Gem-bänkens arbete kommer i fas 5.
 - Advancements (Bronze Age, efter Gem Bench): Novice Staff Maker's Bench → A Staff of Your Own → Moonlit Shaft (Moonwood-staff) och Without a Flaw (Flawless-staff).
 - Kod: `magic/Element.java`, `magic/StaffStats.java` (tabeller och uträkning, `StaffStats.held(player)` för mana-systemet), `magic/Staffs.java`, `magic/StaffBenchMenu.java`, `magic/StaffRepairRecipe.java`, `magic/StaffTooltips.java`, `client/StaffBenchScreen.java`; data, modell och textur: `scripts/gen_staff_bench.py`. Gametest: `staffs` (`magic/StaffTest.java`).
+
+### Spells (fas 3, del 1: spell-kärnan och fyra grundspells)
+
+En staff kastar **grundspellen för gemens element**. Manan tas från orben (se A Spark Within). Shift+högerklick är reserverat för rune-spells senare.
+
+| Element | Spell | Typ | Mana | Cooldown | Grundskada | Effekt |
+|---|---|---|---|---|---|---|
+| Fire | **Fireball** | Cast | 10 | 1.5 s | 5 (träff) | Flyger lite i båge, exploderar: full skada och 5 s eld på målet, halv skada och 3 s eld inom 2.5 block. Inga block går sönder eller börjar brinna. Släcks i vatten |
+| Ice | **Ice Shard** | Cast | 6 | 0.8 s | 3.5 | Snabb och rak, Slowness II i 3 s och lite frost |
+| Arcane | **Arcane Beam** | Channel | 12/s | — | 1.5 per 0.5 s | Violett stråle till det första du tittar på inom 16 block |
+| Death | **Life Drain** | Channel | 10/s | — | 1.25 per 0.5 s | Ett band till ett mål inom 12 block (håller kvar det upp till 14 block så länge du ser det), läker dig med halva skadan |
+
+- **Cast:** högerklick. Cooldown = grund × (1 − staffens Cooldown %), högst −50 %.
+- **Channel:** håll ned högerklick. Manan dras varje tick, det slutar när manan är slut eller när du släpper. Du går långsamt som med en spänd båge. En träff på 4 HP eller mer bryter den (1 s paus). Att starta kräver en halv sekunds mana.
+- **Skada** = grund × (1 + Magic Power / 10) × (1 + elementets affinity % / 100).
+- **Durability:** 1 per cast och 1 per sekund channel.
+- **För lite mana:** spellen fräser (ljud och rök vid staffens huvud) och inget kastas. Element utan spell än: "This staff's element has no spell yet".
+- **Magic-XP:** manan som går åt / 5 när spellen träffar något levande (en cast mot luften ger 0). Döda något med en spell (sista träffen): maxhälsa / 2, ×2 för magiska varelser (taggen `mechanical:magical_creatures`: endermen, folklore-väsen, allt från Riften). Monster Hunting får sin XP som vanligt, Melee inte.
+- Advancements (Bronze Age, efter A Staff of Your Own): **First Spell** (kasta en spell) → **Channeler** (håll en channel i 5 s).
+- Kod: `magic/Spell.java`, `magic/Spells.java` (kärnan), `magic/BaseSpells.java` (de fyra spellsen), `magic/SpellBolt.java` (projektilen), `magic/SpellParticles.java`, `client/SpellParticle.java`, `client/SpellVisuals.java` (strålen och bandet); data: `scripts/gen_spells.py`. Gametest: `spells` (`magic/SpellsTest.java`).

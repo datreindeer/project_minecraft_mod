@@ -1,0 +1,129 @@
+"""Spell system core (magic/Spells.java, BaseSpells.java, docs/staff-crafting-plan.md "Spell-typer").
+
+- particles: mechanical:spell_glow (2 frames, soft stepped disc), spell_spark (4 frames, a twinkling four-point star),
+  spell_shard (2 frames, an ice splinter with a lit facet). All drawn in white and grey, tinted in code.
+- sounds.json: mechanical:spell.<name> pointing at vanilla sounds until the ElevenLabs files come (then only the
+  "sounds" lists change).
+- damage type mechanical:spell, its death messages; the entity tag mechanical:magical_creatures (double kill XP).
+- lang: spell names, the no-spell message, subtitles, the bolt entity.
+Advancements first_spell and channeler: gen_advancements.py. Run: python scripts/gen_spells.py"""
+import json
+from pathlib import Path
+
+from PIL import Image
+
+R = Path(__file__).resolve().parent.parent / "src/main/resources"
+A, D = R / "assets/mechanical", R / "data"
+
+
+def w(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, indent=2) + "\n", encoding="utf-8")
+
+
+def merge(path, obj):
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    old.update(obj)
+    w(path, old)
+
+
+def png(name, rows, palette):
+    """rows: strings of palette keys, '.' clear."""
+    im = Image.new("RGBA", (len(rows[0]), len(rows)), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                im.putpixel((x, y), palette[ch])
+    path = A / "textures/particle" / f"{name}.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(path)
+
+
+# white, the alpha stepping down from the heart: a glow that reads as light, not a dot
+GLOW = {"4": (255, 255, 255, 255), "3": (255, 255, 255, 190), "2": (255, 255, 255, 120), "1": (255, 255, 255, 60), "0": (255, 255, 255, 26)}
+png("spell_glow_0", ["..0110..",
+                     ".012210.",
+                     "01233210",
+                     "12344321",
+                     "12344321",
+                     "01233210",
+                     ".012210.",
+                     "..0110.."], GLOW)
+png("spell_glow_1", ["........",
+                     "...00...",
+                     "..0110..",
+                     ".012210.",
+                     ".012210.",
+                     "..0110..",
+                     "...00...",
+                     "........"], GLOW)
+STAR = {"w": (255, 255, 255, 255), "s": (255, 255, 255, 170), "f": (255, 255, 255, 80)}
+png("spell_spark_0", [".......", "...f...", "...s...", ".fswsf.", "...s...", "...f...", "......."], STAR)
+png("spell_spark_1", ["...f...", "...s...", "...s...", "fsswssf", "...s...", "...s...", "...f..."], STAR)
+png("spell_spark_2", [".......", ".f...f.", "..s.s..", "...w...", "..s.s..", ".f...f.", "......."], STAR)
+png("spell_spark_3", [".......", ".......", "...f...", "..fwf..", "...f...", ".......", "......."], STAR)
+# grey facets so the tint gives a pale lit side, the element colour, and a darker edge
+ICE = {"w": (255, 255, 255, 255), "l": (226, 232, 236, 240), "m": (176, 186, 196, 230), "d": (120, 132, 146, 220)}
+png("spell_shard_0", ["......wl",
+                      ".....wlm",
+                      "....wlmd",
+                      "...wlmd.",
+                      "..llmd..",
+                      ".lmmd...",
+                      "lmdd....",
+                      "dd......"], ICE)
+png("spell_shard_1", ["...w....",
+                      "..wlm...",
+                      "..wlm...",
+                      ".wlmmd..",
+                      ".llmmd..",
+                      "..lmd...",
+                      "..md....",
+                      "...d...."], ICE)
+w(A / "particles/spell_glow.json", {"textures": [f"mechanical:spell_glow_{i}" for i in range(2)]})
+w(A / "particles/spell_spark.json", {"textures": [f"mechanical:spell_spark_{i}" for i in range(4)]})
+w(A / "particles/spell_shard.json", {"textures": [f"mechanical:spell_shard_{i}" for i in range(2)]})
+
+
+def snd(name, pitch=1.0, volume=1.0, weight=1):
+    return {"name": name, "type": "event", "pitch": pitch, "volume": volume, "weight": weight}
+
+
+SOUNDS = {
+    "fizzle": [snd("block.fire.extinguish", 1.9, 0.35), snd("block.candle.extinguish", 0.8, 0.9)],
+    "fireball.cast": [snd("entity.blaze.shoot", 1.15, 0.8), snd("item.firecharge.use", 1.2, 0.9)],
+    "fireball.impact": [snd("entity.generic.explode", 1.55, 0.55), snd("item.firecharge.use", 0.7, 1.0)],
+    "ice_shard.cast": [snd("block.amethyst_cluster.break", 1.6, 0.9), snd("entity.player.hurt_freeze", 1.8, 0.5)],
+    "ice_shard.impact": [snd("block.glass.break", 1.5, 0.7), snd("block.amethyst_block.break", 1.4, 0.9)],
+    "arcane_beam.start": [snd("block.beacon.activate", 1.7, 0.7)],
+    "arcane_beam.loop": [snd("block.beacon.ambient", 1.5, 0.9), snd("block.amethyst_block.resonate", 1.8, 0.5)],
+    "life_drain.start": [snd("entity.evoker.prepare_attack", 0.6, 0.6)],
+    "life_drain.loop": [snd("block.sculk_catalyst.bloom", 0.6, 0.8), snd("particle.soul_escape", 0.7, 1.0, 2)],
+}
+merge(A / "sounds.json", {f"spell.{k}": {"subtitle": f"subtitles.mechanical.spell.{k}", "sounds": v} for k, v in SOUNDS.items()})
+
+w(D / "mechanical/damage_type/spell.json", {"message_id": "mechanical.spell", "exhaustion": 0.0, "scaling": "never"})
+# endermen, the folklore beings and everything of the Rift: a spell kill of these pays double MAGIC XP
+MAGICAL = ["minecraft:enderman", "minecraft:endermite", "minecraft:vex", "minecraft:evoker", "minecraft:allay"] + [
+    "mechanical:" + n for n in ["huldra", "will_o_wisp", "jungle_spirit_mask", "tomte", "nacken", "bog_body", "frost_giant", "dune_wraith",
+                                "bergsra", "ember_enderman", "ash_husk", "ashen_wretch", "chain_wraith", "bloodbound_knight", "eye_acolyte",
+                                "gatewarden", "sunless_one", "free_wretch", "corrupt_watcher", "rift_wretch", "lost_watcher"]]
+w(D / "mechanical/tags/entity_type/magical_creatures.json", {"values": MAGICAL})
+
+SUBTITLES = {"fizzle": "Spell fizzles", "fireball.cast": "Fireball whooshes", "fireball.impact": "Fireball bursts",
+             "ice_shard.cast": "Ice Shard flies", "ice_shard.impact": "Ice Shard shatters", "arcane_beam.start": "Arcane Beam ignites",
+             "arcane_beam.loop": "Arcane Beam hums", "life_drain.start": "Life Drain takes hold", "life_drain.loop": "Life Drain pulls"}
+merge(A / "lang/en_us.json", {
+    **{f"subtitles.mechanical.spell.{k}": v for k, v in SUBTITLES.items()},
+    "spell.mechanical.fireball": "Fireball", "spell.mechanical.ice_shard": "Ice Shard",
+    "spell.mechanical.arcane_beam": "Arcane Beam", "spell.mechanical.life_drain": "Life Drain",
+    "tooltip.mechanical.staff.spell_cast": "Spell: %s (%s mana, %s s cooldown)",
+    "tooltip.mechanical.staff.spell_channel": "Spell: %s (hold, %s mana/s)",
+    "tooltip.mechanical.staff.no_spell": "No spell for this element yet",
+    "message.mechanical.spell.none": "This staff's element has no spell yet",
+    "entity.mechanical.spell_bolt": "Spell",
+    "death.attack.mechanical.spell": "%1$s was struck down by magic",
+    "death.attack.mechanical.spell.player": "%1$s was struck down by %2$s's magic",
+    "death.attack.mechanical.spell.item": "%1$s was struck down by %2$s with %3$s",
+})
+print("spells written")

@@ -302,6 +302,27 @@ senare spells.
 | Dawn | Dawnlight (läker dig och bränner odöda) | Channel |
 | Ember | Ember Stream (eld som vatten inte släcker) | Channel |
 
+### Byggt (fas 3, del 1): siffrorna
+
+Manapoolen är cirka 30 utan staff och 80–170 med en bra staff. Siffrorna är valda så att en ny magiker får tre fireballs eller
+två sekunders stråle, och en mästare med Moonwood-staff kan hålla en stråle i 10 sekunder.
+
+| Spell | Typ | Mana | Cooldown | Grundskada | Övrigt |
+|---|---|---|---|---|---|
+| Fireball | Cast | 10 | 30 ticks (1.5 s) | 5 på träffen | 5 s eld på målet; halv skada och 3 s eld inom 2.5 block (avtar med avståndet, minst 30 %); inga block skadas eller tänds; släcks i vatten; fart 1.25 block/tick, lite fall |
+| Ice Shard | Cast | 6 | 16 ticks (0.8 s) | 3.5 | Slowness II i 3 s och 80 ticks frost; fart 2.4 block/tick, rak |
+| Arcane Beam | Channel | 12/s | — | 1.5 var 10:e tick | räckvidd 16 block |
+| Life Drain | Channel | 10/s | — | 1.25 var 10:e tick | räckvidd 12, håller målet till 14 block i sikte; läker 50 % av skadan |
+
+- Skada = grund × (1 + power / 10) × (1 + affinity % / 100). En Novice Moonwood-staff med Ruby (power ≈ 9) ger alltså
+  ungefär ×2.2 på Fireball.
+- Channel: mana / 20 per tick, start kräver 0.5 s mana, en träff på 4 HP eller mer avbryter (20 ticks paus). Fräs (för lite
+  mana) ger 10 ticks paus.
+- Durability: 1 per cast, 1 per 20 ticks channel.
+- Koden: en ny grundspell läggs till med `Spells.register(new Spell(...))` och en effekt (`Spell.Effect`); projektiler med
+  `SpellBolt.KINDS`; channel-utseendet i `client/SpellVisuals`. Ljuden heter `mechanical:spell.<spell>.<cast|impact|start|loop>`
+  och pekar på vanilla-ljud i sounds.json tills ElevenLabs-filerna finns.
+
 Cooldown-statens källor: lätta och snabba träslag (Aspen, Poplar, Cherry och Ash −5 till −10 %) och gems med Wind eller
 Lightning (Turquoise, Celestine, Topaz och Tourmaline −5 % per tier). Dusten multiplicerar den som alla andra stats.
 
@@ -450,4 +471,4 @@ Varje fas får advancements i rätt age-flik, plus uppdaterade registry.html och
 - Två spell-typer: Cast (med cooldown) och Channel (håll ned, mana per sekund). Cooldown är en stat.
 - High-end element (bl.a. Rift) ska finnas.
 
-Inga öppna frågor just nu. Nästa planeringssteg är magisystemet (fas 3).
+Fas 3 del 1 (spell-kärnan, Fireball, Ice Shard, Arcane Beam, Life Drain) är byggd. Nästa: grundspells för de andra 15 elementen.

@@ -187,6 +187,11 @@ public final class Staffs {
         out.add(stat("mana_regen", String.format(Locale.ROOT, "%.2f/s", s.regen())));
         if (s.cooldown() > 0) out.add(stat("cooldown", String.format(Locale.ROOT, "-%.0f%%", s.cooldown())));
         out.add(stat("durability", (staff.getMaxDamage() - staff.getDamageValue()) + " / " + staff.getMaxDamage()));
+        Spell spell = Spells.base(StaffStats.element(parts));
+        out.add(spell == null ? Component.translatable("tooltip.mechanical.staff.no_spell").withStyle(ChatFormatting.DARK_GRAY)
+                : Component.translatable(spell.type() == Spell.Type.CHANNEL ? "tooltip.mechanical.staff.spell_channel" : "tooltip.mechanical.staff.spell_cast",
+                        Component.translatable("spell.mechanical." + spell.id()).withColor(spell.element().colour()), String.format(Locale.ROOT, "%.0f", spell.mana()),
+                        String.format(Locale.ROOT, "%.1f", Spells.cooldownTicks(spell, s) / 20F)).withStyle(ChatFormatting.GRAY));
         s.affinities().forEach((e, v) -> out.add(Component.translatable("tooltip.mechanical.staff.affinity", e.title(),
                 String.format(Locale.ROOT, "+%.0f%%", v))));
         s.locked().forEach((e, lvl) -> out.add(Component.translatable("tooltip.mechanical.staff.locked",
@@ -216,6 +221,28 @@ public final class Staffs {
             if (parts == null) return super.getName(stack);
             return Component.translatable("item.mechanical.mage_staff.named", woodTitle(parts.log1()),
                     Component.translatable("element.mechanical." + StaffStats.element(parts).key()));
+        }
+
+        // casting: Spells
+        @Override
+        public InteractionResult use(Level level, Player player, net.minecraft.world.InteractionHand hand) {
+            return Spells.use(level, player, hand);
+        }
+
+        @Override
+        public void onUseTick(Level level, net.minecraft.world.entity.LivingEntity entity, ItemStack stack, int remaining) {
+            Spells.useTick(level, entity, stack, remaining);
+        }
+
+        @Override
+        public boolean releaseUsing(ItemStack stack, Level level, net.minecraft.world.entity.LivingEntity entity, int remaining) {
+            Spells.release(entity);
+            return true;
+        }
+
+        @Override
+        public int getUseDuration(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
+            return 72000;
         }
     }
 
