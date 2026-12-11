@@ -1964,3 +1964,33 @@ Block med tre inputs: **verktyg**, **Flawless gem**, **mejsel** (slits 1), och r
 - Ett verktyg tar en gem, för alltid. Mejseln måste vara minst verktygets tier: Bronze Chisel upp till tier 2, Iron för järn, Steel för stål och Umbrite.
 - Verktyget får en rad "Set with Flawless X" och gemmen syns på verktyget i gemmens färg (`custom_model_data` flagga 0 + färg 0). Gemmens pixlar per verktyg är handmålade (`scripts/gem_spots.json`), lagret görs i `gen_tool_parts.py`.
 - Kod: `GemBench.java`, `client/GemBenchScreen.java`; data, modell och texturer: `scripts/gen_gembench.py`.
+
+## Staffs och Novice Staff Maker's Bench (byggd, fas 1 av staff-crafting-plan)
+
+Plan: `docs/staff-crafting-plan.md`. Mana och spells finns inte än (fas 3), så staffs har stats men gör ingenting i handen ännu.
+
+- **Novice Staff Maker's Bench** (`novice_staff_bench`): en bänk av gran och brons med runor längs framkanten, en skruvstäd med ett stavämne, en mortel med glödande Arcane Dust och en färdig Moonwood-stav i en klämma. Recept (shaped):
+
+  ```
+  [Cut Clear Quartz] [Bronze Tool Rod] [Arcane Dust]
+  [Bronze Plate]     [Planks]          [Bronze Plate]
+  [Planks]           [Planks]          [Planks]
+  ```
+- GUI: ett Y av fack. Överst till vänster en **slipad eller Flawless gem tier 1–4** (inte rough, inte magiska gems eller Wizard-stenar), överst till höger **Arcane Dust** eller **Superior Arcane Dust**, under två **Rough Logs** av valfritt av de 40 träslagen (får blandas). Alla fyra krävs. En ruta under visar stavens stats för dig innan du tar den. Att ta staffen förbrukar ett av varje, sparar din Magic-nivå på staffen och ger **25 Magic-XP**.
+- **Staff** (`mage_staff`): heter efter första stockens trä och gemens element, t.ex. "Moonwood Fire Staff". Stats räknas alltid från komponenten `staff_parts` (log1, log2, gem, dust, bench, crafter_level):
+
+  ```
+  trä   = medel(stock 1, stock 2)
+  magi  = (trä + gem) × dust × hantverk     hantverk: novice 0.5 + nivå × 0.002, arcane 0.8 + nivå × 0.002
+  dur   = trä.durability × dust × (novice 0.65 + nivå × 0.002, arcane 0.9 + nivå × 0.002)
+  ```
+  Stats: Magic Power, Max Mana, Mana Regen/s, Cooldown (max −50 %), element-affinities och durability. Träslagens och gemmernas tabeller står i planen (avsnitten Träslag och Gems). Cooldown kommer från Aspen (−10 %), Poplar (−8 %), Cherry och Ash (−5 %) och från Wind- och Lightning-gems (−5 % per tier).
+- Gemmens "lutning": power ×1.25 power och ×0.75 mana, mana tvärtom, regen ×0.75 på båda och +0.1 regen per tier.
+- **Flawless gems** räknas efter **den som håller staffens** Magic-nivå: under 25 som en slipad gem (andra elementet grått, "requires Magic 25"), 25–49 nivå/50 av ×1.5-extrat och andra elementet på halv styrka, 50+ allt. Clear Quartz ger +50 % Max Mana i stället för ett andra element, Opal ett andra element som slumpas vid crafting. High-end element (Moon från Moonwood) räknas från Magic 50.
+- **Exempel** (testat): Moonwood + Moonwood, Cut Ruby, Superior Arcane Dust, novice, Magic 1: Magic Power 8.89, Max Mana 54.2, Regen 0.60/s, Fire +15 %, Arcane +6 %, durability 274, Moon låst till Magic 50.
+- **Rarity** efter kvalitet: Moonwood +1, Flawless gem +1, Arcane-bänk +2. 0 Common, 1 Uncommon, 2–3 Rare, 4 Epic.
+- **Reparation:** staff + 1–4 dust i en crafting table: 25 % durability per Arcane Dust, 50 % per Superior Arcane Dust. `staff_parts` ändras inte.
+- **Tooltips:** Rough Logs, gems och dusts visar vad de ger en staff ("Staff wood:", "Staff gem: Fire", "Staff dust: ×0.8 all staff stats"). Magiska gems visar sitt high-end element och "Castle Arcane Staff Bench only".
+- **Castle Arcane Staff Bench** och **Castle Arcane Gem Bench** i Kingsreach: bara för medlemmar i Wizard Order ("Only sworn members of the Wizard Order may work this bench."). En medlem får samma staff-GUI med Arcane-hantverk (50 Magic-XP per staff). Gem-bänkens arbete kommer i fas 5.
+- Advancements (Bronze Age, efter Gem Bench): Novice Staff Maker's Bench → A Staff of Your Own → Moonlit Shaft (Moonwood-staff) och Without a Flaw (Flawless-staff).
+- Kod: `magic/Element.java`, `magic/StaffStats.java` (tabeller och uträkning, `StaffStats.held(player)` för mana-systemet), `magic/Staffs.java`, `magic/StaffBenchMenu.java`, `magic/StaffRepairRecipe.java`, `magic/StaffTooltips.java`, `client/StaffBenchScreen.java`; data, modell och textur: `scripts/gen_staff_bench.py`. Gametest: `staffs` (`magic/StaffTest.java`).

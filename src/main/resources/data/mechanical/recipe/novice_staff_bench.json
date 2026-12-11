@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QRA",
+    "BPB",
+    "PPP"
+  ],
+  "key": {
+    "Q": "mechanical:clear_quartz",
+    "R": "mechanical:bronze_tool_rod",
+    "A": "mechanical:arcane_dust",
+    "B": "mechanical:bronze_plate",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "mechanical:novice_staff_bench"
+  }
+}
