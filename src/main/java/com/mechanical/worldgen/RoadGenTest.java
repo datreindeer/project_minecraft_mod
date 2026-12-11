@@ -33,7 +33,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class RoadGenTest {
     private static final DeferredRegister<Consumer<GameTestHelper>> TEST_FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, MODID);
     private static final Map<String, Consumer<GameTestHelper>> TESTS = Map.of("road_planner_ground", RoadGenTest::planner, "road_profile_grade",
-            RoadGenTest::profileGrade, "road_network_seed", RoadGenTest::network, "road_bed_obstacles", RoadGenTest::bedObstacles);
+            RoadGenTest::profileGrade, "road_network_seed", RoadGenTest::network, "road_bed_obstacles", RoadGenTest::bedObstacles,
+            "road_lanes_into", RoadGenTest::lanesInto);
 
     static {
         TESTS.forEach((name, test) -> TEST_FUNCTIONS.register(name, () -> test));
@@ -297,6 +298,69 @@ public final class RoadGenTest {
             reached.add(p.name());
         }
         h.assertTrue(reached.size() >= 2, "trails reach several kinds of structure round the hub: " + reached);
+        h.succeed();
+    }
+
+    /**
+     * Roads go on into the places they lead to (Port.lane): Lindholt's road to the fire place's edge, a trail on into some
+     * other structure; and the lane is trodden over open ground only: a well, a field and a fence standing in its line keep
+     * their columns.
+     */
+    private static void lanesInto(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        RoadNetwork ward = RoadNetwork.forSeed(server, 12345);
+        var in = ward.inner().orElseThrow();
+        var lh = in.anchors().lindholt();
+        h.assertTrue(lh != null, "seed 12345 has Lindholt");
+        h.assertTrue(in.lanes().stream().anyMatch(p -> Math.hypot(p.x() - lh.getX(), p.z() - lh.getZ()) > 30
+                && Math.hypot(p.ix() - lh.getX(), p.iz() - lh.getZ()) <= RoadNetwork.LINDHOLT_HEART + 1.5), "a road goes on into Lindholt to its fire: " + in.lanes());
+        RoadNetwork a = RoadNetwork.forSeed(server, 2);
+        var hub = java.util.stream.Stream.of(new int[] {0, 0}, new int[] {2, 0}, new int[] {0, 2}, new int[] {-2, 0}, new int[] {0, -2}, new int[] {3, 3})
+                .map(s -> a.hub(s[0], s[1])).flatMap(java.util.Optional::stream).findFirst().orElseThrow();
+        Set<String> into = new java.util.TreeSet<>();
+        for (RoadNetwork.Place p : a.places(hub.x() - 1200, hub.z() - 1200, hub.x() + 1200, hub.z() + 1200, false)) {
+            var from = a.spur(p).from();
+            if (from == null || !from.lane()) continue;
+            boolean inside = p.wall() != null ? from.ix() >= p.wall()[0] - 2 && from.ix() <= p.wall()[2] + 2 && from.iz() >= p.wall()[1] - 2 && from.iz() <= p.wall()[3] + 2
+                    : Math.hypot(from.ix() - p.x(), from.iz() - p.z()) <= p.radius() + 2;
+            h.assertTrue(inside, "the lane into " + p.name() + " ends inside it: " + from);
+            into.add(p.name());
+        }
+        h.assertTrue(!into.isEmpty(), "trails go on into other places round the hub too");
+        com.mechanical.Mechanical.LOGGER.info("road lanes test: trails go on into {}", into);
+
+        var level = h.getLevel();
+        int x0 = 7200, z0 = 6400, ground = 65;
+        for (int cx = 450; cx <= 451; cx++) level.getChunk(cx, 400);
+        for (int x = x0 - 2; x < x0 + 30; x++)
+            for (int z = z0; z < z0 + 16; z++) {
+                for (int y = ground - 4; y < ground; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+                level.setBlock(new net.minecraft.core.BlockPos(x, ground, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                // whatever the world has standing over it (a hill, trees) goes: the lane walks the topmost ground
+                for (int y = ground + 1; y < level.getMaxY(); y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+        var well = new net.minecraft.core.BlockPos(x0 + 8, ground, z0 + 8);
+        var field = new net.minecraft.core.BlockPos(x0 + 14, ground, z0 + 8);
+        var fence = new net.minecraft.core.BlockPos(x0 + 20, ground, z0 + 8);
+        level.setBlock(well, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState(), 2);
+        level.setBlock(field, net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState(), 2);
+        level.setBlock(fence.above(), net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState(), 2);
+        var port = new RoadNetwork.Port(x0, z0 + 8, -1, 0, ground + 1, x0 + 26, z0 + 8);
+        for (int cx = 450; cx <= 451; cx++) Trails.lane(level, new BoundingBox(cx * 16, level.getMinY(), 6400, cx * 16 + 15, level.getMaxY(), 6415), port);
+        java.util.function.IntPredicate trod = x -> {
+            for (int dz = -1; dz <= 1; dz++) {
+                var st = level.getBlockState(new net.minecraft.core.BlockPos(x, ground, z0 + 8 + dz));
+                if (st.is(com.mechanical.EarthBlocks.TRODDEN_EARTH) || st.is(net.minecraft.world.level.block.Blocks.COARSE_DIRT)) return true;
+            }
+            return false;
+        };
+        int trodden = (int) java.util.stream.IntStream.rangeClosed(x0, x0 + 26).filter(trod).count();
+        h.assertTrue(trodden >= 22, "the lane is trodden along its way in: " + trodden + " of 27");
+        h.assertTrue(trod.test(x0 + 25) && trod.test(x0 + 1), "the lane runs from its way in to its inner end");
+        h.assertTrue(level.getBlockState(well).is(net.minecraft.world.level.block.Blocks.COBBLESTONE), "the well stays");
+        h.assertTrue(level.getBlockState(field).is(net.minecraft.world.level.block.Blocks.FARMLAND), "the field stays");
+        h.assertTrue(level.getBlockState(fence).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+                && level.getBlockState(fence.above()).is(net.minecraft.world.level.block.Blocks.OAK_FENCE), "the fence and its ground stay");
         h.succeed();
     }
 }

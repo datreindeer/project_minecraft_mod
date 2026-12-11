@@ -481,6 +481,8 @@ public final class Lindholt {
         for (int i = 0; i < HOUSES.length; i++) houses.add(house(s, i, floors[i]));
         centrePlace(s);
         for (int i = 0; i < HOUSES.length; i++) path(s, houses.get(i).door, c);
+        // the roads' lanes in between the houses to the fire place: drawn with the chunks, but the build has graded over them
+        Trails.lanes(level, new net.minecraft.world.level.levelgen.structure.BoundingBox(x - 40, level.getMinY(), z - 40, x + 40, level.getMaxY(), z + 40));
         settle(s);
         d.centre = c;
         d.turn = turn;

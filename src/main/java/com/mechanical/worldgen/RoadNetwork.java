@@ -72,8 +72,19 @@ final class RoadNetwork {
     /** CAMP: round, one way in (Tribe Village, Ancient Oak); SITE: any other structure, reached from the side facing the road. */
     enum Kind { TOWN, CAMP, SITE, CROSSING, CAPITAL }
 
-    /** A way in: the point in the wall line (walk height y) and the way out of it. */
-    record Port(int x, int z, int dx, int dz, int y) {}
+    /**
+     * A way in: the point in the wall line (walk height y) and the way out of it; {@code ix, iz}: where the road goes on
+     * inside as a trodden lane over the open ground (Trails.lanes) to meet the place's own paths, or x, z where it needs none.
+     */
+    record Port(int x, int z, int dx, int dz, int y, int ix, int iz) {
+        Port(int x, int z, int dx, int dz, int y) {
+            this(x, z, dx, dz, y, x, z);
+        }
+
+        boolean lane() {
+            return ix != x || iz != z;
+        }
+    }
 
     /** A place roads lead to. {@code wall}: a town's walls {minX, minZ, maxX, maxZ}; {@code radius}: a round camp's. */
     record Place(long id, String name, Kind kind, int x, int z, List<Port> ports, int[] wall, int radius, Medieval.Style style) {
@@ -317,15 +328,28 @@ final class RoadNetwork {
             b = new int[] {Math.min(b[0], p.minX()), Math.min(b[1], p.minZ()), Math.max(b[2], p.maxX()), Math.max(b[3], p.maxZ())};
         }
         int cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2;
+        BoundingBox heart = start.getPieces().getFirst().getBoundingBox();
         List<Port> ports = new ArrayList<>();
-        for (int[] s : new int[][] {{cx, b[1] - 3, 0, -1}, {cx, b[3] + 3, 0, 1}, {b[0] - 3, cz, -1, 0}, {b[2] + 3, cz, 1, 0}})
-            ports.add(new Port(s[0], s[1], s[2], s[3], Math.max(walk(s[0], s[1]), world.gen.getSeaLevel())));
+        for (int[] s : new int[][] {{cx, b[1] - 3, 0, -1}, {cx, b[3] + 3, 0, 1}, {b[0] - 3, cz, -1, 0}, {b[2] + 3, cz, 1, 0}}) {
+            // on in towards its first piece (a village's centre, an outpost's tower) until the first piece of it stands in the way
+            double hx = heart.getCenter().getX() - s[0], hz = heart.getCenter().getZ() - s[1], len = Math.max(1, Math.hypot(hx, hz));
+            int ix = s[0], iz = s[1];
+            for (int t = 1; t < len; t++) {
+                int x = (int) Math.round(s[0] + hx * t / len), z = (int) Math.round(s[1] + hz * t / len);
+                if (start.getPieces().stream().anyMatch(q -> q.getBoundingBox().intersects(x - 1, z - 1, x + 1, z + 1))) break;
+                ix = x;
+                iz = z;
+            }
+            ports.add(new Port(s[0], s[1], s[2], s[3], Math.max(walk(s[0], s[1]), world.gen.getSeaLevel()), ix, iz));
+        }
         return new Place(id, name, Kind.SITE, cx, cz, ports, b, 0, null);
     }
 
     private Place camp(long id, String name, BlockPos centre, BlockPos gate, int radius) {
         double dx = gate.getX() - centre.getX(), dz = gate.getZ() - centre.getZ(), l = Math.max(1, Math.hypot(dx, dz));
-        Port port = new Port(gate.getX(), gate.getZ(), (int) Math.round(dx / l), (int) Math.round(dz / l), walk(gate.getX(), gate.getZ()));
+        // in to the camp's edge (a Tribe Village's gate, where its own path to the fire begins; the oak's trunk)
+        Port port = new Port(gate.getX(), gate.getZ(), (int) Math.round(dx / l), (int) Math.round(dz / l), walk(gate.getX(), gate.getZ()),
+                centre.getX() + (int) Math.round(dx / l * (radius + 1)), centre.getZ() + (int) Math.round(dz / l * (radius + 1)));
         return new Place(id, name, Kind.CAMP, centre.getX(), centre.getZ(), List.of(port), null, radius, null);
     }
 
@@ -654,12 +678,14 @@ final class RoadNetwork {
     static final int GATE_OUT = 48;
     /** The spawn's way in is Highwatch's arch, its road starting this far from the middle; roads keep out of the square this far round it. */
     static final int SPAWN_PORT = 14, SPAWN_BOX = 12;
+    /** How far from Lindholt's fire its roads' lanes end: the fire place's edge (Lindholt.centrePlace), where the door paths meet. */
+    static final int LINDHOLT_HEART = 7;
 
     /**
      * The anchors, the places they make for the roads (the spawn's among them), the fixed roads, and Highwatch as they
      * were planned round it: the way its arch faces and its layout (Highwatch.layout: tongue yaw, breach yaw, tongue length).
      */
-    record Inner(WardAnchors.Anchors anchors, List<Place> sites, List<Road> roads, Direction entrance, double[] tower) {}
+    record Inner(WardAnchors.Anchors anchors, List<Place> sites, List<Road> roads, Direction entrance, double[] tower, List<Port> lanes) {}
 
     /** The Old Ward's line of this world (waits for it the first time), or null where there is no wall. */
     WardLine ward() {
@@ -694,7 +720,11 @@ final class RoadNetwork {
     }
 
     private Port port(int x, int z, int dx, int dz) {
-        return new Port(x, z, dx, dz, Math.max(walk(x, z), world.gen.getSeaLevel()));
+        return port(x, z, dx, dz, x, z);
+    }
+
+    private Port port(int x, int z, int dx, int dz, int ix, int iz) {
+        return new Port(x, z, dx, dz, Math.max(walk(x, z), world.gen.getSeaLevel()), ix, iz);
     }
 
     /**
@@ -722,7 +752,9 @@ final class RoadNetwork {
                 double a = Math.toRadians(deg);
                 BlockPos at = new BlockPos((int) Math.round(Math.cos(a) * 34), 0, (int) Math.round(Math.sin(a) * 34)).rotate(turn);
                 BlockPos d = new BlockPos((int) Math.round(Math.cos(a)), 0, (int) Math.round(Math.sin(a))).rotate(turn);
-                ports.add(port(x + at.getX(), z + at.getZ(), d.getX(), d.getZ()));
+                // on in between the houses to the fire place's edge, where the paths from the doors meet
+                BlockPos in = new BlockPos((int) Math.round(Math.cos(a) * LINDHOLT_HEART), 0, (int) Math.round(Math.sin(a) * LINDHOLT_HEART)).rotate(turn);
+                ports.add(port(x + at.getX(), z + at.getZ(), d.getX(), d.getZ(), x + in.getX(), z + in.getZ()));
             }
             targets.add(new Place(Trails.mix(seed * 31 + 303), "lindholt", Kind.CAMP, x, z, List.copyOf(ports), null, 28, null));
         }
@@ -737,6 +769,7 @@ final class RoadNetwork {
         List<Place> sites = new ArrayList<>(targets);
         sites.add(spawn);
         List<Road> roads = new ArrayList<>(), fromTower = new ArrayList<>();
+        List<Port> lanes = new ArrayList<>();
         // the arch faces the first road's way; the tower toppled away from the arch and the ways to all three
         Direction d = targets.isEmpty() ? Direction.SOUTH : Highwatch.nearest(targets.getFirst().x - sx, targets.getFirst().z - sz);
         double[] ways = targets.stream().mapToDouble(t -> Highwatch.yawOf(t.x - sx, t.z - sz)).toArray();
@@ -770,6 +803,7 @@ final class RoadNetwork {
             Link in = connect(spawn, from, t, t.portFor(sx, sz), List.copyOf(fromTower), id, keepIn(line).or(rubble), sites);
             roads.addAll(in.roads);
             fromTower.addAll(in.roads);
+            if (in.to != null && in.to.lane()) lanes.add(in.to);
             int[] g = gate(line, t, gates);
             if (g == null) continue;
             Place gp = new Place(Trails.mix(id + 1), "ward_gate", Kind.CROSSING, g[0], g[1], List.of(port(g[0], g[1], 0, 0)), null, 0, null);
@@ -778,11 +812,13 @@ final class RoadNetwork {
                 int x = (int) (c >> 32) * RoadPlanner.STEP, z = (int) c * RoadPlanner.STEP;
                 return line.distance(x, z) > -WALL_BERTH && Math.hypot(x - g[0], z - g[1]) > GATE_OUT * 3;
             };
-            roads.addAll(connect(t, t.portFor(g[0], g[1]), gp, gp.ports.getFirst(), in.roads, Trails.mix(id + 2), wall, sites).roads);
+            Link out = connect(t, t.portFor(g[0], g[1]), gp, gp.ports.getFirst(), in.roads, Trails.mix(id + 2), wall, sites);
+            roads.addAll(out.roads);
+            if (out.from != null && out.from.lane() && !lanes.contains(out.from)) lanes.add(out.from);
             Road beyond = beyond(gp, line, Trails.mix(id + 3));
             if (beyond != null) roads.add(beyond);
         }
-        return Optional.of(new Inner(an, List.copyOf(sites), List.copyOf(roads), d, tower));
+        return Optional.of(new Inner(an, List.copyOf(sites), List.copyOf(roads), d, tower, List.copyOf(lanes)));
     }
 
     /**
@@ -1279,9 +1315,9 @@ final class RoadNetwork {
 
     /**
      * What a box (blocks) needs drawn: the roads whose boxes cross it, main roads first, in an order every chunk agrees on,
-     * and the unused gates of towns near it.
+     * the unused gates of towns near it, and the ways in a road uses that go on inside as a lane (Port.lane).
      */
-    record Near(List<Road> roads, List<Port> unused, List<Medieval.Style> unusedStyle) {}
+    record Near(List<Road> roads, List<Port> unused, List<Medieval.Style> unusedStyle, List<Port> lanes) {}
 
     Near near(BoundingBox box) {
         int x0 = box.minX(), z0 = box.minZ(), x1 = box.maxX(), z1 = box.maxZ();
@@ -1306,16 +1342,23 @@ final class RoadNetwork {
         ahead(wanted.stream().filter(e -> !edges.containsKey(ChunkPos.pack(e[0], e[1]) * 4 + e[2])).toList(), e -> edge(e[0], e[1], e[2]));
         for (int[] e : wanted) for (Road r : edge(e[0], e[1], e[2]).roads) if (r.box.intersects(x0, z0, x1, z1)) mains.put(r.id, r);
         WardLine line = ward();
+        List<Port> lanes = new ArrayList<>();
         if (line != null && line.distance((x0 + x1) / 2.0, (z0 + z1) / 2.0) < TOWN_SPUR + GATE_OUT + 200)
-            inner().ifPresent(in -> in.roads.stream().filter(r -> r.box.intersects(x0, z0, x1, z1)).forEach(r -> mains.put(r.id, r)));
+            inner().ifPresent(in -> {
+                in.roads.stream().filter(r -> r.box.intersects(x0, z0, x1, z1)).forEach(r -> mains.put(r.id, r));
+                lanes.addAll(in.lanes);
+            });
         List<Port> unused = new ArrayList<>();
         List<Medieval.Style> styles = new ArrayList<>();
         for (boolean towns : new boolean[] {true, false}) {
             int reach = (towns ? TOWN_SPUR : TRAIL_SPUR) + 32;
             List<Place> close = places(x0 - reach, z0 - reach, x1 + reach, z1 + reach, towns);
             ahead(close.stream().filter(p -> !spurs.containsKey(p.id)).toList(), this::spur);
-            for (Place p : close)
+            for (Place p : close) {
                 for (Road r : spur(p).roads) if (r.box.intersects(x0, z0, x1, z1)) sides.put(r.id, r);
+                Port in = spur(p).from;
+                if (in != null && in.lane()) lanes.add(in);
+            }
         }
         for (Place town : places(x0 - 160, z0 - 192, x1 + 160, z1 + 160, true)) {
             if (town.kind != Kind.TOWN) continue;
@@ -1330,7 +1373,9 @@ final class RoadNetwork {
         // wide roads before narrow trails: where they cross, the road's bed stays whole
         sides.values().stream().filter(Road::main).forEach(out::add);
         sides.values().stream().filter(r -> !r.main).forEach(out::add);
-        return new Near(out, unused, styles);
+        // only the lanes that may cross the box
+        lanes.removeIf(p -> Math.max(p.x, p.ix) + 3 < x0 || Math.min(p.x, p.ix) - 3 > x1 || Math.max(p.z, p.iz) + 3 < z0 || Math.min(p.z, p.iz) - 3 > z1);
+        return new Near(out, unused, styles, lanes);
     }
 
     /** The gates a road leaves by. */

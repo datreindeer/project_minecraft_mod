@@ -125,6 +125,7 @@ final class Trails extends StoneAgeFeature {
                 chunk.getMaxBlockZ());
         RoadNetwork.Near near = net.near(box);
         boolean drawn = draw(level, box, near.roads(), near.unused(), near.unusedStyle());
+        for (RoadNetwork.Port p : near.lanes()) lane(level, box, p);
         // trees, bushes and stones of chunks generated after a road's were placed over it: this chunk's own features are done
         // by now, so clear the road through it and through the neighbours it may have grown into
         for (int dx = -1; dx <= 1; dx++)
@@ -879,6 +880,49 @@ final class Trails extends StoneAgeFeature {
                 set(level, g, s);
                 if (s.getBlock() instanceof TrampledPathBlock) soil.add(g);
             }
+    }
+
+    /**
+     * A road going on inside a place (Port.lane): a trodden lane from its way in to where it meets the place's own paths,
+     * laid on the ground as it lies (no cut, no fill). Only open ground is trodden: a house, a well, a field, a path already
+     * there or anything standing on the ground keeps its column.
+     */
+    static void lane(WorldGenLevel level, BoundingBox box, RoadNetwork.Port port) {
+        double dx = port.ix() - port.x(), dz = port.iz() - port.z(), len = Math.hypot(dx, dz);
+        if (len < 1) return;
+        double ux = dx / len, uz = dz / len, w = 1.4;
+        List<BlockPos> soil = new ArrayList<>();
+        for (int x = Math.max(box.minX(), Math.min(port.x(), port.ix()) - 3); x <= Math.min(box.maxX(), Math.max(port.x(), port.ix()) + 3); x++)
+            for (int z = Math.max(box.minZ(), Math.min(port.z(), port.iz()) - 3); z <= Math.min(box.maxZ(), Math.max(port.z(), port.iz()) + 3); z++) {
+                double ox = x + 0.5 - (port.x() + 0.5), oz = z + 0.5 - (port.z() + 0.5);
+                double along = ox * ux + oz * uz, across = ox * -uz + oz * ux;
+                if (along < -1 || along > len + 1) continue;
+                across -= 0.8 * Math.sin(along / 6.0 + port.x()) * Math.sin(Math.PI * Math.clamp(along / len, 0, 1)); // a little bend, ends kept
+                boolean edge = Math.abs(across) > w - 0.7;
+                if (Math.abs(across) > w || edge && hash(x, z, 14) < 0.35) continue;
+                BlockPos g = ground(level, x, z);
+                BlockState gs = level.getBlockState(g), above = level.getBlockState(g.above());
+                // wild ground only: a path, a yard or a builder's earth already there stays as it is
+                boolean sand = gs.is(Blocks.SAND) || gs.is(Blocks.RED_SAND);
+                if (!(sand || gs.is(BlockTags.GRASS_BLOCKS) || gs.is(Blocks.DIRT)) || wet(level, g) || !(above.isAir() || above.canBeReplaced() && above.getFluidState().isEmpty()))
+                    continue;
+                BlockState t = sand ? EarthBlocks.PACKED_SAND.get().defaultBlockState()
+                        : edge ? TrampledPaths.WORN_GRASS.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true)
+                        : hash(x, z, 15) < 0.2 ? Blocks.COARSE_DIRT.defaultBlockState() : EarthBlocks.TRODDEN_EARTH.get().defaultBlockState();
+                if (!above.isAir()) set(level, g.above(), AIR);
+                set(level, g, t);
+                if (t.getBlock() instanceof TrampledPathBlock) soil.add(g);
+            }
+        for (BlockPos p : soil) {
+            connect(level, p);
+            for (Direction d : Direction.Plane.HORIZONTAL) connect(level, p.relative(d));
+        }
+    }
+
+    /** Lays the lanes of the roads into a place built after its chunks were made (Lindholt), over the box. */
+    static void lanes(net.minecraft.server.level.ServerLevel level, BoundingBox box) {
+        RoadNetwork net = network(level, level.getChunkSource().getGenerator());
+        if (net != null) for (RoadNetwork.Port p : net.near(box).lanes()) lane(level, box, p);
     }
 
     /** A harbour: a plank jetty 3 wide out over the water on log posts, mooring posts at its end and a barrel on it. */
