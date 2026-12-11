@@ -46,13 +46,13 @@ def save(img, path):
 
 
 # ---------------------------------------------------------------- Parched Earth
-# Pale, sun-baked earth broken into plates: each plate slightly domed (lighter middle, darker rim), dark cracks between,
+# Ash-grey, dead earth broken into plates: each plate slightly domed (lighter middle, darker rim), dark cracks between,
 # a fleck of grit here and there. Tiles seamlessly (the cracks wrap).
 def parched(seed=11):
     rnd = random.Random(seed)
     n = 16
     sites = [(rnd.uniform(0, n), rnd.uniform(0, n)) for _ in range(7)]
-    base = [(158, 132, 96), (148, 122, 88), (166, 140, 102), (140, 116, 84)]
+    base = [(140, 138, 130), (130, 128, 120), (150, 148, 140), (122, 121, 114)]
     img = Image.new("RGBA", (n, n))
     px = img.load()
 
@@ -71,13 +71,13 @@ def parched(seed=11):
             edge = d2 - d1
             c = base[i % len(base)]
             if edge < 0.9:
-                c = (92, 72, 50) if edge < 0.45 else (116, 94, 66)  # crack, crack lip
+                c = (62, 62, 60) if edge < 0.45 else (92, 91, 86)  # crack, crack lip
             else:
-                c = mix(c, (186, 162, 120), max(0, 0.35 - d1 * 0.08))  # domed plate: lighter middle
+                c = mix(c, (178, 178, 170), max(0, 0.35 - d1 * 0.08))  # domed plate: lighter middle
                 if rnd.random() < 0.10:
-                    c = mix(c, (122, 100, 72), 0.6)
+                    c = mix(c, (100, 99, 94), 0.6)
                 elif rnd.random() < 0.06:
-                    c = mix(c, (196, 176, 136), 0.7)
+                    c = mix(c, (200, 200, 192), 0.7)
             px[x, y] = tuple(c[:3]) + (255,)
     return img
 
@@ -92,7 +92,7 @@ for x in range(16):
     depth = 2 + rnd.randint(0, 1)
     for y in range(depth):
         sp[x, y] = top.getpixel((x, y + 4))
-    sp[x, depth] = mix(sp[x, depth], (96, 76, 54), 0.5)
+    sp[x, depth] = mix(sp[x, depth], (70, 70, 66), 0.5)
 save(side, TB / "parched_earth_side.png")
 
 # ---------------------------------------------------------------- Hewn Stumps
@@ -235,7 +235,7 @@ lich = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 lp = lich.load()
 rnd = random.Random(7)
 SAGE = [(104, 112, 92), (128, 136, 110), (150, 156, 130), (172, 174, 150)]   # heart .. rim
-OCHRE = [(132, 92, 46), (162, 114, 52), (184, 136, 66), (196, 160, 96)]
+OCHRE = [(120, 122, 118), (146, 148, 142), (170, 172, 166), (190, 192, 186)]  # ash-pale, no orange
 GREY = [(98, 100, 90), (118, 120, 106), (138, 140, 124), (156, 158, 142)]
 rosettes = [(3.5, 4.0, 3.6, SAGE), (11.5, 3.0, 2.6, GREY), (10.0, 11.0, 4.0, SAGE), (3.0, 12.5, 2.4, OCHRE), (14.5, 8.0, 1.6, OCHRE)]
 for cx, cy, r0, pal in rosettes:
@@ -254,7 +254,7 @@ for cx, cy, r0, pal in rosettes:
                 continue
             c = pal[3] if t > 0.78 else pal[2] if t > 0.5 else pal[1] if t > 0.22 else pal[0]
             if t < 0.6 and rnd.random() < 0.08:
-                c = pal[0] if pal is not OCHRE else (110, 70, 34)  # fruiting dots
+                c = pal[0] if pal is not OCHRE else (84, 86, 82)  # fruiting dots
             if rnd.random() < 0.12:
                 c = mix(c, pal[1], 0.5)
             lp[x, y] = tuple(int(v) for v in c[:3]) + (255,)

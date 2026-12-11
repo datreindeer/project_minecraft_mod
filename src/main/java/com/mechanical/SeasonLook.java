@@ -34,13 +34,28 @@ public final class SeasonLook {
 
     private SeasonLook() {}
 
+    // The Wardens' Clearing (biome grass and foliage colours below) is dead and grey all year: per month a faded colour, never
+    // fresh. Spring a hint of sickly green, summer straw grey, autumn ash, winter frost on grey.
+    private static final int DEAD_GRASS = 0x7F8470, DEAD_FOLIAGE = 0x767A68;
+    private static final int[] ASH = {0x8A8C80, 0x848A76, 0x868C74, 0x8A8C72, 0x8E8C76, 0x8C8A72, 0x888470, 0x807E74, 0x797972, 0x9EA2A2, 0xA8ACAC, 0x9CA0A0};
+
+    private static int dead(int base, int month) {
+        return month < 0 ? base : 0xFF000000 | (base == DEAD_FOLIAGE ? ARGB.srgbLerp(0.15F, ASH[month], 0x000000) : ASH[month]);
+    }
+
+    private static boolean isDead(int base) {
+        return (base & 0xFFFFFF) == DEAD_GRASS || (base & 0xFFFFFF) == DEAD_FOLIAGE;
+    }
+
     /** Grass colour in this month ({@code month} -1: unchanged, outside the overworld). */
     public static int grass(int base, float baseTemperature, int month) {
+        if (isDead(base)) return dead(base & 0xFFFFFF, month);
         return month < 0 || !coloured(baseTemperature) ? base : ARGB.srgbLerp(GRASS_BY[month], base, GRASS_TO[month]);
     }
 
     /** Colour of tinted deciduous leaves; birch-like ones go yellow in autumn, the rest red. */
     public static int foliage(int base, float baseTemperature, int month, boolean yellow) {
+        if (isDead(base)) return dead(base & 0xFFFFFF, month);
         return month < 0 || !coloured(baseTemperature) ? base : ARGB.srgbLerp(LEAVES_BY[month], base, (yellow ? YELLOW_TO : RED_TO)[month]);
     }
 

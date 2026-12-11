@@ -88,13 +88,29 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:visual/sky_color": "#8eaad0",
-    "minecraft:visual/fog_color": "#d2cdb0",
-    "minecraft:audio/ambient_sounds": {
-      "additions": {
-        "sound": "minecraft:block.dry_grass.ambient",
-        "tick_chance": 0.006
-      }
+    "minecraft:visual/sky_color": "#8b9298",
+    "minecraft:visual/fog_color": "#9aa3a8",
+    "minecraft:visual/water_fog_color": "#1f2b2c",
+    "minecraft:visual/fog_end_distance": {
+      "argument": 0.62,
+      "modifier": "multiply"
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:end_rod"
+          },
+          "probability": 0.004
+        },
+        {
+          "particle": {
+            "type": "minecraft:white_ash"
+          },
+          "probability": 0.006
+        }
+      ],
+      "modifier": "append"
     }
   },
   "carvers": [
@@ -104,10 +120,10 @@
   ],
   "downfall": 0.25,
   "effects": {
-    "grass_color": "#aea25e",
-    "foliage_color": "#a09452",
-    "dry_foliage_color": "#8c7a4c",
-    "water_color": "#4a74b0"
+    "grass_color": "#7f8470",
+    "foliage_color": "#767a68",
+    "dry_foliage_color": "#76766c",
+    "water_color": "#475a5a"
   },
   "features": [
     [],
@@ -163,11 +179,8 @@
     [
       "mechanical:wardens_clearing_ground",
       "mechanical:wardens_clearing_dry_grass",
-      "mechanical:wardens_clearing_tall_dry_grass",
-      "mechanical:wardens_clearing_heather",
-      "mechanical:wardens_clearing_dead_bush",
-      "minecraft:glow_lichen",
-      "minecraft:patch_sugar_cane"
+      "mechanical:wardens_clearing_bones",
+      "minecraft:glow_lichen"
     ],
     [
       "minecraft:freeze_top_layer"
