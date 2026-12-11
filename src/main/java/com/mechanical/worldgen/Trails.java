@@ -276,6 +276,7 @@ final class Trails extends StoneAgeFeature {
                 if (bridges.stream().anyMatch(b::intersects)) continue;
                 bridges.add(b);
                 StoneBridge.build(level, p, box);
+                OldBridge.weather(level, r, p, box); // inside The Old Ward: The Old Bridge
             }
         Reach[] reach = new Reach[roads.size()];
         for (int n = 0; n < roads.size(); n++) reach[n] = Reach.of(roads.get(n), box, MAX_HALF + SHOULDER);

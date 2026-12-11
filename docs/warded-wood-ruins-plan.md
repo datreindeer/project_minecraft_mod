@@ -131,15 +131,34 @@ Glest, ungefär 1 ruin per 150–250 block innanför muren. Ingen ruin hamnar p�
   spjutspets och en askfylld eldstad.
 - **Pilgrim Shrines:** små stenaltare längs stigarna, med en staty utan huvud och ett offerfat. Lägger man ett mynt i fatet
   händer ibland något litet, som en kort buff eller en viskning.
+  **Byggt (v0.423.0, branch `feat/ward-ruins-b`):** var 420:e block längs de fasta vägarna (sex av tio sträckor), vända mot
+  vägen. Gammal stenläggning som till en tredjedel växt igen, en Headless Statue på sockel framför en låg absid som rasat åt
+  ena sidan, ett altare med Offering Bowl och gamla ljus (en flygel avbruten), statyns huvud (Statue Head) i gräset, två
+  grindstolpar (en raserad) och en gammal stig till vägen. Ett mynt i fatet (en gång per spelare och dag): ibland en kort buff
+  (Luck, Regeneration, Speed, Night Vision; bättre mynt, bättre chans), ibland en viskning från Wardens sista år, ofta
+  ingenting. Advancement **A Coin for the Road**. `/structure pilgrim_shrine [x z | seed]`.
+  Gemensamt: allt från seeden och de planerade vägarna, minst 64 block innanför muren, aldrig på väg, stig, bro eller
+  vägrenen som vägen formar, minst 140 block isär, inte nära Highwatch, Eldrin, Lindholt, Ashford eller andra platser
+  (Tribe Villages m.fl.); torr och jämn mark. Inga egna småstigar i vägnätet, bara en upptrampad gammal stig fram till vägen.
 - **Hollow Steading:** en gårdsgrund med en stenmur kring en gammal åker, ett förvildat fruktträd och gamla grödor som växer
   vilt.
 - **Ward-Keeper's Lodge:** 1–2 per värld. Murens väktare hade sitt säte här. Där finns ett trasigt kartbord som visar muren
   hel.
 - **Sunken Waystation:** vid huvudvägarna. En brunn, en krubba och en milsten ("Kingsreach — 40 leagues").
+  **Byggt (v0.423.0, branch `feat/ward-ruins-b`):** en per fast väg med minst 320 block innanför muren, mitt på vägen
+  (`WardRoadside`/`RoadsideRuins`). Ett stenhus nedsänkt ett steg i marken (6×6, ojämna murar 1–4 skift, en vägg utrasad
+  mot brunnen med stenarna i gräset, en förmultnad takbjälke, en Ashford Chest i hörnet), en brunn med schakt och vatten och en
+  kvarlämnad vindspelsstolpe, två Old Manger (en trasig), stolpar, och en Old Milestone vid gårdens kant mot vägen som visar
+  "Kingsreach — 40 leagues". Advancement **Forty Leagues**. `/structure sunken_waystation [x z | seed]`.
 - **Beacon Hills:** 4–6 rasade signalbrasor på kullar mellan Highwatch och muren. Från toppen av Highwatch ser man dem.
 - **The Quarry:** 1 per värld. Stenbrottet där stenen till muren och tornet bröts, med ett trasigt lyftställ, halvhuggna
   block och rostiga verktyg.
 - **The Old Bridge:** en rasad stenbro där en huvudväg går över en flod (`stone-bridges`). Bron är bred och rak.
+  **Byggt (v0.423.0, branch `feat/ward-ruins-b`):** huvudvägarnas egna stenbroar innanför muren (minst 24 block in) vittras i
+  samma pass som de byggs (`OldBridge`, krok i `Trails.draw`): mossig och sprucken sten, luckor i bröstvärnet, poster utan
+  täckhäll, en eller två rasade sträckor (3–6 kolumner, aldrig vid ändarna) där bröstvärnet och däckets kant är borta med
+  stenarna nere i floden, och rankor från gesimsen. Körbanorna innanför bröstvärnet lämnas hela, så vägen går att använda.
+  `/structure old_bridge [x z]` bygger och vittrar den närmaste planerade bron igen.
 - **Wardens' Graveyard:** rader av stenrösen med rostiga hjälmar, vid Highwatch eller Ashford. Den som gräver i dem får
   Ward's Curse.
 

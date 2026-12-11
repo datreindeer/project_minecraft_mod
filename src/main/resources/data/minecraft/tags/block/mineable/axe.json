@@ -1731,6 +1731,7 @@
     "mechanical:charred_planks",
     "mechanical:charred_slab",
     "mechanical:charred_stairs",
-    "mechanical:charred_post"
+    "mechanical:charred_post",
+    "mechanical:old_manger"
   ]
 }

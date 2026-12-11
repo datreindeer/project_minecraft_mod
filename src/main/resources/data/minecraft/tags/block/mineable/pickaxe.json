@@ -897,6 +897,10 @@
     "mechanical:sooty_stone",
     "mechanical:sooty_stone_slab",
     "mechanical:sooty_stone_stairs",
-    "mechanical:mossy_sooty_stone"
+    "mechanical:mossy_sooty_stone",
+    "mechanical:headless_statue",
+    "mechanical:statue_head",
+    "mechanical:offering_bowl",
+    "mechanical:old_milestone"
   ]
 }
