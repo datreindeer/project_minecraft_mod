@@ -154,6 +154,8 @@ public final class WardensTest {
     private static void saplings(GameTestHelper h) {
         var level = h.getLevel();
         Holder<Biome> clearing = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(ModBiomes.WARDENS_CLEARING);
+        h.assertFalse(clearing.value().getGenerationSettings().features().stream().flatMap(set -> set.stream())
+                .anyMatch(f -> f.unwrapKey().orElseThrow().identifier().getPath().equals("moonwood_wild")), "no wild Moonwood in the clearing");
         BlockPos in = h.absolutePos(new BlockPos(3, 1, 3)), out = h.absolutePos(new BlockPos(13, 1, 13));
         Holder<Biome> was = level.getBiome(in);
         FillBiomeCommand.fill(level, in.offset(-3, -2, -3), in.offset(3, 12, 3), clearing);

@@ -227,6 +227,9 @@ for wood in WOODS:
             variants[f"claws={str(c).lower()},facing={f},wood={wood}"] = {"model": f"{S}block/{name}", "y": r} if r else {"model": f"{S}block/{name}"}
 w(A / "blockstates/hewn_stump.json", {"variants": variants})
 w(A / "items/hewn_stump.json", {"model": {"type": "minecraft:model", "model": S + "block/hewn_stump_oak"}})
+# nothing living grows in the ring: the wild Moonwood (added to every overworld biome) is taken out of it again
+w(D / "mechanical/neoforge/biome_modifier/remove_moonwood_clearing.json", {"type": "neoforge:remove_features", "biomes": S + "wardens_clearing",
+    "features": S + "moonwood_wild", "steps": "vegetal_decoration"})
 
 # ---------------------------------------------------------------- Lichen: crust rosettes, sage grey-green and a few orange
 # ones (Xanthoria-like), lobed uneven edges, a paler growing rim, darker heart with fruiting dots; flat, never a blob

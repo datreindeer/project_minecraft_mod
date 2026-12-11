@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:remove_features",
+  "biomes": "mechanical:wardens_clearing",
+  "features": "mechanical:moonwood_wild",
+  "steps": "vegetal_decoration"
+}
