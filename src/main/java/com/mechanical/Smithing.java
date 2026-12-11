@@ -162,7 +162,7 @@ public final class Smithing {
     /** Iron wears less than bronze: 1 a blow instead of {@link Ironworking#HAMMER_WEAR}. */
     public static final DeferredItem<Item> IRON_SMITHING_HAMMER = ITEMS.registerSimpleItem("iron_smithing_hammer", p -> p.durability(500));
     /** Wears 1 a blow like iron, lasts longer and strikes quicker: a blow every {@value #STEEL_HAMMER_COOLDOWN} ticks. */
-    public static final DeferredItem<Item> STEEL_SMITHING_HAMMER = ITEMS.registerSimpleItem("steel_smithing_hammer", p -> p.durability(1200));
+    public static final DeferredItem<Item> STEEL_SMITHING_HAMMER = ITEMS.registerSimpleItem("steel_smithing_hammer", p -> p.durability(1200).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
     public static final int STEEL_HAMMER_COOLDOWN = 7;
 
     // ---- steel tools: diamond's reach (obsidian), more durable, faster and harder-hitting than iron
@@ -200,7 +200,7 @@ public final class Smithing {
     /** The Bronze Quarry Hammer's 3x3 face in steel: every ore a steel pickaxe mines crumbles, nothing stops it short of obsidian. */
     public static final ToolMaterial QUARRY_STEEL = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 2700, 4.5F, 2.5F, 12, STEEL_TOOL_MATERIALS);
     public static final DeferredItem<Item> STEEL_QUARRY_HAMMER = ITEMS.registerSimpleItem("steel_quarry_hammer",
-            p -> p.tool(QUARRY_STEEL, BronzeTools.QUARRY_MINEABLE, 7.0F, -3.4F, 0.0F));
+            p -> p.tool(QUARRY_STEEL, BronzeTools.QUARRY_MINEABLE, 7.0F, -3.4F, 0.0F).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
     /** Between the two: iron's reach (gold, redstone, diamond ores crumble), 900 uses. */
     public static final ToolMaterial QUARRY_IRON = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 900, 3.75F, 2.0F, 14, net.minecraft.tags.ItemTags.IRON_TOOL_MATERIALS);
     public static final DeferredItem<Item> IRON_QUARRY_HAMMER = ITEMS.registerSimpleItem("iron_quarry_hammer",

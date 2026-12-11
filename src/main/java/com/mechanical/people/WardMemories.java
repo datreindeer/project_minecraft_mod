@@ -64,9 +64,9 @@ public final class WardMemories {
     public static final DeferredItem<Letter> WEATHERED_LETTER = ITEMS.registerItem("weathered_letter", Letter::new,
             p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     public static final List<DeferredItem<Item>> INSIGNIA = List.of(
-            ITEMS.registerItem("old_ward_insignia", Item::new, p -> p.stacksTo(16)),
-            ITEMS.registerItem("ward_shield_fragment", Item::new, p -> p.stacksTo(16)),
-            ITEMS.registerItem("rusted_warden_helm", Item::new, p -> p.stacksTo(16)));
+            ITEMS.registerItem("old_ward_insignia", Item::new, p -> p.stacksTo(16).rarity(Rarity.UNCOMMON)),
+            ITEMS.registerItem("ward_shield_fragment", Item::new, p -> p.stacksTo(16).rarity(Rarity.UNCOMMON)),
+            ITEMS.registerItem("rusted_warden_helm", Item::new, p -> p.stacksTo(16).rarity(Rarity.UNCOMMON)));
 
     public static final DeferredBlock<Carved> CARVED_STONE_BRICKS = Mechanical.BLOCKS.registerBlock("carved_stone_bricks", Carved::new,
             p -> p.mapColor(MapColor.STONE).strength(1.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE));

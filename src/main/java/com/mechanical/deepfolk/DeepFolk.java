@@ -45,7 +45,7 @@ public final class DeepFolk {
             "surt", Surt::new, MobCategory.MONSTER, b -> b.sized(1.8F, 5.2F).eyeHeight(4.6F).fireImmune().clientTrackingRange(12));
 
     /** Off a Muspel: a cinder that never quite goes out. A hot fuel (Clay Kiln and Bloomery: 1100° without bellows), and Fire Charges. */
-    public static final DeferredItem<Item> MUSPEL_EMBER = ITEMS.registerSimpleItem("muspel_ember", p -> p.fireResistant());
+    public static final DeferredItem<Item> MUSPEL_EMBER = ITEMS.registerSimpleItem("muspel_ember", p -> p.fireResistant().rarity(Rarity.UNCOMMON));
     /** Off Surt: a piece of his black blade, still hot. Held in either hand it keeps fire and lava off (Fire Resistance). */
     public static final DeferredItem<Item> SURT_SWORD_SHARD = ITEMS.registerSimpleItem("surt_sword_shard",
             p -> p.stacksTo(1).rarity(Rarity.EPIC).fireResistant());

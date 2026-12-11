@@ -39,7 +39,7 @@ public final class MagicGoods {
     public static final DeferredItem<Item> RUNE_OF_WARD = rune("rune_of_ward");
 
     /** A Runed Shard bound with both dusts (crafting table): the Order's fourth task, and later magic. */
-    public static final DeferredItem<Item> RUNED_CORE = ITEMS.registerSimpleItem("runed_core", p -> p.rarity(Rarity.EPIC));
+    public static final DeferredItem<Item> RUNED_CORE = ITEMS.registerSimpleItem("runed_core", p -> p.rarity(Rarity.RARE));
 
     /** Worn in the Charm slot: a minimap (client.map.Minimap) and twice the map's exploring reach (map.ExploredMap). The Order's fourth reward. */
     public static final DeferredItem<Item> ATLAS_CHARM = ITEMS.registerItem("atlas_charm", p -> new Item(p) {

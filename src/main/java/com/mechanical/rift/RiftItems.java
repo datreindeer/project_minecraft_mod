@@ -67,7 +67,7 @@ public final class RiftItems {
     // ---- rare: the new metal ----
     public static final DeferredItem<Item> UMBRITE_INGOT = ITEMS.registerSimpleItem("umbrite_ingot",
             p -> lore(p.rarity(Rarity.RARE), "umbrite_ingot", ChatFormatting.DARK_GRAY));
-    public static final DeferredItem<Item> UMBRITE_NUGGET = ITEMS.registerSimpleItem("umbrite_nugget", p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<Item> UMBRITE_NUGGET = ITEMS.registerSimpleItem("umbrite_nugget", p -> p.rarity(Rarity.UNCOMMON));
 
     // ---- ultra rare: weapons ----
     static final TagKey<Item> REPAIR = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "umbrite_repair"));

@@ -27,7 +27,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
  */
 public final class UmbriteGear {
     public static final DeferredItem<HotMetalItem> HOT_UMBRITE_INGOT = ITEMS.registerItem("hot_umbrite_ingot",
-            p -> new HotMetalItem(p, RiftItems.UMBRITE_INGOT), p -> p.durability(Ironworking.HOT_SECONDS));
+            p -> new HotMetalItem(p, RiftItems.UMBRITE_INGOT), p -> p.durability(Ironworking.HOT_SECONDS).rarity(net.minecraft.world.item.Rarity.RARE));
 
     // ---- forged parts
     public static final DeferredItem<Item> PLATE = part("umbrite_plate");
@@ -42,19 +42,19 @@ public final class UmbriteGear {
 
     /** The frame every piece of Umbrite armour is built on, tied from Ashen Hide, Wraith Thread and Shackle Iron. */
     public static final DeferredItem<Item> HARNESS = ITEMS.registerSimpleItem("umbrite_harness",
-            p -> RiftItems.lore(p, "umbrite_harness", net.minecraft.ChatFormatting.DARK_GRAY));
+            p -> RiftItems.lore(p.rarity(net.minecraft.world.item.Rarity.UNCOMMON), "umbrite_harness", net.minecraft.ChatFormatting.DARK_GRAY));
 
     // ---- dynamic tools: the numbers are for the Tool Station's default parts
     public static final ToolMaterial MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 3500, 10.0F, 4.5F, 18, RiftItems.REPAIR);
-    public static final DeferredItem<Item> PICKAXE = ITEMS.registerSimpleItem("umbrite_pickaxe", p -> p.pickaxe(MATERIAL, 1.0F, -2.8F).fireResistant());
-    public static final DeferredItem<Item> AXE = ITEMS.registerSimpleItem("umbrite_axe", p -> p.axe(MATERIAL, 6.0F, -3.1F).fireResistant());
-    public static final DeferredItem<Item> SHOVEL = ITEMS.registerSimpleItem("umbrite_shovel", p -> p.shovel(MATERIAL, 1.5F, -3.0F).fireResistant());
-    public static final DeferredItem<Item> HOE = ITEMS.registerSimpleItem("umbrite_hoe", p -> p.hoe(MATERIAL, -4.5F, 0.0F).fireResistant());
-    public static final DeferredItem<Item> SWORD = ITEMS.registerSimpleItem("umbrite_sword", p -> p.sword(MATERIAL, 3.0F, -2.4F).fireResistant());
+    public static final DeferredItem<Item> PICKAXE = ITEMS.registerSimpleItem("umbrite_pickaxe", p -> p.pickaxe(MATERIAL, 1.0F, -2.8F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<Item> AXE = ITEMS.registerSimpleItem("umbrite_axe", p -> p.axe(MATERIAL, 6.0F, -3.1F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<Item> SHOVEL = ITEMS.registerSimpleItem("umbrite_shovel", p -> p.shovel(MATERIAL, 1.5F, -3.0F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<Item> HOE = ITEMS.registerSimpleItem("umbrite_hoe", p -> p.hoe(MATERIAL, -4.5F, 0.0F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<Item> SWORD = ITEMS.registerSimpleItem("umbrite_sword", p -> p.sword(MATERIAL, 3.0F, -2.4F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
     public static final DeferredItem<Item> SPEAR = ITEMS.registerSimpleItem("umbrite_spear",
-            p -> p.spear(MATERIAL, 1.0F, 1.07F, 0.52F, 2.22F, 10.0F, 6.5F, 5.1F, 10.5F, 4.6F).fireResistant());
+            p -> p.spear(MATERIAL, 1.0F, 1.07F, 0.52F, 2.22F, 10.0F, 6.5F, 5.1F, 10.5F, 4.6F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
     public static final DeferredItem<KnifeItem> KNIFE = ITEMS.registerItem("umbrite_knife", p -> new KnifeItem(p, 3.2F, 2.0F, KnifeItem.IRON),
-            p -> p.sword(MATERIAL, 1.5F, -2.0F).fireResistant());
+            p -> p.sword(MATERIAL, 1.5F, -2.0F).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
 
     // ---- armour: netherite's protection and then some wear; the Sunless set is tougher still
     public static final ArmorMaterial ARMOR = new ArmorMaterial(45, Map.of(ArmorType.HELMET, 3, ArmorType.CHESTPLATE, 8,
@@ -66,11 +66,11 @@ public final class UmbriteGear {
     public static final DeferredItem<Item> BOOTS = armor("umbrite_boots", ArmorType.BOOTS);
 
     private static DeferredItem<Item> part(String name) {
-        return ITEMS.registerSimpleItem(name);
+        return ITEMS.registerSimpleItem(name, p -> p.rarity(net.minecraft.world.item.Rarity.UNCOMMON));
     }
 
     private static DeferredItem<Item> armor(String name, ArmorType type) {
-        return ITEMS.registerSimpleItem(name, p -> p.humanoidArmor(ARMOR, type).fireResistant());
+        return ITEMS.registerSimpleItem(name, p -> p.humanoidArmor(ARMOR, type).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
     }
 
     public static void init() {} // loads the class, so the items are registered in time

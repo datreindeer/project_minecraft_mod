@@ -30,7 +30,7 @@ public final class Satchels {
             "tool_loops", b -> b.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
     public static final DeferredItem<Item> TOOL_LOOPS = ITEMS.registerSimpleItem("tool_loops");
     public static final DeferredItem<LeatherSatchelItem> STEEL_FRAME_PACK = ITEMS.registerItem("steel_frame_pack",
-            p -> new LeatherSatchelItem(p, PACK_COLUMNS, true), p -> p.stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
+            p -> new LeatherSatchelItem(p, PACK_COLUMNS, true), p -> p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
 
     /** Bag slots (rows = columns) of a satchel-like bag; 0 if it is none. */
     public static int columns(ItemStack bag) {

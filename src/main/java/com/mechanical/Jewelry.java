@@ -155,18 +155,18 @@ public final class Jewelry {
 
     public static final DeferredItem<Item> GOLD_RING_BLANK = ITEMS.registerSimpleItem("gold_ring_blank");
     public static final DeferredItem<Item> GOLD_CHAIN = ITEMS.registerSimpleItem("gold_chain");
-    public static final DeferredItem<Item> GOLD_RING = ITEMS.registerSimpleItem("gold_ring", p -> p.stacksTo(1));
-    public static final DeferredItem<Item> GOLD_NECKLACE = ITEMS.registerSimpleItem("gold_necklace", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> GOLD_RING = ITEMS.registerSimpleItem("gold_ring", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> GOLD_NECKLACE = ITEMS.registerSimpleItem("gold_necklace", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     /** The same pieces in silver (v0.211.0): cast from a Silver Ingot at silver's heat, set the same way, the gem's bonus at {@link #SILVER_STRENGTH}. */
     public static final DeferredItem<Item> SILVER_RING_BLANK = ITEMS.registerSimpleItem("silver_ring_blank");
     public static final DeferredItem<Item> SILVER_CHAIN = ITEMS.registerSimpleItem("silver_chain");
-    public static final DeferredItem<Item> SILVER_RING = ITEMS.registerSimpleItem("silver_ring", p -> p.stacksTo(1));
-    public static final DeferredItem<Item> SILVER_NECKLACE = ITEMS.registerSimpleItem("silver_necklace", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> SILVER_RING = ITEMS.registerSimpleItem("silver_ring", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> SILVER_NECKLACE = ITEMS.registerSimpleItem("silver_necklace", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     /** The same in electrum: between silver and gold. */
     public static final DeferredItem<Item> ELECTRUM_RING_BLANK = ITEMS.registerSimpleItem("electrum_ring_blank");
     public static final DeferredItem<Item> ELECTRUM_CHAIN = ITEMS.registerSimpleItem("electrum_chain");
-    public static final DeferredItem<Item> ELECTRUM_RING = ITEMS.registerSimpleItem("electrum_ring", p -> p.stacksTo(1));
-    public static final DeferredItem<Item> ELECTRUM_NECKLACE = ITEMS.registerSimpleItem("electrum_necklace", p -> p.stacksTo(1));
+    public static final DeferredItem<Item> ELECTRUM_RING = ITEMS.registerSimpleItem("electrum_ring", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> ELECTRUM_NECKLACE = ITEMS.registerSimpleItem("electrum_necklace", p -> p.stacksTo(1).rarity(Rarity.UNCOMMON));
     /** A gem set in silver gives this share of what it gives in gold (the user's choice: same effects, weaker). */
     public static final double SILVER_STRENGTH = 0.5, ELECTRUM_STRENGTH = 0.75;
     /** Ticks a Gold Ingot takes to melt and set on a Steel Casting Table beside a hot kiln. */

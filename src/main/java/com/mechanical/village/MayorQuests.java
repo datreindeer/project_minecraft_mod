@@ -58,11 +58,11 @@ public final class MayorQuests extends SavedData {
     public static final int STANDING_PER_QUEST = 4;
 
     public static final net.neoforged.neoforge.registries.DeferredItem<TownTabardItem> TOWN_TABARD = ITEMS.registerItem("town_tabard",
-            p -> new TownTabardItem(p), p -> com.mechanical.equipment.CloakItem.properties(p.stacksTo(1), TownTabardItem.MATERIAL));
+            p -> new TownTabardItem(p), p -> com.mechanical.equipment.CloakItem.properties(p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON), TownTabardItem.MATERIAL));
     public static final net.neoforged.neoforge.registries.DeferredItem<StableWritItem> STABLE_WRIT = ITEMS.registerItem("stable_writ",
-            StableWritItem::new, p -> p.stacksTo(1));
+            StableWritItem::new, p -> p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
     public static final net.neoforged.neoforge.registries.DeferredItem<TownSignetItem> TOWN_SIGNET = ITEMS.registerItem("town_signet", TownSignetItem::new,
-            p -> p.stacksTo(1));
+            p -> p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
 
     private static Supplier<ItemStack> give(Supplier<? extends Item> item, int n) {
         return () -> new ItemStack(item.get(), n);

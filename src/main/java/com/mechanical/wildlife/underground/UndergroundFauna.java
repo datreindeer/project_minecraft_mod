@@ -124,14 +124,14 @@ public final class UndergroundFauna {
                     new MobEffectInstance(MobEffects.RESISTANCE, 3600, 0), new MobEffectInstance(MobEffects.REGENERATION, 400, 1)))).build()));
     /** Overlapping lindworm scales: better than iron, close to what diamond will be (3/8/6/3, toughness 3). */
     public static final ArmorMaterial LINDWORM_SCALE_MATERIAL = armor("lindworm_scale", 35, 3, 8, 6, 3, 11, 15, SoundEvents.ARMOR_EQUIP_CHAIN, 3.0F, 0.1F, "repairs_lindworm_scale");
-    public static final DeferredItem<Item> LINDWORM_SCALE_HELMET = ITEMS.registerSimpleItem("lindworm_scale_helmet", p -> p.humanoidArmor(LINDWORM_SCALE_MATERIAL, ArmorType.HELMET).rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> LINDWORM_SCALE_CHESTPLATE = ITEMS.registerSimpleItem("lindworm_scale_chestplate", p -> p.humanoidArmor(LINDWORM_SCALE_MATERIAL, ArmorType.CHESTPLATE).rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> LINDWORM_SCALE_LEGGINGS = ITEMS.registerSimpleItem("lindworm_scale_leggings", p -> p.humanoidArmor(LINDWORM_SCALE_MATERIAL, ArmorType.LEGGINGS).rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> LINDWORM_SCALE_BOOTS = ITEMS.registerSimpleItem("lindworm_scale_boots", p -> p.humanoidArmor(LINDWORM_SCALE_MATERIAL, ArmorType.BOOTS).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> LINDWORM_SCALE_HELMET = ITEMS.registerSimpleItem("lindworm_scale_helmet", p -> p.humanoidArmor(LINDWORM_SCALE_MATERIAL, ArmorType.HELMET).rarity(Rarity.RARE));
+    public static final DeferredItem<Item> LINDWORM_SCALE_CHESTPLATE = ITEMS.registerSimpleItem("lindworm_scale_chestplate", p -> p.humanoidArmor(LINDWORM_SCALE_MATERIAL, ArmorType.CHESTPLATE).rarity(Rarity.RARE));
+    public static final DeferredItem<Item> LINDWORM_SCALE_LEGGINGS = ITEMS.registerSimpleItem("lindworm_scale_leggings", p -> p.humanoidArmor(LINDWORM_SCALE_MATERIAL, ArmorType.LEGGINGS).rarity(Rarity.RARE));
+    public static final DeferredItem<Item> LINDWORM_SCALE_BOOTS = ITEMS.registerSimpleItem("lindworm_scale_boots", p -> p.humanoidArmor(LINDWORM_SCALE_MATERIAL, ArmorType.BOOTS).rarity(Rarity.RARE));
     /** Two lindworm fangs bound into a blade: 7 damage, quicker than a sword of iron, 1200 uses. */
     public static final ToolMaterial LINDWORM_FANG_MATERIAL = new ToolMaterial(BlockTags.INCORRECT_FOR_IRON_TOOL, 1200, 7.0F, 3.0F, 15,
             TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MODID, "repairs_lindworm_fang")));
-    public static final DeferredItem<Item> LINDWORM_FANG_BLADE = ITEMS.registerSimpleItem("lindworm_fang_blade", p -> p.sword(LINDWORM_FANG_MATERIAL, 3.0F, -2.2F).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> LINDWORM_FANG_BLADE = ITEMS.registerSimpleItem("lindworm_fang_blade", p -> p.sword(LINDWORM_FANG_MATERIAL, 3.0F, -2.2F).rarity(Rarity.RARE));
 
     public static final DeferredItem<SpawnEggItem> VITTRA_SPAWN_EGG = ITEMS.registerItem("vittra_spawn_egg", SpawnEggItem::new, p -> p.spawnEgg(VITTRA.get()));
     public static final DeferredItem<SpawnEggItem> TROLL_SPAWN_EGG = ITEMS.registerItem("troll_spawn_egg", SpawnEggItem::new, p -> p.spawnEgg(TROLL.get()));

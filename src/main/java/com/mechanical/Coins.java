@@ -19,7 +19,7 @@ public final class Coins {
     public static final int MINT_HITS = 4, COINS_PER_INGOT = 4;
     public static final DeferredItem<Item> COPPER_COIN = ITEMS.registerSimpleItem("copper_coin");
     public static final DeferredItem<Item> SILVER_COIN = ITEMS.registerSimpleItem("silver_coin");
-    public static final DeferredItem<Item> GOLD_COIN = ITEMS.registerSimpleItem("gold_coin");
+    public static final DeferredItem<Item> GOLD_COIN = ITEMS.registerSimpleItem("gold_coin", p -> p.rarity(net.minecraft.world.item.Rarity.UNCOMMON));
     /** A Trader Caravan leader's purse, held in his hand (people.Caravans); not dropped (his coins fall out instead). */
     public static final DeferredItem<Item> COIN_PURSE = ITEMS.registerSimpleItem("coin_purse", p -> p.stacksTo(1));
 

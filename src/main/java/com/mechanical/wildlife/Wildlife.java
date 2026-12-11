@@ -108,7 +108,7 @@ public final class Wildlife {
     public static final DeferredItem<Item> RAW_WOLF_PELT = ITEMS.registerSimpleItem("raw_wolf_pelt");
     /** Always comes off a butchered giant deer; an altar offering. */
     public static final DeferredItem<Item> GIANT_ANTLER = ITEMS.registerSimpleItem("giant_antler",
-            p -> p.rarity(net.minecraft.world.item.Rarity.EPIC).stacksTo(16));
+            p -> p.rarity(net.minecraft.world.item.Rarity.UNCOMMON).stacksTo(16));
 
     public static final DeferredItem<SpawnEggItem> ROE_DEER_SPAWN_EGG = egg("roe_deer_spawn_egg", ROE_DEER);
     public static final DeferredItem<SpawnEggItem> RED_DEER_SPAWN_EGG = egg("red_deer_spawn_egg", RED_DEER);

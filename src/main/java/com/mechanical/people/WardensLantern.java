@@ -33,8 +33,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
  */
 public final class WardensLantern {
     public static final DeferredItem<Item> SNUFFED = ITEMS.registerItem("snuffed_wardens_lantern", p -> new Tipped(p, "snuffed_wardens_lantern"),
-            p -> p.stacksTo(1));
-    public static final DeferredItem<Item> LIT = ITEMS.registerItem("wardens_lantern", p -> new Tipped(p, "wardens_lantern"), p -> p.stacksTo(1));
+            p -> p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<Item> LIT = ITEMS.registerItem("wardens_lantern", p -> new Tipped(p, "wardens_lantern"), p -> p.stacksTo(1).rarity(net.minecraft.world.item.Rarity.EPIC));
 
     /** Unbreakable in survival, like the spawn's stones; one in every ruined tower and gatehouse of The Old Ward. */
     public static final DeferredBlock<WardensCoffer> COFFER = Mechanical.BLOCKS.registerBlock("wardens_coffer", WardensCoffer::new,
