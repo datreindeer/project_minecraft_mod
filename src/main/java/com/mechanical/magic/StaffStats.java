@@ -39,7 +39,7 @@ public final class StaffStats {
     public enum Lean { NONE, POWER, MANA, REGEN }
 
     /** A cut gem: rarity tier 1-4, its element, a flawless one's second element (null: none), its lean, cooldown reduction (%). */
-    public record Gem(int tier, Element element, @Nullable Element second, Lean lean, double cooldown) {}
+    public record Gem(int tier, Element element, @Nullable Element second, Lean lean, double cooldown, boolean magic) {}
 
     /**
      * What a staff was made of: two rough logs, a cut or flawless gem, a dust, the bench ("novice" or "arcane"), the crafter's
@@ -61,9 +61,8 @@ public final class StaffStats {
 
     /** The staff's element: its gem's primary one, a magic gem's or Wizard stone's own (its base spell will follow it). */
     public static Element element(Parts parts) {
-        Gem g = gem(parts.gem());
-        Element magic = magicGem(parts.gem());
-        return g != null ? g.element() : magic != null ? magic : ARCANE;
+        Gem g = row(parts.gem());
+        return g != null ? g.element() : ARCANE;
     }
 
     /**
@@ -73,7 +72,8 @@ public final class StaffStats {
      */
     public static String stoneKey(Item gem, int seed) {
         String name = gemName(gem);
-        if (name == null) return magicGem(gem) != null ? BuiltInRegistries.ITEM.getKey(gem).getPath() : "none";
+        if (name == null) return "none";
+        if (MAGIC_GEMS.containsKey(name)) return BuiltInRegistries.ITEM.getKey(gem).getPath();
         if (!flawless(gem)) return name;
         return "flawless_" + name + ("opal".equals(name) ? "_" + second(gem, seed).key() : "");
     }
@@ -86,6 +86,9 @@ public final class StaffStats {
     private static final double[] TIER_POWER = {2, 3, 5, 7}, TIER_MANA = {10, 20, 30, 40}, TIER_AFFINITY = {10, 15, 20, 25};
     private static final Map<String, Wood> WOODS = new HashMap<>();
     private static final Map<String, Gem> GEMS = new HashMap<>();
+    /** The magic gems and Wizard stones: tier 4 strength x1.25, only the Castle Arcane benches take them. */
+    private static final Map<String, Gem> MAGIC_GEMS = new HashMap<>();
+    public static final double MAGIC_GEM_BOOST = 1.25;
     /** Vanilla items that are cut gems here. */
     private static final Map<String, String> VANILLA_GEMS = Map.of("diamond", "diamond", "emerald", "emerald", "amethyst_shard", "amethyst");
     /** A Flawless Opal's second element is drawn from these. */
@@ -102,7 +105,11 @@ public final class StaffStats {
     }
 
     private static void gem(String name, int tier, Element element, @Nullable Element second, Lean lean) {
-        GEMS.put(name, new Gem(tier, element, second, lean, element == WIND || element == LIGHTNING ? 5 * tier : 0));
+        GEMS.put(name, new Gem(tier, element, second, lean, element == WIND || element == LIGHTNING ? 5 * tier : 0, false));
+    }
+
+    private static void magic(String name, Element element, Element second) {
+        MAGIC_GEMS.put(name, new Gem(4, element, second, Lean.NONE, 0, true));
     }
 
     static {
@@ -166,6 +173,16 @@ public final class StaffStats {
         gem("ruby", 4, FIRE, BLOOD, Lean.POWER);
         gem("diamond", 4, LIGHT, LIGHTNING, Lean.POWER);
         gem("moonstone", 4, ICE, ARCANE, Lean.REGEN); // shortcut: the plan's double regen at night needs the level, left to the mana system
+
+        magic("bleedstone", RIFT, BLOOD);
+        magic("duskglass", SHADOW, RIFT);
+        magic("grave_onyx", SOUL, DEATH);
+        magic("eyestone", MIND, ARCANE);
+        magic("seers_eye", MIND, ARCANE);
+        magic("emberheart", EMBER, FIRE);
+        magic("dawnstone", DAWN, LIGHT);
+        magic("nightglass", MOON, SHADOW);
+        magic("starfall_shard", CELESTIAL, LIGHT);
     }
 
     /** The wood a rough log is of, if it has a row (all 40 do). */
@@ -179,9 +196,23 @@ public final class StaffStats {
         return name == null ? null : GEMS.get(name);
     }
 
+    /** The table row of a cut or flawless gem, a magic gem or a Wizard stone (the Arcane Staff Bench takes all of these). */
+    public static @Nullable Gem row(Item item) {
+        String name = gemName(item);
+        return name == null ? null : GEMS.containsKey(name) ? GEMS.get(name) : MAGIC_GEMS.get(name);
+    }
+
     public static boolean flawless(Item item) {
         Identifier id = BuiltInRegistries.ITEM.getKey(item);
-        return id.getPath().startsWith("flawless_") && gem(item) != null;
+        return id.getPath().startsWith("flawless_") && row(item) != null;
+    }
+
+    /** The flawless version of a cut gem (a magic gem too, if it has one), or null. */
+    public static @Nullable Item flawlessOf(Item gem) {
+        String name = gemName(gem);
+        if (name == null || flawless(gem)) return null;
+        Item out = BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath(Mechanical.MODID, "flawless_" + name)).orElse(null);
+        return out == null || out == net.minecraft.world.item.Items.AIR ? null : out;
     }
 
     private static @Nullable String gemName(Item item) {
@@ -189,23 +220,13 @@ public final class StaffStats {
         if (id.getNamespace().equals("minecraft")) return VANILLA_GEMS.get(id.getPath());
         if (!id.getNamespace().equals(Mechanical.MODID)) return null;
         String path = id.getPath().startsWith("flawless_") ? id.getPath().substring("flawless_".length()) : id.getPath();
-        return GEMS.containsKey(path) ? path : null;
+        return GEMS.containsKey(path) || MAGIC_GEMS.containsKey(path) ? path : null;
     }
 
-    /** High-end element of a magic gem or Wizard stone (only the Castle Arcane Staff Bench will take them), or null. */
+    /** Primary element of a magic gem or Wizard stone (only the Castle Arcane benches take them), or null. */
     public static @Nullable Element magicGem(Item item) {
-        Identifier id = BuiltInRegistries.ITEM.getKey(item);
-        if (!id.getNamespace().equals(Mechanical.MODID)) return null;
-        return switch (id.getPath().replace("flawless_", "")) {
-            case "bleedstone", "duskglass" -> RIFT;
-            case "grave_onyx" -> SOUL;
-            case "eyestone", "seers_eye" -> MIND;
-            case "starfall_shard" -> CELESTIAL;
-            case "nightglass" -> MOON;
-            case "dawnstone" -> DAWN;
-            case "emberheart" -> EMBER;
-            default -> null;
-        };
+        Gem g = row(item);
+        return g != null && g.magic() ? g.element() : null;
     }
 
     /** Arcane Dust x0.8, Superior Arcane Dust x1.2; 0 for anything else. */
@@ -213,9 +234,14 @@ public final class StaffStats {
         return item == MagicGoods.ARCANE_DUST.get() ? 0.8 : item == MagicGoods.SUPERIOR_ARCANE_DUST.get() ? 1.2 : 0;
     }
 
-    /** Whether these four items make a staff on the Novice bench. */
-    public static boolean fits(Item log1, Item log2, Item gem, Item dust) {
-        return wood(log1) != null && wood(log2) != null && gem(gem) != null && dust(dust) > 0;
+    /** Whether a bench takes this item as a staff gem: the Arcane one also takes magic gems and Wizard stones. */
+    public static boolean takesGem(boolean arcane, Item gem) {
+        return arcane ? row(gem) != null : gem(gem) != null;
+    }
+
+    /** Whether these four items make a staff at that bench. */
+    public static boolean fits(boolean arcane, Item log1, Item log2, Item gem, Item dust) {
+        return wood(log1) != null && wood(log2) != null && takesGem(arcane, gem) && dust(dust) > 0;
     }
 
     /** Multiplier on the magic stats for a staff made at this bench by a crafter of this MAGIC level. */
@@ -230,7 +256,7 @@ public final class StaffStats {
 
     /** The second element a flawless gem gives (an Opal's drawn from the seed); null for Clear Quartz. */
     public static @Nullable Element second(Item gem, int seed) {
-        Gem g = gem(gem);
+        Gem g = row(gem);
         if (g == null) return null;
         return "opal".equals(gemName(gem)) ? OPAL_SECONDS.get(Math.floorMod(seed, OPAL_SECONDS.size())) : g.second();
     }
@@ -245,7 +271,8 @@ public final class StaffStats {
             case REGEN -> { gp *= 0.75; gm *= 0.75; gr = 0.1 * g.tier(); }
             case NONE -> {}
         }
-        return new double[] {gp, gm, gr, TIER_AFFINITY[t]};
+        double boost = g.magic() ? MAGIC_GEM_BOOST : 1;
+        return new double[] {gp * boost, gm * boost, gr, TIER_AFFINITY[t] * boost};
     }
 
     /** Whether the gem is a Clear Quartz or Opal (their flawless extra isn't a fixed second element). */
@@ -265,7 +292,7 @@ public final class StaffStats {
         Map<Element, Integer> locked = new EnumMap<>(Element.class);
         int flawlessNeeds = 0;
 
-        Gem g = gem(parts.gem());
+        Gem g = row(parts.gem());
         if (g != null) {
             int t = g.tier() - 1;
             double[] base = base(g);
@@ -281,7 +308,7 @@ public final class StaffStats {
                 Element second = second(parts.gem(), parts.seed());
                 if (second == null) gm += baseMana * 0.5 * share; // Clear Quartz: +50% Max Mana instead
                 else if (strength == 0) locked.put(second, FLAWLESS_PARTIAL);
-                else affinity.merge(second, TIER_AFFINITY[t] / 2 * strength, Double::sum);
+                else affinity.merge(second, TIER_AFFINITY[t] / 2 * strength * (g.magic() ? MAGIC_GEM_BOOST : 1), Double::sum);
                 if (share < 1) flawlessNeeds = wielderLevel < FLAWLESS_PARTIAL ? FLAWLESS_PARTIAL : FLAWLESS_FULL;
             }
             power += gp;

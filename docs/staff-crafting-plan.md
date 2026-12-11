@@ -144,6 +144,23 @@ Gemen ger stavens **element**. Styrkan följer samma rarity tiers som `gem-tools
 | Diamond | 4 | Light | Lightning | power |
 | Moonstone | 4 | Ice | Arcane | regen (dubbel på natten) |
 
+**Magiska gems och Wizards stenar** (bara Castle Arcane Staff Bench; tier 4 med **×1.25** på power, mana och affinity):
+
+| Sten | Element | Flawless: andra element | Finns som flawless? |
+|---|---|---|---|
+| Bleedstone | Rift | Blood | ja |
+| Duskglass | **Shadow** | Rift | ja |
+| Grave Onyx | Soul | Death | ja |
+| Eyestone | Mind | Arcane | ja |
+| Seer's Eye | Mind | Arcane | nej |
+| Emberheart | Ember | Fire | nej |
+| Dawnstone | Dawn | Light | nej |
+| Nightglass | Moon | Shadow | nej |
+| Starfall Shard | Celestial | Light | nej |
+
+Duskglass är Shadow (ett grundelement, räknas utan MAGIC 50) med Rift som flawless-extra, så Shadow-staffen (Shade Bolt) går
+att göra. Wizards stenar har ingen flawless-form och kan inte skäras till en.
+
 "Lutning" flyttar 25 % av gemens stats mot den staten: power ger mer Magic Power, mana mer Max Mana och regen +0.1–0.4/s.
 
 ### Flawless gems och magi-nivå
@@ -246,7 +263,7 @@ GUI: **Gem**, **Dust**, **Rune** (valfri) → **Output**. Bänken gör tre saker
    Chansen = grundchans × dust (Arcane ×0.8, Superior ×1.2) + MAGIC-nivå/4 procentenheter, max 90 %.
    GUI:t visar chansen innan man tar ut resultatet.
 2. **Skära magiska gems:** bänken är den "magic chisel" som saknas i `gem-tools-plan.md`. Rough Bleedstone, Duskglass,
-   Grave Onyx, Eyestone och Uncut Seer's Eye + dust ger en cut gem, och det kräver MAGIC 25. Därefter kan de också
+   Grave Onyx, Eyestone och Uncut Seer's Eye + dust ger en cut gem, och det kräver MAGIC 25 (alltid lyckat, 60 XP). Därefter kan de också
    uppgraderas till flawless enligt punkt 1. Då kan de användas i staffs och verktyg.
 3. **Ladda om element:** en cut eller flawless gem + en runa byter gemens **primära** element till runans element.
    Runan förbrukas. En flawless gems andra element finns kvar. Det sparas som en komponent på gemen (`gem_attunement`),
@@ -258,6 +275,20 @@ GUI: **Gem**, **Dust**, **Rune** (valfri) → **Output**. Bänken gör tre saker
 - Chansen är hälften av Arcane-bänkens. Magic-nivån räknas inte.
 - Kan inte skära magiska gems och inte ladda om element.
 - **Bronze Age.** Recept: 2 Bronze Plate, 1 Bronze Ingot, 4 valfria planks, 1 Smooth Stone (slipskivan) och 1 Arcane Dust.
+
+### Byggt (fas 5): bänkarna
+
+- **Novice Gem Cutter's Bench** (`novice_gem_bench`, Bronze Age): gem + dust → Flawless, bara tier 1–2, halva chansen, Magic-nivån räknas inte.
+- **Castle Arcane Gem Bench**: bara för Order-medlemmar. Gem, dust och en **stängd runa-ruta** ("Runes: coming", runor ristas i fas 4). Cut → Flawless
+  för alla tier (chans = tier × dust + Magic/4, max 90 %), magic chisel (Magic 25, alltid lyckat) och cut magisk gem → flawless där en flawless-form finns
+  (Bleedstone, Duskglass, Grave Onyx, Eyestone). **Ladda om element** (`gem_attunement`) är inte byggt: det hör till runorna.
+- Chansen visas i GUI:t före snittet. Rullningen görs på servern när man klickar på resultatet (`GemCutterMenu.clicked`): resultatrutan lånar aldrig ut sin stack,
+  så varken ett misslyckat snitt eller shift-klick kan duplicera något. Misslyckat: bara dusten förbrukas. XP: flawless 40, misslyckat 10, magiskt snitt 60.
+- Chansen: Novice `tier × dust / 2`, Arcane `min(90, tier × dust + Magic/4)`; tier 1/2/3/4 = 50/35/20/10 %; dust ×0.8 / ×1.2.
+- **Castle Arcane Staff Bench** tar nu också cut och flawless magiska gems och Wizards stenar; Novice-bänken vägrar dem.
+- Advancements: Bronze Age `novice_gem_bench` → `first_flawless` (Cut Above); Folklore `first_magic_cut` (The Magic Chisel, efter One of Us) → `high_end_staff`
+  (Beyond the Elements, high-end staff vid Arcane-bänken).
+- Kod: `magic/GemCutting.java` (ren uträkning), `magic/GemCutterMenu.java`, `client/GemCutterScreen.java`; data, modell och lang: `scripts/gen_gem_benches.py`. Gametest `gem_cutters`.
 
 ## Spell-typer
 
@@ -419,7 +450,7 @@ fylls inte på vid död.
 | Lightning | gul-vit | kedjor mellan fiender, stun |
 | Nature | grön | rötter, gift, regen |
 | Light | guld | ljus, skada mot odöda och darkness monsters |
-| Shadow | mörklila | osynlighet, blindhet |
+| Shadow | mörklila | osynlighet, blindhet. Också från Duskglass (flawless: Rift) |
 | Death | grå-grön | wither, livsstöld |
 | Blood | mörkröd | kostar HP i stället för mana, stark |
 | Arcane | violett | ren kraft, mana-effekter |
@@ -429,7 +460,7 @@ Bench** och **MAGIC 50**. Under nivå 50 är de låsta och visas i grått i tool
 
 | Element | Källa | Andra element (flawless) | Känsla |
 |---|---|---|---|
-| **Rift** | Bleedstone, Duskglass | Blood / Shadow | Världsätarens magi: tär bort block och fiender, dissonant och farlig. Kostar lite HP |
+| **Rift** | Bleedstone | Blood | Världsätarens magi: tär bort block och fiender, dissonant och farlig. Kostar lite HP |
 | **Soul** | Grave Onyx | Death | andar som hjälper eller binds, skada genom rustning |
 | **Mind** | Seer's Eye, Eyestone | Arcane / Rift | se igenom väggar, förvirra, styra fiender en kort stund |
 | **Celestial** | Starfall Shard | Light | stjärnfall från himlen, stark ute under bar himmel |

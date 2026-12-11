@@ -379,6 +379,80 @@ public final class GuiShots {
         }, null);
     }
 
+    /** The Gem Cutter's benches (names gem_): the Novice block from three sides, both screens with a gem and the chance, high-end staffs. */
+    private static void gemBenchShots() {
+        Minecraft mc = Minecraft.getInstance();
+        double[][] eyes = {{0.5, 1.5, 0.6, 0, 21}, {-1.0, 1.6, 1.0, -45, 22}, {2.0, 1.5, 4.2, 139, 18}};
+        for (int i = 0; i < eyes.length; i++) {
+            double[] e = eyes[i];
+            inWorld("gem_bench_" + (i + 1), p -> {
+                int ground = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, 60, 60); // away from the spawn monument
+                stand = new Vec3(60.5, ground, 60.5);
+                spot = BlockPos.containing(60.5, ground, 62.5);
+                reset(p);
+                p.getInventory().clearContent();
+                p.setGameMode(GameType.SPECTATOR);
+                ServerLevel level = p.level();
+                level.setBlock(spot, com.mechanical.magic.Staffs.NOVICE_GEM_BENCH.get().defaultBlockState(), 3);
+                p.teleportTo(level, spot.getX() + e[0], stand.y + e[1] - 1.62, spot.getZ() - 2 + e[2], java.util.Set.of(), (float) e[3], (float) e[4], true);
+            }, () -> view(true, net.minecraft.client.CameraType.FIRST_PERSON), null);
+        }
+        Runnable big = () -> {
+            mc.getWindow().setWindowed(1920, 1080);
+            mc.options.guiScale().set(4);
+            mc.resizeGui();
+            view(false, net.minecraft.client.CameraType.FIRST_PERSON);
+        };
+        inWorld("gem_bench_gui", p -> {
+            reset(p);
+            p.setGameMode(GameType.SURVIVAL);
+            open(p, com.mechanical.magic.Staffs.NOVICE_GEM_BENCH.get());
+            p.containerMenu.getSlot(0).set(new ItemStack(modItem("topaz"), 2));
+            p.containerMenu.getSlot(1).set(new ItemStack(com.mechanical.people.MagicGoods.ARCANE_DUST.get(), 5));
+            p.containerMenu.broadcastChanges();
+        }, big, null);
+        for (int level : new int[] {40, 1}) {
+            inWorld("gem_arcane_gui_" + level, p -> {
+                reset(p);
+                p.setData(Skills.XP.get(), java.util.Map.of(Skill.MAGIC.key(), Skills.xpForLevel(level)));
+                p.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, who) -> new com.mechanical.magic.GemCutterMenu(id, inv,
+                        net.minecraft.world.inventory.ContainerLevelAccess.NULL, true, null), Component.translatable("block.mechanical.castle_arcane_gem_bench")));
+                p.containerMenu.getSlot(0).set(new ItemStack(modItem(level >= 25 ? "bleedstone" : "rough_duskglass"), 3));
+                p.containerMenu.getSlot(1).set(new ItemStack(com.mechanical.people.MagicGoods.SUPERIOR_ARCANE_DUST.get(), 4));
+                p.containerMenu.broadcastChanges();
+            }, big, null);
+        }
+        ItemStack[] high = {staff("dark_oak", "dark_oak", "duskglass", true, true, 0), staff("yew", "yew", "flawless_bleedstone", true, true, 0),
+                staff("olive", "olive", "eyestone", false, true, 0), staff("moonwood", "moonwood", "grave_onyx", true, true, 0)};
+        inWorld("gem_staff_icons", p -> {
+            int ground = p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, 60, 60);
+            stand = new Vec3(60.5, ground, 60.5);
+            spot = BlockPos.containing(60.5, ground, 62.5);
+            reset(p);
+            p.getInventory().clearContent();
+            for (int i = 0; i < high.length; i++) p.getInventory().setItem(9 + i, high[i].copy());
+        }, () -> {
+            mc.getWindow().setWindowed(1920, 1080);
+            mc.options.guiScale().set(5);
+            mc.resizeGui();
+            view(false, net.minecraft.client.CameraType.FIRST_PERSON);
+            show(new InventoryScreen(mc.player));
+        }, null);
+        for (int i = 0; i < 2; i++) {
+            ItemStack s = high[i];
+            inWorld("gem_staff_fp_" + (i + 1), p -> {
+                reset(p);
+                p.getInventory().clearContent();
+                p.setItemInHand(InteractionHand.MAIN_HAND, s.copy());
+                p.teleportTo(p.level(), stand.x, stand.y, stand.z, java.util.Set.of(), 0, 10, true);
+            }, () -> {
+                mc.options.guiScale().set(3);
+                mc.resizeGui();
+                view(false, net.minecraft.client.CameraType.FIRST_PERSON);
+            }, null);
+        }
+    }
+
     private static net.minecraft.world.entity.Mob dummy;
     private static final List<net.minecraft.world.entity.Mob> extras = new ArrayList<>();
     private static net.minecraft.world.entity.decoration.ArmorStand eye;
@@ -498,6 +572,7 @@ public final class GuiShots {
         Minecraft mc = Minecraft.getInstance();
         spellShots();
         staffShots();
+        gemBenchShots();
         // the mana orb right of the hotbar (client.ManaOrb): waking (mid-pulse), then full, half with a staff (the number), empty
         inWorld("hud_mana_wake", p -> {
             reset(p);

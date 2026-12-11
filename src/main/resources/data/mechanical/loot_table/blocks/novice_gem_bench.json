@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mechanical:novice_gem_bench"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mechanical:blocks/novice_gem_bench"
+}

@@ -36,6 +36,7 @@ public class MechanicalClient {
                 new RecipeStationScreen<>(menu, inventory, title));
         event.register(com.mechanical.GemBench.MENU.get(), GemBenchScreen::new);
         event.register(com.mechanical.magic.Staffs.MENU.get(), StaffBenchScreen::new);
+        event.register(com.mechanical.magic.Staffs.GEM_MENU.get(), GemCutterScreen::new);
         event.<com.mechanical.MoldBench.Menu, RecipeStationScreen<com.mechanical.MoldBench.Menu>>register(com.mechanical.MoldBench.MENU.get(), (menu, inventory, title) ->
                 new RecipeStationScreen<>(menu, inventory, title));
     }

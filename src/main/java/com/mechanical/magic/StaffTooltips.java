@@ -66,8 +66,9 @@ public final class StaffTooltips {
         }
         Element magic = StaffStats.magicGem(item);
         if (magic != null) {
-            out.add(Component.translatable(K + "gem", magic.title()).withStyle(ChatFormatting.GRAY)
-                    .append(Component.translatable(K + "high_end", Element.HIGH_END_LEVEL).withStyle(ChatFormatting.DARK_GRAY)));
+            MutableComponent head = Component.translatable(K + "gem", magic.title()).withStyle(ChatFormatting.GRAY);
+            if (magic.highEnd()) head.append(Component.translatable(K + "high_end", Element.HIGH_END_LEVEL).withStyle(ChatFormatting.DARK_GRAY));
+            out.add(head);
             out.add(Component.translatable(K + "arcane_only").withStyle(ChatFormatting.DARK_GRAY));
             return out;
         }

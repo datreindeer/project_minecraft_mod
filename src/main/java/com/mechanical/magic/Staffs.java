@@ -85,6 +85,12 @@ public final class Staffs {
     public static final Supplier<MenuType<StaffBenchMenu>> MENU = Mechanical.MENUS.register("staff_bench",
             () -> new MenuType<>(StaffBenchMenu::new, FeatureFlags.VANILLA_SET));
 
+    public static final DeferredBlock<NoviceGemBenchBlock> NOVICE_GEM_BENCH = BLOCKS.registerBlock("novice_gem_bench", NoviceGemBenchBlock::new,
+            p -> p.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+    public static final DeferredItem<BlockItem> NOVICE_GEM_BENCH_ITEM = ITEMS.registerSimpleBlockItem("novice_gem_bench", NOVICE_GEM_BENCH);
+    public static final Supplier<MenuType<GemCutterMenu>> GEM_MENU = Mechanical.MENUS.register("gem_cutter",
+            () -> new MenuType<>(GemCutterMenu::new, FeatureFlags.VANILLA_SET));
+
     private static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, MODID);
     public static final Supplier<RecipeSerializer<StaffRepairRecipe>> REPAIR = SERIALIZERS.register("staff_repair", () -> StaffRepairRecipe.SERIALIZER);
 
@@ -93,6 +99,7 @@ public final class Staffs {
     public static void init(IEventBus modEventBus) {
         SERIALIZERS.register(modEventBus);
         StaffTest.init(modEventBus);
+        GemCutterTest.init(modEventBus);
         // a held staff adds its Max Mana and Regen to the wielder's pool (the orb follows)
         Mana.MAX_SOURCES.add(p -> { StaffStats.Stats s = StaffStats.held(p); return s == null ? 0 : s.maxMana(); });
         Mana.REGEN_SOURCES.add(p -> { StaffStats.Stats s = StaffStats.held(p); return s == null ? 0 : s.regen(); });
@@ -110,6 +117,23 @@ public final class Staffs {
         }
     }
 
+    /** The Novice Gem Cutter's Bench: the same bench frame, the gem cutting menu (Cut to Flawless, tier 1-2, half the chance). */
+    public static class NoviceGemBenchBlock extends MoldBenchBlock {
+        public NoviceGemBenchBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+            return gemMenu(level, pos, false, this);
+        }
+    }
+
+    private static MenuProvider gemMenu(Level level, BlockPos pos, boolean arcane, Block block) {
+        return new SimpleMenuProvider((id, inventory, player) -> new GemCutterMenu(id, inventory, ContainerLevelAccess.create(level, pos), arcane, block),
+                Component.translatable("block.mechanical." + (arcane ? GEM_BENCH : "novice_gem_bench")));
+    }
+
     private static MenuProvider menu(Level level, BlockPos pos, String bench, Block block) {
         return new SimpleMenuProvider((id, inventory, player) -> new StaffBenchMenu(id, inventory, ContainerLevelAccess.create(level, pos), bench, block),
                 Component.translatable(StaffStats.ARCANE_BENCH.equals(bench) ? "block.mechanical." + STAFF_BENCH : "block.mechanical.novice_staff_bench"));
@@ -124,16 +148,15 @@ public final class Staffs {
         if (!level.isClientSide()) {
             MenuProvider menu = castleMenu(name, state, level, pos, player);
             if (menu != null) player.openMenu(menu);
-            else player.sendOverlayMessage(Component.translatable(Wizards.guildMember(player) ? "message.mechanical.gem_bench_later"
-                    : "message.mechanical.order_only"));
+            else player.sendOverlayMessage(Component.translatable("message.mechanical.order_only"));
         }
         return InteractionResult.SUCCESS;
     }
 
-    /** The menu a castle bench opens for this player: the staff menu (Arcane) for members at the staff bench, else none. */
+    /** The menu a castle bench opens for this player: the Arcane staff menu or gem menu for members, else none. */
     public static @Nullable MenuProvider castleMenu(String name, BlockState state, Level level, BlockPos pos, Player player) {
-        if (!Wizards.guildMember(player) || !name.equals(STAFF_BENCH)) return null; // the gem bench's work is phase 5
-        return menu(level, pos, StaffStats.ARCANE_BENCH, state.getBlock());
+        if (!Wizards.guildMember(player)) return null;
+        return name.equals(STAFF_BENCH) ? menu(level, pos, StaffStats.ARCANE_BENCH, state.getBlock()) : gemMenu(level, pos, true, state.getBlock());
     }
 
     /** A staff of these parts, its durability set from them. */

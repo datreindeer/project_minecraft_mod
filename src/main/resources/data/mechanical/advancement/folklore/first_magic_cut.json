@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:folklore/mage_guild",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:bleedstone"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.first_magic_cut.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.first_magic_cut.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

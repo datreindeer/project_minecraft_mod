@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BIB",
+    "PSP",
+    "PAP"
+  ],
+  "key": {
+    "B": "mechanical:bronze_plate",
+    "I": "mechanical:bronze_ingot",
+    "P": "#minecraft:planks",
+    "S": "minecraft:smooth_stone",
+    "A": "mechanical:arcane_dust"
+  },
+  "result": {
+    "id": "mechanical:novice_gem_bench"
+  }
+}

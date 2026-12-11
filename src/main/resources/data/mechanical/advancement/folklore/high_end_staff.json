@@ -1,0 +1,28 @@
+{
+  "parent": "mechanical:folklore/first_magic_cut",
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "display": {
+    "icon": {
+      "id": "mechanical:mage_staff"
+    },
+    "title": {
+      "translate": "advancements.mechanical.folklore.high_end_staff.title"
+    },
+    "description": {
+      "translate": "advancements.mechanical.folklore.high_end_staff.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  }
+}

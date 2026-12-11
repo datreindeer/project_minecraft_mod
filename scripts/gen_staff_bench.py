@@ -202,9 +202,9 @@ lang.update({
     "tooltip.mechanical.staff.crafted_arcane": "Crafted at Magic %s, Arcane bench",
     "gui.mechanical.staff_bench.hint": "Put a cut or Flawless gem (top left), Arcane Dust (top right) and two Rough Logs (below). "
                                        "The staff's stats show here before you take it.",
-    "gui.mechanical.staff_bench.hint_arcane": "The Order's bench: a cut or Flawless gem, Arcane Dust and two Rough Logs. "
-                                              "Its craftsmanship is far finer than a novice bench's.",
-    "gui.mechanical.staff_bench.gem": "Cut or Flawless gem (tier 1-4)", "gui.mechanical.staff_bench.dust": "Arcane Dust or Superior Arcane Dust",
+    "gui.mechanical.staff_bench.hint_arcane": "The Order's bench: a cut or Flawless gem (magic gems and Wizard stones too), Arcane Dust and "
+                                              "two Rough Logs. Its craftsmanship is far finer than a novice bench's.",
+    "gui.mechanical.staff_bench.gem": "Cut or Flawless gem (tier 1-4); the Order's bench also takes magic gems", "gui.mechanical.staff_bench.dust": "Arcane Dust or Superior Arcane Dust",
     "gui.mechanical.staff_bench.log": "Rough Log (any wood)",
     # what a staff ingredient gives (magic/StaffTooltips)
     **{"tooltip.mechanical.staff_part." + k: v for k, v in {
@@ -214,7 +214,6 @@ lang.update({
         "lean.power": "leans to power", "lean.mana": "leans to mana", "lean.regen": "leans to regen",
         "flawless": "Flawless: x1.5 stats in full from Magic %s", "arcane_only": "Castle Arcane Staff Bench only",
         "dust": "Staff dust: %s all staff stats"}.items()},
-    "message.mechanical.order_only": "Only sworn members of the Wizard Order may work this bench.",
-    "message.mechanical.gem_bench_later": "The Order's gem cutters have not yet taught you this bench's work."})
+    "message.mechanical.order_only": "Only sworn members of the Wizard Order may work this bench."})
 lang_path.write_text(json.dumps(lang, indent=2) + "\n", encoding="utf-8")
 print("staff bench written")

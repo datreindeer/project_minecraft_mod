@@ -952,6 +952,13 @@ TABS = {
         ("staff_bench", "gem_bench", "novice_staff_bench", T, "Novice Staff Maker's Bench",
          "Build a Novice Staff Maker's Bench from 2 Bronze Plates, a Bronze Tool Rod, 4 Planks, Arcane Dust and Cut Clear Quartz",
          has("novice_staff_bench")),
+        # magic/GemCutterMenu.java: the Novice Gem Cutter's Bench (docs/staff-crafting-plan.md, "Gem Cutter's Bench")
+        ("novice_gem_bench", "gem_bench", "novice_gem_bench", T, "Novice Gem Cutter's Bench",
+         "Build a Novice Gem Cutter's Bench from 2 Bronze Plates, a Bronze Ingot, 4 Planks, Smooth Stone and Arcane Dust",
+         has("novice_gem_bench")),
+        ("first_flawless", "novice_gem_bench", "mechanical:flawless_garnet", G, "Cut Above",
+         "Cut a tier 1-2 gem to Flawless at the Novice Gem Cutter's Bench with Arcane Dust. The chance is shown first; a failed cut loses only the dust",
+         by_code()),
         ("first_staff", "staff_bench", "mage_staff", G, "A Staff of Your Own",
          "Make a staff at the bench: a cut gem, Arcane Dust and two Rough Logs. The gem gives its element, the wood its power",
          by_code()),
@@ -2877,6 +2884,13 @@ TABS["folklore"] = ("minecraft:block/moss_block", [
     ("mage_guild", "atlas_charm", "guild_master_spawn_egg", C, "One of Us",
      "Finish the Wizard Order's last task: travel to Kingsreach, speak to the Guild Master of the Mage Guild and pay him twenty gold. "
      "You are a member of the Mage Guild", by_code()),
+    # magic/GemCutterMenu.java: the Castle Arcane Gem Cutter's Bench and the Arcane Staff Bench
+    ("first_magic_cut", "mage_guild", "bleedstone", G, "The Magic Chisel",
+     "Cut a rough magic gem (Bleedstone, Duskglass, Grave Onyx, Eyestone or an Uncut Seer's Eye) at the Castle Arcane Gem Cutter's Bench in "
+     "Kingsreach. It needs Magic 25 and Arcane Dust, and never fails", by_code()),
+    ("high_end_staff", "first_magic_cut", "mage_staff", C, "Beyond the Elements",
+     "Make a staff of a high-end element (Rift, Soul, Mind, Celestial, Moon, Dawn or Ember) at the Castle Arcane Staff Bench. "
+     "Its element wakes from Magic 50", by_code()),
     ("archery_guild", "atlas_charm", "horn_bow", C, "On the Roll",
      "Reach Archery level 50 and join the Archery Guild: speak to its Guildmaster", by_code()),
     ("magic_gem", "arcane_dust", "seers_eye", G, "Eye of the Seer",

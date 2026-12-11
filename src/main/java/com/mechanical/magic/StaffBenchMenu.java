@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -31,6 +32,8 @@ public class StaffBenchMenu extends AbstractContainerMenu {
 
     private final ContainerLevelAccess access;
     private final String bench;
+    /** Synced to the client, which builds the menu without knowing the bench (the screen's hint). */
+    private final DataSlot arcaneFlag = DataSlot.standalone();
     private final @Nullable Block block;
     private final Player player;
     /** Drawn once per opening: a Flawless Opal's second element. */
@@ -52,10 +55,12 @@ public class StaffBenchMenu extends AbstractContainerMenu {
         super(Staffs.MENU.get(), containerId);
         this.access = access;
         this.bench = bench;
+        arcaneFlag.set(StaffStats.ARCANE_BENCH.equals(bench) ? 1 : 0);
+        addDataSlot(arcaneFlag);
         this.block = block;
         this.player = inventory.player;
         this.seed = player.getRandom().nextInt();
-        input(GEM, GEM_X, TOP_Y, s -> StaffStats.gem(s.getItem()) != null);
+        input(GEM, GEM_X, TOP_Y, s -> StaffStats.takesGem(arcane(), s.getItem()));
         input(DUST, DUST_X, TOP_Y, s -> StaffStats.dust(s.getItem()) > 0);
         input(LOG1, LOG_X, LOG1_Y, s -> StaffStats.wood(s.getItem()) != null);
         input(LOG2, LOG_X, LOG2_Y, s -> StaffStats.wood(s.getItem()) != null);
@@ -85,7 +90,7 @@ public class StaffBenchMenu extends AbstractContainerMenu {
     }
 
     public boolean arcane() {
-        return StaffStats.ARCANE_BENCH.equals(bench);
+        return arcaneFlag.get() == 1;
     }
 
     private void made(ServerPlayer sp, ItemStack staff) {
@@ -96,12 +101,13 @@ public class StaffBenchMenu extends AbstractContainerMenu {
         var moonwood = com.mechanical.Mechanical.ROUGH_LOGS.get("moonwood").get();
         if (parts.log1() == moonwood || parts.log2() == moonwood) Skills.award(sp, "bronze_age/moonwood_staff");
         if (StaffStats.flawless(parts.gem())) Skills.award(sp, "bronze_age/flawless_staff");
+        if (StaffStats.element(parts).highEnd()) Skills.award(sp, "folklore/high_end_staff");
     }
 
     @Override
     public void slotsChanged(Container container) {
         ItemStack gem = inputs.getItem(GEM), dust = inputs.getItem(DUST), log1 = inputs.getItem(LOG1), log2 = inputs.getItem(LOG2);
-        result.setItem(0, StaffStats.fits(log1.getItem(), log2.getItem(), gem.getItem(), dust.getItem())
+        result.setItem(0, StaffStats.fits(arcane(), log1.getItem(), log2.getItem(), gem.getItem(), dust.getItem())
                 ? Staffs.make(new StaffStats.Parts(log1.getItem(), log2.getItem(), gem.getItem(), dust.getItem(), bench, Skills.level(player, Skill.MAGIC), seed))
                 : ItemStack.EMPTY);
         broadcastChanges();
