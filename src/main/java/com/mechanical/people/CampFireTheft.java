@@ -68,8 +68,22 @@ public final class CampFireTheft {
 
     @SubscribeEvent
     static void onPlace(BlockEvent.EntityPlaceEvent event) {
-        if (event.getPlacedBlock().is(Blocks.HOPPER) && event.getEntity() instanceof Player p && !p.isCreative()
-                && refuse(event.getLevel(), event.getPos().above(), p)) event.setCanceled(true);
+        if (!(event.getEntity() instanceof Player p) || p.isCreative()) return;
+        BlockPos pos = event.getPos();
+        if (event.getPlacedBlock().is(Blocks.HOPPER) && refuse(event.getLevel(), pos.above(), p)) event.setCanceled(true);
+        // a chest beside it would join it into a double chest, opened through the player's half
+        if (event.getPlacedBlock().getBlock() instanceof net.minecraft.world.level.block.ChestBlock) {
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL)
+                if (refuse(event.getLevel(), pos.relative(d), p)) {
+                    event.setCanceled(true);
+                    return;
+                }
+        }
+    }
+
+    @SubscribeEvent
+    static void onExplosion(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate event) {
+        event.getAffectedBlocks().removeIf(p -> tribeChest(event.getLevel(), p));
     }
 
     /** Whether {@code pos} is a settled tribe's stores chest (Warehouse.chest). */
