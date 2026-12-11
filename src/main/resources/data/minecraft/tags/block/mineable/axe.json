@@ -1735,6 +1735,7 @@
     "mechanical:broken_windlass",
     "mechanical:rotted_bed_frame",
     "mechanical:wardens_weapon_rack",
-    "mechanical:broken_map_table"
+    "mechanical:broken_map_table",
+    "mechanical:old_manger"
   ]
 }

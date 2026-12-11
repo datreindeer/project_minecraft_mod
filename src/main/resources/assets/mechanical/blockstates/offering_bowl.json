@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "coins=false": {
+      "model": "mechanical:block/offering_bowl"
+    },
+    "coins=true": {
+      "model": "mechanical:block/offering_bowl_coins"
+    }
+  }
+}

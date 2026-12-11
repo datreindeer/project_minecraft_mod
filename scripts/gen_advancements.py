@@ -2245,6 +2245,13 @@ TABS["stone_age"][1].extend([
     ("the_last_watch", "light_at_the_start", "beacon_basket", G, "The Last Watch",
      "Stand by every cold signal fire on the Beacon Hills of The Warded Wood, the hills Highwatch once passed its warnings out to the wall by",
      AllOf({f"beacon_{i}": {"trigger": "minecraft:impossible"} for i in range(6)})),
+# the roadside ruins of The Warded Wood (worldgen/WardRoadside.java, docs/warded-wood-ruins-plan.md §4)
+TABS["stone_age"][1].extend([
+    ("a_coin_for_the_road", "light_at_the_start", "offering_bowl", T, "A Coin for the Road",
+     "Leave a coin in the offering bowl of a Pilgrim Shrine beside the old roads of The Warded Wood. Now and then someone answers",
+     by_code()),
+    ("forty_leagues", "light_at_the_start", "old_milestone", T, "Forty Leagues",
+     "Read the old milestone of a Sunken Waystation by the roads of The Warded Wood", by_code()),
 ])
 # usable furniture (scripts/gen_usable_furniture.py): stools, sleeping benches and cots, storage pieces, telescope, Eldrin's journal
 TABS["stone_age"][1].extend([
