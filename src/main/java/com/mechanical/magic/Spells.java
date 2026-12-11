@@ -94,7 +94,7 @@ public final class Spells {
     private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
 
     static {
-        for (String name : List.of("fizzle", "fireball.cast", "fireball.impact", "ice_shard.cast", "ice_shard.impact", "arcane_beam.start",
+        for (String name : List.of("fizzle", "mana_empty", "interrupt", "awaken", "fireball.cast", "fireball.impact", "ice_shard.cast", "ice_shard.impact", "arcane_beam.start",
                 "arcane_beam.loop", "life_drain.start", "life_drain.loop", "stone_spike.cast", "stone_spike.impact", "gust.cast", "chain_spark.cast",
                 "chain_spark.impact", "thorn_lash.cast", "thorn_lash.impact", "shade_bolt.cast", "shade_bolt.impact", "water_jet.start", "water_jet.loop", "sunbeam.start", "sunbeam.loop",
                 "blood_lance.cast", "blood_lance.impact", "soul_wisp.cast", "soul_wisp.impact", "daze.cast", "daze.impact", "unmaking_beam.start",
@@ -247,7 +247,7 @@ public final class Spells {
         int tick = player.getTicksUsingItem();
         if (!Mana.trySpend(sp, perTick)) {
             stop(sp, 0);
-            fizzle(sp, staff);
+            fizzle(sp, staff, "mana_empty");
             return;
         }
         StaffStats.Stats stats = stats(sp, staff);
@@ -277,10 +277,15 @@ public final class Spells {
 
     /** Not enough mana: a dry crackle and a puff at the staff's head, and a short pause so holding the button doesn't spam it. */
     static void fizzle(ServerPlayer player, ItemStack staff) {
+        fizzle(player, staff, "fizzle");
+    }
+
+    /** {@link #fizzle(ServerPlayer, ItemStack)} with the sound of why: not enough mana, mana run dry mid-channel, a broken channel. */
+    static void fizzle(ServerPlayer player, ItemStack staff, String sound) {
         Vec3 at = tip(player, 1);
         player.level().sendParticles(ParticleTypes.SMOKE, at.x, at.y, at.z, 6, 0.06, 0.06, 0.06, 0.01);
         player.level().sendParticles(SpellParticles.spark(0xB8A8D0), at.x, at.y, at.z, 4, 0.08, 0.08, 0.08, 0.02);
-        play(player, sound("fizzle"), 0.6F, 1);
+        play(player, sound(sound), 0.6F, 1);
         if (!staff.isEmpty()) player.getCooldowns().addCooldown(staff, FIZZLE_COOLDOWN);
     }
 
@@ -318,7 +323,7 @@ public final class Spells {
     static void onHurt(LivingDamageEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer p && p.getData(CHANNEL) != 0 && event.getInflictedDamage() >= INTERRUPT_DAMAGE) {
             stop(p, INTERRUPT_COOLDOWN);
-            fizzle(p, ItemStack.EMPTY);
+            fizzle(p, ItemStack.EMPTY, "interrupt");
         }
     }
 

@@ -16,8 +16,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -123,7 +121,7 @@ public final class Mana {
         player.setData(AWAKENED, true);
         player.setData(MANA, max(player));
         if (!(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) Skills.award(player, "folklore/spark_within");
-        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
+        Spells.play(player, Spells.sound("awaken"), 1.0F, 1.0F);
         return true;
     }
 

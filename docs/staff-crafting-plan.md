@@ -528,3 +528,14 @@ Varje fas får advancements i rätt age-flik, plus uppdaterade registry.html och
 - High-end element (bl.a. Rift) ska finnas.
 
 Fas 3 del 1 (spell-kärnan, Fireball, Ice Shard, Arcane Beam, Life Drain) är byggd. Nästa: grundspells för de andra 15 elementen.
+
+## Ljud
+
+Trollformlernas riktiga ljud görs med ElevenLabs sound generation: `python scripts/gen_spell_sfx.py [namn...]`. Skriptet är fristående
+(inte med i generatorkedjan) och kostar krediter, ca 40 per genererad sekund. Det gör två varianter per ljud,
+`assets/mechanical/sounds/spell/<namn>_1.ogg` och `_2.ogg` (mono 44,1 kHz, ca -18 LUFS, tystnad trimmad, kort fade ut). Befintliga
+filer behålls; radera en .ogg för att göra om den. Därefter körs `python scripts/gen_spells.py`, som listar filerna i `sounds.json`
+(saknas filen används det gamla vanilla-ljudet). Namnen följer `Spells.SOUNDS`: `<id>.cast|impact|start|loop` plus `fizzle`
+(för lite mana), `mana_empty` (kanaliseringen tog slut), `interrupt` (avbruten av slag) och `awaken` (Magins uppvaknande).
+Loopar spelas om var 20:e tick och är därför exakt 1,0 s med svansen invävd i början. Första omgången: 82 klipp, 616 krediter.
+Inte inkopplat än: stavbänkens tillverkning och "flawless-redo" (ingen sådan krok finns).

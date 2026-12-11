@@ -5,8 +5,8 @@
 - Nineteen base spells, one per element (Fireball, Ice Shard, Arcane Beam, Life Drain, Stone Spike, Gust, Chain Spark,
   Thorn Lash, Shade Bolt, Water Jet, Sunbeam, Blood Lance, Soul Wisp, Daze; high-end: Unmaking Beam, Starfall, Moonbeam,
   Dawnlight, Ember Stream).
-- sounds.json: mechanical:spell.<name> pointing at vanilla sounds until the ElevenLabs files come (then only the
-  "sounds" lists change).
+- sounds.json: mechanical:spell.<name> pointing at the ElevenLabs clips in sounds/spell/ (scripts/gen_spell_sfx.py,
+  standalone, costs credits), or at a vanilla placeholder where a clip is missing.
 - damage types mechanical:spell and mechanical:spell_soul (through armour), their death messages; the entity tags
   mechanical:magical_creatures (double kill XP) and mechanical:fears_light (Sunbeam x2).
 - lang: spell names, the no-spell message, subtitles, the bolt entity.
@@ -94,6 +94,9 @@ def snd(name, pitch=1.0, volume=1.0, weight=1):
 
 
 SOUNDS = {
+    "mana_empty": [snd("block.fire.extinguish", 1.2, 0.5), snd("block.candle.extinguish", 0.6, 0.9)],
+    "interrupt": [snd("block.amethyst_block.break", 1.8, 0.8)],
+    "awaken": [snd("block.amethyst_block.resonate", 1.4, 1.0)],
     "fizzle": [snd("block.fire.extinguish", 1.9, 0.35), snd("block.candle.extinguish", 0.8, 0.9)],
     "fireball.cast": [snd("entity.blaze.shoot", 1.15, 0.8), snd("item.firecharge.use", 1.2, 0.9)],
     "fireball.impact": [snd("entity.generic.explode", 1.55, 0.55), snd("item.firecharge.use", 0.7, 1.0)],
@@ -133,7 +136,15 @@ SOUNDS = {
     "ember_stream.start": [snd("item.firecharge.use", 0.8, 1.0), snd("entity.blaze.shoot", 0.7, 0.7)],
     "ember_stream.loop": [snd("block.fire.ambient", 0.8, 1.0), snd("entity.blaze.burn", 0.7, 0.8)],
 }
-merge(A / "sounds.json", {f"spell.{k}": {"subtitle": f"subtitles.mechanical.spell.{k}", "sounds": v} for k, v in SOUNDS.items()})
+
+
+def files(name, vanilla):
+    """The ElevenLabs clips of a sound (gen_spell_sfx.py: sounds/spell/<name>_<n>.ogg), else the vanilla placeholder."""
+    made = sorted((A / "sounds/spell").glob(f"{name}_*.ogg"))
+    return [{"name": f"mechanical:spell/{f.stem}", "volume": 1.0} for f in made] or vanilla
+
+
+merge(A / "sounds.json", {f"spell.{k}": {"subtitle": f"subtitles.mechanical.spell.{k}", "sounds": files(k, v)} for k, v in SOUNDS.items()})
 
 w(D / "mechanical/damage_type/spell.json", {"message_id": "mechanical.spell", "exhaustion": 0.0, "scaling": "never"})
 # Soul Wisp: the same death messages, through armour
@@ -154,7 +165,7 @@ w(D / "mechanical/tags/entity_type/fears_light.json", {"values": ["#minecraft:un
     "mechanical:" + n for n in ["bog_body", "dune_wraith", "ash_husk", "ashen_wretch", "chain_wraith", "bloodbound_knight", "eye_acolyte",
                                 "gatewarden", "sunless_one", "free_wretch", "corrupt_watcher", "rift_wretch"]]})
 
-SUBTITLES = {"fizzle": "Spell fizzles", "fireball.cast": "Fireball whooshes", "fireball.impact": "Fireball bursts",
+SUBTITLES = {"mana_empty": "Magic runs dry", "interrupt": "Spell broken", "awaken": "Magic awakens", "fizzle": "Spell fizzles", "fireball.cast": "Fireball whooshes", "fireball.impact": "Fireball bursts",
              "ice_shard.cast": "Ice Shard flies", "ice_shard.impact": "Ice Shard shatters", "arcane_beam.start": "Arcane Beam ignites",
              "arcane_beam.loop": "Arcane Beam hums", "life_drain.start": "Life Drain takes hold", "life_drain.loop": "Life Drain pulls",
              "stone_spike.cast": "Stone Spike called", "stone_spike.impact": "Stone spikes burst up", "gust.cast": "Gust blasts",

@@ -9876,5 +9876,8 @@
   "spell.mechanical.starfall": "Starfall",
   "spell.mechanical.moonbeam": "Moonbeam",
   "spell.mechanical.dawnlight": "Dawnlight",
-  "spell.mechanical.ember_stream": "Ember Stream"
+  "spell.mechanical.ember_stream": "Ember Stream",
+  "subtitles.mechanical.spell.mana_empty": "Magic runs dry",
+  "subtitles.mechanical.spell.interrupt": "Spell broken",
+  "subtitles.mechanical.spell.awaken": "Magic awakens"
 }

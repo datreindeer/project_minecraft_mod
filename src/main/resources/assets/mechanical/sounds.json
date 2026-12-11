@@ -4691,18 +4691,12 @@
     "subtitle": "subtitles.mechanical.spell.fizzle",
     "sounds": [
       {
-        "name": "block.fire.extinguish",
-        "type": "event",
-        "pitch": 1.9,
-        "volume": 0.35,
-        "weight": 1
+        "name": "mechanical:spell/fizzle_1",
+        "volume": 1.0
       },
       {
-        "name": "block.candle.extinguish",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/fizzle_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4710,18 +4704,12 @@
     "subtitle": "subtitles.mechanical.spell.fireball.cast",
     "sounds": [
       {
-        "name": "entity.blaze.shoot",
-        "type": "event",
-        "pitch": 1.15,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/fireball.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "item.firecharge.use",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/fireball.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4729,18 +4717,12 @@
     "subtitle": "subtitles.mechanical.spell.fireball.impact",
     "sounds": [
       {
-        "name": "entity.generic.explode",
-        "type": "event",
-        "pitch": 1.55,
-        "volume": 0.55,
-        "weight": 1
+        "name": "mechanical:spell/fireball.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "item.firecharge.use",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/fireball.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4748,18 +4730,12 @@
     "subtitle": "subtitles.mechanical.spell.ice_shard.cast",
     "sounds": [
       {
-        "name": "block.amethyst_cluster.break",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/ice_shard.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.player.hurt_freeze",
-        "type": "event",
-        "pitch": 1.8,
-        "volume": 0.5,
-        "weight": 1
+        "name": "mechanical:spell/ice_shard.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4767,18 +4743,12 @@
     "subtitle": "subtitles.mechanical.spell.ice_shard.impact",
     "sounds": [
       {
-        "name": "block.glass.break",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/ice_shard.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.break",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/ice_shard.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4786,11 +4756,12 @@
     "subtitle": "subtitles.mechanical.spell.arcane_beam.start",
     "sounds": [
       {
-        "name": "block.beacon.activate",
-        "type": "event",
-        "pitch": 1.7,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/arcane_beam.start_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/arcane_beam.start_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4798,18 +4769,12 @@
     "subtitle": "subtitles.mechanical.spell.arcane_beam.loop",
     "sounds": [
       {
-        "name": "block.beacon.ambient",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/arcane_beam.loop_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.resonate",
-        "type": "event",
-        "pitch": 1.8,
-        "volume": 0.5,
-        "weight": 1
+        "name": "mechanical:spell/arcane_beam.loop_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4817,11 +4782,12 @@
     "subtitle": "subtitles.mechanical.spell.life_drain.start",
     "sounds": [
       {
-        "name": "entity.evoker.prepare_attack",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/life_drain.start_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/life_drain.start_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4829,18 +4795,12 @@
     "subtitle": "subtitles.mechanical.spell.life_drain.loop",
     "sounds": [
       {
-        "name": "block.sculk_catalyst.bloom",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/life_drain.loop_1",
+        "volume": 1.0
       },
       {
-        "name": "particle.soul_escape",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0,
-        "weight": 2
+        "name": "mechanical:spell/life_drain.loop_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4848,11 +4808,12 @@
     "subtitle": "subtitles.mechanical.spell.stone_spike.cast",
     "sounds": [
       {
-        "name": "entity.evoker_fangs.attack",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/stone_spike.cast_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/stone_spike.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4860,18 +4821,12 @@
     "subtitle": "subtitles.mechanical.spell.stone_spike.impact",
     "sounds": [
       {
-        "name": "block.dripstone_block.break",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/stone_spike.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "item.mace.smash_ground",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/stone_spike.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4879,18 +4834,12 @@
     "subtitle": "subtitles.mechanical.spell.gust.cast",
     "sounds": [
       {
-        "name": "entity.breeze.wind_burst",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/gust.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.wind_charge.wind_burst",
-        "type": "event",
-        "pitch": 1.1,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/gust.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4898,18 +4847,12 @@
     "subtitle": "subtitles.mechanical.spell.chain_spark.cast",
     "sounds": [
       {
-        "name": "entity.lightning_bolt.impact",
-        "type": "event",
-        "pitch": 1.9,
-        "volume": 0.35,
-        "weight": 1
+        "name": "mechanical:spell/chain_spark.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "block.beacon.deactivate",
-        "type": "event",
-        "pitch": 2.0,
-        "volume": 0.5,
-        "weight": 1
+        "name": "mechanical:spell/chain_spark.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4917,11 +4860,12 @@
     "subtitle": "subtitles.mechanical.spell.chain_spark.impact",
     "sounds": [
       {
-        "name": "block.copper_bulb.turn_on",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/chain_spark.impact_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/chain_spark.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4929,18 +4873,12 @@
     "subtitle": "subtitles.mechanical.spell.thorn_lash.cast",
     "sounds": [
       {
-        "name": "entity.player.attack.sweep",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/thorn_lash.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "block.vine.break",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/thorn_lash.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4948,18 +4886,12 @@
     "subtitle": "subtitles.mechanical.spell.thorn_lash.impact",
     "sounds": [
       {
-        "name": "enchant.thorns.hit",
-        "type": "event",
-        "pitch": 1.0,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/thorn_lash.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "block.sweet_berry_bush.break",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/thorn_lash.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4967,18 +4899,12 @@
     "subtitle": "subtitles.mechanical.spell.shade_bolt.cast",
     "sounds": [
       {
-        "name": "entity.illusioner.cast_spell",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/shade_bolt.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "particle.soul_escape",
-        "type": "event",
-        "pitch": 0.5,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/shade_bolt.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -4986,18 +4912,12 @@
     "subtitle": "subtitles.mechanical.spell.shade_bolt.impact",
     "sounds": [
       {
-        "name": "entity.illusioner.mirror_move",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/shade_bolt.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "block.sculk.break",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/shade_bolt.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5005,18 +4925,12 @@
     "subtitle": "subtitles.mechanical.spell.water_jet.start",
     "sounds": [
       {
-        "name": "item.bucket.empty",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/water_jet.start_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.generic.splash",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/water_jet.start_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5024,18 +4938,12 @@
     "subtitle": "subtitles.mechanical.spell.water_jet.loop",
     "sounds": [
       {
-        "name": "block.water.ambient",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/water_jet.loop_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.player.swim",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/water_jet.loop_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5043,18 +4951,12 @@
     "subtitle": "subtitles.mechanical.spell.sunbeam.start",
     "sounds": [
       {
-        "name": "block.beacon.power_select",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/sunbeam.start_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.chime",
-        "type": "event",
-        "pitch": 0.9,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/sunbeam.start_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5062,18 +4964,12 @@
     "subtitle": "subtitles.mechanical.spell.sunbeam.loop",
     "sounds": [
       {
-        "name": "block.beacon.ambient",
-        "type": "event",
-        "pitch": 1.9,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/sunbeam.loop_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.chime",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 0.5,
-        "weight": 1
+        "name": "mechanical:spell/sunbeam.loop_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5081,18 +4977,12 @@
     "subtitle": "subtitles.mechanical.spell.blood_lance.cast",
     "sounds": [
       {
-        "name": "item.trident.throw",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 0.9,
-        "weight": 1
+        "name": "mechanical:spell/blood_lance.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.player.hurt_sweet_berry_bush",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/blood_lance.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5100,18 +4990,12 @@
     "subtitle": "subtitles.mechanical.spell.blood_lance.impact",
     "sounds": [
       {
-        "name": "item.trident.hit",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/blood_lance.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "block.honey_block.break",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/blood_lance.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5119,18 +5003,12 @@
     "subtitle": "subtitles.mechanical.spell.soul_wisp.cast",
     "sounds": [
       {
-        "name": "particle.soul_escape",
-        "type": "event",
-        "pitch": 1.2,
-        "volume": 1.0,
-        "weight": 2
+        "name": "mechanical:spell/soul_wisp.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "block.soul_sand.break",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/soul_wisp.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5138,18 +5016,12 @@
     "subtitle": "subtitles.mechanical.spell.soul_wisp.impact",
     "sounds": [
       {
-        "name": "entity.vex.hurt",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/soul_wisp.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "particle.soul_escape",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/soul_wisp.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5157,18 +5029,12 @@
     "subtitle": "subtitles.mechanical.spell.daze.cast",
     "sounds": [
       {
-        "name": "entity.illusioner.prepare_mirror",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/daze.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.resonate",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/daze.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5176,18 +5042,12 @@
     "subtitle": "subtitles.mechanical.spell.daze.impact",
     "sounds": [
       {
-        "name": "entity.allay.item_given",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/daze.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "block.note_block.chime",
-        "type": "event",
-        "pitch": 1.7,
-        "volume": 0.4,
-        "weight": 1
+        "name": "mechanical:spell/daze.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5195,18 +5055,12 @@
     "subtitle": "subtitles.mechanical.spell.unmaking_beam.start",
     "sounds": [
       {
-        "name": "block.end_portal.spawn",
-        "type": "event",
-        "pitch": 1.8,
-        "volume": 0.4,
-        "weight": 1
+        "name": "mechanical:spell/unmaking_beam.start_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.warden.sonic_charge",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/unmaking_beam.start_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5214,25 +5068,12 @@
     "subtitle": "subtitles.mechanical.spell.unmaking_beam.loop",
     "sounds": [
       {
-        "name": "block.respawn_anchor.ambient",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/unmaking_beam.loop_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.warden.heartbeat",
-        "type": "event",
-        "pitch": 1.6,
-        "volume": 0.6,
-        "weight": 1
-      },
-      {
-        "name": "block.sculk_shrieker.shriek",
-        "type": "event",
-        "pitch": 2.0,
-        "volume": 0.15,
-        "weight": 1
+        "name": "mechanical:spell/unmaking_beam.loop_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5240,18 +5081,12 @@
     "subtitle": "subtitles.mechanical.spell.starfall.cast",
     "sounds": [
       {
-        "name": "block.beacon.power_select",
-        "type": "event",
-        "pitch": 1.9,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/starfall.cast_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.chime",
-        "type": "event",
-        "pitch": 1.5,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/starfall.cast_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5259,18 +5094,12 @@
     "subtitle": "subtitles.mechanical.spell.starfall.impact",
     "sounds": [
       {
-        "name": "entity.firework_rocket.large_blast",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/starfall.impact_1",
+        "volume": 1.0
       },
       {
-        "name": "item.mace.smash_ground_heavy",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/starfall.impact_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5278,18 +5107,12 @@
     "subtitle": "subtitles.mechanical.spell.moonbeam.start",
     "sounds": [
       {
-        "name": "block.amethyst_block.resonate",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/moonbeam.start_1",
+        "volume": 1.0
       },
       {
-        "name": "block.beacon.activate",
-        "type": "event",
-        "pitch": 1.9,
-        "volume": 0.5,
-        "weight": 1
+        "name": "mechanical:spell/moonbeam.start_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5297,18 +5120,12 @@
     "subtitle": "subtitles.mechanical.spell.moonbeam.loop",
     "sounds": [
       {
-        "name": "block.amethyst_block.chime",
-        "type": "event",
-        "pitch": 0.6,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/moonbeam.loop_1",
+        "volume": 1.0
       },
       {
-        "name": "block.beacon.ambient",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 0.6,
-        "weight": 1
+        "name": "mechanical:spell/moonbeam.loop_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5316,18 +5133,12 @@
     "subtitle": "subtitles.mechanical.spell.dawnlight.start",
     "sounds": [
       {
-        "name": "block.beacon.activate",
-        "type": "event",
-        "pitch": 1.3,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/dawnlight.start_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_block.chime",
-        "type": "event",
-        "pitch": 1.1,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/dawnlight.start_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5335,18 +5146,12 @@
     "subtitle": "subtitles.mechanical.spell.dawnlight.loop",
     "sounds": [
       {
-        "name": "block.beacon.ambient",
-        "type": "event",
-        "pitch": 1.1,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/dawnlight.loop_1",
+        "volume": 1.0
       },
       {
-        "name": "block.amethyst_cluster.step",
-        "type": "event",
-        "pitch": 1.4,
-        "volume": 0.5,
-        "weight": 1
+        "name": "mechanical:spell/dawnlight.loop_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5354,18 +5159,12 @@
     "subtitle": "subtitles.mechanical.spell.ember_stream.start",
     "sounds": [
       {
-        "name": "item.firecharge.use",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/ember_stream.start_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.blaze.shoot",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.7,
-        "weight": 1
+        "name": "mechanical:spell/ember_stream.start_2",
+        "volume": 1.0
       }
     ]
   },
@@ -5373,18 +5172,51 @@
     "subtitle": "subtitles.mechanical.spell.ember_stream.loop",
     "sounds": [
       {
-        "name": "block.fire.ambient",
-        "type": "event",
-        "pitch": 0.8,
-        "volume": 1.0,
-        "weight": 1
+        "name": "mechanical:spell/ember_stream.loop_1",
+        "volume": 1.0
       },
       {
-        "name": "entity.blaze.burn",
-        "type": "event",
-        "pitch": 0.7,
-        "volume": 0.8,
-        "weight": 1
+        "name": "mechanical:spell/ember_stream.loop_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.mana_empty": {
+    "subtitle": "subtitles.mechanical.spell.mana_empty",
+    "sounds": [
+      {
+        "name": "mechanical:spell/mana_empty_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/mana_empty_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.interrupt": {
+    "subtitle": "subtitles.mechanical.spell.interrupt",
+    "sounds": [
+      {
+        "name": "mechanical:spell/interrupt_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/interrupt_2",
+        "volume": 1.0
+      }
+    ]
+  },
+  "spell.awaken": {
+    "subtitle": "subtitles.mechanical.spell.awaken",
+    "sounds": [
+      {
+        "name": "mechanical:spell/awaken_1",
+        "volume": 1.0
+      },
+      {
+        "name": "mechanical:spell/awaken_2",
+        "volume": 1.0
       }
     ]
   }
