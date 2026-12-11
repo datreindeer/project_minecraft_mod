@@ -294,7 +294,7 @@ senare spells.
 | Death | Life Drain (stjäl HP) | Channel |
 | Blood | Blood Lance (kostar HP i stället för mana) | Cast |
 | Arcane | Arcane Beam | Channel |
-| Rift | Unmaking Beam (tär bort block och fiender) | Channel |
+| Rift | Unmaking Beam (tär bort fiender, kostar HP) | Channel |
 | Soul | Soul Wisp (söker upp mål) | Cast |
 | Mind | Daze (förvirrar en fiende) | Cast |
 | Celestial | Starfall (ett stjärnfall där du tittar, kräver himmel) | Cast |
@@ -357,6 +357,27 @@ Castle Arcane Staff Bench finns (som Shade Bolt).
   Wisp är `SpellBolt` (Soul Wisp med `Kind.homing`), Daze skickas som `SpellFx` (vågor till huvudet, sedan stjärnor som
   följer målet så länge dazen varar).
 - Fire blocks som Water Jet släcker: `#minecraft:fire` på blocket strålen träffar och blocket framför den sidan.
+
+### Byggt (fas 3, del 4): de fem high-end-spellsen
+
+Nu har alla 19 element sin grundspell. High-end-spellsen är starkare och dyrare än grundspellsen. Deras gems (Bleedstone,
+Duskglass, Starfall Shard, Nightglass, Dawnstone, Emberheart) tas bara av Castle Arcane Staff Bench, så de kan inte kastas
+förrän den finns.
+
+| Spell | Element | Typ | Kostnad | Cooldown | Grundskada | Övrigt |
+|---|---|---|---|---|---|---|
+| Unmaking Beam | Rift | Channel | 18 mana/s | — | 3 var 10:e tick | En dissonant karmosin-svart stråle, räckvidd 16. **Kostar 0.25 HP var 10:e tick (0.5 HP/s)**, dras direkt som Blood Lance. Bryts (fräs, 1 s paus) om hälsan skulle gå under 1. Inga block tas bort, "unmaking" syns som smulande mörka flagor och flimrande sprickor där den träffar |
+| Starfall | Celestial | Cast | 20 mana | 100 ticks (5 s) | 9 i mitten | En stjärna (`SpellBolt`, 2 block/tick) faller från 24 block ovanför, snett in 5 block bortifrån, på det du tittar på inom 24 block (eller blocket, eller luften där räckvidden tar slut). Skadar allt inom 3 block, ×(1 − avstånd/3), minst 40 %, och knuffar bort och upp (0.9, minus knockback-motstånd). Kräver fri himmel: inget block i `MOTION_BLOCKING`-höjdkartan över platsen, annars fräser den innan manan tas. Inte du själv, ingen eld, inga block |
+| Moonbeam | Moon | Channel | 10 mana/s | — | 1.5 var 10:e tick | En blek silverblå stråle, räckvidd 14. ×0.6 på dagen, ×1.5 på natten (13000–23000), ×2 på natten vid fullmåne (`MOON_PHASE` vid casterns position) |
+| Dawnlight | Dawn | Channel | 12 mana/s | — | 2 var 10:e tick | En pelare av varmt ljus runt dig, räckvidd 4. Var 10:e tick läker den dig, andra spelare och dina tama djur 0.5 HP (1 HP/s) och skadar `mechanical:fears_light` inom 4 block. ×1.5 i gryning (22500–1000) och skymning (12000–13300) |
+| Ember Stream | Ember | Channel | 12 mana/s | — | 2 var 10:e tick | En kort eldkon, 6 block, cirka 37° åt varje håll, kräver sikt. Sätter målen i brand i 4 s. Skadan är ingen eldskada, så den fortsätter i vatten och regn (själva branden slocknar där som vanligt). Inga block tänds |
+
+- Utseendet: Unmaking Beam, Moonbeam, Dawnlight och Ember Stream ritas i `client/SpellVisuals` från `Spells.CHANNEL`
+  (Dawnlight som en pelare av stigande pärlor runt castern och en ring på marken som visar räckvidden, Ember Stream som
+  glöd som kastas ut längs konen). Starfall är en `SpellBolt` med en lång vit-guld svans; nedslaget skickas som `SpellFx`
+  (blixt, ljuspelare och en ring som rusar ut till 3 block).
+- Ember Stream slår var 10:e tick, inte var 5:e: en träff ger målet 10 ticks skydd mot lika stor skada, så tätare pulser
+  skulle bara hälften gå in.
 
 Cooldown-statens källor: lätta och snabba träslag (Aspen, Poplar, Cherry och Ash −5 till −10 %) och gems med Wind eller
 Lightning (Turquoise, Celestine, Topaz och Tourmaline −5 % per tier). Dusten multiplicerar den som alla andra stats.

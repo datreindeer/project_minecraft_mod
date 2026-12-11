@@ -40,6 +40,8 @@ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlers
  * one back to the staff. Drawn each tick with short-lived still particles, so the line follows the caster's aim.
  * The instant spells' shapes come as a {@link SpellFx} and play out over a few ticks: Stone Spike's rising rocks, Gust's
  * spiralling wind, Chain Spark's flickering arcs and Thorn Lash's whip.
+ * The high-end channels: Unmaking Beam, Moonbeam, Dawnlight's column round the caster and Ember Stream's cone; Starfall's
+ * landing ring.
  */
 @EventBusSubscriber(modid = Mechanical.MODID, value = Dist.CLIENT)
 public final class SpellVisuals {
@@ -66,6 +68,7 @@ public final class SpellVisuals {
             case "gust" -> pts.size() < 2 ? null : gust(pts.get(0), pts.get(1).normalize());
             case "chain_spark" -> pts.size() < 2 ? null : arcs(pts);
             case "thorn_lash" -> pts.size() < 2 ? null : lash(pts.get(0), pts.get(1));
+            case "starfall" -> starfall(pts.get(0));
             case "daze" -> pts.size() < 2 ? null : daze(pts.get(0), pts.get(1), pts.size() > 2 ? (int) pts.get(2).x : -1, pts.size() > 2 ? (int) pts.get(2).y : 0);
             default -> null;
         };
@@ -99,6 +102,10 @@ public final class SpellVisuals {
                 case "arcane_beam" -> beam(level, p, tip, firstPerson(mc, p));
                 case "water_jet" -> jet(level, p, tip, firstPerson(mc, p));
                 case "sunbeam" -> sunbeam(level, p, tip, firstPerson(mc, p));
+                case "unmaking_beam" -> unmaking(level, p, tip, firstPerson(mc, p));
+                case "moonbeam" -> moonbeam(level, p, tip, firstPerson(mc, p));
+                case "dawnlight" -> dawnlight(level, p, firstPerson(mc, p));
+                case "ember_stream" -> ember(level, p, tip, firstPerson(mc, p));
                 case "life_drain" -> tether(level, tip, mark >= 2 && level.getEntity(mark - 2) instanceof LivingEntity l ? l : null, firstPerson(mc, p));
                 default -> {}
             }
@@ -256,6 +263,203 @@ public final class SpellVisuals {
         add(level, SpellParticles.glow(LIGHT_CORE, 2.8F), end);
         for (int i = 0; i < 2; i++)
             level.addParticle(SpellParticles.spark(i == 0 ? LIGHT_CORE : LIGHT), end.x, end.y, end.z, jitter(r, 0.1) - dir.x * 0.04, 0.04, jitter(r, 0.1) - dir.z * 0.04);
+    }
+
+    /** The beam's frame: along it, and two sideways axes. */
+    private static Vec3[] frame(Vec3 dir) {
+        Vec3 side = dir.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
+        return new Vec3[] {side, side.cross(dir)};
+    }
+
+    /**
+     * Unmaking Beam: a dissonant beam, a hot crimson thread in a crimson sheath wrapped in a near-black shroud, shaken by two
+     * waves out of step, now and then a stretch of it jumping aside; dark flakes crumble off it. Where it strikes, flickering
+     * cracks of crimson light open round a dark heart and bits of the struck thing seem to crumble away (nothing is broken).
+     * Drops of the caster's own life are drawn into the staff.
+     */
+    private static void unmaking(ClientLevel level, Player p, Vec3 tip, boolean fp) {
+        RandomSource r = level.getRandom();
+        HitResult hit = Spells.ray(p, UNMAKE_RANGE);
+        Vec3 end = rayEnd(p, UNMAKE_RANGE);
+        Vec3 along = end.subtract(tip);
+        double length = along.length();
+        Vec3 dir = along.normalize();
+        Vec3[] f = frame(dir);
+        Vec3 side = f[0], up = f[1];
+        float time = level.getGameTime() + r.nextFloat();
+        double glitchAt = r.nextInt(3) == 0 ? r.nextDouble() * length : -9, glitch = jitter(r, 0.16); // a stretch jumps aside this tick
+        int steps = (int) (length / 0.14);
+        for (int i = 1; i <= steps; i++) {
+            double d = i * 0.14;
+            double shake = Math.sin(d * 5.3 - time * 1.9) * Math.sin(d * 1.3 + time * 0.7) * 0.07;
+            if (Math.abs(d - glitchAt) < 0.6) shake += glitch;
+            Vec3 at = tip.add(dir.scale(d)).add(side.scale(shake)).add(up.scale(Math.cos(d * 4.1 + time * 1.3) * 0.035));
+            float n = near(fp, d);
+            add(level, SpellParticles.glow(RIFT_DARK, 3.0F * n), at);
+            if (i % 2 == 0) add(level, SpellParticles.glow(RIFT, 1.7F * n), at);
+            add(level, SpellParticles.glow(RIFT_CORE, 0.7F * n), at);
+            if (!fp && r.nextInt(16) == 0) // a flake of unmade stuff crumbling off
+                level.addParticle(SpellParticles.shard(RIFT_DARK, 0.5F), at.x + jitter(r, 0.1), at.y, at.z + jitter(r, 0.1), jitter(r, 0.02), -0.02, jitter(r, 0.02));
+        }
+        // the struck spot: a dark heart, cracks of light that flicker open and shut, crumbling bits
+        add(level, SpellParticles.glow(RIFT_DARK, 6), end);
+        add(level, SpellParticles.glow(RIFT, 3.4F + r.nextFloat()), end);
+        add(level, SpellParticles.glow(RIFT_CORE, 1.4F), end);
+        Vec3 back = end.subtract(dir.scale(0.12));
+        for (int k = 0; k < 6; k++) {
+            if (r.nextInt(3) == 0) continue; // a crack flickers out
+            double a = k * Math.PI / 3 + jitter(r, 0.4), reach = 0.35 + r.nextDouble() * 0.5;
+            Vec3 out = side.scale(Math.cos(a)).add(up.scale(Math.sin(a)));
+            Vec3 at = back;
+            for (int seg = 0; seg < 3; seg++) {
+                Vec3 next = back.add(out.scale(reach * (seg + 1) / 3)).add(side.scale(jitter(r, 0.07))).add(up.scale(jitter(r, 0.07)));
+                for (int s = 0; s <= 4; s++) add(level, SpellParticles.glow(s % 2 == 0 ? RIFT_CORE : RIFT, 0.55F), at.lerp(next, s / 4.0));
+                at = next;
+            }
+        }
+        for (int i = 0; i < 2; i++)
+            level.addParticle(SpellParticles.shard(i == 0 ? RIFT_DARK : RIFT, 0.8F), end.x + jitter(r, 0.25), end.y + jitter(r, 0.25), end.z + jitter(r, 0.25),
+                    jitter(r, 0.04) - dir.x * 0.03, 0.02, jitter(r, 0.04) - dir.z * 0.03);
+        if (hit instanceof net.minecraft.world.phys.BlockHitResult b && hit.getType() == HitResult.Type.BLOCK && r.nextInt(2) == 0) {
+            BlockState state = level.getBlockState(b.getBlockPos());
+            if (!state.isAir()) level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state), end.x, end.y, end.z, jitter(r, 0.05), 0.02, jitter(r, 0.05));
+        }
+        if (r.nextInt(4) == 0) level.addParticle(ParticleTypes.SMOKE, end.x, end.y, end.z, 0, 0.02, 0);
+        float bloom = fp ? 0.3F : 1;
+        add(level, SpellParticles.glow(RIFT_DARK, 4.2F * bloom), tip);
+        add(level, SpellParticles.glow(RIFT, (2.2F + r.nextFloat() * 0.8F) * bloom), tip);
+        add(level, SpellParticles.glow(RIFT_CORE, 1.1F * bloom), tip);
+        if (!fp && r.nextInt(3) == 0) { // the price: drops of the caster's life drawn up into the staff
+            Vec3 chest = p.position().add(0, p.getBbHeight() * 0.6, 0);
+            Vec3 pull = tip.subtract(chest).scale(0.09);
+            level.addParticle(SpellParticles.glow(BLOOD, 1.0F), chest.x + jitter(r, 0.15), chest.y + jitter(r, 0.2), chest.z + jitter(r, 0.15), pull.x, pull.y, pull.z);
+        }
+    }
+
+    /**
+     * Moonbeam: a cool, quiet beam, a silver-white thread in a pale blue sheath and a night-blue haze, a slow swell of light
+     * running down it, motes of moondust sifting off; a small moon at the staff's head, a halo of motes circling where it
+     * strikes. Brighter at night and under a full moon.
+     */
+    private static void moonbeam(ClientLevel level, Player p, Vec3 tip, boolean fp) {
+        RandomSource r = level.getRandom();
+        Vec3 end = rayEnd(p, MOON_RANGE);
+        Vec3 along = end.subtract(tip);
+        double length = along.length();
+        Vec3 dir = along.normalize();
+        Vec3[] f = frame(dir);
+        Vec3 side = f[0], up = f[1];
+        float time = level.getGameTime() + r.nextFloat();
+        float light = 0.75F + 0.25F * moonLight(level, p.blockPosition());
+        int steps = (int) (length / 0.15);
+        for (int i = 1; i <= steps; i++) {
+            double d = i * 0.15;
+            Vec3 at = tip.add(dir.scale(d));
+            float n = near(fp, d);
+            float swell = 0.85F + 0.3F * (float) Math.max(0, Math.sin(d * 0.9 - time * 0.25));
+            add(level, SpellParticles.glow(MOON_CORE, 0.9F * n * light), at);
+            if (i % 2 == 0) add(level, SpellParticles.glow(MOON, 2.0F * swell * n * light), at);
+            if (i % 5 == 0) add(level, SpellParticles.glow(MOON_DEEP, 3.4F * n), at);
+            if (!fp && r.nextInt(12) == 0) // moondust sifting down
+                level.addParticle(SpellParticles.glow(r.nextBoolean() ? MOON_CORE : MOON, 0.8F), at.x + jitter(r, 0.12), at.y + jitter(r, 0.12),
+                        at.z + jitter(r, 0.12), jitter(r, 0.004), -0.012, jitter(r, 0.004));
+        }
+        for (int k = 0; k < 6; k++) { // a slow halo where it strikes
+            double a = time * 0.12 + k * Math.PI / 3;
+            add(level, SpellParticles.glow(k % 2 == 0 ? MOON_CORE : MOON, 0.9F), end.add(side.scale(Math.cos(a) * 0.32)).add(up.scale(Math.sin(a) * 0.32)));
+        }
+        add(level, SpellParticles.glow(MOON, 4.2F * light), end);
+        add(level, SpellParticles.glow(MOON_CORE, 2.2F), end);
+        if (r.nextInt(3) == 0) level.addParticle(SpellParticles.spark(MOON_CORE), end.x, end.y, end.z, jitter(r, 0.06), 0.02, jitter(r, 0.06));
+        float bloom = fp ? 0.3F : 1;
+        add(level, SpellParticles.glow(MOON_DEEP, 4.4F * bloom), tip);
+        add(level, SpellParticles.glow(MOON, 3.0F * bloom), tip);
+        add(level, SpellParticles.glow(MOON_CORE, 1.8F * bloom), tip);
+    }
+
+    /**
+     * Dawnlight: a column of warm light round the caster. Six strands of beads rise and turn round them, rose at the foot,
+     * apricot, warm white at the top, narrowing as they climb; a soft shaft above the head; a turning ring of light on the
+     * ground marks the reach, and sparks lift off the ground inside it. Larger at dawn and dusk.
+     */
+    private static void dawnlight(ClientLevel level, Player p, boolean fp) {
+        RandomSource r = level.getRandom();
+        float time = level.getGameTime() + r.nextFloat();
+        float glow = dawnGlow(level);
+        Vec3 base = p.position();
+        if (!fp) {
+            for (int strand = 0; strand < 6; strand++)
+                for (int m = 0; m < 6; m++) {
+                    double u = (time * 0.022 + m / 6.0 + strand * 0.083) % 1.0;
+                    double a = strand * Math.PI / 3 + u * 3.2 + time * 0.04, rad = 1.05 - 0.4 * u;
+                    Vec3 at = base.add(Math.cos(a) * rad, u * 2.9, Math.sin(a) * rad);
+                    int colour = u < 0.3 ? DAWN_ROSE : u < 0.7 ? DAWN : DAWN_CORE;
+                    add(level, SpellParticles.glow(colour, (float) (1.5 - 0.6 * u) * glow), at);
+                }
+            for (double h = 2.1; h < 3.6; h += 0.3) // the shaft above the head
+                add(level, SpellParticles.glow(h < 2.8 ? DAWN : DAWN_CORE, (float) (2.6 - (h - 2.1) * 0.9) * glow), base.add(0, h, 0));
+        }
+        // the ring on the ground: the reach of the light
+        for (int k = 0; k < 48; k++) {
+            if ((k + (int) (time * 0.5)) % 3 == 0) continue; // a turning dash
+            double a = k * Math.PI * 2 / 48;
+            double x = base.x + Math.cos(a) * DAWN_RADIUS, z = base.z + Math.sin(a) * DAWN_RADIUS;
+            int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+            double y = Math.clamp(ground, base.y - 2, base.y + 2) + 0.12;
+            add(level, SpellParticles.glow(k % 4 == 0 ? DAWN_CORE : k % 2 == 0 ? DAWN : DAWN_ROSE, 1.3F * glow), new Vec3(x, y, z));
+        }
+        for (int i = 0; i < 2; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = 0.8 + r.nextDouble() * (DAWN_RADIUS - 0.8);
+            level.addParticle(SpellParticles.spark(r.nextBoolean() ? DAWN_CORE : DAWN), base.x + Math.cos(a) * d, base.y + 0.2, base.z + Math.sin(a) * d, 0, 0.05, 0);
+        }
+        if (r.nextInt(2) == 0) { // motes lifting off the caster
+            double a = r.nextDouble() * Math.PI * 2;
+            level.addParticle(SpellParticles.glow(DAWN_CORE, 1.1F), base.x + Math.cos(a) * 0.5, base.y + 0.3 + r.nextDouble() * 1.2, base.z + Math.sin(a) * 0.5,
+                    0, 0.05, 0);
+        }
+    }
+
+    /**
+     * Ember Stream: a roaring cone of fire from the staff, ~6 blocks: billows of white-yellow, orange and deep red glow
+     * thrown out along the cone, slowing and cooling as they go, flames among them, smoke curling off the far end and sparks
+     * where it strikes. In water it keeps burning, in a rush of bubbles.
+     */
+    private static void ember(ClientLevel level, Player p, Vec3 tip, boolean fp) {
+        RandomSource r = level.getRandom();
+        Vec3 end = rayEnd(p, EMBER_RANGE);
+        double reach = Math.max(1, Math.min(EMBER_RANGE, end.distanceTo(tip)));
+        Vec3 dir = p.getViewVector(1);
+        Vec3[] f = frame(dir);
+        Vec3 side = f[0], up = f[1];
+        Vec3 start = tip.add(dir.scale(fp ? 0.5 : 0.15));
+        double speed = reach * (1 - 0.86) * 1.05; // a glow's drift slows by 0.86 a tick: this carries it about the reach
+        for (int i = 0; i < 12; i++) {
+            Vec3 v = dir.add(side.scale(jitter(r, 0.22))).add(up.scale(jitter(r, 0.22))).normalize().scale(speed * (0.85 + r.nextDouble() * 0.3));
+            int pick = r.nextInt(10);
+            int colour = pick < 3 ? EMBER_CORE : pick < 8 ? EMBER : EMBER_DEEP;
+            float size = (pick < 3 ? 1.4F : 2.2F) + r.nextFloat() * 1.2F;
+            level.addParticle(SpellParticles.glow(colour, size * (fp ? 0.6F : 1)), start.x, start.y, start.z, v.x, v.y + 0.01, v.z);
+        }
+        double flame = reach * (1 - 0.96) * 1.3; // vanilla flames slow by 0.96 a tick and die sooner
+        for (int i = 0; i < 4; i++) {
+            Vec3 v = dir.add(side.scale(jitter(r, 0.18))).add(up.scale(jitter(r, 0.18))).normalize().scale(flame * (0.8 + r.nextDouble() * 0.4));
+            level.addParticle(ParticleTypes.FLAME, start.x, start.y, start.z, v.x, v.y, v.z);
+        }
+        Vec3 far = tip.add(dir.scale(reach * 0.8));
+        if (r.nextInt(2) == 0) level.addParticle(ParticleTypes.SMOKE, far.x + jitter(r, 0.3), far.y + jitter(r, 0.2), far.z + jitter(r, 0.3),
+                dir.x * 0.04, 0.04, dir.z * 0.04);
+        if (r.nextInt(6) == 0) level.addParticle(ParticleTypes.LAVA, end.x, end.y, end.z, 0, 0, 0);
+        if (Spells.ray(p, EMBER_RANGE).getType() != HitResult.Type.MISS)
+            level.addParticle(SpellParticles.spark(EMBER_CORE), end.x, end.y, end.z, jitter(r, 0.12) - dir.x * 0.05, 0.05, jitter(r, 0.12) - dir.z * 0.05);
+        for (int i = 0; i < 3; i++) { // underwater it does not go out: it boils
+            Vec3 at = tip.add(dir.scale(r.nextDouble() * reach)).add(side.scale(jitter(r, 0.3))).add(up.scale(jitter(r, 0.3)));
+            if (level.getFluidState(BlockPos.containing(at)).is(net.minecraft.tags.FluidTags.WATER))
+                level.addParticle(ParticleTypes.BUBBLE, at.x, at.y, at.z, dir.x * 0.1, 0.05, dir.z * 0.1);
+        }
+        float bloom = fp ? 0.3F : 1;
+        add(level, SpellParticles.glow(EMBER, 3.0F * bloom), tip);
+        add(level, SpellParticles.glow(EMBER_CORE, 1.6F * bloom), tip);
     }
 
     /**
@@ -510,6 +714,42 @@ public final class SpellVisuals {
             if (r.nextInt(3) == 0) {
                 double a = r.nextDouble() * Math.PI * 2;
                 level.addParticle(SpellParticles.glow(MIND, 1.0F), head.x + Math.cos(a) * radius * 0.7, head.y, head.z + Math.sin(a) * radius * 0.7, 0, 0.01, 0);
+            }
+            return true;
+        };
+    }
+
+    /**
+     * Starfall's landing: a white flash and a pillar of light where it struck that fade in a few ticks, a ring of gold light
+     * racing out over the ground to the edge of its reach, and stardust thrown up and out.
+     */
+    private static Fx starfall(Vec3 at) {
+        return (level, r, age) -> {
+            if (age > 12) return false;
+            if (age == 0) {
+                for (int i = 0; i < 4; i++) glow(level, i == 0 ? 0xFFFFFF : STARLIGHT, 8, at.add(jitter(r, 0.3), 0.3 + r.nextDouble() * 0.6, jitter(r, 0.3)));
+                for (int i = 0; i < 28; i++) {
+                    double a = r.nextDouble() * Math.PI * 2, s = 0.15 + r.nextDouble() * 0.25;
+                    level.addParticle(SpellParticles.glow(i % 3 == 0 ? STARLIGHT_CORE : STARLIGHT, 2.2F + r.nextFloat() * 1.5F), at.x, at.y + 0.3, at.z,
+                            Math.cos(a) * s, 0.05 + r.nextDouble() * 0.15, Math.sin(a) * s);
+                }
+                for (int i = 0; i < 18; i++)
+                    level.addParticle(SpellParticles.spark(i % 2 == 0 ? STARLIGHT_CORE : STARLIGHT_BLUE), at.x, at.y + 0.4, at.z, jitter(r, 0.35), 0.2 + r.nextDouble() * 0.3, jitter(r, 0.35));
+                for (int i = 0; i < 12; i++) level.addParticle(ParticleTypes.END_ROD, at.x, at.y + 0.3, at.z, jitter(r, 0.25), 0.1 + r.nextDouble() * 0.2, jitter(r, 0.25));
+                level.addParticle(ParticleTypes.FIREWORK, at.x, at.y + 0.5, at.z, 0, 0.05, 0);
+            }
+            float fade = 1 - age / 13F;
+            if (age < 6) // the pillar of light it leaves, fading
+                for (double h = 0; h < 5; h += 0.25)
+                    glow(level, h < 1.5 ? STARLIGHT_CORE : STARLIGHT, Math.min(7.5F, (float) (5.2 - h * 0.6) * (1 - age / 6F) + 0.6F), at.add(0, h, 0));
+            double rad = (STARFALL_RADIUS + 0.4) * (1 - Math.pow(1 - Math.min(1, age / 8.0), 2)); // the ring races out and slows
+            int n = 40;
+            for (int k = 0; k < n; k++) {
+                double a = k * Math.PI * 2 / n + age * 0.05;
+                double x = at.x + Math.cos(a) * rad, z = at.z + Math.sin(a) * rad;
+                int ground = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Mth.floor(x), Mth.floor(z));
+                Vec3 p = new Vec3(x, Math.clamp(ground, at.y - 1.5, at.y + 1.5) + 0.12, z);
+                glow(level, k % 3 == 0 ? STARLIGHT_CORE : k % 3 == 1 ? STARLIGHT : STARLIGHT_BLUE, 2.8F * fade + 0.4F, p);
             }
             return true;
         };

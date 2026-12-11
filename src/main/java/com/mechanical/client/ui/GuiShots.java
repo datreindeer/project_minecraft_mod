@@ -395,7 +395,11 @@ public final class GuiShots {
                 spark = staff("ash", "ash", "topaz", true, false, 0), nature = staff("yew", "oak", "jade", true, false, 0),
                 shade = staff("dark_oak", "dark_oak", Items.AMETHYST_SHARD, true, false, 0), // no gem is Shadow (Soul, Mind) yet: cast below by hand
                 water = staff("mangrove", "mangrove", "aquamarine", true, false, 0), light = staff("birch", "birch", "citrine", true, false, 0),
-                blood = staff("dark_oak", "yew", "bloodstone", true, false, 0);
+                blood = staff("dark_oak", "yew", "bloodstone", true, false, 0),
+                // the high-end five: magic gems (only the Castle Arcane bench will take them), built from the parts here
+                rift = staff("yew", "yew", "bleedstone", true, true, 0), celestial = staff("birch", "rowan", "starfall_shard", true, true, 0),
+                moon = staff("moonwood", "moonwood", "nightglass", true, true, 0), dawn = staff("rowan", "olive", "dawnstone", true, true, 0),
+                ember = staff("acacia", "date_palm", "emberheart", true, true, 0);
         // name, staff, camera, cast tick (the picture is at 60; a channel is held from it), target distance
         Object[][] shots = {{"spell_fireball_fp", fire, "fp", 56, 12}, {"spell_fireball_tp", fire, "side", 56, 10}, {"spell_fireball_hit", fire, "side", 53, 7},
                 {"spell_ice_fp", ice, "fp", 57, 14}, {"spell_ice_hit", ice, "fp", 55, 5}, {"spell_beam_fp", arcane, "fp", 35, 7},
@@ -404,7 +408,9 @@ public final class GuiShots {
                 {"spell_thorn_tp", nature, "side", 53, 7}, {"spell_shade_tp", shade, "side", 56, 10}, {"spell_shade_hit", shade, "side", 53, 7},
                 {"spell_jet_tp", water, "side", 35, 6}, {"spell_sun_tp", light, "side", 35, 10}, {"spell_lance_tp", blood, "side", 54, 14},
                 {"spell_lance_hit", blood, "side", 52, 7}, {"spell_wisp_tp", shade, "side", 46, 10}, {"spell_daze_cast", shade, "side", 57, 7},
-                {"spell_daze_tp", shade, "side", 48, 7}};
+                {"spell_daze_tp", shade, "side", 48, 7}, {"spell_unmaking_tp", rift, "side", 35, 8}, {"spell_starfall_fall", celestial, "far", 52, 10},
+                {"spell_starfall_hit", celestial, "far", 44, 10}, {"spell_starfall_ring", celestial, "far", 41, 10}, {"spell_moonbeam_tp", moon, "side", 35, 9},
+                {"spell_dawn_tp", dawn, "wide", 35, 3}, {"spell_ember_tp", ember, "side", 35, 4}};
         Minecraft mc = Minecraft.getInstance();
         for (Object[] shot : shots) {
             String name = (String) shot[0], cam = (String) shot[2];
@@ -418,6 +424,8 @@ public final class GuiShots {
                 stand = new Vec3(60.5, ground, 60.5);
                 spot = BlockPos.containing(60.5, ground, 62.5);
                 if (p.isUsingItem()) com.mechanical.magic.Spells.stop(p, 0);
+                var server = p.level().getServer(); // the Moonbeam by moonlight, all else at noon
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), name.startsWith("spell_moonbeam") ? "time set midnight" : "time set noon");
                 reset(p);
                 p.getInventory().clearContent();
                 p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(staff));
@@ -437,7 +445,8 @@ public final class GuiShots {
                         p.level().addFreshEntity(more);
                         extras.add(more);
                     }
-                dummy = EntityTypes.VINDICATOR.create(p.level(), EntitySpawnReason.COMMAND);
+                // Dawnlight burns what fears the light: a husk (it does not catch fire at noon)
+                dummy = (name.startsWith("spell_dawn") ? EntityTypes.HUSK : EntityTypes.VINDICATOR).create(p.level(), EntitySpawnReason.COMMAND);
                 dummy.snapTo(stand.x, stand.y, stand.z + distance, 180, 0);
                 dummy.setYHeadRot(180);
                 dummy.yBodyRot = 180;
@@ -446,9 +455,12 @@ public final class GuiShots {
                 p.level().addFreshEntity(dummy);
                 if (eye != null) eye.discard();
                 eye = null;
-                if (cam.equals("side")) {
+                if (!cam.equals("fp")) {
                     eye = EntityTypes.ARMOR_STAND.create(p.level(), EntitySpawnReason.COMMAND);
-                    eye.snapTo(stand.x + 6.5, stand.y - 0.1, stand.z + distance * 0.5, 90, 6);
+                    // "far": back and looking up, for a star falling from the sky; "wide": further off and higher, for a ring round the caster
+                    if (cam.equals("far")) eye.snapTo(stand.x + 18, stand.y - 0.1, stand.z + distance * 0.7, 90, -16);
+                    else if (cam.equals("wide")) eye.snapTo(stand.x + 9.5, stand.y + 1.4, stand.z + distance * 0.5, 90, 16);
+                    else eye.snapTo(stand.x + 6.5, stand.y - 0.1, stand.z + distance * 0.5, 90, 6);
                     eye.setYHeadRot(90);
                     eye.yBodyRot = 90;
                     eye.setInvisible(true);

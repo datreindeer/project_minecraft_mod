@@ -2,8 +2,9 @@
 
 - particles: mechanical:spell_glow (2 frames, soft stepped disc), spell_spark (4 frames, a twinkling four-point star),
   spell_shard (2 frames, an ice splinter with a lit facet). All drawn in white and grey, tinted in code.
-- Fourteen base spells (Fireball, Ice Shard, Arcane Beam, Life Drain, Stone Spike, Gust, Chain Spark, Thorn Lash, Shade Bolt,
-  Water Jet, Sunbeam, Blood Lance, Soul Wisp, Daze).
+- Nineteen base spells, one per element (Fireball, Ice Shard, Arcane Beam, Life Drain, Stone Spike, Gust, Chain Spark,
+  Thorn Lash, Shade Bolt, Water Jet, Sunbeam, Blood Lance, Soul Wisp, Daze; high-end: Unmaking Beam, Starfall, Moonbeam,
+  Dawnlight, Ember Stream).
 - sounds.json: mechanical:spell.<name> pointing at vanilla sounds until the ElevenLabs files come (then only the
   "sounds" lists change).
 - damage types mechanical:spell and mechanical:spell_soul (through armour), their death messages; the entity tags
@@ -121,6 +122,16 @@ SOUNDS = {
     "soul_wisp.impact": [snd("entity.vex.hurt", 0.6, 0.7), snd("particle.soul_escape", 0.6, 1.0)],
     "daze.cast": [snd("entity.illusioner.prepare_mirror", 1.4, 0.7), snd("block.amethyst_block.resonate", 1.6, 0.6)],
     "daze.impact": [snd("entity.allay.item_given", 0.7, 0.8), snd("block.note_block.chime", 1.7, 0.4)],
+    "unmaking_beam.start": [snd("block.end_portal.spawn", 1.8, 0.4), snd("entity.warden.sonic_charge", 1.4, 0.6)],
+    "unmaking_beam.loop": [snd("block.respawn_anchor.ambient", 0.6, 1.0), snd("entity.warden.heartbeat", 1.6, 0.6), snd("block.sculk_shrieker.shriek", 2.0, 0.15)],
+    "starfall.cast": [snd("block.beacon.power_select", 1.9, 0.7), snd("block.amethyst_block.chime", 1.5, 1.0)],
+    "starfall.impact": [snd("entity.firework_rocket.large_blast", 0.7, 1.0), snd("item.mace.smash_ground_heavy", 1.3, 0.7)],
+    "moonbeam.start": [snd("block.amethyst_block.resonate", 0.8, 0.7), snd("block.beacon.activate", 1.9, 0.5)],
+    "moonbeam.loop": [snd("block.amethyst_block.chime", 0.6, 0.6), snd("block.beacon.ambient", 1.3, 0.6)],
+    "dawnlight.start": [snd("block.beacon.activate", 1.3, 0.7), snd("block.amethyst_block.chime", 1.1, 1.0)],
+    "dawnlight.loop": [snd("block.beacon.ambient", 1.1, 0.7), snd("block.amethyst_cluster.step", 1.4, 0.5)],
+    "ember_stream.start": [snd("item.firecharge.use", 0.8, 1.0), snd("entity.blaze.shoot", 0.7, 0.7)],
+    "ember_stream.loop": [snd("block.fire.ambient", 0.8, 1.0), snd("entity.blaze.burn", 0.7, 0.8)],
 }
 merge(A / "sounds.json", {f"spell.{k}": {"subtitle": f"subtitles.mechanical.spell.{k}", "sounds": v} for k, v in SOUNDS.items()})
 
@@ -151,7 +162,11 @@ SUBTITLES = {"fizzle": "Spell fizzles", "fireball.cast": "Fireball whooshes", "f
              "thorn_lash.impact": "Thorns strike", "shade_bolt.cast": "Shade Bolt flies", "shade_bolt.impact": "Shade Bolt bursts",
              "water_jet.start": "Water Jet gushes", "water_jet.loop": "Water Jet rushes", "sunbeam.start": "Sunbeam shines",
              "sunbeam.loop": "Sunbeam hums", "blood_lance.cast": "Blood Lance flies", "blood_lance.impact": "Blood Lance strikes",
-             "soul_wisp.cast": "Soul Wisp drifts", "soul_wisp.impact": "Soul Wisp strikes", "daze.cast": "Daze ripples", "daze.impact": "Someone is dazed"}
+             "soul_wisp.cast": "Soul Wisp drifts", "soul_wisp.impact": "Soul Wisp strikes", "daze.cast": "Daze ripples", "daze.impact": "Someone is dazed",
+             "unmaking_beam.start": "Unmaking Beam tears open", "unmaking_beam.loop": "Unmaking Beam grinds",
+             "starfall.cast": "Starfall called", "starfall.impact": "A star strikes", "moonbeam.start": "Moonbeam shines",
+             "moonbeam.loop": "Moonbeam hums", "dawnlight.start": "Dawnlight rises", "dawnlight.loop": "Dawnlight glows",
+             "ember_stream.start": "Ember Stream roars", "ember_stream.loop": "Ember Stream burns"}
 merge(A / "lang/en_us.json", {
     **{f"subtitles.mechanical.spell.{k}": v for k, v in SUBTITLES.items()},
     "spell.mechanical.fireball": "Fireball", "spell.mechanical.ice_shard": "Ice Shard",
@@ -160,6 +175,8 @@ merge(A / "lang/en_us.json", {
     "spell.mechanical.thorn_lash": "Thorn Lash", "spell.mechanical.shade_bolt": "Shade Bolt",
     "spell.mechanical.water_jet": "Water Jet", "spell.mechanical.sunbeam": "Sunbeam", "spell.mechanical.blood_lance": "Blood Lance",
     "spell.mechanical.soul_wisp": "Soul Wisp", "spell.mechanical.daze": "Daze",
+    "spell.mechanical.unmaking_beam": "Unmaking Beam", "spell.mechanical.starfall": "Starfall", "spell.mechanical.moonbeam": "Moonbeam",
+    "spell.mechanical.dawnlight": "Dawnlight", "spell.mechanical.ember_stream": "Ember Stream",
     "tooltip.mechanical.staff.spell_health": "Spell: %s (%s health, %s s cooldown)",
     "tooltip.mechanical.staff.spell_cast": "Spell: %s (%s mana, %s s cooldown)",
     "tooltip.mechanical.staff.spell_channel": "Spell: %s (hold, %s mana/s)",

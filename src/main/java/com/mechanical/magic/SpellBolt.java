@@ -79,16 +79,20 @@ public class SpellBolt extends Projectile {
 
     /** Fires a bolt of the spell's kind from the staff's head along the caster's look. */
     public static SpellBolt shoot(Spell.Cast cast) {
+        Vec3 at = cast.tip();
+        return shoot(cast, new Vec3(at.x, at.y - 0.15, at.z), cast.caster().getViewVector(1));
+    }
+
+    /** Fires a bolt of the spell's kind from {@code at} along {@code dir} (Starfall: from the sky). */
+    public static SpellBolt shoot(Spell.Cast cast, Vec3 at, Vec3 dir) {
         Kind kind = KINDS.get(cast.spell().id());
         SpellBolt bolt = new SpellBolt(TYPE.get(), cast.level());
         bolt.setOwner(cast.caster());
         bolt.entityData.set(KIND, cast.spell().id());
         bolt.damage = cast.damage();
         bolt.mana = Spells.xpMana(cast.spell());
-        Vec3 at = cast.tip();
-        bolt.setPos(at.x, at.y - 0.15, at.z);
-        Vec3 look = cast.caster().getViewVector(1);
-        bolt.setDeltaMovement(look.scale(kind.speed()));
+        bolt.setPos(at.x, at.y, at.z);
+        bolt.setDeltaMovement(dir.normalize().scale(kind.speed()));
         bolt.setYRot(cast.caster().getYRot());
         bolt.setXRot(cast.caster().getXRot());
         cast.level().addFreshEntity(bolt);

@@ -97,7 +97,9 @@ public final class Spells {
         for (String name : List.of("fizzle", "fireball.cast", "fireball.impact", "ice_shard.cast", "ice_shard.impact", "arcane_beam.start",
                 "arcane_beam.loop", "life_drain.start", "life_drain.loop", "stone_spike.cast", "stone_spike.impact", "gust.cast", "chain_spark.cast",
                 "chain_spark.impact", "thorn_lash.cast", "thorn_lash.impact", "shade_bolt.cast", "shade_bolt.impact", "water_jet.start", "water_jet.loop", "sunbeam.start", "sunbeam.loop",
-                "blood_lance.cast", "blood_lance.impact", "soul_wisp.cast", "soul_wisp.impact", "daze.cast", "daze.impact"))
+                "blood_lance.cast", "blood_lance.impact", "soul_wisp.cast", "soul_wisp.impact", "daze.cast", "daze.impact", "unmaking_beam.start",
+                "unmaking_beam.loop", "starfall.cast", "starfall.impact", "moonbeam.start", "moonbeam.loop", "dawnlight.start", "dawnlight.loop",
+                "ember_stream.start", "ember_stream.loop"))
             SOUNDS.put(name, SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MODID, "spell." + name)));
         BaseSpells.init();
     }
@@ -199,6 +201,10 @@ public final class Spells {
             return InteractionResult.FAIL;
         }
         if (player.getCooldowns().isOnCooldown(staff)) return InteractionResult.PASS;
+        if (spell == BaseSpells.STARFALL && player instanceof ServerPlayer sp && !BaseSpells.starfallSky(sp)) { // no sky for a star to fall from
+            fizzle(sp, staff);
+            return InteractionResult.FAIL;
+        }
         boolean channel = spell.type() == Spell.Type.CHANNEL, blood = costsHealth(spell);
         if (blood ? player.getHealth() < spell.mana() + BLOOD_HEALTH_LEFT : Mana.get(player) < (channel ? spell.mana() * CHANNEL_START : spell.mana())) {
             if (player instanceof ServerPlayer sp) fizzle(sp, staff);

@@ -9861,5 +9861,20 @@
   "spell.mechanical.blood_lance": "Blood Lance",
   "spell.mechanical.soul_wisp": "Soul Wisp",
   "spell.mechanical.daze": "Daze",
-  "tooltip.mechanical.staff.spell_health": "Spell: %s (%s health, %s s cooldown)"
+  "tooltip.mechanical.staff.spell_health": "Spell: %s (%s health, %s s cooldown)",
+  "subtitles.mechanical.spell.unmaking_beam.start": "Unmaking Beam tears open",
+  "subtitles.mechanical.spell.unmaking_beam.loop": "Unmaking Beam grinds",
+  "subtitles.mechanical.spell.starfall.cast": "Starfall called",
+  "subtitles.mechanical.spell.starfall.impact": "A star strikes",
+  "subtitles.mechanical.spell.moonbeam.start": "Moonbeam shines",
+  "subtitles.mechanical.spell.moonbeam.loop": "Moonbeam hums",
+  "subtitles.mechanical.spell.dawnlight.start": "Dawnlight rises",
+  "subtitles.mechanical.spell.dawnlight.loop": "Dawnlight glows",
+  "subtitles.mechanical.spell.ember_stream.start": "Ember Stream roars",
+  "subtitles.mechanical.spell.ember_stream.loop": "Ember Stream burns",
+  "spell.mechanical.unmaking_beam": "Unmaking Beam",
+  "spell.mechanical.starfall": "Starfall",
+  "spell.mechanical.moonbeam": "Moonbeam",
+  "spell.mechanical.dawnlight": "Dawnlight",
+  "spell.mechanical.ember_stream": "Ember Stream"
 }
