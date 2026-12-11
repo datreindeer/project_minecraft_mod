@@ -313,6 +313,7 @@ const map = (() => {
   const SPAWN_BLUE = "#9fe8ff"; // the Spawn Spirit's light
   const WARD_VIOLET = "#b48cff"; // Eldrin's ward
   const LINDEN = "#8db65a"; // Lindholt's land
+  const ASH_GREY = "#a59d8f"; // Ashford's land
   const MOON_VIOLET = "#c9a8ff"; // a moonwood's leaves
   const SAND = "#e8dcc0"; // every village in one neutral colour, so villages never read as a tribe
   /** The tribe colour mixed toward white: the kept-loaded heart of a territory, lighter than the land round it. */
@@ -555,7 +556,7 @@ const map = (() => {
   }
 
   /* World Spawn ground and Eldrin's ward (the 3 x 3 chunks round the middle chunk) and Lindholt's land (5 x 5 round its fire): a light wash with a bright edge just inside. */
-  const GROUNDS = { world_spawn: [SPAWN_BLUE, 1], eldrin: [WARD_VIOLET, 1], lindholt: [LINDEN, 2] };
+  const GROUNDS = { world_spawn: [SPAWN_BLUE, 1], eldrin: [WARD_VIOLET, 1], lindholt: [LINDEN, 2], ashford: [ASH_GREY, 5] };
   function spawnGround() {
     ctx.save();
     blockSpace();
