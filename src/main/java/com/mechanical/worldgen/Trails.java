@@ -125,7 +125,7 @@ final class Trails extends StoneAgeFeature {
                 chunk.getMaxBlockZ());
         RoadNetwork.Near near = net.near(box);
         boolean drawn = draw(level, box, near.roads(), near.unused(), near.unusedStyle());
-        for (RoadNetwork.Port p : near.lanes()) lane(level, box, p);
+        for (RoadNetwork.Port p : near.lanes()) lane(level, box, net.lanePath(p), true);
         // trees, bushes and stones of chunks generated after a road's were placed over it: this chunk's own features are done
         // by now, so clear the road through it and through the neighbours it may have grown into
         for (int dx = -1; dx <= 1; dx++)
@@ -818,6 +818,11 @@ final class Trails extends StoneAgeFeature {
             Medieval.Style style = r.startTown() != null && (r.endTown() == null || i < r.size() / 2) ? r.startTown() : r.endTown();
             return cobbles(style, x, z);
         }
+        return earth(x, z, under, edge, away > halfWidth(r, i) - 1.1);
+    }
+
+    /** The trodden version of the ground {@code under}: {@code edge} frays into it, {@code side} is a road's outer stripe. */
+    private static Paving earth(int x, int z, BlockState under, boolean edge, boolean side) {
         // the trodden surface is a block-by-block mix of 3-4 grounds (mostly random, a little clumped so it reads as
         // texture, not noise); the frayed edge comes in runs of a few blocks
         double mix = 0.65 * hash(x, z, 21) + 0.35 * clumps(x, z, 4, 6), m = clumps(x, z, 3, 5);
@@ -831,7 +836,7 @@ final class Trails extends StoneAgeFeature {
                     : Paving.of(EarthBlocks.PACKED_SAND.get(), EarthBlocks.PACKED_SAND_SLAB.get());
         // in snow: trodden down to dark earth along the middle, packed snow at the sides and flecked through it
         if (under.is(Blocks.SNOW_BLOCK) || under.is(EarthBlocks.PACKED_SNOW) || under.is(Blocks.GRASS_BLOCK) && under.getValue(SnowyBlock.SNOWY))
-            return away > halfWidth(r, i) - 1.1 && m < 0.7 || mix > 0.75 ? Paving.of(EarthBlocks.PACKED_SNOW.get(), EarthBlocks.PACKED_SNOW_SLAB.get())
+            return side && m < 0.7 || mix > 0.75 ? Paving.of(EarthBlocks.PACKED_SNOW.get(), EarthBlocks.PACKED_SNOW_SLAB.get())
                     : mix < 0.35 ? Paving.of(EarthBlocks.TRODDEN_MUD.get(), EarthBlocks.TRODDEN_MUD_SLAB.get())
                     : Paving.of(EarthBlocks.TRODDEN_EARTH.get(), EarthBlocks.TRODDEN_EARTH_SLAB.get());
         // Worn Grass along the ragged edges, full-height earth down the middle (no Trodden Path: its fringe takes the season
@@ -882,34 +887,128 @@ final class Trails extends StoneAgeFeature {
             }
     }
 
+    // ---- lanes: a road going on inside a place (Port.lane) ----
+
+    /** A column a lane may not cross (Height.at). */
+    static final int BLOCKED = Integer.MIN_VALUE;
+
+    /** The ground height a lane would walk at x,z, or BLOCKED. */
+    interface Height {
+        int at(int x, int z);
+    }
+
     /**
-     * A road going on inside a place (Port.lane): a trodden lane from its way in to where it meets the place's own paths,
-     * laid on the ground as it lies (no cut, no fill). Only open ground is trodden: a house, a well, a field, a path already
-     * there or anything standing on the ground keeps its column.
+     * A short way from sx,sz to tx,tz over a block grid (8 ways, no corner cut past a blocked column) within {@code pad}
+     * of the two, each step costing its length and twice the height it climbs or drops, steps over {@code maxStep} not
+     * taken. Ends at tx,tz or, where that cannot be reached, at the reached column nearest it: {x0, z0, x1, z1, ...}.
      */
-    static void lane(WorldGenLevel level, BoundingBox box, RoadNetwork.Port port) {
-        double dx = port.ix() - port.x(), dz = port.iz() - port.z(), len = Math.hypot(dx, dz);
-        if (len < 1) return;
-        double ux = dx / len, uz = dz / len, w = 1.4;
+    static int[] route(int sx, int sz, int tx, int tz, int pad, Height height, int maxStep) {
+        int x0 = Math.min(sx, tx) - pad, z0 = Math.min(sz, tz) - pad, w = Math.abs(tx - sx) + 2 * pad + 1, d = Math.abs(tz - sz) + 2 * pad + 1;
+        int[] h = new int[w * d], from = new int[w * d];
+        float[] cost = new float[w * d];
+        Arrays.fill(h, BLOCKED - 1); // not asked yet
+        Arrays.fill(cost, Float.MAX_VALUE);
+        java.util.function.IntUnaryOperator at = i -> {
+            if (h[i] == BLOCKED - 1) h[i] = height.at(x0 + i % w, z0 + i / w);
+            return h[i];
+        };
+        int s = (sx - x0) + (sz - z0) * w, t = (tx - x0) + (tz - z0) * w, best = s;
+        cost[s] = 0;
+        from[s] = -1;
+        java.util.PriorityQueue<float[]> open = new java.util.PriorityQueue<>((a, b) -> Float.compare(a[0], b[0]));
+        open.add(new float[] {(float) Math.hypot(tx - sx, tz - sz), s});
+        while (!open.isEmpty()) {
+            int i = (int) open.poll()[1], x = i % w, z = i / w;
+            if (Math.hypot(x + x0 - tx, z + z0 - tz) < Math.hypot(best % w + x0 - tx, best / w + z0 - tz)) best = i;
+            if (i == t) break;
+            int hi = i == s ? at.applyAsInt(i) : h[i];
+            for (int ox = -1; ox <= 1; ox++)
+                for (int oz = -1; oz <= 1; oz++) {
+                    int nx = x + ox, nz = z + oz;
+                    if (ox == 0 && oz == 0 || nx < 0 || nz < 0 || nx >= w || nz >= d) continue;
+                    int n = nx + nz * w, hn = at.applyAsInt(n);
+                    if (hn == BLOCKED || ox != 0 && oz != 0 && (at.applyAsInt(nx + z * w) == BLOCKED || at.applyAsInt(x + nz * w) == BLOCKED)) continue;
+                    int step = hi == BLOCKED ? 0 : Math.abs(hn - hi); // the start may stand where no lane goes (the road's own end)
+                    if (step > maxStep) continue;
+                    float c = cost[i] + (ox != 0 && oz != 0 ? 1.414F : 1) + 2 * step;
+                    if (c >= cost[n]) continue;
+                    cost[n] = c;
+                    from[n] = i;
+                    open.add(new float[] {c + (float) Math.hypot(nx + x0 - tx, nz + z0 - tz), n});
+                }
+        }
+        List<Integer> back = new ArrayList<>();
+        for (int i = best; i != -1; i = from[i]) back.add(i);
+        int[] out = new int[back.size() * 2];
+        for (int k = 0; k < back.size(); k++) {
+            int i = back.get(back.size() - 1 - k);
+            out[2 * k] = i % w + x0;
+            out[2 * k + 1] = i / w + z0;
+        }
+        return out;
+    }
+
+    /** Wild ground a lane may tread: never a path, a field, a yard or a builder's earth already there. */
+    static boolean laneGround(BlockState s) {
+        return SmoothGround.ground(s) && !s.is(Blocks.FARMLAND) && !s.is(Blocks.DIRT_PATH)
+                && !(s.is(BlockTags.DIRT) && BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals(Mechanical.MODID));
+    }
+
+    /** What a road or lane treads the ground to (Trails.earth's blocks), for tests. */
+    static boolean trodden(BlockState s) {
+        return path(s) || s.is(Blocks.COARSE_DIRT) || s.is(Blocks.GRAVEL) || s.is(Blocks.SAND) || s.is(Blocks.RED_SAND);
+    }
+
+    /** A path already there (a road's bed, a village's own path): a lane may walk over it, and leaves it as it is. */
+    private static boolean path(BlockState s) {
+        return s.getBlock() instanceof TrampledPathBlock || s.is(Blocks.DIRT_PATH) || s.is(EarthBlocks.TRODDEN_EARTH) || s.is(EarthBlocks.TRODDEN_MUD)
+                || s.is(EarthBlocks.PACKED_SNOW) || s.is(EarthBlocks.PACKED_SAND);
+    }
+
+    /**
+     * Lays a lane along a route (route, a block apart), the stretch in the box: about 3 wide with ragged edges, in the
+     * trodden version of the ground it crosses as the roads are, on the ground as it lies (no cut, no fill). A tree in it is
+     * felled ({@code fell}: worldgen) or keeps its column; anything else standing on the ground, and any ground but wild
+     * earth, stone, sand or snow, keeps its column.
+     */
+    static void lane(WorldGenLevel level, BoundingBox box, int[] route, boolean fell) {
+        int n = route.length / 2;
+        if (n < 2) return;
+        // the grid's steps smoothed into a line (its ends kept), so the lane does not zigzag
+        double[] lx = new double[n], lz = new double[n];
+        for (int k = 0; k < n; k++) {
+            int a = Math.max(0, k - 2), b = Math.min(n - 1, k + 2), m = Math.min(k - a, b - k);
+            double sx = 0, sz = 0;
+            for (int j = k - m; j <= k + m; j++) {
+                sx += route[2 * j];
+                sz += route[2 * j + 1];
+            }
+            lx[k] = sx / (2 * m + 1) + 0.5;
+            lz[k] = sz / (2 * m + 1) + 0.5;
+        }
+        double w = 1.4;
         List<BlockPos> soil = new ArrayList<>();
-        for (int x = Math.max(box.minX(), Math.min(port.x(), port.ix()) - 3); x <= Math.min(box.maxX(), Math.max(port.x(), port.ix()) + 3); x++)
-            for (int z = Math.max(box.minZ(), Math.min(port.z(), port.iz()) - 3); z <= Math.min(box.maxZ(), Math.max(port.z(), port.iz()) + 3); z++) {
-                double ox = x + 0.5 - (port.x() + 0.5), oz = z + 0.5 - (port.z() + 0.5);
-                double along = ox * ux + oz * uz, across = ox * -uz + oz * ux;
-                if (along < -1 || along > len + 1) continue;
-                across -= 0.8 * Math.sin(along / 6.0 + port.x()) * Math.sin(Math.PI * Math.clamp(along / len, 0, 1)); // a little bend, ends kept
-                boolean edge = Math.abs(across) > w - 0.7;
-                if (Math.abs(across) > w || edge && hash(x, z, 14) < 0.35) continue;
+        for (int x = box.minX(); x <= box.maxX(); x++)
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                double away = Double.MAX_VALUE;
+                // the route's own columns are always its middle, so the line stays whole where the smoothing cuts a corner
+                for (int k = 0; k < n; k++)
+                    away = route[2 * k] == x && route[2 * k + 1] == z ? 0 : Math.min(away, Math.hypot(x + 0.5 - lx[k], z + 0.5 - lz[k]));
+                boolean edge = away > w - 0.6;
+                if (away > w || edge && hash(x, z, 14) < 0.35) continue;
                 BlockPos g = ground(level, x, z);
-                BlockState gs = level.getBlockState(g), above = level.getBlockState(g.above());
-                // wild ground only: a path, a yard or a builder's earth already there stays as it is
-                boolean sand = gs.is(Blocks.SAND) || gs.is(Blocks.RED_SAND);
-                if (!(sand || gs.is(BlockTags.GRASS_BLOCKS) || gs.is(Blocks.DIRT)) || wet(level, g) || !(above.isAir() || above.canBeReplaced() && above.getFluidState().isEmpty()))
-                    continue;
-                BlockState t = sand ? EarthBlocks.PACKED_SAND.get().defaultBlockState()
-                        : edge ? TrampledPaths.WORN_GRASS.get().defaultBlockState().setValue(TrampledPathBlock.PERSISTENT, true)
-                        : hash(x, z, 15) < 0.2 ? Blocks.COARSE_DIRT.defaultBlockState() : EarthBlocks.TRODDEN_EARTH.get().defaultBlockState();
-                if (!above.isAir()) set(level, g.above(), AIR);
+                BlockState gs = level.getBlockState(g);
+                if (!laneGround(gs) || wet(level, g)) continue;
+                BlockPos up = g.above();
+                BlockState above = level.getBlockState(up);
+                if (tree(above)) {
+                    if (!fell) continue;
+                    fellTree(level, up);
+                    if (!level.getBlockState(up).isAir()) continue; // a giant stays
+                } else if (!above.isAir() && !(above.canBeReplaced() && above.getFluidState().isEmpty() || growth(level, up, above) && decor(above))) continue;
+                for (int y = 1; y <= 2; y++)
+                    if (!level.getBlockState(g.above(y)).isAir() && growth(level, g.above(y), level.getBlockState(g.above(y)))) set(level, g.above(y), AIR);
+                BlockState t = earth(x, z, gs, edge, away > w - 1.1).block;
                 set(level, g, t);
                 if (t.getBlock() instanceof TrampledPathBlock) soil.add(g);
             }
@@ -919,10 +1018,24 @@ final class Trails extends StoneAgeFeature {
         }
     }
 
-    /** Lays the lanes of the roads into a place built after its chunks were made (Lindholt), over the box. */
+    /**
+     * The lane from a way in, routed over the blocks as they stand (a place built after its chunks, a test): through wild
+     * ground and over paths already there, round everything else, no step over one block.
+     */
+    static void lane(WorldGenLevel level, BoundingBox box, RoadNetwork.Port p) {
+        int[] route = route(p.x(), p.z(), p.ix(), p.iz(), 24, (x, z) -> {
+            BlockPos g = ground(level, x, z);
+            BlockState gs = level.getBlockState(g), above = level.getBlockState(g.above());
+            boolean free = above.isAir() || above.canBeReplaced() && above.getFluidState().isEmpty();
+            return free && !wet(level, g) && (laneGround(gs) || path(gs)) ? g.getY() : BLOCKED;
+        }, 1);
+        lane(level, box, route, false);
+    }
+
+    /** Lays the lanes of Lindholt's roads on its built ground (its build graded the land they would have crossed). */
     static void lanes(net.minecraft.server.level.ServerLevel level, BoundingBox box) {
         RoadNetwork net = network(level, level.getChunkSource().getGenerator());
-        if (net != null) for (RoadNetwork.Port p : net.near(box).lanes()) lane(level, box, p);
+        if (net != null) net.inner().ifPresent(in -> in.lanes().forEach(p -> lane(level, box, p)));
     }
 
     /** A harbour: a plank jetty 3 wide out over the water on log posts, mooring posts at its end and a barrel on it. */

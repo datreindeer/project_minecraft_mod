@@ -321,46 +321,77 @@ public final class RoadGenTest {
         for (RoadNetwork.Place p : a.places(hub.x() - 1200, hub.z() - 1200, hub.x() + 1200, hub.z() + 1200, false)) {
             var from = a.spur(p).from();
             if (from == null || !from.lane()) continue;
-            boolean inside = p.wall() != null ? from.ix() >= p.wall()[0] - 2 && from.ix() <= p.wall()[2] + 2 && from.iz() >= p.wall()[1] - 2 && from.iz() <= p.wall()[3] + 2
-                    : Math.hypot(from.ix() - p.x(), from.iz() - p.z()) <= p.radius() + 2;
-            h.assertTrue(inside, "the lane into " + p.name() + " ends inside it: " + from);
+            int[] path = a.lanePath(from);
+            int ex = path[path.length - 2], ez = path[path.length - 1];
+            boolean inside = p.wall() != null ? ex >= p.wall()[0] - 2 && ex <= p.wall()[2] + 2 && ez >= p.wall()[1] - 2 && ez <= p.wall()[3] + 2
+                    : Math.hypot(ex - p.x(), ez - p.z()) <= p.radius() + 2;
+            for (int k = 2; k < path.length; k += 2)
+                h.assertTrue(Math.abs(path[k] - path[k - 2]) <= 1 && Math.abs(path[k + 1] - path[k - 1]) <= 1, "the lane into " + p.name() + " is unbroken");
+            h.assertTrue(inside, "the lane into " + p.name() + " ends inside it: " + ex + "," + ez + " " + from);
             into.add(p.name());
         }
         h.assertTrue(!into.isEmpty(), "trails go on into other places round the hub too");
         com.mechanical.Mechanical.LOGGER.info("road lanes test: trails go on into {}", into);
 
+        // three fields: grass with a wall, a well, a field and a fence in the lane's straight line; snow; stone and gravel
         var level = h.getLevel();
-        int x0 = 7200, z0 = 6400, ground = 65;
-        for (int cx = 450; cx <= 451; cx++) level.getChunk(cx, 400);
-        for (int x = x0 - 2; x < x0 + 30; x++)
-            for (int z = z0; z < z0 + 16; z++) {
-                for (int y = ground - 4; y < ground; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
-                level.setBlock(new net.minecraft.core.BlockPos(x, ground, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
-                // whatever the world has standing over it (a hill, trees) goes: the lane walks the topmost ground
-                for (int y = ground + 1; y < level.getMaxY(); y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
-            }
-        var well = new net.minecraft.core.BlockPos(x0 + 8, ground, z0 + 8);
-        var field = new net.minecraft.core.BlockPos(x0 + 14, ground, z0 + 8);
-        var fence = new net.minecraft.core.BlockPos(x0 + 20, ground, z0 + 8);
-        level.setBlock(well, net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState(), 2);
+        int x0 = 7200, ground = 65;
+        var grass = net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState();
+        var snowy = grass.setValue(net.minecraft.world.level.block.SnowyBlock.SNOWY, true);
+        var stone = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        var gravel = net.minecraft.world.level.block.Blocks.GRAVEL.defaultBlockState();
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        var cobble = net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState();
+        for (int f = 0; f < 3; f++) {
+            int z0 = 6400 + f * 32;
+            for (int cx = 450; cx <= 451; cx++) level.getChunk(cx, z0 >> 4);
+            for (int x = x0 - 2; x < x0 + 30; x++)
+                for (int z = z0; z < z0 + 16; z++) {
+                    var top = f == 0 ? grass : f == 1 ? snowy : x % 4 == 0 && z % 4 == 0 ? gravel : stone; // lone stones of gravel, never joined
+                    for (int y = ground - 3; y < ground; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), f == 2 ? stone : net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+                    level.setBlock(new net.minecraft.core.BlockPos(x, ground, z), top, 2);
+                    for (int y = ground + 1; y < ground + 8; y++) level.setBlock(new net.minecraft.core.BlockPos(x, y, z), air, 2);
+                    if (f == 1) level.setBlock(new net.minecraft.core.BlockPos(x, ground + 1, z), net.minecraft.world.level.block.Blocks.SNOW.defaultBlockState(), 2);
+                }
+        }
+        int z0 = 6400;
+        // a house wall across the way, open only at its north end
+        for (int z = z0 + 3; z < z0 + 16; z++) for (int y = 1; y <= 3; y++) level.setBlock(new net.minecraft.core.BlockPos(x0 + 12, ground + y, z), cobble, 2);
+        var well = new net.minecraft.core.BlockPos(x0 + 6, ground, z0 + 8);
+        var field = new net.minecraft.core.BlockPos(x0 + 18, ground, z0 + 8);
+        var fence = new net.minecraft.core.BlockPos(x0 + 22, ground, z0 + 8);
+        level.setBlock(well, cobble, 2);
         level.setBlock(field, net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState(), 2);
         level.setBlock(fence.above(), net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState(), 2);
-        var port = new RoadNetwork.Port(x0, z0 + 8, -1, 0, ground + 1, x0 + 26, z0 + 8);
-        for (int cx = 450; cx <= 451; cx++) Trails.lane(level, new BoundingBox(cx * 16, level.getMinY(), 6400, cx * 16 + 15, level.getMaxY(), 6415), port);
-        java.util.function.IntPredicate trod = x -> {
-            for (int dz = -1; dz <= 1; dz++) {
-                var st = level.getBlockState(new net.minecraft.core.BlockPos(x, ground, z0 + 8 + dz));
-                if (st.is(com.mechanical.EarthBlocks.TRODDEN_EARTH) || st.is(net.minecraft.world.level.block.Blocks.COARSE_DIRT)) return true;
+        for (int f = 0; f < 3; f++) {
+            int zf = 6400 + f * 32, zl = zf + 8;
+            var port = new RoadNetwork.Port(x0, zl, -1, 0, ground + 1, x0 + 26, zl);
+            for (int cx = 450; cx <= 451; cx++) Trails.lane(level, new BoundingBox(cx * 16, level.getMinY(), zf, cx * 16 + 15, level.getMaxY(), zf + 15), port);
+            // the trodden columns, joined 8 ways from the way in, reach the inner end
+            Set<Long> seen = new java.util.HashSet<>();
+            java.util.ArrayDeque<int[]> todo = new java.util.ArrayDeque<>();
+            todo.add(new int[] {x0, zl});
+            boolean reached = false, look = false;
+            while (!todo.isEmpty()) {
+                int[] c = todo.poll();
+                if (c[0] < x0 - 2 || c[0] >= x0 + 30 || c[1] < zf || c[1] >= zf + 16 || !seen.add(net.minecraft.core.BlockPos.asLong(c[0], 0, c[1]))) continue;
+                var st = level.getBlockState(new net.minecraft.core.BlockPos(c[0], ground, c[1]));
+                if (!Trails.trodden(st)) continue;
+                reached |= Math.abs(c[0] - (x0 + 26)) <= 1 && Math.abs(c[1] - zl) <= 1;
+                look |= f != 1 || st.is(com.mechanical.EarthBlocks.PACKED_SNOW) || st.is(com.mechanical.EarthBlocks.TRODDEN_MUD);
+                h.assertTrue(f != 1 || !level.getBlockState(new net.minecraft.core.BlockPos(c[0], ground + 1, c[1])).is(net.minecraft.world.level.block.Blocks.SNOW),
+                        "no snow left lying on the lane");
+                for (int ox = -1; ox <= 1; ox++) for (int oz = -1; oz <= 1; oz++) todo.add(new int[] {c[0] + ox, c[1] + oz});
             }
-            return false;
-        };
-        int trodden = (int) java.util.stream.IntStream.rangeClosed(x0, x0 + 26).filter(trod).count();
-        h.assertTrue(trodden >= 22, "the lane is trodden along its way in: " + trodden + " of 27");
-        h.assertTrue(trod.test(x0 + 25) && trod.test(x0 + 1), "the lane runs from its way in to its inner end");
+            h.assertTrue(reached, "field " + f + ": the lane runs unbroken from its way in to its inner end");
+            h.assertTrue(look, "the lane in snow is trodden snow and mud like a road in snow");
+        }
         h.assertTrue(level.getBlockState(well).is(net.minecraft.world.level.block.Blocks.COBBLESTONE), "the well stays");
         h.assertTrue(level.getBlockState(field).is(net.minecraft.world.level.block.Blocks.FARMLAND), "the field stays");
         h.assertTrue(level.getBlockState(fence).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
                 && level.getBlockState(fence.above()).is(net.minecraft.world.level.block.Blocks.OAK_FENCE), "the fence and its ground stay");
+        for (int z = z0 + 3; z < z0 + 16; z++)
+            h.assertTrue(level.getBlockState(new net.minecraft.core.BlockPos(x0 + 12, ground + 1, z)).is(net.minecraft.world.level.block.Blocks.COBBLESTONE), "the wall stays");
         h.succeed();
     }
 }

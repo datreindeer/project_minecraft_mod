@@ -41,6 +41,7 @@ import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -74,11 +75,16 @@ final class RoadNetwork {
 
     /**
      * A way in: the point in the wall line (walk height y) and the way out of it; {@code ix, iz}: where the road goes on
-     * inside as a trodden lane over the open ground (Trails.lanes) to meet the place's own paths, or x, z where it needs none.
+     * inside as a trodden lane over the open ground (Trails.lane) to meet the place's own paths, or x, z where it needs none;
+     * {@code keep}: what the lane goes round (a structure's pieces).
      */
-    record Port(int x, int z, int dx, int dz, int y, int ix, int iz) {
+    record Port(int x, int z, int dx, int dz, int y, int ix, int iz, List<BoundingBox> keep) {
         Port(int x, int z, int dx, int dz, int y) {
             this(x, z, dx, dz, y, x, z);
+        }
+
+        Port(int x, int z, int dx, int dz, int y, int ix, int iz) {
+            this(x, z, dx, dz, y, ix, iz, List.of());
         }
 
         boolean lane() {
@@ -139,6 +145,7 @@ final class RoadNetwork {
     private final Map<Long, FutureTask<Link>> edges = new ConcurrentHashMap<>(), spurs = new ConcurrentHashMap<>();
     private final Map<Long, FutureTask<Optional<WardAnchors.Anchors>>> anchors = new ConcurrentHashMap<>();
     private final Map<Long, FutureTask<Optional<Inner>>> inner = new ConcurrentHashMap<>();
+    private final Map<Long, FutureTask<int[]>> lanePaths = new ConcurrentHashMap<>();
 
     RoadNetwork(World world) {
         this.world = world;
@@ -328,20 +335,12 @@ final class RoadNetwork {
             b = new int[] {Math.min(b[0], p.minX()), Math.min(b[1], p.minZ()), Math.max(b[2], p.maxX()), Math.max(b[3], p.maxZ())};
         }
         int cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2;
-        BoundingBox heart = start.getPieces().getFirst().getBoundingBox();
+        // on in towards its first piece (a camp's middle, an outpost's tower) round the other pieces, as near as it gets (lanePath)
+        BlockPos heart = start.getPieces().getFirst().getBoundingBox().getCenter();
+        List<BoundingBox> keep = start.getPieces().stream().map(StructurePiece::getBoundingBox).toList();
         List<Port> ports = new ArrayList<>();
-        for (int[] s : new int[][] {{cx, b[1] - 3, 0, -1}, {cx, b[3] + 3, 0, 1}, {b[0] - 3, cz, -1, 0}, {b[2] + 3, cz, 1, 0}}) {
-            // on in towards its first piece (a village's centre, an outpost's tower) until the first piece of it stands in the way
-            double hx = heart.getCenter().getX() - s[0], hz = heart.getCenter().getZ() - s[1], len = Math.max(1, Math.hypot(hx, hz));
-            int ix = s[0], iz = s[1];
-            for (int t = 1; t < len; t++) {
-                int x = (int) Math.round(s[0] + hx * t / len), z = (int) Math.round(s[1] + hz * t / len);
-                if (start.getPieces().stream().anyMatch(q -> q.getBoundingBox().intersects(x - 1, z - 1, x + 1, z + 1))) break;
-                ix = x;
-                iz = z;
-            }
-            ports.add(new Port(s[0], s[1], s[2], s[3], Math.max(walk(s[0], s[1]), world.gen.getSeaLevel()), ix, iz));
-        }
+        for (int[] s : new int[][] {{cx, b[1] - 3, 0, -1}, {cx, b[3] + 3, 0, 1}, {b[0] - 3, cz, -1, 0}, {b[2] + 3, cz, 1, 0}})
+            ports.add(new Port(s[0], s[1], s[2], s[3], Math.max(walk(s[0], s[1]), world.gen.getSeaLevel()), heart.getX(), heart.getZ(), keep));
         return new Place(id, name, Kind.SITE, cx, cz, ports, b, 0, null);
     }
 
@@ -685,6 +684,7 @@ final class RoadNetwork {
      * The anchors, the places they make for the roads (the spawn's among them), the fixed roads, and Highwatch as they
      * were planned round it: the way its arch faces and its layout (Highwatch.layout: tongue yaw, breach yaw, tongue length).
      */
+    /** {@code lanes}: the ways in to Lindholt its roads use; its build lays their lanes on the built ground (Trails.lanes). */
     record Inner(WardAnchors.Anchors anchors, List<Place> sites, List<Road> roads, Direction entrance, double[] tower, List<Port> lanes) {}
 
     /** The Old Ward's line of this world (waits for it the first time), or null where there is no wall. */
@@ -1344,10 +1344,7 @@ final class RoadNetwork {
         WardLine line = ward();
         List<Port> lanes = new ArrayList<>();
         if (line != null && line.distance((x0 + x1) / 2.0, (z0 + z1) / 2.0) < TOWN_SPUR + GATE_OUT + 200)
-            inner().ifPresent(in -> {
-                in.roads.stream().filter(r -> r.box.intersects(x0, z0, x1, z1)).forEach(r -> mains.put(r.id, r));
-                lanes.addAll(in.lanes);
-            });
+            inner().ifPresent(in -> in.roads.stream().filter(r -> r.box.intersects(x0, z0, x1, z1)).forEach(r -> mains.put(r.id, r)));
         List<Port> unused = new ArrayList<>();
         List<Medieval.Style> styles = new ArrayList<>();
         for (boolean towns : new boolean[] {true, false}) {
@@ -1374,8 +1371,20 @@ final class RoadNetwork {
         sides.values().stream().filter(Road::main).forEach(out::add);
         sides.values().stream().filter(r -> !r.main).forEach(out::add);
         // only the lanes that may cross the box
-        lanes.removeIf(p -> Math.max(p.x, p.ix) + 3 < x0 || Math.min(p.x, p.ix) - 3 > x1 || Math.max(p.z, p.iz) + 3 < z0 || Math.min(p.z, p.iz) - 3 > z1);
+        lanes.removeIf(p -> Math.max(p.x, p.ix) + 30 < x0 || Math.min(p.x, p.ix) - 30 > x1 || Math.max(p.z, p.iz) + 30 < z0 || Math.min(p.z, p.iz) - 30 > z1);
         return new Near(out, unused, styles, lanes);
+    }
+
+    /**
+     * The lane in from a way in ({x0, z0, x1, z1, ...} a block apart): round its place's pieces (a block to spare), on the
+     * gentlest ground the coarse height shows, to its inner end or as near to it as it gets. From the seed
+     * alone, so every chunk draws the same lane.
+     */
+    int[] lanePath(Port p) {
+        return once(lanePaths, BlockPos.asLong(p.x, 0, p.z), () -> Trails.route(p.x, p.z, p.ix, p.iz, 24, (x, z) -> {
+            for (BoundingBox k : p.keep) if (x >= k.minX() - 1 && x <= k.maxX() + 1 && z >= k.minZ() - 1 && z <= k.maxZ() + 1) return Trails.BLOCKED;
+            return Math.round(grid.at(x, z)); // water (and a river's banks) reads as a deep drop: dear, not barred (Trails.lane keeps off it)
+        }, Integer.MAX_VALUE));
     }
 
     /** The gates a road leaves by. */
