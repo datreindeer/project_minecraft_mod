@@ -702,6 +702,189 @@ def widgets():
     save(im, w / "slot_frame.png")
 
 
+def gem(im, cx, cy, r, outline, hi, mid, lo, core, core_dark, core_shine):
+    """A diamond-cut stud: a bevelled metal rim of radius r round a faceted stone, lit from the top left."""
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            d = abs(dx) + abs(dy)
+            if d > r:
+                continue
+            upper = dx + dy < 0
+            if d == r:
+                c = outline
+            elif d == r - 1:
+                c = hi if upper else lo
+            elif d == r - 2 and r > 2:
+                c = mid if upper else shade(lo, -15)
+            elif r <= 2:
+                c = core
+            else:
+                # facets: the upper-left half light, the lower-right dark, the table a step between
+                c = core if upper else core_dark
+                if d <= 1 and r >= 5:
+                    c = shade(core, -25) if not upper else core
+            im.putpixel((cx + dx, cy + dy), c)
+    if r >= 3:
+        im.putpixel((cx - 1, cy - 1), core_shine)
+    if r >= 5:
+        im.putpixel((cx - 2, cy), core_shine)
+        im.putpixel((cx + 1, cy + 1), shade(core, 20))
+
+
+def metal_band(im, y, x0, x1, c, glint, period=7):
+    """One row (or column, by transposing at the call) of metal with a brighter pixel every period: brushed metal."""
+    for x in range(x0, x1):
+        im.putpixel((x, y), glint if x % period == 3 else c)
+
+
+def band(im, o, top_left, bottom_right, glint=None):
+    """A frame line o px in from the sprite edge, top/left in one shade and bottom/right in another."""
+    n = 100 - 2 * o
+    glint = glint or top_left
+    for k in range(o, o + n):
+        tl = glint if k % 7 == 3 else top_left
+        im.putpixel((k, o), tl)
+        im.putpixel((o, k), tl)
+        im.putpixel((k, o + n - 1), bottom_right)
+        im.putpixel((o + n - 1, k), bottom_right)
+
+
+def ornaments(im, corners, spur, outline, hi, lo):
+    """Mirrors one edge ornament (dx along the edge, dy outward, from a corner stone's centre) onto both edges of
+    every corner, swapping light and shade on the bottom and right, then outlines it on clear pixels."""
+    placed = []
+    for cx, cy in corners:
+        sx = 1 if cx < 50 else -1
+        sy = 1 if cy < 50 else -1
+        for dx, dy, c in spur:
+            # along the top or bottom edge, then the same shape along the left or right edge
+            for px, py, flip in ((cx + sx * dx, cy + sy * dy, sy < 0), (cx + sx * dy, cy + sy * dx, sx < 0)):
+                col = (lo if c == hi else hi if c == lo else c) if flip else c
+                im.putpixel((px, py), col)
+                placed.append((px, py))
+    for px, py in placed:
+        for nx, ny in ((px + 1, py), (px - 1, py), (px, py + 1), (px, py - 1)):
+            if 0 <= nx < 100 and 0 <= ny < 100 and im.getpixel((nx, ny))[3] == 0:
+                im.putpixel((nx, ny), outline)
+
+
+def drop_shadow(im, alpha=110):
+    """A one-pixel shadow down and to the right of everything drawn, on clear pixels only."""
+    src = im.copy()
+    for y in range(99):
+        for x in range(99):
+            if src.getpixel((x, y))[3] > 0 and src.getpixel((x + 1, y + 1))[3] == 0:
+                im.putpixel((x + 1, y + 1), (0, 0, 0, alpha))
+
+
+def glow(im, inset, colour, alphas):
+    """Coloured light along the inside of the box, fading inward: alphas from the edge in."""
+    for k, a in enumerate(alphas):
+        o = inset + k
+        for x in range(o, 100 - o):
+            for y in (o, 99 - o):
+                im.putpixel((x, y), blend(im.getpixel((x, y)), colour, a))
+        for y in range(o + 1, 99 - o):
+            for x in (o, 99 - o):
+                im.putpixel((x, y), blend(im.getpixel((x, y)), colour, a))
+
+
+def blend(under, over, a):
+    t = a / 255
+    return tuple(round(under[i] * (1 - t) + over[i] * t) for i in range(3)) + (under[3],)
+
+
+def rarity_tooltips():
+    """mechanical:tooltip/<rarity>_frame and _background, picked per item by RarityTooltips: bronze for uncommon,
+    silver with aqua stones for rare, a gold band with violet stones and a crest for epic (the name colours)."""
+    tt = RES / "mechanical/textures/gui/sprites/tooltip"
+    clear = (0, 0, 0, 0)
+    metals = {
+        "uncommon": dict(outline=rgb("2a1808"), hi=rgb("e8b070"), mid=rgb("b57a3a"), lo=rgb("6e4420"), glint=rgb("ffd8a0"),
+                         core=rgb("f0d27a"), core_dark=rgb("a87a2c"), core_shine=rgb("fff4c0"), tint=(4, 2, 0)),
+        "rare": dict(outline=rgb("161c22"), hi=rgb("dfe8ee"), mid=rgb("a8b8c4"), lo=rgb("5c6c7a"), glint=rgb("ffffff"),
+                     core=rgb("5ee6ee"), core_dark=rgb("1f8f9e"), core_shine=rgb("e0ffff"), tint=(-2, 0, 4)),
+        "epic": dict(outline=rgb("2a1606"), hi=rgb("fbe48a"), mid=rgb("e0b452"), lo=rgb("9c6c24"), glint=rgb("fffbe0"),
+                     core=rgb("d77cff"), core_dark=rgb("7a2cb0"), core_shine=rgb("f6dcff"), tint=(3, -2, 5)),
+    }
+    for name, m in metals.items():
+        o, hi, mid, lo, gl = m["outline"], m["hi"], m["mid"], m["lo"], m["glint"]
+        # the hide background, a shade toward the metal; rare and epic glow faintly in their stone's colour
+        im = new(100, 100)
+        base = rgb("20160d", 246)
+        base = (base[0] + m["tint"][0], base[1] + m["tint"][1], base[2] + m["tint"][2], base[3])
+        leather(im, 8, 8, 84, 84, base, 3, noise(100, 100, 82, 82, seed=3))
+        if name != "uncommon":
+            glow(im, 11, m["core_dark"], (70, 40, 20) if name == "epic" else (45, 22))
+        for p in ((8, 8), (91, 8), (8, 91), (91, 91)):
+            im.putpixel(p, clear)
+        save(im, tt / f"{name}_background.png", nine(100, 100, 9))
+
+        im = new(100, 100)
+        if name == "uncommon":
+            # a bronze rim; riveted corner plates
+            band(im, 9, hi, lo, gl)
+            band(im, 10, shade(lo, -30), shade(lo, -30))
+            corners = ((9, 9), (90, 9), (9, 90), (90, 90))
+            ornaments(im, corners, [(3, -1, mid), (4, -1, mid), (5, -1, lo), (3, -2, hi), (4, -2, hi)], o, hi, lo)
+            for cx, cy in corners:
+                gem(im, cx, cy, 2, o, hi, mid, lo, gl, lo, gl)
+            border = 13
+        elif name == "rare":
+            # a silver double line, a cut stone in every corner with a thin spur and a bead along each edge
+            band(im, 8, o, o)
+            band(im, 9, hi, lo, gl)
+            band(im, 10, shade(lo, -35), shade(lo, -35))
+            corners = ((9, 9), (90, 9), (9, 90), (90, 90))
+            spur = [(5, -2, hi), (6, -2, hi), (7, -2, mid), (8, -2, mid), (9, -2, lo),
+                    (12, -3, hi), (13, -3, mid), (12, -2, mid), (13, -2, lo)]
+            ornaments(im, corners, spur, o, hi, lo)
+            for cx, cy in corners:
+                gem(im, cx, cy, 4, o, hi, mid, lo, m["core"], m["core_dark"], m["core_shine"])
+            border = 16
+        else:
+            # a heavy gold band out in the margin, big stones in the corners, a curl of gold along each edge
+            band(im, 6, o, o)
+            band(im, 7, hi, lo, gl)
+            band(im, 8, mid, mid)
+            band(im, 9, lo, shade(lo, -30))
+            band(im, 10, o, o)
+            corners = ((8, 8), (91, 8), (8, 91), (91, 91))
+            spur = [(7, -3, hi), (8, -3, hi), (9, -3, mid), (10, -3, mid), (11, -3, mid), (12, -3, lo),
+                    (13, -4, mid), (14, -5, lo), (13, -6, mid), (12, -6, hi), (11, -5, hi), (12, -5, m["core"]),
+                    (17, -3, hi), (18, -3, mid), (17, -4, mid)]
+            ornaments(im, corners, spur, o, hi, lo)
+            for cx, cy in corners:
+                gem(im, cx, cy, 6, o, hi, mid, lo, m["core"], m["core_dark"], m["core_shine"])
+            border = 22
+        drop_shadow(im)
+        save(im, tt / f"{name}_frame.png", nine(100, 100, border, stretch_inner=True))
+
+    # the epic crest, drawn centred on the top band by RarityTooltips (bottom row meets the band's outline)
+    m = metals["epic"]
+    key = {".": clear, "D": m["outline"], "H": m["hi"], "M": m["mid"], "L": m["lo"],
+           "V": m["core"], "v": m["core_dark"], "W": m["core_shine"]}
+    half = [  # left half and the centre column; the right half mirrors it
+        "...............D",
+        "..............DW",
+        ".............DVV",
+        "............DHVv",
+        "......DD....DMvv",
+        ".....DHMD..DHMMv",
+        "....DHMLD.DHMMLM",
+        "...DHMLLDDHMMLLM",
+        "..DHMMMMMMMMMMMM",
+        ".DHMMLLLLLLLLLLL",
+        "DHLLLLLLLLLLLLLL",
+    ]
+    rows = [r + r[-2::-1] for r in half]
+    im = new(31, 11)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            im.putpixel((x, y), key[ch])
+    save(im, tt / "epic_crest.png")
+
+
 def tooltip_and_popups():
     # vanilla's geometry: the box is drawn 9 px outside the text's padding in a 100x100 sprite with a clear margin
     im = new(100, 100)
@@ -713,6 +896,8 @@ def tooltip_and_popups():
     im = new(100, 100)
     frame(im, 9, 9, 82, 82, EDGE_HI, EDGE_LO)
     save(im, SP / "tooltip/frame.png", nine(100, 100, 10, stretch_inner=True))
+
+    rarity_tooltips()
 
     for name, w, h, border in (("popup/background", 236, 34, 6), ("social_interactions/background", 236, 34, 8)):
         im = new(w, h)
