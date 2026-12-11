@@ -99,9 +99,9 @@
       "argument": [
         {
           "particle": {
-            "type": "minecraft:sculk_soul"
+            "type": "minecraft:end_rod"
           },
-          "probability": 0.0035
+          "probability": 0.004
         },
         {
           "particle": {
@@ -179,7 +179,6 @@
     [
       "mechanical:wardens_clearing_ground",
       "mechanical:wardens_clearing_dry_grass",
-      "mechanical:wardens_clearing_dead_bush",
       "mechanical:wardens_clearing_bones",
       "minecraft:glow_lichen"
     ],

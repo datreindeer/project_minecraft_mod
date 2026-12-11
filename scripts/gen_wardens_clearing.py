@@ -235,7 +235,7 @@ lich = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 lp = lich.load()
 rnd = random.Random(7)
 SAGE = [(104, 112, 92), (128, 136, 110), (150, 156, 130), (172, 174, 150)]   # heart .. rim
-OCHRE = [(132, 92, 46), (162, 114, 52), (184, 136, 66), (196, 160, 96)]
+OCHRE = [(120, 122, 118), (146, 148, 142), (170, 172, 166), (190, 192, 186)]  # ash-pale, no orange
 GREY = [(98, 100, 90), (118, 120, 106), (138, 140, 124), (156, 158, 142)]
 rosettes = [(3.5, 4.0, 3.6, SAGE), (11.5, 3.0, 2.6, GREY), (10.0, 11.0, 4.0, SAGE), (3.0, 12.5, 2.4, OCHRE), (14.5, 8.0, 1.6, OCHRE)]
 for cx, cy, r0, pal in rosettes:
@@ -254,7 +254,7 @@ for cx, cy, r0, pal in rosettes:
                 continue
             c = pal[3] if t > 0.78 else pal[2] if t > 0.5 else pal[1] if t > 0.22 else pal[0]
             if t < 0.6 and rnd.random() < 0.08:
-                c = pal[0] if pal is not OCHRE else (110, 70, 34)  # fruiting dots
+                c = pal[0] if pal is not OCHRE else (84, 86, 82)  # fruiting dots
             if rnd.random() < 0.12:
                 c = mix(c, pal[1], 0.5)
             lp[x, y] = tuple(int(v) for v in c[:3]) + (255,)

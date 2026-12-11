@@ -413,14 +413,13 @@ EXTRA["wardens_clearing"] = dict(
     features={VEG: [feature("wardens_clearing_ground", {"type": "mechanical:wardens_clearing"}, []),
                     # withered grass: plain grass and fern, which the ring's ash tint turns grey (the vanilla dry grass is golden and untinted)
                     scatter("wardens_clearing_dry_grass", {"state": weighted((M + "short_grass", 8), (M + "fern", 2))}, 3, 14, 6),
-                    scatter("wardens_clearing_dead_bush", {"state": {"id": M + "dead_bush"}}, 1, 3, 6, rarity=3),
                     scatter("wardens_clearing_bones", {"state": {"id": S("bone_pile")}}, 1, 3, 8, rarity=5)]},
     creatures=[spawn(M + "rabbit", 6, 2, 3)],
     # overcast grey sky, thick cold fog, murky water; pale soul motes rising and a little ash drifting (cold wind and faint
     # whispers come from client.BiomeAmbience); no birdsong
     attributes={"minecraft:visual/sky_color": "#8b9298", "minecraft:visual/fog_color": "#9aa3a8", "minecraft:visual/water_fog_color": "#1f2b2c",
                 "minecraft:visual/fog_end_distance": {"argument": 0.62, "modifier": "multiply"},
-                "minecraft:visual/ambient_particles": {"argument": [{"particle": {"type": M + "sculk_soul"}, "probability": 0.0035},
+                "minecraft:visual/ambient_particles": {"argument": [{"particle": {"type": M + "end_rod"}, "probability": 0.004},
                                                                     {"particle": {"type": M + "white_ash"}, "probability": 0.006}], "modifier": "append"}},
     join=["crow"],
     inherit=False)

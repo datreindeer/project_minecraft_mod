@@ -37,7 +37,7 @@ public final class ClearingShots {
     private record Shot(String name, String where, double out, int time) {}
 
     private static final List<Shot> SHOTS = List.of(new Shot("ground_day", "ring", 0, 6000), new Shot("wall_fog", "wall", 0, 6000),
-            new Shot("cairn", "cairn", 0, 6000), new Shot("souls_dusk", "cairn", 0, 13500), new Shot("night", "ring", 0, 18000));
+            new Shot("cairn", "cairn", 0, 6000), new Shot("souls_dusk", "cairn", 0, 13500), new Shot("night", "ring", 0, 18000), new Shot("post", "post", 0, 6000));
     private static int stage = -1, ticks, shot;
     private static long seed;
     private static File out;
@@ -151,11 +151,13 @@ public final class ClearingShots {
     private static boolean place(ServerLevel level, Shot s) {
         WardLine line = WardLine.of(level);
         if (line == null) return false;
-        cmd("time set " + s.time());
+        long n = 1;
+        while (com.mechanical.BloodMoon.isBloodNight(level, n)) n++; // a plain night, not the mod's blood moon
+        cmd("time set " + (s.time() >= 12000 ? n * 24000 + s.time() : s.time()));
         double px = 0, pz = 0, tx = 0, tz = 0;
         boolean found = false;
         boolean spot = s.where().equals("cairn");
-        var spots = WardensClearing.cairns(line);
+        var spots = s.where().equals("post") ? WardensClearing.posts(line) : WardensClearing.cairns(line);
         for (var sp : spots) {
             double[] at = new double[4];
             line.nearest(sp.x(), sp.z(), at);
@@ -184,6 +186,15 @@ public final class ClearingShots {
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)), pitch = spot ? 9 : 2;
         player().teleportTo(level, px, y, pz, java.util.Set.of(), yaw, pitch, true);
         result.add(s.name() + ": " + (int) line.distance(px, pz) + " blocks from the wall's line");
+        if (s.name().equals("cairn") || s.name().equals("post")) { // what lives in the ring near here, and in which biome
+            int seen = 0;
+            for (var q : net.minecraft.core.BlockPos.betweenClosed((int) px - 48, y - 4, (int) pz - 48, (int) px + 48, y + 30, (int) pz + 48)) {
+                var st = level.getBlockState(q);
+                if ((st.is(net.minecraft.tags.BlockTags.LEAVES) || st.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH)) && seen++ < 25)
+                    result.add("living " + st.getBlock().builtInRegistryHolder().key().identifier() + " at " + q.toShortString() + " biome "
+                            + level.getBiome(q).unwrapKey().map(k -> k.identifier().toString()).orElse("?") + " dist " + (int) line.distance(q.getX(), q.getZ()));
+            }
+        }
         return true;
     }
 

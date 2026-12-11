@@ -196,10 +196,6 @@ public final class WardensClearingFeature extends StoneAgeFeature {
                 BlockPos r = g.relative(facing.getOpposite());
                 if (level.getBlockState(r).is(BlockTags.SUBSTRATE_OVERWORLD)) set(level, r, Blocks.ROOTED_DIRT.defaultBlockState());
             }
-            if (random.nextInt(3) == 0) {
-                BlockPos b = g.above().relative(facing.getClockWise());
-                if (level.getBlockState(b).isAir() && Blocks.DEAD_BUSH.defaultBlockState().canSurvive(level, b)) set(level, b, Blocks.DEAD_BUSH.defaultBlockState());
-            }
         }
 
         /** A small boulder of the stone underneath, half sunk, crusted with lichen. */
