@@ -46,13 +46,13 @@ def save(img, path):
 
 
 # ---------------------------------------------------------------- Parched Earth
-# Pale, sun-baked earth broken into plates: each plate slightly domed (lighter middle, darker rim), dark cracks between,
+# Ash-grey, dead earth broken into plates: each plate slightly domed (lighter middle, darker rim), dark cracks between,
 # a fleck of grit here and there. Tiles seamlessly (the cracks wrap).
 def parched(seed=11):
     rnd = random.Random(seed)
     n = 16
     sites = [(rnd.uniform(0, n), rnd.uniform(0, n)) for _ in range(7)]
-    base = [(158, 132, 96), (148, 122, 88), (166, 140, 102), (140, 116, 84)]
+    base = [(140, 138, 130), (130, 128, 120), (150, 148, 140), (122, 121, 114)]
     img = Image.new("RGBA", (n, n))
     px = img.load()
 
@@ -71,13 +71,13 @@ def parched(seed=11):
             edge = d2 - d1
             c = base[i % len(base)]
             if edge < 0.9:
-                c = (92, 72, 50) if edge < 0.45 else (116, 94, 66)  # crack, crack lip
+                c = (62, 62, 60) if edge < 0.45 else (92, 91, 86)  # crack, crack lip
             else:
-                c = mix(c, (186, 162, 120), max(0, 0.35 - d1 * 0.08))  # domed plate: lighter middle
+                c = mix(c, (178, 178, 170), max(0, 0.35 - d1 * 0.08))  # domed plate: lighter middle
                 if rnd.random() < 0.10:
-                    c = mix(c, (122, 100, 72), 0.6)
+                    c = mix(c, (100, 99, 94), 0.6)
                 elif rnd.random() < 0.06:
-                    c = mix(c, (196, 176, 136), 0.7)
+                    c = mix(c, (200, 200, 192), 0.7)
             px[x, y] = tuple(c[:3]) + (255,)
     return img
 
@@ -92,7 +92,7 @@ for x in range(16):
     depth = 2 + rnd.randint(0, 1)
     for y in range(depth):
         sp[x, y] = top.getpixel((x, y + 4))
-    sp[x, depth] = mix(sp[x, depth], (96, 76, 54), 0.5)
+    sp[x, depth] = mix(sp[x, depth], (70, 70, 66), 0.5)
 save(side, TB / "parched_earth_side.png")
 
 # ---------------------------------------------------------------- Hewn Stumps

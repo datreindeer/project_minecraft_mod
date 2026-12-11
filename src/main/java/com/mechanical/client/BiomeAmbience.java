@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.mechanical.Mechanical;
 import com.mechanical.people.Tribesperson;
+import com.mechanical.worldgen.ModBiomes;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -49,6 +50,10 @@ public final class BiomeAmbience {
     private static final Sound SAND = s("block.sand.idle", 0.4F, 0.9F, 1.1F, 1);
     private static final Sound DEAD_BUSH = s("block.deadbush.idle", 0.4F, 0.9F, 1.1F, 1);
     private static final Sound DRIP = s("block.pointed_dripstone.drip_water", 0.5F, 0.8F, 1.2F, 1);
+    // The Wardens' Clearing: cold hollow wind and faint whispers (the Ward's Curse's soul sounds, turned down)
+    private static final Sound HOLLOW_WIND = s("entity.breeze.idle_air", 0.2F, 0.4F, 0.55F, 1);
+    private static final Sound WHISPER = s("ambient.soul_sand_valley.additions", 0.1F, 0.7F, 0.95F, 1);
+    private static final List<Sound> DEAD_RING = List.of(HOLLOW_WIND, HOLLOW_WIND, WHISPER);
     private static final Sound DOLPHIN = s("entity.dolphin.ambient", 0.1F, 0.6F, 0.8F, 1);
 
     // First matching layer wins, so the narrow tags come before the broad ones.
@@ -125,6 +130,7 @@ public final class BiomeAmbience {
         if (mc.level.isRaining()) return null;
         Holder<Biome> biome = mc.level.getBiome(at);
         boolean night = mc.level.isDarkOutside();
+        if (biome.is(ModBiomes.WARDENS_CLEARING)) return DEAD_RING;
         for (Layer layer : LAYERS) {
             if (biome.is(layer.tag())) return night ? layer.night() : layer.day();
         }

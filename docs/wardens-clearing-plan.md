@@ -258,3 +258,22 @@ där. Biomens klimatplats ligger på temperatur -8, som ingen kolumn når.
 - Inget Wardens' Clearing långt ute eller inne i Warded Wood.
 - En sapling i ringen växer inte efter många random ticks eller med bone meal; samma sapling växer utanför.
 - Platstiteln går in och ut utan att flimra.
+
+## Dead and grey (2026-12-11)
+
+Ringen ska kännas död, grå och hemsökt av själar. Mekaniken (kurs, cairns, posts, barrow, saplings) är orörd.
+
+- **Palett:** gräs `#7f8470`, löv `#767a68`, torrt löv `#76766c`, vatten `#475a5a` (grågrönt, grumligt), himmel `#8b9298`, dimma
+  `#9aa3a8` med `fog_end_distance` x0,62 (tjock kall dimma), vattendimma `#1f2b2c`. `SeasonLook.grass/foliage` känner igen
+  ringens basfärger och ger en egen månadstabell (`ASH`): vår en skymt sjukligt grön, sommar halmgrå, höst aska, vinter frost på
+  grått. Aldrig så färsk som grannarna.
+- **Mark:** ytregeln (gen_world_biomes) har Parched Earth (nu askgrå plattor, ny textur i gen_wardens_clearing), coarse dirt, gravel
+  och tuff i fläckar, resten gräs. `WardensClearingFeature.grounds()` barar mer (närmare muren mest), lägger gravel/tuff och
+  soul soil i fläckar inom 7 block från cairns och posts. Benhögar (Bone Pile) vid cairnernas fot och glest i ringen.
+- **Flora:** bara döda ting. Short/Tall Dry Grass (grått av tinten), Dead Bush, Hewn Stumps. Short Grass, Heather och sockerrör är
+  borta.
+- **Själar:** biomens `ambient_particles`: `soul` (0,0035) och `white_ash` (0,006) per tick, långsamt stigande bleka ljus och lite
+  aska. Ingen egen klientkod.
+- **Ljud:** torrt gräs ersatt. `BiomeAmbience` ger ringen kall ihålig vind (breeze idle, djup tonhöjd) och svaga viskningar
+  (soul sand valley additions, samma som Ward's Curse), tyst.
+- Dev: `ClearingShots` (flagga `clearingshots.flag`) tar bilder inifrån ringen.

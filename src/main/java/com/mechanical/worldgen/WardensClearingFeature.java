@@ -143,7 +143,18 @@ public final class WardensClearingFeature extends StoneAgeFeature {
                 buildBarrow(level, barrow, new BoundingBox(x0, level.getMinY(), z0, x0 + 15, level.getMaxY(), z0 + 15));
         }
 
-        /** Bare ground: Parched Earth and coarse dirt in patches, the more and the larger the nearer the wall. */
+        /** Distance from x,z to the nearest cairn or post (the dead keep their places). */
+        double toSpot(int x, int z) {
+            double d = 1e9;
+            for (WardensClearing.Spot s : WardensClearing.cairns(line)) d = Math.min(d, Math.hypot(x - s.x(), z - s.z()));
+            for (WardensClearing.Spot s : WardensClearing.posts(line)) d = Math.min(d, Math.hypot(x - s.x(), z - s.z()));
+            return d;
+        }
+
+        /**
+         * Bare, grey ground: Parched Earth, coarse dirt, gravel and tuff in patches, the more and the larger the nearer the wall;
+         * soul soil in pale patches round cairns and posts, where the dead gather.
+         */
         void grounds() {
             for (int x = x0; x < x0 + 16; x++)
                 for (int z = z0; z < z0 + 16; z++) {
@@ -151,7 +162,10 @@ public final class WardensClearingFeature extends StoneAgeFeature {
                     if (g == null || claimed(x, z) || !level.getBlockState(g).is(Blocks.GRASS_BLOCK)) continue;
                     double d = line.distance(x, z), dry = Math.clamp(1 - d / 70, 0, 1);
                     double n = WardensClearing.ragged(line.seed ^ 0xD27L, x * 2.2, z * 2.2) * 0.7 + WardensClearing.ragged(line.seed ^ 0x51L, x * 5.0, z * 5.0) * 0.3;
-                    Block b = n > 0.62 - 0.75 * dry ? WardensFinds.PARCHED_EARTH.get() : n > 0.4 - 0.6 * dry ? Blocks.COARSE_DIRT : null;
+                    double m = WardensClearing.ragged(line.seed ^ 0x77BL, x * 3.1, z * 3.1);
+                    Block b = n > 0.5 - 0.75 * dry ? WardensFinds.PARCHED_EARTH.get() : n > 0.3 - 0.6 * dry ? Blocks.GRAVEL
+                            : m > 0.55 ? Blocks.GRAVEL : m < -0.62 ? Blocks.TUFF : null;
+                    if (toSpot(x, z) < 7 && WardensClearing.ragged(line.seed ^ 0x5017L, x * 4.0, z * 4.0) > 0.0) b = Blocks.SOUL_SOIL;
                     if (b != null) set(level, g, b.defaultBlockState());
                 }
         }
@@ -269,6 +283,12 @@ public final class WardensClearingFeature extends StoneAgeFeature {
             }
             lichen(placed, 0.35);
             Decor.rocks(level, r, g.above(), 3 + r.nextInt(4), 2.5, 5, Decor.looseFor(rock));
+            // old bones at its foot
+            for (int i = 1 + r.nextInt(3); i > 0; i--) {
+                BlockPos q = surface(level, cx + r.nextInt(7) - 3, cz + r.nextInt(7) - 3);
+                if (level.getBlockState(q).canBeReplaced() && level.getFluidState(q).isEmpty() && level.getBlockState(q.below()).isFaceSturdy(level, q.below(), Direction.UP))
+                    set(level, q, com.mechanical.Mechanical.BONE_PILE.get().defaultBlockState());
+            }
             Decor.logPlaced("wardens_cairn", g.above());
         }
 

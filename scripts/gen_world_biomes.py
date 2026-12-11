@@ -227,12 +227,17 @@ MATERIALS["scorched_barrens"] = {"top": patches((noise(0.18, n=M + "ice"), S("bu
 # ModBiomes.CAVES is out of reach). Olive-yellow dry grass, a muted sky, no trees; rabbits, crows and the usual monsters.
 BIOMES["wardens_clearing"] = ("plains", "The Wardens' Clearing",
                               [M + f for f in ("patch_tall_grass_2", "patch_bush", "trees_plains", "flower_plains", "patch_grass_plain",
-                                               "brown_mushroom_normal", "red_mushroom_normal", "patch_pumpkin", "patch_firefly_bush_near_water")],
+                                               "brown_mushroom_normal", "red_mushroom_normal", "patch_pumpkin", "patch_firefly_bush_near_water",
+                                               "patch_sugar_cane")],
+                              # dead and grey (2026-12-11): ash-grey grass, murky water; SeasonLook.dead() tints these by month
                               {"temperature": 0.8, "downfall": 0.25,
-                               "effects": {"grass_color": "#aea25e", "foliage_color": "#a09452", "dry_foliage_color": "#8c7a4c", "water_color": "#4a74b0"}})
+                               "effects": {"grass_color": "#7f8470", "foliage_color": "#767a68", "dry_foliage_color": "#76766c", "water_color": "#475a5a"}})
 # worn turf with bare coarse patches and Parched Earth where the noise is high; WardensClearingFeature bares more of it
 # close to the wall, where the wardens walked their round
-MATERIALS["wardens_clearing"] = {"top": pick((0.48, S("parched_earth")), (0.26, M + "coarse_dirt"), default=M + "grass_block")}
+# (grey now: Parched Earth is ash-grey plates, with gravel and tuff patches among the coarse dirt)
+MATERIALS["wardens_clearing"] = {"top": patches((noise(0.26), S("parched_earth")), (noise(0.30, n=M + "ice"), M + "gravel"),
+                                                (noise(0.45, n=M + "surface_swamp"), M + "tuff"), (noise(0.05), S("parched_earth")),
+                                                default=M + "grass_block")}
 
 # ---- features (each placed feature belongs to one biome, so FeatureSorter never sees two orders)
 LAKES, SURFACE_STRUCTURES, ORES, VEG = 1, 4, 6, 9
@@ -406,14 +411,17 @@ EXTRA["wardens_clearing"] = dict(
     # WardensClearingFeature (Java): the ground near the wall, Hewn Stumps, lichen boulders, cairns, posts, the barrow,
     # Suspicious Coarse Dirt; then sparse dry grass, heather, dead bushes and a little green
     features={VEG: [feature("wardens_clearing_ground", {"type": "mechanical:wardens_clearing"}, []),
-                    scatter("wardens_clearing_dry_grass", {"state": weighted((M + "short_dry_grass", 8), (M + "short_grass", 3))}, 5, 20, 6),
-                    scatter("wardens_clearing_tall_dry_grass", {"state": {"id": M + "tall_dry_grass"}}, 2, 14, 4, rarity=2),
-                    scatter("wardens_clearing_heather", {"state": {"id": S("heather")}}, 2, 16, 4, rarity=2),
-                    scatter("wardens_clearing_dead_bush", {"state": {"id": M + "dead_bush"}}, 1, 4, 6)]},
+                    # withered grass: plain grass and fern, which the ring's ash tint turns grey (the vanilla dry grass is golden and untinted)
+                    scatter("wardens_clearing_dry_grass", {"state": weighted((M + "short_grass", 8), (M + "fern", 2))}, 3, 14, 6),
+                    scatter("wardens_clearing_dead_bush", {"state": {"id": M + "dead_bush"}}, 1, 3, 6, rarity=3),
+                    scatter("wardens_clearing_bones", {"state": {"id": S("bone_pile")}}, 1, 3, 8, rarity=5)]},
     creatures=[spawn(M + "rabbit", 6, 2, 3)],
-    attributes={"minecraft:visual/sky_color": "#8eaad0", "minecraft:visual/fog_color": "#d2cdb0",
-                # wind in the dry grass; no birdsong
-                "minecraft:audio/ambient_sounds": {"additions": {"sound": M + "block.dry_grass.ambient", "tick_chance": 0.006}}},
+    # overcast grey sky, thick cold fog, murky water; pale soul motes rising and a little ash drifting (cold wind and faint
+    # whispers come from client.BiomeAmbience); no birdsong
+    attributes={"minecraft:visual/sky_color": "#8b9298", "minecraft:visual/fog_color": "#9aa3a8", "minecraft:visual/water_fog_color": "#1f2b2c",
+                "minecraft:visual/fog_end_distance": {"argument": 0.62, "modifier": "multiply"},
+                "minecraft:visual/ambient_particles": {"argument": [{"particle": {"type": M + "sculk_soul"}, "probability": 0.0035},
+                                                                    {"particle": {"type": M + "white_ash"}, "probability": 0.006}], "modifier": "append"}},
     join=["crow"],
     inherit=False)
 
